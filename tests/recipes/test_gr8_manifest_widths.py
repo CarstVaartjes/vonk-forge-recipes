@@ -41,4 +41,6 @@ def test_recipe_lists_every_width_file_its_manifests_read(slug):
                 for layer in range(first, last + 1)
             }
             missing = sorted(needed - mounted)
-            assert not missing, f"{slug}: {entry.path} reads files the recipe omits: {missing[:3]}"
+            assert not missing, (
+                f"{slug}: {entry.path} reads files the recipe omits: {missing[:3]}"
+            )
