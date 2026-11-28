@@ -186,8 +186,8 @@ class MemoryInputs(BaseModel):
     # rule (2026-10-26): Engram tables are never memory usage.
     engram_files: dict[str, str]
     # Bytes of a weights file that a launch reading its table from disk on demand
-    # (QWEN4EXP_PLE_MMAP=1, see reads_table_from_disk) never holds resident; the
-    # rest of the file still counts. By content digest.
+    # (QWEN4EXP_PLE_MMAP=1 or VLLM_PLE_CPU_OFFLOAD=1, see reads_table_from_disk)
+    # never holds resident; the rest of the file still counts. By content digest.
     # Qwen3.8 Flash Next: model-fp8-mtp-ple.safetensors carries the 320,001,536 x
     # 160 B PLE n-gram table (51,200,245,760 B) that tonyd2wild's adapter reads
     # with preadv; the MTP weights in the same file stay counted.
@@ -208,7 +208,9 @@ class MemoryInputs(BaseModel):
 # serves it from a memory-mapped packed table and skips the shard tensors
 # (adapters/qwen/flash-next-vllm-single/patch_ple_offload.py "Served from the
 # mmap table; never touch RAM"; qwen38-single-serve.py sets
-# VLLM_PLE_PACKED_TABLE_DIR on every launch).
+# VLLM_PLE_PACKED_TABLE_DIR on every launch). Caveat: upstream vLLM's offload
+# without the packed table keeps the table resident in an offload process's RAM,
+# outside the budget; the only recipe setting it is the packed-mmap one.
 PLE_DISK_READ_ENVIRONMENT = frozenset({"QWEN4EXP_PLE_MMAP", "VLLM_PLE_CPU_OFFLOAD"})
 
 

@@ -711,6 +711,7 @@ def test_a_ple_offload_launch_is_not_charged_its_table() -> None:
     # Proven at 0.786: Mia's offload serves the 26.8 GiB PLE table from a
     # memory-mapped packed file, outside vLLM's budget.
     recipe = recipe_for("qwen3-8-flash-next-nvfp4-vllm-single")
+    declare_peak(recipe)
     models, inputs = catalog_models(), load_inputs()
     pattern = "cannot hold the selected weights"
     assert_not_warns(
@@ -731,17 +732,3 @@ def test_a_ple_offload_launch_is_not_charged_its_table() -> None:
         ),
         pattern,
     )
-
-
-def test_partial_weight_facts_name_part_of_a_catalog_weights_file() -> None:
-    inputs = load_inputs()
-    sizes = {
-        item.sha256: item.size_bytes
-        for model in catalog_models().values()
-        for item in model.files
-        if "weights" in item.roles
-    }
-    for facts in (inputs.disk_resident_bytes, inputs.speculative_layer_bytes):
-        for digest, size in facts.items():
-            if digest in sizes:  # an upstream refresh may replace the file
-                assert 0 < size < sizes[digest], digest

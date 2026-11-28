@@ -188,9 +188,10 @@ def speculative_tokens(recipe: RecipeDefinition) -> int:
     return int(tokens)
 
 
-# vLLM speculative methods whose proposer loads the checkpoint's own MTP/nextn
-# layers; vLLM folds the per-model *_mtp names into "mtp".
-CHECKPOINT_MTP_METHODS = frozenset({"mtp", "deepseek_mtp", "qwen3_next_mtp"})
+def is_checkpoint_mtp_method(method: str) -> bool:
+    """vLLM folds every MTPModelTypes name (*_mtp) into "mtp"; that proposer
+    loads the checkpoint's own MTP/nextn layers."""
+    return method == "mtp" or method.endswith("_mtp")
 
 
 def loads_speculative_layers(recipe: RecipeDefinition) -> bool:
@@ -203,7 +204,7 @@ def loads_speculative_layers(recipe: RecipeDefinition) -> bool:
     if recipe.runtime.engine != "vllm":
         return True
     config = speculative_config(recipe)
-    return config is not None and str(config.get("method")) in CHECKPOINT_MTP_METHODS
+    return config is not None and is_checkpoint_mtp_method(str(config.get("method")))
 
 
 def resident_weight_bytes(
@@ -239,9 +240,10 @@ def rank_weight_bytes(
     models: Mapping[str, ModelDefinition],
     inputs: MemoryInputs,
 ) -> int:
-    """Selected weights per rank, Engram tables excluded, plus an explicit row cache.
+    """Loaded weights per rank (resident_weight_bytes), plus an explicit row cache.
 
-    Engram files are identified by content digest, for every recipe and engine.
+    Engram files are identified by content digest, for every recipe and engine;
+    disk-read tables and unloaded checkpoint MTP layers are not charged.
     A row cache counts only when the recipe sets a positive DSV41_CACHE_GIB
     (GiB per Spark, shared by the ranks on that Spark).
     """
