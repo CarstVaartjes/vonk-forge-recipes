@@ -192,6 +192,10 @@ class MemoryInputs(BaseModel):
     # 160 B PLE n-gram table (51,200,245,760 B) that tonyd2wild's adapter reads
     # with preadv; the MTP weights in the same file stay counted.
     disk_resident_bytes: dict[str, int] = Field(default_factory=dict)
+    # Bytes of a weights file holding the checkpoint's MTP/nextn layer tensors
+    # (layers >= num_hidden_layers, or mtp.*), summed from its safetensors
+    # header. vLLM's target model skips them (see loads_speculative_layers).
+    speculative_layer_bytes: dict[str, int] = Field(default_factory=dict)
     historical_sources: list[str]
     historical_documents: dict[str, list[str]]
     # Qwen4Exp PLE table storage dtype by model configuration digest. A
@@ -200,26 +204,19 @@ class MemoryInputs(BaseModel):
     ple_embedding_dtypes: dict[str, str] = Field(default_factory=dict)
 
 
-PLE_DISK_READ_ENVIRONMENT = "QWEN4EXP_PLE_MMAP"
+# tonyd2wild's ple_mmap reads the table with preadv; Mia's PLE CPU offload
+# serves it from a memory-mapped packed table and skips the shard tensors
+# (adapters/qwen/flash-next-vllm-single/patch_ple_offload.py "Served from the
+# mmap table; never touch RAM"; qwen38-single-serve.py sets
+# VLLM_PLE_PACKED_TABLE_DIR on every launch).
+PLE_DISK_READ_ENVIRONMENT = frozenset({"QWEN4EXP_PLE_MMAP", "VLLM_PLE_CPU_OFFLOAD"})
 
 
 def reads_table_from_disk(recipe: RecipeDefinition) -> bool:
-    """Residency is a property of the launch: tonyd2wild's ple_mmap reads the PLE
-    table with preadv only when QWEN4EXP_PLE_MMAP=1 in the merged environment
+    """Residency is a property of the launch: the PLE table is read from disk
+    only when one of PLE_DISK_READ_ENVIRONMENT is 1 in the merged environment
     (an option variant may turn it off and keep the table in memory)."""
     return any(
-        item.name == PLE_DISK_READ_ENVIRONMENT and str(item.value) == "1"
+        item.name in PLE_DISK_READ_ENVIRONMENT and str(item.value) == "1"
         for item in recipe.runtime.environment
     )
-
-
-def resident_weight_bytes(
-    size_bytes: int, sha256: str, recipe: RecipeDefinition, inputs: MemoryInputs
-) -> int:
-    """Bytes of a weights file that sit in memory: none for an Engram file, less
-    the disk-resident part when this launch reads that table from disk."""
-    if sha256 in inputs.engram_files:
-        return 0
-    if reads_table_from_disk(recipe):
-        return size_bytes - inputs.disk_resident_bytes.get(sha256, 0)
-    return size_bytes

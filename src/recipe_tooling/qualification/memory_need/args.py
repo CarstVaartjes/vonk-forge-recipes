@@ -16,7 +16,7 @@ from recipe_tooling.qualification.memory_need.constants import (
 from recipe_tooling.qualification.memory_need.geometry import (
     CacheGeometry,
     MemoryInputs,
-    resident_weight_bytes,
+    reads_table_from_disk,
 )
 from recipe_tooling.qualification.memory_need.records import MissingEstimateInput
 from vonk_forge_contracts import (
@@ -186,6 +186,39 @@ def speculative_tokens(recipe: RecipeDefinition) -> int:
             f"{recipe.identity.slug}: speculative-config needs num_speculative_tokens"
         )
     return int(tokens)
+
+
+# vLLM speculative methods whose proposer loads the checkpoint's own MTP/nextn
+# layers; vLLM folds the per-model *_mtp names into "mtp".
+CHECKPOINT_MTP_METHODS = frozenset({"mtp", "deepseek_mtp", "qwen3_next_mtp"})
+
+
+def loads_speculative_layers(recipe: RecipeDefinition) -> bool:
+    """Whether the launch holds the checkpoint's MTP/nextn layers.
+
+    vLLM's target model skips them (get_spec_layer_idx_from_weight_name, e.g.
+    vllm/models/glm5next/nvidia/model.py:766-768 at 385dce36b); only an MTP
+    proposer loads them. Other engines are not verified, so they count them.
+    """
+    if recipe.runtime.engine != "vllm":
+        return True
+    config = speculative_config(recipe)
+    return config is not None and str(config.get("method")) in CHECKPOINT_MTP_METHODS
+
+
+def resident_weight_bytes(
+    size_bytes: int, sha256: str, recipe: RecipeDefinition, inputs: MemoryInputs
+) -> int:
+    """Bytes of a weights file the launch holds in memory: none for an Engram
+    file; less a table it reads from disk and MTP layers it does not load."""
+    if sha256 in inputs.engram_files:
+        return 0
+    held = size_bytes
+    if reads_table_from_disk(recipe):
+        held -= inputs.disk_resident_bytes.get(sha256, 0)
+    if not loads_speculative_layers(recipe):
+        held -= inputs.speculative_layer_bytes.get(sha256, 0)
+    return held
 
 
 def applicable_geometry(

@@ -16,6 +16,7 @@ from recipe_tooling.qualification.memory_need import evidence as evidence_module
 from recipe_tooling.qualification.memory_need.args import (
     argument_value,
     memory_variants,
+    rank_weight_bytes,
 )
 from recipe_tooling.qualification.memory_need.constants import (
     ADMISSION_IDLE_USE_BYTES,
@@ -570,19 +571,23 @@ def creator_dual(slug: str, utilization: str) -> RecipeDefinition:
 
 
 @pytest.mark.parametrize(
-    ("slug", "utilization"),
+    ("slug", "utilization", "judge_options"),
     [
         # sparkfix.yaml#L16 at 050f1ba3.
-        (JASL, "0.825"),
-        # boot_dflash2.sh line 14 at 22269731; passed on hardware, pool-less (7cb340f9).
-        (GLM_DFLASH2, "0.86"),
+        (JASL, "0.825", True),
+        # boot_dflash2.sh line 14 at 22269731; passed on hardware, pool-less (4effb8b9).
+        # Only the default launch was proven: the unproven speculation=mtp
+        # option loads the 7.43 GB/rank MTP layer and correctly warns.
+        (GLM_DFLASH2, "0.86", False),
     ],
 )
 def test_creator_dual_utilizations_are_bounded_by_admission(
-    slug: str, utilization: str
+    slug: str, utilization: str, judge_options: bool
 ) -> None:
     recipe = creator_dual(slug, utilization)
     assert admissible(recipe)
+    if not judge_options:
+        recipe.options = []
     assert_not_warns(
         memory_estimate_warnings(
             recipe, catalog_models(), load_inputs(), document_digest="", touched=True
@@ -685,3 +690,58 @@ def test_glm_dsa_pool_one_byte_below_the_need_is_still_refused(
         absolute_kv_warnings(recipe, catalog_models(), load_inputs()),
         "cannot hold one full-context request",
     )
+
+
+def test_a_launch_is_charged_only_the_checkpoint_mtp_layers_it_loads() -> None:
+    # vLLM's GLM 5.3 target skips the MTP layer (vllm/models/glm5next/nvidia/
+    # model.py:766-768 at 385dce36b); only the speculation=mtp option loads it.
+    recipe = recipe_for(GLM_DFLASH2)
+    models, inputs = catalog_models(), load_inputs()
+    mtp = recipe.with_option_choices({"speculation": "mtp"})
+    assert rank_weight_bytes(mtp, models, inputs) > rank_weight_bytes(
+        recipe, models, inputs
+    )
+    unknown = inputs.model_copy(update={"speculative_layer_bytes": {}})
+    assert rank_weight_bytes(mtp, models, unknown) == rank_weight_bytes(
+        recipe, models, unknown
+    )
+
+
+def test_a_ple_offload_launch_is_not_charged_its_table() -> None:
+    # Proven at 0.786: Mia's offload serves the 26.8 GiB PLE table from a
+    # memory-mapped packed file, outside vLLM's budget.
+    recipe = recipe_for("qwen3-8-flash-next-nvfp4-vllm-single")
+    models, inputs = catalog_models(), load_inputs()
+    pattern = "cannot hold the selected weights"
+    assert_not_warns(
+        memory_estimate_warnings(
+            recipe, models, inputs, document_digest="", touched=True
+        ),
+        pattern,
+    )
+    offload = next(
+        item
+        for item in recipe.runtime.environment
+        if item.name == "VLLM_PLE_CPU_OFFLOAD"
+    )
+    offload.value = "0"
+    assert_warns(
+        memory_estimate_warnings(
+            recipe, models, inputs, document_digest="", touched=True
+        ),
+        pattern,
+    )
+
+
+def test_partial_weight_facts_name_part_of_a_catalog_weights_file() -> None:
+    inputs = load_inputs()
+    sizes = {
+        item.sha256: item.size_bytes
+        for model in catalog_models().values()
+        for item in model.files
+        if "weights" in item.roles
+    }
+    for facts in (inputs.disk_resident_bytes, inputs.speculative_layer_bytes):
+        for digest, size in facts.items():
+            if digest in sizes:  # an upstream refresh may replace the file
+                assert 0 < size < sizes[digest], digest
