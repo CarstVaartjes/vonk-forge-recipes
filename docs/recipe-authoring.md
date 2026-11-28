@@ -981,7 +981,9 @@ pack of another mode is never reused.
 A kit of that shape that runs its own launcher script instead of the image's entrypoint (`adapters/inkling/kindlingai-gr8-ink2-single`,
 `tests/recipes/test_gr8_ink2_wrapper.py`) ships that script byte for byte at the kit's path (`renamed` in
 `vendored-upstream.json`); its wrapper maps the arguments onto the variables the script reads and execs it, with the
-script's working directory under `/outputs/cache/gr8`. A monorepo kit names its subdirectory in `provenance.source_reference`
+script's working directory under `/outputs/cache/gr8`. Where such a script gives gr8's front end its own `--max-model-len`, the wrapper
+supplies the script's `FRONT` (`gr8-front`, ours, `tests/recipes/test_gr8_ink2_wrapper.py`), which drops that flag, so the front end reads the
+shim's hello as gr8's launcher does. A monorepo kit names its subdirectory in `provenance.source_reference`
 and the Dockerfile header, and declares the Model from the file that holds its pin (`repo_pattern` for the repository line).
 
 A kit that is one directory of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-qw38-*`) cites a blob URL of its
