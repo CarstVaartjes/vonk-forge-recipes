@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Print the tests/fixtures/gr8-manifest-widths.json row for exlr8 manifest files.
+
+Usage: derive-gr8-manifest-widths MANIFEST.json...  (the manifest as published next to the weights).
+A row maps the manifest's sha256 to ``{width: [[first_layer, last_layer], ...]}`` over
+``layers.N.{gate,up,down,shared}``; the shared expert counts at its own width.
+"""
+
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+
+def widths(entry):
+    found = set()
+    for key in ("gate", "up"):
+        for row in entry.get(key) or []:
+            found |= set(row) if isinstance(row, list) else {row}
+    down = entry.get("down") or []
+    found |= set(down) if isinstance(down, list) else {down}
+    shared = entry.get("shared") or 0
+    if isinstance(shared, int):
+        shared = {"gate": [shared], "up": [shared], "down": shared}
+    if shared.get("down"):
+        found |= set(shared["gate"]) | set(shared["up"]) | {shared["down"]}
+    return {w for w in found if isinstance(w, int) and w}
+
+
+def spans(layers):
+    out = [[layers[0], layers[0]]]
+    for layer in layers[1:]:
+        if layer == out[-1][1] + 1:
+            out[-1][1] = layer
+        else:
+            out.append([layer, layer])
+    return out
+
+
+def row(raw):
+    by_width = {}
+    for layer, entry in json.loads(raw)["layers"].items():
+        for width in widths(entry):
+            by_width.setdefault(width, []).append(int(layer))
+    return {str(w): spans(sorted(ls)) for w, ls in sorted(by_width.items())}
+
+
+if __name__ == "__main__":
+    rows = {}
+    for name in sys.argv[1:]:
+        raw = Path(name).read_bytes()
+        rows[hashlib.sha256(raw).hexdigest()] = row(raw)
+    print(json.dumps(rows, indent=1))

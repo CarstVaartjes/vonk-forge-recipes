@@ -400,6 +400,54 @@
       },
       "value_dim": 0
     },
+    "glm-5-3-flash-exlr8-k2-k3-k4-1a22815d": {
+      "architecture": "Glm5NextForConditionalGeneration",
+      "configuration_sha256": "33e63ec7fe607658be712bd6dd3c16c6549960d8e7f0483d34b939881b55f943",
+      "key_dim": 512,
+      "kv_heads": 1,
+      "layers": 12,
+      "max_context_tokens": 1048576,
+      "recurrent": {
+        "attention_layers": 12,
+        "conv_channels": 24576,
+        "conv_kernel": 4,
+        "layers": 34,
+        "state_dtype_bytes": 4,
+        "state_elements": 1048576
+      },
+      "source": "https://huggingface.co/kindlingai/glm-5.3-flash-exlr8-k2-k3-k4/resolve/1a22815d178a79f78bb44e6858f0ee446ae8f0d4/config.json (sha256 33e63ec7fe607658be712bd6dd3c16c6549960d8e7f0483d34b939881b55f943; 45 layers: 11 deepseek_sparse_attention and 34 linear_attention); layer_types: 11 sparse and 34 linear; bound includes index cache on all 45 layers and MTP, rounded to 12288 bytes/token for FP8; BF16 65536-byte bound as in the existing single-Spark calibration. Typed recurrent state (RecurrentCache, vllm_hybrid_need): config linear_attn_config 64 heads x head_dim 128, short_conv_kernel_size 4, 34 kda_layers; vLLM mamba_utils kda_state_dtype/kda_state_shape: conv state bf16 (3 x 64 x 128 = 24576 channels, width kernel - 1 + speculative tokens), recurrent state fp32 (128 x 128 per head = 1,048,576 elements), both sharded by tensor parallelism. `layers` counts the layers holding a DSA cache (11 full_attn_layers + 1 MTP layer), so token_bytes_by_dtype stays the hand-entered whole-model per-token bound spread over them. Allocation estimate, not hardware proof for this checkpoint.",
+      "tensor_replicated": true,
+      "token_bytes_by_dtype": {
+        "auto": 65536,
+        "fp8": 12288,
+        "fp8_e4m3": 12288
+      },
+      "value_dim": 0
+    },
+    "glm-5-3-flash-nvfp4-1d007386": {
+      "architecture": "Glm5NextForConditionalGeneration",
+      "configuration_sha256": "41db2811023b40ba4c8f8bbba88bce7dff377af51ecd18b32469a2a07064ebaf",
+      "key_dim": 512,
+      "kv_heads": 1,
+      "layers": 12,
+      "max_context_tokens": 1048576,
+      "recurrent": {
+        "attention_layers": 12,
+        "conv_channels": 24576,
+        "conv_kernel": 4,
+        "layers": 34,
+        "state_dtype_bytes": 4,
+        "state_elements": 1048576
+      },
+      "source": "https://huggingface.co/nvidia/GLM-5.3-Flash-NVFP4/resolve/1d00738646cbb0c6d0a9eb403dac5f366f1473a7/config.json (sha256 41db2811023b40ba4c8f8bbba88bce7dff377af51ecd18b32469a2a07064ebaf; 45 layers: 11 deepseek_sparse_attention and 34 linear_attention); layer_types: 11 sparse and 34 linear; bound includes index cache on all 45 layers and MTP, rounded to 12288 bytes/token for FP8; BF16 65536-byte bound as in the existing single-Spark calibration. Typed recurrent state (RecurrentCache, vllm_hybrid_need): config linear_attn_config 64 heads x head_dim 128, short_conv_kernel_size 4, 34 kda_layers; vLLM mamba_utils kda_state_dtype/kda_state_shape: conv state bf16 (3 x 64 x 128 = 24576 channels, width kernel - 1 + speculative tokens), recurrent state fp32 (128 x 128 per head = 1,048,576 elements), both sharded by tensor parallelism. `layers` counts the layers holding a DSA cache (11 full_attn_layers + 1 MTP layer), so token_bytes_by_dtype stays the hand-entered whole-model per-token bound spread over them. Allocation estimate, not hardware proof for this checkpoint.",
+      "tensor_replicated": true,
+      "token_bytes_by_dtype": {
+        "auto": 65536,
+        "fp8": 12288,
+        "fp8_e4m3": 12288
+      },
+      "value_dim": 0
+    },
     "glm-5-3-flash-nvfp4-09b04e5e": {
       "architecture": "Glm5NextForConditionalGeneration",
       "configuration_sha256": "e23c5d98f53e861d49a51bd3c68591621c5482ce829e42c31724152322fba03d",
@@ -938,7 +986,31 @@
     "f71bdec7ab960b3f7d5066dcc65abdd666b51aee313ce648fe61c84c8d407fad": "V4.1 Flash 1017 Engram tables of layers 1 and 14 in the exlr8 native layout (MXFP8, record format 3, split into parts of 2^24 rows): dense/exlr8-split-001/014.engram.embed.p000-p022 of https://huggingface.co/kindlingai/deepseek-v4.1-flash-exlr8-native/tree/98076325aaa2c8dfec6095536d69c47bfcfbb3dc (README: the two engram tables take 202.8 GB). gr8's ds41 reads their rows from disk per step into a host row cache (GR8_DS_ENGRAM_CACHE_MIB, engine/engram/rowstore.h @ 933c8853)."
   },
   "disk_resident_bytes": {
-    "3525520c8602d850003eb1960aec0b64291dae33b83f8b65dd639a451df78823": 51200245760
+    "03440de56d127ff58e72963aafd0de0574b825667330c50b4441bb300dae9f06": 1575007560,
+    "25ba4508c209a5cc54c04edb1edb8d0a0b5efa80e5f99637e2263fa78d6a25e8": 1575007560,
+    "29792378d43c9f70d9f3fbdd07d0ee24b38f81fe27aff25a02ba0d3cde8df13c": 1575007560,
+    "2b7d1312a660cf17bb05c34e1ac79570820f86fb1e1115108ee40562e48acb5e": 1575007560,
+    "3477df0be60910576fc5a1f8159d8dbbf7847a03872b9cb53664808e1d5dfac8": 1575007560,
+    "3525520c8602d850003eb1960aec0b64291dae33b83f8b65dd639a451df78823": 51200245760,
+    "3f870511a20ad170c997517765f03d475bcd364ae1a6011491085cab620d3c39": 900004324,
+    "43c22213b2fe0990c7fc2aa54c0ea65062eb93253b4ea419914d1a655e64b23a": 1125005400,
+    "53e770d0bdf6261e30abaae2477aa0b50f6686511e0240514ded0fd65edbfeba": 1575007560,
+    "57f84845e0b8bcab738e70f0f880e941f1baa8da14663293d7d40481288c73a0": 1575007560,
+    "66fc496b58675a90b94d9f36765fe67692dd8a4c966ec0692e076d751f835c8d": 1575007560,
+    "68f89e84be13069bd9f2928b44a9f9638d628fd62be5abb6a4fc956c1af25ea9": 1575007560,
+    "6c5a85990b16a93f0e7e28fb76f56713d5cbc05bef494bb15360188f575746e9": 1575007560,
+    "8734a1fc3b5857391fbf2252d4305391a9f77894b70577949f472fc75386582f": 1575007560,
+    "9da7b4570fc3f13cb781e5aca5e79d0edfc10be5555a18bc7bda8f47459d5acf": 1575007560,
+    "a9848067bb49f44b8339bcdca9d60ca74d801a6df874c979c6f901c8da6ff545": 1575007560,
+    "b23e615ebefff4753d982d9ec6a8be6ad57353a8900146a3ec4e217f81c10e61": 1575007560,
+    "b8bdaa0a7b027dc0fa38c2e43bb31e8ddf9ba9288d3d0f28c422e6947241d96e": 1575007560,
+    "ce2e0474ccb34c56003a61608b46d3a8f668c218a9993c1f861239df83afe77b": 1575007560,
+    "fe8f4bdbce28f4911f10460b75581b6c88a8ade9b836d2f1ec22c6bee6f976a8": 1575007560
+  },
+  "speculative_layer_bytes": {
+    "b21b7e2c07e1a78e560cd6b0b01a4f363db44f19442e63b55f739c72f2c23674": 5382340608,
+    "b8538a556c989c428b3692cf0b32c09b8086e7abf4e0fabb3edf1c37d75a606d": 4108607488,
+    "b9594808e44e55e70e9d9aed4cfc9cc8e40ec46a152b673bfe5d66920a9ad949": 5374237312
   },
   "historical_documents": {
     "vonk-forge/agents-a1-nvfp4-r0b0tlab-vllm-single": [

@@ -129,7 +129,7 @@ published-document readers to bypass producer validation (`tests/tools/test_cont
 | Recipe display | `identity` (the Recipe's), `title`, `description`, `tags`; `alignment`, `knobs` and `component_bindings` are optional. |
 | Model display | `identity` (the Model's own `publisher`/`slug`), `family_title`, `model_title`, `description`, `tags`, and the Model's declared facts: `modalities`, `capabilities`, `license`; `lineage` (its place in the catalog hierarchy) is required for a Model a recipe serves first and absent for a helper. |
 | Family display | `slug`, `title`, `lines` (each `slug`, `title`, `models` oldest first). |
-| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription` or `audio_speech` block, every field required), `option_choices`. |
+| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription`, `audio_speech` or `embedding` block, every field required), `option_choices`. |
 
 A document holds execution data only. What a person or a filter reads about it
 (titles, description, tags, and a Model's `modalities`, `capabilities` and
@@ -165,7 +165,7 @@ choice counts), and `tool-use` / `reasoning` dropped when every chat block says
 `none`. A recipe without an API document keeps its Models' capabilities. The
 site, Controller and vonkctl read this key rather than re-deriving it.
 
-An OpenAI-interface generation or decision recipe also has `api/recipes/<slug>.json`
+An OpenAI-interface generation, decision or embedding recipe also has `api/recipes/<slug>.json`
 (`RecipeApi`, `kind: "recipe-api"`): what a client may rely on when it calls the
 route. It is a sibling like the display: editing it never changes the recipe's
 `content_sha256`, its evidence or its proven status, and a recipe without one
@@ -220,6 +220,20 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
     health-check voice), `response_formats` (of mp3, opus, aac, flac, wav, pcm),
     `instructions` and `speed` (the engine honours that OpenAI parameter) and
     `max_input_chars` (the bound of `input`). Example: `recipe-api-speech.json`.
+- `embedding` is LiteLLM's `model_info.mode` for `POST /v1/embeddings`, served by a
+  recipe of `settings.kind: embedding` (which has no `context_tokens`). The block has
+  no `endpoints`: `max_input_tokens` (the engine's sequence limit, required),
+  `input_modalities` (text required; what the route takes **through the gateway**, so
+  `image` stays `false` until an image path through it exists), `output_dimensions`
+  (the native vector size), `matryoshka_min_dimensions` (`null` when the request's
+  `dimensions` is not honoured, else the smallest size the engine truncates to, at
+  most `output_dimensions`) and `encoding_formats` (of float, base64; unique).
+  Example: `recipe-api-embedding.json`. The mode is an executed word: the Controller's
+  `platform-features.json` must list it before a recipe uses it. The Model needs
+  the `embeddings` modality and the `embedding` capability (`check_api_models`).
+  Its smoke cases must include one that calls `/embeddings` (see below).
+
+A newer minor may add an API mode. A consumer reader (`read_catalog`) keeps the entry and holds the block as `UnrecognisedApiBlock`, a marker that carries the word and no facts (`RecipeApi.for_choices` raises `TypeError` for it); producers' strict validation still refuses an unknown mode. The future vector holds one such entry.
 
 An option choice that changes any of these facts carries its own complete
 block in `option_choices` (`{option, value, api}`); it replaces the base block as
@@ -237,12 +251,21 @@ argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
 block's `max_file_bytes` or `max_audio_seconds`. An audio block takes no token
-checks, and a decision recipe cannot serve one. `check_api_models` requires a
+checks, and a settings kind serves only its own modes (`KIND_MODES`: generation serves chat and the audio
+modes, decision serves `decision`, embedding serves `embedding`); an embedding block takes no
+context checks. `check_api_models` requires a
 selected Model whose display declares each accepted modality together with its
 `*-understanding` capability (`INPUT_MODALITY_CAPABILITIES`; `accepted_modalities`
 says audio for a transcription block and text for a speech block); a speech block
 also needs a Model with the `audio` modality and the `audio-generation`
-capability. The reverse holds on vLLM: an image, video or audio input the served
+capability; an embedding block needs one with the `embeddings` modality and the `embedding`
+capability.
+
+Every service recipe whose API mode is not `chat` lists a smoke case on its mode's
+endpoint (`MODE_ENDPOINTS` in `qualification/capabilities.py`: `decision` `/systemone`,
+`audio_transcription` `/audio/transcriptions`, `audio_speech` `/audio/speech`, `embedding`
+`/embeddings`), or it would pass on `GET /models` alone;
+`tests/qualification/test_recipe_capabilities.py` checks it from the API documents. The reverse holds on vLLM: an image, video or audio input the served
 Model (the first selection) takes, as modality plus understanding capability,
 must be declared unless the launch switches it off (`--language-model-only`, or
 a `--limit-mm-per-prompt` of 0 for it; an adapter wrapper's environment switch
@@ -485,7 +508,13 @@ exact path and `runtime.entrypoint` names it. A launcher for the `ray`
 parallelism backend starts Ray, so a build step must check the Ray CLI or
 package it uses (`tests/recipes/test_ray_vllm_launchers.py`). When the parent image
 has no Ray, install it from a hash lock as described in
-[Dependency locks and build-time smokes](#dependency-locks-and-build-time-smokes). The image workflow lists, in each
+[Dependency locks and build-time smokes](#dependency-locks-and-build-time-smokes).
+A mentat-shim image (KindlingAI's Ray replacement, `adapters/glm/kindlingai-glm53f-nvfp4-vllm-dual`)
+needs no host daemon: its launcher starts `mentatd daemon` in rank 0 on the rendezvous port
+(`VONK_MASTER_PORT`), every rank's agent (`ray start`) registers with it, rank 0 waits until the
+group reports one GPU per rank, then execs `vllm serve`, and a worker execs `ray start --block`
+against rank 0. `ray` there is a symlink to `mentatd`, which the `/bin/ray` build check accepts.
+A daemon that exits stops the launch, and the platform restarts the run. The image workflow lists, in each
 run summary, why a recipe has no prebuilt image. Every image builds on a hosted
 runner within the build job's 360-minute timeout; there is no exclusion list.
 
@@ -559,9 +588,12 @@ image. Never request relaxed seccomp. Enforce image-owned transport policy in
 the launcher before exec, including when a kit declares an unsafe backend. b12x
 defaults a bfloat16 PLE table and a disk Engram table to io_uring even when no
 backend is specified.
-gr8's DeepSeek engine reads its disk Engram rows through io_uring by default (`GR8_DS_ENGRAM_IO_URING=128`); its
-wrapper puts `GR8_DS_ENGRAM_IO_URING=0` (the pread pool, gr8 `engine/engram/rowstore.h`) last in `EXTRA_ENV`
-(`adapters/deepseek/kindlingai-gr8-ds41f-four`, `tests/recipes/test_gr8_deepseek_wrapper.py`).
+gr8's DeepSeek engine reads its disk Engram rows through io_uring; under the default seccomp the setup fails and its
+rowstore falls back to the pread pool by itself, so the wrapper needs no switch (gr8 `engine/engram/rowstore.h`,
+`adapters/deepseek/kindlingai-gr8-ds41f-four`).
+gr8's Qwen3.8 engine reads its Layer-1 PLE rowstore through io_uring at a fixed queue depth (no knob); under the
+default seccomp `io_uring_setup` fails and its reader falls back to a 64-thread pread pool, so the recipe needs no
+switch (`adapters/qwen/kindlingai-gr8-qw38-*`; the hardware log line `qw38 PLE opened ... uring=0` shows it).
 The separate `--load-format b12x` checkpoint reader also selects io_uring bounce
 I/O on GB10; `B12X_DISK_BACKEND` does not control it. Use `--load-format safetensors`
 at the image launcher handoff for checkpoint loading while retaining the B12X
@@ -643,8 +675,9 @@ Spark and 8 GB on several. The loading floor, the inside-budget check and the
 SGLang static need keep 8 GB. The estimate's highest admissible utilization is
 0.9050 on one Spark and 0.8728 pool-less on several; a creator value above it is
 kept and tried, not lowered. It also warns when a touched pool-less vLLM budget
-(any Spark count) cannot hold the selected weights per rank plus the 8 GB
-overhead or, where the launch pins cache geometry, one full-context request,
+(any Spark count) cannot hold the loaded weights per rank plus the 8 GB
+overhead (Engram files and tables read from disk are excluded, and so is the
+checkpoint MTP layer on vLLM unless the speculative method loads it) or, where the launch pins cache geometry, one full-context request,
 which vLLM requires before it starts. On one Spark it checks a declared SGLang
 fraction whether or not `max-total-tokens` caps the pools: its share is
 admissible, and the fraction × the idle available bytes holds the selected
@@ -863,7 +896,15 @@ files, listed by content digest in `engram_files` of
 `qualification/memory-inputs.json`, are excluded for every recipe, from the
 per-rank floor and from the single-Spark `calculate_need`. A recipe that
 sets a positive `DSV41_CACHE_GIB` row cache is charged that size per Spark,
-shared by its ranks. Replicated tensors, graph buffers, recurrent state and loading
+shared by its ranks. A launch is charged only the weights it loads: a table it
+reads from disk (`disk_resident_bytes`, set by `QWEN4EXP_PLE_MMAP` or
+`VLLM_PLE_CPU_OFFLOAD`) and, on vLLM, the checkpoint's MTP layers
+(`speculative_layer_bytes`) are subtracted unless the speculative method loads
+them (`mtp`, `deepseek_mtp`, `qwen3_next_mtp`); SGLang keeps counting them. The
+8 GB overhead is the fit of the proven set: the tightest proven default launches
+leave 8.63 GB (MiniMax M3 eagle3 dual) and 8.66 GB (GLM 5.3 Flash NVFP4 dual),
+and the recorded failures need it above -2.25 GB, so any value in
+(-2.25, 8.63] GB fits and a higher one would flag a proven recipe. Replicated tensors, graph buffers, recurrent state and loading
 expansion may require more. Use source-backed `calculate_need` where its
 geometry is available; keep unknown full-workload terms visible.
 
@@ -917,6 +958,10 @@ Model files are mounted read-only and identical files may be hard links to one
 cached copy; a creator launcher that refuses linked or read-only files gets an
 adapter fix, never a per-install copy.
 
+A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`), so
+nothing advertises the LAN address; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher with
+faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
+
 An engine whose wrapper takes its placement from the platform (`gr8`, `ds4`) reads `VONK_RANK`,
 `VONK_WORLD_SIZE`, `VONK_LOCAL_ADDR`, `VONK_MASTER_ADDR`, `VONK_MASTER_PORT` and, in rank order,
 `VONK_PEER_ADDRS`; the recipe's arguments carry no rank. A wrapper over a creator's launcher maps them onto the
@@ -930,6 +975,27 @@ whose first start does the creator's prepare step into `/outputs/cache`. A kit w
 published image with its settings in `.env.example` (`adapters/glm/kindlingai-gr8-glm53-*`) declares that image from
 compose's `image:` line as an `oci-image` dependency and the Model from `.env.example`; the recipe's environment carries
 every active `.env.example` line (compose-only and placement lines excepted), its volume paths under `/outputs/cache`.
+A GLM53 TP=2 wrapper converts the DFlash2 drafter in native INT4 into `tp2-int4`, as gr8's launcher does at TP=2, so a
+pack of another mode is never reused.
+
+A kit of that shape that runs its own launcher script instead of the image's entrypoint (`adapters/inkling/kindlingai-gr8-ink2-single`,
+`tests/recipes/test_gr8_ink2_wrapper.py`) ships that script byte for byte at the kit's path (`renamed` in
+`vendored-upstream.json`); its wrapper maps the arguments onto the variables the script reads and execs it, with the
+script's working directory under `/outputs/cache/gr8`. A monorepo kit names its subdirectory in `provenance.source_reference`
+and the Dockerfile header, and declares the Model from the file that holds its pin (`repo_pattern` for the repository line).
+
+A kit that is one directory of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-qw38-*`) cites a blob URL of its
+`compose.yaml` and keeps `"whole": true`, so a creator edit to `CAP` or `SESS` still raises a review. Its options that
+only add a word to `EXTRA_ENV` are wrapper variables the wrapper appends and unsets (`VISION`, `NO_MTP`, `DFL`); options
+that move `--sess` with them are one option, because two options may not change one argument. A kit that pins an older
+revision of a Model whose newer revision holds the same files plus a file the recipe does not select binds the one
+catalogued Model through the dependency's `override`.
+
+The embedding kits of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-embed-*`, `settings.kind: embedding`) are the same shape with a
+shorter wrapper: it takes only `--host` and `--port`, because an embedding recipe has no `context_tokens`, so the creator's `MAX_MODEL_LEN`
+and `CAP` lines are the recipe's environment. Each size has its own adapter, since the lock binds one Model to its kit's `.env.example`.
+The route's `api` states text input only (`image: false`): the engine also embeds images through a `messages` field that the gateway's
+`/v1/embeddings` does not carry yet.
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output
@@ -1278,7 +1344,12 @@ repository's newest revision or an image repository's newest tag.
 - **Monorepo kits.** A kit that is one directory of a creator's repository, of which the
   recipe uses only the declared values (NVIDIA's playbooks name their TensorRT-LLM image in a
   README), sets `"whole": false` on the `kit` block: only the declarations are checked, and
-  the repository's other changes are judged as for any source.
+  the repository's other changes are judged as for any source. A kit whose citation
+  (`.../tree/<commit>/<directory>`) names a subdirectory is scoped to it either way: every
+  change inside that directory is judged and nothing outside it.
+- **Archived kit repository.** The refresh scanner and `tools/check-upstream-drift` report an
+  archived repository as a finding (a refresh review reason, candidate status `archived`):
+  the creator moved, so follow the pointer in its README to the new repository.
 - **Refresh.** The scanner watches the kit and what it declares, never the dependency's own
   channel. A kit move that changes a declared value is a review (the patches were rebased,
   the image is another build; run `tools/kit-pins lock`), except one case: a kit that moves a
@@ -1302,8 +1373,7 @@ repository's newest revision or an image repository's newest tag.
   image. A kit that publishes no image of its own but takes its engine binaries unchanged from
   the engine's published image of the commit it pins (gr8's `ENGINE_SRC=image`) builds nothing:
   the adapter is `FROM` that engine image (an `oci-image` dependency on the kit's declaration)
-  plus the kit's runtime files vendored at the kit's paths, and the unpublished kit image is
-  recorded in the exceptions file (`adapters/sage/kindlingai-gr8-sage-*`). `tools/kit-pins check` scans every cited kit at its pinned commit for the container
+  plus the kit's runtime files vendored at the kit's paths. `tools/kit-pins check` scans every cited kit at its pinned commit for the container
   images it runs or pulls (Dockerfile `FROM`/`ARG` image defaults, `IMG=`/`IMAGE=`
   assignments, `docker run|pull|create`, compose `image:`; docs, tests and CI files are not
   scanned; engine and base images such as `vllm/vllm-openai`, `lmsysorg/sglang`, `nvcr.io/*`
@@ -1454,6 +1524,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | --- | --- |
 | `tests/tools/test_contracts.py`, `tests/tools/test_contract_examples.py` | Strict root/field/relationship validation, bounded paths/argv, source/file identities. Correct data to the current definitions; regenerate examples/schemas after a contract change. |
 | `tools/check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
+| `tests/recipes/test_gr8_manifest_widths.py`, `tests/fixtures/gr8-manifest-widths.json`, `tools/derive-gr8-manifest-widths` | An exlr8 gr8 recipe lists every `experts/exlr8-layer-N.kW.safetensors` its manifest reads, in every manifest it mounts (a Model whose expert files are all mounted is skipped); the shared expert counts at its own width (bit225 holds it at 4 on layers 3-77). The manifest bytes are not in the repo, so the table (manifest sha256 to layers per width) is the offline source: run the tool on the published manifest and add the row. |
 | `tools/check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
 | `tools/check-recipe-topology --base origin/main`, `tests/recipes/test_recipe_topology_check.py` | Existing id keeps Spark count. Create a distinct topology id. |
 | validate.yml "Contract change class", `tests/tools/test_contract_version.py` | `_version.py` holds `CONTRACT_MAJOR` and the placeholder `"<CONTRACT_MAJOR>.0.0"` (never a hand-set version), and a breaking change raises `CONTRACT_MAJOR` by one. Restore the placeholder, make a new field optional, or raise the major for an intended break. |
@@ -1677,9 +1748,9 @@ release commit. The release also ships `catalog-index-v2.schema.json`, the gener
 `CatalogIndex` contract that `catalog-index.json` is built through, and
 `future-canary-index.json`, the future vector (`tools/build-future-vector`): the index with an
 unknown word at every closed-word site outside an execution document (the build fails if the contract reader does not keep it), an unknown field on every closed object and
-one recipe entry with an unknown serving kind. A consumer reads it on its own release and must
+one recipe entry with an unknown serving kind and one with an unknown API `mode`. A consumer reads it on its own release and must
 keep every entry but that one; `tests/tools/test_future_vector.py` runs the same proof against the
-contract reader, and a new tolerant site is found by the schema walk, never added by hand. Build them locally with one command when a tool or test outside
+contract reader, and a new tolerant site is found by the schema walk, never added by hand. The contract examples directory is an explicit input of `tools/build-future-vector`: each `recipe-<name>.json` with its `recipe-api-<name>.json` joins the vector as an entry, so a word no library recipe uses yet still has a site. Build them locally with one command when a tool or test outside
 the suite needs them:
 
 ```bash

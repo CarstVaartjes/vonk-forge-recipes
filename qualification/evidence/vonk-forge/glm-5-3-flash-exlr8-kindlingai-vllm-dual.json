@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-exlr8-kindlingai-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "358b975594653db6f211db74b12a71d6ecaa5c1b3630f9f53254650d24a55289",
+        "source_bundle_sha256": "92f35021ac2b0ef1c64abbacd375e3607fbd1b8c3eb8c1b12c992c54a687d0e9",
+        "runtime_image": {
+          "build_key": "34084014ed312539b305ab2851f33dbd3991dc702cacaf28f05feef4df29903b",
+          "image_digest": "sha256:6025ea1373b9724d967d0f535c81ea70118410ce320829cc8b4195c93f0cd601"
+        },
+        "model_digests": [
+          "3cec875511c18e494f6fdcebb40f9c8bdc76127acb1d913b85f265675e2624b0",
+          "9947f629432e5e0e6b4cf4d02b24c26d9082d33a5c92840ef5fceedcbd18efb1"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "fd8310b26339338aa88499904fddf1ea9091a94039dde8f1bc5586647d314197"
+      ],
+      "tested_at": "2026-11-28T13:37:49.903031Z",
+      "platform": {
+        "controller_source_sha": "f47381f46640216ac64f327f72e491b2eab53792",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "358b975594653db6f211db74b12a71d6ecaa5c1b3630f9f53254650d24a55289",
+      "role": "entrypoint",
+      "steady_bytes": 120717099008
+    },
+    {
+      "content_sha256": "358b975594653db6f211db74b12a71d6ecaa5c1b3630f9f53254650d24a55289",
+      "role": "worker",
+      "steady_bytes": 117518020608
+    }
+  ]
+}

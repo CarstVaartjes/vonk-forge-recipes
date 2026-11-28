@@ -241,7 +241,7 @@ def bounded_kv_warnings(
     475,392 pool tokens, 16 GiB MemAvailable) was the host memory guard's
     per-sample 16 GiB bar, which the swap-aware guard (vonk-forge #1936)
     removed; GLM 5.3 Flash NVFP4 DFlash2 dual passed pool-less at the
-    creator's 0.86 on hardware (7cb340f9a04b, 2026-10-08).
+    creator's 0.86 on hardware (4effb8b9, 2026-11-27).
     Proven single-Spark documents run up to 0.86 (SGLang 0.85), whose share
     plus overhead is the largest admitted peak, 120,370,379,081 bytes. The
     budget, plus the source-backed resident expansion of geometry pinned to
@@ -252,10 +252,12 @@ def bounded_kv_warnings(
     OOM-killed on 2026-10-21.
 
     A pool-less vLLM budget must also hold the selected weights per rank plus
-    the runtime overhead, or vLLM finds no memory for KV cache blocks: Laguna
+    the runtime overhead, or vLLM finds no memory for KV cache blocks. Only the
+    weights the launch loads count: no Engram file, no table read from disk,
+    and no checkpoint MTP layer unless the speculative method loads it. Laguna
     S 2.1 r0b0tlab 7b2c74ef at 0.6 left 4.25 GB beside 74.15 GB of target and
     draft weights (2026-10-19, 2026-10-27). The proven set leaves at least
-    17.89 GB (d3-lite at 0.15). Where the launch pins cache geometry, the
+    8.63 GB (MiniMax M3 w4a16 eagle3 dual at 0.929). Where the launch pins cache geometry, the
     budget also holds one full-context request, which vLLM requires before it
     starts: Laguna S 2.1 Mia b72a8ee1 at 0.85 had 1.12 GB beside 101.94 GB of
     weights for a 13.0 GB BF16 262,144-token request (vLLM reported -23.95 GiB

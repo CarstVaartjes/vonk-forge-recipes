@@ -35,6 +35,9 @@ Recipe memory policy lives in the authoring guide's memory section.
   never changes a digest, evidence or a proven status. A Model's licence id is an
   SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/check-display-licences`,
   added lines); it informs, never gates. Add or remove a display together with its document.
+- A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`),
+  so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
+  with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
 - Use contract models and enums for structures, states, reasons and codes we
   control. External wire extensions are distinct from locally owned structures.
   Platform wire consumers use the Pydantic → JSON Schema → typify Rust chain
@@ -286,7 +289,10 @@ platform support in forge first. Recipes ship continuously, so the stable leg on
 reports such a word (`--report-words`, a warning), and its bundle validator runs with
 `continue-on-error`: a stable Controller withholds a recipe whose executed word it lacks
 until it upgrades. Shown words are never gated. A new capability is one recipes PR (the
-procedure is in the authoring guide's contract version policy); nothing waits.
+procedure is in the authoring guide's contract version policy); nothing waits. A new API
+mode (such as `embedding`) is an executed word: forge ships it first, then recipes use it.
+`tools/check-recipe-api` requires an API document for every generation, decision or embedding recipe,
+and every non-chat mode needs a smoke case on its endpoint (`MODE_ENDPOINTS`).
 A contracts **major** bump is deployed consumer-first: the same tool refuses, on every
 channel, a `CONTRACT_MAJOR` newer than the channel's `contract_major`. Pin the recipes commit in
 vonk-forge and release it (the Controller waits visibly for the new major), then merge
@@ -410,12 +416,12 @@ verified. Change user-facing words only there; the site, Controller UI and vonkc
 release's copy. A new `CapabilityName` or `QualificationStatus` without an entry fails the catalog build (`require_complete_vocabulary`).
 `tools/build-catalog-index --release-dir DIR` builds catalog/qualification
 indexes, recipe archives, coverage, the future vector and `SHA256SUMS`. The future vector
-(`future-canary-index.json`, built by `tools/build-future-vector` from the index and its schema,
+(`future-canary-index.json`, built by `tools/build-future-vector` from the index, its schema and the contract examples directory (`--examples`),
 signed with the release) is the reader test every consumer runs on its own release: an index with
 an unknown word at every closed-word site outside an execution document, an unknown field on every closed object, and one
-recipe entry whose serving kind is unknown (a reader withholds it and the rest applies). The
+recipe entry whose serving kind is unknown (a reader withholds it and the rest applies) and one whose API `mode` is unknown (a reader keeps the entry and holds the block as a no-facts `UnrecognisedApiBlock` marker; a producer still refuses the mode). The
 sites come from walking the schema over the real index, so a new site is covered with no hand
-list; it keeps only the entries that cover every schema shape (plus the Models they pin) to
+list; each contract example pair (`recipe-<name>.json` with `recipe-api-<name>.json`) joins as its own entry, so a word no library recipe uses yet still has a site; it keeps only the entries that cover every schema shape (plus the Models they pin) to
 stay within the index size limit, and it is never a catalog. The signed release contains
 one deterministic `recipe-library.tar`, built by `tools/build-release-bundle`:
 flat sorted regular members, ustar names at most 100 bytes, normalized ownership,

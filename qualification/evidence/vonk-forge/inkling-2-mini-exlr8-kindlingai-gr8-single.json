@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-exlr8-kindlingai-gr8-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "ecc29e24f016892425f0203d2c195a80ec13c5418024aa866914e815f9604089",
+        "source_bundle_sha256": "d74f1db82c2c8479d1936ec14368dd149d48aad8af8a888488422d803865c4c5",
+        "runtime_image": {
+          "build_key": "d7cb0147ff2a42b2ff42265e6725b684255f63d674a238d28571cd796ca8f63b",
+          "image_digest": "sha256:9b714255d20cdceef7a64661ef8acf29d9e7f0513bbc0fce6c434cb775ea7b78"
+        },
+        "model_digests": [
+          "7a1d9674e0bcec11c3f2409bcec70f4efdd841567dae80864e7209ee1bda8947"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.serving_assertion",
+      "cause_summary": "Serving checks failed; needs fix",
+      "evidence_refs": [
+        "dcdf1a7b1808f3ec0dbb30c5b0b07232928ef6b10cd9c27afd68b7af6078b9bf"
+      ],
+      "tested_at": "2026-11-28T15:34:34.587947Z",
+      "platform": {
+        "controller_source_sha": "0734081ef09eee09c7830ef4bc2e5837b7f6f81d",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

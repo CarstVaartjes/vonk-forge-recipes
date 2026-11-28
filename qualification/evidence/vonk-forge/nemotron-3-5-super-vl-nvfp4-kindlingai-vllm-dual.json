@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-super-vl-nvfp4-kindlingai-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "20239df774669bf64ee9bf57579d9b24f549dba60197c50e44b8d7847f7771ba",
+        "source_bundle_sha256": "21089a582f4f3ce0ae3bdf4d9f1a3dc3d48c8147b52a65352dc80c629498b3b9",
+        "runtime_image": {
+          "build_key": "580538c6c1fb694f772a61bcada8450b2ebc6629298291dcb09df8f90f4b81be",
+          "image_digest": "sha256:ee2ee6177873f8f0e2717857f02a589533ec8e92f99edb108f9ec82d905270a2"
+        },
+        "model_digests": [
+          "be5b781c72d356e8be827c3abb378f8d68849efc17aea847803325a8cf0da1e6",
+          "caa7c7180f61b1450abb6f5eae3aeb374b76514c955091b40c0a98d346fcf1c5"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "c11266051b414645af3b9feb6b41789be8b1d3fbf308ea0e6a76599860f1c958"
+      ],
+      "tested_at": "2026-11-28T16:01:03.736425Z",
+      "platform": {
+        "controller_source_sha": "0734081ef09eee09c7830ef4bc2e5837b7f6f81d",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "20239df774669bf64ee9bf57579d9b24f549dba60197c50e44b8d7847f7771ba",
+      "role": "entrypoint",
+      "steady_bytes": 117960388608,
+      "budget_bytes": 97997423616
+    },
+    {
+      "content_sha256": "20239df774669bf64ee9bf57579d9b24f549dba60197c50e44b8d7847f7771ba",
+      "role": "worker",
+      "steady_bytes": 107632709632,
+      "budget_bytes": 97997423616
+    }
+  ]
+}

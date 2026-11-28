@@ -22,10 +22,7 @@ from recipe_tooling.qualification.memory_need.constants import (
     OVERHEAD_BYTES,
     TOTAL_BYTES,
 )
-from recipe_tooling.qualification.memory_need.geometry import (
-    MemoryInputs,
-    resident_weight_bytes,
-)
+from recipe_tooling.qualification.memory_need.geometry import MemoryInputs
 from recipe_tooling.qualification.memory_need.records import (
     MemoryNeed,
     PerRankMemoryNeed,
@@ -84,7 +81,9 @@ def calculate_need(
         selected = {item.file_id for item in selection.files}
         weights.append(
             sum(
-                resident_weight_bytes(item.size_bytes, item.sha256, recipe, inputs)
+                mn_args.resident_weight_bytes(
+                    item.size_bytes, item.sha256, recipe, inputs
+                )
                 for item in model.files
                 if item.id in selected and "weights" in item.roles
             )
