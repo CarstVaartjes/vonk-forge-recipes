@@ -9,11 +9,10 @@ import urllib.error
 from typing import Any
 
 import pytest
+from test_sweep_vonkctl_smoke import _ALWAYS_ON, _SWITCH, _facts
 
 from spark_sweep import smoke
 from vonk_forge_contracts.api import ApiTokenValue
-
-from test_sweep_vonkctl_smoke import _ALWAYS_ON, _SWITCH, _facts
 
 REFUSAL = (
     "The temperature, min_p, seed, min_tokens, logit_bias, bad_words, and "
