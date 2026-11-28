@@ -3,7 +3,7 @@
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "65b5dae0bd6792908932cf6eaa6f898a838d0b19",
+    "commit": "2df0f0b2bcd03623876b999f3276c18428c95848",
     "repo": "eugr/spark-vllm-docker"
   }
 }
