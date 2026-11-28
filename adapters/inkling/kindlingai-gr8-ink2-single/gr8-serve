@@ -7,6 +7,7 @@
 #   arguments    --host -> HOST, --port -> PORT, --max-model-len -> CAP, --sess -> SESSIONS
 #   model        /models/target is the exlr8 release used in place (MODEL_DIR, a local path: nothing is fetched); the
 #                bundled DFlash drafter in it is found by the engine.
+#   front end    serve.sh runs FRONT; gr8-front (ours) drops its --max-model-len so the front end reads the shim's limit.
 #   writable     serve.sh empties its working directory before every start (WORK_DIR, the kit's /tmp/ink2-gr8); it is
 #                /outputs/cache/gr8/ink2, the platform's writable state.
 set -euo pipefail
@@ -28,6 +29,6 @@ while [ $# -gt 0 ]; do
 done
 
 mkdir -p "$state" /outputs/tmp
-export MODEL_DIR=/models/target WORK_DIR=$state/ink2 TMPDIR=/outputs/tmp
+export MODEL_DIR=/models/target WORK_DIR=$state/ink2 TMPDIR=/outputs/tmp FRONT=/opt/vonk/bin/gr8-front
 
 exec /bin/bash /recipe/serve.sh

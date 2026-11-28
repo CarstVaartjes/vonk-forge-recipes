@@ -18,8 +18,12 @@
     "whole": true
   },
   "ours": [
-    "gr8-serve"
+    "gr8-serve",
+    "gr8-front"
   ],
+  "reason": {
+    "gr8-front": "the kit gives the front end --max-model-len $CAP, above the shim's CAP - 2*MTP; a request without max_tokens was refused with 500 prompt too long"
+  },
   "renamed": {
     "serve.sh": "inkling-2-mini/dgx-spark/1x/exlr8-gr8/serve.sh"
   },
