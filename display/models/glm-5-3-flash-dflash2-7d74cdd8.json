@@ -13,8 +13,8 @@
     "attribution": [
       "IncoAI"
     ],
-    "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/incoai/GLM-5.3-Flash-DFlash2/blob/main/README.md"
+    "spdx": "CC-BY-NC-ND-4.0",
+    "url": "https://huggingface.co/incoai/GLM-5.3-Flash-DFlash2/blob/7d74cdd881ed7e32c31175984a67823127b66cfe/README.md"
   },
   "modalities": [
     "text"
