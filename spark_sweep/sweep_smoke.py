@@ -260,14 +260,14 @@ class SweepSmoke:
         alias: str,
         application: Any,
     ) -> ChatFacts | None:
-        """The recipe-api facts of the launch that ran, when its smoke is the declared check.
+        """The recipe-api facts of the launch that ran.
 
-        Reviewed smoke cases carry their own requests; only the fallback needs the facts.
-        None when the recipe publishes none or the launch cannot be read: the declared check
-        then runs as written.
+        They shape the stream probe and the declared or fallback chat check, whether or not
+        the recipe has reviewed cases. None when the recipe publishes none or the launch
+        cannot be read: the request then runs as written.
         """
         api = self.defs.recipe_api(recipe.slug)
-        if self.defs.has_service_cases(recipe.key) or api is None:
+        if api is None:
             return None
         definition = self._ran_recipe(recipe)
         if definition is None:

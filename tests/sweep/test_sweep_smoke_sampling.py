@@ -9,8 +9,10 @@ import urllib.error
 from typing import Any
 
 import pytest
+from test_sweep_vonkctl_smoke import _ALWAYS_ON, _SWITCH, _facts
 
 from spark_sweep import smoke
+from vonk_forge_contracts.api import ApiTokenValue
 
 REFUSAL = (
     "The temperature, min_p, seed, min_tokens, logit_bias, bad_words, and "
@@ -97,3 +99,74 @@ def test_the_stream_probe_sends_no_sampling_parameters(monkeypatch) -> None:
     monkeypatch.setattr(smoke, "_open", fake)
     smoke.stream_probe("http://x/v1", "m", smoke.HttpConfig())
     assert not set(sent[0]) & smoke.SAMPLING_PARAMS
+
+
+def _probe_failure(monkeypatch, stream: bytes) -> smoke.Failure:
+    monkeypatch.setattr(smoke, "_open", lambda *_: _Reply(stream))
+    with pytest.raises(smoke.AssertionFailed) as caught:
+        smoke.stream_probe("http://x/v1", "m", smoke.HttpConfig())
+    return smoke._assertion_failure(caught.value, "stream")
+
+
+def test_an_sse_error_event_is_an_engine_error(monkeypatch) -> None:
+    failure = _probe_failure(
+        monkeypatch, b'data: {"error": {"message": "engine died"}}\n\n'
+    )
+    assert failure.evidence["assertion"] == "engine-error"
+    assert "engine died" in failure.evidence["value"]
+
+
+def test_a_stream_cut_by_length_with_no_visible_content_is_its_own_cause(
+    monkeypatch,
+) -> None:
+    failure = _probe_failure(
+        monkeypatch,
+        b'data: {"choices": [{"delta": {}, "finish_reason": "length"}]}\n\n'
+        b'data: {"choices": [], "usage": {"completion_tokens": 64, '
+        b'"completion_tokens_details": {"reasoning_tokens": 0}}}\n\n'
+        b"data: [DONE]\n",
+    )
+    assert failure.evidence["assertion"] == "token-budget"
+    assert "length" in failure.evidence["value"]
+    assert "reasoning_tokens" in failure.evidence["value"]
+
+
+def test_an_empty_stream_stays_a_plain_no_tokens_failure(monkeypatch) -> None:
+    failure = _probe_failure(monkeypatch, b"data: [DONE]\n")
+    assert failure.evidence["assertion"] == "no-tokens"
+
+
+def _sent_probe_body(monkeypatch, facts) -> dict[str, Any]:
+    sent: list[dict[str, Any]] = []
+
+    def fake(request, timeout, context):
+        sent.append(json.loads(request.data))
+        return _Reply(b'data: {"choices": [{"delta": {"content": "a"}}]}\n\n')
+
+    monkeypatch.setattr(smoke, "_open", fake)
+    smoke.stream_probe("http://x/v1", "m", smoke.HttpConfig(), facts)
+    return sent[0]
+
+
+def test_the_stream_probe_turns_declared_thinking_off(monkeypatch) -> None:
+    body = _sent_probe_body(monkeypatch, _facts(reasoning=_SWITCH))
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
+
+
+def test_the_stream_probe_gives_always_on_reasoning_its_own_allowance(
+    monkeypatch,
+) -> None:
+    facts = _facts(
+        reasoning=_ALWAYS_ON,
+        default_output=ApiTokenValue(value=4096),
+        max_output=ApiTokenValue(value=8192),
+    )
+    assert _sent_probe_body(monkeypatch, facts)["max_tokens"] == 4096
+
+
+def test_the_probe_stops_reading_after_its_token_allowance(monkeypatch) -> None:
+    piece = b'data: {"choices": [{"delta": {"content": "a"}}]}\n\n'
+    reply = _Reply(piece * (smoke.PERF_TOKENS + 50))
+    monkeypatch.setattr(smoke, "_open", lambda *_: reply)
+    perf = smoke.stream_probe("http://x/v1", "m", smoke.HttpConfig())
+    assert perf["tokens"] == smoke.PERF_TOKENS

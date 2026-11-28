@@ -525,8 +525,16 @@ def _stream_lines(
             raise AssertionFailed("stream event exceeds its bound")
 
 
-def stream_probe(base: str, alias: str, config: HttpConfig) -> dict[str, Any]:
-    """One short streamed completion: time to first token and tokens per second."""
+def stream_probe(
+    base: str, alias: str, config: HttpConfig, facts: ChatFacts | None = None
+) -> dict[str, Any]:
+    """One short streamed completion: time to first token and tokens per second.
+
+    The request follows the route's declared reasoning facts like every chat case
+    (``bounded_chat_body``): thinking off where a switch exists, the route's own output
+    allowance where it is always on. An empty stream keeps the error event, last
+    finish_reason and usage in its failure value.
+    """
     body = {
         "model": alias,
         "messages": [{"role": "user", "content": PERF_PROMPT}],
@@ -534,6 +542,7 @@ def stream_probe(base: str, alias: str, config: HttpConfig) -> dict[str, Any]:
         "stream": True,
         "stream_options": {"include_usage": True},
     }
+    body = bounded_chat_body(body, facts)
     headers = {
         **config.headers(),
         "Content-Type": "application/json",
@@ -543,6 +552,10 @@ def stream_probe(base: str, alias: str, config: HttpConfig) -> dict[str, Any]:
     first = last = None
     pieces = 0
     usage_tokens: int | None = None
+    usage_seen: dict[str, Any] = {}
+    finish_reason: str | None = None
+    error_event: Any = None
+    event_name = ""
 
     def last_output() -> float:
         return last if last is not None else started
@@ -558,18 +571,32 @@ def stream_probe(base: str, alias: str, config: HttpConfig) -> dict[str, Any]:
             if config.cancelled is not None and config.cancelled.is_set():
                 raise TimeoutError("smoke lane observation budget exhausted")
             line = raw.decode("utf-8", "replace").strip()
+            if not line:
+                event_name = ""
+            elif line.startswith("event:"):
+                event_name = line[6:].strip()
             if not line.startswith("data:"):
                 continue
             payload = line[5:].strip()
             if payload == "[DONE]":
                 break
             chunk = json.loads(payload)
+            if not isinstance(chunk, dict):
+                continue
+            if chunk.get("error") is not None or event_name == "error":
+                error_event = chunk.get("error", chunk)
             usage = chunk.get("usage")
             if isinstance(usage, dict) and isinstance(
                 usage.get("completion_tokens"), int
             ):
                 usage_tokens = usage["completion_tokens"]
+                details = usage.get("completion_tokens_details") or {}
+                usage_seen = {
+                    "completion_tokens": usage_tokens,
+                    "reasoning_tokens": details.get("reasoning_tokens"),
+                }
             for choice in chunk.get("choices") or []:
+                finish_reason = choice.get("finish_reason") or finish_reason
                 delta = choice.get("delta") or {}
                 text = (
                     delta.get("content")
@@ -583,8 +610,25 @@ def stream_probe(base: str, alias: str, config: HttpConfig) -> dict[str, Any]:
                     pieces += 1
                     if config.on_progress is not None:
                         config.on_progress()
+            if pieces >= PERF_TOKENS:
+                break
     if first is None or last is None:
-        raise AssertionFailed("the stream produced no tokens")
+        seen = {
+            "error": error_event,
+            "finish_reason": finish_reason,
+            "usage": usage_seen or None,
+        }
+        if error_event is not None:
+            raise AssertionFailed(
+                "the stream ended with an engine error event", seen, "engine-error"
+            )
+        if finish_reason == "length":
+            raise AssertionFailed(
+                "the token budget ended before any visible content",
+                seen,
+                "token-budget",
+            )
+        raise AssertionFailed("the stream produced no tokens", seen, "no-tokens")
     tokens = usage_tokens or pieces
     span = last - first
     return {
@@ -732,7 +776,7 @@ def smoke_service(
         result.failure = case_render_failure(error, config)
     try:
         if result.failure is None and has_chat(recipe, cases):
-            result.perf = stream_probe(base, alias, config)
+            result.perf = stream_probe(base, alias, config, facts)
     except AssertionFailed as error:
         result.failure = _assertion_failure(error, "stream", config)
     except TRANSPORT_ERRORS as error:
