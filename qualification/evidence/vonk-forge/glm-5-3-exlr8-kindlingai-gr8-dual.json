@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-exlr8-kindlingai-gr8-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "7453dd80bd1b06779775331f2b96a54dec23f86a22671fb7ea681ac80e103928",
+        "source_bundle_sha256": "103060fdf3891d5bfe0a489074fb20251bf91657457c2a1fbbdf4c82df07213b",
+        "runtime_image": {
+          "build_key": "f192439668e6e32fed16858c0b7a16b8e6952aaf55442bacde6b5a5c8c29f63c",
+          "image_digest": "sha256:f3601bb11c8859b14c1a78eb706b5f9ce6dc48cda769b1420d42627196285159"
+        },
+        "model_digests": [
+          "9373559fbda9680a57e2dec7ae3d398ccae37fecf40db4caf483fa3f55e8a609",
+          "f96cbeca2840f30f5b86fc6dd89aa801d8500efa3454a6fd930245bb4ca740d7"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "b9bc968a9855f75cfaee3fe21fb456f9018d155ab9d7f68bc7ecc814d36347bf"
+      ],
+      "tested_at": "2026-11-28T15:28:49.938867Z",
+      "platform": {
+        "controller_source_sha": "f47381f46640216ac64f327f72e491b2eab53792",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ]
+}
