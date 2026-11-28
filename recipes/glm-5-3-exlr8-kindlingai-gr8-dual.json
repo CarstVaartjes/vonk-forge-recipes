@@ -3784,7 +3784,7 @@
           "value": "mtp"
         }
       ],
-      "help": "Whether requests draft with IncoAI's DFlash2 drafter (Apache-2.0: licence information only, nothing here enforces it) or with the checkpoint's MTP head only.",
+      "help": "Whether requests draft with IncoAI's DFlash2 drafter (CC BY-NC-ND 4.0, non-commercial: licence information only, nothing here enforces it) or with the checkpoint's MTP head only.",
       "label": "Speculative drafter",
       "name": "dflash"
     }
