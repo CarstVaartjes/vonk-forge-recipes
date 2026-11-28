@@ -1,0 +1,401 @@
+{
+ "55940e04245d1f06a06d1c505ec987239b3be8183f77dc1da878bf830eede701": {
+  "manifest": "manifests/exlr8-manifest-bit201.json",
+  "layers_by_width": {
+   "2": [
+    [
+     3,
+     45
+    ]
+   ],
+   "3": [
+    [
+     4,
+     4
+    ],
+    [
+     6,
+     44
+    ]
+   ]
+  }
+ },
+ "e061e4671817223921f42b2e59535a311a39e36253babb3b2665e9316346ed67": {
+  "manifest": "manifests/exlr8-manifest-bit225.json",
+  "layers_by_width": {
+   "2": [
+    [
+     3,
+     7
+    ],
+    [
+     9,
+     63
+    ],
+    [
+     65,
+     65
+    ]
+   ],
+   "3": [
+    [
+     6,
+     8
+    ],
+    [
+     50,
+     50
+    ],
+    [
+     54,
+     78
+    ]
+   ],
+   "4": [
+    [
+     3,
+     77
+    ]
+   ]
+  }
+ },
+ "b7e25b86e3f3cdf0ac780b1ede57d0593bf3a3b02f150e7eaec50901a86a8110": {
+  "manifest": "manifests/exlr8-manifest-bit225.json",
+  "layers_by_width": {
+   "2": [
+    [
+     0,
+     23
+    ]
+   ],
+   "3": [
+    [
+     6,
+     17
+    ]
+   ]
+  }
+ },
+ "21e58a8468d71bcdcfb8291802ac89ff509cb6f21a032e4ec5e211dd657175b9": {
+  "manifest": "manifests/exlr8-manifest-bit250.json",
+  "layers_by_width": {
+   "2": [
+    [
+     0,
+     23
+    ]
+   ],
+   "3": [
+    [
+     0,
+     23
+    ]
+   ],
+   "4": [
+    [
+     6,
+     17
+    ]
+   ]
+  }
+ },
+ "b9b046417b608e16e2fcad9daa8b3c9994949efaefaf70f2237af4f823c749b9": {
+  "manifest": "manifests/exlr8-manifest-bit260.json",
+  "layers_by_width": {
+   "2": [
+    [
+     3,
+     15
+    ],
+    [
+     46,
+     77
+    ]
+   ],
+   "3": [
+    [
+     3,
+     78
+    ]
+   ],
+   "4": [
+    [
+     3,
+     77
+    ]
+   ]
+  }
+ },
+ "aefa22f314132716870a54fb288d0c50354c9c92617798ccc7eeb69e03ff002f": {
+  "manifest": "manifests/exlr8-manifest-bit273.json",
+  "layers_by_width": {
+   "2": [
+    [
+     3,
+     15
+    ],
+    [
+     46,
+     51
+    ],
+    [
+     54,
+     58
+    ],
+    [
+     61,
+     61
+    ],
+    [
+     68,
+     77
+    ]
+   ],
+   "3": [
+    [
+     3,
+     78
+    ]
+   ],
+   "4": [
+    [
+     3,
+     77
+    ]
+   ]
+  }
+ },
+ "f10226496d3e88623208d8602387f760ce69a6b64588c8d4ccd2c31a0258cea4": {
+  "manifest": "manifests/exlr8-manifest-bit300.json",
+  "layers_by_width": {
+   "2": [
+    [
+     0,
+     23
+    ]
+   ],
+   "3": [
+    [
+     0,
+     23
+    ]
+   ],
+   "4": [
+    [
+     0,
+     0
+    ],
+    [
+     6,
+     17
+    ],
+    [
+     20,
+     21
+    ]
+   ]
+  }
+ },
+ "c945f97e29c8f920cd599796bedf5897f3c52987c86aab048c9d446b549a058e": {
+  "manifest": "manifests/exlr8-manifest-bit300.json",
+  "layers_by_width": {
+   "3": [
+    [
+     0,
+     47
+    ]
+   ],
+   "4": [
+    [
+     0,
+     47
+    ]
+   ]
+  }
+ },
+ "7b8f469e27cd04677ae208c2f325d25bb68c3f1f7182659623b714410309a0e4": {
+  "manifest": "manifests/exlr8-manifest-bit325.json",
+  "layers_by_width": {
+   "3": [
+    [
+     3,
+     78
+    ]
+   ],
+   "4": [
+    [
+     3,
+     77
+    ]
+   ]
+  }
+ },
+ "43ecbb3b34fe5843838dfe5ef4d0ffb2b1fa23e04aad479946e39d25facef32f": {
+  "manifest": "manifests/exlr8-manifest-bit325.json",
+  "layers_by_width": {
+   "2": [
+    [
+     0,
+     8
+    ],
+    [
+     10,
+     23
+    ]
+   ],
+   "3": [
+    [
+     0,
+     23
+    ]
+   ],
+   "4": [
+    [
+     0,
+     1
+    ],
+    [
+     5,
+     23
+    ]
+   ]
+  }
+ },
+ "e57ec38554abd32c1126e2a3fbf4d377fbce3890624b683cd65d852cf8f233b4": {
+  "manifest": "manifests/exlr8-manifest-bit349.json",
+  "layers_by_width": {
+   "3": [
+    [
+     13,
+     45
+    ]
+   ],
+   "4": [
+    [
+     3,
+     44
+    ]
+   ]
+  }
+ },
+ "da880ef3d86f2d990af35a7792e59c0cf734e914db054f372f81ffbcce1fdcbe": {
+  "manifest": "manifests/exlr8-manifest-bit387.json",
+  "layers_by_width": {
+   "3": [
+    [
+     3,
+     12
+    ],
+    [
+     78,
+     78
+    ]
+   ],
+   "4": [
+    [
+     3,
+     77
+    ]
+   ]
+  }
+ },
+ "e010f37f364342b6070cb247e74bc5882c73d0f71ef7ab341f91053c91c396da": {
+  "manifest": "manifests/exlr8-manifest-bit390.json",
+  "layers_by_width": {
+   "3": [
+    [
+     3,
+     8
+    ],
+    [
+     65,
+     78
+    ]
+   ],
+   "4": [
+    [
+     3,
+     77
+    ]
+   ]
+  }
+ },
+ "318be4a65092208b652bbea58814c048f3995c610dc16ac7fd22fcc90dc4b01a": {
+  "manifest": "manifests/exlr8-manifest-bit400.json",
+  "layers_by_width": {
+   "4": [
+    [
+     0,
+     47
+    ]
+   ]
+  }
+ },
+ "7e116e1a0615488e94235d13719ffdd2f6673b7b44bc88d83e422944856c689b": {
+  "manifest": "manifests/exlr8-manifest-k2.json",
+  "layers_by_width": {
+   "2": [
+    [
+     3,
+     45
+    ]
+   ]
+  }
+ },
+ "80c4e7475000ed7b7d76a09a4ccea54a34c4dbd28f8c4d779d7cffa503930c6c": {
+  "manifest": "manifests/exlr8-manifest-k2.json",
+  "layers_by_width": {
+   "2": [
+    [
+     0,
+     23
+    ]
+   ]
+  }
+ },
+ "6ca9300b63c4635d4f3d8cd8371123489465fd94ae2fb2318e4af864bba977a0": {
+  "manifest": "manifests/exlr8-manifest-k3.json",
+  "layers_by_width": {
+   "3": [
+    [
+     0,
+     23
+    ]
+   ]
+  }
+ },
+ "04da6f7a967749d75168aa49f5e9b12b7afa7373d47b003e3bcb062ddb9a5686": {
+  "manifest": "manifests/exlr8-manifest-k4.json",
+  "layers_by_width": {
+   "4": [
+    [
+     3,
+     45
+    ]
+   ]
+  }
+ },
+ "bf2ceeee97886f2ff64856f6b9124e87ca46ed00fec4f76cd1fbdc91dcecbee7": {
+  "manifest": "manifests/exlr8-manifest-k4.json",
+  "layers_by_width": {
+   "4": [
+    [
+     0,
+     23
+    ]
+   ]
+  }
+ },
+ "d6e8bf9ce738a17275be2f16acceea3422f368afd5422a7c68adcaccf45568cc": {
+  "manifest": "manifests/exlr8-manifest-native.json",
+  "layers_by_width": null
+ },
+ "e3c60db7e464f3688eedc4d51a9a56c2641142f814444a90118ace49450ca0e7": {
+  "manifest": "manifests/exlr8-manifest-k4-setid.json",
+  "layers_by_width": null
+ },
+ "6bee4eda640c516e35af22999cef50b75f9f7f426da1c5b9b593629391363c7b": {
+  "manifest": "manifests/exlr8-manifest-k4.json",
+  "layers_by_width": null
+ }
+}
