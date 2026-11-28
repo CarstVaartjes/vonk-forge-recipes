@@ -116,15 +116,17 @@ def test_an_sse_error_event_is_an_engine_error(monkeypatch) -> None:
     assert "engine died" in failure.evidence["value"]
 
 
-def test_reasoning_that_used_the_budget_is_its_own_cause(monkeypatch) -> None:
+def test_a_stream_cut_by_length_with_no_visible_content_is_its_own_cause(
+    monkeypatch,
+) -> None:
     failure = _probe_failure(
         monkeypatch,
         b'data: {"choices": [{"delta": {}, "finish_reason": "length"}]}\n\n'
         b'data: {"choices": [], "usage": {"completion_tokens": 64, '
-        b'"completion_tokens_details": {"reasoning_tokens": 64}}}\n\n'
+        b'"completion_tokens_details": {"reasoning_tokens": 0}}}\n\n'
         b"data: [DONE]\n",
     )
-    assert failure.evidence["assertion"] == "reasoning-budget"
+    assert failure.evidence["assertion"] == "token-budget"
     assert "length" in failure.evidence["value"]
     assert "reasoning_tokens" in failure.evidence["value"]
 
@@ -160,3 +162,11 @@ def test_the_stream_probe_gives_always_on_reasoning_its_own_allowance(
         max_output=ApiTokenValue(value=8192),
     )
     assert _sent_probe_body(monkeypatch, facts)["max_tokens"] == 4096
+
+
+def test_the_probe_stops_reading_after_its_token_allowance(monkeypatch) -> None:
+    piece = b'data: {"choices": [{"delta": {"content": "a"}}]}\n\n'
+    reply = _Reply(piece * (smoke.PERF_TOKENS + 50))
+    monkeypatch.setattr(smoke, "_open", lambda *_: reply)
+    perf = smoke.stream_probe("http://x/v1", "m", smoke.HttpConfig())
+    assert perf["tokens"] == smoke.PERF_TOKENS

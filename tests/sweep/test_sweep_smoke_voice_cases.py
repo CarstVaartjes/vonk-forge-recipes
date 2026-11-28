@@ -10,13 +10,14 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from repo_root import ROOT
 from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
 
-from recipe_tooling.qualification.documents import recipe_api
+from recipe_tooling.qualification.documents import recipe, recipe_api
 from spark_sweep import sweep_smoke
 from spark_sweep.definitions import CaseRenderError, Definitions
 from spark_sweep.smoke import SmokeResult
@@ -124,3 +125,30 @@ def test_a_case_render_error_from_the_smoke_is_one_typed_failure(
     assert "smoke.crash" not in codes
     assert "smoke-tool" not in sweep.state.data["infra"]
     assert len(calls) == 1
+
+
+def test_a_chat_recipe_with_reviewed_cases_still_gets_its_facts(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    slug = "agents-a1-nvfp4-r0b0tlab-vllm-single"
+    fake = FakeRecipe(slug)
+    sweep, _, clock = make_sweep(tmp_path, [fake], [FakeModel("m1")], gateway=gateway)
+    sweep.defs = _tts_definitions(fake, with_api=False)
+    sweep.defs._recipe_apis[slug] = recipe_api(slug, ROOT)
+    assert sweep.defs.has_service_cases(fake.key)
+    monkeypatch.setattr(sweep, "_ran_recipe", lambda _recipe: recipe(slug, ROOT))
+    monkeypatch.setattr(
+        sweep_smoke.memory,
+        "intended_assignment",
+        lambda *_: SimpleNamespace(option_choices={}),
+    )
+    smoked: list[Any] = []
+
+    def stub(*args: Any) -> SmokeResult:
+        smoked.append(args[5])
+        return SmokeResult(ok=True, kind="service")
+
+    monkeypatch.setattr(sweep_smoke, "smoke_service", stub)
+    _drive(sweep, clock, lambda: smoked)
+
+    assert smoked[0] is not None

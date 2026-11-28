@@ -610,6 +610,8 @@ def stream_probe(
                     pieces += 1
                     if config.on_progress is not None:
                         config.on_progress()
+            if pieces >= PERF_TOKENS:
+                break
     if first is None or last is None:
         seen = {
             "error": error_event,
@@ -620,11 +622,11 @@ def stream_probe(
             raise AssertionFailed(
                 "the stream ended with an engine error event", seen, "engine-error"
             )
-        if finish_reason == "length" and usage_seen.get("reasoning_tokens"):
+        if finish_reason == "length":
             raise AssertionFailed(
-                "reasoning used the whole token budget before any visible content",
+                "the token budget ended before any visible content",
                 seen,
-                "reasoning-budget",
+                "token-budget",
             )
         raise AssertionFailed("the stream produced no tokens", seen, "no-tokens")
     tokens = usage_tokens or pieces
