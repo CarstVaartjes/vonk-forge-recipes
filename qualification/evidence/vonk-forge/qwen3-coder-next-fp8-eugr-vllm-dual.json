@@ -33,11 +33,11 @@
     },
     {
       "identity": {
-        "content_sha256": "f7b449b378381d0318be920a3b24f523d62e23e448acc9e6067b760feb68af83",
-        "source_bundle_sha256": "2a26332973e338a48506df6ea6756372ad972985f1d7d2cbe4a29928e975c939",
+        "content_sha256": "6f76d7df4acbb3f220f4559d3ab85a317574440131d7e10a29864e8d89df02f9",
+        "source_bundle_sha256": "4dfad152e415f31c857d315fd3dd0119e20f2ad7749cb3e5834aa296833bd9fc",
         "runtime_image": {
-          "build_key": "6238a4091f8e23614a811b2eb61b535e4b68402e282fccd5056888b8f41cf9be",
-          "image_digest": "sha256:b3110a72d238eed10bf77c36da5fb7236e60e8bedb0c1e94b3cd3a3454f3ed25"
+          "build_key": "07ad9aab4f6224f1c1bee51de8798851304f89c71fdf8dc3a666a949c723fc25",
+          "image_digest": "sha256:25d4725b73a22b068eb1be968d3b639a49f0a544d21ed5c44f3370dee4b19994"
         },
         "model_digests": [
           "8fee8050704224d8a51cf6246803cb2393da15031fa90fcb825b5311238229f4"
@@ -49,11 +49,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "587f5f73723a755c231f1ca8bab345d045f62b4b9c7cc5550e6f97d7cb7d735c"
+        "b9765340d30db0d115652d51017b869b268653dde26da294cfbf8d1927de79b7"
       ],
-      "tested_at": "2026-11-28T08:20:35.955944Z",
+      "tested_at": "2026-11-28T23:00:44.727606Z",
       "platform": {
-        "controller_source_sha": "011de534f0eff53592cecbf2722c52904d9efd32",
+        "controller_source_sha": "67ff06e73273efdc1bdacda122ee7150368263eb",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
@@ -62,6 +62,18 @@
     }
   ],
   "measured_memory": [
+    {
+      "content_sha256": "6f76d7df4acbb3f220f4559d3ab85a317574440131d7e10a29864e8d89df02f9",
+      "role": "entrypoint",
+      "steady_bytes": 117591244800,
+      "budget_bytes": 104530585191
+    },
+    {
+      "content_sha256": "6f76d7df4acbb3f220f4559d3ab85a317574440131d7e10a29864e8d89df02f9",
+      "role": "worker",
+      "steady_bytes": 116213280768,
+      "budget_bytes": 104530585191
+    },
     {
       "content_sha256": "d6ff3ead7443e78690d1ed97a9f225e33aba5e6ee7c63cc0477e2117e1b17c80",
       "role": "entrypoint",
@@ -72,18 +84,6 @@
       "content_sha256": "d6ff3ead7443e78690d1ed97a9f225e33aba5e6ee7c63cc0477e2117e1b17c80",
       "role": "worker",
       "steady_bytes": 115909189632,
-      "budget_bytes": 104530585191
-    },
-    {
-      "content_sha256": "f7b449b378381d0318be920a3b24f523d62e23e448acc9e6067b760feb68af83",
-      "role": "entrypoint",
-      "steady_bytes": 117510758400,
-      "budget_bytes": 104530585191
-    },
-    {
-      "content_sha256": "f7b449b378381d0318be920a3b24f523d62e23e448acc9e6067b760feb68af83",
-      "role": "worker",
-      "steady_bytes": 116446330880,
       "budget_bytes": 104530585191
     }
   ]
