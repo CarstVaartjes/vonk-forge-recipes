@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "494c44b2315f607a3fabe1fb38cd1b1ddd7074bddfea81a7227451ad207f3c59",
+        "digest": "0ec67468d4e24a51925dd54ebf99e32027aee2eca9881537174b76b199e23dea",
         "repository": "ghcr.io/kindlingai/gr8"
       },
       "context": {
@@ -3771,33 +3771,6 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default: four requests at once sharing a 131,072-token KV pool, each up to 131,072 tokens.",
-          "label": "Four requests, 128K",
-          "value": "multi"
-        },
-        {
-          "args": [
-            {
-              "name": "sess",
-              "value": 2
-            }
-          ],
-          "env": {
-            "CAP": "135168"
-          },
-          "help": "The creator's single-request 128K long-context stress setting: a 135,168-token KV pool (CAP=135168) and two sessions (SESS=2), requests still up to 131,072 tokens.",
-          "label": "One long request",
-          "value": "long"
-        }
-      ],
-      "help": "The creator's split: multi-lane by default (four requests sharing the 131,072-token KV pool), or single-request 128K long-context stress with CAP=135168 and SESS=2.",
-      "label": "Context shape",
-      "name": "context"
-    },
-    {
-      "choices": [
-        {
-          "default": true,
           "help": "DFlash2 drafting with MTP=1 (the creator's default). The drafter is converted for this rank in native INT4 on the first start, as gr8's launcher does at TP=2.",
           "label": "DFlash2",
           "value": "dflash2"
@@ -3811,7 +3784,7 @@
           "value": "mtp"
         }
       ],
-      "help": "Whether requests draft with IncoAI's DFlash2 drafter (CC BY-NC-ND 4.0, non-commercial: licence information only, nothing here enforces it) or with the checkpoint's MTP head only.",
+      "help": "Whether requests draft with IncoAI's DFlash2 drafter (Apache-2.0: licence information only, nothing here enforces it) or with the checkpoint's MTP head only.",
       "label": "Speculative drafter",
       "name": "dflash"
     }
@@ -3822,11 +3795,11 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/a795aa0491f2751d0515c088fae27633ca178b25/glm-5.3/dgx-spark/2x/exlr8-gr8"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/54e689b1461d5421371a7f85b277f34c4083c57c/glm-5.3/dgx-spark/2x/exlr8-gr8"
   },
   "release": {
-    "released_at": "2026-11-27",
-    "version": "a795aa04"
+    "released_at": "2026-11-28",
+    "version": "54e689b1"
   },
   "runtime": {
     "arguments": [
@@ -3858,7 +3831,7 @@
     "environment": [
       {
         "name": "CAP",
-        "value": "131072"
+        "value": "172032"
       },
       {
         "name": "DFLASH",
@@ -3866,7 +3839,7 @@
       },
       {
         "name": "EXTRA_ENV",
-        "value": "GR8_QUIT_FAST=1 GR8_KV_SHARE_PAGES=1 GR8_REUSE_GRID=64 GR8_SPEC_K0=1 GR8_DFL_VERIFY_CAP=0.35 GR8_MEM_MIN=1"
+        "value": "GR8_QUIT_FAST=1 GR8_KV_SHARE_PAGES=1 GR8_REUSE_GRID=64 GR8_SPEC_K0=1 GR8_MEM_MIN=1"
       },
       {
         "name": "FRONT_BIN",
@@ -3940,7 +3913,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 131072
+      "value": 172032
     },
     "kind": "generation",
     "knobs": {},
@@ -3968,7 +3941,7 @@
             "working_bytes": 60000000000
           },
           "memory": {
-            "peak_bytes": 130600000000,
+            "peak_bytes": 130000000000,
             "reserve_bytes": 8000000000
           }
         }
@@ -3985,7 +3958,7 @@
             "working_bytes": 60000000000
           },
           "memory": {
-            "peak_bytes": 130600000000,
+            "peak_bytes": 130000000000,
             "reserve_bytes": 8000000000
           }
         }
