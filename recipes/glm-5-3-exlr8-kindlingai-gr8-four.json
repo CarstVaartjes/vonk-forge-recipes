@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "fa5c9f66fbfa55d162782578b3262893b782e6365a76562bcab951b54acc6d96",
+        "digest": "0ec67468d4e24a51925dd54ebf99e32027aee2eca9881537174b76b199e23dea",
         "repository": "ghcr.io/kindlingai/gr8"
       },
       "context": {
@@ -3711,11 +3711,11 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/13c24ac483eaf8b2fcb828a62ae2604bcc038b92/glm-5.3/dgx-spark/4x/exlr8-gr8/compose.yaml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/54e689b1461d5421371a7f85b277f34c4083c57c/glm-5.3/dgx-spark/4x/exlr8-gr8/compose.yaml"
   },
   "release": {
     "released_at": "2026-11-28",
-    "version": "13c24ac4"
+    "version": "54e689b1"
   },
   "runtime": {
     "arguments": [
