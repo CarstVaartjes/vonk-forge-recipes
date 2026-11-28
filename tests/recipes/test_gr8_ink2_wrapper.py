@@ -10,6 +10,14 @@ ADAPTER = ROOT / "adapters/inkling/kindlingai-gr8-ink2-single"
 FAKE_SERVE = """#!/bin/bash
 env > "$DUMP"
 """
+FAKE_SERVE_FRONT = """#!/bin/bash
+"$FRONT" --model-dir /m --host h --port 1 --max-model-len "$CAP" --dialect inkling --reasoning-fields both
+"$FRONT" --port 2 --max-model-len="$CAP" --allow-thinking-off
+"""
+FAKE_FRONT = """#!/bin/bash
+printf '%s\\n' "$@" >> "$DUMP"
+printf -- '--call\\n' >> "$DUMP"
+"""
 
 
 @pytest.fixture
@@ -18,8 +26,16 @@ def run(tmp_path):
     script = (ADAPTER / "gr8-serve").read_text()
     (tmp_path / "recipe").mkdir()
     (tmp_path / "recipe/serve.sh").write_text(FAKE_SERVE)
-    for old in ("/recipe", "/outputs", "/models"):
+    for old in ("/recipe", "/outputs", "/models", "/opt/vonk", "/opt/gr8"):
         script = script.replace(old, f"{tmp_path}{old}")
+    for name, text in (
+        ("opt/vonk/bin/gr8-front", (ADAPTER / "gr8-front").read_text()),
+        ("opt/gr8/bin/g6front-rs", FAKE_FRONT),
+    ):
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text.replace("/opt/gr8", f"{tmp_path}/opt/gr8"))
+        target.chmod(0o755)
     wrapper = tmp_path / "gr8-serve"
     wrapper.write_text(script)
     wrapper.chmod(0o755)
@@ -77,3 +93,15 @@ def test_unknown_argument_is_refused(run):
     done, dump = invoke("--tp", "2")
     assert done.returncode == 2
     assert dump == {}
+
+
+def test_the_front_end_gets_no_context_limit_of_its_own(run):
+    root, invoke = run
+    (root / "recipe/serve.sh").write_text(FAKE_SERVE_FRONT)
+    done, _ = invoke("--max-model-len", "147456", "--sess", "8")
+    assert done.returncode == 0, done.stderr
+    calls = (root / "dump").read_text().split("--call\n")
+    assert calls[:2] == [
+        "--model-dir\n/m\n--host\nh\n--port\n1\n--dialect\ninkling\n--reasoning-fields\nboth\n",
+        "--port\n2\n--allow-thinking-off\n",
+    ]
