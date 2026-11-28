@@ -675,8 +675,9 @@ Spark and 8 GB on several. The loading floor, the inside-budget check and the
 SGLang static need keep 8 GB. The estimate's highest admissible utilization is
 0.9050 on one Spark and 0.8728 pool-less on several; a creator value above it is
 kept and tried, not lowered. It also warns when a touched pool-less vLLM budget
-(any Spark count) cannot hold the selected weights per rank plus the 8 GB
-overhead or, where the launch pins cache geometry, one full-context request,
+(any Spark count) cannot hold the loaded weights per rank plus the 8 GB
+overhead (Engram files and tables read from disk are excluded, and so is the
+checkpoint MTP layer on vLLM unless the speculative method loads it) or, where the launch pins cache geometry, one full-context request,
 which vLLM requires before it starts. On one Spark it checks a declared SGLang
 fraction whether or not `max-total-tokens` caps the pools: its share is
 admissible, and the fraction × the idle available bytes holds the selected
@@ -895,7 +896,15 @@ files, listed by content digest in `engram_files` of
 `qualification/memory-inputs.json`, are excluded for every recipe, from the
 per-rank floor and from the single-Spark `calculate_need`. A recipe that
 sets a positive `DSV41_CACHE_GIB` row cache is charged that size per Spark,
-shared by its ranks. Replicated tensors, graph buffers, recurrent state and loading
+shared by its ranks. A launch is charged only the weights it loads: a table it
+reads from disk (`disk_resident_bytes`, set by `QWEN4EXP_PLE_MMAP` or
+`VLLM_PLE_CPU_OFFLOAD`) and, on vLLM, the checkpoint's MTP layers
+(`speculative_layer_bytes`) are subtracted unless the speculative method loads
+them (`mtp`, `deepseek_mtp`, `qwen3_next_mtp`); SGLang keeps counting them. The
+8 GB overhead is the fit of the proven set: the tightest proven default launches
+leave 8.63 GB (MiniMax M3 eagle3 dual) and 8.66 GB (GLM 5.3 Flash NVFP4 dual),
+and the recorded failures need it above -2.25 GB, so any value in
+(-2.25, 8.63] GB fits and a higher one would flag a proven recipe. Replicated tensors, graph buffers, recurrent state and loading
 expansion may require more. Use source-backed `calculate_need` where its
 geometry is available; keep unknown full-workload terms visible.
 

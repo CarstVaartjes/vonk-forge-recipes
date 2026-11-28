@@ -16,7 +16,7 @@ from recipe_tooling.qualification.memory_need.constants import (
 from recipe_tooling.qualification.memory_need.geometry import (
     CacheGeometry,
     MemoryInputs,
-    resident_weight_bytes,
+    reads_table_from_disk,
 )
 from recipe_tooling.qualification.memory_need.records import MissingEstimateInput
 from vonk_forge_contracts import (
@@ -188,6 +188,40 @@ def speculative_tokens(recipe: RecipeDefinition) -> int:
     return int(tokens)
 
 
+def is_checkpoint_mtp_method(method: str) -> bool:
+    """vLLM folds every MTPModelTypes name (*_mtp) into "mtp"; that proposer
+    loads the checkpoint's own MTP/nextn layers."""
+    return method == "mtp" or method.endswith("_mtp")
+
+
+def loads_speculative_layers(recipe: RecipeDefinition) -> bool:
+    """Whether the launch holds the checkpoint's MTP/nextn layers.
+
+    vLLM's target model skips them (get_spec_layer_idx_from_weight_name, e.g.
+    vllm/models/glm5next/nvidia/model.py:766-768 at 385dce36b); only an MTP
+    proposer loads them. Other engines are not verified, so they count them.
+    """
+    if recipe.runtime.engine != "vllm":
+        return True
+    config = speculative_config(recipe)
+    return config is not None and is_checkpoint_mtp_method(str(config.get("method")))
+
+
+def resident_weight_bytes(
+    size_bytes: int, sha256: str, recipe: RecipeDefinition, inputs: MemoryInputs
+) -> int:
+    """Bytes of a weights file the launch holds in memory: none for an Engram
+    file; less a table it reads from disk and MTP layers it does not load."""
+    if sha256 in inputs.engram_files:
+        return 0
+    held = size_bytes
+    if reads_table_from_disk(recipe):
+        held -= inputs.disk_resident_bytes.get(sha256, 0)
+    if not loads_speculative_layers(recipe):
+        held -= inputs.speculative_layer_bytes.get(sha256, 0)
+    return held
+
+
 def applicable_geometry(
     recipe: RecipeDefinition,
     slug: str,
@@ -206,9 +240,10 @@ def rank_weight_bytes(
     models: Mapping[str, ModelDefinition],
     inputs: MemoryInputs,
 ) -> int:
-    """Selected weights per rank, Engram tables excluded, plus an explicit row cache.
+    """Loaded weights per rank (resident_weight_bytes), plus an explicit row cache.
 
-    Engram files are identified by content digest, for every recipe and engine.
+    Engram files are identified by content digest, for every recipe and engine;
+    disk-read tables and unloaded checkpoint MTP layers are not charged.
     A row cache counts only when the recipe sets a positive DSV41_CACHE_GIB
     (GiB per Spark, shared by the ranks on that Spark).
     """
