@@ -1,0 +1,18 @@
+#!/bin/bash
+# Ours, not the creator's: runs gr8's Rust front end without the --max-model-len the kit's serve.sh gives it. The kit gives
+# that limit to the front end as well as the shim, and the front end's value wins over the shim's hello (CAP - 2*MTP), so a
+# request without max_tokens asked for CAP - prompt tokens and the shim refused it ("engine error: prompt too long", HTTP
+# 500). Without the flag the front end reads the shim's hello, as gr8's own launcher runs it (tools/launch/supervisor.py
+# start_shim gives --max-model-len to the shim only; start_front never does; the shim's max_model_len() owns the limit).
+set -euo pipefail
+
+args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --max-model-len) shift 2 ;;
+    --max-model-len=*) shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+
+exec /opt/gr8/bin/g6front-rs "${args[@]}"

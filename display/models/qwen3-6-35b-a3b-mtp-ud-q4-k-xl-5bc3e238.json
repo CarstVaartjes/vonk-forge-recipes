@@ -5,7 +5,8 @@
     "image-understanding",
     "reasoning",
     "text-generation",
-    "tool-use"
+    "tool-use",
+    "video-understanding"
   ],
   "description": "Unsloth Dynamic UD-Q4_K_XL GGUF of Qwen3.6-35B-A3B with the multi-token-prediction (MTP) head, plus the F16 vision projector.",
   "family_title": "Qwen",
@@ -32,7 +33,8 @@
   },
   "modalities": [
     "image",
-    "text"
+    "text",
+    "video"
   ],
   "model_title": "Qwen3.6 35B-A3B",
   "tags": [

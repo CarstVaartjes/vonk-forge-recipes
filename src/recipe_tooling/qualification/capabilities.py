@@ -9,9 +9,11 @@ a failure of the model, so the recipe must not promise what it does not serve.
 
 ``serving_capabilities`` reads the flags the recipe launches the engine with:
 its ``runtime.arguments``, the default choice of each option, the adapter's own
-launch scripts, and, for a creator kit whose entrypoint injects flags from
-inside the image, ``qualification/kit-engine-flags.json`` (each entry cites
-where the kit sets them).
+launch scripts, and ``qualification/kit-engine-flags.json`` for parsers the
+launch enables out of their sight: a creator kit or base image whose entrypoint
+injects the flags, or an engine that turns a parser on by itself for the model
+type (gpt-oss: vLLM's ``openai_gptoss`` default, TensorRT-LLM's Harmony adapter).
+Each entry cites where that happens.
 """
 
 from __future__ import annotations

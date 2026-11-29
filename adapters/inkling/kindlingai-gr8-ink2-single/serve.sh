@@ -13,27 +13,47 @@ PY="${PY:-python3}"
 # gr8 strictly rejects unknown GR8_* environment variables; unset any wrapper vars.
 unset GR8_ROOT GR8_IMAGE GR8_DIR GR8_REPO GR8_REF
 
-MODEL_DIR="${MODEL_DIR:?Set MODEL_DIR to your local kindlingai/inkling-2-mini-exlr8-k2-k3-k4 directory}"
+MODEL_DIR="${MODEL_DIR:?Set MODEL_DIR to your local Inkling-2-Mini exlr8 weights directory}"
 SERVED_MODEL="${SERVED_MODEL:-inkling-2-mini}"
-VARIANT="${VARIANT:-bit325}"
+VARIANT="${VARIANT:-bit225}"
 MTP="${MTP:-7}"
-CAP="${CAP:-147456}"
-SESSIONS="${SESSIONS:-8}"
+CAP="${CAP:-262144}"
+SESSIONS="${SESSIONS:-24}"
+POOL_ROWS="${POOL_ROWS-1048576}"
+KV_STORE="${KV_STORE-mem:,size=16G}"
 CHUNK="${CHUNK:-8}"
-PREFILL="${PREFILL:-4096}"
+PREFILL="${PREFILL:-8192}"
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-8100}"
 REASONING_EFFORT="${REASONING_EFFORT:-none}"
 REUSE_PREFIX="${REUSE_PREFIX:-0}"
 WORK_DIR="${WORK_DIR:-/tmp/ink2-gr8}"
 
+export GR8_INK2_KV_FMT="${GR8_INK2_KV_FMT:-fp8}"
+export GR8_INK2_GLOB_SPAN="${GR8_INK2_GLOB_SPAN:-2048}"
 export GR8_INK2_DF2_Q8="${GR8_INK2_DF2_Q8:-0}"
 export GR8_INK2_PF_MX8_MOE="${GR8_INK2_PF_MX8_MOE:-2}"
-export GR8_INK2_MX8_DENSE="${GR8_INK2_MX8_DENSE:-2}"
-export GR8_INK2_MX8_LM_HEAD="${GR8_INK2_MX8_LM_HEAD:-0}"
+export GR8_INK2_PF_MX8_MIN_M="${GR8_INK2_PF_MX8_MIN_M:-256}"
+export GR8_INK2_MX8_DENSE="${GR8_INK2_MX8_DENSE:-1}"
+export GR8_INK2_MX8_LM_HEAD="${GR8_INK2_MX8_LM_HEAD:-1}"
 export GR8_INK2_CUBLAS_PREFILL="${GR8_INK2_CUBLAS_PREFILL:-1}"
 export GR8_INK2_TC_PREFILL_ATTN="${GR8_INK2_TC_PREFILL_ATTN:-1}"
 export GR8_INK2_GPU_HEAD_PACK="${GR8_INK2_GPU_HEAD_PACK:-1}"
+export GR8_INK2_MAX_GRAPHS="${GR8_INK2_MAX_GRAPHS:-64}"
+
+# Optional scheduler & prefix-reuse knobs supported by gr8 v1.7.0 (exported when configured in .env)
+for var in \
+  GR8_INK2_REUSE_MIN_TOK \
+  GR8_INK2_REUSE_TAIL_GUARD \
+  GR8_S2_ADAPT \
+  GR8_INK2_S2_COST \
+  GR8_S2_ADMIT_HOLD \
+  GR8_S2_TAIL_FIRST
+do
+  if [ -n "${!var:-}" ]; then
+    export "$var"
+  fi
+done
 
 BIN_DIR="$(dirname "$G6M4")"
 export LD_LIBRARY_PATH="${BIN_DIR}/lib:/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
@@ -49,7 +69,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-echo "Starting Inkling-2-Mini (variant=$VARIANT, mtp=$MTP, cap=$CAP, sessions=$SESSIONS, prefill=$PREFILL, port=$PORT)..."
+echo "Starting Inkling-2-Mini (variant=$VARIANT, kv_fmt=$GR8_INK2_KV_FMT, mtp=$MTP, cap=$CAP, sessions=$SESSIONS, pool_rows=${POOL_ROWS:-auto}, kv_store=${KV_STORE:-none}, prefill=$PREFILL, port=$PORT)..."
 
 ENG_ARGS=(
   --rank 0 --ips 127.0.0.1
@@ -63,6 +83,8 @@ ENG_ARGS=(
   --prefill "$PREFILL"
   --mtp "$MTP"
 )
+[ -n "$POOL_ROWS" ] && ENG_ARGS+=(--pool-rows "$POOL_ROWS")
+[ -n "$KV_STORE" ] && ENG_ARGS+=(--kv-store "$KV_STORE")
 [ "$REUSE_PREFIX" = "1" ] && ENG_ARGS+=(--reuse-prefix)
 
 # Zero extra DFlash flag needed: g6m4_ink2 auto-discovers the bundled DFlash drafter in MODEL_DIR.
@@ -80,7 +102,8 @@ done
   --dir "$WORK_DIR" \
   --sock "$SOCK" \
   --sessions "$SESSIONS" \
-  --capacity-slots "$SESSIONS" \
+  --capacity-slots 1 \
+  --cap-rows "$CAP" \
   --max-model-len "$CAP" \
   --max-plp-prompt 2048 \
   --model-name "$SERVED_MODEL" \

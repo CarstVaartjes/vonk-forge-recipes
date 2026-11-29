@@ -246,7 +246,14 @@ video or audio input conflicts with `--language-model-only` or a
 `--limit-mm-per-prompt` of 0 on vLLM; the engine's context argument
 (`CONTEXT_ARGUMENTS`, the one table, also used by the memory estimator) must be
 present and bound to `context_tokens`, or the block declares an explicit
-`max_input_tokens`; limits cannot exceed the context; a `default_output_tokens`
+`max_input_tokens`; an option choice may replace that argument with an integer,
+which is then the choice's window; limits cannot exceed the window the variant
+serves (`served_context`: the bound setting or the choice's integer; on gr8 at most
+the row cap less the engine's guard, `min(window, CAP - guard)` as its shim serves it,
+the guard 14 rows with DFlash2 on and 2 x `MTP` otherwise); a variant served below
+`context_tokens` states both limits as numbers, because the gateway reads a null or
+setting-bound limit as the whole context; a choice that launches a larger window
+states it in its own block, or it under-claims; a `default_output_tokens`
 argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
@@ -981,7 +988,9 @@ pack of another mode is never reused.
 A kit of that shape that runs its own launcher script instead of the image's entrypoint (`adapters/inkling/kindlingai-gr8-ink2-single`,
 `tests/recipes/test_gr8_ink2_wrapper.py`) ships that script byte for byte at the kit's path (`renamed` in
 `vendored-upstream.json`); its wrapper maps the arguments onto the variables the script reads and execs it, with the
-script's working directory under `/outputs/cache/gr8`. A monorepo kit names its subdirectory in `provenance.source_reference`
+script's working directory under `/outputs/cache/gr8`. Where such a script gives gr8's front end its own `--max-model-len`, the wrapper
+supplies the script's `FRONT` (`gr8-front`, ours, `tests/recipes/test_gr8_ink2_wrapper.py`), which drops that flag, so the front end reads the
+shim's hello as gr8's launcher does. A monorepo kit names its subdirectory in `provenance.source_reference`
 and the Dockerfile header, and declares the Model from the file that holds its pin (`repo_pattern` for the repository line).
 
 A kit that is one directory of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-qw38-*`) cites a blob URL of its
@@ -1066,8 +1075,10 @@ because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
 assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
-multimodal recipe. When a kit's entrypoint injects the flags from inside its
-image, record them with their source in `qualification/kit-engine-flags.json`.
+multimodal recipe. When a kit's or base image's entrypoint injects the flags from
+inside the image, or the engine enables a parser by itself for the model type (gpt-oss
+on vLLM and TensorRT-LLM), record them with their source in
+`qualification/kit-engine-flags.json`.
 `src/recipe_tooling/qualification/capabilities.py` derives all of this and
 `tests/qualification/test_recipe_capabilities.py` fails CI when a recipe's tags or smoke cases
 disagree with its launch. An SGLang recipe with `--reasoning-parser inkling`
@@ -1482,8 +1493,11 @@ monotonic deadline and kills its process group on expiry with stderr evidence
 The sweep process and verdict meanings live in
 [AGENTS.md](../AGENTS.md#hardware-sweep-operation). Author for its actual executors:
 
-- **HTTP service:** for chat, stream once to measure TTFT and tokens/second, then
-  run reviewed cases; without reviewed service cases, use the Recipe's serving
+- **HTTP service:** for chat, stream once to measure TTFT and tokens/second
+  (shaped by the route's reasoning facts like the fallback serving checks; with
+  no published facts the request is sent as written); an empty stream fails the
+  smoke (engine error, spent token budget or no tokens) and no cases run;
+  otherwise run the reviewed cases; without reviewed service cases, use the Recipe's serving
   checks. Functional `assertions` gate execution (response shape, alias, choice,
   parsers, bounded content). `quality_assertions` record expected-answer misses
   as notes without failing a runnable recipe or filing a defect. Generic chat
