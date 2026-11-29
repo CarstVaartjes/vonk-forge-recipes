@@ -79,9 +79,10 @@ def observe(
     load_peak_bytes: int | None = None,
     minimum_swap_bytes: int = 0,
 ) -> dict[str, Any] | None:
-    """Each lane Spark's use (total less available) and whether the run was alone there.
+    """Each lane Spark's use (total less available), whether the run was alone and serving there.
 
-    Node telemetry is the run's own use only when the run is alone on that Spark.
+    Node telemetry is the run's own use only when the run is alone on that Spark;
+    ``serving`` says the Spark still lists the run (a soak counts only those samples).
     The swap each Spark reported at that moment and the recipe's declared load peak and
     minimum swap travel with it as evidence.
     """
@@ -95,6 +96,7 @@ def observe(
             "node_id": node.id,
             "used_bytes": sample.memory_total_bytes - sample.memory_available_bytes,
             "alone": {item.alias for item in node.loaded} <= {alias},
+            "serving": alias in {item.alias for item in node.loaded},
             "swap_total_bytes": swap_total,
             "swap_used_bytes": swap_used,
         }

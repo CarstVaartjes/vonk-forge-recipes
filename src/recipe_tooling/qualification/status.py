@@ -31,6 +31,8 @@ from vonk_forge_contracts import (
 
 class QualificationEvidenceStep(StrEnum):
     SMOKE = "smoke"
+    # A long serving run's memory measurement: rows only, never a verdict record.
+    SOAK = "soak"
 
 
 class QualificationSourceFailureClass(StrEnum):

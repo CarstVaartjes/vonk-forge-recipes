@@ -92,8 +92,27 @@ class HistoricalResult(BaseModel):
     measured_memory: tuple[QualificationMeasuredRoleMemory, ...] = ()
 
 
+class HistoricalSoak(BaseModel):
+    """A soak row's projection: what it measured, keyed (content, role); nothing else."""
+
+    recipe: str
+    measured_memory: tuple[QualificationMeasuredRoleMemory, ...] = ()
+
+
 def history_evidence(value: Mapping[str, Any]) -> RecipeQualificationEvidence | None:
-    """One history row as evidence: its verdict record and, for a pass, its measurements."""
+    """One history row as evidence: its verdict record and, for a pass, its measurements.
+
+    A soak row adds measurements only: it never carries a record, so a soak can raise a
+    measured peak (the merge keeps the larger) and can never change a status.
+    """
+    if value.get("step") == QualificationEvidenceStep.SOAK:
+        soak = HistoricalSoak.model_validate(value)
+        if not soak.measured_memory:
+            return None
+        return RecipeQualificationEvidence(
+            recipe_key=soak.recipe,
+            measured_memory=tuple(sorted(soak.measured_memory, key=lambda m: m.key)),
+        )
     record = from_history(value)
     if record is None:
         return None
