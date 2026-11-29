@@ -48,7 +48,7 @@ def whole_tree(root: Path) -> dict[str, list[str]]:
         "check-closed-sets": ["tools/check-closed-sets"],
         "check-base-image-holds": ["tools/check-base-image-holds"],
         "check-model-revision-holds": ["tools/check-model-revision-holds"],
-        "check-vendored-upstream": ["tools/check-vendored-upstream"],
+        "check-vendored-upstream": ["tools/check-vendored-upstream", "--base", "HEAD"],
         "kit-pins check": ["tools/kit-pins", "check"],
         "check-estimate-gates": ["tools/check-estimate-gates", "--all"],
         "check-evidence-retention": ["tools/check-evidence-retention", *evidence],
