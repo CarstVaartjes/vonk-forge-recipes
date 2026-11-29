@@ -1,0 +1,36 @@
+{
+  "capabilities": [
+    "audio-generation",
+    "text-to-speech"
+  ],
+  "description": "KindlingAI's calibrated exlr8 release of Fish Audio Drama 3 at revision 95b21251, as pinned by KindlingAI's gr8 recipe (Built with Fish Audio): the 35.9B-total / about 3B-active FishOmniModel with its 256 routed experts a layer as pmcgx trellis codes on one multi-width ladder (bit200 K2, bit300 K3 or bit400 K4 routed experts, the shared expert at K4 in all three), the dense backbone and codebook-MTP audio tower at K4 trellis with FP8 rows for the vocabulary and unaligned projections, and the 44.1 kHz modded_dac codec converted to FP32 safetensors. Every safetensors file carries per-block XXH64 checksums. The card reports Gate Q against the FP8/BF16 original: 0.89% seedtts-en WER and 6.30% seedtts-zh CER at bit300. Expressive speech in many languages with speaker tags and inline event tags; the checkpoint also clones a voice from a reference clip and its transcript.",
+  "family_title": "Fish Audio",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "drama-3-exlr8-95b21251"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Fish Audio",
+      "KindlingAI"
+    ],
+    "spdx": "LicenseRef-Fish-Audio-Community-1.0",
+    "url": "https://huggingface.co/kindlingai/drama-3-exlr8/blob/95b21251662a72d6d0b10864c536d9bd4d627982/LICENSE"
+  },
+  "lineage": {
+    "base_model": "fishaudio/drama-3",
+    "family": "fish-audio",
+    "line": "drama-35b-a3b",
+    "model": "drama-3",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "audio"
+  ],
+  "model_title": "Fish Audio Drama 3",
+  "tags": [
+    "fishaudio",
+    "drama-3"
+  ]
+}
