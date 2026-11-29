@@ -1005,6 +1005,9 @@ shorter wrapper: it takes only `--host` and `--port`, because an embedding recip
 and `CAP` lines are the recipe's environment. Each size has its own adapter, since the lock binds one Model to its kit's `.env.example`.
 The route's `api` states text input only (`image: false`): the engine also embeds images through a `messages` field that the gateway's
 `/v1/embeddings` does not carry yet.
+The Drama 3 TTS kit (`adapters/fishaudio/kindlingai-gr8-drama3-single`, `tests/recipes/test_gr8_serve_wrapper.py`) is a generation recipe
+of the same shape whose wrapper also maps `--max-model-len` onto `CAP` (the rows of one stream) and `--sess` onto `SESS`; g6tts reads
+the `VARIANT` manifest in place, and the API block is `audio_speech` with the front end's `default` voice and its `pcm`/`wav` formats.
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output
