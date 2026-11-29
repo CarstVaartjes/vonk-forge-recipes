@@ -128,9 +128,9 @@ def beacon(local: str, port: int) -> socket.socket:
     return sock
 
 
-def connect(address: str, port: int, local: str, factory=socket.socket) -> socket.socket:
+def connect(address: str, port: int, local: str) -> socket.socket:
     """One connection to a peer's beacon, from this rank's fabric address."""
-    sock = factory(_family(address), socket.SOCK_STREAM)
+    sock = socket.socket(_family(address), socket.SOCK_STREAM)
     try:
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
         for name, value in (
@@ -159,17 +159,17 @@ def _quiet_thread(target, *args) -> None:
     threading.Thread(target=body, daemon=True).start()
 
 
-def _watch_peer(address, port, local, events, dial, retry_s) -> None:
+def _watch_peer(address, port, local, events) -> None:
     waiting = False
     while True:
         try:
-            sock = dial(address, port, local)
+            sock = connect(address, port, local)
             break
         except OSError as error:
             if not waiting:
                 _log(f"waiting for the beacon of {address}:{port} ({error})")
                 waiting = True
-            time.sleep(retry_s)
+            time.sleep(RETRY_S)
     events.put((Event.PEER_CONNECTED, f"{address}:{port}"))
     try:
         while sock.recv(4096):
@@ -199,8 +199,6 @@ def supervise(
     peers: list[str],
     local: str,
     port: int,
-    dial=connect,
-    retry_s: float = RETRY_S,
     grace_s: float = GRACE_S,
 ) -> int:
     """Run the engine as a child while every peer's beacon holds; return the exit code."""
@@ -210,7 +208,7 @@ def supervise(
     child = subprocess.Popen(argv, executable=path, start_new_session=True)
     _quiet_thread(lambda: events.put((Event.CHILD_EXITED, child.wait())))
     for address in peers:
-        _quiet_thread(_watch_peer, address, port, local, events, dial, retry_s)
+        _quiet_thread(_watch_peer, address, port, local, events)
     _log(f"engine pid {child.pid}; watching {', '.join(peers)} on port {port}")
     state = State.WATCHING
     deadline = None
