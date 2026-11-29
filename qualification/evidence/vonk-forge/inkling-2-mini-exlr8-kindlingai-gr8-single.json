@@ -34,14 +34,14 @@
     },
     {
       "identity": {
-        "content_sha256": "ecc29e24f016892425f0203d2c195a80ec13c5418024aa866914e815f9604089",
-        "source_bundle_sha256": "89c60c29725cfb8a0a99a82edef920f37cbc12262d81d1ee094116ea4c0b2ce1",
+        "content_sha256": "33042428296afd146e62971f7c4b8e1dc0c41d86058987e24be951a84bfbae5e",
+        "source_bundle_sha256": "67895eabb7ce844ac67e632e06b90a29011a7869d576ee87e7ed79ec7e1c5d82",
         "runtime_image": {
-          "build_key": "05f803315a1dfd844c8be5dea4cf103ea4a1458e5a1af00a4f45f69535eca7a4",
-          "image_digest": "sha256:493c3100b1002432fad8dda980ca0db1ace4b749d0a9e8cd10971b91aefd51df"
+          "build_key": "085e670759d9ac993acc3e4d7491ab13a38b30046b7e75001cb0adad366c66b8",
+          "image_digest": "sha256:d4d3d0f3ba5a5bc19252f51971b1cfa507acce04de160b79e09d7c45d2ffe7ee"
         },
         "model_digests": [
-          "7a1d9674e0bcec11c3f2409bcec70f4efdd841567dae80864e7209ee1bda8947"
+          "80bbdb270ad62c113f59a74e41d2593eea0215a3751c9e97f3afc4a44e2cb1c9"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -50,11 +50,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "d116e084f2b05cfce1af57789d86e97763dd29dfbaddacbae9693f244c1c0d7f"
+        "2466a705895b06f014e3ded6549e59664f0224deff6e64dee8c94c867340ffc6"
       ],
-      "tested_at": "2026-11-28T21:47:31.323123Z",
+      "tested_at": "2026-11-29T07:42:36.199348Z",
       "platform": {
-        "controller_source_sha": "67ff06e73273efdc1bdacda122ee7150368263eb",
+        "controller_source_sha": "4ba2550e4a0144940c933057db01fb0ee709f473",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -63,6 +63,11 @@
     }
   ],
   "measured_memory": [
+    {
+      "content_sha256": "33042428296afd146e62971f7c4b8e1dc0c41d86058987e24be951a84bfbae5e",
+      "role": "entrypoint",
+      "steady_bytes": 73561960448
+    },
     {
       "content_sha256": "ecc29e24f016892425f0203d2c195a80ec13c5418024aa866914e815f9604089",
       "role": "entrypoint",
