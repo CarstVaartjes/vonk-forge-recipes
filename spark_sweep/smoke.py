@@ -530,7 +530,7 @@ def stream_probe(
 ) -> dict[str, Any]:
     """One short streamed completion: time to first token and tokens per second.
 
-    The request follows the route's declared reasoning facts like every chat case
+    The request follows the route's declared reasoning facts like the fallback serving checks
     (``bounded_chat_body``): thinking off where a switch exists, the route's own output
     allowance where it is always on. An empty stream keeps the error event, last
     finish_reason and usage in its failure value.
