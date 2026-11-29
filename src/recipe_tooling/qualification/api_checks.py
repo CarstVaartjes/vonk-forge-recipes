@@ -23,7 +23,6 @@ from vonk_forge_contracts.api import (
     ApiBlock,
     ApiInputModalities,
     ApiTokenArgument,
-    ApiTokenSetting,
     ApiTokenValue,
     AudioSpeechApi,
     AudioTranscriptionApi,
@@ -371,17 +370,19 @@ def _problems(
         found.append(
             f"max_input_tokens exceeds the {context} tokens this launch serves"
         )
-    # The gateway reads a null limit or a setting-bound one as the whole context.
+    # A guarded route states its window exactly, as numbers: the gateway reads a null
+    # or setting-bound limit as the whole context, and a number that no longer
+    # follows the recipe (a refresh moved CAP or MTP) would under- or over-claim.
     if _guard_band(recipe) and (
-        block.max_input_tokens is None
+        block.max_input_tokens != context
         or (
             isinstance(block, ChatApi)
-            and isinstance(block.max_output_tokens, ApiTokenSetting)
+            and block.max_output_tokens != ApiTokenValue(value=context)
         )
     ):
         found.append(
             f"the engine keeps {_guard_band(recipe)} guard tokens: state "
-            f"max_input_tokens and max_output_tokens as numbers (at most {context})"
+            f"max_input_tokens and max_output_tokens as {context}"
         )
     for modality in ("image", "video", "audio"):
         if not getattr(block.input_modalities, modality):

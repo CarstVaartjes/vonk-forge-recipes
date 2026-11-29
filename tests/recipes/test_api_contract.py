@@ -400,10 +400,11 @@ def test_a_choice_that_sets_its_own_window_is_checked_against_it() -> None:
     check_recipe_api(
         document, _with_choice_limits(api, "ctx-1m", max_input_tokens=window)
     )
-    with pytest.raises(RecipeApiError, match=r"exceeds .*\(option preset=ctx-1m\)"):
-        check_recipe_api(
-            document, _with_choice_limits(api, "ctx-1m", max_input_tokens=window + 1)
-        )
+    for wrong in (window + 1, window - 1):
+        with pytest.raises(RecipeApiError, match=r"\(option preset=ctx-1m\)"):
+            check_recipe_api(
+                document, _with_choice_limits(api, "ctx-1m", max_input_tokens=wrong)
+            )
     with pytest.raises(RecipeApiError, match=r"guard tokens.*\(option preset=ctx-1m\)"):
         check_recipe_api(
             document,
