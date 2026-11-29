@@ -1,5 +1,6 @@
 {
   "ours": [
+    "peer_watch.py",
     "scan-sm121.py",
     "vllm-wrapper.py"
   ],

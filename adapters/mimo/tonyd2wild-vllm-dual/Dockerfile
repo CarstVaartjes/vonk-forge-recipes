@@ -14,6 +14,7 @@ COPY patches/mimo_v2_omni.py /usr/local/lib/python3.12/dist-packages/vllm/model_
 COPY patches/triton_attn_diffkv.py /usr/local/lib/python3.12/dist-packages/vllm/v1/attention/backends/triton_attn_diffkv.py
 COPY requirements-audio.txt /opt/vonk/requirements-audio.txt
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY verify-runtime.py /opt/vonk/verify-runtime.py
 
 RUN pip install --no-cache-dir --no-deps --require-hashes -r /opt/vonk/requirements-audio.txt \

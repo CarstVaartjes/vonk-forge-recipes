@@ -2,7 +2,8 @@
   "ours": [
     "vllm-wrapper.py",
     "_ple_reader.c",
-    "LICENSE.b12x"
+    "LICENSE.b12x",
+    "peer_watch.py"
   ],
   "source": {
     "commit": "b7f6b4cd4d85c655c5102eeb579f6de6a5bfe3d3",

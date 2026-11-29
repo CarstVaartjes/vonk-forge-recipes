@@ -12,6 +12,7 @@
   },
   "ours": [
     "NOTICE.upstream",
+    "peer_watch.py",
     "requirements-audio.txt",
     "verify-runtime.py",
     "vllm-wrapper.py"

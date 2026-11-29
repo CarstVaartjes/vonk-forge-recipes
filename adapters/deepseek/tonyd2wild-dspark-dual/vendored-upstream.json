@@ -13,6 +13,7 @@
   "ours": [
     "Dockerfile.text",
     "NOTICE.upstream",
+    "peer_watch.py",
     "verify-runtime.py",
     "vllm-wrapper.py"
   ],

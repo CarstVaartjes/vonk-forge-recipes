@@ -1,6 +1,7 @@
 {
   "ours": [
     "build_flashinfer.py",
+    "peer_watch.py",
     "vllm-wrapper.py"
   ],
   "source": {

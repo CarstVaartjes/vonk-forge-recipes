@@ -11,6 +11,7 @@ LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/Dual-DGX-Spa
 # read-only at run time. The MTP patch only touches the step3p5_mtp.py drafter.
 COPY fix-nccl-load-order.sh patch-mtp-drafter-quant.py verify-runtime.py /opt/vonk/build/
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN bash /opt/vonk/build/fix-nccl-load-order.sh \
     && python3 /opt/vonk/build/patch-mtp-drafter-quant.py \

@@ -10,7 +10,8 @@
     "whole": false
   },
   "ours": [
-    "launcher"
+    "launcher",
+    "peer_watch.py"
   ],
   "source": {
     "commit": "662949a6c1244c1e8a5c44ed62cedb89a207cbcc",

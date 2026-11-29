@@ -2,6 +2,7 @@
   "ours": [
     "NOTICE.upstream",
     "install-nccl.py",
+    "peer_watch.py",
     "quanttrio-kernels/",
     "verify-runtime.py",
     "vllm-wrapper.py"

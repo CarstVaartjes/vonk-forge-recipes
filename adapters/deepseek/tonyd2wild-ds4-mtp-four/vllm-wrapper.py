@@ -8,6 +8,9 @@ import sys
 from ipaddress import ip_address
 from pathlib import Path
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 TARGET = Path("/models/target")
 NODES = "4"
 VLLM = "/opt/env/bin/vllm"
@@ -80,4 +83,4 @@ arguments.extend(("--master-addr", master_address, "--master-port", master_port)
 
 if not os.access(VLLM, os.X_OK):
     raise SystemExit("the pinned vLLM executable is missing")
-os.execv(VLLM, (VLLM, *arguments))
+peer_watch.exec_engine(VLLM, (VLLM, *arguments))
