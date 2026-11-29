@@ -1484,8 +1484,10 @@ monotonic deadline and kills its process group on expiry with stderr evidence
 The sweep process and verdict meanings live in
 [AGENTS.md](../AGENTS.md#hardware-sweep-operation). Author for its actual executors:
 
-- **HTTP service:** for chat, stream once to measure TTFT and tokens/second, then
-  run reviewed cases; without reviewed service cases, use the Recipe's serving
+- **HTTP service:** for chat, stream once (shaped like the chat cases by the
+  route's reasoning facts) to measure TTFT and tokens/second; an empty stream is
+  recorded as an engine error, a spent token budget or no tokens; then run
+  reviewed cases; without reviewed service cases, use the Recipe's serving
   checks. Functional `assertions` gate execution (response shape, alias, choice,
   parsers, bounded content). `quality_assertions` record expected-answer misses
   as notes without failing a runnable recipe or filing a defect. Generic chat
