@@ -8,10 +8,10 @@ from __future__ import annotations
 import re
 import unittest
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from catalog_documents import catalog_models
-from documents import json_document, model_display, recipe_display
+from documents import json_document, recipe_api, recipe_display
 from repo_root import ROOT
 
 from recipe_tooling import catalog_index
@@ -98,13 +98,11 @@ class NemotronExecutableRecipeTests(unittest.TestCase):
             recipe_display(recipe["identity"]["slug"]).tags
         )
         assert recipe["interfaces"][0]["adapter"] == "openai"
-        facts = model_display(cast(Any, recipe)["models"][0]["model"]["slug"])
-        assert facts.modalities == ["text"]
-        assert not {
-            "image-understanding",
-            "audio-understanding",
-            "video-understanding",
-        } & set(facts.capabilities)
+        # The launch switches the checkpoint's inputs off: a recipe fact, in its API
+        # document (the Model display records the omni checkpoint).
+        served = recipe_api(recipe["identity"]["slug"]).api.input_modalities
+        assert served.text
+        assert (served.image, served.audio, served.video) == (False, False, False)
 
     def test_source_builds_are_offline_and_digest_pinned(self) -> None:
         tool = vars(catalog_index)

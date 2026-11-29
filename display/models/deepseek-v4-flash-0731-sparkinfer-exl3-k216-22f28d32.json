@@ -2,7 +2,9 @@
   "capabilities": [
     "chat",
     "code-generation",
-    "text-generation"
+    "reasoning",
+    "text-generation",
+    "tool-use"
   ],
   "description": "Exact public 0xSero rank-sliced EXL3/Trellis checkpoint for one DGX Spark. REAP retains 216 of 256 routed experts; all 190 files are bound to the immutable source revision with exact sizes and SHA-256 checksums.",
   "family_title": "DeepSeek Flash",

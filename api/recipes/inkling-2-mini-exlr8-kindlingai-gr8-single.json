@@ -15,9 +15,9 @@
       "text": true,
       "video": false
     },
-    "max_input_tokens": null,
+    "max_input_tokens": 262130,
     "max_output_tokens": {
-      "setting": "context_tokens"
+      "value": 262130
     },
     "mode": "chat",
     "reasoning": {
@@ -74,9 +74,65 @@
           "text": true,
           "video": false
         },
-        "max_input_tokens": null,
+        "max_input_tokens": 1048562,
         "max_output_tokens": {
-          "value": 131072
+          "value": 1048562
+        },
+        "mode": "chat",
+        "reasoning": {
+          "effort": {
+            "default": "none",
+            "key": "reasoning_effort",
+            "kind": "levels",
+            "levels": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "via": "top_level"
+          },
+          "kind": "always-on"
+        },
+        "streaming": true,
+        "structured_output": true,
+        "system_messages": true,
+        "tools": {
+          "kind": "supported",
+          "parallel_calls": true,
+          "tool_choice": [
+            "auto",
+            "required",
+            "named"
+          ]
+        }
+      },
+      "option": "preset",
+      "value": "ctx-1m"
+    },
+    {
+      "api": {
+        "audio_output": false,
+        "default_output_tokens": {
+          "remaining": "context"
+        },
+        "endpoints": [
+          "/v1/chat/completions",
+          "/v1/completions"
+        ],
+        "input_modalities": {
+          "audio": false,
+          "image": false,
+          "pdf": false,
+          "text": true,
+          "video": false
+        },
+        "max_input_tokens": 131058,
+        "max_output_tokens": {
+          "value": 131058
         },
         "mode": "chat",
         "reasoning": {

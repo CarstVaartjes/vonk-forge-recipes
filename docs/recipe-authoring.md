@@ -246,7 +246,14 @@ video or audio input conflicts with `--language-model-only` or a
 `--limit-mm-per-prompt` of 0 on vLLM; the engine's context argument
 (`CONTEXT_ARGUMENTS`, the one table, also used by the memory estimator) must be
 present and bound to `context_tokens`, or the block declares an explicit
-`max_input_tokens`; limits cannot exceed the context; a `default_output_tokens`
+`max_input_tokens`; an option choice may replace that argument with an integer,
+which is then the choice's window; limits cannot exceed the window the variant
+serves (`served_context`: the bound setting or the choice's integer; on gr8 at most
+the row cap less the engine's guard, `min(window, CAP - guard)` as its shim serves it,
+the guard 14 rows with DFlash2 on and 2 x `MTP` otherwise); a variant served below
+`context_tokens` states both limits as numbers, because the gateway reads a null or
+setting-bound limit as the whole context; a choice that launches a larger window
+states it in its own block, or it under-claims; a `default_output_tokens`
 argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
@@ -1068,8 +1075,10 @@ because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
 assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
-multimodal recipe. When a kit's entrypoint injects the flags from inside its
-image, record them with their source in `qualification/kit-engine-flags.json`.
+multimodal recipe. When a kit's or base image's entrypoint injects the flags from
+inside the image, or the engine enables a parser by itself for the model type (gpt-oss
+on vLLM and TensorRT-LLM), record them with their source in
+`qualification/kit-engine-flags.json`.
 `src/recipe_tooling/qualification/capabilities.py` derives all of this and
 `tests/qualification/test_recipe_capabilities.py` fails CI when a recipe's tags or smoke cases
 disagree with its launch. An SGLang recipe with `--reasoning-parser inkling`

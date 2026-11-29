@@ -1,8 +1,11 @@
 {
   "capabilities": [
     "audio-understanding",
+    "chat",
     "image-understanding",
-    "text-generation"
+    "reasoning",
+    "text-generation",
+    "tool-use"
   ],
   "description": "Exact public NVFP4 42a75a99 checkpoint.",
   "family_title": "Inkling",

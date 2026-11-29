@@ -1,7 +1,11 @@
 {
   "capabilities": [
     "chat",
-    "text-generation"
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
   ],
   "description": "Exact public r0b0tlab self-quantized ModelOpt NVFP4 W4A16 Qwen3.8 Flash Next (180B-A4B) checkpoint, 131 safetensors shards with BF16 MTP (NEXTN) tensors kept, qualified upstream on two GB10 with TP=2. Base Qwen/Qwen3.8-Flash-Next f5d08274; card licence 'other' (Qwen Community 1.0 base terms).",
   "family_title": "Qwen",
@@ -27,7 +31,9 @@
     "variant_kind": "quantization"
   },
   "modalities": [
-    "text"
+    "image",
+    "text",
+    "video"
   ],
   "model_title": "Qwen3.8 Flash Next NVFP4 W4A16 sm121",
   "tags": [
