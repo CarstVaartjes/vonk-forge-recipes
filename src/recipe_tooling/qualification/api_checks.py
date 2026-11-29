@@ -1,9 +1,11 @@
 """Facts a RecipeApi may not state against its recipe or the recipe's Models.
 
 ``check_recipe_api`` is the one structural check the producer guard and the
-Controller's loader call. It compares the base block and every option choice's block with the
+contract-example generator call. It compares the base block and every option choice's block with the
 runtime the recipe really compiles to (``with_option_choices``), so a choice
-that flips a runtime argument without carrying its own block is refused too.
+that flips a runtime argument without carrying its own block is refused too, and
+a choice's limits are checked against the window that choice launches
+(``served_context``).
 ``check_api_models`` is the cross-document half: input modalities need a Model
 display that declares them, and a speech route needs one that produces audio.
 Whether a route really serves tools or a reasoning parser
@@ -21,6 +23,7 @@ from vonk_forge_contracts.api import (
     ApiBlock,
     ApiInputModalities,
     ApiTokenArgument,
+    ApiTokenSetting,
     ApiTokenValue,
     AudioSpeechApi,
     AudioTranscriptionApi,
@@ -40,11 +43,15 @@ from vonk_forge_contracts.recipe import (
 from vonk_forge_contracts.shown import CapabilityName
 
 # The argument each engine takes its context window from; the one table, also
-# used by the memory estimator. It must be present and bound to the recipe's
+# used by the memory estimator. The authored launch must bind it to the recipe's
 # ``context_tokens`` setting, or the declared context and the served one can
-# drift apart; a route whose launch fixes the window elsewhere says its prompt
-# limit with an explicit ``max_input_tokens`` instead of an argument.
+# drift apart; an option choice may replace it with an integer, which is then
+# that choice's window (``served_context``). A route whose launch fixes the
+# window elsewhere says its prompt limit with an explicit ``max_input_tokens``
+# instead of an argument. gr8's wrappers take ``--max-model-len``, or ``--cap``
+# for the DeepSeek V4.1 Flash kit.
 CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
+    "gr8": ("max-model-len", "cap"),
     "vllm": ("max-model-len",),
     "sglang": ("context-length",),
     "tensorrt-llm": ("max_seq_len",),
@@ -242,6 +249,47 @@ def integer_argument(
     return None
 
 
+# gr8's Inkling-2-Mini wrappers turn ``--max-model-len`` into the engine's row cap
+# (CAP, adapters/inkling/*/gr8-serve). Its scheduler admits a request only while
+# prompt + max_tokens + guard fits that cap, the guard being 2 x MTP (gr8
+# scheduler-rs ``Config::guard`` with ``guard_tokens`` unset), and the shim's hello,
+# which the front end serves, says CAP - guard (frontend/g6s2shim.py
+# ``max_model_len``). Keyed by build context, naming the variable that holds MTP.
+CAP_GUARD_MTP: dict[str, str] = {
+    "adapters/inkling/kindlingai-gr8-ink2-single": "MTP",
+    "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single": "MTP",
+}
+
+
+def _guard_band(recipe: RecipeDefinition) -> int:
+    """The rows the engine keeps beside a request's tokens (``CAP_GUARD_MTP``), else 0."""
+
+    variable = CAP_GUARD_MTP.get(str(recipe.execution.build.context.path))
+    values = [e.value for e in recipe.runtime.environment if e.name == variable]
+    return 2 * int(str(values[0])) if values else 0
+
+
+def served_context(recipe: RecipeDefinition) -> int:
+    """The most tokens one request may hold (prompt plus output) on this launch.
+
+    ``recipe`` is the runtime an option choice compiles to (``with_option_choices``):
+    the engine's context argument is the window, from ``context_tokens`` while it is
+    bound and from the integer a choice replaced it with otherwise, less the engine's
+    guard band. Without a context argument it is ``context_tokens``.
+    """
+
+    settings = recipe.settings
+    assert isinstance(settings, RecipeGenerationSettings | RecipeDecisionSettings)
+    context = settings.context_tokens.value
+    names = CONTEXT_ARGUMENTS.get(recipe.runtime.engine, ())
+    for argument in recipe.runtime.arguments:
+        if argument.name in names:
+            if argument.setting is None and isinstance(argument.value, int):
+                context = argument.value
+            break
+    return context - _guard_band(recipe)
+
+
 def _audio_limit_problems(
     recipe: RecipeDefinition, block: AudioTranscriptionApi
 ) -> list[str]:
@@ -277,7 +325,12 @@ def _audio_problems(
     return found
 
 
-def _problems(recipe: RecipeDefinition, block: ApiBlock) -> list[str]:
+def _problems(
+    authored: RecipeDefinition, recipe: RecipeDefinition, block: ApiBlock
+) -> list[str]:
+    """What ``block`` states against ``recipe``, the runtime one choice compiles
+    ``authored`` to."""
+
     settings = recipe.settings
     modes = KIND_MODES.get(settings.kind)
     if modes is None:
@@ -294,19 +347,42 @@ def _problems(recipe: RecipeDefinition, block: ApiBlock) -> list[str]:
     found: list[str] = []
     names = CONTEXT_ARGUMENTS.get(engine, ())
     present = [a for a in recipe.runtime.arguments if a.name in names]
+    bound = {
+        a.name for a in authored.runtime.arguments if a.setting == "context_tokens"
+    }
+    # A choice may replace the bound argument with its own window (an integer).
     found.extend(
         f"--{argument.name} must be bound to the context_tokens setting"
         for argument in present
         if argument.setting != "context_tokens"
+        and not (
+            argument.name in bound
+            and isinstance(argument.value, int)
+            and not isinstance(argument.value, bool)
+        )
     )
     if names and not present and block.max_input_tokens is None:
         found.append(
             f"no context argument (--{names[0]}) is bound to context_tokens; "
             "bind one or declare max_input_tokens"
         )
-    context = settings.context_tokens.value
+    context = served_context(recipe)
     if block.max_input_tokens is not None and block.max_input_tokens > context:
-        found.append("max_input_tokens exceeds context_tokens")
+        found.append(
+            f"max_input_tokens exceeds the {context} tokens this launch serves"
+        )
+    # The gateway reads a null limit or a setting-bound one as the whole context.
+    if _guard_band(recipe) and (
+        block.max_input_tokens is None
+        or (
+            isinstance(block, ChatApi)
+            and isinstance(block.max_output_tokens, ApiTokenSetting)
+        )
+    ):
+        found.append(
+            f"the engine keeps {_guard_band(recipe)} guard tokens: state "
+            f"max_input_tokens and max_output_tokens as numbers (at most {context})"
+        )
     for modality in ("image", "video", "audio"):
         if not getattr(block.input_modalities, modality):
             continue
@@ -320,11 +396,15 @@ def _problems(recipe: RecipeDefinition, block: ApiBlock) -> list[str]:
         isinstance(block.max_output_tokens, ApiTokenValue)
         and block.max_output_tokens.value > context
     ):
-        found.append("max_output_tokens exceeds context_tokens")
+        found.append(
+            f"max_output_tokens exceeds the {context} tokens this launch serves"
+        )
     if isinstance(block.default_output_tokens, ApiTokenValue) and (
         block.default_output_tokens.value > context
     ):
-        found.append("default_output_tokens exceeds context_tokens")
+        found.append(
+            f"default_output_tokens exceeds the {context} tokens this launch serves"
+        )
     if isinstance(block.default_output_tokens, ApiTokenArgument):
         name = block.default_output_tokens.argument
         default = integer_argument(recipe, name, settings)
@@ -333,7 +413,9 @@ def _problems(recipe: RecipeDefinition, block: ApiBlock) -> list[str]:
                 f"default_output_tokens names --{name}, which has no integer value"
             )
         elif default > context:
-            found.append("default_output_tokens exceeds context_tokens")
+            found.append(
+                f"default_output_tokens exceeds the {context} tokens this launch serves"
+            )
     slots = _argument(recipe, "parallel")
     if engine == "llama-cpp":
         if slots == "concurrency" and settings.concurrency is not None:
@@ -357,7 +439,7 @@ def check_recipe_api(recipe: RecipeDefinition, api: RecipeApi) -> None:
         require_api_of(api, recipe.identity)
         for label, effective, block in api_variants(recipe, api):
             count += 1
-            for item in _problems(effective, block):
+            for item in _problems(recipe, effective, block):
                 found.setdefault(item, []).append(label)
     except ValueError as error:  # RecipeOptionError is a ValueError
         raise RecipeApiError(str(error)) from error

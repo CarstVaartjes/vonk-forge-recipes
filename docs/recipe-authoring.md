@@ -246,7 +246,13 @@ video or audio input conflicts with `--language-model-only` or a
 `--limit-mm-per-prompt` of 0 on vLLM; the engine's context argument
 (`CONTEXT_ARGUMENTS`, the one table, also used by the memory estimator) must be
 present and bound to `context_tokens`, or the block declares an explicit
-`max_input_tokens`; limits cannot exceed the context; a `default_output_tokens`
+`max_input_tokens`; an option choice may replace that argument with an integer,
+which is then the choice's window; limits cannot exceed the window the variant
+serves (`served_context`: the bound setting or the choice's integer, less an engine
+guard band; gr8's Inkling wrappers keep 2 x `MTP` rows, `CAP_GUARD_MTP`, so their
+blocks state both limits as numbers, CAP - 2 x MTP, the value the front end itself
+reports); a choice that launches a larger window states it in its own block, or it
+under-claims; a `default_output_tokens`
 argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
