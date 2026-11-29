@@ -1898,7 +1898,7 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default and Gate Q pick: every routed expert at K3 (3.0 bits a weight). The creator measured 13.31 GiB of model memory, 14.4 GiB GPU peak, 48.6 ms to first audio and 8.14 audio seconds a second at four streams.",
+          "help": "The creator's default and Gate Q pick: every routed expert at K3 (3.0 bits a weight). The creator's 13.31 GiB of model memory and 14.4 GiB GPU peak are for native weight mode (gr8 after #697); the pinned gr8 v1.7.0 decodes the experts to FP16 at load (about 65 GB).",
           "label": "bit300 (K3)",
           "value": "bit300"
         },
@@ -1906,7 +1906,7 @@
           "env": {
             "VARIANT": "bit400"
           },
-          "help": "Every routed expert at K4 (4.0 bits a weight), the creator's highest-precision width: 17.06 GiB of model memory, 50.2 ms to first audio and 7.89 audio seconds a second at four streams, with Gate Q passing at -0.017 pp English WER.",
+          "help": "Every routed expert at K4 (4.0 bits a weight), the creator's highest-precision width, with Gate Q passing at -0.017 pp English WER. The creator's 17.06 GiB of model memory is for native weight mode (gr8 after #697); the pinned v1.7.0 decodes to FP16 as for bit300.",
           "label": "bit400 (K4)",
           "value": "bit400"
         }
@@ -2022,7 +2022,7 @@
             "working_bytes": 2000000000
           },
           "memory": {
-            "peak_bytes": 19520626361,
+            "peak_bytes": 75000000000,
             "reserve_bytes": 2000000000
           }
         }
