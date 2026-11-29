@@ -1,11 +1,9 @@
 name: Nightly whole-repository checks
 
-# Pull requests run several guards only on the files a change touches, so
-# breakage in untouched files (or a pin an upstream moved away from) stays
-# hidden. Every night this runs each whole-tree check over the whole library
-# (tools/nightly-checks owns the list) and keeps one issue, labelled
-# nightly-checks, current: opened or refreshed while a check fails, closed on
-# the first green run.
+# Every night, also without a pull request, this runs each whole-tree check over
+# the whole library (tools/nightly-checks owns the list) and keeps one issue,
+# labelled nightly-checks, current: opened or refreshed while a check fails,
+# closed on the first green run.
 
 on:
   schedule:

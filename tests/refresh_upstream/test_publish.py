@@ -308,14 +308,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         assert "- commit not on GitHub" in body
 
     def test_a_report_keeps_its_one_issue_current(self) -> None:
-        for issue in (
-            refresh_model.MEMORY_ESTIMATE_ISSUE,
-            refresh_model.NIGHTLY_CHECKS_ISSUE,
-        ):
-            with self.subTest(issue.title):
-                self.assert_report_keeps_one_issue(issue)
-
-    def assert_report_keeps_one_issue(self, issue: refresh_model.ReportIssue) -> None:
+        issue = refresh_model.NIGHTLY_CHECKS_ISSUE
         sync = refresh_publish.command_report_issue
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.md"

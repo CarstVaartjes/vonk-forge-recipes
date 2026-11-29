@@ -26,11 +26,8 @@ def test_understanding_capabilities_and_input_modalities_agree() -> None:
     assert len(check(["decision", "video-understanding"], ["image", "text"])) == 2
 
 
-def test_generators_are_not_checked_and_only_model_files_are_named() -> None:
+def test_generators_are_not_checked() -> None:
     assert GUARD["disagreements"](["video-generation"], ["video"]) == []
-    assert GUARD["changed_slugs"](
-        ["display/models/a.json", "models/b.json", "display/models/x/c.json"]
-    ) == ["a"]
 
 
 def test_a_text_generating_model_is_judged_not_skipped() -> None:
@@ -197,14 +194,3 @@ def test_only_the_served_model_of_a_recipe_with_an_api_document_is_required(
     assert set(required) == {served}
     assert required[served]["chat"] == [multi]
     assert required[served]["text-generation"] == [multi]
-
-
-def test_a_changed_recipe_or_api_document_names_its_served_model() -> None:
-    slug = _chat_recipe()
-    served = recipe(slug, ROOT).models[0].model.slug
-    changed = GUARD["changed_slugs"]
-    assert changed([f"recipes/{slug}.json"]) == [served]
-    assert changed([f"api/recipes/{slug}.json", "display/models/a.json"]) == sorted(
-        {served, "a"}
-    )
-    assert changed(["recipes/no-such-recipe.json", f"recipes/{slug}.md"]) == []

@@ -776,7 +776,9 @@ def command_report_issue(report: Path, issue: refresh_model.ReportIssue) -> int:
     A body with findings opens, refreshes or reopens the one issue; an empty report
     closes it.
     """
-    body = report.read_text(encoding="utf-8")
+    body = refresh_evidence.clip(
+        report.read_text(encoding="utf-8"), refresh_model.MAX_BODY
+    )
     refresh_github.ensure_labels()
     if body.strip():
         sync_titled_issue(issue.title, lambda _previous: body, issue.label)

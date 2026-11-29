@@ -30,6 +30,9 @@ ROOT = REPO_ROOT
 EVIDENCE = "qualification/evidence"
 # Lines of one check's output an issue shows; the run log keeps the rest.
 SHOWN_LINES = 200
+# One check that hangs (an upstream that answers slowly) must not take the others'
+# results with it: it is stopped and reported as failed, well inside the job's limit.
+CHECK_SECONDS = 20 * 60
 
 
 def whole_tree(root: Path) -> dict[str, list[str]]:
@@ -88,27 +91,39 @@ class CheckResult:
     output: str
 
 
-def run_check(name: str, argv: list[str], root: Path) -> CheckResult:
+def run_check(
+    name: str, argv: list[str], root: Path, seconds: float = CHECK_SECONDS
+) -> CheckResult:
     """Run one check with this interpreter; its exit code is the verdict."""
 
-    completed = subprocess.run(
-        [sys.executable, *argv],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        completed = subprocess.run(
+            [sys.executable, *argv],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=seconds,
+        )
+    except subprocess.TimeoutExpired as expired:
+        output = expired.output or ""
+        text = output if isinstance(output, str) else output.decode(errors="replace")
+        return CheckResult(name, 124, f"{text}\nstopped after {seconds:g} s")
     return CheckResult(name, completed.returncode, completed.stdout + completed.stderr)
 
 
 def run_checks(
-    checks: Mapping[str, list[str]], root: Path, jobs: int = 4
+    checks: Mapping[str, list[str]],
+    root: Path,
+    jobs: int = 4,
+    seconds: float = CHECK_SECONDS,
 ) -> list[CheckResult]:
     """Every check, ``jobs`` at a time, in the order given."""
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         futures = [
-            pool.submit(run_check, name, argv, root) for name, argv in checks.items()
+            pool.submit(run_check, name, argv, root, seconds)
+            for name, argv in checks.items()
         ]
         return [future.result() for future in futures]
 
