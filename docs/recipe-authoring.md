@@ -248,11 +248,12 @@ video or audio input conflicts with `--language-model-only` or a
 present and bound to `context_tokens`, or the block declares an explicit
 `max_input_tokens`; an option choice may replace that argument with an integer,
 which is then the choice's window; limits cannot exceed the window the variant
-serves (`served_context`: the bound setting or the choice's integer, less an engine
-guard band; gr8's Inkling wrappers keep 2 x `MTP` rows, `CAP_GUARD_MTP`, so their
-blocks state both limits as numbers, CAP - 2 x MTP, the value the front end itself
-reports); a choice that launches a larger window states it in its own block, or it
-under-claims; a `default_output_tokens`
+serves (`served_context`: the bound setting or the choice's integer; on gr8 at most
+the row cap less the engine's guard, `min(window, CAP - guard)` as its shim serves it,
+the guard 14 rows with DFlash2 on and 2 x `MTP` otherwise); a variant served below
+`context_tokens` states both limits as numbers, because the gateway reads a null or
+setting-bound limit as the whole context; a choice that launches a larger window
+states it in its own block, or it under-claims; a `default_output_tokens`
 argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
