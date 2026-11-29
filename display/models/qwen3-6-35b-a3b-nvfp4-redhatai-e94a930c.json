@@ -1,8 +1,11 @@
 {
   "capabilities": [
     "chat",
+    "image-understanding",
+    "reasoning",
     "text-generation",
-    "tool-use"
+    "tool-use",
+    "video-understanding"
   ],
   "description": "Exact public RedHatAI compressed-tensors NVFP4 Qwen3.6 35B-A3B (built-in MTP layer) at e850c696, the last revision before r0b0tlab's 2026-05-19 evidence.",
   "family_title": "Qwen",
@@ -28,7 +31,9 @@
     "variant_kind": "quantization"
   },
   "modalities": [
-    "text"
+    "image",
+    "text",
+    "video"
   ],
   "model_title": "Qwen3.6 35B-A3B NVFP4",
   "tags": [

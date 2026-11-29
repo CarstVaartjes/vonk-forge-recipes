@@ -1,10 +1,12 @@
 {
   "capabilities": [
+    "audio-understanding",
     "chat",
     "image-understanding",
     "reasoning",
     "text-generation",
-    "tool-use"
+    "tool-use",
+    "video-understanding"
   ],
   "description": "r0b0tlab NVFP4 export of Xiaomi MiMo-V2.6-Flash-RL (MIT): routed experts converted from MXFP4 to NVFP4 with calibrated FP8 KV-cache scales, plus the in-checkpoint MTP head, the DFlash drafter and the audio tokenizer. 309B total / 15B active MoE, 1M native context.",
   "family_title": "MiMo",
@@ -30,8 +32,10 @@
     "variant_kind": "quantization"
   },
   "modalities": [
+    "audio",
     "image",
-    "text"
+    "text",
+    "video"
   ],
   "model_title": "MiMo V2.6 Flash RL",
   "tags": [
