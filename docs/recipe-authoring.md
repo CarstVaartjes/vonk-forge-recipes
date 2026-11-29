@@ -170,7 +170,7 @@ An OpenAI-interface generation, decision or embedding recipe also has `api/recip
 route. It is a sibling like the display: editing it never changes the recipe's
 `content_sha256`, its evidence or its proven status, and a recipe without one
 publishes no gateway facts (the block is optional at contract level; the guard
-requires it on every recipe you add or change). The `api` block is discriminated
+requires it on every serving recipe in the library). The `api` block is discriminated
 by `mode`, and every field is written down, "not applicable" included (`false`,
 `{"kind": "none"}`, `null`):
 
@@ -274,8 +274,8 @@ because vLLM loads every input its resolved model class supports; other engines
 need a flag or projector per modality and stay case by case. Whether the launch really enables a tool-call
 or reasoning parser is not re-derived: `tools/check-recipe-api` asks
 `recipe_tooling.qualification.capabilities.serving_capabilities` (runtime arguments, adapter
-scripts, kit flags) for every variant. The guard runs all three on added or
-changed recipes and API files; there is no allowlist of gaps.
+scripts, kit flags) for every variant. The guard runs all three on every recipe,
+on pull requests and nightly; there is no allowlist of gaps.
 Read the document through `src/recipe_tooling/qualification/documents.py` (`recipe_api`).
 
 `settings.kind` selects the typed generation, embedding, job or decision shape;
