@@ -3,6 +3,7 @@
     "NOTICE",
     "fix-nccl-load-order.sh",
     "patch-mtp-drafter-quant.py",
+    "peer_watch.py",
     "verify-runtime.py",
     "vllm-wrapper.py"
   ],

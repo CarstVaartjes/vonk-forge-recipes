@@ -11,6 +11,7 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/DeepSeek-V4
 # image already bakes in) and the non-root user.
 COPY LICENSE.upstream /opt/vonk/licenses/LICENSE.tonyd2wild-ds4
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x /opt/env/bin/vllm \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

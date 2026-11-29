@@ -10,6 +10,9 @@ import time
 from ipaddress import ip_address
 from pathlib import Path
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 
 def _value(arguments: list[str], option: str) -> str | None:
     if option not in arguments:
@@ -150,4 +153,4 @@ else:
     arguments.extend(("--master-addr", master_address, "--master-port", master_port))
 
 vllm = _executable("/opt/vllm/.venv/bin/vllm", "/usr/local/bin/vllm")
-os.execv(vllm, (vllm, *arguments))
+peer_watch.exec_engine(vllm, (vllm, *arguments))

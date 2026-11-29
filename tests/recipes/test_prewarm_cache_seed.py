@@ -191,7 +191,11 @@ def test_proxy_cache_is_copied_once_and_kept(
 ) -> None:
     # Only the definitions: the rest of the file validates the launch and replaces the process.
     head = (ROOT / relative).read_text().split("\narguments = sys.argv[1:]")[0]
-    module: dict[str, object] = {"__name__": "launcher_under_test"}
+    # A script knows its own path; the launcher imports peer_watch.py beside it.
+    module: dict[str, object] = {
+        "__name__": "launcher_under_test",
+        "__file__": str(ROOT / relative),
+    }
     exec(compile(head, relative, "exec"), module)  # noqa: S102
     prebuilt = tmp_path / "image-proxy"
     prebuilt.mkdir()

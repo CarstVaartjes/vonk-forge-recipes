@@ -15,6 +15,7 @@ COPY overlays/hy_v3_mtp.py /usr/local/lib/python3.12/site-packages/vllm/model_ex
 COPY scripts /opt/vonk/upstream-scripts
 COPY LICENSE /opt/vonk/licenses/LICENSE
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 # The two launch-time edits upstream's script makes inside the container: use the
 # system NCCL 2 and tolerate a missing FlashInfer all-reduce import.

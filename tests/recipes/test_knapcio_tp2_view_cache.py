@@ -37,7 +37,11 @@ FAKE_DRAFTER = (
 
 def _wrapper(tmp_path):
     source = (ADAPTER / "vllm-wrapper.py").read_text()
-    namespace: dict[str, Any] = {"__name__": "vllm_wrapper"}
+    # A script knows its own path; the launcher imports peer_watch.py beside it.
+    namespace: dict[str, Any] = {
+        "__name__": "vllm_wrapper",
+        "__file__": str(ADAPTER / "vllm-wrapper.py"),
+    }
     # Only the definitions: the rest of the file validates the launch and replaces the process.
     head = source.split("\narguments = sys.argv[1:]")[0]
     exec(compile(head, "vllm-wrapper.py", "exec"), namespace)  # noqa: S102

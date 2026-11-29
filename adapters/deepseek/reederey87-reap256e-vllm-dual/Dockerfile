@@ -60,6 +60,7 @@ RUN python3 -c "from pathlib import Path; Path('/usr/local/lib/python3.12/dist-p
 # Vonk Controller entrypoint: binds the placement rendezvous to vLLM's multi-node arguments and starts
 # upstream's overlay/serve.py. Upstream's SSH/docker launcher (start.sh) is not used.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
 
 RUN chmod -R a+rX /opt/dsv41 \

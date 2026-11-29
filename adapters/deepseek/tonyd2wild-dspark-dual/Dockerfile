@@ -18,6 +18,7 @@ COPY recipe /opt/vonk/build/recipe
 COPY vision-exp/port /opt/vonk/build/port
 COPY verify-runtime.py /opt/vonk/build/verify-runtime.py
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE.upstream /opt/vonk/licenses/LICENSE.tonyd2wild-dspark
 
 RUN set -eu; \

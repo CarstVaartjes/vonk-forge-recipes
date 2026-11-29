@@ -962,6 +962,19 @@ A distributed launcher exports the engine's host-address variable from `VONK_LOC
 nothing advertises the LAN address; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher with
 faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
 
+A multi-node vLLM recipe that is not on Ray runs vLLM's `mp` executor, which hangs while a peer is alive but
+unreachable (a fabric partition, a lost host): rank 0 keeps answering `/health`. Its adapter copies `peer_watch.py`
+byte-identical next to the launcher (`COPY peer_watch.py /opt/vonk/bin/peer_watch.py`, listed under `ours` in
+`vendored-upstream.json`), and the launcher execs the engine through `peer_watch.exec_engine(path, argv)` in place of
+`os.execv` (a shell launcher: `exec python3 "$(dirname "$0")/peer_watch.py" vllm ...`). From the platform's
+`VONK_PEER_ADDRS` a worker binds a never-accepted beacon on `(VONK_LOCAL_ADDR, VONK_MASTER_PORT)` and execs; rank 0 runs
+the engine as a child, holds one keepalive connection (`TCP_USER_TIMEOUT` 9 s) to each peer's beacon and, when one
+closes or times out, ends the engine and exits 1, so the platform restarts the group. Without `VONK_PEER_ADDRS` (one
+Spark, or a run started before the platform provided it) it is a plain `os.execv`. Engine arguments are unchanged. A
+wedged but live peer is not detected. `tests/recipes/test_adapter_rendezvous.py` runs each such launcher and fails one
+that bypasses `peer_watch`; `tests/recipes/test_peer_watch.py` keeps the copies identical and tests the behaviour. Ray
+recipes need none: Ray's own health check ends rank 0.
+
 An engine whose wrapper takes its placement from the platform (`gr8`, `ds4`) reads `VONK_RANK`,
 `VONK_WORLD_SIZE`, `VONK_LOCAL_ADDR`, `VONK_MASTER_ADDR`, `VONK_MASTER_PORT` and, in rank order,
 `VONK_PEER_ADDRS`; the recipe's arguments carry no rank. A wrapper over a creator's launcher maps them onto the

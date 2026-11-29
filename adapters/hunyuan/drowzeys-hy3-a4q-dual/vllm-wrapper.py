@@ -9,6 +9,9 @@ import sys
 from ipaddress import ip_address
 from pathlib import Path
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 arguments = sys.argv[1:]
 Path("/outputs/cache/flashinfer").mkdir(parents=True, exist_ok=True)
 if "--nnodes" in arguments:
@@ -46,4 +49,4 @@ if "--nnodes" in arguments:
 vllm = shutil.which("vllm")
 if vllm is None:
     raise SystemExit("the vllm executable is missing from the adapter image")
-os.execv(vllm, (vllm, *arguments))
+peer_watch.exec_engine(vllm, (vllm, *arguments))

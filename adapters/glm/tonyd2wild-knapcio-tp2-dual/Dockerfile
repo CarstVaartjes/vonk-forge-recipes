@@ -86,6 +86,7 @@ RUN set -eu; o=/overlay/overlay; \
 
 COPY licenses /opt/vonk/licenses/knapcio
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN { test -x /opt/vllm/.venv/bin/vllm || test -x /usr/local/bin/vllm; } \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

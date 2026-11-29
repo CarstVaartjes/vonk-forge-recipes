@@ -8,6 +8,9 @@ import shutil
 import sys
 from ipaddress import ip_address
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 arguments = sys.argv[1:]
 # The pinned image's default env omits CUDA_HOME and torch/lib (upstream launch-script fix).
 os.environ.setdefault("CUDA_HOME", "/usr/local/cuda")
@@ -50,4 +53,4 @@ if "--nnodes" in arguments:
 vllm = shutil.which("vllm")
 if vllm is None:
     raise SystemExit("the vllm executable is missing from the image")
-os.execv(vllm, (vllm, *arguments))
+peer_watch.exec_engine(vllm, (vllm, *arguments))

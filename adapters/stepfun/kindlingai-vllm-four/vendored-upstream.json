@@ -19,7 +19,8 @@
   },
   "ours": [
     "launcher",
-    "licenses/"
+    "licenses/",
+    "peer_watch.py"
   ],
   "renamed_dirs": {
     "fp8-kv/": "step-5-preview/dgx-spark/4x/nvfp4-vllm/fp8-kv/"

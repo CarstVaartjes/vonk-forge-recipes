@@ -11,6 +11,7 @@
     "whole": true
   },
   "ours": [
+    "peer_watch.py",
     "verify-runtime.py",
     "vllm-wrapper.py"
   ],

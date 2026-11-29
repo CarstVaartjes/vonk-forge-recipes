@@ -11,6 +11,7 @@ LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker
 # No GPU is needed at build time. On this image the step-3.7-flash mod finds Step-3.7-Flash support already present and skips its patch.
 COPY mods /opt/vonk/build/mods
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN set -eu; \
     for mod in step-3.7-flash; do \

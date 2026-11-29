@@ -30,6 +30,7 @@
   "ours": [
     "patch_v8_sm121_nope_mla.py",
     "patch_v8_sm121_pdl.py",
+    "peer_watch.py",
     "requirements.lock",
     "vllm-wrapper.py"
   ],

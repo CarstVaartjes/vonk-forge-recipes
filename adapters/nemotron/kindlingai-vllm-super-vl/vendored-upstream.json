@@ -29,6 +29,7 @@
     "whole": true
   },
   "ours": [
+    "peer_watch.py",
     "vllm-wrapper.py"
   ]
 }

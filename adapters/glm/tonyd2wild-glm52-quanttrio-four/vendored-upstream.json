@@ -1,6 +1,7 @@
 {
   "ours": [
     "install-nccl.py",
+    "peer_watch.py",
     "verify-runtime.py",
     "vllm-wrapper.py"
   ],

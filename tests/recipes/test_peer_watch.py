@@ -1,0 +1,271 @@
+"""The vLLM ``mp`` peer watchdog: one byte-identical copy per adapter, and what it does.
+
+A multi-Spark vLLM recipe that is not on Ray runs vLLM's ``mp`` executor, which hangs
+while a peer is alive but unreachable. Each such adapter copies ``peer_watch.py`` next to
+its launcher; ``test_adapter_rendezvous.py`` proves each launcher execs through it. The
+behaviour runs the real module as rank 0 or a worker on loopback, with a fake engine.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import os
+import posixpath
+import select
+import signal
+import socket
+import subprocess
+import sys
+import time
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from repo_root import ROOT
+
+from tests.documents import recipe_document
+from tests.recipes.test_ray_poll_interpreter import launcher_source
+
+
+def mp_vllm_slugs() -> list[str]:
+    """Every multi-Spark vLLM recipe whose executor is not Ray (vLLM's ``mp``)."""
+    found = []
+    for path in sorted((ROOT / "recipes").glob("*.json")):
+        document = recipe_document(path.stem)
+        topology = document["topology"]
+        if (
+            document["runtime"]["engine"] == "vllm"
+            and topology.get("node_count", 1) >= 2
+            and topology["parallelism"]["backend"] != "ray"
+        ):
+            found.append(path.stem)
+    return found
+
+
+MP_VLLM = mp_vllm_slugs()
+
+
+def _copy(slug: str) -> Path:
+    return (
+        ROOT
+        / recipe_document(slug)["execution"]["build"]["context"]["path"]
+        / "peer_watch.py"
+    )
+
+
+REFERENCE = _copy(MP_VLLM[0])
+_spec = importlib.util.spec_from_file_location("peer_watch", REFERENCE)
+assert _spec is not None
+assert _spec.loader is not None
+peer_watch = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(peer_watch)
+
+
+def test_every_mp_launcher_carries_the_one_peer_watch() -> None:
+    reference = REFERENCE.read_bytes()
+    unwatched = []
+    for slug in MP_VLLM:
+        document = recipe_document(slug)
+        target = document["runtime"]["entrypoint"][0]
+        wanted = [
+            "COPY",
+            "peer_watch.py",
+            posixpath.join(posixpath.dirname(target), "peer_watch.py"),
+        ]
+        dockerfile = (ROOT / document["execution"]["build"]["dockerfile"]).read_text()
+        copied = any(line.split() == wanted for line in dockerfile.splitlines())
+        launcher = launcher_source(document)
+        if not copied or launcher is None or _copy(slug).read_bytes() != reference:
+            unwatched.append(slug)
+    assert not unwatched, (
+        f"no byte-identical peer_watch.py next to the launcher: {unwatched}"
+    )
+
+
+def _free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+_LAUNCHED: list[subprocess.Popen[str]] = []
+
+
+@pytest.fixture(autouse=True)
+def _reap() -> Iterator[None]:
+    yield
+    while _LAUNCHED:
+        launcher = _LAUNCHED.pop()
+        if launcher.poll() is None:
+            launcher.kill()
+            launcher.wait()
+
+
+def _launch(
+    rank: int, port: int, engine: str, stdin: int | None = None
+) -> subprocess.Popen[str]:
+    environment = {
+        **os.environ,
+        "VONK_RANK": str(rank),
+        "VONK_PEER_ADDRS": "127.0.0.1,127.0.0.1",
+        "VONK_LOCAL_ADDR": "127.0.0.1",
+        "VONK_MASTER_PORT": str(port),
+    }
+    launcher = subprocess.Popen(
+        [sys.executable, str(REFERENCE), sys.executable, "-c", engine],
+        env=environment,
+        stdin=stdin,
+        stdout=subprocess.PIPE,
+        text=True,
+    )
+    _LAUNCHED.append(launcher)
+    return launcher
+
+
+def _line(launcher: subprocess.Popen[str]) -> str:
+    """The engine's next output line; a wrong watchdog fails here instead of hanging."""
+    assert launcher.stdout is not None
+    assert select.select([launcher.stdout], [], [], 10)[0], "no output from the engine"
+    return launcher.stdout.readline()
+
+
+def _dialled(beacon: socket.socket) -> bool:
+    """Whether rank 0's connection sits in the never-accepted beacon's backlog."""
+    return bool(select.select([beacon], [], [], 10)[0])
+
+
+SLEEPER = "import os, time; print(os.getpid(), flush=True); time.sleep(30)"
+
+
+def test_a_lost_peer_ends_the_engine_and_rank_0_exits_1() -> None:
+    with socket.create_server(("127.0.0.1", 0)) as beacon:
+        launcher = _launch(0, beacon.getsockname()[1], SLEEPER)
+        engine = int(_line(launcher))
+        assert _dialled(beacon)
+    # Closing a beacon resets the connections in its backlog, as a worker's exit does.
+    assert launcher.wait(timeout=10) == 1
+    with pytest.raises(ProcessLookupError):
+        os.kill(engine, 0)
+
+
+def test_rank_0_exits_with_the_engine_code() -> None:
+    launcher = _launch(0, _free_port(), "import sys; sys.exit(3)")
+    assert launcher.wait(timeout=10) == 3
+
+
+STOPPABLE = """
+import signal, sys, time
+def stop(*_):
+    print("stopping", flush=True)
+    time.sleep(0.1)
+    sys.exit(7)
+signal.signal(signal.SIGTERM, stop)
+print("up", flush=True)
+time.sleep(30)
+"""
+
+
+def test_a_stop_signal_reaches_the_engine_and_a_peer_lost_meanwhile_changes_nothing() -> (
+    None
+):
+    with socket.create_server(("127.0.0.1", 0)) as beacon:
+        launcher = _launch(0, beacon.getsockname()[1], STOPPABLE)
+        assert _line(launcher) == "up\n"
+        assert _dialled(beacon)
+        launcher.send_signal(signal.SIGTERM)
+        assert _line(launcher) == "stopping\n"
+    assert launcher.wait(timeout=10) == 7
+
+
+def test_a_worker_beacon_lives_exactly_as_long_as_the_engine() -> None:
+    port = _free_port()
+    worker = _launch(1, port, "import sys; sys.stdin.read()", stdin=subprocess.PIPE)
+    deadline = time.monotonic() + 10
+    while True:
+        try:
+            dial = socket.create_connection(("127.0.0.1", port), timeout=10)
+            break
+        except ConnectionRefusedError:
+            assert time.monotonic() < deadline, "the worker never bound its beacon"
+            time.sleep(0.01)
+    with dial:
+        assert worker.stdin is not None
+        worker.stdin.close()
+        assert worker.wait(timeout=10) == 0
+        # The engine's exit closed the beacon: an end of stream or a reset.
+        with contextlib.suppress(ConnectionResetError):
+            assert dial.recv(1) == b""
+
+
+class _Socket:
+    def __init__(self, *_: object) -> None:
+        self.calls: list[tuple[object, ...]] = []
+
+    def setsockopt(self, *option: object) -> None:
+        self.calls.append(("setsockopt", *option))
+
+    def bind(self, address: object) -> None:
+        self.calls.append(("bind", address))
+
+    def connect(self, address: object) -> None:
+        self.calls.append(("connect", address))
+
+
+def test_rank_0_dials_from_its_fabric_address_with_keepalive_and_a_user_timeout() -> (
+    None
+):
+    # Keepalive plus TCP_USER_TIMEOUT is what turns a silent partition into an error.
+    made: list[_Socket] = []
+
+    def factory(*_: object) -> _Socket:
+        made.append(_Socket())
+        return made[-1]
+
+    peer_watch.connect("192.0.2.2", 29500, "192.0.2.1", factory=factory)
+    calls = made[0].calls
+    assert ("setsockopt", socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1) in calls
+    for name, value in (
+        ("TCP_KEEPIDLE", 3),
+        ("TCP_KEEPINTVL", 2),
+        ("TCP_KEEPCNT", 3),
+        ("TCP_USER_TIMEOUT", 9000),
+    ):
+        if hasattr(socket, name):  # all four on Linux, where the engines run
+            assert (
+                "setsockopt",
+                socket.IPPROTO_TCP,
+                getattr(socket, name),
+                value,
+            ) in calls
+    assert calls[-2:] == [("bind", ("192.0.2.1", 0)), ("connect", ("192.0.2.2", 29500))]
+
+
+@pytest.mark.parametrize(
+    ("environment", "expected"),
+    [
+        ({}, None),  # one Spark, or a run started before the platform provided peers
+        (
+            {
+                "VONK_PEER_ADDRS": "192.0.2.1,192.0.2.2",
+                "VONK_RANK": "1",
+                "VONK_LOCAL_ADDR": "192.0.2.9",
+                "VONK_MASTER_PORT": "29500",
+            },
+            None,
+        ),
+        (
+            {
+                "VONK_PEER_ADDRS": "192.0.2.1,192.0.2.2",
+                "VONK_RANK": "1",
+                "VONK_LOCAL_ADDR": "192.0.2.2",
+                "VONK_MASTER_PORT": "29500",
+            },
+            (1, ["192.0.2.1", "192.0.2.2"], "192.0.2.2", 29500),
+        ),
+    ],
+)
+def test_without_a_usable_placement_the_engine_runs_unwatched(
+    environment: dict[str, str], expected: object
+) -> None:
+    assert peer_watch.placement(environment) == expected

@@ -17,6 +17,7 @@
     "mods/inkling-dspark-vllm/",
     "mods/inkling-prefill-admission-cap/",
     "mods/inkling-warmup-cap/",
+    "peer_watch.py",
     "prepare-dspark-overlay.py",
     "vllm-wrapper.py"
   ],

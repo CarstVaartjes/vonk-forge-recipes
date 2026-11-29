@@ -12,6 +12,7 @@
   },
   "ours": [
     "vllm-wrapper",
-    "LICENSE"
+    "LICENSE",
+    "peer_watch.py"
   ]
 }

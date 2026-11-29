@@ -12,6 +12,7 @@
   },
   "ours": [
     "dsv41-vllm-wrapper.py",
+    "peer_watch.py",
     "scan-sm121.py",
     "test_dsv41_sfxnz_wrapper.py"
   ],
