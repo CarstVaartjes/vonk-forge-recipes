@@ -1238,7 +1238,25 @@
       "choices": [
         {
           "default": true,
-          "help": "Routed experts at 4 bits a weight (18.72 GB on the device), the creator's recommendation for maximum quality and graduate-level science (GPQA): a BF16 KV cache, requests up to 262,144 tokens, four at once in a 1,048,576-token pool, no prefix store, a prefill chunk of 4,096 tokens and BF16 decode projections (GR8_INK2_MX8_DENSE=2, GR8_INK2_MX8_LM_HEAD=0). The creator measured 12.2 GiB of memory left after a 146.4K-token needle test.",
+          "help": "Routed experts at 3.25 bits a weight (16.43 GB on the device), the creator's multi-width preset as the kit writes it (VARIANT=bit325): a BF16 KV cache, requests up to 147,456 tokens, eight at once sharing a 1,179,648-token pool, no prefix store, a prefill chunk of 4,096 tokens and BF16 decode projections (GR8_INK2_MX8_DENSE=2, GR8_INK2_MX8_LM_HEAD=0). The creator measured 9.52 to 9.69 GiB of memory left.",
+          "label": "3.25-bit, eight requests of 144K",
+          "value": "bit325"
+        },
+        {
+          "args": [
+            {
+              "name": "max-model-len",
+              "value": 262144
+            },
+            {
+              "name": "sess",
+              "value": 4
+            }
+          ],
+          "env": {
+            "VARIANT": "k4"
+          },
+          "help": "Routed experts at 4 bits a weight (18.72 GB on the device), the creator's recommendation for maximum quality and graduate-level science (GPQA): requests up to 262,144 tokens, four at once in a 1,048,576-token BF16 KV pool, otherwise the same settings as the 3.25-bit tier. The creator measured 12.2 GiB of memory left after a 146.4K-token needle test.",
           "label": "4-bit, four requests of 256K",
           "value": "k4"
         },
@@ -1253,7 +1271,10 @@
               "value": 8
             }
           ],
-          "help": "Routed experts at 4 bits a weight with requests up to 131,072 tokens, eight at once in the same 1M BF16 KV pool, as the creator lists it for k4 (without a memory figure).",
+          "env": {
+            "VARIANT": "k4"
+          },
+          "help": "Routed experts at 4 bits a weight with requests up to 131,072 tokens, eight at once in the same 1M BF16 KV pool. The creator measured 11.6 GiB of memory left (its 2026-11-25 run on this pack, kit 13c24ac4 README).",
           "label": "4-bit, eight requests of 128K",
           "value": "k4-131k"
         },
@@ -1268,30 +1289,15 @@
               "value": 1
             }
           ],
-          "help": "Routed experts at 4 bits a weight with one request at the model's native 1,048,576 tokens, as the creator lists it for k4 (without a memory figure).",
+          "env": {
+            "VARIANT": "k4"
+          },
+          "help": "Routed experts at 4 bits a weight with one request at the model's native 1,048,576 tokens. The creator measured 7.8 GiB of memory left (its 2026-11-25 run on this pack, kit 13c24ac4 README).",
           "label": "4-bit, one request of 1M",
           "value": "k4-1m"
-        },
-        {
-          "args": [
-            {
-              "name": "max-model-len",
-              "value": 147456
-            },
-            {
-              "name": "sess",
-              "value": 8
-            }
-          ],
-          "env": {
-            "VARIANT": "bit325"
-          },
-          "help": "Routed experts at 3.25 bits a weight (16.43 GB on the device), the creator's multi-width preset: a BF16 KV cache, requests up to 147,456 tokens, eight at once sharing a 1,179,648-token pool, otherwise the same settings as the 4-bit tier. The creator measured 9.52 to 9.69 GiB of memory left.",
-          "label": "3.25-bit, eight requests of 144K",
-          "value": "bit325"
         }
       ],
-      "help": "The weight width read from the one multi-width pack (4 or 3.25 bits a routed weight, chosen at load time) with the context and concurrency the creator documents for it.",
+      "help": "The weight width read from the one multi-width pack (3.25 or 4 bits a routed weight, chosen at load time) with the context and concurrency the creator documents for it.",
       "label": "Preset",
       "name": "preset"
     }
@@ -1430,7 +1436,7 @@
       },
       {
         "name": "VARIANT",
-        "value": "k4"
+        "value": "bit325"
       }
     ],
     "lifecycle": {
@@ -1440,11 +1446,11 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 4
+      "value": 8
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 262144
+      "value": 147456
     },
     "kind": "generation",
     "knobs": {},
@@ -1472,7 +1478,7 @@
             "working_bytes": 2000000000
           },
           "memory": {
-            "peak_bytes": 120500000000,
+            "peak_bytes": 122300000000,
             "reserve_bytes": 8000000000
           }
         }

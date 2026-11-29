@@ -7,7 +7,7 @@
         "Controller stop/start and warm-cache restart"
       ],
       "stress": [
-        "Long-context canary at the 262,144-token default; four concurrent streams, with the shared KV pool line checked"
+        "Long-context canary at the 147,456-token default; eight concurrent streams, with the shared KV pool line checked"
       ]
     },
     "smoke_cases": [
