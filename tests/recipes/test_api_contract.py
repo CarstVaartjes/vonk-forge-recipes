@@ -404,13 +404,11 @@ def test_a_choice_that_sets_its_own_window_is_checked_against_it() -> None:
         check_recipe_api(
             document, _with_choice_limits(api, "ctx-1m", max_input_tokens=window + 1)
         )
-    with pytest.raises(RecipeApiError, match=r"guard tokens.*\(option preset=ctx-1m\)"):
-        check_recipe_api(
-            document,
-            _with_choice_limits(
-                api, "ctx-1m", max_output_tokens={"setting": "context_tokens"}
-            ),
-        )
+    # The base serves 262144 - 14: a limit the gateway reads as the context is refused.
+    assert isinstance(api.api, ChatApi)
+    whole = api.api.model_copy(update={"max_input_tokens": None})
+    with pytest.raises(RecipeApiError, match=r"below context_tokens.*\(base"):
+        check_recipe_api(document, api.model_copy(update={"api": whole}))
 
 
 def test_default_output_tokens_names_a_runtime_argument() -> None:

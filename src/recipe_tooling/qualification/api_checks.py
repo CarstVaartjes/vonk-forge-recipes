@@ -23,7 +23,6 @@ from vonk_forge_contracts.api import (
     ApiBlock,
     ApiInputModalities,
     ApiTokenArgument,
-    ApiTokenSetting,
     ApiTokenValue,
     AudioSpeechApi,
     AudioTranscriptionApi,
@@ -249,24 +248,36 @@ def integer_argument(
     return None
 
 
-# gr8's Inkling-2-Mini wrappers turn ``--max-model-len`` into the engine's row cap
-# (CAP, adapters/inkling/*/gr8-serve). Its scheduler admits a request only while
-# prompt + max_tokens + guard fits that cap, the guard being 2 x MTP (gr8
-# scheduler-rs ``Config::guard`` with ``guard_tokens`` unset), and the shim's hello,
-# which the front end serves, says CAP - guard (frontend/g6s2shim.py
-# ``max_model_len``). Keyed by build context, naming the variable that holds MTP.
-CAP_GUARD_MTP: dict[str, str] = {
-    "adapters/inkling/kindlingai-gr8-ink2-single": "MTP",
-    "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single": "MTP",
-}
+# gr8 serves ``min(--max-model-len, min(pool, cap_rows) - guard)`` per request
+# (frontend/g6s2shim.py ``max_model_len``, the same in every pinned gr8 version), and
+# its launcher accepts a max-model-len up to CAP, so a window at CAP is served as
+# CAP - guard. ``cap_rows`` is the runtime's ``CAP`` floored to 64 rows
+# (tools/launch/supervisor.py), or the context argument itself where it is the cap:
+# DS41's ``--cap`` and the Inkling wrappers that turn ``--max-model-len`` into CAP
+# (adapters/inkling/*/gr8-serve). The guard is 2 x the DFlash2 block (14) while
+# ``DFLASH=1`` (engine/runtime/g6m4.cu ``guard_tokens = 2 * dfl::K``), else 2 x MTP
+# (scheduler-rs ``Config::guard``); a build context that sets MTP in its kit
+# says the value here, and anything unstated counts the larger DFlash2 guard.
+GR8_CONTEXT_IS_CAP = frozenset(
+    {
+        "adapters/inkling/kindlingai-gr8-ink2-single",
+        "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single",
+    }
+)
+# DS41's tuned launch sets GR8_DS_MTP=5 for every tune (kindlingai/gr8 v1.3.1
+# scripts/engine_args.sh:212,295-301).
+GR8_KIT_MTP: dict[str, int] = {"adapters/deepseek/kindlingai-gr8-ds41f-four": 5}
+GR8_DFLASH_GUARD = 2 * 7
+ROW_PAGE = 64
 
 
-def _guard_band(recipe: RecipeDefinition) -> int:
-    """The rows the engine keeps beside a request's tokens (``CAP_GUARD_MTP``), else 0."""
-
-    variable = CAP_GUARD_MTP.get(str(recipe.execution.build.context.path))
-    values = [e.value for e in recipe.runtime.environment if e.name == variable]
-    return 2 * int(str(values[0])) if values else 0
+def _gr8_guard(recipe: RecipeDefinition, environment: Mapping[str, str]) -> int:
+    if environment.get("DFLASH") == "1":
+        return GR8_DFLASH_GUARD
+    if environment.get("MTP", "").isdigit():
+        return 2 * int(environment["MTP"])
+    kit = GR8_KIT_MTP.get(str(recipe.execution.build.context.path))
+    return GR8_DFLASH_GUARD if kit is None else 2 * kit
 
 
 def served_context(recipe: RecipeDefinition) -> int:
@@ -274,20 +285,34 @@ def served_context(recipe: RecipeDefinition) -> int:
 
     ``recipe`` is the runtime an option choice compiles to (``with_option_choices``):
     the engine's context argument is the window, from ``context_tokens`` while it is
-    bound and from the integer a choice replaced it with otherwise, less the engine's
-    guard band. Without a context argument it is ``context_tokens``.
+    bound and from the integer a choice replaced it with otherwise; on gr8 it is at
+    most the row cap less the engine's guard. Without a context argument it is
+    ``context_tokens``.
     """
 
     settings = recipe.settings
     assert isinstance(settings, RecipeGenerationSettings | RecipeDecisionSettings)
     context = settings.context_tokens.value
     names = CONTEXT_ARGUMENTS.get(recipe.runtime.engine, ())
+    named = None
     for argument in recipe.runtime.arguments:
         if argument.name in names:
+            named = argument.name
             if argument.setting is None and isinstance(argument.value, int):
                 context = argument.value
             break
-    return context - _guard_band(recipe)
+    if recipe.runtime.engine != "gr8":
+        return context
+    environment = {e.name: str(e.value) for e in recipe.runtime.environment}
+    if environment.get("CAP", "").isdigit():
+        cap = int(environment["CAP"])
+    elif (
+        named == "cap" or str(recipe.execution.build.context.path) in GR8_CONTEXT_IS_CAP
+    ):
+        cap = context
+    else:
+        return context  # the kit's own CAP, far above any window it serves
+    return min(context, cap // ROW_PAGE * ROW_PAGE - _gr8_guard(recipe, environment))
 
 
 def _audio_limit_problems(
@@ -371,16 +396,18 @@ def _problems(
         found.append(
             f"max_input_tokens exceeds the {context} tokens this launch serves"
         )
-    # The gateway reads a null limit or a setting-bound one as the whole context.
-    if _guard_band(recipe) and (
+    # Below the context the gateway reads a null or setting-bound limit as the whole
+    # context, so such a route states both limits as numbers (checked against the
+    # window below; a block other choices share holds for the smallest of them).
+    if context < settings.context_tokens.value and (
         block.max_input_tokens is None
         or (
             isinstance(block, ChatApi)
-            and isinstance(block.max_output_tokens, ApiTokenSetting)
+            and not isinstance(block.max_output_tokens, ApiTokenValue)
         )
     ):
         found.append(
-            f"the engine keeps {_guard_band(recipe)} guard tokens: state "
+            f"this launch serves {context} tokens, below context_tokens: state "
             f"max_input_tokens and max_output_tokens as numbers (at most {context})"
         )
     for modality in ("image", "video", "audio"):
