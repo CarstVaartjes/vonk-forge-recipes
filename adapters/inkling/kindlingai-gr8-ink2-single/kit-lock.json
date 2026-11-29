@@ -2,21 +2,21 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:dfa8eb1a4e967338f3ab087f980479b40587ba6362da61950fff3ddd7d7717ce",
+      "digest": "sha256:868f98708862a15f5123520830ab11123141fa6a6e4c4ea9755c8eeeee2afd47",
       "kind": "digest",
-      "ref": "sha256:b50f14c667fb7877e21c05669494807f612d57073adc3efde79024acef1dbfc1",
+      "ref": "sha256:2703a502b7f4c44107ec81481432e5c7355f37b254fa4fe32af87a852956b32d",
       "repo": "ghcr.io/kindlingai/gr8"
     },
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "3037e66b3f01003ddf2c62b7e1d9469c59104609",
-      "repo": "kindlingai/inkling-2-mini-exlr8-k2-k3-k4",
-      "revision": "3037e66b3f01003ddf2c62b7e1d9469c59104609"
+      "ref": "13a7cf934dfa21be1c3bc897c76a3bc967bee98f",
+      "repo": "kindlingai/inkling-2-mini-exlr8-bit225",
+      "revision": "13a7cf934dfa21be1c3bc897c76a3bc967bee98f"
     }
   },
   "kit": {
-    "commit": "13c24ac483eaf8b2fcb828a62ae2604bcc038b92",
+    "commit": "4ce4551d8b36c950dfbfc09469d72cebf9715bba",
     "repo": "kindlingai/recipes"
   }
 }
