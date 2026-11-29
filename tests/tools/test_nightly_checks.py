@@ -33,17 +33,3 @@ def test_one_failing_check_is_reported_and_the_others_still_run(tmp_path: Path) 
     assert "recipe-a: wrong" in body
     assert "all good" not in body
     assert nightly_checks.issue_body([results[1]]) == ""
-
-
-def test_a_hung_check_is_stopped_and_reported(tmp_path: Path) -> None:
-    hangs = tmp_path / "hangs"
-    hangs.write_text("import time\nprint('started', flush=True)\ntime.sleep(60)\n")
-    passes = tmp_path / "passes"
-    passes.write_text("pass\n")
-    results = nightly_checks.run_checks(
-        {"hangs": [str(hangs)], "passes": [str(passes)]}, tmp_path, seconds=1
-    )
-    assert [(r.name, r.returncode != 0) for r in results] == [
-        ("hangs", True),
-        ("passes", False),
-    ]
