@@ -66,7 +66,8 @@ jobs:
           echo "status=$status" >> "$GITHUB_OUTPUT"
 
       - name: Keep the nightly-checks issue current
-        if: always() && steps.checks.outputs.status != ''
+        # Only main owns the issue: a dispatch on a branch reports in its run log only.
+        if: always() && github.ref == 'refs/heads/main' && steps.checks.outputs.status != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
