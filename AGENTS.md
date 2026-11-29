@@ -88,6 +88,10 @@ structurally (R1 every record is the newest of a class for its identity, R2 at m
 five contents, R3 rows only for contents with records), independent of recipe digests.
 The first publisher batch after it lands compacts every file in one evidence commit.
 
+A history row with step `soak` (`spark_sweep/soak.py`) carries measured memory rows only,
+never a record: it can raise a measured peak (the merge keeps the larger use) and never
+changes a status.
+
 `tools/backfill-qualification-evidence --history <results.jsonl>` reads the log
 and all rotated siblings without opening or mutating sweep state. Missing image,
 Model or platform provenance must remain unknown. Never infer it from today's
