@@ -909,15 +909,14 @@ class RecipeValidationCheck(_RecipeContract):
                         "speech checks require input, voice, response_format wav "
                         "and speech.audio at /v1/audio/speech"
                     )
-            elif self.kind == "openai.embedding":
-                if (
-                    self.request.path != "/v1/embeddings"
-                    or not body.get("input")
-                    or "embedding.nonempty" not in self.assertions
-                ):
-                    raise ValueError(
-                        "embedding checks require input and embedding.nonempty"
-                    )
+            elif self.kind == "openai.embedding" and (
+                self.request.path != "/v1/embeddings"
+                or not body.get("input")
+                or "embedding.nonempty" not in self.assertions
+            ):
+                raise ValueError(
+                    "embedding checks require input and embedding.nonempty"
+                )
             output_cap = body.get("max_tokens")
             if any(item.endswith("output-cap") for item in self.assertions) and (
                 type(output_cap) is not int or output_cap <= 0
