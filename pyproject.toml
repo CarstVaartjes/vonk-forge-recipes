@@ -48,7 +48,7 @@ producer-tests = [
     "jsonschema>=4.24,<5",
     "pytest-xdist==3.8.0",
     "numpy==2.5.5",
-    "trimesh==5.2.2",
+    "trimesh==4.10.1",
 ]
 
 [tool.uv.sources]
