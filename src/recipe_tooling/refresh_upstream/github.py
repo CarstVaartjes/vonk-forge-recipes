@@ -37,9 +37,14 @@ def ensure_labels() -> None:
             "Upstream moved and a script could not vouch for it",
         ),
         (
-            refresh_model.LABEL_MEMORY_ESTIMATE,
+            refresh_model.MEMORY_ESTIMATE_ISSUE.label,
             "fbca04",
             "Declared memory disagrees with the estimate; the try decides",
+        ),
+        (
+            refresh_model.NIGHTLY_CHECKS_ISSUE.label,
+            "b60205",
+            "A whole-repository check fails on main (nightly-checks.yml)",
         ),
     ):
         gh(

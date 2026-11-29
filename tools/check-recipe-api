@@ -14,10 +14,10 @@ arguments, adapter launch scripts and kit flags) and is asked once per option
 variant. The context-argument table is the one in ``recipe_tooling.qualification.api_checks``,
 shared with the memory estimator.
 
-Only recipes and API documents named in ``--changed-files`` are checked; with it
-absent the named slugs, or the whole library, are. There is
-no count and no allowlist of recipes that lack a document: completeness comes
-from the backfill, and a recipe nobody touches is not this guard's concern.
+Only recipes and API documents named in ``--changed-files`` are checked (pull
+requests); with it absent the named slugs, or the whole library, are: the nightly
+run (``tools/nightly-checks``) checks the whole library, so a recipe nobody touches
+is checked too. There is no count and no allowlist of recipes that lack a document.
 """
 
 from __future__ import annotations

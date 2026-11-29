@@ -271,6 +271,18 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   loader job, which builds contexts straight from the checkout and so runs
   `tools/fetch-adapter-sources` first. Tests: `tests/tools/test_adapter_mirror.py`.
 
+[nightly-checks.yml](.github/workflows/nightly-checks.yml) runs every night (and on
+manual dispatch) `tools/nightly-checks`: each whole-tree check over the whole library,
+because pull requests run several guards (`check-recipe-api`, `check-model-modalities`,
+`check-recipe-memory-need`) only on the files a change touches and network-pinned checks
+(`check-vendored-upstream`, `kit-pins check`) can break without a change here. The
+failing checks become the body of one issue labelled `nightly-checks`
+(`tools/refresh-upstream --nightly-checks-issue`, the same report-issue mechanism as the
+memory-estimate issue): opened, refreshed or reopened while a check fails, closed on the
+first green run. Every `tools/check-*` is either in `recipe_tooling.nightly_checks.whole_tree`
+or in `NOT_NIGHTLY` with its reason (added-lines guards, base comparisons), so a new check
+is classified when it is added (`tests/tools/test_nightly_checks.py`).
+
 [publish.yml](.github/workflows/publish.yml) runs on non-Markdown changes to
 `main`, validates first, promotes PR image candidates through
 [recipe-images.yml](.github/workflows/recipe-images.yml), and publishes

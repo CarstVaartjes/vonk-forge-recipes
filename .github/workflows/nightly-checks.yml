@@ -1,0 +1,84 @@
+name: Nightly whole-repository checks
+
+# Pull requests run several guards only on the files a change touches, so
+# breakage in untouched files (or a pin an upstream moved away from) stays
+# hidden. Every night this runs each whole-tree check over the whole library
+# (tools/nightly-checks owns the list) and keeps one issue, labelled
+# nightly-checks, current: opened or refreshed while a check fails, closed on
+# the first green run.
+
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-checks
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Run every whole-repository check and keep the one issue current
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out recipes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: ./.github/actions/setup-tooling
+
+      # Restore only: validate.yml and publish.yml save these caches.
+      - name: Restore adapter source blobs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/vonk-forge-recipes/adapter-sources
+          key: adapter-sources-${{ hashFiles('adapter-sources.json') }}
+          restore-keys: adapter-sources-
+
+      - name: Restore upstream trees for the vendored-file check
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/vonk-forge-upstream
+          key: vonk-forge-upstream-${{ hashFiles('adapters/**/Dockerfile', 'adapters/**/vendored-upstream.json') }}
+          restore-keys: vonk-forge-upstream-
+
+      - name: Run the whole-repository checks
+        id: checks
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          uv sync --frozen
+          status=0
+          .venv/bin/python tools/nightly-checks --report "$RUNNER_TEMP/nightly-checks.md" \
+            --run-url "$RUN_URL" || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Keep the nightly-checks issue current
+        if: always() && steps.checks.outputs.status != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python tools/refresh-upstream --nightly-checks-issue "$RUNNER_TEMP/nightly-checks.md"
+
+      - name: Fail the run when a check fails
+        if: steps.checks.outputs.status != '0'
+        env:
+          STATUS: ${{ steps.checks.outputs.status }}
+        run: |
+          echo "A whole-repository check failed (exit $STATUS); see the nightly-checks issue." >&2
+          exit 1
