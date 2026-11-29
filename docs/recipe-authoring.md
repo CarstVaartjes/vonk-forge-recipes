@@ -1075,8 +1075,10 @@ because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
 assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
-multimodal recipe. When a kit's entrypoint injects the flags from inside its
-image, record them with their source in `qualification/kit-engine-flags.json`.
+multimodal recipe. When a kit's or base image's entrypoint injects the flags from
+inside the image, or the engine enables a parser by itself for the model type (gpt-oss
+on vLLM and TensorRT-LLM), record them with their source in
+`qualification/kit-engine-flags.json`.
 `src/recipe_tooling/qualification/capabilities.py` derives all of this and
 `tests/qualification/test_recipe_capabilities.py` fails CI when a recipe's tags or smoke cases
 disagree with its launch. An SGLang recipe with `--reasoning-parser inkling`
