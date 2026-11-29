@@ -55,7 +55,11 @@ class SoakSamples(BaseModel):
     windows: dict[str, dict[int, int]] = {}
 
     def add(self, at: float, document: Any) -> SoakSamples:
-        """These samples with one more fleet document, read at ``at`` (seconds)."""
+        """These samples with one more fleet document, read at ``at``.
+
+        ``at`` and ``started_at`` are the sweep clock's wall time (``Clock.now``, epoch
+        seconds), so samples kept in state stay on one time base across a restart.
+        """
         observed = memory.observe(
             document,
             self.node_ids,
