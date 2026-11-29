@@ -4,7 +4,7 @@
     "alias": "gpt-oss-20b",
     "smoke_cases": [
       "M0",
-      "A323_UNPARSED"
+      "A323"
     ],
     "higher_tiers": {
       "stress": [

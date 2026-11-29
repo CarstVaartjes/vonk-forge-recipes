@@ -20,7 +20,8 @@
     "mxfp4",
     "eagle3",
     "speculative-decoding",
-    "reasoning"
+    "reasoning",
+    "tool-use"
   ],
   "title": "gpt-oss 120b Eagle3 speculative decoding TensorRT-LLM single Spark (NVIDIA playbook)"
 }

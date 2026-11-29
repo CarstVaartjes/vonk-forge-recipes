@@ -848,13 +848,12 @@ def test_the_catalog_index_entries_carry_served_capabilities() -> None:
     assert entries["qwen-image-edit-2511-comfyui-single"]["served_capabilities"] == [
         "image-editing"
     ]
-    # No API document: the Models' capabilities.
+    # The Model calls tools, but this launch has no tool parser: tool-use drops.
     assert entries["gpt-oss-120b-nvidia-vllm-single"]["served_capabilities"] == [
         "chat",
         "code-generation",
         "reasoning",
         "text-generation",
-        "tool-use",
     ]
 
 
