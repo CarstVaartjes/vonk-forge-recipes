@@ -1,9 +1,12 @@
 {
   "capabilities": [
+    "audio-understanding",
     "chat",
+    "image-understanding",
     "reasoning",
     "text-generation",
-    "tool-use"
+    "tool-use",
+    "video-understanding"
   ],
   "description": "Exact public Reasoning NVFP4 16993199 checkpoint.",
   "family_title": "NVIDIA Nemotron",
@@ -29,7 +32,10 @@
     "variant_kind": "quantization"
   },
   "modalities": [
-    "text"
+    "audio",
+    "image",
+    "text",
+    "video"
   ],
   "model_title": "Nemotron 3 Nano Omni 30B-A3B",
   "tags": [
