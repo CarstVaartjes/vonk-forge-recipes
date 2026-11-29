@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "868f98708862a15f5123520830ab11123141fa6a6e4c4ea9755c8eeeee2afd47",
+        "digest": "50825bcd9109d8e3c32ea86037ecc5e334ef2235b9b40673ac7217d4a4e81594",
         "repository": "ghcr.io/kindlingai/gr8"
       },
       "context": {
@@ -808,7 +808,7 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default and the settings of its measurements: FP8 KV, requests up to 262,144 tokens, 24 at once sharing a 1,048,576-token KV pool, a 16 GB prefix store in RAM (KV_STORE=mem:,size=16G), a prefill chunk of 8,192 tokens and DFlash drafting with K=7. The creator measured a MemAvailable floor of 39.22 GiB.",
+          "help": "The creator's default and the settings of its measurements: FP8 KV, requests up to 262,144 tokens, 24 at once sharing a 1,048,576-token KV pool, a 16 GB prefix store in RAM (KV_STORE=mem:,size=16G), a prefill chunk of 8,192 tokens and DFlash drafting with K=7. The creator measured a MemAvailable floor of 35.97 GiB.",
           "label": "Default, 24 requests of 256K",
           "value": "default"
         },
@@ -865,11 +865,11 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/4ce4551d8b36c950dfbfc09469d72cebf9715bba/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/bd1529258edb5d4e4e02a0db5288e9de507880ba/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
   },
   "release": {
     "released_at": "2026-11-29",
-    "version": "4ce4551d"
+    "version": "bd152925"
   },
   "runtime": {
     "arguments": [
@@ -904,8 +904,28 @@
         "value": "8"
       },
       {
+        "name": "GR8_INK2_CUBLAS_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DEC_GRP_TC",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DF2_ATTN_TC",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DF2_MX8",
+        "value": "1"
+      },
+      {
         "name": "GR8_INK2_DF2_Q8",
         "value": "0"
+      },
+      {
+        "name": "GR8_INK2_FAST_GREEDY_HEAD",
+        "value": "1"
       },
       {
         "name": "GR8_INK2_GLOB_SPAN",
@@ -924,11 +944,27 @@
         "value": "64"
       },
       {
+        "name": "GR8_INK2_MSG_BF16",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_MSG_TC",
+        "value": "1"
+      },
+      {
         "name": "GR8_INK2_MX8_DENSE",
         "value": "1"
       },
       {
         "name": "GR8_INK2_MX8_LM_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_PF_ATTN_FP8",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_PF_ATTN_V2",
         "value": "1"
       },
       {
@@ -950,6 +986,10 @@
       {
         "name": "GR8_INK2_S2_COST",
         "value": "20.0,0.65,3.0,0.35,0.0,0.0"
+      },
+      {
+        "name": "GR8_INK2_TC_PREFILL_ATTN",
+        "value": "1"
       },
       {
         "name": "GR8_S2_ADAPT",
@@ -986,6 +1026,10 @@
       {
         "name": "REASONING_EFFORT",
         "value": "none"
+      },
+      {
+        "name": "REUSE_PREFIX",
+        "value": "1"
       },
       {
         "name": "TRANSFORMERS_OFFLINE",
@@ -1035,7 +1079,7 @@
             "working_bytes": 2000000000
           },
           "memory": {
-            "peak_bytes": 88600000000,
+            "peak_bytes": 92100000000,
             "reserve_bytes": 8000000000
           }
         }

@@ -2,9 +2,9 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:868f98708862a15f5123520830ab11123141fa6a6e4c4ea9755c8eeeee2afd47",
+      "digest": "sha256:50825bcd9109d8e3c32ea86037ecc5e334ef2235b9b40673ac7217d4a4e81594",
       "kind": "digest",
-      "ref": "sha256:2703a502b7f4c44107ec81481432e5c7355f37b254fa4fe32af87a852956b32d",
+      "ref": "sha256:cb95647b42d01daec5017adebe724183404de59371f704a724343ec656f08288",
       "repo": "ghcr.io/kindlingai/gr8"
     },
     "model": {
@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "4ce4551d8b36c950dfbfc09469d72cebf9715bba",
+    "commit": "bd1529258edb5d4e4e02a0db5288e9de507880ba",
     "repo": "kindlingai/recipes"
   }
 }

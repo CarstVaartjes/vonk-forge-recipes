@@ -26,7 +26,7 @@ PREFILL="${PREFILL:-8192}"
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-8100}"
 REASONING_EFFORT="${REASONING_EFFORT:-none}"
-REUSE_PREFIX="${REUSE_PREFIX:-0}"
+REUSE_PREFIX="${REUSE_PREFIX:-1}"
 WORK_DIR="${WORK_DIR:-/tmp/ink2-gr8}"
 
 export GR8_INK2_KV_FMT="${GR8_INK2_KV_FMT:-fp8}"
@@ -40,8 +40,16 @@ export GR8_INK2_CUBLAS_PREFILL="${GR8_INK2_CUBLAS_PREFILL:-1}"
 export GR8_INK2_TC_PREFILL_ATTN="${GR8_INK2_TC_PREFILL_ATTN:-1}"
 export GR8_INK2_GPU_HEAD_PACK="${GR8_INK2_GPU_HEAD_PACK:-1}"
 export GR8_INK2_MAX_GRAPHS="${GR8_INK2_MAX_GRAPHS:-64}"
+export GR8_INK2_MSG_TC="${GR8_INK2_MSG_TC:-1}"
+export GR8_INK2_MSG_BF16="${GR8_INK2_MSG_BF16:-1}"
+export GR8_INK2_PF_ATTN_V2="${GR8_INK2_PF_ATTN_V2:-1}"
+export GR8_INK2_PF_ATTN_FP8="${GR8_INK2_PF_ATTN_FP8:-1}"
+export GR8_INK2_DEC_GRP_TC="${GR8_INK2_DEC_GRP_TC:-1}"
+export GR8_INK2_DF2_MX8="${GR8_INK2_DF2_MX8:-1}"
+export GR8_INK2_DF2_ATTN_TC="${GR8_INK2_DF2_ATTN_TC:-1}"
+export GR8_INK2_FAST_GREEDY_HEAD="${GR8_INK2_FAST_GREEDY_HEAD:-1}"
 
-# Optional scheduler & prefix-reuse knobs supported by gr8 v1.7.0 (exported when configured in .env)
+# Optional scheduler & prefix-reuse knobs supported by gr8 v1.7.1 (exported when configured in .env)
 for var in \
   GR8_INK2_REUSE_MIN_TOK \
   GR8_INK2_REUSE_TAIL_GUARD \

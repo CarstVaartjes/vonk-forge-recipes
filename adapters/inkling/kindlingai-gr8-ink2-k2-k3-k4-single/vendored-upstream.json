@@ -28,7 +28,7 @@
     "serve.sh": "inkling-2-mini/dgx-spark/1x/exlr8-gr8/serve.sh"
   },
   "source": {
-    "commit": "4ce4551d8b36c950dfbfc09469d72cebf9715bba",
+    "commit": "bd1529258edb5d4e4e02a0db5288e9de507880ba",
     "repo": "kindlingai/recipes"
   }
 }
