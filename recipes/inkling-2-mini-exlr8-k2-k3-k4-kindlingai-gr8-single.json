@@ -1308,11 +1308,11 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bd1529258edb5d4e4e02a0db5288e9de507880ba/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/5aa710f561a519d074a47336b665c0fc861602ae/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
   },
   "release": {
     "released_at": "2026-11-29",
-    "version": "bd152925"
+    "version": "5aa710f5"
   },
   "runtime": {
     "arguments": [
