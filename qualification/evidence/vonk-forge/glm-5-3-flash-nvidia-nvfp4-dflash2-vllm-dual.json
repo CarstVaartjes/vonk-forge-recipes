@@ -43,11 +43,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "2ce87b7aca1c7ffebcb0878272adf583a81b9cd2de2e9ce43c070b1071bdf067"
+        "25b7c459ea2a07d4580710ba5479432791564691c6c8b5d2dc2b6e444bf4676d"
       ],
-      "tested_at": "2026-11-27T04:34:40.806042Z",
+      "tested_at": "2026-11-29T05:28:35.467015Z",
       "platform": {
-        "controller_source_sha": "45f348e7fcaf76d307c687bd8524ccf964d8675a",
+        "controller_source_sha": "67d8d30032ee35ba7542ffaba32aff9f71d1ca8f",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
@@ -59,7 +59,7 @@
     {
       "content_sha256": "4effb8b986c9b1bb1a05335999d7b95803dae8ed7148ccfe1bff527a47fb90fc",
       "role": "entrypoint",
-      "steady_bytes": 123418685440,
+      "steady_bytes": 123537903616,
       "budget_bytes": 112370379080
     },
     {
