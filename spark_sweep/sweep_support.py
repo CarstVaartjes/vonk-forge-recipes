@@ -41,6 +41,7 @@ from .smoke import (
 from .source_serving import (
     SOURCE_WAIT_SECONDS,
 )
+from .window import Window
 
 WAIT_EVENT_SECONDS = 60.0  # a wait says what it waits for at least this often
 # Clearing the fleet and reviewing again, for a capacity refusal (an OBSERVE outcome),
@@ -199,6 +200,8 @@ class SweepConfig:
     blocked_release_seconds: float = 300.0
     # How long recipes wait for the catalog to serve this sweep's source.
     source_wait_seconds: float = SOURCE_WAIT_SECONDS
+    # An owner-started soak or fault window (``tools/sweep-recipes soak`` / ``fault``).
+    window: Window | None = None
 
 
 def selects(only: Sequence[str], key: str) -> bool:

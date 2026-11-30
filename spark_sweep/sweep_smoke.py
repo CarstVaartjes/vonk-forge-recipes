@@ -34,8 +34,10 @@ from .smoke import (
 )
 from .smoke_job import job_budget_seconds, smoke_job
 from .sweep_contract import (
+    SweepSlotPhase,
     SweepWait,
     SweepWaitReason,
+    move_slot,
 )
 from .sweep_support import (
     ENDPOINT_RECHECK_SECONDS,
@@ -421,5 +423,5 @@ class SweepSmoke:
             if future is not None:
                 future.cancel()
             self.requeue(key, why)
-            slot["phase"] = "finished"
+            move_slot(slot, SweepSlotPhase.FINISHED)
         self.state.data["loads"].clear()

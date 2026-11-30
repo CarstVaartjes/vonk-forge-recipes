@@ -11,7 +11,7 @@ from vonk_forge_contracts import (
     QualificationBlame,
 )
 
-from . import cleanup, policy, verdict
+from . import cleanup, policy, verdict, window
 from .catalog import (
     Recipe,
     fetch_fleet,
@@ -22,7 +22,9 @@ from .identity import (
 from .lifecycle import TERMINAL as SETTLED
 from .profile_alias import unique_profile_alias
 from .sweep_contract import (
+    BUSY_SLOT_PHASES,
     InfrastructureIncident,
+    SweepSlotPhase,
 )
 from .sweep_support import (
     INFRA_BASE,
@@ -227,6 +229,7 @@ class SweepAdopt:
         names = {s.id: s.name for s in self.sparks()}
         alias = self._alias(recipe)
         self._remember_own(alias)
+        window.mark(self.window_progress, "started", recipe.key)
         self.state.slots[recipe.key] = {
             "accepted_content": AcceptedRequest(
                 request_key=request,
@@ -236,7 +239,7 @@ class SweepAdopt:
             "alias": alias,
             "node_ids": list(placement.spark_ids),
             "spark_names": [names.get(i, i) for i in placement.spark_ids],
-            "phase": "loading",
+            "phase": SweepSlotPhase.LOADING,
             "request_key": request,
             "started_at": now,
             "release": self.release_sha,
@@ -388,7 +391,7 @@ class SweepAdopt:
                     reasons.setdefault(str(decision.get("alias")), []).append(
                         (str(blocker.get("code", "")), str(blocker.get("detail", "")))
                     )
-        busy = any(s["phase"] == "smoking" for s in self.state.slots.values())
+        busy = any(s["phase"] in BUSY_SLOT_PHASES for s in self.state.slots.values())
         blocked = [p for a, p in aliases.items() if a in reasons]
         if not blocked:
             blocked = list(added)

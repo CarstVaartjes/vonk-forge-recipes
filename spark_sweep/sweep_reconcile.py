@@ -10,7 +10,7 @@ from vonk_forge_contracts import (
     QualificationStatus,
 )
 
-from . import policy, verdict
+from . import policy, verdict, window
 from .catalog import (
     Recipe,
     fetch_fleet,
@@ -418,7 +418,7 @@ class SweepReconcile:
             recipe.content_sha256,
             evidence,
             self.release_sha,
-        )
+        ) or window.due(self.window_progress, recipe.key)
         requeued = (
             entry.get("status") == RecipeStatus.PENDING
             and entry.get("requeued_because") in STICKY_REQUEUES
@@ -521,6 +521,9 @@ class SweepReconcile:
             revalidate_passes=self.cfg.revalidate_passes,
             recheck=recheck,
         )
+        if why is None and window.due(self.window_progress, recipe.key):
+            # The owner's window runs its recipe once whatever it has on record.
+            why = RetestReason.OPERATOR_RECHECK
         if entry.get("status") == RecipeStatus.PENDING:
             return
         if why is None:

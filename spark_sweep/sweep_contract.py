@@ -85,9 +85,61 @@ class CleanupObservationBudget(BaseModel):
 
 
 class SweepSlotPhase(StrEnum):
+    """A lane's phase. ``move_slot`` is its one writer; ``SLOT_EDGES`` its edges."""
+
     LOADING = "loading"
     SMOKING = "smoking"
+    # An owner-started window holds a lane that passed its smoke: a soak samples its memory
+    # for hours, a fault trial injects a fault and times the platform's heal. The recipe
+    # already has its verdict; a hold never writes another one.
+    SOAKING = "soaking"
+    FAULTING = "faulting"
     FINISHED = "finished"
+
+
+#: A passed lane held for an owner-started window.
+HOLD_SLOT_PHASES = frozenset({SweepSlotPhase.SOAKING, SweepSlotPhase.FAULTING})
+#: The phases whose lane still holds its Sparks and its alias in the sweep profile.
+LIVE_SLOT_PHASES = frozenset(
+    {SweepSlotPhase.LOADING, SweepSlotPhase.SMOKING} | HOLD_SLOT_PHASES
+)
+#: A lane whose run is up (smoking or held): a blocked review defers rather than fails.
+BUSY_SLOT_PHASES = LIVE_SLOT_PHASES - {SweepSlotPhase.LOADING}
+
+
+class HoldEnd(StrEnum):
+    """Why a held lane ended. Every end writes the hold's rows; none writes a verdict."""
+
+    SETTLED = "settled"  # a soak settled after its minimum duration
+    MAXIMUM = "maximum"  # a soak reached its maximum duration
+    DONE = "done"  # the last fault trial ended
+    RUN_LEFT = "run-left"  # the run is no longer on its Sparks (a guard kill, a crash)
+    PREEMPTED = "preempted"  # an owner load, a stop or an interrupt ended the lane
+    WINDOW_CLOSED = "window-closed"  # a sweep without the owner's window found it
+    UNREADABLE = "unreadable"  # the hold's saved state could not be read
+
+
+SLOT_EDGES: dict[SweepSlotPhase, frozenset[SweepSlotPhase]] = {
+    SweepSlotPhase.LOADING: frozenset({SweepSlotPhase.SMOKING}),
+    SweepSlotPhase.SMOKING: HOLD_SLOT_PHASES,
+    SweepSlotPhase.SOAKING: frozenset(),
+    SweepSlotPhase.FAULTING: frozenset(),
+    SweepSlotPhase.FINISHED: frozenset(),
+}
+
+
+def move_slot(slot: dict[str, object], to: SweepSlotPhase) -> None:
+    """The one writer of a lane's phase.
+
+    Every phase may end (``FINISHED``), so a lane whose saved phase is unknown heals by
+    ending; any other move must be an edge of ``SLOT_EDGES``.
+    """
+    current = slot.get("phase")
+    if to is not SweepSlotPhase.FINISHED and (
+        current not in SLOT_EDGES or to not in SLOT_EDGES[SweepSlotPhase(current)]
+    ):
+        raise ValueError(f"a lane cannot move from {current} to {to}")
+    slot["phase"] = to
 
 
 class LoadedRunObservation(BaseModel):
