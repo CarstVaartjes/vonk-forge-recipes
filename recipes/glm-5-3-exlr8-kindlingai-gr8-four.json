@@ -3810,6 +3810,10 @@
         "value": "1"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "PF_GEMMF32",
         "value": "1"
       },

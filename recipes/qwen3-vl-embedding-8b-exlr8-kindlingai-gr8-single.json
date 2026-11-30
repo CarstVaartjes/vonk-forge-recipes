@@ -1553,6 +1553,10 @@
         "value": "16384"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "READY_TMO",
         "value": "600"
       },
