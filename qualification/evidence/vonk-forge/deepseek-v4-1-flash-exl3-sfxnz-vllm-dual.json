@@ -5,10 +5,10 @@
     {
       "identity": {
         "content_sha256": "dafaf131177aff32c0ce8d10696b0838fa0eee7f38eb5f99980ce9617f85e675",
-        "source_bundle_sha256": "7c68789ea9fd9ab1b7d1e26926280754a9602e2f0bc1c42779a5e8f1f6539ccf",
+        "source_bundle_sha256": "a622e5ee9a9a1d2cb0f8279265e5a55cf3773148d987eb5a260f0f206d79ea43",
         "runtime_image": {
-          "build_key": "0d09b27edcb17868016d77f063f5f08fcc002e559dc13446f636ce868eb43088",
-          "image_digest": "sha256:bc5ead2dfa6111594f7c1f1f56be3fea1a24fce6013ecb7866510bb615d0d17c"
+          "build_key": "4a32f40f1c97637a47cba7d060980f06f21131f96b4dc5ad3fbdeaf40e12c79e",
+          "image_digest": "sha256:b608e265e23b3c20cb2af08dd31cd08cbebdf60cbae674399fefd0d45a8282e1"
         },
         "model_digests": [
           "c3f7e27564e28dd0eb75d3124565b8ddedd95299d6e5c38d4ccc26b9f259b809"
@@ -20,26 +20,23 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "608f7850192bcac7d9d3fb5983f4920a72cdfbe27abbfa45c05df1237019093b"
+        "fc384af144eeda121fd44a39b15e9c4dc9635bfcb351ad2f2c7a2adb77573e38"
       ],
-      "tested_at": "2026-11-07T02:08:17.647888Z",
+      "tested_at": "2026-11-30T14:05:06.993331Z",
       "platform": {
-        "controller_source_sha": "055f4ea38d4833c82cfc13719865a8ac827891cd",
+        "controller_source_sha": "5c2cd72c15c9f4db3658251960346ddfc8ba054a",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
       },
-      "quality_notes": [
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
-      ]
+      "quality_notes": []
     }
   ],
   "measured_memory": [
     {
       "content_sha256": "dafaf131177aff32c0ce8d10696b0838fa0eee7f38eb5f99980ce9617f85e675",
       "role": "entrypoint",
-      "steady_bytes": 123957866496
+      "steady_bytes": 124798554112
     },
     {
       "content_sha256": "dafaf131177aff32c0ce8d10696b0838fa0eee7f38eb5f99980ce9617f85e675",

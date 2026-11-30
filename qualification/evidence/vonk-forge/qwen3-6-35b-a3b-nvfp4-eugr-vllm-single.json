@@ -4,35 +4,6 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "be6930811f22375e7831aa6a7bac3c1343efd2d3310eb52e9f4db9e445a60117",
-        "source_bundle_sha256": "19035befda183a23b36271106f3d2a7eb41074a9aaf8901e126355be9939b57d",
-        "runtime_image": {
-          "build_key": "0e86def0ddd0d1968931496ac8397ad714f52f9348fda4f5d30d2ba671000991",
-          "image_digest": "sha256:fe5a7ae94db9198bfaca2f1f24999e6a47776723550f60769dfa077301f3609e"
-        },
-        "model_digests": [
-          "3c682958bfe88f165e70e9d178bbfb81631b606d6820c06379a8a3ea2c3e665e"
-        ],
-        "required_sparks": 1,
-        "models_resolved": true
-      },
-      "outcome": "passed",
-      "cause_code": "qualification.hardware_pass",
-      "cause_summary": "Hardware checks passed",
-      "evidence_refs": [
-        "b9edd0d6dad3328eab907b30f1282fc1b0be31159a9db17e089355c264f105a6"
-      ],
-      "tested_at": "2026-11-24T23:47:52.420676Z",
-      "platform": {
-        "controller_source_sha": "a89ae64a6df5bf528ba7d12b2100fee58345c00b",
-        "hardware_class": "GB10",
-        "spark_count": 1,
-        "topology": "single"
-      },
-      "quality_notes": []
-    },
-    {
-      "identity": {
         "content_sha256": "c658875592934839581c7053894016127ca0dd9931885fd3dd53ce7b647e2e20",
         "source_bundle_sha256": "631790a69352526dd9b297c8cbe611ad08acee569b96ea94f662d17cfc30e7ff",
         "runtime_image": {
@@ -59,19 +30,77 @@
         "topology": "single"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "c658875592934839581c7053894016127ca0dd9931885fd3dd53ce7b647e2e20",
+        "source_bundle_sha256": "e19ef92a925bf505588003c55cb2bcd454617090f3c17424bbd598c8e91535b5",
+        "runtime_image": {
+          "build_key": "8871df1120316a80b96bb398979714422abaffcabd8cde8ceb17b7cb86fbc276",
+          "image_digest": "sha256:d4036168616743bf324842126211b81daa93f6d8f64e566339e874b6ee0ab77c"
+        },
+        "model_digests": [
+          "3c682958bfe88f165e70e9d178bbfb81631b606d6820c06379a8a3ea2c3e665e"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "89f927de60e1e0eecbfa9878e0b3beca3819dcba7b78f18d7c3ec095e6b50062"
+      ],
+      "tested_at": "2026-11-30T00:59:35.499953Z",
+      "platform": {
+        "controller_source_sha": "5c2cd72c15c9f4db3658251960346ddfc8ba054a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "701292b155064548ffc9f2c49010abda81439d87a7b8984816e0ad1b241f20d0",
+        "source_bundle_sha256": "e49815d66c1ae88ac4ad6094d83041918f1bff90a24651e108b1f45f770b6a4b",
+        "runtime_image": {
+          "build_key": "d989b82a37e0890f4b976f89969f6adaf95babcf7ba8876c96d5bb27e7b6f658",
+          "image_digest": "sha256:9aef9bf74219beabe4a6969274aca450e583d98fb06297253c868f62c54abb30"
+        },
+        "model_digests": [
+          "3c682958bfe88f165e70e9d178bbfb81631b606d6820c06379a8a3ea2c3e665e"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "fabdd60a7b6b29ad1b9159209101d6916f540714609455736ec2c41f2c7a3fbc"
+      ],
+      "tested_at": "2026-11-30T04:31:01.399046Z",
+      "platform": {
+        "controller_source_sha": "5c2cd72c15c9f4db3658251960346ddfc8ba054a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [
     {
-      "content_sha256": "be6930811f22375e7831aa6a7bac3c1343efd2d3310eb52e9f4db9e445a60117",
+      "content_sha256": "701292b155064548ffc9f2c49010abda81439d87a7b8984816e0ad1b241f20d0",
       "role": "entrypoint",
-      "steady_bytes": 57955364864,
+      "steady_bytes": 57898000384,
       "budget_bytes": 52265292596
     },
     {
       "content_sha256": "c658875592934839581c7053894016127ca0dd9931885fd3dd53ce7b647e2e20",
       "role": "entrypoint",
-      "steady_bytes": 58238611456,
+      "steady_bytes": 58303803392,
       "budget_bytes": 52265292596
     }
   ]
