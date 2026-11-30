@@ -350,6 +350,9 @@ class SweepPlatform:
         return len(keys)
 
     def _selected_key(self: Sweep, key: str) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """``--only`` words; an owner window selects exactly its own recipes."""
+        if self.cfg.window is not None:
+            return key in self.cfg.window.recipes
         return selects(self.cfg.only, key)
 
     def _requeue_failed(self: Sweep, key: str, why: str) -> None:  # pyright: ignore[reportGeneralTypeIssues]

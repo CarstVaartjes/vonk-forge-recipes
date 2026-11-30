@@ -708,10 +708,14 @@ the evidence's `measured_memory` table, keyed (content, role). A launch variant
 whose budget is no larger than one a still-Working content was measured under,
 with every role within its declared peak, is neither flagged nor raised
 (`keeps_measured_peaks`); the sweep measures the default launch. No row means
-not measured. A soak (`spark_sweep/soak.py`) samples a serving run's Spark use
-for hours and writes rows only, as a history row with step `soak`, never a
-verdict record. The merge keeps each key's larger use, so a cache that fills
-after the smoke (a demand-zero prefix store) raises that role's measured peak.
+not measured. A soak (`spark_sweep/soak.py`), which only the owner starts
+(`tools/sweep-recipes soak`, 2 to 8 hours; AGENTS.md#owner-windows-soak-and-fault-trials),
+samples a serving run's Spark use under a prefix-reusing load and writes rows
+only, as a history row with step `soak`, never a verdict record. The merge keeps
+each key's larger use, so a cache that fills after the smoke (a demand-zero
+prefix store) raises that role's measured peak. Memory an engine gives back
+under pressure (a gr8 `kind: spare_ram` cache in the recipe's build context) is
+not steady use: such a recipe's soak publishes no row.
 Until the content a refresh replaces has a row for every role, a refresh keeps
 that proven document's peaks when the move raises no budget, lowers no peak and
 no row shows a role above its peak; complete rows then decide alone.

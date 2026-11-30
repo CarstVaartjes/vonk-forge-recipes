@@ -18,6 +18,7 @@ from recipe_tooling.qualification.memory_need.evidence import (
 from vonk_forge_contracts import QualificationMeasuredRoleMemory, RecipeDefinition
 
 from .catalog import never_measured
+from .lifecycle import LifecycleState
 
 
 class _Sample(BaseModel):
@@ -44,6 +45,11 @@ class _Telemetry(BaseModel):
 
 class _Loaded(BaseModel):
     alias: str
+    run_state: str | None = None
+
+    def serves(self, alias: str) -> bool:
+        """This entry is the run of ``alias``, running (not starting again)."""
+        return self.alias == alias and self.run_state in (None, LifecycleState.RUNNING)
 
 
 class _Node(BaseModel):
@@ -82,7 +88,8 @@ def observe(
     """Each lane Spark's use (total less available), whether the run was alone and serving there.
 
     Node telemetry is the run's own use only when the run is alone on that Spark;
-    ``serving`` says the Spark still lists the run (a soak counts only those samples).
+    ``serving`` says the Spark still lists the run, running (a soak counts only those
+    samples: a run starting again after an exit holds its load, not its steady use).
     The swap each Spark reported at that moment and the recipe's declared load peak and
     minimum swap travel with it as evidence.
     """
@@ -96,7 +103,7 @@ def observe(
             "node_id": node.id,
             "used_bytes": sample.memory_total_bytes - sample.memory_available_bytes,
             "alone": {item.alias for item in node.loaded} <= {alias},
-            "serving": alias in {item.alias for item in node.loaded},
+            "serving": any(item.serves(alias) for item in node.loaded),
             "swap_total_bytes": swap_total,
             "swap_used_bytes": swap_used,
         }

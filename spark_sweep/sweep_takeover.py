@@ -14,6 +14,7 @@ from .catalog import (
 from .lifecycle import TERMINAL as SETTLED
 from .profile_alias import unique_profile_alias
 from .sweep_contract import (
+    LIVE_SLOT_PHASES,
     SweepSlotPhase,
     SweepWait,
     SweepWaitReason,
@@ -334,7 +335,7 @@ class SweepTakeover:
         kept = {
             slot["alias"]
             for slot in self.state.slots.values()
-            if slot["phase"] in ("loading", "smoking")
+            if slot["phase"] in LIVE_SLOT_PHASES
         }
         if any(row.get("alias") in kept for row in stops):
             return self._clearing_refused("the clearing would stop a live lane")

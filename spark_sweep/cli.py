@@ -1,4 +1,4 @@
-"""Command line: ``plan``, ``run``, ``status``, ``report``, ``publish-evidence``, ``file-issues``."""
+"""Command line: ``plan``, ``run``, ``soak``, ``fault``, ``status``, ``report``, ``publish-evidence``, ``file-issues``."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import sys
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import replace
 from pathlib import Path
 
 from recipe_tooling.qualification.memory_need.constants import SPARK_MEMORY_BYTES
@@ -17,6 +18,7 @@ from . import policy
 from .catalog import fetch_fleet, fetch_models, fetch_recipes
 from .definitions import Definitions
 from .evidence_publisher import sync
+from .fault import DEFAULT_FAULT_SECONDS, MAXIMUM_FAULT_SECONDS, FaultKind
 from .issues import file_issues
 from .job_media import ffprobe
 from .plan import make_plan, render_plan, retesting
@@ -24,17 +26,21 @@ from .prefetch import PrefetchConfig
 from .report import build_report, render_report, saved_qualification
 from .run import Sweep
 from .smoke import HttpConfig
+from .soak import MAXIMUM_SOAK_SECONDS, MINIMUM_SOAK_SECONDS
 from .source_serving import authored_contents, describe, unserved
 from .state import ResultsLog, State, StateLock, StateLocked
 from .sweep_contract import SweepEvidenceExit
 from .sweep_support import DEFAULT_BOOST, Clock, SweepConfig, selects
 from .vonkctl import OWNER_PROFILES, Vonkctl, VonkctlError
+from .window import RESTORE_PROFILE, Window, WindowKind, exact
 
 # The results log is read by `vonk-fleet-qualify-campaign status` for this authority; the
 # catalog build derives the same authority from the same file (policy/sweep.json).
 AUTHORITY_ID = SETTINGS.authority_id
 SOURCE_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STATE_DIR = Path.home() / ".vonk-sweep"
+# A fault trial observes the run every few seconds: its exit is timed against 30 s.
+FAULT_POLL_SECONDS = 5.0
 REPO = REPOSITORY
 
 
@@ -105,6 +111,72 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="confirm that the sweep may stop whatever the Sparks run",
     )
+    run_arguments(run)
+
+    soak = commands.add_parser(
+        "soak",
+        help="owner window: load one recipe, pass its smoke, then hold it for hours "
+        "and record its steady memory; ends on its own and loads owner profile 1",
+    )
+    common(soak)
+    run_arguments(soak)
+    soak.add_argument("--recipe", required=True, metavar="SLUG")
+    soak.add_argument(
+        "--min-hours",
+        type=float,
+        default=MINIMUM_SOAK_SECONDS / 3600,
+        help="end once memory has settled after this long (2 to 8)",
+    )
+    soak.add_argument(
+        "--max-hours",
+        type=float,
+        default=MAXIMUM_SOAK_SECONDS / 3600,
+        help="end after this long, settled or not (2 to 8)",
+    )
+
+    trial = commands.add_parser(
+        "fault",
+        help="owner window: load each recipe, pass its smoke, inject faults and time "
+        "the heal; ends on its own and loads owner profile 1",
+    )
+    common(trial)
+    run_arguments(trial)
+    trial.add_argument("--recipe", action="append", required=True, metavar="SLUG")
+    trial.add_argument(
+        "--fault",
+        action="append",
+        choices=[kind.value for kind in FaultKind],
+        help="the faults to inject, in order (default: partition-links, then pause)",
+    )
+    trial.add_argument(
+        "--seconds",
+        type=int,
+        default=DEFAULT_FAULT_SECONDS,
+        help=f"how long each fault lasts (1 to {MAXIMUM_FAULT_SECONDS})",
+    )
+
+    for name, text in (
+        ("status", "print the live status"),
+        ("report", "write and print the report"),
+    ):
+        common(commands.add_parser(name, help=text))
+    common(
+        commands.add_parser(
+            "publish-evidence",
+            help="publish unpublished results as the evidence PR, without a run",
+        )
+    )
+    issues = commands.add_parser(
+        "file-issues", help="file the missing hardware-test issues for failed recipes"
+    )
+    common(issues)
+    issues.add_argument("--repo", default=REPO)
+    issues.add_argument("--dry-run", action="store_true")
+    return parser
+
+
+def run_arguments(run: argparse.ArgumentParser) -> None:
+    """The options of a sweep that drives the fleet: ``run`` and the owner windows."""
     run.add_argument("--sweep-profile", type=int, default=10)
     run.add_argument("--pin-profile", type=int, default=13)
     run.add_argument(
@@ -192,25 +264,6 @@ def _parser() -> argparse.ArgumentParser:
         help=f"file one {REPO} issue per failure (label hardware-test)",
     )
 
-    for name, text in (
-        ("status", "print the live status"),
-        ("report", "write and print the report"),
-    ):
-        common(commands.add_parser(name, help=text))
-    common(
-        commands.add_parser(
-            "publish-evidence",
-            help="publish unpublished results as the evidence PR, without a run",
-        )
-    )
-    issues = commands.add_parser(
-        "file-issues", help="file the missing hardware-test issues for failed recipes"
-    )
-    common(issues)
-    issues.add_argument("--repo", default=REPO)
-    issues.add_argument("--dry-run", action="store_true")
-    return parser
-
 
 def _boost(args: argparse.Namespace) -> policy.Boost:
     keywords = tuple(args.boost) if args.boost is not None else DEFAULT_BOOST
@@ -235,6 +288,40 @@ def _refuse_unknown_rechecks(names: Iterable[str], keys: Iterable[str]) -> bool:
             file=sys.stderr,
         )
     return bool(unknown)
+
+
+def _window(args: argparse.Namespace, source: Mapping[str, str]) -> Window | None:
+    """The owner's window from its command line; None (after saying why) when refused."""
+    names = [args.recipe] if args.command == "soak" else list(args.recipe)
+    keys, unknown = exact(names, source)
+    if unknown:
+        print(
+            f"sweep-recipes: {args.command} names no recipe: {', '.join(unknown)}",
+            file=sys.stderr,
+        )
+        return None
+    if args.command == "soak":
+        bounds = (MINIMUM_SOAK_SECONDS, MAXIMUM_SOAK_SECONDS)
+        low, high = (
+            min(max(h * 3600, bounds[0]), bounds[1])
+            for h in (args.min_hours, args.max_hours)
+        )
+        return Window(
+            WindowKind.SOAK,
+            keys,
+            soak_minimum_seconds=min(low, high),
+            soak_maximum_seconds=max(low, high),
+        )
+    if not 1 <= args.seconds <= MAXIMUM_FAULT_SECONDS:
+        print(
+            f"sweep-recipes: --seconds must be 1 to {MAXIMUM_FAULT_SECONDS}",
+            file=sys.stderr,
+        )
+        return None
+    chosen = Window(WindowKind.FAULT, keys, fault_seconds=args.seconds)
+    if args.fault:
+        chosen = replace(chosen, faults=tuple(FaultKind(kind) for kind in args.fault))
+    return chosen
 
 
 def _config(args: argparse.Namespace) -> SweepConfig:
@@ -376,7 +463,7 @@ def main(
         print(json.dumps(plan, indent=1) if args.json else render_plan(plan))
         return 0
 
-    if not args.yes:
+    if args.command == "run" and not args.yes:
         print(
             "run stops whatever the Sparks currently run (a profile load replaces it).\n"
             "Review `plan`, then pass --yes. Use --restore-owner 2 to load the owner's profile 2 at the end.",
@@ -384,6 +471,23 @@ def main(
         )
         return 2
     config = _config(args)
+    source = authored if authored is not None else authored_contents(SOURCE_ROOT)
+    if args.command in ("soak", "fault"):
+        chosen = _window(args, source)
+        if chosen is None:
+            return 2
+        # The owner started it: it selects exactly its recipes and gives the Sparks back
+        # to owner profile 1 when it ends (owner 2026-11-30).
+        config = replace(
+            config,
+            window=chosen,
+            restore_owner=RESTORE_PROFILE,
+            stop_at_end=True,
+            watch_seconds=0.0,
+            poll_seconds=min(config.poll_seconds, FAULT_POLL_SECONDS)
+            if chosen.kind is WindowKind.FAULT
+            else config.poll_seconds,
+        )
     if ffprobe() is None:
         print(
             "sweep-recipes: warning: ffprobe is not installed, so video-metadata "
@@ -393,7 +497,6 @@ def main(
     state = State.load(state_path)
     try:
         # The recipe content this source authored, hashed once: the catalog must serve it.
-        source = authored if authored is not None else authored_contents(SOURCE_ROOT)
         if _refuse_unknown_rechecks(args.recheck, source):
             return 2
         code = Sweep(config, vk, state, results, defs, clock, authored=source).run()

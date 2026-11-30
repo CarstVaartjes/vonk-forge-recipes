@@ -90,7 +90,9 @@ The first publisher batch after it lands compacts every file in one evidence com
 
 A history row with step `soak` (`spark_sweep/soak.py`) carries measured memory rows only,
 never a record: it can raise a measured peak (the merge keeps the larger use) and never
-changes a status.
+changes a status. A row with step `fault` is platform behaviour and never evidence
+(`from_history` reads `smoke` rows only). Both come from an owner window
+(§Owner windows: soak and fault trials).
 
 `tools/backfill-qualification-evidence --history <results.jsonl>` reads the log
 and all rotated siblings without opening or mutating sweep state. Missing image,
@@ -502,7 +504,7 @@ counts, a `TYPE_CHECKING` import does not. Tests may import anything.
 
 `Sweep` (`spark_sweep/run.py`) is assembled from mixins that hold only methods and no state: `sweep_fleet`,
 `sweep_reconcile`, `sweep_tick`, `sweep_platform`, `sweep_failure`, `sweep_loading`, `sweep_smoke`, `sweep_schedule`,
-`sweep_cleanup`, `sweep_takeover`, `sweep_apply`, `sweep_adopt` and `sweep_exit`; `__init__` stays in `run.py` and the
+`sweep_cleanup`, `sweep_takeover`, `sweep_apply`, `sweep_adopt`, `sweep_hold` and `sweep_exit`; `__init__` stays in `run.py` and the
 constants, records and helpers are in `sweep_support.py`. Keep them flat siblings: `recovery.py` globs `*.py`.
 Every mixin method annotates `self: Sweep` (imported under `TYPE_CHECKING`), so pyright checks every attribute and call
 against the real `Sweep`; the one `# pyright: ignore[reportGeneralTypeIssues]` per method is pyright's "self must be a
@@ -560,6 +562,87 @@ Every write to `qualification/evidence/` goes through `spark_sweep.qualification
 sweep's publisher (in `run` and `publish-evidence`) and `tools/backfill-qualification-evidence`. Do not confuse a replayed log
 row with a new inference measurement (`tests/sweep/test_sweep_evidence.py`,
 `tests/sweep/test_sweep_quality.py`, `tests/qualification/test_qualification_index.py`).
+
+### Owner windows: soak and fault trials
+
+Only the owner starts a window (owner 2026-11-30); no schedule, cron or sweep starts
+one. A window takes the Sparks, and the owner's coder, for its whole length, ends on its
+own and then loads owner profile 1 (a newer owner load supersedes that, as for `run`).
+It uses the sweep's state directory and `run.lock`, so it never runs beside a sweep:
+stop the sweep first. `--client-key-file` is required as for `run`.
+
+```bash
+tools/sweep-recipes soak --recipe SLUG --client-key-file /path/to/client.key \
+  [--min-hours 2] [--max-hours 8]
+tools/sweep-recipes fault --recipe MP_DUAL_SLUG --recipe RAY_DUAL_SLUG \
+  --client-key-file /path/to/client.key [--fault partition-links] [--fault pause] [--seconds 180]
+```
+
+- **Selection and verdict.** A window names its recipes exactly (slug or key; an unknown
+  name refuses). Each runs once in the window whatever its status and passes its smoke as
+  any try does; a failed smoke is its verdict as usual and nothing is held.
+- **The hold.** A pass moves the lane to `soaking` or `faulting` instead of `finished`
+  (`SweepSlotPhase`; edges in `SLOT_EDGES`, written only by `move_slot`;
+  `spark_sweep/sweep_hold.py`). The held lane keeps its Sparks and alias. Whatever
+  would requeue or fail it (an owner load, Ctrl-C) ends the hold with its rows instead:
+  the recipe keeps its verdict and status. The same command restarted carries on from
+  `state.json` (`window` and the slot's `soak`/`fault`); a sweep started without the
+  window ends any hold it finds (`window-closed`). The status page shows the hold's
+  own elapsed time and bound.
+- **Soak.** Each pass folds the pass's fleet document (`memory.observe`) into
+  `SoakSamples`: per Spark, the largest use in each 10-minute window, counting only
+  samples with the run alone and running there. `spark_sweep/soak_load.py` keeps at
+  most two requests (never above the launch's concurrency) in flight through the gateway
+  with the sweep's client key: distinct long prefixes (an eighth to half the served
+  context) each reused by short turns, so a lazily filled cache fills to its size. A
+  failed request is counted, not a verdict. The soak ends settled (at least 4 sampled
+  windows, the final quarter within 1 GiB of the rest) once past `--min-hours`, at
+  `--max-hours`, when the run has been gone from its Sparks for 2 minutes, or with the
+  lane. Its `results.jsonl` row (step `soak`, status `settled`, `growing`, `too-short` or
+  `unmeasured`, with `end`) carries the measured rows (§Sweep evidence workflow) and its
+  notes. A recipe whose build context declares a cache in spare RAM (gr8
+  `kind: spare_ram`) is soaked for its curve only: memory an engine gives back under
+  pressure is not steady use (owner 2026-11-30), and total less `MemAvailable` cannot
+  tell it apart, so its row has no measured rows and a `memory-reclaimable-cache` note.
+- **Fault trials.** Per run, in order: `partition-links` (both fabric links down on one
+  Spark; multi-Spark runs only) and `pause` (`docker pause` of one rank's container),
+  each for `--seconds` (1 to 300), injected on the last rank's Spark. A trial
+  (`spark_sweep/fault.py`: `TrialPhase`, `TRIAL_EDGES`, `advance`) waits for a baseline
+  (rank 0's `/health` 200, read on rank 0's Spark over ssh as
+  `curl http://127.0.0.1:<port><health_path>` since the workload answers only on loopback
+  and to the NAS; the run serving in the fleet; a short chat answered), injects, then
+  observes every 5 seconds: exited (rank 0's health stops answering), restored
+  (t0 + seconds), recovered (serving and a chat answered after the restore). A partition
+  passes when rank 0 exits within 30 seconds of t0 (mp and Ray alike) and the run serves
+  again; a pause passes when the run serves again. t0 + seconds + the lane's load window
+  is the deadline (`expired`). Each trial writes a row with step `fault`, status `passed`,
+  `failed` or `unobserved` (never injected), the timeline (`exit_after_s`,
+  `serving_after_s`) and the backend.
+- **Root for a fault.** The fault needs root on the Spark; nothing in the product grants
+  it. When the lab script is installed with its sudoers line (below; `sudo -n -l` over
+  ssh says so), the sweep runs it with `sudo -n`. Otherwise it prints and runs
+  `scp tools/lab/vonk-fault.sh SPARK:/tmp/vonk-fault && ssh -t SPARK sudo bash /tmp/vonk-fault ...`
+  in the terminal, so the owner types the sudo password (a window without a terminal
+  injects nothing; its trials end `unobserved`). `tools/lab/vonk-fault.sh` takes a closed
+  set of arguments (`partition-links SECONDS`, `pause RUN_ID|vonk-NAME SECONDS`; the
+  links are fixed, the container must carry `ai.vonkforge.managed=true`), schedules its
+  restore as a transient systemd timer before it injects (it outlives ssh, the agent and
+  the Controller; a reboot restores too), refuses while a restore is pending, and logs to
+  the journal (`vonk-fault`).
+
+Installing the lab script is the owner's step, by hand, on each lab Spark (never by an
+agent or the sweep). Whoever holds the laptop's Spark ssh key can then cut that Spark's
+fabric or pause a Vonk Forge container for at most 5 minutes at a time: a lab
+denial of service, with no data access and no other command.
+
+```bash
+scp tools/lab/vonk-fault.sh SPARK:/tmp/vonk-fault
+ssh -t SPARK 'sudo install -o root -g root -m 0755 /tmp/vonk-fault /usr/local/sbin/vonk-fault &&
+  echo "$USER ALL=(root) NOPASSWD: /usr/local/sbin/vonk-fault" |
+  sudo tee /etc/sudoers.d/vonk-fault >/dev/null &&
+  sudo chmod 0440 /etc/sudoers.d/vonk-fault && sudo visudo -cf /etc/sudoers.d/vonk-fault'
+# remove: ssh -t SPARK sudo rm /usr/local/sbin/vonk-fault /etc/sudoers.d/vonk-fault
+```
 
 ### Scheduling and ownership
 

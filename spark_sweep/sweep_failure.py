@@ -34,13 +34,17 @@ from .report import write_status
 from .smoke import (
     SmokeResult,
 )
+from .soak import SoakEnd
 from .source_serving import (
     SourceServing,
 )
 from .state import StateLock
 from .sweep_contract import (
+    HOLD_SLOT_PHASES,
     ReviewInfrastructureSource,
     SweepFailureClass,
+    SweepSlotPhase,
+    move_slot,
 )
 from .sweep_support import (
     CATALOG_SKIP,
@@ -309,6 +313,10 @@ class SweepFailure:
         now = self.clock.now()
         entry = self.state.entry(key)
         slot = None if from_download else self.state.slots.get(key)
+        if slot is not None and slot.get("phase") in HOLD_SLOT_PHASES:
+            # A held lane already passed: what ends it is no verdict on the recipe.
+            self._end_hold(key, slot, SoakEnd.PREEMPTED, failure.describe())
+            return
         accepted = AcceptedRequest.read(
             self.state.downloads.get(key) if from_download else slot
         )
@@ -334,7 +342,7 @@ class SweepFailure:
             )
             return
         if slot is not None:
-            slot["phase"] = "finished"
+            move_slot(slot, SweepSlotPhase.FINISHED)
         if outcome is Disposition.WAIT:
             entry.update(
                 status="pending",
@@ -729,7 +737,8 @@ class SweepFailure:
             "inherited_from",
         ):
             entry.pop(stale, None)
-        slot["phase"] = "finished"
+        held = self._hold_after_pass(key)
+        move_slot(slot, held)
         self.record_result(
             key,
             "smoke",
@@ -745,5 +754,7 @@ class SweepFailure:
             f"passed {key}"
             + (f" ({notes} quality note{'s' if notes != 1 else ''})" if notes else "")
         )
+        if held is not SweepSlotPhase.FINISHED:
+            self._begin_hold(key, slot, recipe)
 
         self._reconcile_completed(key)

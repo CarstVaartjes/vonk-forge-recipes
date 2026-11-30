@@ -36,7 +36,7 @@ from .identity import recorded_identity
 from .lifecycle import ACTIVE, LifecycleState
 from .qualification import current_identity
 from .removal_contract import RecipeVerdict, RemovalWait
-from .sweep_contract import SweepSlotPhase, SweepWaitReason
+from .sweep_contract import HOLD_SLOT_PHASES, SweepSlotPhase, SweepWaitReason
 
 if TYPE_CHECKING:
     from .run import Sweep
@@ -188,6 +188,10 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
             else slot["started_at"]
         )
         limit = budget if budget is not None else slot["deadline"] - slot["started_at"]
+        if slot["phase"] in HOLD_SLOT_PHASES:
+            # An owner window's hold: its own start and its own bound.
+            since = slot.get("hold_started_at", since)
+            limit = float(slot.get("hold_limit_s", limit))
         # The current phase's own wait; the load's last wait ended with the load.
         watch = (
             (slot.get("smoke_watch") or {})

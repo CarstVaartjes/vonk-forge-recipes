@@ -31,7 +31,7 @@ from vonk_forge_contracts import (
     RecipeQualificationEvidence,
 )
 
-from . import policy, recovery
+from . import fault, policy, recovery, window
 from .catalog import (
     Fleet,
     Listing,
@@ -69,6 +69,7 @@ from .sweep_contract import (
 from .sweep_exit import SweepExit
 from .sweep_failure import SweepFailure
 from .sweep_fleet import SweepFleet
+from .sweep_hold import SweepHold
 from .sweep_loading import SweepLoading
 from .sweep_platform import SweepPlatform
 from .sweep_reconcile import SweepReconcile
@@ -92,6 +93,7 @@ class Sweep(
     SweepFailure,
     SweepLoading,
     SweepSmoke,
+    SweepHold,
     SweepSchedule,
     SweepCleanup,
     SweepTakeover,
@@ -135,6 +137,15 @@ class Sweep(
         self.clock = clock or RealClock()
         self.executor = executor or DaemonExecutor()
         self.futures: dict[str, Future[SmokeResult]] = {}
+        # The owner's window (soak or fault trials) and its saved progress, if one runs.
+        self.window_progress = window.progress(state.data, config.window)
+        # A held lane's requests in flight and its chat facts: per process, by recipe.
+        self.hold_requests: dict[str, list[Future[bool]]] = {}
+        self.hold_facts: dict[str, Any] = {}
+        # Fault trials reach the Sparks over ssh; tests replace these.
+        self.read_health = fault.read_health
+        self.choose_injector = fault.choose_injector
+        self.injectors: dict[str, fault.Injector] = {}
         self.smoke_stops: dict[str, threading.Event] = {}
         self.catalog_executor = DaemonExecutor()
         self.read_executor = DaemonExecutor()
