@@ -1834,6 +1834,26 @@
           ]
         },
         {
+          "file_id": "rank0-79407b8290fb-fb4e21a547",
+          "id": "rank0-79407b8290fb-fb4e21a547",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "rank0-411a2ddedc06-52a310205e",
+          "id": "rank0-411a2ddedc06-52a310205e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
           "file_id": "exlr8-manifest-bit300-5fe1bdaac9ff-24e445fa0b",
           "id": "exlr8-manifest-bit300-5fe1bdaac9ff-24e445fa0b",
           "mount": {
@@ -1898,7 +1918,7 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default and Gate Q pick: every routed expert at K3 (3.0 bits a weight). The creator's 13.31 GiB of model memory and 14.4 GiB GPU peak are for native weight mode (gr8 after #697); the pinned gr8 v1.7.0 decodes the experts to FP16 at load (about 65 GB).",
+          "help": "The creator's default and Gate Q pick: every routed expert at K3 (3.0 bits a weight). With the kit's --weight-mode native the experts stay in their trellis format: the creator measured 13.31 GiB of model memory and a 14.4 GiB GPU peak with the 1.12 GiB of stream state.",
           "label": "bit300 (K3)",
           "value": "bit300"
         },
@@ -1906,7 +1926,7 @@
           "env": {
             "VARIANT": "bit400"
           },
-          "help": "Every routed expert at K4 (4.0 bits a weight), the creator's highest-precision width, with Gate Q passing at -0.017 pp English WER. The creator's 17.06 GiB of model memory is for native weight mode (gr8 after #697); the pinned v1.7.0 decodes to FP16 as for bit300.",
+          "help": "Every routed expert at K4 (4.0 bits a weight), the creator's highest-precision width, with Gate Q passing at -0.017 pp English WER. The creator measured 17.06 GiB of model memory in native weight mode, plus the same 1.12 GiB of stream state.",
           "label": "bit400 (K4)",
           "value": "bit400"
         }
@@ -1921,11 +1941,11 @@
       "KindlingAI",
       "Fish Audio"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bd1529258edb5d4e4e02a0db5288e9de507880ba/drama-3/dgx-spark/1x/exlr8-gr8/compose.yaml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/942bdf9d2b8fecdf5f17a75c10e8d43c8335cbfe/drama-3/dgx-spark/1x/exlr8-gr8/compose.yaml"
   },
   "release": {
     "released_at": "2026-11-29",
-    "version": "bd152925"
+    "version": "942bdf9d"
   },
   "runtime": {
     "arguments": [
@@ -1955,6 +1975,10 @@
       "/opt/vonk/bin/gr8-serve"
     ],
     "environment": [
+      {
+        "name": "EXTRA_ARGS",
+        "value": "--weight-mode native"
+      },
       {
         "name": "FRONT_BIN",
         "value": "/opt/gr8/bin/g6front-rs"
@@ -2016,13 +2040,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 32909811670,
+            "artifact_bytes": 32979597094,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 2000000000
           },
           "memory": {
-            "peak_bytes": 75000000000,
+            "peak_bytes": 20000000000,
             "reserve_bytes": 2000000000
           }
         }
