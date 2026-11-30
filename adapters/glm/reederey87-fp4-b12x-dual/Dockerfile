@@ -10,6 +10,7 @@ LABEL org.opencontainers.image.source="https://github.com/Reederey87/glm53-flash
 # FlashInfer 91271757; the creator's local image differs only in build date.
 # Upstream starts it with `vllm serve`; the wrapper is the Vonk entrypoint.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x /opt/vonk/bin/vllm \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

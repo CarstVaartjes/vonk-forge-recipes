@@ -14,6 +14,7 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/Hy3-295B-NV
 # here because the runtime root is read-only.
 COPY --chmod=0755 apply-parser-patch.sh /opt/vonk/build/apply-parser-patch.sh
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY verify-runtime.py /opt/vonk/build/verify-runtime.py
 
 RUN /opt/vonk/build/apply-parser-patch.sh \

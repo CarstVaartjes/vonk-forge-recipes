@@ -3,6 +3,9 @@
 import os
 import sys
 from ipaddress import ip_address
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
 arguments = sys.argv[1:]
 # The b12x checkpoint reader auto-selects io_uring bounce I/O on GB10,
 # independently of B12X_DISK_BACKEND. Keep its compute kernels, but load the
@@ -35,4 +38,4 @@ arguments += ["--master-addr", address, "--master-port", port]
 os.environ["VLLM_HOST_IP"] = local
 os.environ["MASTER_ADDR"] = address
 os.environ["MASTER_PORT"] = port
-os.execv(sys.executable, [sys.executable, "-m", "vllm.entrypoints.cli.main", *arguments])
+peer_watch.exec_engine(sys.executable, [sys.executable, "-m", "vllm.entrypoints.cli.main", *arguments])

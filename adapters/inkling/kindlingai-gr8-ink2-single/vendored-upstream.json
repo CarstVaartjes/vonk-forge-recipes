@@ -18,13 +18,17 @@
     "whole": true
   },
   "ours": [
-    "gr8-serve"
+    "gr8-serve",
+    "gr8-front"
   ],
+  "reason": {
+    "gr8-front": "the kit gives the front end --max-model-len $CAP, above the shim's CAP - 2*MTP; a request without max_tokens was refused with 500 prompt too long"
+  },
   "renamed": {
     "serve.sh": "inkling-2-mini/dgx-spark/1x/exlr8-gr8/serve.sh"
   },
   "source": {
-    "commit": "13c24ac483eaf8b2fcb828a62ae2604bcc038b92",
+    "commit": "5aa710f561a519d074a47336b665c0fc861602ae",
     "repo": "kindlingai/recipes"
   }
 }

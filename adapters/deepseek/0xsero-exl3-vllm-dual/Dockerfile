@@ -17,6 +17,7 @@ LABEL org.opencontainers.image.source="https://github.com/0xSero/DeepSeek-V4.1-F
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY LICENSE.b12x /opt/vonk/LICENSE.b12x
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 COPY _ple_reader.c /opt/vonk/_ple_reader.c
 

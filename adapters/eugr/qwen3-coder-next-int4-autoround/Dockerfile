@@ -1,7 +1,7 @@
-FROM docker.io/eugr/spark-vllm@sha256:3543710b52db1a3395d81fd2f49541e87b3da7d7b370fb32f5d41d3c2aec065d
+FROM docker.io/eugr/spark-vllm@sha256:719cbf34787a6f596e5022b642ce336e980c2ea1bbc3b55cbff93d1d50d5dba3
 
 LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker" \
-      org.opencontainers.image.revision="65b5dae0bd6792908932cf6eaa6f898a838d0b19" \
+      org.opencontainers.image.revision="56c1c3ab150fa0dd1baaa9d4cf278b1ab69f6704" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 # The published docker.io/eugr/spark-vllm image, built from the revision above; the digest is what runs.

@@ -33,11 +33,11 @@
     },
     {
       "identity": {
-        "content_sha256": "35ace7233e99d0e9e614aae05b199efc6a1bcee2425085c816c4c2d1c3119b9f",
-        "source_bundle_sha256": "b9c2c74270e792db491afff6341b89de251ffbc77fb0c6ea56a8abc9ddee5f75",
+        "content_sha256": "c658875592934839581c7053894016127ca0dd9931885fd3dd53ce7b647e2e20",
+        "source_bundle_sha256": "631790a69352526dd9b297c8cbe611ad08acee569b96ea94f662d17cfc30e7ff",
         "runtime_image": {
-          "build_key": "14421dd473714cc3166fb3086a1fad2ca170cb81ad4e85d2d4245eab4c885057",
-          "image_digest": "sha256:e35c2cef2c38abcb65944023aea5be9d861fd50b7da3e17ff67ca486f9dec264"
+          "build_key": "d8d49f3a8e8f721a850c03b9a5484354cac756abae115fc32d8f0afbc13ca764",
+          "image_digest": "sha256:a9f9cf61d79a3e1dfb7daf810b7fcca79442ae585a9fabfc0f22c00ace78888b"
         },
         "model_digests": [
           "3c682958bfe88f165e70e9d178bbfb81631b606d6820c06379a8a3ea2c3e665e"
@@ -49,11 +49,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "6c5795ca9cd6e0b45535278e45fdc8d6a7714d33746838e792a69d2311a278c4"
+        "93f93934ab1a643e7308d74d37f54b84338f0c6e07d37a2c33a717e6b5693600"
       ],
-      "tested_at": "2026-11-28T08:01:27.033177Z",
+      "tested_at": "2026-11-29T00:17:26.698897Z",
       "platform": {
-        "controller_source_sha": "011de534f0eff53592cecbf2722c52904d9efd32",
+        "controller_source_sha": "67ff06e73273efdc1bdacda122ee7150368263eb",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -63,15 +63,15 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "35ace7233e99d0e9e614aae05b199efc6a1bcee2425085c816c4c2d1c3119b9f",
-      "role": "entrypoint",
-      "steady_bytes": 57979998208,
-      "budget_bytes": 52265292596
-    },
-    {
       "content_sha256": "be6930811f22375e7831aa6a7bac3c1343efd2d3310eb52e9f4db9e445a60117",
       "role": "entrypoint",
       "steady_bytes": 57955364864,
+      "budget_bytes": 52265292596
+    },
+    {
+      "content_sha256": "c658875592934839581c7053894016127ca0dd9931885fd3dd53ce7b647e2e20",
+      "role": "entrypoint",
+      "steady_bytes": 58238611456,
       "budget_bytes": 52265292596
     }
   ]

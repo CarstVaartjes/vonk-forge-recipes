@@ -2,7 +2,9 @@
   "capabilities": [
     "chat",
     "code-generation",
-    "text-generation"
+    "reasoning",
+    "text-generation",
+    "tool-use"
   ],
   "description": "XiaomiMiMo/MiMo-V2.6-Pro-MOPD (MOPD C3, stock) in Jarrelscy's ARVQ / NVFP4 hybrid format with a 21% NVFP4 hot set of routed experts and a three-head MTP stack; drowzeys (Keys) checkpoint. MIT.",
   "family_title": "MiMo",

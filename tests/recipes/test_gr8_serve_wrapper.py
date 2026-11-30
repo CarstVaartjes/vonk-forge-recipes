@@ -237,3 +237,36 @@ def test_embedding_wrapper_serves_the_release_in_place(size, tmp_path):
     assert (seen["PORT"], seen["PEERS"]) == ("8100", "127.0.0.1")
     assert seen["GR8_WORK_DIR"] == f"{tmp_path}/outputs/cache/gr8/home"
     assert run("--host", "0.0.0.0", "--sess", "4").returncode != 0
+
+
+def test_tts_wrapper_maps_rows_and_streams_onto_the_creator_settings(tmp_path):
+    script = (
+        ROOT / "adapters/fishaudio/kindlingai-gr8-drama3-single/gr8-serve"
+    ).read_text()
+    entrypoint = tmp_path / "opt/gr8/docker/entrypoint.sh"
+    entrypoint.parent.mkdir(parents=True)
+    entrypoint.write_text(FAKE_ENTRYPOINT)
+    entrypoint.chmod(0o755)
+    for path in ("/opt/gr8", "/outputs", "/models"):
+        script = script.replace(path, f"{tmp_path}{path}")
+    wrapper = tmp_path / "gr8-serve"
+    wrapper.write_text(script)
+    wrapper.chmod(0o755)
+    env = {"PATH": os.environ["PATH"], "DUMP": str(tmp_path / "dump")}
+
+    def run(*args: str):
+        return subprocess.run(
+            [str(wrapper), *args], env=env, capture_output=True, text=True, check=False
+        )
+
+    args = ("--host", "0.0.0.0", "--port", "8100", "--max-model-len", "4096")
+    assert run(*args, "--sess", "8").returncode == 0
+    seen = dict(
+        line.partition("=")[::2]
+        for line in (tmp_path / "dump").read_text().splitlines()
+    )
+    assert seen["MODEL"] == f"{tmp_path}/models/target"
+    assert (seen["PORT"], seen["CAP"], seen["SESS"]) == ("8100", "4096", "8")
+    assert seen["PEERS"] == "127.0.0.1"
+    assert seen["GR8_WORK_DIR"] == f"{tmp_path}/outputs/cache/gr8/home"
+    assert run(*args, "--variant", "bit400").returncode != 0

@@ -14,6 +14,7 @@ LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY LICENSE.b12x /opt/vonk/LICENSE.b12x
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY _ple_reader.c /opt/vonk/_ple_reader.c
 
 RUN python3 -c "from pathlib import Path; import b12x.loader; p = Path(b12x.loader.__file__).parent / '_ple_reader.c'; assert p.is_file(); p.write_bytes(Path('/opt/vonk/_ple_reader.c').read_bytes())" \

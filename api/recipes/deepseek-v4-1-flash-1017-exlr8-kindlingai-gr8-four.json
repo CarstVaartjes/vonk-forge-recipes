@@ -15,9 +15,9 @@
       "text": true,
       "video": false
     },
-    "max_input_tokens": null,
+    "max_input_tokens": 327670,
     "max_output_tokens": {
-      "setting": "context_tokens"
+      "value": 327670
     },
     "mode": "chat",
     "reasoning": {
@@ -81,7 +81,7 @@
           "text": true,
           "video": false
         },
-        "max_input_tokens": null,
+        "max_input_tokens": 262134,
         "max_output_tokens": {
           "value": 262134
         },

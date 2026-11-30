@@ -11,6 +11,7 @@
     "whole": false
   },
   "ours": [
+    "peer_watch.py",
     "vllm-wrapper.py"
   ],
   "source": {

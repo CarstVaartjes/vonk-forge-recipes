@@ -385,6 +385,7 @@ RUN python3 /opt/scan-sm121.py \
  && rm /opt/scan-sm121.py
 
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
 
 RUN chmod -R a+rX /opt/vonk \

@@ -10,6 +10,7 @@ LABEL org.opencontainers.image.source="https://github.com/drowzeys/keys-MiMo-V2.
 # Upstream's entrypoint links the base vLLM package into the fork tree on every
 # start; do that once here so the root filesystem can stay read-only.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN /opt/arvq/entrypoint.sh link-only \
     && test -x /opt/vonk/bin/vllm \

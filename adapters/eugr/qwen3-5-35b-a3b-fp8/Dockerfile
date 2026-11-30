@@ -1,12 +1,13 @@
-FROM docker.io/eugr/spark-vllm@sha256:3543710b52db1a3395d81fd2f49541e87b3da7d7b370fb32f5d41d3c2aec065d
+FROM docker.io/eugr/spark-vllm@sha256:a625e65230c171d9fc0b5d12aee652cf9f0a69fd4b6a9f99058165487d82279b
 
 LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker" \
-      org.opencontainers.image.revision="65b5dae0bd6792908932cf6eaa6f898a838d0b19" \
+      org.opencontainers.image.revision="2df0f0b2bcd03623876b999f3276c18428c95848" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 # The published docker.io/eugr/spark-vllm image, built from the revision above; the digest is what runs.
 # Upstream recipes start it with `vllm serve`; the wrapper is the Vonk entrypoint.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 # Upstream applies mods/* with docker cp/exec at container start; they are baked here at build time,
 # in the order the recipe lists them (a mod's own patch steps tolerate non-applicable patches).

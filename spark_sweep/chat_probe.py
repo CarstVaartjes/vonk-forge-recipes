@@ -28,6 +28,7 @@ from typing import Any
 
 from recipe_tooling.qualification.api_checks import (
     integer_argument,
+    served_context,
 )
 from vonk_forge_contracts.api import (
     ApiReasoningAlwaysOn,
@@ -65,9 +66,9 @@ def chat_facts(
 
 
 def _context_tokens(launch: RecipeDefinition) -> int | None:
-    settings = launch.settings
-    if isinstance(settings, RecipeGenerationSettings):
-        return settings.context_tokens.value
+    """The window this launch serves (``served_context``: a choice's own window too)."""
+    if isinstance(launch.settings, RecipeGenerationSettings):
+        return served_context(launch)
     return None
 
 

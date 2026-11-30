@@ -9,6 +9,7 @@ LABEL org.opencontainers.image.source="https://github.com/r0b0tlab/deepseek-v4-f
 # This layer only adds the placement wrapper and the non-root user. Upstream's optional
 # mods/ (DeepGEMM SM121 and MoE padding) are vendored for reference and are not applied.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x "$(command -v vllm)" \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

@@ -23,6 +23,7 @@ RUN python3 /opt/dsv41/patch_responses_content_types.py
 # Controller entrypoint: binds placement rendezvous, caches and the unprivileged service account to the
 # platform contract. Upstream's SSH/NFS launcher (start.sh) is not used.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY verify-runtime.py /opt/vonk/verify-runtime.py
 
 RUN python3 /opt/vonk/verify-runtime.py \

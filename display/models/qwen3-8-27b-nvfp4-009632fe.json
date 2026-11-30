@@ -1,7 +1,11 @@
 {
   "capabilities": [
+    "chat",
     "image-understanding",
-    "text-generation"
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
   ],
   "description": "Exact public Qwen3.8 27B NVFP4 BF16 LM head 009632fe checkpoint.",
   "family_title": "Qwen",
@@ -28,7 +32,8 @@
   },
   "modalities": [
     "image",
-    "text"
+    "text",
+    "video"
   ],
   "model_title": "Qwen3.8 27B NVFP4 BF16 LM head",
   "tags": [

@@ -1,7 +1,35 @@
 {
+  "deepseek-v4-flash-0731-sparkinfer-single": {
+    "reasoning_parser": "deepseek_v4",
+    "source": "adapters/deepseek/sparkinfer-single/vllm-wrapper.sh:146 execs the base image's /opt/vllm/serve-ds4-flash.sh (ghcr.io/0xsero/deepseek-v4-flash-0731-spark-sparkinfer@sha256:2e077489, built by 0xSero/deepseek-v4-flash-0731-spark-sparkinfer Dockerfile from local-inference-lab/vllm 30038602b71395f481ef4a6edfe4fcf8551d9c15 plus patches/vllm.patch and patches/vllm-dspark-compact-draft.patch), which launches vLLM with --tool-call-parser deepseek_v4 --reasoning-parser deepseek_v4 --enable-auto-tool-choice (upstream lines 457-459)",
+    "tool_parser": "deepseek_v4"
+  },
+  "gpt-oss-120b-eagle3-nvidia-trtllm-single": {
+    "reasoning_parser": "harmony",
+    "source": "engine default for the model type: trtllm-serve serves model_type gpt_oss through its Harmony adapter (TensorRT-LLM b9ce4b69 / 61cef212 serve/openai_server.py:369-373), which splits the analysis channel into reasoning and parses tool calls with no parser flag (serve/harmony_adapter.py:1844-1847, 473-479)",
+    "tool_parser": "harmony"
+  },
+  "gpt-oss-120b-nvidia-trtllm-single": {
+    "reasoning_parser": "harmony",
+    "source": "engine default for the model type: trtllm-serve serves model_type gpt_oss through its Harmony adapter (TensorRT-LLM b9ce4b69 / 61cef212 serve/openai_server.py:369-373), which splits the analysis channel into reasoning and parses tool calls with no parser flag (serve/harmony_adapter.py:1844-1847, 473-479)",
+    "tool_parser": "harmony"
+  },
+  "gpt-oss-120b-nvidia-vllm-single": {
+    "reasoning_parser": "openai_gptoss",
+    "source": "engine default for the model type: vLLM's GptOssForCausalLMConfig sets reasoning_parser openai_gptoss when none is given (vllm v0.27.1 model_executor/models/config.py:394-397; the chat server reads it, generate/api_router.py:166); no tool parser without --enable-auto-tool-choice --tool-call-parser (parser_manager.py:35)"
+  },
+  "gpt-oss-20b-nvidia-trtllm-single": {
+    "reasoning_parser": "harmony",
+    "source": "engine default for the model type: trtllm-serve serves model_type gpt_oss through its Harmony adapter (TensorRT-LLM b9ce4b69 / 61cef212 serve/openai_server.py:369-373), which splits the analysis channel into reasoning and parses tool calls with no parser flag (serve/harmony_adapter.py:1844-1847, 473-479)",
+    "tool_parser": "harmony"
+  },
+  "gpt-oss-20b-nvidia-vllm-single": {
+    "reasoning_parser": "openai_gptoss",
+    "source": "engine default for the model type: vLLM's GptOssForCausalLMConfig sets reasoning_parser openai_gptoss when none is given (vllm v0.21.0 model_executor/models/config.py:154-157; the chat server reads it, generate/api_router.py:166); no tool parser without --enable-auto-tool-choice --tool-call-parser (parser_manager.py:35)"
+  },
   "qwen3-8-flash-next-nvfp4-r0b0tlab-sglang-single": {
-    "tool_parser": "auto",
     "reasoning_parser": "auto",
-    "source": "r0b0tlab/qwen38-flash-next-nvidia-nvfp4-sm121-sglang 1dc3c2f0796945b175b541076f036f7f21a145d8 runtime/entrypoint.py launches SGLang with --reasoning-parser auto --tool-call-parser auto"
+    "source": "r0b0tlab/qwen38-flash-next-nvidia-nvfp4-sm121-sglang 1dc3c2f0796945b175b541076f036f7f21a145d8 runtime/entrypoint.py launches SGLang with --reasoning-parser auto --tool-call-parser auto",
+    "tool_parser": "auto"
   }
 }

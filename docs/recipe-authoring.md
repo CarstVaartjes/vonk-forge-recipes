@@ -246,7 +246,14 @@ video or audio input conflicts with `--language-model-only` or a
 `--limit-mm-per-prompt` of 0 on vLLM; the engine's context argument
 (`CONTEXT_ARGUMENTS`, the one table, also used by the memory estimator) must be
 present and bound to `context_tokens`, or the block declares an explicit
-`max_input_tokens`; limits cannot exceed the context; a `default_output_tokens`
+`max_input_tokens`; an option choice may replace that argument with an integer,
+which is then the choice's window; limits cannot exceed the window the variant
+serves (`served_context`: the bound setting or the choice's integer; on gr8 at most
+the row cap less the engine's guard, `min(window, CAP - guard)` as its shim serves it,
+the guard 14 rows with DFlash2 on and 2 x `MTP` otherwise); a variant served below
+`context_tokens` states both limits as numbers, because the gateway reads a null or
+setting-bound limit as the whole context; a choice that launches a larger window
+states it in its own block, or it under-claims; a `default_output_tokens`
 argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
@@ -962,6 +969,19 @@ A distributed launcher exports the engine's host-address variable from `VONK_LOC
 nothing advertises the LAN address; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher with
 faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
 
+A multi-node vLLM recipe that is not on Ray runs vLLM's `mp` executor, which hangs while a peer is alive but
+unreachable (a fabric partition, a lost host): rank 0 keeps answering `/health`. Its adapter copies `peer_watch.py`
+byte-identical next to the launcher (`COPY peer_watch.py /opt/vonk/bin/peer_watch.py`, listed under `ours` in
+`vendored-upstream.json`), and the launcher execs the engine through `peer_watch.exec_engine(path, argv)` in place of
+`os.execv` (a shell launcher: `exec python3 "$(dirname "$0")/peer_watch.py" vllm ...`). From the platform's
+`VONK_PEER_ADDRS` a worker binds a never-accepted beacon on `(VONK_LOCAL_ADDR, VONK_MASTER_PORT)` and execs; rank 0 runs
+the engine as a child, holds one keepalive connection (`TCP_USER_TIMEOUT` 9 s) to each peer's beacon and, when one
+closes or times out, ends the engine and exits 1, so the platform restarts the group. Without `VONK_PEER_ADDRS` (one
+Spark, or a run started before the platform provided it) it is a plain `os.execv`. Engine arguments are unchanged. A
+wedged but live peer is not detected. `tests/recipes/test_adapter_rendezvous.py` runs each such launcher and fails one
+that bypasses `peer_watch`; `tests/recipes/test_peer_watch.py` keeps the copies identical and tests the behaviour. Ray
+recipes need none: Ray's own health check ends rank 0.
+
 An engine whose wrapper takes its placement from the platform (`gr8`, `ds4`) reads `VONK_RANK`,
 `VONK_WORLD_SIZE`, `VONK_LOCAL_ADDR`, `VONK_MASTER_ADDR`, `VONK_MASTER_PORT` and, in rank order,
 `VONK_PEER_ADDRS`; the recipe's arguments carry no rank. A wrapper over a creator's launcher maps them onto the
@@ -981,7 +1001,9 @@ pack of another mode is never reused.
 A kit of that shape that runs its own launcher script instead of the image's entrypoint (`adapters/inkling/kindlingai-gr8-ink2-single`,
 `tests/recipes/test_gr8_ink2_wrapper.py`) ships that script byte for byte at the kit's path (`renamed` in
 `vendored-upstream.json`); its wrapper maps the arguments onto the variables the script reads and execs it, with the
-script's working directory under `/outputs/cache/gr8`. A monorepo kit names its subdirectory in `provenance.source_reference`
+script's working directory under `/outputs/cache/gr8`. Where such a script gives gr8's front end its own `--max-model-len`, the wrapper
+supplies the script's `FRONT` (`gr8-front`, ours, `tests/recipes/test_gr8_ink2_wrapper.py`), which drops that flag, so the front end reads the
+shim's hello as gr8's launcher does. A monorepo kit names its subdirectory in `provenance.source_reference`
 and the Dockerfile header, and declares the Model from the file that holds its pin (`repo_pattern` for the repository line).
 
 A kit that is one directory of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-qw38-*`) cites a blob URL of its
@@ -996,6 +1018,9 @@ shorter wrapper: it takes only `--host` and `--port`, because an embedding recip
 and `CAP` lines are the recipe's environment. Each size has its own adapter, since the lock binds one Model to its kit's `.env.example`.
 The route's `api` states text input only (`image: false`): the engine also embeds images through a `messages` field that the gateway's
 `/v1/embeddings` does not carry yet.
+The Drama 3 TTS kit (`adapters/fishaudio/kindlingai-gr8-drama3-single`, `tests/recipes/test_gr8_serve_wrapper.py`) is a generation recipe
+of the same shape whose wrapper also maps `--max-model-len` onto `CAP` (the rows of one stream) and `--sess` onto `SESS`; g6tts reads
+the `VARIANT` manifest in place, and the API block is `audio_speech` with the front end's `default` voice and its `pcm`/`wav` formats.
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output
@@ -1066,8 +1091,10 @@ because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
 assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
-multimodal recipe. When a kit's entrypoint injects the flags from inside its
-image, record them with their source in `qualification/kit-engine-flags.json`.
+multimodal recipe. When a kit's or base image's entrypoint injects the flags from
+inside the image, or the engine enables a parser by itself for the model type (gpt-oss
+on vLLM and TensorRT-LLM), record them with their source in
+`qualification/kit-engine-flags.json`.
 `src/recipe_tooling/qualification/capabilities.py` derives all of this and
 `tests/qualification/test_recipe_capabilities.py` fails CI when a recipe's tags or smoke cases
 disagree with its launch. An SGLang recipe with `--reasoning-parser inkling`
@@ -1482,8 +1509,11 @@ monotonic deadline and kills its process group on expiry with stderr evidence
 The sweep process and verdict meanings live in
 [AGENTS.md](../AGENTS.md#hardware-sweep-operation). Author for its actual executors:
 
-- **HTTP service:** for chat, stream once to measure TTFT and tokens/second, then
-  run reviewed cases; without reviewed service cases, use the Recipe's serving
+- **HTTP service:** for chat, stream once to measure TTFT and tokens/second
+  (shaped by the route's reasoning facts like the fallback serving checks; with
+  no published facts the request is sent as written); an empty stream fails the
+  smoke (engine error, spent token budget or no tokens) and no cases run;
+  otherwise run the reviewed cases; without reviewed service cases, use the Recipe's serving
   checks. Functional `assertions` gate execution (response shape, alias, choice,
   parsers, bounded content). `quality_assertions` record expected-answer misses
   as notes without failing a runnable recipe or filing a defect. Generic chat

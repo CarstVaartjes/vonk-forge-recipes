@@ -20,6 +20,7 @@ COPY docker/v030/moe_configs/ /opt/qwen38-moe-configs/
 # Upstream mounts the template on the head; baked in, either rank can name it.
 COPY chat_template_alias.jinja /opt/vonk/chat_template_alias.jinja
 COPY --chmod=0755 qwen38-vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
 
 RUN set -e; \
