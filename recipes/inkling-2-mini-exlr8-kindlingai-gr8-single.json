@@ -1005,6 +1005,10 @@
         "value": "7"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "POOL_ROWS",
         "value": "2621440"
       },

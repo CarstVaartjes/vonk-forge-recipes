@@ -2282,6 +2282,10 @@
         "value": "0"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "TP",
         "value": "2"
       },
