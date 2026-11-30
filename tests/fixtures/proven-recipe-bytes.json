@@ -157,7 +157,6 @@
   "vonk-forge/qwen3-8-27b-taussoe-tensorfold-single": "e70b60ef3dc83981327f05938014c4b00853ba1dfe4b34d4dfb4694982fde56c",
   "vonk-forge/qwen3-8-27b-vllm-single": "0bd4c3cff8568643e7271a6444f2ac402c7bf308b80443fda3afc6b5baf89105",
   "vonk-forge/qwen3-8-flash-next-exl3-3-05bpw-ashhart-tensorfold-single": "a70cbff07688f39a78d193404128597cb1d12a6415d268f9f786016459489c30",
-  "vonk-forge/qwen3-8-flash-next-exl3-3-05bpw-tournierjc-tensorfold-single": "c1421719ed95cf8fdf72d39edc3af5930c03716be499ca65b4891795cf57acaf",
   "vonk-forge/qwen3-8b-fp8-nvidia-sglang-single": "b730330565fb90b55b3c1c5a9fbaa98a124705b38238f42d5fb306eb497467d3",
   "vonk-forge/qwen3-8b-fp8-nvidia-trtllm-single": "6f4657f8be7be6f33193a36f40aaee2227263d902f8a304d27d58fb9770b0e74",
   "vonk-forge/qwen3-8b-fp8-nvidia-vllm-single": "ee62b5d2c1a88522f63db8445f928da419ddef9f0651a759253fd7ab2f4e6024",
