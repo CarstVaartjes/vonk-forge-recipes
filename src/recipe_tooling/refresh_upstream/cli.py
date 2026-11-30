@@ -339,6 +339,12 @@ def main() -> int:
         metavar="REPORT",
         help="only keep the one memory-estimate issue current from this report (needs gh, no App)",
     )
+    parser.add_argument(
+        "--nightly-checks-issue",
+        type=Path,
+        metavar="REPORT",
+        help="only keep the one nightly-checks issue current from this report (needs gh, no App)",
+    )
     parser.add_argument("--event", default="schedule")
     parser.add_argument("--run-id", type=int, default=0)
     parser.add_argument("--upstream-conclusion", default="success")
@@ -346,8 +352,12 @@ def main() -> int:
     if arguments.guard:
         return refresh_publish.command_guard(arguments)
     if arguments.memory_estimate_issue:
-        return refresh_publish.command_memory_estimate_issue(
-            arguments.memory_estimate_issue
+        return refresh_publish.command_report_issue(
+            arguments.memory_estimate_issue, refresh_model.MEMORY_ESTIMATE_ISSUE
+        )
+    if arguments.nightly_checks_issue:
+        return refresh_publish.command_report_issue(
+            arguments.nightly_checks_issue, refresh_model.NIGHTLY_CHECKS_ISSUE
         )
     if arguments.verify_app and not arguments.github_app:
         parser.error("--verify-app requires --github-app")

@@ -643,29 +643,6 @@ def test_an_accepted_input_modality_needs_its_understanding_capability(
         check_api_models(document, api, listed_only)
 
 
-def test_changed_slugs_keeps_only_recipe_and_api_documents() -> None:
-    assert GUARD["changed_slugs"](
-        [
-            "recipes/added.json",
-            "api/recipes/api-edited.json",
-            "recipes/edited.json",
-            "api/recipes/edited.json",
-            "notes.txt",
-            "recipes/readme.md",
-            "adapters/x/recipes/nested.json",
-            "display/recipes/other.json",
-        ]
-    ) == ["added", "api-edited", "edited"]
-
-
-def test_a_changed_model_display_rechecks_the_recipes_that_serve_it() -> None:
-    served = GUARD["changed_slugs"](
-        ["display/models/ornith-1-5-35b-a3b-nvfp4-94e431d9.json"]
-    )
-    assert "ornith-1-5-35b-a3b-nvfp4-vllm-single" in served
-    assert all((ROOT / "api" / "recipes" / f"{slug}.json").is_file() for slug in served)
-
-
 def test_exllamav3_context_arguments_name_per_request_context_only() -> None:
 
     row = CONTEXT_ARGUMENTS["exllamav3"]

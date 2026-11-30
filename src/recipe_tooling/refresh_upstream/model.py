@@ -17,8 +17,28 @@ SHA = re.compile(r"^[0-9a-f]{40}$")
 BRANCH_PREFIX = "refresh/"
 LABEL_NEEDS_REVIEW = "refresh:needs-review"
 LABEL_MECHANICAL = "refresh:mechanical"
-LABEL_MEMORY_ESTIMATE = "memory:estimate"
-MEMORY_ESTIMATE_TITLE = "Memory estimate mismatches"
+
+
+@dataclass(frozen=True)
+class ReportIssue:
+    """One issue a report keeps current: opened, refreshed or reopened while the
+    report has findings, closed with ``resolved`` when it is empty."""
+
+    title: str
+    label: str
+    resolved: str
+
+
+MEMORY_ESTIMATE_ISSUE = ReportIssue(
+    "Memory estimate mismatches",
+    "memory:estimate",
+    "No memory estimate is missing a sourced input any more.",
+)
+NIGHTLY_CHECKS_ISSUE = ReportIssue(
+    "Nightly whole-repository checks fail",
+    "nightly-checks",
+    "Every whole-repository check passes again.",
+)
 FAILED_CONCLUSIONS = {"FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ERROR"}
 # Full-suite verification takes minutes per recipe, so a run pushes (prepares) at most
 # this many new or updated PRs; the rest wait for the next run, which the publish
