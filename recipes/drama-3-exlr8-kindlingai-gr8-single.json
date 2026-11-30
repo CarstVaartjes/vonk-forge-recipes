@@ -2362,6 +2362,12 @@
           },
           "help": "Every routed expert at K2 (2.0 bits a weight), the creator's smallest width. The creator measured 9.56 GiB of model memory in native weight mode, plus the same 1.12 GiB of stream state, and 0.88% English WER, below the reference. Its Chinese CER is +0.306 pp over the reference, just outside the creator's Gate Q target of at most +0.30 pp; the creator's Gate Q default is bit300.",
           "label": "bit200 (K2)",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 12000000000,
+              "reserve_bytes": 2000000000
+            }
+          },
           "value": "bit200"
         }
       ],
