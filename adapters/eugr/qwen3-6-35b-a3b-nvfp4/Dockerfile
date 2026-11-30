@@ -1,7 +1,7 @@
-FROM docker.io/eugr/spark-vllm@sha256:719cbf34787a6f596e5022b642ce336e980c2ea1bbc3b55cbff93d1d50d5dba3
+FROM docker.io/eugr/spark-vllm@sha256:83f09707a22e0933dc0dec4e38b01b940eada28ca8c9407f11c41ddc03028a89
 
 LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker" \
-      org.opencontainers.image.revision="56c1c3ab150fa0dd1baaa9d4cf278b1ab69f6704" \
+      org.opencontainers.image.revision="bf459c2a7fca7f24ce489367f5facec0c08ab9a6" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 # eugr's published vllm-node image (nightly-20260929). Its /workspace/build-metadata.yaml records
