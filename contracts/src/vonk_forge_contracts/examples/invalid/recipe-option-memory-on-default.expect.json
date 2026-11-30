@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeDefinition",
+  "error_contains": "a default choice runs on the roles' own memory"
+}

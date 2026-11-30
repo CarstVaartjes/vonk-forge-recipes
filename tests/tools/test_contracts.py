@@ -943,6 +943,42 @@ def test_option_choices_replace_or_append_and_defaults_fill_in() -> None:
         base.resolve_options({"unknown": "standard"})
 
 
+def test_a_choice_runs_its_roles_on_the_memory_it_declares() -> None:
+    document = load("recipe-option-memory.json")
+    recipe = RecipeDefinition.model_validate(document)
+    [option] = recipe.options
+    [own] = recipe.topology.roles
+    images = option.choices[1]
+    assert recipe.chosen_role_memory() == {}
+    assert recipe.chosen_role_memory({option.name: images.value}) == images.memory
+    chosen = recipe.with_option_choices({option.name: images.value})
+    assert chosen.topology.roles[0].resources.memory == images.memory[own.name]
+    assert chosen.topology.roles[0].resources.disk == own.resources.disk
+    default = recipe.with_option_choices({})
+    assert default.topology == recipe.topology
+    # Two options may not both give one role its memory.
+    second = copy.deepcopy(document["options"][0])
+    second["name"] = "second"
+    for choice in second["choices"]:
+        choice.pop("args", None)
+    document["options"].append(second)
+    RecipeDefinition.model_validate({**document, "options": document["options"][1:]})
+    with pytest.raises(ValidationError):
+        RecipeDefinition.model_validate(document)
+
+
+def test_a_document_without_choice_memory_dumps_as_before() -> None:
+    document = load("recipe-options.json")
+    dumped = RecipeDefinition.model_validate(document).model_dump(
+        mode="json", by_alias=True
+    )
+    assert all(
+        "memory" not in choice
+        for option in dumped["options"]
+        for choice in option["choices"]
+    )
+
+
 def _job_with_knob(knob: dict[str, Any]) -> dict[str, Any]:
     job = load("recipe-job.json")
     job["settings"]["knobs"] = {"num-frames": knob}

@@ -418,6 +418,35 @@ Argv = Annotated[
 ]
 
 
+class RecipeMemoryResources(_RecipeContract):
+    """Unified (DGX Spark) memory one role needs."""
+
+    # The most the workload uses while serving; a higher load-time peak goes in
+    # load_peak_bytes.
+    peak_bytes: StrictInt = Field(ge=1)
+    # Memory left to the host operating system and runtime.
+    reserve_bytes: StrictInt = Field(ge=0)
+    # The most the workload uses while loading, when that exceeds the steady
+    # peak and the host serves the difference from swap. Omitted means the load
+    # needs no more than peak_bytes, so a document without it serializes as it
+    # did before the field existed and digests do not change.
+    load_peak_bytes: StrictInt | None = Field(
+        default=None, ge=1, exclude_if=lambda value: value is None
+    )
+    # Host swap the load needs to finish. Omitted (0) means none.
+    minimum_swap_bytes: StrictInt = Field(
+        default=0, ge=0, exclude_if=lambda value: value == 0
+    )
+
+    @model_validator(mode="after")
+    def load_overshoot_is_declared_whole(self) -> RecipeMemoryResources:
+        if self.load_peak_bytes is not None and self.load_peak_bytes <= self.peak_bytes:
+            raise ValueError("load_peak_bytes must exceed peak_bytes when declared")
+        if self.minimum_swap_bytes > 0 and self.load_peak_bytes is None:
+            raise ValueError("minimum_swap_bytes requires load_peak_bytes")
+        return self
+
+
 class RecipeOptionError(ValueError):
     """An option choice does not name a declared option or one of its values."""
 
@@ -430,6 +459,10 @@ class RecipeOptionChoice(_RecipeContract):
     variables. Both go through the checks of ``runtime.arguments`` and
     ``runtime.environment``, and the platform applies its own security, mount
     and port rules to the merged result.
+
+    ``memory`` gives a topology role its own memory envelope for this choice,
+    replacing the role's whole block; a role it leaves out keeps its own. The
+    role's own block is the default launch's, so a default choice declares none.
     """
 
     value: Identifier
@@ -438,6 +471,11 @@ class RecipeOptionChoice(_RecipeContract):
     default: StrictBool = False
     args: list[RecipeRuntimeArgument] = Field(default_factory=list, max_length=32)
     env: dict[StrictStr, Scalar] = Field(default_factory=dict, max_length=32)
+    # Omitted when empty, so a document without it serializes as it did before
+    # the field existed and digests do not change.
+    memory: dict[StrictStr, RecipeMemoryResources] = Field(
+        default_factory=dict, max_length=32, exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def literal_runtime_changes(self) -> RecipeOptionChoice:
@@ -500,35 +538,6 @@ class RecipeRuntime(_RecipeContract):
         for argument in self.arguments:
             tokens.extend(_runtime_argument_tokens(argument))
         _validate_argv(tokens)
-        return self
-
-
-class RecipeMemoryResources(_RecipeContract):
-    """Unified (DGX Spark) memory one role needs."""
-
-    # The most the workload uses while serving; a higher load-time peak goes in
-    # load_peak_bytes.
-    peak_bytes: StrictInt = Field(ge=1)
-    # Memory left to the host operating system and runtime.
-    reserve_bytes: StrictInt = Field(ge=0)
-    # The most the workload uses while loading, when that exceeds the steady
-    # peak and the host serves the difference from swap. Omitted means the load
-    # needs no more than peak_bytes, so a document without it serializes as it
-    # did before the field existed and digests do not change.
-    load_peak_bytes: StrictInt | None = Field(
-        default=None, ge=1, exclude_if=lambda value: value is None
-    )
-    # Host swap the load needs to finish. Omitted (0) means none.
-    minimum_swap_bytes: StrictInt = Field(
-        default=0, ge=0, exclude_if=lambda value: value == 0
-    )
-
-    @model_validator(mode="after")
-    def load_overshoot_is_declared_whole(self) -> RecipeMemoryResources:
-        if self.load_peak_bytes is not None and self.load_peak_bytes <= self.peak_bytes:
-            raise ValueError("load_peak_bytes must exceed peak_bytes when declared")
-        if self.minimum_swap_bytes > 0 and self.load_peak_bytes is None:
-            raise ValueError("minimum_swap_bytes requires load_peak_bytes")
         return self
 
 
@@ -1019,13 +1028,31 @@ class RecipeDefinition(_RecipeContract):
             resolved[option.name] = value
         return resolved
 
+    def chosen_role_memory(
+        self, choices: Mapping[str, str] | None = None
+    ) -> dict[str, RecipeMemoryResources]:
+        """Return the role memory the chosen options declare, by role name.
+
+        A role not in the result runs on its own ``resources.memory`` (the
+        default launch's envelope). Unknown options or values raise
+        :class:`RecipeOptionError` as in :meth:`resolve_options`.
+        """
+
+        resolved = self.resolve_options(choices)
+        chosen: dict[str, RecipeMemoryResources] = {}
+        for option in self.options:
+            choice = next(c for c in option.choices if c.value == resolved[option.name])
+            chosen.update(choice.memory)
+        return chosen
+
     def with_option_choices(
         self, choices: Mapping[str, str] | None = None
     ) -> RecipeDefinition:
         """Return this recipe with the chosen options merged into its runtime.
 
-        The result has the same runtime shape as an authored recipe, so every
-        downstream check and compile step applies to it unchanged.
+        A choice's role memory replaces that role's ``resources.memory``. The
+        result has the same shape as an authored recipe, so every downstream
+        check, compile and admission step applies to it unchanged.
         """
 
         resolved = self.resolve_options(choices)
@@ -1063,7 +1090,21 @@ class RecipeDefinition(_RecipeContract):
         runtime = self.runtime.model_copy(
             update={"arguments": arguments, "environment": environment}
         )
-        return self.model_copy(update={"runtime": runtime})
+        memory = self.chosen_role_memory(resolved)
+        roles = [
+            role.model_copy(
+                update={
+                    "resources": role.resources.model_copy(
+                        update={"memory": memory[role.name]}
+                    )
+                }
+            )
+            if role.name in memory
+            else role
+            for role in self.topology.roles
+        ]
+        topology = self.topology.model_copy(update={"roles": roles})
+        return self.model_copy(update={"runtime": runtime, "topology": topology})
 
     @model_validator(mode="after")
     def semantic_rules(self) -> RecipeDefinition:
@@ -1174,11 +1215,24 @@ class RecipeDefinition(_RecipeContract):
         names = [option.name for option in self.options]
         if len(names) != len(set(names)):
             raise ValueError("recipe option names must be unique")
+        role_names = {role.name for role in self.topology.roles}
         touched: dict[tuple[str, str], str] = {}
         for option in self.options:
+            for choice in option.choices:
+                if choice.memory and choice.default:
+                    raise ValueError(
+                        "a default choice runs on the roles' own memory; "
+                        f"declare it there, not in choice {choice.value!r}"
+                    )
+                unknown = sorted(set(choice.memory) - role_names)
+                if unknown:
+                    raise ValueError(
+                        f"option choice memory names unknown role {unknown[0]!r}"
+                    )
             keys = {
                 *(("arg", a.name) for c in option.choices for a in c.args),
                 *(("env", n) for c in option.choices for n in c.env),
+                *(("memory", r) for c in option.choices for r in c.memory),
             }
             for key in keys:
                 if key in touched:

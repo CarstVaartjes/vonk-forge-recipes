@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeDefinition",
+  "error_contains": "load_peak_bytes must exceed peak_bytes when declared"
+}

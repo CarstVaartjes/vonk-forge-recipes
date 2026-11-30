@@ -704,7 +704,9 @@ its utilization budget plus the margin, since the Controller reserves the
 declared peak (`tools/refresh-upstream` raises a moved document's peaks to that
 envelope); once it has run, the measured peak wins over this formula. A
 hardware pass records each role's steady use and the launch's vLLM budget in
-the evidence's `measured_memory` table, keyed (content, role). A launch variant
+the evidence's `measured_memory` table, keyed (content, role); it measures the
+default launch, so a choice with its own role `memory` (Options) is neither
+covered nor raised by it. A launch variant
 whose budget is no larger than one a still-Working content was measured under,
 with every role within its declared peak, is neither flagged nor raised
 (`keeps_measured_peaks`); the sweep measures the default launch. No row means
@@ -1136,6 +1138,7 @@ When users can reasonably choose between ways to run the same weights, declare a
 | choice `default` | Exactly one choice per option is `true`. It applies whenever the user does not choose. |
 | choice `args` | Literal runtime arguments (`name` and `value`, never a `setting` binding). |
 | choice `env` | Environment variables as `{NAME: value}`. |
+| choice `memory` | Optional `{role: memory block}` (the same block as a role's `resources.memory`): that role's whole envelope for this choice. Never on the default choice; one option at most per role. |
 
 **Deployment choices only.** An option must be a real deployment choice: it changes
 what is loaded or how the server runs (drafter, vision on or off, quantization or
@@ -1165,6 +1168,17 @@ build: different weights are a different Model and recipe, and anything a choice
 needs at run time (for example a patch applied at build and switched by an
 environment variable) must already be in the image. A choice may not download or
 build anything.
+
+**Memory per choice.** When a choice changes what a role uses (a smaller pool for
+sharing the Spark, wider weights, a longer context), give it that role's own
+`memory` block, sourced like any peak (memory section): the creator's lowest
+MemAvailable for that preset, or the creator's stated total as an estimate until
+the hardware try. It replaces the role's whole block for that choice
+(`with_option_choices` merges it into `topology.roles`), so admission, the fleet
+profile capacity and every offline memory check judge that choice on it. The
+role's own block stays the default launch's, which is what the sweep measures:
+measured rows and the published `measured_memory` speak only for launches on the
+roles' own memory, never for a choice with its own block.
 
 **Forbidden.** A choice is trusted recipe data with the same limits as
 `runtime.arguments` and `runtime.environment`: the platform still owns

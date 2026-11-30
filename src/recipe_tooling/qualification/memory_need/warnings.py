@@ -159,7 +159,8 @@ def memory_estimate_findings(
                 document_digest,
                 touched=touched,
                 single=single,
-                keep=mn_evidence.keeps_measured_peaks(variant, measured),
+                keep=mn_evidence.keeps_measured_peaks(variant, measured)
+                and not mn_args.declares_own_memory(recipe, variant),
             ),
         )
     return warnings
