@@ -385,3 +385,24 @@ def test_startup_budget_still_refuses_a_fraction_above_the_peak() -> None:
         startup_budget_warnings(reap),
         "startup free-memory check",
     )
+
+
+def test_a_choice_is_judged_on_the_memory_it_declares() -> None:
+    """A synthetic contract example: only the choice's own block changes."""
+    document = json.loads(
+        (
+            ROOT
+            / "contracts/src/vonk_forge_contracts/examples/recipe-option-memory.json"
+        ).read_text()
+    )
+
+    def warnings() -> int:
+        return len(
+            admissible_declaration_warnings(RecipeDefinition.model_validate(document))
+        )
+
+    before = warnings()
+    document["options"][0]["choices"][1]["memory"]["entrypoint"]["peak_bytes"] = (
+        TOTAL_BYTES
+    )
+    assert warnings() == before + 1

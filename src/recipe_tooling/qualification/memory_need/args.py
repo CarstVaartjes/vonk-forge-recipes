@@ -152,6 +152,30 @@ def memory_variants(recipe: RecipeDefinition) -> list[RecipeDefinition]:
     )
 
 
+def declares_own_memory(recipe: RecipeDefinition, variant: RecipeDefinition) -> bool:
+    """Whether a launch variant runs a role on memory its option choice declares.
+
+    Such a launch is not the one the sweep measures (the default launch runs on
+    the roles' own memory), so measured rows never speak for it.
+    """
+    own = {role.name: role.resources.memory for role in recipe.topology.roles}
+    return any(
+        role.resources.memory != own.get(role.name) for role in variant.topology.roles
+    )
+
+
+def measured_variants(recipe: RecipeDefinition) -> list[RecipeDefinition]:
+    """The distinct launch variants that run on the roles' own memory.
+
+    A measurement of the default launch speaks for exactly these.
+    """
+    variants: list[RecipeDefinition] = []
+    for variant in memory_variants(recipe):
+        if not declares_own_memory(recipe, variant) and variant not in variants:
+            variants.append(variant)
+    return variants
+
+
 def speculative_config(recipe: RecipeDefinition) -> dict[str, object] | None:
     """vLLM's --speculative-config object (vLLM's structure, not ours).
 

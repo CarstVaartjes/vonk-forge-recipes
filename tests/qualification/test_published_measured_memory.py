@@ -295,3 +295,37 @@ def test_the_status_view_older_controllers_read_never_carries_the_field() -> Non
         assert set(entry["qualification"]) <= set(
             PublishedQualificationStatusView.model_fields
         )
+
+
+def test_a_choice_with_its_own_memory_leaves_the_default_measurement_covering() -> None:
+    """The sweep measures the default launch: it speaks for launches on the roles' own memory."""
+    slug = "deepseek-v4-flash-0731-mia-sparkinfer-single"
+    document = declaring(slug, 110 * GB).model_dump(mode="json", by_alias=True)
+    small: dict[str, Any] = {
+        "value": "small",
+        "label": "Small",
+        "help": "Synthetic launch variant.",
+        "env": {"SYNTHETIC_SMALL": "1"},
+    }
+    document["options"] = [
+        {
+            "name": "size",
+            "label": "Size",
+            "help": "Synthetic launch variants for the test.",
+            "choices": [
+                {
+                    "value": "full",
+                    "label": "Full",
+                    "help": "Synthetic launch variant.",
+                    "default": True,
+                },
+                small,
+            ],
+        }
+    ]
+    evidence = measured(slug, ("entrypoint", 60 * GB, None))
+    # On the roles' own memory, the small launch is a second, unmeasured variant.
+    assert published(slug, evidence, RecipeDefinition.model_validate(document)) == ()
+    small["memory"] = {"entrypoint": {"peak_bytes": 30 * GB, "reserve_bytes": 0}}
+    [entry] = published(slug, evidence, RecipeDefinition.model_validate(document))
+    assert entry.peak_bytes == 60 * GB - OS_FLOOR_BYTES

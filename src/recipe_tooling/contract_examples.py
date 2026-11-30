@@ -259,6 +259,44 @@ def _options_recipe(build: dict[str, Any]) -> dict[str, Any]:
     return options
 
 
+def _option_memory_example(options: dict[str, Any]) -> None:
+    """A choice with its own role memory, and the refused ways to declare one."""
+
+    recipe = copy.deepcopy(options)
+    recipe["identity"]["slug"] = "synthetic-tiny-build-option-memory"
+    images = recipe["options"][0]["choices"][1]
+    images["memory"] = {
+        "entrypoint": {"peak_bytes": 120000000, "reserve_bytes": 1000000}
+    }
+    RecipeDefinition.model_validate(recipe)
+    _write("recipe-option-memory.json", recipe)
+
+    def refused(name: str, error: str, index: int, memory: dict[str, Any]) -> None:
+        document = copy.deepcopy(options)
+        document["options"][0]["choices"][index]["memory"] = memory
+        _invalid(name, "RecipeDefinition", error, document)
+
+    peak = {"peak_bytes": 120000000, "reserve_bytes": 1000000}
+    refused(
+        "recipe-option-memory-on-default",
+        "a default choice runs on the roles' own memory",
+        0,
+        {"entrypoint": peak},
+    )
+    refused(
+        "recipe-option-memory-unknown-role",
+        "option choice memory names unknown role 'worker'",
+        1,
+        {"worker": peak},
+    )
+    refused(
+        "recipe-option-memory-load-not-above-peak",
+        "load_peak_bytes must exceed peak_bytes when declared",
+        1,
+        {"entrypoint": {**peak, "load_peak_bytes": 120000000}},
+    )
+
+
 def _api_for(recipe: dict[str, Any], seed: dict[str, Any]) -> dict[str, Any]:
     identity = RecipeDefinition.model_validate(recipe).identity
     return {**seed, "identity": {**seed["identity"], "slug": identity.slug}}
@@ -819,5 +857,7 @@ def main() -> int:
         },
     )
     _audio_serving_example(build)
-    _api_vectors(build, _options_recipe(build), _read("recipe-api-source-build.json"))
+    options = _options_recipe(build)
+    _api_vectors(build, options, _read("recipe-api-source-build.json"))
+    _option_memory_example(options)
     return 0

@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeDefinition",
+  "error_contains": "option choice memory names unknown role 'worker'"
+}
