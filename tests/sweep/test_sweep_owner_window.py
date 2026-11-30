@@ -154,6 +154,27 @@ def test_an_owner_load_or_an_interrupt_ends_the_soak_and_keeps_the_pass(
 
 
 @pytest.mark.usefixtures("bounded_clock")
+def test_the_same_command_after_a_failed_try_loads_the_recipe_again(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    fake = single(80 * GB)
+    fake.fail_load = "runtime_process_exited: exit_cause=bad_arguments exception=boom"
+    fake.fail_phase = "start"
+    sweep, fleet, _ = soak_sweep(tmp_path, gateway, fake)
+    sweep.run()
+    assert sweep.state.recipes[KEY]["status"] == "failed"
+    assert not rows(tmp_path, "soak")
+
+    fake.fail_load = None  # the owner fixed it and starts the same window again
+    again, _, _ = soak_sweep(tmp_path, gateway, fake, fleet=fleet)
+    again.run()
+
+    [soak] = rows(tmp_path, "soak")
+    assert soak["measured_memory"]
+    assert again.state.recipes[KEY]["status"] == "passed"
+
+
+@pytest.mark.usefixtures("bounded_clock")
 def test_a_hold_whose_saved_state_is_unreadable_ends_and_gives_the_sparks_back(
     tmp_path: Path, gateway: Gateway
 ) -> None:
@@ -220,9 +241,9 @@ class FakeInjector:
 
     def inject(
         self, kind: FaultKind, node: str, seconds: int, target: str | None
-    ) -> tuple[float | None, str]:
+    ) -> str | None:
         self.calls.append((kind, node, target, self.clock.now()))
-        return self.clock.now(), ""
+        return None
 
 
 @pytest.mark.usefixtures("bounded_clock")

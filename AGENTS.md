@@ -587,8 +587,11 @@ tools/sweep-recipes fault --recipe MP_DUAL_SLUG --recipe RAY_DUAL_SLUG \
   would requeue or fail it (an owner load, Ctrl-C) ends the hold with its rows instead:
   the recipe keeps its verdict and status. The same command restarted carries on from
   `state.json` (`window` and the slot's `soak`/`fault`); a sweep started without the
-  window ends any hold it finds (`window-closed`). The status page shows the hold's
-  own elapsed time and bound.
+  window ends any hold it finds (`window-closed`); a window whose recipes have no lane
+  left (a failed try, a hold that never began) starts afresh, so the same command runs
+  them again. While the fleet or rank 0's Spark cannot be read, a hold observes and
+  judges nothing, but the soak's `--max-hours` and a trial's deadline still end it. The
+  status page shows the hold's own elapsed time and bound.
 - **Soak.** Each pass folds the pass's fleet document (`memory.observe`) into
   `SoakSamples`: per Spark, the largest use in each 10-minute window, counting only
   samples with the run alone and running there. `spark_sweep/soak_load.py` keeps at
@@ -614,14 +617,17 @@ tools/sweep-recipes fault --recipe MP_DUAL_SLUG --recipe RAY_DUAL_SLUG \
   observes every 5 seconds: exited (rank 0's health stops answering), restored
   (t0 + seconds), recovered (serving and a chat answered after the restore). A partition
   passes when rank 0 exits within 30 seconds of t0 (mp and Ray alike) and the run serves
-  again; a pause passes when the run serves again. t0 + seconds + the lane's load window
-  is the deadline (`expired`). Each trial writes a row with step `fault`, status `passed`,
+  again; a pause passes when the run serves again. t0 is the sweep's own clock when the
+  injector returns (never the Spark's). t0 + seconds + the lane's load window is the
+  deadline (`expired`). Each trial writes a row with step `fault`, status `passed`,
   `failed` or `unobserved` (never injected), the timeline (`exit_after_s`,
   `serving_after_s`) and the backend.
 - **Root for a fault.** The fault needs root on the Spark; nothing in the product grants
   it. When the lab script is installed with its sudoers line (below; `sudo -n -l` over
   ssh says so), the sweep runs it with `sudo -n`. Otherwise it prints and runs
-  `scp tools/lab/vonk-fault.sh SPARK:/tmp/vonk-fault && ssh -t SPARK sudo bash /tmp/vonk-fault ...`
+  `scp tools/lab/vonk-fault.sh SPARK:vonk-fault && ssh -t SPARK sudo bash ~/vonk-fault ...`
+  (a copy in the login user's home, never a world-writable directory; each command is
+  bounded by 300 seconds, and one that does not finish injects nothing)
   in the terminal, so the owner types the sudo password (a window without a terminal
   injects nothing; its trials end `unobserved`). `tools/lab/vonk-fault.sh` takes a closed
   set of arguments (`partition-links SECONDS`, `pause RUN_ID|vonk-NAME SECONDS`; the
@@ -636,8 +642,8 @@ fabric or pause a Vonk Forge container for at most 5 minutes at a time: a lab
 denial of service, with no data access and no other command.
 
 ```bash
-scp tools/lab/vonk-fault.sh SPARK:/tmp/vonk-fault
-ssh -t SPARK 'sudo install -o root -g root -m 0755 /tmp/vonk-fault /usr/local/sbin/vonk-fault &&
+scp tools/lab/vonk-fault.sh SPARK:vonk-fault
+ssh -t SPARK 'sudo install -o root -g root -m 0755 ~/vonk-fault /usr/local/sbin/vonk-fault &&
   echo "$USER ALL=(root) NOPASSWD: /usr/local/sbin/vonk-fault" |
   sudo tee /etc/sudoers.d/vonk-fault >/dev/null &&
   sudo chmod 0440 /etc/sudoers.d/vonk-fault && sudo visudo -cf /etc/sudoers.d/vonk-fault'

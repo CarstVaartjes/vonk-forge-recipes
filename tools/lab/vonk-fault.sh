@@ -91,4 +91,3 @@ else
     fi
     log "pause: $name paused for ${seconds}s (restore: $unit)"
 fi
-echo "injected_at=$(date +%s)"

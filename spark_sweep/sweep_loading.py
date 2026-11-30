@@ -28,9 +28,9 @@ from .lifecycle import (
 from .qualification import (
     current_identity,
 )
-from .soak import SoakEnd
 from .sweep_contract import (
     HOLD_SLOT_PHASES,
+    HoldEnd,
     SweepSlotPhase,
     SweepWait,
     SweepWaitReason,
@@ -771,7 +771,7 @@ class SweepLoading:
         entry = self.state.entry(key)
         slot = self.state.slots.get(key)
         if slot is not None and slot.get("phase") in HOLD_SLOT_PHASES:
-            self._end_hold(key, slot, SoakEnd.PREEMPTED, why)
+            self._end_hold(key, slot, HoldEnd.PREEMPTED, why)
             return
         self.record_result(
             key,

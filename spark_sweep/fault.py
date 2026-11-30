@@ -23,10 +23,8 @@ Either way the script schedules its own restore before it injects.
 
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
-import time
 from collections.abc import Callable, Sequence
 from enum import StrEnum
 from pathlib import Path
@@ -46,7 +44,8 @@ SCRIPT_SOURCE = Path(__file__).resolve().parents[1] / "tools/lab/vonk-fault.sh"
 SSH = ("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5")
 SSH_FAILED = 255  # ssh's own exit status: the remote command never ran
 HEALTHY = 200
-_INJECTED_AT = re.compile(r"^injected_at=(\d+(?:\.\d+)?)$", re.MULTILINE)
+# The owner's sudo runs the script from this copy in the login user's home.
+MANUAL_COPY = "vonk-fault"
 
 
 class FaultKind(StrEnum):
@@ -257,8 +256,12 @@ def script_arguments(kind: FaultKind, seconds: int, target: str | None) -> list[
 class Injector(Protocol):
     def inject(
         self, kind: FaultKind, node: str, seconds: int, target: str | None
-    ) -> tuple[float | None, str]:
-        """Inject with its restore scheduled first; (t0, "") or (None, why not)."""
+    ) -> str | None:
+        """Inject with its restore scheduled first; None when injected, else why not.
+
+        t0 is the sweep's own clock when this returns, so the trial's timeline never
+        mixes in the Spark's clock.
+        """
         ...
 
 
@@ -280,25 +283,27 @@ class LabScriptInjector:
 
     def inject(
         self, kind: FaultKind, node: str, seconds: int, target: str | None
-    ) -> tuple[float | None, str]:
-        done = self.runner(
-            [
-                *SSH,
-                node,
-                "sudo",
-                "-n",
-                LAB_SCRIPT,
-                *script_arguments(kind, seconds, target),
-            ],
-            capture_output=True,
-            text=True,
-            timeout=60,
-            check=False,
-        )
+    ) -> str | None:
+        try:
+            done = self.runner(
+                [
+                    *SSH,
+                    node,
+                    "sudo",
+                    "-n",
+                    LAB_SCRIPT,
+                    *script_arguments(kind, seconds, target),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            return f"the lab script did not answer: {type(error).__name__}"
         if done.returncode != 0:
-            return None, (done.stderr or done.stdout).strip()[-300:]
-        stamp = _INJECTED_AT.search(done.stdout)
-        return (float(stamp.group(1)) if stamp else time.time()), ""
+            return (done.stderr or done.stdout).strip()[-300:] or "refused"
+        return None
 
 
 class ManualInjector:
@@ -321,38 +326,39 @@ class ManualInjector:
     def commands(
         self, kind: FaultKind, node: str, seconds: int, target: str | None
     ) -> list[list[str]]:
-        copy = "/tmp/vonk-fault"
+        """Copy into the login user's home (never a world-writable directory), run it."""
         return [
-            ["scp", "-q", str(self.script), f"{node}:{copy}"],
+            ["scp", "-q", str(self.script), f"{node}:{MANUAL_COPY}"],
             [
                 "ssh",
                 "-t",
                 node,
                 "sudo",
                 "bash",
-                copy,
+                f"~/{MANUAL_COPY}",
                 *script_arguments(kind, seconds, target),
             ],
         ]
 
     def inject(
         self, kind: FaultKind, node: str, seconds: int, target: str | None
-    ) -> tuple[float | None, str]:
+    ) -> str | None:
         commands = self.commands(kind, node, seconds, target)
         shown = " && ".join(" ".join(command) for command in commands)
         if not self.interactive():
-            return (
-                None,
-                f"no terminal for the owner's sudo: run the fault from a terminal ({shown})",
-            )
+            return f"no terminal for the owner's sudo: run the fault from a terminal ({shown})"
         print(
             f"\nfault {kind} on {node} for {seconds}s, with your sudo:\n  {shown}\n",
             flush=True,
         )
         for command in commands:
-            if self.runner(command, check=False).returncode != 0:
-                return None, f"{command[0]} did not succeed"
-        return time.time(), ""
+            try:
+                done = self.runner(command, check=False, timeout=MAXIMUM_FAULT_SECONDS)
+            except (OSError, subprocess.SubprocessError) as error:
+                return f"{command[0]} did not finish: {type(error).__name__}"
+            if done.returncode != 0:
+                return f"{command[0]} did not succeed"
+        return None
 
 
 def choose_injector(node: str, runner: Runner = subprocess.run) -> Injector:

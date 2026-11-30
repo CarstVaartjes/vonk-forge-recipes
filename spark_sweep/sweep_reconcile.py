@@ -521,6 +521,9 @@ class SweepReconcile:
             revalidate_passes=self.cfg.revalidate_passes,
             recheck=recheck,
         )
+        if why is None and window.due(self.window_progress, recipe.key):
+            # The owner's window runs its recipe once whatever it has on record.
+            why = RetestReason.OPERATOR_RECHECK
         if entry.get("status") == RecipeStatus.PENDING:
             return
         if why is None:

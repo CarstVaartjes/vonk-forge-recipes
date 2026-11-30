@@ -20,6 +20,7 @@ from typing import Any
 
 from .fault import DEFAULT_FAULT_SECONDS, FaultKind
 from .soak import MAXIMUM_SOAK_SECONDS, MINIMUM_SOAK_SECONDS
+from .sweep_contract import SweepSlotPhase
 
 #: The owner's profile a window gives the Sparks back to.
 RESTORE_PROFILE = 1
@@ -43,19 +44,26 @@ class Window:
 def progress(data: dict[str, Any], window: Window | None) -> dict[str, Any] | None:
     """The window's saved progress, begun afresh for a new window; None without one.
 
-    The same window (kind and recipes) carries on until every recipe finished its hold;
-    a finished or different one starts again. A sweep without a window drops it.
+    The same window (kind and recipes) carries on only while one of its recipes still
+    has a lane that has not finished: a restart mid-load, mid-smoke or mid-hold. Any
+    other start begins afresh, so the owner's same command after a failed try, or a
+    hold that never began, runs its recipes again. A sweep without a window drops it.
     """
     if window is None:
         data.pop("window", None)
         return None
     saved = data.get("window")
     recipes = sorted(window.recipes)
+    live = any(
+        isinstance(slot, dict) and slot.get("phase") != SweepSlotPhase.FINISHED
+        for key, slot in data.get("slots", {}).items()
+        if key in window.recipes
+    )
     if (
-        not isinstance(saved, dict)
+        not live
+        or not isinstance(saved, dict)
         or saved.get("kind") != window.kind
         or saved.get("recipes") != recipes
-        or set(saved.get("held", ())) >= window.recipes
     ):
         saved = {
             "kind": window.kind.value,

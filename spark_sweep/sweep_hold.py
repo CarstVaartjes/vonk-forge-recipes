@@ -21,10 +21,17 @@ from vonk_forge_contracts.recipe import RecipeOpenAIInterface
 from . import fault, memory, soak, soak_load, window
 from .catalog import Recipe, dig, serving_run
 from .chat_probe import bounded_chat_body
-from .fault import FaultHold, FaultKind, Observation, Trial, TrialPhase
+from .fault import (
+    FaultHold,
+    FaultKind,
+    FaultVerdict,
+    Observation,
+    Trial,
+    TrialPhase,
+)
 from .identity import AcceptedRequest
-from .soak import SoakEnd, SoakHold, SoakSamples
-from .sweep_contract import SweepSlotPhase, move_slot
+from .soak import SoakHold, SoakOutcome, SoakSamples
+from .sweep_contract import HoldEnd, SweepSlotPhase, move_slot
 from .vonkctl import VonkctlError
 
 if TYPE_CHECKING:
@@ -176,7 +183,7 @@ class SweepHold:
     def _advance_hold(self: Sweep, key: str, slot: dict[str, Any], now: float) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         if self.cfg.window is None or key not in self.cfg.window.recipes:
             # Only the owner starts a window: a sweep without it never continues a hold.
-            self._end_hold(key, slot, SoakEnd.WINDOW_CLOSED)
+            self._end_hold(key, slot, HoldEnd.WINDOW_CLOSED)
             return
         try:
             if slot["phase"] == SweepSlotPhase.SOAKING:
@@ -185,14 +192,21 @@ class SweepHold:
                 self._advance_fault(key, slot, now)
         except (KeyError, TypeError, ValueError) as error:
             # A hold whose saved state cannot be read heals by ending.
-            self._end_hold(key, slot, "unreadable", f"{type(error).__name__}: {error}")
+            self._end_hold(
+                key, slot, HoldEnd.UNREADABLE, f"{type(error).__name__}: {error}"
+            )
 
     # ---------------------------------------------------------------- the soak
 
     def _advance_soak(self: Sweep, key: str, slot: dict[str, Any], now: float) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        if self.blind or self.fleet.document is None:
-            return  # an unread fleet is unknown: nothing is judged on it
         hold = SoakHold.model_validate(slot["soak"])
+        if self.blind or self.fleet.document is None:
+            # An unread fleet is unknown: nothing is sampled on it, but the soak's own
+            # bounds still end it, so the wait is bounded by --max-hours.
+            end = hold.end(now)
+            if end is not None:
+                self._end_hold(key, slot, end)
+            return
         alias = str(slot["alias"])
         listed = any(
             p.alias == alias and p.node_id in slot["node_ids"]
@@ -252,7 +266,7 @@ class SweepHold:
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         key: str,
         slot: dict[str, Any],
-        end: str,
+        end: HoldEnd,
         reason: str | None,
     ) -> None:
         hold = SoakHold.model_validate(slot["soak"])
@@ -307,24 +321,24 @@ class SweepHold:
     def _advance_fault(self: Sweep, key: str, slot: dict[str, Any], now: float) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         hold = FaultHold.model_validate(slot["fault"])
         if hold.current >= len(hold.trials):
-            self._end_hold(key, slot, "done")
-            return
-        if self.blind:
+            self._end_hold(key, slot, HoldEnd.DONE)
             return
         alias = str(slot["alias"])
         trial = fault.start(hold.trials[hold.current], now)
-        request_ok = self._fault_request(key, slot, hold)
-        health = (
-            self.read_health(
-                trial.health_node, hold.port, hold.health_path or "/health"
+        # An unread fleet or Spark is unknown: nothing is observed or injected on it,
+        # but the trial's deadline still ends it, so the wait is bounded.
+        request_ok = None if self.blind else self._fault_request(key, slot, hold)
+        health: int | None = None
+        if not self.blind:
+            health = (
+                self.read_health(
+                    trial.health_node, hold.port, hold.health_path or "/health"
+                )
+                if hold.port
+                else 0
             )
-            if hold.port
-            else 0
-        )
         if health is None:
-            trial = fault.overdue(
-                trial, now
-            )  # an unreadable Spark still has a deadline
+            trial = fault.overdue(trial, now)
         else:
             accepted = AcceptedRequest.read(slot)
             serving = accepted is not None and (
@@ -347,7 +361,7 @@ class SweepHold:
             hold.current += 1
         slot["fault"] = hold.model_dump(mode="json")
         if hold.current >= len(hold.trials):
-            self._end_hold(key, slot, "done")
+            self._end_hold(key, slot, HoldEnd.DONE)
 
     def _inject(self: Sweep, trial: Trial, slot: dict[str, Any]) -> Trial:  # pyright: ignore[reportGeneralTypeIssues]
         if trial.kind is FaultKind.PAUSE:
@@ -357,14 +371,15 @@ class SweepHold:
         injector = self.injectors.get(trial.node) or self.choose_injector(trial.node)
         self.injectors[trial.node] = injector
         self.state.save()  # a restart mid-injection re-observes from the baseline
-        at, why = injector.inject(trial.kind, trial.node, trial.seconds, trial.target)
-        if at is None:
+        why = injector.inject(trial.kind, trial.node, trial.seconds, trial.target)
+        if why is not None:
             self.state.event(f"fault {trial.kind} on {trial.node} not injected: {why}")
             return trial.model_copy(update={"detail": why})
         self.state.event(
             f"fault {trial.kind} injected on {trial.node} for {trial.seconds}s"
         )
-        return fault.injected(trial.model_copy(update={"detail": ""}), at)
+        # t0 is the sweep's clock when the injector returned: one time base throughout.
+        return fault.injected(trial.model_copy(update={"detail": ""}), self.clock.now())
 
     def _fault_request(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
@@ -430,7 +445,7 @@ class SweepHold:
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         key: str,
         slot: dict[str, Any],
-        end: str,
+        end: HoldEnd,
         reason: str | None = None,
     ) -> None:
         """End the hold with its rows; the recipe keeps its verdict and its status."""
@@ -448,10 +463,11 @@ class SweepHold:
                         self._fault_row(key, slot, hold, current, reason or end)
         except (KeyError, TypeError, ValueError) as error:
             # Its saved state is unreadable: the lane still ends, with nothing measured.
+            soaking = slot["phase"] == SweepSlotPhase.SOAKING
             self.record_result(
                 key,
-                "soak" if slot["phase"] == SweepSlotPhase.SOAKING else "fault",
-                "unmeasured",
+                "soak" if soaking else "fault",
+                SoakOutcome.UNMEASURED if soaking else FaultVerdict.UNOBSERVED,
                 end=end,
                 reason=f"{reason or end}; hold state unreadable: {type(error).__name__}",
                 slot=slot,

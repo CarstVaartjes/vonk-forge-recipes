@@ -33,6 +33,7 @@ from pydantic import BaseModel, ConfigDict
 from vonk_forge_contracts import RecipeDefinition
 
 from . import memory
+from .sweep_contract import HoldEnd
 
 # One window's largest use is one point of the curve; a soak of hours has a few dozen.
 WINDOW_SECONDS = 600.0
@@ -56,16 +57,6 @@ class SoakOutcome(StrEnum):
     GROWING = "growing"  # still rising at the end: the peak is a lower bound
     TOO_SHORT = "too-short"  # fewer than MINIMUM_WINDOWS windows sampled
     UNMEASURED = "unmeasured"  # no sample had the run alone and serving
-
-
-class SoakEnd(StrEnum):
-    """Why a soak ended. Every end writes the soak row; none writes a verdict."""
-
-    SETTLED = "settled"  # settled after the minimum duration
-    MAXIMUM = "maximum"  # the maximum duration passed
-    RUN_LEFT = "run-left"  # the run is no longer on its Sparks (a guard kill, a crash)
-    PREEMPTED = "preempted"  # an owner load, a stop or an interrupt ended the lane
-    WINDOW_CLOSED = "window-closed"  # a sweep without the owner's soak window found it
 
 
 class SoakSamples(BaseModel):
@@ -157,21 +148,21 @@ class SoakHold(BaseModel):
     # Since when the fleet no longer lists the run on its Sparks.
     absent_since: float | None = None
 
-    def end(self, now: float) -> SoakEnd | None:
+    def end(self, now: float) -> HoldEnd | None:
         """The soak's own end: settled after the minimum, the maximum, or the run gone."""
         if (
             self.absent_since is not None
             and now - self.absent_since >= RUN_LEFT_SECONDS
         ):
-            return SoakEnd.RUN_LEFT
+            return HoldEnd.RUN_LEFT
         elapsed = now - self.samples.started_at
         if elapsed >= self.maximum_seconds:
-            return SoakEnd.MAXIMUM
+            return HoldEnd.MAXIMUM
         if (
             elapsed >= self.minimum_seconds
             and self.samples.outcome() == SoakOutcome.SETTLED
         ):
-            return SoakEnd.SETTLED
+            return HoldEnd.SETTLED
         return None
 
 

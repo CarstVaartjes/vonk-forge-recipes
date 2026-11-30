@@ -22,7 +22,7 @@ from .identity import (
 from .lifecycle import TERMINAL as SETTLED
 from .profile_alias import unique_profile_alias
 from .sweep_contract import (
-    LIVE_SLOT_PHASES,
+    BUSY_SLOT_PHASES,
     InfrastructureIncident,
     SweepSlotPhase,
 )
@@ -391,10 +391,7 @@ class SweepAdopt:
                     reasons.setdefault(str(decision.get("alias")), []).append(
                         (str(blocker.get("code", "")), str(blocker.get("detail", "")))
                     )
-        busy = any(
-            s["phase"] in LIVE_SLOT_PHASES - {SweepSlotPhase.LOADING}
-            for s in self.state.slots.values()
-        )
+        busy = any(s["phase"] in BUSY_SLOT_PHASES for s in self.state.slots.values())
         blocked = [p for a, p in aliases.items() if a in reasons]
         if not blocked:
             blocked = list(added)

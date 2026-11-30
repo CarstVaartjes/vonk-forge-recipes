@@ -103,6 +103,22 @@ HOLD_SLOT_PHASES = frozenset({SweepSlotPhase.SOAKING, SweepSlotPhase.FAULTING})
 LIVE_SLOT_PHASES = frozenset(
     {SweepSlotPhase.LOADING, SweepSlotPhase.SMOKING} | HOLD_SLOT_PHASES
 )
+#: A lane whose run is up (smoking or held): a blocked review defers rather than fails.
+BUSY_SLOT_PHASES = LIVE_SLOT_PHASES - {SweepSlotPhase.LOADING}
+
+
+class HoldEnd(StrEnum):
+    """Why a held lane ended. Every end writes the hold's rows; none writes a verdict."""
+
+    SETTLED = "settled"  # a soak settled after its minimum duration
+    MAXIMUM = "maximum"  # a soak reached its maximum duration
+    DONE = "done"  # the last fault trial ended
+    RUN_LEFT = "run-left"  # the run is no longer on its Sparks (a guard kill, a crash)
+    PREEMPTED = "preempted"  # an owner load, a stop or an interrupt ended the lane
+    WINDOW_CLOSED = "window-closed"  # a sweep without the owner's window found it
+    UNREADABLE = "unreadable"  # the hold's saved state could not be read
+
+
 SLOT_EDGES: dict[SweepSlotPhase, frozenset[SweepSlotPhase]] = {
     SweepSlotPhase.LOADING: frozenset({SweepSlotPhase.SMOKING}),
     SweepSlotPhase.SMOKING: HOLD_SLOT_PHASES,

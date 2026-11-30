@@ -34,13 +34,13 @@ from .report import write_status
 from .smoke import (
     SmokeResult,
 )
-from .soak import SoakEnd
 from .source_serving import (
     SourceServing,
 )
 from .state import StateLock
 from .sweep_contract import (
     HOLD_SLOT_PHASES,
+    HoldEnd,
     ReviewInfrastructureSource,
     SweepFailureClass,
     SweepSlotPhase,
@@ -315,7 +315,7 @@ class SweepFailure:
         slot = None if from_download else self.state.slots.get(key)
         if slot is not None and slot.get("phase") in HOLD_SLOT_PHASES:
             # A held lane already passed: what ends it is no verdict on the recipe.
-            self._end_hold(key, slot, SoakEnd.PREEMPTED, failure.describe())
+            self._end_hold(key, slot, HoldEnd.PREEMPTED, failure.describe())
             return
         accepted = AcceptedRequest.read(
             self.state.downloads.get(key) if from_download else slot

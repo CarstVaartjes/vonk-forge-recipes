@@ -105,21 +105,29 @@ def test_an_injection_that_was_refused_ends_unobserved_at_its_deadline() -> None
 
 
 def test_the_injectors_run_the_one_script_with_the_owners_root() -> None:
-    calls: list[list[str]] = []
+    calls: list[tuple[list[str], Any]] = []
 
-    def runner(argv: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
-        calls.append(argv)
-        return subprocess.CompletedProcess(argv, 0, "injected_at=1234.5\n", "")
+    def runner(argv: list[str], **options: Any) -> subprocess.CompletedProcess[str]:
+        calls.append((argv, options.get("timeout")))
+        if argv[0] == "ssh" and "-t" in argv:
+            raise subprocess.TimeoutExpired(argv, options["timeout"])
+        return subprocess.CompletedProcess(argv, 0, "", "")
 
     lab = LabScriptInjector(runner)
-    assert lab.inject(FaultKind.PAUSE, "spark-b", 60, "run-1") == (1234.5, "")
-    assert calls[-1][-6:] == ["sudo", "-n", fault.LAB_SCRIPT, "pause", "60", "run-1"]
+    assert lab.inject(FaultKind.PAUSE, "spark-b", 60, "run-1") is None
+    assert calls[-1][0][-6:] == ["sudo", "-n", fault.LAB_SCRIPT, "pause", "60", "run-1"]
     calls.clear()
-    manual = ManualInjector(runner, interactive=lambda: False)
-    at, why = manual.inject(FaultKind.PARTITION, "spark-b", 60, None)
-    assert at is None
-    assert "sudo bash /tmp/vonk-fault partition-links 60" in why
-    assert not calls  # without a terminal for the password nothing runs
+    # Without a terminal for the password nothing runs and nothing is injected.
+    unattended = ManualInjector(runner, interactive=lambda: False)
+    assert unattended.inject(FaultKind.PARTITION, "spark-b", 60, None) is not None
+    assert not calls
+    # With one, the copy goes to the login user's home and every step is bounded: a sudo
+    # that never finishes is not an injection.
+    manual = ManualInjector(runner, interactive=lambda: True)
+    assert manual.inject(FaultKind.PARTITION, "spark-b", 60, None) is not None
+    (copy, copy_timeout), (_, sudo_timeout) = calls
+    assert copy[-1] == f"spark-b:{fault.MANUAL_COPY}"
+    assert copy_timeout == sudo_timeout == fault.MAXIMUM_FAULT_SECONDS
 
 
 @pytest.mark.parametrize(
