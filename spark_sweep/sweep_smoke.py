@@ -36,6 +36,7 @@ from .smoke_job import job_budget_seconds, smoke_job
 from .sweep_contract import (
     SweepSlotPhase,
     SweepWait,
+    SweepWaitExpiry,
     SweepWaitReason,
     move_slot,
 )
@@ -105,19 +106,7 @@ class SweepSmoke:
                     for owner, fingerprint in self._component_observations().items()
                     if owner in ("api", "worker") and fingerprint is not None
                 },
-                # The recipe re-enters only when this, its identity or the release changes.
-                failure_signature=(load.get("signal") or {}).get("signature")
-                if silent
-                else None,
-                alert=(
-                    f"HELD WAIT WITHOUT PROGRESS: {key} lineage "
-                    f"{load.get('first_app_id')} -> {load['app_id']} "
-                    f"({load.get('follows', 0)} replays) silent "
-                    f"{round(self.clock.now() - expiry.started_at)}s: "
-                    f"{expiry.wait.description}"
-                )
-                if silent
-                else None,
+                alert=self._held_alert(key, slot, load, expiry) if silent else None,
             )
             self.state.entry(key)["controller_wait"] = hold.model_dump(mode="json")
             self.state.event(
@@ -146,6 +135,26 @@ class SweepSmoke:
         held = policy.blamed(load.get("blockers") or [], lanes) if load else set()
         delay = 0.0 if held and key not in held else self.cfg.defer_delay
         self.state.entry(key)["not_before"] = self.clock.now() + delay
+
+    def _held_alert(
+        self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
+        key: str,
+        slot: dict[str, Any],
+        load: dict[str, Any],
+        expiry: SweepWaitExpiry,
+    ) -> str:
+        """The status alert for a held wait that stopped moving, from the Controller's own numbers."""
+        document = self.documents.get(slot["request_key"]) or {}
+        blockers = "; ".join(
+            f"{b.get('code')}: {b.get('detail')}" for b in load.get("blockers") or []
+        )
+        return (
+            f"HELD WAIT WITHOUT PROGRESS: {key} lineage "
+            f"{policy.lineage_id(document)} "
+            f"(now {load['app_id']}, attempt {dig(document, 'progress', 'attempt')}) "
+            f"silent {round(self.clock.now() - verdict.held_silent_since(slot['watch']))}s: "
+            f"{blockers or expiry.wait.description}"
+        )
 
     def _wait_slot(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]

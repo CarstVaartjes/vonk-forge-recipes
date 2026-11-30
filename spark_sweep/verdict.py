@@ -284,9 +284,9 @@ def admission_unbound(document: Mapping[str, Any]) -> bool:
 def held_receipt(load: Mapping[str, Any] | None) -> bool:
     """Whether the Controller works this load's bound, live receipt behind a wait it reports.
 
-    Only the Controller ends such a wait: the receipt's end, its stall alarm
-    (``stalled_detail``) or a newer request. Releasing the lane on a local window
-    would drop its assignment from the sweep profile, and the next whole-profile
+    Only the Controller ends such a wait, or the sweep once its marks stopped rising for
+    ``held_stall_seconds`` (the receipt's end, its stall alarm, a newer request or that
+    bound). A local engine window alone never ends it: releasing the lane would drop its assignment from the sweep profile, and the next whole-profile
     load would supersede the very receipt the Controller is still working on
     (2026-10-24). An unbound admission is not held: any saved profile supersedes
     it anyway, so its bounded profile-edit wait stays.
@@ -473,9 +473,9 @@ def progress_verdict(
     return Progress.PROGRESSING
 
 
-def signature_changed(signal: Signal, previous: Sequence[Any]) -> bool:
-    """Whether the application now reports another failure signature than ``previous``."""
-    return _comparable(signal.signature) != _comparable(previous)
+def held_silent_since(watch: Mapping[str, Any]) -> float:
+    """When a held wait last moved: its own marks, or the work's own progress before it."""
+    return max(float(watch["wait_started_at"]), float(watch.get("progressed_at", 0)))
 
 
 def silent_seconds(watch: Mapping[str, Any], now: float) -> float:

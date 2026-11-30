@@ -530,8 +530,9 @@ whose method reads the name.
 A held Controller receipt suspends only the engine window, never the no-progress bound: once a held wait's
 forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the Controller's stall window) the
 lane ends through `_expire_wait` (deferral `sweep.wait_budget_exhausted`), the status alerts name the lineage,
-and a `ControllerWaitHold` keyed on (execution identity, Controller release, failure signature) keeps the recipe
-out until one changes. Only `verdict.py` (and the clock-gap shift in `sweep_platform.py`) writes
+and a `ControllerWaitHold` keyed on (execution identity, Controller release) keeps the recipe out until one
+changes or the wait resumes. The bound counts from the later of the wait's own start and the work's last progress.
+Only `verdict.py` (and `adopt_in_flight`'s clock-gap shift in `sweep_platform.py`) writes
 `progressed_at` / `wait_started_at`; `tests/sweep/test_sweep_guards.py` fails any other writer.
 
 `tools/sweep-recipes` supplies Python 3.14 and pinned Pydantic; `spark_sweep/`

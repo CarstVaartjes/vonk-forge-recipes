@@ -128,7 +128,6 @@ class SweepLoading:
         load["admission_unbound"] = verdict.admission_unbound(document)
         load["observed_at"] = self.clock.now()
         load["app_id"] = document["id"]
-        load.setdefault("first_app_id", document["id"])
         status = str(document.get("state", ""))
         load["state"] = status
         moving = policy.distribution(
@@ -174,7 +173,6 @@ class SweepLoading:
                 f"application {document['id']} was superseded: following {replaced.successor}"
             )
             load["app_id"] = replaced.successor
-            load["follows"] = int(load.get("follows", 0)) + 1
             load["state"] = "queued"
             load["copying"] = False
             # Unobserved, the successor may still be pending admission.
@@ -570,7 +568,7 @@ class SweepLoading:
         silent = (
             held
             and progress in (Progress.WAITING, Progress.WAIT_EXPIRED)
-            and now - float(slot["watch"]["wait_started_at"])
+            and now - verdict.held_silent_since(slot["watch"])
             > self.cfg.held_stall_seconds
         )
         if progress is Progress.WAIT_EXPIRED or silent:

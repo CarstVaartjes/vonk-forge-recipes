@@ -234,12 +234,10 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
                         max(
                             0.0,
                             now
-                            - float(
-                                watch.get(
-                                    "wait_started_at", watch.get("progressed_at", now)
-                                )
-                                if held
-                                else watch.get("progressed_at", now)
+                            - (
+                                verdict.held_silent_since(watch)
+                                if held and "wait_started_at" in watch
+                                else float(watch.get("progressed_at", now))
                             ),
                         )
                     ),

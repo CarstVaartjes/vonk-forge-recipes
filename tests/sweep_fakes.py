@@ -2197,8 +2197,6 @@ def make_sweep(
         "owner_poll_seconds": 10.0,
         "retry_delay": 30.0,
         "defer_delay": 60.0,
-        # Out of reach: the tests of the Controller's own alarm; the bound's tests set it.
-        "held_stall_seconds": 10**9,
         "boost": (),
         **overrides,
     }

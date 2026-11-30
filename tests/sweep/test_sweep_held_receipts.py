@@ -317,7 +317,6 @@ def test_a_held_wait_without_progress_ends_deferred_alarmed_and_stays_out(
     )
     slot = sweep.state.slots[a.key]
     started = slot["watch"]["wait_started_at"]
-    signature = sweep.state.data["loads"][slot["request_key"]]["signal"]["signature"]
     until_alarm_free = 0
     while slot["phase"] == "loading":
         clock.sleep(sweep.cfg.poll_seconds)
@@ -332,7 +331,6 @@ def test_a_held_wait_without_progress_ends_deferred_alarmed_and_stays_out(
     hold = sweep.controller_wait_holds()[a.key]
     assert hold.live
     assert hold.application_id == application
-    assert hold.failure_signature == signature
     write_status(sweep)
     assert hold.alert in json.loads((tmp_path / "status.json").read_text())["alerts"]
     # Unchanged identity, release and failure: not planned again, however long it waits.
@@ -364,3 +362,58 @@ def test_a_held_wait_whose_marks_rise_keeps_its_lane(tmp_path, monkeypatch) -> N
         sweep.advance_slots(clock.now())
         assert slot["phase"] == "loading"
     assert a.key not in sweep.controller_wait_holds()
+
+
+def test_a_wait_after_long_own_progress_keeps_its_lane(tmp_path, monkeypatch) -> None:
+    """The bound counts from the wait's own start, not from the lane's: no stale clock."""
+    sweep, fleet, clock, a, _, _, _, _ = held_lane(tmp_path, monkeypatch, bound=BOUND)
+    shown = fleet._app_doc
+    declared = {"wait": False, "steps": 0}
+
+    def document(app):
+        observed = shown(app)
+        observed.setdefault("progress", {})["completed_steps"] = declared["steps"]
+        if not declared["wait"]:
+            observed.pop("wait", None)
+            observed.pop("next_attempt_at", None)
+        return observed
+
+    monkeypatch.setattr(fleet, "_app_doc", document)
+    slot = sweep.state.slots[a.key]
+    # Own work moves for longer than the bound; no wait is shown.
+    for _ in range(int(1.2 * BOUND / sweep.cfg.poll_seconds)):
+        declared["steps"] += 1
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    # A legitimate held wait begins: its first ticks are not silence.
+    declared["wait"] = True
+    for _ in range(3):
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    assert a.key not in sweep.controller_wait_holds()
+
+
+def test_a_hold_survives_the_lineage_rotating_its_rows(tmp_path, monkeypatch) -> None:
+    sweep, fleet, clock, a, _, application, waiting, _ = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    slot = sweep.state.slots[a.key]
+    while slot["phase"] == "loading":
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+    # The Controller replays: a new queued row (no progress yet) takes over from the old one.
+    old = fleet.apps[application]
+    new = dict(old, id="replay-1", state="queued", successor_of=application)
+    new["assign"] = [dict(item) for item in old["assign"]]
+    fleet.apps["replay-1"] = new
+    old.update(state=LifecycleState.SUPERSEDED, superseded_by="replay-1")
+    waiting.add("replay-1")
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    hold = sweep.controller_wait_holds()[a.key]
+    assert hold.application_id == "replay-1"
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    assert a.key in sweep.controller_wait_holds()
