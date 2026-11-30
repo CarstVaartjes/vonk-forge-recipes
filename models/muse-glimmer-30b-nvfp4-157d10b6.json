@@ -11,13 +11,13 @@
       "size_bytes": 1570
     },
     {
-      "id": "readme-5ab71447b31e-b335630551",
+      "id": "readme-e43211f18bd0-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "5ab71447b31ef5e30298f5e0fc6317095184c2cb2b2454a6250b575d832b1b01",
-      "size_bytes": 4390
+      "sha256": "e43211f18bd0f9016b5a4acd4a73f50057955e45ae1012d6c347a0469b22605b",
+      "size_bytes": 6423
     },
     {
       "id": "chat-template-114f55ebdc18-00824420d1",
@@ -38,13 +38,13 @@
       "size_bytes": 21140
     },
     {
-      "id": "generation-config-3c19298aaee5-97dd3d578b",
+      "id": "generation-config-1fa51889b1f8-97dd3d578b",
       "path": "generation_config.json",
       "roles": [
         "configuration"
       ],
-      "sha256": "3c19298aaee5e91409c71fd2417bbf5910df7e3aa0afd65b5a9e05ff850c95c7",
-      "size_bytes": 185
+      "sha256": "1fa51889b1f8d3659802dedaa27e005b81e5c58483f13ecf13f2d97306bc6e35",
+      "size_bytes": 202
     },
     {
       "id": "model-00001-of-00002-adbb49484526-27a6880801",
@@ -120,14 +120,13 @@
       "slug": "muse-glimmer-30b"
     },
     "publisher": "redhatai",
-    "slug": "muse-glimmer-30b-nvfp4-e83ead54",
-    "variant": "Muse Glimmer 30B NVFP4 e83ead54",
-    "version": "Muse Glimmer 30B NVFP4 e83ead54"
+    "slug": "muse-glimmer-30b-nvfp4-157d10b6",
+    "variant": "Muse Glimmer 30B NVFP4 157d10b6",
+    "version": "Muse Glimmer 30B NVFP4 157d10b6"
   },
   "kind": "model",
-  "requires_token": false,
   "source": {
     "repository": "https://huggingface.co/RedHatAI/Muse-Glimmer-30B-NVFP4",
-    "revision": "e83ead547c81973aaa09c0072c0dbc916e0d8190"
+    "revision": "157d10b693c9e191140d7fdaaa6a003a5715e46f"
   }
 }

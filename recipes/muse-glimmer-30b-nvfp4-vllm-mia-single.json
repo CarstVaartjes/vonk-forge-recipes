@@ -44,8 +44,8 @@
           ]
         },
         {
-          "file_id": "readme-5ab71447b31e-b335630551",
-          "id": "target-readme-5ab71447b31e-b335630551",
+          "file_id": "readme-e43211f18bd0-b335630551",
+          "id": "target-readme-e43211f18bd0-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -74,8 +74,8 @@
           ]
         },
         {
-          "file_id": "generation-config-3c19298aaee5-97dd3d578b",
-          "id": "target-generation-config-3c19298aaee5-97dd3d578b",
+          "file_id": "generation-config-1fa51889b1f8-97dd3d578b",
+          "id": "target-generation-config-1fa51889b1f8-97dd3d578b",
           "mount": {
             "target": "/models/target"
           },
@@ -156,10 +156,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "c4ea22e0d0c0c98f0fc4ee8e777507ffbe152928d548ad8adb9b32770d29662d",
+        "content_sha256": "83e03dd88e62599b34ee950f43cf2b875cff817638c329005926b4df5aeed639",
         "kind": "model",
         "publisher": "redhatai",
-        "slug": "muse-glimmer-30b-nvfp4-e83ead54"
+        "slug": "muse-glimmer-30b-nvfp4-157d10b6"
       }
     },
     {
@@ -293,8 +293,8 @@
     "source_reference": "https://github.com/MiaAI-Lab/Muse-Glimmer-30B-DGX-Spark-RTX-5090-6000-PRO/tree/1b71dc011010a3e2c373eafd8a41f12c7c7913fc"
   },
   "release": {
-    "released_at": "2026-10-30",
-    "version": "1.0.5"
+    "released_at": "2026-11-30",
+    "version": "1.0.6"
   },
   "runtime": {
     "arguments": [
@@ -428,7 +428,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 28521269578,
+            "artifact_bytes": 28521271628,
             "image_bytes": 26000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 57042539156
