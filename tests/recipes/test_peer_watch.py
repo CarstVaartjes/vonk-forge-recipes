@@ -154,12 +154,14 @@ def test_rank_0_exits_with_the_engine_code() -> None:
     assert launcher.wait(timeout=10) == 3
 
 
+# The handler may interrupt the main thread inside print() (a reentrant buffered
+# write raises), so it writes with os.write and exits with os._exit instead.
 STOPPABLE = """
-import signal, sys, time
+import os, signal, time
 def stop(*_):
-    print("stopping", flush=True)
+    os.write(1, b"stopping\\n")
     time.sleep(0.1)
-    sys.exit(7)
+    os._exit(7)
 signal.signal(signal.SIGTERM, stop)
 print("up", flush=True)
 time.sleep(30)
