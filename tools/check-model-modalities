@@ -17,10 +17,10 @@ need ``tool-use``. The API document is typed evidence
 implied: a checkpoint may reason or call tools while a recipe leaves the parser off.
 
 The facts are Model display facts (display/models) and API documents
-(api/recipes). Only the Models named in ``--changed-files`` are checked, together
-with the served Model of each changed recipe or API document; with it absent the
-named slugs, or the whole library, are. There is no count and no list of exempt
-Models.
+(api/recipes). The named slugs, or the whole library, are checked: pull requests
+and the nightly run (``tools/nightly-checks``) judge every Model, so a change that
+breaks an untouched one fails where it is made. There is no count and no list of
+exempt Models.
 """
 
 from __future__ import annotations
@@ -34,7 +34,6 @@ from typing import get_args
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from recipe_tooling.added_lines import read_diff
 from recipe_tooling.qualification.api_checks import (
     INPUT_MODALITY_CAPABILITIES,
     api_variants,
@@ -143,44 +142,12 @@ def missing(
     ]
 
 
-def changed_slugs(paths: list[str], root: Path = ROOT) -> list[str]:
-    """Models a list of changed paths touches (the caller runs git).
-
-    A Model display names its Model; a recipe or its API document names the
-    Model the recipe serves.
-    """
-
-    slugs: set[str] = set()
-    for name in paths:
-        path = Path(name)
-        folder = path.parent.as_posix()
-        if path.suffix != ".json":
-            continue
-        if folder == "display/models":
-            slugs.add(path.stem)
-        elif (
-            folder in {"recipes", "api/recipes"}
-            and (root / "recipes" / f"{path.stem}.json").is_file()
-        ):
-            slugs.add(recipe(path.stem, root).models[0].model.slug)
-    return sorted(slugs)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slugs", nargs="*", help="Model slugs; default: library")
-    parser.add_argument(
-        "--changed-files",
-        type=str,
-        help="file (or - for stdin) listing changed paths, one per line; "
-        "only their Models (and changed recipes' served Models) are checked",
-    )
     args = parser.parse_args()
-    slugs = (
-        changed_slugs(read_diff(args.changed_files).split())
-        if args.changed_files
-        else args.slugs
-        or sorted(p.stem for p in (ROOT / "display" / "models").glob("*.json"))
+    slugs = args.slugs or sorted(
+        p.stem for p in (ROOT / "display" / "models").glob("*.json")
     )
     required = served_requirements(ROOT)
     failed = 0

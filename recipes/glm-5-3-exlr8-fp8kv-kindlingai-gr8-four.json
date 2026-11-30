@@ -3786,6 +3786,10 @@
         "value": "2"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "SHARE_LIMIT",
         "value": "32768"
       },

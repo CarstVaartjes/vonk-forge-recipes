@@ -232,14 +232,11 @@ jobs:
           set -euo pipefail
           "$RECIPE_TEST_PYTHON" tools/check-recipe-memory-need --base origin/main
 
-      - name: Require API facts on every touched OpenAI-interface recipe
+      - name: Require API facts on every OpenAI-interface recipe
         shell: bash
         run: |
           set -euo pipefail
-          {
-            git diff --name-only --diff-filter=AMR --merge-base origin/main
-            git ls-files --others --exclude-standard
-          } | "$RECIPE_TEST_PYTHON" tools/check-recipe-api --changed-files -
+          "$RECIPE_TEST_PYTHON" tools/check-recipe-api
 
       - name: Require every recipe to reference Models this library holds
         shell: bash
@@ -247,14 +244,11 @@ jobs:
           set -euo pipefail
           "$RECIPE_TEST_PYTHON" tools/check-recipe-model-references
 
-      - name: Require touched Models' capabilities to agree with their modalities and served routes
+      - name: Require every Model's capabilities to agree with its modalities and served routes
         shell: bash
         run: |
           set -euo pipefail
-          {
-            git diff --name-only --diff-filter=AMR --merge-base origin/main
-            git ls-files --others --exclude-standard
-          } | "$RECIPE_TEST_PYTHON" tools/check-model-modalities --changed-files -
+          "$RECIPE_TEST_PYTHON" tools/check-model-modalities
 
       - name: Check that the catalog hierarchy in the Model displays is one tree
         shell: bash

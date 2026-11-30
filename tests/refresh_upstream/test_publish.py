@@ -307,29 +307,31 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         assert "## Why it waits" in body
         assert "- commit not on GitHub" in body
 
-    def test_memory_estimate_report_keeps_one_issue_current(self) -> None:
-        title = refresh_model.MEMORY_ESTIMATE_TITLE
+    def test_a_report_keeps_its_one_issue_current(self) -> None:
+        issue = refresh_model.NIGHTLY_CHECKS_ISSUE
+        sync = refresh_publish.command_report_issue
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.md"
-            report.write_text("- recipe: peak understates need 1\n")
-            created = self.run_gh(
-                {"open": [], "closed": []},
-                refresh_publish.command_memory_estimate_issue,
-                report,
-            )
+            report.write_text("- recipe: a finding\n")
+            created = self.run_gh({"open": [], "closed": []}, sync, report, issue)
             reopened = self.run_gh(
-                {"open": [], "closed": [{"number": 5, "title": title, "body": ""}]},
-                refresh_publish.command_memory_estimate_issue,
+                {
+                    "open": [],
+                    "closed": [{"number": 5, "title": issue.title, "body": ""}],
+                },
+                sync,
                 report,
+                issue,
             )
             report.write_text("")
             closed = self.run_gh(
-                {"open": [{"number": 5, "title": title, "body": "old"}]},
-                refresh_publish.command_memory_estimate_issue,
+                {"open": [{"number": 5, "title": issue.title, "body": "old"}]},
+                sync,
                 report,
+                issue,
             )
         assert [c[:2] for c in created if c[0] == "issue"] == [("issue", "create")]
-        assert refresh_model.LABEL_MEMORY_ESTIMATE in created[-1]
+        assert issue.label in created[-1]
         assert [c[:3] for c in reopened if c[0] == "issue"] == [
             ("issue", "reopen", "5"),
             ("issue", "edit", "5"),

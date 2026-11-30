@@ -3021,6 +3021,10 @@
         "value": "0"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "S2_ADAPT",
         "value": "0"
       },

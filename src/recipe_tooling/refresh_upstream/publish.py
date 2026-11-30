@@ -769,28 +769,22 @@ def sync_issue(
         summary.review.append(f"{assessment.recipe_id}: {shown[0][:140]}")
 
 
-def command_memory_estimate_issue(report: Path) -> int:
-    """Keep the one memory-estimate issue current from ``check-recipe-memory-need --report``.
+def command_report_issue(report: Path, issue: refresh_model.ReportIssue) -> int:
+    """Keep ``issue`` current from a report file (``check-recipe-memory-need --report``,
+    ``tools/nightly-checks --report``).
 
-    A body with findings opens or refreshes the issue; an empty report closes it.
+    A body with findings opens, refreshes or reopens the one issue; an empty report
+    closes it.
     """
-    body = report.read_text(encoding="utf-8")
+    body = refresh_evidence.clip(
+        report.read_text(encoding="utf-8"), refresh_model.MAX_BODY
+    )
     refresh_github.ensure_labels()
     if body.strip():
-        sync_titled_issue(
-            refresh_model.MEMORY_ESTIMATE_TITLE,
-            lambda _previous: body,
-            refresh_model.LABEL_MEMORY_ESTIMATE,
-        )
-    elif open_issue := review_issue(
-        refresh_model.MEMORY_ESTIMATE_TITLE, "open", refresh_model.LABEL_MEMORY_ESTIMATE
-    ):
+        sync_titled_issue(issue.title, lambda _previous: body, issue.label)
+    elif open_issue := review_issue(issue.title, "open", issue.label):
         refresh_github.gh(
-            "issue",
-            "close",
-            str(open_issue["number"]),
-            "--comment",
-            "No memory estimate is missing a sourced input any more.",
+            "issue", "close", str(open_issue["number"]), "--comment", issue.resolved
         )
     return 0
 
