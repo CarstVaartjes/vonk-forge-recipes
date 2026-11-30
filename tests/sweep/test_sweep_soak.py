@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from test_admission_maximum_cap import record
@@ -171,11 +172,15 @@ def test_samples_shared_restarting_or_after_the_run_left_are_not_the_runs() -> N
         assert history_evidence(soak_row(samples)) is None
 
 
-def test_a_spare_ram_cache_is_told_from_a_fixed_store_by_its_build_context() -> None:
+def test_a_spare_ram_cache_is_told_from_a_fixed_store_by_its_build_context(
+    tmp_path: Path,
+) -> None:
     spare = documents.recipe("glm-5-3-flash-exlr8-kindlingai-gr8-single")
     assert reclaimable_cache(spare, documents.ROOT)
     # Inkling's prefix store is a fixed demand-zero mem: store: it stays, so it counts.
     assert not reclaimable_cache(RECIPE, documents.ROOT)
+    # A build context this source cannot read is unknown: nothing is published on it.
+    assert reclaimable_cache(RECIPE, tmp_path)
 
 
 def test_the_load_plan_reuses_each_long_prefix_and_stays_within_half_the_window() -> (

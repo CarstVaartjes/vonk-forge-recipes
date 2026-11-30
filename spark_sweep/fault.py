@@ -125,6 +125,13 @@ def start(trial: Trial, now: float) -> Trial:
     return trial.model_copy(update={"deadline": now + trial.load_seconds})
 
 
+def overdue(trial: Trial, now: float) -> Trial:
+    """The trial past its deadline ends ``EXPIRED``, observed or not."""
+    if trial.phase in TERMINAL or not trial.deadline or now < trial.deadline:
+        return trial
+    return move(trial, TrialPhase.EXPIRED)
+
+
 def healthy(observation: Observation) -> bool:
     return observation.health == HEALTHY and observation.serving
 
@@ -145,10 +152,9 @@ def advance(trial: Trial, observation: Observation) -> Trial:
         update={"observations": [*trial.observations, observation][-OBSERVATION_LIMIT:]}
     )
     now = observation.at
+    trial = overdue(trial, now)
     if trial.phase in TERMINAL:
         return trial
-    if now >= trial.deadline:
-        return move(trial, TrialPhase.EXPIRED)
     if trial.phase is TrialPhase.BASELINE:
         return trial  # the sweep injects once :func:`ready` holds
     if (

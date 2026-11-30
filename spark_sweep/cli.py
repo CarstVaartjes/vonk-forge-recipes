@@ -471,23 +471,6 @@ def main(
         )
         return 2
     config = _config(args)
-    source = authored if authored is not None else authored_contents(SOURCE_ROOT)
-    if args.command in ("soak", "fault"):
-        chosen = _window(args, source)
-        if chosen is None:
-            return 2
-        # The owner started it: it selects exactly its recipes and gives the Sparks back
-        # to owner profile 1 when it ends (owner 2026-11-30).
-        config = replace(
-            config,
-            window=chosen,
-            restore_owner=RESTORE_PROFILE,
-            stop_at_end=True,
-            watch_seconds=0.0,
-            poll_seconds=min(config.poll_seconds, FAULT_POLL_SECONDS)
-            if chosen.kind is WindowKind.FAULT
-            else config.poll_seconds,
-        )
     if ffprobe() is None:
         print(
             "sweep-recipes: warning: ffprobe is not installed, so video-metadata "
@@ -497,8 +480,25 @@ def main(
     state = State.load(state_path)
     try:
         # The recipe content this source authored, hashed once: the catalog must serve it.
+        source = authored if authored is not None else authored_contents(SOURCE_ROOT)
         if _refuse_unknown_rechecks(args.recheck, source):
             return 2
+        if args.command in ("soak", "fault"):
+            chosen = _window(args, source)
+            if chosen is None:
+                return 2
+            # The owner started it: it selects exactly its recipes and gives the Sparks
+            # back to owner profile 1 when it ends (owner 2026-11-30).
+            config = replace(
+                config,
+                window=chosen,
+                restore_owner=RESTORE_PROFILE,
+                stop_at_end=True,
+                watch_seconds=0.0,
+                poll_seconds=min(config.poll_seconds, FAULT_POLL_SECONDS)
+                if chosen.kind is WindowKind.FAULT
+                else config.poll_seconds,
+            )
         code = Sweep(config, vk, state, results, defs, clock, authored=source).run()
     except (RuntimeError, VonkctlError, OSError) as error:
         print(f"sweep-recipes: {error}", file=sys.stderr)

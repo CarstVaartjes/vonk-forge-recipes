@@ -148,8 +148,6 @@ class SoakHold(BaseModel):
     # The run's assignment as the Controller placed it (roles, option choices): the
     # evidence rows are keyed by role, and a restarted sweep no longer has the document.
     application: dict[str, Any] | None = None
-    # The engine keeps a cache in RAM it gives back under pressure: rows are not counted.
-    reclaimable_cache: bool = False
     # The synthetic load: where it goes, how many at once, the next request of the plan.
     api_base: str | None = None
     concurrency: int = 1
@@ -199,12 +197,16 @@ def reclaimable_cache(definition: RecipeDefinition, root: Path) -> bool:
     gr8 declares one in its KV store config (``kind: spare_ram``), shipped in the recipe's
     build context. That memory is not steady use (owner 2026-11-30, as Engram tables are
     not), yet the host reading counts it: such a soak measures nothing it may publish.
+    A build context this source cannot read is unknown and counts as such a cache, so
+    an unknown never publishes.
     """
     context = root / definition.execution.build.context.path
     try:
+        if not context.is_dir():
+            return True
         return any(
             _SPARE_RAM.search(path.read_text(encoding="utf-8"))
             for path in sorted(context.glob("*.yaml"))
         )
     except (OSError, UnicodeDecodeError):
-        return False
+        return True

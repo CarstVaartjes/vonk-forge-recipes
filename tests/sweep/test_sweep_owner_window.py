@@ -7,7 +7,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sweep_fakes import GB, FakeModel, FakeRecipe, Gateway, make_sweep
+from sweep_fakes import (
+    GB,
+    FakeModel,
+    FakeRecipe,
+    Gateway,
+    ImmediateCatalogExecutor,
+    make_sweep,
+)
 
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.documents import ROOT, recipe_api
@@ -57,6 +64,7 @@ def soak_sweep(tmp_path: Path, gateway: Gateway, fake: FakeRecipe, **overrides: 
         **{**settings, **overrides},
     )
     sweep.defs._recipe_apis["a"] = recipe_api(SINGLE, ROOT)
+    sweep.executor = ImmediateCatalogExecutor()  # requests answer within their pass
     return sweep, fleet, clock
 
 
@@ -97,6 +105,11 @@ def test_a_soak_measures_the_settled_peak_then_gives_the_sparks_back(
     [row] = soak["measured_memory"]
     assert (row["role"], row["steady_bytes"]) == ("entrypoint", 94 * GB)
     assert sweep.state.recipes[KEY]["status"] == "passed"
+    # The live evidence carries the raise, as the publisher will.
+    assert {
+        (row.role, row.steady_bytes)
+        for row in sweep.qualification_evidence[KEY].measured_memory
+    } == {("entrypoint", 94 * GB)}
     # The load reused each long prefix, through the gateway with the run's alias.
     prompts = [
         body["messages"][0]["content"]
@@ -112,19 +125,22 @@ def test_a_soak_measures_the_settled_peak_then_gives_the_sparks_back(
 
 
 @pytest.mark.usefixtures("bounded_clock")
-def test_an_owner_load_ends_the_soak_with_its_row_and_keeps_the_pass(
-    tmp_path: Path, gateway: Gateway
+@pytest.mark.parametrize("ended_by", ["owner", "interrupt"])
+def test_an_owner_load_or_an_interrupt_ends_the_soak_and_keeps_the_pass(
+    tmp_path: Path, gateway: Gateway, ended_by: str
 ) -> None:
     sweep, fleet, clock = soak_sweep(tmp_path, gateway, single(80 * GB))
-    loaded = []
+    ended = []
 
-    def owner(at: float) -> None:
+    def end(at: float) -> None:
         held = held_for(sweep, at)
-        if held is not None and held > 1800 and not loaded:
-            loaded.append(at)
+        if held is not None and held > 1800 and not ended:
+            ended.append(at)
+            if ended_by == "interrupt":
+                raise KeyboardInterrupt
             fleet.owner_load(2, 600)
 
-    clock.hooks.append(owner)
+    clock.hooks.append(end)
     sweep.run()
 
     [soak] = rows(tmp_path, "soak")
@@ -132,6 +148,30 @@ def test_an_owner_load_ends_the_soak_with_its_row_and_keeps_the_pass(
     assert soak["measured_memory"]  # measured up to the end
     assert not rows(tmp_path, "requeue")
     assert sweep.state.recipes[KEY]["status"] == "passed"
+    if ended_by == "interrupt":  # the owner's own load supersedes the restore
+        last = [(p, c) for p, c in fleet.calls if c[:2] == ("profile", "load")][-1]
+        assert last[0] == 1
+
+
+@pytest.mark.usefixtures("bounded_clock")
+def test_a_hold_whose_saved_state_is_unreadable_ends_and_gives_the_sparks_back(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    sweep, fleet, clock = soak_sweep(tmp_path, gateway, single(80 * GB))
+
+    def lose(at: float) -> None:
+        slot = sweep.state.slots.get(KEY)
+        if slot and slot.get("soak"):
+            del slot["soak"]
+
+    clock.hooks.append(lose)
+    sweep.run()
+
+    [soak] = rows(tmp_path, "soak")
+    assert soak["status"] == "unmeasured"
+    assert sweep.state.recipes[KEY]["status"] == "passed"
+    last = [(p, c) for p, c in fleet.calls if c[:2] == ("profile", "load")][-1]
+    assert last[0] == 1
 
 
 @pytest.mark.usefixtures("bounded_clock")
@@ -174,14 +214,14 @@ def test_a_restarted_window_resumes_the_soak_a_plain_sweep_ends_it(
 
 
 class FakeInjector:
-    def __init__(self, calls: list[tuple[str, str, int, float]], clock: Any) -> None:
+    def __init__(self, calls: list[tuple[Any, ...]], clock: Any) -> None:
         self.calls = calls
         self.clock = clock
 
     def inject(
         self, kind: FaultKind, node: str, seconds: int, target: str | None
     ) -> tuple[float | None, str]:
-        self.calls.append((kind, node, seconds, self.clock.now()))
+        self.calls.append((kind, node, target, self.clock.now()))
         return self.clock.now(), ""
 
 
@@ -201,7 +241,7 @@ def test_fault_trials_time_the_exit_and_the_heal_of_a_dual(
         restore_owner=1,
         poll_seconds=5.0,
     )
-    injected: list[tuple[str, str, int, float]] = []
+    injected: list[tuple[Any, ...]] = []
     sweep.choose_injector = lambda node: FakeInjector(injected, clock)
     reads: list[tuple[str, int | None, str]] = []
 
@@ -210,16 +250,21 @@ def test_fault_trials_time_the_exit_and_the_heal_of_a_dual(
         if not injected or injected[-1][0] != FaultKind.PARTITION:
             return 200
         since = clock.now() - injected[-1][3]
-        # Rank 0 exits 20 s into the partition and serves again a minute after the restore.
+        # Rank 0 exits 20 s into the partition; the platform starts the run again (a new
+        # run id), serving a minute after the restore.
+        for run in fleet.runs:
+            run["ready"] = not 20 <= since < 120
+            if since >= 20 and not run["run_id"].startswith("again-"):
+                run["run_id"] = f"again-{run['run_id']}"
         return 0 if 20 <= since < 120 else 200
 
     sweep.read_health = health
     sweep.run()
 
-    assert [(kind, node) for kind, node, _, _ in injected] == [
-        (FaultKind.PARTITION, "spark-b"),
-        (FaultKind.PAUSE, "spark-b"),
-    ]
+    [(partition, node, _, _), (pause, paused_on, target, _)] = injected
+    assert (partition, node) == (FaultKind.PARTITION, "spark-b")
+    assert (pause, paused_on) == (FaultKind.PAUSE, "spark-b")
+    assert str(target).startswith("again-")  # the run serving now, not the first one
     # Rank 0's own interface, read on rank 0's Spark.
     [interface] = documents.recipe(DUAL).interfaces
     assert {(node, port, path) for node, port, path in reads} == {

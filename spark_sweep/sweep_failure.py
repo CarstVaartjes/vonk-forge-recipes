@@ -737,8 +737,7 @@ class SweepFailure:
             "inherited_from",
         ):
             entry.pop(stale, None)
-        held = self._hold_after_pass(key)
-        move_slot(slot, held)
+        move_slot(slot, self._hold_after_pass(key, slot, recipe))
         self.record_result(
             key,
             "smoke",
@@ -754,7 +753,5 @@ class SweepFailure:
             f"passed {key}"
             + (f" ({notes} quality note{'s' if notes != 1 else ''})" if notes else "")
         )
-        if held is not SweepSlotPhase.FINISHED:
-            self._begin_hold(key, slot, recipe)
 
         self._reconcile_completed(key)

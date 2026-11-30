@@ -21,7 +21,7 @@ from vonk_forge_contracts.recipe import RecipeOpenAIInterface
 from . import fault, memory, soak, soak_load, window
 from .catalog import Recipe, dig, serving_run
 from .chat_probe import bounded_chat_body
-from .fault import FaultHold, Observation, Trial, TrialPhase
+from .fault import FaultHold, FaultKind, Observation, Trial, TrialPhase
 from .identity import AcceptedRequest
 from .soak import SoakEnd, SoakHold, SoakSamples
 from .sweep_contract import SweepSlotPhase, move_slot
@@ -36,27 +36,45 @@ FAULT_REQUEST_SECONDS = 20.0
 
 
 class SweepHold:
-    def _hold_after_pass(self: Sweep, key: str) -> SweepSlotPhase:  # pyright: ignore[reportGeneralTypeIssues]
-        """Where a passed lane goes: held for the owner's window, or finished."""
+    def _hold_after_pass(
+        self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
+        key: str,
+        slot: dict[str, Any],
+        recipe: Recipe,
+    ) -> SweepSlotPhase:
+        """Where a passed lane goes: held for the owner's window (its hold stored), or finished.
+
+        A hold that cannot be begun is not held: the lane finishes as any pass does.
+        """
         if self.cfg.window is None or not window.holds(self.window_progress, key):
             return SweepSlotPhase.FINISHED
-        if self.cfg.window.kind is window.WindowKind.SOAK:
-            return SweepSlotPhase.SOAKING
-        return SweepSlotPhase.FAULTING
+        try:
+            held = self._begin_hold(key, slot, recipe)
+        except Exception as error:  # noqa: BLE001 - a hold never costs the pass
+            self.state.event(
+                f"hold of {key} not begun: {type(error).__name__}: {str(error)[:150]}"
+            )
+            return SweepSlotPhase.FINISHED
+        slot.update(held)
+        return (
+            SweepSlotPhase.SOAKING
+            if self.cfg.window.kind is window.WindowKind.SOAK
+            else SweepSlotPhase.FAULTING
+        )
 
     def _begin_hold(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         key: str,
         slot: dict[str, Any],
         recipe: Recipe,
-    ) -> None:
+    ) -> dict[str, Any]:
+        """The hold's durable fields for the lane's slot."""
         assert self.cfg.window is not None
         now = self.clock.now()
         alias = str(slot["alias"])
         application = self._placed(slot, alias)
         definition = self._ran_recipe(recipe)
-        slot["hold_started_at"] = now
-        if slot["phase"] == SweepSlotPhase.SOAKING:
+        if self.cfg.window.kind is window.WindowKind.SOAK:
             launch = _launch(definition, application, alias)
             hold = SoakHold(
                 samples=SoakSamples(
@@ -70,14 +88,14 @@ class SweepHold:
                 minimum_seconds=self.cfg.window.soak_minimum_seconds,
                 maximum_seconds=self.cfg.window.soak_maximum_seconds,
                 application=application,
-                reclaimable_cache=definition is not None
-                and soak.reclaimable_cache(definition, ROOT),
                 concurrency=soak_load.concurrency(launch) if launch else 1,
             )
-            slot["soak"] = hold.model_dump(mode="json")
-            slot["hold_limit_s"] = hold.maximum_seconds
             self.state.event(f"soaking {key} (up to {hold.maximum_seconds / 3600:g} h)")
-            return
+            return {
+                "soak": hold.model_dump(mode="json"),
+                "hold_started_at": now,
+                "hold_limit_s": hold.maximum_seconds,
+            }
         interface = next(
             (
                 item
@@ -96,18 +114,21 @@ class SweepHold:
             target=target,
             load_seconds=float(slot["deadline"]) - float(slot["started_at"]),
         )
-        slot["fault"] = FaultHold(
-            trials=trials,
-            port=interface.port if interface else None,
-            health_path=interface.health_path if interface else None,
-            backend=_backend(definition),
-        ).model_dump(mode="json")
-        slot["hold_limit_s"] = sum(
-            trial.seconds + 2 * trial.load_seconds for trial in trials
-        )
         self.state.event(
             f"fault trials on {key}: {', '.join(t.kind for t in trials) or 'none apply'}"
         )
+        return {
+            "fault": FaultHold(
+                trials=trials,
+                port=interface.port if interface else None,
+                health_path=interface.health_path if interface else None,
+                backend=_backend(definition),
+            ).model_dump(mode="json"),
+            "hold_started_at": now,
+            "hold_limit_s": sum(
+                trial.seconds + 2 * trial.load_seconds for trial in trials
+            ),
+        }
 
     def _placed(self: Sweep, slot: dict[str, Any], alias: str) -> dict[str, Any] | None:  # pyright: ignore[reportGeneralTypeIssues]
         """The Controller's assignment of the run, kept as a minimal application document."""
@@ -130,7 +151,10 @@ class SweepHold:
         slot: dict[str, Any],
         alias: str,
     ) -> tuple[str, str, str | None]:
-        """Rank 0's Spark (its health), the Spark to fault (the last rank) and its run id."""
+        """Rank 0's Spark (its health), the Spark to fault (the last rank) and its run id.
+
+        The run id is the one serving now: a restart after an earlier trial runs anew.
+        """
         ranks = sorted(
             (
                 (p.rank if p.rank is not None else slot["node_ids"].index(p.node_id), p)
@@ -154,10 +178,14 @@ class SweepHold:
             # Only the owner starts a window: a sweep without it never continues a hold.
             self._end_hold(key, slot, SoakEnd.WINDOW_CLOSED)
             return
-        if slot["phase"] == SweepSlotPhase.SOAKING:
-            self._advance_soak(key, slot, now)
-        else:
-            self._advance_fault(key, slot, now)
+        try:
+            if slot["phase"] == SweepSlotPhase.SOAKING:
+                self._advance_soak(key, slot, now)
+            else:
+                self._advance_fault(key, slot, now)
+        except (KeyError, TypeError, ValueError) as error:
+            # A hold whose saved state cannot be read heals by ending.
+            self._end_hold(key, slot, "unreadable", f"{type(error).__name__}: {error}")
 
     # ---------------------------------------------------------------- the soak
 
@@ -230,17 +258,24 @@ class SweepHold:
         hold = SoakHold.model_validate(slot["soak"])
         accepted = AcceptedRequest.read(slot)
         observed = hold.samples.observed()
+        definition = (
+            self._ran_recipe(accepted.recipe)
+            if accepted is not None and observed is not None
+            else None
+        )
+        # Unknown counts as a cache the engine gives back: nothing unknown is published.
+        reclaimable = definition is None or soak.reclaimable_cache(definition, ROOT)
         measured: tuple[Any, ...] = ()
-        if accepted is not None and observed is not None and not hold.reclaimable_cache:
+        if accepted is not None and not reclaimable:
             measured = memory.measurement(
                 observed,
                 hold.application,
                 str(slot["alias"]),
-                self._ran_recipe(accepted.recipe),
+                definition,
                 accepted.recipe.content_sha256,
             )
         quality = soak.notes(hold.samples)
-        if hold.reclaimable_cache:
+        if definition is not None and reclaimable:
             quality.append(
                 {
                     "case": "memory-reclaimable-cache",
@@ -286,7 +321,11 @@ class SweepHold:
             if hold.port
             else 0
         )
-        if health is not None:
+        if health is None:
+            trial = fault.overdue(
+                trial, now
+            )  # an unreadable Spark still has a deadline
+        else:
             accepted = AcceptedRequest.read(slot)
             serving = accepted is not None and (
                 serving_run(
@@ -301,7 +340,7 @@ class SweepHold:
                 ),
             )
             if fault.ready(trial):
-                trial = self._inject(trial)
+                trial = self._inject(trial, slot)
         hold.trials[hold.current] = trial
         if trial.phase in fault.TERMINAL:
             self._fault_row(key, slot, hold, trial, None)
@@ -310,7 +349,11 @@ class SweepHold:
         if hold.current >= len(hold.trials):
             self._end_hold(key, slot, "done")
 
-    def _inject(self: Sweep, trial: Trial) -> Trial:  # pyright: ignore[reportGeneralTypeIssues]
+    def _inject(self: Sweep, trial: Trial, slot: dict[str, Any]) -> Trial:  # pyright: ignore[reportGeneralTypeIssues]
+        if trial.kind is FaultKind.PAUSE:
+            # The run that serves now: a partition before it may have restarted it.
+            _, _, target = self._fault_nodes(slot, str(slot["alias"]))
+            trial = trial.model_copy(update={"target": target})
         injector = self.injectors.get(trial.node) or self.choose_injector(trial.node)
         self.injectors[trial.node] = injector
         self.state.save()  # a restart mid-injection re-observes from the baseline
@@ -394,14 +437,25 @@ class SweepHold:
         for future in self.hold_requests.pop(key, []):
             future.cancel()
         self.hold_facts.pop(key, None)
-        if slot["phase"] == SweepSlotPhase.SOAKING:
-            self._soak_row(key, slot, end, reason)
-        elif slot["phase"] == SweepSlotPhase.FAULTING:
-            hold = FaultHold.model_validate(slot["fault"])
-            if hold.current < len(hold.trials):
-                current = hold.trials[hold.current]
-                if current.phase is not TrialPhase.BASELINE or current.observations:
-                    self._fault_row(key, slot, hold, current, reason or end)
+        try:
+            if slot["phase"] == SweepSlotPhase.SOAKING:
+                self._soak_row(key, slot, end, reason)
+            elif slot["phase"] == SweepSlotPhase.FAULTING:
+                hold = FaultHold.model_validate(slot["fault"])
+                if hold.current < len(hold.trials):
+                    current = hold.trials[hold.current]
+                    if current.phase is not TrialPhase.BASELINE or current.observations:
+                        self._fault_row(key, slot, hold, current, reason or end)
+        except (KeyError, TypeError, ValueError) as error:
+            # Its saved state is unreadable: the lane still ends, with nothing measured.
+            self.record_result(
+                key,
+                "soak" if slot["phase"] == SweepSlotPhase.SOAKING else "fault",
+                "unmeasured",
+                end=end,
+                reason=f"{reason or end}; hold state unreadable: {type(error).__name__}",
+                slot=slot,
+            )
         window.mark(self.window_progress, "held", key)
         move_slot(slot, SweepSlotPhase.FINISHED)
         self.state.save()
