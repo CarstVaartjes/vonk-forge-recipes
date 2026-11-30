@@ -1,7 +1,7 @@
 # sfxnz DeepSeek-V4.1-Flash-1017 EXL3 2.7 bpw for two DGX Sparks (vLLM TP=2), Vonk Forge packaging.
-# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 8087818b9fe2aaf8fb3dbd456f0e18d7751edb9a
+# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 583c179cc2ade68616091c2e15cff9e717a09baa
 #
-# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e16-rows; only the
+# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e18-perf3; only the
 # two patch COPY sources are prefixed with docker/ because our build context is the adapter directory, and its
 # ENTRYPOINT is replaced by ours), followed by a build-time sm_121 scan of the kernels it compiles. The creator
 # publishes no image. Upstream's run.sh bind-mounts docker/patch over /opt/dsv41-patch and sitecustomize.py at
@@ -10,7 +10,7 @@
 FROM docker.io/vllm/vllm-openai@sha256:d84a123255b822fc22508635218000187221794f59c0694c33b0650d1e377d58
 
 LABEL org.opencontainers.image.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark" \
-      org.opencontainers.image.revision="8087818b9fe2aaf8fb3dbd456f0e18d7751edb9a" \
+      org.opencontainers.image.revision="583c179cc2ade68616091c2e15cff9e717a09baa" \
       org.opencontainers.image.licenses="MIT AND AGPL-3.0" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -70,18 +70,26 @@ RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/moe_prefill_t
  && python3 -c "import sys, torch; sys.path.insert(0, '/opt/dsv41-patch'); import moe_prefill_tc as m; tag = m.source_tag(); mod = m._load_prebuilt(tag); assert mod is not None and int(mod.ABI) == 1 and hasattr(mod, 'moe_prefill_tc'), tag; print('moe_prefill_tc prebuilt ok', tag)" \
  && find /opt/dsv41-moe-prefill-tc -name '*.o' -delete
 
+# Prebuild dense_gemv, engram_native (O_DIRECT + Linux AIO), mhc_det cubin, and mhc_prefill cubin (perf3).
+RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv.py \
+      --prebuild /opt/dsv41-dense-gemv --arch 121a \
+ && find /opt/dsv41-dense-gemv -name '*.o' -delete \
+ && python3 /opt/dsv41-patch/engram_native_stage.py --prebuild /opt/dsv41-engram-native \
+ && python3 /opt/dsv41-patch/mhc_det_rt.py --prebuild /opt/dsv41-mhc-det --arch sm_121a --src /opt/dsv41-patch/mhc_det.cu \
+ && python3 -c "import sys; sys.path.insert(0, '/opt/dsv41-patch'); from pathlib import Path; import mhc_prefill as m; m.prebuild_cubin(Path('/opt/dsv41-mhc-prefill'), 'sm_121a')"
+
 # Build-time sm_121 kernel scan (scan-sm121.py: cubins sm_121[af] / sm_120[f], PTX not arch-specific and <= 121, or
 # sm_121a; every file with device code needs a loadable image; each file's listing is echoed). Covered: the two
 # extension modules compiled above (the vllm-exl3 plugin and ExLlamaV3, built with TORCH_CUDA_ARCH_LIST=12.1a) and the
-# prebuilt tensor-core MoE prefill module. Not covered: kernels compiled at first use on the Spark (the native Engram
-# staging, dense GEMV and mHC kernels), which are the creator's source built for the GPU that runs them, and the base
-# image's own libraries.
+# prebuilt tensor-core MoE prefill and dense GEMV modules. Not covered: the mHC det and prefill cubins, which NVRTC
+# compiles above for --gpu-architecture=sm_121a only (the native Engram module is host code), and the base image's own
+# libraries.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN export PATH="$PATH:/usr/local/cuda/bin" \
  && python3 /opt/scan-sm121.py \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('vllm_exl3_c').origin)")" \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('exllamav3_ext').origin)")" \
-      $(find /opt/dsv41-moe-prefill-tc -name '*.so') \
+      $(find /opt/dsv41-moe-prefill-tc /opt/dsv41-dense-gemv -name '*.so') \
  && rm /opt/scan-sm121.py
 
 ENV VLLM_PLUGINS=vllm_exl3
@@ -115,6 +123,7 @@ LABEL dsv41.recipe.git_rev="$DSV41_GIT_REV" dsv41.recipe.tree_diff_sha256="$DSV4
 COPY --chmod=0755 dsv41-vllm-wrapper.py /opt/vonk/bin/vllm
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
+COPY NOTICE /opt/vonk/NOTICE.upstream
 
 # Upstream's sitecustomize.py rewrites vLLM sources at interpreter start
 # (idempotent: it writes only when the text changes). The Vonk container root is
@@ -150,9 +159,11 @@ RUN env \
         DSV41_ENGRAM_NATIVE_POLL=0 \
         DSV41_ENGRAM_EARLY_HASH=1 \
         DSV41_ENGRAM_PREFILL_AHEAD=1 \
+        DSV41_ENGRAM_PREFILL_DIRECT=1 \
         DSV41_ATTN_T2R_DEDUP=1 \
         DSV41_MOE_PREP_FUSED=1 \
         DSV41_MOE_PREFILL_TC=1 \
+        DSV41_MHC_PREFILL_FUSED=1 \
         DSV41_CANDIDATE_MASK_BOUNDED=1 \
         DSV41_INDEXER_WP_GEMV=1 \
         DSV41_SWA_META_FUSED=1 \
@@ -214,6 +225,8 @@ RUN env \
         NCCL_LL128_BUFFSIZE=262144 \
         NCCL_PROTO=^LL128 \
         NCCL_CROSS_NIC=1 \
+        DSV41_JIT_CACHE_DIR=/outputs/cache/dsv41-jit \
+        DSV41_ODIRECT_LOAD=1 \
         python3 -c "pass" \
  && chmod -R a+rX /opt/dsv41-patch \
  && install --directory --mode=0755 /outputs \
