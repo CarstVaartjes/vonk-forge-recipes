@@ -1,9 +1,10 @@
 {
   "ours": [
+    "peer_watch.py",
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "2df0f0b2bcd03623876b999f3276c18428c95848",
+    "commit": "bf459c2a7fca7f24ce489367f5facec0c08ab9a6",
     "repo": "eugr/spark-vllm-docker"
   }
 }

@@ -11,6 +11,7 @@ from .catalog import (
     dig,
 )
 from .sweep_contract import (
+    LIVE_SLOT_PHASES,
     SweepSlotPhase,
     SweepStorageReview,
     SweepStorageWait,
@@ -108,7 +109,7 @@ class SweepApply:
         kept = {
             s["alias"]
             for s in self.state.slots.values()
-            if s["phase"] in ("loading", "smoking")
+            if s["phase"] in LIVE_SLOT_PHASES
         }
         review = self.vk.run("profile", "load", "--review", profile=profile)
         document = review.document if isinstance(review.document, dict) else {}

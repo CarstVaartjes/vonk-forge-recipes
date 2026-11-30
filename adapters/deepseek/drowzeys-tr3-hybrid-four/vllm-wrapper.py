@@ -7,6 +7,9 @@ import os
 import sys
 from ipaddress import ip_address
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 arguments = sys.argv[1:]
 if "--nnodes" in arguments:
     local_address = os.environ.get("VONK_LOCAL_ADDR")
@@ -40,4 +43,4 @@ if "--nnodes" in arguments:
     os.environ["MASTER_ADDR"] = master_address
     os.environ["MASTER_PORT"] = master_port
     arguments.extend(("--master-addr", master_address, "--master-port", master_port))
-os.execv("/usr/local/bin/vllm", ("/usr/local/bin/vllm", *arguments))
+peer_watch.exec_engine("/usr/local/bin/vllm", ("/usr/local/bin/vllm", *arguments))

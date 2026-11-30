@@ -12,6 +12,9 @@ import shutil
 import sys
 from ipaddress import ip_address
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 SOURCE = "/models"
 # Guard constants copied from upstream run.sh (12 GiB KV pin, 1M window, 2 seqs).
 KV_PIN_BYTES = 12884901888
@@ -124,7 +127,7 @@ def main() -> None:
     vllm = shutil.which("vllm")
     if vllm is None:
         raise SystemExit("the pinned B12X vLLM executable is missing")
-    os.execv(vllm, (vllm, "serve", SOURCE, *arguments))
+    peer_watch.exec_engine(vllm, (vllm, "serve", SOURCE, *arguments))
 
 
 if __name__ == "__main__":

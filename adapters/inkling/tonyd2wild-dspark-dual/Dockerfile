@@ -17,6 +17,7 @@ LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker
 COPY mods /opt/vonk/build/mods
 COPY prepare-dspark-overlay.py /opt/vonk/build/prepare-dspark-overlay.py
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN set -eu; \
     export INKLING_SM12_MOD_SKIP_RUNTIME_CHECK=1; \

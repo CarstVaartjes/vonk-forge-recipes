@@ -1,0 +1,21 @@
+{
+  "api": {
+    "instructions": false,
+    "max_input_chars": 1000000,
+    "mode": "audio_speech",
+    "response_formats": [
+      "wav",
+      "pcm"
+    ],
+    "speed": false,
+    "voices": [
+      "default"
+    ]
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "drama-3-exlr8-kindlingai-gr8-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

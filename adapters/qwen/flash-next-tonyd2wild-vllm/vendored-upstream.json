@@ -4,7 +4,8 @@
     "qwen38-tonyd2wild-serve.py",
     "requirements.in",
     "requirements.lock",
-    "overrides.txt"
+    "overrides.txt",
+    "peer_watch.py"
   ],
   "renamed": {
     "LICENSE.upstream": "LICENSE",

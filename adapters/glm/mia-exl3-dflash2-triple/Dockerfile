@@ -347,6 +347,7 @@ LABEL ai.vonkforge.runtime-interface="v1"
 # the platform contract.  The upstream SSH launcher is retained only as
 # provenance in upstream-start.sh; it is never used by the recipe.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY verify-runtime.py /opt/vonk/verify-runtime.py
 
 # patch_apc_no_store.py leaves sampling_params.py, v1/request.py and

@@ -5,6 +5,7 @@ LABEL org.opencontainers.image.source="https://github.com/drowzeys/keys-GLM5.2-Q
       org.opencontainers.image.licenses="MIT AND Apache-2.0 AND BSD-3-Clause"
 
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY install-nccl.py verify-runtime.py /opt/vonk/build/
 
 RUN python3 /opt/vonk/build/install-nccl.py \

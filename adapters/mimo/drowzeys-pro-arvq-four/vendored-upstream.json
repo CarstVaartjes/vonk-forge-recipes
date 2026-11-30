@@ -4,6 +4,7 @@
     "commit": "d8a10997f2c6b1b6140b204fc5dddddd247d894b"
   },
   "ours": [
+    "peer_watch.py",
     "vllm-wrapper.py"
   ]
 }

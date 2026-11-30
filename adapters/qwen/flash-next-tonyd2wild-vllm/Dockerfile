@@ -40,6 +40,7 @@ COPY patch/upstream-overlays/platforms_interface.py /usr/local/lib/python3.12/di
 COPY patch/upstream-overlays/modelopt.py /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/quantization/modelopt.py
 COPY LICENSE.upstream NOTICE.upstream /opt/vonk/
 COPY --chmod=0755 qwen38-tonyd2wild-serve.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN python3 /opt/vonk/verify-runtime.py overlays \
     && install --directory --mode=0755 /outputs \

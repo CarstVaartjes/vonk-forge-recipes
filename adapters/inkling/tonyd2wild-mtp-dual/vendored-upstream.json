@@ -3,6 +3,7 @@
     "NOTICE.upstream",
     "mods/inkling-agent-parser-fix/",
     "mods/inkling-audio-deps/",
+    "peer_watch.py",
     "vllm-wrapper.py"
   ],
   "renamed": {

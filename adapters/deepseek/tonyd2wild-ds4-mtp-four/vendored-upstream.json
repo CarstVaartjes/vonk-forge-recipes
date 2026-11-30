@@ -12,6 +12,7 @@
   },
   "ours": [
     "NOTICE.upstream",
+    "peer_watch.py",
     "vllm-wrapper.py"
   ],
   "renamed": {

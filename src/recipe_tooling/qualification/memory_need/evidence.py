@@ -107,9 +107,10 @@ def published_measured_peaks(
 
     A role is published only when hardware proved this content (a later recipe
     failure withdraws it) and its row (keyed content, role) either covers every
-    launch variant the recipe allows (``keeps_measured_peaks`` for a vLLM budget,
-    else a single variant) or measured more than the declaration (raising is
-    always safe). A measurement above the admission maximum is carried as
+    launch variant that runs on the roles' own memory (``keeps_measured_peaks``
+    for a vLLM budget, else a single distinct variant; a choice that declares its
+    own role memory is admitted on that, never on this number) or measured more
+    than the declaration (raising is always safe). A measurement above the admission maximum is carried as
     information and flagged, while ``peak_bytes`` stays the declared peak: the
     Controller admits on the declaration and warns.
     """
@@ -120,7 +121,7 @@ def published_measured_peaks(
         for row in evidence.measured_memory
         if row.content_sha256 == document_digest
     }
-    variants = mn_args.memory_variants(recipe)
+    variants = mn_args.measured_variants(recipe)
     published = []
     for role in sorted(recipe.topology.roles, key=lambda item: item.name):
         row = rows.get(role.name)
@@ -279,7 +280,7 @@ def measured_budget(
             and hardware_proven(old, digest, evidence)
         ):
             budgets += [
-                b for v in mn_args.memory_variants(old) if (b := vllm_budget_bytes(v))
+                b for v in mn_args.measured_variants(old) if (b := vllm_budget_bytes(v))
             ]
     return max(budgets, default=None)
 
@@ -306,13 +307,15 @@ def raise_peaks_to_envelope(
     is capped at the admission maximum. A launch variant whose peaks hardware
     evidence measured under no smaller budget is kept (``keeps_measured_peaks``);
     the peaks rise to the largest capped envelope of the variants that are not,
-    including a measured launch whose budget the move raised.
+    including a measured launch whose budget the move raised. A choice that
+    declares its own role memory is authored, never raised, and does not raise
+    the roles' own peaks.
     """
     measured = measured_budget(recipe, replaced)
     envelope = max(
         (
             e
-            for v in mn_args.memory_variants(recipe)
+            for v in mn_args.measured_variants(recipe)
             if not keeps_measured_peaks(v, measured)
             and (e := declarable_vllm_envelope(v))
         ),

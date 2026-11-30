@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "868f98708862a15f5123520830ab11123141fa6a6e4c4ea9755c8eeeee2afd47",
+        "digest": "50825bcd9109d8e3c32ea86037ecc5e334ef2235b9b40673ac7217d4a4e81594",
         "repository": "ghcr.io/kindlingai/gr8"
       },
       "context": {
@@ -808,29 +808,18 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default and the settings of its measurements: FP8 KV, requests up to 262,144 tokens, 24 at once sharing a 1,048,576-token KV pool, a 16 GB prefix store in RAM (KV_STORE=mem:,size=16G), a prefill chunk of 8,192 tokens and DFlash drafting with K=7. The creator measured a MemAvailable floor of 39.22 GiB.",
-          "label": "Default, 24 requests of 256K",
+          "help": "The creator's default and the settings of its measurements: FP8 KV, requests up to the model's native 1,048,576 tokens, 24 at once sharing a 2,621,440-token KV pool, a 16 GB prefix store in RAM (KV_STORE=mem:,size=16G), a prefill chunk of 8,192 tokens and DFlash drafting with K=7. The creator measured a MemAvailable floor of 8.91 GiB with requests at the full 1M context (26.07 GiB after boot).",
+          "label": "Default, 24 requests of 1M",
           "value": "default"
         },
         {
-          "args": [
-            {
-              "name": "max-model-len",
-              "value": 1048576
-            },
-            {
-              "name": "sess",
-              "value": 1
-            }
-          ],
           "env": {
-            "KV_STORE": "",
-            "POOL_ROWS": "",
-            "PREFILL": "4096"
+            "GR8_INK2_KV_FMT": "int4a",
+            "POOL_ROWS": "4194304"
           },
-          "help": "One request at the model's native 1,048,576 tokens, with the engine's own pool size and no prefix store (POOL_ROWS and KV_STORE empty) and a prefill chunk of 4,096 tokens, as the creator lists it among its verified profiles (without a memory figure).",
-          "label": "One request of 1M",
-          "value": "ctx-1m"
+          "help": "The creator's optional max-KV mode: the same 24 requests of up to 1,048,576 tokens and 16 GB prefix store, with the KV cache in asymmetric INT4 (GR8_INK2_KV_FMT=int4a, 10 KiB a token instead of FP8's 16 KiB) so the shared pool holds 4,194,304 tokens. The creator notes slower cold prefill of long prompts than the FP8 default. It measured a MemAvailable floor of 14.13 GiB at the full 1M context.",
+          "label": "INT4 KV, 4M-token pool",
+          "value": "int4a"
         },
         {
           "args": [
@@ -854,7 +843,7 @@
           "value": "shared"
         }
       ],
-      "help": "The context and concurrency the creator verified with this 2.25-bit pack: its default of 24 requests sharing an FP8 KV pool, one request at the native 1M context, or its preset for sharing the box with another model.",
+      "help": "The context and concurrency the creator verified with this 2.25-bit pack: its default of 24 requests of up to 1M tokens sharing an FP8 KV pool, its INT4 KV mode with a larger pool, or its preset for sharing the box with another model.",
       "label": "Preset",
       "name": "preset"
     }
@@ -865,11 +854,11 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/4ce4551d8b36c950dfbfc09469d72cebf9715bba/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/5aa710f561a519d074a47336b665c0fc861602ae/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
   },
   "release": {
     "released_at": "2026-11-29",
-    "version": "4ce4551d"
+    "version": "5aa710f5"
   },
   "runtime": {
     "arguments": [
@@ -904,8 +893,28 @@
         "value": "8"
       },
       {
+        "name": "GR8_INK2_CUBLAS_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DEC_GRP_TC",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DF2_ATTN_TC",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DF2_MX8",
+        "value": "1"
+      },
+      {
         "name": "GR8_INK2_DF2_Q8",
         "value": "0"
+      },
+      {
+        "name": "GR8_INK2_FAST_GREEDY_HEAD",
+        "value": "1"
       },
       {
         "name": "GR8_INK2_GLOB_SPAN",
@@ -924,11 +933,27 @@
         "value": "64"
       },
       {
+        "name": "GR8_INK2_MSG_BF16",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_MSG_TC",
+        "value": "1"
+      },
+      {
         "name": "GR8_INK2_MX8_DENSE",
         "value": "1"
       },
       {
         "name": "GR8_INK2_MX8_LM_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_PF_ATTN_FP8",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_PF_ATTN_V2",
         "value": "1"
       },
       {
@@ -950,6 +975,10 @@
       {
         "name": "GR8_INK2_S2_COST",
         "value": "20.0,0.65,3.0,0.35,0.0,0.0"
+      },
+      {
+        "name": "GR8_INK2_TC_PREFILL_ATTN",
+        "value": "1"
       },
       {
         "name": "GR8_S2_ADAPT",
@@ -976,8 +1005,12 @@
         "value": "7"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "POOL_ROWS",
-        "value": "1048576"
+        "value": "2621440"
       },
       {
         "name": "PREFILL",
@@ -986,6 +1019,10 @@
       {
         "name": "REASONING_EFFORT",
         "value": "none"
+      },
+      {
+        "name": "REUSE_PREFIX",
+        "value": "1"
       },
       {
         "name": "TRANSFORMERS_OFFLINE",
@@ -1007,7 +1044,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 262144
+      "value": 1048576
     },
     "kind": "generation",
     "knobs": {},
@@ -1035,7 +1072,7 @@
             "working_bytes": 2000000000
           },
           "memory": {
-            "peak_bytes": 88600000000,
+            "peak_bytes": 121100000000,
             "reserve_bytes": 8000000000
           }
         }

@@ -15,6 +15,7 @@ LABEL org.opencontainers.image.source="https://github.com/r0b0tlab/DeepSeek-v4-F
 # and the non-root user.
 COPY docker/runtime-manifest.production.json /opt/r0b0tlab/runtime-manifest.json
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x /usr/local/bin/vllm \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

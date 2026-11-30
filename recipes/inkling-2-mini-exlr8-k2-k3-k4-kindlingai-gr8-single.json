@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "868f98708862a15f5123520830ab11123141fa6a6e4c4ea9755c8eeeee2afd47",
+        "digest": "50825bcd9109d8e3c32ea86037ecc5e334ef2235b9b40673ac7217d4a4e81594",
         "repository": "ghcr.io/kindlingai/gr8"
       },
       "context": {
@@ -1308,11 +1308,11 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/4ce4551d8b36c950dfbfc09469d72cebf9715bba/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/5aa710f561a519d074a47336b665c0fc861602ae/inkling-2-mini/dgx-spark/1x/exlr8-gr8/compose.yaml"
   },
   "release": {
     "released_at": "2026-11-29",
-    "version": "4ce4551d"
+    "version": "5aa710f5"
   },
   "runtime": {
     "arguments": [
@@ -1347,8 +1347,28 @@
         "value": "8"
       },
       {
+        "name": "GR8_INK2_CUBLAS_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DEC_GRP_TC",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DF2_ATTN_TC",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_DF2_MX8",
+        "value": "1"
+      },
+      {
         "name": "GR8_INK2_DF2_Q8",
         "value": "0"
+      },
+      {
+        "name": "GR8_INK2_FAST_GREEDY_HEAD",
+        "value": "1"
       },
       {
         "name": "GR8_INK2_GLOB_SPAN",
@@ -1367,12 +1387,28 @@
         "value": "64"
       },
       {
+        "name": "GR8_INK2_MSG_BF16",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_MSG_TC",
+        "value": "1"
+      },
+      {
         "name": "GR8_INK2_MX8_DENSE",
         "value": "2"
       },
       {
         "name": "GR8_INK2_MX8_LM_HEAD",
         "value": "0"
+      },
+      {
+        "name": "GR8_INK2_PF_ATTN_FP8",
+        "value": "1"
+      },
+      {
+        "name": "GR8_INK2_PF_ATTN_V2",
+        "value": "1"
       },
       {
         "name": "GR8_INK2_PF_MX8_MIN_M",
@@ -1393,6 +1429,10 @@
       {
         "name": "GR8_INK2_S2_COST",
         "value": "20.0,0.65,3.0,0.35,0.0,0.0"
+      },
+      {
+        "name": "GR8_INK2_TC_PREFILL_ATTN",
+        "value": "1"
       },
       {
         "name": "GR8_S2_ADAPT",
@@ -1419,6 +1459,10 @@
         "value": "7"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "POOL_ROWS",
         "value": ""
       },
@@ -1429,6 +1473,10 @@
       {
         "name": "REASONING_EFFORT",
         "value": "none"
+      },
+      {
+        "name": "REUSE_PREFIX",
+        "value": "1"
       },
       {
         "name": "TRANSFORMERS_OFFLINE",

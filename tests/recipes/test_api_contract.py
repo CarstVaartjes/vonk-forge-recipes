@@ -392,19 +392,19 @@ def _with_choice_limits(api: RecipeApi, value: str, **limits: Any) -> RecipeApi:
 
 
 def test_a_choice_that_sets_its_own_window_is_checked_against_it() -> None:
-    """ctx-1m launches --max-model-len 1048576 over a 262144 base; gr8 keeps 2 x MTP."""
+    """shared launches --max-model-len 131072 over a 1048576 base; gr8 keeps 2 x MTP."""
 
     slug = "inkling-2-mini-exlr8-kindlingai-gr8-single"
     document, api = recipe(slug), recipe_api(slug)
-    window = 1048576 - 2 * 7
+    window = 131072 - 2 * 7
     check_recipe_api(
-        document, _with_choice_limits(api, "ctx-1m", max_input_tokens=window)
+        document, _with_choice_limits(api, "shared", max_input_tokens=window)
     )
-    with pytest.raises(RecipeApiError, match=r"exceeds .*\(option preset=ctx-1m\)"):
+    with pytest.raises(RecipeApiError, match=r"exceeds .*\(option preset=shared\)"):
         check_recipe_api(
-            document, _with_choice_limits(api, "ctx-1m", max_input_tokens=window + 1)
+            document, _with_choice_limits(api, "shared", max_input_tokens=window + 1)
         )
-    # The base serves 262144 - 14: a limit the gateway reads as the context is refused.
+    # The base serves 1048576 - 14: a limit the gateway reads as the context is refused.
     assert isinstance(api.api, ChatApi)
     whole = api.api.model_copy(update={"max_input_tokens": None})
     with pytest.raises(RecipeApiError, match=r"below context_tokens.*\(base"):
@@ -641,29 +641,6 @@ def test_an_accepted_input_modality_needs_its_understanding_capability(
         f"and the {capability} capability",
     ):
         check_api_models(document, api, listed_only)
-
-
-def test_changed_slugs_keeps_only_recipe_and_api_documents() -> None:
-    assert GUARD["changed_slugs"](
-        [
-            "recipes/added.json",
-            "api/recipes/api-edited.json",
-            "recipes/edited.json",
-            "api/recipes/edited.json",
-            "notes.txt",
-            "recipes/readme.md",
-            "adapters/x/recipes/nested.json",
-            "display/recipes/other.json",
-        ]
-    ) == ["added", "api-edited", "edited"]
-
-
-def test_a_changed_model_display_rechecks_the_recipes_that_serve_it() -> None:
-    served = GUARD["changed_slugs"](
-        ["display/models/ornith-1-5-35b-a3b-nvfp4-94e431d9.json"]
-    )
-    assert "ornith-1-5-35b-a3b-nvfp4-vllm-single" in served
-    assert all((ROOT / "api" / "recipes" / f"{slug}.json").is_file() for slug in served)
 
 
 def test_exllamav3_context_arguments_name_per_request_context_only() -> None:

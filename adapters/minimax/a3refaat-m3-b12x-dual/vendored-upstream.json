@@ -2,6 +2,7 @@
   "ours": [
     "NOTICE.upstream",
     "flashinfer-aot-sink-sm90.patch",
+    "peer_watch.py",
     "td-patches/",
     "verify-runtime.py",
     "vllm-wrapper.py"

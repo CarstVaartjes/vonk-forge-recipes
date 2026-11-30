@@ -18,6 +18,7 @@ COPY serve/patch-upstream-boot10/model_state.py /usr/local/lib/python3.12/dist-p
 COPY serve/patch-upstream-boot10/sparse_attn_indexer.py /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/sparse_attn_indexer.py
 COPY serve/hybrid-port /opt/brandon
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x /opt/vonk/bin/vllm \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

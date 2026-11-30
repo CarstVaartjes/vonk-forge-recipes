@@ -1,6 +1,7 @@
 {
   "ours": [
     "apply-parser-patch.sh",
+    "peer_watch.py",
     "verify-runtime.py",
     "vllm-wrapper.py"
   ],

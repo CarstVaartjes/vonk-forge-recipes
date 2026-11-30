@@ -19,6 +19,7 @@ import pytest
 from repo_root import ROOT
 
 from tests.documents import recipe, recipe_document
+from tests.recipes.test_peer_watch import MP_VLLM
 from tests.recipes.test_ray_poll_interpreter import launcher_source
 
 MOVA = "video/mova-pytorch/run.py"
@@ -234,8 +235,14 @@ class _Stop(BaseException):
     pass
 
 
-def _advertised_host(slug: str, home: Path) -> list[str | None]:
-    """VLLM_HOST_IP each process spawn of the rank-1 launcher would carry."""
+def _advertised_host(
+    slug: str, home: Path, watched: list[str] | None = None
+) -> list[str | None]:
+    """VLLM_HOST_IP each process spawn of the rank-1 launcher would carry.
+
+    The launcher's ``import peer_watch`` gets a stand-in that records the engine
+    path it is handed in ``watched`` and execs like ``os.execv``.
+    """
     document = recipe_document(slug)
     launcher = launcher_source(document)
     assert launcher is not None, slug
@@ -252,6 +259,11 @@ def _advertised_host(slug: str, home: Path) -> list[str | None]:
     def execed(*args: object, **kwargs: object) -> None:
         spawn(*args, **kwargs)
         raise _Stop
+
+    def exec_engine(path: str, argv: object) -> None:
+        if watched is not None:
+            watched.append(path)
+        execed(path, argv)
 
     authored: list[str] = []
     for item in document["runtime"]["arguments"]:
@@ -306,6 +318,10 @@ def _advertised_host(slug: str, home: Path) -> list[str | None]:
         mock.patch("io.open", read_only_open),
         mock.patch("pathlib.Path.read_text", read_text),
         mock.patch.object(sys, "argv", argv),
+        mock.patch.object(sys, "path", list(sys.path)),
+        mock.patch.dict(
+            sys.modules, {"peer_watch": SimpleNamespace(exec_engine=exec_engine)}
+        ),
         mock.patch.dict(
             os.environ,
             {**environment, **FABRIC_ENV, "HOME": str(home), "TMPDIR": str(home)},
@@ -394,6 +410,50 @@ def test_distributed_vllm_launcher_advertises_the_fabric_address(
     assert seen, "launcher never reached an exec"
     assert seen[-1] == FABRIC  # the exec itself, not an earlier probe
     assert set(seen) <= {FABRIC, None}
+
+
+@pytest.mark.parametrize(
+    "slug", [slug for slug in MP_VLLM if slug not in SHELL_LAUNCHERS]
+)
+def test_distributed_mp_launcher_execs_the_engine_through_peer_watch(
+    slug: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # vLLM's mp executor hangs while a peer is alive but unreachable; peer_watch
+    # turns that into a rank 0 exit the platform restarts (test_peer_watch.py).
+    monkeypatch.chdir(tmp_path)
+    if slug in SOURCE_ONLY:
+        launcher = launcher_source(recipe_document(slug))
+        assert launcher is not None
+        assert "peer_watch.exec_engine(" in launcher.read_text()
+        return
+    watched: list[str] = []
+    seen = _advertised_host(slug, tmp_path, watched)
+    assert watched, "the engine exec bypasses peer_watch"
+    assert len(watched) == 1
+    assert seen[-1] == FABRIC  # the watched exec is the engine's own
+
+
+def test_shell_mp_launcher_execs_the_engine_through_peer_watch(tmp_path: Path) -> None:
+    stub = tmp_path / "python3"
+    stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@"\n')
+    stub.chmod(0o755)
+    wrapper = ROOT / "adapters/nvidia" / LLAMA_405B / "vllm"
+    result = subprocess.run(
+        ["/bin/sh", str(wrapper), "serve", "/models"],
+        env={
+            "PATH": f"{tmp_path}:/usr/bin:/bin",
+            "VONK_LOCAL_ADDR": "192.0.2.2",
+            "VONK_MASTER_ADDR": "192.0.2.1",
+            "VONK_MASTER_PORT": "29500",
+        },
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    module, engine, *_ = result.stdout.splitlines()
+    assert Path(module) == wrapper.parent / "peer_watch.py"
+    assert engine == "vllm"
 
 
 def _run_llama_405b_wrapper(tmp_path: Path, env: dict[str, str]):

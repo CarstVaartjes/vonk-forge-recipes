@@ -39,7 +39,7 @@
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "dfdb0477b5c9131cfdc060ab007cb0553d25326a",
+    "commit": "3d0a7a15fa2058386f440db963595e9cb32f3398",
     "repo": "kindlingai/glm-5.3-flash-exlr8-gx10"
   }
 }

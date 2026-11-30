@@ -8,6 +8,9 @@ import sys
 from ipaddress import ip_address
 from pathlib import Path
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 SOURCE = Path("/models")
 SERVE = "/opt/dsv41/overlay/serve.py"
 
@@ -84,7 +87,7 @@ def main() -> None:
     os.environ["MASTER_PORT"] = port
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-    os.execv(sys.executable, (sys.executable, SERVE, str(SOURCE), *arguments))
+    peer_watch.exec_engine(sys.executable, (sys.executable, SERVE, str(SOURCE), *arguments))
 
 
 if __name__ == "__main__":

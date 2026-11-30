@@ -17,6 +17,7 @@ COPY images/vllm-hy4-flash/dfly_config.py ${V}/models/hy_v4/dfly_config.py
 COPY images/vllm-hy4-flash/mla_attention.py ${V}/model_executor/layers/attention/mla_attention.py
 COPY verify-runtime.py /opt/vonk/build/
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN python3 -m compileall -q \
         ${V}/models/hy_v4_flash/nvidia ${V}/models/hy_v4/nvidia/attention.py \

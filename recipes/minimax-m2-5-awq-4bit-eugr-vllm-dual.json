@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a625e65230c171d9fc0b5d12aee652cf9f0a69fd4b6a9f99058165487d82279b",
+        "digest": "83f09707a22e0933dc0dec4e38b01b940eada28ca8c9407f11c41ddc03028a89",
         "repository": "docker.io/eugr/spark-vllm"
       },
       "context": {
@@ -754,10 +754,10 @@
       "MiniMax (modified MIT)",
       "vLLM contributors (Apache-2.0)"
     ],
-    "source_reference": "https://github.com/eugr/spark-vllm-docker/tree/2df0f0b2bcd03623876b999f3276c18428c95848"
+    "source_reference": "https://github.com/eugr/spark-vllm-docker/tree/bf459c2a7fca7f24ce489367f5facec0c08ab9a6"
   },
   "release": {
-    "released_at": "2026-11-28",
+    "released_at": "2026-11-30",
     "version": "prebuilt-vllm-current"
   },
   "runtime": {

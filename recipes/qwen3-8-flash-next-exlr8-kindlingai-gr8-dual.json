@@ -2026,6 +2026,10 @@
         "value": "3"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "READY_TMO",
         "value": "1800"
       },

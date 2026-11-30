@@ -18,6 +18,7 @@ LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker
 # WAV input; it pins them by version.
 COPY mods /opt/vonk/build/mods
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN set -eu; \
     export INKLING_SM12_MOD_SKIP_RUNTIME_CHECK=1; \

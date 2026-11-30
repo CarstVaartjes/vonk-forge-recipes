@@ -14,6 +14,7 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/GLM-5.3-Fla
 # The kit bind-mounts this file over vLLM's kpool indexer (-v $HOME/patches/sparse_attn_indexer_kpool.py:...:ro).
 COPY sparse_attn_indexer_kpool_sm121.py /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/sparse_attn_indexer_kpool.py
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY chat_template_mm.jinja /opt/vonk/templates/glm53-chat-template-mm.jinja
 
 RUN chmod 0644 /usr/local/lib/python3.12/dist-packages/vllm/model_executor/layers/sparse_attn_indexer_kpool.py \

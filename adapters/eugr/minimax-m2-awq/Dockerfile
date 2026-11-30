@@ -1,12 +1,13 @@
-FROM docker.io/eugr/spark-vllm@sha256:a625e65230c171d9fc0b5d12aee652cf9f0a69fd4b6a9f99058165487d82279b
+FROM docker.io/eugr/spark-vllm@sha256:83f09707a22e0933dc0dec4e38b01b940eada28ca8c9407f11c41ddc03028a89
 
 LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker" \
-      org.opencontainers.image.revision="2df0f0b2bcd03623876b999f3276c18428c95848" \
+      org.opencontainers.image.revision="bf459c2a7fca7f24ce489367f5facec0c08ab9a6" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 # The published docker.io/eugr/spark-vllm image, built from the revision above; the digest is what runs.
 # Upstream recipes start it with `vllm serve`; the wrapper is the Vonk entrypoint.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x /opt/vonk/bin/vllm \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

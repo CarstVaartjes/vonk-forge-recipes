@@ -1811,6 +1811,10 @@
         "value": "2"
       },
       {
+        "name": "NOHASH",
+        "value": "1"
+      },
+      {
         "name": "S2_SHARED_WATERFILL",
         "value": "1"
       },

@@ -347,12 +347,15 @@ class Presence:
     healthy: bool
     route_state: str
     run_state: str
+    rank: int | None = None
 
 
 @dataclass(frozen=True)
 class Fleet:
     sparks: tuple[Spark, ...]
     presences: tuple[Presence, ...]
+    # The document it was read from: a soak samples its host telemetry.
+    document: Any = field(default=None, compare=False)
 
     def by_ref(self, ref: str) -> Spark | None:
         return next((s for s in self.sparks if ref in (s.id, s.name)), None)
@@ -407,11 +410,12 @@ def parse_fleet(document: Any, default_memory: int) -> Fleet:
                 healthy=item.get("healthy") is True,
                 route_state=str(item.get("route_state", "")),
                 run_state=str(item.get("run_state", "")),
+                rank=item["rank"] if isinstance(item.get("rank"), int) else None,
             )
             for item in dig(node, "loaded", default=[])
             if isinstance(item, dict)
         )
-    return Fleet(tuple(sparks), tuple(presences))
+    return Fleet(tuple(sparks), tuple(presences), document)
 
 
 def serving_run(

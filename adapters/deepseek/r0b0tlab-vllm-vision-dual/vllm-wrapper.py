@@ -8,6 +8,9 @@ import shutil
 import sys
 from ipaddress import ip_address
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 arguments = sys.argv[1:]
 if "--nnodes" in arguments:
     local_address = os.environ.get("VONK_LOCAL_ADDR")
@@ -44,4 +47,4 @@ if "--nnodes" in arguments:
 vllm = shutil.which("vllm")
 if vllm is None:
     raise SystemExit("the vllm executable is missing from the image")
-os.execv(vllm, (vllm, *arguments))
+peer_watch.exec_engine(vllm, (vllm, *arguments))

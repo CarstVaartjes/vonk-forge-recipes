@@ -2,6 +2,7 @@
   "ours": [
     "NOTICE.upstream",
     "apply_patches.py",
+    "peer_watch.py",
     "qwen38-vllm-wrapper.py",
     "test_qwen38_wrapper.py"
   ],

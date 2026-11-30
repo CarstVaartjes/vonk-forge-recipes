@@ -284,6 +284,7 @@ RUN set -eux; \
 # (0600), which the service account below could not import, so make every
 # installed vLLM file world-readable first.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY verify-runtime.py /opt/vonk/verify-runtime.py
 
 RUN find /usr/local/lib/python3.12/dist-packages/vllm -type f ! -perm -o=r -exec chmod a+r {} + \

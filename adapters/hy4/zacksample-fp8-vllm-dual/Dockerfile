@@ -17,6 +17,7 @@ COPY patches/sm120.py ${V}/hy_v4_flash/nvidia/sm120.py
 COPY patches/hy4_attention.py ${V}/hy_v4/nvidia/attention.py
 COPY verify-runtime.py /opt/vonk/build/
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN python3 -m compileall -q \
         ${V}/hy_v4_flash/nvidia/engram.py ${V}/hy_v4_flash/nvidia/attention.py \

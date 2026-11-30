@@ -29,10 +29,13 @@ from .qualification import (
     current_identity,
 )
 from .sweep_contract import (
+    HOLD_SLOT_PHASES,
+    HoldEnd,
     SweepSlotPhase,
     SweepWait,
     SweepWaitReason,
     WorkloadFailureCode,
+    move_slot,
 )
 from .sweep_support import (
     SKEW_CHECK_INTERVAL,
@@ -303,10 +306,12 @@ class SweepLoading:
         if not self.blind and not self.unobserved_loads:
             self.clear_infra("observe")
         for key, slot in list(self.state.slots.items()):
-            if slot["phase"] == "loading":
+            if slot["phase"] == SweepSlotPhase.LOADING:
                 self._advance_loading(key, slot, now)
-            elif slot["phase"] == "smoking":
+            elif slot["phase"] == SweepSlotPhase.SMOKING:
                 self._advance_smoking(key, slot)
+            elif slot["phase"] in HOLD_SLOT_PHASES:
+                self._advance_hold(key, slot, now)
 
     @staticmethod
     def _engine_load_seconds(slot: Mapping[str, Any], now: float) -> float:
@@ -464,9 +469,8 @@ class SweepLoading:
         )
         if run_id:
             slot.pop("waiting_on", None)
-            slot.update(
-                phase="smoking", run_id=run_id, ready_at=now, smoke_started_at=now
-            )
+            move_slot(slot, SweepSlotPhase.SMOKING)
+            slot.update(run_id=run_id, ready_at=now, smoke_started_at=now)
             self.clear_infra("load-stall")
             policy.learn(
                 self.state.data["learned"],
@@ -761,9 +765,14 @@ class SweepLoading:
         """Back to pending without blame or attempt: the recipe did not get a fair run.
 
         Every requeue leaves a results row with the Controller document it was last seen in.
+        A held lane (an owner window's soak or fault trials) already has its verdict: its
+        hold ends with its own rows and the recipe keeps its status.
         """
         entry = self.state.entry(key)
         slot = self.state.slots.get(key)
+        if slot is not None and slot.get("phase") in HOLD_SLOT_PHASES:
+            self._end_hold(key, slot, HoldEnd.PREEMPTED, why)
+            return
         self.record_result(
             key,
             "requeue",
@@ -779,5 +788,5 @@ class SweepLoading:
         )
         entry["status"] = "pending"
         if slot is not None:
-            slot["phase"] = "finished"
+            move_slot(slot, SweepSlotPhase.FINISHED)
         self.state.event(f"requeued {key}: {why}")

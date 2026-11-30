@@ -32,7 +32,7 @@ from .lifecycle import (
     SkipReasonKind,
 )
 from .policy import LOAD_RULES, SMOKE_RULES
-from .sweep_contract import SweepAdoptionReason, SweepAdoptionResult
+from .sweep_contract import SweepAdoptionReason, SweepAdoptionResult, SweepSlotPhase
 
 SCHEMA = 2
 EVENT_LIMIT = 60
@@ -321,7 +321,7 @@ class State:
                     raise ValueError(f"unreadable state entry: {name}")
             for slot in data.get("slots", {}).values():
                 if (
-                    slot.get("phase") not in ("loading", "smoking", "finished")
+                    slot.get("phase") not in set(SweepSlotPhase)
                     or not isinstance(slot.get("request_key"), str)
                     or not isinstance(slot.get("alias"), str)
                     or not isinstance(slot.get("node_ids"), list)
