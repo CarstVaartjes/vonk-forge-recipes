@@ -1258,6 +1258,12 @@
           },
           "help": "Routed experts at 4 bits a weight (18.72 GB on the device), the creator's recommendation for maximum quality and graduate-level science (GPQA): requests up to 262,144 tokens, four at once in a 1,048,576-token BF16 KV pool, otherwise the same settings as the 3.25-bit tier. The creator measured 12.2 GiB of memory left after a 146.4K-token needle test.",
           "label": "4-bit, four requests of 256K",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 117600000000,
+              "reserve_bytes": 8000000000
+            }
+          },
           "value": "k4"
         },
         {
@@ -1276,6 +1282,12 @@
           },
           "help": "Routed experts at 4 bits a weight with requests up to 131,072 tokens, eight at once in the same 1M BF16 KV pool. The creator measured 11.6 GiB of memory left (its 2026-11-25 run on this pack, kit 13c24ac4 README).",
           "label": "4-bit, eight requests of 128K",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 118300000000,
+              "reserve_bytes": 8000000000
+            }
+          },
           "value": "k4-131k"
         },
         {
@@ -1294,6 +1306,12 @@
           },
           "help": "Routed experts at 4 bits a weight with one request at the model's native 1,048,576 tokens. The creator measured 7.8 GiB of memory left (its 2026-11-25 run on this pack, kit 13c24ac4 README).",
           "label": "4-bit, one request of 1M",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 122300000000,
+              "reserve_bytes": 8000000000
+            }
+          },
           "value": "k4-1m"
         }
       ],
@@ -1526,7 +1544,7 @@
             "working_bytes": 2000000000
           },
           "memory": {
-            "peak_bytes": 122300000000,
+            "peak_bytes": 120500000000,
             "reserve_bytes": 8000000000
           }
         }

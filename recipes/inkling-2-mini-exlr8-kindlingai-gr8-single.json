@@ -840,6 +840,12 @@
           },
           "help": "The creator's preset for sharing the box with another model: requests up to 131,072 tokens, two at once in a 131,072-token pool, no prefix store, a prefill chunk of 4,096 tokens and prefill MoE weights streamed one layer at a time (GR8_INK2_PF_MX8_MOE=3, 0.98 GiB instead of about 23.5 GiB). The creator estimates 24 to 33 GiB in all.",
           "label": "Beside another model",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 35500000000,
+              "reserve_bytes": 8000000000
+            }
+          },
           "value": "shared"
         }
       ],
