@@ -1025,7 +1025,9 @@ The route's `api` states text input only (`image: false`): the engine also embed
 The Drama 3 TTS kit (`adapters/fishaudio/kindlingai-gr8-drama3-single`, `tests/recipes/test_gr8_serve_wrapper.py`) is a generation recipe
 of the same shape whose wrapper also maps `--max-model-len` onto `CAP` (the rows of one stream) and `--sess` onto `SESS`; g6tts reads
 the `VARIANT` manifest in place in the kit's native weight mode (`EXTRA_ARGS=--weight-mode native`, so the recipe mounts
-the manifest widths' TP 1 index slices), and the API block is `audio_speech` with the front end's `default` voice and its `pcm`/`wav` formats.
+the manifest widths' TP 1 index slices; the creator's three widths, bit200, bit300 and bit400, are the choices of its `variant` option,
+so it mounts the K2, K3 and K4 expert files and slices), and the API block is `audio_speech` with the front end's `default` voice and
+its `pcm`/`wav` formats.
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output
