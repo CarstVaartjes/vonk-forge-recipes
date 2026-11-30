@@ -144,16 +144,6 @@
         "adapters/deepseek/r0b0tlab-sglang-v41-four/references/root-model-index.json"
       ]
     },
-    "79b670c2f3a2a2063eeb7d3659a266146b8e95d0b1493c47eb74b60bcf4770b5": {
-      "size_bytes": 8861274,
-      "origin": "https://codeload.github.com/ashhart/TensorFold/tar.gz/53ceb126d5d54e9193245bcc74130fc1d81cf46f",
-      "paths": [
-        "adapters/qwen/swift-flash-next-nvfp4-tensorfold-single/vendor/tensorfold-53ceb126d5d54e9193245bcc74130fc1d81cf46f.tar.gz",
-        "adapters/qwen/tournier-exl3-3-05-tensorfold-single/vendor/tensorfold-53ceb126d5d54e9193245bcc74130fc1d81cf46f.tar.gz",
-        "adapters/qwen/tournier-exl3-4-05-tensorfold-single/vendor/tensorfold-53ceb126d5d54e9193245bcc74130fc1d81cf46f.tar.gz",
-        "adapters/qwen/tournier-exl3-6-05-tensorfold-single/vendor/tensorfold-53ceb126d5d54e9193245bcc74130fc1d81cf46f.tar.gz"
-      ]
-    },
     "8233f2947cf85404441fd7e0085f53b10c93e0ee78611099b5c7237e36aacbf7": {
       "size_bytes": 1975742,
       "origin": "https://files.pythonhosted.org/packages/8e/bc/f47d1ff9cbb1620e1b5b697eef06010035735f07820180e74178226b27b3/pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",

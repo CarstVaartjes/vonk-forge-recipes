@@ -1025,8 +1025,7 @@ the manifest widths' TP 1 index slices), and the API block is `audio_speech` wit
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output
-(`tests/recipes/test_tony_tensorfold_cache.py`,
-`tests/recipes/test_tensorfold_vision_cache_launcher.py`, `tests/recipes/test_prewarm_cache_seed.py`).
+(`tests/recipes/test_tony_tensorfold_cache.py`, `tests/recipes/test_prewarm_cache_seed.py`).
 
 Artifact jobs receive their declared files under `/inputs`, plus
 `/inputs/manifest.json`, and write their outputs under `/outputs`. Read
