@@ -70,9 +70,9 @@
           "text": true,
           "video": false
         },
-        "max_input_tokens": null,
+        "max_input_tokens": 524274,
         "max_output_tokens": {
-          "value": 524288
+          "value": 524274
         },
         "mode": "chat",
         "reasoning": {

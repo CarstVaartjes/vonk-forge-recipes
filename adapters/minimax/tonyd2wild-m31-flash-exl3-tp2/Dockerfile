@@ -64,6 +64,7 @@ RUN python3 /opt/scan-sm121.py \
  && rm /opt/scan-sm121.py
 
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN { test -x /usr/local/bin/vllm || test -x /opt/vllm/.venv/bin/vllm; } \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

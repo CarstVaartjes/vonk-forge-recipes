@@ -10,6 +10,7 @@
     "whole": false
   },
   "ours": [
+    "peer_watch.py",
     "upstream-license-status.md",
     "vllm-wrapper.py"
   ],

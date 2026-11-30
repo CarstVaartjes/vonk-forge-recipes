@@ -6,7 +6,7 @@ import subprocess
 import pytest
 from repo_root import ROOT
 
-ADAPTER = ROOT / "adapters/inkling/kindlingai-gr8-ink2-single"
+ADAPTERS = sorted((ROOT / "adapters/inkling").glob("kindlingai-gr8-ink2-*"))
 FAKE_SERVE = """#!/bin/bash
 env > "$DUMP"
 """
@@ -20,16 +20,17 @@ printf -- '--call\\n' >> "$DUMP"
 """
 
 
-@pytest.fixture
-def run(tmp_path):
-    """The wrapper with the container's absolute paths moved under tmp_path."""
-    script = (ADAPTER / "gr8-serve").read_text()
+@pytest.fixture(params=ADAPTERS, ids=lambda path: path.name)
+def run(request, tmp_path):
+    """Each adapter's wrapper with the container's absolute paths moved under tmp_path."""
+    adapter = request.param
+    script = (adapter / "gr8-serve").read_text()
     (tmp_path / "recipe").mkdir()
     (tmp_path / "recipe/serve.sh").write_text(FAKE_SERVE)
     for old in ("/recipe", "/outputs", "/models", "/opt/vonk", "/opt/gr8"):
         script = script.replace(old, f"{tmp_path}{old}")
     for name, text in (
-        ("opt/vonk/bin/gr8-front", (ADAPTER / "gr8-front").read_text()),
+        ("opt/vonk/bin/gr8-front", (adapter / "gr8-front").read_text()),
         ("opt/gr8/bin/g6front-rs", FAKE_FRONT),
     ):
         target = tmp_path / name

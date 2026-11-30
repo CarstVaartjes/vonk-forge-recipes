@@ -17,6 +17,7 @@ COPY kernels/sparse_attn_indexer.py ${VLLM}/model_executor/layers/sparse_attn_in
 COPY kernels/deepseek_v2.py ${VLLM}/model_executor/models/deepseek_v2.py
 COPY patches/fix-indexer-mtp-overhang.py /opt/vonk/build/fix-indexer-mtp-overhang.py
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY install-nccl.py verify-runtime.py /opt/vonk/build/
 
 RUN python3 /opt/vonk/build/fix-indexer-mtp-overhang.py \

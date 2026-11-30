@@ -8,6 +8,9 @@ import sys
 from ipaddress import ip_address
 from pathlib import Path
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 arguments = sys.argv[1:]
 for cache_directory in (
     "/outputs/cache/b12x-cute-compile",
@@ -46,4 +49,4 @@ if "--nnodes" in arguments:
     os.environ["MASTER_ADDR"] = master_address
     os.environ["MASTER_PORT"] = master_port
     arguments.extend(("--master-addr", master_address, "--master-port", master_port))
-os.execv("/opt/env/bin/vllm", ("/opt/env/bin/vllm", *arguments))
+peer_watch.exec_engine("/opt/env/bin/vllm", ("/opt/env/bin/vllm", *arguments))

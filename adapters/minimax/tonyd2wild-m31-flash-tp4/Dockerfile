@@ -12,6 +12,7 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/MiniMax-M3.
       ai.vonkforge.runtime-interface="v1"
 
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN { test -x /usr/local/bin/vllm || test -x /opt/vllm/.venv/bin/vllm; } \
     && test -d /usr/local/cuda-13.4/compat \

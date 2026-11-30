@@ -15,6 +15,7 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/GLM-5.2-NVF
 COPY quanttrio-kernels /opt/vonk/build/kernels
 COPY port /opt/vonk/build/port
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY install-nccl.py verify-runtime.py /opt/vonk/build/
 
 RUN set -eu; \

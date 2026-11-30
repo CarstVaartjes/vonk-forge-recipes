@@ -9,6 +9,7 @@ LABEL org.opencontainers.image.source="https://github.com/eugr/spark-vllm-docker
 # from the repository's default Dockerfile (upstream's local `vllm-node` build) with the stock
 # build arguments. Upstream recipes start it with `vllm serve`; the wrapper is the Vonk entrypoint.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x /opt/vonk/bin/vllm \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

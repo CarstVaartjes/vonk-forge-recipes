@@ -1,0 +1,229 @@
+{
+  "api": {
+    "audio_output": false,
+    "default_output_tokens": {
+      "remaining": "context"
+    },
+    "endpoints": [
+      "/v1/chat/completions",
+      "/v1/completions"
+    ],
+    "input_modalities": {
+      "audio": false,
+      "image": false,
+      "pdf": false,
+      "text": true,
+      "video": false
+    },
+    "max_input_tokens": 147442,
+    "max_output_tokens": {
+      "value": 147442
+    },
+    "mode": "chat",
+    "reasoning": {
+      "effort": {
+        "default": "none",
+        "key": "reasoning_effort",
+        "kind": "levels",
+        "levels": [
+          "none",
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "via": "top_level"
+      },
+      "kind": "always-on"
+    },
+    "streaming": true,
+    "structured_output": true,
+    "system_messages": true,
+    "tools": {
+      "kind": "supported",
+      "parallel_calls": true,
+      "tool_choice": [
+        "auto",
+        "required",
+        "named"
+      ]
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-exlr8-k2-k3-k4-kindlingai-gr8-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": [
+    {
+      "api": {
+        "audio_output": false,
+        "default_output_tokens": {
+          "remaining": "context"
+        },
+        "endpoints": [
+          "/v1/chat/completions",
+          "/v1/completions"
+        ],
+        "input_modalities": {
+          "audio": false,
+          "image": false,
+          "pdf": false,
+          "text": true,
+          "video": false
+        },
+        "max_input_tokens": 262130,
+        "max_output_tokens": {
+          "value": 262130
+        },
+        "mode": "chat",
+        "reasoning": {
+          "effort": {
+            "default": "none",
+            "key": "reasoning_effort",
+            "kind": "levels",
+            "levels": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "via": "top_level"
+          },
+          "kind": "always-on"
+        },
+        "streaming": true,
+        "structured_output": true,
+        "system_messages": true,
+        "tools": {
+          "kind": "supported",
+          "parallel_calls": true,
+          "tool_choice": [
+            "auto",
+            "required",
+            "named"
+          ]
+        }
+      },
+      "option": "preset",
+      "value": "k4"
+    },
+    {
+      "api": {
+        "audio_output": false,
+        "default_output_tokens": {
+          "remaining": "context"
+        },
+        "endpoints": [
+          "/v1/chat/completions",
+          "/v1/completions"
+        ],
+        "input_modalities": {
+          "audio": false,
+          "image": false,
+          "pdf": false,
+          "text": true,
+          "video": false
+        },
+        "max_input_tokens": 131058,
+        "max_output_tokens": {
+          "value": 131058
+        },
+        "mode": "chat",
+        "reasoning": {
+          "effort": {
+            "default": "none",
+            "key": "reasoning_effort",
+            "kind": "levels",
+            "levels": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "via": "top_level"
+          },
+          "kind": "always-on"
+        },
+        "streaming": true,
+        "structured_output": true,
+        "system_messages": true,
+        "tools": {
+          "kind": "supported",
+          "parallel_calls": true,
+          "tool_choice": [
+            "auto",
+            "required",
+            "named"
+          ]
+        }
+      },
+      "option": "preset",
+      "value": "k4-131k"
+    },
+    {
+      "api": {
+        "audio_output": false,
+        "default_output_tokens": {
+          "remaining": "context"
+        },
+        "endpoints": [
+          "/v1/chat/completions",
+          "/v1/completions"
+        ],
+        "input_modalities": {
+          "audio": false,
+          "image": false,
+          "pdf": false,
+          "text": true,
+          "video": false
+        },
+        "max_input_tokens": 1048562,
+        "max_output_tokens": {
+          "value": 1048562
+        },
+        "mode": "chat",
+        "reasoning": {
+          "effort": {
+            "default": "none",
+            "key": "reasoning_effort",
+            "kind": "levels",
+            "levels": [
+              "none",
+              "minimal",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "via": "top_level"
+          },
+          "kind": "always-on"
+        },
+        "streaming": true,
+        "structured_output": true,
+        "system_messages": true,
+        "tools": {
+          "kind": "supported",
+          "parallel_calls": true,
+          "tool_choice": [
+            "auto",
+            "required",
+            "named"
+          ]
+        }
+      },
+      "option": "preset",
+      "value": "k4-1m"
+    }
+  ]
+}

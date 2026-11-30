@@ -15,6 +15,7 @@ COPY patches/vision_exp /opt/dspark-patches/vision_exp
 COPY licenses /opt/vonk/licenses
 COPY --chmod=0755 apply-build-patches.py verify-dspark-runtime.py /opt/vonk-build/
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN install --directory --mode=0770 --owner=10001 --group=10001 /state /outputs \
     && python3 /opt/vonk-build/verify-dspark-runtime.py \

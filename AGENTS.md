@@ -38,6 +38,10 @@ Recipe memory policy lives in the authoring guide's memory section.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
   with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
+- A multi-node vLLM launcher not on Ray execs the engine through its adapter's byte-identical `peer_watch.py`
+  (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring guide, distributed launchers);
+  `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and `tests/recipes/test_peer_watch.py`
+  keeps the copies identical.
 - Use contract models and enums for structures, states, reasons and codes we
   control. External wire extensions are distinct from locally owned structures.
   Platform wire consumers use the Pydantic → JSON Schema → typify Rust chain

@@ -8,6 +8,9 @@ import sys
 from ipaddress import ip_address
 from pathlib import Path
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 TARGET = Path("/models/target")
 ENGRAM = Path("/models/engram")
 
@@ -99,4 +102,4 @@ vllm = next(
 )
 if vllm is None:
     raise SystemExit("the pinned vLLM executable is missing")
-os.execv(vllm, (vllm, *arguments))
+peer_watch.exec_engine(vllm, (vllm, *arguments))

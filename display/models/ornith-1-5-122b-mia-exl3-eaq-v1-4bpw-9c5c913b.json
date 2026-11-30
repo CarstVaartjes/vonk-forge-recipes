@@ -3,7 +3,9 @@
     "chat",
     "code-generation",
     "image-understanding",
-    "text-generation"
+    "reasoning",
+    "text-generation",
+    "tool-use"
   ],
   "description": "Mia AI Lab EAQ v1 EXL3 4 bpw checkpoint of Ornith-1.5-122B (Qwen3.5-MoE architecture, 9 safetensors shards, vision tower), revision 9c5c913b, for TensorFold's Zig engine.",
   "family_title": "Ornith",

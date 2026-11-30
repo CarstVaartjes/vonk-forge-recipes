@@ -8,6 +8,7 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/DS4-Jasl-Sp
 # digest above) unchanged through sparkrun; this layer adds the placement wrapper and
 # the non-root user.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN python3 -c "import shutil; assert shutil.which('vllm', path='/usr/local/bin:/usr/bin:/data/vllm')" \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

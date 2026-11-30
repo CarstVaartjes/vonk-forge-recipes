@@ -9,6 +9,7 @@ LABEL org.opencontainers.image.source="https://github.com/r0b0tlab/dsv4-flash-vi
 # are upstream's overlay chain on vllm/vllm-openai:deepseekv4-flash-vision-arm64-cu130, already baked in.
 # This layer only adds the placement wrapper and the non-root user.
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
 RUN test -x "$(command -v vllm)" \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

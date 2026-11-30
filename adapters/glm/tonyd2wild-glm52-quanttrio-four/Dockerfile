@@ -18,6 +18,7 @@ COPY kernels/deepseek_v2.py /usr/local/lib/python3.12/dist-packages/vllm/model_e
 COPY patches/fix-indexer-mtp-overhang.py /opt/vonk/build/fix-indexer-mtp-overhang.py
 COPY mods/decode-aware-scheduler /opt/vonk/build/decode-aware-scheduler
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY install-nccl.py verify-runtime.py /opt/vonk/build/
 
 RUN python3 /opt/vonk/build/fix-indexer-mtp-overhang.py \

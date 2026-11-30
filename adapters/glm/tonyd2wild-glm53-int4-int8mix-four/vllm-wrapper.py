@@ -7,6 +7,9 @@ import os
 import sys
 from ipaddress import ip_address
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 arguments = sys.argv[1:]
 nccl = "/opt/vonk/lib/libnccl.so.2"
 if not os.path.isfile(nccl):
@@ -49,4 +52,4 @@ if "--nnodes" in arguments:
 if os.environ.get("VONK_GLM53_SPEC") == "off" and "--speculative-config" in arguments:
     index = arguments.index("--speculative-config")
     del arguments[index : index + 2]
-os.execv("/usr/local/bin/vllm", ("/usr/local/bin/vllm", *arguments))
+peer_watch.exec_engine("/usr/local/bin/vllm", ("/usr/local/bin/vllm", *arguments))

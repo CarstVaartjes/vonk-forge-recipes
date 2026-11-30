@@ -49,6 +49,10 @@ def run(tmp_path):
     text = text.replace("/usr/local/bin/vllm", str(vllm))
     script = tmp_path / "launcher"
     script.write_text(text)
+    # The image copies peer_watch.py next to the launcher, which imports it.
+    (tmp_path / "peer_watch.py").write_bytes(
+        (LAUNCHER.parent / "peer_watch.py").read_bytes()
+    )
 
     def go(rank, env, extra=()):
         argv = [

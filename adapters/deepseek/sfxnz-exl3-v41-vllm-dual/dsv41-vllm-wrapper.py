@@ -8,6 +8,9 @@ import sys
 from ipaddress import ip_address
 from pathlib import Path
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sits next to this launcher
+import peer_watch
+
 SOURCE = Path("/models")
 
 
@@ -106,7 +109,7 @@ def main() -> None:
     )
     if vllm is None:
         raise SystemExit("the pinned DeepSeek V4.1 vLLM executable is missing")
-    os.execv(vllm, (vllm, "serve", str(SOURCE), *arguments))
+    peer_watch.exec_engine(vllm, (vllm, "serve", str(SOURCE), *arguments))
 
 
 if __name__ == "__main__":

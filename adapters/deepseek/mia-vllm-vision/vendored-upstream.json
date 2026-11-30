@@ -24,7 +24,8 @@
     "vllm-wrapper.py",
     "requirements-tls.in",
     "requirements-tls.lock",
-    "verify-runtime-tls.py"
+    "verify-runtime-tls.py",
+    "peer_watch.py"
   ],
   "renamed": {
     "licenses/MiaAI-Lab-LICENSE": "LICENSE",

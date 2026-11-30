@@ -113,6 +113,7 @@ LABEL dsv41.recipe.git_rev="$DSV41_GIT_REV" dsv41.recipe.tree_diff_sha256="$DSV4
 # shell (SPEC=none, ENFORCE_EAGER=1, LANGUAGE_MODEL_ONLY=1). Upstream's
 # SSH/docker launcher (run.sh) and its API gateway container are not used.
 COPY --chmod=0755 dsv41-vllm-wrapper.py /opt/vonk/bin/vllm
+COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
 
 # Upstream's sitecustomize.py rewrites vLLM sources at interpreter start

@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:868f98708862a15f5123520830ab11123141fa6a6e4c4ea9755c8eeeee2afd47",
+      "kind": "digest",
+      "ref": "sha256:2703a502b7f4c44107ec81481432e5c7355f37b254fa4fe32af87a852956b32d",
+      "repo": "ghcr.io/kindlingai/gr8"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "95b21251662a72d6d0b10864c536d9bd4d627982",
+      "repo": "kindlingai/drama-3-exlr8",
+      "revision": "95b21251662a72d6d0b10864c536d9bd4d627982"
+    }
+  },
+  "kit": {
+    "commit": "942bdf9d2b8fecdf5f17a75c10e8d43c8335cbfe",
+    "repo": "kindlingai/recipes"
+  }
+}
