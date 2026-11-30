@@ -782,11 +782,11 @@
       "Turboderp",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark/tree/8087818b9fe2aaf8fb3dbd456f0e18d7751edb9a"
+    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark/tree/583c179cc2ade68616091c2e15cff9e717a09baa"
   },
   "release": {
-    "released_at": "2026-10-30",
-    "version": "1.1.0"
+    "released_at": "2026-11-30",
+    "version": "1.2.0"
   },
   "runtime": {
     "arguments": [
@@ -1091,6 +1091,10 @@
         "value": "1"
       },
       {
+        "name": "DSV41_ENGRAM_PREFILL_DIRECT",
+        "value": "1"
+      },
+      {
         "name": "DSV41_ATTN_T2R_DEDUP",
         "value": "1"
       },
@@ -1100,6 +1104,10 @@
       },
       {
         "name": "DSV41_MOE_PREFILL_TC",
+        "value": "1"
+      },
+      {
+        "name": "DSV41_MHC_PREFILL_FUSED",
         "value": "1"
       },
       {
@@ -1344,6 +1352,14 @@
       },
       {
         "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "DSV41_JIT_CACHE_DIR",
+        "value": "/outputs/cache/dsv41-jit"
+      },
+      {
+        "name": "DSV41_ODIRECT_LOAD",
         "value": "1"
       }
     ],
