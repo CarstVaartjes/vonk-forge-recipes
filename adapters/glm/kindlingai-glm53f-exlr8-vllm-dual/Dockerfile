@@ -1,4 +1,4 @@
-# kindlingai/glm-5.3-flash-exlr8-gx10 at commit dfdb0477b5c9131cfdc060ab007cb0553d25326a: GLM-5.3-Flash with exlr8 (EXL3-trellis) routed experts on vLLM with
+# kindlingai/glm-5.3-flash-exlr8-gx10 at commit 3d0a7a15fa2058386f440db963595e9cb32f3398: GLM-5.3-Flash with exlr8 (EXL3-trellis) routed experts on vLLM with
 # the DFlash2 drafter, the creator's kernel overlays and mentat in place of Ray. The creator publishes no image (compose runs a locally built spark-glm53:v29),
 # so this file is the kit's image/Dockerfile (byte-identical to the NVFP4 kit's) built in CI from its pinned sources, with three changes:
 #   * every FROM is a literal digest (the arm64 manifest of the kit's own tags): the vLLM nightly the creator preserved under its
@@ -31,7 +31,7 @@ RUN FLASHKDA_REF=${FLASHKDA_REF} CUTLASS_REF=${CUTLASS_REF} VLLM_REF=${VLLM_REF}
 FROM docker.io/mmastrac/vllm-openai:nightly-ddd6fbca148a867aad1fcab7ec72f582b9977db4@sha256:ac8b63cdb18294ab4b9efa4a2f0a4474896fbaf9d48700512f8f2082b548c2c0
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/glm-5.3-flash-exlr8-gx10" \
-      org.opencontainers.image.revision="dfdb0477b5c9131cfdc060ab007cb0553d25326a" \
+      org.opencontainers.image.revision="3d0a7a15fa2058386f440db963595e9cb32f3398" \
       org.opencontainers.image.licenses="NOASSERTION" \
       ai.vonkforge.runtime-interface="v1"
 

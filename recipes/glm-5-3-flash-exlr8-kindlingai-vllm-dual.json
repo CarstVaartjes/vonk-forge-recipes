@@ -1738,11 +1738,11 @@
       "mmastrac",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/kindlingai/glm-5.3-flash-exlr8-gx10/tree/dfdb0477b5c9131cfdc060ab007cb0553d25326a"
+    "source_reference": "https://github.com/kindlingai/glm-5.3-flash-exlr8-gx10/tree/3d0a7a15fa2058386f440db963595e9cb32f3398"
   },
   "release": {
-    "released_at": "2026-11-16",
-    "version": "dfdb0477"
+    "released_at": "2026-11-30",
+    "version": "3d0a7a15"
   },
   "runtime": {
     "arguments": [
