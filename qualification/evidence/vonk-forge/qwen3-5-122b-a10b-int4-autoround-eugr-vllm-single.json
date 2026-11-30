@@ -55,11 +55,11 @@
     },
     {
       "identity": {
-        "content_sha256": "8aa173a8ceff826564f1861b1df82b3e552760f847dd35daa50e614dfe8d7b7d",
-        "source_bundle_sha256": "1c085e98a1833197cfb92645f4206bae72f71a302172e7d732351785ebe5f552",
+        "content_sha256": "ef784acb7773fc0e99b8f39f6b2f97a97bb7a82931aa21598f86eed8c2ca77ed",
+        "source_bundle_sha256": "d42b150ccb032e717549a5ae7740a56f14d69f239ac462057050c3dbdb47b464",
         "runtime_image": {
-          "build_key": "ee9c2af511436b2b06c53c7065f1d61bd644b74dc511ad18480dd6c90ff4c75b",
-          "image_digest": "sha256:4407122a06658bce49c0c8cfbdbe7471fbd1615698aafd6d93feed808c2b333b"
+          "build_key": "0b1f698ab5f8b1153b893e275fd3392e04726986cb84381d064150d494002a6b",
+          "image_digest": "sha256:0d06c3bf1d125112828e281f10d2591ba44942f5379b79616c3d7fdb6f253e22"
         },
         "model_digests": [
           "7bec0e6e2ded59dd5f87a79edc50fd89e7d1fbbfc4d1ca0fab9fd78b54ccefa9"
@@ -71,11 +71,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "1e82bf3738de38b9ef7131af0094b772bbd7e3cca9c8c0885e2fc32ce9ec4e3a"
+        "95abced89c175133303001a5b5183b976257dccc408d415b1b98a6e8f203c32a"
       ],
-      "tested_at": "2026-11-28T22:26:15.125880Z",
+      "tested_at": "2026-11-30T03:34:52.056646Z",
       "platform": {
-        "controller_source_sha": "67ff06e73273efdc1bdacda122ee7150368263eb",
+        "controller_source_sha": "5c2cd72c15c9f4db3658251960346ddfc8ba054a",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -85,9 +85,9 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "8aa173a8ceff826564f1861b1df82b3e552760f847dd35daa50e614dfe8d7b7d",
+      "content_sha256": "ef784acb7773fc0e99b8f39f6b2f97a97bb7a82931aa21598f86eed8c2ca77ed",
       "role": "entrypoint",
-      "steady_bytes": 111334023168,
+      "steady_bytes": 111336849408,
       "budget_bytes": 104530585191
     },
     {
