@@ -18,6 +18,7 @@ application fails (reconcile.py:440-450).
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 
@@ -41,7 +42,7 @@ DIGEST = "1" * 64
 WINDOW = 600.0
 
 
-def held_lane(tmp_path, monkeypatch, node_count=1):
+def held_lane(tmp_path, monkeypatch, node_count=1, bound=None):
     """Lane A is bound and its Run/Switch child waits on the Controller; B is not queued."""
     a = FakeRecipe(
         "a",
@@ -61,6 +62,8 @@ def held_lane(tmp_path, monkeypatch, node_count=1):
         ),
     )
     clock.t = datetime.fromisoformat(RECEIPT["recorded_at"]).timestamp()
+    if bound is not None:
+        sweep.cfg.held_stall_seconds = bound
     sweep.preflight()
     sweep.refresh_catalog()
     sweep.cached_models = sweep._cached_models()
@@ -300,3 +303,64 @@ def test_an_old_wait_only_row_alarms_at_its_first_re_check(
         view = StallAlarm(fleet).view(document, app)  # the upgraded Controller
         codes = [b["code"] for b in view["wait"]["blockers"]]
         assert (codes[-1] == STALLED) is alarmed
+
+
+#: Under the Controller's stall window, over the lane window: the sweep's own bound ends first.
+BOUND = 900.0
+
+
+def test_a_held_wait_without_progress_ends_deferred_alarmed_and_stays_out(
+    tmp_path, monkeypatch
+) -> None:
+    sweep, _, clock, a, _, application, _, alarm = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    slot = sweep.state.slots[a.key]
+    started = slot["watch"]["wait_started_at"]
+    signature = sweep.state.data["loads"][slot["request_key"]]["signal"]["signature"]
+    until_alarm_free = 0
+    while slot["phase"] == "loading":
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        until_alarm_free += 1
+        assert until_alarm_free < 1000
+    assert not alarm.alarmed
+    assert clock.now() - started > BOUND
+    entry = sweep.state.entry(a.key)
+    assert entry["wait_deferral"]["code"] == "sweep.wait_budget_exhausted"
+    assert entry.get("attempts", 0) == 0
+    hold = sweep.controller_wait_holds()[a.key]
+    assert hold.live
+    assert hold.application_id == application
+    assert hold.failure_signature == signature
+    write_status(sweep)
+    assert hold.alert in json.loads((tmp_path / "status.json").read_text())["alerts"]
+    # Unchanged identity, release and failure: not planned again, however long it waits.
+    sweep.enqueue_finished_cleanup()
+    sweep.queue = [a.key]
+    clock.sleep(10 * sweep.cfg.defer_delay)
+    sweep._refresh_controller_waits(clock.now())
+    assert a.key not in {r.key for r in sweep.ready_candidates()}
+    # New content releases it.
+    sweep.recipes[a.key] = replace(sweep.recipes[a.key], content_sha256="d" * 64)
+    sweep._refresh_controller_waits(clock.now())
+    assert a.key in {r.key for r in sweep.ready_candidates()}
+
+
+def test_a_held_wait_whose_marks_rise_keeps_its_lane(tmp_path, monkeypatch) -> None:
+    sweep, fleet, clock, a, _, _, _, _ = held_lane(tmp_path, monkeypatch, bound=BOUND)
+    shown = fleet._app_doc
+
+    def copying(app):
+        document = shown(app)
+        child = document.setdefault("progress", {}).setdefault("child_progress", {})
+        child["bytes"] = 10**12 + int(clock.now())  # bytes keep moving under the wait
+        return document
+
+    monkeypatch.setattr(fleet, "_app_doc", copying)
+    slot = sweep.state.slots[a.key]
+    for _ in range(int(1.5 * BOUND / sweep.cfg.poll_seconds)):
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    assert a.key not in sweep.controller_wait_holds()

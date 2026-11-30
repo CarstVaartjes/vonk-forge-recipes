@@ -231,7 +231,17 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
                     "wait": watch.get("wait"),
                     "held_receipt": held,
                     "silent_s": round(
-                        max(0.0, now - float(watch.get("progressed_at", now)))
+                        max(
+                            0.0,
+                            now
+                            - float(
+                                watch.get(
+                                    "wait_started_at", watch.get("progressed_at", now)
+                                )
+                                if held
+                                else watch.get("progressed_at", now)
+                            ),
+                        )
                     ),
                     "over_budget_s": 0
                     if held
@@ -297,6 +307,7 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
         + ([sweep.stall_reason] if sweep.stall_reason else [])
         + ([sweep.source_alert] if sweep.source_alert else [])
         + ([sweep.evidence_publisher.alert] if sweep.evidence_publisher.alert else [])
+        + [hold.alert for hold in sweep.controller_wait_holds().values() if hold.alert]
         + access_alerts(data["downloads"].values())
         + contradiction_alerts(data["downloads"], sweep.recipes)
         + [
@@ -482,7 +493,7 @@ def render_status(status: Mapping[str, Any]) -> str:
         if status.get("controller_wait_issue"):
             lines.append(str(status["controller_wait_issue"]))
         lines += [
-            f"- {key}: {hold['wait']['controller']['reason']}; "
+            f"- {key}: {(hold['wait'].get('controller') or hold['wait'])['reason']}; "
             + (
                 f"next observation in {_duration(max(0, hold['next_check'] - status['updated_at']))}"
                 if hold.get("not_before") is None

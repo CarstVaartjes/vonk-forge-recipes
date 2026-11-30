@@ -549,6 +549,13 @@ class SweepSchedule:
                 )
                 if resumed and previous is not None and previous.identity is not None:
                     recovered.add(previous.identity)
+            elif hold.failure_signature is not None and verdict.signature_changed(
+                signal, hold.failure_signature
+            ):
+                self.state.entry(key).pop("controller_wait", None)
+                self.state.event(
+                    f"Controller failure changed for {key}; re-planning placement"
+                )
             elif observed is not None and signal.wait is not None:
                 # Matching across recipes uses the operations waited on now.
                 hold.wait = signal.wait

@@ -256,6 +256,67 @@ def test_every_sweep_wait_follows_progress_not_a_fixed_cap(path: Path) -> None:
     assert fixed_caps_ending_work(source) == [], str(path)
 
 
+#: Files that may write a watch's progress clocks: the verdict (the one place a wait renews) and the
+#: shift that does not count the time this process was away.
+CLOCK_WRITERS = frozenset({"verdict.py", "sweep_platform.py"})
+PROGRESS_CLOCKS = frozenset({"progressed_at", "wait_started_at"})
+CLOCK_METHODS = frozenset({"setdefault", "pop", "update"})
+
+
+def clock_writes(source: str) -> list[int]:
+    """Lines writing ``progressed_at`` or ``wait_started_at`` (a store, ``setdefault``, ``update``)."""
+    lines: list[int] = []
+    for node in ast.walk(ast.parse(source)):
+        if not isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Call)):
+            continue
+        stores = [
+            target
+            for target in (
+                node.targets
+                if isinstance(node, ast.Assign)
+                else [node.target]
+                if isinstance(node, (ast.AugAssign, ast.AnnAssign))
+                else []
+            )
+            if isinstance(target, ast.Subscript)
+            and isinstance(target.slice, ast.Constant)
+            and target.slice.value in PROGRESS_CLOCKS
+        ]
+        if stores or (
+            isinstance(node, ast.Call)
+            and _name(node.func) in CLOCK_METHODS
+            and (
+                (
+                    node.args
+                    and isinstance(node.args[0], ast.Constant)
+                    and node.args[0].value in PROGRESS_CLOCKS
+                )
+                or any(keyword.arg in PROGRESS_CLOCKS for keyword in node.keywords)
+            )
+        ):
+            lines.append(node.lineno)
+    return lines
+
+
+def test_the_clock_guard_finds_every_write_shape() -> None:
+    source = (
+        'watch["progressed_at"] = now\n'
+        'watch.setdefault("wait_started_at", now)\n'
+        "watch.update(wait_started_at=now)\n"
+        'watch.pop("progressed_at", None)\n'
+        'x = watch["progressed_at"]\n'
+    )
+    assert clock_writes(source) == [1, 2, 3, 4]
+
+
+@pytest.mark.parametrize("path", SWEEP, ids=lambda p: p.name)
+def test_progress_clocks_are_written_only_by_the_verdict(path: Path) -> None:
+    """A held receipt suspends the engine window, never the no-progress bound: no caller masks a clock."""
+    if path.name in CLOCK_WRITERS or path.suffix != ".py":
+        return
+    assert clock_writes(path.read_text()) == [], str(path)
+
+
 # -- P2: attempts are spent only on OBSERVE outcomes -----------------------------------
 
 #: Counters that decide a recipe's fate.

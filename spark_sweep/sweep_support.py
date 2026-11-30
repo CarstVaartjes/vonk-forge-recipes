@@ -195,6 +195,9 @@ class SweepConfig:
     publish_evidence: bool = False
     # The stall window while bytes are copied to a Spark (the learned window covers the rest).
     copy_stall_seconds: float = 600.0
+    # A held receipt's wait whose marks have not risen this long ends: the Controller's own
+    # stall window (``PROFILE_STALL_WINDOW_SECONDS``).
+    held_stall_seconds: float = 1800.0
     # Preparation waits use this shorter bound, capped by the lane budget.
     # Expiry re-plans without spending an attempt.
     blocked_release_seconds: float = 300.0

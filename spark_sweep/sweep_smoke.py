@@ -57,7 +57,10 @@ class SweepSmoke:
         key: str,
         slot: dict[str, Any],
         watch: Mapping[str, Any],
+        *,
+        silent: bool = False,
     ) -> None:
+        """End a wait. ``silent``: a held receipt whose marks stopped rising (see the hold below)."""
         expiry = verdict.wait_expiry(watch, self.clock.now())
         stop = self.smoke_stops.pop(key, None)
         if stop is not None:
@@ -72,8 +75,13 @@ class SweepSmoke:
             load["replanned_pending"] = True
         accepted = AcceptedRequest.read(slot)
         if (
-            expiry.wait.controller is not None
-            and expiry.wait.controller.identity is not None
+            (
+                silent
+                or (
+                    expiry.wait.controller is not None
+                    and expiry.wait.controller.identity is not None
+                )
+            )
             and accepted is not None
             and load is not None
             and load.get("app_id")
@@ -97,6 +105,19 @@ class SweepSmoke:
                     for owner, fingerprint in self._component_observations().items()
                     if owner in ("api", "worker") and fingerprint is not None
                 },
+                # The recipe re-enters only when this, its identity or the release changes.
+                failure_signature=(load.get("signal") or {}).get("signature")
+                if silent
+                else None,
+                alert=(
+                    f"HELD WAIT WITHOUT PROGRESS: {key} lineage "
+                    f"{load.get('first_app_id')} -> {load['app_id']} "
+                    f"({load.get('follows', 0)} replays) silent "
+                    f"{round(self.clock.now() - expiry.started_at)}s: "
+                    f"{expiry.wait.description}"
+                )
+                if silent
+                else None,
             )
             self.state.entry(key)["controller_wait"] = hold.model_dump(mode="json")
             self.state.event(

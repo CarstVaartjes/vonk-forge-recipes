@@ -49,6 +49,10 @@ class ControllerWaitHold(BaseModel):
     # planned again at ``not_before``, which grows with how long it has kept ending.
     ended_since: float | None = None
     not_before: float | None = None
+    # A held wait that stopped moving: the failure signature the lineage replays and the status
+    # alert naming it. The hold ends when the signature, the identity or the release changes.
+    failure_signature: list[Any] | None = None
+    alert: str | None = None
 
     @property
     def live(self) -> bool:

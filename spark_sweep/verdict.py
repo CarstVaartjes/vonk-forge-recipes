@@ -462,14 +462,20 @@ def progress_verdict(
         )
     watch["observed_at"] = now
     watch.pop("waiting_on", None)
-    watch.pop("wait", None)
-    if "progressed_at" not in watch or watch.get("signature") != signature:
+    # A wait that just ended is no silence of the work's own: its clock starts here.
+    resumed = watch.pop("wait", None) is not None
+    if resumed or "progressed_at" not in watch or watch.get("signature") != signature:
         watch["signature"] = signature
         watch["progressed_at"] = now
         return Progress.PROGRESSING
     if now - float(watch["progressed_at"]) > window:
         return Progress.STALLED
     return Progress.PROGRESSING
+
+
+def signature_changed(signal: Signal, previous: Sequence[Any]) -> bool:
+    """Whether the application now reports another failure signature than ``previous``."""
+    return _comparable(signal.signature) != _comparable(previous)
 
 
 def silent_seconds(watch: Mapping[str, Any], now: float) -> float:

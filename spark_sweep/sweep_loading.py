@@ -128,6 +128,7 @@ class SweepLoading:
         load["admission_unbound"] = verdict.admission_unbound(document)
         load["observed_at"] = self.clock.now()
         load["app_id"] = document["id"]
+        load.setdefault("first_app_id", document["id"])
         status = str(document.get("state", ""))
         load["state"] = status
         moving = policy.distribution(
@@ -173,6 +174,7 @@ class SweepLoading:
                 f"application {document['id']} was superseded: following {replaced.successor}"
             )
             load["app_id"] = replaced.successor
+            load["follows"] = int(load.get("follows", 0)) + 1
             load["state"] = "queued"
             load["copying"] = False
             # Unobserved, the successor may still be pending admission.
@@ -563,13 +565,18 @@ class SweepLoading:
         load.pop("stall_released", None)
         slot.pop("waiting_on", None)
         progress = self._observe_load(slot, now)
-        if held and progress in (Progress.WAITING, Progress.WAIT_EXPIRED):
-            # Held time is the Controller's, never the recipe's own silence.
-            slot["watch"]["progressed_at"] = now
-        if progress is Progress.WAIT_EXPIRED:
+        # A held receipt suspends the engine window only, never the no-progress bound: a wait
+        # whose marks stopped rising for ``held_stall_seconds`` ends like an expired one.
+        silent = (
+            held
+            and progress in (Progress.WAITING, Progress.WAIT_EXPIRED)
+            and now - float(slot["watch"]["wait_started_at"])
+            > self.cfg.held_stall_seconds
+        )
+        if progress is Progress.WAIT_EXPIRED or silent:
             # The local window alone never ends a receipt the Controller still works.
-            if not held:
-                self._expire_wait(key, slot, slot["watch"])
+            if silent or not held:
+                self._expire_wait(key, slot, slot["watch"], silent=silent)
             return
         if progress is Progress.STALLED:
             self._stalled(key, slot, now)
