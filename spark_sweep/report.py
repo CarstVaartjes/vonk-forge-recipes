@@ -235,7 +235,7 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
                             0.0,
                             now
                             - (
-                                verdict.held_silent_since(watch)
+                                float(watch["wait_started_at"])
                                 if held and "wait_started_at" in watch
                                 else float(watch.get("progressed_at", now))
                             ),

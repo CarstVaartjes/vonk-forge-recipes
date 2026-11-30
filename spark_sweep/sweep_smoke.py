@@ -148,12 +148,13 @@ class SweepSmoke:
         blockers = "; ".join(
             f"{b.get('code')}: {b.get('detail')}" for b in load.get("blockers") or []
         )
+        reason = document.get("status_reason")
         return (
             f"HELD WAIT WITHOUT PROGRESS: {key} lineage "
             f"{policy.lineage_id(document)} "
             f"(now {load['app_id']}, attempt {dig(document, 'progress', 'attempt')}) "
-            f"silent {round(self.clock.now() - verdict.held_silent_since(slot['watch']))}s: "
-            f"{blockers or expiry.wait.description}"
+            f"silent {round(self.clock.now() - expiry.started_at)}s: "
+            f"{blockers or expiry.wait.description}" + (f"; {reason}" if reason else "")
         )
 
     def _wait_slot(

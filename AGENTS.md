@@ -531,7 +531,10 @@ A held Controller receipt suspends only the engine window, never the no-progress
 forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the Controller's stall window) the
 lane ends through `_expire_wait` (deferral `sweep.wait_budget_exhausted`), the status alerts name the lineage,
 and a `ControllerWaitHold` keyed on (execution identity, Controller release) keeps the recipe out until one
-changes or the wait resumes. The bound counts from the later of the wait's own start and the work's last progress.
+changes or the wait resumes. The bound reads the wait clock (`wait_started_at`) alone: only a rising forward mark
+renews it (also between waits), so a wait-free poll or a flapping phase never restarts it. An engine start (child
+phase start/final-verify) raises no mark and stays under the Controller's own stall alarm. Held time is the
+Controller's, never the recipe's own silence: `verdict.progress_verdict(held=True)` keeps `progressed_at` current.
 Only `verdict.py` (and `adopt_in_flight`'s clock-gap shift in `sweep_platform.py`) writes
 `progressed_at` / `wait_started_at`; `tests/sweep/test_sweep_guards.py` fails any other writer.
 

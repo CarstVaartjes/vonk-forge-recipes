@@ -312,9 +312,18 @@ BOUND = 900.0
 def test_a_held_wait_without_progress_ends_deferred_alarmed_and_stays_out(
     tmp_path, monkeypatch
 ) -> None:
-    sweep, _, clock, a, _, application, _, alarm = held_lane(
+    sweep, fleet, clock, a, _, application, _, alarm = held_lane(
         tmp_path, monkeypatch, bound=BOUND
     )
+    shown = fleet._app_doc
+
+    def replayed(app):
+        document = shown(app)
+        document["progress"]["intended_profile"] = {"reviewed_application_id": "first"}
+        document["status_reason"] = "objects do not match the cache manifest"
+        return document
+
+    monkeypatch.setattr(fleet, "_app_doc", replayed)
     slot = sweep.state.slots[a.key]
     started = slot["watch"]["wait_started_at"]
     until_alarm_free = 0
@@ -331,6 +340,9 @@ def test_a_held_wait_without_progress_ends_deferred_alarmed_and_stays_out(
     hold = sweep.controller_wait_holds()[a.key]
     assert hold.live
     assert hold.application_id == application
+    assert hold.alert is not None
+    assert "first" in hold.alert
+    assert "objects do not match the cache manifest" in hold.alert
     write_status(sweep)
     assert hold.alert in json.loads((tmp_path / "status.json").read_text())["alerts"]
     # Unchanged identity, release and failure: not planned again, however long it waits.
@@ -362,6 +374,68 @@ def test_a_held_wait_whose_marks_rise_keeps_its_lane(tmp_path, monkeypatch) -> N
         sweep.advance_slots(clock.now())
         assert slot["phase"] == "loading"
     assert a.key not in sweep.controller_wait_holds()
+
+
+def test_a_wait_free_poll_per_replay_never_restarts_the_bound(
+    tmp_path, monkeypatch
+) -> None:
+    """The Controller clears the wait at each replay's step dispatch: no movement (2026-11-30)."""
+    sweep, fleet, clock, a, _, _, _, alarm = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    shown = fleet._app_doc
+    polls = {"n": 0}
+
+    def document(app):
+        observed = shown(app)
+        polls["n"] += 1
+        if polls["n"] % 30 == 0:
+            # A running replay row: no wait, a restamped phase, the same marks.
+            observed.pop("wait", None)
+            observed.pop("next_attempt_at", None)
+            child = observed["progress"]["child_progress"]
+            child["phase"] = "target-copy"
+            child["operation"]["last_progress_at"] = str(clock.now())
+        return observed
+
+    monkeypatch.setattr(fleet, "_app_doc", document)
+    slot = sweep.state.slots[a.key]
+    started = slot["watch"]["wait_started_at"]
+    while slot["phase"] == "loading":
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert clock.now() - started <= BOUND + sweep.cfg.poll_seconds
+    assert polls["n"] >= 30
+    assert not alarm.alarmed
+    assert (
+        sweep.state.entry(a.key)["wait_deferral"]["code"]
+        == "sweep.wait_budget_exhausted"
+    )
+    assert sweep.controller_wait_holds()[a.key].alert
+
+
+def test_an_engine_start_without_marks_stays_under_the_controllers_alarm(
+    tmp_path, monkeypatch
+) -> None:
+    """A start raises no forward mark and can run past the bound (1941 s passed, 2026-11-01)."""
+    sweep, fleet, clock, a, _, _, _, alarm = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    shown = fleet._app_doc
+
+    def starting(app):
+        observed = shown(app)
+        observed["progress"]["child_progress"]["phase"] = "start"
+        return observed
+
+    monkeypatch.setattr(fleet, "_app_doc", starting)
+    slot = sweep.state.slots[a.key]
+    for _ in range(int(1.5 * BOUND / sweep.cfg.poll_seconds)):
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    assert not alarm.alarmed
+    until_alarm(sweep, clock, alarm, slot)
 
 
 def test_a_wait_after_long_own_progress_keeps_its_lane(tmp_path, monkeypatch) -> None:
