@@ -658,7 +658,7 @@
       "choices": [
         {
           "default": true,
-          "help": "gpu-memory-utilization 0.765, FP8 KV (about 6.6 KiB per token): 2,170,119 tokens (8.28 full 262K requests at once, 13.67 GiB), about 22 GiB MemAvailable idle, and the torch allocator growth cap of 10 GiB. Measured upstream: a 215,354-token prompt answered correctly in 158 s with 14.5 GiB MemAvailable at the lowest; decode 35.8 tok/s with MTP.",
+          "help": "gpu-memory-utilization 0.765, FP8 KV (about 6.6 KiB per token): 2,170,119 tokens (8.28 full 262K requests at once, 13.67 GiB), about 22 GiB MemAvailable idle, and the torch allocator growth cap of 10 GiB. Measured upstream: a 215,354-token prompt answered correctly in 158 s with 14.5 GiB MemAvailable at the lowest; decode 35.8 tok/s with MTP. The declared peak is a lower bound: the creator's 215K run left the 2.17M-token KV pool mostly empty (its README: plan for the full 13.67 GiB when the pool is busy).",
           "label": "FP8 KV (default)",
           "value": "fp8"
         },
