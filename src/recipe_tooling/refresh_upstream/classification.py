@@ -561,9 +561,27 @@ def gated_payload_identical(
 def curate(
     old: dict[str, Any], before: set[str], new_files: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """The new snapshot's files the Model document is about (see ``Assessor._curated``)."""
+    """The new snapshot's files the Model document is about (see ``Assessor._curated``).
+
+    A document that catalogues only part of its repository (the old revision had a
+    payload file it left out) is one checkpoint among several: a weights file the
+    repository adds later is a sibling checkpoint, not part of the Model. A document
+    that catalogues the whole repository takes every added file.
+    """
     known = {entry["path"] for entry in old["files"]}
-    return [f for f in new_files if f["path"] in known or f["path"] not in before]
+    partial = any(
+        path not in known and set(roles_for(path)) != refresh_model.METADATA_ONLY
+        for path in before
+    )
+    return [
+        f
+        for f in new_files
+        if f["path"] in known
+        or (
+            f["path"] not in before
+            and not (partial and "weights" in roles_for(f["path"]))
+        )
+    ]
 
 
 def payload_identical(old: dict[str, Any], new_files: list[dict[str, Any]]) -> bool:

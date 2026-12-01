@@ -846,7 +846,8 @@ class Assessor:
 
         A document may catalogue only some files of its repository (one checkpoint of
         several); a file it left out that the catalogued revision already had is neither
-        new nor part of the move. Files the repository added since are judged as new.
+        new nor part of the move. Files the repository added since are judged as new, except
+        that a partial document does not take an added weights file (a sibling checkpoint).
         """
         try:
             before = {f["path"] for f in self._inventory(item.repo, item.current)}

@@ -122,13 +122,30 @@ class ModelTests(unittest.TestCase):
         )
         assert len(kept) == 2
 
-    def test_files_added_upstream_are_still_new(self) -> None:
+    def test_a_partial_document_does_not_take_an_added_sibling_checkpoint(
+        self,
+    ) -> None:
+        # A Model of one checkpoint of two: a third weights file added upstream is a
+        # sibling (an added NVFP4 .gguf), neither catalogued nor mounted.
         old, kept = self.curated(
             ("a.safetensors",),
             ("a.safetensors", "b.safetensors"),
+            ("a.safetensors", "b.safetensors", "c.safetensors", "d.json"),
+        )
+        assert [f["path"] for f in kept] == ["a.safetensors", "d.json"]
+        assert refresh_classification.model_shape_problems(old, kept) != []
+
+    def test_a_whole_repository_document_takes_an_added_file(self) -> None:
+        old, kept = self.curated(
+            ("a.safetensors", "b.safetensors"),
+            ("a.safetensors", "b.safetensors"),
             ("a.safetensors", "b.safetensors", "c.safetensors"),
         )
-        assert [f["path"] for f in kept] == ["a.safetensors", "c.safetensors"]
+        assert [f["path"] for f in kept] == [
+            "a.safetensors",
+            "b.safetensors",
+            "c.safetensors",
+        ]
         assert "new weights file" in " ".join(
             refresh_classification.model_shape_problems(old, kept)
         )

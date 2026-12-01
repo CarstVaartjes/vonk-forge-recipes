@@ -184,7 +184,8 @@ def moved_model(
     no longer has is dropped). Its licence, capabilities and modalities are display
     facts and travel with the Model's display file (``moved_model_display``). A file the snapshot adds is
     catalogued unless it is metadata (a README), as the old document may have left such
-    files out on purpose. The slug, version and variant follow the revision.
+    files out on purpose; the refresh's curation has already left out a sibling
+    checkpoint a partial document would not take. The slug, version and variant follow the revision.
     """
 
     by_path = {f["path"]: f for f in inventory}

@@ -726,6 +726,10 @@ class GatedRepositoryTests(unittest.TestCase):
             "oid": "1" * 40,
             "size": 5,
         }
+        # The document catalogues part of the repository: an added checkpoint is a
+        # sibling, an added configuration file is a change.
+        assert self.gated(self.old(), [*self.trees["after"], extra])
+        extra["path"] = "extra.json"
         assert not self.gated(self.old(), [*self.trees["after"], extra])
 
     def test_roles_decide_exactly_as_without_access(self) -> None:

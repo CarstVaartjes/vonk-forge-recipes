@@ -1273,7 +1273,7 @@ launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only
 changes do not independently justify rebuilding identical content. A file counts as metadata only when both its stored roles and `roles_for` say so
 (`classification.is_metadata`, the one rule for payload comparison and sibling weights). Shared build
-contexts refresh together. Human repairs may intentionally diverge with evidence.
+contexts refresh together. A Model that catalogues only part of its repository does not take a weights file the repository adds later (a sibling checkpoint); one that catalogues the whole repository takes added files (`classification.curate`). Human repairs may intentionally diverge with evidence.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.
