@@ -1,0 +1,48 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Exact public primitive-ai NVFP4 (compressed-tensors) quantization of inclusionAI/Ling-3.2-air (124B total, 5.5B active hybrid KDA + MLA MoE with a vision tower and a built-in MTP layer): NVFP4 routed experts in layers 2 to 41 and the MTP layer, BF16 attention, shared experts, vision tower, embeddings and LM head; 44 safetensors shards plus the model's remote code, 77.9 GB.",
+  "family_title": "Ling",
+  "identity": {
+    "publisher": "primitive-ai",
+    "slug": "ling-3-2-air-nvfp4-e7461aad"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "inclusionAI",
+      "primitive-ai"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/primitive-ai/Ling-3.2-air-NVFP4/blob/e7461aad4dfaedf0e4064d3db0e08d53ce641711/README.md"
+  },
+  "lineage": {
+    "base_model": "inclusionAI/Ling-3.2-air",
+    "family": "ling",
+    "generation": "Ling 3.2",
+    "line": "ling-air",
+    "model": "ling-3-2-air",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Ling 3.2 Air",
+  "tags": [
+    "primitive-ai",
+    "ling",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "tool-use",
+    "vision"
+  ]
+}

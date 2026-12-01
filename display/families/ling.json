@@ -40,6 +40,16 @@
       ],
       "slug": "ling-flash-560b",
       "title": "Ling Flash 560B"
+    },
+    {
+      "models": [
+        {
+          "slug": "ling-3-2-air",
+          "title": "Ling 3.2 Air"
+        }
+      ],
+      "slug": "ling-air",
+      "title": "Ling Air"
     }
   ],
   "slug": "ling",

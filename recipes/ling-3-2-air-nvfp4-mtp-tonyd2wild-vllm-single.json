@@ -1,0 +1,907 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "970ed99c193651b8507e4caa21baa1af6ef5fa05e74eaaa52ececfa263d9d53e",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/ling/tonyd2wild-ling32-air-single"
+      },
+      "dockerfile": "adapters/ling/tonyd2wild-ling32-air-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-2-air-nvfp4-mtp-tonyd2wild-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "ling-3.2-air"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-c96667522371-618cd5b83d",
+          "id": "metadata-c96667522371-618cd5b83d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-13decb923820-b335630551",
+          "id": "readme-13decb923820-b335630551",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "bailingmm-utils-6b2ad6f64ec4-d1e740ce14",
+          "id": "bailingmm-utils-6b2ad6f64ec4-d1e740ce14",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "bailingmm-utils-video-37e1c995afe8-88b77d3f5d",
+          "id": "bailingmm-utils-video-37e1c995afe8-88b77d3f5d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "chat-template-dbb08479531a-00824420d1",
+          "id": "chat-template-dbb08479531a-00824420d1",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-bbaee0d406b6-587cb980af",
+          "id": "config-bbaee0d406b6-587cb980af",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "configuration-bailing-moe-v3-vl-7a0d4c326a7e-ec57a4e228",
+          "id": "configuration-bailing-moe-v3-vl-7a0d4c326a7e-ec57a4e228",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer02-692f38f3b46e-e529b0e904",
+          "id": "experts-layer02-692f38f3b46e-e529b0e904",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer03-b5ffdb8e994a-2e55f3467c",
+          "id": "experts-layer03-b5ffdb8e994a-2e55f3467c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer04-6cc46583c3d2-50a4528226",
+          "id": "experts-layer04-6cc46583c3d2-50a4528226",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer05-b2c9aedcd538-9ce49aab5f",
+          "id": "experts-layer05-b2c9aedcd538-9ce49aab5f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer06-2e605acd9c8f-ad06e84e54",
+          "id": "experts-layer06-2e605acd9c8f-ad06e84e54",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer07-73e5ebac16ea-7eb83e66e6",
+          "id": "experts-layer07-73e5ebac16ea-7eb83e66e6",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer08-b37f2ca76860-e8b5aeadf3",
+          "id": "experts-layer08-b37f2ca76860-e8b5aeadf3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer09-dcf126acc392-feaa7af789",
+          "id": "experts-layer09-dcf126acc392-feaa7af789",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer10-0e957d31369d-69aa5348cc",
+          "id": "experts-layer10-0e957d31369d-69aa5348cc",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer11-b707b0a13759-3516f26100",
+          "id": "experts-layer11-b707b0a13759-3516f26100",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer12-946d9bea02c3-988af2806c",
+          "id": "experts-layer12-946d9bea02c3-988af2806c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer13-84a6a662bb77-b05f7934eb",
+          "id": "experts-layer13-84a6a662bb77-b05f7934eb",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer14-5daa38868ffb-66ada24a47",
+          "id": "experts-layer14-5daa38868ffb-66ada24a47",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer15-ba32083350b7-568efeb5c3",
+          "id": "experts-layer15-ba32083350b7-568efeb5c3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer16-f64cc64dfaf4-0c4648ed25",
+          "id": "experts-layer16-f64cc64dfaf4-0c4648ed25",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer17-0453614c3fad-d42b224b4b",
+          "id": "experts-layer17-0453614c3fad-d42b224b4b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer18-0828ce2a7691-306d129e66",
+          "id": "experts-layer18-0828ce2a7691-306d129e66",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer19-cebeebe2ca25-917ae7d874",
+          "id": "experts-layer19-cebeebe2ca25-917ae7d874",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer20-69c99108021a-9aa36f45cf",
+          "id": "experts-layer20-69c99108021a-9aa36f45cf",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer21-4185241091f8-e6e58ea22a",
+          "id": "experts-layer21-4185241091f8-e6e58ea22a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer22-1f0bf6931b44-641ac82ea0",
+          "id": "experts-layer22-1f0bf6931b44-641ac82ea0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer23-368207d27d58-4d1146ad80",
+          "id": "experts-layer23-368207d27d58-4d1146ad80",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer24-3a2b3f145aac-9182ba0654",
+          "id": "experts-layer24-3a2b3f145aac-9182ba0654",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer25-c1726c9c1dfe-cc407dbf82",
+          "id": "experts-layer25-c1726c9c1dfe-cc407dbf82",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer26-9643044d6032-f7b081720f",
+          "id": "experts-layer26-9643044d6032-f7b081720f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer27-ad33a217c45a-ab3f938c17",
+          "id": "experts-layer27-ad33a217c45a-ab3f938c17",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer28-8a5a0fc88104-97a3376d2a",
+          "id": "experts-layer28-8a5a0fc88104-97a3376d2a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer29-a7766564253b-35839c1918",
+          "id": "experts-layer29-a7766564253b-35839c1918",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer30-2b38eed72234-4523f6dbb3",
+          "id": "experts-layer30-2b38eed72234-4523f6dbb3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer31-25c9285522ef-e1cda41001",
+          "id": "experts-layer31-25c9285522ef-e1cda41001",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer32-a2952e2d4f74-6441d4d2ea",
+          "id": "experts-layer32-a2952e2d4f74-6441d4d2ea",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer33-53c418c670a9-72f3bea67b",
+          "id": "experts-layer33-53c418c670a9-72f3bea67b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer34-6d5179c144fb-369299d710",
+          "id": "experts-layer34-6d5179c144fb-369299d710",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer35-79103e2cb1fb-66fcfbe0a8",
+          "id": "experts-layer35-79103e2cb1fb-66fcfbe0a8",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer36-c7fd78b6ee0e-f8a425676b",
+          "id": "experts-layer36-c7fd78b6ee0e-f8a425676b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer37-3dc81056d637-49b4fb1ea2",
+          "id": "experts-layer37-3dc81056d637-49b4fb1ea2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer38-b4dd19d2e1db-1556b80969",
+          "id": "experts-layer38-b4dd19d2e1db-1556b80969",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer39-7e4d88a23c78-d2f8d91564",
+          "id": "experts-layer39-7e4d88a23c78-d2f8d91564",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer40-17e7e8c5c772-094f940af8",
+          "id": "experts-layer40-17e7e8c5c772-094f940af8",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer41-f557eb2276fd-784a5e97c0",
+          "id": "experts-layer41-f557eb2276fd-784a5e97c0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "experts-layer42-48b9b49d6d89-19c11bf614",
+          "id": "experts-layer42-48b9b49d6d89-19c11bf614",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "generation-config-cb4256a3513d-97dd3d578b",
+          "id": "generation-config-cb4256a3513d-97dd3d578b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "image-processing-bailingmm2-8a9d98a542b8-c31ed5acf2",
+          "id": "image-processing-bailingmm2-8a9d98a542b8-c31ed5acf2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "input-scales-1ad48a7ecc12-e0ef1de4f3",
+          "id": "input-scales-1ad48a7ecc12-e0ef1de4f3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-0f2fbd010b01-0a05be8238",
+          "id": "model-safetensors-index-0f2fbd010b01-0a05be8238",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "modeling-bailing-moe-v3-vl-5d86ace91747-1da5d74857",
+          "id": "modeling-bailing-moe-v3-vl-5d86ace91747-1da5d74857",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-0fdc784342f6-36afccab5d",
+          "id": "preprocessor-config-0fdc784342f6-36afccab5d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "processing-bailingmm2-36583da91301-652e751798",
+          "id": "processing-bailingmm2-36583da91301-652e751798",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "rest-000-ce1d47fd895f-07aeef12e3",
+          "id": "rest-000-ce1d47fd895f-07aeef12e3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "rest-001-d403bd81a7d8-aab3e603e6",
+          "id": "rest-001-d403bd81a7d8-aab3e603e6",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-2c91e1d7a5d6-c07a9be597",
+          "id": "special-tokens-map-2c91e1d7a5d6-c07a9be597",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenization-bailing-9475171491f0-f5c428bca5",
+          "id": "tokenization-bailing-9475171491f0-f5c428bca5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-e4089d45b9ad-224931eb13",
+          "id": "tokenizer-e4089d45b9ad-224931eb13",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-9e8fad8dcb7f-94d5c6ba8f",
+          "id": "tokenizer-config-9e8fad8dcb7f-94d5c6ba8f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "54f0050d7ab1606bb13d00e47d5dd6a815421e298b83de079331fcf561c99bb7",
+        "kind": "model",
+        "publisher": "primitive-ai",
+        "slug": "ling-3-2-air-nvfp4-e7461aad"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "gpu-memory-utilization 0.765, FP8 KV (about 6.6 KiB per token): 2,170,119 tokens (8.28 full 262K requests at once, 13.67 GiB), about 22 GiB MemAvailable idle, and the torch allocator growth cap of 10 GiB. Measured upstream: a 215,354-token prompt answered correctly in 158 s with 14.5 GiB MemAvailable at the lowest; decode 35.8 tok/s with MTP.",
+          "label": "FP8 KV (default)",
+          "value": "fp8"
+        },
+        {
+          "args": [
+            {
+              "name": "gpu-memory-utilization",
+              "value": "0.80"
+            },
+            {
+              "name": "kv-cache-dtype",
+              "value": "auto"
+            }
+          ],
+          "env": {
+            "FP8FIX_TORCH_GROWTH_GIB": ""
+          },
+          "help": "The creator's launch.sh: gpu-memory-utilization 0.80, BF16 KV (about 11.1 KiB per token): 1,790,211 tokens (6.83 full 262K requests at once, 18.97 GiB), about 14 to 19 GiB MemAvailable idle, no allocator cap. Upstream a 228K-token prompt dropped MemAvailable to 5.67 GiB and its memory guard stopped it; decode 36.0 to 36.5 tok/s with MTP, 96.4 on its 69-scenario tool eval. The declared BF16 peak is the lower bound that run gives (a stopped run).",
+          "label": "BF16 KV",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 122363618263,
+              "reserve_bytes": 8000000000
+            }
+          },
+          "value": "bf16"
+        }
+      ],
+      "help": "Which KV cache the server runs: FP8 with the patched vLLM files (the creator's recommended launch, default) or the stock BF16 cache the creator's launch.sh uses. Both patches are in the image; the BF16 choice leaves their effect off.",
+      "label": "KV cache",
+      "name": "kv"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "inclusionAI (model, MIT)",
+      "primitive-ai (NVFP4 quantization, MIT)",
+      "tonyd2wild (recipe, MIT; FP8 KV patches, Apache-2.0)",
+      "vLLM contributors (vllm/vllm-openai nightly image, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/tonyd2wild/Ling-3.2-air-NVFP4-DGX-Spark/tree/d2548801e02c3bfb337a35a9fd9b0d16d71df3f2"
+  },
+  "release": {
+    "released_at": "2026-11-23",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "ling-3.2-air"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.765"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "ling3"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "ling3"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "FP8FIX_TORCH_GROWTH_GIB",
+        "value": "10"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 77919646017,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 38959823008
+          },
+          "memory": {
+            "peak_bytes": 112886672261,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "ling-3.2-air"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "ling-3.2-air"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
