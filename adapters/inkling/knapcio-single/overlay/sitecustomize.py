@@ -93,6 +93,9 @@ try:
     if _on("INKLING_MM_MAX_IMAGE_TOKENS") or _on("INKLING_MM_INFLIGHT_TOKENS"):  # image input (MM=1): per-request and in-flight image bounds
         import inkling_mm
         inkling_mm.install()
+    if _on("INKLING_REHIT"):
+        import inkling_rehit
+        inkling_rehit.install()
 except BaseException as exc:  # noqa: BLE001
     sys.stderr.write("[inkling-overlay pid=%d] FATAL at startup: %r\n" % (os.getpid(), exc))
     sys.stderr.flush()

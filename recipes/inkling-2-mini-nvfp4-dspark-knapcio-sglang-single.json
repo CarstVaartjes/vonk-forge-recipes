@@ -223,11 +223,11 @@
       "SGLang contributors (lmsysorg/sglang:inkling-2-mini image, Apache-2.0)",
       "IncoAI (DFlash2 drafter, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/knapcio/Inkling-2-Mini-1x-DGX-Spark/tree/f74d6d8378c3e32b04d0d6ee3c2dc04ad7a6c010"
+    "source_reference": "https://github.com/knapcio/Inkling-2-Mini-1x-DGX-Spark/tree/fecdf82be468b331d82d4e6b601ce1d7379d6fe7"
   },
   "release": {
-    "released_at": "2026-11-27",
-    "version": "2.9.8"
+    "released_at": "2026-12-01",
+    "version": "2.9.9"
   },
   "runtime": {
     "arguments": [
@@ -508,6 +508,10 @@
       {
         "name": "INKLING_DFLASH_CTX8_MAX_M",
         "value": ""
+      },
+      {
+        "name": "INKLING_REHIT",
+        "value": "0"
       },
       {
         "name": "INKLING_PROMPT_TOUCH",
