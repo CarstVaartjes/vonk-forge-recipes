@@ -1,7 +1,7 @@
 # sfxnz DeepSeek-V4.1-Flash-1017 EXL3 2.7 bpw for two DGX Sparks (vLLM TP=2), Vonk Forge packaging.
-# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 583c179cc2ade68616091c2e15cff9e717a09baa
+# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 676eb3e1a27e0bcae8213837fba3877118f06e08
 #
-# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e18-perf3; only the
+# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e20-perf5; only the
 # two patch COPY sources are prefixed with docker/ because our build context is the adapter directory, and its
 # ENTRYPOINT is replaced by ours), followed by a build-time sm_121 scan of the kernels it compiles. The creator
 # publishes no image. Upstream's run.sh bind-mounts docker/patch over /opt/dsv41-patch and sitecustomize.py at
@@ -10,7 +10,7 @@
 FROM docker.io/vllm/vllm-openai@sha256:d84a123255b822fc22508635218000187221794f59c0694c33b0650d1e377d58
 
 LABEL org.opencontainers.image.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark" \
-      org.opencontainers.image.revision="583c179cc2ade68616091c2e15cff9e717a09baa" \
+      org.opencontainers.image.revision="676eb3e1a27e0bcae8213837fba3877118f06e08" \
       org.opencontainers.image.licenses="MIT AND AGPL-3.0" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -58,7 +58,7 @@ RUN apt-get update \
  && python3 /opt/dsv41-patch/widen_p2b_kbits.py /opt/vllm-exl3 \
  && python3 /opt/dsv41-patch/widen_p2b_rows.py /opt/vllm-exl3 \
  && TORCH_CUDA_ARCH_LIST=12.1a python3 -m pip install --no-build-isolation --no-deps /opt/vllm-exl3 \
- && python3 -c "import torch, vllm_exl3, vllm_exl3_c; so = open(vllm_exl3_c.__file__, 'rb').read(); assert hasattr(vllm_exl3_c, 'p2b_fused_moe'); assert b'DSV41_P2B_SRC_SORT' in so and b'DSV41_P2B_COOP' in so and b'p2b coop dataflow kernel engaged' in so; assert b'p2b_coop_df_kernelILi23ELi1E' in so and b'p2b_coop_df_kernelILi4ELi1E' in so; assert hasattr(vllm_exl3_c, 'exl3_moe_kmix'); import vllm_exl3.exl3 as e; assert hasattr(e.Exl3Config, 'expert_bits_for_prefix'); assert b'p2b_coop_dfw_kernelILi2ELi1E' in so and b'p2b_coop_dfw_kernelILi23ELi1E' in so and b'p2b coop dataflow wide kernel engaged' in so; assert vllm_exl3_c.P2B_WIDE_ROWS == 24; assert hasattr(e, '_native_moe_wide_rows'); print('vllm_exl3 rows cuda ok')" \
+ && python3 -c "import torch, vllm_exl3, vllm_exl3_c; so = open(vllm_exl3_c.__file__, 'rb').read(); assert hasattr(vllm_exl3_c, 'p2b_fused_moe'); assert b'DSV41_P2B_SRC_SORT' in so and b'DSV41_P2B_COOP' in so and b'p2b coop dataflow kernel engaged' in so; assert b'p2b_coop_df_kernelILi23ELi1E' in so and b'p2b_coop_df_kernelILi4ELi1E' in so; assert hasattr(vllm_exl3_c, 'exl3_moe_kmix'); import vllm_exl3.exl3 as e; assert hasattr(e.Exl3Config, 'expert_bits_for_prefix'); assert b'p2b_coop_dfw_kernelILi2ELi1E' in so and b'p2b_coop_dfw_kernelILi23ELi1E' in so and b'p2b coop dataflow wide kernel engaged' in so; assert vllm_exl3_c.P2B_WIDE_ROWS == 32; assert hasattr(e, '_native_moe_wide_rows'); print('vllm_exl3 rows32 cuda ok')" \
  && rm -rf /opt/exllamav3 /opt/vllm-exl3 /var/lib/apt/lists/*
 
 # Tensor-core routed-MoE prefill kernel (perf2 prefill-moe, DSV41_MOE_PREFILL_TC=1): prebuilt into
@@ -70,10 +70,13 @@ RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/moe_prefill_t
  && python3 -c "import sys, torch; sys.path.insert(0, '/opt/dsv41-patch'); import moe_prefill_tc as m; tag = m.source_tag(); mod = m._load_prebuilt(tag); assert mod is not None and int(mod.ABI) == 1 and hasattr(mod, 'moe_prefill_tc'), tag; print('moe_prefill_tc prebuilt ok', tag)" \
  && find /opt/dsv41-moe-prefill-tc -name '*.o' -delete
 
-# Prebuild dense_gemv, engram_native (O_DIRECT + Linux AIO), mhc_det cubin, and mhc_prefill cubin (perf3).
+# Prebuild dense_gemv, dspark_mxfp4_moe, engram_native (O_DIRECT + Linux AIO), mhc_det cubin, and mhc_prefill cubin.
 RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv.py \
       --prebuild /opt/dsv41-dense-gemv --arch 121a \
  && find /opt/dsv41-dense-gemv -name '*.o' -delete \
+ && TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dspark_mxfp4_moe.py \
+      prebuild /opt/dsv41-dspark-mxfp4-moe \
+ && find /opt/dsv41-dspark-mxfp4-moe -name '*.o' -delete \
  && python3 /opt/dsv41-patch/engram_native_stage.py --prebuild /opt/dsv41-engram-native \
  && python3 /opt/dsv41-patch/mhc_det_rt.py --prebuild /opt/dsv41-mhc-det --arch sm_121a --src /opt/dsv41-patch/mhc_det.cu \
  && python3 -c "import sys; sys.path.insert(0, '/opt/dsv41-patch'); from pathlib import Path; import mhc_prefill as m; m.prebuild_cubin(Path('/opt/dsv41-mhc-prefill'), 'sm_121a')"
@@ -81,7 +84,7 @@ RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv.py
 # Build-time sm_121 kernel scan (scan-sm121.py: cubins sm_121[af] / sm_120[f], PTX not arch-specific and <= 121, or
 # sm_121a; every file with device code needs a loadable image; each file's listing is echoed). Covered: the two
 # extension modules compiled above (the vllm-exl3 plugin and ExLlamaV3, built with TORCH_CUDA_ARCH_LIST=12.1a) and the
-# prebuilt tensor-core MoE prefill and dense GEMV modules. Not covered: the mHC det and prefill cubins, which NVRTC
+# prebuilt tensor-core MoE prefill, dense GEMV and DSpark MXFP4 MoE modules. Not covered: the mHC det and prefill cubins, which NVRTC
 # compiles above for --gpu-architecture=sm_121a only (the native Engram module is host code), and the base image's own
 # libraries.
 COPY scan-sm121.py /opt/scan-sm121.py
@@ -89,7 +92,7 @@ RUN export PATH="$PATH:/usr/local/cuda/bin" \
  && python3 /opt/scan-sm121.py \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('vllm_exl3_c').origin)")" \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('exllamav3_ext').origin)")" \
-      $(find /opt/dsv41-moe-prefill-tc /opt/dsv41-dense-gemv -name '*.so') \
+      $(find /opt/dsv41-moe-prefill-tc /opt/dsv41-dense-gemv /opt/dsv41-dspark-mxfp4-moe -name '*.so') \
  && rm /opt/scan-sm121.py
 
 ENV VLLM_PLUGINS=vllm_exl3
@@ -109,7 +112,7 @@ RUN python3 /opt/dsv41-patch/widen_b12x_smalls.py /usr/local/lib/python3.12/dist
 # flashinfer cute-dsl path at equal acceptance (2026-09-19 A/B, two 5-run
 # batches per image). Revisit only with a proper kernel-level A/B.
 # run.sh warns when IMAGE lacks this label (e.g. a stale local :latest).
-LABEL dsv41.recipe.patches="shapes,mrow,cfg1,codebook,fshift,srcsort,coop,dataflow,kbits,rows,b12x_smalls,fix_o_proj_woa_fp8,woa_prepack,moe_prefill_tc"
+LABEL dsv41.recipe.patches="shapes,mrow,cfg1,codebook,fshift,srcsort,coop,dataflow,kbits,rows32,b12x_smalls,fix_o_proj_woa_fp8,woa_prepack,moe_prefill_tc_bf16,dense_gemv_prebuilt,engram_native_aio_t24,mhc_det_t32,mhc_prefill_mega,engram_eager_safe,odirect_coload,lazy_sitecustomize,dualrail_nccl_split,dspark_mxfp4_moe,dspark_per_batch_draft,engram_async_c0"
 # Build provenance (docker build --build-arg DSV41_GIT_REV=$(git rev-parse HEAD)
 #   --build-arg DSV41_TREE_DIFF=$(git diff HEAD --binary -- docker | sha256sum | cut -c1-64)).
 ARG DSV41_GIT_REV=unknown
@@ -160,9 +163,12 @@ RUN env \
         DSV41_ENGRAM_EARLY_HASH=1 \
         DSV41_ENGRAM_PREFILL_AHEAD=1 \
         DSV41_ENGRAM_PREFILL_DIRECT=1 \
+        DSV41_ENGRAM_ASYNC_CHUNK0=1 \
+        DSV41_ENGRAM_NATIVE_MAX_TOKENS=32 \
         DSV41_ATTN_T2R_DEDUP=1 \
         DSV41_MOE_PREP_FUSED=1 \
         DSV41_MOE_PREFILL_TC=1 \
+        DSV41_MOE_PREFILL_BF16_OUT=1 \
         DSV41_MHC_PREFILL_FUSED=1 \
         DSV41_CANDIDATE_MASK_BOUNDED=1 \
         DSV41_INDEXER_WP_GEMV=1 \
@@ -190,6 +196,9 @@ RUN env \
         DSV41_DSPARK_REFINE_PASS=0 \
         DSV41_DSPARK_CONF_GATE=0 \
         DSV41_DSPARK_ADAPTIVE=1 \
+        DSV41_DSPARK_MXFP4_GEMV=1 \
+        DSV41_DSPARK_MXFP4_GEMV_VERIFY=1 \
+        DSV41_DSPARK_PER_BATCH_DRAFT=0 \
         DSV41_MLA_IO_WARPS=0 \
         DSV41_MLA_CHUNKS_PER_BLOCK=0 \
         DSV41_DENSE_DG_SMALLM=0 \
@@ -217,16 +226,18 @@ RUN env \
         DSV41_ALLOW_CUDA_GRAPHS=1 \
         VLLM_USE_BREAKABLE_CUDAGRAPH=1 \
         VLLM_ADAPTIVE_VERIFICATION_PROFILE_CONTEXT_LEN=256 \
-        DSV41_NCCL_EAGER_TWIN=0 \
+        DSV41_NCCL_EAGER_TWIN=1 \
+        DSV41_NCCL_GRAPH_MAX_CTAS=4 \
         DSV41_PM_QOS_US=20 \
         DSV41_AR_L2_PREFETCH=0 \
         NCCL_MAX_NCHANNELS=8 \
         NCCL_BUFFSIZE=1048576 \
         NCCL_LL128_BUFFSIZE=262144 \
         NCCL_PROTO=^LL128 \
-        NCCL_CROSS_NIC=1 \
+        NCCL_CROSS_NIC=0 \
         DSV41_JIT_CACHE_DIR=/outputs/cache/dsv41-jit \
         DSV41_ODIRECT_LOAD=1 \
+        DSV41_ODIRECT_COLOAD=1 \
         python3 -c "pass" \
  && chmod -R a+rX /opt/dsv41-patch \
  && install --directory --mode=0755 /outputs \
