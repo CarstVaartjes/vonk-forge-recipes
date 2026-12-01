@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "e5a2f80c0f1bdbb829d19b3ba3e84359acad95ea9fae2161661e08af46a31ce0",
+        "digest": "fd949453fd73b4697bf617649c2b24769da46ba997af983bdbd84dc346f35b4e",
         "repository": "ghcr.io/ggml-org/llama.cpp"
       },
       "context": {
@@ -34,8 +34,8 @@
     {
       "files": [
         {
-          "file_id": "metadata-d1516d3eb100-618cd5b83d",
-          "id": "metadata-d1516d3eb100-618cd5b83d",
+          "file_id": "metadata-44650377d0c3-618cd5b83d",
+          "id": "metadata-44650377d0c3-618cd5b83d",
           "mount": {
             "target": "/models"
           },
@@ -44,8 +44,8 @@
           ]
         },
         {
-          "file_id": "qwen3-8-27b-q4-k-m-d15d4b6de55f-2fd523f171",
-          "id": "qwen3-8-27b-q4-k-m-d15d4b6de55f-2fd523f171",
+          "file_id": "qwen3-8-27b-q4-k-m-53c76c79094c-2fd523f171",
+          "id": "qwen3-8-27b-q4-k-m-53c76c79094c-2fd523f171",
           "mount": {
             "target": "/models"
           },
@@ -54,8 +54,8 @@
           ]
         },
         {
-          "file_id": "readme-7ea038c050dd-b335630551",
-          "id": "readme-7ea038c050dd-b335630551",
+          "file_id": "readme-0dddae726785-b335630551",
+          "id": "readme-0dddae726785-b335630551",
           "mount": {
             "target": "/models"
           },
@@ -76,10 +76,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "043ea473464673c3f80c112b4b75a4eb4d1b12d33b1ac70853bd7fb160035edd",
+        "content_sha256": "0a02c17830ff611006106a5e99a73285cb565501572d067c9a4d0be276c714b2",
         "kind": "model",
         "publisher": "ggml-org",
-        "slug": "qwen3-8-27b-q4-k-m-8ccda149"
+        "slug": "qwen3-8-27b-q4-k-m-04022f64"
       }
     }
   ],
@@ -90,11 +90,11 @@
       "Alibaba Qwen",
       "ggml-org"
     ],
-    "source_reference": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF/tree/8ccda149192dec5f41450a402e66889e5fd25a24"
+    "source_reference": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF/tree/04022f64f79dd60cc01a1916a0021683f6bf5a06"
   },
   "release": {
-    "released_at": "2026-11-08",
-    "version": "0.6.2"
+    "released_at": "2026-12-01",
+    "version": "0.6.3"
   },
   "runtime": {
     "arguments": [
@@ -164,7 +164,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 20032934182,
+            "artifact_bytes": 20032928764,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 16000000000

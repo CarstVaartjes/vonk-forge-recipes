@@ -2,31 +2,31 @@
   "dependencies": [],
   "files": [
     {
-      "id": "metadata-d1516d3eb100-618cd5b83d",
+      "id": "metadata-44650377d0c3-618cd5b83d",
       "path": ".gitattributes",
       "roles": [
         "metadata"
       ],
-      "sha256": "d1516d3eb100c510042fc24145f38a3f7dd25241d483296298c181284e81f746",
-      "size_bytes": 2206
+      "sha256": "44650377d0c31367ad913b26fe5ee48100067db26070476e05ce6bd38d2ab441",
+      "size_bytes": 2265
     },
     {
-      "id": "qwen3-8-27b-q4-k-m-d15d4b6de55f-2fd523f171",
+      "id": "qwen3-8-27b-q4-k-m-53c76c79094c-2fd523f171",
       "path": "Qwen3.8-27B-Q4_K_M.gguf",
       "roles": [
         "weights"
       ],
-      "sha256": "d15d4b6de55f662ac40e867702d31afe738d032fa06b829b2b1a21a49d4a48ee",
-      "size_bytes": 19403684480
+      "sha256": "53c76c79094c8f908c185c12a7b341454be014f18bf43f140c4589890657c8cb",
+      "size_bytes": 19403678976
     },
     {
-      "id": "readme-7ea038c050dd-b335630551",
+      "id": "readme-0dddae726785-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "7ea038c050ddf1d40bbff2b74de4e58cd480616ec9c6db1e3a0e07a0feb631d5",
-      "size_bytes": 488
+      "sha256": "0dddae726785417a28b27f55a4b5c111a01a419c7d55bb6f207346ff7383d8d4",
+      "size_bytes": 515
     },
     {
       "id": "mmproj-qwen3-8-27b-q8-0-2e968a6af97c-266eaebc83",
@@ -48,14 +48,13 @@
       "slug": "qwen3-8-27b"
     },
     "publisher": "ggml-org",
-    "slug": "qwen3-8-27b-q4-k-m-8ccda149",
-    "variant": "Q4_K_M 8ccda149",
-    "version": "Q4_K_M 8ccda149"
+    "slug": "qwen3-8-27b-q4-k-m-04022f64",
+    "variant": "Q4_K_M 04022f64",
+    "version": "Q4_K_M 04022f64"
   },
   "kind": "model",
-  "requires_token": false,
   "source": {
     "repository": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF",
-    "revision": "8ccda149192dec5f41450a402e66889e5fd25a24"
+    "revision": "04022f64f79dd60cc01a1916a0021683f6bf5a06"
   }
 }

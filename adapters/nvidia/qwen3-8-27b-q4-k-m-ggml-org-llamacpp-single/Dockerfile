@@ -1,13 +1,13 @@
-FROM ghcr.io/ggml-org/llama.cpp@sha256:e5a2f80c0f1bdbb829d19b3ba3e84359acad95ea9fae2161661e08af46a31ce0
+FROM ghcr.io/ggml-org/llama.cpp@sha256:fd949453fd73b4697bf617649c2b24769da46ba997af983bdbd84dc346f35b4e
 
 # Upstream shared libraries live beside the binary; Vonk runs from /tmp.
 ENV LD_LIBRARY_PATH="/app:${LD_LIBRARY_PATH}"
 
 LABEL org.opencontainers.image.source="https://github.com/ggml-org/llama.cpp" \
-      org.opencontainers.image.revision="620d2225cc436ab0b001e3200e590e3b286ef9ab" \
-      org.opencontainers.image.version="0.5.0" \
+      org.opencontainers.image.revision="171527522610996f5f0acf12334e185156ca8f44" \
+      org.opencontainers.image.version="1.1.0" \
       org.opencontainers.image.licenses="MIT" \
-      io.vonk.upstream-image-tag="server-cuda13-v0.5.0"
+      io.vonk.upstream-image-tag="server-cuda13-v1.1.0"
 
 COPY --chmod=0755 llama-server /opt/vonk/bin/llama-server
 COPY --chmod=0755 verify-runtime.sh /opt/vonk/verify-runtime.sh
