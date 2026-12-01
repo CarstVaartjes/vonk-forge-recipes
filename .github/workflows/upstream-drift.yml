@@ -27,17 +27,16 @@ jobs:
       - name: Set up uv and Python
         uses: ./.github/actions/setup-tooling
 
-      - name: Install the shared Model and Recipe contracts
+      # uv.lock is the one owner of every version, pytest and the contracts included.
+      - name: Install the tool dependencies
         shell: bash
         run: |
           set -euo pipefail
-          audit_venv="$RUNNER_TEMP/upstream-audit-venv"
-          uv venv --python 3.14 "$audit_venv"
-          uv pip install --python "$audit_venv/bin/python" -e contracts
-          echo "UPSTREAM_AUDIT_PYTHON=$audit_venv/bin/python" >> "$GITHUB_ENV"
+          uv sync --frozen
+          echo "UPSTREAM_AUDIT_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
 
       - name: Test the drift checker offline
-        run: 'PYTHONPATH=src:contracts/src:tests:tests/tools "$UPSTREAM_AUDIT_PYTHON" -m unittest discover -s tests/tools -p test_check_upstream_drift.py'
+        run: 'PYTHONPATH=src:contracts/src:tests:tests/tools "$UPSTREAM_AUDIT_PYTHON" -m pytest -q tests/tools/test_check_upstream_drift.py'
 
       # Report-only: advanced or vanished upstream pins are listed in the job
       # summary for review, never a failed run. The job fails only when the
