@@ -18,9 +18,11 @@ application fails (reconcile.py:440-450).
 
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 
+import pytest
 from sweep_fakes import (
     PROGRESS_STALL_WINDOW,
     STALLED,
@@ -41,8 +43,12 @@ DIGEST = "1" * 64
 WINDOW = 600.0
 
 
-def held_lane(tmp_path, monkeypatch, node_count=1):
-    """Lane A is bound and its Run/Switch child waits on the Controller; B is not queued."""
+def held_lane(tmp_path, monkeypatch, node_count=1, bound=None, first_wait=True):
+    """Lane A is bound and its Run/Switch child waits on the Controller; B is not queued.
+
+    ``first_wait=False``: the child shows no wait yet; adding the application to ``waiting``
+    starts it.
+    """
     a = FakeRecipe(
         "a",
         content="a" * 64,
@@ -61,6 +67,8 @@ def held_lane(tmp_path, monkeypatch, node_count=1):
         ),
     )
     clock.t = datetime.fromisoformat(RECEIPT["recorded_at"]).timestamp()
+    if bound is not None:
+        sweep.cfg.held_stall_seconds = bound
     sweep.preflight()
     sweep.refresh_catalog()
     sweep.cached_models = sweep._cached_models()
@@ -68,7 +76,7 @@ def held_lane(tmp_path, monkeypatch, node_count=1):
     sweep.schedule(clock.now())
     (application,) = fleet.apps
     original = fleet._app_doc
-    waiting = {application}
+    waiting = {application} if first_wait else set()
 
     def observed(app):
         document = original(app)
@@ -80,7 +88,8 @@ def held_lane(tmp_path, monkeypatch, node_count=1):
     alarm = StallAlarm(fleet).install(monkeypatch)
     sweep.advance_slots(clock.now())
     slot = sweep.state.slots[a.key]
-    assert slot["watch"]["wait"]["controller"]["reason"] == "receipt-missing"
+    if first_wait:
+        assert slot["watch"]["wait"]["controller"]["reason"] == "receipt-missing"
     assert sweep.state.data["loads"][slot["request_key"]]["admission_unbound"] is False
     assert slot["deadline"] - slot["started_at"] == WINDOW < PROGRESS_STALL_WINDOW
     return sweep, fleet, clock, a, b, application, waiting, alarm
@@ -300,3 +309,199 @@ def test_an_old_wait_only_row_alarms_at_its_first_re_check(
         view = StallAlarm(fleet).view(document, app)  # the upgraded Controller
         codes = [b["code"] for b in view["wait"]["blockers"]]
         assert (codes[-1] == STALLED) is alarmed
+
+
+#: Under the Controller's stall window, over the lane window: the sweep's own bound ends first.
+BOUND = 900.0
+
+
+def test_a_held_wait_without_progress_ends_deferred_alarmed_and_stays_out(
+    tmp_path, monkeypatch
+) -> None:
+    sweep, fleet, clock, a, _, application, _, alarm = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    shown = fleet._app_doc
+
+    def replayed(app):
+        document = shown(app)
+        document["progress"]["intended_profile"] = {"reviewed_application_id": "first"}
+        document["status_reason"] = "objects do not match the cache manifest"
+        return document
+
+    monkeypatch.setattr(fleet, "_app_doc", replayed)
+    slot = sweep.state.slots[a.key]
+    started = slot["watch"]["wait_started_at"]
+    until_alarm_free = 0
+    while slot["phase"] == "loading":
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        until_alarm_free += 1
+        assert until_alarm_free < 1000
+    assert not alarm.alarmed
+    assert clock.now() - started > BOUND
+    entry = sweep.state.entry(a.key)
+    assert entry["wait_deferral"]["code"] == "sweep.wait_budget_exhausted"
+    assert entry.get("attempts", 0) == 0
+    hold = sweep.controller_wait_holds()[a.key]
+    assert hold.live
+    assert hold.application_id == application
+    assert hold.alert is not None
+    assert "first" in hold.alert
+    assert "objects do not match the cache manifest" in hold.alert
+    write_status(sweep)
+    assert hold.alert in json.loads((tmp_path / "status.json").read_text())["alerts"]
+    # Unchanged identity, release and failure: not planned again, however long it waits.
+    sweep.enqueue_finished_cleanup()
+    sweep.queue = [a.key]
+    clock.sleep(10 * sweep.cfg.defer_delay)
+    sweep._refresh_controller_waits(clock.now())
+    assert a.key not in {r.key for r in sweep.ready_candidates()}
+    # New content releases it.
+    sweep.recipes[a.key] = replace(sweep.recipes[a.key], content_sha256="d" * 64)
+    sweep._refresh_controller_waits(clock.now())
+    assert a.key in {r.key for r in sweep.ready_candidates()}
+
+
+def test_a_held_wait_whose_marks_rise_keeps_its_lane(tmp_path, monkeypatch) -> None:
+    sweep, fleet, clock, a, _, _, _, _ = held_lane(tmp_path, monkeypatch, bound=BOUND)
+    shown = fleet._app_doc
+
+    def copying(app):
+        document = shown(app)
+        child = document.setdefault("progress", {}).setdefault("child_progress", {})
+        child["bytes"] = 10**12 + int(clock.now())  # bytes keep moving under the wait
+        return document
+
+    monkeypatch.setattr(fleet, "_app_doc", copying)
+    slot = sweep.state.slots[a.key]
+    for _ in range(int(1.5 * BOUND / sweep.cfg.poll_seconds)):
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    assert a.key not in sweep.controller_wait_holds()
+
+
+def test_a_wait_free_poll_per_replay_never_restarts_the_bound(
+    tmp_path, monkeypatch
+) -> None:
+    """The Controller clears the wait at each replay's step dispatch: no movement (2026-11-30)."""
+    sweep, fleet, clock, a, _, _, _, alarm = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    shown = fleet._app_doc
+    polls = {"n": 0}
+
+    def document(app):
+        observed = shown(app)
+        polls["n"] += 1
+        if polls["n"] % 30 == 0:
+            # A running replay row: no wait, a restamped phase, the same marks.
+            observed.pop("wait", None)
+            observed.pop("next_attempt_at", None)
+            child = observed["progress"]["child_progress"]
+            child["phase"] = "target-copy"
+            child["operation"]["last_progress_at"] = str(clock.now())
+        return observed
+
+    monkeypatch.setattr(fleet, "_app_doc", document)
+    slot = sweep.state.slots[a.key]
+    started = slot["watch"]["wait_started_at"]
+    while slot["phase"] == "loading":
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert clock.now() - started <= BOUND + sweep.cfg.poll_seconds
+    assert polls["n"] >= 30
+    assert not alarm.alarmed
+    assert (
+        sweep.state.entry(a.key)["wait_deferral"]["code"]
+        == "sweep.wait_budget_exhausted"
+    )
+    assert sweep.controller_wait_holds()[a.key].alert
+
+
+def test_an_engine_start_without_marks_stays_under_the_controllers_alarm(
+    tmp_path, monkeypatch
+) -> None:
+    """A start raises no forward mark and can run past the bound (1941 s passed, 2026-11-01)."""
+    sweep, fleet, clock, a, _, _, _, alarm = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    shown = fleet._app_doc
+
+    def starting(app):
+        observed = shown(app)
+        observed["progress"]["child_progress"]["phase"] = "start"
+        return observed
+
+    monkeypatch.setattr(fleet, "_app_doc", starting)
+    slot = sweep.state.slots[a.key]
+    for _ in range(int(1.5 * BOUND / sweep.cfg.poll_seconds)):
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    assert not alarm.alarmed
+    until_alarm(sweep, clock, alarm, slot)
+
+
+@pytest.mark.parametrize(
+    "first_wait", [True, False], ids=["waited-before", "first-wait"]
+)
+def test_a_wait_after_long_own_progress_keeps_its_lane(
+    tmp_path, monkeypatch, first_wait
+) -> None:
+    """The bound counts from the wait's own start, not from the lane's: no stale clock."""
+    sweep, fleet, clock, a, _, application, waiting, _ = held_lane(
+        tmp_path, monkeypatch, bound=BOUND, first_wait=first_wait
+    )
+    waiting.add(application)
+    shown = fleet._app_doc
+    declared = {"wait": False, "steps": 0}
+
+    def document(app):
+        observed = shown(app)
+        observed.setdefault("progress", {})["completed_steps"] = declared["steps"]
+        if not declared["wait"]:
+            observed.pop("wait", None)
+            observed.pop("next_attempt_at", None)
+        return observed
+
+    monkeypatch.setattr(fleet, "_app_doc", document)
+    slot = sweep.state.slots[a.key]
+    # Own work moves for longer than the bound; no wait is shown.
+    for _ in range(int(1.2 * BOUND / sweep.cfg.poll_seconds)):
+        declared["steps"] += 1
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    # A legitimate held wait begins: its first ticks are not silence.
+    declared["wait"] = True
+    for _ in range(3):
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+        assert slot["phase"] == "loading"
+    assert a.key not in sweep.controller_wait_holds()
+
+
+def test_a_hold_survives_the_lineage_rotating_its_rows(tmp_path, monkeypatch) -> None:
+    sweep, fleet, clock, a, _, application, waiting, _ = held_lane(
+        tmp_path, monkeypatch, bound=BOUND
+    )
+    slot = sweep.state.slots[a.key]
+    while slot["phase"] == "loading":
+        clock.sleep(sweep.cfg.poll_seconds)
+        sweep.advance_slots(clock.now())
+    # The Controller replays: a new queued row (no progress yet) takes over from the old one.
+    old = fleet.apps[application]
+    new = dict(old, id="replay-1", state="queued", successor_of=application)
+    new["assign"] = [dict(item) for item in old["assign"]]
+    fleet.apps["replay-1"] = new
+    old.update(state=LifecycleState.SUPERSEDED, superseded_by="replay-1")
+    waiting.add("replay-1")
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    hold = sweep.controller_wait_holds()[a.key]
+    assert hold.application_id == "replay-1"
+    clock.sleep(sweep.cfg.defer_delay + 1)
+    sweep._refresh_controller_waits(clock.now())
+    assert a.key in sweep.controller_wait_holds()

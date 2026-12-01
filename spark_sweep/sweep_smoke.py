@@ -36,6 +36,7 @@ from .smoke_job import job_budget_seconds, smoke_job
 from .sweep_contract import (
     SweepSlotPhase,
     SweepWait,
+    SweepWaitExpiry,
     SweepWaitReason,
     move_slot,
 )
@@ -57,7 +58,10 @@ class SweepSmoke:
         key: str,
         slot: dict[str, Any],
         watch: Mapping[str, Any],
+        *,
+        silent: bool = False,
     ) -> None:
+        """End a wait. ``silent``: a held receipt whose marks stopped rising (see the hold below)."""
         expiry = verdict.wait_expiry(watch, self.clock.now())
         stop = self.smoke_stops.pop(key, None)
         if stop is not None:
@@ -72,8 +76,13 @@ class SweepSmoke:
             load["replanned_pending"] = True
         accepted = AcceptedRequest.read(slot)
         if (
-            expiry.wait.controller is not None
-            and expiry.wait.controller.identity is not None
+            (
+                silent
+                or (
+                    expiry.wait.controller is not None
+                    and expiry.wait.controller.identity is not None
+                )
+            )
             and accepted is not None
             and load is not None
             and load.get("app_id")
@@ -97,6 +106,7 @@ class SweepSmoke:
                     for owner, fingerprint in self._component_observations().items()
                     if owner in ("api", "worker") and fingerprint is not None
                 },
+                alert=self._held_alert(key, slot, load, expiry) if silent else None,
             )
             self.state.entry(key)["controller_wait"] = hold.model_dump(mode="json")
             self.state.event(
@@ -125,6 +135,27 @@ class SweepSmoke:
         held = policy.blamed(load.get("blockers") or [], lanes) if load else set()
         delay = 0.0 if held and key not in held else self.cfg.defer_delay
         self.state.entry(key)["not_before"] = self.clock.now() + delay
+
+    def _held_alert(
+        self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
+        key: str,
+        slot: dict[str, Any],
+        load: dict[str, Any],
+        expiry: SweepWaitExpiry,
+    ) -> str:
+        """The status alert for a held wait that stopped moving, from the Controller's own numbers."""
+        document = self.documents.get(slot["request_key"]) or {}
+        blockers = "; ".join(
+            f"{b.get('code')}: {b.get('detail')}" for b in load.get("blockers") or []
+        )
+        reason = document.get("status_reason")
+        return (
+            f"HELD WAIT WITHOUT PROGRESS: {key} lineage "
+            f"{policy.lineage_id(document)} "
+            f"(now {load['app_id']}, attempt {dig(document, 'progress', 'attempt')}) "
+            f"silent {round(self.clock.now() - expiry.started_at)}s: "
+            f"{blockers or expiry.wait.description}" + (f"; {reason}" if reason else "")
+        )
 
     def _wait_slot(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]

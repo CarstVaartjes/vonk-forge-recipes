@@ -198,6 +198,9 @@ def test_a_controller_hold_releases_the_local_lane_without_ending_remote_work(
     tmp_path: Path, reason: str
 ) -> None:
     sweep, fleet, clock = _loading(tmp_path)
+    # The lane window and the Controller's alarm are under test, not the sweep's own
+    # no-progress bound (test_sweep_held_receipts.py): no observation spans the window.
+    sweep.cfg.held_stall_seconds = 10**9
     load = next(iter(sweep.state.data["loads"].values()))
     _hold(fleet, load)
     held = {

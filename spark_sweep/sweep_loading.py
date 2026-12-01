@@ -330,7 +330,13 @@ class SweepLoading:
             return float(self.cfg.copy_stall_seconds)
         return float(slot["deadline"]) - float(slot["started_at"])
 
-    def _observe_load(self: Sweep, slot: dict[str, Any], now: float) -> Progress:  # pyright: ignore[reportGeneralTypeIssues]
+    def _observe_load(
+        self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
+        slot: dict[str, Any],
+        now: float,
+        *,
+        held: bool = False,
+    ) -> Progress:
         """What the slot's load is doing: PROGRESSING, WAITING or STALLED (``progress_verdict``).
 
         Moving copies retain their inactivity window. Dependency waits use the lane
@@ -394,7 +400,12 @@ class SweepLoading:
         if signal.wait and verdict.preparation_blockers(load.get("blockers") or []):
             window = min(window, self.cfg.blocked_release_seconds)
         return verdict.progress_verdict(
-            signal, watch, window=window, now=now, started_at=float(slot["started_at"])
+            signal,
+            watch,
+            window=window,
+            now=now,
+            started_at=float(slot["started_at"]),
+            held=held,
         )
 
     def _observe_readiness(self: Sweep, slot: dict[str, Any], now: float) -> Progress:  # pyright: ignore[reportGeneralTypeIssues]
@@ -562,14 +573,21 @@ class SweepLoading:
             return
         load.pop("stall_released", None)
         slot.pop("waiting_on", None)
-        progress = self._observe_load(slot, now)
-        if held and progress in (Progress.WAITING, Progress.WAIT_EXPIRED):
-            # Held time is the Controller's, never the recipe's own silence.
-            slot["watch"]["progressed_at"] = now
-        if progress is Progress.WAIT_EXPIRED:
+        progress = self._observe_load(slot, now, held=held)
+        # A held receipt suspends the engine window only, never the no-progress bound: a wait
+        # whose forward marks stopped rising for ``held_stall_seconds`` ends like an expired
+        # one. An engine start raises no mark; there the Controller's own stall alarm decides.
+        silent = (
+            held
+            and progress in (Progress.WAITING, Progress.WAIT_EXPIRED)
+            and now - float(slot["watch"]["wait_started_at"])
+            > self.cfg.held_stall_seconds
+            and not policy.engine_starting(self.documents.get(slot["request_key"]))
+        )
+        if progress is Progress.WAIT_EXPIRED or silent:
             # The local window alone never ends a receipt the Controller still works.
-            if not held:
-                self._expire_wait(key, slot, slot["watch"])
+            if silent or not held:
+                self._expire_wait(key, slot, slot["watch"], silent=silent)
             return
         if progress is Progress.STALLED:
             self._stalled(key, slot, now)

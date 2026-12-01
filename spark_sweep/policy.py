@@ -26,7 +26,7 @@ from pydantic import ValidationError
 from vonk_forge_contracts import QualificationCauseCode
 
 from .auth_contract import SmokeAuthClass
-from .catalog import Model, Recipe
+from .catalog import Model, Recipe, dig
 from .lifecycle import LifecycleState
 from .sweep_contract import (
     SweepFailureClass,
@@ -1048,3 +1048,16 @@ def review_blocker(
         if code not in _WRAPPER_CODES:
             return code, detail
     return blockers[0][0], detail
+
+
+def lineage_id(document: Mapping[str, Any]) -> str | None:
+    """The application a replayed lineage began with: the Controller's own constant id."""
+    return dig(document, "progress", "intended_profile", "reviewed_application_id")
+
+
+def engine_starting(document: Mapping[str, Any] | None) -> bool:
+    """Whether the load's child is starting the engine, which no forward counter shows."""
+    return (
+        document is not None
+        and child_phase(dig(document, "progress", "child_progress", "phase")) == "start"
+    )

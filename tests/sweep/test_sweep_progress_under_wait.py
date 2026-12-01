@@ -69,6 +69,11 @@ def gateway():
     gateway.stop()
 
 
+#: These tests follow the Controller's own stall alarm, so the sweep's no-progress bound is out of
+#: reach; the bound itself is tested in test_sweep_held_receipts.py.
+ALARM_ENDS = 10**9
+
+
 def _timeouts() -> TimeoutPolicy:
     return TimeoutPolicy(
         first_start_seconds=WINDOW, floor_seconds=WINDOW, cap_seconds=WINDOW
@@ -237,7 +242,12 @@ def test_a_retried_or_flapping_child_reaches_the_controllers_alarm(
         phase_flap=case == "flapping-phase",
     )
     sweep, fleet, clock = make_sweep(
-        tmp_path, [recipe], [FakeModel(MODEL)], gateway=gateway, timeouts=_timeouts()
+        tmp_path,
+        [recipe],
+        [FakeModel(MODEL)],
+        gateway=gateway,
+        timeouts=_timeouts(),
+        held_stall_seconds=ALARM_ENDS,
     )
     shown = _held_by_receipt_wait(fleet, monkeypatch)
     alarm = StallAlarm(fleet).install(monkeypatch)
@@ -319,7 +329,12 @@ def test_a_rotating_wait_on_a_retried_copy_alarms_one_window_after_its_cycle(
         load_seconds=10 * WINDOW,
     )
     sweep, fleet, clock = make_sweep(
-        tmp_path, [recipe], [FakeModel(MODEL)], gateway=gateway, timeouts=_timeouts()
+        tmp_path,
+        [recipe],
+        [FakeModel(MODEL)],
+        gateway=gateway,
+        timeouts=_timeouts(),
+        held_stall_seconds=ALARM_ENDS,
     )
     original = fleet._app_doc
 
@@ -368,7 +383,12 @@ def test_an_agent_re_execution_mid_copy_stays_held_without_an_alarm(
         copy_reexecutes=True,
     )
     sweep, fleet, clock = make_sweep(
-        tmp_path, [recipe], [FakeModel(MODEL)], gateway=gateway, timeouts=_timeouts()
+        tmp_path,
+        [recipe],
+        [FakeModel(MODEL)],
+        gateway=gateway,
+        timeouts=_timeouts(),
+        held_stall_seconds=ALARM_ENDS,
     )
     shown = _held_by_receipt_wait(fleet, monkeypatch)
     alarm = StallAlarm(fleet).install(monkeypatch)

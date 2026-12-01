@@ -32,6 +32,11 @@ OBSERVATION = next(
 )
 
 
+#: These tests follow the Controller's own stall alarm, so the sweep's no-progress bound is out of
+#: reach; the bound itself is tested in test_sweep_held_receipts.py.
+ALARM_ENDS = 10**9
+
+
 def controller_document(record, app):
     """A recorded wait as the Controller sends it for one application.
 
@@ -114,7 +119,10 @@ def prepare(tmp_path, monkeypatch, *, second=False, record=COPY):
     if second:
         recipes.append(FakeRecipe("b", content="b" * 64, **slow))
     sweep, fleet, clock = make_sweep(
-        tmp_path, recipes, [FakeModel("1" * 64, local="cached")]
+        tmp_path,
+        recipes,
+        [FakeModel("1" * 64, local="cached")],
+        held_stall_seconds=ALARM_ENDS,
     )
     clock.t = datetime.fromisoformat(record["recorded_at"]).timestamp()
     sweep.preflight()

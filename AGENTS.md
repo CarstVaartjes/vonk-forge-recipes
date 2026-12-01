@@ -527,6 +527,17 @@ supertype" rule, never a file-level directive. A test that scans the Sweep sourc
 derives the files from the bases of `Sweep` (a new mixin is picked up by adding it there), and a patch targets the module
 whose method reads the name.
 
+A held Controller receipt suspends only the engine window, never the no-progress bound: once a held wait's
+forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the Controller's stall window) the
+lane ends through `_expire_wait` (deferral `sweep.wait_budget_exhausted`), the status alerts name the lineage,
+and a `ControllerWaitHold` keyed on (execution identity, Controller release) keeps the recipe out until one
+changes or the wait resumes. The bound reads the wait clock (`wait_started_at`) alone: only a rising forward mark
+renews it (also between waits; a lane's first held wait starts it at the work's own last progress), so a wait-free poll or a flapping phase never restarts it. An engine start (child
+phase start/final-verify) raises no mark and stays under the Controller's own stall alarm. Held time is the
+Controller's, never the recipe's own silence: `verdict.progress_verdict(held=True)` keeps `progressed_at` current.
+Only `verdict.py` (and `adopt_in_flight`'s clock-gap shift in `sweep_platform.py`) writes
+`progressed_at` / `wait_started_at`; `tests/sweep/test_sweep_guards.py` fails any other writer.
+
 `tools/sweep-recipes` supplies Python 3.14 and pinned Pydantic; `spark_sweep/`
 drives the Controller through JSON `vonkctl`. Tests use a fake CLI and never
 require a fleet. The sweep reuses authored qualification cases, adds prefetch,

@@ -284,10 +284,11 @@ def admission_unbound(document: Mapping[str, Any]) -> bool:
 def held_receipt(load: Mapping[str, Any] | None) -> bool:
     """Whether the Controller works this load's bound, live receipt behind a wait it reports.
 
-    Only the Controller ends such a wait: the receipt's end, its stall alarm
-    (``stalled_detail``) or a newer request. Releasing the lane on a local window
-    would drop its assignment from the sweep profile, and the next whole-profile
-    load would supersede the very receipt the Controller is still working on
+    Only the Controller ends such a wait (the receipt's end, its stall alarm, a newer
+    request), or the sweep once no forward mark rose for ``held_stall_seconds`` outside an
+    engine start. A local engine window alone never ends it: releasing the lane would drop
+    its assignment from the sweep profile, and the next whole-profile load would supersede
+    the very receipt the Controller is still working on
     (2026-10-24). An unbound admission is not held: any saved profile supersedes
     it anyway, so its bounded profile-edit wait stays.
     """
@@ -414,6 +415,7 @@ def progress_verdict(
     window: float,
     now: float,
     started_at: float | None = None,
+    held: bool = False,
 ) -> Progress:
     """Own-work silence stalls; dependency waits expire through bounded_wait.
 
@@ -422,7 +424,13 @@ def progress_verdict(
     restarts from that movement, so moving work is bounded by how long it goes
     without moving. A retry that re-copies the same bytes, a flapping phase, a new
     run, a changed reason or an unreadable observation raises no mark and renews
-    nothing; the Controller's ``dependency_deadline`` still caps every renewal.
+    nothing; the Controller's ``dependency_deadline`` still caps every renewal. A mark that
+    rises while no wait is shown renews a wait clock already running, so a later wait counts
+    from that movement.
+
+    ``held``: the Controller works this wait's bound receipt. Its time is the Controller's,
+    never the recipe's own silence (``progressed_at``); the held bound reads
+    ``wait_started_at`` alone, which a rising mark renews.
     """
     signature = _comparable(signal.signature) if signal is not None else None
     if signal is not None:
@@ -438,7 +446,7 @@ def progress_verdict(
             mark if value is None else value if mark is None else max(value, mark)
             for value, mark in zip(signal.marks, seen, strict=True)
         ]
-        if rose and signal.wait is not None:
+        if rose and (signal.wait is not None or "wait_started_at" in watch):
             watch["wait_started_at"] = now
             watch.pop("wait_deadline", None)
     if signal is None or signal.wait is not None:
@@ -453,6 +461,11 @@ def progress_verdict(
             # expired window), so it is looked at once per window and pauses no work.
             watch["wait_started_at"] = now
             watch.pop("wait_deadline", None)
+        if held:
+            if "progressed_at" in watch:
+                # A first held wait counts from the work's own last progress, not the lane's start.
+                watch.setdefault("wait_started_at", watch["progressed_at"])
+            watch["progressed_at"] = now
         return bounded_wait(
             wait or SweepWait(reason=SweepWaitReason.OBSERVATION),
             watch,
