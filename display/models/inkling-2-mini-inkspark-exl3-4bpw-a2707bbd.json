@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ajensenwaud's InkSpark EXL3 quantization of thinkingmachines/Inkling-2-Mini (26.4B total, 3.4B active looped mixture of experts): experts 4 bpw, attention 6 bpw, head 8 bpw; router, norms, convolutions, the loop's gates and messages and the embedding stay bf16 as released, and the vision tower is bf16 as released. 15.6 GB, made for two DGX Sparks with tensor parallelism. Requires InkSpark's TensorFold patches (the inkling2 family): stock TensorFold and exllamav3 cannot load it.",
+  "family_title": "Inkling",
+  "identity": {
+    "publisher": "ajensenwaud",
+    "slug": "inkling-2-mini-inkspark-exl3-4bpw-a2707bbd"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ajensenwaud",
+      "Thinking Machines Lab"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ajensenwaud/inkspark-mini-2dgx/blob/a2707bbdbfae47a66154dbd89603c546bf1fe634/README.md"
+  },
+  "lineage": {
+    "base_model": "thinkingmachines/Inkling-2-Mini",
+    "family": "inkling",
+    "generation": "Inkling 2",
+    "line": "inkling-2-mini",
+    "model": "inkling-2-mini",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Inkling 2 Mini",
+  "tags": [
+    "thinkingmachines",
+    "inkling-2-mini-inkspark-exl3-4bpw"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "repo": "incoai/Inkling-2-Mini-DFlash2",
+      "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2"
+    },
+    "engine": {
+      "commit": "2071d0a219eda1df1e75874193444060ad5b8e70",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "2071d0a219eda1df1e75874193444060ad5b8e70",
+      "repo": "ashhart/TensorFold"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+      "kind": "digest",
+      "ref": "sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+      "repo": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "a2707bbdbfae47a66154dbd89603c546bf1fe634",
+      "repo": "ajensenwaud/inkspark-mini-2dgx",
+      "revision": "a2707bbdbfae47a66154dbd89603c546bf1fe634"
+    }
+  },
+  "kit": {
+    "commit": "67f899fe2ffa01280e0551a3db22b63cca5aebcb",
+    "repo": "ajensenwaud/inkspark-mini-2dgx"
+  }
+}

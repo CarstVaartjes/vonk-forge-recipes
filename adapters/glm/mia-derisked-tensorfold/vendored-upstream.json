@@ -1,0 +1,32 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^DFLASH2_REVISION=\"\\$\\{DFLASH2_REVISION:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^DFLASH2_ID=\"\\$\\{DFLASH2_ID:-(?P<repo>[^}\"\\s]+)\\}\""
+      },
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo": "ashhart/TensorFold"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "licenses/CREDITS.md": "CREDITS.md",
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE.md": "NOTICE.md",
+    "patches/engine/0122-0300-glm_moe_dsa's-shape-(config)-+-CUDA-dispatch-for.patch": "patches/engine/0122-0300:-glm_moe_dsa's-shape-(config)-+-CUDA-dispatch-for.patch",
+    "patches/engine/0123-0301-the-glm_moe_dsa-loader-skips-what-its-checkpoints.patch": "patches/engine/0123-0301:-the-glm_moe_dsa-loader-skips-what-its-checkpoints.patch",
+    "patches/engine/0124-0303-glm_moe_dsa's-backbone-graph,-rope-table-and-NVIDIA.patch": "patches/engine/0124-0303:-glm_moe_dsa's-backbone-graph,-rope-table-and-NVIDIA.patch"
+  }
+}

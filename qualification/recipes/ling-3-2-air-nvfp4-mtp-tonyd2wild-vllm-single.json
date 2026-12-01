@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/ling-3-2-air-nvfp4-mtp-tonyd2wild-vllm-single",
+  "service_recipes": {
+    "alias": "ling-3.2-air",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT",
+      "V_RED"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}

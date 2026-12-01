@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Full GLM 5.3 on four DGX Sparks with TensorFold's native Zig/CUDA server, one rank per Spark in tensor parallel over a switched RoCE fabric, following MiaAI-Lab's DERISKED-Cyber kit at 93bade75 (upstream TensorFold f350cd3e plus the kit's 240 engine patches, built from the kit's Dockerfile for sm_121; the creator publishes no image). Serves wrldsuksgo2mars's GLM-5.3-EXL3-K4-MC at e28931c9, its original view (EXL3 4-bit routed experts, BF16 dense core packed to 8 bits at load, about 418 GB), with the kit's served settings: a 262,144-token window and one stream, 8-bit KV (int8 codes), 8-bit dense and head weights, Inco AI's DFlash2 drafter at 4 bits (revision 8f02251d), the unified and neon decode optimisations, no vision tower, tool calling and structured outputs, thinking off by default with reasoning effort Max when a request turns it on. The kit shares the checkpoint from one Spark over NFS; this recipe uses the platform's local per-node model copy instead, about 420 GB of disk on every node. Memory is about 112 GiB a rank with a 4 GiB reserve: an estimate from the kit's README figures, not measured here. Prefill and decode rates are the creator's claims. The weights carry the GLM-5.3 licence, shown for information.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-exl3-k4-mia-tensorfold-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "exl3",
+    "glm",
+    "glm-5.3",
+    "reasoning",
+    "roce",
+    "spark",
+    "structured-outputs",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "GLM 5.3 K4 EXL3 TensorFold four Sparks (Mia)"
+}

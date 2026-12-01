@@ -40,6 +40,12 @@
         "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "ajensenwaud/inkspark-mini-2dgx": {
+      "license": "BSD-3-Clause",
+      "texts": [
+        "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE"
+      ]
+    },
     "amarjeet/dgx-spark-recipes": {
       "license": "MIT",
       "texts": [
@@ -193,6 +199,14 @@
         "adapters/inkling/knapcio-single/overlay/inkling_pico12/third_party/pico/LICENSE"
       ]
     },
+    "knapcio/Inkling-2-Mini-4x-DGX-Spark-TP4": {
+      "license": "MIT",
+      "texts": [
+        "adapters/inkling/knapcio-tp4/LICENSE.upstream",
+        "adapters/inkling/knapcio-tp4/NOTICE.upstream",
+        "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/third_party/pico/LICENSE"
+      ]
+    },
     "knapcio/MiniMax-H3-2x-DGX-Spark-TP2": {
       "license": "MIT",
       "texts": [
@@ -256,6 +270,13 @@
     "MiaAI-Lab/Gemma-4-31B-IT-NVFP4-Recipe": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/MiaAI-Lab/Qwen3.6-35B-A3B-NVFP4-vLLM/issues/2"
+    },
+    "MiaAI-Lab/GLM-5.3-DERISKED-Cyber-DGX-Sparks-TensorFold": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/mia-derisked-tensorfold/licenses/LICENSE",
+        "adapters/glm/mia-derisked-tensorfold/licenses/NOTICE.md"
+      ]
     },
     "MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104": {
       "license": "Apache-2.0",
@@ -625,6 +646,13 @@
         "adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/LICENSE"
       ]
     },
+    "sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/inkling/sfxnz-tensorfold-single/licenses/LICENSE",
+        "adapters/inkling/sfxnz-tensorfold-single/licenses/NOTICE"
+      ]
+    },
     "sfxnz/Qwen3.8-Flash-Next-NVFP4-vLLM-2x-DGX-Spark": {
       "license": "MIT",
       "texts": [
@@ -711,6 +739,12 @@
     "tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
+    },
+    "tonyd2wild/Ling-3.2-air-NVFP4-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "licenses/tonyd2wild/Ling-3.2-air-NVFP4-DGX-Spark/LICENSE"
+      ]
     },
     "tonyd2wild/MiMo-V2.5-TP2-1M-NVFP4-KV-2xDGX-Spark": {
       "license": "NOASSERTION",

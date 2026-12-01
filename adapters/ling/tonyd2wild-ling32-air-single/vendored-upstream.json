@@ -1,0 +1,23 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "launch_fp8.sh",
+        "pattern": "^IMAGE=\"\\$\\{IMAGE:\\-(?P<repo>vllm/vllm\\-openai):(?P<version>[A-Za-z0-9_][\\w.-]*)\\}\"\\s*$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "README.md",
+        "pattern": "^\\| Weights \\| `primitive-ai/Ling\\-3\\.2\\-air\\-NVFP4` revision `(?P<version>[0-9a-f]{40})`",
+        "repo": "primitive-ai/Ling-3.2-air-NVFP4"
+      }
+    }
+  },
+  "ours": [
+    "apply-patches.py",
+    "verify-runtime.py",
+    "vllm"
+  ]
+}

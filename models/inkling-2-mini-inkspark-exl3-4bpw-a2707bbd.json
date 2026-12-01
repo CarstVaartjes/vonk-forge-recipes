@@ -1,0 +1,177 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-868d1321eebe-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "868d1321eebe9099a45e85da2ac54d087d9633217d5371776587691c783d3d04",
+      "size_bytes": 1631
+    },
+    {
+      "id": "readme-af1de636a6f6-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "af1de636a6f679d05aa0fbe106e016ba00938fe4b4751fe287906a3d90246d69",
+      "size_bytes": 3551
+    },
+    {
+      "id": "chat-template-53a9035f3255-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+      "size_bytes": 6868
+    },
+    {
+      "id": "config-8bc6cec59d68-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8bc6cec59d68e990c795e72eacd4369c0344bddccaf9fe1f729b281411890a30",
+      "size_bytes": 3547
+    },
+    {
+      "id": "generation-config-a08737c07a65-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a08737c07a65a8fdf69f7cf086576210e5aad4b241437090b26d7b0c4f7905f7",
+      "size_bytes": 98
+    },
+    {
+      "id": "model-00001-of-00003-74c3cc1bbc79-5ad6951325",
+      "path": "model-00001-of-00003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "74c3cc1bbc790a0a15314f3051cc5c86e31573b141cbf023963e56a6d90c847b",
+      "size_bytes": 4127359983
+    },
+    {
+      "id": "model-00002-of-00003-dc655c6afe82-b421ec05d0",
+      "path": "model-00002-of-00003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "dc655c6afe822c92ac6913548dfc5acb9ece1ffab8be5567e1b8a78214cb53f1",
+      "size_bytes": 8593004028
+    },
+    {
+      "id": "model-00003-of-00003-bc05d02f7492-c5bdb3d6ec",
+      "path": "model-00003-of-00003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "bc05d02f74928c603d3252a54868ee9c1058cb1f46b0cebbc3e5cf10b91b62ab",
+      "size_bytes": 1530955282
+    },
+    {
+      "id": "model-safetensors-index-4e216154fa62-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "4e216154fa6266d6570987d40872ca2e3174a7e1d28bd28dd070f0428f62c968",
+      "size_bytes": 3642912
+    },
+    {
+      "id": "mtp-7c3b651317f0-265929bffe",
+      "path": "mtp.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7c3b651317f01f73bcf4e1dceba66ef8b7e1a1eac6bc171e882e690a4b10a1d2",
+      "size_bytes": 635801416
+    },
+    {
+      "id": "processor-config-d7350adce18c-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d7350adce18c8be4b607f261c8f0f7eabbf720bb7aaf648a43d4f8372bbacc2d",
+      "size_bytes": 461
+    },
+    {
+      "id": "quantization-config-982897585005-6f24389fb3",
+      "path": "quantization_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "982897585005bb3d4082a85b93a8adb06c7a448e00fe1824549e5d234238e67e",
+      "size_bytes": 11639201
+    },
+    {
+      "id": "special-tokens-map-c16f44b35945-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c16f44b3594563d82743ddb0417a2be1bfe3e2000dfad2da4b8f32554593e1a0",
+      "size_bytes": 529
+    },
+    {
+      "id": "tokenizer-f170372dd655-86f223d688",
+      "path": "tiktoken/tokenizer.model",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "f170372dd655728909228220d77cf6b8104a59f38a91262a7d2c4027906ec0d8",
+      "size_bytes": 3386494
+    },
+    {
+      "id": "tokenizer-7f332727f9a3-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+      "size_bytes": 26178678
+    },
+    {
+      "id": "tokenizer-config-bf09342d2851-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "bf09342d285139fd37ce10c70878af1d52cb390e9901e10248654293a80ee636",
+      "size_bytes": 13235
+    },
+    {
+      "id": "vision-2c5057a7483b-5f125caa20",
+      "path": "vision.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2c5057a7483ba247afbb3cdb2eb3a504cb4b549e7cc0ddbf6b7154e974f41890",
+      "size_bytes": 636563576
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "inkspark-exl3-4bpw"
+  },
+  "identity": {
+    "model": {
+      "publisher": "thinkingmachines",
+      "slug": "inkling-2-mini"
+    },
+    "publisher": "ajensenwaud",
+    "slug": "inkling-2-mini-inkspark-exl3-4bpw-a2707bbd",
+    "variant": "Inkling 2 Mini InkSpark EXL3 4bpw a2707bbd",
+    "version": "Inkling 2 Mini InkSpark EXL3 4bpw a2707bbd"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ajensenwaud/inkspark-mini-2dgx",
+    "revision": "a2707bbdbfae47a66154dbd89603c546bf1fe634"
+  }
+}

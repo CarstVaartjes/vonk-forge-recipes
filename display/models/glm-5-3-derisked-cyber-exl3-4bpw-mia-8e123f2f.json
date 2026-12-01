@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "GLM 5.3 DERISKED Cyber (Blackfrost-Research tune) with EXL3 4bpw experts, quantised by Mia's AI Lab for TensorFold.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "mia-ailab",
+    "slug": "glm-5-3-derisked-cyber-exl3-4bpw-mia-8e123f2f"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Z.ai",
+      "Blackfrost-Research",
+      "MiaAI-Lab"
+    ],
+    "spdx": "LicenseRef-GLM-5.3",
+    "url": "https://huggingface.co/Mia-AiLab/GLM-5.3-DERISKED-Cyber-EXL3-4bpw/blob/8e123f2f3a0cf6c809ee082e7f69150794b20a68/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Blackfrost-Research/GLM-5.3-DERISKED-BF16",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm",
+    "model": "glm-5-3",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.3",
+  "tags": [
+    "mia-ailab",
+    "glm"
+  ]
+}
