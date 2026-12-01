@@ -552,27 +552,19 @@ def curate(
     """The new snapshot's files the Model document is about (see ``Assessor._curated``).
 
     A file the document left out that the catalogued revision already had is not part
-    of it; a file the repository added since is. One exception: a document that
-    catalogues only part of its repository (the old revision had a payload file it left
-    out), whose catalogued payload is all still present, is one checkpoint among
-    several, so an added weights file is a sibling checkpoint, not part of the Model.
-    A re-shard or rename of the catalogued checkpoint removes a catalogued payload path
-    and takes the added files; a kit-declared Model takes them too (the kit names the
-    payload, and ``model_problems`` judges it).
+    of it; a file the repository added since is, with one exception: while every
+    catalogued payload file is still present, an added weights file is a sibling
+    checkpoint (another quant or encoder), not part of the Model. A re-shard or rename
+    of the catalogued checkpoint removes a catalogued payload path and takes the added
+    files; a kit-declared Model takes them too (the kit names the payload, and
+    ``model_problems`` judges it).
     """
     known = {entry["path"] for entry in old["files"]}
     present = {f["path"] for f in new_files}
-    partial = any(
-        path not in known and not is_metadata(path, roles_for(path)) for path in before
-    )
-    siblings_left_out = (
-        not declared
-        and partial
-        and all(
-            entry["path"] in present
-            for entry in old["files"]
-            if not is_metadata(entry["path"], entry["roles"])
-        )
+    siblings_left_out = not declared and all(
+        entry["path"] in present
+        for entry in old["files"]
+        if not is_metadata(entry["path"], entry["roles"])
     )
     return [
         f

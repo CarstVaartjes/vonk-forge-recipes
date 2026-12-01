@@ -137,21 +137,6 @@ class ModelTests(unittest.TestCase):
             "new configuration file: `d.json`"
         ]
 
-    def test_a_whole_repository_document_takes_an_added_file(self) -> None:
-        old, kept = self.curated(
-            ("a.safetensors", "b.safetensors"),
-            ("a.safetensors", "b.safetensors"),
-            ("a.safetensors", "b.safetensors", "c.safetensors"),
-        )
-        assert [f["path"] for f in kept] == [
-            "a.safetensors",
-            "b.safetensors",
-            "c.safetensors",
-        ]
-        assert "new weights file" in " ".join(
-            refresh_classification.model_shape_problems(old, kept)
-        )
-
     def test_a_recipe_is_moved_only_by_files_it_mounts(self) -> None:
         # #530: the EXL3 recipe mounts config and two shards of the official
         # checkpoint; a new chat template and reference code concern other recipes.
@@ -651,6 +636,17 @@ class ModelReExportTests(unittest.TestCase):
         assert mounted == {f["id"] for f in moved["files"]}
         disk = new_recipe["topology"]["roles"][0]["resources"]["disk"]
         assert disk["artifact_bytes"] == 1_000_000 - 3
+
+    def test_a_single_checkpoint_repository_does_not_take_a_second_quant(
+        self,
+    ) -> None:
+        # The Model catalogues the whole repository, one quant; upstream adds another.
+        old_paths = ("Qwen-Q4_K_M.gguf",)
+        new = files(*old_paths, sha="c" * 64) + files("Qwen-NVFP4.gguf")
+        result, _, edits = self.move(None, old_paths=old_paths, new_inventory=new)
+        assert result.reasons == []
+        assert result.items[0].noop
+        assert not edits
 
     def test_a_re_shard_of_a_partial_models_checkpoint_still_moves(self) -> None:
         # The Model leaves out original/consolidated.pth; its 36 shards became 41.
