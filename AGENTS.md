@@ -532,7 +532,7 @@ forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s, the C
 lane ends through `_expire_wait` (deferral `sweep.wait_budget_exhausted`), the status alerts name the lineage,
 and a `ControllerWaitHold` keyed on (execution identity, Controller release) keeps the recipe out until one
 changes or the wait resumes. The bound reads the wait clock (`wait_started_at`) alone: only a rising forward mark
-renews it (also between waits), so a wait-free poll or a flapping phase never restarts it. An engine start (child
+renews it (also between waits; a lane's first held wait starts it at the work's own last progress), so a wait-free poll or a flapping phase never restarts it. An engine start (child
 phase start/final-verify) raises no mark and stays under the Controller's own stall alarm. Held time is the
 Controller's, never the recipe's own silence: `verdict.progress_verdict(held=True)` keeps `progressed_at` current.
 Only `verdict.py` (and `adopt_in_flight`'s clock-gap shift in `sweep_platform.py`) writes
