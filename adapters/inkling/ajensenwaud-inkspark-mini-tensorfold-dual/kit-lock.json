@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "repo": "incoai/Inkling-2-Mini-DFlash2",
+      "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2"
+    },
     "engine": {
       "commit": "2071d0a219eda1df1e75874193444060ad5b8e70",
       "datasource": "git-ref",

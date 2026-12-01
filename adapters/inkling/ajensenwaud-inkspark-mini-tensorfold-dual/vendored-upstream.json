@@ -1,6 +1,13 @@
 {
   "kit": {
     "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^DFLASH2_REV=\"(?P<version>[0-9a-f]{40})\"",
+        "repo_pattern": "^DFLASH2_REPO=\"(?P<repo>[^\"]+)\""
+      },
       "engine": {
         "datasource": "git-ref",
         "file": "scripts/config.sh",
