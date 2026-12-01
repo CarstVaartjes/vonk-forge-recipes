@@ -133,7 +133,9 @@ class ModelTests(unittest.TestCase):
             ("a.safetensors", "b.safetensors", "c.safetensors", "d.json"),
         )
         assert [f["path"] for f in kept] == ["a.safetensors", "d.json"]
-        assert refresh_classification.model_shape_problems(old, kept) != []
+        assert refresh_classification.model_shape_problems(old, kept) == [
+            "new configuration file: `d.json`"
+        ]
 
     def test_a_whole_repository_document_takes_an_added_file(self) -> None:
         old, kept = self.curated(
@@ -479,6 +481,8 @@ class ModelReExportTests(unittest.TestCase):
         old_paths: tuple[str, ...] | None = None,
         new_inventory: list[dict[str, Any]] | None = None,
         kit_pin: bool = False,
+        left_out: tuple[str, ...] = (),
+        catalogued: dict[str, Any] | None = None,
     ):
         old = model_with(
             old_paths or ("config.json", "tokenizer.json", *self.shards(36))
@@ -539,7 +543,10 @@ class ModelReExportTests(unittest.TestCase):
         catalog = refresh_catalog_view.Catalog(
             root,
             recipes={"recipe": recipe},
-            models={old["identity"]["slug"]: old},
+            models={
+                old["identity"]["slug"]: old,
+                **({catalogued["identity"]["slug"]: catalogued} if catalogued else {}),
+            },
         )
         assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
         item = refresh_model.Item(
@@ -555,7 +562,7 @@ class ModelReExportTests(unittest.TestCase):
         if kit_pin:
             item.kit_pin = object()
         inventories = {
-            OLD: files(*(f["path"] for f in old["files"])),
+            OLD: files(*(f["path"] for f in old["files"]), *left_out),
             NEW: new,
         }
         result = refresh_model.Assessment("recipe", items=[item])
@@ -584,27 +591,104 @@ class ModelReExportTests(unittest.TestCase):
         assert mounted == {f["id"] for f in moved["files"]}
 
     def test_a_sibling_checkpoint_beside_identical_files_is_not_a_move(self) -> None:
-        # #2749: the repository gained another text encoder; every catalogued file
-        # is the same bytes.
+        # #2749: Comfy-Org/Wan_2.2_ComfyUI_Repackaged; the Model catalogues the fp8
+        # text encoder and leaves out the fp16 one the repository already had. The
+        # repository gained another text encoder; every catalogued file is the same
+        # bytes.
         old_paths = (
             "split_files/diffusion_models/a.safetensors",
             "split_files/text_encoders/te_fp8.safetensors",
             "split_files/vae/v.safetensors",
         )
+        left_out = ("split_files/text_encoders/umt5_xxl_fp16.safetensors",)
         new = files(*old_paths, sha="c" * 64)
-        new += files("split_files/text_encoders/te_int8.safetensors", sha="d" * 64)
+        new += files(*left_out, "split_files/text_encoders/te_int8.safetensors")
         new += files("README_strata.md", sha="e" * 64)
-        result, _, edits = self.move(None, old_paths=old_paths, new_inventory=new)
+        result, _, edits = self.move(
+            None, old_paths=old_paths, new_inventory=new, left_out=left_out
+        )
         assert result.reasons == []
         assert result.items[0].noop
         assert not edits
 
         # A kit-declared revision keeps the kit's strict shape rule: a review.
         result, _, edits = self.move(
-            None, old_paths=old_paths, new_inventory=new, kit_pin=True
+            None,
+            old_paths=old_paths,
+            new_inventory=new,
+            kit_pin=True,
+            left_out=left_out,
         )
-        assert result.reasons
+        assert "new weights file" in " ".join(result.reasons)
         assert not result.items[0].noop
+        assert not edits
+
+    def test_a_partial_model_moves_its_changed_file_without_the_sibling(
+        self,
+    ) -> None:
+        # Qwen3.8-27B GGUF (#2454): the Model catalogues the Q4_K_M quant of several;
+        # upstream regenerated it and added an NVFP4 sibling. The move follows the
+        # changed file only: same mounts, the envelope shifts by its size change.
+        old_paths = ("Qwen-Q4_K_M.gguf", "mmproj-Qwen-Q8_0.gguf")
+        left_out = ("Qwen-Q8_0.gguf",)
+        changed = files("Qwen-Q4_K_M.gguf", sha="d" * 64)
+        changed[0]["installed_bytes"] = 7
+        new = [
+            *changed,
+            *files("mmproj-Qwen-Q8_0.gguf", sha="c" * 64),
+            *files(*left_out, "Qwen-NVFP4.gguf", sha="e" * 64),
+        ]
+        result, new_recipe, edits = self.move(
+            None, old_paths=old_paths, new_inventory=new, left_out=left_out
+        )
+        assert result.reasons == []
+        assert not result.items[0].noop
+        written = edits[f"models/demo-{NEW[:8]}.json"]
+        assert written is not None
+        moved = json_document(written)
+        assert [f["path"] for f in moved["files"]] == sorted(old_paths)
+        mounted = {s["file_id"] for s in new_recipe["models"][0]["files"]}
+        assert mounted == {f["id"] for f in moved["files"]}
+        disk = new_recipe["topology"]["roles"][0]["resources"]["disk"]
+        assert disk["artifact_bytes"] == 1_000_000 - 3
+
+    def test_a_re_shard_of_a_partial_models_checkpoint_still_moves(self) -> None:
+        # The Model leaves out original/consolidated.pth; its 36 shards became 41.
+        # A catalogued shard is gone, so the added shards are the checkpoint itself.
+        result, new_recipe, edits = self.move(
+            None, left_out=("original/consolidated.pth",)
+        )
+        assert result.reasons == []
+        assert not result.items[0].noop
+        written = edits[f"models/demo-{NEW[:8]}.json"]
+        assert written is not None
+        moved = json_document(written)
+        paths = {f["path"] for f in moved["files"]}
+        assert "model-00041-of-00041.safetensors" in paths
+        assert "original/consolidated.pth" not in paths
+        assert len(new_recipe["models"][0]["files"]) == len(moved["files"]) == 44
+
+    def test_a_catalogued_target_with_a_sibling_is_not_a_move(self) -> None:
+        # The newest revision is already catalogued by a document that holds the
+        # sibling too: the same curation leaves it out, so nothing moves.
+        old_paths = ("a.safetensors",)
+        left_out = ("b.safetensors",)
+        new = files(*left_out, "c.safetensors", sha="e" * 64)
+        new += files(*old_paths, sha="c" * 64)
+        fresh = model_with(("a.safetensors", "c.safetensors"))
+        fresh["identity"]["slug"] = "other-" + NEW[:8]
+        fresh["source"] = {"repository": "https://huggingface.co/o/r", "revision": NEW}
+        for entry in fresh["files"]:
+            entry["sha256"] = "c" * 64 if entry["path"] == "a.safetensors" else "e" * 64
+        result, _, edits = self.move(
+            None,
+            old_paths=old_paths,
+            new_inventory=new,
+            left_out=left_out,
+            catalogued=fresh,
+        )
+        assert result.reasons == []
+        assert result.items[0].noop
         assert not edits
 
     def test_an_added_chat_template_still_moves_a_recipe_mounting_everything(
