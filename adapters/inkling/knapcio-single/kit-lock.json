@@ -24,7 +24,7 @@
     }
   },
   "kit": {
-    "commit": "f74d6d8378c3e32b04d0d6ee3c2dc04ad7a6c010",
+    "commit": "fecdf82be468b331d82d4e6b601ce1d7379d6fe7",
     "repo": "knapcio/Inkling-2-Mini-1x-DGX-Spark"
   }
 }
