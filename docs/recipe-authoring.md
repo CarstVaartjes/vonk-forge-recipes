@@ -1745,7 +1745,8 @@ For every image whose Models select Python modules, it calls Transformers
 installed environment on modules named by `auto_map` in the selected `config.json`,
 `tokenizer_config.json`, `processor_config.json`, `preprocessor_config.json` and
 `video_preprocessor_config.json`,
-plus their relative imports (including processor dependencies), before
+and fetches their relative imports (including processor dependencies) without
+checking them, as Transformers does for a local model directory, before
 pushing. vLLM and SGLang build registered architectures
 natively, so their `AutoModel*` entries are checked only when a base or option
 argument selects `model-impl` `transformers` or SGLang's ModelOpt quantization
