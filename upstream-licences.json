@@ -726,6 +726,12 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
     },
+    "tonyd2wild/Ling-3.2-air-NVFP4-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "licenses/tonyd2wild/Ling-3.2-air-NVFP4-DGX-Spark/LICENSE"
+      ]
+    },
     "tonyd2wild/MiMo-V2.5-TP2-1M-NVFP4-KV-2xDGX-Spark": {
       "license": "NOASSERTION",
       "texts": [
