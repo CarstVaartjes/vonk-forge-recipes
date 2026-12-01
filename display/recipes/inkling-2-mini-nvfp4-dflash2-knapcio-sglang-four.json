@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "knapcio's Inkling-2-Mini-4x-DGX-Spark-TP4 kit (v0.3, commit c0f5f1cd) on four Sparks: thinkingmachines/Inkling-2-Mini (26.4B total, 3.4B active looped MoE; NVFP4 experts in layers 0-19, MXFP8 in 20-23, BF16 attention) on SGLang's published lmsysorg/sglang inkling-2-mini image (arm64 digest-pinned), tensor parallel 4 with expert parallel 4 (set by the image; the routed experts run on Marlin), DFlash2 speculative decoding with IncoAI's drafter (incoai/Inkling-2-Mini-DFlash2, Apache-2.0, mounted at /models/draft; eight draft tokens, block verification, the kit's TP pre-patch of the drafter's SGLang support file applied at build time), the kit's TP-safe speed overlays (exact sampled verification, pico12 coded GEMV, split-KV verify attention, hot-vocabulary draft plane, prefill glue fusion, the verify-width cap and the sharded certified head, loop-bank hoist and prompt-end cache touch), RoCEnante one-shot RDMA all-reduce and all-gather on the TP group over the ConnectX-7 fabric (Local Inference Lab's b12x.comm.roce from the image; its proxy is built into our image) and NCCL 2.30.7, baked into the image where the kit preloads it from a host directory. The inkling reasoning and inkling2 tool-call parsers, xgrammar structured output and text input. The kit's defaults are mirrored: 262,144-token context, mem-fraction-static 0.80, swa-full-tokens-ratio 0.05, max-mamba-cache-size 512, max-prefill-tokens 8192, 48 running requests, BF16 KV (the creator measured a pool of 8,377,216 global-layer tokens). The collective transport is an option: RoCEnante (default, as the creator) or NCCL only, the creator's INKLING_TP4_ROCE=0 fallback for hosts where RDMA memory registration fails (the creator runs kernel 6.17 and reports kernel 7.0.0-1019 breaks it on GB10). Memory: the declared peaks follow the creator's formula at its worst case (thinking c24 alongside a cold 240K-token prefill), the lowest MemAvailable per rank 12.7 GiB on the head and 13.5 GiB on the lowest worker, so 130,593,832,960 bytes of MemTotal less that less the 2 GiB OS allowance; an estimate until tried here. The creator measured on one four-Spark fleet on one day; this recipe has not run on hardware here yet, and the creator's launcher-side supervision (launch-tp4.sh watch) is the platform's multi-node role supervision. Interface adaptations: the checkpoint is mounted at /models, placement comes from the Controller, and the shared Inkling forced tool-call build patch is applied as for every Inkling SGLang recipe. Licences (information only): model Apache-2.0; SGLang Apache-2.0; RoCEnante Apache-2.0; knapcio's kit MIT with third-party notices in NOTICE.upstream.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dflash2-knapcio-sglang-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "four",
+    "inkling",
+    "nvfp4",
+    "reasoning",
+    "rocenante",
+    "sglang",
+    "spark",
+    "speculative-decoding",
+    "text",
+    "tool-use"
+  ],
+  "title": "Inkling 2 Mini NVFP4 DFlash2 SGLang 4 Sparks TP4 (knapcio)"
+}
