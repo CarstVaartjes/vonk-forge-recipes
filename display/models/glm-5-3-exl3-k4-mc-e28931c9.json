@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Full GLM 5.3 with the K4-MC EXL3 4-bit routed experts (the original view) for TensorFold.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "wrldsuksgo2mars",
+    "slug": "glm-5-3-exl3-k4-mc-e28931c9"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Z.ai",
+      "wrldsuksgo2mars"
+    ],
+    "spdx": "LicenseRef-GLM-5.3",
+    "url": "https://huggingface.co/wrldsuksgo2mars/GLM-5.3-EXL3-K4-MC/blob/e28931c918fa89403b1cd247f89c7dc25eeb67ac/LICENSE"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.3",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm",
+    "model": "glm-5-3",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.3",
+  "tags": [
+    "wrldsuksgo2mars",
+    "glm"
+  ]
+}
