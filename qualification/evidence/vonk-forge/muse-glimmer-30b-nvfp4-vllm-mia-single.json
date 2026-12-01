@@ -35,15 +35,15 @@
     },
     {
       "identity": {
-        "content_sha256": "e9ce89c2f160bafc27bd3a77d0581d8e52ba5b472be65a8bc22cdfeeacab432e",
+        "content_sha256": "d670b5db6cc582447aee261cdd88501bda1887348c8a94112691a95beea41f45",
         "source_bundle_sha256": "ede551bdf28ccfd3da7019c5b9b58108f8f61b38f26c48372883680d36264576",
         "runtime_image": {
-          "build_key": "c10f5ecdbe7dd0062fd26cdf50de8051729521f965162652854b249aec18f817",
+          "build_key": "2dd27834c747c2031933b3ecd9680b5a82bd7d1b8aeed528ced87f0298864423",
           "image_digest": "sha256:085e6f6e52cbb9230590d5af5e20b56dbff8f307708fcf407b7fb16faeea1000"
         },
         "model_digests": [
-          "e287066a7bb3d0af8b9c495c6a75b13304db5f2c72542fabd86117716aaafaf6",
-          "eb1e4a913292219f2535fb264a839b71903e423c324009b8c663f2278ed91d6f"
+          "83e03dd88e62599b34ee950f43cf2b875cff817638c329005926b4df5aeed639",
+          "e5251745be23475c38e907840456ef7eafafaee021701d0d178b5ff2133e6f4d"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -52,16 +52,24 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "3a4383958de44200e4e8b525d8ae2b2022b2a41e16db4db452a294214372d894"
+        "c36d650c0cfb4d47eef47beaaa6d78f2406ab4a2946bb048a5c05a16e98ca0a6"
       ],
-      "tested_at": "2026-10-30T14:05:02.444380Z",
+      "tested_at": "2026-12-01T02:58:06.719360Z",
       "platform": {
-        "controller_source_sha": "5f0452a9cf6c7449b1c566e7fba0d1a238d0ea92",
+        "controller_source_sha": "729d3459301cfedd3929caa84396a85c3d025a85",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
       },
       "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "d670b5db6cc582447aee261cdd88501bda1887348c8a94112691a95beea41f45",
+      "role": "entrypoint",
+      "steady_bytes": 60109692928,
+      "budget_bytes": 54878557225
     }
   ]
 }
