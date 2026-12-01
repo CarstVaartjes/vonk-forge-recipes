@@ -34,11 +34,12 @@ RUN curl -fsSL --retry 3 -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.0/
  && echo "9e8d11661d4ae3bd57702a3832781e23ad151dde5798e16a5ccd503f65234ff8  /tmp/zig.tar.xz" | sha256sum -c - \
  && mkdir -p /opt/zig && tar -xJf /tmp/zig.tar.xz -C /opt/zig --strip-components=1 && rm /tmp/zig.tar.xz \
  && test "$(/opt/zig/zig version)" = 0.17.0
-# The kit and TensorFold commits come from kit-lock.json, each checked by commit after the fetch.
+# The kit and TensorFold commits come from kit-lock.json, each checked by commit after the fetch
+# (the engine's value is the tag object of v1.3.3, so HEAD is compared with the commit it peels to).
 COPY kit-lock.json /opt/vonk-build/kit-lock.json
 RUN set -- $(python3 -c 'import json; d = json.load(open("/opt/vonk-build/kit-lock.json")); k, e = d["kit"], d["dependencies"]["engine"]; print(k["repo"], k["commit"], e["repo"], e["commit"])') \
  && fetch() { git init -q "$1" && git -C "$1" fetch -q --depth 1 "https://github.com/$2.git" "$3" \
-      && git -C "$1" checkout -q --detach FETCH_HEAD && test "$(git -C "$1" rev-parse HEAD)" = "$3"; } \
+      && git -C "$1" checkout -q --detach FETCH_HEAD && test "$(git -C "$1" rev-parse HEAD)" = "$(git -C "$1" rev-parse "$3^{commit}")"; } \
  && fetch /kit "$1" "$2" && fetch /tensorfold "$3" "$4"
 # scripts/prepare.sh: patches-zig/*.patch in file name order on the pinned release, checked against the kit's patched
 # tree (config.sh ZIG_TREE, read as data), then the server and the family's tools for sm_121 with the image's nvcc, offline.
