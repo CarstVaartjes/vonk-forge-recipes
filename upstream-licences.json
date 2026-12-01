@@ -257,6 +257,13 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/MiaAI-Lab/Qwen3.6-35B-A3B-NVFP4-vLLM/issues/2"
     },
+    "MiaAI-Lab/GLM-5.3-DERISKED-Cyber-DGX-Sparks-TensorFold": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/mia-derisked-tensorfold/licenses/LICENSE",
+        "adapters/glm/mia-derisked-tensorfold/licenses/NOTICE.md"
+      ]
+    },
     "MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104": {
       "license": "Apache-2.0",
       "texts": [

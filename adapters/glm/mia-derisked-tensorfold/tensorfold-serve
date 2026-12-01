@@ -1,0 +1,84 @@
+#!/bin/bash
+# Entrypoint for the four- and six-Spark TensorFold GLM-5.3 recipes (MiaAI-Lab's DERISKED-Cyber DGX Sparks kit, 93bade75).
+#
+# The kit's start-tp6-main.sh gives each rank the same `tensorfold-native serve <checkpoint> ...` arguments and places the rank by
+# environment: TF_GLM_RANK, TF_GLM_WORLD, NCCL_COMM_ID=<rank 0's address>:<port>, and for its RoCE mesh (ROCE_MESH=1 on a switch)
+# TF_TP_MASTER, TF_TP_PORT (the NCCL port + 20) and TF_TP_ROCE_HCA (each RDMA device with its RoCE GID index). The platform
+# appends `--tp N --rank R --master VONK_MASTER_ADDR --master-port VONK_MASTER_PORT` and puts the fabric in NCCL_*; this wrapper
+# turns those into the kit's placement and fails closed when one is missing or malformed. Everything else the kit sets (the
+# serving flags, TF_GLM_* switches, the policy mask per rank count) is in the recipe's arguments and environment. The checkpoint
+# is always mounted at /models/target and the DFlash2 drafter at /models/drafter.
+set -euo pipefail
+
+fail() { echo "tensorfold-serve: $*" >&2; exit 1; }
+
+tp= rank= master= master_port=
+serve=()
+while (($#)); do
+    case "$1" in
+        --tp|--rank|--master|--master-port)
+            (($# >= 2)) || fail "$1 needs a value"
+            case "$1" in
+                --tp) tp=$2 ;;
+                --rank) rank=$2 ;;
+                --master) master=$2 ;;
+                --master-port) master_port=$2 ;;
+            esac
+            shift 2 ;;
+        *) serve+=("$1"); shift ;;
+    esac
+done
+
+# The kit serves four ranks (./start.sh) or six (TP6_RANKS=6 ./start-tp6.sh); the recipe's policy mask is per rank count.
+[[ $tp == 4 || $tp == 6 ]] || fail "this engine runs four or six ranks, not --tp '$tp'"
+[[ $rank =~ ^[0-9]$ ]] && ((rank < tp)) || fail "--rank must be 0..$((tp - 1)), not '$rank'"
+[[ $master == VONK_MASTER_ADDR ]] && master=${VONK_MASTER_ADDR:-}
+[[ $master_port == VONK_MASTER_PORT ]] && master_port=${VONK_MASTER_PORT:-}
+octet='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+[[ $master =~ ^$octet\.$octet\.$octet\.$octet$ ]] || fail "distributed TensorFold needs a valid IPv4 VONK_MASTER_ADDR"
+[[ $master_port =~ ^[0-9]{4,5}$ ]] && ((master_port >= 1024 && master_port + 20 < 65535)) \
+    || fail "distributed TensorFold needs a valid VONK_MASTER_PORT (the ranks also use the next port and the port + 20)"
+
+# The Controller authorises the rails as NCCL_IB_HCA ("=mlx5_0:1,mlx5_1:1"); the engine's RoCE mesh takes each device name with the
+# RoCE GID index (the kit's TF_TP_ROCE_HCA, "<device>:<gid>,..."). The kit uses the one or two RDMA devices of its cabled port.
+rails=${NCCL_IB_HCA:-}
+rails=${rails#=}
+hca=()
+IFS=, read -r -a selectors <<< "$rails"
+for selector in "${selectors[@]}"; do
+    [[ $selector =~ ^([A-Za-z0-9_.-]+)(:1)?$ ]] || fail "NCCL_IB_HCA must name port-1 RDMA devices"
+    for seen in "${hca[@]}"; do [[ $seen != "${BASH_REMATCH[1]}" ]] || fail "NCCL_IB_HCA repeats ${BASH_REMATCH[1]}"; done
+    hca+=("${BASH_REMATCH[1]}")
+done
+((${#hca[@]} >= 1 && ${#hca[@]} <= 2)) || fail "the engine takes one or two RDMA devices, not '$rails'"
+[[ ${NCCL_IB_GID_INDEX:-} =~ ^[0-9]{1,3}$ ]] || fail "the Controller's RoCE GID index is absent or invalid"
+[[ -n ${NCCL_SOCKET_IFNAME:-} ]] || fail "the Controller's fabric netdev (NCCL_SOCKET_IFNAME) is absent"
+mesh=
+for device in "${hca[@]}"; do mesh+="${mesh:+,}$device:$NCCL_IB_GID_INDEX"; done
+
+for name in HOME TMPDIR; do
+    [[ -n ${!name:-} ]] || fail "$name is not set"
+done
+# The platform binds /outputs/cache; the per-file checkpoint digest cache lives under HOME (nothing else is writable).
+mkdir -p "$HOME" "$TMPDIR"
+
+# The kit's CHAT_TEMPLATE=auto with EFFORT_LINE=thinking and VISION=0: the served template is the checkpoint's own with its effort
+# line set from reasoning_effort, which the engine passes with thinking on only (null with thinking off), so a thinking-off prompt
+# does not carry `<|system|>Reasoning Effort: Max`. The copy is written at every start; the base line must be the one the checkpoint
+# ships, else the start stops rather than serve a template it did not understand (the kit's own rule).
+base_template=/models/target/chat_template.jinja
+effort_base="{%- set effective_reasoning_effort = reasoning_effort if reasoning_effort is defined and reasoning_effort in ['low', 'high'] else 'max' -%}"
+effort_line="{%- set effective_reasoning_effort = (reasoning_effort if reasoning_effort in ['low', 'high'] else 'max') if (reasoning_effort is defined and reasoning_effort is not none) else none -%}"
+[[ -f $base_template ]] || fail "chat template not found: $base_template"
+src=$(cat "$base_template"; printf x)
+src=${src%x}
+without=${src//"$effort_base"/}
+(((${#src} - ${#without}) == ${#effort_base})) || fail "$base_template has no effort line this recipe knows (EFFORT_LINE=thinking rewrites it)"
+mkdir -p "$TMPDIR/vonk-template"
+printf '%s' "${src/"$effort_base"/$effort_line}" > "$TMPDIR/vonk-template/chat_template.jinja"
+serve+=(--chat-template "$TMPDIR/vonk-template/chat_template.jinja")
+
+export TF_GLM_RANK=$rank TF_GLM_WORLD=$tp TF_CUDA_DEVICE=0 \
+    NCCL_COMM_ID="$master:$master_port" \
+    TF_TP_MASTER="$master" TF_TP_PORT=$((master_port + 20)) TF_TP_ROCE_HCA="$mesh"
+exec tensorfold-native serve /models/target "${serve[@]}"

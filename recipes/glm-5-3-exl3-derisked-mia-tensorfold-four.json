@@ -1,0 +1,1142 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/glm/mia-derisked-tensorfold"
+      },
+      "dockerfile": "adapters/glm/mia-derisked-tensorfold/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com",
+          "storage.googleapis.com",
+          "ziglang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-exl3-derisked-mia-tensorfold-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "GLM-5.3-Derisked-EXL3-4bpw"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "license-96e1622099fc-c693279643",
+          "id": "primary-license-96e1622099fc-c693279643",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "readme-81e25c6e1772-b335630551",
+          "id": "primary-readme-81e25c6e1772-b335630551",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "chat-template-3740abcea51c-00824420d1",
+          "id": "primary-chat-template-3740abcea51c-00824420d1",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "config-a7b41aeee0ce-587cb980af",
+          "id": "primary-config-a7b41aeee0ce-587cb980af",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "generation-config-ac76b43d8683-97dd3d578b",
+          "id": "primary-generation-config-ac76b43d8683-97dd3d578b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00049-dcd2186ec2c5-f741fadcb4",
+          "id": "primary-model-00001-of-00049-dcd2186ec2c5-f741fadcb4",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00049-43f4fb4fd7c6-3239963428",
+          "id": "primary-model-00002-of-00049-43f4fb4fd7c6-3239963428",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00003-of-00049-5c4741e97dbe-aec4c93e1f",
+          "id": "primary-model-00003-of-00049-5c4741e97dbe-aec4c93e1f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00004-of-00049-d5a5d49b224a-3b0c29c0fa",
+          "id": "primary-model-00004-of-00049-d5a5d49b224a-3b0c29c0fa",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00005-of-00049-0be63d10e225-f888e35574",
+          "id": "primary-model-00005-of-00049-0be63d10e225-f888e35574",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00006-of-00049-65af570dacb3-94d406537f",
+          "id": "primary-model-00006-of-00049-65af570dacb3-94d406537f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00007-of-00049-02e72cfafce9-5f37dd7448",
+          "id": "primary-model-00007-of-00049-02e72cfafce9-5f37dd7448",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00008-of-00049-b7f8b861aef1-7c0c1db393",
+          "id": "primary-model-00008-of-00049-b7f8b861aef1-7c0c1db393",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00009-of-00049-acd71e4794ae-59089c925d",
+          "id": "primary-model-00009-of-00049-acd71e4794ae-59089c925d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00010-of-00049-62244a846a1d-1c49ae094b",
+          "id": "primary-model-00010-of-00049-62244a846a1d-1c49ae094b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00011-of-00049-84a55a043b91-bb1308f2ba",
+          "id": "primary-model-00011-of-00049-84a55a043b91-bb1308f2ba",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00012-of-00049-222fd1b5f520-4653a25bb7",
+          "id": "primary-model-00012-of-00049-222fd1b5f520-4653a25bb7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00013-of-00049-b33cf2daaa12-39b1b26d84",
+          "id": "primary-model-00013-of-00049-b33cf2daaa12-39b1b26d84",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00014-of-00049-6f3c05c47647-17d21a39c5",
+          "id": "primary-model-00014-of-00049-6f3c05c47647-17d21a39c5",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00015-of-00049-6becc11b91f2-04fd448a81",
+          "id": "primary-model-00015-of-00049-6becc11b91f2-04fd448a81",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00016-of-00049-1fd8a411a27d-42484bc670",
+          "id": "primary-model-00016-of-00049-1fd8a411a27d-42484bc670",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00017-of-00049-228acb28a2f9-ec3fa977f7",
+          "id": "primary-model-00017-of-00049-228acb28a2f9-ec3fa977f7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00018-of-00049-567539bded89-5fd2c88b30",
+          "id": "primary-model-00018-of-00049-567539bded89-5fd2c88b30",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00019-of-00049-db25ff29b2d3-654ea0b709",
+          "id": "primary-model-00019-of-00049-db25ff29b2d3-654ea0b709",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00020-of-00049-4518924adfd3-f0b73ab6d4",
+          "id": "primary-model-00020-of-00049-4518924adfd3-f0b73ab6d4",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00021-of-00049-0d215e5b05b7-b156c82d4b",
+          "id": "primary-model-00021-of-00049-0d215e5b05b7-b156c82d4b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00022-of-00049-7efea456540d-f6a207316c",
+          "id": "primary-model-00022-of-00049-7efea456540d-f6a207316c",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00023-of-00049-2c2021435e52-f3c5dc6fbf",
+          "id": "primary-model-00023-of-00049-2c2021435e52-f3c5dc6fbf",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00024-of-00049-8af3c68e5492-589b45b726",
+          "id": "primary-model-00024-of-00049-8af3c68e5492-589b45b726",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00025-of-00049-44f6ace3cf0c-8617e9d9d6",
+          "id": "primary-model-00025-of-00049-44f6ace3cf0c-8617e9d9d6",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00026-of-00049-df1c106306ca-3c9014cfb7",
+          "id": "primary-model-00026-of-00049-df1c106306ca-3c9014cfb7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00027-of-00049-a5923b6c7a10-3e7241f538",
+          "id": "primary-model-00027-of-00049-a5923b6c7a10-3e7241f538",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00028-of-00049-17d97e013c20-c1eebacb30",
+          "id": "primary-model-00028-of-00049-17d97e013c20-c1eebacb30",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00029-of-00049-f1772937650b-e662b98907",
+          "id": "primary-model-00029-of-00049-f1772937650b-e662b98907",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00030-of-00049-655200c4d801-5a4e2e1048",
+          "id": "primary-model-00030-of-00049-655200c4d801-5a4e2e1048",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00031-of-00049-201ab7a0cdd4-36d39dfef7",
+          "id": "primary-model-00031-of-00049-201ab7a0cdd4-36d39dfef7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00032-of-00049-499bc4976d53-b6cb7e624a",
+          "id": "primary-model-00032-of-00049-499bc4976d53-b6cb7e624a",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00033-of-00049-4c82343baa04-f3e6f5d056",
+          "id": "primary-model-00033-of-00049-4c82343baa04-f3e6f5d056",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00034-of-00049-ad2a4661316e-0c56da4068",
+          "id": "primary-model-00034-of-00049-ad2a4661316e-0c56da4068",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00035-of-00049-78c321fbd7ec-49f1c5f7c7",
+          "id": "primary-model-00035-of-00049-78c321fbd7ec-49f1c5f7c7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00036-of-00049-ad0c4732d393-aea8042b5e",
+          "id": "primary-model-00036-of-00049-ad0c4732d393-aea8042b5e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00037-of-00049-e6e4e5e220a7-be637c1749",
+          "id": "primary-model-00037-of-00049-e6e4e5e220a7-be637c1749",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00038-of-00049-97f9c62c2e5b-35f1c385e2",
+          "id": "primary-model-00038-of-00049-97f9c62c2e5b-35f1c385e2",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00039-of-00049-b395ca7697da-ec347fbb51",
+          "id": "primary-model-00039-of-00049-b395ca7697da-ec347fbb51",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00040-of-00049-df7931bd62e5-9a8487f3cf",
+          "id": "primary-model-00040-of-00049-df7931bd62e5-9a8487f3cf",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00041-of-00049-071dbba90afa-f5f335c475",
+          "id": "primary-model-00041-of-00049-071dbba90afa-f5f335c475",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00042-of-00049-a80a2cab9718-90c4bbbc95",
+          "id": "primary-model-00042-of-00049-a80a2cab9718-90c4bbbc95",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00043-of-00049-92f4e7b41fbb-518375d57c",
+          "id": "primary-model-00043-of-00049-92f4e7b41fbb-518375d57c",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00044-of-00049-30eae47f38e2-bb913b2461",
+          "id": "primary-model-00044-of-00049-30eae47f38e2-bb913b2461",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00045-of-00049-2922caca5929-b7938b9713",
+          "id": "primary-model-00045-of-00049-2922caca5929-b7938b9713",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00046-of-00049-240212a8631d-09974e9378",
+          "id": "primary-model-00046-of-00049-240212a8631d-09974e9378",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00047-of-00049-6df5d298417b-777db2c34d",
+          "id": "primary-model-00047-of-00049-6df5d298417b-777db2c34d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00048-of-00049-724416f266eb-bc0f2c4a87",
+          "id": "primary-model-00048-of-00049-724416f266eb-bc0f2c4a87",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00049-of-00049-b8e0006dd47d-5bd3793735",
+          "id": "primary-model-00049-of-00049-b8e0006dd47d-5bd3793735",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-878f3fa473e9-0a05be8238",
+          "id": "primary-model-safetensors-index-878f3fa473e9-0a05be8238",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-19e773648cb4-224931eb13",
+          "id": "primary-tokenizer-19e773648cb4-224931eb13",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-98b1271574f4-94d5c6ba8f",
+          "id": "primary-tokenizer-config-98b1271574f4-94d5c6ba8f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "c68b8fc03b0ae6dc9b77402e7f5b079dad207ce4e77c3ed283be3549510f669e",
+        "kind": "model",
+        "publisher": "mia-ailab",
+        "slug": "glm-5-3-derisked-cyber-exl3-4bpw-mia-8e123f2f"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "metadata-8e63f02a5caa-618cd5b83d",
+          "id": "drafter-metadata-8e63f02a5caa-618cd5b83d",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "readme-9343b777473a-b335630551",
+          "id": "drafter-readme-9343b777473a-b335630551",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "dflash2-figure-6d8dcc9a9472-e520c8f797",
+          "id": "drafter-dflash2-figure-6d8dcc9a9472-e520c8f797",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "config-f59e1da17d41-587cb980af",
+          "id": "drafter-config-f59e1da17d41-587cb980af",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-3105f14043be-9d75c1098f",
+          "id": "drafter-model-3105f14043be-9d75c1098f",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "ad23277562af22e1c623adf6664fe2e76323ca30bf23d50352595eeb0575d19e",
+        "kind": "model",
+        "publisher": "incoai",
+        "slug": "glm-5-3-dflash2-8f02251d"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "MiaAI-Lab",
+      "Ash Hart (TensorFold)",
+      "Z.ai",
+      "incoai",
+      "Blackfrost-Research"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-DERISKED-Cyber-DGX-Sparks-TensorFold/tree/93bade753917196a6fe9c7125f28d4bc60b4e76a"
+  },
+  "release": {
+    "released_at": "2026-12-01",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "name",
+        "value": "GLM-5.3-Derisked-EXL3-4bpw"
+      },
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8888
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "max-tokens",
+        "value": 262144
+      },
+      {
+        "name": "kv-cache",
+        "value": "fp8"
+      },
+      {
+        "name": "no-update-check",
+        "value": true
+      },
+      {
+        "name": "no-thinking",
+        "value": true
+      },
+      {
+        "name": "reasoning-effort",
+        "value": "xhigh"
+      },
+      {
+        "name": "drafter",
+        "value": "/models/drafter"
+      },
+      {
+        "name": "drafter-bits",
+        "value": 4
+      },
+      {
+        "name": "prompt-cache-gib",
+        "value": 0
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_LIVE",
+        "value": "1"
+      },
+      {
+        "name": "CUDA_DEVICE_ORDER",
+        "value": "PCI_BUS_ID"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "4"
+      },
+      {
+        "name": "TF_GLM_DENSE_BITS",
+        "value": "8"
+      },
+      {
+        "name": "TF_GLM_HEAD_BITS",
+        "value": "8"
+      },
+      {
+        "name": "TF_GLM_CLEAR_THINKING",
+        "value": "1"
+      },
+      {
+        "name": "TF_KV_PAGES",
+        "value": "off"
+      },
+      {
+        "name": "TF_GLM_CE_EXCHANGE",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_ABSORB_MMA",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_W8A8",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_PREFILL_REDUCE",
+        "value": "gather"
+      },
+      {
+        "name": "TF_ROCE_MAX_KB",
+        "value": "4096"
+      },
+      {
+        "name": "TENSORFOLD_PREFILL_SHARE",
+        "value": "0.68"
+      },
+      {
+        "name": "TF_GLM_HOST_CACHE_GIB",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_L2PF",
+        "value": "1"
+      },
+      {
+        "name": "TF_EXTRA_EOS",
+        "value": "<|assistant|>"
+      },
+      {
+        "name": "TF_ROCE",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_KV8_INT8",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_ROCE_MESH",
+        "value": "1"
+      },
+      {
+        "name": "TF_TP_KERNEL_IMAGE",
+        "value": "/opt/tensorfold/tp_mailbox.fatbin"
+      },
+      {
+        "name": "TF_TP_MAILBOX_MAX_KB",
+        "value": "512"
+      },
+      {
+        "name": "TF_TP_ROCE_FAST",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_DSA_SPLIT_QKVA",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_DSA_ROPE_HOIST",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_DSA_TOPK_MULTI",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_SLOT_RESUME",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_PF_EXPERTS_ONCE",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_PF_QMMF2",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_PF_DOWN_FUSE",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_X8_PROMPT_Q8",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_SEQ_GROW",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_SEQ_GROW_STREAMS",
+        "value": "4"
+      },
+      {
+        "name": "TF_GLM_SEQ_GROW_FLOOR_MIB",
+        "value": "3072"
+      },
+      {
+        "name": "TF_GLM_DSA_SHARED",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_RUNTIME_CONNECT",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_HOST_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "TF_GLM_POLICY_REQUESTS",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_POLICY_DEFAULT",
+        "value": "0x7feffd1c"
+      },
+      {
+        "name": "TF_GLM_UNI_EY_BF16",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_UNI_KSPLIT_ALL",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_UNI_X3_ONCE",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_NEON_BUFS",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_NEON_DF_DOWN",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_NEON_DF_FC",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_NEON_FOLD",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 425427867463,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 120259084288,
+            "reserve_bytes": 4294967296
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 425427867463,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 120259084288,
+            "reserve_bytes": 4294967296
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "GLM-5.3-Derisked-EXL3-4bpw"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
