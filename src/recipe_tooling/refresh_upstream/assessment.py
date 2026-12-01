@@ -751,12 +751,8 @@ class Assessor:
                     "identical weights; no move is proposed.\n"
                 )
                 return
-            if (
-                mounted is not None
-                and refresh_classification.mounted_unchanged(old, new_files, mounted)
-            ) or (
-                not declared
-                and refresh_classification.only_sibling_weights_added(old, new_files)
+            if mounted is not None and refresh_classification.mounted_unchanged(
+                old, new_files, mounted
             ):
                 self._mounted_noop(item, result)
                 return
@@ -799,9 +795,11 @@ class Assessor:
                     old, fresh["files"], mounted
                 )
             ) or (
+                # The catalogued newest revision may hold a sibling checkpoint this
+                # Model does not take: judge it by the same curation.
                 not declared
-                and refresh_classification.only_sibling_weights_added(
-                    old, fresh["files"]
+                and refresh_classification.payload_identical(
+                    old, self._curated(old, item, fresh["files"])
                 )
             ):
                 self._mounted_noop(item, result)
@@ -846,7 +844,10 @@ class Assessor:
 
         A document may catalogue only some files of its repository (one checkpoint of
         several); a file it left out that the catalogued revision already had is neither
-        new nor part of the move. Files the repository added since are judged as new.
+        new nor part of the move. Files the repository added since are judged as new, except
+        that a non-kit-declared document whose catalogued payload is all still present
+        does not take an added weights file (a sibling checkpoint;
+        ``classification.curate``).
         """
         try:
             before = {f["path"] for f in self._inventory(item.repo, item.current)}
@@ -854,7 +855,9 @@ class Assessor:
             raise  # not read this run: every file would look new
         except (RuntimeError, SystemExit, KeyError, ValueError, OSError):
             return new_files  # unknown history: judge every file
-        return refresh_classification.curate(old, before, new_files)
+        return refresh_classification.curate(
+            old, before, new_files, declared=item.kit_pin is not None
+        )
 
     @staticmethod
     def _mounted_noop(

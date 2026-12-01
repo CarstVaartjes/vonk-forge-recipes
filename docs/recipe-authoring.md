@@ -1272,8 +1272,8 @@ A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only
 changes do not independently justify rebuilding identical content. A file counts as metadata only when both its stored roles and `roles_for` say so
-(`classification.is_metadata`, the one rule for payload comparison and sibling weights). Shared build
-contexts refresh together. Human repairs may intentionally diverge with evidence.
+(`classification.is_metadata`, the one rule for payload comparison and curation). Shared build
+contexts refresh together. While every catalogued non-metadata file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`classification.curate`; an already-catalogued newest revision that differs from the Model only by a sibling is no move either). A re-shard or rename of the catalogued checkpoint removes a catalogued file and takes the added files; a kit-declared Model takes them for review. Human repairs may intentionally diverge with evidence.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.
@@ -1324,9 +1324,9 @@ declines that GitHub repository's newer releases (`tools/check-base-image-holds`
 `policy/model-revision-holds.json` declines one Model
 revision that cannot run on the recipe's Sparks, with its reason; a newer
 upstream revision is assessed again (`tools/check-model-revision-holds`,
-`tests/tools/test_model_revision_holds.py`). A recipe that mounts every file of its Model follows added
-files of the repository, except weights files and metadata added beside byte-identical catalogued files: that is
-another checkpoint and does not move the recipe (#2749). Recipes in `policy/published-images.json` follow the
+`tests/tools/test_model_revision_holds.py`). A recipe that mounts every file of its Model follows the files
+its Model takes (see curation above); a sibling checkpoint added beside the Model's unchanged files does not
+move the recipe (#2749). Recipes in `policy/published-images.json` follow the
 published image digest and its recorded build commit, not unrelated newer Git
 heads. `tools/check-image-provenance --base origin/main` checks changed recipes.
 An unavailable recorded commit needs the explicit unverified provenance mark

@@ -719,13 +719,19 @@ class GatedRepositoryTests(unittest.TestCase):
                 entry["oid"] = "0" * 40
         assert not self.gated(self.old(), after)
 
-    def test_a_new_non_metadata_file_is_a_change(self) -> None:
+    def test_an_added_checkpoint_is_a_sibling_an_added_config_is_a_change(
+        self,
+    ) -> None:
         extra = {
             "type": "file",
             "path": "extra.safetensors",
             "oid": "1" * 40,
             "size": 5,
         }
+        # The document catalogues part of the repository: an added checkpoint is a
+        # sibling, an added configuration file is a change.
+        assert self.gated(self.old(), [*self.trees["after"], extra])
+        extra["path"] = "extra.json"
         assert not self.gated(self.old(), [*self.trees["after"], extra])
 
     def test_roles_decide_exactly_as_without_access(self) -> None:
@@ -753,7 +759,9 @@ class GatedRepositoryTests(unittest.TestCase):
                     )
                 # The real ungated path curates the new snapshot the same way.
                 before = {e["path"] for e in self.trees["before"]}
-                curated = refresh_classification.curate(old, before, ungated)
+                curated = refresh_classification.curate(
+                    old, before, ungated, declared=False
+                )
                 assert self.gated(
                     old, after
                 ) == refresh_classification.payload_identical(old, curated)
