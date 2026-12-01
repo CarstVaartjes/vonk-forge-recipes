@@ -4,13 +4,12 @@
 The checkpoint is mounted read-only at /models and the DFlash2 drafter at /models/draft. The kit's overlays, TP
 helpers and RoCEnante adapter are baked into the image (/opt/inkling-overlay, /opt/inkling-tp4, /opt/inkling-roce) and
 armed by the recipe's environment. This wrapper binds the Controller's placement to SGLang's native flags, preloads
-the pinned NCCL 2.30.7 and, with RoCEnante on, gives the RDMA proxy a writable cache and the Controller's HCA names.
+the pinned NCCL 2.30.7 and, with RoCEnante on, points RoCEnante at the image's RDMA proxy and the Controller's HCA names.
 """
 
 from __future__ import annotations
 
 import os
-import shutil
 import sys
 from ipaddress import ip_address
 from pathlib import Path
@@ -19,7 +18,6 @@ MODEL = Path("/models")
 DRAFT = Path("/models/draft")
 NCCL = "/opt/vonk/lib/libnccl.so.2"
 PROXY_IMAGE = Path("/opt/inkling-roce-proxy")
-PROXY_CACHE = Path("/outputs/cache/b12x-roce")
 OFF = ("", "0", "off", "false", "no")
 
 
@@ -86,17 +84,11 @@ os.environ["SGLANG_NCCL_SO_PATH"] = NCCL
 
 if os.environ.get("INKLING_TP4_ROCE", "").strip().lower() not in OFF:
     # RoCEnante runs on the same HCA set as NCCL (the kit sets B12X_ROCE_HCA to its IB_HCA); the Controller's names
-    # carry the exact-match "=". The image's RDMA proxy .so is copied once into the writable cache, which the
-    # loader may also write to; the serving process never compiles it.
+    # carry the exact-match "=". The RDMA proxy .so is compiled into the image at build (the build preflight loads it); the
+    # serving process points the loader at that directory and never compiles.
     os.environ["B12X_ROCE_HCA"] = os.environ["NCCL_IB_HCA"].lstrip("=")
     if not any(PROXY_IMAGE.glob("roce_proxy-*.so")):
         raise SystemExit("the image's RoCEnante RDMA proxy is missing")
-    if not PROXY_CACHE.is_dir() or not any(PROXY_CACHE.glob("roce_proxy-*.so")):
-        staging = PROXY_CACHE.with_name(f".tmp-{PROXY_CACHE.name}-{os.getpid()}")
-        shutil.rmtree(staging, ignore_errors=True)
-        shutil.copytree(PROXY_IMAGE, staging)
-        shutil.rmtree(PROXY_CACHE, ignore_errors=True)
-        os.replace(staging, PROXY_CACHE)
-    os.environ["B12X_ROCE_CACHE_DIR"] = str(PROXY_CACHE)
+    os.environ["B12X_ROCE_CACHE_DIR"] = str(PROXY_IMAGE)
 
 os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))
