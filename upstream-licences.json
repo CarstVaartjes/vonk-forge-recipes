@@ -40,6 +40,12 @@
         "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "ajensenwaud/inkspark-mini-2dgx": {
+      "license": "BSD-3-Clause",
+      "texts": [
+        "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE"
+      ]
+    },
     "amarjeet/dgx-spark-recipes": {
       "license": "MIT",
       "texts": [

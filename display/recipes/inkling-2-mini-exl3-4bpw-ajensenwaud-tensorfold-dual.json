@@ -1,0 +1,22 @@
+{
+  "alignment": "standard",
+  "description": "Inkling 2 Mini (thinkingmachines/Inkling-2-Mini, 26.4B total and 3.4B active looped mixture of experts, Apache-2.0) on two DGX Sparks through TensorFold's Zig engine (tensorfold-native) as ajensenwaud's InkSpark-Mini kit 67f899fe builds and runs it: TensorFold v1.3.3 (2071d0a2) plus the kit's 47 patches (patches-zig/: the inkling2 CUDA family with the loop architecture, two-rank tensor parallelism over NCCL and RoCE writes, EXL3 experts, tensor-core prompt kernels, the DFlash2 drafter with block verification, the vision tower, fp8 KV for the global layers, the Inkling reply, reasoning and tool-call parser), compiled for sm_121 on the kit's base image (Mia AI Lab's GLM-5.3 TensorFold image: NVIDIA PyTorch 26.07, CUDA 13.3, NCCL 2.30.7) with Zig 0.17.0 and the libjpeg-turbo 3.1.4.1 and libwebp 1.6.0 decoders. The creator publishes no image, so this recipe builds the kit's own build. Weights: ajensenwaud/inkspark-mini-2dgx a2707bbd (the revision the kit pins; the Hub head 5f59d479 differs only in README.md), an EXL3 quantization at 4 bits per weight for the experts (attention 6, head 8; router, norms, convolutions, loop gates and messages, embedding and vision tower bf16), 15.6 GB, about 11.6 GiB per Spark; plus Inco AI's Inkling-2-Mini-DFlash2 drafter (4f9088ea, 1 GB, the kit's default drafter, whose projections are rounded to NVFP4 at load). Settings are the kit's default shape (SHAPE=long): one stream at a 1,048,576-token window, image input on, DFlash2 drafter with block verification for sampled drafts, fp8 KV for the global layers (lossy; bf16 is the kit's alternative), a 3 GiB memory reserve per rank, replies of up to 4,096 tokens without max_tokens (the engine's default). The kit's eight-stream 131,072-token shape (SHAPE=agents) is reached by setting concurrency 8 and context 131072; its other drafters (DSpark head, none) are not offered here. Creator-reported (not measured here): GSM8K 97.0, MMLU-Pro 81.4, about 91 tok/s at one stream and 280 tok/s in total at eight, 1,313 tok/s prompt reading at 1M tokens. Thinking is the model's: every request carries an effort level (reasoning_effort none to max, default high), and the model may still think briefly at none. tool_choice auto only: the kit builds no grammar library, so required or named tool choices and structured output are refused. Memory: the creator's kit takes the node exclusively (start.sh refuses a busy GPU and a node with less than 60 GiB available; config.sh keeps 3 GiB free through TENSORFOLD_MEMORY_RESERVE_GIB), so the declared per-rank peak, 124,452,516,352 bytes, is the admission maximum, an estimate until the sweep measures it. Licences (information only): the checkpoint and the drafter are Apache-2.0 under Thinking Machines' and Inco AI's terms; the kit is BSD-3-Clause and its TensorFold patches Apache-2.0; TensorFold is Apache-2.0; the image carries NVIDIA's container terms and the libjpeg-turbo and libwebp licences.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-exl3-4bpw-ajensenwaud-tensorfold-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "dual",
+    "exl3",
+    "image-input",
+    "inkling",
+    "multimodal",
+    "reasoning",
+    "spark",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Inkling 2 Mini InkSpark EXL3 4bpw TensorFold two Sparks (ajensenwaud)"
+}
