@@ -153,7 +153,7 @@
   "vonk-forge/qwen3-8-27b-nvfp4-mtp-r0b0tlab-sglang-single": "5e03b292e9644d23ff16ef02a7b95294a1925a618c5ab19119df2d9fc6193998",
   "vonk-forge/qwen3-8-27b-nvfp4-mtp-r0b0tlab-vllm-single": "3ad8faa75159b18ff09498ee2cd0a7627684301a416745ceaf1efd12edd099e0",
   "vonk-forge/qwen3-8-27b-nvfp4-vllm-mia-single": "5000be7e7812bd9c58800eb1ec693bfab61b6dcc5b670fafc32677735f097c9a",
-  "vonk-forge/qwen3-8-27b-q4-k-m-ggml-org-llamacpp-single": "982356bb9578af5ee422fee61a3faf6cd080379d2b7fae468bd32b05aa728327",
+  "vonk-forge/qwen3-8-27b-q4-k-m-ggml-org-llamacpp-single": "17e50b654d52b8718335ca6aafa4276f8e28ade62d509cb2ebe3b0bed92645db",
   "vonk-forge/qwen3-8-27b-taussoe-tensorfold-single": "e70b60ef3dc83981327f05938014c4b00853ba1dfe4b34d4dfb4694982fde56c",
   "vonk-forge/qwen3-8-27b-vllm-single": "0bd4c3cff8568643e7271a6444f2ac402c7bf308b80443fda3afc6b5baf89105",
   "vonk-forge/qwen3-8-flash-next-exl3-3-05bpw-ashhart-tensorfold-single": "a70cbff07688f39a78d193404128597cb1d12a6415d268f9f786016459489c30",
