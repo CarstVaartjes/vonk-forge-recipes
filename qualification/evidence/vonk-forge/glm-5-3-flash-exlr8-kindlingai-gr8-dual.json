@@ -35,7 +35,7 @@
     },
     {
       "identity": {
-        "content_sha256": "72c66aad6468f72be56127ed017332cc13be78f78808c86a0f97a1084e152cf0",
+        "content_sha256": "90b3fa81540e96b6960bf85b58c3926d6062539e48d7dae400821c383657437f",
         "source_bundle_sha256": "bfae2ebbb1106e338f499ad949c749b3cc102a41b7636eb3d21b8752900dc2cd",
         "runtime_image": {
           "build_key": "41af16043531ae6c9cdb0e2110e54adabce972dfb2be69233eade1d02249b87d",
@@ -52,11 +52,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "118e7e1f981d2efb49a700d7e74fb4cf6f2186816349cd4785a24e92f8c12deb"
+        "62c5b1b24d06725871e16d9215126ebefcc886de87928ec0bea0b94221f21bc5"
       ],
-      "tested_at": "2026-11-28T12:07:30.901914Z",
+      "tested_at": "2026-12-01T06:22:05.817984Z",
       "platform": {
-        "controller_source_sha": "011de534f0eff53592cecbf2722c52904d9efd32",
+        "controller_source_sha": "63724772351fcf1067c66efe32983c7c7cc7de8a",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
@@ -66,14 +66,14 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "72c66aad6468f72be56127ed017332cc13be78f78808c86a0f97a1084e152cf0",
+      "content_sha256": "90b3fa81540e96b6960bf85b58c3926d6062539e48d7dae400821c383657437f",
       "role": "entrypoint",
-      "steady_bytes": 117340143616
+      "steady_bytes": 117252583424
     },
     {
-      "content_sha256": "72c66aad6468f72be56127ed017332cc13be78f78808c86a0f97a1084e152cf0",
+      "content_sha256": "90b3fa81540e96b6960bf85b58c3926d6062539e48d7dae400821c383657437f",
       "role": "worker",
-      "steady_bytes": 117482713088
+      "steady_bytes": 117101719552
     },
     {
       "content_sha256": "f3b3071edf63d5a1e029bab8de68ab6814e336a88b1e7a56d27ba620ac33918a",
