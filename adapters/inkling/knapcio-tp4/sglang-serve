@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Launch SGLang for knapcio's Inkling 2 Mini four-Spark TP4 profile on Vonk's exact four-node placement.
+
+The checkpoint is mounted read-only at /models and the DFlash2 drafter at /models/draft. The kit's overlays, TP
+helpers and RoCEnante adapter are baked into the image (/opt/inkling-overlay, /opt/inkling-tp4, /opt/inkling-roce) and
+armed by the recipe's environment. This wrapper binds the Controller's placement to SGLang's native flags, preloads
+the pinned NCCL 2.30.7 and, with RoCEnante on, gives the RDMA proxy a writable cache and the Controller's HCA names.
+"""
+
+from __future__ import annotations
+
+import os
+import shutil
+import sys
+from ipaddress import ip_address
+from pathlib import Path
+
+MODEL = Path("/models")
+DRAFT = Path("/models/draft")
+NCCL = "/opt/vonk/lib/libnccl.so.2"
+PROXY_IMAGE = Path("/opt/inkling-roce-proxy")
+PROXY_CACHE = Path("/outputs/cache/b12x-roce")
+OFF = ("", "0", "off", "false", "no")
+
+
+def _option(arguments: list[str], name: str) -> tuple[int, str]:
+    try:
+        index = arguments.index(name)
+        value = arguments[index + 1]
+    except (ValueError, IndexError):
+        raise SystemExit(f"distributed SGLang requires {name}") from None
+    return index, value
+
+
+arguments = sys.argv[1:]
+_, node_count = _option(arguments, "--nnodes")
+_, node_rank = _option(arguments, "--node-rank")
+init_index, init_address = _option(arguments, "--dist-init-addr")
+local_address = os.environ.get("VONK_LOCAL_ADDR")
+master_address = os.environ.get("VONK_MASTER_ADDR")
+master_port = os.environ.get("VONK_MASTER_PORT")
+fabric_names = (
+    "NCCL_SOCKET_IFNAME",
+    "NCCL_IB_HCA",
+    "NCCL_IB_GID_INDEX",
+    "TP_SOCKET_IFNAME",
+    "GLOO_SOCKET_IFNAME",
+)
+
+try:
+    if (
+        node_count != "4"
+        or node_rank not in {"0", "1", "2", "3"}
+        or init_address != "VONK_MASTER_ADDR:VONK_MASTER_PORT"
+        or not local_address
+        or not master_address
+        or not master_port
+        or any(not os.environ.get(name) for name in fabric_names)
+        or not master_port.isascii()
+        or not master_port.isdigit()
+        or not 1024 <= int(master_port) <= 65535
+    ):
+        raise ValueError
+    ip_address(local_address)
+    ip_address(master_address)
+except ValueError:
+    raise SystemExit(
+        "Inkling 2 Mini TP4 requires the complete four-node placement rendezvous and fabric"
+    ) from None
+
+if "--model-path" not in arguments or str(MODEL) not in arguments:
+    raise SystemExit("the immutable /models checkpoint argument is required")
+for name in ("config.json", "mtp.safetensors", "model.safetensors.index.json"):
+    if not (MODEL / name).is_file():
+        raise SystemExit(f"immutable model artifact is missing: {MODEL / name}")
+for name in ("config.json", "model.safetensors"):
+    if not (DRAFT / name).is_file():
+        raise SystemExit(f"immutable drafter artifact is missing: {DRAFT / name}")
+if not os.path.isfile(NCCL):
+    raise SystemExit("the pinned NCCL runtime is missing from the adapter image")
+
+arguments[init_index + 1] = f"{master_address}:{master_port}"
+# The kit LD_PRELOADs NCCL 2.30.7 from a host directory (torch's own collectives) and points SGLang's PyNccl at it.
+os.environ["LD_PRELOAD"] = NCCL
+os.environ["SGLANG_NCCL_SO_PATH"] = NCCL
+
+if os.environ.get("INKLING_TP4_ROCE", "").strip().lower() not in OFF:
+    # RoCEnante runs on the same HCA set as NCCL (the kit sets B12X_ROCE_HCA to its IB_HCA); the Controller's names
+    # carry the exact-match "=". The image's RDMA proxy .so is copied once into the writable cache, which the
+    # loader may also write to; the serving process never compiles it.
+    os.environ["B12X_ROCE_HCA"] = os.environ["NCCL_IB_HCA"].lstrip("=")
+    if not any(PROXY_IMAGE.glob("roce_proxy-*.so")):
+        raise SystemExit("the image's RoCEnante RDMA proxy is missing")
+    if not PROXY_CACHE.is_dir() or not any(PROXY_CACHE.glob("roce_proxy-*.so")):
+        staging = PROXY_CACHE.with_name(f".tmp-{PROXY_CACHE.name}-{os.getpid()}")
+        shutil.rmtree(staging, ignore_errors=True)
+        shutil.copytree(PROXY_IMAGE, staging)
+        shutil.rmtree(PROXY_CACHE, ignore_errors=True)
+        os.replace(staging, PROXY_CACHE)
+    os.environ["B12X_ROCE_CACHE_DIR"] = str(PROXY_CACHE)
+
+os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))

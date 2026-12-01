@@ -1,0 +1,699 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bc811ac7ac68c6fca116a49750baca817b8613a30abface8a347682b55d132e3",
+        "repository": "lmsysorg/sglang"
+      },
+      "context": {
+        "path": "adapters/inkling/knapcio-tp4"
+      },
+      "dockerfile": "adapters/inkling/knapcio-tp4/Dockerfile",
+      "network": {
+        "hosts": [
+          "files.pythonhosted.org",
+          "huggingface.co"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dflash2-knapcio-sglang-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "inkling-2-mini"
+      ],
+      "port": 30000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-34448b82c17d-618cd5b83d",
+          "id": "metadata-34448b82c17d-618cd5b83d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "readme-02f4cd9085ae-b335630551",
+          "id": "readme-02f4cd9085ae-b335630551",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "chat-template-53a9035f3255-00824420d1",
+          "id": "chat-template-53a9035f3255-00824420d1",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "config-8216dd43157f-587cb980af",
+          "id": "config-8216dd43157f-587cb980af",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "generation-config-a08737c07a65-97dd3d578b",
+          "id": "generation-config-a08737c07a65-97dd3d578b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "hf-quant-config-7c656207d3ce-a481ad90fa",
+          "id": "hf-quant-config-7c656207d3ce-a481ad90fa",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00001-65e60f51aa12-914d077e93",
+          "id": "model-00001-of-00001-65e60f51aa12-914d077e93",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-c1631065b7b0-0a05be8238",
+          "id": "model-safetensors-index-c1631065b7b0-0a05be8238",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "mtp-7c3b651317f0-265929bffe",
+          "id": "mtp-7c3b651317f0-265929bffe",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "processor-config-d7350adce18c-27f0cb76af",
+          "id": "processor-config-d7350adce18c-27f0cb76af",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-c16f44b35945-c07a9be597",
+          "id": "special-tokens-map-c16f44b35945-c07a9be597",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-f170372dd655-86f223d688",
+          "id": "tokenizer-f170372dd655-86f223d688",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-7f332727f9a3-224931eb13",
+          "id": "tokenizer-7f332727f9a3-224931eb13",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-bf09342d2851-94d5c6ba8f",
+          "id": "tokenizer-config-bf09342d2851-94d5c6ba8f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "ab2b3d76ea9855994f7775f352a0a443d993e16f4df36ab24d7e24199472e68a",
+        "kind": "model",
+        "publisher": "thinkingmachines",
+        "slug": "inkling-2-mini-nvfp4-1fb4134b"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-d094e435eb93-587cb980af",
+          "id": "drafter-config-d094e435eb93-587cb980af",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-217980ab00d1-9d75c1098f",
+          "id": "drafter-model-217980ab00d1-9d75c1098f",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "06445ebcca9c226a32837824d9f15760a0c8514b21d1f3a79f859a9fda243d2e",
+        "kind": "model",
+        "publisher": "incoai",
+        "slug": "inkling-2-mini-dflash2-incoai-4f9088ea"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "RoCEnante one-shot RDMA all-reduce (up to 2 MiB) and all-gather (up to 16 MiB per rank) on the TP group, NCCL for the rest (the creator's default; speedbench quick 129.6 tok/s against 107.4 without it, measured by the creator, results/B3roce and B2dflash2).",
+          "label": "RoCEnante",
+          "value": "rocenante"
+        },
+        {
+          "env": {
+            "INKLING_TP4_ROCE": "0"
+          },
+          "help": "Every collective on NCCL 2.30.7 (the creator's INKLING_TP4_ROCE=0 fallback). Choose it if RDMA memory registration fails on the host kernel: the creator reports kernel 7.0.0-1019 breaks it on GB10 and runs kernel 6.17.",
+          "label": "NCCL only",
+          "value": "nccl"
+        }
+      ],
+      "help": "How the tensor-parallel group's small all-reduces and the logits all-gather travel between the four Sparks.",
+      "label": "Collective transport",
+      "name": "fabric-transport"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Thinking Machines Lab (model, Apache-2.0)",
+      "knapcio (recipe, speed overlays and TP4 helpers, MIT)",
+      "SGLang contributors (lmsysorg/sglang:inkling-2-mini image, Apache-2.0)",
+      "IncoAI (DFlash2 drafter, Apache-2.0)",
+      "Local Inference Lab, Luke Alonso and Jason Cook (RoCEnante, b12x.comm.roce, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/knapcio/Inkling-2-Mini-4x-DGX-Spark-TP4/tree/c0f5f1cdb1a866d8d302160c4a03b4e003cac0cd"
+  },
+  "release": {
+    "released_at": "2026-11-25",
+    "version": "0.3.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model-path",
+        "setting": null,
+        "value": "/models"
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "inkling-2-mini"
+      },
+      {
+        "name": "tp",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "attention-backend",
+        "setting": null,
+        "value": "fa4"
+      },
+      {
+        "name": "dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "page-size",
+        "setting": null,
+        "value": 128
+      },
+      {
+        "name": "disable-custom-all-reduce",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "speculative-algorithm",
+        "setting": null,
+        "value": "DFLASH"
+      },
+      {
+        "name": "speculative-draft-model-path",
+        "setting": null,
+        "value": "/models/draft"
+      },
+      {
+        "name": "speculative-num-draft-tokens",
+        "setting": null,
+        "value": 8
+      },
+      {
+        "name": "speculative-draft-attention-backend",
+        "setting": null,
+        "value": "fa4"
+      },
+      {
+        "name": "speculative-use-block-verification",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mem-fraction-static",
+        "setting": null,
+        "value": "0.80"
+      },
+      {
+        "name": "context-length",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-running-requests",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "grammar-backend",
+        "setting": null,
+        "value": "xgrammar"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "inkling"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "inkling2"
+      },
+      {
+        "name": "enable-metrics",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "weight-loader-disable-mmap",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "swa-full-tokens-ratio",
+        "setting": null,
+        "value": "0.05"
+      },
+      {
+        "name": "max-mamba-cache-size",
+        "setting": null,
+        "value": 512
+      },
+      {
+        "name": "max-prefill-tokens",
+        "setting": null,
+        "value": 8192
+      }
+    ],
+    "engine": "sglang",
+    "entrypoint": [
+      "/opt/vonk/bin/sglang-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "OMP_NUM_THREADS",
+        "value": "1"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_NET_PLUGIN",
+        "value": "none"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_BUFFSIZE",
+        "value": "1048576"
+      },
+      {
+        "name": "NCCL_LL128_BUFFSIZE",
+        "value": "262144"
+      },
+      {
+        "name": "NCCL_PROTO",
+        "value": "^LL128"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "8"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "SGLANG_OPT_INKLING2_VERIFY_REL_BIAS_KERNEL",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_OPT_DSV41_DSPARK_MID_FOLD",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_OPT_DSV41_DSPARK_PREPARE_INPUTS_ONCE",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_OPT_DSV41_DSPARK_SKIP_PREFILLED_INPUTS",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_ENABLE_DFLASH_DRAFT_KV_RING",
+        "value": "1"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "1048576"
+      },
+      {
+        "name": "SGLANG_OPT_DFLASH_DEFER_PLAIN_GATHER",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_TP4_ROCE",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_TP4_ROCE_PATH",
+        "value": "/opt/inkling-roce"
+      },
+      {
+        "name": "B12X_ROCE_SPIN_LIMIT",
+        "value": "300000000"
+      },
+      {
+        "name": "INKLING_RSFIX",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_DFLASH_PREFIX_TAIL",
+        "value": "2048"
+      },
+      {
+        "name": "INKLING_DFLASH_PREFIX_TAIL_MAX_INPUT",
+        "value": "4096"
+      },
+      {
+        "name": "INKLING_DFLASH_TAIL_SNAPSHOTS",
+        "value": "8"
+      },
+      {
+        "name": "INKLING_PICO12",
+        "value": "dense,lmhead,stack1"
+      },
+      {
+        "name": "INKLING_DFLASH_BYTES",
+        "value": "mx8,mx8w,hot8"
+      },
+      {
+        "name": "INKLING_DRAFT_HOTVOCAB_FILE",
+        "value": "/opt/inkling-overlay/inkling_draftbytes/hotvocab/inkling2-mini-hot-r2.json"
+      },
+      {
+        "name": "INKLING_VATTN",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_WIDE",
+        "value": "dense,lmhead"
+      },
+      {
+        "name": "INKLING_WIDE_SCOPE",
+        "value": "verify"
+      },
+      {
+        "name": "INKLING_PREFILL",
+        "value": "bias_layout"
+      },
+      {
+        "name": "INKLING_PROLOGUE",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_PFUSE",
+        "value": "all"
+      },
+      {
+        "name": "INKLING_VERIFY_CAP",
+        "value": "dfpolicy:/opt/inkling-overlay/inkling_vcap/policies/df-SLDF2x.json,bsmax=8,rowscale=0.5"
+      },
+      {
+        "name": "INKLING_VERIFY_CAP_REMAP",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_VERIFY_CAP_BV",
+        "value": "mask"
+      },
+      {
+        "name": "INKLING_VERIFY_CAP_LOG_EVERY",
+        "value": "0"
+      },
+      {
+        "name": "INKLING_CERT_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_CERT_TP",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_PFUSE_HOIST",
+        "value": "1"
+      },
+      {
+        "name": "INKLING_PROMPT_TOUCH",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 48
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 21181620198,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 10095821635
+          },
+          "memory": {
+            "peak_bytes": 114809828148,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 21181620198,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 10095821635
+          },
+          "memory": {
+            "peak_bytes": 113950834688,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "inkling-2-mini"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

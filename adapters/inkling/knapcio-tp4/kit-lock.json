@@ -1,0 +1,30 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "4f9088ea66c21f2b99ed657d1941c306b03e84d2",
+      "repo": "incoai/Inkling-2-Mini-DFlash2",
+      "revision": "4f9088ea66c21f2b99ed657d1941c306b03e84d2"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:bc811ac7ac68c6fca116a49750baca817b8613a30abface8a347682b55d132e3",
+      "kind": "digest",
+      "ref": "sha256:efac853b46811ccb760545b7b29e7119bdf907537ccf6e863fac3011fe8b98de",
+      "repo": "lmsysorg/sglang"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "overridden": "The kit pins thinkingmachines/Inkling-2-Mini at ed40e7da; the library keeps one Model per weights, catalogued at 1fb4134b (shared with a hardware-proven recipe, which is not changed pre-emptively). Weights, mtp.safetensors and tokenizer are byte-identical across 1fb4134b and ed40e7da; config.json only gains a top-level dtype of bfloat16 at ed40e7da, and the kit's launch passes --dtype bfloat16 explicitly. Evidence: Hugging Face API file listing and LFS sha256 of each revision, 2026-12-01.",
+      "ref": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337",
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "revision": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337"
+    }
+  },
+  "kit": {
+    "commit": "c0f5f1cdb1a866d8d302160c4a03b4e003cac0cd",
+    "repo": "knapcio/Inkling-2-Mini-4x-DGX-Spark-TP4"
+  }
+}
