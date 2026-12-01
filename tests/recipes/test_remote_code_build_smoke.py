@@ -470,8 +470,9 @@ def execute_smoke(
     module = types.ModuleType("transformers.dynamic_module_utils")
     checked: list[str] = []
 
-    def check_imports(path: str) -> list[str]:
-        checked.append(Path(path).name)
+    def check_imports(path: str, check: bool = True) -> list[str]:
+        if check:
+            checked.append(Path(path).name)
         # Match Transformers' contract: check external imports and return local
         # relative module names. No model code is executed by this smoke.
         tree = ast.parse(Path(path).read_bytes())
@@ -479,13 +480,18 @@ def execute_smoke(
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
                 for alias in node.names:
-                    __import__(alias.name)
+                    if check:
+                        __import__(alias.name)
             elif isinstance(node, ast.ImportFrom) and node.level:
                 assert node.module is not None
                 relatives.append(node.module)
         return relatives
 
+    def get_relative_imports(path: str) -> list[str]:
+        return check_imports(path, check=False)
+
     module.__dict__["check_imports"] = check_imports
+    module.__dict__["get_relative_imports"] = get_relative_imports
     script = tmp_path / "remote-code-smoke.py"
     script.write_text(
         TOOL["CHECK"].format(
@@ -550,7 +556,6 @@ def test_moss_processor_and_video_auto_maps_are_checked(
     }
     assert set(run_smoke(tmp_path, sources, ["."])) == {
         "modeling_moss_vl.py",
-        "configuration_moss_vl.py",
         "processing_moss_vl.py",
         "video_processing_moss_vl.py",
     }
@@ -619,6 +624,34 @@ def test_smoke_requires_selected_relative_import(tmp_path: Path) -> None:
             {
                 "config.json": b'{"auto_map":{"AutoModel":"modeling.Model"}}',
                 "modeling.py": b"from .unselected import Dependency\n",
+            },
+            ["."],
+        )
+
+
+def test_only_entry_modules_are_import_checked_like_a_local_directory(
+    tmp_path: Path,
+) -> None:
+    # Ling-3.2-air: a relative helper imports decord lazily inside a function.
+    # Transformers checks only the auto_map entry of a local model directory.
+    config = b'{"auto_map":{"AutoModel":"modeling.Model"}}'
+    helper = b"def load():\n    import absent_lazy_package\n"
+    assert run_smoke(
+        tmp_path,
+        {
+            "config.json": config,
+            "modeling.py": b"from .helper import load\n",
+            "helper.py": helper,
+        },
+        ["."],
+    ) == ["modeling.py"]
+    with pytest.raises(ImportError):
+        run_smoke(
+            tmp_path,
+            {
+                "config.json": config,
+                "modeling.py": b"import absent_lazy_package\nfrom .helper import load\n",
+                "helper.py": b"",
             },
             ["."],
         )
