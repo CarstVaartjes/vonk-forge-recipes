@@ -625,6 +625,13 @@
         "adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/LICENSE"
       ]
     },
+    "sfxnz/Inkling-2-Mini-TensorFold-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/inkling/sfxnz-tensorfold-single/licenses/LICENSE",
+        "adapters/inkling/sfxnz-tensorfold-single/licenses/NOTICE"
+      ]
+    },
     "sfxnz/Qwen3.8-Flash-Next-NVFP4-vLLM-2x-DGX-Spark": {
       "license": "MIT",
       "texts": [
