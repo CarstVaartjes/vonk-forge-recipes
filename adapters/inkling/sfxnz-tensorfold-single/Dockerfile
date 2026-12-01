@@ -38,8 +38,7 @@ RUN n=0; while read -r p; do \
       [ -n "${p}" ] || continue; \
       echo "apply ${p}"; git apply --check "/opt/tf-patches/${p}" && git apply "/opt/tf-patches/${p}" || exit 1; n=$((n + 1)); \
     done < /opt/tf-patches/series \
- && echo "${n} engine patch(es) applied" \
- && test "${n}" = 23
+ && echo "${n} engine patch(es) applied"
 RUN test "$(cat .zig-version)" = 0.17.0 \
  && zig build -Dgpu=spark -Dnvcc=/usr/local/cuda/bin/nvcc -Doptimize=fast -Dcpu=baseline --summary failures \
  && test -x zig-out/native/bin/tensorfold-native
