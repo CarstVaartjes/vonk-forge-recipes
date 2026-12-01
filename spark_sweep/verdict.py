@@ -462,6 +462,9 @@ def progress_verdict(
             watch["wait_started_at"] = now
             watch.pop("wait_deadline", None)
         if held:
+            if "progressed_at" in watch:
+                # A first held wait counts from the work's own last progress, not the lane's start.
+                watch.setdefault("wait_started_at", watch["progressed_at"])
             watch["progressed_at"] = now
         return bounded_wait(
             wait or SweepWait(reason=SweepWaitReason.OBSERVATION),

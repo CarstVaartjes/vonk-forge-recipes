@@ -22,6 +22,7 @@ import json
 from dataclasses import replace
 from datetime import UTC, datetime
 
+import pytest
 from sweep_fakes import (
     PROGRESS_STALL_WINDOW,
     STALLED,
@@ -42,8 +43,12 @@ DIGEST = "1" * 64
 WINDOW = 600.0
 
 
-def held_lane(tmp_path, monkeypatch, node_count=1, bound=None):
-    """Lane A is bound and its Run/Switch child waits on the Controller; B is not queued."""
+def held_lane(tmp_path, monkeypatch, node_count=1, bound=None, first_wait=True):
+    """Lane A is bound and its Run/Switch child waits on the Controller; B is not queued.
+
+    ``first_wait=False``: the child shows no wait yet; adding the application to ``waiting``
+    starts it.
+    """
     a = FakeRecipe(
         "a",
         content="a" * 64,
@@ -71,7 +76,7 @@ def held_lane(tmp_path, monkeypatch, node_count=1, bound=None):
     sweep.schedule(clock.now())
     (application,) = fleet.apps
     original = fleet._app_doc
-    waiting = {application}
+    waiting = {application} if first_wait else set()
 
     def observed(app):
         document = original(app)
@@ -83,7 +88,8 @@ def held_lane(tmp_path, monkeypatch, node_count=1, bound=None):
     alarm = StallAlarm(fleet).install(monkeypatch)
     sweep.advance_slots(clock.now())
     slot = sweep.state.slots[a.key]
-    assert slot["watch"]["wait"]["controller"]["reason"] == "receipt-missing"
+    if first_wait:
+        assert slot["watch"]["wait"]["controller"]["reason"] == "receipt-missing"
     assert sweep.state.data["loads"][slot["request_key"]]["admission_unbound"] is False
     assert slot["deadline"] - slot["started_at"] == WINDOW < PROGRESS_STALL_WINDOW
     return sweep, fleet, clock, a, b, application, waiting, alarm
@@ -438,9 +444,17 @@ def test_an_engine_start_without_marks_stays_under_the_controllers_alarm(
     until_alarm(sweep, clock, alarm, slot)
 
 
-def test_a_wait_after_long_own_progress_keeps_its_lane(tmp_path, monkeypatch) -> None:
+@pytest.mark.parametrize(
+    "first_wait", [True, False], ids=["waited-before", "first-wait"]
+)
+def test_a_wait_after_long_own_progress_keeps_its_lane(
+    tmp_path, monkeypatch, first_wait
+) -> None:
     """The bound counts from the wait's own start, not from the lane's: no stale clock."""
-    sweep, fleet, clock, a, _, _, _, _ = held_lane(tmp_path, monkeypatch, bound=BOUND)
+    sweep, fleet, clock, a, _, application, waiting, _ = held_lane(
+        tmp_path, monkeypatch, bound=BOUND, first_wait=first_wait
+    )
+    waiting.add(application)
     shown = fleet._app_doc
     declared = {"wait": False, "steps": 0}
 
