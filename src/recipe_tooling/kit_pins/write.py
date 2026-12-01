@@ -182,9 +182,12 @@ def moved_model(
 
     The curation is kept: identity and the files the document kept (a file the snapshot
     no longer has is dropped). Its licence, capabilities and modalities are display
-    facts and travel with the Model's display file (``moved_model_display``). A file the snapshot adds is
-    catalogued unless it is metadata (a README), as the old document may have left such
-    files out on purpose. The slug, version and variant follow the revision.
+    facts and travel with the Model's display file (``moved_model_display``). Every file
+    of ``inventory`` the old document lacks is catalogued unless it is metadata (a README),
+    as the old document may have left such files out on purpose. Choosing which files
+    the Model is about is the caller's job: the refresh passes its curated snapshot
+    (``refresh_upstream.classification.curate``), the kit lock the full one (the kit names
+    the payload). The slug, version and variant follow the revision.
     """
 
     by_path = {f["path"]: f for f in inventory}

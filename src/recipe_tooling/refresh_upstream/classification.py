@@ -484,22 +484,6 @@ def is_metadata(path: str, stored_roles: list[str]) -> bool:
     )
 
 
-def only_sibling_weights_added(
-    old: dict[str, Any], new_files: list[dict[str, Any]]
-) -> bool:
-    """Whether the newest revision only adds weights or metadata files beside byte-identical files.
-
-    Another checkpoint of the repository (#2749): a Model whose every catalogued file is
-    unchanged; a re-shard of a catalogued checkpoint changes or removes a catalogued file.
-    """
-    catalogued = {f["path"] for f in old["files"]}
-    return mounted_unchanged(old, new_files, catalogued) and all(
-        f["roles"] == ["weights"] or is_metadata(f["path"], f["roles"])
-        for f in new_files
-        if f["path"] not in catalogued
-    )
-
-
 def model_problems(
     old: dict[str, Any],
     new_files: list[dict[str, Any]],
@@ -554,16 +538,43 @@ def gated_payload_identical(
         for path, digest in sorted(after.items())
     ]
     return payload_identical(
-        {**old, "files": stored}, curate(old, set(before), new_files)
+        {**old, "files": stored}, curate(old, set(before), new_files, declared=False)
     )
 
 
 def curate(
-    old: dict[str, Any], before: set[str], new_files: list[dict[str, Any]]
+    old: dict[str, Any],
+    before: set[str],
+    new_files: list[dict[str, Any]],
+    *,
+    declared: bool,
 ) -> list[dict[str, Any]]:
-    """The new snapshot's files the Model document is about (see ``Assessor._curated``)."""
+    """The new snapshot's files the Model document is about (see ``Assessor._curated``).
+
+    A file the document left out that the catalogued revision already had is not part
+    of it; a file the repository added since is, with one exception: while every
+    catalogued payload file is still present, an added weights file is a sibling
+    checkpoint (another quant or encoder), not part of the Model. A re-shard or rename
+    of the catalogued checkpoint removes a catalogued payload path and takes the added
+    files; a kit-declared Model takes them too (the kit names the payload, and
+    ``model_problems`` judges it).
+    """
     known = {entry["path"] for entry in old["files"]}
-    return [f for f in new_files if f["path"] in known or f["path"] not in before]
+    present = {f["path"] for f in new_files}
+    siblings_left_out = not declared and all(
+        entry["path"] in present
+        for entry in old["files"]
+        if not is_metadata(entry["path"], entry["roles"])
+    )
+    return [
+        f
+        for f in new_files
+        if f["path"] in known
+        or (
+            f["path"] not in before
+            and not (siblings_left_out and "weights" in roles_for(f["path"]))
+        )
+    ]
 
 
 def payload_identical(old: dict[str, Any], new_files: list[dict[str, Any]]) -> bool:
