@@ -1409,6 +1409,10 @@
         "value": "/outputs/cache/dsv41-jit"
       },
       {
+        "name": "CUTE_DSL_CACHE_DIR",
+        "value": "/outputs/cache/cutedsl"
+      },
+      {
         "name": "DSV41_ODIRECT_LOAD",
         "value": "1"
       },
@@ -1456,7 +1460,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 124092084224,
+            "peak_bytes": 124452516352,
             "reserve_bytes": 4000000000
           }
         }
@@ -1473,7 +1477,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 124158722048,
+            "peak_bytes": 123464511488,
             "reserve_bytes": 4000000000
           }
         }
