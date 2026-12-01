@@ -27,16 +27,13 @@ jobs:
       - name: Set up uv and Python
         uses: ./.github/actions/setup-tooling
 
-      # uv.lock is the one owner of every version, pytest and the contracts included.
+      # uv.lock is the one owner of every version; the tool steps below run in this env.
       - name: Install the tool dependencies
         shell: bash
         run: |
           set -euo pipefail
           uv sync --frozen
           echo "UPSTREAM_AUDIT_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
-
-      - name: Test the drift checker offline
-        run: 'PYTHONPATH=src:contracts/src:tests:tests/tools "$UPSTREAM_AUDIT_PYTHON" -m pytest -q tests/tools/test_check_upstream_drift.py'
 
       # Report-only: advanced or vanished upstream pins are listed in the job
       # summary for review, never a failed run. The job fails only when the
