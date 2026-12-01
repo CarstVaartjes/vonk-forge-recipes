@@ -199,6 +199,14 @@
         "adapters/inkling/knapcio-single/overlay/inkling_pico12/third_party/pico/LICENSE"
       ]
     },
+    "knapcio/Inkling-2-Mini-4x-DGX-Spark-TP4": {
+      "license": "MIT",
+      "texts": [
+        "adapters/inkling/knapcio-tp4/LICENSE.upstream",
+        "adapters/inkling/knapcio-tp4/NOTICE.upstream",
+        "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/third_party/pico/LICENSE"
+      ]
+    },
     "knapcio/MiniMax-H3-2x-DGX-Spark-TP2": {
       "license": "MIT",
       "texts": [
