@@ -302,16 +302,21 @@ if FILES:
                     if module_path in files:
                         pending.add(module_path)
         if pending:
-            from transformers.dynamic_module_utils import check_imports
+            from transformers.dynamic_module_utils import check_imports, get_relative_imports
+        entries = set(pending)
         checked = set()
         while pending:
             path = pending.pop()
             if path in checked:
                 continue
             download(path)
-            print("check_imports: " + files[path][0], flush=True)
             checked.add(path)
-            for relative in check_imports(str(path)):
+            if path in entries:
+                print("check_imports: " + files[path][0], flush=True)
+                relatives = check_imports(str(path))
+            else:
+                relatives = get_relative_imports(str(path))
+            for relative in relatives:
                 pending.add(path.parent / (relative + ".py"))
         if VLLM_CONFIGS:
             import os
