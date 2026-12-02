@@ -31,6 +31,7 @@ MAMBA_DTYPE_BYTES = {"float32": 4, "float16": 2, "bfloat16": 2}
 HYBRID_ARCHITECTURES = frozenset(
     {
         "Glm5NextForConditionalGeneration",  # KDA linear + DSA layers
+        "Inkling2LoopForConditionalGeneration",  # looped layers, use_sconv
         "InklingForConditionalGeneration",  # use_sconv short convolution
         "NemotronHForCausalLM",
         "NemotronH_Nano_Omni_Reasoning_V3",
@@ -68,6 +69,9 @@ VLLM_UNMODELED_HYBRID = {
     # Sliding-window plus short-convolution layers on creator images whose
     # vLLM Inkling layout is not pinned; SGLang-measured state.
     "inkling-small-nvfp4": "Inkling short convolution on creator images",
+    # The looped Inkling 2 layout (48 visits, sliding plus short-convolution
+    # layers) is pinned for SGLang only; no vLLM layout is read for it.
+    "inkling-2-mini-nvfp4-1fb4134b": "Inkling 2 loop short convolution on creator images",
 }
 
 
