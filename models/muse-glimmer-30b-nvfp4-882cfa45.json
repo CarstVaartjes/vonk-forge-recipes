@@ -20,13 +20,13 @@
       "size_bytes": 6423
     },
     {
-      "id": "chat-template-114f55ebdc18-00824420d1",
+      "id": "chat-template-a76e17585a2e-00824420d1",
       "path": "chat_template.jinja",
       "roles": [
         "tokenizer"
       ],
-      "sha256": "114f55ebdc1804c1af371197b9fdf2d6bb925966c9dfe46b73782a71bc07965e",
-      "size_bytes": 7167
+      "sha256": "a76e17585a2ec4f00a4a398a17c9cdf9b9d8a870d5939e21c7ea0b234b92df99",
+      "size_bytes": 10621
     },
     {
       "id": "config-554f41ec2cee-587cb980af",
@@ -101,13 +101,13 @@
       "size_bytes": 28129897
     },
     {
-      "id": "tokenizer-config-4dda8d970995-94d5c6ba8f",
+      "id": "tokenizer-config-781e6c74f571-94d5c6ba8f",
       "path": "tokenizer_config.json",
       "roles": [
         "tokenizer"
       ],
-      "sha256": "4dda8d9709954d7b3f1d917319f9b915f1b995f77fbbd8fb9379e56842d84f1b",
-      "size_bytes": 79986
+      "sha256": "781e6c74f571642c71202167b67d9255b28cc439bdda1582ff31346182f5a9c5",
+      "size_bytes": 79936
     }
   ],
   "format": {
@@ -120,13 +120,13 @@
       "slug": "muse-glimmer-30b"
     },
     "publisher": "redhatai",
-    "slug": "muse-glimmer-30b-nvfp4-157d10b6",
-    "variant": "Muse Glimmer 30B NVFP4 157d10b6",
-    "version": "Muse Glimmer 30B NVFP4 157d10b6"
+    "slug": "muse-glimmer-30b-nvfp4-882cfa45",
+    "variant": "Muse Glimmer 30B NVFP4 882cfa45",
+    "version": "Muse Glimmer 30B NVFP4 882cfa45"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/RedHatAI/Muse-Glimmer-30B-NVFP4",
-    "revision": "157d10b693c9e191140d7fdaaa6a003a5715e46f"
+    "revision": "882cfa452c9343b93c871f6597c435e32e0a21bb"
   }
 }

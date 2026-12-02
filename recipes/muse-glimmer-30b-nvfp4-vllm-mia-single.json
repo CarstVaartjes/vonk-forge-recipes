@@ -54,8 +54,8 @@
           ]
         },
         {
-          "file_id": "chat-template-114f55ebdc18-00824420d1",
-          "id": "target-chat-template-114f55ebdc18-00824420d1",
+          "file_id": "chat-template-a76e17585a2e-00824420d1",
+          "id": "target-chat-template-a76e17585a2e-00824420d1",
           "mount": {
             "target": "/models/target"
           },
@@ -144,8 +144,8 @@
           ]
         },
         {
-          "file_id": "tokenizer-config-4dda8d970995-94d5c6ba8f",
-          "id": "target-tokenizer-config-4dda8d970995-94d5c6ba8f",
+          "file_id": "tokenizer-config-781e6c74f571-94d5c6ba8f",
+          "id": "target-tokenizer-config-781e6c74f571-94d5c6ba8f",
           "mount": {
             "target": "/models/target"
           },
@@ -156,10 +156,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "83e03dd88e62599b34ee950f43cf2b875cff817638c329005926b4df5aeed639",
+        "content_sha256": "34e84b65fd0e80f75a3e530d189c84425074a0e453788e762af465f29dab1ebf",
         "kind": "model",
         "publisher": "redhatai",
-        "slug": "muse-glimmer-30b-nvfp4-157d10b6"
+        "slug": "muse-glimmer-30b-nvfp4-882cfa45"
       }
     },
     {
@@ -293,8 +293,8 @@
     "source_reference": "https://github.com/MiaAI-Lab/Muse-Glimmer-30B-DGX-Spark-RTX-5090-6000-PRO/tree/1b71dc011010a3e2c373eafd8a41f12c7c7913fc"
   },
   "release": {
-    "released_at": "2026-11-30",
-    "version": "1.0.6"
+    "released_at": "2026-12-02",
+    "version": "1.0.7"
   },
   "runtime": {
     "arguments": [
@@ -428,7 +428,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 28521271628,
+            "artifact_bytes": 28521275032,
             "image_bytes": 26000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 57042539156
