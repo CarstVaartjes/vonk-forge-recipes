@@ -212,7 +212,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          echo "$GH_TOKEN" | skopeo login ghcr.io --username "${{ github.actor }}" --password-stdin
+          source "$GITHUB_WORKSPACE/.github/scripts/with-retry.sh"
+          # shellcheck disable=SC2016 # $GH_TOKEN expands in the retried shell
+          with_retry sh -c 'echo "$GH_TOKEN" | skopeo login ghcr.io --username "$GITHUB_ACTOR" --password-stdin'
           # One failed copy leaves only its tag absent: resolve carries that
           # recipe's published pin by content and the next run copies again.
           # The first run after the key v2 adopts every recipe: copies fan out.
@@ -289,33 +291,21 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/plan/$KEY"
           image=$(jq -c --arg key "$KEY" '.images[] | select(.build_key == $key)' "$RUNNER_TEMP/plan/plan.json")
-          echo "$GH_TOKEN" | sudo podman login ghcr.io --username "${{ github.actor }}" --password-stdin
+          source "$GITHUB_WORKSPACE/.github/scripts/with-retry.sh"
+          # Retries start only if they still end 20 minutes (smoke and push)
+          # before the job's 360-minute timeout.
+          RETRY_DEADLINE=$((JOB_START + (360 - 20) * 60))
+          # shellcheck disable=SC2016 # $GH_TOKEN expands in the retried shell
+          with_retry sh -c 'echo "$GH_TOKEN" | sudo podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin'
           for base in $(jq -r '.base_images[]' <<<"$image"); do
-            sudo TMPDIR="$WORK/tmp" podman pull --platform linux/arm64 "$base"
+            with_retry sudo TMPDIR="$WORK/tmp" podman pull --platform linux/arm64 "$base"
           done
           mapfile -t recipe_args < <(jq -r '.recipe_build_arguments[]' <<<"$image")
           start=$(date +%s)
-          # Retries absorb transient fetch failures. One starts only if a repeat
-          # of the failed attempt still ends 20 minutes (smoke and push) before
-          # the job's 360-minute timeout; otherwise the job fails at once with the
-          # attempt's log rather than being killed mid-retry.
-          deadline=$((JOB_START + (360 - 20) * 60))
-          build_with_retry() {
-            for attempt in 1 2 3; do
-              began=$(date +%s)
-              if "$@"; then return 0; fi
-              took=$(( $(date +%s) - began ))
-              if [ "$attempt" -eq 3 ] || [ $(( $(date +%s) + attempt * 15 + took )) -ge "$deadline" ]; then
-                echo "Build attempt $attempt failed after ${took}s; no retry left within the job budget" >&2
-                return 1
-              fi
-              echo "Build attempt $attempt failed after ${took}s; retrying" >&2
-              sleep "$((attempt * 15))"
-            done
-          }
+          # Retries absorb transient fetch failures.
           # The recipe image is the runtime image: the run-time user, workdir and
           # mounts come from the platform when the container starts.
-          build_with_retry sudo TMPDIR="$WORK/tmp" podman --runtime=/usr/bin/crun build --network=host \
+          with_retry sudo TMPDIR="$WORK/tmp" podman --runtime=/usr/bin/crun build --network=host \
             "${recipe_args[@]}" \
             --label "org.opencontainers.image.source=https://github.com/${{ github.repository }}" \
             --label "ai.vonkforge.build-key=$KEY" \
@@ -348,7 +338,11 @@ jobs:
           first=${repositories[0]}
           prefix=build-v2
           if [ "$EVENT_NAME" = pull_request ]; then prefix=candidate-v2; fi
-          sudo TMPDIR="$WORK/tmp" podman push --digestfile "$RUNNER_TEMP/digest" \
+          source "$GITHUB_WORKSPACE/.github/scripts/with-retry.sh"
+          # The push (and a blob upload dropped mid-way) may use the margin the
+          # build keeps back, minus 5 minutes.
+          RETRY_DEADLINE=$((JOB_START + (360 - 5) * 60))
+          with_retry sudo TMPDIR="$WORK/tmp" podman push --digestfile "$RUNNER_TEMP/digest" \
             localhost/vonk/recipe-build "docker://$first:$prefix-$KEY"
           digest=$(cat "$RUNNER_TEMP/digest")
           # Same (root) credentials as the podman login above.
@@ -358,10 +352,10 @@ jobs:
             for tag in "${tags[@]}"; do
               target="${repositories[$index]}:$tag"
               [ "$target" = "$first:$prefix-$KEY" ] && continue
-              sudo skopeo copy --retry-times 3 --preserve-digests "docker://$first@$digest" "docker://$target"
+              with_retry sudo skopeo copy --retry-times 3 --preserve-digests "docker://$first@$digest" "docker://$target"
             done
             # Controllers pull anonymously: the package must be public.
-            skopeo inspect --no-creds --raw "docker://${repositories[$index]}@$digest" >/dev/null
+            with_retry skopeo inspect --no-creds --raw "docker://${repositories[$index]}@$digest" >/dev/null
           done
           if [ "$WORKFLOW_NAME" = "Publish recipe library release" ]; then
             echo "- \`$KEY\`: built at publish: no PR candidate" >> "$GITHUB_STEP_SUMMARY"
