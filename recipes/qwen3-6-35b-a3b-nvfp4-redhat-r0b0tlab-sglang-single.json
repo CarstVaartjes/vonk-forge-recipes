@@ -54,8 +54,8 @@
           ]
         },
         {
-          "file_id": "chat-template-e84f32a23fdd-00824420d1",
-          "id": "primary-chat-template-e84f32a23fdd-00824420d1",
+          "file_id": "chat-template-1b8361565cc3-00824420d1",
+          "id": "primary-chat-template-1b8361565cc3-00824420d1",
           "mount": {
             "target": "/models"
           },
@@ -124,16 +124,6 @@
           ]
         },
         {
-          "file_id": "processor-config-d89ef49ce9cd-27f0cb76af",
-          "id": "primary-processor-config-d89ef49ce9cd-27f0cb76af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
           "file_id": "recipe-4a182833929f-e6afb07ce9",
           "id": "primary-recipe-4a182833929f-e6afb07ce9",
           "mount": {
@@ -144,8 +134,8 @@
           ]
         },
         {
-          "file_id": "tokenizer-dd6b8cf757c2-224931eb13",
-          "id": "primary-tokenizer-dd6b8cf757c2-224931eb13",
+          "file_id": "tokenizer-5f9e4d4901a9-224931eb13",
+          "id": "primary-tokenizer-5f9e4d4901a9-224931eb13",
           "mount": {
             "target": "/models"
           },
@@ -154,8 +144,48 @@
           ]
         },
         {
-          "file_id": "tokenizer-config-a4f52c2103a6-94d5c6ba8f",
-          "id": "primary-tokenizer-config-a4f52c2103a6-94d5c6ba8f",
+          "file_id": "tokenizer-config-a39230de9293-94d5c6ba8f",
+          "id": "primary-tokenizer-config-a39230de9293-94d5c6ba8f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-a9d356d7bdf1-b0d6dcfed4",
+          "id": "primary-merges-a9d356d7bdf1-b0d6dcfed4",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-27225450ac9c-36afccab5d",
+          "id": "primary-preprocessor-config-27225450ac9c-36afccab5d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "video-preprocessor-config-7768af27c1fa-35d01a7325",
+          "id": "primary-video-preprocessor-config-7768af27c1fa-35d01a7325",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-ce99b4cb2983-ba05d8e2e4",
+          "id": "primary-vocab-ce99b4cb2983-ba05d8e2e4",
           "mount": {
             "target": "/models"
           },
@@ -166,10 +196,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "7056c13d39821fb5c2ef751b0be377bb07d51d6681b313cc2dbad910b7c169d8",
+        "content_sha256": "1bb65639a5271b069f1c6e31c2acf2f45d7af1bd1fb211106f3254e538f4e5b8",
         "kind": "model",
         "publisher": "redhatai",
-        "slug": "qwen3-6-35b-a3b-nvfp4-redhatai-e94a930c"
+        "slug": "qwen3-6-35b-a3b-nvfp4-redhatai-9b478f8a"
       }
     }
   ],
@@ -224,8 +254,8 @@
     "source_reference": "https://github.com/r0b0tlab/qwen36-35b-a3b-nvfp4-gb10-native-mtp/tree/c962efdf2b80bbf71e092bb3f4ca65a6d1380386"
   },
   "release": {
-    "released_at": "2026-08-13",
-    "version": "1.0.1"
+    "released_at": "2026-12-02",
+    "version": "1.0.2"
   },
   "runtime": {
     "arguments": [
@@ -346,7 +376,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 25075986431,
+            "artifact_bytes": 25078889468,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 16000000000,
             "working_bytes": 30000000000
