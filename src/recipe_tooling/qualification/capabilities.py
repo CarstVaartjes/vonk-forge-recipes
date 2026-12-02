@@ -253,6 +253,48 @@ def mode_case_problems(
     return [f"{slug}: a {mode} recipe needs a smoke case that calls {endpoint}"]
 
 
+def case_tool_choice(body: Mapping[str, Any]) -> str | None:
+    """The tool_choice class a smoke case sends: auto, none, required or named.
+
+    ``None`` when the request carries no tools. With tools and no ``tool_choice``
+    the OpenAI default applies, which is ``auto``.
+    """
+    if not body.get("tools"):
+        return None
+    choice = body.get("tool_choice", "auto")
+    if isinstance(choice, Mapping):
+        return "named"
+    return str(choice)
+
+
+def tool_choice_problems(
+    slug: str,
+    declared: Iterable[str] | None,
+    smoke_cases: Iterable[str],
+    templates: Mapping[str, Any],
+) -> list[str]:
+    """A smoke case forces a tool_choice class the route's api block does not list.
+
+    ``auto`` and ``none`` are always honoured. An empty list means non-auto
+    choices are accepted but not enforced, so only a non-empty list can refuse
+    (HTTP 400). ``declared`` is ``None`` for a route that serves no tools.
+    """
+    if not declared:
+        return []
+    listed = {"auto", "none", *declared}
+    problems: list[str] = []
+    for case in smoke_cases:
+        body = templates[case].get("body")
+        used = case_tool_choice(body) if isinstance(body, Mapping) else None
+        if used is not None and used not in listed:
+            problems.append(
+                f"{slug}: smoke case {case} sends tool_choice {used!r} but the "
+                f"api block lists only {sorted(declared)}; list it or use "
+                "another case"
+            )
+    return problems
+
+
 def generic_case_problems(
     slug: str,
     recipe: Mapping[str, Any],
