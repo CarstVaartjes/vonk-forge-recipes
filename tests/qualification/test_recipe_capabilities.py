@@ -25,6 +25,7 @@ from recipe_tooling.qualification.capabilities import (
     mode_case_problems,
     multimodal,
     serving_capabilities,
+    tool_choice_problems,
 )
 from recipe_tooling.qualification.case_assertions import invalid_case_assertions
 from recipe_tooling.qualification.definitions_loader import load_definitions
@@ -64,6 +65,27 @@ def test_a_recipes_smoke_cases_and_tags_match_what_its_engine_serves(slug: str) 
     caps = serving_capabilities(recipe, slug, MODEL_DISPLAYS, display)
     cases = DEFINITIONS["service_recipes"][f"vonk-forge/{slug}"]["smoke_cases"]
     assert generic_case_problems(slug, recipe, cases, caps, display) == []
+
+
+def _declared_tool_choices(slug: str) -> list[str] | None:
+    tools = getattr(recipe_api(slug).api, "tools", None)
+    return list(tools.tool_choice) if tools and tools.kind == "supported" else None
+
+
+@pytest.mark.parametrize("slug", SERVICE_SLUGS)
+def test_a_smoke_case_only_sends_a_tool_choice_the_route_lists(slug: str) -> None:
+    cases = DEFINITIONS["service_recipes"][f"vonk-forge/{slug}"]["smoke_cases"]
+    templates = DEFINITIONS["service_case_templates"]
+    assert (
+        tool_choice_problems(slug, _declared_tool_choices(slug), cases, templates) == []
+    )
+
+
+def test_a_named_tool_case_needs_named_in_the_api_block() -> None:
+    templates = DEFINITIONS["service_case_templates"]
+    assert not tool_choice_problems("x", ["auto", "named"], ["T_REPORT"], templates)
+    assert tool_choice_problems("x", ["auto"], ["T_REPORT"], templates)
+    assert not tool_choice_problems("x", ["auto"], ["T_PRODUCT", "M0"], templates)
 
 
 def test_every_non_chat_route_lists_a_smoke_case_on_its_endpoint() -> None:

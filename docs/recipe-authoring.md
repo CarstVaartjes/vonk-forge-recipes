@@ -1112,7 +1112,14 @@ on vLLM and TensorRT-LLM), record them with their source in
 `qualification/kit-engine-flags.json`.
 `src/recipe_tooling/qualification/capabilities.py` derives all of this and
 `tests/qualification/test_recipe_capabilities.py` fails CI when a recipe's tags or smoke cases
-disagree with its launch. An SGLang recipe with `--reasoning-parser inkling`
+disagree with its launch. The same test checks each smoke case's request
+`tool_choice` (`named` for `T_REPORT` and `MIS_T_REPORT`, which force one
+function; `auto` for `T_PRODUCT` and `NEM_TOOL`; a case with tools and no
+`tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
+list is non-empty it must hold the case's class (`auto` and `none` are always
+honoured), or the engine refuses the forced choice with HTTP 400 (TensorFold has
+no grammar). Use a case that sends a listed choice, or list the choice only when
+the engine enforces it. An SGLang recipe with `--reasoning-parser inkling`
 copies and runs the shared `inkling-forced-tool-grammar.py` build patch, so a
 required or named tool choice is one call; without it the reasoning wrapper
 defers the grammar past Inkling's first call and forces a second
