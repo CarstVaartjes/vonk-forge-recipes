@@ -134,7 +134,7 @@
   "vonk-forge/qwen3-6-35b-a3b-nvfp4-eugr-vllm-single": "e1809461e62f6e94d0caa9901073efb134229ce59e93e8e985859440371414e3",
   "vonk-forge/qwen3-6-35b-a3b-nvfp4-fast-r0b0tlab-vllm-single": "d34f30ae814233351e8fce5f0ef3bf60b7610ea039680db0035ec710470e7d67",
   "vonk-forge/qwen3-6-35b-a3b-nvfp4-r0b0tlab-vllm-single": "f1a31a248beb1163036d6c530b72f80ed3cc539c6e55b543e11ab6fe1a57fc42",
-  "vonk-forge/qwen3-6-35b-a3b-nvfp4-redhat-r0b0tlab-sglang-single": "b9d925ea75652c6555e8f7d46a7c60d0bfba50179a7fd013b3944dedf0bb39e5",
+  "vonk-forge/qwen3-6-35b-a3b-nvfp4-redhat-r0b0tlab-sglang-single": "6e8e79530f3fad7bb4e2b7d4e8c680466a677681ffe1657886f3371a9c80a00c",
   "vonk-forge/qwen3-6-35b-a3b-nvfp4-vllm-mia-single": "451bfb8b869a28ea61fd08cc0fcf39a4fe9d6190a429c7fa3c4d2256bab009ae",
   "vonk-forge/qwen3-6-35b-a3b-nvfp4-vllm-single": "4d19376e9fcd63f249250dcad4b5496928ee6b0c6230e6a946f8a4315482a937",
   "vonk-forge/qwen3-6-35b-a3b-ud-q8-k-xl-llama-cpp-mia-single": "335b291f679ef14b939ff53698e2a47450f58012965a845bb3edaed8dd597128",
