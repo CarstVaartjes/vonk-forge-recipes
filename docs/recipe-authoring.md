@@ -956,6 +956,10 @@ render as deterministic compact JSON. The contract bounds argument names at 64
 characters, values at 65,536 UTF-8 bytes, rendered argv at 1 MiB and argument
 count at 128 (`tests/tools/test_contracts.py`).
 
+Environment entries (a role's `environment` and a choice's `env`) have no count
+limit: each name and value is still validated, and the platform's byte budgets
+bound the total size when it compiles the recipe (`tests/tools/test_contracts.py`).
+
 Trusted recipe options pass through to the pinned engine even when the
 Controller has no label, enum entry, or specialized validator for them. Known
 option metadata improves editor help; it is not an exhaustive allowlist. Do
