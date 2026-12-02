@@ -1908,8 +1908,11 @@ pending. A recipe whose published pin is an image built before the key v2, of th
 same content and source bundle, is adopted: `select` copies that digest to
 `build-v2-<key>` (no build), so its hardware evidence, judged by image digest,
 still applies.
-Each build has a 360-minute deadline (a retry starts only if it still fits) and
-failures remain visible in the run.
+Each build has a 360-minute deadline and failures remain visible in the run. Every
+ghcr.io call (login, base pull, push, tag copy, inspect) and the build run under
+`with_retry` (`.github/scripts/with-retry.sh`: three attempts, backoff with
+jitter, a retry starts only if it still fits the deadline), so one registry blip
+does not fail a build that already succeeded.
 Publication still fails for missing artifacts, mismatched source identities,
 invalid digests or an index that differs from a resolved pin.
 The plan, index and publication must name the same source commit; verification
