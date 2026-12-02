@@ -210,6 +210,8 @@ if 'inspect' in args:
         "WORK": str(tmp_path),
         "JOB_START": str(int(time.time())),
         "GH_TOKEN": "",
+        "GITHUB_ACTOR": "test",
+        "GITHUB_WORKSPACE": str(ROOT),
         "RECIPES_REVISION": "0" * 40,
         "GITHUB_ENV": str(tmp_path / "env"),
         "GITHUB_STEP_SUMMARY": str(tmp_path / "summary"),

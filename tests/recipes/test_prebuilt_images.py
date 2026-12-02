@@ -454,7 +454,7 @@ def test_every_recipe_without_an_image_says_why() -> None:
 def test_a_build_retry_starts_only_if_it_fits_the_job_timeout(
     tmp_path: Path, late: bool, attempts: int
 ) -> None:
-    # Run the build job's own retry function with a failing builder. Early, a
+    # Run the shared retry function with a failing builder. Early, a
     # transient failure retries; a failure past the retry budget fails the job
     # at once instead of starting an attempt the job timeout would kill.
     workflow = (ROOT / ".github/workflows/recipe-images.yml").read_text()
@@ -463,22 +463,30 @@ def test_a_build_retry_starts_only_if_it_fits_the_job_timeout(
     # copies must name the same job timeout, less a margin for the push.
     timeout = re.search(r"^    timeout-minutes: (\d+)$", build, re.MULTILINE)
     budget = re.search(
-        r"deadline=\$\(\(JOB_START \+ \((\d+) - (\d+)\) \* 60\)\)", build
+        r"RETRY_DEADLINE=\$\(\(JOB_START \+ \((\d+) - (\d+)\) \* 60\)\)", build
     )
     assert timeout is not None
     assert budget is not None
-    assert int(budget.group(1)) == int(timeout.group(1))
+    # Every retry deadline in the job (build and push) names the job timeout.
+    deadlines = re.findall(
+        r"RETRY_DEADLINE=\$\(\(JOB_START \+ \((\d+) - (\d+)\) \* 60\)\)", build
+    )
+    assert len(deadlines) >= 2
+    for total, deadline_margin in deadlines:
+        assert int(total) == int(timeout.group(1))
+        assert 0 < int(deadline_margin) < int(timeout.group(1))
     margin = int(budget.group(2))
     assert 0 < margin < int(timeout.group(1))
     elapsed_minutes = int(timeout.group(1)) - margin + 5 if late else 0
-    lines = [line.strip() for line in build.splitlines()]
-    start = next(i for i, line in enumerate(lines) if line.startswith("deadline="))
-    end = lines.index("}", start)
+    # The build job's budget line sets RETRY_DEADLINE from JOB_START; the helper
+    # file is the one function every registry call goes through.
+    helper = (ROOT / ".github/scripts/with-retry.sh").read_text()
     script = "\n".join(
         [
             "sleep() { :; }",
-            *lines[start : end + 1],
-            f"build_with_retry sh -c 'echo x >> {tmp_path}/calls; exit 1'",
+            helper,
+            f"RETRY_DEADLINE=$((JOB_START + ({budget.group(1)} - {budget.group(2)}) * 60))",
+            f"with_retry sh -c 'echo x >> {tmp_path}/calls; exit 1'",
         ]
     )
     now = int(time.time())
@@ -844,3 +852,21 @@ def test_a_malformed_build_policy_is_refused(tmp_path: Path, damage):
     path.write_text(json.dumps(policy))
     with pytest.raises(ValidationError):
         build_plan.load_policy(path)
+
+
+def test_every_ghcr_call_in_the_image_jobs_goes_through_the_retry_helper() -> None:
+    # login, pull, push, copy and inspect each run under with_retry: one ghcr.io
+    # blip must not fail a build that already succeeded.
+    workflow = (ROOT / ".github/workflows/recipe-images.yml").read_text()
+    for line in workflow.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            continue
+        if re.search(
+            r"\bpodman\b.*\b(login|pull|push)\b|\bskopeo\b.*\b(login|copy|inspect)\b",
+            stripped,
+        ):
+            # The copy job's parallel fan-out keeps its own retry, timeout and heal.
+            if "timeout 900 skopeo copy --retry-times 3" in stripped:
+                continue
+            assert stripped.startswith("with_retry "), stripped
