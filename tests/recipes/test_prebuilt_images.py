@@ -467,7 +467,14 @@ def test_a_build_retry_starts_only_if_it_fits_the_job_timeout(
     )
     assert timeout is not None
     assert budget is not None
-    assert int(budget.group(1)) == int(timeout.group(1))
+    # Every retry deadline in the job (build and push) names the job timeout.
+    deadlines = re.findall(
+        r"RETRY_DEADLINE=\$\(\(JOB_START \+ \((\d+) - (\d+)\) \* 60\)\)", build
+    )
+    assert len(deadlines) >= 2
+    for total, deadline_margin in deadlines:
+        assert int(total) == int(timeout.group(1))
+        assert 0 < int(deadline_margin) < int(timeout.group(1))
     margin = int(budget.group(2))
     assert 0 < margin < int(timeout.group(1))
     elapsed_minutes = int(timeout.group(1)) - margin + 5 if late else 0
@@ -853,7 +860,13 @@ def test_every_ghcr_call_in_the_image_jobs_goes_through_the_retry_helper() -> No
     workflow = (ROOT / ".github/workflows/recipe-images.yml").read_text()
     for line in workflow.splitlines():
         stripped = line.strip()
+        if stripped.startswith("#"):
+            continue
         if re.search(
-            r"\b(podman (login|pull|push)|skopeo (login|copy|inspect))\b", stripped
-        ) and not stripped.startswith("#"):
-            assert "with_retry" in stripped or "xargs" in stripped, stripped
+            r"\bpodman\b.*\b(login|pull|push)\b|\bskopeo\b.*\b(login|copy|inspect)\b",
+            stripped,
+        ):
+            # The copy job's parallel fan-out keeps its own retry, timeout and heal.
+            if "timeout 900 skopeo copy --retry-times 3" in stripped:
+                continue
+            assert stripped.startswith("with_retry "), stripped
