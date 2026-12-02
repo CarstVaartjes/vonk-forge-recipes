@@ -128,7 +128,7 @@
   "vonk-forge/qwen3-6-27b-ud-q8-k-xl-llama-cpp-mia-single": "70986bad7b0bbe5d0d8506c25702e6859578626712845c6d634558e03aa8ab50",
   "vonk-forge/qwen3-6-27b-vllm-single": "62d83a79959da05f8320cb7d46ff9032f4ee8b6ef4d684dce07024d12a801830",
   "vonk-forge/qwen3-6-35b-a3b-fp8-dflash-eugr-vllm-single": "16320ec5a470f939ba727f8d141eba9698cd7512d0585a1b3b80f9daf7d02f03",
-  "vonk-forge/qwen3-6-35b-a3b-fp8-eugr-vllm-single": "8f562fe0fc4617ccb090a4656274d636341adfcbaf1c94e0190ab8efca94d107",
+  "vonk-forge/qwen3-6-35b-a3b-fp8-eugr-vllm-single": "78deeaa65025eca9e35ec79a6c8954cae26ea72095f170477d5368cb610593b6",
   "vonk-forge/qwen3-6-35b-a3b-mtp-q4-k-xl-nvidia-llamacpp-single": "452e46a44bd0aab35de71e3d972f55dafdeaaba75ce5cb6b8b779d778de91729",
   "vonk-forge/qwen3-6-35b-a3b-nvfp4-eugr-vllm-dual": "ed8e4e4088eb3f2d966d872009bea31ba8ed57991268e26d5f6e67dfd05d6dbe",
   "vonk-forge/qwen3-6-35b-a3b-nvfp4-eugr-vllm-single": "e1809461e62f6e94d0caa9901073efb134229ce59e93e8e985859440371414e3",
