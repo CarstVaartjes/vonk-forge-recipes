@@ -582,6 +582,26 @@ def test_runtime_argument_utf8_and_rendered_argv_boundaries() -> None:
         )
 
 
+def test_environment_has_no_count_cap_authored_or_merged() -> None:
+    environment = [{"name": f"VAR_{i}", "value": "x"} for i in range(2000)]
+    runtime = RecipeRuntime.model_validate(
+        {
+            "engine": "engine",
+            "entrypoint": ["launcher"],
+            "arguments": [],
+            "environment": environment,
+            "lifecycle": {"stop_timeout_seconds": 1},
+        }
+    )
+    assert len(runtime.environment) == 2000
+    document = _recipe_with_options()
+    document["options"][0]["choices"][1]["env"] = {f"OPT_{i}": "1" for i in range(2000)}
+    chosen = RecipeDefinition.model_validate(document).with_option_choices(
+        {"verification": "adaptive"}
+    )
+    assert len(chosen.runtime.environment) >= 2000
+
+
 def test_entrypoint_allows_shell_punctuation_and_rejects_nul() -> None:
     runtime = {
         "engine": "engine",

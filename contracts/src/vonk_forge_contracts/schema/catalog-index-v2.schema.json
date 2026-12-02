@@ -4018,7 +4018,6 @@
                 }
               ]
             },
-            "maxProperties": 32,
             "title": "Env",
             "type": "object"
           },
@@ -4255,7 +4254,6 @@
             "items": {
               "$ref": "#/components/schemas/RecipeRuntimeEnvironment"
             },
-            "maxItems": 128,
             "title": "Environment",
             "type": "array"
           },
