@@ -470,7 +470,7 @@ class RecipeOptionChoice(_RecipeContract):
     help: StrictStr = Field(min_length=1, max_length=500)
     default: StrictBool = False
     args: list[RecipeRuntimeArgument] = Field(default_factory=list, max_length=32)
-    env: dict[StrictStr, Scalar] = Field(default_factory=dict, max_length=32)
+    env: dict[StrictStr, Scalar] = Field(default_factory=dict)
     # Omitted when empty, so a document without it serializes as it did before
     # the field existed and digests do not change.
     memory: dict[StrictStr, RecipeMemoryResources] = Field(
@@ -524,7 +524,7 @@ class RecipeRuntime(_RecipeContract):
     engine: Identifier
     entrypoint: Argv
     arguments: list[RecipeRuntimeArgument] = Field(max_length=MAX_RUNTIME_ARGUMENTS)
-    environment: list[RecipeRuntimeEnvironment] = Field(max_length=128)
+    environment: list[RecipeRuntimeEnvironment]
     lifecycle: RecipeLifecycle
 
     @field_validator("entrypoint")
@@ -1078,7 +1078,7 @@ class RecipeDefinition(_RecipeContract):
                     environment.append(item)
                 else:
                     environment[index] = item
-        if len(arguments) > MAX_RUNTIME_ARGUMENTS or len(environment) > 128:
+        if len(arguments) > MAX_RUNTIME_ARGUMENTS:
             raise RecipeOptionError("option choices exceed the runtime bounds")
         tokens = list(self.runtime.entrypoint)
         for argument in arguments:
