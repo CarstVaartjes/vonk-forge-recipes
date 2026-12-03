@@ -1,7 +1,7 @@
 # sfxnz DeepSeek-V4.1-Flash-1017 EXL3 2.7 bpw for two DGX Sparks (vLLM TP=2), Vonk Forge packaging.
-# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 676eb3e1a27e0bcae8213837fba3877118f06e08
+# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 3f25114f8e17e09f9429c540dc5b05e58a5e681d
 #
-# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e20-perf5; only the
+# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e21-perf6; only the
 # two patch COPY sources are prefixed with docker/ because our build context is the adapter directory, and its
 # ENTRYPOINT is replaced by ours), followed by a build-time sm_121 scan of the kernels it compiles. The creator
 # publishes no image. Upstream's run.sh bind-mounts docker/patch over /opt/dsv41-patch and sitecustomize.py at
@@ -10,7 +10,7 @@
 FROM docker.io/vllm/vllm-openai@sha256:d84a123255b822fc22508635218000187221794f59c0694c33b0650d1e377d58
 
 LABEL org.opencontainers.image.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark" \
-      org.opencontainers.image.revision="676eb3e1a27e0bcae8213837fba3877118f06e08" \
+      org.opencontainers.image.revision="3f25114f8e17e09f9429c540dc5b05e58a5e681d" \
       org.opencontainers.image.licenses="MIT AND AGPL-3.0" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -67,7 +67,7 @@ RUN apt-get update \
 # use (~1-2 min per rank).
 RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/moe_prefill_tc.py \
       --prebuild /opt/dsv41-moe-prefill-tc --arch 121a \
- && python3 -c "import sys, torch; sys.path.insert(0, '/opt/dsv41-patch'); import moe_prefill_tc as m; tag = m.source_tag(); mod = m._load_prebuilt(tag); assert mod is not None and int(mod.ABI) == 1 and hasattr(mod, 'moe_prefill_tc'), tag; print('moe_prefill_tc prebuilt ok', tag)" \
+ && python3 -c "import sys, torch; sys.path.insert(0, '/opt/dsv41-patch'); import moe_prefill_tc as m; tag = m.source_tag(); mod = m._load_prebuilt(tag); assert mod is not None and int(mod.ABI) == 1 and hasattr(mod, 'moe_prefill_tc') and hasattr(mod, 'moe_prefill_tc_fp8'), tag; print('moe_prefill_tc prebuilt ok', tag)" \
  && find /opt/dsv41-moe-prefill-tc -name '*.o' -delete
 
 # Prebuild dense_gemv, dspark_mxfp4_moe, engram_native (O_DIRECT + Linux AIO), mhc_det cubin, and mhc_prefill cubin.
@@ -112,7 +112,7 @@ RUN python3 /opt/dsv41-patch/widen_b12x_smalls.py /usr/local/lib/python3.12/dist
 # flashinfer cute-dsl path at equal acceptance (2026-09-19 A/B, two 5-run
 # batches per image). Revisit only with a proper kernel-level A/B.
 # run.sh warns when IMAGE lacks this label (e.g. a stale local :latest).
-LABEL dsv41.recipe.patches="shapes,mrow,cfg1,codebook,fshift,srcsort,coop,dataflow,kbits,rows32,b12x_smalls,fix_o_proj_woa_fp8,woa_prepack,moe_prefill_tc_bf16,dense_gemv_prebuilt,engram_native_aio_t24,mhc_det_t32,mhc_prefill_mega,engram_eager_safe,odirect_coload,lazy_sitecustomize,dualrail_nccl_split,dspark_mxfp4_moe,dspark_per_batch_draft,engram_async_c0"
+LABEL dsv41.recipe.patches="shapes,mrow,cfg1,codebook,fshift,srcsort,coop,dataflow,kbits,rows32,b12x_smalls,fix_o_proj_woa_fp8,woa_prepack,moe_prefill_tc_fp8,dense_gemv_prebuilt,engram_native_aio_t24,mhc_det_t32,mhc_prefill_mega,engram_eager_safe,odirect_coload,lazy_sitecustomize,dualrail_nccl_split,dspark_mxfp4_moe,dspark_per_batch_draft,dspark_tau_matrix,engram_async_c0,engram_tokmap_cache,apiserver_prewarm,post_load_trim"
 # Build provenance (docker build --build-arg DSV41_GIT_REV=$(git rev-parse HEAD)
 #   --build-arg DSV41_TREE_DIFF=$(git diff HEAD --binary -- docker | sha256sum | cut -c1-64)).
 ARG DSV41_GIT_REV=unknown
@@ -169,6 +169,7 @@ RUN env \
         DSV41_MOE_PREP_FUSED=1 \
         DSV41_MOE_PREFILL_TC=1 \
         DSV41_MOE_PREFILL_BF16_OUT=1 \
+        DSV41_MOE_PREFILL_FP8=1 \
         DSV41_MHC_PREFILL_FUSED=1 \
         DSV41_CANDIDATE_MASK_BOUNDED=1 \
         DSV41_INDEXER_WP_GEMV=1 \
@@ -219,6 +220,9 @@ RUN env \
         DSV41_MODEL_LOOP_RELEASE=1 \
         DSV41_ATTN_OUT_DEFER=1 \
         DSV41_ENGRAM_POST_INPLACE=1 \
+        DSV41_ENGRAM_TOKMAP_CACHE=1 \
+        DSV41_APISERVER_PREWARM=1 \
+        DSV41_POST_LOAD_TRIM=1 \
         DSV41_ENGRAM_WKV_ROWS=0 \
         VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=256 \
         VLLM_MAX_STOP_STRINGS=16 \
