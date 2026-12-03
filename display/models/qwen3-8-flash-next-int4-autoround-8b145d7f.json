@@ -20,7 +20,7 @@
       "azampatti"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/azampatti/Qwen3.8-Flash-Next-125B-A5B-INT4-AutoRound/blob/1464274120d36a4d8fcaa934552334a7d83ce0fd/LICENSE"
+    "url": "https://huggingface.co/azampatti/Qwen3.8-Flash-Next-125B-A5B-INT4-AutoRound/blob/8b145d7f6505f71521a73646c268e51f6af532e4/LICENSE"
   },
   "lineage": {
     "base_model": "Qwen/Qwen3.8-Flash-Next",

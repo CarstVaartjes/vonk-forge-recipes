@@ -34,7 +34,8 @@ Recipe memory policy lives in the authoring guide's memory section.
   `display/recipes/<slug>.json` / `display/models/<slug>.json`. A display edit
   never changes a digest, evidence or a proven status. A Model's licence id is an
   SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/check-display-licences`,
-  added lines); it informs, never gates. Add or remove a display together with its document.
+  added lines); it informs, never gates. The same tool rejects an unattributed speed figure
+  in display text: a rate is always the creator's claim, never ours, never a ranking. Add or remove a display together with its document.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
   with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).

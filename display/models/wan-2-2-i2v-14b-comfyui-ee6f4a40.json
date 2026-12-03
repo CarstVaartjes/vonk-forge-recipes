@@ -16,7 +16,7 @@
       "Comfy-Org"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B/blob/206a9ee1b7bfaaf8f7e4d81335650533490646a3/LICENSE.txt"
+    "url": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B/blob/206a9ee1b7bfaaf8f7e4d81335650533490646a3/README.md"
   },
   "lineage": {
     "base_model": "Wan-AI/Wan2.2-I2V-A14B",

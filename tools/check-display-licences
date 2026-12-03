@@ -10,6 +10,12 @@ licence the list lacks, or ``NOASSERTION``. The list is the one ``packaging.lice
 ships (uv.lock pins it); an id newer than that list is written as ``LicenseRef-<Name>``
 or the ``packaging`` pin is bumped.
 
+It also rejects an unattributed speed figure in added display text (``display/**/*.json``):
+a sentence with a number followed by tok/s, tokens per second, t/s, it/s, s/it, ms TTFT or
+"Nx faster" must say whose figure it is (upstream, the creator, "reports", "claims"). Vonk
+Forge does not benchmark or compare recipes, so a rate is only ever a creator's claim. A
+frame rate that describes an output format (``24 fps video``) is not a speed figure.
+
 Only lines added by the diff given with ``--diff FILE|-`` are checked. There is no count
 and no allowlist.
 """
@@ -28,6 +34,22 @@ from recipe_tooling.added_lines import parse_added, read_diff
 
 ROOT = Path(__file__).resolve().parents[1]
 SPDX_LINE = re.compile(r'^\s*"spdx"\s*:\s*"(?P<value>[^"]*)"')
+SPEED = re.compile(
+    r"\d[\d,.]*\s*(?:k\s*)?(?:tok(?:en)?s?|t)\s*/\s*s\b"
+    r"|\d[\d,.]*\s*tok(?:en)?s? per second"
+    r"|\d[\d,.]*\s*(?:its?|s)\s*/\s*(?:s|it)\b"
+    r"|\d[\d,.]*\s*ms\s*TTFT"
+    r"|\d[\d.]*\s*(?:[x\u00d7]|%|percent)\s*(?:faster|speed-?up)",
+    re.IGNORECASE,
+)
+ATTRIBUTION = re.compile(
+    r"upstream|creator|reports?\b|reported|claims?\b|measured by|README|benchmark", re.IGNORECASE
+)
+SENTENCE = re.compile(r"(?<=\.)\s+(?=[A-Z(])")
+SPEED_ADVICE = (
+    "attribute the figure to its creator (\"the creator reports ...\", \"upstream claims ...\"); "
+    "Vonk Forge does not benchmark or compare recipes"
+)
 ADVICE = (
     "use an SPDX list id in its canonical spelling, LicenseRef-<Name> "
     "([A-Za-z0-9.-] only) or NOASSERTION; keep the licence url"
@@ -54,7 +76,20 @@ def scan(source: str, added: set[int]) -> list[tuple[int, str]]:
 
 
 def judged(name: str) -> bool:
-    return name.startswith("display/models/") and name.endswith(".json")
+    return name.startswith("display/") and name.endswith(".json")
+
+
+def scan_speed(source: str, added: set[int]) -> list[tuple[int, str]]:
+    """Added lines with a speed figure in a sentence that names no creator or upstream."""
+    hits: list[tuple[int, str]] = []
+    for number, line in enumerate(source.splitlines(), 1):
+        if number not in added:
+            continue
+        for sentence in SENTENCE.split(line):
+            match = SPEED.search(sentence)
+            if match and not ATTRIBUTION.search(sentence):
+                hits.append((number, match[0]))
+    return hits
 
 
 def check(root: Path, diff: str) -> list[str]:
@@ -63,9 +98,14 @@ def check(root: Path, diff: str) -> list[str]:
         if not judged(name):
             continue
         source = (root / name).read_text(encoding="utf-8")
+        if name.startswith("display/models/"):
+            problems.extend(
+                f"{name}:{number}: licence {value!r} is not SPDX-shaped; {ADVICE}"
+                for number, value in scan(source, lines)
+            )
         problems.extend(
-            f"{name}:{number}: licence {value!r} is not SPDX-shaped; {ADVICE}"
-            for number, value in scan(source, lines)
+            f"{name}:{number}: unattributed speed figure {value!r}; {SPEED_ADVICE}"
+            for number, value in scan_speed(source, lines)
         )
     return problems
 

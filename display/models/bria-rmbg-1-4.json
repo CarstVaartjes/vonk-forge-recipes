@@ -13,7 +13,7 @@
     ],
     "spdx": "LicenseRef-BRIA-RMBG-1.4",
     "territorial_restrictions": null,
-    "url": "https://bria.ai/bria-huggingface-model-license-agreement/"
+    "url": "https://huggingface.co/briaai/RMBG-1.4/blob/2ceba5a5efaec153162aedea169f76caf9b46cf8/README.md"
   },
   "modalities": [
     "image"

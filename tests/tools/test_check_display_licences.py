@@ -1,4 +1,4 @@
-"""An added Model display licence id must be SPDX-shaped; old lines are not judged."""
+"""An added Model display licence id must be SPDX-shaped and a display speed figure attributed; old lines are not judged."""
 
 from __future__ import annotations
 
@@ -54,3 +54,33 @@ def test_only_added_display_model_lines_are_judged(tmp_path: Path) -> None:
     )
     problems = guard.check(tmp_path, diff)
     assert [p.split(":")[:2] for p in problems] == [["display/models/a.json", "4"]]
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["It decodes at 45 tok/s.", "Runs 26-30 tokens per second.", "TTFT 246 ms TTFT.", "2.5x faster than before."],
+)
+def test_unattributed_speed_figures_are_rejected(text: str) -> None:
+    assert guard.scan_speed(f'  "description": "{text}"\n', {1})
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Upstream claims 45 tok/s. Other text.",
+        "The creator reports about 30 tokens per second.",
+        "A 24 fps video with 48 kHz audio.",
+    ],
+)
+def test_attributed_figures_and_format_rates_pass(text: str) -> None:
+    assert not guard.scan_speed(f'  "description": "{text}"\n', {1})
+
+
+def test_attribution_is_per_sentence_and_only_added_lines_count(tmp_path: Path) -> None:
+    (tmp_path / "display/recipes").mkdir(parents=True)
+    (tmp_path / "display/recipes/r.json").write_text(
+        '"a": "Runs 9 tok/s."\n"b": "Upstream claims 3 tok/s. It does 12 tok/s."\n'
+    )
+    diff = '+++ b/display/recipes/r.json\n@@ -2,0 +2 @@\n+"b": "x"\n'
+    problems = guard.check(tmp_path, diff)
+    assert [p.split(":")[:2] for p in problems] == [["display/recipes/r.json", "2"]]
