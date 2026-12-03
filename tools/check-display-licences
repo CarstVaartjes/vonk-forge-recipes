@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject an added Model display licence id that is not SPDX-shaped.
+"""Reject added display licence ids, dead licence links and unattributed speed figures.
 
 A Model's licence (``"spdx"`` in ``display/models/*.json``) is shown verbatim on the
 site, in the Controller and by vonkctl, for information only: it never gates a
@@ -11,10 +11,13 @@ ships (uv.lock pins it); an id newer than that list is written as ``LicenseRef-<
 or the ``packaging`` pin is bumped.
 
 It also rejects an unattributed speed figure in added display text (``display/**/*.json``):
-a sentence with a number followed by tok/s, tokens per second, t/s, it/s, s/it, ms TTFT or
+a sentence with a number followed by tok/s, tokens per second, t/s, it/s, s/it, TTFT in ms or
 "Nx faster" must say whose figure it is (upstream, the creator, "reports", "claims"). Vonk
 Forge does not benchmark or compare recipes, so a rate is only ever a creator's claim. A
 frame rate that describes an output format (``24 fps video``) is not a speed figure.
+
+A Hugging Face ``license.url`` at the Model's own repository and pinned revision names
+``README.md`` or a file the Model document lists; a file the revision lacks answers 404.
 
 Only lines added by the diff given with ``--diff FILE|-`` are checked. There is no count
 and no allowlist.
@@ -23,9 +26,11 @@ and no allowlist.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
 
@@ -38,16 +43,19 @@ SPEED = re.compile(
     r"\d[\d,.]*\s*(?:k\s*)?(?:tok(?:en)?s?|t)\s*/\s*s\b"
     r"|\d[\d,.]*\s*tok(?:en)?s? per second"
     r"|\d[\d,.]*\s*(?:its?|s)\s*/\s*(?:s|it)\b"
-    r"|\d[\d,.]*\s*ms\s*TTFT"
+    r"|\bTTFT\b[^.]{0,24}?\b\d[\d.]*\s*ms"
     r"|\d[\d.]*\s*(?:[x\u00d7]|%|percent)\s*(?:faster|speed-?up)",
     re.IGNORECASE,
 )
 ATTRIBUTION = re.compile(
-    r"upstream|creator|reports?\b|reported|claims?\b|measured by|README|benchmark", re.IGNORECASE
+    r"upstream|creator|reports?\b|reported|claims?\b", re.IGNORECASE
 )
 SENTENCE = re.compile(r"(?<=\.)\s+(?=[A-Z(])")
+LINK_ADVICE = (
+    "link the pinned README.md (the model card), or a licence file the Model lists"
+)
 SPEED_ADVICE = (
-    "attribute the figure to its creator (\"the creator reports ...\", \"upstream claims ...\"); "
+    'attribute the figure to its creator ("the creator reports ...", "upstream claims ..."); '
     "Vonk Forge does not benchmark or compare recipes"
 )
 ADVICE = (
@@ -73,6 +81,27 @@ def scan(source: str, added: set[int]) -> list[tuple[int, str]]:
         if match and not valid(match["value"]):
             hits.append((number, match["value"]))
     return hits
+
+
+URL_LINE = re.compile(r'^\s*"url"\s*:\s*"(?P<value>[^"]*)"')
+HF_BLOB = re.compile(
+    r"^https://huggingface\.co/(?P<repo>[^/]+/[^/]+)/blob/(?P<rev>[0-9a-f]{40})/(?P<path>.+)$"
+)
+
+
+def dead_link(url: str, model: dict[str, Any]) -> str | None:
+    """Why an HF licence link at the Model's own repository and revision cannot resolve."""
+    match = HF_BLOB.match(url)
+    source = model.get("source") or {}
+    if not match or not isinstance(source, dict):
+        return None
+    own = str(source.get("repository", "")).removeprefix("https://huggingface.co/")
+    if match["repo"].lower() != own.lower() or match["rev"] != source.get("revision"):
+        return None
+    paths = {item.get("path") for item in model.get("files", [])}
+    if match["path"] == "README.md" or match["path"] in paths:
+        return None
+    return f"{match['path']} is not README.md or a file of the Model at that revision"
 
 
 def judged(name: str) -> bool:
@@ -103,6 +132,16 @@ def check(root: Path, diff: str) -> list[str]:
                 f"{name}:{number}: licence {value!r} is not SPDX-shaped; {ADVICE}"
                 for number, value in scan(source, lines)
             )
+        model_path = root / name.removeprefix("display/")
+        if name.startswith("display/models/") and model_path.is_file():
+            model = json.loads(model_path.read_text(encoding="utf-8"))
+            for number, line in enumerate(source.splitlines(), 1):
+                found = URL_LINE.match(line) if number in lines else None
+                reason = dead_link(found["value"], model) if found else None
+                if reason:
+                    problems.append(
+                        f"{name}:{number}: licence link {reason}; {LINK_ADVICE}"
+                    )
         problems.extend(
             f"{name}:{number}: unattributed speed figure {value!r}; {SPEED_ADVICE}"
             for number, value in scan_speed(source, lines)

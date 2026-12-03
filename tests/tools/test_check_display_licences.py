@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -58,7 +59,14 @@ def test_only_added_display_model_lines_are_judged(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "text",
-    ["It decodes at 45 tok/s.", "Runs 26-30 tokens per second.", "TTFT 246 ms TTFT.", "2.5x faster than before."],
+    [
+        "It decodes at 45 tok/s.",
+        "Runs 26-30 tokens per second.",
+        "TTFT p50 246 ms.",
+        "Benchmarked here: 45 tok/s.",
+        "Measured by the Vonk sweep: 45 tok/s.",
+        "2.5x faster than before.",
+    ],
 )
 def test_unattributed_speed_figures_are_rejected(text: str) -> None:
     assert guard.scan_speed(f'  "description": "{text}"\n', {1})
@@ -84,3 +92,32 @@ def test_attribution_is_per_sentence_and_only_added_lines_count(tmp_path: Path) 
     diff = '+++ b/display/recipes/r.json\n@@ -2,0 +2 @@\n+"b": "x"\n'
     problems = guard.check(tmp_path, diff)
     assert [p.split(":")[:2] for p in problems] == [["display/recipes/r.json", "2"]]
+
+
+def test_licence_link_must_name_readme_or_a_listed_file_at_the_models_revision(
+    tmp_path: Path,
+) -> None:
+    rev = "a" * 40
+    base = f"https://huggingface.co/o/m/blob/{rev}"
+    (tmp_path / "models").mkdir()
+    (tmp_path / "models/x.json").write_text(
+        json.dumps(
+            {
+                "source": {"repository": "https://huggingface.co/o/m", "revision": rev},
+                "files": [{"path": "LICENSE.md"}],
+            }
+        )
+    )
+    (tmp_path / "display/models").mkdir(parents=True)
+    urls = [
+        f"{base}/README.md",
+        f"{base}/LICENSE.md",
+        f"{base}/LICENSE",
+        f"https://huggingface.co/o/other/blob/{rev}/LICENSE",
+    ]
+    (tmp_path / "display/models/x.json").write_text(
+        "".join(f'    "url": "{u}"\n' for u in urls)
+    )
+    diff = "+++ b/display/models/x.json\n@@ -0,0 +1,4 @@\n"
+    problems = guard.check(tmp_path, diff)
+    assert [p.split(":")[1] for p in problems] == ["3"]
