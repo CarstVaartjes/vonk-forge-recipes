@@ -1,11 +1,16 @@
-"""The Controller launcher binds one rank of sfxnz's TensorFold GLM pair to its environment."""
+"""The Controller launcher binds one rank of sfxnz's TensorFold GLM pair to its environment; one guard covers every multi-node TensorFold adapter."""
 
 import os
+import re
 import runpy
+import stat
 import sys
+from pathlib import Path
 
 import pytest
 from repo_root import ROOT
+
+from tests.documents import recipe
 
 # The sfxnz pair, the Sage pair and the XSFP4 recipes run the same stock-release launch; every test below runs against
 # every launcher. The XSFP4 image installs the engine at /usr/local/bin.
@@ -103,3 +108,52 @@ def test_a_rank_outside_the_world_is_refused(launcher, monkeypatch, tmp_path):
     arguments[arguments.index("--rank") + 1] = "2"
     with pytest.raises(SystemExit, match="--rank"):
         launch(launcher, monkeypatch, tmp_path, arguments)
+
+
+def rank_key(monkeypatch, tmp_path, name, rank="1", **environ):
+    (launcher,) = NATIVE_FLAGS
+    arguments = [*SERVE, *PLATFORM]
+    arguments[arguments.index("--rank") + 1] = rank
+    launch(launcher, monkeypatch, tmp_path / name, arguments, **environ)
+    path = Path(os.environ["TF_RANK_SECRET_FILE"])
+    assert stat.S_ISREG(path.stat().st_mode)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    return path.read_bytes()
+
+
+def test_both_ranks_share_one_private_rank_key(monkeypatch, tmp_path):
+    first = rank_key(monkeypatch, tmp_path, "rank1", rank="1")
+    second = rank_key(monkeypatch, tmp_path, "rank0", rank="0")
+    assert len(first) >= 32
+    assert first == second
+    assert rank_key(monkeypatch, tmp_path, "other", VONK_MASTER_PORT="29501") != first
+
+
+def version_key(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+def test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key():
+    # Every multi-node tensorfold recipe's adapter whose Dockerfile pins a release at 1.3.8 or later must hand ranks the key.
+    covered = set()
+    for path in sorted((ROOT / "recipes").glob("*.json")):
+        document = recipe(path.stem)
+        if document.topology.node_count < 2 or document.runtime.engine != "tensorfold":
+            continue
+        context = ROOT / document.execution.build.context.path
+        dockerfile = context / "Dockerfile"
+        pin = dockerfile.exists() and re.search(
+            r"TF_VERSION=\"?(?:\$\{TF_VERSION:-)?(\d+\.\d+\.\d+)",
+            dockerfile.read_text(),
+        )
+        if pin and version_key(pin[1]) >= (1, 3, 8):
+            covered.add(context.name)
+            sources = "".join(
+                file.read_text(errors="ignore")
+                for file in context.iterdir()
+                if file.is_file() and file.name != "vendored-upstream.json"
+            )
+            assert "TF_RANK_SECRET_FILE" in sources or "--rank-secret" in sources, (
+                context
+            )
+    assert "bizuayeu-sage-tensorfold-dual" in covered
