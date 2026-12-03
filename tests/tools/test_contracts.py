@@ -467,14 +467,20 @@ def test_topology_derives_mode_fabric_and_stop_order() -> None:
 
 
 def test_fabric_ring_defaults_off_round_trips_and_needs_four_nodes() -> None:
-    dual = load("recipe-dual.json")
-    topology = RecipeTopology.model_validate(dual["topology"])
-    assert topology.fabric_ring is False
+    four = json.loads(
+        (
+            ROOT
+            / "recipes"
+            / "deepseek-v4-1-flash-1017-exl3-4bpw-bertholomus-tensorfold-four.json"
+        ).read_text()
+    )["topology"]
+    assert four["node_count"] == 4
+    assert RecipeTopology.model_validate(four).fabric_ring is False
+    ring = {**four, "fabric_ring": True}
+    assert RecipeTopology.model_validate(ring).model_dump(mode="json") == ring
+    triangle = {**four, "node_count": 3, "fabric_ring": True}
     with pytest.raises(ValidationError, match="fabric_ring"):
-        RecipeTopology.model_validate({**dual["topology"], "fabric_ring": True})
-    ring = topology.model_copy(update={"node_count": 4})
-    ring_json = {**ring.model_dump(mode="json"), "fabric_ring": True}
-    assert RecipeTopology.model_validate(ring_json).model_dump(mode="json") == ring_json
+        RecipeTopology.model_validate(triangle)
 
 
 def test_runtime_settings_are_checked_against_the_active_settings_variant() -> None:

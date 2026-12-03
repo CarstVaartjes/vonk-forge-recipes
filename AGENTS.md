@@ -407,8 +407,8 @@ and validate.yml's "Contract change class" step runs it on every PR and prints t
   and a `const` read as a one-member `enum`.
   `RecipeTopology.fabric_ring` (default false, refused below `node_count` 4) is such a
   born-optional field: it declares a recipe that runs where each Spark is cabled only to
-  its two ring neighbours. No recipe sets it until the Controller reads it; the contract
-  reader forbids unknown fields, so set it only once the pinned contracts wheel has it.
+  its two ring neighbours. Older Controllers read it with `read_recipe`, which ignores it, so
+  they treat the recipe as not ring-capable; set it on a recipe only after the Controller reads it.
 - **patch**: `contracts/src` changed with identical schemas and examples (a removed module,
   a fix). The Controller reads only the newest release within its own major.
 - **none**: `contracts/src` unchanged since the tag; recipe changes update that release.
