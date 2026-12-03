@@ -856,7 +856,7 @@
       ]
     },
     "MiaAI-Lab/Inkling-2-Small-DGX-Sparks": {
-      "license": "Apache-2.0",
+      "license": "NOASSERTION",
       "texts": [
         "adapters/inkling/mia-small-tensorfold/licenses/LICENSE"
       ]
