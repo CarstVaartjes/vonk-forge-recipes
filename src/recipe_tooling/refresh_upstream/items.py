@@ -682,6 +682,9 @@ def collect_items(
     return result
 
 
+COMPARE_FILE_LIMIT = 300  # GitHub's compare lists at most this many files
+
+
 def compare_commits(
     http: refresh_http.Http, repo: str, old: str, new: str
 ) -> refresh_model.Comparison:
@@ -689,7 +692,6 @@ def compare_commits(
     files: list[dict[str, Any]] = []
     status = "unknown"
     url = f"https://github.com/{repo}/compare/{old[:12]}...{new[:12]}"
-    truncated = False
     for page in range(1, 4):
         try:
             document = http.github(
@@ -707,13 +709,11 @@ def compare_commits(
         commits.extend(document.get("commits", []))
         files.extend(document.get("files", []))
         url = document.get("html_url", url)
-        if (
-            len(document.get("commits", [])) < 100
-            and len(document.get("files", [])) < 100
-        ):
+        if len(document.get("commits", [])) < 100:
             break
-    else:
-        truncated = True
+    # GitHub lists every changed file on the first page, up to 300; the commit pages
+    # only feed the evidence, so a long range with few files is complete.
+    truncated = len(files) >= COMPARE_FILE_LIMIT
     return refresh_model.Comparison(status, commits, files, truncated, url)
 
 
