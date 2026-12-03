@@ -14,6 +14,7 @@ with the operator's client key.
 from __future__ import annotations
 
 import base64
+import functools
 import http.client
 import itertools
 import json
@@ -37,7 +38,7 @@ from .catalog import Recipe
 from .chat_probe import ChatFacts, bounded_chat_body
 from .definitions import CaseRenderError, Definitions
 from .policy import CLIENT_CREDENTIAL, Failure, classify, excerpt
-from .verdict import SMOKE_BUSY, http_wait
+from .verdict import SMOKE_BUSY, SMOKE_REFUSED, http_wait
 
 PERF_PROMPT = "Count from one to twenty in words, separated by commas."
 PERF_TOKENS = 64
@@ -435,9 +436,17 @@ def _http_body(error: urllib.error.HTTPError, limit: int = 4096) -> str:
 
 
 def _transport_failure(
-    error: BaseException, case: str, config: HttpConfig | None = None
+    error: BaseException,
+    case: str,
+    config: HttpConfig | None = None,
+    *,
+    refused: bool = False,
 ) -> Failure:
-    """A request that failed: the case, the status and the response body travel with it."""
+    """A request that failed: the case, the status and the response body travel with it.
+
+    ``refused``: an HTTP error answer while the route demonstrably serves (``smoke_service``),
+    so the answer is the recipe's (``SMOKE_REFUSED``).
+    """
     secrets = _secrets(config)
     evidence: dict[str, Any] = {"case": case, "error": type(error).__name__}
     body = getattr(error, "body", None)
@@ -446,7 +455,13 @@ def _transport_failure(
         response_body = body or _http_body(error)
         evidence["body"] = excerpt(response_body, secrets=secrets)
         # A temporary answer (busy, overloaded, a gateway in between) is a wait, never a verdict.
-        klass = SMOKE_BUSY if http_wait(error.code) else "smoke-request"
+        klass = (
+            SMOKE_REFUSED
+            if refused
+            else SMOKE_BUSY
+            if http_wait(error.code)
+            else "smoke-request"
+        )
         if error.code in (401, 403):
             klass = SmokeAuthClass.REFUSAL
             try:
@@ -467,6 +482,27 @@ def _transport_failure(
         "smoke-timeout",
         {**evidence, "message": excerpt(error, 500, secrets)},
     )
+
+
+def _answered(error: BaseException) -> bool:
+    """Did the route answer with a final error: an HTTP error that is no wait and no key refusal?"""
+    return (
+        isinstance(error, urllib.error.HTTPError)
+        and not http_wait(error.code)
+        and error.code not in (401, 403)
+    )
+
+
+def _serves(ask: Callable[[], object] | None) -> bool:
+    """Asked again, does a request the engine answered in this run still get a 2xx that
+    passes the case's checks?"""
+    if ask is None:
+        return False
+    try:
+        ask()
+    except (AssertionFailed, *TRANSPORT_ERRORS):
+        return False
+    return True
 
 
 def case_render_failure(
@@ -774,9 +810,14 @@ def smoke_service(
         ) or _fallback_cases(recipe, alias, facts)
     except CaseRenderError as error:  # only the recipe's own gap; sweep faults crash
         result.failure = case_render_failure(error, config)
+    # The last request the engine answered with 2xx in this run: asked again when a later one
+    # gets an error answer. Still 2xx: the route serves, so that answer is the recipe's. Only a
+    # POST counts: the gateway answers GET /models from its own config, engine or not.
+    served: Callable[[], object] | None = None
     try:
         if result.failure is None and has_chat(recipe, cases):
             result.perf = stream_probe(base, alias, config, facts)
+            served = functools.partial(stream_probe, base, alias, config, facts)
     except AssertionFailed as error:
         result.failure = _assertion_failure(error, "stream", config)
     except TRANSPORT_ERRORS as error:
@@ -787,12 +828,22 @@ def smoke_service(
                 record = run_case(base, case, config)
                 result.quality.extend(record.pop("quality", []))
                 result.cases.append(record)
+                if case.get("method") == "POST":
+                    served = functools.partial(run_case, base, case, config)
                 if config.on_progress is not None:
                     config.on_progress()
             except AssertionFailed as error:
                 result.failure = _assertion_failure(error, str(case.get("id")), config)
             except TRANSPORT_ERRORS as error:
-                result.failure = _transport_failure(error, str(case.get("id")), config)
+                # Only a POST error is the engine's: the gateway answers GET /models itself.
+                refused = (
+                    case.get("method") == "POST"
+                    and _answered(error)
+                    and _serves(served)
+                )
+                result.failure = _transport_failure(
+                    error, str(case.get("id")), config, refused=refused
+                )
             if result.failure is not None:
                 break
     result.ok = result.failure is None

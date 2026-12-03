@@ -158,7 +158,11 @@ UNTYPED_REPLY = "untyped-reply"
 JOB_FAILED = "job-failed"
 #: A smoke refusal of content other than the sweep's source authored (``Sweep._skewed``).
 SKEWED = "skewed"
-FAIL_CLASSES = frozenset({"smoke-assertion", "recipe-data", JOB_FAILED})
+#: The recipe's route answered a smoke request with a final error (not a wait, not a key
+#: refusal) while it demonstrably serves: an earlier request in the run got 2xx and asking it
+#: again still does (``smoke.smoke_service``). The engine's own answer: the recipe's verdict.
+SMOKE_REFUSED = "smoke-refused"
+FAIL_CLASSES = frozenset({"smoke-assertion", "recipe-data", JOB_FAILED, SMOKE_REFUSED})
 #: Outcomes the sweep ends and records now, with their evidence, without blaming the recipe:
 #: a failure named only by the phase it happened in (``policy.classify`` falls back to the
 #: phase), a lane silent past its whole window (``timeout``), the gateway refusing the
@@ -504,6 +508,9 @@ DECLARED_CLASSES = (
 ) | {"capacity"}
 
 #: What a smoke request that got no answer looks like from the client (the transport failed).
+#: ``smoke-request`` is an HTTP error reply that ``smoke.smoke_service`` could not show to be the
+#: engine's (a GET, no earlier engine 2xx, or the re-ask of that earlier POST no longer passes):
+#: the gateway may be answering for an engine it cannot reach, so it is never the recipe's verdict.
 SMOKE_TRANSPORT_CLASSES = frozenset({"smoke-request", SMOKE_BUSY, SMOKE_TIMEOUT})
 #: The run states that say the workload itself ended on its own (``stopped``/``stopping`` is an
 #: ending somebody asked for; ``lost`` is the platform losing sight of it).
