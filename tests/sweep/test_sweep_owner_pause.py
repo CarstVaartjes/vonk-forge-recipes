@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from spark_sweep.sweep_contract import (
     SweepWaitExpiry,
     SweepWaitReason,
 )
-from spark_sweep.vonkctl import VonkctlTimeout
+from spark_sweep.vonkctl import Vonkctl, VonkctlTimeout
 
 
 def unreadable_owner(sweep, monkeypatch, *, timeout: bool = False) -> list[int]:
@@ -176,3 +177,56 @@ def test_profile_budgets_are_independent_and_recovery_clears_the_incident(
             sweep.state.data["owner"]["unreadable"]["2"]["wait_started_at"]
             == start + 244
         )
+
+
+def _watched_owner(tmp_path: Path, listed: list[int], apps: dict[int, dict[str, str]]):
+    """A guard over a Controller that lists ``listed`` and answers ``apps`` per profile."""
+    state = State.load(tmp_path / "state.json")
+    answers = {"listed": listed, "list_fails": False}
+
+    def run(argv: Sequence[str], timeout: float) -> tuple[int, str, str]:
+        if list(argv[-2:]) == ["profile", "list"]:
+            if answers["list_fails"]:
+                return 2, "", "HTTP 502: injected Controller restart"
+            profiles = [{"number": n, "definition": None} for n in answers["listed"]]
+            return 0, json.dumps({"profiles": profiles}), ""
+        number = int(argv[argv.index("--profile") + 1])
+        return 0, json.dumps(apps[number]), ""
+
+    guard = OwnerGuard(Vonkctl("vonkctl", runner=run), state, hold_seconds=1800)
+    return guard, state, answers
+
+
+def _pass(guard: OwnerGuard, now: float):
+    guard.refresh_listing()
+    return guard.check(now)
+
+
+FINISHED = {"id": "old", "state": "completed", "request_key": "k"}
+
+
+def test_one_502_on_the_first_pass_is_not_a_preemption(tmp_path: Path) -> None:
+    guard, state, answers = _watched_owner(tmp_path, [1], {1: FINISHED})
+    answers["list_fails"] = True
+    _pass(guard, 100.0)
+    answers["list_fails"] = False
+    status = _pass(guard, 200.0)
+    assert not status.new_activity
+    assert state.data["owner"]["hold_until"] == 0  # an old finished load is not news
+
+
+def test_a_profile_created_mid_run_is_new_owner_activity(tmp_path: Path) -> None:
+    guard, state, answers = _watched_owner(tmp_path, [1], {1: FINISHED, 2: FINISHED})
+    _pass(guard, 100.0)
+    answers["listed"] = [1, 2]
+    _pass(guard, 200.0)
+    assert state.data["owner"]["hold_until"] > 0
+
+
+def test_an_unreadable_list_is_one_incident_and_one_event(tmp_path: Path) -> None:
+    guard, state, answers = _watched_owner(tmp_path, [1, 2, 3], {})
+    answers["list_fails"] = True
+    for step in range(5):
+        _pass(guard, 100.0 + step)
+    assert list(state.data["infra"]) == ["owner-profiles"]
+    assert len([e for e in state.data["events"] if "profile list" in e["message"]]) == 1

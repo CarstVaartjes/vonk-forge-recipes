@@ -65,7 +65,7 @@ class OwnerGuard:
         self.profiles = sorted(profiles or ())
         self.listing_error: VonkctlError | None = None
         self.reads: dict[int, Outcome] = {}
-        self.observed = False  # the first check only records the baseline
+        self.listed: set[int] | None = None  # the numbers of the last successful list
 
     def refresh_listing(self) -> None:
         """One ``profile list`` per pass: the owner profiles that exist (1 + K reads, not one per number).
@@ -98,9 +98,14 @@ class OwnerGuard:
             )
             return
         self.listing_error = None
-        self.profiles = sorted(
-            {p.number for p in listed.profiles if p.number in OWNER_PROFILES}
-        )
+        numbers = {p.number for p in listed.profiles if p.number in OWNER_PROFILES}
+        if self.listed is not None:
+            baseline = self.state.data["owner"]["baseline"]
+            for number in numbers - self.listed:
+                # Created since the last list: any application it has is new ("none yet").
+                baseline.setdefault(str(number), {"id": "", "state": ""})
+        self.listed = numbers
+        self.profiles = sorted(numbers)
 
     def read_latest(self, number: int) -> tuple[str, str, str, str] | None:
         reply = self.vk.run(
@@ -250,9 +255,6 @@ class OwnerGuard:
                 continue
             self._readable(number)
             known = baseline.get(str(number))
-            if known is None and self.observed:
-                # A profile that did not exist at the last pass: any application it has is new.
-                known = {"id": "", "state": ""}
             if latest is None:
                 baseline.setdefault(
                     str(number), {"id": "", "state": ""}
@@ -282,7 +284,6 @@ class OwnerGuard:
             baseline[str(number)] = {"id": app_id, "state": app_state}
         if not paused and now < float(owner["hold_until"]):
             paused.append(f"holding after an owner load until {owner['hold_until']}")
-        self.observed = True
         return OwnerStatus(bool(paused), "; ".join(paused), new_activity)
 
 
