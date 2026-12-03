@@ -16,6 +16,7 @@ from documents import model, recipe
 from repo_root import ROOT
 
 from vonk_forge_contracts import RecipeDefinition
+from vonk_forge_contracts.model import ModelSource
 
 ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
 RECIPES = ADAPTER / "examples/recipes"
@@ -144,6 +145,7 @@ def test_each_recipe_mounts_the_model_its_creator_recipe_pins(document):
     repo, revision = pinned["weights"]["hf"].split("@")
     (selection,) = document.models
     source = model(selection.model.slug).source
+    assert isinstance(source, ModelSource)
     assert re.fullmatch(r"[0-9a-f]{40}", revision)
     assert str(source.repository) == f"https://huggingface.co/{repo}"
     assert source.revision == revision
