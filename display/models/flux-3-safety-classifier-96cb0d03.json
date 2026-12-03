@@ -12,7 +12,7 @@
       "Falconsai"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/Falconsai/nsfw_image_detection/blob/96cb0d0342c7afb80cab76ecc58b265fa44da256/LICENSE"
+    "url": "https://huggingface.co/Falconsai/nsfw_image_detection/blob/96cb0d0342c7afb80cab76ecc58b265fa44da256/README.md"
   },
   "modalities": [
     "image"

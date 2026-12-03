@@ -12,7 +12,7 @@
       "black-forest-labs"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-pup/blob/3f3edb52b2c55de0d49feab28598b68f7f8e4830/LICENSE"
+    "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein-pup/blob/3f3edb52b2c55de0d49feab28598b68f7f8e4830/README.md"
   },
   "modalities": [
     "text"

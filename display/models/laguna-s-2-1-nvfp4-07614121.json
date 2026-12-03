@@ -18,7 +18,7 @@
       "Poolside"
     ],
     "spdx": "LicenseRef-OpenMDW-1.1",
-    "url": "https://www.poolside.ai/legal/openmdw-1-1"
+    "url": "https://huggingface.co/poolside/Laguna-S-2.1-NVFP4/blob/07614121b31898586430f189d27a25a0be310843/LICENSE.md"
   },
   "lineage": {
     "base_model": "poolside/Laguna-S-2.1",
