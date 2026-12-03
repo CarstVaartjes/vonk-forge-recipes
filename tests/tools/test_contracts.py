@@ -14,6 +14,7 @@ from repo_root import ROOT
 from recipe_tooling.library_checks import (
     validate_library,
 )
+from recipe_tooling.qualification.documents import recipe
 from vonk_forge_contracts import (
     GitHubLfsSource,
     GitHubReleaseSource,
@@ -36,6 +37,7 @@ from vonk_forge_contracts.recipe import (
     RecipeJobServingRequest,
     RecipeRuntime,
     RecipeRuntimeArgument,
+    RecipeTopology,
     _runtime_argument_tokens,
 )
 from vonk_forge_contracts.resolver import (
@@ -463,6 +465,19 @@ def test_topology_derives_mode_fabric_and_stop_order() -> None:
     assert dual.topology.fabric_minimum_bandwidth_mbps > 0
     assert dual.topology.start_order == ["worker", "entrypoint"]
     assert dual.topology.stop_order == ["entrypoint", "worker"]
+
+
+FOUR_SLUG = "deepseek-v4-1-flash-1017-exl3-4bpw-bertholomus-tensorfold-four"
+
+
+def test_fabric_ring_defaults_off_round_trips_and_needs_four_nodes() -> None:
+    four = recipe(FOUR_SLUG).topology
+    assert four.node_count == 4
+    assert four.fabric_ring is False
+    ring = four.model_copy(update={"fabric_ring": True}).model_dump(mode="json")
+    assert RecipeTopology.model_validate(ring).model_dump(mode="json") == ring
+    with pytest.raises(ValidationError, match="fabric_ring"):
+        RecipeTopology.model_validate({**ring, "node_count": 3})
 
 
 def test_runtime_settings_are_checked_against_the_active_settings_variant() -> None:
