@@ -89,6 +89,11 @@ QUALIFICATION_ROOT = ROOT / "qualification"
 # Keep the generated index within the same bounded raw-blob envelope as source files.
 MAX_INDEX_BYTES = 12 * 1024 * 1024
 MAX_SOURCE_FILE_BYTES = 12 * 1024 * 1024
+# A PR build has no prebuilt images (they are built after merge); publication adds one
+# block per recipe. Real references are 175 characters today; reserve for 200.
+_PREBUILT_BLOCK_SAMPLE: dict[str, object] = {
+    "prebuilt_image": {"build_key": "0" * 64, "reference": "r" * 200}
+}
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 ENTITY_DIRECTORIES = {
     "models": "model",
@@ -906,7 +911,12 @@ FUTURE_VECTOR_ASSET = "future-canary-index.json"
 
 def _rendered_index(document: dict[str, Any]) -> bytes:
     index = rendered(document).encode("utf-8")
-    if len(index) > MAX_INDEX_BYTES:
+    # Count what publication will add, so a PR build enforces the bound publication does.
+    block = (
+        len(rendered(_PREBUILT_BLOCK_SAMPLE).encode("utf-8")) - len("{}\n") + len(",")
+    )
+    unpinned = sum("prebuilt_image" not in entry for entry in document["recipes"])
+    if len(index) + unpinned * block > MAX_INDEX_BYTES:
         raise SystemExit("catalog-index.json exceeds the index size limit")
     return index
 
