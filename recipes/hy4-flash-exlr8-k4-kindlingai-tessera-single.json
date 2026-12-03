@@ -1201,7 +1201,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "2772fec5399cd0c880987e5511e47418e880a93cbb9eaaa28444b6fa9578d68f",
+        "content_sha256": "756f2f7b8b3aab8ef419d7e395d3b2b46993a4197f5ca3851a2f7f631360c681",
         "kind": "model",
         "publisher": "kindlingai",
         "slug": "hy4-flash-exlr8-k2-k3-k4-e423a851"

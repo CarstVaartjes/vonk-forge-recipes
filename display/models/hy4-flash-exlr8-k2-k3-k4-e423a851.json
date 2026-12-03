@@ -6,7 +6,7 @@
     "text-generation",
     "tool-use"
   ],
-  "description": "Exact public KindlingAI Hy4 flash exlr8 release (K2, K3 and K4 routed-expert widths, width manifests, MXFP8 dense files, the DFly2 drafter, the BF16 vision tower and four Engram tables) at revision e423a851, as pinned by KindlingAI's tessera Hy4 flash recipes for one and two Sparks. Each recipe selects the width files its manifest reads. Text and image input. Base model tencent/Hy4-flash.",
+  "description": "Exact public KindlingAI Hy4 flash exlr8 release (K2, K3 and K4 routed-expert widths, width manifests, BF16 dense files (quantized to MXFP8 at load), the DFly2 drafter, the BF16 vision tower and four Engram tables) at revision e423a851, as pinned by KindlingAI's tessera Hy4 flash recipes for one and two Sparks. Each recipe selects the width files its manifest reads. Text and image input. Base model tencent/Hy4-flash.",
   "family_title": "Hy4 flash EXLR8",
   "identity": {
     "publisher": "kindlingai",

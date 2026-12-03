@@ -1876,7 +1876,7 @@
   ],
   "format": {
     "precision": "mixed",
-    "quantization": "exlr8-k2-k3-k4-routed-experts-mxfp8-dense"
+    "quantization": "exlr8-k2-k3-k4-routed-experts-bf16-dense"
   },
   "identity": {
     "model": {
