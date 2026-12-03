@@ -583,20 +583,22 @@ class _Cases:
 
 
 @pytest.mark.parametrize(
-    ("streams", "answers", "klass"),
+    ("streams", "answers", "klass", "asked"),
     [
         # The engine answered A and answers it again: T's 500 is the engine's own answer.
-        (["ok"], ["ok", "ok", 500, "ok"], "smoke-refused"),
+        (["ok"], ["ok", "ok", 500, "ok"], "smoke-refused", "stream M0 A T A"),
         # Asked again, A fails too: the route stopped serving, not the recipe's verdict.
-        (["ok"], ["ok", "ok", 500, 502], "smoke-request"),
+        (["ok"], ["ok", "ok", 500, 502], "smoke-request", "stream M0 A T A"),
         # Only the stream probe reached the engine (M0 is the gateway's): it is asked again.
-        (["ok", "ok"], ["ok", 400], "smoke-refused"),
+        (["ok", "ok"], ["ok", 400], "smoke-refused", "stream M0 A stream"),
+        # A GET error is the gateway's own answer: never re-asked, never the recipe's.
+        (["ok"], [500], "smoke-request", "stream M0"),
         # No 2xx yet in the run: the gateway may answer for an engine it cannot reach.
-        ([500], [], "smoke-request"),
+        ([500], [], "smoke-request", "stream"),
         # Waits, key refusals and no answer at all keep their classes after a 2xx.
-        (["ok"], ["ok", "ok", 503], "smoke-busy"),
-        (["ok"], ["ok", "ok", 401], "client-authorization-refusal"),
-        (["ok"], ["ok", "ok", "down"], "smoke-timeout"),
+        (["ok"], ["ok", "ok", 503], "smoke-busy", "stream M0 A T"),
+        (["ok"], ["ok", "ok", 401], "client-authorization-refusal", "stream M0 A T"),
+        (["ok"], ["ok", "ok", "down"], "smoke-timeout", "stream M0 A T"),
     ],
 )
 def test_an_error_answer_from_a_serving_route_is_the_recipes(
@@ -604,8 +606,18 @@ def test_an_error_answer_from_a_serving_route_is_the_recipes(
     streams: list[object],
     answers: list[object],
     klass: str,
+    asked: str,
 ) -> None:
     probes, cases = iter(streams), iter(answers)
+    requests: list[str] = []
+
+    def probe(*_: object) -> dict[str, object]:
+        requests.append("stream")
+        return answer(next(probes))
+
+    def case(_base: str, case: dict[str, object], _config: object) -> dict[str, object]:
+        requests.append(str(case["id"]))
+        return answer(next(cases))
 
     def answer(outcome: object) -> dict[str, object]:
         if outcome == "down":
@@ -614,13 +626,13 @@ def test_an_error_answer_from_a_serving_route_is_the_recipes(
             raise _error(int(str(outcome)))
         return {"case_id": "x"}
 
-    monkeypatch.setattr(smoke, "stream_probe", lambda *_: answer(next(probes)))
-    monkeypatch.setattr(smoke, "run_case", lambda *_: answer(next(cases)))
+    monkeypatch.setattr(smoke, "stream_probe", probe)
+    monkeypatch.setattr(smoke, "run_case", case)
     result = smoke_service(_recipe(), _Cases(), "http://x", "x", HttpConfig())  # type: ignore[arg-type]
     assert result.failure is not None
     assert result.failure.klass == klass
-    # Exactly the requests scripted were made: no re-ask beyond them.
-    assert next(probes, None) is next(cases, None) is None
+    # The re-ask is the earlier passed POST, never the failing case, and nothing more.
+    assert " ".join(requests) == asked
     expected = Blame.RECIPE if klass == "smoke-refused" else Blame.PLATFORM
     assert blame(result.failure.klass, result.failure.code) is expected
 

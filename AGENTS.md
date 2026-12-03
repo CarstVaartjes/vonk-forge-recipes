@@ -844,13 +844,13 @@ run's workload has exited (`run_state: failed`) is the recipe's `runtime_exit`, 
 (`verdict.smoke_workload_exit`, `tests/sweep/test_sweep_failures.py`); while the run still runs it keeps
 its class.
 
-A smoke case answered with an HTTP error that is no wait and no key refusal, after the engine
-answered an earlier POST of the run (the stream probe or a POST case; the gateway answers
-`GET /models` itself) with 2xx, is the recipe's answer when the sweep asks that POST again and
-it still gets 2xx: `smoke-refused`, a recipe FAIL with the status and body as evidence. Before
-any such 2xx, or when the re-ask fails too, it stays `smoke-request`: the gateway may be
-answering for an engine it cannot reach (`smoke.smoke_service`,
-`tests/sweep/test_sweep_vonkctl_smoke.py`).
+A POST smoke case answered with an HTTP error that is no wait and no key refusal, after the
+engine passed an earlier POST of the run (the stream probe or a POST case; the gateway answers
+`GET /models` itself), is the recipe's answer when the sweep asks that earlier POST again and it
+still gets a 2xx that passes its checks: `smoke-refused`, a recipe FAIL with the status and body
+as evidence. A GET case's error, an error before any such POST, and an error whose re-ask fails
+stay `smoke-request`: the gateway may be answering for an engine it cannot reach
+(`smoke.smoke_service`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
 
 Qualification evidence binds recipe content, the known image digest (its build
 key is recorded but never compared) and Model digests. Requeues and `--retry-failed`

@@ -494,7 +494,8 @@ def _answered(error: BaseException) -> bool:
 
 
 def _serves(ask: Callable[[], object] | None) -> bool:
-    """Does a request the engine already answered with 2xx in this run still get 2xx?"""
+    """Asked again, does a request the engine answered in this run still get a 2xx that
+    passes the case's checks?"""
     if ask is None:
         return False
     try:
@@ -834,7 +835,12 @@ def smoke_service(
             except AssertionFailed as error:
                 result.failure = _assertion_failure(error, str(case.get("id")), config)
             except TRANSPORT_ERRORS as error:
-                refused = _answered(error) and _serves(served)
+                # Only a POST error is the engine's: the gateway answers GET /models itself.
+                refused = (
+                    case.get("method") == "POST"
+                    and _answered(error)
+                    and _serves(served)
+                )
                 result.failure = _transport_failure(
                     error, str(case.get("id")), config, refused=refused
                 )
