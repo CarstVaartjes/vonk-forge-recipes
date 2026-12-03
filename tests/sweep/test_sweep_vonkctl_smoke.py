@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import io
 import json
 import stat
 import textwrap
+import urllib.error
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -14,6 +17,7 @@ from repo_root import ROOT
 from sweep_fakes import Gateway, production_service_cases
 
 from recipe_tooling.qualification.documents import recipe, recipe_api
+from spark_sweep import smoke
 from spark_sweep.catalog import Recipe
 from spark_sweep.chat_probe import ChatFacts, chat_facts
 from spark_sweep.definitions import Definitions
@@ -28,7 +32,7 @@ from spark_sweep.smoke import (
     stream_probe,
 )
 from spark_sweep.sweep_contract import CliObservationStatus
-from spark_sweep.verdict import Disposition, reply_disposition
+from spark_sweep.verdict import Blame, Disposition, blame, reply_disposition
 from spark_sweep.vonkctl import (
     OwnerProfileError,
     Reply,
@@ -556,6 +560,81 @@ def test_a_gateway_error_is_a_smoke_failure_with_a_class(
     assert not result.ok
     assert result.failure is not None
     assert (result.failure.phase, result.failure.klass) == ("smoke", "smoke-request")
+
+
+def _error(status: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError(
+        "http://x", status, "error", Message(), io.BytesIO(b'{"error": "no"}')
+    )
+
+
+class _Cases:
+    """A GET /models, then two chat cases, like the reviewed cases of a chat recipe."""
+
+    def service_cases(self, *_: object) -> list[dict[str, object]]:
+        return [
+            {"id": "M0", "method": "GET", "path": "/models"},
+            {"id": "A", "method": "POST", "path": "/chat/completions"},
+            {"id": "T", "method": "POST", "path": "/chat/completions"},
+        ]
+
+    def recipe_api(self, _: str) -> None:
+        return None
+
+
+@pytest.mark.parametrize(
+    ("streams", "answers", "klass", "asked"),
+    [
+        # The engine answered A and answers it again: T's 500 is the engine's own answer.
+        (["ok"], ["ok", "ok", 500, "ok"], "smoke-refused", "stream M0 A T A"),
+        # Asked again, A fails too: the route stopped serving, not the recipe's verdict.
+        (["ok"], ["ok", "ok", 500, 502], "smoke-request", "stream M0 A T A"),
+        # Only the stream probe reached the engine (M0 is the gateway's): it is asked again.
+        (["ok", "ok"], ["ok", 400], "smoke-refused", "stream M0 A stream"),
+        # A GET error is the gateway's own answer: never re-asked, never the recipe's.
+        (["ok"], [500], "smoke-request", "stream M0"),
+        # No 2xx yet in the run: the gateway may answer for an engine it cannot reach.
+        ([500], [], "smoke-request", "stream"),
+        # Waits, key refusals and no answer at all keep their classes after a 2xx.
+        (["ok"], ["ok", "ok", 503], "smoke-busy", "stream M0 A T"),
+        (["ok"], ["ok", "ok", 401], "client-authorization-refusal", "stream M0 A T"),
+        (["ok"], ["ok", "ok", "down"], "smoke-timeout", "stream M0 A T"),
+    ],
+)
+def test_an_error_answer_from_a_serving_route_is_the_recipes(
+    monkeypatch: pytest.MonkeyPatch,
+    streams: list[object],
+    answers: list[object],
+    klass: str,
+    asked: str,
+) -> None:
+    probes, cases = iter(streams), iter(answers)
+    requests: list[str] = []
+
+    def probe(*_: object) -> dict[str, object]:
+        requests.append("stream")
+        return answer(next(probes))
+
+    def case(_base: str, case: dict[str, object], _config: object) -> dict[str, object]:
+        requests.append(str(case["id"]))
+        return answer(next(cases))
+
+    def answer(outcome: object) -> dict[str, object]:
+        if outcome == "down":
+            raise OSError("connection refused")
+        if outcome != "ok":
+            raise _error(int(str(outcome)))
+        return {"case_id": "x"}
+
+    monkeypatch.setattr(smoke, "stream_probe", probe)
+    monkeypatch.setattr(smoke, "run_case", case)
+    result = smoke_service(_recipe(), _Cases(), "http://x", "x", HttpConfig())  # type: ignore[arg-type]
+    assert result.failure is not None
+    assert result.failure.klass == klass
+    # The re-ask is the earlier passed POST, never the failing case, and nothing more.
+    assert " ".join(requests) == asked
+    expected = Blame.RECIPE if klass == "smoke-refused" else Blame.PLATFORM
+    assert blame(result.failure.klass, result.failure.code) is expected
 
 
 def test_a_wrong_answer_is_an_assertion_failure_naming_the_case(
