@@ -1,8 +1,11 @@
 """The Controller launcher binds one rank of sfxnz's TensorFold GLM pair to its environment."""
 
 import os
+import re
 import runpy
+import stat
 import sys
+from pathlib import Path
 
 import pytest
 from repo_root import ROOT
@@ -103,3 +106,41 @@ def test_a_rank_outside_the_world_is_refused(launcher, monkeypatch, tmp_path):
     arguments[arguments.index("--rank") + 1] = "2"
     with pytest.raises(SystemExit, match="--rank"):
         launch(launcher, monkeypatch, tmp_path, arguments)
+
+
+def rank_key(monkeypatch, tmp_path, name, **environ):
+    (launcher,) = NATIVE_FLAGS
+    launch(launcher, monkeypatch, tmp_path / name, [*SERVE, *PLATFORM], **environ)
+    path = Path(os.environ["TF_RANK_SECRET_FILE"])
+    assert stat.S_ISREG(path.stat().st_mode)
+    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    return path.read_bytes()
+
+
+def test_both_ranks_share_one_private_rank_key(monkeypatch, tmp_path):
+    first = rank_key(monkeypatch, tmp_path, "rank1")
+    second = rank_key(monkeypatch, tmp_path, "rank0")
+    assert len(first) >= 32
+    assert first == second
+    assert rank_key(monkeypatch, tmp_path, "other", VONK_MASTER_PORT="29501") != first
+
+
+def version_key(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+def test_multi_host_launchers_at_1_3_8_or_later_export_the_rank_key():
+    covered = []
+    for launcher in sorted((ROOT / "adapters").glob("*/*/tensorfold-serve")):
+        dockerfile = launcher.parent / "Dockerfile"
+        if "VONK_MASTER" not in launcher.read_text() or not dockerfile.exists():
+            continue
+        pin = re.search(
+            r"TF_VERSION=\"?(?:\$\{TF_VERSION:-)?(\d+\.\d+\.\d+)",
+            dockerfile.read_text(),
+        )
+        if pin and version_key(pin[1]) >= (1, 3, 8):
+            covered.append(launcher.parent.name)
+            text = launcher.read_text()
+            assert "TF_RANK_SECRET_FILE" in text or "--rank-secret" in text, launcher
+    assert "bizuayeu-sage-tensorfold-dual" in covered
