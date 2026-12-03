@@ -1,4 +1,4 @@
-"""Owner safety: the sweep never writes profiles 1-3 and never fights a load of theirs.
+"""Owner safety: the sweep never writes the owner's profiles and never fights a load of theirs.
 
 The guard watches the latest application of each owner profile. While one is
 queued or running, the sweep submits nothing. A load that starts *after* the
@@ -18,9 +18,12 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Any
 
+from pydantic import ValidationError
+
 from . import verdict
 from .fanout import Outcome
 from .lifecycle import ACTIVE
+from .removal_contract import ProfileList
 from .state import State
 from .sweep_contract import (
     InfrastructureIncident,
@@ -33,6 +36,10 @@ OWNER_OBSERVATION_SECONDS = 120.0
 OWNER_READ_SECONDS = 5.0
 
 LINEAGE_HOPS = 16  # how far back a continuation chain is followed to an own load
+
+
+def _incident_source(number: int | str) -> str:
+    return f"owner-profile-{number}" if isinstance(number, int) else "owner-profiles"
 
 
 @dataclass(frozen=True)
@@ -48,13 +55,52 @@ class OwnerGuard:
         vk: Vonkctl,
         state: State,
         hold_seconds: float,
-        profiles: Collection[int] = OWNER_PROFILES,
+        profiles: Collection[int] | None = None,
     ) -> None:
         self.vk = vk
         self.state = state
         self.hold_seconds = hold_seconds
-        self.profiles = sorted(profiles)
+        # None: the owner profiles are whatever ``profile list`` shows inside the owner range.
+        self.discovers = profiles is None
+        self.profiles = sorted(profiles or ())
+        self.listing_error: VonkctlError | None = None
         self.reads: dict[int, Outcome] = {}
+        self.observed = False  # the first check only records the baseline
+
+    def refresh_listing(self) -> None:
+        """One ``profile list`` per pass: the owner profiles that exist (1 + K reads, not one per number).
+
+        The Controller lists by number ascending, 128 per page, so the first page always
+        holds every number of the owner range. An unreadable list keeps the last known set.
+        """
+        if not self.discovers:
+            return
+        try:
+            reply = self.vk.run(
+                "profile",
+                "list",
+                timeout=min(self.vk.timeout, OWNER_READ_SECONDS),
+            )
+            if not reply.ok:
+                raise VonkctlError(
+                    reply.argv,
+                    reply,
+                    f"owner profile list is unreadable: {reply.error_text}",
+                )
+            listed = ProfileList.model_validate(reply.document)
+        except (VonkctlError, ValidationError) as error:
+            self.listing_error = (
+                error
+                if isinstance(error, VonkctlError)
+                else VonkctlError(
+                    ("profile", "list"), None, f"owner profile list is invalid: {error}"
+                )
+            )
+            return
+        self.listing_error = None
+        self.profiles = sorted(
+            {p.number for p in listed.profiles if p.number in OWNER_PROFILES}
+        )
 
     def read_latest(self, number: int) -> tuple[str, str, str, str] | None:
         reply = self.vk.run(
@@ -128,14 +174,20 @@ class OwnerGuard:
             return True
         return False
 
-    def _unreadable(self, number: int, error: VonkctlError, now: float) -> str | None:
+    def _unreadable(
+        self, number: int | str, error: VonkctlError, now: float
+    ) -> str | None:
         """Courtesy protection expires per profile; keep observing after fail-open."""
         watch = (
             self.state.data["owner"]
             .setdefault("unreadable", {})
             .setdefault(str(number), {})
         )
-        detail = f"profile {number} ownership is unreadable: {str(error)[:160]}"
+        detail = (
+            f"profile {number} ownership is unreadable: {str(error)[:160]}"
+            if isinstance(number, int)
+            else f"owner profile list is unreadable: {str(error)[:160]}"
+        )
         progress = verdict.bounded_wait(
             SweepWait(reason=SweepWaitReason.OBSERVATION, detail=detail),
             watch,
@@ -152,7 +204,7 @@ class OwnerGuard:
             if "expiry" not in watch:
                 watch["expiry"] = expiry.model_dump(mode="json")
                 self.state.event(message)
-        source = f"owner-profile-{number}"
+        source = _incident_source(number)
         incident = InfrastructureIncident.model_validate(
             self.state.data["infra"].get(source) or {"since": watch["wait_started_at"]}
         )
@@ -164,6 +216,14 @@ class OwnerGuard:
             self.state.event(message)
         return message if progress is verdict.Progress.WAITING else None
 
+    def _readable(self, number: int | str) -> None:
+        self.state.data["owner"].setdefault("unreadable", {}).pop(str(number), None)
+        if self.state.data["infra"].pop(_incident_source(number), None) is not None:
+            what = (
+                f"profile {number}" if isinstance(number, int) else "owner profile list"
+            )
+            self.state.event(f"{what} ownership is readable again")
+
     def _latest_of(self, number: int) -> tuple[str, str, str, str] | None:
         outcome = self.reads.pop(number, None)
         return outcome.result() if outcome is not None else self.read_latest(number)
@@ -174,6 +234,12 @@ class OwnerGuard:
         baseline: dict[str, dict[str, str]] = owner["baseline"]
         paused: list[str] = []
         new_activity = False
+        if self.listing_error is not None:
+            reason = self._unreadable("list", self.listing_error, now)
+            if reason is not None:
+                paused.append(reason)
+        else:
+            self._readable("list")
         for number in self.profiles:
             try:
                 latest = self._latest_of(number)
@@ -182,13 +248,11 @@ class OwnerGuard:
                 if reason is not None:
                     paused.append(reason)
                 continue
-            self.state.data["owner"].setdefault("unreadable", {}).pop(str(number), None)
-            if (
-                self.state.data["infra"].pop(f"owner-profile-{number}", None)
-                is not None
-            ):
-                self.state.event(f"profile {number} ownership is readable again")
+            self._readable(number)
             known = baseline.get(str(number))
+            if known is None and self.observed:
+                # A profile that did not exist at the last pass: any application it has is new.
+                known = {"id": "", "state": ""}
             if latest is None:
                 baseline.setdefault(
                     str(number), {"id": "", "state": ""}
@@ -218,6 +282,7 @@ class OwnerGuard:
             baseline[str(number)] = {"id": app_id, "state": app_state}
         if not paused and now < float(owner["hold_until"]):
             paused.append(f"holding after an owner load until {owner['hold_until']}")
+        self.observed = True
         return OwnerStatus(bool(paused), "; ".join(paused), new_activity)
 
 

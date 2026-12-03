@@ -13,7 +13,7 @@ from .prefetch import SWEEP_LABEL
 from .sweep_support import (
     SweepProfileOwnershipError,
 )
-from .vonkctl import OWNER_PROFILES, VonkctlError
+from .vonkctl import VonkctlError
 
 if TYPE_CHECKING:
     from .run import Sweep
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 class SweepFleet:
     def preflight(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        """Read-only facts before anything is changed: fleet, owner baseline, owner profile export."""
+        """Read-only facts before anything is changed: fleet and owner baseline."""
         self.fleet = fetch_fleet(self.vk, self.cfg.default_spark_memory)
         if not any(s.online for s in self.fleet.sparks):
             raise VonkctlError(
@@ -37,13 +37,7 @@ class SweepFleet:
             self.claim_profile(
                 self.cfg.prefetch.pin_profile, "Hardware sweep pins (never loaded)"
             )
-        if not self.state.data["owner"]["export"]:
-            for number in sorted(
-                OWNER_PROFILES
-            ):  # sequential: three one-off start exports
-                reply = self.vk.run("profile", "export", profile=number)
-                if reply.ok and isinstance(reply.document, dict):
-                    self.state.data["owner"]["export"][str(number)] = reply.document
+        self.guard.refresh_listing()
         self.owner_status = self.guard.check(self.clock.now())
         self.state.save()
 

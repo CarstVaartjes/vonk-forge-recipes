@@ -177,8 +177,8 @@ def _parser() -> argparse.ArgumentParser:
 
 def run_arguments(run: argparse.ArgumentParser) -> None:
     """The options of a sweep that drives the fleet: ``run`` and the owner windows."""
-    run.add_argument("--sweep-profile", type=int, default=10)
-    run.add_argument("--pin-profile", type=int, default=13)
+    run.add_argument("--sweep-profile", type=int, default=SETTINGS.sweep_profile)
+    run.add_argument("--pin-profile", type=int, default=SETTINGS.pin_profile)
     run.add_argument(
         "--no-pin",
         action="store_true",
@@ -329,7 +329,7 @@ def _config(args: argparse.Namespace) -> SweepConfig:
         not args.no_pin and args.pin_profile in OWNER_PROFILES
     ):
         raise SystemExit(
-            f"profiles {', '.join(str(n) for n in sorted(OWNER_PROFILES))} are protected: "
+            f"profiles {OWNER_PROFILES.start}-{OWNER_PROFILES.stop - 1} are protected: "
             "choose other numbers for --sweep-profile and --pin-profile"
         )
     if not args.no_pin and args.pin_profile == args.sweep_profile:

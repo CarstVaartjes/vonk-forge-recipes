@@ -452,7 +452,8 @@ class FakeFleet:
         self.models = {m.digest: m for m in models}
         self.api_root = api_root
         self.sparks = [("spk_a", "spark-a"), ("spk_b", "spark-b")]
-        self.profiles: dict[int, dict[str, Any]] = {}
+        # the owner has profiles 1-3 on the Controller; the sweep only ever reads them
+        self.profiles: dict[int, dict[str, Any]] = {n: self._empty() for n in (1, 2, 3)}
         self.apps: dict[str, dict[str, Any]] = {}
         self.orphans: dict[
             str, float
@@ -583,7 +584,7 @@ class FakeFleet:
                 behind = self.recipes[op["recipe"]].download_blocked_behind
                 if any(
                     behind in self.recipes[a["recipe_selector"]].digests
-                    for a in self.profiles.get(13, {}).get("assignments", [])
+                    for a in self.profiles.get(91, {}).get("assignments", [])
                     if a.get("recipe_selector") in self.recipes
                 ):
                     op["behind_pinned"] = True
@@ -864,12 +865,12 @@ class FakeFleet:
         self.call_times.append(self.clock.now())
         self._tick()
         for index, (prefix, status, document) in enumerate(self.observations):
-            if profile != 13 and tuple(clean[: len(prefix)]) == prefix:
+            if profile != 91 and tuple(clean[: len(prefix)]) == prefix:
                 del self.observations[index]
                 return status, json.dumps(document), ""
         for index, (prefix, code, detail) in enumerate(self.faults):
             # Pin-profile edits are best effort and have their own tests: faults aim at the sweep.
-            if profile != 13 and tuple(clean[: len(prefix)]) == prefix:
+            if profile != 91 and tuple(clean[: len(prefix)]) == prefix:
                 del self.faults[index]
                 _, document = self._error(code, detail)
                 return 2, json.dumps(document), ""
@@ -1383,8 +1384,24 @@ class FakeFleet:
 
     def _profile(self, number: int | None, verb: str, a: list[str]) -> tuple[int, Any]:
         n = number or 1
-        data = self.profiles.setdefault(n, self._empty())
-        if verb == "add" and n == 13 and self.reject_pins:
+        if verb == "list":
+            return 0, {
+                "profiles": [
+                    {
+                        "number": k,
+                        "definition": {
+                            "assignments": [],
+                            "labels": v.get("labels", {}),
+                        },
+                    }
+                    for k, v in sorted(self.profiles.items())
+                ]
+            }
+        if verb in ("progress", "export"):  # reads never create a profile
+            data = self.profiles.get(n) or self._empty()
+        else:
+            data = self.profiles.setdefault(n, self._empty())
+        if verb == "add" and n == 91 and self.reject_pins:
             return self._error("profile.refused", "assignment limit reached")
         if verb == "add":
             key, alias = a[0], a[a.index("--as") + 1]
@@ -2185,7 +2202,7 @@ def make_sweep(
         root = gateway.start() if gateway else "http://127.0.0.1:1"
         fleet = FakeFleet(clock, recipes, models, root)
     clock = fleet.clock
-    prefetch = overrides.pop("prefetch", PrefetchConfig(pin_profile=13))
+    prefetch = overrides.pop("prefetch", PrefetchConfig(pin_profile=91))
     # The fake source authored what the fake catalog serves now, unless a test says otherwise.
     authored = overrides.pop(
         "authored", {key: r.content for key, r in fleet.recipes.items()}

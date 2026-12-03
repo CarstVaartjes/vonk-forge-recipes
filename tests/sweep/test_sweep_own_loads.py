@@ -149,7 +149,9 @@ def test_a_load_the_sweep_started_is_recognised_by_request_key_even_without_its_
             )
         )
 
-    guard = OwnerGuard(Vonkctl("vonkctl", runner=run), state, hold_seconds=1800)
+    guard = OwnerGuard(
+        Vonkctl("vonkctl", runner=run), state, hold_seconds=1800, profiles=[1, 2, 3]
+    )
     status = guard.check(100.0)
     assert not status.paused
     assert not status.new_activity

@@ -220,6 +220,7 @@ class SweepTick:
         prefetched read predates it. Each consumer takes its outcome at its own place in
         the pass and an error is raised there; writes stay sequential and unchanged.
         """
+        self.guard.refresh_listing()  # one list; then one progress read per owner profile that exists
         calls: dict[str, Callable[[], Any]] = {
             f"owner:{n}": partial(self.guard.read_latest, n)
             for n in self.guard.profiles

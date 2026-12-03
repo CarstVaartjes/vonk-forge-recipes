@@ -56,7 +56,7 @@ def _fresh() -> dict[str, Any]:
         "pins": [],  # recipe keys in the pin profile
         "learned": {},  # engine -> [[model bytes, load seconds]]
         "rate": {"ema": 0.0, "samples": 0},
-        "owner": {"baseline": {}, "hold_until": 0.0, "export": {}},
+        "owner": {"baseline": {}, "hold_until": 0.0},
         "models_done": [],  # digests whose download finished, whatever a lagging listing says
         "model_removals": {},  # model content digest -> durable fleet-removal request/receipt
         "took_over": False,

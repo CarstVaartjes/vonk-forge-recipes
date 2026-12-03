@@ -99,13 +99,13 @@ def test_more_pin_candidates_than_the_contract_allows_are_capped(
         models,
         gateway=gateway,
         prefetch=PrefetchConfig(
-            pin_profile=13, max_model_downloads=14, pins_per_tick=20
+            pin_profile=91, max_model_downloads=14, pins_per_tick=20
         ),
     )
     fleet.max_assignments = limit
     sizes: list[int] = []
     clock.hooks.append(
-        lambda _t: sizes.append(len(fleet.profiles.get(13, {}).get("assignments", [])))
+        lambda _t: sizes.append(len(fleet.profiles.get(91, {}).get("assignments", [])))
     )
     sweep.run()
     assert max(sizes) == limit  # filled to the limit, never past it
@@ -134,7 +134,7 @@ def test_the_pin_profile_is_counted_on_the_real_document_not_on_our_bookkeeping(
         models,
         gateway=gateway,
         prefetch=PrefetchConfig(
-            pin_profile=13, max_model_downloads=10, pins_per_tick=20
+            pin_profile=91, max_model_downloads=10, pins_per_tick=20
         ),
     )
 
@@ -147,7 +147,7 @@ def test_the_pin_profile_is_counted_on_the_real_document_not_on_our_bookkeeping(
         }
 
     fleet.max_assignments = limit
-    fleet.profiles[13] = {
+    fleet.profiles[91] = {
         "revision": 1,
         "latest": None,
         "labels": {SWEEP_LABEL[0]: SWEEP_LABEL[1]},
@@ -155,11 +155,11 @@ def test_the_pin_profile_is_counted_on_the_real_document_not_on_our_bookkeeping(
         + [assignment(f"pin-stale{i}", "vonk-forge/gone") for i in range(4)],
     }  # full at the limit, and none of it in the sweep's state
     sizes: list[int] = []
-    clock.hooks.append(lambda _t: sizes.append(len(fleet.profiles[13]["assignments"])))
+    clock.hooks.append(lambda _t: sizes.append(len(fleet.profiles[91]["assignments"])))
     sweep.run()
     assert max(sizes) <= limit
     assert sweep.prefetcher.pin_error is None
-    names = {a["assignment_name"] for a in fleet.profiles[13]["assignments"]}
+    names = {a["assignment_name"] for a in fleet.profiles[91]["assignments"]}
     assert {"keep-0", "keep-1"} <= names  # foreign assignments are never removed
     assert not any(n.startswith("pin-stale") for n in names)
     assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}

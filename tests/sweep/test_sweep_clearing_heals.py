@@ -57,7 +57,7 @@ def _recorded_world(tmp_path: Path, gateway: Gateway):
             memory=FIXTURE["declared_memory_bytes"].get(selector, 20 * GB),
             alias=row["assignment_name"],
         )
-    fleet.profiles[10] = {
+    fleet.profiles[90] = {
         "revision": 1,
         "latest": None,
         "labels": {"purpose": "hardware-sweep"},
@@ -99,7 +99,7 @@ def test_the_recorded_state_sweeps_on_without_restarting_what_no_lane_needs(
     assert not any(run["alias"] in ORPHANS for run in fleet.runs)
     assert not ((ORPHANS - {LEFTOVER["alias"]}) & started)
     assert (
-        not {a["assignment_name"] for a in fleet.profiles[10]["assignments"]} & ORPHANS
+        not {a["assignment_name"] for a in fleet.profiles[90]["assignments"]} & ORPHANS
     )
     assert not [a for a in alerts if a.startswith("IDLE WITH READY WORK")]
     assert not any("outlived" in str(r.get("reason")) for r in _results(tmp_path))

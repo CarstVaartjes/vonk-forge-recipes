@@ -19,7 +19,7 @@ def setup(tmp_path: Path):
         tmp_path,
         [fake],
         [FakeModel("m1")],
-        prefetch=PrefetchConfig(pin_profile=14, pin_spark="spark-a"),
+        prefetch=PrefetchConfig(pin_profile=92, pin_spark="spark-a"),
     )
     sweep.refresh_catalog()
     return sweep, fleet, clock, sweep.recipes[fake.key]
@@ -151,12 +151,12 @@ def test_pin_observation_recovers_current_assignments_without_gating_downloads(
         assert prefetch._can_request(recipe, clock.now())
         prefetch._request(recipe, "model")
         clock.sleep(prefetch.config.retry_cooldown)
-    fleet.profiles.setdefault(14, {"assignments": [], "revision": 1})["assignments"] = [
+    fleet.profiles.setdefault(92, {"assignments": [], "revision": 1})["assignments"] = [
         {"assignment_name": pin_alias("obsolete")},
         {"assignment_name": "foreign"},
     ]
     reconcile()
-    assert {a["assignment_name"] for a in fleet.profiles[14]["assignments"]} == {
+    assert {a["assignment_name"] for a in fleet.profiles[92]["assignments"]} == {
         "foreign",
         pin_alias(recipe.key),
     }

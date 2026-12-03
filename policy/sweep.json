@@ -1,5 +1,7 @@
 {
   "authority_id": "nl-family-aware-20260924",
   "default_boost": ["glm-5-3"],
-  "owner_profiles": [1, 2, 3]
+  "owner_profiles": {"first": 1, "last": 50},
+  "sweep_profile": 90,
+  "pin_profile": 91
 }

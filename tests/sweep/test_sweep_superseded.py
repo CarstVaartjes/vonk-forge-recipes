@@ -115,7 +115,7 @@ def _two_own_loads(sweep, observed: dict[str, Any]) -> dict[str, Any]:
 @pytest.mark.parametrize(
     "observed",
     [
-        # Hardware 2026-10-16: each placement of profile 10 superseded the previous
+        # Hardware 2026-10-16: each placement of profile 90 superseded the previous
         # one, and every older load "followed" it to the newest application.
         {"id": OLD_APP, "state": "superseded", "superseded_by": NEW_APP},
         # A load already following another load's application settles on next look.
@@ -168,7 +168,7 @@ def _supersede_on_load(fleet, monkeypatch) -> None:
         previous = data.get("latest")
         reply = original(number, data, args)
         current = data.get("latest")
-        if previous and previous != current and number == 10:
+        if previous and previous != current and number == 90:
             fleet.apps[previous].update(
                 state=LifecycleState.SUPERSEDED, superseded_by=current
             )
@@ -209,9 +209,9 @@ def test_a_sibling_load_preserves_the_lane_and_its_pass(
     # Catalog drift cannot rebind the content already accepted by this lane.
     sweep.recipes[a.key] = replace(sweep.recipes[a.key], content_sha256="e" * 64)
     sweep._apply([policy.Placement(sweep.recipes[b.key], ("spk_b",))], clock.now())
-    latest = fleet.profiles[10]["latest"]
+    latest = fleet.profiles[90]["latest"]
     assert fleet.apps[app]["superseded_by"] == latest
-    assert {x["assignment_name"] for x in fleet.profiles[10]["assignments"]} == {
+    assert {x["assignment_name"] for x in fleet.profiles[90]["assignments"]} == {
         sweep.state.slots[a.key]["alias"],
         sweep.state.slots[b.key]["alias"],
     }
@@ -444,7 +444,7 @@ def test_pending_lane_holds_edits_without_reviews_with_many_candidates(
         reviews = [
             args
             for number, args in fleet.calls
-            if number == 10 and args[:2] == ("profile", "load") and "--review" in args
+            if number == 90 and args[:2] == ("profile", "load") and "--review" in args
         ]
         # The lane's own receipt shows the unbound admission; no preview is needed.
         assert not reviews
@@ -494,7 +494,7 @@ def test_decided_clearing_waits_for_pending_application_without_review(tmp_path)
         reviews = [
             args
             for number, args in fleet.calls
-            if number == 10 and args[:2] == ("profile", "load") and "--review" in args
+            if number == 90 and args[:2] == ("profile", "load") and "--review" in args
         ]
         assert not reviews
         status = build_status(sweep)
@@ -545,7 +545,7 @@ def test_partitioned_review_heals_and_admits_within_lane_bound(
     partitioned = True
 
     def review(number, data, args):
-        if number == 10 and "--review" in args and partitioned:
+        if number == 90 and "--review" in args and partitioned:
             return (0, {"unreadable": True}) if unreadable else (1, None)
         return original(number, data, args)
 
@@ -580,15 +580,15 @@ def test_stale_assignment_prune_reuses_profile_edit_readiness(tmp_path):
     sweep._apply([policy.Placement(a, ("spk_a",))], clock.now())
     stale = "sweep-stale"
     sweep._remember_own(stale)
-    fleet.profiles[10]["assignments"].append(
-        {**fleet.profiles[10]["assignments"][0], "assignment_name": stale}
+    fleet.profiles[90]["assignments"].append(
+        {**fleet.profiles[90]["assignments"][0], "assignment_name": stale}
     )
     fleet.calls.clear()
     sweep._apply([policy.Placement(b, ("spk_b",))], clock.now())
     reviews = [
         args
         for number, args in fleet.calls
-        if number == 10 and args[:2] == ("profile", "load") and "--review" in args
+        if number == 90 and args[:2] == ("profile", "load") and "--review" in args
     ]
     # A bound lane needs no pre-edit preview: one review admits the changed profile.
     assert len(reviews) == 1

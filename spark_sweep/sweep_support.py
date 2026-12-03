@@ -161,8 +161,8 @@ DEFAULT_BOOST = SETTINGS.default_boost
 class SweepConfig:
     state_dir: Path
     authority_id: str
-    sweep_profile: int = 10
-    pin_profile: int | None = 13
+    sweep_profile: int = SETTINGS.sweep_profile
+    pin_profile: int | None = SETTINGS.pin_profile
     sparks: tuple[str, ...] = ()
     reserve_bytes: int = 8_000_000_000
     default_spark_memory: int = SPARK_MEMORY_BYTES

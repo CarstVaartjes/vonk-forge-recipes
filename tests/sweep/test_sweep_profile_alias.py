@@ -39,7 +39,7 @@ def _added_aliases(fleet: FakeFleet) -> list[str]:
     return [
         call[call.index("--as") + 1]
         for number, call in fleet.calls
-        if number == 10 and call[:2] == ("profile", "add")
+        if number == 90 and call[:2] == ("profile", "add")
     ]
 
 
