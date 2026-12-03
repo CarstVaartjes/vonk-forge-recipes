@@ -1451,9 +1451,11 @@ repository's newest revision or an image repository's newest tag.
   the repository's other changes are judged as for any source. A kit whose citation
   (`.../tree/<commit>/<directory>`) names a subdirectory is scoped to it either way: every
   change inside that directory is judged and nothing outside it.
-- **Archived kit repository.** The refresh scanner and `tools/check-upstream-drift` report an
-  archived repository as a finding (a refresh review reason, candidate status `archived`):
-  the creator moved, so follow the pointer in its README to the new repository.
+- **Archived kit repository.** Archived is evidence, not a review reason: an archived
+  repository stays readable, so the refresh judges it by what changed since the pin, like
+  any other kit. Changes that touch nothing the recipe uses (a README pointer) are
+  informational and open no issue; changes to used files are reviewed as usual.
+  `tools/check-upstream-drift` still lists the archived status as report evidence.
 - **Refresh.** The scanner watches the kit and what it declares, never the dependency's own
   channel. A kit move that changes a declared value is a review (the patches were rebased,
   the image is another build; run `tools/kit-pins lock`), except one case: a kit that moves a

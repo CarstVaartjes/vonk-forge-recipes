@@ -84,10 +84,7 @@ def observe_embedded_heads(inventory: dict[str, object], client: JsonClient) -> 
                 )
             if archived:
                 # Keep the candidate evidence of an advanced pin; mark the rest.
-                note = (
-                    "the repository is archived: its creator moved on, so follow the "
-                    "pointer in its README to the new repository"
-                )
+                note = "the repository is archived upstream"
                 if item["candidate_status"] == "advanced":
                     item["candidate_reason"] += "; " + note
                 else:
