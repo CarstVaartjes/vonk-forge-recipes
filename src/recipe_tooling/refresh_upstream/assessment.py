@@ -388,6 +388,16 @@ class Assessor:
             mirrored=mirrored,
             harmless=library,
         )
+        rank_key = refresh_classification.tensorfold_rank_key_reason(
+            self.http,
+            new_recipe.get("runtime", {}).get("engine", ""),
+            new_recipe.get("topology", {}).get("node_count", 1),
+            item.repo,
+            item.target.sha,
+            context,
+        )
+        if rank_key is not None:
+            reasons.append(rank_key)
         result.evidence.append(
             refresh_evidence.github_evidence(item, comparison, patched)
         )

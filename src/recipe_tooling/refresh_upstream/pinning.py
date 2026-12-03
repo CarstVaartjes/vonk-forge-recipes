@@ -214,7 +214,7 @@ BRANCH_SEARCH_LIMIT = 30
 HF_HISTORY_PAGES = 3  # 50 commits a page
 
 
-def _github_compare_status(
+def github_compare_status(
     http: refresh_http.Http, repo: str, old: str, new: str
 ) -> str:
     document = http.github(f"repos/{repo}/compare/{old}...{new}?per_page=1")
@@ -228,7 +228,7 @@ def follow_github_branch(
     try:
         default = http.github(f"repos/{repo}")["default_branch"]
         default_head = http.github(f"repos/{repo}/commits/{quote(default, safe='')}")
-        if _github_compare_status(http, repo, current, default_head["sha"]) in {
+        if github_compare_status(http, repo, current, default_head["sha"]) in {
             "ahead",
             "identical",
         }:
@@ -286,7 +286,7 @@ def _prefer_branch_release(
         if found is None:
             return target
         tag_sha = found["commit"]["sha"]
-        if tag_sha != target.sha and _github_compare_status(
+        if tag_sha != target.sha and github_compare_status(
             http, repo, tag_sha, target.sha
         ) not in {"ahead", "identical"}:
             return target  # the tag is not on this branch
