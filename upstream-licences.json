@@ -854,6 +854,12 @@
       "texts": [
         "adapters/hy4/zacksample-fp8-vllm-dual/LICENSE"
       ]
+    },
+    "MiaAI-Lab/Inkling-2-Small-DGX-Sparks": {
+      "license": "NOASSERTION",
+      "texts": [
+        "adapters/inkling/mia-small-tensorfold/licenses/LICENSE"
+      ]
     }
   }
 }

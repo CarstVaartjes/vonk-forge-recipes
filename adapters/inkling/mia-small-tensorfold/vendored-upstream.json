@@ -1,0 +1,21 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    ".gitattributes",
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "licenses/LICENSE": "LICENSE"
+  }
+}

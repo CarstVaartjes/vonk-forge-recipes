@@ -1,0 +1,1874 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+        "repository": "nvcr.io/nvidia/pytorch"
+      },
+      "context": {
+        "path": "adapters/inkling/mia-small-tensorfold"
+      },
+      "dockerfile": "adapters/inkling/mia-small-tensorfold/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "storage.googleapis.com",
+          "ziglang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-small-exl3-2-55bpw-mia-tensorfold-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Inkling-2-Small"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-d1a8f4a1d2e3-618cd5b83d",
+          "id": "primary-metadata-d1a8f4a1d2e3-618cd5b83d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "metadata-e3b0c44298fc-a3d53d8c10",
+          "id": "primary-metadata-e3b0c44298fc-a3d53d8c10",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "readme-42b5d3993d0e-b335630551",
+          "id": "primary-readme-42b5d3993d0e-b335630551",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "sha256sums-a29683a97cb2-e6351d3766",
+          "id": "primary-sha256sums-a29683a97cb2-e6351d3766",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "kl-by-category-0891b590106f-59913e3e6c",
+          "id": "primary-kl-by-category-0891b590106f-59913e3e6c",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "paired-vs-others-b1d10f4f45ba-e5da47f7f6",
+          "id": "primary-paired-vs-others-b1d10f4f45ba-e5da47f7f6",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "stop-flips-f1a12b4b7591-675ce051b0",
+          "id": "primary-stop-flips-f1a12b4b7591-675ce051b0",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "chat-template-53a9035f3255-00824420d1",
+          "id": "primary-chat-template-53a9035f3255-00824420d1",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "config-b0a2a1a59798-587cb980af",
+          "id": "primary-config-b0a2a1a59798-587cb980af",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "expert-files-c1733a9894ac-092242833b",
+          "id": "primary-expert-files-c1733a9894ac-092242833b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "generation-config-16943d85e630-97dd3d578b",
+          "id": "primary-generation-config-16943d85e630-97dd3d578b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00001-of-00024-8a5188b99c6c-abab0ee20d",
+          "id": "primary-model-dense-00001-of-00024-8a5188b99c6c-abab0ee20d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00002-of-00024-b26b06e91616-1f66794d07",
+          "id": "primary-model-dense-00002-of-00024-b26b06e91616-1f66794d07",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00003-of-00024-6878eb2a8cca-d09ed2b72f",
+          "id": "primary-model-dense-00003-of-00024-6878eb2a8cca-d09ed2b72f",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00004-of-00024-53b3f32d5fcf-d94a76546e",
+          "id": "primary-model-dense-00004-of-00024-53b3f32d5fcf-d94a76546e",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00005-of-00024-668c6bcbd723-13f231bb6b",
+          "id": "primary-model-dense-00005-of-00024-668c6bcbd723-13f231bb6b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00006-of-00024-bff65eb8c4c3-ab259b6f90",
+          "id": "primary-model-dense-00006-of-00024-bff65eb8c4c3-ab259b6f90",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00007-of-00024-a4b47e1f53e5-6eaedf0ba1",
+          "id": "primary-model-dense-00007-of-00024-a4b47e1f53e5-6eaedf0ba1",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00008-of-00024-8fb3932701ad-6d9b171c70",
+          "id": "primary-model-dense-00008-of-00024-8fb3932701ad-6d9b171c70",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00009-of-00024-86ffbdac7026-a8ca25b255",
+          "id": "primary-model-dense-00009-of-00024-86ffbdac7026-a8ca25b255",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00010-of-00024-dbad63ae6c36-731d84597e",
+          "id": "primary-model-dense-00010-of-00024-dbad63ae6c36-731d84597e",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00011-of-00024-a2a128723bbd-ebef76bb1b",
+          "id": "primary-model-dense-00011-of-00024-a2a128723bbd-ebef76bb1b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00012-of-00024-c6dec2d64e93-2ff2728928",
+          "id": "primary-model-dense-00012-of-00024-c6dec2d64e93-2ff2728928",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00013-of-00024-4cd40bcc44a2-ace1a32c4d",
+          "id": "primary-model-dense-00013-of-00024-4cd40bcc44a2-ace1a32c4d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00014-of-00024-c9278dfb2c23-b13aa899d9",
+          "id": "primary-model-dense-00014-of-00024-c9278dfb2c23-b13aa899d9",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00015-of-00024-0225dabcfce9-bb231a8993",
+          "id": "primary-model-dense-00015-of-00024-0225dabcfce9-bb231a8993",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00016-of-00024-c49ad14bad09-348daaf695",
+          "id": "primary-model-dense-00016-of-00024-c49ad14bad09-348daaf695",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00017-of-00024-ac5906cca515-3f7880a619",
+          "id": "primary-model-dense-00017-of-00024-ac5906cca515-3f7880a619",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00018-of-00024-b7fdd5e147a7-d9c4a56ab2",
+          "id": "primary-model-dense-00018-of-00024-b7fdd5e147a7-d9c4a56ab2",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00019-of-00024-b535689bfa08-9e22f78702",
+          "id": "primary-model-dense-00019-of-00024-b535689bfa08-9e22f78702",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00020-of-00024-dec89c8dbde3-64a3df92ed",
+          "id": "primary-model-dense-00020-of-00024-dec89c8dbde3-64a3df92ed",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00021-of-00024-56177008fd10-aceaf7f0db",
+          "id": "primary-model-dense-00021-of-00024-56177008fd10-aceaf7f0db",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00022-of-00024-9babfa95e7dc-425e9e1c8a",
+          "id": "primary-model-dense-00022-of-00024-9babfa95e7dc-425e9e1c8a",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00023-of-00024-e34e2817f278-a1624492ad",
+          "id": "primary-model-dense-00023-of-00024-e34e2817f278-a1624492ad",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-dense-00024-of-00024-72376eb4c815-63e68c0855",
+          "id": "primary-model-dense-00024-of-00024-72376eb4c815-63e68c0855",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-00-1e9defcaa472-d0232b5e78",
+          "id": "primary-model-experts-00-1e9defcaa472-d0232b5e78",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-01-c6483442fcde-43b6cb66cf",
+          "id": "primary-model-experts-01-c6483442fcde-43b6cb66cf",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-02-dd8298def149-cfe456aea4",
+          "id": "primary-model-experts-02-dd8298def149-cfe456aea4",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-03-42abb50c8927-565e817599",
+          "id": "primary-model-experts-03-42abb50c8927-565e817599",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-04-887fed5b2977-a4fc513ce1",
+          "id": "primary-model-experts-04-887fed5b2977-a4fc513ce1",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-05-35c3e9463dc7-40cb4ed057",
+          "id": "primary-model-experts-05-35c3e9463dc7-40cb4ed057",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-06-ee11b116040d-8d2d9e2162",
+          "id": "primary-model-experts-06-ee11b116040d-8d2d9e2162",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-07-c1982986eb4a-1b9563c1a8",
+          "id": "primary-model-experts-07-c1982986eb4a-1b9563c1a8",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-08-940d9d020c5e-50cb6a91df",
+          "id": "primary-model-experts-08-940d9d020c5e-50cb6a91df",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-09-bd4e284699b8-0bccb5b776",
+          "id": "primary-model-experts-09-bd4e284699b8-0bccb5b776",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-10-0a62adb80e6d-ca79271dbb",
+          "id": "primary-model-experts-10-0a62adb80e6d-ca79271dbb",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-11-2f4935d44ae3-b7789be6d8",
+          "id": "primary-model-experts-11-2f4935d44ae3-b7789be6d8",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-12-88a3b85f6e62-d4843e4028",
+          "id": "primary-model-experts-12-88a3b85f6e62-d4843e4028",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-13-51dd733fb6b2-97b9c7051f",
+          "id": "primary-model-experts-13-51dd733fb6b2-97b9c7051f",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-14-8e4da2c518a7-d23d86299a",
+          "id": "primary-model-experts-14-8e4da2c518a7-d23d86299a",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-15-3d2ec1117fae-ac95d06c3f",
+          "id": "primary-model-experts-15-3d2ec1117fae-ac95d06c3f",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-16-0dfd2ccff398-cddba12a1c",
+          "id": "primary-model-experts-16-0dfd2ccff398-cddba12a1c",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-17-c5de4b81c37d-375868edbd",
+          "id": "primary-model-experts-17-c5de4b81c37d-375868edbd",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-18-05a053fc2f75-d04eb40c04",
+          "id": "primary-model-experts-18-05a053fc2f75-d04eb40c04",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-19-731883afaf0f-9884a65b4d",
+          "id": "primary-model-experts-19-731883afaf0f-9884a65b4d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-20-161fd3df35a3-4c92bca5f0",
+          "id": "primary-model-experts-20-161fd3df35a3-4c92bca5f0",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-21-b643c0e9b179-e866af22b4",
+          "id": "primary-model-experts-21-b643c0e9b179-e866af22b4",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-22-3c6a94ad66c8-7f78872432",
+          "id": "primary-model-experts-22-3c6a94ad66c8-7f78872432",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-23-6b2dee020c16-a9b2c3d96d",
+          "id": "primary-model-experts-23-6b2dee020c16-a9b2c3d96d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-24-d822296db02a-7847ca27c9",
+          "id": "primary-model-experts-24-d822296db02a-7847ca27c9",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-25-69efab3d5dda-c984843d62",
+          "id": "primary-model-experts-25-69efab3d5dda-c984843d62",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-26-7c552d18a40b-4e52afc56a",
+          "id": "primary-model-experts-26-7c552d18a40b-4e52afc56a",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-27-54070197834d-268a5473f7",
+          "id": "primary-model-experts-27-54070197834d-268a5473f7",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-28-b3d1ed0b1cd8-9ecd675271",
+          "id": "primary-model-experts-28-b3d1ed0b1cd8-9ecd675271",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-29-c4bfad19f309-9267b28d8b",
+          "id": "primary-model-experts-29-c4bfad19f309-9267b28d8b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-30-f53649ced54f-f9d877df2e",
+          "id": "primary-model-experts-30-f53649ced54f-f9d877df2e",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-31-7161bfc87552-746b416c9c",
+          "id": "primary-model-experts-31-7161bfc87552-746b416c9c",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-32-7ccca9f7aa0d-47623dadb4",
+          "id": "primary-model-experts-32-7ccca9f7aa0d-47623dadb4",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-33-34edbfe12e27-2189cf5d24",
+          "id": "primary-model-experts-33-34edbfe12e27-2189cf5d24",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-34-1e9bad4d103b-ec6230b0ad",
+          "id": "primary-model-experts-34-1e9bad4d103b-ec6230b0ad",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-35-2079116ada37-a407817827",
+          "id": "primary-model-experts-35-2079116ada37-a407817827",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-36-e86035e3c026-9f1d5d054d",
+          "id": "primary-model-experts-36-e86035e3c026-9f1d5d054d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-37-4c27792b057b-8c8e8ae10d",
+          "id": "primary-model-experts-37-4c27792b057b-8c8e8ae10d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-38-7ce45a40c7c9-a2c1e07379",
+          "id": "primary-model-experts-38-7ce45a40c7c9-a2c1e07379",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-39-459771b35aef-f0a0fa66dd",
+          "id": "primary-model-experts-39-459771b35aef-f0a0fa66dd",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-40-127b8b47a2c4-5fea1345d7",
+          "id": "primary-model-experts-40-127b8b47a2c4-5fea1345d7",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-41-f3a79c35ad47-b6bc73e0b7",
+          "id": "primary-model-experts-41-f3a79c35ad47-b6bc73e0b7",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-42-a48fa84aff0b-c1ab72f221",
+          "id": "primary-model-experts-42-a48fa84aff0b-c1ab72f221",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-43-6a90baedfab1-ee15103df7",
+          "id": "primary-model-experts-43-6a90baedfab1-ee15103df7",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-44-91f7be568a22-9f3fae288e",
+          "id": "primary-model-experts-44-91f7be568a22-9f3fae288e",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-45-f2354c1727df-d62992472e",
+          "id": "primary-model-experts-45-f2354c1727df-d62992472e",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-46-c40748df672a-9b9b398c4a",
+          "id": "primary-model-experts-46-c40748df672a-9b9b398c4a",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-experts-47-194ddf23e372-e97a4c6943",
+          "id": "primary-model-experts-47-194ddf23e372-e97a4c6943",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-50de0a9efa01-0a05be8238",
+          "id": "primary-model-safetensors-index-50de0a9efa01-0a05be8238",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "mtp-3b265640ec84-265929bffe",
+          "id": "primary-mtp-3b265640ec84-265929bffe",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "plan-39a96ada8147-7e4c5af2eb",
+          "id": "primary-plan-39a96ada8147-7e4c5af2eb",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "processor-config-b326f9a5d49c-27f0cb76af",
+          "id": "primary-processor-config-b326f9a5d49c-27f0cb76af",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-0-4164bd92fc58-b2528dd87b",
+          "id": "primary-file-0-4164bd92fc58-b2528dd87b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-1-8daa6a3d484e-f2268c6829",
+          "id": "primary-file-1-8daa6a3d484e-f2268c6829",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-10-b06c2e941234-c2d8eadf3c",
+          "id": "primary-file-10-b06c2e941234-c2d8eadf3c",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-11-424fc9b21cd2-568708394b",
+          "id": "primary-file-11-424fc9b21cd2-568708394b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-12-eab46422a765-27bdb0f7c9",
+          "id": "primary-file-12-eab46422a765-27bdb0f7c9",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-13-4176314d56d8-659c4506ce",
+          "id": "primary-file-13-4176314d56d8-659c4506ce",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-14-4340a985195b-b77162ff31",
+          "id": "primary-file-14-4340a985195b-b77162ff31",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-15-b0198ac877b2-0a09b743a3",
+          "id": "primary-file-15-b0198ac877b2-0a09b743a3",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-16-a83c48cbba6f-9148aa56d2",
+          "id": "primary-file-16-a83c48cbba6f-9148aa56d2",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-17-401d23935ac2-e2daf1486a",
+          "id": "primary-file-17-401d23935ac2-e2daf1486a",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-18-6bcb0f4b3d0c-d67132028c",
+          "id": "primary-file-18-6bcb0f4b3d0c-d67132028c",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-19-c21d2f1122b1-8a25e9e248",
+          "id": "primary-file-19-c21d2f1122b1-8a25e9e248",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-2-3f47c02df11f-e52c262b44",
+          "id": "primary-file-2-3f47c02df11f-e52c262b44",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-20-3f359743642b-5188b4d4dc",
+          "id": "primary-file-20-3f359743642b-5188b4d4dc",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-21-20b350cfd4d1-9067261a1f",
+          "id": "primary-file-21-20b350cfd4d1-9067261a1f",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-22-0328e0eaeb6b-4e408a740e",
+          "id": "primary-file-22-0328e0eaeb6b-4e408a740e",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-23-c5b97a983100-15aa06905b",
+          "id": "primary-file-23-c5b97a983100-15aa06905b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-24-0f22a0f6ef07-57c51e306d",
+          "id": "primary-file-24-0f22a0f6ef07-57c51e306d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-25-3ec14c128c32-a058cb3358",
+          "id": "primary-file-25-3ec14c128c32-a058cb3358",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-26-def63bf7f680-2046857237",
+          "id": "primary-file-26-def63bf7f680-2046857237",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-27-0fd09308ef3b-c15619251d",
+          "id": "primary-file-27-0fd09308ef3b-c15619251d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-28-dc306df547ee-ec08648160",
+          "id": "primary-file-28-dc306df547ee-ec08648160",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-29-9f70c6c53603-c619070be8",
+          "id": "primary-file-29-9f70c6c53603-c619070be8",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-3-1712f8388e58-734bba59f6",
+          "id": "primary-file-3-1712f8388e58-734bba59f6",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-30-f7ca06661e92-74cef9117a",
+          "id": "primary-file-30-f7ca06661e92-74cef9117a",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-31-11abeb65d759-d53fd61b64",
+          "id": "primary-file-31-11abeb65d759-d53fd61b64",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-32-25042abb78d0-a442a05dee",
+          "id": "primary-file-32-25042abb78d0-a442a05dee",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-33-8ea7c7902b86-c654a888d5",
+          "id": "primary-file-33-8ea7c7902b86-c654a888d5",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-34-bf6539bad8d8-e51b6e203c",
+          "id": "primary-file-34-bf6539bad8d8-e51b6e203c",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-35-69ee3db113df-88c3055e4a",
+          "id": "primary-file-35-69ee3db113df-88c3055e4a",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-36-a82531aa99af-cd6aa107d0",
+          "id": "primary-file-36-a82531aa99af-cd6aa107d0",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-37-07af1b79a768-2076c65274",
+          "id": "primary-file-37-07af1b79a768-2076c65274",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-38-db33b264640f-d0b7a902ca",
+          "id": "primary-file-38-db33b264640f-d0b7a902ca",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-39-e2cc7e66199a-19c5a26c29",
+          "id": "primary-file-39-e2cc7e66199a-19c5a26c29",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-4-5e5ce94b77e7-78d74cf9c9",
+          "id": "primary-file-4-5e5ce94b77e7-78d74cf9c9",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-40-0a95936335f7-68b72c0328",
+          "id": "primary-file-40-0a95936335f7-68b72c0328",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-41-7b12d7be8cdb-612b395fc8",
+          "id": "primary-file-41-7b12d7be8cdb-612b395fc8",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-42-8f4ce45b9f2a-59bb479037",
+          "id": "primary-file-42-8f4ce45b9f2a-59bb479037",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-43-79f4b1f244ce-8940f00960",
+          "id": "primary-file-43-79f4b1f244ce-8940f00960",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-44-b09c4a66fe2a-6c0159cb04",
+          "id": "primary-file-44-b09c4a66fe2a-6c0159cb04",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-45-7329f1df3e70-d9ce0cd52b",
+          "id": "primary-file-45-7329f1df3e70-d9ce0cd52b",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-46-6096ab2b35a7-7bc9693968",
+          "id": "primary-file-46-6096ab2b35a7-7bc9693968",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-47-e71055666084-dad6e5a883",
+          "id": "primary-file-47-e71055666084-dad6e5a883",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-5-145930d41126-3577287048",
+          "id": "primary-file-5-145930d41126-3577287048",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-6-c6c1c08db7d7-30adbbccb9",
+          "id": "primary-file-6-c6c1c08db7d7-30adbbccb9",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-7-dfc5bb048d05-73c74bf8d5",
+          "id": "primary-file-7-dfc5bb048d05-73c74bf8d5",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-8-2b65e88313ef-c30c3dce36",
+          "id": "primary-file-8-2b65e88313ef-c30c3dce36",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "file-9-6d1f87d964f2-962401d52d",
+          "id": "primary-file-9-6d1f87d964f2-962401d52d",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "quantization-details-da21c538b3dc-25ffa22d9f",
+          "id": "primary-quantization-details-da21c538b3dc-25ffa22d9f",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-c16f44b35945-c07a9be597",
+          "id": "primary-special-tokens-map-c16f44b35945-c07a9be597",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-7f332727f9a3-224931eb13",
+          "id": "primary-tokenizer-7f332727f9a3-224931eb13",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-bf09342d2851-94d5c6ba8f",
+          "id": "primary-tokenizer-config-bf09342d2851-94d5c6ba8f",
+          "mount": {
+            "target": "/models/ink"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "ee6eca62b9daadeb749d43eabf2c647598bf8d36e95228308be0765622e3ebfc",
+        "kind": "model",
+        "publisher": "mia-ailab",
+        "slug": "inkling-2-small-exl3-2-55bpw-mia-d67aa250"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "MiaAI-Lab",
+      "ajensenwaud / TensorFold",
+      "Ash Hart / TensorFold",
+      "Thinking Machines Lab"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/Inkling-2-Small-DGX-Sparks/tree/155c9622398cfab6d5391a86abcb8d19643f4645"
+  },
+  "release": {
+    "released_at": "2026-12-03",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "name",
+        "value": "Inkling-2-Small"
+      },
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8888
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "max-tokens",
+        "value": 32768
+      },
+      {
+        "name": "temperature",
+        "value": 1.0
+      },
+      {
+        "name": "top-p",
+        "value": 1.0
+      },
+      {
+        "name": "top-k",
+        "value": 0
+      },
+      {
+        "name": "no-update-check",
+        "value": true
+      },
+      {
+        "name": "thinking",
+        "value": true
+      },
+      {
+        "name": "no-drafts",
+        "value": true
+      },
+      {
+        "name": "vision",
+        "value": true
+      },
+      {
+        "name": "kv-cache",
+        "value": "int4"
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_LIVE",
+        "value": "1"
+      },
+      {
+        "name": "CUDA_DEVICE_ORDER",
+        "value": "PCI_BUS_ID"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_RUNTIME_CONNECT",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_HOST_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "TF_ROCE",
+        "value": "0"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "9"
+      },
+      {
+        "name": "TF_INKLING2_GLOBAL_POOL_TOKENS",
+        "value": "1048576"
+      },
+      {
+        "name": "TF_INKLING2_ATTN_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_INKLING2_PREFILL_TC",
+        "value": "1"
+      },
+      {
+        "name": "TF_INKLING2_DENSE_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_INKLING2_HEAD_FP8",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 524288
+    },
+    "kind": "generation",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 205252412332,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 116936323584,
+            "reserve_bytes": 9663676416
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 205252412332,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 116936323584,
+            "reserve_bytes": 9663676416
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Inkling-2-Small"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "Inkling-2-Small"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
