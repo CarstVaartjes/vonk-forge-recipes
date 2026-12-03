@@ -1047,7 +1047,8 @@ TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank 
 A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port
 and write it to `$TMPDIR/tensorfold-rank.key`; the link is fabric-only, so this is a pairing token, not a credential
 (`adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve`, `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`,
-which also checks every adapter pinned at 1.3.8 or later).
+which also checks every adapter whose Dockerfile pins a TensorFold release (`TF_VERSION`) at 1.3.8 or later; commit and fork
+pins are covered by the refresh tool).
 
 Bind generated rank/vision/model views to their checkpoint and engine inputs,
 reuse complete cached work and rebuild malformed/interrupted output

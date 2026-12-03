@@ -1,7 +1,7 @@
 # Bizuayeu's Sage-S2.1-Flash Mixed NVFP4 (HF 32063d6b): the stock TensorFold 1.3.8 release (fb00ac31e4), no fork and no
 # patches. The creator publishes no image and no kit; its card verified release 1.2.9 (tag 6b9de69510) and main 077998f7d9,
 # which 1.3.5 contains, and serves the checkpoint unchanged. The image is the same stock-release build as the sfxnz GLM recipe's (NVIDIA's CUDA 13.0 base, the checksummed
-# release archive, the exact JPEG/WebP codecs the engine insists on), at 1.3.5. python3 is installed for the Controller
+# release archive, the exact JPEG/WebP codecs the engine insists on), at 1.3.8. python3 is installed for the Controller
 # launcher and the final user is numeric. The release archive carries the CUDA kernels it embeds.
 ARG TF_VERSION=1.3.8
 ARG TF_SHA256=908d5444d2ab025c20723cade2d9efc9bdc0ce655909966a4ac2ad2be8cb0f9e
