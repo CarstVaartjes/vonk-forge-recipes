@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "29b5f9385c290b21da5721c8f6c5a63cea4085b6",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "29b5f9385c290b21da5721c8f6c5a63cea4085b6",
+      "repo": "ajensenwaud/TensorFold"
+    }
+  },
+  "kit": {
+    "commit": "155c9622398cfab6d5391a86abcb8d19643f4645",
+    "repo": "MiaAI-Lab/Inkling-2-Small-DGX-Sparks"
+  }
+}

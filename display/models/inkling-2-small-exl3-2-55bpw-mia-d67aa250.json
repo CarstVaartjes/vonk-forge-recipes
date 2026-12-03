@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Mia's AI Lab EXL3 quantization of thinkingmachines/Inkling-2-Small (594B total, 17B active mixture of experts): routed experts EXL3 at 2.55 bits per weight on average (2, 3 or 4 bits per projection by layer, mcg codebook); attention, embedding, head, vision tower and the DSpark drafter head (mtp.safetensors) copied byte for byte in BF16. 205 GB (about 191 GiB with the drafter head): 24 dense shards and 48 expert files. Made for two or four DGX Sparks with Mia's TensorFold patches (Inkling-2-Small-DGX-Sparks); stock TensorFold and exllamav3 cannot load it.",
+  "family_title": "Inkling",
+  "identity": {
+    "publisher": "mia-ailab",
+    "slug": "inkling-2-small-exl3-2-55bpw-mia-d67aa250"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Thinking Machines Lab",
+      "MiaAI-Lab"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Mia-AiLab/Inkling-2-Small-EXL3-2.55bpw/blob/d67aa2509538c010f19961d9caffa2a25d532ac5/README.md"
+  },
+  "lineage": {
+    "base_model": "thinkingmachines/Inkling-2-Small",
+    "family": "inkling",
+    "generation": "Inkling 2",
+    "line": "inkling-2-small",
+    "model": "inkling-2-small",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Inkling 2 Small",
+  "tags": [
+    "thinkingmachines",
+    "inkling"
+  ]
+}
