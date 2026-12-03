@@ -384,7 +384,7 @@ def classify_changes(
     elif comparison.status not in {"ahead", "identical"}:
         reasons.append(f"upstream comparison reported '{comparison.status}'")
     if comparison.truncated:
-        reasons.append("too many upstream changes to inspect (300+ files or commits)")
+        reasons.append("too many upstream changes to inspect (300+ files)")
     changed = {f["filename"] for f in comparison.files}
     changed |= {
         f["previous_filename"] for f in comparison.files if "previous_filename" in f

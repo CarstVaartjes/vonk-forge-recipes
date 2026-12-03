@@ -633,6 +633,31 @@ class VendoredCreatorMoveTests(unittest.TestCase):
         assert "not vendored verbatim" not in reasons
 
 
+class CompareTruncationTests(unittest.TestCase):
+    """GitHub lists every changed file on page 1 (up to 300); commit pages are evidence."""
+
+    class Http:
+        def __init__(self, files: int) -> None:
+            self.files = files
+
+        def github(self, path: str):
+            first = path.endswith("page=1")
+            return {
+                "status": "ahead",
+                "commits": [{"sha": "c"}] * 100,
+                "files": [
+                    {"filename": f"f{n}", "status": "modified"}
+                    for n in range(self.files if first else 0)
+                ],
+            }
+
+    def test_only_a_full_file_list_is_truncated(self) -> None:
+        # #1562: 300 commits, 111 files, all listed on page 1.
+        for files, truncated in ((111, False), (300, True)):
+            compared = refresh_items.compare_commits(self.Http(files), "o/r", OLD, NEW)  # pyright: ignore[reportArgumentType]
+            assert (len(compared.files), compared.truncated) == (files, truncated)
+
+
 class RewrittenHistoryTests(unittest.TestCase):
     class Http:
         def __init__(self, message: str) -> None:
