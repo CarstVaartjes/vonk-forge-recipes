@@ -267,6 +267,17 @@ def test_a_record_naming_another_digest_never_certifies_by_its_build_key():
     assert published_status(evidence(record(tampered)), A).status != Status.WORKING
 
 
+def test_published_view_drops_only_a_failure_older_than_the_last_pass():
+    passed = record(day=0)
+    older = record(outcome=Outcome.FAILED, blame=Blame.PLATFORM, day=-1)
+    newer = record(outcome=Outcome.FAILED, blame=Blame.PLATFORM, day=1)
+    superseded = published_status(evidence(older, passed), A)
+    assert superseded.status == Status.WORKING
+    assert superseded.last_pass == passed
+    assert superseded.last_failure is None
+    assert published_status(evidence(passed, newer), A).last_failure == newer
+
+
 def test_a_record_without_source_bundle_stays_uncertified_after_the_key_change():
     # Exact publication proof stays strict on every field but the build key.
     current = A.model_copy(update={"source_bundle_sha256": "5" * 64})

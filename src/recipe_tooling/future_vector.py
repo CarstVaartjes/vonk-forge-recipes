@@ -381,6 +381,25 @@ def _withhold(entry: dict[str, Any]) -> dict[str, Any]:
     return _renamed(entry, SLUG, KIND)
 
 
+def _failure_example(index: dict[str, Any]) -> list[dict[str, Any]]:
+    """One entry showing a recipe failure, when no library entry does (the published view drops
+    a failure older than the entry's last pass, and a failure carries the ``blame`` word site)."""
+    entries = [entry for entry in index["recipes"] if entry.get("qualification")]
+    if any(entry["qualification"].get("last_failure") for entry in entries):
+        return []
+    base = next(entry for entry in entries if entry["qualification"].get("last_pass"))
+    entry = _renamed(base, "failure-example")
+    failure = copy.deepcopy(entry["qualification"]["last_pass"])
+    failure.update(
+        outcome="failed",
+        blame="recipe",
+        cause_code="qualification.serving_assertion",
+        cause_summary="Serving checks failed; needs fix",
+    )
+    entry["qualification"]["last_failure"] = failure
+    return [entry]
+
+
 def _with_examples(
     index: dict[str, Any], examples_dir: Path
 ) -> tuple[dict[str, Any], set[str]]:
@@ -404,6 +423,7 @@ def _with_examples(
         )
         entry["api"] = json.loads(api_path.read_text(encoding="utf-8"))
         extra.append(_renamed(entry, entry["document"]["identity"]["slug"]))
+    extra.extend(_failure_example(index))
     slugs = {entry["document"]["identity"]["slug"] for entry in extra}
     return {**index, "recipes": [*index["recipes"], *extra]}, slugs
 
