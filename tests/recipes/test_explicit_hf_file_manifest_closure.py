@@ -3,7 +3,6 @@ from __future__ import annotations
 import unittest
 
 from catalog_documents import model_digest
-from documents import model_display
 from repo_root import ROOT
 
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
@@ -95,11 +94,6 @@ class ExplicitHuggingFaceManifestTests(unittest.TestCase):
             for item in bria_selection.files
         )
         assert not bria.requires_token
-        model_license = model_display("bria-rmbg-1-4").license
-        assert (
-            model_license.url
-            == "https://bria.ai/bria-huggingface-model-license-agreement/"
-        )
 
 
 if __name__ == "__main__":

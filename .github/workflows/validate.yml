@@ -428,8 +428,9 @@ jobs:
           python3 tools/check-identity-compare --diff "$RUNNER_TEMP/added.diff"
 
       # A Model's licence is shown verbatim, never a gate: an added display id is an
-      # SPDX list id, LicenseRef-<Name> or NOASSERTION. Checks only added lines.
-      - name: Reject new Model display licence ids that are not SPDX-shaped
+      # SPDX list id, LicenseRef-<Name> or NOASSERTION, its link names README.md or a file the Model downloads,
+      # and a speed figure names its creator. Checks only added lines.
+      - name: Reject new display licence ids, licence links outside README or the Model's files and unattributed speed figures
         shell: bash
         run: |
           set -euo pipefail

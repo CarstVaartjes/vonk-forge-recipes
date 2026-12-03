@@ -15,7 +15,7 @@
       "Z.ai"
     ],
     "spdx": "LicenseRef-GLM-5.3",
-    "url": "https://huggingface.co/RedHatAI/GLM-5.3-speculator.dspark/blob/b374b95663447ea0e935151be4f3d6666e36e6d7/LICENSE"
+    "url": "https://huggingface.co/RedHatAI/GLM-5.3-speculator.dspark/blob/b374b95663447ea0e935151be4f3d6666e36e6d7/README.md"
   },
   "modalities": [
     "text"

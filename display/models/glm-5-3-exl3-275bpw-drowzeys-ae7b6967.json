@@ -18,7 +18,7 @@
       "drowzeys"
     ],
     "spdx": "LicenseRef-GLM-5.3",
-    "url": "https://huggingface.co/drowzeys/keys-GLM-5.3-EXL3-2.75BPW/blob/ae7b69671a94cf130fd1360a3b9213539ef3446f/LICENSE"
+    "url": "https://huggingface.co/drowzeys/keys-GLM-5.3-EXL3-2.75BPW/blob/ae7b69671a94cf130fd1360a3b9213539ef3446f/README.md"
   },
   "lineage": {
     "base_model": "zai-org/GLM-5.3",

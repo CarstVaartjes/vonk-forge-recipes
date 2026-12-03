@@ -16,7 +16,7 @@
       "lightonai"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/lightonai/LightOnOCR-3-1B/blob/23d544085c886bbdace647bcfab91203299417e2/LICENSE"
+    "url": "https://huggingface.co/lightonai/LightOnOCR-3-1B/blob/23d544085c886bbdace647bcfab91203299417e2/README.md"
   },
   "lineage": {
     "family": "lightonocr",

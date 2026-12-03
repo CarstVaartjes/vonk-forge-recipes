@@ -11,7 +11,7 @@
   "kind": "recipe-display",
   "knobs": {
     "max-new-tokens": {
-      "description": "Upper bound on generated audio tokens; about 12.5 tokens per second of audio.",
+      "description": "Upper bound on generated audio tokens (12.5 per second of audio).",
       "label": "Max new tokens",
       "unit": "tokens"
     }
