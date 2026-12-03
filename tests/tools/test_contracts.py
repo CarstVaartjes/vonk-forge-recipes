@@ -36,6 +36,7 @@ from vonk_forge_contracts.recipe import (
     RecipeJobServingRequest,
     RecipeRuntime,
     RecipeRuntimeArgument,
+    RecipeTopology,
     _runtime_argument_tokens,
 )
 from vonk_forge_contracts.resolver import (
@@ -463,6 +464,17 @@ def test_topology_derives_mode_fabric_and_stop_order() -> None:
     assert dual.topology.fabric_minimum_bandwidth_mbps > 0
     assert dual.topology.start_order == ["worker", "entrypoint"]
     assert dual.topology.stop_order == ["entrypoint", "worker"]
+
+
+def test_fabric_ring_defaults_off_round_trips_and_needs_four_nodes() -> None:
+    dual = load("recipe-dual.json")
+    topology = RecipeTopology.model_validate(dual["topology"])
+    assert topology.fabric_ring is False
+    with pytest.raises(ValidationError, match="fabric_ring"):
+        RecipeTopology.model_validate({**dual["topology"], "fabric_ring": True})
+    ring = topology.model_copy(update={"node_count": 4})
+    ring_json = {**ring.model_dump(mode="json"), "fabric_ring": True}
+    assert RecipeTopology.model_validate(ring_json).model_dump(mode="json") == ring_json
 
 
 def test_runtime_settings_are_checked_against_the_active_settings_variant() -> None:

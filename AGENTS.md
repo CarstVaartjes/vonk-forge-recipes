@@ -405,6 +405,10 @@ and validate.yml's "Contract change class" step runs it on every PR and prints t
   a full dump as a new key). A union is compared member by member, with a nested or
   referenced union expanded, an old member kept when a new one accepts at least as much,
   and a `const` read as a one-member `enum`.
+  `RecipeTopology.fabric_ring` (default false, refused below `node_count` 4) is such a
+  born-optional field: it declares a recipe that runs where each Spark is cabled only to
+  its two ring neighbours. No recipe sets it until the Controller reads it; the contract
+  reader forbids unknown fields, so set it only once the pinned contracts wheel has it.
 - **patch**: `contracts/src` changed with identical schemas and examples (a removed module,
   a fix). The Controller reads only the newest release within its own major.
 - **none**: `contracts/src` unchanged since the tag; recipe changes update that release.
