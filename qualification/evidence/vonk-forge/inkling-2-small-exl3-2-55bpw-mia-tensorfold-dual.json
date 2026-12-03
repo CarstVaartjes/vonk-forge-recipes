@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-small-exl3-2-55bpw-mia-tensorfold-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "3ff74ff8fa208efb363c6d7cd2a0bf47a6d289178d19f5e4d58fe0f106690530",
+        "source_bundle_sha256": "596bf89233031d67fb07cf73a8e8246eafee35f5e9fc750b27611b36e1f52d40",
+        "runtime_image": {
+          "build_key": "53e72e265a2515e8a1475b1506f1647039e3e88804cc2cfaa412d7aaf143827d",
+          "image_digest": "sha256:590ab7aa319f83daf4cdf252b5af90ac023b6728b4a184a8d7362ac7f50f72f6"
+        },
+        "model_digests": [
+          "ee6eca62b9daadeb749d43eabf2c647598bf8d36e95228308be0765622e3ebfc"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "platform",
+      "cause_code": "qualification.platform_failure",
+      "cause_summary": "Platform issue under fix",
+      "evidence_refs": [
+        "e96b23437d126ca63b6f524d4369b91a19df904edd90bda83da2d83bda49a353"
+      ],
+      "tested_at": "2026-12-03T10:42:25.227519Z",
+      "platform": {
+        "controller_source_sha": "51619eefe954db5d192b690d6f226d3c498e1788",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ]
+}
