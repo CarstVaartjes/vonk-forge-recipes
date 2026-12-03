@@ -30,10 +30,16 @@ import json
 import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 
-from vonk_forge_contracts import document_sha256
+from vonk_forge_contracts import (
+    QualificationBlame,
+    QualificationCauseCode,
+    QualificationOutcome,
+    document_sha256,
+)
 from vonk_forge_contracts.catalog_reader import (
     CatalogSection,
     FaultReason,
@@ -41,6 +47,7 @@ from vonk_forge_contracts.catalog_reader import (
     UnrecognisedWordReport,
     read_catalog,
 )
+from vonk_forge_contracts.qualification_status import QUALIFICATION_SUMMARIES
 
 WORD: Final = "zz-future-word"
 FIELD: Final = "zz_future_field"
@@ -381,9 +388,14 @@ def _withhold(entry: dict[str, Any]) -> dict[str, Any]:
     return _renamed(entry, SLUG, KIND)
 
 
+def _before(stamp: str) -> str:
+    moment = datetime.fromisoformat(stamp) - timedelta(days=1)
+    return moment.isoformat().replace("+00:00", "Z")
+
+
 def _failure_example(index: dict[str, Any]) -> list[dict[str, Any]]:
     """One entry showing a recipe failure, when no library entry does (the published view drops
-    a failure older than the entry's last pass, and a failure carries the ``blame`` word site)."""
+    a failure older than the entry's last pass, and a failure carries the ``blame`` word site; it is a synthetic recipe failure dated before the copied pass)."""
     entries = [entry for entry in index["recipes"] if entry.get("qualification")]
     if any(entry["qualification"].get("last_failure") for entry in entries):
         return []
@@ -391,10 +403,14 @@ def _failure_example(index: dict[str, Any]) -> list[dict[str, Any]]:
     entry = _renamed(base, "failure-example")
     failure = copy.deepcopy(entry["qualification"]["last_pass"])
     failure.update(
-        outcome="failed",
-        blame="recipe",
-        cause_code="qualification.serving_assertion",
-        cause_summary="Serving checks failed; needs fix",
+        outcome=QualificationOutcome.FAILED.value,
+        blame=QualificationBlame.RECIPE.value,
+        cause_code=QualificationCauseCode.SERVING_ASSERTION.value,
+        cause_summary=QUALIFICATION_SUMMARIES[
+            QualificationCauseCode.SERVING_ASSERTION
+        ].value,
+        # Older than the copied pass, so the entry stays Working like derive_status.
+        tested_at=_before(failure["tested_at"]),
     )
     entry["qualification"]["last_failure"] = failure
     return [entry]

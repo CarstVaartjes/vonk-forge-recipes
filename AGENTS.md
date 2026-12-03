@@ -453,7 +453,7 @@ signed with the release) is the reader test every consumer runs on its own relea
 an unknown word at every closed-word site outside an execution document, an unknown field on every closed object, and one
 recipe entry whose serving kind is unknown (a reader withholds it and the rest applies) and one whose API `mode` is unknown (a reader keeps the entry and holds the block as a no-facts `UnrecognisedApiBlock` marker; a producer still refuses the mode). The
 sites come from walking the schema over the real index, so a new site is covered with no hand
-list; each contract example pair (`recipe-<name>.json` with `recipe-api-<name>.json`) joins as its own entry, so a word no library recipe uses yet still has a site; it keeps only the entries that cover every schema shape (plus the Models they pin) to
+list; each contract example pair (`recipe-<name>.json` with `recipe-api-<name>.json`) joins as its own entry, so a word no library recipe uses yet still has a site; when no library entry shows a recipe failure (the published view drops superseded ones), one synthetic failure entry, dated before its pass, keeps the `blame` site; it keeps only the entries that cover every schema shape (plus the Models they pin) to
 stay within the index size limit (12 MiB; the PR build also reserves the prebuilt-image block publication adds to each recipe, and the published qualification view omits a `last_failure` older than the `last_pass`), and it is never a catalog. The signed release contains
 one deterministic `recipe-library.tar`, built by `tools/build-release-bundle`:
 flat sorted regular members, ustar names at most 100 bytes, normalized ownership,

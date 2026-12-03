@@ -276,6 +276,9 @@ def test_published_view_drops_only_a_failure_older_than_the_last_pass():
     assert superseded.last_pass == passed
     assert superseded.last_failure is None
     assert published_status(evidence(passed, newer), A).last_failure == newer
+    # The drop is strict: a failure at the pass's own time is kept.
+    equal = record(outcome=Outcome.FAILED, blame=Blame.PLATFORM, day=0)
+    assert published_status(evidence(passed, equal), A).last_failure == equal
 
 
 def test_a_record_without_source_bundle_stays_uncertified_after_the_key_change():
