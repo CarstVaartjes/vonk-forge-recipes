@@ -388,16 +388,6 @@ class Assessor:
             mirrored=mirrored,
             harmless=library,
         )
-        rank_key = refresh_classification.tensorfold_rank_key_reason(
-            self.http,
-            new_recipe.get("runtime", {}).get("engine", ""),
-            new_recipe.get("topology", {}).get("node_count", 1),
-            item.repo,
-            item.target.sha,
-            context,
-        )
-        if rank_key is not None:
-            reasons.append(rank_key)
         result.evidence.append(
             refresh_evidence.github_evidence(item, comparison, patched)
         )
@@ -648,6 +638,17 @@ class Assessor:
         """Move the lock, the Dockerfile's FROM and the recorded base to the new digest."""
         pin = item.kit_pin
         directory = self.catalog.root / recipe["execution"]["build"]["context"]["path"]
+        if (
+            new_recipe.get("runtime", {}).get("engine") == "tensorfold"
+            and new_recipe.get("topology", {}).get("node_count", 1) >= 2
+            and not refresh_catalog_view.passes_rank_key(directory)
+        ):
+            result.reasons.append(
+                f"the republished image {pin.repo} may carry TensorFold 1.3.8 or later, "
+                "which refuses a multi-host group without a shared rank key "
+                "(`TF_RANK_SECRET_FILE` / `--rank-secret`), and this recipe's launcher "
+                "does not pass one: add the key, then move the image"
+            )
         lock = self._lock(directory, edits)
         if lock is not None:
             lock["dependencies"][pin.name] = kit_lock.lock_document(

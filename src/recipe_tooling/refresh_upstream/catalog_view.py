@@ -330,6 +330,24 @@ def adapter_files(directory: Path) -> set[str]:
     }
 
 
+RANK_KEY_MARKERS = ("TF_RANK_SECRET_FILE", "--rank-secret")
+
+
+def passes_rank_key(context: Path) -> bool:
+    """Whether the adapter's launcher passes TensorFold's shared rank key.
+
+    TensorFold 1.3.8 and later refuse a multi-host group without one. The sources are
+    the top-level files of the build context except ``vendored-upstream.json``; the
+    one predicate for the refresh rule and the launcher guard test.
+    """
+    return any(
+        marker in path.read_text(errors="ignore")
+        for path in context.iterdir()
+        if path.is_file() and path.name != vendored.MANIFEST
+        for marker in RANK_KEY_MARKERS
+    )
+
+
 def source_pin(recipe: dict[str, Any]) -> tuple[str, str, str] | None:
     """(provider, repository, commit) of ``provenance.source_reference``."""
     reference = recipe.get("provenance", {}).get("source_reference")

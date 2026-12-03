@@ -18,7 +18,6 @@ from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
-from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_http import UpstreamBusy, fetch
 from vonk_forge_contracts.recipe import RecipeRelease
 
@@ -411,52 +410,6 @@ def classify_changes(
         )
     reasons.extend(vendor_problems)
     return reasons
-
-
-# TensorFold from upstream commit a3b50838 on (ashhart/TensorFold PR #3041, release 1.3.8)
-# refuses to start a multi-host group without a shared rank key
-# (``TF_RANK_SECRET_FILE`` / ``--rank-secret``). A launcher written before it fails on
-# hardware, so moving a multi-node recipe past it is never mechanical (#3450).
-TENSORFOLD_RANK_KEY_COMMIT = "a3b50838"
-TENSORFOLD_UPSTREAM = "ashhart/TensorFold"
-RANK_KEY_MARKERS = ("TF_RANK_SECRET_FILE", "--rank-secret")
-
-
-def tensorfold_rank_key_reason(
-    http: refresh_http.Http,
-    engine: str,
-    node_count: int,
-    repo: str,
-    sha: str,
-    adapter: Path | None,
-) -> str | None:
-    """Why a multi-node TensorFold engine pin may not move to ``sha`` mechanically, if so.
-
-    Applies to a ``tensorfold`` recipe of two or more nodes whose pin (upstream or a fork)
-    moves to a commit containing the rank-key requirement, unless the adapter's sources
-    already pass a rank key.
-    """
-    owner, _, name = repo.partition("/")
-    if engine != "tensorfold" or node_count < 2 or name.lower() != "tensorfold":
-        return None
-    head = sha if repo.lower() == TENSORFOLD_UPSTREAM.lower() else f"{owner}:{sha}"
-    if refresh_pinning.github_compare_status(
-        http, TENSORFOLD_UPSTREAM, TENSORFOLD_RANK_KEY_COMMIT, head
-    ) not in {"ahead", "identical"}:
-        return None
-    if adapter is not None and any(
-        marker in path.read_text(errors="ignore")
-        for path in adapter.rglob("*")
-        if path.is_file()
-        for marker in RANK_KEY_MARKERS
-    ):
-        return None
-    return (
-        f"`{repo}` `{sha[:12]}` requires a shared rank key on multi-host groups "
-        f"(`TF_RANK_SECRET_FILE` / `--rank-secret`, upstream commit "
-        f"{TENSORFOLD_RANK_KEY_COMMIT}) and this recipe's launcher does not pass one; "
-        "the launcher needs the key before the pin moves"
-    )
 
 
 # A kit-declared model revision is followed mechanically only when it changes nothing but

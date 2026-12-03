@@ -905,3 +905,53 @@ class UpstreamRedirectTests(unittest.TestCase):
             assert upstream_http.fetch(request, lambda r: r.read()) == b"ok"
         assert seen[(b.server_port, "/landed")] is None
         assert seen[(a.server_port, "/landed")] == "Bearer t"
+
+
+class TensorFoldImageRankKeyTests(unittest.TestCase):
+    def reasons(self, *, nodes: int, launcher: str, engine: str = "tensorfold"):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "adapter").mkdir()
+            (root / "adapter" / "serve").write_text(launcher)
+            (root / "adapter" / "vendored-upstream.json").write_text("--rank-secret")
+            recipe = {
+                "runtime": {"engine": engine},
+                "topology": {"node_count": nodes},
+                "execution": {"build": {"context": {"path": "adapter"}}},
+            }
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog(root, recipes={}),
+                object(),  # pyright: ignore[reportArgumentType]
+                None,
+                {},
+            )
+            item = refresh_model.Item(
+                "image",
+                "oci",
+                "example/image",
+                "sha256:old",
+                refresh_model.Target(
+                    "oci", "example/image", "sha256:new", "d", None, None, "u"
+                ),
+                kit_pin=type(
+                    "Pin",
+                    (),
+                    {"repo": "example/image", "immutable": "sha256:new", "name": "n"},
+                )(),
+            )
+            result = refresh_model.Assessment("r")
+            with (
+                patch.object(assessor, "_lock", return_value=None),
+                patch.object(assessor, "_move_image"),
+            ):
+                assessor._image(item, recipe, recipe, result, {})
+            return result.reasons
+
+    def test_a_multi_node_image_move_without_the_key_is_a_review(self) -> None:
+        (reason,) = self.reasons(nodes=2, launcher="tensorfold serve")
+        assert "--rank-secret" in reason
+
+    def test_a_launcher_with_the_key_or_a_single_node_is_mechanical(self) -> None:
+        assert self.reasons(nodes=2, launcher="export TF_RANK_SECRET_FILE=/k") == []
+        assert self.reasons(nodes=1, launcher="tensorfold serve") == []
+        assert self.reasons(nodes=2, launcher="x", engine="vllm") == []

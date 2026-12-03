@@ -1292,11 +1292,14 @@ to patched runtime files or missing selected files need review; metadata-only
 changes do not independently justify rebuilding identical content. A file counts as metadata only when both its stored roles and `roles_for` say so
 (`classification.is_metadata`, the one rule for payload comparison and curation). Shared build
 contexts refresh together. While every catalogued non-metadata file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`classification.curate`; an already-catalogued newest revision that differs from the Model only by a sibling is no move either). A re-shard or rename of the catalogued checkpoint removes a catalogued file and takes the added files; a kit-declared Model takes them for review. Human repairs may intentionally diverge with evidence.
-A multi-node `tensorfold` recipe's engine pin (upstream `ashhart/TensorFold` or a fork, by
-commit, tag or release) is not moved mechanically to a commit containing upstream `a3b50838`
-(PR #3041, TensorFold 1.3.8), which requires a shared rank key (`TF_RANK_SECRET_FILE` /
-`--rank-secret`), unless the adapter's sources already pass one
-(`classification.tensorfold_rank_key_reason`; commit and fork pins are covered by the refresh tool).
+TensorFold 1.3.8 and later refuse a multi-host group without a shared rank key. The refresh
+tool covers it so: a `TF_VERSION` release pin is caught by the launcher guard test
+(`tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`) failing the pre-publish test run; a
+kit's engine or base commit and fork pins are always a review; a kit image republish of a
+multi-node `tensorfold` recipe whose adapter launcher does not pass a rank key
+(`catalog_view.passes_rank_key`, the one predicate the guard also uses) is a review.
+Residual: a cherry-picked requirement under another commit is not detected; the hardware
+sweep catches it.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.
