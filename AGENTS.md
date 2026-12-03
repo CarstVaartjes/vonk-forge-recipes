@@ -42,6 +42,8 @@ Recipe memory policy lives in the authoring guide's memory section.
   (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring guide, distributed launchers);
   `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and `tests/recipes/test_peer_watch.py`
   keeps the copies identical.
+- A multi-host TensorFold launcher at release 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank);
+  `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py::test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key` guards it.
 - Use contract models and enums for structures, states, reasons and codes we
   control. External wire extensions are distinct from locally owned structures.
   Platform wire consumers use the Pydantic → JSON Schema → typify Rust chain
