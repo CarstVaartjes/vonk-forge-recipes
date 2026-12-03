@@ -102,9 +102,13 @@ def test_one_spark_serves_the_vendored_recipe_on_the_mounted_model(run):
 
 
 @pytest.mark.parametrize(
-    "hca", ["=rocep1s0f1:1,roceP2p1s0f1:1", "==rocep1s0f1:1,roceP2p1s0f1:1"]
+    ("hca", "verbs"),
+    [
+        ("=rocep1s0f1:1,roceP2p1s0f1:1", "rocep1s0f1,roceP2p1s0f1"),
+        ("=rocep1s0f1:1", "rocep1s0f1"),
+    ],
 )
-def test_ranks_get_peers_at_the_master_port_and_the_platform_devices(run, hca):
+def test_ranks_get_peers_at_the_master_port_and_the_platform_devices(run, hca, verbs):
     done, argv = run(placement(2, 1, hca), *SERVE)
     assert done.returncode == 0, done.stderr
     assert argv is not None
@@ -116,11 +120,11 @@ def test_ranks_get_peers_at_the_master_port_and_the_platform_devices(run, hca):
         "--peers",
         "10.9.0.1:29555,10.9.0.2:29555",
         "--verbs",
-        "rocep1s0f1,roceP2p1s0f1",
+        verbs,
     ]
 
 
-@pytest.mark.parametrize("hca", [None, "^mlx5_1"])
+@pytest.mark.parametrize("hca", [None, ""])
 def test_ranks_without_a_device_list_stop_before_tesserax(run, hca):
     env = placement(2, 0, hca or "")
     if hca is None:
