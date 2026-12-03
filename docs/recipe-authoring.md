@@ -1493,8 +1493,10 @@ repository's newest revision or an image repository's newest tag.
   files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests and client-side
   helper scripts such as a new `tools/*.py`. Runtime, so a review: patches, launch
   scripts (`*.sh`, `start`/`serve`/`run` Python), configuration and dependency files,
-  Dockerfiles, and any file the adapter ships a copy of at the same path. A truncated or
-  diverged comparison is never trusted.
+  Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
+  comparison is never trusted, nor a truncated one: GitHub lists every changed file of a
+  comparison (up to 300) whatever the number of commits, so only a list of 300 files is
+  truncated; a long range with fewer files is judged file by file.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued
