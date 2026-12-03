@@ -257,6 +257,14 @@ def published_status(
         view = view.model_copy(
             update={"status": QualificationStatus.NOT_YET_VERIFIED, "reason": reason}
         )
+    if (
+        view.last_pass is not None
+        and view.last_failure is not None
+        and view.last_failure.tested_at < view.last_pass.tested_at
+    ):
+        # Superseded: every consumer shows only the newer record. The status and
+        # reason above are already decided, so the sweep's scheduling is unchanged.
+        view = view.model_copy(update={"last_failure": None})
     return PublishedQualificationStatusView.model_validate(
         view.model_copy(update={"reason": reason}).model_dump()
     )
