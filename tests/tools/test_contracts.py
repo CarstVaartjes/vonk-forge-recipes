@@ -14,6 +14,7 @@ from repo_root import ROOT
 from recipe_tooling.library_checks import (
     validate_library,
 )
+from recipe_tooling.qualification.documents import recipe
 from vonk_forge_contracts import (
     GitHubLfsSource,
     GitHubReleaseSource,
@@ -466,13 +467,11 @@ def test_topology_derives_mode_fabric_and_stop_order() -> None:
     assert dual.topology.stop_order == ["entrypoint", "worker"]
 
 
+FOUR_SLUG = "deepseek-v4-1-flash-1017-exl3-4bpw-bertholomus-tensorfold-four"
+
+
 def test_fabric_ring_defaults_off_round_trips_and_needs_four_nodes() -> None:
-    path = (
-        ROOT
-        / "recipes"
-        / "deepseek-v4-1-flash-1017-exl3-4bpw-bertholomus-tensorfold-four.json"
-    )
-    four = read_recipe(json.loads(path.read_text())).topology
+    four = recipe(FOUR_SLUG).topology
     assert four.node_count == 4
     assert four.fabric_ring is False
     ring = four.model_copy(update={"fabric_ring": True}).model_dump(mode="json")
