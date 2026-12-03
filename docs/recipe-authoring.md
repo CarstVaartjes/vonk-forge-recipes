@@ -1298,8 +1298,9 @@ tool covers it so: a `TF_VERSION` release pin is caught by the launcher guard te
 kit's engine or base commit and fork pins are always a review; a kit image republish of a
 multi-node `tensorfold` recipe whose adapter launcher does not pass a rank key
 (`catalog_view.passes_rank_key`, the one predicate the guard also uses) is a review.
-Residual: a cherry-picked requirement under another commit is not detected; the hardware
-sweep catches it.
+Residual: a cherry-picked requirement under another commit is not detected, and an engine
+commit written directly into a Dockerfile, a codeload tarball or a vendored tarball is not
+moved by the refresh and has no guard; the hardware sweep is the backstop.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.

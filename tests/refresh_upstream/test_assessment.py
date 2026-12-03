@@ -940,11 +940,7 @@ class TensorFoldImageRankKeyTests(unittest.TestCase):
                 )(),
             )
             result = refresh_model.Assessment("r")
-            with (
-                patch.object(assessor, "_lock", return_value=None),
-                patch.object(assessor, "_move_image"),
-            ):
-                assessor._image(item, recipe, recipe, result, {})
+            assessor._image(item, recipe, recipe, result, {})
             return result.reasons
 
     def test_a_multi_node_image_move_without_the_key_is_a_review(self) -> None:
