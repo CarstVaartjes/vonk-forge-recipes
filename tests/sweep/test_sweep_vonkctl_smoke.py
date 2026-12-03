@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import io
 import json
 import stat
 import textwrap
+import urllib.error
+from email.message import Message
 from pathlib import Path
 
 import pytest
@@ -14,6 +17,7 @@ from repo_root import ROOT
 from sweep_fakes import Gateway, production_service_cases
 
 from recipe_tooling.qualification.documents import recipe, recipe_api
+from spark_sweep import smoke
 from spark_sweep.catalog import Recipe
 from spark_sweep.chat_probe import ChatFacts, chat_facts
 from spark_sweep.definitions import Definitions
@@ -28,7 +32,7 @@ from spark_sweep.smoke import (
     stream_probe,
 )
 from spark_sweep.sweep_contract import CliObservationStatus
-from spark_sweep.verdict import Disposition, reply_disposition
+from spark_sweep.verdict import Blame, Disposition, blame, reply_disposition
 from spark_sweep.vonkctl import (
     OwnerProfileError,
     Reply,
@@ -556,6 +560,59 @@ def test_a_gateway_error_is_a_smoke_failure_with_a_class(
     assert not result.ok
     assert result.failure is not None
     assert (result.failure.phase, result.failure.klass) == ("smoke", "smoke-request")
+
+
+def _error(status: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError(
+        "http://x", status, "error", Message(), io.BytesIO(b'{"error": "no"}')
+    )
+
+
+class _TwoChatCases:
+    def service_cases(self, *_: object) -> list[dict[str, object]]:
+        return [
+            {"id": case, "method": "POST", "path": "/chat/completions"}
+            for case in ("M0", "T")
+        ]
+
+    def recipe_api(self, _: str) -> None:
+        return None
+
+
+@pytest.mark.parametrize(
+    ("stream", "answers", "klass"),
+    [
+        # The route served M0 and serves it again: T's 500 is the engine's own answer.
+        ("ok", ["ok", 500, "ok"], "smoke-refused"),
+        # Asked again, M0 fails too: the route stopped serving, not the recipe's verdict.
+        ("ok", ["ok", 500, 502], "smoke-request"),
+        # No 2xx yet in the run: the gateway may answer for an engine it cannot reach.
+        (500, [], "smoke-request"),
+        # Waits and key refusals keep their classes after a 2xx.
+        ("ok", ["ok", 503], "smoke-busy"),
+        ("ok", ["ok", 401, "ok"], "client-authorization-refusal"),
+    ],
+)
+def test_an_error_answer_from_a_serving_route_is_the_recipes(
+    monkeypatch: pytest.MonkeyPatch,
+    stream: object,
+    answers: list[object],
+    klass: str,
+) -> None:
+    script = iter(answers)
+
+    def answer(outcome: object) -> dict[str, object]:
+        if outcome != "ok":
+            raise _error(int(str(outcome)))
+        return {"case_id": "x"}
+
+    monkeypatch.setattr(smoke, "stream_probe", lambda *_: answer(stream))
+    monkeypatch.setattr(smoke, "run_case", lambda *_: answer(next(script)))
+    result = smoke_service(_recipe(), _TwoChatCases(), "http://x", "x", HttpConfig())  # type: ignore[arg-type]
+    assert result.failure is not None
+    assert result.failure.klass == klass
+    expected = Blame.RECIPE if klass == "smoke-refused" else Blame.PLATFORM
+    assert blame(result.failure.klass, result.failure.code) is expected
 
 
 def test_a_wrong_answer_is_an_assertion_failure_naming_the_case(

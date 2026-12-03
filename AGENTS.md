@@ -844,6 +844,14 @@ run's workload has exited (`run_state: failed`) is the recipe's `runtime_exit`, 
 (`verdict.smoke_workload_exit`, `tests/sweep/test_sweep_failures.py`); while the run still runs it keeps
 its class.
 
+A smoke request answered with a final error (any HTTP error but a wait or a key refusal, or a
+200 whose body is not the expected JSON) after the route already answered an earlier request
+of the run with 2xx is the recipe's answer when the sweep asks that earlier request again and
+it still gets 2xx: `smoke-refused`, a recipe FAIL with the status and body as evidence. Before
+any 2xx, or when the re-ask fails too, it keeps `smoke-request` / `smoke-timeout`: the gateway
+may be answering for an engine it cannot reach (`smoke.smoke_service`,
+`tests/sweep/test_sweep_vonkctl_smoke.py`).
+
 Qualification evidence binds recipe content, the known image digest (its build
 key is recorded but never compared) and Model digests. Requeues and `--retry-failed`
 use `derive_status` only. Library publication alone is not a content change.
