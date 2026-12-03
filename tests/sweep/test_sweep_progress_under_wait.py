@@ -132,7 +132,7 @@ def _loads(fleet) -> list[float]:
     return [
         t
         for t, (profile, call) in zip(fleet.call_times, fleet.calls, strict=True)
-        if profile == 10 and call[:3] == ("profile", "load", "--yes")
+        if profile == 90 and call[:3] == ("profile", "load", "--yes")
     ]
 
 

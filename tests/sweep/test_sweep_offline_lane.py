@@ -238,7 +238,7 @@ def test_an_undeliverable_stop_of_ours_does_not_hold_the_online_lane(
                 "ready": run["run_state"] == "running",
             }
         )
-    fleet.profiles[10] = {
+    fleet.profiles[90] = {
         "revision": 1,
         "latest": None,
         "labels": {"purpose": "hardware-sweep"},

@@ -66,7 +66,7 @@ def test_resume_after_a_crash_skips_finished_recipes_and_adopts_the_load(
     assert again.run() == 0
     assert {e["status"] for e in again.state.recipes.values()} == {"passed"}
     # Each recipe was tested exactly once: a recipe qualified before the crash is never added again.
-    adds = [c[2] for p, c in fleet.calls if p == 10 and c[:2] == ("profile", "add")]
+    adds = [c[2] for p, c in fleet.calls if p == 90 and c[:2] == ("profile", "add")]
     assert sorted(adds) == sorted({f"vonk-forge/{s}" for s in "abc"})
     assert len(adds) == 3
     lines = [
@@ -91,12 +91,12 @@ def test_ctrl_c_cancels_the_lane_load_and_requeues(
     cancels = [c for p, c in fleet.calls if c[:2] == ("profile", "cancel")]
     assert cancels
     assert cancels[0][3:] == ("--yes", "--detach")
-    assert {p for p, c in fleet.calls if c[:2] == ("profile", "cancel")} == {10}
+    assert {p for p, c in fleet.calls if c[:2] == ("profile", "cancel")} == {90}
     state = json.loads((tmp_path / "state.json").read_text())
     assert state["recipes"]["vonk-forge/a"]["status"] == "pending"  # not blamed
     assert state["slots"] == {}
     assert state["loads"] == {}
-    assert fleet.profiles[10]["assignments"] == []
+    assert fleet.profiles[90]["assignments"] == []
 
 
 def test_owner_load_pauses_the_sweep_and_requeues_without_blame(
@@ -123,7 +123,7 @@ def test_owner_load_pauses_the_sweep_and_requeues_without_blame(
     submitted = [
         t
         for t, (p, c) in zip(fleet.call_times, fleet.calls, strict=False)
-        if p == 10 and c[:3] == ("profile", "load", "--yes")
+        if p == 90 and c[:3] == ("profile", "load", "--yes")
     ]
     assert not [t for t in submitted if window[0] < t < window[0] + 1000 + 100]
     assert not fleet.writes(2)  # nothing the sweep did touched profile 2
@@ -138,7 +138,7 @@ def test_restore_owner_profile_loads_it_last(tmp_path: Path, gateway: Gateway) -
     assert last[0] == 2
     assert "--yes" in last[1]
     assert not [
-        c for p, c in fleet.calls if p == 10 and c[:3] == ("profile", "load", "--yes")
+        c for p, c in fleet.calls if p == 90 and c[:3] == ("profile", "load", "--yes")
     ][1:]  # no stop load: restoring replaces it
 
 
@@ -246,7 +246,7 @@ def test_a_profile_that_already_holds_someone_elses_assignments_is_never_adopted
     sweep, fleet, _ = make_sweep(
         tmp_path, [FakeRecipe("a")], [FakeModel("m1")], gateway=gateway
     )
-    fleet.profiles[10] = {
+    fleet.profiles[90] = {
         "revision": 4,
         "assignments": [
             {
@@ -258,9 +258,9 @@ def test_a_profile_that_already_holds_someone_elses_assignments_is_never_adopted
         ],
         "latest": None,
     }
-    with pytest.raises(RuntimeError, match="profile 10 already holds"):
+    with pytest.raises(RuntimeError, match="profile 90 already holds"):
         sweep.run()
-    assert not fleet.writes(10)  # not one write to the foreign profile
+    assert not fleet.writes(90)  # not one write to the foreign profile
 
 
 def test_the_sweep_profiles_are_labelled_so_a_rerun_recognises_them(
@@ -270,8 +270,8 @@ def test_the_sweep_profiles_are_labelled_so_a_rerun_recognises_them(
         tmp_path, [FakeRecipe("a")], [FakeModel("m1")], gateway=gateway
     )
     sweep.run()
-    assert fleet.profiles[10]["labels"] == {"purpose": "hardware-sweep"}
-    assert fleet.profiles[13]["labels"] == {"purpose": "hardware-sweep"}
+    assert fleet.profiles[90]["labels"] == {"purpose": "hardware-sweep"}
+    assert fleet.profiles[91]["labels"] == {"purpose": "hardware-sweep"}
 
 
 def test_waiting_for_someone_elses_long_download_is_not_being_stuck(
@@ -355,7 +355,7 @@ def test_the_first_placement_clears_what_else_the_sparks_run(
     ops = [
         (c[1], c[2] if c[1] == "add" else "")
         for p, c in fleet.calls
-        if p == 10 and c[0] == "profile" and c[1] in ("load", "add")
+        if p == 90 and c[0] == "profile" and c[1] in ("load", "add")
     ]
     assert ops[0][0] == "load"
     assert ("add", "vonk-forge/a") in ops
@@ -371,7 +371,7 @@ def test_an_idle_fleet_needs_no_clearing_and_a_noop_rerun_changes_nothing(
     )
     sweep.run()
     first_loads = [
-        c for p, c in fleet.calls if p == 10 and c[:3] == ("profile", "load", "--yes")
+        c for p, c in fleet.calls if p == 90 and c[:3] == ("profile", "load", "--yes")
     ]
     assert len(first_loads) == 1  # the real load; no clearing step on an idle fleet
     before = len(fleet.calls)

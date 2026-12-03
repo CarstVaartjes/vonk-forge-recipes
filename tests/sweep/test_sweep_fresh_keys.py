@@ -58,7 +58,7 @@ def test_a_second_run_in_the_same_state_dir_clears_todays_owner_workload(
     assert again.run() == 0
     assert again.state.recipes["vonk-forge/b"]["status"] == "passed"
     assert all(r["alias"] != "owner-glm" for r in fleet.runs)
-    keys = _load_keys(fleet, 10)
+    keys = _load_keys(fleet, 90)
     assert len(keys) == len(set(keys))  # no key was ever sent twice
 
 
@@ -71,7 +71,7 @@ def test_every_attempt_has_its_own_key_recorded_in_own_loads(
     keys = {
         sweep._own_key(kind, profile)
         for kind in ("takeover", "stop")
-        for profile in (2, 10)
+        for profile in (2, 90)
         for _ in range(3)
     }
     assert len(keys) == 12
@@ -89,19 +89,19 @@ def test_a_retired_owned_application_leaves_the_state_and_admits_new_loads(
         {
             "request_key": "old",
             "kind": "takeover",
-            "profile": 10,
+            "profile": 90,
             "application_id": "app-0001",
         }
     )
     fleet.apps["app-0001"] = {
         "id": "app-0001",
-        "profile": 10,
+        "profile": 90,
         "created": 0,
         "assign": [],
         "state": "succeeded",
         "request_key": "old",
     }
-    fleet.profiles[10] = {
+    fleet.profiles[90] = {
         "revision": 1,
         "assignments": [],
         "latest": "app-0001",
@@ -114,8 +114,8 @@ def test_a_retired_owned_application_leaves_the_state_and_admits_new_loads(
         sweep.clock.sleep(300)
     # Retired once fresh fleet facts showed nothing running; the newer clearing replaces it.
     assert "old" not in sweep.state.data["cleanup_loads"]
-    assert _load_keys(fleet, 10)
-    assert "old" not in _load_keys(fleet, 10)
+    assert _load_keys(fleet, 90)
+    assert "old" not in _load_keys(fleet, 90)
     assert len(sweep.state.data["own_loads"]) > 1
     assert not any(r["alias"] == "owner-glm" for r in fleet.runs)
     assert sweep.state.recipes["vonk-forge/a"]["status"] != "failed"
@@ -131,13 +131,13 @@ def test_foreign_acceptance_reconciles_only_the_original_owned_request(
     fleet.runs.append(dict(OWNER))
     fleet.apps["app-0001"] = {
         "id": "app-0001",
-        "profile": 10,
+        "profile": 90,
         "created": 0,
         "assign": [],
         "state": "succeeded",
         "request_key": "old",
     }
-    fleet.profiles[10] = {
+    fleet.profiles[90] = {
         "revision": 1,
         "assignments": [],
         "latest": "app-0001",
@@ -151,7 +151,7 @@ def test_foreign_acceptance_reconciles_only_the_original_owned_request(
     original = sweep.state.data["own_loads"][-1]
     request = original["request_key"]
     assert original.get("application_id") is None
-    assert _load_keys(fleet, 10) == [request]
+    assert _load_keys(fleet, 90) == [request]
     sweep.clock.sleep(1800)
     for malformed in (
         {"code": "controller.not_found"},
@@ -159,14 +159,14 @@ def test_foreign_acceptance_reconciles_only_the_original_owned_request(
     ):
         fleet.observations.append((("profile", "progress"), 2, malformed))
         sweep.observe_cleanup()
-        assert _load_keys(fleet, 10) == [request]
+        assert _load_keys(fleet, 90) == [request]
         assert original.get("application_id") is None
         sweep.clock.sleep(60)
     # A canonical not-found receipt and unchanged allowed review authorize only
     # reentry with the same request, never a timer-generated replacement key.
     sweep.observe_cleanup()
     sweep.observe_cleanup()
-    assert _load_keys(fleet, 10) == [request, request]
+    assert _load_keys(fleet, 90) == [request, request]
     assert len(sweep.state.data["own_loads"]) == 1
     assert sweep.state.data["cleanup_loads"][request]["projection_known"]
     assert not sweep._cleanup_nodes()
@@ -196,7 +196,7 @@ def test_empty_aggregate_success_reobserves_fleet_and_admits_new_clear(
         sweep.clock.sleep(300)
     assert sweep.state.data["own_loads"][0] == original
     assert len(sweep.state.data["own_loads"]) > 1
-    assert len(set(_load_keys(fleet, 10))) == len(_load_keys(fleet, 10))
+    assert len(set(_load_keys(fleet, 90))) == len(_load_keys(fleet, 90))
     assert not sweep._cleanup_nodes()
     assert sweep.state.recipes["vonk-forge/a"]["status"] != "failed"
     assert any(item["kind"] == "placement" for item in sweep.state.data["own_loads"])
@@ -219,7 +219,7 @@ def test_unknown_stop_projection_keeps_claims_without_testing_on_busy_fleet(
     sweep.observe_cleanup()
     assert sweep.state.data["own_loads"] == [original]
     assert sweep._cleanup_nodes() == {"spk_a", "spk_b"}
-    assert not [c for p, c in fleet.calls if p == 10 and c[:2] == ("profile", "add")]
+    assert not [c for p, c in fleet.calls if p == 90 and c[:2] == ("profile", "add")]
 
 
 def test_restores_after_resumed_runs_never_reuse_a_key(
@@ -265,4 +265,4 @@ def test_a_sweep_with_nothing_testable_never_takes_over_the_fleet(
     fleet.runs.append(dict(OWNER))
     assert sweep.run() == 0
     assert any(r["alias"] == "owner-glm" for r in fleet.runs)
-    assert not _load_keys(fleet, 10)
+    assert not _load_keys(fleet, 90)

@@ -2,7 +2,7 @@
 
 Every call goes through :class:`Vonkctl`, so the owner's profiles can never be
 written by accident: a profile write must name its profile explicitly, and
-profiles 1-3 are refused unless the caller opts in for one deliberate restore.
+the owner's profiles (policy/sweep.json) are refused unless the caller opts in for one deliberate restore.
 """
 
 from __future__ import annotations
@@ -22,8 +22,10 @@ from recipe_tooling.qualification.sweep_settings import SETTINGS
 
 from .sweep_contract import CliObservationReply
 
-OWNER_PROFILES = SETTINGS.owner_profiles
-PROFILE_WRITES = frozenset({"add", "remove", "configure", "import", "load", "cancel"})
+OWNER_PROFILES = SETTINGS.owner_profiles.numbers
+PROFILE_WRITES = frozenset(
+    {"add", "remove", "configure", "import", "load", "cancel", "delete"}
+)
 _KEY_NAMESPACE = uuid.UUID("6f1d1a5e-5b0c-4d7e-9a53-0d6c5b2a7e11")
 
 # (argv, timeout seconds) -> (exit code, stdout, stderr)

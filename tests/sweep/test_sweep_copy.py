@@ -125,7 +125,7 @@ def test_the_limit_still_applies_once_the_bytes_are_in_place(
     started = min(
         t
         for t, (p, c) in zip(fleet.call_times, fleet.calls, strict=True)
-        if p == 10 and c[:3] == ("profile", "load", "--yes")
+        if p == 90 and c[:3] == ("profile", "load", "--yes")
     )
     assert (
         entry["finished_at"] - started >= 1000 + 600

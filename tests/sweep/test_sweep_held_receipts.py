@@ -123,9 +123,9 @@ def test_window_expiry_never_supersedes_the_sweeps_own_held_receipt(
     # A keeps its lane, its Spark and its assignment; B takes the free Spark.
     assert sweep.state.slots[a.key]["phase"] == "loading"
     assert sweep.state.slots[b.key]["node_ids"] == ["spk_b"]
-    exported = {x["assignment_name"] for x in fleet.profiles[10]["assignments"]}
+    exported = {x["assignment_name"] for x in fleet.profiles[90]["assignments"]}
     assert {"a", "b"} <= exported
-    assert not [c for c in fleet.writes(10) if c[:3] == ("profile", "remove", "a")]
+    assert not [c for c in fleet.writes(90) if c[:3] == ("profile", "remove", "a")]
     # B's whole-profile load adopted A's unchanged child: the receipt continues.
     assert fleet.apps[application]["state"] == LifecycleState.RUNNING
     assert any(run["alias"] == "a" for run in fleet.runs)
