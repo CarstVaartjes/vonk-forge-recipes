@@ -283,8 +283,9 @@ def follow_image(
     What runs is the image, so the pin moves only when the tag upstream publishes as
     current names another digest, and then to the commit that image records (never the
     repository's newest commit or release, which the image may not contain). An image
-    that records no build commit is a review: the recipe would claim a revision it does
-    not run.
+    that records an older commit than the pin (behind it, or diverged and committed
+    earlier) moves nothing: never downgrade. An image that records no build commit is
+    a review: the recipe would claim a revision it does not run.
 
     An image built from a commit GitHub does not serve is still followed by its digest
     (the digest is the identity, the commit provenance): the move is prepared with the
@@ -351,6 +352,17 @@ def follow_image(
         result.unreachable.append(
             f"{repository}@{digest} records {repo} `{commit[:12]}`, which cannot be "
             f"compared upstream: {str(error)[:200]}"
+        )
+        return
+    if comparison.status == "behind" or (
+        comparison.status == "diverged"
+        and pin_is_newer_by_date(http, repo, current, commit)
+    ):
+        # Never downgrade: the tag names an older build (a promoted release behind a
+        # pin taken from a newer main image); the pin stays until the tag passes it.
+        result.evidence.append(
+            f"### Published image {repository}:{tag}\n\n- `{digest}` records {repo} "
+            f"`{commit[:12]}`, older than the pinned `{current[:12]}`; the pin stays\n"
         )
         return
     result.items.append(
