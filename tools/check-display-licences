@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reject added display licence ids, dead licence links and unattributed speed figures.
+"""Reject added display licence ids, licence links outside README or the Model's files and unattributed speed figures.
 
 A Model's licence (``"spdx"`` in ``display/models/*.json``) is shown verbatim on the
 site, in the Controller and by vonkctl, for information only: it never gates a
@@ -17,7 +17,7 @@ Forge does not benchmark or compare recipes, so a rate is only ever a creator's 
 frame rate that describes an output format (``24 fps video``) is not a speed figure.
 
 A Hugging Face ``license.url`` at the Model's own repository and pinned revision names
-``README.md`` or a file the Model document lists; a file the revision lacks answers 404.
+``README.md`` or a file the Model document lists; a licence file that is not downloaded with the Model is not a link we can vouch for.
 
 Only lines added by the diff given with ``--diff FILE|-`` are checked. There is no count
 and no allowlist.
@@ -26,16 +26,16 @@ and no allowlist.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
-from typing import Any
 
 from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.qualification.documents import model
+from vonk_forge_contracts.model import ModelDefinition, ModelSource
 
 ROOT = Path(__file__).resolve().parents[1]
 SPDX_LINE = re.compile(r'^\s*"spdx"\s*:\s*"(?P<value>[^"]*)"')
@@ -89,19 +89,20 @@ HF_BLOB = re.compile(
 )
 
 
-def dead_link(url: str, model: dict[str, Any]) -> str | None:
-    """Why an HF licence link at the Model's own repository and revision cannot resolve."""
+def outside_model(url: str, definition: ModelDefinition) -> str | None:
+    """Why an HF licence link at the Model's own repository and revision is not a file we know."""
     match = HF_BLOB.match(url)
-    source = model.get("source") or {}
-    if not match or not isinstance(source, dict):
+    source = definition.source
+    if not match or not isinstance(source, ModelSource):
         return None
-    own = str(source.get("repository", "")).removeprefix("https://huggingface.co/")
-    if match["repo"].lower() != own.lower() or match["rev"] != source.get("revision"):
+    own = source.repository.removeprefix("https://huggingface.co/")
+    if match["repo"].lower() != own.lower() or match["rev"] != source.revision:
         return None
-    paths = {item.get("path") for item in model.get("files", [])}
-    if match["path"] == "README.md" or match["path"] in paths:
+    if match["path"] == "README.md" or match["path"] in {
+        item.path for item in definition.files
+    }:
         return None
-    return f"{match['path']} is not README.md or a file of the Model at that revision"
+    return f"{match['path']} is neither README.md nor a downloaded file of the Model"
 
 
 def judged(name: str) -> bool:
@@ -132,12 +133,14 @@ def check(root: Path, diff: str) -> list[str]:
                 f"{name}:{number}: licence {value!r} is not SPDX-shaped; {ADVICE}"
                 for number, value in scan(source, lines)
             )
-        model_path = root / name.removeprefix("display/")
-        if name.startswith("display/models/") and model_path.is_file():
-            model = json.loads(model_path.read_text(encoding="utf-8"))
+        if (
+            name.startswith("display/models/")
+            and (root / "models" / Path(name).name).is_file()
+        ):
+            definition = model(Path(name).stem, root)
             for number, line in enumerate(source.splitlines(), 1):
                 found = URL_LINE.match(line) if number in lines else None
-                reason = dead_link(found["value"], model) if found else None
+                reason = outside_model(found["value"], definition) if found else None
                 if reason:
                     problems.append(
                         f"{name}:{number}: licence link {reason}; {LINK_ADVICE}"

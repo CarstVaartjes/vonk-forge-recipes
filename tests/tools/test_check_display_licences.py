@@ -4,12 +4,15 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
-import json
+import shutil
 import sys
 from pathlib import Path
 
 import pytest
 from repo_root import ROOT
+
+from recipe_tooling.qualification.documents import model
+from vonk_forge_contracts.model import ModelSource
 
 LOADER = importlib.machinery.SourceFileLoader(
     "check_display_licences", str(ROOT / "tools/check-display-licences")
@@ -94,27 +97,21 @@ def test_attribution_is_per_sentence_and_only_added_lines_count(tmp_path: Path) 
     assert [p.split(":")[:2] for p in problems] == [["display/recipes/r.json", "2"]]
 
 
-def test_licence_link_must_name_readme_or_a_listed_file_at_the_models_revision(
+def test_licence_link_must_name_readme_or_a_downloaded_file_at_the_models_revision(
     tmp_path: Path,
 ) -> None:
-    rev = "a" * 40
-    base = f"https://huggingface.co/o/m/blob/{rev}"
     (tmp_path / "models").mkdir()
-    (tmp_path / "models/x.json").write_text(
-        json.dumps(
-            {
-                "source": {"repository": "https://huggingface.co/o/m", "revision": rev},
-                "files": [{"path": "LICENSE.md"}],
-            }
-        )
-    )
-    (tmp_path / "display/models").mkdir(parents=True)
+    shutil.copy(ROOT / "models/bria-rmbg-1-4.json", tmp_path / "models/x.json")
+    source = model("x", tmp_path).source
+    assert isinstance(source, ModelSource)
+    own = f"{source.repository}/blob/{source.revision}"
     urls = [
-        f"{base}/README.md",
-        f"{base}/LICENSE.md",
-        f"{base}/LICENSE",
-        f"https://huggingface.co/o/other/blob/{rev}/LICENSE",
+        f"{own}/README.md",
+        f"{own}/MyConfig.py",
+        f"{own}/LICENSE",
+        f"https://huggingface.co/o/other/blob/{source.revision}/LICENSE",
     ]
+    (tmp_path / "display/models").mkdir(parents=True)
     (tmp_path / "display/models/x.json").write_text(
         "".join(f'    "url": "{u}"\n' for u in urls)
     )

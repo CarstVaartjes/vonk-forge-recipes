@@ -34,7 +34,7 @@ Recipe memory policy lives in the authoring guide's memory section.
   `display/recipes/<slug>.json` / `display/models/<slug>.json`. A display edit
   never changes a digest, evidence or a proven status. A Model's licence id is an
   SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/check-display-licences`,
-  added lines); it informs, never gates. The same tool rejects an unattributed speed figure
+  added lines); it informs, never gates. The same tool rejects a Hugging Face licence link at the Model's own revision that names neither `README.md` nor a file the Model downloads (link the model card), and an unattributed speed figure
   in display text: a rate is always the creator's claim, never ours, never a ranking. Add or remove a display together with its document.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
