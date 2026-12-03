@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "description": "Hy4 flash on two DGX Sparks with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), at tensor parallel 2 (routed experts split by tensor parallelism, sums over RDMA on the ConnectX ports the platform names). The weights are KindlingAI's Hy4 flash exlr8 release at revision e423a851, read at its k4 manifest (every routed and shared expert at K4), with BF16 dense weights quantized to MXFP8 at load and computed in BF16, int4 KV, the DFly2 drafter with MTP 5 and four Engram tables, which tessera reads from the read-only model files with pread and which are not memory. The recipe runs tessera's per-commit image (ghcr.io/kindlingai/tessera:sha-ad0019b34e6f, by digest; the creator's recipes need engine changes made after v0.5.0) with the creator's recipe.toml from kindlingai/tessera at ad0019b3, byte for byte, and a placement wrapper that passes the platform's context, concurrency, served name and placement as tesserax flags; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Eleven requests at once, each up to 1,048,576 tokens, sharing an 11,534,336-token KV pool, as the creator's hy4-flash-gb10x2 recipe sets them. Memory: the creator measured about 116 GiB used of 123 GiB a rank at 11x1M (about 6.5 GiB free; 122 GiB at 12x1M; tessera PR #1694, stack 1ab2021); the declared peak is that use less the platform's OS floor. Text and image input (data: URIs only; tessera does not fetch remote image URLs). Thinking is on by default and a request turns it off with chat_template_kwargs enable_thinking (or thinking) false; reasoning_effort takes high or max (low and medium run as high). A forced tool choice (required or named) is served by opening the tool call in the prompt; response_format is refused (speculative decoding serves no guided formats). Each box mounts the k4 width files whole (about 90.9 GB) plus the Engram tables (about 84.5 GB). Licences, for information: the weights are under the Tencent Hy License 1.0 (the model card's tencent-hy-1.0), the engine and the recipe MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "hy4-flash-exlr8-k4-kindlingai-tessera-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dfly",
+    "engine",
+    "engram",
+    "exlr8",
+    "hy4",
+    "image-input",
+    "k4",
+    "multimodal",
+    "reasoning",
+    "roce",
+    "spark",
+    "tessera",
+    "tool-use",
+    "two-spark"
+  ],
+  "title": "Hy4 flash EXLR8 K4 tessera two Sparks"
+}

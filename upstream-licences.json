@@ -184,6 +184,12 @@
         "adapters/sage/kindlingai-gr8-sage-four/LICENSE"
       ]
     },
+    "kindlingai/tessera": {
+      "license": "MIT",
+      "texts": [
+        "licenses/kindlingai/tessera/LICENSE"
+      ]
+    },
     "knapcio/GLM-5.3-Flash-4x-DGX-Spark-TP4": {
       "license": "NOASSERTION",
       "texts": [
