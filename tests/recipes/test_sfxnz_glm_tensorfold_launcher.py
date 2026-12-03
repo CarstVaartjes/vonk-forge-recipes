@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from tests.documents import recipe
 
 # The sfxnz pair, the Sage pair and the XSFP4 recipes run the same stock-release launch; every test below runs against
@@ -148,12 +149,5 @@ def test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key():
         )
         if pin and version_key(pin[1]) >= (1, 3, 8):
             covered.add(context.name)
-            sources = "".join(
-                file.read_text(errors="ignore")
-                for file in context.iterdir()
-                if file.is_file() and file.name != "vendored-upstream.json"
-            )
-            assert "TF_RANK_SECRET_FILE" in sources or "--rank-secret" in sources, (
-                context
-            )
+            assert refresh_catalog_view.passes_rank_key(context), context
     assert "bizuayeu-sage-tensorfold-dual" in covered
