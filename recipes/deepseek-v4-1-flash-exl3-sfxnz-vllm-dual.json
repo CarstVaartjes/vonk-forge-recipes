@@ -800,11 +800,11 @@
       "Turboderp",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark/tree/676eb3e1a27e0bcae8213837fba3877118f06e08"
+    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark/tree/3f25114f8e17e09f9429c540dc5b05e58a5e681d"
   },
   "release": {
-    "released_at": "2026-12-01",
-    "version": "1.3.0"
+    "released_at": "2026-12-03",
+    "version": "1.4.0"
   },
   "runtime": {
     "arguments": [
@@ -891,7 +891,7 @@
       {
         "name": "mm-processor-cache-gb",
         "setting": null,
-        "value": 1
+        "value": 0.25
       },
       {
         "name": "tokenizer-mode",
@@ -1141,6 +1141,10 @@
         "value": "1"
       },
       {
+        "name": "DSV41_MOE_PREFILL_FP8",
+        "value": "1"
+      },
+      {
         "name": "DSV41_MHC_PREFILL_FUSED",
         "value": "1"
       },
@@ -1338,6 +1342,18 @@
       },
       {
         "name": "DSV41_ENGRAM_POST_INPLACE",
+        "value": "1"
+      },
+      {
+        "name": "DSV41_ENGRAM_TOKMAP_CACHE",
+        "value": "1"
+      },
+      {
+        "name": "DSV41_APISERVER_PREWARM",
+        "value": "1"
+      },
+      {
+        "name": "DSV41_POST_LOAD_TRIM",
         "value": "1"
       },
       {
