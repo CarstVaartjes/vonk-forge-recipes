@@ -266,6 +266,15 @@ class RefreshTests(unittest.TestCase):
         ] == fake.digest.removeprefix("sha256:")
         assert recipe["release"]["version"] == "prebuilt-vllm-current"
 
+    def test_a_tag_naming_an_older_build_never_downgrades_the_pin(self) -> None:
+        # A promoted release (:latest) behind a pin taken from a newer main image.
+        def behind(*_: Any) -> Any:
+            return refresh_model.Comparison("behind", [], [], False, "u")
+
+        result = self.assess(eugr_registry(), behind)
+        assert not result.drifted, result.reasons
+        assert result.edits == {}
+
     @staticmethod
     def missing(*_: Any) -> Any:
         raise RuntimeError("HTTP 422: No commit found")

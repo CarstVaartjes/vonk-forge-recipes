@@ -12,9 +12,9 @@
       "tag": "latest"
     },
     "ghcr.io/kindlingai/tessera": {
-      "evidence": "https://github.com/kindlingai/tessera/blob/ad0019b34e6f58dc14164c18e151d330fc51c1fd/.github/workflows/docker.yml#L22: Push :main and :sha-<short> to GHCR",
+      "evidence": "https://github.com/kindlingai/tessera/blob/25be432eaaabf2f1e75c4c693eca08418469d9e1/.github/workflows/promote.yml#L104-L108: Move the Docker latest tag (docker buildx imagetools create -t \"$IMAGE:latest\" \"$IMAGE:$TAG\"), run by hand to promote a verified release; release.yml#L347 leaves latest to promote.yml and :main moves on every main push, so the recipes follow promoted releases",
       "source": "kindlingai/tessera",
-      "tag": "main"
+      "tag": "latest"
     },
     "ghcr.io/remsky/kokoro-fastapi-gpu": {
       "evidence": "https://github.com/remsky/Kokoro-FastAPI/blob/f2a5270d2ccd9590bc87e2393c774814f23fe7a1/README.md: NVIDIA arm64 (Jetson, GH200; same tag, ships cu129) docker run --gpus all -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-gpu:latest",
