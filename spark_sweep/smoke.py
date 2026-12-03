@@ -444,8 +444,8 @@ def _transport_failure(
 ) -> Failure:
     """A request that failed: the case, the status and the response body travel with it.
 
-    ``refused``: the route answered while it demonstrably serves (``smoke_service``), so the
-    answer is the recipe's (``SMOKE_REFUSED``).
+    ``refused``: an HTTP error answer while the route demonstrably serves (``smoke_service``),
+    so the answer is the recipe's (``SMOKE_REFUSED``).
     """
     secrets = _secrets(config)
     evidence: dict[str, Any] = {"case": case, "error": type(error).__name__}
@@ -479,21 +479,22 @@ def _transport_failure(
         "smoke",
         f"case.{case}",
         f"{type(error).__name__}: {error}",
-        SMOKE_REFUSED if refused else "smoke-timeout",
+        "smoke-timeout",
         {**evidence, "message": excerpt(error, 500, secrets)},
     )
 
 
 def _answered(error: BaseException) -> bool:
-    """Did the route give a final answer: an error reply that is no wait and no key refusal,
-    or a 200 whose body was not what the case expects?"""
-    if isinstance(error, urllib.error.HTTPError):
-        return not http_wait(error.code) and error.code not in (401, 403)
-    return getattr(error, "body", None) is not None
+    """Did the route answer with a final error: an HTTP error that is no wait and no key refusal?"""
+    return (
+        isinstance(error, urllib.error.HTTPError)
+        and not http_wait(error.code)
+        and error.code not in (401, 403)
+    )
 
 
 def _serves(ask: Callable[[], object] | None) -> bool:
-    """Does a request the route already answered with 2xx in this run still get 2xx?"""
+    """Does a request the engine already answered with 2xx in this run still get 2xx?"""
     if ask is None:
         return False
     try:
@@ -808,8 +809,9 @@ def smoke_service(
         ) or _fallback_cases(recipe, alias, facts)
     except CaseRenderError as error:  # only the recipe's own gap; sweep faults crash
         result.failure = case_render_failure(error, config)
-    # The last request the route answered with 2xx in this run: asked again when a later one
-    # gets an error answer. Still 2xx: the route serves, so that answer is the recipe's.
+    # The last request the engine answered with 2xx in this run: asked again when a later one
+    # gets an error answer. Still 2xx: the route serves, so that answer is the recipe's. Only a
+    # POST counts: the gateway answers GET /models from its own config, engine or not.
     served: Callable[[], object] | None = None
     try:
         if result.failure is None and has_chat(recipe, cases):
@@ -825,7 +827,8 @@ def smoke_service(
                 record = run_case(base, case, config)
                 result.quality.extend(record.pop("quality", []))
                 result.cases.append(record)
-                served = functools.partial(run_case, base, case, config)
+                if case.get("method") == "POST":
+                    served = functools.partial(run_case, base, case, config)
                 if config.on_progress is not None:
                     config.on_progress()
             except AssertionFailed as error:

@@ -568,11 +568,14 @@ def _error(status: int) -> urllib.error.HTTPError:
     )
 
 
-class _TwoChatCases:
+class _Cases:
+    """A GET /models, then two chat cases, like the reviewed cases of a chat recipe."""
+
     def service_cases(self, *_: object) -> list[dict[str, object]]:
         return [
-            {"id": case, "method": "POST", "path": "/chat/completions"}
-            for case in ("M0", "T")
+            {"id": "M0", "method": "GET", "path": "/models"},
+            {"id": "A", "method": "POST", "path": "/chat/completions"},
+            {"id": "T", "method": "POST", "path": "/chat/completions"},
         ]
 
     def recipe_api(self, _: str) -> None:
@@ -580,37 +583,44 @@ class _TwoChatCases:
 
 
 @pytest.mark.parametrize(
-    ("stream", "answers", "klass"),
+    ("streams", "answers", "klass"),
     [
-        # The route served M0 and serves it again: T's 500 is the engine's own answer.
-        ("ok", ["ok", 500, "ok"], "smoke-refused"),
-        # Asked again, M0 fails too: the route stopped serving, not the recipe's verdict.
-        ("ok", ["ok", 500, 502], "smoke-request"),
+        # The engine answered A and answers it again: T's 500 is the engine's own answer.
+        (["ok"], ["ok", "ok", 500, "ok"], "smoke-refused"),
+        # Asked again, A fails too: the route stopped serving, not the recipe's verdict.
+        (["ok"], ["ok", "ok", 500, 502], "smoke-request"),
+        # Only the stream probe reached the engine (M0 is the gateway's): it is asked again.
+        (["ok", "ok"], ["ok", 400], "smoke-refused"),
         # No 2xx yet in the run: the gateway may answer for an engine it cannot reach.
-        (500, [], "smoke-request"),
-        # Waits and key refusals keep their classes after a 2xx.
-        ("ok", ["ok", 503], "smoke-busy"),
-        ("ok", ["ok", 401, "ok"], "client-authorization-refusal"),
+        ([500], [], "smoke-request"),
+        # Waits, key refusals and no answer at all keep their classes after a 2xx.
+        (["ok"], ["ok", "ok", 503], "smoke-busy"),
+        (["ok"], ["ok", "ok", 401], "client-authorization-refusal"),
+        (["ok"], ["ok", "ok", "down"], "smoke-timeout"),
     ],
 )
 def test_an_error_answer_from_a_serving_route_is_the_recipes(
     monkeypatch: pytest.MonkeyPatch,
-    stream: object,
+    streams: list[object],
     answers: list[object],
     klass: str,
 ) -> None:
-    script = iter(answers)
+    probes, cases = iter(streams), iter(answers)
 
     def answer(outcome: object) -> dict[str, object]:
+        if outcome == "down":
+            raise OSError("connection refused")
         if outcome != "ok":
             raise _error(int(str(outcome)))
         return {"case_id": "x"}
 
-    monkeypatch.setattr(smoke, "stream_probe", lambda *_: answer(stream))
-    monkeypatch.setattr(smoke, "run_case", lambda *_: answer(next(script)))
-    result = smoke_service(_recipe(), _TwoChatCases(), "http://x", "x", HttpConfig())  # type: ignore[arg-type]
+    monkeypatch.setattr(smoke, "stream_probe", lambda *_: answer(next(probes)))
+    monkeypatch.setattr(smoke, "run_case", lambda *_: answer(next(cases)))
+    result = smoke_service(_recipe(), _Cases(), "http://x", "x", HttpConfig())  # type: ignore[arg-type]
     assert result.failure is not None
     assert result.failure.klass == klass
+    # Exactly the requests scripted were made: no re-ask beyond them.
+    assert next(probes, None) is next(cases, None) is None
     expected = Blame.RECIPE if klass == "smoke-refused" else Blame.PLATFORM
     assert blame(result.failure.klass, result.failure.code) is expected
 

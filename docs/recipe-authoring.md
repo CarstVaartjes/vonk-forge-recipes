@@ -1577,7 +1577,10 @@ The sweep process and verdict meanings live in
   otherwise run the reviewed cases; without reviewed service cases, use the Recipe's serving
   checks. Functional `assertions` gate execution (response shape, alias, choice,
   parsers, bounded content). `quality_assertions` record expected-answer misses
-  as notes without failing a runnable recipe or filing a defect. Generic chat
+  as notes without failing a runnable recipe or filing a defect. An HTTP error
+  answer to a case (not a wait, not a key refusal) once the engine has answered
+  an earlier POST of the run, which still answers when asked again, is the
+  recipe's failure: declare only the requests the engine serves. Generic chat
   cases switch thinking off per request, while markup rules still apply. Keep
   the two assertion classes separate (`tests/sweep/test_sweep_quality.py`,
   `tests/qualification/test_qualification_chat_cases.py`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
