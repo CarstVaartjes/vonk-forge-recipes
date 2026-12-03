@@ -30,6 +30,36 @@
         "topology": "multi"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "a497f810c7b0dd06c3cf429eba67e436258c3ddb09f93e95afb25bfe82c4f9f2",
+        "source_bundle_sha256": "469db8c58b90d60db7b78ae2233f01c356da538058ec438faf1336e35d22f681",
+        "runtime_image": {
+          "build_key": "97ce6d25303b8ab66d5cff64d9844753784fa28cb9c5413dcd676d58aefef895",
+          "image_digest": "sha256:a3cd3049e6df24b0d837f19450abaf1d747afbdb77395b7613d4cef296868b2e"
+        },
+        "model_digests": [
+          "825dfd11cafd263cc0bf62a65aa42c3abb75b510c39385924fa4787a291c0d98"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "d25d60eb17afe4756100e2199e4bc69e186c6c1c226da648d589aa273d158281"
+      ],
+      "tested_at": "2026-12-03T02:59:05.173785Z",
+      "platform": {
+        "controller_source_sha": "51619eefe954db5d192b690d6f226d3c498e1788",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [
