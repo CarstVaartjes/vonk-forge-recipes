@@ -5,7 +5,6 @@ directory, and that recipe.toml's ``[weights] hf`` pin is the Model the recipe m
 declares no image, so the tessera recipes carry no kit lock that would check this).
 """
 
-import json
 import os
 import re
 import subprocess
@@ -13,7 +12,10 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from documents import model, recipe
 from repo_root import ROOT
+
+from vonk_forge_contracts import RecipeDefinition
 
 ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
 RECIPES = ADAPTER / "examples/recipes"
@@ -36,11 +38,9 @@ SERVE = [
 ]
 
 
-def tessera_recipes() -> list[dict]:
-    documents = (
-        json.loads(path.read_text()) for path in sorted(ROOT.glob("recipes/*.json"))
-    )
-    return [d for d in documents if d["runtime"]["engine"] == "tessera"]
+def tessera_recipes() -> list[RecipeDefinition]:
+    documents = (recipe(path.stem) for path in sorted(ROOT.glob("recipes/*.json")))
+    return [d for d in documents if d.runtime.engine == "tessera"]
 
 
 @pytest.fixture
@@ -136,19 +136,14 @@ def test_unknown_input_is_refused(run, args):
     assert argv is None
 
 
-@pytest.mark.parametrize(
-    "recipe", tessera_recipes(), ids=lambda r: r["identity"]["slug"]
-)
-def test_each_recipe_mounts_the_model_its_creator_recipe_pins(recipe):
-    arguments = {a["name"]: a["value"] for a in recipe["runtime"]["arguments"]}
-    pinned = tomllib.loads((RECIPES / arguments["recipe"] / "recipe.toml").read_text())
+@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+def test_each_recipe_mounts_the_model_its_creator_recipe_pins(document):
+    arguments = {a.name: a.value for a in document.runtime.arguments}
+    kit_dir = RECIPES / str(arguments["recipe"])
+    pinned = tomllib.loads((kit_dir / "recipe.toml").read_text())
     repo, revision = pinned["weights"]["hf"].split("@")
-    (selection,) = recipe["models"]
-    model = json.loads(
-        (ROOT / "models" / f"{selection['model']['slug']}.json").read_text()
-    )
-    assert model["source"] == {
-        "repository": f"https://huggingface.co/{repo}",
-        "revision": revision,
-    }
+    (selection,) = document.models
+    source = model(selection.model.slug).source
     assert re.fullmatch(r"[0-9a-f]{40}", revision)
+    assert str(source.repository) == f"https://huggingface.co/{repo}"
+    assert source.revision == revision

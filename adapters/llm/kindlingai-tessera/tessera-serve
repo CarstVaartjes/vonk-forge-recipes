@@ -59,7 +59,7 @@ if [ "${VONK_WORLD_SIZE:-1}" -gt 1 ]; then
   IFS=, read -r -a devices <<< "$hca"
   for device in "${devices[@]}"; do verbs+=${verbs:+,}${device%%:*}; done
   case "$verbs" in
-    '' | ^* | *,,*) echo "tessera-serve: NCCL_IB_HCA=$NCCL_IB_HCA names no RDMA device list" >&2; exit 2 ;;
+    '' | ^* | *,,*) echo "tessera-serve: no RDMA device list in NCCL_IB_HCA ('$NCCL_IB_HCA')" >&2; exit 2 ;;
   esac
   args+=(--rank "$rank" --peers "$peers" --verbs "$verbs")
 fi
