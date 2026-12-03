@@ -42,7 +42,7 @@ def test_model_downloads_never_exceed_the_slot_budget(
         recipes,
         models,
         gateway=gateway,
-        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
     )
     peak = []
     clock.hooks.append(lambda _t: peak.append(_active_ops(fleet)))
@@ -60,7 +60,7 @@ def test_preparing_siblings_share_one_model_download_slot(tmp_path: Path) -> Non
         tmp_path,
         recipes,
         models,
-        prefetch=PrefetchConfig(max_model_downloads=3, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=3, pin_profile=91),
     )
     sweep.preflight()
     sweep.refresh_catalog()
@@ -97,7 +97,7 @@ def test_a_gated_access_wait_is_the_owners_and_pauses_no_download(
         [gated, FakeRecipe("free", ("f",))],
         [FakeModel("g"), FakeModel("f")],
         gateway=gateway,
-        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
     )
     fleet.download_seconds = 2 * DOWNLOAD_STALL_SECONDS  # longer than one window
     seen: list[tuple[set[str], list[str], str | None, int, float | None]] = []
@@ -153,7 +153,7 @@ def test_gated_sets_hold_no_download_slot(tmp_path: Path, gateway: Gateway) -> N
         [*gated, *free],
         [FakeModel(r.digests[0]) for r in [*gated, *free]],
         gateway=gateway,
-        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
     )
     free_started: list[float] = []
     gated_waiting: list[float] = []
@@ -200,7 +200,7 @@ def test_a_controller_space_hold_longer_than_the_window_pauses_no_other_work(
             FakeModel("m3", bytes=3 * TIB),
         ],
         gateway=gateway,
-        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
     )
     fleet.download_seconds = 1500.0
     fleet.page_size = 100  # the first catalog view is complete: plan order is fixed
@@ -275,7 +275,7 @@ def test_a_controller_space_hold_longer_than_the_window_pauses_no_other_work(
     # Eviction freed the space: the download ran and the recipe was tested.
     assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}
     assert not sweep.state.recipes[blocked.key].get("failure_class")
-    assert not [c for p, c in fleet.calls if p == 13 and c[:2] == ("profile", "load")]
+    assert not [c for p, c in fleet.calls if p == 91 and c[:2] == ("profile", "load")]
 
 
 def test_new_model_downloads_wait_for_pin_capacity_and_resume_as_pins_drain(
@@ -292,7 +292,7 @@ def test_new_model_downloads_wait_for_pin_capacity_and_resume_as_pins_drain(
         recipes,
         models,
         gateway=gateway,
-        prefetch=PrefetchConfig(max_model_downloads=6, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=6, pin_profile=91),
     )
     fleet.max_assignments = limit
     unprotected: list[set[str]] = []
@@ -301,7 +301,7 @@ def test_new_model_downloads_wait_for_pin_capacity_and_resume_as_pins_drain(
     def observe(_now: float) -> None:
         pinned = {
             a["recipe_selector"]
-            for a in fleet.profiles.get(13, {}).get("assignments", [])
+            for a in fleet.profiles.get(91, {}).get("assignments", [])
         }
         untested = {
             r.key
@@ -353,7 +353,7 @@ def test_sets_no_online_lane_can_test_hold_no_download_during_an_outage(
             *(FakeModel(f"sm{i}") for i in range(2)),
         ],
         gateway=gateway,
-        prefetch=PrefetchConfig(pin_profile=13),
+        prefetch=PrefetchConfig(pin_profile=91),
     )
     fleet.max_assignments = limit
     fleet.offline_nodes = {"spk_b"}
@@ -398,7 +398,7 @@ def test_untested_sets_stay_pinned_through_a_partial_outage(
             *(FakeModel(f"sm{i}") for i in range(3)),
         ],
         gateway=gateway,
-        prefetch=PrefetchConfig(max_model_downloads=6, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=6, pin_profile=91),
     )
     fleet.max_assignments = limit
     fleet.offline_nodes = {"spk_b"}
@@ -412,7 +412,7 @@ def test_untested_sets_stay_pinned_through_a_partial_outage(
     def observe(now: float) -> None:
         pinned = {
             a["recipe_selector"]
-            for a in fleet.profiles.get(13, {}).get("assignments", [])
+            for a in fleet.profiles.get(91, {}).get("assignments", [])
         }
         untested = {
             r.key
@@ -455,10 +455,10 @@ def test_a_pin_profile_with_no_room_holds_no_download(
         recipes,
         models,
         gateway=gateway,
-        prefetch=PrefetchConfig(max_model_downloads=1, pin_profile=13),
+        prefetch=PrefetchConfig(max_model_downloads=1, pin_profile=91),
     )
     fleet.max_assignments = limit
-    fleet.profiles[13] = {
+    fleet.profiles[91] = {
         "revision": 1,
         "latest": None,
         "labels": {SWEEP_LABEL[0]: SWEEP_LABEL[1]},
@@ -478,7 +478,7 @@ def test_a_pin_profile_with_no_room_holds_no_download(
     def guard(now: float) -> None:
         if now - start > 20000 and not runaway:
             runaway.append(now)
-            fleet.profiles[13]["assignments"] = []  # let a held sweep finish
+            fleet.profiles[91]["assignments"] = []  # let a held sweep finish
 
     clock.hooks.append(guard)
     sweep.run()
@@ -526,7 +526,7 @@ def test_cached_recipes_are_tested_before_ones_that_need_a_download(
         sparks=("spark-a",),
     )
     sweep.run()
-    adds = [c[2] for p, c in fleet.calls if p == 10 and c[:2] == ("profile", "add")]
+    adds = [c[2] for p, c in fleet.calls if p == 90 and c[:2] == ("profile", "add")]
     assert adds == ["vonk-forge/warm", "vonk-forge/cold"]
 
 
@@ -553,7 +553,7 @@ def test_downloaded_recipes_are_pinned_until_tested_and_the_pin_profile_is_never
     pinned_during = []
     clock.hooks.append(
         lambda _t: pinned_during.append(
-            list(fleet.profiles.get(13, {}).get("assignments", []))
+            list(fleet.profiles.get(91, {}).get("assignments", []))
         )
     )
     sweep.run()
@@ -562,9 +562,9 @@ def test_downloaded_recipes_are_pinned_until_tested_and_the_pin_profile_is_never
         "installed"
     }  # named, never started
     assert (
-        fleet.profiles[13]["assignments"] == []
+        fleet.profiles[91]["assignments"] == []
     )  # released when everything was tested
-    assert not [c for p, c in fleet.calls if p == 13 and c[:2] == ("profile", "load")]
+    assert not [c for p, c in fleet.calls if p == 91 and c[:2] == ("profile", "load")]
     assert sweep.state.data["pins"] == []
 
 
@@ -577,7 +577,7 @@ def test_pin_profile_trouble_does_not_stop_the_sweep(
     sweep.run()
     assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}
     assert "assignment limit" in (sweep.prefetcher.pin_error or "")
-    attempts = [c for p, c in fleet.calls if p == 13 and c[:2] == ("profile", "add")]
+    attempts = [c for p, c in fleet.calls if p == 91 and c[:2] == ("profile", "add")]
     assert 1 <= len(attempts) <= 6  # backs off, never hammers, never gives up for good
 
 
@@ -638,7 +638,7 @@ def test_one_pin_protects_a_model_shared_by_several_recipes(
     )
     peak: list[int] = []
     clock.hooks.append(
-        lambda _t: peak.append(len(fleet.profiles.get(13, {}).get("assignments", [])))
+        lambda _t: peak.append(len(fleet.profiles.get(91, {}).get("assignments", [])))
     )
     sweep.run()
     assert max(peak) == 2  # one per model set, not one per recipe

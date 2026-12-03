@@ -59,7 +59,7 @@ def test_failed_load_is_recorded_with_phase_class_and_evidence(
     assert line["phase"] == "start"
     assert line["evidence"]
     # A failed recipe is stopped and removed from the lane profile.
-    assert fleet.profiles[10]["assignments"] == []
+    assert fleet.profiles[90]["assignments"] == []
 
 
 def test_transient_failure_recovers_beyond_the_old_attempt_limit(
@@ -113,7 +113,7 @@ def test_load_timeout_cancels_the_application(tmp_path: Path, gateway: Gateway) 
     sweep.run()
     entry = _entry(sweep, "slow")
     assert (entry["status"], entry["phase"]) == ("deferred", "timeout")
-    assert any(c[:2] == ("profile", "cancel") for p, c in fleet.calls if p == 10)
+    assert any(c[:2] == ("profile", "cancel") for p, c in fleet.calls if p == 90)
 
 
 def test_smoke_failure_is_a_smoke_phase_failure(
@@ -271,7 +271,7 @@ def test_a_bad_checkpoint_download_pushes_its_siblings_to_the_back_but_still_tes
         sparks=("spark-a",),
     )
     sweep.run()
-    order = [c[2] for p, c in fleet.calls if p == 10 and c[:2] == ("profile", "add")]
+    order = [c[2] for p, c in fleet.calls if p == 90 and c[:2] == ("profile", "add")]
     assert order[-1] == "vonk-forge/sibling"  # siblings last
     assert sweep.state.recipes["vonk-forge/lead"]["failure_class"] == "model-integrity"
     assert (

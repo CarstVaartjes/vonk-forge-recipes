@@ -16,7 +16,7 @@ from .catalog import (
     Recipe,
     fetch_fleet,
 )
-from .fanout import gather
+from .fanout import Outcome, gather
 from .identity import (
     AcceptedRequest,
 )
@@ -220,16 +220,25 @@ class SweepTick:
         prefetched read predates it. Each consumer takes its outcome at its own place in
         the pass and an error is raised there; writes stay sequential and unchanged.
         """
-        calls: dict[str, Callable[[], Any]] = {
-            f"owner:{n}": partial(self.guard.read_latest, n)
-            for n in self.guard.profiles
-        }
+
+        def owner_reads() -> dict[str, Outcome]:
+            # One list, then one progress read per owner profile that exists.
+            self.guard.refresh_listing()
+            return gather(
+                {
+                    str(n): partial(self.guard.read_latest, n)
+                    for n in self.guard.profiles
+                },
+                self.read_executor,
+            )
+
+        calls: dict[str, Callable[[], Any]] = {"owner": owner_reads}
         calls["platform"] = lambda: self.vk.run("platform", timeout=30)
         if self.state.slots:
             calls["fleet"] = lambda: fetch_fleet(self.vk, self.cfg.default_spark_memory)
         self._reads = gather(calls, self.read_executor)
         self.guard.reads = {
-            n: self._reads.pop(f"owner:{n}") for n in self.guard.profiles
+            int(n): outcome for n, outcome in self._reads.pop("owner").result().items()
         }
 
     def _tick_read(self: Sweep, name: str, fallback: Callable[[], Any]) -> Any:  # pyright: ignore[reportGeneralTypeIssues]

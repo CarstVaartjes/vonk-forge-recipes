@@ -69,7 +69,7 @@ def runner_returning(code: int, out: str, err: str = ""):
 
 def test_every_call_is_json_and_non_interactive_with_an_explicit_profile() -> None:
     run, seen = runner_returning(0, '{"ok": true}')
-    assert Vonkctl("vonkctl", runner=run).call("profile", "progress", profile=10) == {
+    assert Vonkctl("vonkctl", runner=run).call("profile", "progress", profile=90) == {
         "ok": True
     }
     assert seen[0] == [
@@ -77,7 +77,7 @@ def test_every_call_is_json_and_non_interactive_with_an_explicit_profile() -> No
         "--json",
         "--no-input",
         "--profile",
-        "10",
+        "90",
         "profile",
         "progress",
     ]
@@ -89,7 +89,7 @@ def test_every_call_is_json_and_non_interactive_with_an_explicit_profile() -> No
 def test_profile_writes_refuse_owner_profiles_and_a_missing_profile(verb: str) -> None:
     run, seen = runner_returning(0, "{}")
     vk = Vonkctl("vonkctl", runner=run)
-    for number in (1, 2, 3):
+    for number in (1, 2, 3, 10, 13, 50):  # the owner's range is 1-50
         with pytest.raises(OwnerProfileError):
             vk.run("profile", verb, profile=number)
     with pytest.raises(
@@ -97,8 +97,10 @@ def test_profile_writes_refuse_owner_profiles_and_a_missing_profile(verb: str) -
     ):  # the default profile is the owner's profile 1
         vk.run("profile", verb)
     assert seen == []  # nothing reached vonkctl
-    vk.run("profile", verb, profile=10)
-    assert len(seen) == 1
+    vk.run("profile", verb, profile=51)
+    vk.run("profile", verb, profile=90)
+    vk.run("profile", verb, profile=91)
+    assert len(seen) == 3
 
 
 def test_reading_an_owner_profile_is_allowed_and_a_deliberate_restore_can_write_it() -> (
@@ -117,11 +119,11 @@ def test_reading_an_owner_profile_is_allowed_and_a_deliberate_restore_can_write_
 def test_a_blocked_review_exits_2_but_is_still_a_document() -> None:
     run, _ = runner_returning(2, '{"allowed": false}')
     vk = Vonkctl("vonkctl", runner=run)
-    assert vk.call("profile", "load", "--review", profile=10, tolerate=(2,)) == {
+    assert vk.call("profile", "load", "--review", profile=90, tolerate=(2,)) == {
         "allowed": False
     }
     with pytest.raises(VonkctlError):
-        vk.call("profile", "load", "--review", profile=10)
+        vk.call("profile", "load", "--review", profile=90)
 
 
 def test_error_documents_are_parsed_from_stdout() -> None:

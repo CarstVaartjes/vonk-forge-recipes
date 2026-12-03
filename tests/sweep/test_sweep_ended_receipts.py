@@ -53,7 +53,7 @@ def _placed(fleet, key: str) -> list[float]:
         {
             at
             for (profile, args), at in zip(fleet.calls, fleet.call_times, strict=False)
-            if profile == 10 and args[:3] == ("profile", "add", key)
+            if profile == 90 and args[:3] == ("profile", "add", key)
         }
     )
 

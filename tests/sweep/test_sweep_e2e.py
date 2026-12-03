@@ -53,8 +53,8 @@ def test_two_lanes_share_a_model_and_all_pass(tmp_path: Path, gateway: Gateway) 
         for p, c in fleet.calls
         if c[0] == "profile" and c[1] in ("add", "remove", "load", "cancel")
     )
-    assert fleet.writes(10)
-    assert fleet.writes(13)
+    assert fleet.writes(90)
+    assert fleet.writes(91)
 
 
 def test_lanes_run_in_parallel_one_per_spark(tmp_path: Path, gateway: Gateway) -> None:
@@ -83,14 +83,14 @@ def test_lanes_run_in_parallel_one_per_spark(tmp_path: Path, gateway: Gateway) -
     writes = [
         c[1]
         for p, c in fleet.calls
-        if p == 10 and c[0] == "profile" and c[1] in ("add", "remove", "load")
+        if p == 90 and c[0] == "profile" and c[1] in ("add", "remove", "load")
     ]
     first_load = writes.index("load")
     assert writes[:first_load].count("add") == 1
     reviewed = False
     admissions = 0
     for profile, command in fleet.calls:
-        if profile != 10 or command[0] != "profile":
+        if profile != 90 or command[0] != "profile":
             continue
         if command[1] in ("add", "remove"):
             reviewed = False

@@ -50,6 +50,26 @@ def test_the_reads_of_a_pass_overlap(tmp_path: Path) -> None:
     assert set(sweep.guard.reads) == {1, 2, 3}
 
 
+def test_owner_reads_of_a_pass_are_one_list_plus_one_per_existing_owner_profile(
+    tmp_path: Path,
+) -> None:
+    sweep, fleet, _ = _sweep(tmp_path)
+    for number in (7, 91):  # 91 is the sweep's own profile, outside the range
+        fleet.profiles[number] = fleet._empty()
+    inner = sweep.vk.runner
+    seen: list[tuple[str, ...]] = []
+
+    def runner(argv, timeout):
+        seen.append(_command(argv))
+        return inner(argv, timeout)
+
+    sweep.vk.runner = runner
+    sweep._observe_concurrently()
+    assert seen.count(("profile", "list")) == 1
+    assert seen.count(("profile", "progress")) == 4
+    assert set(sweep.guard.reads) == {1, 2, 3, 7}
+
+
 def test_a_tick_reads_each_observation_once_and_errors_reach_their_consumers(
     tmp_path: Path,
 ) -> None:

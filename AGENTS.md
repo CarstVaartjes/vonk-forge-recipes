@@ -681,7 +681,7 @@ ssh -t SPARK 'sudo install -o root -g root -m 0755 ~/vonk-fault /usr/local/sbin/
 
 ### Scheduling and ownership
 
-One sweep profile (default 10) contains all lane assignments; a profile load
+One sweep profile (default in `policy/sweep.json`) contains all lane assignments; a profile load
 covers the entire enrolled fleet. Never use one profile per lane. Fresh reviews
 must preserve active lanes and bind exact whole-assignment adoption (application,
 plan, ordinal and node scope). Unanswered/invalid reviews or unaccounted profile
@@ -702,7 +702,7 @@ its own line or the line of the loop around it is added, so wrapping old calls i
 new loop is flagged, while a block moved verbatim between sweep modules is not
 (`tests/sweep/test_sweep_tick_fanout.py`, `tests/tools/test_check_serial_reads.py`).
 
-Profiles 1–3 cannot be edited by the sweep; sweep/pin profile numbers cannot use
+The sweep cannot edit the owner profile range in `policy/sweep.json` (1–50); sweep/pin profile numbers cannot use
 these slots. Owner loads take priority with a visible persisted hold. Owner
 progress is re-read every tick, including while paused; unreadable progress has
 a two-minute durable observation budget and five-second reads. Fresh success

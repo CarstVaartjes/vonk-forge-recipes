@@ -56,7 +56,7 @@ def mutations(fleet) -> list[tuple[Any, ...]]:
     return [
         command
         for profile, command in fleet.calls
-        if profile == 10
+        if profile == 90
         and command[:2] == ("profile", "load")
         and "--review" not in command
     ]
@@ -451,7 +451,7 @@ def saved_confirmed_cleanup(
 ):
     sweep, fleet, clock, recipe, key, original, app = scenario(tmp_path, dual=True)
     clock.sleep(3600)
-    reply = sweep.vk.run("profile", "progress", "--load", app["id"], profile=10)
+    reply = sweep.vk.run("profile", "progress", "--load", app["id"], profile=90)
     rows = cleanup.stop_effects(reply.document)
     assert rows
     assert all(cleanup.stopped(row) for row in rows)

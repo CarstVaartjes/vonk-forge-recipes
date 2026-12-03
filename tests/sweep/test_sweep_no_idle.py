@@ -153,7 +153,7 @@ def test_incremental_profile_fake_preserves_and_waits_for_exact_running_child(
         "desired_state": "running",
     }
     first_profile = {"assignments": [assignment]}
-    _, first = fleet._load(10, first_profile, ["--yes", "--request-key", "first"])
+    _, first = fleet._load(90, first_profile, ["--yes", "--request-key", "first"])
     original = fleet.apps[first["id"]]
     child = original["assign"][0]
     run_id = fleet.runs[0]["run_id"]
@@ -169,14 +169,14 @@ def test_incremental_profile_fake_preserves_and_waits_for_exact_running_child(
             },
         ]
     }
-    _, review = fleet._load(10, second_profile, ["--review"])
+    _, review = fleet._load(90, second_profile, ["--review"])
     adopted = review["effects"]["adopted"]
     assert len(adopted) == 1
     assert adopted[0]["application_id"] == original["id"]
     assert adopted[0]["plan_digest"] == original["plan_digest"]
     assert adopted[0]["assignment_ids"] == child["assignment_ids"]
     assert adopted[0]["node_ids"] == fleet.runs[0]["node_ids"]
-    _, second = fleet._load(10, second_profile, ["--yes", "--request-key", "second"])
+    _, second = fleet._load(90, second_profile, ["--yes", "--request-key", "second"])
     incremental = fleet.apps[second["id"]]
     assert incremental["assign"][0] is child
     assert original["state"] == "running"
