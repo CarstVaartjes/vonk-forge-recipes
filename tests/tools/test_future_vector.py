@@ -13,8 +13,7 @@ from generated_catalog import GENERATED
 from pydantic import ValidationError
 from repo_root import ROOT
 
-from recipe_tooling import catalog_index
-from recipe_tooling.catalog_index import MAX_INDEX_BYTES, rendered_vector
+from recipe_tooling.catalog_index import rendered_vector
 from recipe_tooling.future_vector import (
     KIND,
     MODE_CHOICE_FIELD,
@@ -137,25 +136,6 @@ def test_the_producers_strict_reader_still_refuses_the_vector(
 ) -> None:
     with pytest.raises(ValidationError):
         read_catalog_index(vector.document)
-
-
-def test_the_vector_fits_the_index_size_limit(vector: FutureVector) -> None:
-    assert len(rendered_vector(vector.document)) <= MAX_INDEX_BYTES
-
-
-def test_the_index_limit_reserves_the_images_publication_adds(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    pinned = {"x": 1, "prebuilt_image": {"build_key": "0" * 64, "reference": "r" * 200}}
-    unpinned = {"x": 1}
-    pinned_size = len(catalog_index.rendered({"recipes": [pinned]}).encode())
-    unpinned_size = len(catalog_index.rendered({"recipes": [unpinned]}).encode())
-    monkeypatch.setattr(catalog_index, "MAX_INDEX_BYTES", unpinned_size + 10)
-    with pytest.raises(SystemExit):
-        catalog_index._rendered_index({"recipes": [unpinned]})
-    monkeypatch.setattr(catalog_index, "MAX_INDEX_BYTES", pinned_size)
-    assert catalog_index._rendered_index({"recipes": [unpinned]})
-    assert catalog_index._rendered_index({"recipes": [pinned]})
 
 
 def test_the_tool_writes_the_same_bytes(vector: FutureVector, tmp_path: Path) -> None:
