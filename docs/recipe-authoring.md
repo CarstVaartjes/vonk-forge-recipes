@@ -1046,6 +1046,22 @@ the manifest widths' TP 1 index slices; the creator's three widths, bit200, bit3
 so it mounts the K2, K3 and K4 expert files and slices), and the API block is `audio_speech` with the front end's `default` voice and
 its `pcm`/`wav` formats.
 
+KindlingAI's tessera recipes (`runtime.engine: tessera`, `adapters/llm/kindlingai-tessera`,
+`tests/recipes/test_tessera_serve_wrapper.py`) are directories of the engine's own repository (`examples/recipes/<name>`,
+one `recipe.toml` each). One adapter vendors every such `recipe.toml` byte for byte at its kit path under
+`/opt/vonk/tessera` and runs `FROM` tessera's per-commit image of the commit it cites (`source` in
+`vendored-upstream.json`: the directories name no image, so there is no kit lock). Each recipe names its directory with a
+`recipe` argument; the wrapper runs `tesserax --recipe <dir> --model /models/target serve` (the release in place: nothing
+is fetched) and adds `--max-model-len` (`CONTEXT_ARGUMENTS`), `--slots` (concurrency) and `--served-model-name`, the
+alias, because tesserax answers 404 to any other request `model` (`tests/recipes/test_served_model_name.py`). On several
+Sparks it adds `--rank`, `--peers` (each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`) and `--verbs`, the devices of the
+platform's `NCCL_IB_HCA` without its `=` prefix and `:port` suffixes (tessera reads `:n` as a GID index); `--moe` and
+`--sums` stay in the creator's `recipe.toml`. A recipe whose `module` is a Rust crate gets the crate built to wasm in a
+Dockerfile stage at the same commit and placed at that path, where tesserax reads it as a file. The test binds each
+recipe's Model to its `recipe.toml`'s `[weights] hf` pin. What the API claims follows the serving path: speculative
+decoding (`mtp`) and a launch without `--guided` refuse `response_format`, so `structured_output` is false; a forced
+`tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
+
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.
 A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port

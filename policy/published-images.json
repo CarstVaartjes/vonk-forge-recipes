@@ -11,6 +11,11 @@
       "source": "eugr/spark-vllm-docker",
       "tag": "latest"
     },
+    "ghcr.io/kindlingai/tessera": {
+      "evidence": "https://github.com/kindlingai/tessera/blob/ad0019b34e6f58dc14164c18e151d330fc51c1fd/.github/workflows/docker.yml#L22: Push :main and :sha-<short> to GHCR",
+      "source": "kindlingai/tessera",
+      "tag": "main"
+    },
     "ghcr.io/remsky/kokoro-fastapi-gpu": {
       "evidence": "https://github.com/remsky/Kokoro-FastAPI/blob/f2a5270d2ccd9590bc87e2393c774814f23fe7a1/README.md: NVIDIA arm64 (Jetson, GH200; same tag, ships cu129) docker run --gpus all -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-gpu:latest",
       "source": "remsky/Kokoro-FastAPI",
