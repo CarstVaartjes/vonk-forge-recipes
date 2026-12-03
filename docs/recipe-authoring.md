@@ -555,7 +555,11 @@ higher load-time peak goes in `load_peak_bytes`) plus `reserve_bytes`, and disk 
 working (staging plus caches) and safety-margin bytes. Declare `node_count`,
 roles and their start order: role counts sum to `node_count`, exactly one role
 with count 1 is the `endpoint_owner`, `tensor` × `pipeline` × `data` equals
-`node_count`, and `start_order` names every role once. Bind tunable
+`node_count`, and `start_order` names every role once. `topology.fabric_ring`
+(default false, needs `node_count` of at least 4) declares that the ranks run
+where each Spark is cabled only to ranks r-1 and r+1 (a switchless ring) and
+reach the others over forwarded TCP; leave it off unless the creator's recipe
+proves a ring. Bind tunable
 arguments to the corresponding declared settings instead of maintaining two
 copies of a default; a `setting` names a non-null `context_tokens`,
 `concurrency` or `max_batch_tokens`, or a `settings.knobs` key. Respect the

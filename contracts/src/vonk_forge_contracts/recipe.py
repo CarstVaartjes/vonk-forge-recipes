@@ -581,6 +581,16 @@ class RecipeTopology(_RecipeContract):
     roles: list[RecipeTopologyRole] = Field(min_length=1, max_length=32)
     parallelism: RecipeParallelism
     start_order: list[StrictStr] = Field(min_length=1, max_length=32)
+    # The ranks can run on a switchless ring: each rank is cabled only to ranks
+    # r-1 and r+1 (mod node_count), reaches the others over forwarded TCP, and
+    # keeps RDMA to its two neighbours.
+    fabric_ring: StrictBool = False
+
+    @model_validator(mode="after")
+    def ring_needs_four_nodes(self) -> RecipeTopology:
+        if self.fabric_ring and self.node_count < 4:
+            raise ValueError("fabric_ring needs node_count of at least 4")
+        return self
 
     @property
     def distributed(self) -> bool:

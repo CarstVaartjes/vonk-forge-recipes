@@ -4454,6 +4454,11 @@
             "minItems": 1,
             "title": "Start Order",
             "type": "array"
+          },
+          "fabric_ring": {
+            "default": false,
+            "title": "Fabric Ring",
+            "type": "boolean"
           }
         },
         "required": [
