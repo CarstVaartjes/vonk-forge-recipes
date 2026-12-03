@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "d2c089d99a9e973c811f1aa4761aea6b755c00f5a53bd67883640f97006d9fef",
+        "digest": "6295c1c333979ea88a70b44f665e2ca398f98f80696bcd4b19c984022698a762",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -3738,7 +3738,7 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/tessera/tree/eabeaa0b52cf871897ece5b5ab8830f0ea20620b/examples/recipes/glm53-gb10x4"
+    "source_reference": "https://github.com/kindlingai/tessera/tree/e37df31b18e5cea71af8793a09454f111fce5ff2/examples/recipes/glm53-gb10x4"
   },
   "release": {
     "released_at": "2026-12-03",
