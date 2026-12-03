@@ -113,7 +113,7 @@ def test_the_guard_fails_for_a_new_classify_call_site():
 
 def test_the_scan_reads_the_local_klass_variable_and_the_phase_fallback():
     found = _call_site_classes()
-    assert {"smoke-request", "download", "readiness"} <= found
+    assert {"smoke-request", "smoke-refused", "download", "readiness"} <= found
 
 
 def test_the_guard_fails_for_a_new_phase_nobody_declared(monkeypatch):
