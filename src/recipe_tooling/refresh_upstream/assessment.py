@@ -7,6 +7,7 @@ import json
 import re
 import threading
 from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -353,7 +354,9 @@ class Assessor:
             # change to what runs is a reason even though no file is named by URL.
             used_changes = None
             mirrored = refresh_catalog_view.adapter_files(context)
-            judged = refresh_catalog_view.scoped(comparison, scope)
+            judged = refresh_catalog_view.scoped(
+                self._complete(item, comparison, result), scope
+            )
             result.evidence.append(
                 f"- {item.label}: the adapter is built from this kit"
                 + (
@@ -375,6 +378,8 @@ class Assessor:
             )
         else:
             used_changes = self._used_changes(item, recipe, pin, patched, result)
+            if used_changes is None:
+                judged = self._complete(item, comparison, result)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
             if refresh_catalog_view.installs_library(context, item.repo)
@@ -446,6 +451,48 @@ class Assessor:
                 f"The recipe runs {repository} as published; it moves to `{digest}`, "
                 f"which records {item.repo} at `{item.target.sha}`.\n"
             )
+
+    def _complete(
+        self,
+        item: refresh_model.Item,
+        comparison: refresh_model.Comparison,
+        result: refresh_model.Assessment,
+    ) -> refresh_model.Comparison:
+        """The comparison with every changed file, read blob by blob from the two trees.
+
+        GitHub's comparison stops listing after 300 files or commits; the two commits'
+        trees still tell exactly which files differ, so a large upstream range is judged
+        by what changed in it. Only an unreadable or truncated tree keeps the comparison
+        truncated (a review).
+        """
+        if not comparison.truncated:
+            return comparison
+        try:
+            old = vendored.fetch_tree(item.repo, item.current)
+            new = vendored.fetch_tree(item.repo, item.target.sha)
+        except UpstreamBusy:
+            raise
+        except RuntimeError:
+            return comparison
+        if not (old.complete and new.complete):
+            return comparison
+        files = [
+            {
+                "filename": path,
+                "status": "added"
+                if path not in old.blobs
+                else "removed"
+                if path not in new.blobs
+                else "modified",
+            }
+            for path in sorted(old.blobs.keys() | new.blobs.keys())
+            if old.blobs.get(path) != new.blobs.get(path)
+        ]
+        result.evidence.append(
+            f"- {item.label}: the upstream comparison is too large to list, so the "
+            f"changed files were read from the two commits' trees ({len(files)} files).\n"
+        )
+        return replace(comparison, files=files, truncated=False)
 
     def _used_changes(
         self,

@@ -738,6 +738,7 @@ class KitScopeTests(unittest.TestCase):
         dockerfile: str = "",
         kit: dict[str, Any] | None = None,
         archived: bool = False,
+        trees: dict[str, Any] | None = None,
     ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -784,14 +785,16 @@ class KitScopeTests(unittest.TestCase):
         with (
             patch(
                 "recipe_tooling.refresh_upstream.items.compare_commits",
-                return_value=comparison(files=files),
+                return_value=comparison(files=files, truncated=trees is not None),
             ),
             # the kit's own dependencies are not under test here
             patch("recipe_tooling.refresh_upstream.items.check_kit_dependencies"),
             patch.object(
                 refresh_assessment.vendored,
                 "fetch_tree",
-                return_value=refresh_assessment.vendored.Tree({}, True),
+                side_effect=lambda _repo, commit: (trees or {}).get(
+                    commit, refresh_assessment.vendored.Tree({}, True)
+                ),
             ),
         ):
             return assessor.assess("recipe")
@@ -832,6 +835,36 @@ class KitScopeTests(unittest.TestCase):
         reasons = " ".join(result.reasons)
         assert "models/vllm-sr/serve.yaml" in reasons
         assert "models/other" not in reasons
+
+    def test_a_truncated_comparison_is_judged_by_the_trees_in_the_cited_directory(
+        self,
+    ) -> None:
+        # #1562: GitHub stops at 300 commits; the cited directory did not change.
+        tree = refresh_assessment.vendored.Tree
+        same = {"models/vllm-sr/d3.yaml": "1", "models/other/serve.yaml": "1"}
+        notice = self.cite("/models/vllm-sr")
+        outside = self.assess(
+            (),
+            notice=notice,
+            trees={
+                OLD: tree(same, True),
+                NEW: tree({**same, "models/other/serve.yaml": "2"}, True),
+            },
+        )
+        assert not outside.drifted, outside.reasons
+        inside = self.assess(
+            (),
+            notice=notice,
+            trees={
+                OLD: tree(same, True),
+                NEW: tree({**same, "models/vllm-sr/d3.yaml": "2"}, True),
+            },
+        )
+        assert "models/vllm-sr/d3.yaml" in " ".join(inside.reasons)
+        unreadable = self.assess(
+            (), notice=notice, trees={OLD: tree(same, False), NEW: tree(same, True)}
+        )
+        assert "too many upstream changes" in " ".join(unreadable.reasons)
 
     def test_a_declared_kit_judges_its_cited_directory_and_nothing_outside(
         self,
