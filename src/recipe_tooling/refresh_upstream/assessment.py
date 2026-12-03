@@ -416,9 +416,10 @@ class Assessor:
             # A move that does happen must keep every vendored copy byte-identical.
             reasons += stale_docs
         if item.target.archived and (is_kit or declared_kit is not None):
-            reasons.append(
-                f"{item.label}: the kit repository is archived upstream; the creator "
-                "moved, so follow the pointer in its README to the new repository"
+            # Evidence only: an archived repository stays readable, so whether it needs
+            # review is decided by what changed in it, like any other kit.
+            result.evidence.append(
+                f"- {item.label}: the kit repository is archived upstream.\n"
             )
         result.reasons.extend(reasons)
         self._retarget_reference(new_recipe, item)

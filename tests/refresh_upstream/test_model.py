@@ -852,14 +852,19 @@ class KitScopeTests(unittest.TestCase):
             assert "models/vllm-sr/.env.example" in reasons, (whole, reasons)
             assert "models/other" not in reasons
 
-    def test_an_archived_kit_repository_is_a_visible_finding(self) -> None:
+    def test_an_archived_kit_is_reviewed_only_for_changes_the_recipe_uses(self) -> None:
         notice = self.cite("/models/vllm-sr")
         kit = {"whole": True, "dependencies": {}}
-        files = ("models/vllm-sr/README.md",)
-        found = self.assess(files, notice=notice, kit=kit, archived=True)
-        quiet = self.assess(files, notice=notice, kit=kit)
-        assert found.drifted
-        assert not quiet.drifted
+        readme = self.assess(
+            ("models/vllm-sr/README.md",), notice=notice, kit=kit, archived=True
+        )
+        assert not readme.drifted
+        assert "archived upstream" in " ".join(readme.evidence)
+        used = self.assess(
+            ("models/vllm-sr/.env.example",), notice=notice, kit=kit, archived=True
+        )
+        assert used.drifted
+        assert "moved" not in " ".join(used.reasons)
 
     def test_an_owned_kit_without_a_subdirectory_citation_is_judged_as_before(
         self,
