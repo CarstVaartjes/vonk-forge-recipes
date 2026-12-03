@@ -17,8 +17,9 @@ from repo_root import ROOT
 
 RECIPES = sorted((ROOT / "recipes").glob("*.json"))
 
-# vLLM and SGLang take the name from the same runtime argument.
-CHECKED_ENGINES = {"vllm", "sglang"}
+# vLLM, SGLang and tessera take the name from the same runtime argument (tesserax
+# answers 404 to any other `model`: frontend/serve/src/wire.rs check_model).
+CHECKED_ENGINES = {"vllm", "sglang", "tessera"}
 # The other engines are not checked here: llama.cpp, TensorFold, EXL3 and DS4
 # launchers do not route on the request's model name.
 

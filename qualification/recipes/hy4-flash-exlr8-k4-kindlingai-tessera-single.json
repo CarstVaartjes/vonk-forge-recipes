@@ -1,0 +1,12 @@
+{
+  "id": "vonk-forge/hy4-flash-exlr8-k4-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "hy4-flash",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT",
+      "V_RED"
+    ]
+  }
+}
