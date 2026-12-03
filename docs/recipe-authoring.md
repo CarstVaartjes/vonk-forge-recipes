@@ -1378,7 +1378,10 @@ upstream revision is assessed again (`tools/check-model-revision-holds`,
 its Model takes (see curation above); a sibling checkpoint added beside the Model's unchanged files does not
 move the recipe (#2749). Recipes in `policy/published-images.json` follow the
 published image digest and its recorded build commit, not unrelated newer Git
-heads. `tools/check-image-provenance --base origin/main` checks changed recipes.
+heads. A tag whose image records an older commit than the pin (a promoted release
+behind a pin from a newer main image) moves nothing until it passes the pin; prefer
+the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
+tag such as `main`, so recipes follow releases. `tools/check-image-provenance --base origin/main` checks changed recipes.
 An unavailable recorded commit needs the explicit unverified provenance mark
 and review; do not claim a byte comparison that could not run. An unreadable
 provider (registry, GitHub; `check-image-provenance`, `kit-pins check`,
