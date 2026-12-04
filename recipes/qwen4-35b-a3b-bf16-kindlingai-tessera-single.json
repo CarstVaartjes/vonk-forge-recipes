@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "1d8e011c80c859c251760d1b0b7da90121b953c9724374135f5e96ff09666c23",
+        "digest": "12850d832b43f23a3150fda8575fe0aab6e628bb88c6b2c0a5b8114b30251adb",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {

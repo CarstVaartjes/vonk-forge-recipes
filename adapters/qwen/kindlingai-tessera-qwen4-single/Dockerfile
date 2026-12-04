@@ -8,7 +8,7 @@
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera:sha-6068d7c6b4a7, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:1d8e011c80c859c251760d1b0b7da90121b953c9724374135f5e96ff09666c23
+FROM ghcr.io/kindlingai/tessera@sha256:12850d832b43f23a3150fda8575fe0aab6e628bb88c6b2c0a5b8114b30251adb
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
       org.opencontainers.image.revision="e7cc8878fcd84919754379ba991c88d217cbf053" \
