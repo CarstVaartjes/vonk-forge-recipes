@@ -5,15 +5,13 @@ LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/Ornith-1.5-3
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
-# The base is eugr's nightly-20260815 (upstream names the mutable :latest tag).
-# Upstream start.sh bind-mounts two patched b12x files read-only over the
-# image's copies to make the b12x W4A16 MoE path CUDA-graph safe with MTP.
-# Bake the same exact files in instead; fail the build if the targets moved.
-ARG B12X_W4A16=/usr/local/lib/python3.12/dist-packages/b12x/moe/_shared/kernels/w4a16
-RUN test -f "$B12X_W4A16/kernel.py" && test -f "$B12X_W4A16/route_pack.py"
-COPY patches/kernel.py ${B12X_W4A16}/kernel.py
-COPY patches/route_pack.py ${B12X_W4A16}/route_pack.py
-
+# The base follows eugr's published :latest, as upstream start.sh names it.
+# Upstream start.sh also bind-mounts two patched files over the standalone
+# b12x package (patches/, kept as vendored upstream). That package is gone:
+# b12x now ships inside FlashInfer (flashinfer/experimental/b12x), which no
+# longer has the metadata_row bug and runs W4A16 route packing on a
+# caller-owned, prewarmed workspace. The overlays would land on a path
+# nothing imports, so the image carries none.
 RUN install --directory --mode=0755 /opt/vonk/bin \
     && ln -s "$(command -v vllm)" /opt/vonk/bin/vllm \
     && test -x /opt/vonk/bin/vllm \
