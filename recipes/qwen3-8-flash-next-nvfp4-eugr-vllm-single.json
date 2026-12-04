@@ -512,7 +512,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.905"
+        "value": "0.8"
       }
     ],
     "engine": "vllm",
@@ -528,7 +528,11 @@
       },
       {
         "name": "VLLM_PLE_TABLE_MEMORY",
-        "value": "shared"
+        "value": "disk"
+      },
+      {
+        "name": "B12X_DISK_BACKEND",
+        "value": "io_uring"
       },
       {
         "name": "CUTE_DSL_ARCH",
@@ -621,7 +625,7 @@
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 124450224497,
+            "peak_bytes": 110730585191,
             "reserve_bytes": 8000000000
           }
         }

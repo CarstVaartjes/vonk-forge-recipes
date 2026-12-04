@@ -890,8 +890,11 @@ files, listed by content digest in `engram_files` of
 per-rank floor and from the single-Spark `calculate_need`. A recipe that
 sets a positive `DSV41_CACHE_GIB` row cache is charged that size per Spark,
 shared by its ranks. A launch is charged only the weights it loads: a table it
-reads from disk (`disk_resident_bytes`, set by `QWEN4EXP_PLE_MMAP` or
-`VLLM_PLE_CPU_OFFLOAD`) and, on vLLM, the checkpoint's MTP layers
+reads from disk (`disk_resident_bytes`, the table tensors' bytes per weights
+file summed from its safetensors header; set by `QWEN4EXP_PLE_MMAP`,
+`VLLM_PLE_CPU_OFFLOAD` or a `disk` PLE table placement, `additional-config`
+`ple_table_memory` over `VLLM_PLE_TABLE_MEMORY`; `shared` and `device` stay
+resident) and, on vLLM, the checkpoint's MTP layers
 (`speculative_layer_bytes`) are subtracted unless the speculative method loads
 them (`mtp`, `deepseek_mtp`, `qwen3_next_mtp`); SGLang keeps counting them. The
 8 GB overhead is the fit of the proven set: the tightest proven default launches
