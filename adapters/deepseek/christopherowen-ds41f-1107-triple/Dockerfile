@@ -10,12 +10,9 @@
 #     body is build/install-cuda-13-5; the chain runtime-core, runtime-core-cuda-13-5, runtime-tilelang and runtime-tilelang-sparknet
 #     is one stage with the same instructions in the same order (the lock lists no B12X, so the release builds no `runtime` B12X stage; its
 #     torch and runtime-no-flashinfer-kernels stages are not built either);
-#   * every heredoc body is a file under build/ (byte for byte except the two edits below), run as `RUN python3 /tmp/<file>`;
+#   * every heredoc body is a file under build/ (byte for byte), run as `RUN python3 /tmp/<file>`;
 #   * the optional github_token secret mount is dropped; the CUDA toolkit packages are bind-mounted from the fetch stage's export as the
 #     release mounts its cuda-toolkit-debs context (no layer keeps them); the other build contexts became COPY --from=fetch;
-#   * the apt io_uring library is not installed: vLLM's direct loader and Engram row reader compile against posix-uring (the recipe
-#     library's tools/posix-uring), a header-only stand-in that does one pread per read, so default seccomp suffices; the creator's
-#     "links liburing" self-check (build/check-runtime.py) asserts the opposite;
 #   * image labels the release passes as build arguments are not set; the release's lock and manifest are copied to /opt/spark-ds41f instead;
 #   * compile job counts are lowered for the hosted builder (4 vCPUs, 15 GiB of RAM); architecture flags are unchanged (12.1a, NCCL compute_121);
 #   * the non-root user, the /opt/vonk/bin/vllm wrapper, ENTRYPOINT [] and the build-time sm_121 kernel scan are ours.
@@ -280,13 +277,11 @@ RUN set -eux; \
     install -m 0755 /opt/spark-ds41f/nccl/libnccl.so.2 "$target"; \
     rm /opt/spark-ds41f/nccl/libnccl.so.2
 
-# vLLM's direct loader and Engram disk row reader build native helpers against `pkg-config liburing`, prebuilt below into
-# /opt/spark-ds41f/native so no compiler runs on first boot. The sandbox blocks io_uring, so that answer is posix-uring: a header-only
-# stand-in doing one pread per read (tools/posix-uring in the recipe library, a byte-identical copy here).
-COPY posix-uring /opt/vonk/posix-uring
-ENV PKG_CONFIG_PATH=/opt/vonk/posix-uring
+# vLLM's direct loader and Engram disk row reader build their io_uring C helpers
+# into VLLM_NATIVE_CACHE_DIR below so no compiler runs on first boot.
 RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pkg-config \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      liburing-dev liburing2 pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
 # Keep install-only generated modules and matching native extensions from the

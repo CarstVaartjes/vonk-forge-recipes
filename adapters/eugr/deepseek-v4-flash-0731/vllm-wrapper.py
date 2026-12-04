@@ -6,7 +6,7 @@ Two Sparks: the Controller renders vLLM's native multi-node
 launch (``--distributed-executor-backend mp``, ``--nnodes 2``, ``--node-rank``,
 ``--headless`` on the worker), which is eugr's default no-Ray cluster mode. The
 wrapper checks the Controller rendezvous and fabric, then pins the node address.
-Engine options come from the Recipe; sandbox checkpoint I/O is image-owned.
+Every engine option comes from the authored Recipe.
 """
 
 from __future__ import annotations
@@ -33,23 +33,6 @@ def _value(arguments: list[str], option: str) -> str | None:
 
 
 arguments = sys.argv[1:]
-# The b12x checkpoint reader auto-selects io_uring bounce I/O on GB10,
-# independently of B12X_DISK_BACKEND. Keep its compute kernels, but load the
-# same checkpoint with vLLM's standard safetensors reader in our sandbox.
-SANDBOX_LOAD_FORMAT = "safetensors"
-# Normalize both CLI spellings, including omitted/default and repeated options.
-# Always append the image-owned loader so no upstream default can select io_uring.
-safe_arguments = []
-skip_value = False
-for argument in arguments:
-    if skip_value:
-        skip_value = False
-    elif argument == "--load-format":
-        skip_value = True
-    elif not argument.startswith("--load-format="):
-        safe_arguments.append(argument)
-arguments = [*safe_arguments, "--load-format", SANDBOX_LOAD_FORMAT]
-
 node_count = _value(arguments, "--nnodes")
 
 if node_count is not None:

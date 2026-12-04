@@ -26,9 +26,5 @@ for label, mod in (("direct_io", direct_native), ("engram_rows", engram_native))
     builder = getattr(mod, "prebuild", mod._build)
     native_path = builder()
     linked = subprocess.check_output(["ldd", str(native_path)], text=True)
-    # The sandbox blocks io_uring: the helper compiled against the POSIX stand-in (posix-uring), so no liburing is
-    # linked and no io_uring_* symbol is imported (the creator asserts the opposite, "liburing.so" in linked).
-    assert "liburing" not in linked, f"{label} links a real liburing"
-    undefined = subprocess.check_output(["nm", "-D", "--undefined-only", str(native_path)], text=True)
-    assert "io_uring" not in undefined, f"{label} still imports io_uring symbols:\n{undefined}"
+    assert "liburing.so" in linked, f"{label} was built without io_uring"
 print("runtime build checks passed")

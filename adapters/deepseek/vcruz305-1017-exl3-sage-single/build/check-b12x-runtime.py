@@ -13,9 +13,7 @@ from b12x.loader._native import _build
 print("RoCE proxy ABI", load().roce_abi_version())
 native_path = _build()
 linked = subprocess.check_output(["ldd", native_path], text=True)
-# The sandbox blocks io_uring: B12X compiled against the POSIX stand-in (posix-uring), so no liburing is linked
-# (the creator asserts the opposite, "liburing.so" in linked).
-assert "liburing" not in linked, "B12X links a real liburing"
+assert "liburing.so" in linked, "B12X was built without io_uring row staging"
 import ctypes
 import hashlib
 

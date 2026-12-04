@@ -135,10 +135,9 @@ Shared `adapters/three-d/*/glb_validation.py` copies must remain byte-identical
 to the platform's 3.12 copy. `tests/recipes/test_three_d_glb_validation.py` compares
 local adapter copies; platform parity is a separate source comparison when
 changing them, not evidence supplied by that local test.
-Each adapter that needs a `liburing` stand-in carries a byte-identical copy of
-`tools/posix-uring/` as `posix-uring/` (contexts are self-contained, so there is
-no shared file). `tests/recipes/test_posix_uring.py` compiles and runs the canonical
-header and fails when a copy differs.
+io_uring is allowed in workload containers: recipes follow the creator's I/O
+transport (load format, PLE/Engram placement, liburing install) unchanged
+([Sandbox constraints](docs/recipe-authoring.md#sandbox-constraints)).
 
 A new or changed Dockerfile whose final stage is a plain CUDA runtime/base image that copies a compiled
 binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing shared
