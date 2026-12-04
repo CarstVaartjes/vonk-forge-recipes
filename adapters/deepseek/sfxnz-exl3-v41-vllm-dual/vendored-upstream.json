@@ -17,7 +17,7 @@
     "test_dsv41_sfxnz_wrapper.py"
   ],
   "source": {
-    "commit": "3f25114f8e17e09f9429c540dc5b05e58a5e681d",
+    "commit": "98341aa40deb8fc67e7b9179d4e0f7977f9e91bd",
     "repo": "sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark"
   }
 }
