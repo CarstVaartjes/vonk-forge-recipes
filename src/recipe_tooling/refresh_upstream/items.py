@@ -303,6 +303,7 @@ def follow_image(
     the pin the tag is compared with.
     """
     repository, tag, pinned = image
+    stated = current is not None  # else the pin is the pinned image's own record
     try:
         digest = source.oci().resolve(repository, tag)
         found = (
@@ -370,6 +371,7 @@ def follow_image(
                 source,
                 published=served is True,
                 kind=kind,
+                claimed=stated,
             )
             return
         # GitHub could not be asked (rate limit, outage): retried on the next run.
@@ -443,14 +445,17 @@ def unverified_image(
     *,
     published: bool = False,
     kind: str = "source",
+    claimed: bool = True,
 ) -> None:
     """Follow an image for review when its commit cannot be compared with the pin.
 
     Either GitHub does not serve the image's build commit (the move carries the
     unverified mark) or the pin it moves from was never published (``published``: the
     new commit is served, so the mark goes, but there is no old side to compare).
+    The mark qualifies a commit the recipe itself states (``claimed``); a recipe that
+    states none of ``repo`` (its pin is the image's own record) gets no mark.
     """
-    mark = None if published else vendored.unverified_mark(repo, commit)
+    mark = None if published or not claimed else vendored.unverified_mark(repo, commit)
     result.items.append(
         refresh_model.Item(
             kind,
@@ -460,9 +465,17 @@ def unverified_image(
             _commit_target(repo, commit, built),
             image=(repository, digest),
             unverified=mark,
-            uncompared=published,
+            uncompared=published or not claimed,
         )
     )
+    if not claimed:
+        result.held.append(
+            f"{repository}@{digest} records {repo} `{commit[:12]}`, which is not on "
+            "GitHub: the pull request follows the image by digest; the recipe states no "
+            "commit of that repository, so no provenance mark is written, and what changed "
+            "in the files the recipe uses cannot be compared"
+        )
+        return
     result.held.append(
         f"{repository}@{digest} records {repo} `{commit[:12]}`, but the pinned "
         f"`{current[:12]}` was never published on GitHub: the pull request follows the "

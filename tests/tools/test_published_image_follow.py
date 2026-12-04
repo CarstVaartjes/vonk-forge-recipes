@@ -524,6 +524,43 @@ class KitSourceTests(unittest.TestCase):
         lock = result.edits.get("adapters/eugr/x/kit-lock.json")
         assert not lock or json.loads(lock)["kit"]["commit"] == self.KIT_COMMIT
 
+    def test_an_unpublished_image_commit_writes_no_mark_the_recipe_never_claimed(
+        self,
+    ) -> None:
+        pinned, tag = self.registries()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.prepare(root, pinned.digest)
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog.load(root),
+                object(),  # pyright: ignore[reportArgumentType]
+                None,
+                {"recipes": []},
+            )
+            assessor.target = lambda *_: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
+                "github", self.KIT, self.KIT_COMMIT, "d", None, None, "u"
+            )
+            source = kit_upstream.Upstream(None, None, kit_upstream.Registry(tag))  # pyright: ignore[reportArgumentType]
+            with (
+                patch.object(refresh_http, "kit_upstream", lambda _http: source),
+                patch.object(refresh_items, "compare_commits", RefreshTests.missing),
+                patch.object(refresh_items, "commit_on_github", lambda *_: False),
+                patch.object(
+                    vendored_upstream,
+                    "fetch_tree",
+                    lambda *_: vendored_upstream.Tree({}, True),
+                ),
+            ):
+                result = assessor.assess("recipe")
+        (item,) = result.items
+        assert item.unverified is None
+        assert (
+            f"FROM {IMAGE}@{tag.digest}"
+            in (result.edits["adapters/eugr/x/Dockerfile"] or b"").decode()
+        )
+        manifest = result.edits.get("adapters/eugr/x/vendored-upstream.json")
+        assert not manifest or "unverified" not in json.loads(manifest)["source"]
+
     def test_an_image_the_kit_declares_is_left_to_the_kit(self) -> None:
         manifest = {
             "kit": {
