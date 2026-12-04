@@ -9,9 +9,6 @@
 #   * every heredoc body is a file under build/ (byte for byte), run as `RUN python3 /tmp/<file>`; ds41f-prepare is COPY'd;
 #   * the optional github_token secret mount is dropped (anonymous clones; the cmake configure retry stays);
 #   * RUN --mount=type=bind,from=X becomes COPY --from=X into /tmp and a RUN;
-#   * the apt io_uring library is not installed: the engines compile against posix-uring (tools/posix-uring), a header-only
-#     stand-in that does one pread per read, so default seccomp suffices; the creators' "links liburing" self-checks become
-#     "links no liburing" (build/check-b12x-runtime.py, build/check-posix-uring.py);
 #   * the compile job counts are lowered for the hosted builder (4 vCPUs, 15 GiB RAM); architecture flags are unchanged (12.1a,
 #     NCCL compute_121);
 #   * the non-root user, the /opt/vonk/bin/vllm wrapper and ENTRYPOINT [] are ours, as is the sm_121 kernel scan.
@@ -543,12 +540,10 @@ RUN set -eux; \
     install -m 0755 /opt/spark3/nccl/libnccl.so.2 "$target"; \
     rm /opt/spark3/nccl/libnccl.so.2
 
-# B12X and vLLM build native row readers at first use against `pkg-config liburing`. The sandbox blocks io_uring, so that answer is
-# posix-uring: a header-only stand-in doing one pread per read (tools/posix-uring in the recipe library, byte-identical copy here).
-COPY posix-uring /opt/vonk/posix-uring
-ENV PKG_CONFIG_PATH=/opt/vonk/posix-uring
+# B12X builds its io_uring disk row reader at first use; it needs the header.
 RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends pkg-config \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+      liburing-dev liburing2 pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
 # Keep install-only generated modules and matching native extensions from the
@@ -582,10 +577,8 @@ RUN python3 /tmp/check-b12x-requirements.py && rm /tmp/check-b12x-requirements.p
 
 ENV PYTHONPATH=/opt/spark3/candidate/vllm:/opt/spark3/candidate/b12x
 
-COPY build/check-b12x-runtime.py build/check-posix-uring.py /tmp/
-RUN LIBRARY_PATH=/usr/local/cuda/lib64/stubs python3 /tmp/check-b12x-runtime.py \
- && LIBRARY_PATH=/usr/local/cuda/lib64/stubs python3 /tmp/check-posix-uring.py \
- && rm /tmp/check-b12x-runtime.py /tmp/check-posix-uring.py
+COPY build/check-b12x-runtime.py /tmp/check-b12x-runtime.py
+RUN LIBRARY_PATH=/usr/local/cuda/lib64/stubs python3 /tmp/check-b12x-runtime.py && rm /tmp/check-b12x-runtime.py
 
 # The TileLang kernel backend: the patched TileLang replaces the base image's
 # tilelang 0.1.12 (vLLM's pin), and TileKernels is added, both without

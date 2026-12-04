@@ -1,8 +1,6 @@
 {
   "ours": [
     "vllm-wrapper.py",
-    "_ple_reader.c",
-    "LICENSE.b12x",
     "peer_watch.py"
   ],
   "source": {

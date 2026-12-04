@@ -2,23 +2,4 @@
 """Pass the Controller's canonical vLLM command to the pinned CLI."""
 import os
 import sys
-
-arguments = sys.argv[1:]
-# The b12x checkpoint reader auto-selects io_uring bounce I/O on GB10,
-# independently of B12X_DISK_BACKEND. Keep its compute kernels, but load the
-# same checkpoint with vLLM's standard safetensors reader in our sandbox.
-SANDBOX_LOAD_FORMAT = "safetensors"
-# Normalize both CLI spellings, including omitted/default and repeated options.
-# Always append the image-owned loader so no upstream default can select io_uring.
-safe_arguments = []
-skip_value = False
-for argument in arguments:
-    if skip_value:
-        skip_value = False
-    elif argument == "--load-format":
-        skip_value = True
-    elif not argument.startswith("--load-format="):
-        safe_arguments.append(argument)
-arguments = [*safe_arguments, "--load-format", SANDBOX_LOAD_FORMAT]
-
-os.execv(sys.executable, [sys.executable, "-m", "vllm.entrypoints.cli.main", *arguments])
+os.execv(sys.executable, [sys.executable, "-m", "vllm.entrypoints.cli.main", *sys.argv[1:]])

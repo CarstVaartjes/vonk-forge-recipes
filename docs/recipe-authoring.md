@@ -569,49 +569,22 @@ hardcodes a setting, align its implementation with the declared setting.
 
 ### Sandbox constraints
 
-The workload sandbox deliberately blocks io_uring. Recipes, option choices and
-image launchers must use a loader with a verified non-io_uring path: standard
-safetensors, InstantTensor automatic/AIO or BUFFERED/MMAP selection (never
-URING-only), or the b12x image's PLE table in RAM. On the b12x image
-(`eugr/spark-vllm-b12x`) the Qwen PLE table is `disk` (io_uring) when
-`VLLM_PLE_TABLE_MEMORY=disk` and also when the variable is unset for a
-bfloat16 PLE checkpoint (`qualification/memory-inputs.json`
-`ple_embedding_dtypes`, keyed by the config digest; absent means bfloat16);
-unset is fine for a non-bfloat16 checkpoint, which resolves to the device
-table. The disk table needs io_uring (blocked by the sandbox) or direct GDS
-(needs a real nvidia-fs; `CUFILE_FORCE_COMPAT_MODE` is rejected with cuFile
-error 5027), so set `VLLM_PLE_TABLE_MEMORY=shared`. The table then counts
-inside the vLLM memory budget (an interface fix): keep the creator's context
-and raise utilization by the table's share over the creator's budget, citing
-the sandbox io_uring block. A disk Engram table (`engram-config`
-`table_memory: disk`), or any disk table on an image that is not the b12x
-image, needs an image that installs a tested POSIX reader (see
-`adapters/deepseek/0xsero-exl3-vllm-dual/_ple_reader.c`). So does
-`--load-format direct` (vLLM's checkpoint loader reads through io_uring bounce
-slots). For engines that compile against liburing (vLLM `engram_rows` and
-`direct_io`, B12X), copy `tools/posix-uring/` byte-identical into the context as
-`posix-uring/`, `COPY` it to `/opt/vonk/posix-uring`, put that directory on
-`PKG_CONFIG_PATH` (an `ENV` line; the writable-state check treats it as read-only)
-and install no `liburing-dev`: its header does one `pread()` per queued read and makes no io_uring call. Replace a creator's "links liburing"
-self-check with "links no liburing" and disclose it. The recipe loader test
-(`tests/recipes/test_recipe_sandbox_loaders.py`) enforces both by the recipe's base
-image. Never request relaxed seccomp. Enforce image-owned transport policy in
-the launcher before exec, including when a kit declares an unsafe backend. b12x
-defaults a bfloat16 PLE table and a disk Engram table to io_uring even when no
-backend is specified.
-gr8's DeepSeek engine reads its disk Engram rows through io_uring; under the default seccomp the setup fails and its
-rowstore falls back to the pread pool by itself, so the wrapper needs no switch (gr8 `engine/engram/rowstore.h`,
-`adapters/deepseek/kindlingai-gr8-ds41f-four`).
-gr8's Qwen3.8 engine reads its Layer-1 PLE rowstore through io_uring at a fixed queue depth (no knob); under the
-default seccomp `io_uring_setup` fails and its reader falls back to a 64-thread pread pool, so the recipe needs no
-switch (`adapters/qwen/kindlingai-gr8-qw38-*`; the hardware log line `qw38 PLE opened ... uring=0` shows it).
-The separate `--load-format b12x` checkpoint reader also selects io_uring bounce
-I/O on GB10; `B12X_DISK_BACKEND` does not control it. Use `--load-format safetensors`
-at the image launcher handoff for checkpoint loading while retaining the B12X
-attention, MoE and linear kernels. Enforce that transport when an upstream Recipe
-requests `b12x`; keep the checkpoint I/O policy separate from PLE/Engram I/O.
-See [b12x disk transports](https://github.com/local-inference-lab/b12x/blob/2cc7f66aaef76a9c7cbb660a1efb865cf3f26c88/docs/disk-embedding-backends.md),
-[NVIDIA compatibility I/O](https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/#tracking-the-io-after-enabling-compatibility-mode),
+Workload containers run Docker's default seccomp profile plus the io_uring
+syscalls (`io_uring_setup`, `io_uring_enter`, `io_uring_register`) with an
+unlimited memlock limit, so io_uring readers and their registered buffers work
+without `--privileged`, `IPC_LOCK` or `seccomp=unconfined`; a creator's launch
+flags that only served io_uring need nothing more. Follow the creator's I/O
+transport as published: the checkpoint load format (`b12x`, `direct`,
+`safetensors`), the InstantTensor backend, the PLE and Engram table placement
+(`VLLM_PLE_TABLE_MEMORY`, `B12X_DISK_BACKEND`, `engram-config` `table_memory`),
+and the image's `liburing-dev` install and "links liburing" build checks, byte
+for byte. Do not substitute pread readers, liburing stand-ins or another
+checkpoint loader for the creator's io_uring path. Engines that try io_uring and
+fall back by themselves (gr8's rowstore, ds4's reader, InstantTensor `AUTO`)
+need no switch. Direct GDS (`B12X_DISK_BACKEND=gds`) needs a real nvidia-fs,
+which the Sparks lack (`CUFILE_FORCE_COMPAT_MODE` is rejected with cuFile error
+5027).
+See [b12x disk transports](https://github.com/local-inference-lab/b12x/blob/2cc7f66aaef76a9c7cbb660a1efb865cf3f26c88/docs/disk-embedding-backends.md)
 and [InstantTensor backend selection](https://github.com/scitix/InstantTensor#backend-selection).
 
 ### Memory: preserve proof, reserve by need
