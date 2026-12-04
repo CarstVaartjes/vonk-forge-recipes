@@ -1,0 +1,6 @@
+#!/bin/sh
+# Entrypoint of the blaesus/qwengb10 recipes: the launcher (qwengb10-launch) runs under the peer watchdog. On two Sparks
+# rank 0 then ends its engine and front end and exits 1 when the other rank is lost (the platform restarts the group), and
+# rank 1 holds the beacon rank 0 watches; on one Spark (no VONK_PEER_ADDRS) the watchdog execs the launcher unchanged.
+set -eu
+exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/qwengb10-launch "$@"

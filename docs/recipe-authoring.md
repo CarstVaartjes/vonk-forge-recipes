@@ -1043,6 +1043,21 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its per-commit engine image
 is a static pin: the published-image follow applies only when the image's source is the recipe's source repository.
 
+blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,
+`tests/recipes/test_qwengb10_launcher.py`) build the creator's commit from source (no image exists): the engine and its
+`q4w_convert` with CMake and CUDA 13.0, the `qwenfront` front end with cargo from its lock. One adapter serves the FP8
+and BF16 checkpoints on one and two Sparks, so its pins are the Dockerfile's commit and archive digest and the Models,
+not a kit lock (a kit `hf-revision` binds one Model per adapter). Each recipe passes the creator's PLE mode: `--ple-ram`
+(table in RAM) for FP8 and for two Sparks, and none for BF16 on one Spark, whose engine reads `ple.bin` from the cache
+with O_DIRECT through io_uring (no pread fallback, so it needs a platform that admits io_uring). `qwengb10-launch` always
+passes `--no-crc`. On first start it converts `/models/target` into `model.q4w` and `ple.bin` under
+`$XDG_CACHE_HOME/qwengb10/tp<N>-r<rank>` (a staging directory renamed into place; the cache belongs to the installation,
+so engine and checkpoint never change under it). On two Sparks the rank converts its own shard; rank 0 runs
+`qwengb10 serve` and `qwenfront`, rank 1 `qwengb10 worker`, under the adapter's `peer_watch.py`. The devices and GID index
+are the platform's: the first `NCCL_IB_HCA` entry (the device holding the fabric address) is `--tp-dev0`, a second one
+`--tp-dev1`, and `NCCL_IB_GID_INDEX` is `--tp-gid-index`.
+The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
+
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.
 A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port
