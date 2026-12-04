@@ -29,6 +29,7 @@ from documents import json_document
 from repo_root import ROOT
 
 from recipe_tooling import vendored_upstream
+from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -394,11 +395,12 @@ class RefreshTests(unittest.TestCase):
         assert "records no build commit" in result.reasons[0]
 
     def test_a_commit_move_that_changes_no_used_file_is_not_a_refresh(self) -> None:
-        # Not a followed image (another source): the classic source pin, whose newest
-        # commit changes nothing the recipe uses.
+        # Not a followed image (its image is published by nobody): the classic source pin,
+        # whose newest commit changes nothing the recipe uses.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_recipe(root, "someone/recipe")
+            (root / "policy/published-images.json").write_text('{"images": {}}')
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
                 object(),  # pyright: ignore[reportArgumentType]
@@ -417,6 +419,67 @@ class RefreshTests(unittest.TestCase):
                 result = assessor.assess("recipe")
         assert not result.drifted
         assert result.edits == {}
+
+
+class KitSourceTests(unittest.TestCase):
+    """A recipe whose source is a kit repository still follows the image its adapter runs."""
+
+    KIT = "kit/recipes"
+
+    def registries(self) -> tuple[FakeRegistry, FakeRegistry]:
+        pinned, tag = eugr_registry(OLD), eugr_registry(BUILT)
+        tag.objects.update({k: v for k, v in pinned.objects.items() if k != "latest"})
+        return pinned, tag
+
+    def collect(self, compare: Any) -> tuple[Any, FakeRegistry]:
+        pinned, tag = self.registries()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_recipe(root, self.KIT, pinned.digest)
+            assert kit_consumers.followed_image(root, root / "adapters/eugr/x") == (
+                IMAGE,
+                "latest",
+                pinned.digest,
+                SOURCE,
+            )
+            same = refresh_model.Target("github", self.KIT, OLD, "d", None, None, "u")
+            with patch.object(refresh_items, "compare_commits", compare):
+                result = refresh_items.collect_items(
+                    refresh_catalog_view.Catalog.load(root),
+                    "recipe",
+                    object(),  # pyright: ignore[reportArgumentType]
+                    lambda *_: same,
+                    kit_upstream.Upstream(None, None, kit_upstream.Registry(tag)),  # pyright: ignore[reportArgumentType]
+                )
+        return result, tag
+
+    def test_a_newer_tag_moves_the_image_and_an_older_tag_keeps_the_pin(self) -> None:
+        result, tag = self.collect(RefreshTests.identical)
+        (item,) = result.items
+        assert (item.repo, item.current, item.target.sha) == (SOURCE, OLD, BUILT)
+        assert item.image == (IMAGE, tag.digest)
+
+        def behind(*_: Any) -> Any:
+            return refresh_model.Comparison("behind", [], [], False, "u")
+
+        result, _ = self.collect(behind)
+        assert result.items == []
+        assert "the pin stays" in result.evidence[0]
+
+    def test_the_guard_checks_only_claims_about_the_images_repository(self) -> None:
+        fake = eugr_registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_recipe(root, self.KIT, fake.digest)
+            changed = {"recipes/recipe.json"}
+            registry = kit_upstream.Registry(fake)
+            assert guard.check(root, changed, registry, lambda *_: True) == ([], [])
+            dockerfile = root / "adapters/eugr/x/Dockerfile"
+            dockerfile.write_text(dockerfile.read_text().replace(self.KIT, SOURCE))
+            problems, _ = guard.check(root, changed, registry, lambda *_: True)
+            assert len(problems) == 1
+            assert "revision label" in problems[0]
+            assert "source_reference" not in problems[0]
 
 
 class SharedContextTests(unittest.TestCase):

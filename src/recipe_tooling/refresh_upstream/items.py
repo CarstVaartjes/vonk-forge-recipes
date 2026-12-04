@@ -273,7 +273,7 @@ def follow_image(
     result: refresh_model.Assessment,
     http: refresh_http.Http,
     repo: str,
-    current: str,
+    current: str | None,
     image: tuple[str, str, str],
     source: Any,
     marked: str | None = None,
@@ -292,6 +292,10 @@ def follow_image(
     commit marked unverified (``marked``, the adapter's ``source.unverified``) and goes to
     review, since what changed in the files the recipe uses cannot be judged. Once GitHub
     serves the commit the mark goes, and a later move is judged as any other.
+
+    ``current`` is the pinned commit of ``repo``; ``None`` when nothing but the image states
+    it (a recipe whose source is another repository), then the pinned image's own record is
+    the pin the tag is compared with.
     """
     repository, tag, pinned = image
     try:
@@ -301,6 +305,9 @@ def follow_image(
             if digest == pinned
             else source.oci().provenance(repository, digest, repo)
         )
+        if current is None and found is not None:
+            recorded = source.oci().provenance(repository, pinned, repo)
+            current = None if recorded is None else recorded[0]
     except (kit_model.KitError, RuntimeError, KeyError, ValueError) as error:
         result.unreachable.append(f"oci:{repository}:{tag}: {str(error)[:200]}")
         return
@@ -309,7 +316,11 @@ def follow_image(
             f"### Published image {repository}:{tag}\n\n- unchanged at `{digest}`; the "
             f"recipe runs that image, so {repo} commits alone move nothing\n"
         )
-        if marked is not None and commit_on_github(http, repo, current) is True:
+        if (
+            marked is not None
+            and current is not None
+            and commit_on_github(http, repo, current) is True
+        ):
             result.items.append(
                 refresh_model.Item(
                     "source",
@@ -329,6 +340,13 @@ def follow_image(
         )
         return
     commit, built = found
+    if current is None:
+        result.reasons.append(
+            f"{repository}:{tag} moved to `{digest}`, but the pinned image "
+            f"{repository}@{pinned} records no build commit of {repo} to compare it with; "
+            "review which revision it runs"
+        )
+        return
     try:
         comparison = compare_commits(http, repo, current, commit)
     except (RuntimeError, KeyError, TypeError) as error:
@@ -607,29 +625,52 @@ def collect_items(
         if pin is None or pin.derived
         else refresh_pinning.release_line(pin.directory)
     )
-    followed = (
-        None
-        if source is None or source[0] != "github"
-        else kit_consumers.followed_image(catalog_.root, context, source[1])
-    )
+    followed = kit_consumers.followed_image(catalog_.root, context)
+    if followed is not None and kit_consumers.kit_declares_image(
+        refresh_catalog_view.adapter_manifest(context), followed.repository
+    ):
+        followed = None  # the kit declares this image: it moves with the kit's lock
     if followed is not None:
-        assert source is not None
-        seen.add(("github", source[1].lower()))
+        image_repo = followed.source.lower()
+        # The image is the pin of the repository that publishes it: the recipe's source
+        # (when it is that repository), else the adapter's pin of it, else what the pinned
+        # image itself records. A kit or creator repository the recipe cites moves on its own.
+        seen.add(("github", image_repo))
+        current: str | None
+        if (
+            source is not None
+            and source[0] == "github"
+            and source[1].lower() == image_repo
+        ):
+            current = source[2]
+        elif pin is not None and pin.repo.lower() == image_repo:
+            current = pin.commit
+        else:
+            current = None
         try:
             follow_image(
                 result,
                 http,
-                source[1],
-                source[2],
-                followed,
+                followed.source,
+                current,
+                (followed.repository, followed.tag, followed.digest),
                 kit_source or refresh_http.kit_upstream(http),
                 (
-                    refresh_catalog_view.adapter_manifest(context).get("source") or {}
-                ).get("unverified"),
+                    None
+                    if current is None
+                    else (
+                        refresh_catalog_view.adapter_manifest(context).get("source")
+                        or {}
+                    ).get("unverified")
+                ),
             )
         except UpstreamBusy as error:
-            result.unreachable.append(f"github:{source[1]}: {str(error)[:200]}")
-    elif source is not None:
+            result.unreachable.append(f"github:{followed.source}: {str(error)[:200]}")
+    if source is not None and not (
+        followed is not None
+        and source[0] == "github"
+        and source[1].lower() == followed.source.lower()
+    ):
         same = pin is not None and pin.repo.lower() == source[1].lower()
         consider("source", *source, line=line if same else None)
     kit_dir = refresh_catalog_view.kit_directory(catalog_.root, recipe)
