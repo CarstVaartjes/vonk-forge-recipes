@@ -524,6 +524,47 @@ class KitSourceTests(unittest.TestCase):
         lock = result.edits.get("adapters/eugr/x/kit-lock.json")
         assert not lock or json.loads(lock)["kit"]["commit"] == self.KIT_COMMIT
 
+    def test_a_kit_move_keeps_the_image_move_in_the_same_dockerfile(self) -> None:
+        # #3531: the kit's retarget re-read the Dockerfile from disk and dropped the
+        # FROM move made for the image, leaving the recipe's base_image digest ahead.
+        pinned, tag = self.registries()
+        new_kit = "f" * 40
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.prepare(root, pinned.digest, kit_block=True)
+            dockerfile = root / "adapters/eugr/x/Dockerfile"
+            dockerfile.write_text(
+                f"# https://github.com/{self.KIT}/tree/{self.KIT_COMMIT}/dir\n"
+                + dockerfile.read_text()
+            )
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog.load(root),
+                object(),  # pyright: ignore[reportArgumentType]
+                None,
+                {"recipes": []},
+            )
+            assessor.target = lambda *_: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
+                "github", self.KIT, new_kit, "d", None, None, "u"
+            )
+            source = kit_upstream.Upstream(None, None, kit_upstream.Registry(tag))  # pyright: ignore[reportArgumentType]
+            with (
+                patch.object(refresh_http, "kit_upstream", lambda _http: source),
+                patch.object(refresh_items, "compare_commits", RefreshTests.identical),
+                patch.object(
+                    vendored_upstream,
+                    "fetch_tree",
+                    lambda *_: vendored_upstream.Tree({}, True),
+                ),
+            ):
+                result = assessor.assess("recipe")
+        text = (result.edits["adapters/eugr/x/Dockerfile"] or b"").decode()
+        assert f"FROM {IMAGE}@{tag.digest}" in text
+        assert f"/tree/{new_kit}/dir" in text
+        recipe = json_document(result.edits["recipes/recipe.json"] or b"")
+        assert recipe["execution"]["build"]["base_image"]["digest"] == (
+            tag.digest.removeprefix("sha256:")
+        )
+
     def test_an_unpublished_image_commit_writes_no_mark_the_recipe_never_claimed(
         self,
     ) -> None:
