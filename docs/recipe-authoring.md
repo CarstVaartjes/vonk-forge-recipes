@@ -572,7 +572,8 @@ hardcodes a setting, align its implementation with the declared setting.
 The workload sandbox deliberately blocks io_uring. Recipes, option choices and
 image launchers must use a loader with a verified non-io_uring path: standard
 safetensors, InstantTensor automatic/AIO or BUFFERED/MMAP selection (never
-URING-only), or the b12x image's PLE table in RAM. On the b12x image
+URING-only), or the b12x image's PLE table in RAM. One exception (owner decision 2026-12-04): qwengb10's BF16
+single-Spark recipe runs the creator's io_uring PLE store, once the platform admits io_uring. On the b12x image
 (`eugr/spark-vllm-b12x`) the Qwen PLE table is `disk` (io_uring) when
 `VLLM_PLE_TABLE_MEMORY=disk` and also when the variable is unset for a
 bfloat16 PLE checkpoint (`qualification/memory-inputs.json`
