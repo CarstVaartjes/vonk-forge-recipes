@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "RadixArk's NVIDIA Model Optimizer quantization of Qwen4-35B-A3B: the routed experts are NVFP4 W4A4, the n-gram (PLE) table is FP8 and everything else, the vision encoder included, stays BF16 (46.9 GB in 11 shards).",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "radixark",
+    "slug": "qwen4-35b-a3b-nvfp4-7d83fac3"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/blob/7d83fac3c8f038eebf69d6373e332853fb5001a7/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text",
+    "video"
+  ],
+  "model_title": "RadixArk Qwen4 35B-A3B NVFP4",
+  "tags": [
+    "qwen",
+    "qwen4"
+  ]
+}

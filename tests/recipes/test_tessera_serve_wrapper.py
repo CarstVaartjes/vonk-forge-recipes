@@ -1,15 +1,16 @@
 """KindlingAI's tessera wrapper maps the platform's arguments and placement onto tesserax's flags.
 
 It also binds each recipe to its vendored creator recipe.toml: the recipe names the kit
-directory, and that recipe.toml's ``[weights] hf`` pin is the Model the recipe mounts (the kit
-declares no image, so the tessera recipes carry no kit lock that would check this).
+recipe, the build context vendors the recipe.toml of that name, and its ``[weights] hf`` pin
+is the Model the recipe mounts (the kit declares no image, so the tessera recipes carry no kit
+lock that would check this). Every tessera adapter ships the same wrapper.
 """
 
 import os
 import re
 import subprocess
 import tomllib
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 from documents import model, recipe
@@ -19,7 +20,7 @@ from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
 ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
-RECIPES = ADAPTER / "examples/recipes"
+IMAGE_RECIPES = PurePosixPath("/opt/vonk/tessera/examples/recipes")
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -141,11 +142,46 @@ def test_unknown_input_is_refused(run, args):
     assert argv is None
 
 
+def installed_paths(context: Path, file: Path) -> set[PurePosixPath]:
+    """Where the context's Dockerfile COPY lines put ``file`` in the image."""
+    relative = PurePosixPath(file.relative_to(context).as_posix())
+    paths = set()
+    for line in (context / "Dockerfile").read_text().splitlines():
+        words = [w for w in line.split() if not w.startswith("--")]
+        if len(words) != 3 or words[0] != "COPY":
+            continue
+        source, target = PurePosixPath(words[1]), PurePosixPath(words[2])
+        if relative == source:
+            paths.add(target)
+        elif source in relative.parents:
+            paths.add(target / relative.relative_to(source))
+    return paths
+
+
+def tessera_adapters() -> list[Path]:
+    return sorted({ROOT / r.execution.build.context.path for r in tessera_recipes()})
+
+
+@pytest.mark.parametrize("context", tessera_adapters(), ids=lambda p: p.name)
+def test_every_tessera_adapter_ships_the_same_wrapper(context):
+    assert (context / "tessera-serve").read_bytes() == (ADAPTER / "tessera-serve").read_bytes()
+
+
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
 def test_each_recipe_mounts_the_model_its_creator_recipe_pins(document):
     arguments = {a.name: a.value for a in document.runtime.arguments}
-    kit_dir = RECIPES / str(arguments["recipe"])
-    pinned = tomllib.loads((kit_dir / "recipe.toml").read_text())
+    context = ROOT / document.execution.build.context.path
+    named = [
+        path
+        for path in sorted(context.rglob("recipe.toml"))
+        if tomllib.loads(path.read_text())["name"] == arguments["recipe"]
+    ]
+    (kit_file,) = named
+    # The wrapper reads IMAGE_RECIPES/<name>/recipe.toml: the Dockerfile installs it there.
+    assert IMAGE_RECIPES / str(arguments["recipe"]) / "recipe.toml" in installed_paths(
+        context, kit_file
+    )
+    pinned = tomllib.loads(kit_file.read_text())
     repo, revision = pinned["weights"]["hf"].split("@")
     (selection,) = document.models
     source = model(selection.model.slug).source
