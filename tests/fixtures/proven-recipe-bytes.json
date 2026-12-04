@@ -93,7 +93,7 @@
   "vonk-forge/nex-n2-mini-nvfp4-r0b0tlab-vllm-single": "79c4be815a7fa54d3eef61413bebc0c9ca6999dd798d309c5da2ffb31e132417",
   "vonk-forge/nvidia-qwen-image-flash-diffusers-single": "b143f0115f6e3868f8d38bb92a46e4ddb4ccf97c4adb8bb0204630ff3299634a",
   "vonk-forge/ornith-1-5-35b-a3b-nvfp4-sfxnz-vllm-single": "a998e847df00cf7bdb2f72a9cea62938afbe9aab1f32678660329a46bad313a6",
-  "vonk-forge/ornith-1-5-35b-a3b-nvfp4-vllm-b12x-mia-single": "be1f2ac5c2252b4ff2590c53b8fa62b7218e675663c8132b716bd711bdd5ea92",
+  "vonk-forge/ornith-1-5-35b-a3b-nvfp4-vllm-b12x-mia-single": "6ee7b203ab321ac5e65cc7575b5bef2368ff8a943d326d0be2c85260d912201b",
   "vonk-forge/ornith-1-5-35b-a3b-nvfp4-vllm-single": "e12b8eb9bdce66848a47ad93faa200f803ea97a7b34f57bc7e38a91233cb9450",
   "vonk-forge/phi-4-multimodal-instruct-fp8-nvidia-sglang-single": "e7d1593d4db6d0fb97d6e52c7d98aab764e8ea03e0ac4f1e30a9d3028437baa6",
   "vonk-forge/phi-4-multimodal-instruct-fp8-nvidia-vllm-single": "4750dea54a52fd376060aebd830aa0911739519d9af2d34141b0b4ff73365362",
