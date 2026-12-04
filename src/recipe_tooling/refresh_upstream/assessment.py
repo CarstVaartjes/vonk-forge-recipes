@@ -554,7 +554,7 @@ class Assessor:
             path = pin.directory / name
             if not path.is_file():
                 continue
-            text = path.read_text(encoding="utf-8")
+            text = self._pending(path, edits)
             changed = item.current in text
             if changed:
                 text = text.replace(item.current, item.target.sha)
@@ -594,7 +594,7 @@ class Assessor:
         """Move the kit's own commit where the adapter cites it (labels, the lock)."""
         dockerfile = directory / "Dockerfile"
         if dockerfile.is_file():
-            text = dockerfile.read_text(encoding="utf-8")
+            text = self._pending(dockerfile, edits)
             moved = refresh_catalog_view.kit_citation(item.repo).sub(
                 lambda m: m.group(1) + item.target.sha, text
             )
