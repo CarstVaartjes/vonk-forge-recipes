@@ -16,7 +16,6 @@ from recipe_tooling.qualification.memory_need.constants import (
 from recipe_tooling.qualification.memory_need.geometry import (
     CacheGeometry,
     MemoryInputs,
-    reads_table_from_disk,
 )
 from recipe_tooling.qualification.memory_need.records import MissingEstimateInput
 from vonk_forge_contracts import (
@@ -197,6 +196,41 @@ def speculative_config(recipe: RecipeDefinition) -> dict[str, object] | None:
             f"{recipe.identity.slug}: speculative-config must be a JSON object"
         )
     return config
+
+
+# tonyd2wild's ple_mmap reads the table with preadv; Mia's PLE CPU offload
+# serves it from a memory-mapped packed table and skips the shard tensors
+# (adapters/qwen/flash-next-vllm-single/patch_ple_offload.py "Served from the
+# mmap table; never touch RAM"; qwen38-single-serve.py sets
+# VLLM_PLE_PACKED_TABLE_DIR on every launch). Caveat: upstream vLLM's offload
+# without the packed table keeps the table resident in an offload process's RAM,
+# outside the budget; the only recipe setting it is the packed-mmap one.
+PLE_DISK_READ_ENVIRONMENT = frozenset({"QWEN4EXP_PLE_MMAP", "VLLM_PLE_CPU_OFFLOAD"})
+
+
+def ple_table_memory(recipe: RecipeDefinition) -> object:
+    """vLLM's PLE table placement: additional-config ple_table_memory wins over
+    VLLM_PLE_TABLE_MEMORY (b12x: disk, shared, device); None when unset."""
+    additional = argument_value(recipe, "additional-config")
+    if isinstance(additional, str):
+        additional = json.loads(additional)
+    if isinstance(additional, dict) and "ple_table_memory" in additional:
+        return additional["ple_table_memory"]
+    for item in reversed(recipe.runtime.environment):
+        if item.name == "VLLM_PLE_TABLE_MEMORY":
+            return item.value
+    return None
+
+
+def reads_table_from_disk(recipe: RecipeDefinition) -> bool:
+    """Residency is a property of the launch: the PLE table is read from disk
+    when the merged launch places it on disk (ple_table_memory disk) or sets
+    one of PLE_DISK_READ_ENVIRONMENT to 1 (an option variant may turn it off
+    and keep the table in memory). Shared and device tables stay resident."""
+    return ple_table_memory(recipe) == "disk" or any(
+        item.name in PLE_DISK_READ_ENVIRONMENT and str(item.value) == "1"
+        for item in recipe.runtime.environment
+    )
 
 
 def speculative_tokens(recipe: RecipeDefinition) -> int:
