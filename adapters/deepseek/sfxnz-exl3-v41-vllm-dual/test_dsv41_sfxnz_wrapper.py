@@ -68,8 +68,6 @@ def test_switches_rewrite_arguments_like_upstream_run_sh(monkeypatch) -> None:
     rewritten = list(base)
     wrapper.apply_switches(rewritten, headless=True)
     assert rewritten == [
-        "--mm-processor-cache-gb",
-        "0.25",
         "--block-size",
         "64",
         "--enforce-eager",

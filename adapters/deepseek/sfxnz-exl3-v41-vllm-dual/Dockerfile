@@ -297,7 +297,8 @@ RUN env \
  && install --directory --mode=0755 /outputs \
  && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
  && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi \
- && chown -R 10001:10001 /outputs /opt/vonk
+ && chown -R 10001:10001 /outputs /opt/vonk \
+ && install -d /cache && ln -s /outputs/cache /cache/jit
 
 ENV VLLM_NO_USAGE_STATS=1 \
     VLLM_ENGINE_READY_TIMEOUT_S=3600

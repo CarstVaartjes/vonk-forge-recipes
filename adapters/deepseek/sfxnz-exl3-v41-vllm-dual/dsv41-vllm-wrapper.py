@@ -35,7 +35,8 @@ def apply_switches(arguments: list[str], headless: bool) -> None:
 
     SPEC=none omits --speculative-config; ENFORCE_EAGER=1 passes --enforce-eager
     instead of --compilation-config; LANGUAGE_MODEL_ONLY=1 passes
-    --language-model-only instead of --mm-encoder-tp-mode and --skip-mm-profiling.
+    --language-model-only instead of --mm-encoder-tp-mode, --mm-processor-cache-gb and
+    --skip-mm-profiling.
     The headless worker runs no MM processor, so upstream pins its cache to 0.
     """
     if os.environ.get("DSV41_SPECULATION") == "off":
@@ -46,6 +47,7 @@ def apply_switches(arguments: list[str], headless: bool) -> None:
     if os.environ.get("LANGUAGE_MODEL_ONLY") == "1":
         drop(arguments, "--mm-encoder-tp-mode", True)
         drop(arguments, "--skip-mm-profiling", False)
+        drop(arguments, "--mm-processor-cache-gb", True)
         arguments.append("--language-model-only")
     elif headless and "--mm-processor-cache-gb" in arguments:
         drop(arguments, "--mm-processor-cache-gb", True)
