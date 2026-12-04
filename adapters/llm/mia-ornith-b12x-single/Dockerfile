@@ -1,19 +1,17 @@
-FROM docker.io/eugr/spark-vllm-b12x@sha256:25fe41c2e85993b4e0534b3c72f68bf327c5d2726fbe1640cf6b220715d3b0e3
+FROM docker.io/eugr/spark-vllm-b12x@sha256:19ab778dd57f019c44caf5df91a671cf688923d1ca9fa8ce92be0c9acb46d215
 
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/Ornith-1.5-35B-A3B-DGX-Spark" \
       org.opencontainers.image.revision="9fd7fe7896230550fad1c773e85ad765292cfde5" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
-# The base is eugr's nightly-20260815 (upstream names the mutable :latest tag).
-# Upstream start.sh bind-mounts two patched b12x files read-only over the
-# image's copies to make the b12x W4A16 MoE path CUDA-graph safe with MTP.
-# Bake the same exact files in instead; fail the build if the targets moved.
-ARG B12X_W4A16=/usr/local/lib/python3.12/dist-packages/b12x/moe/_shared/kernels/w4a16
-RUN test -f "$B12X_W4A16/kernel.py" && test -f "$B12X_W4A16/route_pack.py"
-COPY patches/kernel.py ${B12X_W4A16}/kernel.py
-COPY patches/route_pack.py ${B12X_W4A16}/route_pack.py
-
+# The base follows eugr's published :latest, as upstream start.sh names it.
+# Upstream start.sh also bind-mounts two patched files over the standalone
+# b12x package (patches/, kept as vendored upstream). That package is gone:
+# b12x now ships inside FlashInfer (flashinfer/experimental/b12x), which no
+# longer has the metadata_row bug and runs W4A16 route packing on a
+# caller-owned, prewarmed workspace. The overlays would land on a path
+# nothing imports, so the image carries none.
 RUN install --directory --mode=0755 /opt/vonk/bin \
     && ln -s "$(command -v vllm)" /opt/vonk/bin/vllm \
     && test -x /opt/vonk/bin/vllm \
