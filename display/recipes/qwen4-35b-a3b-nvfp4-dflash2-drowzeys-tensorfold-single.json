@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark: RadixArk's NVFP4 checkpoint (experts-only NVFP4, FP8 n-gram embedding, about 44 GiB) with RadixArk's DFlash2 drafter (0.75 GiB), served by TensorFold's native CUDA engine as drowzeys (keys) builds it in keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark (439809da, Apache-2.0): upstream TensorFold c05d9ff3 (tensorfold-native 1.3.8) plus the creator's four patches, which add the 35B shape as a build option (2048 wide, 40 layers, 256 experts) and wire the DFlash2 drafter into the Flash Next CUDA engine. The image installs the creator's prebuilt v1.0 server, checked against the SHA-256 the creator pins. Mirrors the creator's serve.sh: a 65,536-token window, prompt cache off, thinking on, DFlash2 by default (the option offers the checkpoint's MTP head or plain decoding, as serve.sh --mtp and --plain do), one request at a time (the engine's automatic stream count). The server reads the checkpoint's shards and configuration with its tokenizer-compat/ tokenizer and chat template, as the creator's oneshot.sh links them. Text only: the creator did not enable or check image input. The creator's build carries no grammar library, so response_format and forced tool calls (tool_choice required or a named function) are refused with HTTP 400; tool_choice auto and none work. Creator figures (one Spark, 600-token replies, drowzeys' measurements): DFlash2 decodes about 86-95 tokens/s on a greedy Rust prompt and 64-106 sampled, against 31-33 plain; cold prefill about 4,100-4,400 tokens/s; the model holds 24.5 GiB on the GPU and loads in about 30 s. The creator's serve.sh refuses to start with under 60 GB of memory available, the peak this recipe declares until a hardware run measures it. Not checked by the creator: more than one Spark, contexts above 65,536, the prompt cache with the drafter. TensorFold runs activations in BF16, so replies are not bit-comparable with SGLang's W4A4 path. Weights: Apache-2.0 (Qwen4-35B-A3B and RadixArk's quantization; the drafter's card states no licence). Thinking is chosen per request (chat template kwargs or reasoning_effort), not as a recipe option; server default: thinking on at the template's high effort.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-dflash2-drowzeys-tensorfold-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "moe",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "speculative-decoding",
+    "tensorfold",
+    "text-only"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 DFlash2 TensorFold single Spark (keys)"
+}

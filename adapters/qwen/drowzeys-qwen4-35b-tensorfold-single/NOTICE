@@ -1,0 +1,10 @@
+keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark
+A recipe, patch set and prebuilt binary for serving Qwen4-35B-A3B (NVFP4) with a DFlash2 drafter on a DGX Spark.
+
+The patches in patches/ modify TensorFold (https://github.com/ashhart/TensorFold, Apache-2.0,
+Copyright 2026 TensorFold contributors) at commit c05d9ff3. The release binary is built from that source with the
+patches applied. TensorFold's own NOTICE is reproduced in NOTICE-TensorFold and its third-party notices in
+THIRD_PARTY_NOTICES.md; the release bundle also carries TensorFold's LICENSES/ directory.
+
+This repository is an independent recipe and is not affiliated with or endorsed by the TensorFold project,
+the Qwen team, RadixArk or NVIDIA. No model weights are distributed here.

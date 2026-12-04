@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-nvfp4-dflash2-drowzeys-tensorfold-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Long-context canary at the 65,536-token window with the DFlash2 drafter, and drafted against plain greedy output"
+      ],
+      "recovery": [
+        "Controller stop/start with warm restart"
+      ]
+    }
+  }
+}
