@@ -436,6 +436,11 @@ def test_image_workflow_checks_imports_before_push() -> None:
     workflow = (ROOT / ".github/workflows/recipe-images.yml").read_text()
     assert "python tools/prepare-remote-code-smoke" in workflow
     assert "if [ -f remote-code-smoke.py ]; then" in workflow
+    # An image without python3 (a native engine) skips the smoke by behaviour.
+    assert '[ "$probe" -eq 127 ]' in workflow
+    assert workflow.index(
+        "--entrypoint python3 localhost/vonk/recipe-build --version"
+    ) < workflow.index("localhost/vonk/recipe-build /tmp/remote-code-smoke.py")
     assert workflow.index("python tools/prepare-remote-code-smoke") < workflow.index(
         "name: Upload the image plan"
     )
@@ -794,3 +799,21 @@ def test_a_tensorfold_recipe_adds_nothing_to_the_smoke(tmp_path: Path) -> None:
 def test_a_list_valued_quantization_does_not_crash_the_plan() -> None:
     changed = with_argument(SGLANG_OPTIONS, "quantization", ["a", "b"], False)
     assert TOOL["imports_remote_model"](changed) is False
+
+
+def test_the_smoke_skips_when_transformers_is_not_importable(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    script = tmp_path / "remote-code-smoke.py"
+    script.write_text(
+        TOOL["CHECK"].format(
+            files=[], model_code=[], vllm_configs=[], engine_pythons=[], image=KEY
+        )
+    )
+    with (
+        patch.dict(sys.modules, {"transformers": None}),
+        pytest.raises(SystemExit) as raised,
+    ):
+        runpy.run_path(str(script))
+    assert raised.value.code == 0
+    assert "remote-code smoke skipped" in capsys.readouterr().out
