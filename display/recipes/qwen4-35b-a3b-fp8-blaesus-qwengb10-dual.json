@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4 35B-A3B in Qwen's official block-wise FP8 checkpoint split over two DGX Sparks (TP=2 over ConnectX-7 RDMA), on blaesus's qwengb10 (c36763a0, MIT): a from-scratch C++/CUDA engine with sm_121a kernels for this one model and a Rust OpenAI front end (qwenfront), built from the pinned source because the creator publishes no image. On first start each rank converts the read-only checkpoint into the engine's tiled weights and n-gram (PLE) table (q4w_convert, 19.76 + 9.54 GiB per rank) under the cache, renames it into place when complete and reuses it afterwards. The platform starts rank 1 (the creator's serve_tp2.sh starts it over SSH); the wrapper maps the placement onto the engine's --tp-* flags, takes the RDMA devices from the platform and looks the GID index up from the rank's fabric address instead of the creator's fixed 3. The n-gram table is held in RAM on both ranks (--ple-ram), as the creator runs it, with MTP k=2, a 65,536-token context and a 512 MiB PLE cache. Chat completions (streaming), tool calls (tool_choice is not enforced by the engine, so auto only), thinking on by default and switchable per request (enable_thinking; reasoning_effort low, high or xhigh) and image input as data: URLs only; no /v1/completions, no structured output, one request at a time (the engine runs one serial stream). Memory per Spark: about 29.3 GiB of weights and table, the KV shard, an 8-entry prefix-snapshot store that copies the KV of cached prompts (up to about 6 GiB at the full context) and runtime overhead. The creator reports 79.5-85.5 tok/s decode with MTP k=2 (53.9 tok/s without) on two GB10s. Weights Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-blaesus-qwengb10-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual",
+    "engine",
+    "fp8",
+    "image-input",
+    "mtp",
+    "multimodal",
+    "qwen4",
+    "rdma",
+    "reasoning",
+    "spark",
+    "tensor-parallel",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B FP8 qwengb10 tensor-parallel dual Spark (blaesus)"
+}

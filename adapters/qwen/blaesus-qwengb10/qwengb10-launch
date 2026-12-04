@@ -1,0 +1,133 @@
+#!/bin/bash
+# The Vonk Forge placement wrapper for blaesus/qwengb10 (serve.sh and serve_tp2.sh, without the SSH launch of rank 1).
+#
+#   arguments  --host H --port P (the front end's --listen H:P), --model-name ALIAS (also --served-model-name; the name
+#              /v1/models reports), --max-seq N, --mtp K, --ple-cache-mb M, --ple-ram, --no-crc. Anything else refuses.
+#   PLE        --ple-ram (the creator's mode for FP8 and for two Sparks) holds the n-gram table in RAM; without it (the
+#              creator's BF16 single-Spark mode) the engine reads ple.bin from the cache on NVMe with O_DIRECT and
+#              io_uring (engine/ple/uring.h). Either way the flag is passed as the recipe gives it. --no-crc is always
+#              passed: the platform verifies model digests once, at ingress.
+#   prepare    q4w_convert turns the read-only checkpoint (/models/target) into the engine's model.q4w and ple.bin, once
+#              per TP rank, under $XDG_CACHE_HOME/qwengb10/tp<N>-r<rank> (the cache belongs to this installation, whose
+#              engine and checkpoint never change). It writes a staging directory beside the final one and renames it
+#              into place only when complete, so a run killed mid-way converts again; a complete pack is reused. A stop
+#              (TERM) during the conversion ends it at once.
+#   placement  one Spark: rank 0 alone. Two Sparks: the rank comes from VONK_RANK (each rank converts its own shard);
+#              rank 0 runs `qwengb10 serve` plus the front end, rank 1 `qwengb10 worker`. --tp-port is VONK_MASTER_PORT,
+#              --tp-local-ip0 VONK_LOCAL_ADDR, --tp-peer-ip0 the other VONK_PEER_ADDRS entry. The RDMA devices and GID
+#              index are what the platform resolved (read, never set): its NCCL_IB_HCA lists first the device that holds
+#              the fabric address (--tp-dev0), then any second rail (--tp-dev1, no second address, so the engine skips
+#              its check), each without the "=" prefix and ":port" suffix; NCCL_IB_GID_INDEX, shared by the rails, is
+#              --tp-gid-index (the engine checks GID[index] == --tp-local-ip0).
+#   failure    rank 0: when the engine or the front end exits, the other is ended and this exits 1 (serve.sh's wait -n).
+set -euo pipefail
+
+CKPT=/models/target
+
+fail() {
+  echo "qwengb10-launch: $*" >&2
+  exit 2
+}
+
+host=0.0.0.0 port=8000 name= max_seq= mtp= ple_cache= ple_ram=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host=$2; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --model-name | --served-model-name) name=$2; shift 2 ;;
+    --max-seq) max_seq=$2; shift 2 ;;
+    --mtp) mtp=$2; shift 2 ;;
+    --ple-cache-mb) ple_cache=$2; shift 2 ;;
+    --ple-ram) ple_ram=1; shift ;;
+    --no-crc) shift ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+
+world=${VONK_WORLD_SIZE:-1}
+rank=0
+case "$world" in
+  1) ;;
+  2) rank=${VONK_RANK:?qwengb10-launch: VONK_RANK is not set} ;;
+  *) fail "qwengb10 runs on one or two Sparks, not VONK_WORLD_SIZE=$world" ;;
+esac
+case "$rank" in 0 | 1) ;; *) fail "VONK_RANK must be 0 or 1" ;; esac
+
+# --- placement (two Sparks) ---------------------------------------------------------------------------------------
+tp=()
+if [ "$world" = 2 ]; then
+  local_addr=${VONK_LOCAL_ADDR:?qwengb10-launch: VONK_LOCAL_ADDR is not set}
+  master_port=${VONK_MASTER_PORT:?qwengb10-launch: VONK_MASTER_PORT is not set}
+  IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?qwengb10-launch: VONK_PEER_ADDRS is not set}"
+  [ "${#addrs[@]}" = 2 ] || fail "VONK_PEER_ADDRS must name two ranks ('$VONK_PEER_ADDRS')"
+  peer_addr=${addrs[$((1 - rank))]}
+  hca=${NCCL_IB_HCA:?qwengb10-launch: NCCL_IB_HCA is not set; the TP link needs its RDMA devices}
+  hca=${hca#=}
+  devices=()
+  IFS=, read -r -a entries <<< "$hca"
+  for entry in "${entries[@]}"; do
+    [ -n "$entry" ] && devices+=("${entry%%:*}")
+  done
+  [ "${#devices[@]}" -ge 1 ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+  gid=${NCCL_IB_GID_INDEX:?qwengb10-launch: NCCL_IB_GID_INDEX is not set}
+  tp=(--tp-dev0 "${devices[0]}" --tp-local-ip0 "$local_addr" --tp-peer-ip0 "$peer_addr" --tp-gid-index "$gid" --tp-port "$master_port")
+  [ "${#devices[@]}" -lt 2 ] || tp+=(--tp-dev1 "${devices[1]}")
+fi
+
+# --- prepare: this rank's converted pack ----------------------------------------------------------------------------
+[ -f "$CKPT/config.json" ] || fail "no checkpoint at $CKPT"
+root=${XDG_CACHE_HOME:-/outputs/cache}/qwengb10
+pack=$root/tp$world-r$rank
+mkdir -p "$root"
+if [ ! -s "$pack/model.q4w" ] || [ ! -s "$pack/ple.bin" ]; then
+  staging=$pack.partial
+  rm -rf "$staging" "$pack"
+  mkdir -p "$staging"
+  convert=(q4w_convert --ckpt "$CKPT" --out "$staging/model.q4w" --ple "$staging/ple.bin")
+  [ "$world" = 1 ] || convert+=(--tp-size "$world" --tp-rank "$rank")
+  echo "qwengb10-launch: converting $CKPT into $pack (first start of this checkpoint and rank)" >&2
+  conv=
+  trap 'kill "$conv" 2>/dev/null; exit 143' TERM
+  trap 'kill "$conv" 2>/dev/null; exit 130' INT
+  "${convert[@]}" &
+  conv=$!
+  wait "$conv"
+  trap - TERM INT
+  [ -s "$staging/model.q4w" ] && [ -s "$staging/ple.bin" ] || fail "q4w_convert wrote no model.q4w/ple.bin"
+  sync "$staging/model.q4w" "$staging/ple.bin"
+  mv "$staging" "$pack"
+fi
+
+common=(--weights "$pack/model.q4w" --ple "$pack/ple.bin" --no-crc)
+[ "$ple_ram" = 0 ] || common+=(--ple-ram)
+[ -z "$max_seq" ] || common+=(--max-seq "$max_seq")
+[ -z "$ple_cache" ] || common+=(--ple-cache-mb "$ple_cache")
+
+if [ "$rank" = 1 ]; then
+  exec qwengb10 worker "${common[@]}" "${tp[@]}"
+fi
+
+# --- rank 0: the engine daemon and the OpenAI front end on its socket -----------------------------------------------
+socket=${TMPDIR:-/tmp}/qwengb10.sock
+serve=(qwengb10 serve "${common[@]}" --socket "$socket")
+[ -z "$mtp" ] || serve+=(--mtp "$mtp")
+[ -z "$name" ] || serve+=(--model-name "$name")
+serve+=("${tp[@]}")
+
+pids=()
+stop() {
+  trap - TERM INT
+  kill "${pids[@]}" 2>/dev/null || true
+  wait 2>/dev/null || true
+}
+trap 'stop; exit 143' TERM
+trap 'stop; exit 130' INT
+"${serve[@]}" &
+pids+=($!)
+qwenfront serve --ckpt "$CKPT" --socket "$socket" --listen "$host:$port" &
+pids+=($!)
+code=0
+wait -n "${pids[@]}" || code=$?
+echo "qwengb10-launch: a process exited (code $code); ending the other" >&2
+stop
+exit 1

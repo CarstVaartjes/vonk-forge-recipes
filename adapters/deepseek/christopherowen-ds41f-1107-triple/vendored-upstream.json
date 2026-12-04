@@ -20,7 +20,6 @@
   "ours": [
     "build/",
     "peer_watch.py",
-    "posix-uring/",
     "scan-sm121.py",
     "vllm-wrapper.py"
   ],

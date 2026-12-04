@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-blaesus-qwengb10-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "A 65,536-token prompt with the prefix-snapshot store filled, with the first-start checkpoint conversion recorded separately"
+      ],
+      "recovery": [
+        "Controller stop/start reusing the converted pack in the cache"
+      ]
+    }
+  }
+}
