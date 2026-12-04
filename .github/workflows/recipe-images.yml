@@ -313,7 +313,23 @@ jobs:
             --tag localhost/vonk/recipe-build context
           # Deterministic dependency errors fail here, outside the build retry.
           # Use the recipe interpreter/venv and no GPU or model weights.
+          # Remote model code is Python: an image without python3 (a native
+          # engine such as tessera) cannot run it, so the smoke does not apply.
+          # The runtime reports a missing entrypoint as exit 127; any other
+          # failure of the probe still fails the build.
+          smoke=false
           if [ -f remote-code-smoke.py ]; then
+            probe=0
+            sudo podman run --rm --entrypoint python3 localhost/vonk/recipe-build --version || probe=$?
+            if [ "$probe" -eq 0 ]; then
+              smoke=true
+            elif [ "$probe" -eq 127 ]; then
+              echo "::notice::image $KEY has no python3: remote-code smoke skipped"
+            else
+              exit "$probe"
+            fi
+          fi
+          if [ "$smoke" = true ]; then
             sudo podman run --rm --read-only --tmpfs /tmp \
               --env HOME=/tmp --env HF_HOME=/tmp/huggingface --env XDG_CACHE_HOME=/tmp/cache \
               --env SSL_CERT_FILE=/tmp/ca-bundle.crt --env REQUESTS_CA_BUNDLE=/tmp/ca-bundle.crt \
