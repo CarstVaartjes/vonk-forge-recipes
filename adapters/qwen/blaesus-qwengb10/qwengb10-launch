@@ -8,22 +8,21 @@
 #              io_uring (engine/ple/uring.h). Either way the flag is passed as the recipe gives it. --no-crc is always
 #              passed: the platform verifies model digests once, at ingress.
 #   prepare    q4w_convert turns the read-only checkpoint (/models/target) into the engine's model.q4w and ple.bin, once
-#              per engine commit, checkpoint and TP rank, under $XDG_CACHE_HOME/qwengb10/<key>. It writes a staging
-#              directory beside the final one and renames it into place only when complete, so a run killed mid-way
-#              converts again; a complete pack is reused.
+#              per TP rank, under $XDG_CACHE_HOME/qwengb10/tp<N>-r<rank> (the cache belongs to this installation, whose
+#              engine and checkpoint never change). It writes a staging directory beside the final one and renames it
+#              into place only when complete, so a run killed mid-way converts again; a complete pack is reused. A stop
+#              (TERM) during the conversion ends it at once.
 #   placement  one Spark: rank 0 alone. Two Sparks: the rank comes from VONK_RANK (each rank converts its own shard);
 #              rank 0 runs `qwengb10 serve` plus the front end, rank 1 `qwengb10 worker`. --tp-port is VONK_MASTER_PORT,
-#              --tp-local-ip0 VONK_LOCAL_ADDR, --tp-peer-ip0 the other VONK_PEER_ADDRS entry. The RDMA devices are the
-#              platform's NCCL_IB_HCA (read, never set) without its "=" prefix and ":port" suffixes: --tp-dev0 is the
-#              device whose RoCE v2 GID table holds VONK_LOCAL_ADDR, at that GID index (--tp-gid-index; the engine
-#              checks GID[index] == --tp-local-ip0), and --tp-dev1 the other device, with no second address (the engine
-#              then skips its check). The engine uses the same GID index on both devices.
+#              --tp-local-ip0 VONK_LOCAL_ADDR, --tp-peer-ip0 the other VONK_PEER_ADDRS entry. The RDMA devices and GID
+#              index are what the platform resolved (read, never set): its NCCL_IB_HCA lists first the device that holds
+#              the fabric address (--tp-dev0), then any second rail (--tp-dev1, no second address, so the engine skips
+#              its check), each without the "=" prefix and ":port" suffix; NCCL_IB_GID_INDEX, shared by the rails, is
+#              --tp-gid-index (the engine checks GID[index] == --tp-local-ip0).
 #   failure    rank 0: when the engine or the front end exits, the other is ended and this exits 1 (serve.sh's wait -n).
 set -euo pipefail
 
 CKPT=/models/target
-SYSFS=/sys/class/infiniband
-COMMIT_FILE=/opt/qwengb10/COMMIT
 
 fail() {
   echo "qwengb10-launch: $*" >&2
@@ -70,36 +69,15 @@ if [ "$world" = 2 ]; then
     [ -n "$entry" ] && devices+=("${entry%%:*}")
   done
   [ "${#devices[@]}" -ge 1 ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
-  IFS=. read -r a b c d <<< "$local_addr"
-  want=$(printf '0000:0000:0000:0000:0000:ffff:%02x%02x:%02x%02x' "$a" "$b" "$c" "$d") \
-    || fail "VONK_LOCAL_ADDR is not an IPv4 address ('$local_addr')"
-  dev0= gid=
-  for device in "${devices[@]}"; do
-    for entry in "$SYSFS/$device"/ports/1/gids/*; do
-      [ -r "$entry" ] || continue
-      index=${entry##*/}
-      [ "$(cat "$entry" 2>/dev/null)" = "$want" ] || continue
-      [ "$(cat "$SYSFS/$device/ports/1/gid_attrs/types/$index" 2>/dev/null)" = "RoCE v2" ] || continue
-      dev0=$device gid=$index
-      break 2
-    done
-  done
-  [ -n "$dev0" ] || fail "no device of NCCL_IB_HCA ($hca) has a RoCE v2 GID for $local_addr"
-  tp=(--tp-dev0 "$dev0" --tp-local-ip0 "$local_addr" --tp-peer-ip0 "$peer_addr" --tp-gid-index "$gid" --tp-port "$master_port")
-  for device in "${devices[@]}"; do
-    if [ "$device" != "$dev0" ]; then
-      tp+=(--tp-dev1 "$device")
-      break
-    fi
-  done
+  gid=${NCCL_IB_GID_INDEX:?qwengb10-launch: NCCL_IB_GID_INDEX is not set}
+  tp=(--tp-dev0 "${devices[0]}" --tp-local-ip0 "$local_addr" --tp-peer-ip0 "$peer_addr" --tp-gid-index "$gid" --tp-port "$master_port")
+  [ "${#devices[@]}" -lt 2 ] || tp+=(--tp-dev1 "${devices[1]}")
 fi
 
-# --- prepare: the converted pack of this checkpoint, engine commit and rank --------------------------------------
+# --- prepare: this rank's converted pack ----------------------------------------------------------------------------
 [ -f "$CKPT/config.json" ] || fail "no checkpoint at $CKPT"
-commit=$(cat "$COMMIT_FILE")
-checkpoint=$(cat "$CKPT/config.json" "$CKPT/model.safetensors.index.json" | sha256sum | cut -c1-16)
 root=${XDG_CACHE_HOME:-/outputs/cache}/qwengb10
-pack=$root/${commit:0:12}-$checkpoint-tp$world-r$rank
+pack=$root/tp$world-r$rank
 mkdir -p "$root"
 if [ ! -s "$pack/model.q4w" ] || [ ! -s "$pack/ple.bin" ]; then
   staging=$pack.partial
@@ -108,7 +86,13 @@ if [ ! -s "$pack/model.q4w" ] || [ ! -s "$pack/ple.bin" ]; then
   convert=(q4w_convert --ckpt "$CKPT" --out "$staging/model.q4w" --ple "$staging/ple.bin")
   [ "$world" = 1 ] || convert+=(--tp-size "$world" --tp-rank "$rank")
   echo "qwengb10-launch: converting $CKPT into $pack (first start of this checkpoint and rank)" >&2
-  "${convert[@]}"
+  conv=
+  trap 'kill "$conv" 2>/dev/null; exit 143' TERM
+  trap 'kill "$conv" 2>/dev/null; exit 130' INT
+  "${convert[@]}" &
+  conv=$!
+  wait "$conv"
+  trap - TERM INT
   [ -s "$staging/model.q4w" ] && [ -s "$staging/ple.bin" ] || fail "q4w_convert wrote no model.q4w/ple.bin"
   sync "$staging/model.q4w" "$staging/ple.bin"
   mv "$staging" "$pack"

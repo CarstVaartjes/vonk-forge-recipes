@@ -1071,9 +1071,11 @@ not a kit lock (a kit `hf-revision` binds one Model per adapter). Each recipe pa
 (table in RAM) for FP8 and for two Sparks, and none for BF16 on one Spark, whose engine reads `ple.bin` from the cache
 with O_DIRECT through io_uring (no pread fallback, so it needs a platform that admits io_uring). `qwengb10-launch` always
 passes `--no-crc`. On first start it converts `/models/target` into `model.q4w` and `ple.bin` under
-`$XDG_CACHE_HOME/qwengb10/<commit>-<checkpoint>-tp<N>-r<rank>` (a staging directory renamed into place). On two Sparks the
-rank converts its own shard; rank 0 runs `qwengb10 serve` and `qwenfront`, rank 1 `qwengb10 worker`, under the adapter's
-`peer_watch.py`. `--tp-dev0` is the `NCCL_IB_HCA` device whose RoCE v2 GID table holds `VONK_LOCAL_ADDR`, at that GID index.
+`$XDG_CACHE_HOME/qwengb10/tp<N>-r<rank>` (a staging directory renamed into place; the cache belongs to the installation,
+so engine and checkpoint never change under it). On two Sparks the rank converts its own shard; rank 0 runs
+`qwengb10 serve` and `qwenfront`, rank 1 `qwengb10 worker`, under the adapter's `peer_watch.py`. The devices and GID index
+are the platform's: the first `NCCL_IB_HCA` entry (the device holding the fabric address) is `--tp-dev0`, a second one
+`--tp-dev1`, and `NCCL_IB_GID_INDEX` is `--tp-gid-index`.
 The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
 
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key

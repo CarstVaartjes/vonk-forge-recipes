@@ -79,8 +79,7 @@ COPY --from=frontend --chmod=0755 /opt/src/qwengb10/frontend/target/release/qwen
 COPY --from=sources /opt/src/qwengb10/LICENSE /opt/qwengb10/LICENSE
 COPY --from=frontend /opt/crate-licenses /opt/qwengb10/licenses/crates
 # libcuda (CUDA::cuda_driver) comes from the host driver at run time.
-RUN ! ldd /opt/qwengb10/bin/qwengb10 /opt/qwengb10/bin/q4w_convert /opt/qwengb10/bin/qwenfront | grep "not found" | grep -v -e libcuda.so -e libnvidia \
-    && printf '%s\n' "${QWENGB10_COMMIT}" > /opt/qwengb10/COMMIT
+RUN ! ldd /opt/qwengb10/bin/qwengb10 /opt/qwengb10/bin/q4w_convert /opt/qwengb10/bin/qwenfront | grep "not found" | grep -v -e libcuda.so -e libnvidia
 COPY --chmod=0755 qwengb10-serve /opt/vonk/bin/qwengb10-serve
 COPY --chmod=0755 qwengb10-launch /opt/vonk/bin/qwengb10-launch
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
