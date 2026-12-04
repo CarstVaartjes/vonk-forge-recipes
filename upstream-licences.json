@@ -117,6 +117,13 @@
         "adapters/qwen/drowzeys-aeon-dflash2-single/LICENSE"
       ]
     },
+    "drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/drowzeys-qwen4-35b-tensorfold-single/LICENSE",
+        "adapters/qwen/drowzeys-qwen4-35b-tensorfold-single/NOTICE"
+      ]
+    },
     "drowzeys/keys-vLLm-0.24.0-Optimized-DeepSeekV4-Flash-DSpark-NVFP4-KV-1.5M-CTX-3M-Pool-C-12-on-2-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [
