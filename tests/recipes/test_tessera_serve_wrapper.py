@@ -164,7 +164,9 @@ def tessera_adapters() -> list[Path]:
 
 @pytest.mark.parametrize("context", tessera_adapters(), ids=lambda p: p.name)
 def test_every_tessera_adapter_ships_the_same_wrapper(context):
-    assert (context / "tessera-serve").read_bytes() == (ADAPTER / "tessera-serve").read_bytes()
+    assert (context / "tessera-serve").read_bytes() == (
+        ADAPTER / "tessera-serve"
+    ).read_bytes()
 
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
