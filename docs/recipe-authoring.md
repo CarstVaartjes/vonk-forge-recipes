@@ -1062,6 +1062,19 @@ recipe's Model to its `recipe.toml`'s `[weights] hf` pin. What the API claims fo
 decoding (`mtp`) and a launch without `--guided` refuse `response_format`, so `structured_output` is false; a forced
 `tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
 
+blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,
+`tests/recipes/test_qwengb10_launcher.py`) build the creator's commit from source (no image exists): the engine and its
+`q4w_convert` with CMake and CUDA 13.0, the `qwenfront` front end with cargo from its lock. One adapter serves the FP8
+and BF16 checkpoints on one and two Sparks, so its pins are the Dockerfile's commit and archive digest and the Models,
+not a kit lock (a kit `hf-revision` binds one Model per adapter). Each recipe passes the creator's PLE mode: `--ple-ram`
+(table in RAM) for FP8 and for two Sparks, and none for BF16 on one Spark, whose engine reads `ple.bin` from the cache
+with O_DIRECT through io_uring (no pread fallback, so it needs a platform that admits io_uring). `qwengb10-launch` always
+passes `--no-crc`. On first start it converts `/models/target` into `model.q4w` and `ple.bin` under
+`$XDG_CACHE_HOME/qwengb10/<commit>-<checkpoint>-tp<N>-r<rank>` (a staging directory renamed into place). On two Sparks the
+rank converts its own shard; rank 0 runs `qwengb10 serve` and `qwenfront`, rank 1 `qwengb10 worker`, under the adapter's
+`peer_watch.py`. `--tp-dev0` is the `NCCL_IB_HCA` device whose RoCE v2 GID table holds `VONK_LOCAL_ADDR`, at that GID index.
+The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
+
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.
 A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port
