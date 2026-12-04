@@ -3,7 +3,7 @@
     "build": {
       "base_image": {
         "digest": "d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
-        "repository": "docker.io/vllm/vllm-openai"
+        "repository": "vllm/vllm-openai"
       },
       "context": {
         "path": "adapters/qwen/tonyd2wild-qwen4-vllm-single"

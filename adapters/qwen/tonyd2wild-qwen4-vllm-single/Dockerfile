@@ -1,4 +1,4 @@
-FROM docker.io/vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67
+FROM vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67
 
 # tonyd2wild's Qwen 4 35B-A3B DGX Spark kit runs the day-0 vLLM image vllm/vllm-openai:qwen4 as it is (IMAGE= in
 # launch/context.sh; the FP8 SPEED/CONTEXT and the NVFP4 tiers all use it). We pin that image's linux/arm64 manifest by
