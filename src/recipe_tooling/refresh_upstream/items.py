@@ -277,8 +277,9 @@ def follow_image(
     image: tuple[str, str, str],
     source: Any,
     marked: str | None = None,
+    kind: str = "source",
 ) -> None:
-    """The source pin of a recipe that runs its source's published image.
+    """The pin of a recipe that runs a published image.
 
     What runs is the image, so the pin moves only when the tag upstream publishes as
     current names another digest, and then to the commit that image records (never the
@@ -292,6 +293,10 @@ def follow_image(
     commit marked unverified (``marked``, the adapter's ``source.unverified``) and goes to
     review, since what changed in the files the recipe uses cannot be judged. Once GitHub
     serves the commit the mark goes, and a later move is judged as any other.
+
+    ``kind`` is ``source`` when ``repo`` is the recipe's own source, else ``adapter``: the
+    image's repository is then not the kit the recipe pins, so nothing kit-wide (the kit
+    lock's commit, the kit head the declarations are read at) follows the move.
 
     ``current`` is the pinned commit of ``repo``; ``None`` when nothing but the image states
     it (a recipe whose source is another repository), then the pinned image's own record is
@@ -323,7 +328,7 @@ def follow_image(
         ):
             result.items.append(
                 refresh_model.Item(
-                    "source",
+                    kind,
                     "github",
                     repo,
                     current,
@@ -364,6 +369,7 @@ def follow_image(
                 digest,
                 source,
                 published=served is True,
+                kind=kind,
             )
             return
         # GitHub could not be asked (rate limit, outage): retried on the next run.
@@ -385,7 +391,7 @@ def follow_image(
         return
     result.items.append(
         refresh_model.Item(
-            "source",
+            kind,
             "github",
             repo,
             current,
@@ -436,6 +442,7 @@ def unverified_image(
     source: Any,
     *,
     published: bool = False,
+    kind: str = "source",
 ) -> None:
     """Follow an image for review when its commit cannot be compared with the pin.
 
@@ -446,7 +453,7 @@ def unverified_image(
     mark = None if published else vendored.unverified_mark(repo, commit)
     result.items.append(
         refresh_model.Item(
-            "source",
+            kind,
             "github",
             repo,
             current,
@@ -637,11 +644,12 @@ def collect_items(
         # image itself records. A kit or creator repository the recipe cites moves on its own.
         seen.add(("github", image_repo))
         current: str | None
-        if (
+        is_source = (
             source is not None
             and source[0] == "github"
             and source[1].lower() == image_repo
-        ):
+        )
+        if source is not None and is_source:
             current = source[2]
         elif pin is not None and pin.repo.lower() == image_repo:
             current = pin.commit
@@ -663,6 +671,7 @@ def collect_items(
                         or {}
                     ).get("unverified")
                 ),
+                "source" if is_source else "adapter",
             )
         except UpstreamBusy as error:
             result.unreachable.append(f"github:{followed.source}: {str(error)[:200]}")

@@ -1383,7 +1383,9 @@ image repository by digest, not the recipe's own source: a recipe whose source i
 or kit repository follows the image just the same, and the commit it follows is the one
 the image records about the repository that publishes it (a source or adapter pin of that repository,
 else the pinned image's own record, is what the tag is compared with); the kit or creator
-repository moves on its own. `tools/check-image-provenance` holds only the claims about the
+repository moves on its own. An image the adapter's kit declares (`kit.dependencies`) stays
+with the kit lock, and `policy/base-image-holds.json` keeps a creator's deliberate pin (tonyd2wild's
+eugr digest). `tools/check-image-provenance` holds only the claims about the
 image's repository (`provenance.source_reference`, the `org.opencontainers.image.revision`
 label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer

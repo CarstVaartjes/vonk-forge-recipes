@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Require a recipe that runs its source's published image to claim the commit it runs.
+"""Require a recipe that runs a published image to claim the commit the image records.
 
 A recipe whose adapter builds ``FROM`` an image a repository publishes
 (``policy/published-images.json``; ``kit_pins.consumers.followed_image``; the recipe's own
@@ -10,7 +10,8 @@ that repository (``provenance.source_reference``, the Dockerfile's
 (``Registry.provenance``: its OCI revision label or its ``build-metadata.yaml``). An
 image that records none, or whose registry cannot be read this run, is noted, not failed
 (the digest pin is the security edge; provenance is skipped this run and re-checked when
-the recipe next changes).
+the recipe next changes). A recipe that states no revision of the image's repository makes no
+claim, and its registry is not read.
 
 An image built from a commit GitHub does not serve is still followed by its digest (the
 digest is the identity; the commit is provenance), but never silently: the recipe's
@@ -90,7 +91,7 @@ def check(
     registry: Any,
     on_github: Callable[[str, str], bool | None] = vendored.commit_on_github,
 ) -> tuple[list[str], list[str]]:
-    """``(problems, notes)`` for the changed recipes that run their source's image."""
+    """``(problems, notes)`` for the changed recipes that run a published image."""
     problems: list[str] = []
     notes: list[str] = []
     for path in sorted((root / "recipes").glob("*.json")):
@@ -106,6 +107,11 @@ def check(
         if followed is None:
             continue
         repository, _, digest, source = followed
+        stated = claims(root, recipe, adapter, source)
+        if (
+            not stated
+        ):  # nothing is claimed about the image's repository: nothing to pull
+            continue
         try:
             found = registry.provenance(repository, digest, source)
         except (RuntimeError, OSError) as error:  # KitError, UpstreamBusy, timeouts
@@ -119,7 +125,6 @@ def check(
                 f"{source}; its revision cannot be checked"
             )
             continue
-        stated = claims(root, recipe, adapter, source)
         wrong = [
             f"{place} `{revision[:12]}`"
             for place, revision in stated.items()
@@ -201,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     if problems:
         return 1
     print(
-        "Every changed recipe that runs its source's image claims the commit it runs."
+        "Every changed recipe that runs a published image claims the commit the image records."
     )
     return 0
 
