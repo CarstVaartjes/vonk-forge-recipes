@@ -29,6 +29,7 @@ from documents import json_document
 from repo_root import ROOT
 
 from recipe_tooling import vendored_upstream
+from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -394,11 +395,12 @@ class RefreshTests(unittest.TestCase):
         assert "records no build commit" in result.reasons[0]
 
     def test_a_commit_move_that_changes_no_used_file_is_not_a_refresh(self) -> None:
-        # Not a followed image (another source): the classic source pin, whose newest
-        # commit changes nothing the recipe uses.
+        # Not a followed image (its image is published by nobody): the classic source pin,
+        # whose newest commit changes nothing the recipe uses.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_recipe(root, "someone/recipe")
+            (root / "policy/published-images.json").write_text('{"images": {}}')
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
                 object(),  # pyright: ignore[reportArgumentType]
@@ -417,6 +419,172 @@ class RefreshTests(unittest.TestCase):
                 result = assessor.assess("recipe")
         assert not result.drifted
         assert result.edits == {}
+
+
+class KitSourceTests(unittest.TestCase):
+    """A recipe whose source is a kit repository still follows the image its adapter runs."""
+
+    KIT = "kit/recipes"
+    KIT_COMMIT = "e" * 40  # the kit's commit is none of the image's recorded commits
+
+    def registries(self) -> tuple[FakeRegistry, FakeRegistry]:
+        pinned, tag = eugr_registry(OLD), eugr_registry(BUILT)
+        tag.objects.update({k: v for k, v in pinned.objects.items() if k != "latest"})
+        return pinned, tag
+
+    def prepare(self, root: Path, digest: str, kit_block: bool = False) -> None:
+        write_recipe(root, self.KIT, digest, pinned=self.KIT_COMMIT)
+        if kit_block:
+            manifest = root / "adapters/eugr/x/vendored-upstream.json"
+            document = json.loads(manifest.read_text())
+            document["kit"] = {"dependencies": {}}
+            manifest.write_text(json.dumps(document))
+            (root / "adapters/eugr/x/kit-lock.json").write_text(
+                json.dumps(
+                    {
+                        "dependencies": {},
+                        "kit": {"commit": self.KIT_COMMIT, "repo": self.KIT},
+                    }
+                )
+            )
+
+    def collect(self, compare: Any) -> tuple[Any, FakeRegistry]:
+        pinned, tag = self.registries()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.prepare(root, pinned.digest)
+            assert kit_consumers.followed_image(root, root / "adapters/eugr/x") == (
+                IMAGE,
+                "latest",
+                pinned.digest,
+                SOURCE,
+            )
+            same = refresh_model.Target(
+                "github", self.KIT, self.KIT_COMMIT, "d", None, None, "u"
+            )
+            with patch.object(refresh_items, "compare_commits", compare):
+                result = refresh_items.collect_items(
+                    refresh_catalog_view.Catalog.load(root),
+                    "recipe",
+                    object(),  # pyright: ignore[reportArgumentType]
+                    lambda *_: same,
+                    kit_upstream.Upstream(None, None, kit_upstream.Registry(tag)),  # pyright: ignore[reportArgumentType]
+                )
+        return result, tag
+
+    def test_a_newer_tag_moves_the_image_and_an_older_tag_keeps_the_pin(self) -> None:
+        result, tag = self.collect(RefreshTests.identical)
+        (item,) = result.items
+        # The image's own record is the pin; the kit commit plays no part in it.
+        assert (item.kind, item.repo, item.current, item.target.sha) == (
+            "adapter",
+            SOURCE,
+            OLD,
+            BUILT,
+        )
+        assert item.image == (IMAGE, tag.digest)
+
+        def behind(*_: Any) -> Any:
+            return refresh_model.Comparison("behind", [], [], False, "u")
+
+        result, _ = self.collect(behind)
+        assert result.items == []
+        assert "the pin stays" in result.evidence[0]
+
+    def test_an_image_move_never_moves_the_kit_lock_and_is_not_held(self) -> None:
+        pinned, tag = self.registries()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.prepare(root, pinned.digest, kit_block=True)
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog.load(root),
+                object(),  # pyright: ignore[reportArgumentType]
+                None,
+                {"recipes": []},
+            )
+            assessor.target = lambda *_: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
+                "github", self.KIT, self.KIT_COMMIT, "d", None, None, "u"
+            )
+            source = kit_upstream.Upstream(None, None, kit_upstream.Registry(tag))  # pyright: ignore[reportArgumentType]
+            with (
+                patch.object(refresh_http, "kit_upstream", lambda _http: source),
+                patch.object(refresh_items, "compare_commits", RefreshTests.identical),
+                patch.object(
+                    vendored_upstream,
+                    "fetch_tree",
+                    lambda *_: vendored_upstream.Tree({}, True),
+                ),
+            ):
+                result = assessor.assess("recipe")
+        assert not result.reasons, result.reasons
+        assert (
+            f"FROM {IMAGE}@{tag.digest}"
+            in (result.edits["adapters/eugr/x/Dockerfile"] or b"").decode()
+        )
+        lock = result.edits.get("adapters/eugr/x/kit-lock.json")
+        assert not lock or json.loads(lock)["kit"]["commit"] == self.KIT_COMMIT
+
+    def test_an_unpublished_image_commit_writes_no_mark_the_recipe_never_claimed(
+        self,
+    ) -> None:
+        pinned, tag = self.registries()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.prepare(root, pinned.digest)
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog.load(root),
+                object(),  # pyright: ignore[reportArgumentType]
+                None,
+                {"recipes": []},
+            )
+            assessor.target = lambda *_: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
+                "github", self.KIT, self.KIT_COMMIT, "d", None, None, "u"
+            )
+            source = kit_upstream.Upstream(None, None, kit_upstream.Registry(tag))  # pyright: ignore[reportArgumentType]
+            with (
+                patch.object(refresh_http, "kit_upstream", lambda _http: source),
+                patch.object(refresh_items, "compare_commits", RefreshTests.missing),
+                patch.object(refresh_items, "commit_on_github", lambda *_: False),
+                patch.object(
+                    vendored_upstream,
+                    "fetch_tree",
+                    lambda *_: vendored_upstream.Tree({}, True),
+                ),
+            ):
+                result = assessor.assess("recipe")
+        (item,) = result.items
+        assert item.unverified is None
+        assert (
+            f"FROM {IMAGE}@{tag.digest}"
+            in (result.edits["adapters/eugr/x/Dockerfile"] or b"").decode()
+        )
+        manifest = result.edits.get("adapters/eugr/x/vendored-upstream.json")
+        assert not manifest or "unverified" not in json.loads(manifest)["source"]
+
+    def test_an_image_the_kit_declares_is_left_to_the_kit(self) -> None:
+        manifest = {
+            "kit": {
+                "dependencies": {"image": {"datasource": "oci-image", "repo": IMAGE}}
+            }
+        }
+        assert kit_consumers.kit_declares_image(manifest, IMAGE.upper())
+        assert not kit_consumers.kit_declares_image(manifest, "docker.io/eugr/other")
+        assert not kit_consumers.kit_declares_image({}, IMAGE)
+
+    def test_the_guard_checks_only_claims_about_the_images_repository(self) -> None:
+        fake = eugr_registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.prepare(root, fake.digest)
+            changed = {"recipes/recipe.json"}
+            registry = kit_upstream.Registry(fake)
+            assert guard.check(root, changed, registry, lambda *_: True) == ([], [])
+            dockerfile = root / "adapters/eugr/x/Dockerfile"
+            dockerfile.write_text(dockerfile.read_text().replace(self.KIT, SOURCE))
+            problems, _ = guard.check(root, changed, registry, lambda *_: True)
+            assert len(problems) == 1
+            assert "revision label" in problems[0]
+            assert "source_reference" not in problems[0]
 
 
 class SharedContextTests(unittest.TestCase):

@@ -18,6 +18,24 @@
     "upstream": "https://github.com/vllm-project/vllm/pull/47953",
     "version": "v0.25.1"
   },
+  "inkling-small-nvfp4-dspark-tonyd2wild-vllm-dual": {
+    "base_image": {
+      "digest": "adc80460cea286f1f9bf96d399530096b491c27d8a153558f961a90fb7b655f0",
+      "repository": "docker.io/eugr/spark-vllm"
+    },
+    "reason": "tonyd2wild pins eugr/spark-vllm@sha256:adc80460cea2 on purpose (config.example.env IMAGE_SOURCE, scripts/pull-image.sh, launch-cluster-image-digest.patch, vLLM-internal mods written against it); the recipe is proven on it, so :latest is not followed.",
+    "source": "eugr/spark-vllm-docker",
+    "upstream": "https://github.com/tonyd2wild/Inkling-Small-NVFP4-DSpark-BF16-KV-262K-2x-DGX-Spark/blob/7795dd3a6a476a544f43e84ea1bad072ea86648b/config.example.env"
+  },
+  "inkling-small-nvfp4-mtp-tonyd2wild-vllm-dual": {
+    "base_image": {
+      "digest": "adc80460cea286f1f9bf96d399530096b491c27d8a153558f961a90fb7b655f0",
+      "repository": "docker.io/eugr/spark-vllm"
+    },
+    "reason": "tonyd2wild pins eugr/spark-vllm@sha256:adc80460cea2 on purpose (config.example.env IMAGE_SOURCE, scripts/pull-image.sh, launch-cluster-image-digest.patch, vLLM-internal mods written against it); the recipe is proven on it, so :latest is not followed.",
+    "source": "eugr/spark-vllm-docker",
+    "upstream": "https://github.com/tonyd2wild/Inkling-Small-NVFP4-MTP-262K-2x-DGX-Spark/blob/7913395c4f1bacfc8a97c90efe096a62f3010178/config.example.env"
+  },
   "nemotron-3-nano-30b-a3b-nvfp4-nvidia-trtllm-single": {
     "base_image": {
       "digest": "4f30c464ead64fb9727a24064b25057dacc07bef848022421108e544c91f0965",

@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Require a recipe that runs its source's published image to claim the commit it runs.
+"""Require a recipe that runs a published image to claim the commit the image records.
 
-A recipe whose adapter builds ``FROM`` an image its source repository publishes
-(``policy/published-images.json``; see ``tools/kit-pins followed_image``) runs that image, so
-the revision it states (``provenance.source_reference``, the Dockerfile's
+A recipe whose adapter builds ``FROM`` an image a repository publishes
+(``policy/published-images.json``; ``kit_pins.consumers.followed_image``; the recipe's own
+source may be another repository, a kit) runs that image, so the revision it states about
+that repository (``provenance.source_reference``, the Dockerfile's
 ``org.opencontainers.image.revision`` label, ``vendored-upstream.json``'s
 ``source.commit``) must be the build commit the image records about itself
 (``Registry.provenance``: its OCI revision label or its ``build-metadata.yaml``). An
 image that records none, or whose registry cannot be read this run, is noted, not failed
 (the digest pin is the security edge; provenance is skipped this run and re-checked when
-the recipe next changes).
+the recipe next changes). A recipe that states no revision of the image's repository makes no
+claim, and its registry is not read.
 
 An image built from a commit GitHub does not serve is still followed by its digest (the
 digest is the identity; the commit is provenance), but never silently: the recipe's
@@ -45,24 +47,41 @@ from recipe_tooling.kit_pins import upstream as kit_upstream
 ROOT = Path(__file__).resolve().parents[1]
 
 LABEL_REVISION = re.compile(r'org\.opencontainers\.image\.revision="([^"]+)"')
+LABEL_SOURCE = re.compile(
+    r'org\.opencontainers\.image\.source="https://github\.com/([^"/]+/[^"/]+?)(?:\.git)?/?"'
+)
 
 
-def claims(root: Path, recipe: dict[str, Any], adapter: Path) -> dict[str, str]:
-    """Where the recipe states its source revision -> the revision stated there."""
+def claims(
+    root: Path, recipe: dict[str, Any], adapter: Path, source: str
+) -> dict[str, str]:
+    """Where the recipe states a revision of ``source`` -> the revision stated there.
+
+    Only what is about ``source`` (the repository that publishes the image) is a claim
+    about the image: a revision of another repository (the creator's recipe repository, a
+    kit) is not what the image records.
+    """
     found: dict[str, str] = {}
     kit = kit_lock.kit_of(recipe)
-    if kit is not None:
+    if kit is not None and kit[0].lower() == source.lower():
         found["provenance.source_reference"] = kit[1]
-    label = LABEL_REVISION.search((adapter / "Dockerfile").read_text(encoding="utf-8"))
-    if label is not None:
+    text = (adapter / "Dockerfile").read_text(encoding="utf-8")
+    label = LABEL_REVISION.search(text)
+    labelled = LABEL_SOURCE.search(text)
+    if label is not None and (
+        labelled is None or labelled.group(1).lower() == source.lower()
+    ):
         found[f"{(adapter / 'Dockerfile').relative_to(root)} revision label"] = (
             label.group(1)
         )
     manifest = adapter / kit_model.MANIFEST
     if manifest.is_file():
-        source = json.loads(manifest.read_text(encoding="utf-8")).get("source") or {}
-        if "commit" in source:
-            found[f"{manifest.relative_to(root)} source.commit"] = source["commit"]
+        pinned = json.loads(manifest.read_text(encoding="utf-8")).get("source") or {}
+        if (
+            "commit" in pinned
+            and str(pinned.get("repo", source)).lower() == source.lower()
+        ):
+            found[f"{manifest.relative_to(root)} source.commit"] = pinned["commit"]
     return found
 
 
@@ -72,7 +91,7 @@ def check(
     registry: Any,
     on_github: Callable[[str, str], bool | None] = vendored.commit_on_github,
 ) -> tuple[list[str], list[str]]:
-    """``(problems, notes)`` for the changed recipes that run their source's image."""
+    """``(problems, notes)`` for the changed recipes that run a published image."""
     problems: list[str] = []
     notes: list[str] = []
     for path in sorted((root / "recipes").glob("*.json")):
@@ -81,14 +100,18 @@ def check(
         touched = path.relative_to(root).as_posix() in changed or any(
             name.startswith(context + "/") for name in changed
         )
-        kit = kit_lock.kit_of(recipe)
-        if not touched or kit is None:
+        if not touched:
             continue
-        source, adapter = kit[0], root / context
-        followed = kit_consumers.followed_image(root, adapter, source)
+        adapter = root / context
+        followed = kit_consumers.followed_image(root, adapter)
         if followed is None:
             continue
-        repository, _, digest = followed
+        repository, _, digest, source = followed
+        stated = claims(root, recipe, adapter, source)
+        if (
+            not stated
+        ):  # nothing is claimed about the image's repository: nothing to pull
+            continue
         try:
             found = registry.provenance(repository, digest, source)
         except (RuntimeError, OSError) as error:  # KitError, UpstreamBusy, timeouts
@@ -104,7 +127,7 @@ def check(
             continue
         wrong = [
             f"{place} `{revision[:12]}`"
-            for place, revision in claims(root, recipe, adapter).items()
+            for place, revision in stated.items()
             if revision != found[0]
         ]
         if wrong:
@@ -112,9 +135,12 @@ def check(
                 f"{path.name} runs {repository}@{digest}, built from {source} "
                 f"`{found[0]}`, but states another revision: {', '.join(wrong)}"
             )
-        problems += unverified_problems(
-            path.name, adapter, source, found[0], notes, on_github
-        )
+        if (
+            stated
+        ):  # the mark qualifies a claim; a recipe that makes none has nothing to mark
+            problems += unverified_problems(
+                path.name, adapter, source, found[0], notes, on_github
+            )
     return problems, notes
 
 
@@ -180,7 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     if problems:
         return 1
     print(
-        "Every changed recipe that runs its source's image claims the commit it runs."
+        "Every changed recipe that runs a published image claims the commit the image records."
     )
     return 0
 

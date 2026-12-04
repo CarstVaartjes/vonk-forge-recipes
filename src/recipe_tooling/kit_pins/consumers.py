@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from recipe_tooling.kit_pins.model import PUBLISHED_IMAGES, Declaration, Pin
 
@@ -144,15 +144,26 @@ def image_reference(pin: Pin, written: str) -> str:
     return f"{repo}@{pin.immutable}"
 
 
-def followed_image(
-    root: Path, adapter: Path, source: str
-) -> tuple[str, str, str] | None:
-    """``(image repository, tag, pinned digest)`` when the adapter runs ``source``'s image.
+class FollowedImage(NamedTuple):
+    """A published image an adapter runs, with the repository that publishes it."""
+
+    repository: str
+    tag: str
+    digest: str
+    source: str
+
+
+def followed_image(root: Path, adapter: Path) -> FollowedImage | None:
+    """The published image the adapter's Dockerfile builds ``FROM`` by digest, if any.
 
     ``policy/published-images.json`` names the images a GitHub repository publishes and the tag
-    it publishes as current. An adapter whose Dockerfile builds ``FROM`` such an image,
-    for a recipe whose source is that repository, runs what the image is: the image is
-    the pin, and the source commit is the one the image records (``Registry.provenance``).
+    it publishes as current. An adapter whose Dockerfile builds ``FROM`` such an image
+    runs what the image is, whatever the recipe's own source repository is (the creator's
+    recipe repository, a kit repository): the image is the pin, and the source commit is
+    the one the image records (``Registry.provenance``) about the repository that
+    publishes it (``FollowedImage.source``). An image the adapter's kit declares as a
+    dependency is the kit's to pin (``tools/kit-pins``), not followed by its tag
+    (``kit_declares_image``); callers leave those to the kit.
     """
     path = root / PUBLISHED_IMAGES
     dockerfile = adapter / "Dockerfile"
@@ -162,9 +173,19 @@ def followed_image(
     for match in FROM_LINE.finditer(dockerfile.read_text(encoding="utf-8")):
         repo, _, digest = split_image(match["image"])
         entry = images.get(repo.lower())
-        if digest and entry and entry["source"].lower() == source.lower():
-            return repo, entry["tag"], digest
+        if digest and entry:
+            return FollowedImage(repo, entry["tag"], digest, entry["source"])
     return None
+
+
+def kit_declares_image(manifest: dict[str, Any], repository: str) -> bool:
+    """Whether the adapter's kit declares ``repository`` as a dependency (the kit owns that pin)."""
+    dependencies = (manifest.get("kit") or {}).get("dependencies") or {}
+    return any(
+        entry.get("datasource") == "oci-image"
+        and str(entry.get("repo", "")).lower() == repository.lower()
+        for entry in dependencies.values()
+    )
 
 
 def image_consumers(adapter: Path, recipe: dict[str, Any], pin: Pin) -> list[str]:
