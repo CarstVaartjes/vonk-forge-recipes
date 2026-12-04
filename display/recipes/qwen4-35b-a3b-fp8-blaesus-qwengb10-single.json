@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4 35B-A3B in Qwen's official block-wise FP8 checkpoint on one DGX Spark, on blaesus's qwengb10 (c36763a0, MIT): a from-scratch C++/CUDA engine with sm_121a kernels for this one model and a Rust OpenAI front end (qwenfront), built from the pinned source because the creator publishes no image. On first start the wrapper converts the read-only checkpoint into the engine's tiled weights and n-gram (PLE) table (q4w_convert, 36.95 + 19.07 GiB) under the cache, renames it into place when complete and reuses it afterwards. The n-gram table is held in RAM (--ple-ram), as the creator runs this configuration, with the creator's launch values: MTP k=2, a 65,536-token context and a 512 MiB PLE cache. Chat completions (streaming), tool calls (tool_choice is not enforced by the engine, so auto only), thinking on by default and switchable per request (enable_thinking; reasoning_effort low, high or xhigh) and image input as data: URLs only; no /v1/completions, no structured output, one request at a time (the engine runs one serial stream). Memory: about 56 GiB of weights and table, the KV cache, an 8-entry prefix-snapshot store that copies the KV of cached prompts (up to about 11 GiB at the full context) and runtime overhead. The creator reports 50.7-52.7 tok/s decode with MTP k=2 (34.5 tok/s without) and 94-106 ms short-prompt TTFT on one GB10. Weights Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-blaesus-qwengb10-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "fp8",
+    "image-input",
+    "mtp",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B FP8 qwengb10 single Spark (blaesus)"
+}

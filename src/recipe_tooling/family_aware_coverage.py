@@ -256,6 +256,7 @@ def _coverage_group(engine: str, interface: str, signals: list[str]) -> str:
         "gr8",
         "llama-cpp",
         "pytorch-server",
+        "qwengb10",
         "tensorfold",
         "tensorrt-llm",
         "tessera",

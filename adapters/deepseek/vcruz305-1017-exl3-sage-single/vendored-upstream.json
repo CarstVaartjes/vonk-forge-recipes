@@ -37,7 +37,6 @@
   },
   "ours": [
     "build/",
-    "posix-uring/",
     "scan-sm121.py",
     "vllm-launcher.py"
   ],

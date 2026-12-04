@@ -260,6 +260,24 @@ def test_disk_resident_table_leaves_only_the_single_that_reads_it_from_disk() ->
     assert rank_weights(sglang) == without_disk_residency(sglang)
 
 
+FP4_LOCAL_TABLE_BYTES = 28_800_138_244  # ngram_embedding tensors, shards 15-21
+
+
+@pytest.mark.parametrize(
+    ("slug", "table_bytes"),
+    [
+        # The creators' VLLM_PLE_TABLE_MEMORY=disk: b12x reads the table from disk.
+        ("qwen3-8-flash-next-nvfp4-eugr-vllm-single", FP4_LOCAL_TABLE_BYTES),
+        ("qwen3-8-flash-next-fp4-local-vcruz-vllm-single", FP4_LOCAL_TABLE_BYTES),
+        # NVIDIA's own shared table and eugr's additional-config device stay resident.
+        ("qwen3-8-flash-next-fp4-local-nvidia-vllm-dual", 0),
+        ("qwen3-8-flash-next-nvfp4-eugr-vllm-dual", 0),
+    ],
+)
+def test_ple_disk_table_is_not_resident(slug: str, table_bytes: int) -> None:
+    assert without_disk_residency(slug) - rank_weights(slug) == table_bytes
+
+
 def test_four_table_option_keeps_the_table_resident() -> None:
     four = "qwen3-8-flash-next-nvfp4-tonyd2wild-vllm-four"
     disk = rank_weights(four, table="disk")

@@ -4,7 +4,7 @@
 The Controller renders vLLM's native multi-node launch (``--distributed-executor-backend mp``, ``--nnodes 3``, ``--node-rank``,
 ``--headless`` on the workers), which is spark-ds41f's own (``bin/spark``'s ``expected_command``). The wrapper checks the Controller
 rendezvous and fabric, pins the node address, makes the engine's cache directories and execs vLLM. Engine options come from the Recipe;
-checkpoint I/O (``--load-format direct``) is the creator's, served by the image's POSIX stand-in for io_uring.
+checkpoint I/O (``--load-format direct``, io_uring) is the creator's.
 """
 
 from __future__ import annotations

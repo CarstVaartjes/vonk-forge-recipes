@@ -569,49 +569,22 @@ hardcodes a setting, align its implementation with the declared setting.
 
 ### Sandbox constraints
 
-The workload sandbox deliberately blocks io_uring. Recipes, option choices and
-image launchers must use a loader with a verified non-io_uring path: standard
-safetensors, InstantTensor automatic/AIO or BUFFERED/MMAP selection (never
-URING-only), or the b12x image's PLE table in RAM. On the b12x image
-(`eugr/spark-vllm-b12x`) the Qwen PLE table is `disk` (io_uring) when
-`VLLM_PLE_TABLE_MEMORY=disk` and also when the variable is unset for a
-bfloat16 PLE checkpoint (`qualification/memory-inputs.json`
-`ple_embedding_dtypes`, keyed by the config digest; absent means bfloat16);
-unset is fine for a non-bfloat16 checkpoint, which resolves to the device
-table. The disk table needs io_uring (blocked by the sandbox) or direct GDS
-(needs a real nvidia-fs; `CUFILE_FORCE_COMPAT_MODE` is rejected with cuFile
-error 5027), so set `VLLM_PLE_TABLE_MEMORY=shared`. The table then counts
-inside the vLLM memory budget (an interface fix): keep the creator's context
-and raise utilization by the table's share over the creator's budget, citing
-the sandbox io_uring block. A disk Engram table (`engram-config`
-`table_memory: disk`), or any disk table on an image that is not the b12x
-image, needs an image that installs a tested POSIX reader (see
-`adapters/deepseek/0xsero-exl3-vllm-dual/_ple_reader.c`). So does
-`--load-format direct` (vLLM's checkpoint loader reads through io_uring bounce
-slots). For engines that compile against liburing (vLLM `engram_rows` and
-`direct_io`, B12X), copy `tools/posix-uring/` byte-identical into the context as
-`posix-uring/`, `COPY` it to `/opt/vonk/posix-uring`, put that directory on
-`PKG_CONFIG_PATH` (an `ENV` line; the writable-state check treats it as read-only)
-and install no `liburing-dev`: its header does one `pread()` per queued read and makes no io_uring call. Replace a creator's "links liburing"
-self-check with "links no liburing" and disclose it. The recipe loader test
-(`tests/recipes/test_recipe_sandbox_loaders.py`) enforces both by the recipe's base
-image. Never request relaxed seccomp. Enforce image-owned transport policy in
-the launcher before exec, including when a kit declares an unsafe backend. b12x
-defaults a bfloat16 PLE table and a disk Engram table to io_uring even when no
-backend is specified.
-gr8's DeepSeek engine reads its disk Engram rows through io_uring; under the default seccomp the setup fails and its
-rowstore falls back to the pread pool by itself, so the wrapper needs no switch (gr8 `engine/engram/rowstore.h`,
-`adapters/deepseek/kindlingai-gr8-ds41f-four`).
-gr8's Qwen3.8 engine reads its Layer-1 PLE rowstore through io_uring at a fixed queue depth (no knob); under the
-default seccomp `io_uring_setup` fails and its reader falls back to a 64-thread pread pool, so the recipe needs no
-switch (`adapters/qwen/kindlingai-gr8-qw38-*`; the hardware log line `qw38 PLE opened ... uring=0` shows it).
-The separate `--load-format b12x` checkpoint reader also selects io_uring bounce
-I/O on GB10; `B12X_DISK_BACKEND` does not control it. Use `--load-format safetensors`
-at the image launcher handoff for checkpoint loading while retaining the B12X
-attention, MoE and linear kernels. Enforce that transport when an upstream Recipe
-requests `b12x`; keep the checkpoint I/O policy separate from PLE/Engram I/O.
-See [b12x disk transports](https://github.com/local-inference-lab/b12x/blob/2cc7f66aaef76a9c7cbb660a1efb865cf3f26c88/docs/disk-embedding-backends.md),
-[NVIDIA compatibility I/O](https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/#tracking-the-io-after-enabling-compatibility-mode),
+Workload containers run Docker's default seccomp profile plus the io_uring
+syscalls (`io_uring_setup`, `io_uring_enter`, `io_uring_register`) with an
+unlimited memlock limit, so io_uring readers and their registered buffers work
+without `--privileged`, `IPC_LOCK` or `seccomp=unconfined`; a creator's launch
+flags that only served io_uring need nothing more. Follow the creator's I/O
+transport as published: the checkpoint load format (`b12x`, `direct`,
+`safetensors`), the InstantTensor backend, the PLE and Engram table placement
+(`VLLM_PLE_TABLE_MEMORY`, `B12X_DISK_BACKEND`, `engram-config` `table_memory`),
+and the image's `liburing-dev` install and "links liburing" build checks, byte
+for byte. Do not substitute pread readers, liburing stand-ins or another
+checkpoint loader for the creator's io_uring path. Engines that try io_uring and
+fall back by themselves (gr8's rowstore, ds4's reader, InstantTensor `AUTO`)
+need no switch. Direct GDS (`B12X_DISK_BACKEND=gds`) needs a real nvidia-fs,
+which the Sparks lack (`CUFILE_FORCE_COMPAT_MODE` is rejected with cuFile error
+5027).
+See [b12x disk transports](https://github.com/local-inference-lab/b12x/blob/2cc7f66aaef76a9c7cbb660a1efb865cf3f26c88/docs/disk-embedding-backends.md)
 and [InstantTensor backend selection](https://github.com/scitix/InstantTensor#backend-selection).
 
 ### Memory: preserve proof, reserve by need
@@ -917,8 +890,11 @@ files, listed by content digest in `engram_files` of
 per-rank floor and from the single-Spark `calculate_need`. A recipe that
 sets a positive `DSV41_CACHE_GIB` row cache is charged that size per Spark,
 shared by its ranks. A launch is charged only the weights it loads: a table it
-reads from disk (`disk_resident_bytes`, set by `QWEN4EXP_PLE_MMAP` or
-`VLLM_PLE_CPU_OFFLOAD`) and, on vLLM, the checkpoint's MTP layers
+reads from disk (`disk_resident_bytes`, the table tensors' bytes per weights
+file summed from its safetensors header; set by `QWEN4EXP_PLE_MMAP`,
+`VLLM_PLE_CPU_OFFLOAD` or a `disk` PLE table placement, `additional-config`
+`ple_table_memory` over `VLLM_PLE_TABLE_MEMORY`; `shared` and `device` stay
+resident) and, on vLLM, the checkpoint's MTP layers
 (`speculative_layer_bytes`) are subtracted unless the speculative method loads
 them (`mtp`, `deepseek_mtp`, `qwen3_next_mtp`); SGLang keeps counting them. The
 8 GB overhead is the fit of the proven set: the tightest proven default launches
@@ -1066,6 +1042,21 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>`, where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its per-commit engine image
 is a static pin: the published-image follow applies only when the image's source is the recipe's source repository.
+
+blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,
+`tests/recipes/test_qwengb10_launcher.py`) build the creator's commit from source (no image exists): the engine and its
+`q4w_convert` with CMake and CUDA 13.0, the `qwenfront` front end with cargo from its lock. One adapter serves the FP8
+and BF16 checkpoints on one and two Sparks, so its pins are the Dockerfile's commit and archive digest and the Models,
+not a kit lock (a kit `hf-revision` binds one Model per adapter). Each recipe passes the creator's PLE mode: `--ple-ram`
+(table in RAM) for FP8 and for two Sparks, and none for BF16 on one Spark, whose engine reads `ple.bin` from the cache
+with O_DIRECT through io_uring (no pread fallback, so it needs a platform that admits io_uring). `qwengb10-launch` always
+passes `--no-crc`. On first start it converts `/models/target` into `model.q4w` and `ple.bin` under
+`$XDG_CACHE_HOME/qwengb10/tp<N>-r<rank>` (a staging directory renamed into place; the cache belongs to the installation,
+so engine and checkpoint never change under it). On two Sparks the rank converts its own shard; rank 0 runs
+`qwengb10 serve` and `qwenfront`, rank 1 `qwengb10 worker`, under the adapter's `peer_watch.py`. The devices and GID index
+are the platform's: the first `NCCL_IB_HCA` entry (the device holding the fabric address) is `--tp-dev0`, a second one
+`--tp-dev1`, and `NCCL_IB_GID_INDEX` is `--tp-gid-index`.
+The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
 
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.

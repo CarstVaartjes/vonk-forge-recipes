@@ -7,10 +7,6 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from vonk_forge_contracts import (
-    RecipeDefinition,
-)
-
 
 class MambaCacheMode(StrEnum):
     """vLLM's --mamba-cache-mode values (vllm/config/cache.py)."""
@@ -190,11 +186,13 @@ class MemoryInputs(BaseModel):
     # rule (2026-10-26): Engram tables are never memory usage.
     engram_files: dict[str, str]
     # Bytes of a weights file that a launch reading its table from disk on demand
-    # (QWEN4EXP_PLE_MMAP=1 or VLLM_PLE_CPU_OFFLOAD=1, see reads_table_from_disk)
-    # never holds resident; the rest of the file still counts. By content digest.
+    # (see args.reads_table_from_disk) never holds resident; the rest of the
+    # file still counts. By content digest, summed from the safetensors header.
     # Qwen3.8 Flash Next: model-fp8-mtp-ple.safetensors carries the 320,001,536 x
     # 160 B PLE n-gram table (51,200,245,760 B) that tonyd2wild's adapter reads
-    # with preadv; the MTP weights in the same file stay counted.
+    # with preadv; the MTP weights in the same file stay counted. FP4-Local
+    # (b9ce18a6) shards 15-21 carry the ple_embedding.ngram_embedding tensors
+    # (28,800,138,244 B) that b12x reads with VLLM_PLE_TABLE_MEMORY=disk.
     disk_resident_bytes: dict[str, int] = Field(default_factory=dict)
     # Bytes of a weights file holding the checkpoint's MTP/nextn layer tensors
     # (layers >= num_hidden_layers, or mtp.*), summed from its safetensors
@@ -204,25 +202,5 @@ class MemoryInputs(BaseModel):
     historical_documents: dict[str, list[str]]
     # Qwen4Exp PLE table storage dtype by model configuration digest. A
     # configuration naming none is bfloat16 (b12x getattr default), which b12x
-    # resolves to the io_uring disk table unless VLLM_PLE_TABLE_MEMORY is set.
+    # resolves to its disk table unless VLLM_PLE_TABLE_MEMORY is set.
     ple_embedding_dtypes: dict[str, str] = Field(default_factory=dict)
-
-
-# tonyd2wild's ple_mmap reads the table with preadv; Mia's PLE CPU offload
-# serves it from a memory-mapped packed table and skips the shard tensors
-# (adapters/qwen/flash-next-vllm-single/patch_ple_offload.py "Served from the
-# mmap table; never touch RAM"; qwen38-single-serve.py sets
-# VLLM_PLE_PACKED_TABLE_DIR on every launch). Caveat: upstream vLLM's offload
-# without the packed table keeps the table resident in an offload process's RAM,
-# outside the budget; the only recipe setting it is the packed-mmap one.
-PLE_DISK_READ_ENVIRONMENT = frozenset({"QWEN4EXP_PLE_MMAP", "VLLM_PLE_CPU_OFFLOAD"})
-
-
-def reads_table_from_disk(recipe: RecipeDefinition) -> bool:
-    """Residency is a property of the launch: the PLE table is read from disk
-    only when one of PLE_DISK_READ_ENVIRONMENT is 1 in the merged environment
-    (an option variant may turn it off and keep the table in memory)."""
-    return any(
-        item.name in PLE_DISK_READ_ENVIRONMENT and str(item.value) == "1"
-        for item in recipe.runtime.environment
-    )
