@@ -318,8 +318,8 @@
     }
   ],
   "format": {
-    "precision": "nvfp4",
-    "quantization": "nvfp4-modelopt"
+    "precision": "mixed",
+    "quantization": "nvfp4"
   },
   "identity": {
     "model": {
@@ -327,9 +327,9 @@
       "slug": "qwen4-35b-a3b-nvfp4"
     },
     "publisher": "radixark",
-    "slug": "qwen4-35b-a3b-nvfp4-7d83fac3",
-    "variant": "NVFP4 7d83fac3",
-    "version": "NVFP4 7d83fac3"
+    "slug": "qwen4-35b-a3b-nvfp4-radixark-7d83fac3",
+    "variant": "Qwen4 35B-A3B NVFP4 RadixArk 7d83fac3",
+    "version": "Qwen4 35B-A3B NVFP4 RadixArk 7d83fac3"
   },
   "kind": "model",
   "source": {

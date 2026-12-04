@@ -7,11 +7,11 @@
     "tool-use",
     "video-understanding"
   ],
-  "description": "RadixArk's NVIDIA Model Optimizer quantization of Qwen4-35B-A3B: the routed experts are NVFP4 W4A4, the n-gram (PLE) table is FP8 and everything else, the vision encoder included, stays BF16 (46.9 GB in 11 shards).",
+  "description": "RadixArk's NVIDIA Model Optimizer NVFP4 checkpoint of Qwen4 35B-A3B (experts-only NVFP4 W4A4, FP8 n-gram embedding; attention, shared experts, vision encoder and the MTP layer kept in BF16): a natively multimodal hybrid-attention MoE with 3B active parameters.",
   "family_title": "Qwen",
   "identity": {
     "publisher": "radixark",
-    "slug": "qwen4-35b-a3b-nvfp4-7d83fac3"
+    "slug": "qwen4-35b-a3b-nvfp4-radixark-7d83fac3"
   },
   "kind": "model-display",
   "license": {
@@ -31,13 +31,18 @@
     "variant_kind": "quantization"
   },
   "modalities": [
-    "image",
     "text",
+    "image",
     "video"
   ],
   "model_title": "RadixArk Qwen4 35B-A3B NVFP4",
   "tags": [
     "qwen",
-    "qwen4"
+    "qwen4",
+    "radixark",
+    "multimodal",
+    "reasoning",
+    "moe",
+    "nvfp4"
   ]
 }

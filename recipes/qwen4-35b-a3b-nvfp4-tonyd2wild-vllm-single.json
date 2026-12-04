@@ -366,10 +366,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "363b5154c4051aec70278f788dd48e5b3cf958455a19482187d3c884660d88de",
+        "content_sha256": "65cfc0d0751bd14d2a25d115daae900313a723ade2f9256b1218026ff219d08c",
         "kind": "model",
         "publisher": "radixark",
-        "slug": "qwen4-35b-a3b-nvfp4-7d83fac3"
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-7d83fac3"
       }
     }
   ],
