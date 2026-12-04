@@ -65,6 +65,18 @@ def _fake(directory: Path, name: str, body: str) -> None:
     path.chmod(0o755)
 
 
+def _rewritten(script: str, tmp_path: Path) -> str:
+    """The launcher with its image and host paths moved under ``tmp_path``."""
+    for old, new in (
+        ("/models/target", str(tmp_path / "ckpt")),
+        ("/sys/class/infiniband", str(tmp_path / "sys")),
+        ("/opt/qwengb10/COMMIT", str(tmp_path / "COMMIT")),
+    ):
+        assert old in script
+        script = script.replace(old, new)
+    return script
+
+
 @pytest.fixture
 def launch(tmp_path: Path):
     ckpt, sysfs = tmp_path / "ckpt", tmp_path / "sys"
@@ -72,14 +84,7 @@ def launch(tmp_path: Path):
     (ckpt / "config.json").write_text('{"model_type": "qwen4"}')
     (ckpt / "model.safetensors.index.json").write_text('{"weight_map": {}}')
     (tmp_path / "COMMIT").write_text(COMMIT + "\n")
-    script = (ADAPTER / "qwengb10-launch").read_text()
-    for old, new in (
-        ("/models/target", str(ckpt)),
-        ("/sys/class/infiniband", str(sysfs)),
-        ("/opt/qwengb10/COMMIT", str(tmp_path / "COMMIT")),
-    ):
-        assert old in script
-        script = script.replace(old, new)
+    script = _rewritten((ADAPTER / "qwengb10-launch").read_text(), tmp_path)
     wrapper = tmp_path / "qwengb10-launch"
     wrapper.write_text(script)
     bin_dir = tmp_path / "bin"
