@@ -1,6 +1,6 @@
-# Qwen4-35B-A3B BF16 (MXFP8 dense weights, BF16 compute, 2M FP8 KV, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
+# Qwen4-35B-A3B MXFP8 (dense + 3D MoE repacked at load, BF16 compute, 2M FP8 KV, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
 name = "qwen4-35b-a3b-gb10x1"
-about = "Qwen4-35B-A3B BF16 (MXFP8 dense, BF16 compute) for 1x DGX Spark (128 GB) with 2M pooled FP8 KV (8 slots) and prefix reuse"
+about = "Qwen4-35B-A3B MXFP8 (dense + 3D MoE, BF16 compute) for 1x DGX Spark (128 GB) with 2M pooled FP8 KV (8 slots) and prefix reuse"
 
 [weights]
 hf = "Qwen/Qwen4-35B-A3B@c06f0c19d9411aba77f8d5948f69ae825c7161cb"
