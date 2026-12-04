@@ -10,11 +10,15 @@ GID table holds the rank's fabric address.
 import os
 import subprocess
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 from documents import recipe
 from repo_root import ROOT
+
+from vonk_forge_contracts.recipe import RecipeOpenAIInterface
 
 ADAPTER = ROOT / "adapters/qwen/blaesus-qwengb10"
 COMMIT = "c36763a05e2b9f71cd26b7f1c4b53925f07289e3"
@@ -69,6 +73,21 @@ def _fake(directory: Path, name: str, body: str) -> None:
     path.chmod(0o755)
 
 
+@dataclass(frozen=True)
+class Launch:
+    """Runs the rewritten launcher (``launch(*args, env=...)``) and names its fake host paths."""
+
+    run: Callable[..., tuple[subprocess.CompletedProcess[str], list[str]]]
+    ckpt: Path
+    sysfs: Path
+    cache: Path
+
+    def __call__(
+        self, *args: str, env: dict[str, str] | None = None
+    ) -> tuple[subprocess.CompletedProcess[str], list[str]]:
+        return self.run(*args, env=env)
+
+
 def _rewritten(script: str, tmp_path: Path) -> str:
     """The launcher with its image and host paths moved under ``tmp_path``."""
     for old, new in (
@@ -82,7 +101,7 @@ def _rewritten(script: str, tmp_path: Path) -> str:
 
 
 @pytest.fixture
-def launch(tmp_path: Path):
+def launch(tmp_path: Path) -> Launch:
     ckpt, sysfs = tmp_path / "ckpt", tmp_path / "sys"
     ckpt.mkdir()
     (ckpt / "config.json").write_text('{"model_type": "qwen4"}')
@@ -116,10 +135,7 @@ def launch(tmp_path: Path):
         )
         return done, log.read_text().splitlines()
 
-    call.ckpt = ckpt  # type: ignore[attr-defined]
-    call.sysfs = sysfs  # type: ignore[attr-defined]
-    call.cache = tmp_path / "cache/qwengb10"  # type: ignore[attr-defined]
-    return call
+    return Launch(call, ckpt, sysfs, tmp_path / "cache/qwengb10")
 
 
 def _gid(sysfs: Path, device: str, index: int, value: str, kind: str) -> None:
@@ -304,5 +320,7 @@ def test_every_qwengb10_recipe_runs_the_creator_s_table_mode_at_its_context() ->
         assert ("ple-ram" not in arguments) is on_disk
         assert arguments["no-crc"].value is True
         assert arguments["max-seq"].setting == "context_tokens"
-        alias = document.interfaces[0].model_aliases[0]
+        interface = document.interfaces[0]
+        assert isinstance(interface, RecipeOpenAIInterface)
+        alias = interface.model_aliases[0]
         assert arguments["model-name"].value == alias
