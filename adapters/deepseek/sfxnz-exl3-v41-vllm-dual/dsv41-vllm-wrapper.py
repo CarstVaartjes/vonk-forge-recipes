@@ -30,12 +30,14 @@ def drop(arguments: list[str], option: str, takes_value: bool) -> None:
         del arguments[index : index + (2 if takes_value else 1)]
 
 
-def apply_switches(arguments: list[str]) -> None:
+def apply_switches(arguments: list[str], headless: bool) -> None:
     """Map the upstream run.sh switches that omit an argument rather than change it.
 
     SPEC=none omits --speculative-config; ENFORCE_EAGER=1 passes --enforce-eager
     instead of --compilation-config; LANGUAGE_MODEL_ONLY=1 passes
-    --language-model-only instead of --mm-encoder-tp-mode.
+    --language-model-only instead of --mm-encoder-tp-mode, --mm-processor-cache-gb and
+    --skip-mm-profiling.
+    The headless worker runs no MM processor, so upstream pins its cache to 0.
     """
     if os.environ.get("DSV41_SPECULATION") == "off":
         drop(arguments, "--speculative-config", True)
@@ -44,7 +46,12 @@ def apply_switches(arguments: list[str]) -> None:
         arguments.append("--enforce-eager")
     if os.environ.get("LANGUAGE_MODEL_ONLY") == "1":
         drop(arguments, "--mm-encoder-tp-mode", True)
+        drop(arguments, "--skip-mm-profiling", False)
+        drop(arguments, "--mm-processor-cache-gb", True)
         arguments.append("--language-model-only")
+    elif headless and "--mm-processor-cache-gb" in arguments:
+        drop(arguments, "--mm-processor-cache-gb", True)
+        arguments.extend(("--mm-processor-cache-gb", "0"))
 
 
 def main() -> None:
@@ -92,7 +99,7 @@ def main() -> None:
         if not path.is_file():
             raise SystemExit(f"immutable model artifact is missing: {path}")
 
-    apply_switches(arguments)
+    apply_switches(arguments, headless)
     arguments.extend(("--master-addr", master, "--master-port", port))
     os.environ["VLLM_HOST_IP"] = local
     os.environ["MASTER_ADDR"] = master
