@@ -2,8 +2,8 @@
 # drafter on one DGX Spark, served by TensorFold's native CUDA engine (Apache-2.0) at upstream commit c05d9ff3 (tensorfold-native 1.3.8)
 # plus the creator's four patches (the a3b Flash Next shape, the MTP head's fused BF16 experts, DFlash2 on Flash Next).
 # The creator's documented path (README "Quick start", oneshot.sh) installs the prebuilt server from the repository's v1.0 release,
-# built from that source with -Dflashnext-shape=a3b; this recipe installs that same archive, checked against the SHA-256 oneshot.sh pins
-# (BUNDLE_SHA256) and the binary against the SHA-256 the release notes and the archive's SHA256SUMS.txt list. The patches are not
+# built from that source with -Dflashnext-shape=a3b; this recipe installs that same archive, checked once against the SHA-256
+# oneshot.sh pins (BUNDLE_SHA256), which covers the binary inside it. The patches are not
 # re-applied here: they are the archive's build input, not this image's. The archive ships the server binary only (no lib/, so no
 # libtfgrammar: structured output and forced tool calls answer HTTP 400, as on the creator's machine). The binary links only libc;
 # the NVIDIA driver (R580 or newer) supplies libcuda.so.1 and the base the CUDA 13 libraries it opens.
@@ -20,8 +20,6 @@ RUN curl -fsSL -o /tmp/tf-qwen4.tar.gz https://github.com/drowzeys/keys-TF-Qwen4
     && mkdir /opt/tensorfold \
     && tar -xzf /tmp/tf-qwen4.tar.gz -C /opt/tensorfold --strip-components=1 \
     && rm /tmp/tf-qwen4.tar.gz \
-    && cd /opt/tensorfold && sha256sum -c SHA256SUMS.txt \
-    && echo "9c3754779b3d3b254afeb908b5e7da4da146d35c42ec11ec7081eb289ad6d895  /opt/tensorfold/bin/tensorfold-native" | sha256sum -c - \
     && if ldd /opt/tensorfold/bin/tensorfold-native | grep "not found"; then exit 1; fi \
     && /opt/tensorfold/bin/tensorfold-native --version | grep -q "1.3.8"
 
