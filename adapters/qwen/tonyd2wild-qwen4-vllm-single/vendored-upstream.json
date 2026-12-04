@@ -1,0 +1,11 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "launch/context.sh",
+        "pattern": "^IMAGE=\"\\$\\{IMAGE:\\-(?P<repo>vllm/vllm\\-openai):(?P<version>[A-Za-z0-9_][\\w.-]*)\\}\"\\s*$"
+      }
+    }
+  }
+}

@@ -139,6 +139,8 @@ Each adapter that needs a `liburing` stand-in carries a byte-identical copy of
 `tools/posix-uring/` as `posix-uring/` (contexts are self-contained, so there is
 no shared file). `tests/recipes/test_posix_uring.py` compiles and runs the canonical
 header and fails when a copy differs.
+Every tessera adapter carries `adapters/llm/kindlingai-tessera/tessera-serve` byte for byte;
+`tests/recipes/test_tessera_serve_wrapper.py::test_every_tessera_adapter_ships_the_same_wrapper` fails a copy that differs.
 
 A new or changed Dockerfile whose final stage is a plain CUDA runtime/base image that copies a compiled
 binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing shared
