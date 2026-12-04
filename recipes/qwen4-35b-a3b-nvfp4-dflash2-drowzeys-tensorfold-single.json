@@ -334,7 +334,10 @@
               "value": false
             }
           ],
-          "help": "The checkpoint's own MTP head drafts instead (serve.sh start --mtp).",
+          "env": {
+            "TF_FLASHNEXT_PREFILL_MTP_LEAN": "1"
+          },
+          "help": "The checkpoint's own MTP head drafts instead (serve.sh start --mtp, which also sets TF_FLASHNEXT_PREFILL_MTP_LEAN=1: the head keeps only its caches while a prompt is read).",
           "label": "MTP head",
           "value": "mtp"
         },
@@ -366,11 +369,11 @@
       "RadixArk",
       "Qwen contributors"
     ],
-    "source_reference": "https://github.com/drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark/tree/439809daba9d35e59a5f90e7071336007293f994"
+    "source_reference": "https://github.com/drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark/tree/0f18453691c36f10561023f4a000436ac84073ef"
   },
   "release": {
     "released_at": "2026-12-04",
-    "version": "1.0"
+    "version": "1.1"
   },
   "runtime": {
     "arguments": [
@@ -409,7 +412,12 @@
     "entrypoint": [
       "/opt/vonk/bin/tensorfold-serve"
     ],
-    "environment": [],
+    "environment": [
+      {
+        "name": "TF_FLASHNEXT_CHUNK_SOLO",
+        "value": "16384"
+      }
+    ],
     "lifecycle": {
       "stop_timeout_seconds": 60
     }
