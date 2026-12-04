@@ -10,21 +10,21 @@
 # rust-toolchain.toml), and the final stage puts the .wasm at that path, where tesserax reads it as the module file. The
 # creator's recipe.toml files stay byte-identical. This layer adds only that module, the vendored recipe.toml files, the
 # Controller placement wrapper at the platform's launcher path, the licence text and the non-root user.
-# Kit: https://github.com/kindlingai/tessera/tree/3d177e76ce673f0278d032acb9bc520db5583c98/examples/recipes
+# Kit: https://github.com/kindlingai/tessera/tree/0ea252848055be3893709528f7bc0ac45da32d93/examples/recipes
 # Bases: rust:1.99.1-bookworm and ghcr.io/kindlingai/tessera:sha-ad0019b34e6f, both the linux/arm64 image by digest.
 FROM docker.io/library/rust@sha256:e566673f94ee3013baae79d08125b5ca1e66e9be2db8d4e07f2e4f81b5b99807 AS module
 ENV RUSTUP_TOOLCHAIN=1.99.1
 RUN test "$(rustc --version | cut -d' ' -f2)" = 1.99.1 && rustup target add wasm32-unknown-unknown \
- && git init -q /src && git -C /src fetch -q --depth 1 https://github.com/kindlingai/tessera.git 3d177e76ce673f0278d032acb9bc520db5583c98 \
- && git -C /src checkout -q --detach FETCH_HEAD && test "$(git -C /src rev-parse HEAD)" = 3d177e76ce673f0278d032acb9bc520db5583c98
+ && git init -q /src && git -C /src fetch -q --depth 1 https://github.com/kindlingai/tessera.git 0ea252848055be3893709528f7bc0ac45da32d93 \
+ && git -C /src checkout -q --detach FETCH_HEAD && test "$(git -C /src rev-parse HEAD)" = 0ea252848055be3893709528f7bc0ac45da32d93
 WORKDIR /src/examples/recipes/glm53-moe/model
 RUN cargo build --locked --release --target wasm32-unknown-unknown --manifest-path Cargo.toml --target-dir /build \
  && test -s /build/wasm32-unknown-unknown/release/tessera_glm53_moe_module.wasm
 
-FROM ghcr.io/kindlingai/tessera@sha256:12850d832b43f23a3150fda8575fe0aab6e628bb88c6b2c0a5b8114b30251adb
+FROM ghcr.io/kindlingai/tessera@sha256:0bf29a7f8f81e4c5fbdd79ac782d1c00feddb3d3a900d7d55d8966b25c7fdbd8
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/tessera" \
-      org.opencontainers.image.revision="3d177e76ce673f0278d032acb9bc520db5583c98" \
+      org.opencontainers.image.revision="0ea252848055be3893709528f7bc0ac45da32d93" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
