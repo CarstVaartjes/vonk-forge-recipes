@@ -29,12 +29,16 @@ echo weights > "$out"
 echo table > "$ple"
 """
 FAKE_ENGINE = """#!/bin/bash
+trap 'echo "qwengb10 got TERM" >> "$LOG"; kill "$nap" 2>/dev/null; exit 0' TERM
 echo "qwengb10 $*" >> "$LOG"
 [ "$1" = worker ] && exit 0
-trap 'echo "qwengb10 got TERM" >> "$LOG"; exit 0' TERM
-sleep "${ENGINE_SECONDS:-30}" & wait $!
+sleep "${ENGINE_SECONDS:-30}" &
+nap=$!
+wait "$nap"
 """
+# The front end logs once the engine has (a fixed log order), then exits with $FRONT_EXIT.
 FAKE_FRONT = """#!/bin/bash
+for _ in $(seq 100); do grep -q '^qwengb10 serve' "$LOG" && break; sleep 0.05; done
 echo "qwenfront $*" >> "$LOG"
 exit "${FRONT_EXIT:-3}"
 """
