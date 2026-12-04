@@ -1040,8 +1040,8 @@ decoding (`mtp`) and a launch without `--guided` refuse `response_format`, so `s
 A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-single`) gets its own adapter context
 with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf-revision`); its Dockerfile copies that
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>`, where the wrapper reads it, and the context carries the
-`tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its per-commit engine image
-is a static pin: the published-image follow applies only when the image's source is the recipe's source repository.
+`tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its engine image
+(`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 
 blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,
 `tests/recipes/test_qwengb10_launcher.py`) build the creator's commit from source (no image exists): the engine and its
