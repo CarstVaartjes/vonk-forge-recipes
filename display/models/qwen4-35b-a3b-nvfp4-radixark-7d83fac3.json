@@ -1,0 +1,48 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "RadixArk's NVIDIA Model Optimizer NVFP4 checkpoint of Qwen4 35B-A3B (experts-only NVFP4 W4A4, FP8 n-gram embedding; attention, shared experts, vision encoder and the MTP layer kept in BF16): a natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "radixark",
+    "slug": "qwen4-35b-a3b-nvfp4-radixark-7d83fac3"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/blob/7d83fac3c8f038eebf69d6373e332853fb5001a7/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "RadixArk Qwen4 35B-A3B NVFP4",
+  "tags": [
+    "qwen",
+    "qwen4",
+    "radixark",
+    "multimodal",
+    "reasoning",
+    "moe",
+    "nvfp4"
+  ]
+}

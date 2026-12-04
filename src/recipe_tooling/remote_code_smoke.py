@@ -51,6 +51,9 @@ class Plan(BaseModel):
 NATIVE_MODEL_ENGINES = {"vllm", "sglang"}
 # TensorFold imports no model Python code at all (the model's .py files, its
 # auto_map modules included, are never loaded), so it adds nothing to the smoke.
+# Its image may carry the Python stack, so the smoke's own preconditions (python3
+# and an importable transformers: see CHECK and the workflow's probe) cannot decide
+# this; the engine fact does.
 NO_MODEL_PYTHON_ENGINES = {"tensorfold"}
 MODELOPT_QUANTIZE = {"modelopt", "modelopt_fp8", "modelopt_mixed"}
 
@@ -230,6 +233,13 @@ VLLM_CONFIGS = {vllm_configs!r}
 ENGINE_PYTHONS = {engine_pythons!r}
 IMAGE = {image!r}
 PARSE_TIMEOUT_SECONDS = 600
+# Remote model code runs only where the engine's Python stack can import it. An
+# image with python3 but no Transformers (a native engine's launcher) skips.
+try:
+    from transformers.dynamic_module_utils import check_imports, get_relative_imports
+except ImportError as error:
+    print("::notice::image " + IMAGE + ": no importable transformers (" + str(error) + "): remote-code smoke skipped", flush=True)
+    raise SystemExit(0)
 # Printed once vLLM imported: a timeout after it is a hang inside get_config.
 IMPORTED = "vonk-smoke: vllm imported"
 # Exit status 4 only when get_config itself raises: the one rejection. Any other
@@ -301,8 +311,6 @@ if FILES:
                     module_path = path.parent / (module + ".py")
                     if module_path in files:
                         pending.add(module_path)
-        if pending:
-            from transformers.dynamic_module_utils import check_imports, get_relative_imports
         entries = set(pending)
         checked = set()
         while pending:

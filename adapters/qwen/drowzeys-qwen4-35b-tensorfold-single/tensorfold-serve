@@ -1,0 +1,15 @@
+#!/bin/sh
+# Entrypoint for drowzeys' Qwen4-35B-A3B NVFP4 + DFlash2 TensorFold recipe. The recipe passes only named
+# `tensorfold-native serve` options; the target checkpoint is mounted at /models/target and the drafter at /models/drafter.
+set -eu
+: "${HOME:?}" "${CUDA_CACHE_PATH:?}" "${TMPDIR:?}"
+# The platform binds /outputs/cache; the cache and temporary directories below it are created here (nothing else is writable).
+mkdir -p "$HOME/.cache/tensorfold" "$CUDA_CACHE_PATH" "$TMPDIR"
+# The folder the server reads, made as oneshot.sh makes it: links to the checkpoint's shards and top-level JSON files, then
+# to its tokenizer-compat/ files (a standard tokenizer.json and chat template), which replace any of the same name.
+serve="$TMPDIR/qwen4-serve"
+rm -rf "$serve"
+mkdir -p "$serve"
+for f in /models/target/*.safetensors /models/target/*.json; do ln -sfn "$f" "$serve/$(basename "$f")"; done
+for f in /models/target/tokenizer-compat/*; do ln -sfn "$f" "$serve/$(basename "$f")"; done
+exec /opt/tensorfold/bin/tensorfold-native serve "$serve" "$@"

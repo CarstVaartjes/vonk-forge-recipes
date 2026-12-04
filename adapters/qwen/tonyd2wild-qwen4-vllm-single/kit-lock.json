@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+      "kind": "tag",
+      "ref": "qwen4",
+      "repo": "vllm/vllm-openai"
+    }
+  },
+  "kit": {
+    "commit": "70473ebd9445c1c2b14cdc74157698b95e220ad3",
+    "repo": "tonyd2wild/Qwen4-35B-A3B-DGX-Spark"
+  }
+}
