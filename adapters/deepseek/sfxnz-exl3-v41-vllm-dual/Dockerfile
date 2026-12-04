@@ -1,7 +1,7 @@
 # sfxnz DeepSeek-V4.1-Flash-1017 EXL3 2.7 bpw for two DGX Sparks (vLLM TP=2), Vonk Forge packaging.
-# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 3f25114f8e17e09f9429c540dc5b05e58a5e681d
+# https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark at 98341aa40deb8fc67e7b9179d4e0f7977f9e91bd
 #
-# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e21-perf6; only the
+# The build steps below are upstream's docker/Dockerfile verbatim (the image dsv41-flash-exl3-sm121:e22-perf7; only the
 # two patch COPY sources are prefixed with docker/ because our build context is the adapter directory, and its
 # ENTRYPOINT is replaced by ours), followed by a build-time sm_121 scan of the kernels it compiles. The creator
 # publishes no image. Upstream's run.sh bind-mounts docker/patch over /opt/dsv41-patch and sitecustomize.py at
@@ -10,7 +10,7 @@
 FROM docker.io/vllm/vllm-openai@sha256:d84a123255b822fc22508635218000187221794f59c0694c33b0650d1e377d58
 
 LABEL org.opencontainers.image.source="https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark" \
-      org.opencontainers.image.revision="3f25114f8e17e09f9429c540dc5b05e58a5e681d" \
+      org.opencontainers.image.revision="98341aa40deb8fc67e7b9179d4e0f7977f9e91bd" \
       org.opencontainers.image.licenses="MIT AND AGPL-3.0" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -70,7 +70,8 @@ RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/moe_prefill_t
  && python3 -c "import sys, torch; sys.path.insert(0, '/opt/dsv41-patch'); import moe_prefill_tc as m; tag = m.source_tag(); mod = m._load_prebuilt(tag); assert mod is not None and int(mod.ABI) == 1 and hasattr(mod, 'moe_prefill_tc') and hasattr(mod, 'moe_prefill_tc_fp8'), tag; print('moe_prefill_tc prebuilt ok', tag)" \
  && find /opt/dsv41-moe-prefill-tc -name '*.o' -delete
 
-# Prebuild dense_gemv, dspark_mxfp4_moe, engram_native (O_DIRECT + Linux AIO), mhc_det cubin, and mhc_prefill cubin.
+# Prebuild dense_gemv, dspark_mxfp4_moe, engram_native (O_DIRECT + Linux AIO), direct_loader C++17,
+# mla_prefill_fused_f8, mhc_det + dspark_fused_markov cubins, and mhc_prefill cubin.
 RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv.py \
       --prebuild /opt/dsv41-dense-gemv --arch 121a \
  && find /opt/dsv41-dense-gemv -name '*.o' -delete \
@@ -78,21 +79,26 @@ RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv.py
       prebuild /opt/dsv41-dspark-mxfp4-moe \
  && find /opt/dsv41-dspark-mxfp4-moe -name '*.o' -delete \
  && python3 /opt/dsv41-patch/engram_native_stage.py --prebuild /opt/dsv41-engram-native \
+ && python3 /opt/dsv41-patch/startup_fast_load.py --prebuild /opt/dsv41-direct-loader \
+ && TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/mla_prefill_fused_f8.py \
+      --prebuild /opt/dsv41-mla-fused-f8 --arch 121a \
+ && find /opt/dsv41-mla-fused-f8 -name '*.o' -delete \
  && python3 /opt/dsv41-patch/mhc_det_rt.py --prebuild /opt/dsv41-mhc-det --arch sm_121a --src /opt/dsv41-patch/mhc_det.cu \
+ && python3 /opt/dsv41-patch/mhc_det_rt.py --prebuild /opt/dsv41-mhc-det --arch sm_121a --src /opt/dsv41-patch/dspark_fused_markov.cu \
  && python3 -c "import sys; sys.path.insert(0, '/opt/dsv41-patch'); from pathlib import Path; import mhc_prefill as m; m.prebuild_cubin(Path('/opt/dsv41-mhc-prefill'), 'sm_121a')"
 
 # Build-time sm_121 kernel scan (scan-sm121.py: cubins sm_121[af] / sm_120[f], PTX not arch-specific and <= 121, or
 # sm_121a; every file with device code needs a loadable image; each file's listing is echoed). Covered: the two
 # extension modules compiled above (the vllm-exl3 plugin and ExLlamaV3, built with TORCH_CUDA_ARCH_LIST=12.1a) and the
-# prebuilt tensor-core MoE prefill, dense GEMV and DSpark MXFP4 MoE modules. Not covered: the mHC det and prefill cubins, which NVRTC
-# compiles above for --gpu-architecture=sm_121a only (the native Engram module is host code), and the base image's own
-# libraries.
+# prebuilt tensor-core MoE prefill, dense GEMV, DSpark MXFP4 MoE and fused MLA prefill FP8 modules. Not covered: the mHC
+# det, DSpark fused Markov and mHC prefill cubins, which NVRTC compiles above for --gpu-architecture=sm_121a only (the
+# native Engram and direct-loader modules are host code), and the base image's own libraries.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN export PATH="$PATH:/usr/local/cuda/bin" \
  && python3 /opt/scan-sm121.py \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('vllm_exl3_c').origin)")" \
       --require "$(python3 -c "import importlib.util as u; print(u.find_spec('exllamav3_ext').origin)")" \
-      $(find /opt/dsv41-moe-prefill-tc /opt/dsv41-dense-gemv /opt/dsv41-dspark-mxfp4-moe -name '*.so') \
+      $(find /opt/dsv41-moe-prefill-tc /opt/dsv41-dense-gemv /opt/dsv41-dspark-mxfp4-moe /opt/dsv41-mla-fused-f8 -name '*.so') \
  && rm /opt/scan-sm121.py
 
 ENV VLLM_PLUGINS=vllm_exl3
@@ -112,7 +118,7 @@ RUN python3 /opt/dsv41-patch/widen_b12x_smalls.py /usr/local/lib/python3.12/dist
 # flashinfer cute-dsl path at equal acceptance (2026-09-19 A/B, two 5-run
 # batches per image). Revisit only with a proper kernel-level A/B.
 # run.sh warns when IMAGE lacks this label (e.g. a stale local :latest).
-LABEL dsv41.recipe.patches="shapes,mrow,cfg1,codebook,fshift,srcsort,coop,dataflow,kbits,rows32,b12x_smalls,fix_o_proj_woa_fp8,woa_prepack,moe_prefill_tc_fp8,dense_gemv_prebuilt,engram_native_aio_t24,mhc_det_t32,mhc_prefill_mega,engram_eager_safe,odirect_coload,lazy_sitecustomize,dualrail_nccl_split,dspark_mxfp4_moe,dspark_per_batch_draft,dspark_tau_matrix,engram_async_c0,engram_tokmap_cache,apiserver_prewarm,post_load_trim"
+LABEL dsv41.recipe.patches="shapes,mrow,cfg1,codebook,fshift,srcsort,coop,dataflow,kbits,rows32,b12x_smalls,fix_o_proj_woa_fp8,woa_prepack,moe_prefill_tc_fp8,dense_gemv_prebuilt,engram_native_aio_t24,mhc_det_t32,mhc_prefill_mega,engram_eager_safe,odirect_coload,lazy_sitecustomize,dualrail_nccl_split,dspark_mxfp4_moe,dspark_per_batch_draft,dspark_tau_matrix,engram_async_c0,engram_tokmap_cache,apiserver_prewarm,post_load_trim,perf7_w1,perf7_w2,startup_fast_load,startup_kv_planner_fast,startup_boot_cache,startup_zygote,direct_loader_cpp,uma_headless_exec,vision_rank0_only,vision_lazy_load,nvme_kv_odirect,dense_gemv_m32,dspark_fast_draft,dspark_markov_splitk,dspark_block2,mhc_det_post_li,sam_draft_ext,prefill_mxfp8_cudnn,prefill_mxfp8_prewarm,mla_prefill_fused_f8,engram_wkv_collapse,prefill_dspark_slice,moe_prefill_fuse_shared,ttft_early_token0"
 # Build provenance (docker build --build-arg DSV41_GIT_REV=$(git rev-parse HEAD)
 #   --build-arg DSV41_TREE_DIFF=$(git diff HEAD --binary -- docker | sha256sum | cut -c1-64)).
 ARG DSV41_GIT_REV=unknown
@@ -226,6 +232,50 @@ RUN env \
         DSV41_ENGRAM_WKV_ROWS=0 \
         VLLM_SPARSE_INDEXER_MAX_LOGITS_MB=256 \
         VLLM_MAX_STOP_STRINGS=16 \
+        DSV41_FAST_LOAD=1 \
+        DSV41_FAST_KV_PLANNER=1 \
+        DSV41_BOOT_SELFTEST_CACHE=1 \
+        DSV41_HEADLESS_INPROC=1 \
+        DSV41_POST_CAPTURE_TRIM=1 \
+        DSV41_VISION_RANK0_ONLY=1 \
+        DSV41_VISION_LAZY_LOAD=1 \
+        DSV41_STARTUP_ZYGOTE=1 \
+        DSV41_DIRECT_LOADER=1 \
+        DSV41_NVME_KV_OFFLOAD=0 \
+        DSV41_NVME_KV_DIR=/outputs/cache/dsv41-kv-slabs \
+        DSV41_NVME_KV_MAX_GB=64 \
+        DSV41_PREFILL_MXFP8_CUDNN=1 \
+        DSV41_PREFILL_WOA_CUDNN=1 \
+        DSV41_PREFILL_MXFP8_CUDNN_MIN_M=512 \
+        DSV41_PREFILL_MXFP8_PREWARM=1 \
+        DSV41_MLA_PREFILL_FUSED_F8=1 \
+        DSV41_ENGRAM_WKV_COLLAPSE=1 \
+        DSV41_PREFILL_DSPARK_SLICE=1 \
+        DSV41_PREFILL_DSPARK_SLICE_MIN_TOKENS=256 \
+        DSV41_MOE_PREFILL_FUSE_SHARED=1 \
+        DSV41_ENGRAM_NATIVE_SHORT_DIRECT=1 \
+        DSV41_TTFT_EARLY_TOKEN0=1 \
+        DSV41_DSPARK_LOCAL_TOPK=512 \
+        DSV41_DSPARK_WKV_SLICE=1 \
+        DSV41_DSPARK_FUSED_MARKOV=1 \
+        DSV41_DSPARK_MARKOV_PARTS=16 \
+        DSV41_DSPARK_BLOCK2=1 \
+        DSV41_DSPARK_BLOCK2_TAU_B1=0.80 \
+        DSV41_DSPARK_BLOCK2_TAU_B2_TOK=0.0 \
+        DSV41_DSPARK_BLOCK2_ENTER_STREAK=2 \
+        DSV41_DSPARK_BLOCK2_EXIT_MISSES=1 \
+        DSV41_DSPARK_BLOCK2_ZERO_BACKOFF=2 \
+        DSV41_DSPARK_BLOCK2_COOLDOWN=4 \
+        DSV41_DSPARK_BLOCK2_DEPTH_BY_BATCH=1-2:4 \
+        DSV41_MOE_PREP_FUSE_REMAP=1 \
+        DSV41_MHC_DET_FUSE_POST_LI=1 \
+        DSV41_SAM_DRAFT_EXT=0 \
+        DSV41_SAM_MAX_EXTRA=10 \
+        DSV41_SAM_MIN_MATCH=4 \
+        DSV41_SAM_SPEC_FACTOR=1.0 \
+        DSV41_SAM_PATTERN_WIN=32 \
+        DSV41_SAM_HYSTERESIS_MISS=3 \
+        DSV41_SAM_COOLDOWN_STEPS=2 \
         DSV41_P2B_COOP=2 \
         DSV41_ALLOW_CUDA_GRAPHS=1 \
         VLLM_USE_BREAKABLE_CUDAGRAPH=1 \
