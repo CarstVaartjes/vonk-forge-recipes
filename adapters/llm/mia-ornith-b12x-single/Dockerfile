@@ -1,4 +1,4 @@
-FROM docker.io/eugr/spark-vllm-b12x@sha256:25fe41c2e85993b4e0534b3c72f68bf327c5d2726fbe1640cf6b220715d3b0e3
+FROM docker.io/eugr/spark-vllm-b12x@sha256:19ab778dd57f019c44caf5df91a671cf688923d1ca9fa8ce92be0c9acb46d215
 
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/Ornith-1.5-35B-A3B-DGX-Spark" \
       org.opencontainers.image.revision="9fd7fe7896230550fad1c773e85ad765292cfde5" \
