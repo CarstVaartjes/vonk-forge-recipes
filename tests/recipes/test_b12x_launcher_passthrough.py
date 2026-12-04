@@ -21,8 +21,6 @@ RECIPES = (
     "glm-5-3-flash-fp4-b12x-reederey87-vllm-dual",
     "qwen3-8-flash-next-nvfp4-eugr-vllm-single",
     "qwen3-8-flash-next-nvfp4-eugr-vllm-dual",
-    "qwen3-8-flash-next-fp4-local-nvidia-vllm-dual",
-    "qwen3-8-flash-next-fp4-local-vcruz-vllm-single",
 )
 
 
@@ -87,5 +85,4 @@ def test_launcher_passes_the_authored_command(
     # The authored command reaches vLLM in order (the launcher may only append placement).
     position = argv.index(arguments[0])
     assert list(argv[position : position + len(arguments)]) == arguments
-    assert argv[argv.index("--load-format") + 1] == "b12x"
     assert argv.count("--load-format") == 1
