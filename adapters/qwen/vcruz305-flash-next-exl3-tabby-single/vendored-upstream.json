@@ -17,6 +17,7 @@
     "whole": true
   },
   "ours": [
+    "constraints.txt",
     "tabby-serve",
     "verify-runtime.py"
   ],
