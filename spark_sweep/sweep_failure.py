@@ -490,8 +490,9 @@ class SweepFailure:
         """The same content identity exiting the same way three times in a row is its verdict.
 
         The run of identical facts lives on the recipe's entry: a platform exit's parsed cause and
-        trigger, or the class and code of an outcome no producer named. Another cause, another class
-        or a changed content identity restarts the count.
+        trigger, the Controller wait reason a load's wait budget ran out on, or the class and code
+        of an outcome no producer named. Another cause, another class or a changed content
+        identity restarts the count.
         """
         cause = failure.evidence.get("exit_cause")
         if failure.klass == SweepFailureClass.PLATFORM_EXIT and cause:
@@ -499,6 +500,14 @@ class SweepFailure:
             facts = {
                 "exit_cause": cause,
                 "exit_trigger": failure.evidence.get("exit_trigger"),
+            }
+        elif verdict.stalled_wait_expiry(failure):
+            # Its Controller wait reason is the fact compared: operation ids and the stall
+            # alarm's timestamp differ on every attempt.
+            facts = {
+                "klass": str(failure.klass),
+                "code": str(failure.code),
+                "waiting_on": failure.evidence["wait"]["controller"].get("reason"),
             }
         elif failure.klass not in verdict.DECLARED_CLASSES:
             # A class nobody named is observed; the same one on the same identity ends too.
@@ -518,9 +527,10 @@ class SweepFailure:
         # The outcome is written: a retest starts at zero.
         entry.pop("exit_repeat", None)
         if "exit_cause" not in facts:
-            # An unnamed class keeps its own class and code (no recipe cause is invented): it is
-            # recorded as the platform's, deferred, and reopened by a Controller release change (and, for
-            # a sweep crash, by a change of the sweep's own source).
+            # An unnamed class or an exhausted wait keeps its own class and code (no recipe cause
+            # is invented): it is recorded as the platform's, deferred, and reopened by a
+            # Controller release change (and, for a sweep crash, by a change of the sweep's own
+            # source).
             return replace(
                 failure, evidence={**failure.evidence, "identical_exits": count}
             )
