@@ -171,10 +171,6 @@
         "licenses/kindlingai/recipes/LICENSE"
       ]
     },
-    "kindlingai/glm-5.3-flash-gx10": {
-      "license": "unlicensed-upstream",
-      "request": "https://github.com/kindlingai/glm-5.3-flash-gx10/issues/102"
-    },
     "kindlingai/glm-5.3-flash-exlr8-gx10": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/kindlingai/glm-5.3-flash-gx10/issues/102"
