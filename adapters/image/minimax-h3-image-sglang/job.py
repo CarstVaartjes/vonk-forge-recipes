@@ -124,10 +124,6 @@ def serve_command() -> list[str]:
         HOST,
         "--port",
         str(PORT),
-        # The pinned SGLang refuses a local text_encoder/ when model_index.json
-        # names the encoder externally (fixed upstream in 6be0d75a).
-        "--component-paths.text_encoder",
-        f"{MODEL_PATH}/text_encoder",
     ]
 
 
