@@ -34,11 +34,11 @@
     },
     {
       "identity": {
-        "content_sha256": "a497f810c7b0dd06c3cf429eba67e436258c3ddb09f93e95afb25bfe82c4f9f2",
-        "source_bundle_sha256": "a8101567f61ae8d4e0630d99b8844ba357ce5b57b73b7fbe42cae3a46692a206",
+        "content_sha256": "2a904e1e2f88daf443df437ec00884ab0243aa22f968e630f6757e4a69922224",
+        "source_bundle_sha256": "3da29ef488b4256b828537158430aec2d181ee0b5db83b7760efb1a409b195a0",
         "runtime_image": {
-          "build_key": "b27ce5c7acad8c1d64088b295b50d79c7eb199435507c04416c40f3085feff42",
-          "image_digest": "sha256:3c491581df5ffb4e0c5210f8b90d8b63fe0edc802d712914e6bbf39b727cf578"
+          "build_key": "e0afedfda63faf2a1c5af98cb2ee4474b6eb1b88bf41dbcce78db3acf1815285",
+          "image_digest": "sha256:ea1c648cebd3a6cd5ab50fd5156e19ca7b6e439a0af51cc8176e55a2b02b938b"
         },
         "model_digests": [
           "825dfd11cafd263cc0bf62a65aa42c3abb75b510c39385924fa4787a291c0d98"
@@ -50,11 +50,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "20565fd136ee8b5b0ad3112d10ae03dd97870a36ca66607181c1c40ee140230b"
+        "5104c82c5485f460f5014a217ddd9cde88d288cd96a47e03006ff0e2e5a97a8a"
       ],
-      "tested_at": "2026-12-03T04:16:21.613145Z",
+      "tested_at": "2026-12-05T03:53:03.386101Z",
       "platform": {
-        "controller_source_sha": "51619eefe954db5d192b690d6f226d3c498e1788",
+        "controller_source_sha": "d2bc425955d8e1477bf8f476781d867573b261bc",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
@@ -63,6 +63,16 @@
     }
   ],
   "measured_memory": [
+    {
+      "content_sha256": "2a904e1e2f88daf443df437ec00884ab0243aa22f968e630f6757e4a69922224",
+      "role": "entrypoint",
+      "steady_bytes": 121182666752
+    },
+    {
+      "content_sha256": "2a904e1e2f88daf443df437ec00884ab0243aa22f968e630f6757e4a69922224",
+      "role": "worker",
+      "steady_bytes": 119156416512
+    },
     {
       "content_sha256": "a497f810c7b0dd06c3cf429eba67e436258c3ddb09f93e95afb25bfe82c4f9f2",
       "role": "entrypoint",
