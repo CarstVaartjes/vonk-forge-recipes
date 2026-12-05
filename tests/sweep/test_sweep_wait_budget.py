@@ -344,7 +344,6 @@ def test_same_controller_wait_exhausted_three_times_ends_with_evidence(
     sweep.cached_models = sweep._cached_models()
 
     def expire(attempt: int) -> None:
-        sweep.state.entry(recipe.key).pop("controller_wait", None)
         sweep.state.entry(recipe.key)["not_before"] = 0
         sweep.queue = list(sweep.recipes)
         for _ in range(5):  # a re-plan first clears the previous attempt's workload

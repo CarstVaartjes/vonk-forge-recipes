@@ -122,8 +122,8 @@ SMOKE_BUSY = "smoke-busy"
 UNATTRIBUTED = "unattributed"
 #: A fleet swap shortfall (``policy.SWAP_SHORT``): the Controller's remedy is swap or time,
 #: never the recipe's verdict; its never-fits word is ``demand_exceeds_capacity``.
-#: A wait spends no attempt, but a Controller wait that exhausts the sweep's budget on the same
-#: identity three times in a row ends (``Sweep._bound_identical_exit``).
+#: A wait spends no attempt, but a stalled Controller wait that exhausts the sweep's budget on
+#: the same identity three times in a row ends (``Sweep._bound_identical_exit``).
 WAIT_CLASSES = frozenset(
     {
         SMOKE_BUSY,
