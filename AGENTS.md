@@ -795,7 +795,8 @@ status alert. It ends when a complete pass serves the source, or at the bound
 (`wait-expired` row with the digests and an alert); from then on the sweep tests
 what the catalog serves. A selected recipe the catalog serves but the source does
 not author (the source is older than the library) is never scheduled or failed: a
-`source-behind` results row says to restart the sweep from an updated source
+`source-behind` results row says to restart the sweep from an updated source,
+and a status alert names them for the life of the run
 (`spark_sweep/source_serving.py`,
 `tests/sweep/test_sweep_source_serving.py`).
 
