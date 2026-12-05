@@ -37,8 +37,8 @@ absent = [name for name in ("gr_mix_int8", "exl3_moe_mixedk") if not hasattr(exl
 if absent:
     raise SystemExit(f"exllamav3 is not the vcruz305 fork runtime; missing kernels: {absent}")
 
-# One request through FastAPI as installed: a FastAPI/opentelemetry mismatch
-# answers every request with 500 (image 5f88b2d1), which only showed on hardware.
+# One request through FastAPI as installed: opentelemetry-api 1.46.0 broke
+# FastAPI's telemetry middleware, so every request answered 500 (image 5f88b2d1).
 app = FastAPI()
 
 
