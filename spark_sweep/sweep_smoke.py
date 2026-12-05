@@ -61,7 +61,11 @@ class SweepSmoke:
         *,
         silent: bool = False,
     ) -> None:
-        """End a wait. ``silent``: a held receipt whose marks stopped rising (see the hold below)."""
+        """End a wait. ``silent``: a held receipt whose marks stopped rising (see the hold below).
+
+        A wait spends no attempt; the same stalled Controller wait on the same identity three
+        times in a row ends the recipe (``_bound_identical_exit``).
+        """
         expiry = verdict.wait_expiry(watch, self.clock.now())
         stop = self.smoke_stops.pop(key, None)
         if stop is not None:
@@ -75,6 +79,31 @@ class SweepSmoke:
         if load is not None:
             load["replanned_pending"] = True
         accepted = AcceptedRequest.read(slot)
+        failure = policy.classify(
+            slot["phase"],
+            expiry.code,
+            f"wait budget exhausted: {expiry.wait.description}",
+            klass=expiry.code,
+            evidence=expiry.model_dump(mode="json"),
+        )
+        group = [
+            k
+            for k, lane in self.state.slots.items()
+            if lane.get("request_key") == slot["request_key"]
+            and lane["phase"] == "loading"
+        ]
+        lanes = self._lanes(sorted(set(group) | {key}))
+        held = policy.blamed(load.get("blockers") or [], lanes) if load else set()
+        if accepted is not None and (not held or key in held):
+            # The same Controller wait outliving the budget on the same identity three times
+            # in a row is its outcome (``_bound_identical_exit``); a lane the blockers clear
+            # of a shared load is not counted.
+            bounded = self._bound_identical_exit(
+                self.state.entry(key), failure, accepted.recipe
+            )
+            if bounded.evidence.get("identical_exits"):
+                self._record_failure(key, bounded, slot.get("operation_id"))
+                return
         if (
             (
                 silent
@@ -113,26 +142,10 @@ class SweepSmoke:
                 f"placement waits for Controller dependency: {hold.wait.description}; "
                 f"observing {hold.application_id} again at {hold.next_check}"
             )
-        failure = policy.classify(
-            slot["phase"],
-            expiry.code,
-            f"wait budget exhausted: {expiry.wait.description}",
-            klass=expiry.code,
-            evidence=expiry.model_dump(mode="json"),
-        )
-        group = [
-            k
-            for k, lane in self.state.slots.items()
-            if lane.get("request_key") == slot["request_key"]
-            and lane["phase"] == "loading"
-        ]
         self.requeue(
             key, failure.detail, failure=failure, disposition=Disposition.WAIT.value
         )
         self.state.entry(key)["wait_deferral"] = expiry.model_dump(mode="json")
-        # requeue marked this slot finished; include it when attributing a shared hold.
-        lanes = self._lanes(sorted(set(group) | {key}))
-        held = policy.blamed(load.get("blockers") or [], lanes) if load else set()
         delay = 0.0 if held and key not in held else self.cfg.defer_delay
         self.state.entry(key)["not_before"] = self.clock.now() + delay
 

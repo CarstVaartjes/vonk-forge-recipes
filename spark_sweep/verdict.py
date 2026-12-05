@@ -122,6 +122,8 @@ SMOKE_BUSY = "smoke-busy"
 UNATTRIBUTED = "unattributed"
 #: A fleet swap shortfall (``policy.SWAP_SHORT``): the Controller's remedy is swap or time,
 #: never the recipe's verdict; its never-fits word is ``demand_exceeds_capacity``.
+#: A wait spends no attempt, but a Controller wait that exhausts the sweep's budget on the same
+#: identity three times in a row ends (``Sweep._bound_identical_exit``).
 WAIT_CLASSES = frozenset(
     {
         SMOKE_BUSY,
@@ -557,18 +559,17 @@ def disposition(failure: Failure) -> Disposition:
         or (failure.klass != UNATTRIBUTED and failure.code in REVIEW_FINAL_CODES)
     ):
         return Disposition.FAIL
+    if failure.evidence.get("identical_exits"):
+        # An outcome that repeated identically (``Sweep._bound_identical_exit``), a wait whose
+        # budget ran out the same way included: recorded now with its own class and code and
+        # the platform's blame, reopened on a release change.
+        return Disposition.FAIL
     if failure.klass in WAIT_CLASSES:
         return Disposition.WAIT
     if failure.klass == "capacity":
         # NAS space is a resource prerequisite the collector frees: a wait. A placement
         # refusal may be the recipe not fitting: the fleet is cleared and it is observed.
         return Disposition.WAIT if failure.phase == "download" else Disposition.OBSERVE
-    if failure.klass not in DECLARED_CLASSES and failure.evidence.get(
-        "identical_exits"
-    ):
-        # An unnamed class that repeated identically (``Sweep._bound_identical_exit``): recorded
-        # now with its own class and code and the platform's blame, reopened on a release change.
-        return Disposition.FAIL
     # An observe class, or a class nobody named: look again; ``Sweep._bound_identical_exit``
     # ends an unnamed class after three identical outcomes.
     return Disposition.OBSERVE
