@@ -34,11 +34,11 @@
     },
     {
       "identity": {
-        "content_sha256": "0f75ba4d361efe664a530d76e04c3e91877ac44b20d2213d76d20810c655b2e1",
-        "source_bundle_sha256": "99165aeae34fe5c041c1ba10632d75f99d9af653c116135e406acbb6365085e3",
+        "content_sha256": "480d78eae733462ef692b0b9ee48af30d57aea352aacf7ca70b8c155d38dec10",
+        "source_bundle_sha256": "e678bc119a6ad7ca01daeda6f49890561c455900a2df4aea4f818620070e18c3",
         "runtime_image": {
-          "build_key": "1db40ce38a697600b79ef5ee1aee6d0d45c9e8de89dc55474d0a27ee05087c62",
-          "image_digest": "sha256:65bbf162fbfa09899eb1d6ff7f9f865d8e2945cd18604abe85ab0780e810ffe5"
+          "build_key": "144c1ef16a33f50ecdf8a77eef2ac126658e6cff62450f17902f733d4eb61a0b",
+          "image_digest": "sha256:82788a06806a7e78e0980a376fd2fbd1d4127520de389d652e2772b1c64264e0"
         },
         "model_digests": [
           "c3f7e27564e28dd0eb75d3124565b8ddedd95299d6e5c38d4ccc26b9f259b809"
@@ -50,11 +50,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "0ca293da731a6ca02b65e81ba79591f46449b05e41509cea48ca0130cf38320d"
+        "d06b6ab942f6e567f3cb99cbbf7c7f71de66b28a44b7c43857b99ef88e289e0a"
       ],
-      "tested_at": "2026-12-03T21:06:53.956959Z",
+      "tested_at": "2026-12-04T21:05:39.122216Z",
       "platform": {
-        "controller_source_sha": "df9992c928a5fe090834f26fbc0308c1651124f5",
+        "controller_source_sha": "d2bc425955d8e1477bf8f476781d867573b261bc",
         "hardware_class": "GB10",
         "spark_count": 2,
         "topology": "multi"
@@ -64,14 +64,14 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "0f75ba4d361efe664a530d76e04c3e91877ac44b20d2213d76d20810c655b2e1",
+      "content_sha256": "480d78eae733462ef692b0b9ee48af30d57aea352aacf7ca70b8c155d38dec10",
       "role": "entrypoint",
-      "steady_bytes": 125548666880
+      "steady_bytes": 126162661376
     },
     {
-      "content_sha256": "0f75ba4d361efe664a530d76e04c3e91877ac44b20d2213d76d20810c655b2e1",
+      "content_sha256": "480d78eae733462ef692b0b9ee48af30d57aea352aacf7ca70b8c155d38dec10",
       "role": "worker",
-      "steady_bytes": 124336865280
+      "steady_bytes": 124822884352
     },
     {
       "content_sha256": "c14b840cde9c5d03ad2fe2a765e0cf9f6a793e9238e26a6405b326b5fdb430ea",

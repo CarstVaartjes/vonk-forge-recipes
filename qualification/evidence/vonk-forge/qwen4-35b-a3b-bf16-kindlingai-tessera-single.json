@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-bf16-kindlingai-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "f4f7aacbe26db0dea6aec1df4da0a0963fefec04552ffd2d94040b5f6e1cbfc2",
+        "source_bundle_sha256": "0d6fdb53cb406e6e826a96af6b27c8b9473619142c5264780adcc0d681c9ff20",
+        "runtime_image": {
+          "build_key": "0e73d73a51a3b38dbc5e08f4990cd5fbb96864897dfe22d3a9436267d71ac168",
+          "image_digest": "sha256:f91b0bc3e62b3dfd110a4eac4ca96dc63f65a1aca714d1bb2bdcad46dda9fbba"
+        },
+        "model_digests": [
+          "0e889702d9e50f2f2750e05b66bb4c65dc834da00c87e91c9f1a3de80e1f6dab"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "ec88fdf13d4c65d6f3b81b60f2b9b3af7f5ba080ba3bd2290013ad2beeb2a496"
+      ],
+      "tested_at": "2026-12-04T23:49:02.078540Z",
+      "platform": {
+        "controller_source_sha": "d2bc425955d8e1477bf8f476781d867573b261bc",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "f4f7aacbe26db0dea6aec1df4da0a0963fefec04552ffd2d94040b5f6e1cbfc2",
+      "role": "entrypoint",
+      "steady_bytes": 69637607424
+    }
+  ]
+}
