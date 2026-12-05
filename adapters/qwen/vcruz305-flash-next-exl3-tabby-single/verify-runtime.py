@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Fail closed if our packaging of the Qwen3.8-Flash-Next EXL3 image is incomplete.
 
-Only files we ship and the engine's importability are checked; upstream
-behaviour is not. The fork-kernel check mirrors upstream's verify_runtime: a
-stock exllamav3 wheel left in the environment lacks these kernels.
+Only files we ship, the engine's importability and one request through FastAPI
+are checked; TabbyAPI's own behaviour is not. The fork-kernel check mirrors
+upstream's verify_runtime: a stock exllamav3 wheel left in the environment lacks
+these kernels.
 """
 
 import asyncio
@@ -56,10 +57,18 @@ async def request() -> int:
         sent.append(message)
 
     scope = {
-        "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
-        "method": "GET", "scheme": "http", "path": "/v1/models", "raw_path": b"/v1/models",
-        "root_path": "", "query_string": b"", "headers": [],
-        "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 80),
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "GET",
+        "scheme": "http",
+        "path": "/v1/models",
+        "raw_path": b"/v1/models",
+        "root_path": "",
+        "query_string": b"",
+        "headers": [],
+        "client": ("127.0.0.1", 1),
+        "server": ("127.0.0.1", 80),
     }
     await app(scope, receive, send)
     return next(m["status"] for m in sent if m["type"] == "http.response.start")
