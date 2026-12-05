@@ -122,6 +122,8 @@ SMOKE_BUSY = "smoke-busy"
 UNATTRIBUTED = "unattributed"
 #: A fleet swap shortfall (``policy.SWAP_SHORT``): the Controller's remedy is swap or time,
 #: never the recipe's verdict; its never-fits word is ``demand_exceeds_capacity``.
+#: A wait spends no attempt, but a stalled Controller wait that exhausts the sweep's budget on
+#: the same identity three times in a row ends (``Sweep._bound_identical_exit``).
 WAIT_CLASSES = frozenset(
     {
         SMOKE_BUSY,
@@ -403,6 +405,24 @@ def bounded_wait(
     return Progress.WAIT_EXPIRED if now > deadline else Progress.WAITING
 
 
+def stalled_wait_expiry(failure: Failure) -> bool:
+    """A wait budget ran out on a Controller wait its own stall alarm says makes no progress.
+
+    The one wait outcome ``Sweep._bound_identical_exit`` counts: a long wait that still moves
+    is waited for, one that stalled the same way three times in a row ends.
+    """
+    wait = failure.evidence.get("wait")
+    controller = wait.get("controller") if isinstance(wait, Mapping) else None
+    return (
+        failure.klass == SweepWaitCode.BUDGET_EXHAUSTED
+        and isinstance(controller, Mapping)
+        and any(
+            isinstance(blocker, Mapping) and blocker.get("code") == STALLED_CODE
+            for blocker in controller.get("blockers") or []
+        )
+    )
+
+
 def wait_expiry(watch: Mapping[str, Any], now: float) -> SweepWaitExpiry:
     return SweepWaitExpiry(
         wait=SweepWait.model_validate(watch["wait"]),
@@ -557,18 +577,17 @@ def disposition(failure: Failure) -> Disposition:
         or (failure.klass != UNATTRIBUTED and failure.code in REVIEW_FINAL_CODES)
     ):
         return Disposition.FAIL
+    if failure.evidence.get("identical_exits"):
+        # An outcome that repeated identically (``Sweep._bound_identical_exit``), a wait whose
+        # budget ran out the same way included: recorded now with its own class and code and
+        # the platform's blame, reopened on a release change.
+        return Disposition.FAIL
     if failure.klass in WAIT_CLASSES:
         return Disposition.WAIT
     if failure.klass == "capacity":
         # NAS space is a resource prerequisite the collector frees: a wait. A placement
         # refusal may be the recipe not fitting: the fleet is cleared and it is observed.
         return Disposition.WAIT if failure.phase == "download" else Disposition.OBSERVE
-    if failure.klass not in DECLARED_CLASSES and failure.evidence.get(
-        "identical_exits"
-    ):
-        # An unnamed class that repeated identically (``Sweep._bound_identical_exit``): recorded
-        # now with its own class and code and the platform's blame, reopened on a release change.
-        return Disposition.FAIL
     # An observe class, or a class nobody named: look again; ``Sweep._bound_identical_exit``
     # ends an unnamed class after three identical outcomes.
     return Disposition.OBSERVE

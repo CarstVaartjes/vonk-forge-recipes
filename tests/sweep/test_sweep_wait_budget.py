@@ -16,6 +16,9 @@ from sweep_fakes import FakeModel, FakeRecipe, make_sweep
 from spark_sweep import smoke, verdict
 from spark_sweep.report import build_status
 from spark_sweep.sweep_contract import (
+    ControllerWait,
+    ControllerWaitBlocker,
+    ControllerWaitOperation,
     SweepWait,
     SweepWaitCode,
     SweepWaitExpiry,
@@ -325,3 +328,63 @@ def test_replanned_cases_return_newest_first_after_the_delay(tmp_path: Path) -> 
     assert [r.key for r in sweep.ready_candidates()] == [
         r.key for r in reversed(recipes)
     ]
+
+
+def test_same_controller_wait_exhausted_three_times_ends_with_evidence(
+    tmp_path: Path,
+) -> None:
+    """A start that never finishes is bounded like an identical exit, whatever child it waits on."""
+    digest = "1" * 64
+    recipe = FakeRecipe("a", content="a" * 64, digests=(digest,), local="cached")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [recipe], [FakeModel(digest, local="cached")]
+    )
+    sweep.preflight()
+    sweep.refresh_catalog()
+    sweep.cached_models = sweep._cached_models()
+
+    def expire(attempt: int) -> None:
+        sweep.state.entry(recipe.key)["not_before"] = 0
+        sweep.queue = list(sweep.recipes)
+        for _ in range(5):  # a re-plan first clears the previous attempt's workload
+            sweep.schedule(clock.now())
+            if recipe.key in sweep.state.slots:
+                break
+            clock.sleep(30)
+        slot = sweep.state.slots[recipe.key]
+        # Each attempt waits on a new child operation with a new stalled timestamp.
+        wait = SweepWait(
+            reason=SweepWaitReason.CONTROLLER_WAIT,
+            controller=ControllerWait(
+                reason="receipt-missing",
+                blockers=[
+                    ControllerWaitBlocker(
+                        code="receipt-missing",
+                        operation=ControllerWaitOperation(
+                            kind="run-switch", id=f"op-{attempt}"
+                        ),
+                    ),
+                    ControllerWaitBlocker(
+                        code="progress.stalled", detail=f"no progress since {attempt}"
+                    ),
+                ],
+            ),
+        )
+        assert not sweep._wait_slot(recipe.key, slot, wait, watch_name="watch")
+        clock.sleep(slot["deadline"] - slot["started_at"] + 1)
+        assert sweep._wait_slot(recipe.key, slot, wait, watch_name="watch")
+        sweep.enqueue_finished_cleanup()
+
+    for attempt in (1, 2):
+        expire(attempt)
+        assert sweep.state.status(recipe.key) == "pending"
+    expire(3)
+    entry = sweep.state.entry(recipe.key)
+    assert entry["status"] == "deferred"
+    assert entry["code"] == SweepWaitCode.BUDGET_EXHAUSTED
+    assert entry["evidence"]["identical_exits"] == 3
+    assert entry["evidence"]["wait"]["controller"]["reason"] == "receipt-missing"
+    assert "exit_repeat" not in entry
+    assert entry["evidence"]["evidence_command"].startswith("vonkctl fleet evidence ")
+    assert any(c[:2] == ("profile", "cancel") for _, c in fleet.calls)
+    assert recipe.key not in [r.key for r in sweep.pending()]
