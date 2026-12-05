@@ -32,6 +32,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY kit-lock.json /opt/vonk/kit-lock.json
+COPY constraints.txt /opt/vonk/constraints.txt
 
 # setup.sh steps 1-2: venv, build tools, torch with CUDA, and Triton (the fork's
 # gated-delta-net kernels are Triton and the aarch64 torch wheel does not bring it).
@@ -49,19 +50,20 @@ RUN set -eux; \
     curl -fsSL "https://codeload.github.com/vcruz305/exllamav3/tar.gz/${EXLLAMAV3_COMMIT}" \
       | tar -xz -C /tmp/exllamav3 --strip-components=1; \
     cd /tmp/exllamav3; \
-    MAX_JOBS="$(nproc)" pip install --no-cache-dir --no-build-isolation .; \
+    MAX_JOBS="$(nproc)" pip install --no-cache-dir --no-build-isolation -c /opt/vonk/constraints.txt .; \
     rm -rf /tmp/exllamav3
 
 # setup.sh step 4: TabbyAPI without its GPU extras (they pull stock exllamav3
 # and torch wheels), plus uvloop, which main.py imports but its pyproject skips
 # on aarch64. A stock exllamav3 pulled in by TabbyAPI would shadow the fork.
+# constraints.txt holds the PyPI versions of the last image proven on hardware.
 RUN set -eux; \
     TABBYAPI_COMMIT="$(python3 -c 'import json; print(json.load(open("/opt/vonk/kit-lock.json"))["dependencies"]["server"]["commit"])')"; \
     mkdir -p /opt/tabbyAPI; \
     curl -fsSL "https://codeload.github.com/vcruz305/tabbyAPI/tar.gz/${TABBYAPI_COMMIT}" \
       | tar -xz -C /opt/tabbyAPI --strip-components=1; \
     cd /opt/tabbyAPI; \
-    pip install --no-cache-dir .; \
+    pip install --no-cache-dir -c /opt/vonk/constraints.txt .; \
     pip install --no-cache-dir uvloop; \
     pip show exllamav3 | grep -q '^Version:'
 

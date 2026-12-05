@@ -6,8 +6,11 @@ behaviour is not. The fork-kernel check mirrors upstream's verify_runtime: a
 stock exllamav3 wheel left in the environment lacks these kernels.
 """
 
+import asyncio
 import os
 from pathlib import Path
+
+from fastapi import FastAPI
 
 required = (
     "/opt/tabbyAPI/main.py",
@@ -32,3 +35,39 @@ except Exception as exc:  # pragma: no cover - exercised by image build
 absent = [name for name in ("gr_mix_int8", "exl3_moe_mixedk") if not hasattr(exllamav3_ext, name)]
 if absent:
     raise SystemExit(f"exllamav3 is not the vcruz305 fork runtime; missing kernels: {absent}")
+
+# One request through FastAPI as installed: a FastAPI/opentelemetry mismatch
+# answers every request with 500 (image 5f88b2d1), which only showed on hardware.
+app = FastAPI()
+
+
+@app.get("/v1/models")
+def models() -> dict:
+    return {"object": "list", "data": []}
+
+
+async def request() -> int:
+    sent: list[dict] = []
+
+    async def receive() -> dict:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message: dict) -> None:
+        sent.append(message)
+
+    scope = {
+        "type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1",
+        "method": "GET", "scheme": "http", "path": "/v1/models", "raw_path": b"/v1/models",
+        "root_path": "", "query_string": b"", "headers": [],
+        "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 80),
+    }
+    await app(scope, receive, send)
+    return next(m["status"] for m in sent if m["type"] == "http.response.start")
+
+
+try:
+    status = asyncio.run(request())
+except Exception as exc:  # pragma: no cover - exercised by image build
+    raise SystemExit(f"FastAPI cannot answer a request: {exc!r}") from exc
+if status != 200:
+    raise SystemExit(f"FastAPI answered a request with HTTP {status}")
