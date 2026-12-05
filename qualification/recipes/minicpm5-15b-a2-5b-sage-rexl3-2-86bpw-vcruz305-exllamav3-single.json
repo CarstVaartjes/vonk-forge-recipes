@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/minicpm5-15b-a2-5b-sage-rexl3-2-86bpw-vcruz305-exllamav3-single",
+  "service_recipes": {
+    "alias": "minicpm5-15b-a2-5b-sage-rexl3-2.86bpw",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ]
+  }
+}

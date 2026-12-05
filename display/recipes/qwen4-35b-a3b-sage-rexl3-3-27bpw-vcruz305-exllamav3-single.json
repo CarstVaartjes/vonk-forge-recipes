@@ -1,0 +1,27 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "One-DGX Spark Qwen4 35B-A3B (mixture of experts, about 3B active) as vcruz305's SAGE REXL3 3.27 bpw pack (58.4 GB including its n-gram embedding table) on TabbyAPI over vcruz305's exllamav3 fork (the Qwen4 MoE architecture with its n-gram embedding table, row and mixed-K MoE decode kernels, MTP and DFlash2 drafting) and vcruz305's TabbyAPI fork (Qwen tool-call and reasoning parsing), as in vcruz305's dgx-spark kit (MIT). Upstream's default launch: 262,144 tokens of context in one FP16 KV pool, one stream at a time, prefill chunks of 2,048 tokens, the 40.96 GB n-gram table kept in RAM (EXL3_NGRAM_STREAM=0), speculative decode with RadixArk's separate DFlash2 drafter (RadixArk/Qwen4-35B-A3B-Dflash2, about 0.8 GB, mounted at /models/draft) with a 32,768-column sparse draft head, and a sampling fallback of temperature 0.7 for clients that send none. Reasoning is on by default; enable_thinking turns it off and reasoning_effort picks low, high (default) or xhigh; the chat template rejects enable_thinking=false combined with any effort other than off. The pack carries a vision tower, but upstream's launch leaves TabbyAPI's vision loading off and did not test images, so this recipe serves text only. Expected memory: upstream measured MemAvailable falling by 66.46 GiB at these settings with the pack's MTP head; the DFlash2 drafter adds about 0.75 GiB by upstream's estimate, which the declared peak follows (72,200,000,000 bytes). DFlash2 itself was not measured upstream, so this is an estimate until tried here. Upstream has no container: its setup.sh builds a host venv with torch 2.13.0 (CUDA 13.0) and compiles the fork's extension for sm_121a; this recipe performs the same installation in its own image with the fork locked to the kit's pinned commit 63dc3d46 (branch feat/qwen4-moe-fast) and the TabbyAPI fork to a2898191. The pack is under Apache 2.0, the drafter declares no licence, and TabbyAPI is AGPL-3.0; all are shown for information.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-vcruz305-exllamav3-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "executable",
+    "exl3",
+    "exllamav3",
+    "openai",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "tabbyapi",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B SAGE REXL3 3.27 bpw ExLlamaV3 single Spark (vcruz305)"
+}

@@ -10,6 +10,16 @@
       ],
       "slug": "minicpm-v-35b-a3b",
       "title": "MiniCPM-V 35B-A3B"
+    },
+    {
+      "models": [
+        {
+          "slug": "minicpm5-15b-a2-5b",
+          "title": "MiniCPM5 15B-A2.5B"
+        }
+      ],
+      "slug": "minicpm-15b-a2-5b",
+      "title": "MiniCPM 15B-A2.5B"
     }
   ],
   "slug": "minicpm",

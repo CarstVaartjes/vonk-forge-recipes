@@ -1,0 +1,114 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "chat-template-f921403fdf57-22f2d1bf36",
+      "path": "3.17bpw/chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "f921403fdf57b3c8ee5bfef4c8ede0260a80c89e1e4f51b2bf13f5fbdf707a55",
+      "size_bytes": 5862
+    },
+    {
+      "id": "config-1a56062aad60-9a4cd0832e",
+      "path": "3.17bpw/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "1a56062aad60e64fd65719d88c7af09a60c5492323960fe586b01651f8aca959",
+      "size_bytes": 1410
+    },
+    {
+      "id": "generation-config-9ac4f32e5f32-3265c20ece",
+      "path": "3.17bpw/generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9ac4f32e5f32358697a9f438a3ea89ef80e6ba786c72c49e932f9f21c122fdb1",
+      "size_bytes": 213
+    },
+    {
+      "id": "model-652906a9e90e-5971dff9f7",
+      "path": "3.17bpw/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "652906a9e90eed085f38f9db5ff563f8ec738861a5ee232ac0d83a2bea8c4d47",
+      "size_bytes": 277791314
+    },
+    {
+      "id": "model-safetensors-index-a4903ef8036d-f6bc08d522",
+      "path": "3.17bpw/model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a4903ef8036d96ff11d6872b3ac918fbb2bd2383617d49aff33381600992a8da",
+      "size_bytes": 9860
+    },
+    {
+      "id": "special-tokens-map-82d96d7a9e6c-fb99ae9133",
+      "path": "3.17bpw/special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "82d96d7a9e6ced037f12394b7ea6a5b02e6ca87e0d11edaa8d60d9be857ce7db",
+      "size_bytes": 551
+    },
+    {
+      "id": "tokenizer-3e065a558a03-21c09b4687",
+      "path": "3.17bpw/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "3e065a558a034185fe299917b398685c1facd0169a9eea1e629eb30c171fed81",
+      "size_bytes": 9894271
+    },
+    {
+      "id": "tokenizer-config-daab558a8748-7aa35554cc",
+      "path": "3.17bpw/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "daab558a87488612988d1700dc29b9989cc05b061e67d580cebb48cd81839112",
+      "size_bytes": 94391
+    },
+    {
+      "id": "readme-c6c9b52a3801-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c6c9b52a3801d72c9d9ed907e93512fbbd95f29ee3fba73d61470967e8e105c8",
+      "size_bytes": 7688
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "sage-rexl3-3-17bpw"
+  },
+  "identity": {
+    "model": {
+      "publisher": "openbmb",
+      "slug": "minicpm5-15b-a2-5b-dspark-sage-rexl3-3-17bpw-746b7396"
+    },
+    "publisher": "vcruz305",
+    "slug": "minicpm5-15b-a2-5b-dspark-sage-rexl3-3-17bpw-746b7396",
+    "variant": "MiniCPM5 15B-A2.5B DSpark SAGE REXL3 3.17bpw 746b7396",
+    "version": "MiniCPM5 15B-A2.5B DSpark SAGE REXL3 3.17bpw 746b7396"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/vcruz305/MiniCPM5-15B-A2.5B-DSpark-SAGE-REXL3",
+    "revision": "746b739625c93b9cbd0d5e00ea42eb5e12b0655f"
+  }
+}

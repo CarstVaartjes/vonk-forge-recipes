@@ -1,0 +1,26 @@
+# TabbyAPI config for Qwen4 35B-A3B SAGE REXL3 on one DGX Spark.
+# tabby-serve renders this the way upstream's scripts/serve.sh renders its heredoc: the
+# dollar-brace fields are filled from the launch flags. Every key exists in vcruz305/tabbyAPI a2898191.
+
+network:
+  host: ${HOST}
+  port: ${PORT}
+  # The platform owns exposure; upstream disables auth only on loopback.
+  disable_auth: ${DISABLE_AUTH}
+logging:
+  log_generation_params: false
+  log_requests: false
+model:
+  model_dir: ${MODEL_PARENT}
+  model_name: ${MODEL_NAME}
+  backend: exllamav3
+  max_seq_len: ${MAX_SEQ_LEN}
+  cache_size: ${CACHE_SIZE}
+  cache_mode: ${CACHE_MODE}
+  chunk_size: ${CHUNK_SIZE}
+  max_batch_size: ${MAX_BATCH_SIZE}
+# Fallback for clients that send no sampler values. Client values still win.
+# The kit's serve.sh falls back to 0.7 (TEMPERATURE).
+sampling:
+  temperature: {override: 0.7, force: false}
+${DRAFT_BLOCK}

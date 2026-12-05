@@ -838,6 +838,12 @@
         "licenses/vcruz305/MiniCPM-V-4.7-35B-A3B-EXL3-DGX-Spark-recipe/LICENSE"
       ]
     },
+    "vcruz305/MiniCPM5-15B-SAGE-EXL3-recipe": {
+      "license": "MIT",
+      "texts": [
+        "adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single/LICENSE"
+      ]
+    },
     "vcruz305/MiniMax-M3.1-Flash-EXL3-Spark-recipe": {
       "license": "MIT",
       "texts": [
@@ -848,6 +854,12 @@
       "license": "MIT",
       "texts": [
         "adapters/qwen/vcruz305-flash-next-exl3-tabby-single/LICENSE"
+      ]
+    },
+    "vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe": {
+      "license": "MIT",
+      "texts": [
+        "adapters/qwen/vcruz305-qwen4-exl3-tabby-single/LICENSE"
       ]
     },
     "vcruz305/Ripple-65B-Preview-EXL3-SGLang-recipe": {

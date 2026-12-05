@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-sage-rexl3-4-65bpw-vcruz305-exllamav3-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-sage-rexl3-4.65bpw",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ]
+  }
+}

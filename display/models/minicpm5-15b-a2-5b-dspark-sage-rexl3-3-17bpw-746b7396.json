@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "vcruz305's EXL3 SAGE REXL3 quantization of OpenBMB's DSpark speculative-decoding drafter for MiniCPM5-15B-A2.5B, the 3.17bpw subfolder the creator pairs with the target pack. A helper: it drafts tokens the target verifies; it is not served on its own. The repository's other subfolder is left out of this Model.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "minicpm5-15b-a2-5b-dspark-sage-rexl3-3-17bpw-746b7396"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "OpenBMB"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/vcruz305/MiniCPM5-15B-A2.5B-DSpark-SAGE-REXL3/blob/746b739625c93b9cbd0d5e00ea42eb5e12b0655f/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "MiniCPM5 15B-A2.5B DSpark draft SAGE REXL3 (3.17bpw)",
+  "tags": [
+    "openbmb",
+    "minicpm5"
+  ]
+}

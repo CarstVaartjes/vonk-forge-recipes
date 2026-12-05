@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Vonk entrypoint for upstream's TabbyAPI launch (replaces dgx-spark/scripts/serve.sh).
+
+Upstream's serve.sh renders a TabbyAPI config from shell variables and starts
+`python main.py --config` from the TabbyAPI directory. This wrapper does the
+same from command-line flags, so the recipe's settings can bind to them. Host,
+port and the model view directories are platform specific; every other value
+is the flag's, defaulting to upstream's env.sh (262,144-token context, FP16 KV
+cache, one stream). The DSpark drafter is one subfolder per bit width of the
+drafter repository, mounted at /models/draft/<width>; --draft names it (the
+creator pairs 4.12bpw with the 5.03 bpw pack and 3.17bpw with 2.86 bpw), or
+off. The packs have no MTP head, so there is no mtp mode. The speed variables
+(MINICPM5_GRAPH, EXL3_GRAPHS, EXL3_DSPARK_* and the rest) come from the
+recipe's environment.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import resource
+import string
+import sys
+from pathlib import Path
+
+MODEL_DIR = Path("/models/target")
+DRAFT_ROOT = Path("/models/draft")
+DRAFT_NAME = "MiniCPM5-15B-A2.5B-DSpark-SAGE-REXL3"
+TEMPLATE = Path("/opt/vonk/tabby-config.yml")
+TABBY = Path("/opt/tabbyAPI")
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--served-name", default="MiniCPM5-15B-A2.5B-SAGE-REXL3-5.03bpw")
+parser.add_argument("--host", default="0.0.0.0")
+parser.add_argument("--port", type=int, default=8000)
+parser.add_argument("--max-seq-len", type=int, default=262144)
+parser.add_argument("--cache-size", type=int, default=None)
+parser.add_argument("--cache-mode", choices=("FP16", "Q8", "Q6", "Q4"), default="FP16")
+parser.add_argument("--chunk-size", type=int, default=2048)
+parser.add_argument("--max-batch-size", type=int, default=1)
+parser.add_argument("--draft", choices=("4.12bpw", "3.17bpw", "off"), default="4.12bpw")
+options = parser.parse_args()
+
+# Upstream's own sizing checks (serve.sh): the KV pool defaults to one full context.
+cache_size = options.max_seq_len if options.cache_size is None else options.cache_size
+if cache_size % 256:
+    raise SystemExit("cache-size must be a multiple of 256")
+if cache_size < options.max_seq_len:
+    raise SystemExit(
+        f"cache-size ({cache_size}) < max-seq-len ({options.max_seq_len}): "
+        "one full-length request would not fit"
+    )
+# serve.sh: the C++ side reads EXL3_GRAPHS once, at process start.
+if os.environ.get("MINICPM5_GRAPH") == "1" and os.environ.get("EXL3_GRAPHS") != "0":
+    raise SystemExit("MINICPM5_GRAPH=1 also needs EXL3_GRAPHS=0 in the environment")
+
+# upstream serve.sh: "ulimit -n 65536"; the CUDA driver fails mid-load on 1024 open files.
+soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
+wanted = 65536 if hard == resource.RLIM_INFINITY else min(65536, hard)
+if soft < wanted:
+    resource.setrlimit(resource.RLIMIT_NOFILE, (wanted, hard))
+
+for name in (
+    "HOME",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "TRITON_CACHE_DIR",
+    "TORCH_HOME",
+    "TORCH_EXTENSIONS_DIR",
+    "CUDA_CACHE_PATH",
+):
+    path = os.environ.get(name)
+    if path:
+        os.makedirs(path, exist_ok=True)
+
+
+def view(directory: Path, name: str, target: Path) -> Path:
+    """One directory holding a single symlink, so TabbyAPI lists only that model."""
+    directory.mkdir(parents=True, exist_ok=True)
+    for entry in directory.iterdir():
+        if entry.is_symlink():
+            entry.unlink()
+    (directory / name).symlink_to(target)
+    return directory
+
+
+state = Path(os.environ.get("XDG_CACHE_HOME", "/tmp")) / "tabby"
+models = view(state / "models", options.served_name, MODEL_DIR)
+
+# serve.sh: the DSpark drafter is a separate model (draft_mode: model, never mtp);
+# off writes no draft block.
+draft_block = ""
+if options.draft != "off":
+    draft_name = f"{DRAFT_NAME}-{options.draft}"
+    drafts = view(state / "draft", draft_name, DRAFT_ROOT / options.draft)
+    draft_block = (
+        "draft_model:\n  draft_mode: model\n"
+        f"  draft_model_dir: {drafts}\n  draft_model_name: {draft_name}\n"
+    )
+
+values = {
+    "HOST": options.host,
+    "PORT": options.port,
+    "DISABLE_AUTH": "true",
+    "MODEL_PARENT": models,
+    "MODEL_NAME": options.served_name,
+    "MAX_SEQ_LEN": options.max_seq_len,
+    "CACHE_SIZE": cache_size,
+    "CACHE_MODE": options.cache_mode,
+    "CHUNK_SIZE": options.chunk_size,
+    "MAX_BATCH_SIZE": options.max_batch_size,
+    "DRAFT_BLOCK": draft_block,
+}
+config = state / "config.yml"
+config.write_text(
+    string.Template(TEMPLATE.read_text()).substitute({key: str(value) for key, value in values.items()})
+)
+
+# setup_logger runs before config loading and writes logs/ relative to cwd.
+# Keep that cwd writable while preserving the pinned read-only template resources.
+for name in ("templates", "sampler_overrides"):
+    link = state / name
+    if not link.is_symlink():
+        link.symlink_to(TABBY / name, target_is_directory=True)
+os.chdir(state)
+os.execv(
+    sys.executable,
+    (sys.executable, "-u", str(TABBY / "main.py"), "--config", str(config)),
+)
