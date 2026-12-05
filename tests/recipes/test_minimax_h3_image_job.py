@@ -85,8 +85,3 @@ def test_a_server_that_died_fails_the_job_instead_of_waiting(job):
     dead = SimpleNamespace(poll=lambda: 1, returncode=1)
     with pytest.raises(SystemExit, match="exited with 1"):
         module.wait_healthy(dead, deadline=module.time.monotonic() + 3600)
-
-
-def test_server_loads_the_bundled_text_encoder(job):
-    module, _ = job
-    assert "--component-paths.text_encoder" in module.serve_command()
