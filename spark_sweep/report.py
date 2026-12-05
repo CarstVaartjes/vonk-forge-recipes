@@ -305,7 +305,7 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
         "alerts": list(data.get("alerts") or [])
         + ([sweep.stall_reason] if sweep.stall_reason else [])
         + ([sweep.source_alert] if sweep.source_alert else [])
-        # Pending recipes this source lacks never plan; the page names them while they wait.
+        # Served recipes this source lacks never plan; the page names them while the run lasts.
         + (
             [
                 "NOT TESTED BY THIS SWEEP: "

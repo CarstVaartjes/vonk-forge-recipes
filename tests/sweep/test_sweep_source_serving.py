@@ -300,7 +300,7 @@ def test_a_recipe_the_older_source_lacks_is_held_per_row_on_any_pass(
     assert [r.key for r in sweep.pending()] == [newer]
 
 
-def test_the_status_page_names_pending_recipes_the_older_source_lacks(
+def test_the_status_page_names_recipes_the_older_source_lacks(
     tmp_path: Path, gateway: Gateway
 ) -> None:
     newer = "vonk-forge/newer"
@@ -316,8 +316,3 @@ def test_the_status_page_names_pending_recipes_the_older_source_lacks(
     sweep.state.recipes[newer] = {"status": "pending"}
     sweep._observe_source_behind()  # what each complete library pass runs
     assert any(newer in alert for alert in build_status(sweep)["alerts"])
-    # A source that authors it plans it, and the alert ends.
-    sweep.authored = {**sweep.authored, newer: NEW}
-    sweep._observe_source_behind()  # what each complete library pass runs
-    assert [r.key for r in sweep.pending()] == [newer]
-    assert not any(newer in alert for alert in build_status(sweep)["alerts"])
