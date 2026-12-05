@@ -27,8 +27,6 @@ printf '%s\\n' "$@" > "$ARGV"
 SERVE = [
     "--recipe",
     "hy4-flash",
-    "--profile",
-    "gb10x2",
     "--host",
     "0.0.0.0",
     "--port",
@@ -97,12 +95,10 @@ def test_one_spark_serves_the_vendored_recipe_on_the_mounted_model(run):
     assert argv == [
         "--recipe",
         "adapters/llm/kindlingai-tessera/examples/recipes/hy4-flash",
-        "--profile",
-        "gb10x2",
         "--model",
         "/models/target",
         "serve",
-        *SERVE[4:],
+        *SERVE[2:],
     ]
 
 
@@ -139,14 +135,7 @@ def test_ranks_without_a_device_list_stop_before_tesserax(run, hca):
     assert argv is None
 
 
-@pytest.mark.parametrize(
-    "args",
-    [
-        ["--recipe", "../x"],
-        [*SERVE, "--tp", "2"],
-        ["--recipe", "hy4-flash", "--profile", "../x"],
-    ],
-)
+@pytest.mark.parametrize("args", [["--recipe", "../x"], [*SERVE, "--tp", "2"]])
 def test_unknown_input_is_refused(run, args):
     done, argv = run({}, *args)
     assert done.returncode == 2
@@ -195,9 +184,6 @@ def test_each_recipe_mounts_the_model_its_creator_recipe_pins(document):
         context, kit_file
     )
     pinned = tomllib.loads(kit_file.read_text())
-    # A recipe that names a profile runs that [profile.NAME] of the creator's recipe.toml.
-    if "profile" in arguments:
-        assert arguments["profile"] in pinned["profile"]
     repo, revision = pinned["weights"]["hf"].split("@")
     (selection,) = document.models
     source = model(selection.model.slug).source

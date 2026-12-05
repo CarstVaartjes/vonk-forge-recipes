@@ -1343,11 +1343,6 @@
         "value": "hy4-flash"
       },
       {
-        "name": "profile",
-        "setting": null,
-        "value": "gb10x2"
-      },
-      {
         "name": "host",
         "setting": null,
         "value": "0.0.0.0"

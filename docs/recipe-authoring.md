@@ -1027,9 +1027,9 @@ KindlingAI's tessera recipes (`runtime.engine: tessera`, `adapters/llm/kindlinga
 one `recipe.toml` each). One adapter vendors every such `recipe.toml` byte for byte at its kit path under
 `/opt/vonk/tessera` and runs `FROM` the release image the creator promoted to `:latest`, whose commit it cites (`source`
 in `vendored-upstream.json`: the directories name no image, so there is no kit lock; the published-image follow moves
-both). Each recipe names its directory with a `recipe` argument, and a `profile` argument when the `recipe.toml` holds
-named `[profile.<name>]` tables (the test checks the profile exists); the wrapper runs
-`tesserax --recipe <dir> [--profile <name>] --model /models/target serve` (the release in place: nothing is fetched) and adds `--max-model-len` (`CONTEXT_ARGUMENTS`), `--slots` (concurrency) and `--served-model-name`, the
+both). Each recipe names its directory with a `recipe` argument; a `recipe.toml` with named `[profile.<name>]` tables
+is resolved by tesserax's own hardware filter (GPU count from `--peers`); the wrapper runs
+`tesserax --recipe <dir> --model /models/target serve` (the release in place: nothing is fetched) and adds `--max-model-len` (`CONTEXT_ARGUMENTS`), `--slots` (concurrency) and `--served-model-name`, the
 alias, because tesserax answers 404 to any other request `model` (`tests/recipes/test_served_model_name.py`). On several
 Sparks it adds `--rank`, `--peers` (each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`) and `--verbs`, the devices of the
 platform's `NCCL_IB_HCA` without its `=` prefix and `:port` suffixes (tessera reads `:n` as a GID index); `--moe` and

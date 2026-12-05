@@ -4,9 +4,8 @@
 # model the platform mounts, and maps what the platform gives a workload onto tesserax's flags:
 #
 #   arguments    --recipe NAME -> --recipe /opt/vonk/tessera/examples/recipes/NAME (its [serve] table: manifest,
-#                KV pool, MTP, --moe, --sums, ...), --profile NAME -> --profile NAME, the recipe's [profile.NAME]
-#                (named, so tessera's hardware filters never pick another), --model /models/target (the release
-#                used in place: Origin::Paired, nothing is fetched), then serve with --host, --port, --max-model-len, --slots and
+#                KV pool, MTP, --moe, --sums, ...), --model /models/target (the release used in place: Origin::Paired,
+#                nothing is fetched), then serve with --host, --port, --max-model-len, --slots and
 #                --served-model-name, which tesserax applies after the recipe's own values.
 #   placement    a run on more than one Spark adds --rank VONK_RANK and --peers, every VONK_PEER_ADDRS entry (rank
 #                order) at VONK_MASTER_PORT, which each rank binds on its own address. The arx sums need RDMA ports:
@@ -18,13 +17,11 @@ set -euo pipefail
 
 recipes=/opt/vonk/tessera/examples/recipes
 
-recipe= profile= host= port= max_model_len= slots= served=
+recipe= host= port= max_model_len= slots= served=
 while [ $# -gt 0 ]; do
   case "$1" in
     --recipe) recipe=$2; shift 2 ;;
     --recipe=*) recipe=${1#*=}; shift ;;
-    --profile) profile=$2; shift 2 ;;
-    --profile=*) profile=${1#*=}; shift ;;
     --host) host=$2; shift 2 ;;
     --host=*) host=${1#*=}; shift ;;
     --port) port=$2; shift 2 ;;
@@ -42,13 +39,8 @@ case "$recipe" in
   '' | *[!a-z0-9-]*) echo "tessera-serve: --recipe names one of $recipes/*" >&2; exit 2 ;;
 esac
 [ -f "$recipes/$recipe/recipe.toml" ] || { echo "tessera-serve: no recipe $recipes/$recipe" >&2; exit 2; }
-case "$profile" in
-  *[!A-Za-z0-9_-]*) echo "tessera-serve: --profile names a [profile.NAME] of the recipe" >&2; exit 2 ;;
-esac
 
-args=(--recipe "$recipes/$recipe")
-[ -z "$profile" ] || args+=(--profile "$profile")
-args+=(--model /models/target serve)
+args=(--recipe "$recipes/$recipe" --model /models/target serve)
 [ -z "$host" ] || args+=(--host "$host")
 [ -z "$port" ] || args+=(--port "$port")
 [ -z "$max_model_len" ] || args+=(--max-model-len "$max_model_len")
