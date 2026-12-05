@@ -700,10 +700,10 @@
       "SGLang",
       "MiniMaxAI"
     ],
-    "source_reference": "https://github.com/sgl-project/sglang/tree/539fea720b86af0508d8d20ec585f25c547e3487"
+    "source_reference": "https://github.com/sgl-project/sglang/tree/168f85b3a1d85935da845cef2dd7fdd777329db1"
   },
   "release": {
-    "released_at": "2026-11-12",
+    "released_at": "2026-12-04",
     "version": "1.0.0"
   },
   "runtime": {
