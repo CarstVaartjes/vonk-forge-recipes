@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-blaesus-qwengb10-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "e6642cbee83776c57ffa86cb6c95bf6a844a8c979181202f65086d2717573f78",
+        "source_bundle_sha256": "fdcbb4a5a8f40fa3a21aaab3b926534575c40966097e582ec72f658de27f5e3b",
+        "runtime_image": {
+          "build_key": "59c85040f3f1b06ef5fe822b2d719e99ad50b0712db243fcd7fb9e09dbec4d9c",
+          "image_digest": "sha256:cd2646084308515967cfa52899822ca8f116e858e3d0d4bf715459a8baaf5944"
+        },
+        "model_digests": [
+          "0e889702d9e50f2f2750e05b66bb4c65dc834da00c87e91c9f1a3de80e1f6dab"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "815f9aa1d4cbbd0707c6c617d076ee1159ab7cfb534ba122df1cc2312f5b5b9a"
+      ],
+      "tested_at": "2026-12-05T03:08:50.670899Z",
+      "platform": {
+        "controller_source_sha": "d2bc425955d8e1477bf8f476781d867573b261bc",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "e6642cbee83776c57ffa86cb6c95bf6a844a8c979181202f65086d2717573f78",
+      "role": "entrypoint",
+      "steady_bytes": 65106976768
+    },
+    {
+      "content_sha256": "e6642cbee83776c57ffa86cb6c95bf6a844a8c979181202f65086d2717573f78",
+      "role": "worker",
+      "steady_bytes": 65262837760
+    }
+  ]
+}
