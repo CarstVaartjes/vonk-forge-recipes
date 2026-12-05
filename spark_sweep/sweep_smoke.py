@@ -73,11 +73,7 @@ class SweepSmoke:
         future = self.futures.pop(key, None)
         if future is not None:
             future.cancel()
-        # Keep the original receipt for observation; the next canonical review
-        # supersedes changed intent. Local expiry is never a remote terminal claim.
         load = self.state.data["loads"].get(slot["request_key"])
-        if load is not None:
-            load["replanned_pending"] = True
         accepted = AcceptedRequest.read(slot)
         failure = policy.classify(
             slot["phase"],
@@ -94,16 +90,24 @@ class SweepSmoke:
         ]
         lanes = self._lanes(sorted(set(group) | {key}))
         held = policy.blamed(load.get("blockers") or [], lanes) if load else set()
-        if accepted is not None and (not held or key in held):
-            # The same Controller wait outliving the budget on the same identity three times
-            # in a row is its outcome (``_bound_identical_exit``); a lane the blockers clear
-            # of a shared load is not counted.
+        if (
+            accepted is not None
+            and (not held or key in held)
+            and verdict.stalled_wait_expiry(failure)
+        ):
+            # The same stalled Controller wait outliving the budget on the same identity three
+            # times in a row is its outcome (``_bound_identical_exit``): the load is cancelled
+            # and the recipe recorded. A lane the blockers clear of a shared load is not counted.
             bounded = self._bound_identical_exit(
                 self.state.entry(key), failure, accepted.recipe
             )
             if bounded.evidence.get("identical_exits"):
-                self._record_failure(key, bounded, slot.get("operation_id"))
+                self._timeout(key, slot, bounded)
                 return
+        # Keep the original receipt for observation; the next canonical review
+        # supersedes changed intent. Local expiry is never a remote terminal claim.
+        if load is not None:
+            load["replanned_pending"] = True
         if (
             (
                 silent

@@ -405,6 +405,24 @@ def bounded_wait(
     return Progress.WAIT_EXPIRED if now > deadline else Progress.WAITING
 
 
+def stalled_wait_expiry(failure: Failure) -> bool:
+    """A wait budget ran out on a Controller wait its own stall alarm says makes no progress.
+
+    The one wait outcome ``Sweep._bound_identical_exit`` counts: a long wait that still moves
+    is waited for, one that stalled the same way three times in a row ends.
+    """
+    wait = failure.evidence.get("wait")
+    controller = wait.get("controller") if isinstance(wait, Mapping) else None
+    return (
+        failure.klass == SweepWaitCode.BUDGET_EXHAUSTED
+        and isinstance(controller, Mapping)
+        and any(
+            isinstance(blocker, Mapping) and blocker.get("code") == STALLED_CODE
+            for blocker in controller.get("blockers") or []
+        )
+    )
+
+
 def wait_expiry(watch: Mapping[str, Any], now: float) -> SweepWaitExpiry:
     return SweepWaitExpiry(
         wait=SweepWait.model_validate(watch["wait"]),

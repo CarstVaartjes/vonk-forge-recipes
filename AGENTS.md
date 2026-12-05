@@ -763,9 +763,10 @@ budget expiry records `SweepWaitCode.BUDGET_EXHAUSTED`, releases local occupancy
 and requeues without spending an attempt; it never claims remote cancellation.
 One bound: a Controller wait that carries the Controller's own stall alarm
 (`progress.stalled`) and exhausts the budget with the same wait reason on the same
-content identity (content, image/build, models) three times in a row ends as the
-platform's `deferred` outcome with the expiry and `fleet evidence` bundle as
-evidence (`Sweep._bound_identical_exit`); a changed identity or a Controller release
+content identity (content, image/build, models) three times in a row cancels the load
+and ends as the platform's `deferred` outcome with the expiry (its blockers) and the
+`fleet evidence` command as evidence (`verdict.stalled_wait_expiry`,
+`Sweep._bound_identical_exit`); a changed identity or a Controller release
 change retries, and a long wait that still moves is waited for. A lane of a shared
 load the blockers clear is not counted.
 The Controller document's typed `wait` names its dependency and caps the budget

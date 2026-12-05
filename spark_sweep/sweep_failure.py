@@ -44,7 +44,6 @@ from .sweep_contract import (
     ReviewInfrastructureSource,
     SweepFailureClass,
     SweepSlotPhase,
-    SweepWaitCode,
     move_slot,
 )
 from .sweep_support import (
@@ -502,21 +501,13 @@ class SweepFailure:
                 "exit_cause": cause,
                 "exit_trigger": failure.evidence.get("exit_trigger"),
             }
-        elif (
-            failure.klass == SweepWaitCode.BUDGET_EXHAUSTED
-            and (wait := failure.evidence.get("wait") or {}).get("controller")
-            and any(
-                blocker.get("code") == verdict.STALLED_CODE
-                for blocker in wait["controller"].get("blockers") or []
-            )
-        ):
-            # The budget ran out on a Controller wait its own stall alarm says makes no
-            # progress (a long wait that still moves is waited for). Its reason is the fact
-            # compared: operation ids and the alarm's timestamp differ on every attempt.
+        elif verdict.stalled_wait_expiry(failure):
+            # Its Controller wait reason is the fact compared: operation ids and the stall
+            # alarm's timestamp differ on every attempt.
             facts = {
                 "klass": str(failure.klass),
                 "code": str(failure.code),
-                "waiting_on": wait["controller"].get("reason"),
+                "waiting_on": failure.evidence["wait"]["controller"].get("reason"),
             }
         elif failure.klass not in verdict.DECLARED_CLASSES:
             # A class nobody named is observed; the same one on the same identity ends too.

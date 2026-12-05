@@ -336,7 +336,7 @@ def test_same_controller_wait_exhausted_three_times_ends_with_evidence(
     """A start that never finishes is bounded like an identical exit, whatever child it waits on."""
     digest = "1" * 64
     recipe = FakeRecipe("a", content="a" * 64, digests=(digest,), local="cached")
-    sweep, _, clock = make_sweep(
+    sweep, fleet, clock = make_sweep(
         tmp_path, [recipe], [FakeModel(digest, local="cached")]
     )
     sweep.preflight()
@@ -386,3 +386,6 @@ def test_same_controller_wait_exhausted_three_times_ends_with_evidence(
     assert entry["evidence"]["identical_exits"] == 3
     assert entry["evidence"]["wait"]["controller"]["reason"] == "receipt-missing"
     assert "exit_repeat" not in entry
+    assert entry["evidence"]["evidence_command"].startswith("vonkctl fleet evidence ")
+    assert any(c[:2] == ("profile", "cancel") for _, c in fleet.calls)
+    assert recipe.key not in [r.key for r in sweep.pending()]
