@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+      "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
+    },
+    "engine": {
+      "commit": "63dc3d4651be74e84aceb502aa50ea44a39c2899",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "63dc3d4651be74e84aceb502aa50ea44a39c2899",
+      "repo": "vcruz305/exllamav3"
+    },
+    "server": {
+      "commit": "a2898191eed710b55066d699ce829a976b4b3272",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "a2898191eed710b55066d699ce829a976b4b3272",
+      "repo": "vcruz305/tabbyAPI"
+    }
+  },
+  "kit": {
+    "commit": "fe2bc98a6a0ae5635aeb6ac86e812a893b605f19",
+    "repo": "vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe"
+  }
+}

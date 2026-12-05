@@ -1,0 +1,35 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "dgx-spark/scripts/env.sh",
+        "pattern": "^export DRAFT_REV=\"(?P<version>[0-9a-f]{40})\"",
+        "repo_pattern": "^export DRAFT_REPO=\"(?P<repo>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\""
+      },
+      "engine": {
+        "datasource": "git-ref",
+        "file": "dgx-spark/scripts/env.sh",
+        "pattern": "EXL3_REF=\"\\$\\{EXL3_REF:-(?P<version>[^}]+)\\}\"",
+        "repo": "vcruz305/exllamav3"
+      },
+      "server": {
+        "datasource": "git-ref",
+        "file": "dgx-spark/scripts/env.sh",
+        "pattern": "TABBY_REF=\"\\$\\{TABBY_REF:-(?P<version>[^}]+)\\}\"",
+        "repo": "vcruz305/tabbyAPI"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "tabby-config.yml",
+    "tabby-serve",
+    "verify-runtime.py"
+  ],
+  "source": {
+    "commit": "fe2bc98a6a0ae5635aeb6ac86e812a893b605f19",
+    "repo": "vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe"
+  }
+}

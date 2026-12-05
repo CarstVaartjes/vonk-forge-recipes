@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "746b739625c93b9cbd0d5e00ea42eb5e12b0655f",
+      "repo": "vcruz305/MiniCPM5-15B-A2.5B-DSpark-SAGE-REXL3",
+      "revision": "746b739625c93b9cbd0d5e00ea42eb5e12b0655f"
+    },
+    "engine": {
+      "commit": "105936553aaa3d108fe144a3d4eea1e3286bb775",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "105936553aaa3d108fe144a3d4eea1e3286bb775",
+      "repo": "vcruz305/exllamav3"
+    },
+    "server": {
+      "commit": "a2898191eed710b55066d699ce829a976b4b3272",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "a2898191eed710b55066d699ce829a976b4b3272",
+      "repo": "vcruz305/tabbyAPI"
+    }
+  },
+  "kit": {
+    "commit": "328dc18842dbfc936a3c677071803066598c67aa",
+    "repo": "vcruz305/MiniCPM5-15B-SAGE-EXL3-recipe"
+  }
+}

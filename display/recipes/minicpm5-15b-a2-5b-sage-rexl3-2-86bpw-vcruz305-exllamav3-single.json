@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "One-DGX Spark MiniCPM5 15B-A2.5B (OpenBMB's mixture of experts, 2.5B active) as vcruz305's SAGE REXL3 2.86 bpw pack (6.0 GB) on TabbyAPI over vcruz305's exllamav3 fork (the MiniCPM5 MoE architecture with its CUDA-graph decode path, mixed-K MoE kernels and DSpark drafting) and vcruz305's TabbyAPI fork, as in vcruz305's dgx-spark kit (MIT). Upstream's default launch: 262,144 tokens of context in one FP16 KV pool, one stream at a time, prefill chunks of 2,048 tokens, speculative decode with vcruz305's REXL3 quantization of the DSpark drafter (vcruz305/MiniCPM5-15B-A2.5B-DSpark-SAGE-REXL3, the 3.17bpw subfolder upstream pairs with this pack, mounted at /models/draft/3.17bpw) with its graph, solo-stream, top-64 and confidence 0.5 settings, and a sampling fallback of temperature 0.7 for clients that send none. Reasoning is on by default and enable_thinking turns it off. The model's tool-call format (function and param tags) matches none of the TabbyAPI fork's parsers, so this recipe does not offer tool calling. Expected memory: upstream measured MemAvailable falling by 18.39 GiB at these settings with the DSpark drafter, which the declared peak follows (20,000,000,000 bytes); it is an estimate until tried here. Upstream has no container: its setup.sh builds a host venv with torch 2.13.0 (CUDA 13.0) and compiles the fork's extension for sm_121a; this recipe performs the same installation in its own image with the fork locked to the kit's pinned commit 10593655 and the TabbyAPI fork to a2898191. The pack and the drafter are under Apache 2.0 and TabbyAPI is AGPL-3.0; all are shown for information.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minicpm5-15b-a2-5b-sage-rexl3-2-86bpw-vcruz305-exllamav3-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dspark",
+    "executable",
+    "exl3",
+    "exllamav3",
+    "minicpm",
+    "minicpm5",
+    "openai",
+    "reasoning",
+    "single",
+    "spark",
+    "tabbyapi"
+  ],
+  "title": "MiniCPM5 15B-A2.5B SAGE REXL3 2.86 bpw ExLlamaV3 single Spark (vcruz305)"
+}

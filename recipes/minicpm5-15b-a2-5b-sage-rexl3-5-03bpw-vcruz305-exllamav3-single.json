@@ -1,0 +1,482 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single"
+      },
+      "dockerfile": "adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com",
+          "download.pytorch.org",
+          "files.pythonhosted.org",
+          "pypi.org",
+          "download-r2.pytorch.org",
+          "pypi.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minicpm5-15b-a2-5b-sage-rexl3-5-03bpw-vcruz305-exllamav3-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "MiniCPM5-15B-A2.5B-SAGE-REXL3-5.03bpw"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-11ad7efa2497-618cd5b83d",
+          "id": "primary-metadata-11ad7efa2497-618cd5b83d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-bfaf1761c1a8-b335630551",
+          "id": "primary-readme-bfaf1761c1a8-b335630551",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "chat-template-f921403fdf57-00824420d1",
+          "id": "primary-chat-template-f921403fdf57-00824420d1",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-2290a7cb911e-587cb980af",
+          "id": "primary-config-2290a7cb911e-587cb980af",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "generation-config-9ac4f32e5f32-97dd3d578b",
+          "id": "primary-generation-config-9ac4f32e5f32-97dd3d578b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00002-a87422a368a6-27a6880801",
+          "id": "primary-model-00001-of-00002-a87422a368a6-27a6880801",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00002-07abb9acee18-2cca3b5a88",
+          "id": "primary-model-00002-of-00002-07abb9acee18-2cca3b5a88",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-bfe64b001df3-0a05be8238",
+          "id": "primary-model-safetensors-index-bfe64b001df3-0a05be8238",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-82d96d7a9e6c-c07a9be597",
+          "id": "primary-special-tokens-map-82d96d7a9e6c-c07a9be597",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-3e065a558a03-224931eb13",
+          "id": "primary-tokenizer-3e065a558a03-224931eb13",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-daab558a8748-94d5c6ba8f",
+          "id": "primary-tokenizer-config-daab558a8748-94d5c6ba8f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "7d87b136a2ae69eef8a64a6e33d56c5dcfeef0a14749213df61e9aa8f15e9198",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "minicpm5-15b-a2-5b-sage-rexl3-5-03bpw-433e5481"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "metadata-11ad7efa2497-618cd5b83d",
+          "id": "drafter-metadata-11ad7efa2497-618cd5b83d",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "chat-template-f921403fdf57-66ea93fb5c",
+          "id": "drafter-chat-template-f921403fdf57-66ea93fb5c",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-1a56062aad60-33668a6a0d",
+          "id": "drafter-config-1a56062aad60-33668a6a0d",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "generation-config-9ac4f32e5f32-03e44246fd",
+          "id": "drafter-generation-config-9ac4f32e5f32-03e44246fd",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-1da821345337-cc5ca38e0f",
+          "id": "drafter-model-1da821345337-cc5ca38e0f",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-ecd7e7b4475e-29128bdec8",
+          "id": "drafter-model-safetensors-index-ecd7e7b4475e-29128bdec8",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-82d96d7a9e6c-70b60c304b",
+          "id": "drafter-special-tokens-map-82d96d7a9e6c-70b60c304b",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-3e065a558a03-b3eb8b3e0d",
+          "id": "drafter-tokenizer-3e065a558a03-b3eb8b3e0d",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-daab558a8748-ef019e6be2",
+          "id": "drafter-tokenizer-config-daab558a8748-ef019e6be2",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-c6c9b52a3801-b335630551",
+          "id": "drafter-readme-c6c9b52a3801-b335630551",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "8da28b9458b627020e58845274e61cc15199ea993316bee779e1f696d83651c1",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "minicpm5-15b-a2-5b-dspark-sage-rexl3-4-12bpw-746b7396"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "vcruz305",
+      "OpenBMB",
+      "TabbyAPI contributors"
+    ],
+    "source_reference": "https://github.com/vcruz305/MiniCPM5-15B-SAGE-EXL3-recipe/tree/328dc18842dbfc936a3c677071803066598c67aa/dgx-spark"
+  },
+  "release": {
+    "released_at": "2026-12-04",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-name",
+        "setting": null,
+        "value": "MiniCPM5-15B-A2.5B-SAGE-REXL3-5.03bpw"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "max-seq-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "cache-mode",
+        "setting": null,
+        "value": "FP16"
+      },
+      {
+        "name": "chunk-size",
+        "setting": null,
+        "value": 2048
+      },
+      {
+        "name": "max-batch-size",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "draft",
+        "setting": null,
+        "value": "4.12bpw"
+      }
+    ],
+    "engine": "exllamav3",
+    "entrypoint": [
+      "/opt/vonk/bin/exllamav3-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "MINICPM5_GRAPH",
+        "value": "1"
+      },
+      {
+        "name": "EXL3_GRAPHS",
+        "value": "0"
+      },
+      {
+        "name": "EXL3_MOE_COOP_MIXEDK",
+        "value": "1"
+      },
+      {
+        "name": "EXL3_MOE_COOP_SHARED",
+        "value": "0"
+      },
+      {
+        "name": "EXL3_MOE_MIXEDK_NOSYNC",
+        "value": "0"
+      },
+      {
+        "name": "EXL3_MOE_ROW_SILU",
+        "value": "0"
+      },
+      {
+        "name": "EXL3_DS3_ROUTER_FP32",
+        "value": "0"
+      },
+      {
+        "name": "EXL3_DSPARK_GRAPH",
+        "value": "1"
+      },
+      {
+        "name": "EXL3_DSPARK_SOLO_STREAM",
+        "value": "1"
+      },
+      {
+        "name": "EXL3_DSPARK_TOPK",
+        "value": "64"
+      },
+      {
+        "name": "EXL3_DSPARK_MAX_VERIFY_ROWS",
+        "value": "8"
+      },
+      {
+        "name": "EXL3_DSPARK_CONF",
+        "value": "0.5"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 10339726135,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 24000000000,
+            "reserve_bytes": 10000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "MiniCPM5-15B-A2.5B-SAGE-REXL3-5.03bpw"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
