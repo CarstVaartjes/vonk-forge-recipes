@@ -36,6 +36,7 @@ from .identity import recorded_identity
 from .lifecycle import ACTIVE, LifecycleState
 from .qualification import current_identity
 from .removal_contract import RecipeVerdict, RemovalWait
+from .source_serving import describe_missing
 from .sweep_contract import HOLD_SLOT_PHASES, SweepSlotPhase, SweepWaitReason
 
 if TYPE_CHECKING:
@@ -304,6 +305,17 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
         "alerts": list(data.get("alerts") or [])
         + ([sweep.stall_reason] if sweep.stall_reason else [])
         + ([sweep.source_alert] if sweep.source_alert else [])
+        # Pending recipes this source lacks never plan; the page names them while they wait.
+        + (
+            [
+                "NOT TESTED BY THIS SWEEP: "
+                + describe_missing(
+                    tuple(sorted(sweep.source_missing_keys)), sweep.library_commit
+                )
+            ]
+            if sweep.source_missing_keys
+            else []
+        )
         + ([sweep.evidence_publisher.alert] if sweep.evidence_publisher.alert else [])
         + [hold.alert for hold in sweep.controller_wait_holds().values() if hold.alert]
         + access_alerts(data["downloads"].values())
