@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-27b-pi-lora-amarjeet-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "b50a131cb25decf15cebbf478a84c050be833ff84994d03c63ec602cca18d034",
+        "source_bundle_sha256": "b0137d6ed653574cb191224d3e9cde7abb6cfcd31e383ac423397ea1565e918f",
+        "runtime_image": {
+          "build_key": "641f190162efd36833d2a50b95282a1bca72f3ed8bf4c2cbe2599984cc4fee11",
+          "image_digest": "sha256:26b3403fdbbb112a934ccfbf5312bce44853ff87c3170e221956b44097145dc8"
+        },
+        "model_digests": [
+          "28541bf4c12955e6c1224b761ab1c5c288781724a9bee703e88a54f1ec4aa052",
+          "f19e8419393d07e7b3ed0e98171aa8b5c1a733beddffa466c50e3ecde962ae44"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "a60d88139372021c6ad3882fba8b95d1222a6d1508d7b9ff072fbc5d04416023"
+      ],
+      "tested_at": "2026-12-06T18:56:53.531955Z",
+      "platform": {
+        "controller_source_sha": "999d50d2e8c619e892d331826971e90c517c1e30",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "b50a131cb25decf15cebbf478a84c050be833ff84994d03c63ec602cca18d034",
+      "role": "entrypoint",
+      "steady_bytes": 105053196288,
+      "budget_bytes": 97997423616
+    }
+  ]
+}

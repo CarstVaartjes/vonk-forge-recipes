@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-nvfp4-dspark-amarjeet-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "060a96bd55ad7e52b7f2df2e202120b0a8674a68e0a61c7d95a006441722d7d1",
+        "source_bundle_sha256": "cf795d9304130788c4ae3f089525522be12a22aacea121f8d7f8dd216a2b661d",
+        "runtime_image": {
+          "build_key": "635c06347878f922d6ef79e4c0414f16cfe1c3989645185af2c2d8dcaa6ae4e8",
+          "image_digest": "sha256:8170423ee411a7f845f302540201c3dd05700d6694c736d14ce036af2bca83a2"
+        },
+        "model_digests": [
+          "ab2b3d76ea9855994f7775f352a0a443d993e16f4df36ab24d7e24199472e68a"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "0005e80d642d4357839a642279a8b6049f4f4ba8fe18209e1ee89a94fb396979"
+      ],
+      "tested_at": "2026-12-06T18:28:17.371168Z",
+      "platform": {
+        "controller_source_sha": "a7988a8f8a9ca8d2b792aa3a014387ce60303431",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "060a96bd55ad7e52b7f2df2e202120b0a8674a68e0a61c7d95a006441722d7d1",
+      "role": "entrypoint",
+      "steady_bytes": 110857498624,
+      "budget_bytes": 104530585191
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-super-vl-nvfp4-lilicorr-amarjeet-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "c2d28fa13fffb1c8020363686609f361d49311a6dd5ef67d16fdb3d18e6198f4",
+        "source_bundle_sha256": "1a8309dbcb89db75c500c05a74a83df851b886189a7ea9d00b242f99716c4411",
+        "runtime_image": {
+          "build_key": "5f67397173062f3a6421ac939b93bce0ef0b6ea233c73b8cf7f217c395ac1aea",
+          "image_digest": "sha256:3f40a40a6860258d35c295693988aca111539e91ce629c01fae56b8b2ad8a283"
+        },
+        "model_digests": [
+          "2dce4efd4979fb601fede235731aea5235262722500fcb7d0f80ccb335c750b7",
+          "fd8b3df047587eb561659e130fec461cee3733cf4171a3d7100f6a8e83c57317"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "038001273c2c42d937d10049b297a98f66a0661325cec5c76eac7587998d0652"
+      ],
+      "tested_at": "2026-12-06T19:06:43.074558Z",
+      "platform": {
+        "controller_source_sha": "999d50d2e8c619e892d331826971e90c517c1e30",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "c2d28fa13fffb1c8020363686609f361d49311a6dd5ef67d16fdb3d18e6198f4",
+      "role": "entrypoint",
+      "steady_bytes": 117241491456,
+      "budget_bytes": 97997423616
+    }
+  ]
+}
