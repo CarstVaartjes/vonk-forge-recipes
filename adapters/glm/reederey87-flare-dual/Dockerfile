@@ -64,12 +64,14 @@ RUN git init -q flashinfer \
 
 # Local packages without their dependencies (the lock holds those). BUILD_NVEP=0 FLASHINFER_BUILD_NO_PIP=1 CUTE_DSL_ARCH=sm_121a
 # are the creator's build environment (scripts/flare_env.sh); the jobs are its CARGO_BUILD_JOBS=2 MAX_JOBS=2.
+# The import smoke runs from /, not WORKDIR: /opt/flare/src/flashinfer (the checkout) would shadow the package as a namespace package.
 # --no-build-isolation: the build backends' CLIs (maturin, ninja) come from the venv, so its bin is on PATH for these steps.
 ENV PATH="/opt/flare/venv/bin:${PATH}" BUILD_NVEP=0 FLASHINFER_BUILD_NO_PIP=1 CUTE_DSL_ARCH=sm_121a CARGO_BUILD_JOBS=2 MAX_JOBS=2 CUDA_HOME=/usr/local/cuda
 RUN /opt/flare/venv/bin/python -m pip install --no-cache-dir --no-deps --no-build-isolation /opt/flare/src/flare/heliopause \
     && /opt/flare/venv/bin/python -m pip install --no-cache-dir --no-deps --no-build-isolation -e /opt/flare/src/flashinfer \
     && /opt/flare/venv/bin/python -m pip install --no-cache-dir --no-deps --no-build-isolation -e /opt/flare/src/flare \
     && /opt/flare/venv/bin/python -m pip install --no-cache-dir --no-deps --no-build-isolation -e /opt/flare/src/hyperflare-recipes \
+    && cd / \
     && /opt/flare/venv/bin/python -c "import torch, flashinfer, b12x, ignition, hyperflare_recipes, flare_heliopause" \
     && test -x /opt/flare/venv/bin/ignition
 
