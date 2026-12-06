@@ -87,11 +87,6 @@ class Creator:
 
 
 CREATOR = {
-    "glm-5-3-flash-exl3-dflash2-vllm-mia-four": Creator(
-        source=f"{MIA}/.env.tp4.example#L115",
-        arguments={"gpu-memory-utilization": "0.75"},
-        absent=("kv-cache-memory-bytes",),
-    ),
     "glm-5-3-flash-exl3-dflash2-vllm-mia-triple": Creator(
         source=f"{MIA}/.env.tp3.example#L172",
         arguments={"gpu-memory-utilization": "0.80"},

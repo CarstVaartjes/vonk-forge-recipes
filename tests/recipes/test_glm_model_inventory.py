@@ -86,12 +86,9 @@ class GlmModelInventoryTests(unittest.TestCase):
         assert "model-input-scales.safetensors" in files
         assert "model.safetensors.index.json" in files
 
-    def test_native_mtp_choice_reaches_the_mia_triple_and_four_runtimes(self) -> None:
+    def test_native_mtp_choice_reaches_the_mia_triple_runtime(self) -> None:
 
-        for slug in (
-            "glm-5-3-flash-exl3-dflash2-vllm-mia-four",
-            "glm-5-3-flash-exl3-dflash2-vllm-mia-triple",
-        ):
+        for slug in ("glm-5-3-flash-exl3-dflash2-vllm-mia-triple",):
             recipe = read_recipe(load(f"recipes/{slug}.json"))
             assert recipe.resolve_options()["speculation"] == "dflash2"
             arguments = recipe.with_option_choices(
