@@ -42,9 +42,10 @@ GUIDANCE = {
         "Decide per listed file: a new tier is a new recipe (a different engine is a "
         "separate recipe), a changed default of a tier we carry or a changed file an "
         "adapter uses is a refresh, nothing relevant closes this issue. The list is "
-        "every deployment file at the kit's default branch head whose content none of "
-        "our pins carries, and every file an adapter uses that differs from that "
-        "adapter's pin.\n\n"
+        "every deployment file at the kit's default branch head whose content differs "
+        "from one of our pins, unless a pin carries it in a directory its adapters "
+        "use, and every file an adapter uses that differs from that adapter's pin."
+        "\n\n"
     ),
 }
 

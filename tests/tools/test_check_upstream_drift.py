@@ -956,6 +956,13 @@ class KitMoveTests(unittest.TestCase):
         # The newer pin is the head and the older pin's inputs are unchanged.
         head = {**new, "launch/standard.sh": "s1"}
         assert _match(head, {PINNED: old, NEWER: head}, kit=kit) is None
+        # A pin covers only the directories its adapters use.
+        scoped = drift_kit_moves.KitPins(KIT, {PINNED: set(), NEWER: {"a/x.sh"}})
+        pin = {"a/x.sh": "1"}
+        head = {**pin, "a/y.sh": "2", "b/new.sh": "3"}
+        found = _match(head, {PINNED: pin, NEWER: head}, kit=scoped)
+        assert found is not None
+        assert found.changed_files == ["added b/new.sh"]
 
     def test_key_follows_the_flagged_content_not_the_head(self) -> None:
         pin = {"launch/context.sh": "1", "README.md": "2"}

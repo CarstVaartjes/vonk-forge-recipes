@@ -124,13 +124,16 @@ rewritten history, a mode-only change, a move of more than 300 files or a huge
 experiments tree needs no special case; a changed directory GitHub cannot list whole
 is listed itself, keyed on its tree. It lists every deployment file (scripts, service
 units, compose and image files, patches, YAML/TOML/env configs, launch-named Python)
-whose blob at the head none of the kit's pins carries, and every runtime file an adapter
-vendors or declares (marked "an adapter uses it", listed first) that differs from the pin
-of that adapter or went away. Content a pin carries was judged by the author of that
-pin's recipe: when one recipe follows the kit at its head and another stays at an older
-pin, the files the newer pin added are not listed again for the older one, while a tier
-or change after every pin is, and so is a change to a file the older pin's adapter
-uses. What never runs is one rule shared with the refresh
+whose blob differs from any of the kit's pins, and every runtime file an adapter vendors
+or declares (marked "an adapter uses it", listed first) that differs from the pin of that
+adapter or went away. A pin's scope is the directories of the files its adapters use
+(the root when one is a top-level file): content a pin carries inside its scope was
+judged by that recipe's author and is not listed. So a tier added between two pins is
+not lost behind the newer one unless it sits in the newer pin's scope: when one recipe
+follows a kit at its head through a top-level file and another stays at an older pin,
+the files the newer pin added are not listed again, while in a kit of many models another model's
+new tier is, and so is any change after every pin and a change to a file the older
+pin's adapter uses. What never runs is one rule shared with the refresh
 (`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI and picture
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
