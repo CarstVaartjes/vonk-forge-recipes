@@ -8,8 +8,9 @@ vonkctl render the same words from the release they serve instead of keeping
 hand copies. Every enum member must have an entry; the producer checks that when it builds
 the index (``recipe_tooling.library_checks.require_complete_vocabulary``).
 
-A status counts as verified only when a real hardware pass backs the current
-content, which is ``Working``. Published names are plain strings, so a reader on
+A status counts as verified when a real hardware pass backs it: ``Working`` for
+the current content, ``Re-check`` for an earlier version, now awaiting a
+re-test. Published names are plain strings, so a reader on
 an older minor tolerates a name a newer minor adds.
 """
 
