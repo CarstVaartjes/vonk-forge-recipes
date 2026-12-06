@@ -1099,6 +1099,20 @@ are the platform's: the first `NCCL_IB_HCA` entry (the device holding the fabric
 `--tp-dev1`, and `NCCL_IB_GID_INDEX` is `--tp-gid-index`.
 The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
 
+Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
+builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
+hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a
+core that Ignition exports on both Sparks (about 79 minutes), so `flare-serve` is two explicit state machines. Rank 0 resolves, then serves a
+core whose marker names a file of the recorded size, or exports first (at the recipe's own `--max-concurrency`) and writes the marker only after the
+export exited 0 and a CPU-only `flare inspect` passed (any doubt deletes the core and exports again). Rank 1 only observes rank 0's two rendezvous ports (serve at
+`VONK_MASTER_PORT`, export one above), joins an export it sees and serves what rank 0 serves; an edge outside the tables, a failed export or an
+export silent for an hour exits non-zero and the platform's gang restart heals. The core, the prefix cache and the checkpoint's hub-cache view
+live under `/outputs/cache/flare`, which the platform's compile-cache key (image, environment with `FLARE_MODEL_REVISION`, arguments) names, so a
+refresh starts a fresh export. The development signing key and preparation token are derived at start on both ranks (SHA-256 over a fixed domain
+string and the checkpoint revision), public by derivation, nothing committed: the key proves only Flare's core format and signs nothing that is
+published; integrity rests on `--verify-weights` and the helper-owned cache. The creator's host operations (systemd, watchdog, power cycle, sudo cache flush,
+KV floor gate, `.env` ledger) are the platform's and are left out.
+
 TensorFold 1.3.8 and later refuse ranks on more than one host unless every rank holds the same key
 (`TF_RANK_SECRET_FILE` or `serve --rank-secret FILE`): a regular file, mode 0600, 32 B to 4 KiB, identical bytes on each rank.
 A multi-host TensorFold launcher at that version exports it. Ours derive a pairing token from the rendezvous address and port

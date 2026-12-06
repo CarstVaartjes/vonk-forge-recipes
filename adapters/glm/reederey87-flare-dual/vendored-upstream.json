@@ -1,0 +1,42 @@
+{
+  "kit": {
+    "dependencies": {
+      "flare": {
+        "datasource": "git-ref",
+        "file": "recipes/flare-glm53.json",
+        "pattern": "^  \"flare_revision\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo": "NVIDIA/hyperflare-inference"
+      },
+      "flashinfer": {
+        "datasource": "git-ref",
+        "file": "recipes/flare-glm53.json",
+        "pattern": "^  \"flashinfer_revision\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo": "local-inference-lab/flashinfer"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/flare-glm53.json",
+        "pattern": "^  \"checkpoint_revision\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo_pattern": "^  \"model\": \"(?P<repo>[^\\s\"'`}),;\\]:]+/[^\\s\"'`}),;\\]:]+)\",$"
+      },
+      "recipes": {
+        "datasource": "git-ref",
+        "file": "recipes/flare-glm53.json",
+        "pattern": "^  \"hyperflare_recipes_revision\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo": "local-inference-lab/hyperflare-recipes"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "flare-serve",
+    "requirements.constraints",
+    "requirements.in",
+    "requirements.lock"
+  ],
+  "source": {
+    "commit": "0507c3a24554ab3d899cecd2655d997696aed68e",
+    "repo": "Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark"
+  }
+}

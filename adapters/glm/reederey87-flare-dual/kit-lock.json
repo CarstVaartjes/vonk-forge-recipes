@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "flare": {
+      "commit": "571a44712a281dd2b523585ad57a8811405d063d",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "571a44712a281dd2b523585ad57a8811405d063d",
+      "repo": "NVIDIA/hyperflare-inference"
+    },
+    "flashinfer": {
+      "commit": "e34540cc795c7a0be67943e9db1bf0518ec459ae",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "e34540cc795c7a0be67943e9db1bf0518ec459ae",
+      "repo": "local-inference-lab/flashinfer"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "76348ddb2be2e35e39ecfc00e75dc07703f4f3d5",
+      "repo": "nvidia/GLM-5.3-Flash-FP4-Local",
+      "revision": "76348ddb2be2e35e39ecfc00e75dc07703f4f3d5"
+    },
+    "recipes": {
+      "commit": "339ca580a3447e6c2d75afc163c3efe4491c64dc",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "339ca580a3447e6c2d75afc163c3efe4491c64dc",
+      "repo": "local-inference-lab/hyperflare-recipes"
+    }
+  },
+  "kit": {
+    "commit": "0507c3a24554ab3d899cecd2655d997696aed68e",
+    "repo": "Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark"
+  }
+}

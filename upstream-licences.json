@@ -620,7 +620,9 @@
       "license": "Apache-2.0",
       "texts": [
         "adapters/glm/reederey87-fp4-b12x-dual/LICENSE",
-        "adapters/glm/reederey87-fp4-b12x-dual/NOTICE"
+        "adapters/glm/reederey87-fp4-b12x-dual/NOTICE",
+        "adapters/glm/reederey87-flare-dual/LICENSE",
+        "adapters/glm/reederey87-flare-dual/NOTICE"
       ]
     },
     "sfxnz/DeepSeek-V4-Flash-Vision-Exp-vLLM-2x-DGX-Spark": {
