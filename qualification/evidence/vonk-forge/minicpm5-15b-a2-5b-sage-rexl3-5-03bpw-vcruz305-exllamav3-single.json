@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/minicpm5-15b-a2-5b-sage-rexl3-5-03bpw-vcruz305-exllamav3-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "031a29216e09536d337e647f42508f8aef23d06c783ed7b20008d184edb84a67",
+        "source_bundle_sha256": "b152709b27500175d97e08db7166fde73d62aadae3fe3a9f4b3e413457ac226f",
+        "runtime_image": {
+          "build_key": "8de2707440d0a3f6023aa1b24b12450a945bc0f223ac973b6a056447851e0b61",
+          "image_digest": "sha256:60a26106cc4f1c39c3efe927626d3d5f776f8f91372580d9455401e3adfd5dd4"
+        },
+        "model_digests": [
+          "7d87b136a2ae69eef8a64a6e33d56c5dcfeef0a14749213df61e9aa8f15e9198",
+          "8da28b9458b627020e58845274e61cc15199ea993316bee779e1f696d83651c1"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "d9bde663b58eaac9b368c0412a3f7ec5ef1b4961c1eccc02d86f32914a1744ae"
+      ],
+      "tested_at": "2026-12-06T11:41:45.953345Z",
+      "platform": {
+        "controller_source_sha": "010731a6fe5d2e659a95e16c4a1ba6d23d082ee9",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "031a29216e09536d337e647f42508f8aef23d06c783ed7b20008d184edb84a67",
+      "role": "entrypoint",
+      "steady_bytes": 26156457984
+    }
+  ]
+}
