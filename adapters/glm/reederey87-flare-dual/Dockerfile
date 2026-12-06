@@ -112,7 +112,10 @@ ENV HF_HUB_OFFLINE=1 \
     TRITON_CACHE_DIR=/outputs/cache/triton \
     TORCHINDUCTOR_CACHE_DIR=/outputs/cache/inductor \
     TORCH_EXTENSIONS_DIR=/outputs/cache/torch_extensions \
-    PATH="/opt/flare/venv/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+    PATH="/opt/flare/bin:/opt/flare/venv/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# Ignition starts the flare binary itself (checkpoint-transport); it must resolve to the patched one.
+RUN cd / && /opt/flare/venv/bin/python -c "from ignition.cli.runtime import binary; assert str(binary()) == '/opt/flare/bin/flare', binary()"
 
 WORKDIR /state
 USER 10001:10001
