@@ -3,6 +3,7 @@
 # flashinfer-python from flashinfer e34540cc7. The creator's uv.lock was left unlocked (uv re-resolved on its host),
 # so this is our own resolution of the same declared inputs for Python 3.12 on linux/aarch64.
 # The three source trees are installed from their pinned commits with --no-deps (see the Dockerfile).
+# requirements.constraints holds the versions hyperflare-recipes 339ca580 locks for the packages it shares.
 # Regenerate: see the header of requirements.lock.
 
 # ignition[prepare] (flare 571a4471 pyproject.toml)

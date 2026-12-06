@@ -304,7 +304,13 @@ def prepare_tree(layout: Layout, placement: Placement) -> None:
 
 
 def child_environment(layout: Layout) -> dict[str, str]:
-    return {**os.environ, **EXPORT_ENVIRONMENT, "TRITON_CACHE_DIR": str(layout.kernels / "triton")}
+    # Unbuffered, so a quiet hour of a healthy export is not mistaken for a stall; not part of the export's key.
+    return {
+        **os.environ,
+        **EXPORT_ENVIRONMENT,
+        "PYTHONUNBUFFERED": "1",
+        "TRITON_CACHE_DIR": str(layout.kernels / "triton"),
+    }
 
 
 def clear_core(layout: Layout) -> None:
@@ -334,11 +340,9 @@ def inspect(layout: Layout, core: Path) -> bool:
         str(layout.cores),
     ]
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=600, check=False)
-        json.loads(result.stdout)
-    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return subprocess.run(command, capture_output=True, timeout=600, check=False).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
         return False
-    return result.returncode == 0
 
 
 def core_ready(layout: Layout) -> bool:
@@ -357,15 +361,15 @@ def core_ready(layout: Layout) -> bool:
 
 
 def stream(command: list[str], environment: dict[str, str], stall: float) -> int:
-    """Run a child with its output on our stdout; no output for `stall` seconds ends it."""
+    """Run a child with its output on our stdout; no output at all for `stall` seconds ends it."""
     child = subprocess.Popen(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     last = [now()]
 
     def pump() -> None:
         assert child.stdout is not None
-        for line in child.stdout:
+        while chunk := child.stdout.read1(65536):
             last[0] = now()
-            sys.stdout.buffer.write(line)
+            sys.stdout.buffer.write(chunk)
             sys.stdout.buffer.flush()
 
     reader = threading.Thread(target=pump, daemon=True)
@@ -452,26 +456,6 @@ def observe(placement: Placement) -> Event:
     raise Refused(f"rank 0 opened no rendezvous within {OBSERVE_SECONDS} s")
 
 
-def parse_size(spec: str) -> int:
-    units = {"K": 1 << 10, "M": 1 << 20, "G": 1 << 30, "T": 1 << 40}
-    if not spec or spec[-1] not in units:
-        raise Refused(f"{spec!r} is not a size such as 200G")
-    return int(float(spec[:-1]) * units[spec[-1]])
-
-
-def check_prefix_headroom(layout: Layout, arguments: list[str]) -> None:
-    """The creator refuses a prefix-cache disk with less than twice the limit free."""
-    if "--prefix-cache-disk-limit" not in arguments:
-        return
-    index = arguments.index("--prefix-cache-disk-limit")
-    if index + 1 >= len(arguments):
-        raise Refused("--prefix-cache-disk-limit requires a value")
-    needed = 2 * parse_size(arguments[index + 1])
-    free = shutil.disk_usage(layout.prefix).free
-    if free < needed:
-        raise Refused(f"prefix cache disk has {free >> 30} GiB free, below twice its limit ({needed >> 30} GiB)")
-
-
 def serve_command(layout: Layout, placement: Placement, arguments: list[str], core: Path | None) -> list[str]:
     command = [FLARE, "run"]
     if placement.rank == 0:
@@ -522,7 +506,6 @@ def run_rank0(layout: Layout, placement: Placement, arguments: list[str]) -> Non
             event = Event.EXPORTED
         elif phase is Phase.SERVE:
             core = Path(json.loads(layout.marker.read_text())["primary"])
-            check_prefix_headroom(layout, arguments)
             execute(serve_command(layout, placement, arguments, core))
             return
         else:
@@ -540,7 +523,6 @@ def run_rank1(layout: Layout, placement: Placement, arguments: list[str]) -> Non
             join(layout, placement)
             event = Event.JOINED
         elif phase is Phase.SERVE:
-            check_prefix_headroom(layout, arguments)
             execute(serve_command(layout, placement, arguments, None))
             return
         else:

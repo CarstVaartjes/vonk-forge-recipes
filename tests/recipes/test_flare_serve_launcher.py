@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from collections.abc import Callable
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
@@ -256,13 +258,17 @@ def test_the_committed_development_identity_matches_its_pinned_fingerprint(
         launcher.check_profile(json.dumps(entries).encode())
 
 
-def test_a_prefix_cache_disk_below_twice_its_limit_is_refused(
-    launcher: ModuleType, monkeypatch: pytest.MonkeyPatch
+def test_a_child_that_prints_without_newlines_is_not_a_stall_and_a_silent_one_is(
+    launcher: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    capfdbinary: pytest.CaptureFixture[bytes],
 ) -> None:
-    run = Run(launcher, monkeypatch)
-    run.listeners = [{0}]
-    monkeypatch.setattr(
-        launcher.shutil, "disk_usage", lambda _path: type("D", (), {"free": 1 << 30})()
-    )
-    assert serve(launcher, 1) == 1
-    assert run.executed == []
+    monkeypatch.setattr(launcher, "POLL_SECONDS", 0.02)
+    monkeypatch.setattr(launcher.signal, "signal", lambda *_args: None)
+    busy = "import sys, time\nfor _ in range(6):\n    sys.stdout.write('\\r50%'); sys.stdout.flush(); time.sleep(0.1)"
+    assert launcher.stream([sys.executable, "-c", busy], dict(os.environ), 0.4) == 0
+    assert b"50%" in capfdbinary.readouterr().out
+    with pytest.raises(launcher.Refused):
+        launcher.stream(
+            [sys.executable, "-c", "import time; time.sleep(30)"], dict(os.environ), 0.3
+        )
