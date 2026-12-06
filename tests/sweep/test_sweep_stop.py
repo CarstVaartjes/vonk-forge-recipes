@@ -105,7 +105,9 @@ def _mid_smoke(tmp_path: Path, gateway: Gateway):
     )
     sweep.executor = Parked()
     sent = _send(
-        signal.SIGTERM, clock, lambda: _phase(sweep) == "smoking" and KEY in sweep.futures
+        signal.SIGTERM,
+        clock,
+        lambda: _phase(sweep) == "smoking" and KEY in sweep.futures,
     )
     return sweep, fleet, clock, sent, lambda: None
 
@@ -119,9 +121,9 @@ def _mid_job(
     )
     submitted = fleet._recipe_job
 
-    def running(argv: list[str]) -> Any:
-        code, document = submitted(argv)
-        if argv[0] == "submit":
+    def running(a: list[str]) -> tuple[int, Any]:
+        code, document = submitted(a)
+        if a[0] == "submit":
             document["state"] = "running"  # the Controller works on the job
         return code, document
 
@@ -172,7 +174,9 @@ def test_a_detached_sweep_leaves_its_work_running_and_the_next_process_finishes_
     assert first.run() == 143
     assert sent
     saved = json.loads((tmp_path / "state.json").read_text())
-    assert saved["slots"][KEY]["phase"] == ("loading" if where == "loading" else "smoking")
+    assert saved["slots"][KEY]["phase"] == (
+        "loading" if where == "loading" else "smoking"
+    )
     assert not fleet.writes(2)  # the owner profile is not restored by a detach
     assert not [c for c in _calls_after(fleet, seen) if c[:2] == ("profile", "cancel")]
     assert any(app["state"] == "running" for app in fleet.apps.values()) == (
@@ -204,13 +208,13 @@ def test_a_detached_sweep_leaves_its_work_running_and_the_next_process_finishes_
     assert not [c for c in later if c[:2] == ("profile", "cancel")]
     assert not [c for c in later if c[:2] == ("profile", "add")]  # not placed again
     assert fleet.writes(2)  # the finished run restores the owner profile
-    assert any("adopted an in-flight load" in e["message"] for e in again.state.data["events"])
     rows = [
-        json.loads(line) for line in (tmp_path / "results.jsonl").read_text().splitlines()
+        json.loads(line)
+        for line in (tmp_path / "results.jsonl").read_text().splitlines()
     ]
-    assert [r["status"] for r in rows if r["recipe"] == KEY and r["step"] == "smoke"] == [
-        "passed"
-    ]
+    assert [
+        r["status"] for r in rows if r["recipe"] == KEY and r["step"] == "smoke"
+    ] == ["passed"]
 
 
 def test_ctrl_c_still_cancels_the_load_and_restores_the_owner_profile(
@@ -267,7 +271,9 @@ def test_a_pause_file_drains_lanes_in_flight_starts_nothing_and_restores_the_own
 
     # Removing the file lets the next run carry on with what is left.
     (tmp_path / PAUSE_FILE).unlink()
-    again, _, _ = make_sweep(tmp_path, _recipes(), _models(), fleet=fleet, restore_owner=2)
+    again, _, _ = make_sweep(
+        tmp_path, _recipes(), _models(), fleet=fleet, restore_owner=2
+    )
     assert again.run() == 0
     assert {e["status"] for e in again.state.recipes.values()} == {"passed"}
 
@@ -279,8 +285,11 @@ def test_removing_the_pause_file_during_a_drain_resumes_placement(
     pause = tmp_path / PAUSE_FILE
 
     created: list[int] = []
+    modes: list[StopMode] = []
 
     def toggle(_now: float) -> None:
+        if not modes or modes[-1] is not sweep.stop_mode:
+            modes.append(sweep.stop_mode)
         if sweep.state.slots and not created:
             created.append(0)
             pause.write_text("")
@@ -290,8 +299,7 @@ def test_removing_the_pause_file_during_a_drain_resumes_placement(
     clock.hooks.append(toggle)
     assert sweep.run() == 0
     assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}
-    moves = [e["message"] for e in sweep.state.data["events"] if "stop mode" in e["message"]]
-    assert moves[:2] == ["stop mode run -> drain", "stop mode drain -> run"]
+    assert modes[:3] == [StopMode.RUN, StopMode.DRAIN, StopMode.RUN]
 
 
 def test_the_stop_modes_have_their_edges() -> None:

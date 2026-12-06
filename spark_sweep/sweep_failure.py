@@ -147,7 +147,9 @@ class SweepFailure:
                     self.tick()
                     self.observe_source_wait()
                     if self.drained():
-                        self.state.event("drained: nothing in flight, leaving the fleet")
+                        self.state.event(
+                            "drained: nothing in flight, leaving the fleet"
+                        )
                         break
                     if self.done():
                         self.state.data.pop("pending_idle", None)

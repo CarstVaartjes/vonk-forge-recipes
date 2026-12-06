@@ -50,7 +50,9 @@ class SweepTick:
     def pending(self: Sweep) -> list[Recipe]:  # pyright: ignore[reportGeneralTypeIssues]
         out: list[Recipe] = []
         if self.stop_mode is StopMode.DRAIN:
-            return out  # nothing new starts: lanes in flight finish, then the run leaves
+            return (
+                out  # nothing new starts: lanes in flight finish, then the run leaves
+            )
         for recipe in self.recipes.values():
             entry = self.state.recipes.get(recipe.key)
             if (
