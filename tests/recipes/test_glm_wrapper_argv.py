@@ -16,7 +16,6 @@ from repo_root import ROOT
 
 RECIPES = {
     "glm-5-2-quanttrio-vllm-four": "adapters/glm/eugr-four/vllm-wrapper.py",
-    "glm-5-3-flash-exl3-dflash2-vllm-mia-four": "adapters/glm/mia-exl3-dflash2-four/vllm-wrapper.py",
     "glm-5-3-flash-exl3-dflash2-vllm-mia-triple": "adapters/glm/mia-exl3-dflash2-triple/vllm-wrapper.py",
     "glm-5-3-flash-exlr8-kindlingai-vllm-dual": "adapters/glm/kindlingai-glm53f-exlr8-vllm-dual/vllm-wrapper.py",
     "glm-5-3-flash-nvfp4-vllm-dual": "adapters/glm/glm53-sm121/vllm-wrapper.py",

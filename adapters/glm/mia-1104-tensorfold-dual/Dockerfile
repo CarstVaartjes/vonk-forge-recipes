@@ -1,4 +1,4 @@
-# MiaAI-Lab's GLM-5.3-Flash DGX Sparks kit 1104 (commit a691916c, Apache-2.0): TensorFold's native Zig/CUDA server, upstream
+# MiaAI-Lab's GLM-5.3-Flash DGX Sparks kit 1104 (commit 6c55c20d, Apache-2.0): TensorFold's native Zig/CUDA server, upstream
 # commit 81de26f6 (1.3.0) plus the kit's 16 engine patches, built for sm_121 (GB10) on CUDA 13.3.1.
 # The creator publishes no image of this kit (scripts/config.sh: IMAGE is empty, start.sh builds tensorfold-glm53-spark:<hash>
 # locally), so this is the kit's own docker/Dockerfile, stage for stage, with the Controller's static source policy applied:
@@ -82,7 +82,7 @@ RUN mkdir -p /opt/tensorfold/LICENSES/tensorfold \
 FROM nvcr.io/nvidia/cuda:13.3.1-runtime-ubuntu24.04@sha256:585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104" \
-      org.opencontainers.image.revision="a691916c16b6287ebb79ef8ee37ea182b5240a29" \
+      org.opencontainers.image.revision="6c55c20da31a02d6d381a268fa42f8a9ebe0c5d2" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1" \
       tf.engine="zig" \
