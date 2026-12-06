@@ -1,0 +1,27 @@
+{
+  "kit": {
+    "dependencies": {
+      "draft": {
+        "binds": "draft",
+        "datasource": "hf-revision",
+        "file": "recipes/Nemotron-3.5-Super-VL-NVFP4-vLLM/manifests/draft.json",
+        "pattern": "^[ \\t]*\"repo\":\\ \"(?P<repo>[^\\s\"\\'`}),;\\]:]+/[^\\s\"\\'`}),;\\]:]+)\",[^\\n]*\\n^[ \\t]*\"revision\":\\ \"(?P<version>[0-9a-f]{40})\","
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/Nemotron-3.5-Super-VL-NVFP4-vLLM/profiles.sh",
+        "pattern": "^IMAGE=\"\\$\\{IMAGE:-(?P<repo>[^@:}\"]+)@(?P<version>sha256:[0-9a-f]{64})\\}\"\\s*$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/Nemotron-3.5-Super-VL-NVFP4-vLLM/manifests/model.json",
+        "pattern": "^[ \\t]*\"repo\":\\ \"(?P<repo>[^\\s\"\\'`}),;\\]:]+/[^\\s\"\\'`}),;\\]:]+)\",[^\\n]*\\n^[ \\t]*\"revision\":\\ \"(?P<version>[0-9a-f]{40})\","
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "launcher"
+  ]
+}

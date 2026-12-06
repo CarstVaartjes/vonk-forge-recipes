@@ -1,0 +1,30 @@
+{
+  "capabilities": [
+    "chat",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "A rank-32 PEFT LoRA (alpha 64) on Qwen3.8 27B, trained with reinforcement learning (AsyncGRPO) to drive the pi coding agent; served beside its base through vLLM LoRA modules.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "harness-hub",
+    "slug": "qwen3-8-27b-pi-adapted-fedf3083"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "harness-hub",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/harness-hub/Qwen3.8-27B-pi-adapted/blob/fedf3083b1bb63ec2928866c9ee507e16d78cb16/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen3.8 27B pi LoRA",
+  "tags": [
+    "harness-hub",
+    "qwen"
+  ]
+}

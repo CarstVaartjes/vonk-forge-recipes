@@ -1,0 +1,27 @@
+{
+  "kit": {
+    "dependencies": {
+      "adapter": {
+        "binds": "lora",
+        "datasource": "hf-revision",
+        "file": "recipes/Qwen3.8-27B-pi-LoRA-vLLM/manifests/adapter.json",
+        "pattern": "^[ \\t]*\"repo\":\\ \"(?P<repo>[^\\s\"\\'`}),;\\]:]+/[^\\s\"\\'`}),;\\]:]+)\",[^\\n]*\\n^[ \\t]*\"revision\":\\ \"(?P<version>[0-9a-f]{40})\","
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/Qwen3.8-27B-pi-LoRA-vLLM/profiles.sh",
+        "pattern": "^IMAGE=\"\\$\\{IMAGE:-(?P<repo>[^@:}\"]+)@(?P<version>sha256:[0-9a-f]{64})\\}\"\\s*$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/Qwen3.8-27B-pi-LoRA-vLLM/manifests/base.json",
+        "pattern": "^[ \\t]*\"repo\":\\ \"(?P<repo>[^\\s\"\\'`}),;\\]:]+/[^\\s\"\\'`}),;\\]:]+)\",[^\\n]*\\n^[ \\t]*\"revision\":\\ \"(?P<version>[0-9a-f]{40})\","
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "launcher"
+  ]
+}

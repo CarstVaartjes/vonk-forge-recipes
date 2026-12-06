@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "amarjeet's Qwen3.8-Flash-Next-FP4-TensorFold-Zig tier, his port of MiaAI-Lab's single-Spark kit at b956dba: Qwen3.8 Flash Next on TensorFold v1.2.7's Zig engine (tensorfold-native; MTP speculative decoding, CUDA kernels embedded in the image) with NVIDIA's quantization-aware-distilled FP4 checkpoint (nvidia/Qwen3.8-Flash-Next-FP4-Local, NVFP4 routed experts, MXFP8 elsewhere, FP8 n-gram table and MTP head). Serves five concurrent 262,144-token streams with an fp8 KV cache and image input (up to 50 images sharing 16,384 image tokens); video (up to 4 videos, a 16,384-token video budget) and PDF documents are opt-in choices, off by default as in the kit. The kit publishes no image, so the image is built from TensorFold v1.2.7 (93a2e93e) with the kit's five patches (0001 to 0005: the NVIDIA FP4 vision tower, 16,384 image tokens, fp8 KV cache, a 128 x 128 MXFP8 prompt tile, CUDA video) on NVIDIA's PyTorch container 26.07, as the kit's build.sh does, and the kit's launcher environment (creator's defaults); the kit's later patches and settings (Mia's 0006 to 0013) are not part of this tier. The engine sizes its KV pool from MemAvailable after the weights (about 81 GiB) less a 9 GiB reserve, so the declared peak is the engine's own full-pool use; the kit measured a 30.8 GiB pool after the reserve on a Spark (2026-11-20), 4.83 GiB a stream at a full fp8 window, and MemAvailable 39.4 GiB right after start. The choice of bf16 KV is the kit's bf16x3 profile (three streams, 7.52 GiB a full window). Replies without max_tokens get up to 32,768 tokens. The kit's ABLIT abliteration overlay is not offered. Creator figures are claims until measured here. Thinking is chosen per request (chat template kwargs or sampling parameters), not as a recipe option. Licences (information only): the kit MIT; TensorFold Apache-2.0 (code before 0.6.0 also MIT); the weights NVIDIA Open Model Agreement and the base model's Qwen Community License 1.0 (attribution above 100M MAU or US$20M monthly revenue; separate licence for Model-as-a-Service or AI Work Assistant businesses).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-flash-next-fp4-local-amarjeet-tensorfold-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "amarjeet",
+    "engine",
+    "fp4",
+    "image-input",
+    "mtp",
+    "multimodal",
+    "qwen3.8",
+    "reasoning",
+    "spark",
+    "tensorfold",
+    "video-input"
+  ],
+  "title": "Qwen3.8 Flash Next FP4 TensorFold Zig single Spark (amarjeet)"
+}
