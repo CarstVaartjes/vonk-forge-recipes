@@ -30,6 +30,10 @@ def _served_names(runtime: dict[str, Any]) -> set[str]:
         for argument in runtime["arguments"]
         if argument["name"] == "served-model-name"
     }
+    # A vLLM LoRA module (`--lora-modules name=path`) is a model name the server answers to.
+    for argument in runtime["arguments"]:
+        if argument["name"] == "lora-modules":
+            names.add(str(argument["value"]).partition("=")[0])
     # r0b0tlab's profile-driven launcher compiles the whole server argv,
     # `--served-model-name` included, from the named profile.
     if any(argument["name"] == "profile" for argument in runtime["arguments"]):

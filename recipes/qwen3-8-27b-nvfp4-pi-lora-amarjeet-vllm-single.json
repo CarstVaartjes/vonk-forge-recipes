@@ -1,0 +1,477 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "3016f449f5bf9bbe171406b7715822acb49026a4a404ba830f482575c02302d6",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/qwen/amarjeet-pi-lora-nvfp4-single"
+      },
+      "dockerfile": "adapters/qwen/amarjeet-pi-lora-nvfp4-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-27b-nvfp4-pi-lora-amarjeet-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen3.8-pi",
+        "qwen3.8-27b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-34448b82c17d-618cd5b83d",
+          "id": "primary-metadata-34448b82c17d-618cd5b83d",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "file--quant-summary-0f8818b69fa4-e17ab81a0d",
+          "id": "primary-file--quant-summary-0f8818b69fa4-e17ab81a0d",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "license-bbedc3fda330-c693279643",
+          "id": "primary-license-bbedc3fda330-c693279643",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-2dc5368ce2dd-b335630551",
+          "id": "primary-readme-2dc5368ce2dd-b335630551",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "chat-template-c3cf9e34abf4-00824420d1",
+          "id": "primary-chat-template-c3cf9e34abf4-00824420d1",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-71fa01bb64de-587cb980af",
+          "id": "primary-config-71fa01bb64de-587cb980af",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "generation-config-8a3a817a9d33-97dd3d578b",
+          "id": "primary-generation-config-8a3a817a9d33-97dd3d578b",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "hf-quant-config-5f4aaa9e462d-a481ad90fa",
+          "id": "primary-hf-quant-config-5f4aaa9e462d-a481ad90fa",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-a9d356d7bdf1-b0d6dcfed4",
+          "id": "primary-merges-a9d356d7bdf1-b0d6dcfed4",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00003-7d0fd1551189-5ad6951325",
+          "id": "primary-model-00001-of-00003-7d0fd1551189-5ad6951325",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00003-98a7e9486baa-b421ec05d0",
+          "id": "primary-model-00002-of-00003-98a7e9486baa-b421ec05d0",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00003-of-00003-0506ad35dc21-c5bdb3d6ec",
+          "id": "primary-model-00003-of-00003-0506ad35dc21-c5bdb3d6ec",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-7aa103a2582b-0a05be8238",
+          "id": "primary-model-safetensors-index-7aa103a2582b-0a05be8238",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-27225450ac9c-36afccab5d",
+          "id": "primary-preprocessor-config-27225450ac9c-36afccab5d",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "processor-config-d89ef49ce9cd-27f0cb76af",
+          "id": "primary-processor-config-d89ef49ce9cd-27f0cb76af",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-0997f410c57a-224931eb13",
+          "id": "primary-tokenizer-0997f410c57a-224931eb13",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-e5d078b00e6c-94d5c6ba8f",
+          "id": "primary-tokenizer-config-e5d078b00e6c-94d5c6ba8f",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "video-preprocessor-config-7768af27c1fa-35d01a7325",
+          "id": "primary-video-preprocessor-config-7768af27c1fa-35d01a7325",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-ce99b4cb2983-ba05d8e2e4",
+          "id": "primary-vocab-ce99b4cb2983-ba05d8e2e4",
+          "mount": {
+            "target": "/models/main"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "ca0d8cd8fdbe09e7c7a092c29f20a6a375cc4f4a518f32258e0bf564a8caa7f5",
+        "kind": "model",
+        "publisher": "nvidia",
+        "slug": "qwen3-8-27b-nvfp4-nvidia-482ca0f3"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "adapter-config-bf046ce17e9c-f9ad40812f",
+          "id": "lora-adapter-config-bf046ce17e9c-f9ad40812f",
+          "mount": {
+            "target": "/models/lora"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "adapter-model-869b2a089882-6bdb0cb708",
+          "id": "lora-adapter-model-869b2a089882-6bdb0cb708",
+          "mount": {
+            "target": "/models/lora"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "lora",
+      "model": {
+        "content_sha256": "f19e8419393d07e7b3ed0e98171aa8b5c1a733beddffa466c50e3ecde962ae44",
+        "kind": "model",
+        "publisher": "harness-hub",
+        "slug": "qwen3-8-27b-pi-adapted-fedf3083"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "amarjeet",
+      "harness-hub (adapter, Apache-2.0)",
+      "Qwen contributors (base, Apache-2.0)",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/amarjeet/dgx-spark-recipes/tree/92e96d1c2c99ef403017f0e8517d352913e87675"
+  },
+  "release": {
+    "released_at": "2026-12-06",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen3.8-27b"
+      },
+      {
+        "name": "language-model-only",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": null,
+        "value": 8192
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.75"
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mamba-cache-mode",
+        "setting": null,
+        "value": "align"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen3_xml"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen3"
+      },
+      {
+        "name": "default-chat-template-kwargs",
+        "setting": null,
+        "value": "{\"enable_thinking\": false}"
+      },
+      {
+        "name": "enable-lora",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-lora-rank",
+        "setting": null,
+        "value": 32
+      },
+      {
+        "name": "max-loras",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "lora-modules",
+        "setting": null,
+        "value": "qwen3.8-pi=/models/lora"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\": \"mtp\", \"num_speculative_tokens\": 2}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models/main"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 22582903525,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 164762599794
+          },
+          "memory": {
+            "peak_bytes": 101602803712,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen3.8-pi"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
