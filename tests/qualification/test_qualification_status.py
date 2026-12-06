@@ -1361,6 +1361,24 @@ def test_unbound_pass_cannot_hide_a_recorded_image_change():
     assert restored.last_pass == pinned
 
 
+def test_recheck_after_an_unbound_pass_names_the_image_change():
+    # Unbound pass, then a bound recipe failure, then the image moves and a
+    # platform fault hits the current identity: published Re-check, by the image.
+    unbound = record(A.model_copy(update={"runtime_image": None}))
+    failed = record(A, Outcome.FAILED, Blame.RECIPE, day=1)
+    current = A.model_copy(
+        update={
+            "runtime_image": Image(
+                build_key="d" * 64, image_digest="sha256:" + "e" * 64
+            )
+        }
+    )
+    fault = record(current, Outcome.FAILED, Blame.PLATFORM, day=2)
+    view = published_status(evidence(unbound, failed, fault), current)
+    assert view.status == Status.RECHECK
+    assert view.changed == (Change.IMAGE,)
+
+
 def test_adapter_only_fix_invalidates_a_failure_without_a_prebuilt_image():
     # A recipe built on the Spark has no published image; source still changes
     # what it builds. Reusing the document-only verdict would suppress retests.
