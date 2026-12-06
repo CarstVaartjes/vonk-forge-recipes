@@ -117,20 +117,30 @@ creator finding for the recipe agent, never changing a recipe itself:
 and `upstream-kit-moved`. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
-`kit-lock.json` whose default branch moved past our pin and, since the newest pin,
-added or changed deployment files (scripts, service units, compose and image files,
-patches, YAML/TOML/env configs, launch-named Python; not under docs, tests, bench,
-results, logs or raw, at any depth) that no adapter vendors or declares. The issue
-lists those files and the README lines the move added; decide per file: a new tier is
-a new recipe (a different engine is a separate recipe), a changed default of a tier we
-carry is a refresh, nothing relevant closes it. Its key is the kit plus a digest of the
-flagged files' blobs: a closed issue stays closed while later moves touch only docs or
-results, a changed or new deployment file files again, and an open issue of the same
-kit is retitled and refreshed instead of duplicated. A compare GitHub cut at 300 files,
-or a rewritten history that no longer contains our pin, is always a finding; the latter
-is keyed on the lost pin, never on the head. Vendored copies count under their upstream
-names (`renamed`, `renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream`
-maps them).
+`kit-lock.json` is compared by content, file blob by file blob, with its default branch
+head, never a release (a stale release would hide the head for good). GitHub trees are
+read per top-level directory, skipping one that is unchanged or never runs, so a
+rewritten history, a mode-only change, a move of more than 300 files or a huge
+experiments tree needs no special case; a changed directory GitHub cannot list whole
+is listed itself, keyed on its tree. It lists every deployment file (scripts, service
+units, compose and image files, patches, YAML/TOML/env configs, launch-named Python)
+whose blob differs from any of the kit's pins, so a tier added between two pins is not
+lost behind the newer one, and every runtime file an adapter vendors or declares
+(marked "an adapter uses it", listed first) that differs from the pin of that adapter
+or went away. What never runs is one rule shared with the refresh
+(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI and picture
+directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
+systemd and windows directories at any depth; other hardware's directories (`rtx-*`
+except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `mac-*`, `strix-*`); `port*.sh`
+porting scripts and `performance.yaml` records. A pin GitHub no longer has counts every
+deployment file as added. The issue lists those files and the README lines the head
+added; decide per file: a new tier is a new recipe (a different engine is a separate
+recipe), a changed default of a tier we carry is a refresh, nothing relevant closes it.
+Its key is the kit plus a digest of the flagged files' blobs: a closed issue stays
+closed while later moves touch only docs or results, a changed or new deployment file
+files again, and an open issue of the same kit is retitled and refreshed instead of
+duplicated. Vendored copies count under their upstream names (`renamed`,
+`renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream` maps them).
 
 GitHub drops scheduled runs, so the daily cron of the drift audit and the hourly one of
 the refresh are fallbacks: an external scheduler dispatches both workflows
@@ -1526,8 +1536,10 @@ repository's newest revision or an image repository's newest tag.
   the scan finds.
 - **Judging kit changes.** An adapter built from a whole kit (declared, or one whose files
   cite `github.com/<kit>/tree/<commit>`) is judged by every changed kit file, not only by
-  files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests and client-side
-  helper scripts such as a new `tools/*.py`. Runtime, so a review: patches, launch
+  files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests, client-side
+  helper scripts such as a new `tools/*.py`, and every path the shared noise rule
+  `refresh_model.never_runs` excludes (the rule the kit-moved signal uses too, e.g.
+  `experiments/`, `systemd/`, `scripts/port*.sh`, other-hardware tiers). Runtime, so a review: patches, launch
   scripts (`*.sh`, `start`/`serve`/`run` Python), configuration and dependency files,
   Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
   comparison is never trusted, nor a truncated one: GitHub lists every changed file of a
