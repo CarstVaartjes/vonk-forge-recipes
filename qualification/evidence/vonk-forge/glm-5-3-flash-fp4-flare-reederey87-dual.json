@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-fp4-flare-reederey87-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "3dc4e9a694e1d9419448f77bbf19a4ee4009e5cfeef2c3c0b2c0386164e7e3b5",
+        "source_bundle_sha256": "d96e6336031c6b109cfd68e63a0cda2c597f1dd28899f4fcc78095b818ba8d44",
+        "runtime_image": {
+          "build_key": "1613760c6b12368c09507fbc9321bd5dd7d8c6d2de3c1852c608fe7c4b8968d0",
+          "image_digest": "sha256:2a316d9d37d764e5148299d3fe6902457354dd2cc40cbfc2bfe755b8b2351f07"
+        },
+        "model_digests": [
+          "3fd1ba37b0a1b42f199d9416b3525d664bb4c4a0756bc25ac7fdd48f00b403bc"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "8c0c315faeae57e500d5eabbc09b8f4a1714cd7309787f20142152d8f73f065f"
+      ],
+      "tested_at": "2026-12-06T21:30:48.606702Z",
+      "platform": {
+        "controller_source_sha": "999d50d2e8c619e892d331826971e90c517c1e30",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ]
+}
