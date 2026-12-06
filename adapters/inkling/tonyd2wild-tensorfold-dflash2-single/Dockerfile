@@ -8,7 +8,7 @@
 # nvcr.io/nvidia/pytorch:26.07-py3 the kit builds on, with the kit's -Dnative-fp-decode default and a build-time sm_121 kernel
 # scan after. The thin Controller layer on top is the launcher wrapper, the licence texts and the non-root user.
 # The lane's recipe patch (recipe-drafter-dflash2.patch) edits only the kit's start.sh and scripts/config.sh (DRAFTER=dflash2, the
-# draft mount, the memory estimate); the Controller's runtime arguments (--drafter /models/draft) replace those scripts, so it
+# draft mount, the memory estimate); the Controller's runtime arguments (--drafter /models/dflash2) replace those scripts, so it
 # is not part of this build.
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3 AS codecs
 # PNG is built into the engine; JPEG and WebP go through these two decoders, which the engine loads from <binary dir>/../lib.
