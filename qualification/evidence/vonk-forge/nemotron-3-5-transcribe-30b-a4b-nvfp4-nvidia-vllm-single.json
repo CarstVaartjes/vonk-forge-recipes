@@ -4,14 +4,14 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "37296bd5563761f2d70fec82f7bddb2fa409471319ec54425e00bb8da3e5a3ec",
+        "content_sha256": "4ccdec558ce68ebc8cfcbbed3ae825c104f94398931703afba34e1ac0cfcc490",
         "source_bundle_sha256": "2b1ad734d56a7e1aa7ac5072c15560f7b36066e09ffd81cedd54c6b0b1e473b4",
         "runtime_image": {
           "build_key": "a4bb212b677c831e952c8417eb3159dbb2fa1be318ace751200fc288b76e2efe",
           "image_digest": "sha256:9c0dea4dde42f7a7aef190ffe7fb2ff114572fb8703eda779caf30c3af8def56"
         },
         "model_digests": [
-          "322b079d561188e7321c635354194fa6538332d755487d6095e3ca027fbd2848"
+          "5deebe12a6ded7a6272ef650d933ca2d59d53ba88da496701862bf1dc8d7f18f"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -30,21 +30,18 @@
         "spark_count": 1,
         "topology": "single"
       },
-      "quality_notes": [
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
-      ]
+      "quality_notes": []
     },
     {
       "identity": {
-        "content_sha256": "37296bd5563761f2d70fec82f7bddb2fa409471319ec54425e00bb8da3e5a3ec",
+        "content_sha256": "4ccdec558ce68ebc8cfcbbed3ae825c104f94398931703afba34e1ac0cfcc490",
         "source_bundle_sha256": "2b1ad734d56a7e1aa7ac5072c15560f7b36066e09ffd81cedd54c6b0b1e473b4",
         "runtime_image": {
           "build_key": "a4bb212b677c831e952c8417eb3159dbb2fa1be318ace751200fc288b76e2efe",
           "image_digest": "sha256:9c0dea4dde42f7a7aef190ffe7fb2ff114572fb8703eda779caf30c3af8def56"
         },
         "model_digests": [
-          "322b079d561188e7321c635354194fa6538332d755487d6095e3ca027fbd2848"
+          "5deebe12a6ded7a6272ef650d933ca2d59d53ba88da496701862bf1dc8d7f18f"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -62,15 +59,12 @@
         "spark_count": 1,
         "topology": "single"
       },
-      "quality_notes": [
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
-      ]
+      "quality_notes": []
     }
   ],
   "measured_memory": [
     {
-      "content_sha256": "37296bd5563761f2d70fec82f7bddb2fa409471319ec54425e00bb8da3e5a3ec",
+      "content_sha256": "4ccdec558ce68ebc8cfcbbed3ae825c104f94398931703afba34e1ac0cfcc490",
       "role": "entrypoint",
       "steady_bytes": 97522163712,
       "budget_bytes": 87544365097
