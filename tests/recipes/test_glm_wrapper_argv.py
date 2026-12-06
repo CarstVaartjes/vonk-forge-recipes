@@ -175,9 +175,7 @@ class GlmWrapperArgvTests(unittest.TestCase):
                 assert final[speculative[-1] + 1] == '{"user_override":true}'
 
 
-MENTATS = (
-    "glm-5-3-flash-exlr8-kindlingai-vllm-dual",
-)
+MENTATS = ("glm-5-3-flash-exlr8-kindlingai-vllm-dual",)
 
 
 def run_mentat_launcher(
