@@ -24,6 +24,7 @@ from spark_sweep.stop import (
     StopMode,
     stop_after,
 )
+from spark_sweep.window import Window, WindowKind
 
 pytest_plugins = ["sweep_bounds"]
 pytestmark = pytest.mark.usefixtures("bounded_clock")
@@ -208,6 +209,8 @@ def test_a_detached_sweep_leaves_its_work_running_and_the_next_process_finishes_
     assert not [c for c in later if c[:2] == ("profile", "cancel")]
     assert not [c for c in later if c[:2] == ("profile", "add")]  # not placed again
     assert fleet.writes(2)  # the finished run restores the owner profile
+    if where == "job":  # the job the first process submitted is the one that finished
+        assert [step for step, _ in fleet.job_calls].count("submit") == 1
     rows = [
         json.loads(line)
         for line in (tmp_path / "results.jsonl").read_text().splitlines()
@@ -300,6 +303,29 @@ def test_removing_the_pause_file_during_a_drain_resumes_placement(
     assert sweep.run() == 0
     assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}
     assert modes[:3] == [StopMode.RUN, StopMode.DRAIN, StopMode.RUN]
+
+
+def test_a_run_started_with_the_pause_file_places_nothing_and_keeps_the_pins(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    sweep, fleet, _ = make_sweep(
+        tmp_path, _recipes(), _models(), gateway=gateway, restore_owner=2
+    )
+    (tmp_path / PAUSE_FILE).write_text("")
+    assert sweep.run() == 0
+    assert {e["status"] for e in sweep.state.recipes.values()} == {"pending"}
+    assert not [c for c in fleet.writes(90) if c[1] in ("add", "load", "cancel")]
+    assert not [c for c in fleet.writes(91) if c[1] == "remove"]  # no model unpinned
+
+
+def test_an_owner_window_ignores_the_pause_file(tmp_path: Path) -> None:
+    window = Window(WindowKind.SOAK, frozenset({KEY}))
+    sweep, _, _ = make_sweep(
+        tmp_path, [FakeRecipe("a")], [FakeModel("m1")], window=window
+    )
+    (tmp_path / PAUSE_FILE).write_text("")
+    sweep.observe_stop()
+    assert sweep.stop_mode is StopMode.RUN
 
 
 def test_the_stop_modes_have_their_edges() -> None:

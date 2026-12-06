@@ -587,13 +587,13 @@ the durable input, read every tick):
 | --- | --- | --- | --- |
 | detach | SIGTERM (a restart, redeploy or reboot) | left running; state saved, exit 143; the next process adopts them (`adopt_in_flight`, phases loading and smoking, away time not counted) | not restored |
 | cancel | SIGINT (Ctrl-C) | lane loads cancelled, recipes requeued, exit 130 | restored |
-| drain | a file named `pause` in the state directory | lanes in flight finish to their verdict, nothing new is placed or downloaded, then the run exits 0 | restored |
+| drain | a file named `pause` in the state directory | lanes in flight finish to their verdict, nothing new is placed, then the run exits 0 | restored |
 
 A detach makes no Controller call and skips the final evidence flush (the publisher sends
 what a run left at the next start). Removing the `pause` file during a drain resumes
 placement; a run started with the file present leaves as soon as nothing is in flight. A
-soak or fault window holds its lane, so a drain waits for the window to end. `status.json`
-shows the mode as `stop`.
+soak or fault window ignores the file (the owner starts a window while it keeps the
+unattended sweep idle). `status.json` shows the mode as `stop`.
 
 Default `--state-dir` is `~/.vonk-sweep`:
 

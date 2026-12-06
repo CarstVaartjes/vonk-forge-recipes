@@ -30,6 +30,7 @@ from .lifecycle import (
 from .qualification import (
     current_identity,
 )
+from .stop import StopMode
 from .sweep_contract import (
     ReviewInfrastructureSource,
     SweepSlotPhase,
@@ -140,6 +141,8 @@ class SweepSchedule:
         return {k for k in keys if k in self.recipes and self.ready(self.recipes[k])}
 
     def ready_candidates(self: Sweep) -> list[Recipe]:  # pyright: ignore[reportGeneralTypeIssues]
+        if self.stop_mode is StopMode.DRAIN:
+            return []  # nothing new is placed: lanes in flight finish, then the run leaves
         now = self.clock.now()
         # A shared Controller wait holds only the recipes behind it (their own
         # holds below); unrelated content keeps placing.

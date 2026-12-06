@@ -74,6 +74,9 @@ class SweepFailure:
         try:
             try:
                 return self._run()
+            except Detach:  # also while starting or while leaving the fleet
+                self.detach()
+                return 143
             finally:
                 if self.stop_mode is not StopMode.DETACH:
                     self._flush_evidence()
@@ -193,8 +196,7 @@ class SweepFailure:
                     )
                 )
         except Detach:
-            self.detach()
-            return 143
+            raise  # ``run`` detaches
         except KeyboardInterrupt:
             self.interrupt()
             self.finish(interrupted=True)

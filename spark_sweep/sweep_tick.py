@@ -32,7 +32,6 @@ from .qualification import (
 from .receipt import CANCELLED_FAILURE
 from .removal_contract import RemovalWait
 from .report import write_status
-from .stop import StopMode
 from .sweep_contract import (
     SweepWaitReason,
 )
@@ -49,10 +48,6 @@ if TYPE_CHECKING:
 class SweepTick:
     def pending(self: Sweep) -> list[Recipe]:  # pyright: ignore[reportGeneralTypeIssues]
         out: list[Recipe] = []
-        if self.stop_mode is StopMode.DRAIN:
-            return (
-                out  # nothing new starts: lanes in flight finish, then the run leaves
-            )
         for recipe in self.recipes.values():
             entry = self.state.recipes.get(recipe.key)
             if (

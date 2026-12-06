@@ -27,7 +27,13 @@ class SweepExit:
     # ---------------------------------------------------------- end of a run
 
     def observe_stop(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        """Read the pause file: the durable input of ``StopMode.DRAIN`` (see ``stop``)."""
+        """Read the pause file: the durable input of ``StopMode.DRAIN`` (see ``stop``).
+
+        An owner window ignores it: the owner starts a window while the file keeps the
+        unattended sweep idle.
+        """
+        if self.cfg.window is not None:
+            return
         before = self.stop_mode
         self.stop_mode = stop_after(before, pause_event(self.cfg.state_dir))
         if self.stop_mode is not before:
@@ -37,6 +43,7 @@ class SweepExit:
         """Draining and no lane or cleanup is left: nothing in flight, so the run may leave."""
         return (
             self.stop_mode is StopMode.DRAIN
+            and self.catalog_loaded
             and not self.state.slots
             and not self._cleanup_nodes()
         )
