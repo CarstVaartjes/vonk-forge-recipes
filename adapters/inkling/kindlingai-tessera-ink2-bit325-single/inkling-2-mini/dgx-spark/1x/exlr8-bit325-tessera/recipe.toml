@@ -1,0 +1,21 @@
+# Inkling-2-Mini EXLR8 bit325 with BF16 KV and the bundled DFlash2 drafter, for 1x DGX Spark at 8x 128K context.
+# The server adapts how many draft tokens it verifies per slot, and reuses cached prompt prefixes.
+# Over several slots the drafter refuses requests with a JSON output format, non-default penalties,
+# think_end_boost or min_tokens above 0, and the server does not start with --guided or --prefix-marks.
+# For those, serve a copy of this recipe without draft and spec_adaptive.
+name = "inkling-2-mini-bit325-gb10x1"
+about = "Inkling-2-Mini EXLR8 bit325 for 1x DGX Spark with BF16 KV and adaptive DFlash2, 8 slots at 128K"
+
+[weights]
+hf = "kindlingai/inkling-2-mini-exlr8-k2-k3-k4@a29a38d931bb06eacd10059f372932fb3a749019"
+
+[serve]
+task = "generate"
+served_model_name = "inkling-2-mini"
+manifest = "bit325"
+max_model_len = 131072
+slots = 8
+kv_dtype = "bf16"
+draft = "auto"
+spec_adaptive = true
+reuse_prefix = true

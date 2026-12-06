@@ -1080,6 +1080,9 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>`, where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
+Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
+`-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`). A kit directory with no `recipe.toml` has nothing for the wrapper to run
+until the creator publishes one.
 
 blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,
 `tests/recipes/test_qwengb10_launcher.py`) build the creator's commit from source (no image exists): the engine and its

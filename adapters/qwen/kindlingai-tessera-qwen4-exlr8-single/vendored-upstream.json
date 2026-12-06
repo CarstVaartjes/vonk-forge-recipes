@@ -1,0 +1,21 @@
+{
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "tessera-serve",
+    "licenses/"
+  ],
+  "source": {
+    "commit": "e9ae93718f63cf71943f9ab48f425eb68f3f1534",
+    "repo": "kindlingai/recipes"
+  }
+}

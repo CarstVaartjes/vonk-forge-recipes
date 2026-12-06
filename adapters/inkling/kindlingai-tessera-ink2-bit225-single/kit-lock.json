@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "13a7cf934dfa21be1c3bc897c76a3bc967bee98f",
+      "repo": "kindlingai/inkling-2-mini-exlr8-bit225",
+      "revision": "13a7cf934dfa21be1c3bc897c76a3bc967bee98f"
+    }
+  },
+  "kit": {
+    "commit": "e9ae93718f63cf71943f9ab48f425eb68f3f1534",
+    "repo": "kindlingai/recipes"
+  }
+}
