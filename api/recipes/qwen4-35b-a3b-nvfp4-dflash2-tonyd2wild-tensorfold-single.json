@@ -2,7 +2,7 @@
   "api": {
     "audio_output": false,
     "default_output_tokens": {
-      "remaining": "context"
+      "value": 4096
     },
     "endpoints": [
       "/v1/chat/completions",
@@ -12,10 +12,10 @@
     ],
     "input_modalities": {
       "audio": false,
-      "image": true,
+      "image": false,
       "pdf": false,
       "text": true,
-      "video": true
+      "video": false
     },
     "max_input_tokens": null,
     "max_output_tokens": {
@@ -29,9 +29,9 @@
         "key": "reasoning_effort",
         "kind": "levels",
         "levels": [
-          "xhigh",
+          "low",
           "high",
-          "low"
+          "xhigh"
         ],
         "via": "top_level"
       },
@@ -45,7 +45,7 @@
       "via": "chat_template_kwargs"
     },
     "streaming": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_messages": true,
     "tools": {
       "kind": "supported",
@@ -57,7 +57,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "qwen4-35b-a3b-nvfp4-tonyd2wild-vllm-single"
+    "slug": "qwen4-35b-a3b-nvfp4-dflash2-tonyd2wild-tensorfold-single"
   },
   "kind": "recipe-api",
   "option_choices": []
