@@ -3,7 +3,7 @@ FROM vllm/vllm-openai@sha256:d825baf9ce4b1b6bfc5ecc7b79880c7e6748c65a72d697ce3d4
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA-NeMo/Speech" \
       org.opencontainers.image.revision="a12deb916b25e87ab957e2fbfcff79d9664009e1" \
       org.opencontainers.image.version="vllm 0.33.0" \
-      io.vonk.upstream-image="vllm/vllm-openai:v0.33.0 (named by the model card: vLLM 0.33.0 and NeMo Speech main)"
+      io.vonk.upstream-image="vllm/vllm-openai:v0.33.0 (named by NeMo Speech main a12deb91: pyproject vllm==0.33.0, docs/source/speechlm2/nemotron_transcribe.rst)"
 
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm
 COPY verify-runtime.py /opt/vonk/verify-runtime.py
