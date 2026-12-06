@@ -129,25 +129,10 @@ class NothingRunsTests(unittest.TestCase):
             "NOTICE.txt",
             ".gitignore",
             "assets/chart.svg",
-            # The kit-moved signal's noise rule is the same one (never_runs).
-            "experiments/c77/vllm/0870-x.patch",
-            "kit/qualification/run.sh",
-            "scripts/tests/context-fit.sh",
-            "glm/rtx-pro-6000/1x/recipe.toml",
-            "models/q/rtx-spark/windows/llama.cpp/recipe.yaml",
-            "scripts/port.sh",
         ):
             with self.subTest(name=name):
                 assert not refresh_model.runs(name)
-                assert not refresh_model.is_blocking(name)
-        for name in (
-            "src/model.py",
-            "requirements.txt",
-            "run.sh",
-            "Makefile",
-            "a.c",
-            "models/q/rtx-spark/linux/vllm/recipe.yaml",
-        ):
+        for name in ("src/model.py", "requirements.txt", "run.sh", "Makefile", "a.c"):
             with self.subTest(name=name):
                 assert refresh_model.runs(name)
 

@@ -1,8 +1,7 @@
 name: Refresh upstream pins
 
 # Hourly, no AI. Keeps recipes on the pinning rule (newest published upstream version,
-# else the latest commit; a pin already past the newest published version follows its
-# branch head; Model weights at the newest revision). Mechanical refreshes
+# else the latest commit; Model weights at the newest revision). Mechanical refreshes
 # become a bounded set of prepared pull requests (branch refresh/<recipe-id>, label
 # refresh:mechanical); every prepared PR is auto-armed once main has a successful
 # signed publication (a bounded number is prepared per run). Everything else becomes one

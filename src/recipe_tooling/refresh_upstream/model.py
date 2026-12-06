@@ -79,33 +79,6 @@ HARMLESS_DIRS = {
     "bench",
     "benchmarks",
 }
-# Never what a recipe runs, at any depth: tests, measurements and their logs, a creator's
-# experiments, qualification runs, monitoring, receipts, host service units and Windows
-# builds, and the tiers of other hardware (RTX, GeForce, DGX Station, Mac, Strix Halo
-# directories; RTX Spark is a GB10, so its Linux tiers count).
-NEVER_RUNS_DIRS = frozenset(
-    {
-        "tests",
-        "test",
-        "results",
-        "logs",
-        "raw",
-        "experiments",
-        "qualification",
-        "monitoring",
-        "receipts",
-        "systemd",
-        "windows",
-    }
-)
-OTHER_HARDWARE = re.compile(
-    r"^(rtx(?!-spark)|geforce|dgx-station|mac|strix)([-_]|$)", re.IGNORECASE
-)
-# Nor a script that ports patches to a newer engine (scripts/port.sh) or a measured
-# performance record (performance.yaml).
-NEVER_RUNS_NAMES = re.compile(
-    r"^(port([-_][\w-]*)?\.sh|performance\.ya?ml)$", re.IGNORECASE
-)
 # A library the adapter pip-installs ships its examples and its own image recipes
 # (docker/) for other users; the adapter runs neither.
 LIBRARY_HARMLESS_DIRS = frozenset({"examples", "example", "docker"})
@@ -146,36 +119,10 @@ DOC_NAMES = re.compile(
 )
 
 
-def never_runs_dir(name: str, *, top: bool = False) -> bool:
-    """A directory no recipe runs anything from (``top``: at the repository root)."""
-    return (
-        (top and name.lower() in HARMLESS_DIRS)
-        or name.lower() in NEVER_RUNS_DIRS
-        or bool(OTHER_HARDWARE.match(name))
-    )
-
-
-def never_runs(path: str) -> bool:
-    """The one noise rule of the refresh and the kit-moved signal.
-
-    A path no recipe runs by where it sits or what it is: under a top-level docs, tests,
-    bench, CI or pictures directory, under a ``never_runs_dir`` at any depth, a porting
-    script or a performance record.
-    """
-    pure = PurePosixPath(path)
-    return (
-        any(
-            never_runs_dir(part, top=index == 0)
-            for index, part in enumerate(pure.parts[:-1])
-        )
-        or NEVER_RUNS_NAMES.match(pure.name) is not None
-    )
-
-
 def is_blocking(path: str, harmless: frozenset[str] = frozenset()) -> bool:
     """Whether a changed upstream path can alter what a recipe launches."""
     pure = PurePosixPath(path)
-    if never_runs(path) or (pure.parts and pure.parts[0].lower() in harmless):
+    if pure.parts and pure.parts[0].lower() in HARMLESS_DIRS | harmless:
         return False
     name = pure.name
     if name in LOCK_FILES:
@@ -195,17 +142,13 @@ def _in_dirs(path: str, directories: frozenset[str]) -> bool:
 def runs(path: str) -> bool:
     """Whether a changed upstream file can change what a recipe runs.
 
-    Documentation, benchmarks, tests, CI, pictures, licence texts and what ``never_runs``
-    names cannot: a move that changes only those is not a refresh, however the adapter
-    uses the repository.
+    Documentation, benchmarks, tests, CI, pictures and licence texts cannot: a move that
+    changes only those is not a refresh, however the adapter uses the repository.
     """
-    return not (never_runs(path) or documentation(path))
-
-
-def documentation(path: str) -> bool:
-    """A README, licence or other text file, by its name."""
     pure = PurePosixPath(path)
-    return pure.suffix.lower() in DOC_SUFFIXES or bool(DOC_NAMES.match(pure.name))
+    if pure.parts and pure.parts[0].lower() in HARMLESS_DIRS:
+        return False
+    return not (pure.suffix.lower() in DOC_SUFFIXES or DOC_NAMES.match(pure.name))
 
 
 def nothing_runs(

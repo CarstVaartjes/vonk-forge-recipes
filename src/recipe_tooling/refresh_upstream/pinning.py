@@ -132,27 +132,14 @@ def newer_line_note(repo: str, line: str, newest: refresh_model.Target) -> str |
     )
 
 
-def github_head(
-    http: refresh_http.Http, repo: str, branch: str | None
-) -> refresh_model.Target:
-    """The head of ``branch`` (the default branch when None).
-
-    Where a pin already past the newest published version goes: a stale release or tag
-    (a creator's one-off release months behind the branch the pin follows) is no newer
-    than the pin, so the branch head is.
-    """
-    return _github_target(http, repo, None, None, None, branch)
-
-
 def _github_target(
     http: refresh_http.Http,
     repo: str,
     tag: str | None,
     notes: str | None,
     released: str | None,
-    branch: str | None = None,
 ) -> refresh_model.Target:
-    ref = tag or branch or "HEAD"
+    ref = tag or "HEAD"
     commit = http.github(f"repos/{repo}/commits/{quote(ref, safe='')}")
     sha = commit["sha"]
     if not refresh_model.SHA.match(sha):
@@ -167,7 +154,6 @@ def _github_target(
         version=version,
         url=commit["html_url"],
         notes=notes,
-        branch=branch,
         committed_at=commit["commit"]["committer"]["date"],
         archived=_archived(http, repo),
     )

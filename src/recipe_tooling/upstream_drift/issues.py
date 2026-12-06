@@ -40,11 +40,9 @@ def _gh(*arguments: str) -> str:
 GUIDANCE = {
     "kit-moved": (
         "Decide per listed file: a new tier is a new recipe (a different engine is a "
-        "separate recipe), a changed default of a tier we carry or a changed file an "
-        "adapter uses is a refresh, nothing relevant closes this issue. The list is "
-        "every deployment file at the kit's default branch head whose content differs "
-        "from one of our pins, so files judged on an earlier issue can be listed "
-        "again.\n\n"
+        "separate recipe), a changed default of a tier we carry is a refresh, nothing "
+        "relevant closes this issue. The list covers every change since our pin, so "
+        "files judged on an earlier issue can be listed again.\n\n"
     ),
 }
 

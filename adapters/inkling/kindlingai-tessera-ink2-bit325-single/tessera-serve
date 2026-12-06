@@ -1,0 +1,68 @@
+#!/bin/bash
+# The Vonk Forge placement wrapper for KindlingAI's tessera GB10 recipes (Hy4 flash on one or two Sparks, GLM-5.3 on
+# four). It runs the creator's recipe.toml, vendored byte for byte under /opt/vonk/tessera at the kit's own path, on the
+# model the platform mounts, and maps what the platform gives a workload onto tesserax's flags:
+#
+#   arguments    --recipe NAME -> --recipe /opt/vonk/tessera/examples/recipes/NAME (its [serve] table: manifest,
+#                KV pool, MTP, --moe, --sums, ...), --model /models/target (the release used in place: Origin::Paired,
+#                nothing is fetched), then serve with --host, --port, --max-model-len, --slots and
+#                --served-model-name, which tesserax applies after the recipe's own values.
+#   placement    a run on more than one Spark adds --rank VONK_RANK and --peers, every VONK_PEER_ADDRS entry (rank
+#                order) at VONK_MASTER_PORT, which each rank binds on its own address. The arx sums need RDMA ports:
+#                --verbs takes the devices of the platform's NCCL_IB_HCA (=dev:port,...) with the "=" prefix and the
+#                ":port" suffixes removed, because tessera reads ":n" as a GID index and picks each device's first
+#                RoCE v2 IPv4 GID itself.
+#   writable     the kernel cache (TESSERA_KERNEL_CACHE) and tessera's other caches under HOME are in /outputs/cache.
+set -euo pipefail
+
+recipes=/opt/vonk/tessera/examples/recipes
+
+recipe= host= port= max_model_len= slots= served=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --recipe) recipe=$2; shift 2 ;;
+    --recipe=*) recipe=${1#*=}; shift ;;
+    --host) host=$2; shift 2 ;;
+    --host=*) host=${1#*=}; shift ;;
+    --port) port=$2; shift 2 ;;
+    --port=*) port=${1#*=}; shift ;;
+    --max-model-len) max_model_len=$2; shift 2 ;;
+    --max-model-len=*) max_model_len=${1#*=}; shift ;;
+    --slots) slots=$2; shift 2 ;;
+    --slots=*) slots=${1#*=}; shift ;;
+    --served-model-name) served=$2; shift 2 ;;
+    --served-model-name=*) served=${1#*=}; shift ;;
+    *) echo "tessera-serve: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+case "$recipe" in
+  '' | *[!a-z0-9-]*) echo "tessera-serve: --recipe names one of $recipes/*" >&2; exit 2 ;;
+esac
+[ -f "$recipes/$recipe/recipe.toml" ] || { echo "tessera-serve: no recipe $recipes/$recipe" >&2; exit 2; }
+
+args=(--recipe "$recipes/$recipe" --model /models/target serve)
+[ -z "$host" ] || args+=(--host "$host")
+[ -z "$port" ] || args+=(--port "$port")
+[ -z "$max_model_len" ] || args+=(--max-model-len "$max_model_len")
+[ -z "$slots" ] || args+=(--slots "$slots")
+[ -z "$served" ] || args+=(--served-model-name "$served")
+
+if [ "${VONK_WORLD_SIZE:-1}" -gt 1 ]; then
+  rank=${VONK_RANK:?tessera-serve: VONK_RANK is not set}
+  : "${VONK_PEER_ADDRS:?tessera-serve: VONK_PEER_ADDRS is not set}"
+  : "${VONK_MASTER_PORT:?tessera-serve: VONK_MASTER_PORT is not set}"
+  hca=${NCCL_IB_HCA:?tessera-serve: NCCL_IB_HCA is not set; the arx sums need its RDMA devices}
+  hca=${hca##*=}
+  peers= verbs=
+  IFS=, read -r -a addrs <<< "$VONK_PEER_ADDRS"
+  for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$VONK_MASTER_PORT; done
+  IFS=, read -r -a devices <<< "$hca"
+  for device in "${devices[@]}"; do verbs+=${verbs:+,}${device%%:*}; done
+  case "$verbs" in
+    '' | *,,*) echo "tessera-serve: no RDMA device list in NCCL_IB_HCA ('$NCCL_IB_HCA')" >&2; exit 2 ;;
+  esac
+  args+=(--rank "$rank" --peers "$peers" --verbs "$verbs")
+fi
+
+mkdir -p "${TESSERA_KERNEL_CACHE:-$HOME/.cache/tessera/kernels}"
+exec tesserax "${args[@]}"

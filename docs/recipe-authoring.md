@@ -117,30 +117,20 @@ creator finding for the recipe agent, never changing a recipe itself:
 and `upstream-kit-moved`. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
-`kit-lock.json` is compared by content, file blob by file blob, with its default branch
-head, never a release (a stale release would hide the head for good). GitHub trees are
-read per top-level directory, skipping one that is unchanged or never runs, so a
-rewritten history, a mode-only change, a move of more than 300 files or a huge
-experiments tree needs no special case; a changed directory GitHub cannot list whole
-is listed itself, keyed on its tree. It lists every deployment file (scripts, service
-units, compose and image files, patches, YAML/TOML/env configs, launch-named Python)
-whose blob differs from any of the kit's pins, so a tier added between two pins is not
-lost behind the newer one, and every runtime file an adapter vendors or declares
-(marked "an adapter uses it", listed first) that differs from the pin of that adapter
-or went away. What never runs is one rule shared with the refresh
-(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI and picture
-directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
-systemd and windows directories at any depth; other hardware's directories (`rtx-*`
-except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `mac-*`, `strix-*`); `port*.sh`
-porting scripts and `performance.yaml` records. A pin GitHub no longer has counts every
-deployment file as added. The issue lists those files and the README lines the head
-added; decide per file: a new tier is a new recipe (a different engine is a separate
-recipe), a changed default of a tier we carry is a refresh, nothing relevant closes it.
-Its key is the kit plus a digest of the flagged files' blobs: a closed issue stays
-closed while later moves touch only docs or results, a changed or new deployment file
-files again, and an open issue of the same kit is retitled and refreshed instead of
-duplicated. Vendored copies count under their upstream names (`renamed`,
-`renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream` maps them).
+`kit-lock.json` whose default branch moved past our pin and, since the newest pin,
+added or changed deployment files (scripts, service units, compose and image files,
+patches, YAML/TOML/env configs, launch-named Python; not under docs, tests, bench,
+results, logs or raw, at any depth) that no adapter vendors or declares. The issue
+lists those files and the README lines the move added; decide per file: a new tier is
+a new recipe (a different engine is a separate recipe), a changed default of a tier we
+carry is a refresh, nothing relevant closes it. Its key is the kit plus a digest of the
+flagged files' blobs: a closed issue stays closed while later moves touch only docs or
+results, a changed or new deployment file files again, and an open issue of the same
+kit is retitled and refreshed instead of duplicated. A compare GitHub cut at 300 files,
+or a rewritten history that no longer contains our pin, is always a finding; the latter
+is keyed on the lost pin, never on the head. Vendored copies count under their upstream
+names (`renamed`, `renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream`
+maps them).
 
 GitHub drops scheduled runs, so the daily cron of the drift audit and the hourly one of
 the refresh are fallbacks: an external scheduler dispatches both workflows
@@ -1080,6 +1070,9 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>`, where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
+Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
+`-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`). A kit directory with no `recipe.toml` (its README launches the engine's
+older `tessera-serve --model --manifest` command line) has nothing for the wrapper to run and is not a recipe here.
 
 blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,
 `tests/recipes/test_qwengb10_launcher.py`) build the creator's commit from source (no image exists): the engine and its
@@ -1337,9 +1330,7 @@ make base weights chat-trained (`tests/recipes/test_chat_configuration.py`).
 The hourly `.github/workflows/refresh-upstream.yml` and `tools/refresh-upstream`
 implement automatic selection (`tests/tools/test_check_upstream_drift.py`,
 `tests/refresh_upstream/`): newest release/tag or head, preserving inferred
-non-default branches and declared release lines. Never downgrade an ahead pin: a pin
-already past the newest release/tag (ahead of it, or diverged and committed later, as
-with a release cut from a release branch) follows its branch head instead.
+non-default branches and declared release lines. Never downgrade an ahead pin.
 Both scanners read providers through `src/recipe_tooling/upstream_http.py`: a 429 or 5xx is retried with
 backoff and jitter, honouring `Retry-After` (seconds or date); a 429/503 that persists marks
 the host busy and the item "not checked this run" (`unchecked` in the drift report,
@@ -1538,10 +1529,8 @@ repository's newest revision or an image repository's newest tag.
   the scan finds.
 - **Judging kit changes.** An adapter built from a whole kit (declared, or one whose files
   cite `github.com/<kit>/tree/<commit>`) is judged by every changed kit file, not only by
-  files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests, client-side
-  helper scripts such as a new `tools/*.py`, and every path the shared noise rule
-  `refresh_model.never_runs` excludes (the rule the kit-moved signal uses too, e.g.
-  `experiments/`, `systemd/`, `scripts/port*.sh`, other-hardware tiers). Runtime, so a review: patches, launch
+  files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests and client-side
+  helper scripts such as a new `tools/*.py`. Runtime, so a review: patches, launch
   scripts (`*.sh`, `start`/`serve`/`run` Python), configuration and dependency files,
   Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
   comparison is never trusted, nor a truncated one: GitHub lists every changed file of a

@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/inkling-2-mini-exlr8-bit225-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "inkling-2-mini",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ]
+  }
+}
