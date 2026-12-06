@@ -274,6 +274,7 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
         "updated_at": now,
         "finalization": data.get("finalization"),
         "paused": sweep.pause_reason or None,
+        "stop": sweep.stop_mode,
         "controller_wait_issue": sweep.controller_wait_issue(),
         "controller_waits": {
             key: hold.model_dump(mode="json")

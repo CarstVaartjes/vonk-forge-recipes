@@ -251,6 +251,7 @@ class SweepTick:
         self.state.data.pop("dual_reservation", None)
         self.adoption_holds.clear()
         self.fit_holds.clear()
+        self.observe_stop()
         now = self.clock.now()
         self.advance_catalog(now)
         if self.retry_failed_pending and self.catalog_loaded:

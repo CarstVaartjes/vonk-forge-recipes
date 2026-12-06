@@ -425,24 +425,6 @@ def test_a_sweep_started_with_sigint_ignored_still_stops_on_sigint(
     assert any(c[:2] == ("profile", "cancel") for _, c in fleet.calls)
 
 
-def test_sigterm_stops_a_sweep_like_sigint(tmp_path: Path, gateway: Gateway) -> None:
-    sweep, _, clock = make_sweep(
-        tmp_path,
-        [FakeRecipe("a", load_seconds=900)],
-        [FakeModel("m1")],
-        gateway=gateway,
-    )
-    sent: list[bool] = []
-
-    def terminate(now: float) -> None:
-        if now - 1_000_000.0 >= 200 and not sent:
-            sent.append(True)
-            os.kill(os.getpid(), signal.SIGTERM)
-
-    clock.hooks.append(terminate)
-    assert sweep.run() == 130
-
-
 def test_a_hung_smoke_request_does_not_keep_an_interrupted_sweep_alive() -> None:
 
     release = threading.Event()

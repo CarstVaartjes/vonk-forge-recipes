@@ -103,6 +103,8 @@ HOLD_SLOT_PHASES = frozenset({SweepSlotPhase.SOAKING, SweepSlotPhase.FAULTING})
 LIVE_SLOT_PHASES = frozenset(
     {SweepSlotPhase.LOADING, SweepSlotPhase.SMOKING} | HOLD_SLOT_PHASES
 )
+#: The lanes a restarted sweep carries on with: a held lane belongs to the owner's window.
+ADOPTABLE_SLOT_PHASES = LIVE_SLOT_PHASES - HOLD_SLOT_PHASES
 #: A lane whose run is up (smoking or held): a blocked review defers rather than fails.
 BUSY_SLOT_PHASES = LIVE_SLOT_PHASES - {SweepSlotPhase.LOADING}
 

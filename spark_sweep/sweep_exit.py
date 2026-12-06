@@ -16,6 +16,7 @@ from .lifecycle import (
     LifecycleState,
 )
 from .report import write_status
+from .stop import StopEvent, StopMode, pause_event, stop_after
 from .vonkctl import VonkctlError, request_key
 
 if TYPE_CHECKING:
@@ -25,8 +26,47 @@ if TYPE_CHECKING:
 class SweepExit:
     # ---------------------------------------------------------- end of a run
 
+    def observe_stop(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        """Read the pause file: the durable input of ``StopMode.DRAIN`` (see ``stop``).
+
+        An owner window ignores it: the owner starts a window while the file keeps the
+        unattended sweep idle.
+        """
+        if self.cfg.window is not None:
+            return
+        before = self.stop_mode
+        self.stop_mode = stop_after(before, pause_event(self.cfg.state_dir))
+        if self.stop_mode is not before:
+            self.state.event(f"stop mode {before} -> {self.stop_mode}")
+
+    def drained(self: Sweep) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """Draining and no lane or cleanup is left: nothing in flight, so the run may leave."""
+        return (
+            self.stop_mode is StopMode.DRAIN
+            and self.catalog_loaded
+            and not self.state.slots
+            and not self._cleanup_nodes()
+        )
+
+    def detach(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        """SIGTERM: go. Loads and runs stay on the Controller; the next process adopts them.
+
+        The state file stays as the last deliberate save left it, exactly as after a crash:
+        a mid-pass snapshot could hold half a step. No cancel, no requeue, no restore of
+        the owner profile and no final evidence flush (the publisher sends whatever a run
+        left at the next start). Only the status page learns the mode.
+        """
+        self.executor.shutdown(wait=False, cancel_futures=True)
+        try:
+            write_status(self)
+        except Exception as error:  # noqa: BLE001 - a status page never holds a stop
+            print(
+                f"sweep: final status not written ({type(error).__name__})", flush=True
+            )
+
     def interrupt(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """Ctrl-C: cancel the lane's current load and give its recipes back to the queue."""
+        self.stop_mode = stop_after(self.stop_mode, StopEvent.SIGINT)
         for load in list(self.state.data["loads"].values()):
             self._cancel_load(load, force=True)
         for key in list(self.state.slots):

@@ -60,6 +60,7 @@ from .source_serving import (
     Unserved,
 )
 from .state import ResultsLog, State
+from .stop import StopMode
 from .sweep_adopt import SweepAdopt
 from .sweep_apply import SweepApply
 from .sweep_cleanup import SweepCleanup
@@ -130,6 +131,7 @@ class Sweep(
         self.sweep_source = recovery.sweep_source_digest()
         # The status alert while the source is not served (cleared once it is).
         self.source_alert = ""
+        self.stop_mode = StopMode.RUN  # how this process ends: see ``stop``
         self.vk = vk
         self.state = state
         self.log = log
