@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "tonyd2wild's Inkling 2 Mini kit on one Spark, its launch_dflash2.sh tier (kit commit 2fe0eb57): thinkingmachines/Inkling-2-Mini (26.4B total, 3.4B active looped MoE; NVFP4 experts in layers 0-19, MXFP8 in 20-23, BF16 attention) on vLLM's published vllm/vllm-openai:inkling-2-mini image (digest-pinned), tensor parallel 1, with IncoAI's incoai/Inkling-2-Mini-DFlash2 drafter (Apache-2.0, 0.5B BF16, mounted at /models/dflash2) in place of the checkpoint's DSpark head: DFlash2 speculative decoding with seven speculative tokens, the inkling reasoning and tool-call parsers, and image input as the launch serves it. The kit's four small vLLM patches for Inkling-specific DFlash2 support (draft-layer taps, the target's embed_norm on draft inputs, the selector soft-cap order, and fallbacks used below SM90 only) are applied inside our image at build time, with the creator's sha256 checks of the stock files before and the patched files after, instead of bind-mounted over it at launch. It is the kit's standard tier: the 262,144-token context, gpu-memory-utilization 0.80 and a BF16 KV cache vLLM sizes after warmup; the kit did not run its two 1M-context max tiers with this drafter, so none is offered here (the creator notes DFlash drafters want a BF16 KV cache). The creator reports, against its DSpark standard tier on one Spark, 88 against 61 tok/s decode for one user (mean of eight prompt types), 227 against 162 tok/s aggregate at six users, 3.26 against 2.40 tokens accepted per step, a KV pool of 1,503,521 against 1,345,297 tokens, unchanged prefill, and 48 of 48 byte-identical outputs at temperature 0; its tests were text only, at up to six concurrent requests, and the creator says images were not tested with the drafter. Those are claims until measured here. Memory: the declared peak is the 0.80 utilization budget plus the 6.2 GB single-Spark vLLM margin, an estimate until tried here; the creator saw 19.9 GiB MemAvailable after warmup. The kit's second served name thinkingmachines/Inkling-2-Mini is not served (one alias per route). Licences (information only): model Apache-2.0; drafter Apache-2.0; vLLM Apache-2.0; tonyd2wild's kit MIT and its dflash2 patches Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dflash2-tonyd2wild-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "inkling",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Inkling 2 Mini NVFP4 DFlash2 vLLM single Spark (tonyd2wild)"
+}
