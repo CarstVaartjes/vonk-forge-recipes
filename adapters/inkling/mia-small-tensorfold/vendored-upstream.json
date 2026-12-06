@@ -16,6 +16,7 @@
     "tensorfold-serve"
   ],
   "renamed": {
+    "chat_template.jinja": "model/chat_template.jinja",
     "licenses/LICENSE": "LICENSE"
   }
 }

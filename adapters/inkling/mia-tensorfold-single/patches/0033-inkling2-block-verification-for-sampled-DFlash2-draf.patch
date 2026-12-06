@@ -1,0 +1,1287 @@
+From eb54d6fa27ae371c285e07bd76f7f86b943b045e Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 19:41:06 +0200
+Subject: [PATCH 33/44] inkling2: block verification for sampled DFlash2 drafts
+ (TF_INKLING2_DFLASH2_BV)
+
+Sampled drafts were verified by the keyed race: the drafter picked among its 16
+candidates with the target's own Gumbel keys, and a draft landed iff it equalled
+the target's keyed draw, so a drafted reply was the "draft": false one token for
+token. That coupling reaches 98% of the best per-row coupling, but no more, and
+it cannot verify a block jointly.
+
+On (the default), a sampled DFlash2 window whose rule keeps at most 64 tokens
+(temperature > 0, top_k 1..64) is verified by Block Verification (Sun et al.,
+ICLR 2025, Algorithm 2) over sparse laws:
+- target law P_i: new sample.cu tf_law_rows exports each row's kept tokens and
+  scaled logits exactly as tf_gpu_sample keeps them (pick()'s keep logic moved
+  into kept(), shared by both);
+- draft law Q_i: tf_ink2d_select writes each draft row's 16 candidates and their
+  probabilities at 1/T into the walk;
+- mini_bv.zig runs the walk on the host in f64: tau, then the residual / bonus
+  draw, then target-law continuation draws while a pick equals the next draft.
+Exactness rules kept by the callers:
+- noise is never the target's draw keys: drafts use a per-hold seed
+  (mini_bv.draftSeed), coins and draws a per-round nonce;
+- verify widths stay a stopping rule: under BV a draft's chance is the max
+  probability of the head's own 16 logits, which the block pass computes without
+  reading any draft, so VCAP's widths depend on the context alone;
+- any window BV cannot take (top_k 0 or past 64, grammar, trees, copies with
+  TF_INKLING2_COPY_DRAFTS=1, a hold that is not the window's) keeps the keyed
+  race, which is exact for any drafts.
+
+Greedy streams are untouched. Sampled replies keep the target's law exactly, but
+they now depend on the drafts: a serial request is reproducible, and concurrent
+ones vary with batch timing.
+
+TF_INKLING2_DFLASH2_BV=0 restores keyed-race verification.
+TF_INKLING2_DFLASH2_BV_STATS=1 logs both laws' statistics on the same windows.
+
+Law tests (zig test mini_bv.zig, 6/6): exact enumeration of every draft, coin
+and draw of the real walk, joint law equals the target's to 1e-12 for 0..4
+drafts, fixed and stopping-rule caps, zero-probability tokens and point-mass
+drafts; a negative control (a cap on the draft's own q) breaks the law; BV >=
+token rejection; a 400k-sample Monte Carlo run with the production noise.
+exact.py 6/6 (bf16/fp8 KV, pads 0/3k/24k).
+
+Same windows, keyed mode with stats (bench, 5,500 windows, 3.92 drafts each):
+keyed kept 1.781, BV expected 1.838, token rejection expected 1.816.
+In BV mode: 1.861 kept from 3.72 drafts.
+
+ABBA dec8 (FP8_TC=1, BV 0 -> 1): bench1 67.6 -> 71.8 (+6.2%), bench2
+92.4 -> 97.1 (+5.1%), bench4 128.2 -> 130.5 (+1.8%), bench8 176.8 -> 181.9
+(+2.9%), greedy1 69.5 -> 69.5, plain1 45.0 -> 45.0, live8 157.8 -> 157.1
+(top_k 0: keyed in both arms, noise). greedy1/plain1/live8 token SHAs identical
+across all arms.
+---
+ zig/kernels/cuda/inkling2/dflash.cu        |  44 +-
+ zig/kernels/cuda/sample.cu                 |  49 +-
+ zig/src/cuda/sample.zig                    |  19 +-
+ zig/src/families/inkling2/inkling2.zig     |   3 +
+ zig/src/families/inkling2/mini_backend.zig | 119 +++-
+ zig/src/families/inkling2/mini_bv.zig      | 697 +++++++++++++++++++++
+ zig/src/families/inkling2/mini_dflash.zig  |  44 +-
+ zig/src/families/inkling2/mini_native.zig  |   4 +-
+ 8 files changed, 961 insertions(+), 18 deletions(-)
+ create mode 100644 zig/src/families/inkling2/mini_bv.zig
+
+diff --git a/zig/kernels/cuda/inkling2/dflash.cu b/zig/kernels/cuda/inkling2/dflash.cu
+index 5830adf1d..99c732427 100644
+--- a/zig/kernels/cuda/inkling2/dflash.cu
++++ b/zig/kernels/cuda/inkling2/dflash.cu
+@@ -529,10 +529,15 @@ extern "C" __global__ void __launch_bounds__(256) tf_ink2d_top16_merge(const flo
+ }
+ 
+ // A sampled stream's draft key (mtp.cu's ink2m::DraftKey): sample.cu's seed and 1 / T, and the position of the first draft.
++// bv (mini_bv.zig's block verification): the seed is the hold's own draft seed, never the target's; each draft row's 16
++// candidates and their probabilities at 1 / T go to the walk after the chances (walk + 2 * BLOCK: per draft row TOP ids,
++// then TOP fp32), and a chance is the head's max probability for the row (no draft's: the verify widths stay exact).
+ struct DraftKey {
+     unsigned long long seed;
+     float inv_t;  // 0: greedy drafts
+     unsigned pos;
++    unsigned bv;
++    unsigned pad;
+ };
+ namespace {
+ // sample.cu's keyed uniform (mix, uniform, race_uniform), bit for bit
+@@ -607,12 +612,43 @@ extern "C" __global__ void __launch_bounds__(256) tf_ink2d_select(const int* __r
+                 for (int c = 1; c < TOP; ++c)
+                     if (sc[c] > sc[best]) best = c;
+             }
+-            const float top = cap * tanhf(sc[best] / cap);
+-            float z = 0.f;
+-            for (int c = 0; c < TOP; ++c) z += expf(cap * tanhf(sc[c] / cap) - top);
+             const int id = cand[r * 2 * TOP + best];
++            if (k.bv != 0u && k.inv_t > 0.0f) {  // bv 1: block verification; 2: the keyed race, laws exported for stats
++                // the race's law: softmax of the scaled soft-capped scores. The chance: the max probability at T = 1 of
++                // the head's own 16 logits, before the selector's correction by the previous draft. The block pass
++                // never reads the drafts, so the verify widths the chances choose depend on the context alone.
++                float hi = -INFINITY, hh = -INFINITY;
++                for (int c = 0; c < TOP; ++c) {
++                    hi = fmaxf(hi, cap * tanhf(sc[c] / cap));
++                    hh = fmaxf(hh, cap * tanhf(__int_as_float(cand[r * 2 * TOP + TOP + c]) / cap));
++                }
++                float z1 = 0.f, zt = 0.f;
++                for (int c = 0; c < TOP; ++c) {
++                    const float a = cap * tanhf(sc[c] / cap);
++                    z1 += expf(cap * tanhf(__int_as_float(cand[r * 2 * TOP + TOP + c]) / cap) - hh);
++                    zt += expf((a - hi) * k.inv_t);
++                }
++                int* law_ids = walk + 2 * BLOCK + (t - 1) * 2 * TOP;
++                float* law_q = reinterpret_cast<float*>(law_ids + TOP);
++                for (int c = 0; c < TOP; ++c) {
++                    law_ids[c] = cand[r * 2 * TOP + c];
++                    law_q[c] = expf((cap * tanhf(sc[c] / cap) - hi) * k.inv_t) / zt;
++                }
++                if (k.bv == 1u) {
++                    chances[t] = 1.0f / z1;
++                } else {
++                    const float top = cap * tanhf(sc[best] / cap);
++                    float z = 0.f;
++                    for (int c = 0; c < TOP; ++c) z += expf(cap * tanhf(sc[c] / cap) - top);
++                    chances[t] = 1.0f / z;
++                }
++            } else {
++                const float top = cap * tanhf(sc[best] / cap);
++                float z = 0.f;
++                for (int c = 0; c < TOP; ++c) z += expf(cap * tanhf(sc[c] / cap) - top);
++                chances[t] = 1.0f / z;
++            }
+             walk[t] = id;
+-            chances[t] = 1.0f / z;
+             prev_s = id;
+         }
+         __syncthreads();
+diff --git a/zig/kernels/cuda/sample.cu b/zig/kernels/cuda/sample.cu
+index 824ea7661..6fdc657f0 100644
+--- a/zig/kernels/cuda/sample.cu
++++ b/zig/kernels/cuda/sample.cu
+@@ -366,14 +366,11 @@ __device__ Mark nucleus(const Row& r, float m, float lo, float top_p, float near
+     return keep > 0u ? last : extend(r, m, norm, lo, top_p, cum, last, top, s);
+ }
+ 
+-// tf_gpu_sample's cuts and race over the sorted candidates in s.ck / s.ci (z: the row's mass, used with top_k off).
+-template <bool MAP>
+-__device__ void pick(const Rule& rl, float m, float z, unsigned n_cand, unsigned position, const long long* IDS, unsigned* TOK,
+-                     float* PROB, Shared& s) {
+-    const unsigned t = threadIdx.x, lane = t & 31u, sg = t >> 5;
++// pick()'s kept candidates (thread 0): s.st[0] the count kept of the sorted s.ck / s.ci, s.fsh2[0] the top_k norm.
++__device__ __forceinline__ void kept(const Rule& rl, float m, float z, unsigned n_cand, Shared& s) {
+     const unsigned kc = rl.top_k;
+     const unsigned cap = (kc == 0u || kc > C) ? C : kc;
+-    if (t == 0) {
++    {
+         const unsigned n = min(n_cand, cap);
+         float norm = z;
+         if (kc != 0u) {
+@@ -400,6 +397,14 @@ __device__ void pick(const Rule& rl, float m, float z, unsigned n_cand, unsigned
+         s.st[0] = keep;
+         s.fsh2[0] = norm;
+     }
++}
++
++// tf_gpu_sample's cuts and race over the sorted candidates in s.ck / s.ci (z: the row's mass, used with top_k off).
++template <bool MAP>
++__device__ void pick(const Rule& rl, float m, float z, unsigned n_cand, unsigned position, const long long* IDS, unsigned* TOK,
++                     float* PROB, Shared& s) {
++    const unsigned t = threadIdx.x, lane = t & 31u, sg = t >> 5;
++    if (t == 0) kept(rl, m, z, n_cand, s);
+     __syncthreads();
+     const unsigned keep = s.st[0];
+     const float norm = s.fsh2[0];
+@@ -544,6 +549,38 @@ extern "C" __global__ void __launch_bounds__(1024) tf_draw(const __nv_bfloat16*
+ 
+ #include "sample_rows.cuh"
+ 
++// Block verification's target law (mini_bv.zig): row r of bf16 logits [rows, V] under RULE (top_k 1..LAW_K) as
++// tf_gpu_sample keeps it: OUT + r * (2 + 2 * LAW_K) gets the kept count, the row max's bits, the kept ids, then their
++// scaled logits (the race's values, in its order). A rule past LAW_K (or top_k off) writes count 0.
++constexpr unsigned LAW_K = 64;
++extern "C" __global__ void __launch_bounds__(1024) tf_law_rows(const __nv_bfloat16* L, unsigned V, const tf_sample::Rule* rule,
++                                                               unsigned* OUT) {
++    using namespace tf_sample;
++    __shared__ Shared s;
++    const unsigned row = blockIdx.x, t = threadIdx.x;
++    const Rule rl = rule[0];
++    unsigned* o = OUT + static_cast<size_t>(row) * (2u + 2u * LAW_K);
++    if (rl.top_k == 0u || rl.top_k > LAW_K) {
++        if (t == 0) o[0] = 0u;
++        return;
++    }
++    const Row r{L + static_cast<size_t>(row) * V, V, rl.inv_t, t, t & 31u, t >> 5};
++    const float m = row_max(r, s);
++    float z = 0.0f;
++    const unsigned n_cand = first_block(r, m, rl.top_p, rl.near, rl.top_k, z, s);
++    if (t == 0) {
++        kept(rl, m, z, n_cand, s);
++        o[0] = min(s.st[0], LAW_K);
++        o[1] = __float_as_uint(m);
++    }
++    __syncthreads();
++    const unsigned keep = min(s.st[0], LAW_K);
++    if (t < keep) {
++        o[2u + t] = s.ci[t];
++        o[2u + LAW_K + t] = __float_as_uint(val(s.ck[t]));
++    }
++}
++
+ // The same over a column subset whose token ids are IDS (int64, a draft head's vocabulary): noise and token by id.
+ extern "C" __global__ void __launch_bounds__(1024) tf_draw_ids(const __nv_bfloat16* L, unsigned V, const tf_sample::Rule* rule,
+                                                                const int* meta, int offset, unsigned* TOK, const long long* IDS,
+diff --git a/zig/src/cuda/sample.zig b/zig/src/cuda/sample.zig
+index c29fbe180..8be366de9 100644
+--- a/zig/src/cuda/sample.zig
++++ b/zig/src/cuda/sample.zig
+@@ -75,6 +75,8 @@ pub const Draws = struct {
+     slices: ?[2]Function = null,
+     /// tf_penalize_rows; null in a kernel set built before it, where penalties are not offered.
+     penalize_fn: ?Function = null,
++    /// tf_law_rows: block verification's kept target law a row (null in a kernel set built before it: no BV).
++    law_rows_fn: ?Function = null,
+ 
+     /// sample.cu's SW: a slice's entries.
+     pub const draw_slice = 8192;
+@@ -85,7 +87,22 @@ pub const Draws = struct {
+     pub const topk_slice = 4096;
+ 
+     pub fn resolve(mod: Module) !Draws {
+-        return .{ .draw_fn = try mod.function("tf_draw"), .draw_ids_fn = try mod.function("tf_draw_ids"), .logprob_rows_fn = try mod.function("tf_logprob_rows"), .topk_slices_fn = try mod.function("tf_topk_slices"), .topk_merge_fn = try mod.function("tf_topk_merge"), .draw_rows_fn = mod.function("tf_draw_rows") catch null, .draw_ids_rows_fn = mod.function("tf_draw_ids_rows") catch null, .slices = slicesOf(mod), .penalize_fn = mod.function("tf_penalize_rows") catch null };
++        return .{ .draw_fn = try mod.function("tf_draw"), .draw_ids_fn = try mod.function("tf_draw_ids"), .logprob_rows_fn = try mod.function("tf_logprob_rows"), .topk_slices_fn = try mod.function("tf_topk_slices"), .topk_merge_fn = try mod.function("tf_topk_merge"), .draw_rows_fn = mod.function("tf_draw_rows") catch null, .draw_ids_rows_fn = mod.function("tf_draw_ids_rows") catch null, .slices = slicesOf(mod), .penalize_fn = mod.function("tf_penalize_rows") catch null, .law_rows_fn = mod.function("tf_law_rows") catch null };
++    }
++
++    /// tf_law_rows' u32 words a row (mini_bv.law_words): the kept count, the max's bits, LAW_K ids, LAW_K values.
++    pub const law_k = 64;
++    pub const law_words = 2 + 2 * law_k;
++
++    /// Rows of bf16 logits under one rule as tf_gpu_sample keeps them, law_words a row into `out`.
++    pub fn lawRows(d: *const Draws, s: Stream, logits: u64, vocab: usize, rule_ptr: u64, out: u64, rows: usize) !void {
++        const f = d.law_rows_fn orelse return error.NoLawKernel;
++        var a: launch_.Args = .{};
++        a.add(logits);
++        a.add(@as(u32, @intCast(vocab)));
++        a.add(rule_ptr);
++        a.add(out);
++        try launch_.launch(f, .{ .grid = .{ .x = @intCast(rows) }, .block = .{ .x = 1024 } }, s, &a);
+     }
+ 
+     fn slicesOf(mod: Module) ?[2]Function {
+diff --git a/zig/src/families/inkling2/inkling2.zig b/zig/src/families/inkling2/inkling2.zig
+index dc455b083..4170cdd86 100644
+--- a/zig/src/families/inkling2/inkling2.zig
++++ b/zig/src/families/inkling2/inkling2.zig
+@@ -16,6 +16,8 @@ pub const mini_vision = @import("mini_vision.zig");
+ /// The DSpark drafter (mtp.safetensors) on the target's stream.
+ pub const mini_dspark = @import("mini_dspark.zig");
+ pub const mini_dflash = @import("mini_dflash.zig");
++/// Block verification of DFlash2's sampled drafts (TF_INKLING2_DFLASH2_BV).
++pub const mini_bv = @import("mini_bv.zig");
+ /// The float64 reference the CUDA forward's greedy tokens are checked against.
+ pub const mini_ref = @import("mini_ref.zig");
+ /// The native CUDA registry's entry for inkling2_loop (native/cuda_families.zig).
+@@ -35,6 +37,7 @@ test {
+     _ = mini_weights;
+     _ = mini_dspark;
+     _ = mini_dflash;
++    _ = mini_bv;
+     _ = mini_backend;
+     _ = mini_snap;
+     _ = mini_image;
+diff --git a/zig/src/families/inkling2/mini_backend.zig b/zig/src/families/inkling2/mini_backend.zig
+index 2baf57767..cec69f4fc 100644
+--- a/zig/src/families/inkling2/mini_backend.zig
++++ b/zig/src/families/inkling2/mini_backend.zig
+@@ -8,6 +8,8 @@ const mm = @import("mini_model.zig");
+ const ops = @import("ops.zig");
+ const snap = @import("mini_snap.zig");
+ const mini_vision = @import("mini_vision.zig");
++const dflash = @import("mini_dflash.zig");
++const bv = @import("mini_bv.zig");
+ 
+ const be = lanes.backend;
+ const Stream = lanes.Stream;
+@@ -99,6 +101,7 @@ const Lane = struct {
+     chunk_at: u64 = 0, // the last prompt chunk's rows in m.taps, valid while m.gen == chunk_gen
+     chunk_rows: usize = 0,
+     chunk_gen: u64 = 0,
++    bv_rounds: u64 = 0, // block-verified rounds so far: the verify's nonce
+ };
+ 
+ /// The positions a slot holds for a served window, in whole 1,024s, with room for a full window's last verify.
+@@ -112,6 +115,22 @@ pub fn fits(physical: usize, prompt: usize, reply: usize) bool {
+     return prompt <= physical and reply <= physical - prompt;
+ }
+ 
++/// TF_INKLING2_DFLASH2_BV_STATS: windows with both laws, and per window the drafts verified, the drafts kept (the
++/// keyed race's in a keyed window, block verification's in a BV one), block verification's and token rejection's
++/// expected kept drafts on the same drafts, a BV walk run on them (kept with continuation), and per verified draft
++/// row the keyed race's and the best coupling's match probability.
++const BvStats = struct {
++    windows: u64 = 0,
++    drafts: u64 = 0,
++    kept: u64 = 0,
++    sim_kept: u64 = 0,
++    e_block: f64 = 0,
++    e_chain: f64 = 0,
++    rows: u64 = 0,
++    m_keyed: f64 = 0,
++    m_best: f64 = 0,
++};
++
+ pub const Mini = struct {
+     gpa: std.mem.Allocator,
+     d: *const cuda.Driver,
+@@ -132,6 +151,9 @@ pub const Mini = struct {
+     next: u64 = 0,
+     held: ?cuda.DeviceBuffer = null, // every slot's own tapped rows, verify_rows a slot (once prepare_features)
+     vision: ?*mini_vision.Images = null,
++    dflash: ?*dflash.Drafter = null, // the DFlash2 drafter whose sampled drafts block verification reads
++    law: ?cuda.DeviceBuffer = null, // tf_law_rows' kept target laws, a round's rows (once a DFlash2 drafter attaches)
++    bv_stat: BvStats = .{}, // TF_INKLING2_DFLASH2_BV_STATS
+ 
+     fn vocab(x: *const Mini) usize {
+         return x.m.c.unpadded_vocab;
+@@ -177,6 +199,7 @@ pub const Mini = struct {
+ 
+     pub fn deinit(x: *Mini) void {
+         if (x.held) |*h| h.free();
++        if (x.law) |*b| b.free();
+         var it = x.lanes.valueIterator();
+         while (it.next()) |l| l.rows.deinit(x.gpa);
+         x.lanes.deinit(x.gpa);
+@@ -317,6 +340,93 @@ pub const Mini = struct {
+         if (masks.len != 0) try ops.grammarGuard(&x.k.ops, x.s, x.logits16.ptr, v, x.guard.ptr, x.tok.ptr + at * 4, rows, true, bits, words);
+     }
+ 
++    /// A sampled DFlash2 window block verification takes (mini_bv.zig): a chain of the drafter's own drafts, held for
++    /// BV under its own noise, at a rule whose kept tokens tf_law_rows exports; null keeps the keyed race's tokens.
++    fn bvLaws(x: *Mini, w: be.Window, l: *const Lane) ?dflash.Drafter.Laws {
++        if (!(bv.on() or bv.stats()) or x.law == null or x.x.draws.law_rows_fn == null) return null;
++        const d = x.dflash orelse return null;
++        // copies (TF_INKLING2_COPY_DRAFTS=1) are proposals of their own (q a point mass): a copy that matched the
++        // drafter's tokens would take the selector's law, and whether BV ran would hang on the drafts. Keyed race only.
++        if (copyDrafts()) return null;
++        if (!l.sampled or !bv.eligible(l.rule_host)) return null;
++        if (w.masks.len != 0 or w.parents != null or w.held != 0 or w.tokens.len == 0 or w.tokens.len > bv.max_drafts) return null;
++        const laws = d.laws(w.stream, w.positions[0]) orelse return null;
++        if (w.tokens.len > laws.drafts.len or !std.mem.eql(u32, w.tokens, laws.drafts[0..w.tokens.len])) return null;
++        return laws;
++    }
++
++    /// The window's row tokens by block verification: `picks` holds the keyed race's on entry (kept if a row's law
++    /// did not export), the walk's tokens on return.
++    fn blockVerify(x: *Mini, w: be.Window, l: *Lane, laws: dflash.Drafter.Laws, at: usize, picks: []u32) !void {
++        const n = picks.len;
++        const g = n - 1;
++        var words: [verify_rows * bv.law_words]u32 = undefined;
++        try x.law.?.download(at * bv.law_words * 4, std.mem.sliceAsBytes(words[0 .. n * bv.law_words]));
++        var pp: [verify_rows][bv.law_k]f64 = undefined;
++        var qp: [verify_rows][bv.top]f64 = undefined;
++        var p: [verify_rows]bv.Law = undefined;
++        var q: [verify_rows]bv.Law = undefined;
++        for (0..n) |i| {
++            const row = words[i * bv.law_words ..][0..bv.law_words];
++            const kept = row[0];
++            if (kept == 0 or kept > bv.law_k) return;
++            bv.softmax(@ptrCast(row[2 + bv.law_k ..][0..kept]), pp[i][0..kept]);
++            p[i] = .{ .ids = row[2..][0..kept], .probs = pp[i][0..kept] };
++        }
++        for (0..g) |i| {
++            const row = laws.rows[i * 2 * bv.top ..][0 .. 2 * bv.top];
++            bv.normalize(@ptrCast(row[bv.top..]), &qp[i]);
++            q[i] = .{ .ids = row[0..bv.top], .probs = &qp[i] };
++        }
++        // the ids rows live in `words`; Law slices above point into it, so the walk runs before it goes out of scope
++        var scratch: [bv.law_k]f64 = undefined;
++        var emitted: [verify_rows]u32 = undefined;
++        const st = &x.bv_stat;
++        if (bv.stats()) {
++            const e = bv.expected(p[0..n], q[0..g], w.tokens);
++            st.e_block += e.block;
++            st.e_chain += e.chain;
++            for (0..g) |i| {
++                const mt = bv.rowMatch(p[i], q[i]);
++                st.m_keyed += mt.keyed;
++                st.m_best += mt.best;
++            }
++            st.rows += g;
++            st.windows += 1;
++            st.drafts += g;
++        }
++        if (laws.keyed) {
++            // statistics only: the keyed race's tokens stay; a BV walk on the same rows under a stats-only nonce
++            st.kept += bv.committed(w.tokens, picks, &emitted) - 1;
++            var sim: [verify_rows]u32 = undefined;
++            @memcpy(sim[0..n], picks);
++            var r: bv.Keyed = .{ .seed = l.rule_host.seed ^ 0x5157_4154_5354_4154, .nonce = (w.positions[0] << 16) ^ l.bv_rounds };
++            l.bv_rounds += 1;
++            _ = bv.verify(bv.Keyed, &r, p[0..n], q[0..g], w.tokens, sim[0..n], &scratch);
++            st.sim_kept += bv.committed(w.tokens, sim[0..n], &emitted) - 1;
++        } else {
++            var r: bv.Keyed = .{ .seed = l.rule_host.seed, .nonce = (w.positions[0] << 16) ^ l.bv_rounds };
++            l.bv_rounds += 1;
++            _ = bv.verify(bv.Keyed, &r, p[0..n], q[0..g], w.tokens, picks, &scratch);
++            if (bv.stats()) {
++                const k = bv.committed(w.tokens, picks, &emitted) - 1;
++                st.kept += k;
++                st.sim_kept += k;
++            }
++        }
++        if (bv.stats() and st.windows % 500 == 0) {
++            const nw: f64 = @floatFromInt(st.windows);
++            const nr: f64 = @floatFromInt(@max(st.rows, 1));
++            std.log.info("dflash2 bv stats ({s}): windows={d} drafts/w={d:.3} kept/w={d:.3} bv_sim_kept/w={d:.3} E_bv/w={d:.3} E_chain/w={d:.3} row_match keyed={d:.4} best={d:.4}", .{ if (laws.keyed) "keyed" else "bv", st.windows, @as(f64, @floatFromInt(st.drafts)) / nw, @as(f64, @floatFromInt(st.kept)) / nw, @as(f64, @floatFromInt(st.sim_kept)) / nw, st.e_block / nw, st.e_chain / nw, st.m_keyed / nr, st.m_best / nr });
++        }
++    }
++
++    /// Attach the DFlash2 drafter whose sampled drafts block verification reads (and its laws' buffer).
++    pub fn attachDFlash(x: *Mini, d: *dflash.Drafter) !void {
++        if (x.law == null) x.law = try cuda.DeviceBuffer.alloc(x.d, round_rows * bv.law_words * 4);
++        x.dflash = d;
++    }
++
+     fn freeSlot(x: *const Mini) ?usize {
+         return std.mem.indexOfScalar(bool, x.free, true);
+     }
+@@ -579,9 +689,15 @@ pub const Mini = struct {
+             if (x.m.taps_on) try x.holdRows(l, l.row0, l.base, l.rows.items.len);
+         }
+         var at: usize = 0;
++        var blocks: [round_rows]?dflash.Drafter.Laws = @splat(null);
+         for (windows, 0..) |w, i| {
+             const l = x.lanes.getPtr(w.stream).?;
+             try x.drawRows(l, x.m.s.logits, at, l.rows.items.len, w.positions[0], ring + at, i, w.masks, at);
++            if (x.bvLaws(w, l)) |laws| {
++                // the rows' kept target laws, from the bf16 logits drawRows just wrote
++                try x.x.draws.lawRows(x.s, x.logits16.ptr, x.vocab(), l.rule, x.law.?.ptr + at * bv.law_words * 4, l.rows.items.len);
++                blocks[i] = laws;
++            }
+             at += l.rows.items.len;
+         }
+         var got: [round_rows]u32 = undefined;
+@@ -590,9 +706,10 @@ pub const Mini = struct {
+         try x.tok.download(ring * 4, std.mem.sliceAsBytes(got[0..total]));
+         if (masked) for (got[0..total]) |t| if (t >= x.vocab()) return error.NoAllowedToken; // a grammar row with no usable score
+         at = 0;
+-        for (windows, out) |w, o| {
++        for (windows, out, 0..) |w, o, i| {
+             const l = x.lanes.getPtr(w.stream).?;
+             const n = l.rows.items.len;
++            if (blocks[i]) |laws| try x.blockVerify(w, l, laws, at, got[at..][0..n]);
+             @memcpy(o.sampled[0..n], got[at..][0..n]);
+             @memcpy(o.drafts[0 .. n - 1], l.rows.items[1..]);
+             l.len = l.base + n;
+diff --git a/zig/src/families/inkling2/mini_bv.zig b/zig/src/families/inkling2/mini_bv.zig
+new file mode 100644
+index 000000000..278c54655
+--- /dev/null
++++ b/zig/src/families/inkling2/mini_bv.zig
+@@ -0,0 +1,697 @@
++//! Block verification (Sun et al., "Block Verification Accelerates Speculative Decoding", ICLR 2025, Algorithm 2) for
++//! DFlash2's sampled drafts, on the host over sparse laws: each verify row's target law P_i (the rule's kept tokens,
++//! exported by sample.cu's tf_law_rows) and each draft row's selector law Q_i (the 16 candidates' softmax at the
++//! request's temperature, written by dflash.cu's tf_ink2d_select).
++//!
++//! With drafts X_1..X_g, target rows P_0..P_g and draft rows Q_0..Q_{g-1} (row i: the law after i drafts):
++//!
++//!     p_0 = 1,  p_i = min(p_{i-1} P_{i-1}(X_i) / Q_{i-1}(X_i), 1)          (0 if Q_{i-1}(X_i) = 0)
++//!     r_i = sum_x max(p_i P_i(x) - Q_i(x), 0),  h_i = r_i / (r_i + 1 - p_i) (i < g),  h_g = p_g
++//!     tau = the largest i with coin_i < h_i (0 if none); emit X_1..X_tau and Y
++//!     Y ~ P_g if tau = g, else Y ~ max(p_tau P_tau - Q_tau, 0) normalized
++//!
++//! The round's tokens follow the target's law exactly (the tests below check the joint law by enumeration and by
++//! sampling). Unlike the keyed race, a reply depends on the drafts: the noise is the verify's own (a nonce a round),
++//! never the target's draw keys, so a sampled reply is not the "draft": false one token for token, only its law.
++//!
++//! When Y happens to be X_{tau+1} the lanes' accept walk goes on to row tau+1; that row and any after it are drawn
++//! from the target's own law P_j with fresh noise, which is a correct continuation of the emitted prefix.
++//!
++//! Requirements the callers keep: the drafts are drawn from Q with noise independent of every coin and pick here and
++//! of the history (dflash.cu's race under draftSeed's nonce key), and how many drafts are verified is a stopping rule
++//! (whether X_k is verified depends on X_1..X_{k-1} only: the drafter's chances are the rows' max-q under BV, never
++//! the draft's own probability).
++const std = @import("std");
++
++/// The drafter's candidates a row (DFlash2's selector_top_k).
++pub const top = 16;
++/// The most kept target tokens a row's exported law holds (sample.cu's LAW_K); a rule past it keeps the keyed race.
++pub const law_k = 64;
++/// u32 words a row of tf_law_rows' output takes: the kept count, the row max's bits, the ids, the scaled logits.
++pub const law_words = 2 + 2 * law_k;
++/// The most drafts a round verifies (DFlash2's block minus the pending row).
++pub const max_drafts = 7;
++
++/// TF_INKLING2_DFLASH2_BV=0: sampled DFlash2 drafts verify by the keyed race (each row's token is the "draft": false
++/// draw at its position, the drafts drawn under the same keys). On (the default): block verification for rules whose
++/// kept tokens tf_law_rows exports (temperature > 0, top_k 1..64); other rules keep the keyed race.
++pub fn on() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_DFLASH2_BV")) |e| e[0] != '0' else true;
++    return S.v.?;
++}
++
++/// TF_INKLING2_DFLASH2_BV_STATS=1 (with BV off): keyed rounds also export both laws, and the verify logs, for the
++/// same windows, the keyed race's kept drafts beside block verification's and token rejection's expected ones.
++pub fn stats() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_DFLASH2_BV_STATS")) |e| e[0] == '1' else false;
++    return S.v.?;
++}
++
++/// A rule block verification serves (`r`: cuda.sample.Rule or anything with inv_t and top_k).
++pub fn eligible(r: anytype) bool {
++    return r.inv_t > 0 and std.math.isFinite(r.inv_t) and r.top_k >= 1 and r.top_k <= law_k;
++}
++
++/// A sparse law: distinct ids, nonnegative probabilities summing to 1 (tokens absent have probability 0).
++pub const Law = struct {
++    ids: []const u32,
++    probs: []const f64,
++
++    pub fn at(l: Law, id: u32) f64 {
++        for (l.ids, l.probs) |i, p| if (i == id) return p;
++        return 0;
++    }
++};
++
++/// A law from scaled logits (softmax in f64): the same law as the race over them.
++pub fn softmax(values: []const f32, out: []f64) void {
++    var m: f64 = -std.math.inf(f64);
++    for (values) |v| m = @max(m, @as(f64, v));
++    var z: f64 = 0;
++    for (values, out) |v, *o| {
++        o.* = if (std.math.isFinite(@as(f64, v))) @exp(@as(f64, v) - m) else 0;
++        z += o.*;
++    }
++    if (z > 0) {
++        for (out) |*o| o.* /= z;
++    }
++}
++
++/// Probabilities renormalized in f64 (the selector's f32 softmax).
++pub fn normalize(values: []const f32, out: []f64) void {
++    var z: f64 = 0;
++    for (values, out) |v, *o| {
++        o.* = if (v > 0 and std.math.isFinite(v)) v else 0;
++        z += o.*;
++    }
++    if (z > 0) {
++        for (out) |*o| o.* /= z;
++    }
++}
++
++pub fn mix(v: u64) u64 {
++    var x = v;
++    x ^= x >> 30;
++    x *%= 0xBF58476D1CE4E5B9;
++    x ^= x >> 27;
++    x *%= 0x94D049BB133111EB;
++    return x ^ (x >> 31);
++}
++
++const salt_draft: u64 = 0x6276_6472_6166_7431; // the drafter's race under BV
++const salt_coin: u64 = 0x6276_636f_696e_7331; // the verify's coins
++const salt_pick: u64 = 0x6276_7069_636b_7331; // the verify's bonus, residual and continuation draws
++
++/// Uniform [0, 1) from the top 53 bits of splitmix64 over (seed, a, b).
++pub fn uniform(seed: u64, a: u64, b: u64) f64 {
++    const x = mix(mix(mix(seed +% 0x9E3779B97F4A7C15) ^ (a *% 0xD1B54A32D192ED03)) ^ b);
++    return @as(f64, @floatFromInt(x >> 11)) * 0x1p-53;
++}
++
++/// The drafter's race seed for one hold (dflash.cu keys race_u(seed, position, id) with it): never the target's keys,
++/// and a fresh nonce each hold, so no draft shares noise with a draw that shaped the history.
++pub fn draftSeed(seed: u64, nonce: u64) u64 {
++    return mix(mix(seed ^ salt_draft) ^ (nonce *% 0xD6E8FEB86659FD93));
++}
++
++/// The verify's noise for one round of one stream: coins and draws keyed by (seed, nonce), the nonce never repeating.
++pub const Keyed = struct {
++    seed: u64,
++    nonce: u64,
++
++    pub fn coin(k: *Keyed, i: usize, h: f64) bool {
++        return uniform(k.seed ^ salt_coin, k.nonce, i) < h;
++    }
++
++    /// An index drawn with weights `w` (nonnegative, some positive): the first whose running sum passes u * total.
++    pub fn pick(k: *Keyed, slot: usize, w: []const f64) usize {
++        var total: f64 = 0;
++        for (w) |x| total += x;
++        const u = uniform(k.seed ^ salt_pick, k.nonce, slot) * total;
++        var cum: f64 = 0;
++        var last: usize = 0;
++        for (w, 0..) |x, j| {
++            if (!(x > 0)) continue;
++            cum += x;
++            last = j;
++            if (cum > u) return j;
++        }
++        return last;
++    }
++};
++
++/// The verify's acceptance weights: pr[i] = p_i (i in 0..g) and h[i] = h_i (i in 1..g).
++fn weights(p: []const Law, q: []const Law, drafts: []const u32, pr: []f64, h: []f64) void {
++    const g = drafts.len;
++    pr[0] = 1;
++    for (1..g + 1) |i| {
++        const qx = q[i - 1].at(drafts[i - 1]);
++        const px = p[i - 1].at(drafts[i - 1]);
++        pr[i] = if (qx > 0) @min(pr[i - 1] * px / qx, 1) else 0;
++    }
++    h[0] = 0;
++    for (1..g + 1) |i| {
++        if (i == g) {
++            h[i] = pr[g];
++            continue;
++        }
++        const r = residualMass(p[i], q[i], pr[i]);
++        const den = r + 1 - pr[i];
++        h[i] = if (den > 0) @min(r / den, 1) else 0;
++    }
++}
++
++/// Expected accepted drafts on these drafts: block verification's sum_i p_i (P(tau >= i | X_1..X_i) = p_i), and
++/// token-by-token rejection's sum_k prod_{i <= k} min(1, P(X_i) / Q(X_i)); both unbiased over drafts drawn from Q.
++pub fn expected(p: []const Law, q: []const Law, drafts: []const u32) struct { block: f64, chain: f64 } {
++    var pr: [max_drafts + 1]f64 = undefined;
++    var h: [max_drafts + 1]f64 = undefined;
++    weights(p, q, drafts, &pr, &h);
++    var block: f64 = 0;
++    var chain: f64 = 0;
++    var run: f64 = 1;
++    for (1..drafts.len + 1) |i| {
++        block += pr[i];
++        const qx = q[i - 1].at(drafts[i - 1]);
++        run *= if (qx > 0) @min(1, p[i - 1].at(drafts[i - 1]) / qx) else 0;
++        chain += run;
++    }
++    return .{ .block = block, .chain = chain };
++}
++
++/// Per row: the keyed race's match probability (shared Gumbel noise by id: sum_x 1 / sum_y max(P_y/P_x, Q_y/Q_x)
++/// over x in both supports) and the best coupling's (sum_x min(P_x, Q_x)).
++pub fn rowMatch(p: Law, q: Law) struct { keyed: f64, best: f64 } {
++    var keyed: f64 = 0;
++    var best: f64 = 0;
++    for (p.ids, p.probs) |x, px| {
++        const qx = q.at(x);
++        best += @min(px, qx);
++        if (!(px > 0) or !(qx > 0)) continue;
++        var den: f64 = 0;
++        for (p.ids, p.probs) |y, py| den += @max(py / px, q.at(y) / qx);
++        for (q.ids, q.probs) |y, qy| if (p.at(y) == 0) {
++            den += qy / qx;
++        };
++        keyed += 1 / den;
++    }
++    return .{ .keyed = keyed, .best = best };
++}
++
++/// sum_x max(w P(x) - Q(x), 0): over P's support only, where every positive term lies.
++fn residualMass(p: Law, q: Law, w: f64) f64 {
++    var r: f64 = 0;
++    for (p.ids, p.probs) |id, x| r += @max(w * x - q.at(id), 0);
++    return r;
++}
++
++/// The tokens the lanes' accept walk reads for one window (`picks[j]`: row j's token; the walk keeps row j+1 while
++/// picks[j] is draft j+1, then commits the first pick that is not): drafts X_1..X_tau, then Y, then (only while a
++/// pick equals the next draft) each next row's own draw. `p`: g + 1 target rows; `q`: g draft rows; `r`: the noise
++/// (Keyed, or a test's enumerator) with coin(i, h) and pick(slot, weights). `scratch` holds law_k f64.
++/// Returns tau, the drafts block verification accepted (the walk may keep more through continuation draws).
++pub fn verify(comptime R: type, r: *R, p: []const Law, q: []const Law, drafts: []const u32, picks: []u32, scratch: []f64) usize {
++    const g = drafts.len;
++    std.debug.assert(g <= max_drafts and p.len == g + 1 and q.len >= g and picks.len >= g + 1);
++    var pr: [max_drafts + 1]f64 = undefined;
++    var h: [max_drafts + 1]f64 = undefined;
++    weights(p, q, drafts, &pr, &h);
++    // the largest i whose coin passes (coins independent: scanning down and stopping at the first pass is that law)
++    var tau: usize = 0;
++    var i = g;
++    while (i >= 1) : (i -= 1) {
++        if (h[i] > 0 and r.coin(i, h[i])) {
++            tau = i;
++            break;
++        }
++    }
++    for (0..tau) |j| picks[j] = drafts[j];
++    const row = p[tau];
++    const w = scratch[0..row.ids.len];
++    var total: f64 = 0;
++    for (w, row.ids, row.probs) |*x, id, pp| {
++        x.* = if (tau == g) pp else @max(pr[tau] * pp - q[tau].at(id), 0);
++        total += x.*;
++    }
++    if (!(total > 0)) @memcpy(w, row.probs); // a residual of no mass (probability 0): the row's own law
++    picks[tau] = row.ids[r.pick(tau, w)];
++    var j = tau;
++    while (j < g and picks[j] == drafts[j]) {
++        j += 1;
++        picks[j] = p[j].ids[r.pick(j, p[j].probs)];
++    }
++    return tau;
++}
++
++/// The committed tokens of one window as the lanes' accept walk takes them (accept.acceptPath on a chain).
++pub fn committed(drafts: []const u32, picks: []const u32, out: []u32) usize {
++    var k: usize = 0;
++    while (k < drafts.len and picks[k] == drafts[k]) : (k += 1) out[k] = drafts[k];
++    out[k] = picks[k];
++    return k + 1;
++}
++
++// ---------------------------------------------------------------------------------------------------------------
++// Tests: the joint law of a round's tokens is the target's, by exact enumeration of every draft, coin and draw (the
++// real `verify` driven by an enumerator), and by sampling with the production noise (Keyed).
++
++const testing = std.testing;
++const tv = 4; // the toy vocabulary
++const max_ctx = 12;
++
++/// A toy conditional law over tv tokens from the context's hash: some tokens at probability 0.
++fn toyLaw(ctx: []const u32, salt: u64, zeros: bool, ids: *[tv]u32, probs: *[tv]f64) usize {
++    var hsh: u64 = salt;
++    for (ctx) |t| hsh = mix(hsh ^ (t +% 0x51));
++    var n: usize = 0;
++    var z: f64 = 0;
++    for (0..tv) |t| {
++        const b = mix(hsh ^ (t *% 0x9E37));
++        if (zeros and b % 5 == 0) continue; // P(t | ctx) = 0
++        const x = 0.05 + @as(f64, @floatFromInt(b >> 40)) / @as(f64, 1 << 24);
++        ids[n] = @intCast(t);
++        probs[n] = x * x;
++        z += x * x;
++        n += 1;
++    }
++    if (n == 0) {
++        ids[0] = @intCast(hsh % tv);
++        probs[0] = 1;
++        return 1;
++    }
++    for (probs[0..n]) |*x| x.* /= z;
++    return n;
++}
++
++const Toy = struct {
++    target_salt: u64,
++    draft_salt: u64,
++    target_zeros: bool,
++    draft_zeros: bool,
++    /// a draft row that is a point mass (q = 1 on one token) when the context hash says so
++    point: bool = false,
++    /// a context hash rule: the draft law is a near copy of the target's (high acceptance)
++    near: bool = false,
++
++    fn target(t: Toy, ctx: []const u32, ids: *[tv]u32, probs: *[tv]f64) usize {
++        return toyLaw(ctx, t.target_salt, t.target_zeros, ids, probs);
++    }
++
++    fn draft(t: Toy, ctx: []const u32, ids: *[tv]u32, probs: *[tv]f64) usize {
++        if (t.point and mix(t.draft_salt ^ ctx.len ^ (if (ctx.len > 0) ctx[ctx.len - 1] else 7)) % 3 == 0) {
++            ids[0] = @intCast(mix(t.draft_salt ^ ctx.len) % tv);
++            probs[0] = 1;
++            return 1;
++        }
++        if (t.near) {
++            const n = t.target(ctx, ids, probs);
++            var z: f64 = 0;
++            for (probs[0..n], 0..) |*x, k| {
++                x.* = x.* * (1 + 0.3 * @as(f64, @floatFromInt(k % 2)));
++                z += x.*;
++            }
++            for (probs[0..n]) |*x| x.* /= z;
++            return n;
++        }
++        return toyLaw(ctx, t.draft_salt, t.draft_zeros, ids, probs);
++    }
++
++    fn targetProb(t: Toy, ctx: []const u32, tok: u32) f64 {
++        var ids: [tv]u32 = undefined;
++        var probs: [tv]f64 = undefined;
++        const n = t.target(ctx, &ids, &probs);
++        return (Law{ .ids = ids[0..n], .probs = probs[0..n] }).at(tok);
++    }
++
++    fn draftMax(t: Toy, ctx: []const u32) f64 {
++        var ids: [tv]u32 = undefined;
++        var probs: [tv]f64 = undefined;
++        const n = t.draft(ctx, &ids, &probs);
++        return std.mem.max(f64, probs[0..n]);
++    }
++};
++
++/// How many drafts a round verifies, given the drafts.
++const Cap = union(enum) {
++    /// all gamma drafts
++    full,
++    /// the first n (a fixed verify width)
++    fixed: usize,
++    /// a stopping rule: stop before draft k when the draft row's max q (a function of X_1..X_{k-1}) is under t
++    max_q: f64,
++    /// NOT a stopping rule (negative control): stop before draft k when its own q is under t
++    own_q: f64,
++};
++
++fn capOf(cap: Cap, toy: Toy, ctx: []const u32, drafts: []const u32) usize {
++    switch (cap) {
++        .full => return drafts.len,
++        .fixed => |n| return @min(n, drafts.len),
++        .max_q => |t| {
++            var buf: [max_ctx]u32 = undefined;
++            @memcpy(buf[0..ctx.len], ctx);
++            for (drafts, 0..) |d, k| {
++                if (toy.draftMax(buf[0 .. ctx.len + k]) < t) return k;
++                buf[ctx.len + k] = d;
++            }
++            return drafts.len;
++        },
++        .own_q => |t| {
++            var buf: [max_ctx]u32 = undefined;
++            @memcpy(buf[0..ctx.len], ctx);
++            for (drafts, 0..) |d, k| {
++                var ids: [tv]u32 = undefined;
++                var probs: [tv]f64 = undefined;
++                const n = toy.draft(buf[0 .. ctx.len + k], &ids, &probs);
++                if ((Law{ .ids = ids[0..n], .probs = probs[0..n] }).at(d) < t) return k;
++                buf[ctx.len + k] = d;
++            }
++            return drafts.len;
++        },
++    }
++}
++
++/// Every decision `verify` asks for, enumerated depth-first: `choice[k]` is decision k's option, re-run per path.
++const Enumerator = struct {
++    choice: [32]usize = @splat(0),
++    arity: [32]usize = @splat(0),
++    n: usize = 0,
++    weight: f64 = 1,
++
++    fn start(e: *Enumerator) void {
++        e.n = 0;
++        e.weight = 1;
++    }
++
++    fn decide(e: *Enumerator, ws: []const f64) usize {
++        // options: the positive-weight entries, in order
++        var total: f64 = 0;
++        var arity: usize = 0;
++        for (ws) |w| if (w > 0) {
++            total += w;
++            arity += 1;
++        };
++        std.debug.assert(arity > 0);
++        const c = e.choice[e.n];
++        e.arity[e.n] = arity;
++        e.n += 1;
++        var seen: usize = 0;
++        for (ws, 0..) |w, j| if (w > 0) {
++            if (seen == c) {
++                e.weight *= w / total;
++                return j;
++            }
++            seen += 1;
++        };
++        unreachable;
++    }
++
++    pub fn coin(e: *Enumerator, _: usize, h: f64) bool {
++        const ws = [2]f64{ @min(h, 1), @max(1 - h, 0) };
++        return e.decide(&ws) == 0;
++    }
++
++    pub fn pick(e: *Enumerator, _: usize, w: []const f64) usize {
++        return e.decide(w);
++    }
++
++    /// The next path (odometer from the last decision); false when every path ran.
++    fn next(e: *Enumerator) bool {
++        var k = e.n;
++        while (k > 0) {
++            k -= 1;
++            if (e.choice[k] + 1 < e.arity[k]) {
++                e.choice[k] += 1;
++                for (e.choice[k + 1 ..]) |*c| c.* = 0;
++                return true;
++            }
++        }
++        return false;
++    }
++};
++
++/// The rows of one round along drafts: target rows 0..g and draft rows 0..g-1, as Laws over the storage given.
++const Rows = struct {
++    pid: [max_drafts + 1][tv]u32 = undefined,
++    pp: [max_drafts + 1][tv]f64 = undefined,
++    qid: [max_drafts + 1][tv]u32 = undefined,
++    qp: [max_drafts + 1][tv]f64 = undefined,
++    p: [max_drafts + 1]Law = undefined,
++    q: [max_drafts + 1]Law = undefined,
++
++    fn fill(rows: *Rows, toy: Toy, ctx: []const u32, drafts: []const u32, g: usize) void {
++        var buf: [max_ctx]u32 = undefined;
++        @memcpy(buf[0..ctx.len], ctx);
++        for (0..g + 1) |i| {
++            if (i > 0) buf[ctx.len + i - 1] = drafts[i - 1];
++            const c = buf[0 .. ctx.len + i];
++            const n = toy.target(c, &rows.pid[i], &rows.pp[i]);
++            rows.p[i] = .{ .ids = rows.pid[i][0..n], .probs = rows.pp[i][0..n] };
++            const m = toy.draft(c, &rows.qid[i], &rows.qp[i]);
++            rows.q[i] = .{ .ids = rows.qid[i][0..m], .probs = rows.qp[i][0..m] };
++        }
++    }
++};
++
++fn seqIndex(s: []const u32) usize {
++    var k: usize = 0;
++    for (s) |t| k = k * tv + t;
++    return k;
++}
++
++/// The round's law of its first `len` tokens (the round's committed tokens, then the target's continuation),
++/// by enumeration of every draft sequence (Q autoregressive), the cap, and every coin and draw `verify` makes.
++fn roundLaw(toy: Toy, ctx: []const u32, gamma: usize, cap: Cap, out: []f64) void {
++    @memset(out, 0);
++    const len = gamma + 1;
++    var drafts: [max_drafts]u32 = undefined;
++    // enumerate draft sequences as base-tv numbers; weight by Q
++    var total_seqs: usize = 1;
++    for (0..gamma) |_| total_seqs *= tv;
++    for (0..total_seqs) |code| {
++        var c = code;
++        var i: usize = gamma;
++        while (i > 0) {
++            i -= 1;
++            drafts[i] = @intCast(c % tv);
++            c /= tv;
++        }
++        var wq: f64 = 1;
++        var buf: [max_ctx]u32 = undefined;
++        @memcpy(buf[0..ctx.len], ctx);
++        for (0..gamma) |k| {
++            var ids: [tv]u32 = undefined;
++            var probs: [tv]f64 = undefined;
++            const n = toy.draft(buf[0 .. ctx.len + k], &ids, &probs);
++            wq *= (Law{ .ids = ids[0..n], .probs = probs[0..n] }).at(drafts[k]);
++            buf[ctx.len + k] = drafts[k];
++        }
++        if (wq == 0) continue;
++        const g = capOf(cap, toy, ctx, drafts[0..gamma]);
++        var rows: Rows = .{};
++        rows.fill(toy, ctx, drafts[0..g], g);
++        var e: Enumerator = .{};
++        var scratch: [law_k]f64 = undefined;
++        while (true) {
++            e.start();
++            var picks: [max_drafts + 1]u32 = undefined;
++            _ = verify(Enumerator, &e, rows.p[0 .. g + 1], rows.q[0..g], drafts[0..g], &picks, &scratch);
++            var emitted: [max_drafts + 1]u32 = undefined;
++            const k = committed(drafts[0..g], &picks, &emitted);
++            spread(toy, ctx, emitted[0..k], len, wq * e.weight, out);
++            if (!e.next()) break;
++        }
++    }
++}
++
++/// Add `w` to every length-`len` sequence extending `prefix`, each continuation token by the target's law.
++fn spread(toy: Toy, ctx: []const u32, prefix: []const u32, len: usize, w: f64, out: []f64) void {
++    var buf: [max_ctx]u32 = undefined;
++    @memcpy(buf[0..ctx.len], ctx);
++    @memcpy(buf[ctx.len..][0..prefix.len], prefix);
++    spreadAt(toy, &buf, ctx.len, ctx.len + prefix.len, ctx.len + len, w, out);
++}
++
++fn spreadAt(toy: Toy, buf: *[max_ctx]u32, c0: usize, at: usize, end: usize, w: f64, out: []f64) void {
++    if (w == 0) return;
++    if (at == end) {
++        out[seqIndex(buf[c0..end])] += w;
++        return;
++    }
++    for (0..tv) |t| {
++        buf[at] = @intCast(t);
++        spreadAt(toy, buf, c0, at + 1, end, w * toy.targetProb(buf[0..at], @intCast(t)), out);
++    }
++}
++
++/// The target's joint law of `len` tokens after ctx.
++fn targetLaw(toy: Toy, ctx: []const u32, len: usize, out: []f64) void {
++    @memset(out, 0);
++    spread(toy, ctx, &.{}, len, 1, out);
++}
++
++fn maxDiff(a: []const f64, b: []const f64) f64 {
++    var d: f64 = 0;
++    for (a, b) |x, y| d = @max(d, @abs(x - y));
++    return d;
++}
++
++const toys = [_]Toy{
++    .{ .target_salt = 1, .draft_salt = 2, .target_zeros = false, .draft_zeros = false },
++    .{ .target_salt = 3, .draft_salt = 4, .target_zeros = true, .draft_zeros = false }, // drafts the target never draws
++    .{ .target_salt = 5, .draft_salt = 6, .target_zeros = false, .draft_zeros = true }, // targets the draft never offers
++    .{ .target_salt = 7, .draft_salt = 8, .target_zeros = true, .draft_zeros = true },
++    .{ .target_salt = 9, .draft_salt = 10, .target_zeros = true, .draft_zeros = true, .point = true }, // point-mass rows
++    .{ .target_salt = 11, .draft_salt = 12, .target_zeros = true, .draft_zeros = false, .near = true }, // q near p
++};
++
++test "block verification: a round's joint law is the target's (exact enumeration, every draft length)" {
++    var got: [1 << (2 * (max_drafts - 2))]f64 = undefined;
++    var want: [got.len]f64 = undefined;
++    const ctx = [_]u32{ 2, 0 };
++    for (toys) |toy| {
++        for (0..5) |gamma| { // 0..4 drafts: tv^(gamma+1) sequences
++            const n = std.math.pow(usize, tv, gamma + 1);
++            roundLaw(toy, &ctx, gamma, .full, got[0..n]);
++            targetLaw(toy, &ctx, gamma + 1, want[0..n]);
++            try testing.expect(maxDiff(got[0..n], want[0..n]) < 1e-12);
++        }
++    }
++}
++
++test "block verification: capped and truncated drafts keep the target's law (stopping-rule caps)" {
++    var got: [1 << 10]f64 = undefined;
++    var want: [got.len]f64 = undefined;
++    const ctx = [_]u32{ 1, 3, 3 };
++    const caps = [_]Cap{ .{ .fixed = 0 }, .{ .fixed = 1 }, .{ .fixed = 2 }, .{ .fixed = 3 }, .{ .max_q = 0.3 }, .{ .max_q = 0.45 }, .{ .max_q = 0.6 } };
++    for (toys) |toy| for (caps) |cap| {
++        const gamma = 4;
++        const n = std.math.pow(usize, tv, gamma + 1);
++        roundLaw(toy, &ctx, gamma, cap, got[0..n]);
++        targetLaw(toy, &ctx, gamma + 1, want[0..n]);
++        try testing.expect(maxDiff(got[0..n], want[0..n]) < 1e-12);
++    };
++}
++
++test "block verification: the check has power (a cap on the draft's own probability breaks the law)" {
++    var got: [1 << 8]f64 = undefined;
++    var want: [got.len]f64 = undefined;
++    const ctx = [_]u32{0};
++    var worst: f64 = 0;
++    for (toys[0..4]) |toy| {
++        const gamma = 3;
++        const n = std.math.pow(usize, tv, gamma + 1);
++        roundLaw(toy, &ctx, gamma, .{ .own_q = 0.3 }, got[0..n]);
++        targetLaw(toy, &ctx, gamma + 1, want[0..n]);
++        worst = @max(worst, maxDiff(got[0..n], want[0..n]));
++    }
++    try testing.expect(worst > 1e-3);
++}
++
++test "block verification: block acceptance is at least token-by-token rejection's" {
++    // E[accepted drafts] under BV vs the chain rule (accept X_i while coin < min(1, P/Q)), by enumeration
++    const ctx = [_]u32{ 3, 1 };
++    for (toys) |toy| {
++        const gamma = 4;
++        var drafts: [max_drafts]u32 = undefined;
++        var bv: f64 = 0;
++        var chain: f64 = 0;
++        for (0..std.math.pow(usize, tv, gamma)) |code| {
++            var c = code;
++            var i: usize = gamma;
++            while (i > 0) {
++                i -= 1;
++                drafts[i] = @intCast(c % tv);
++                c /= tv;
++            }
++            var rows: Rows = .{};
++            rows.fill(toy, &ctx, drafts[0..gamma], gamma);
++            var wq: f64 = 1;
++            for (0..gamma) |k| wq *= rows.q[k].at(drafts[k]);
++            if (wq == 0) continue;
++            var pr: [max_drafts + 1]f64 = undefined;
++            var h: [max_drafts + 1]f64 = undefined;
++            weights(rows.p[0 .. gamma + 1], rows.q[0..gamma], drafts[0..gamma], &pr, &h);
++            var run: f64 = 1;
++            for (1..gamma + 1) |k| {
++                bv += wq * pr[k]; // P(tau >= k | X_1..X_k) = p_k
++                const qx = rows.q[k - 1].at(drafts[k - 1]);
++                run *= @min(1, rows.p[k - 1].at(drafts[k - 1]) / qx);
++                chain += wq * run;
++            }
++        }
++        try testing.expect(bv >= chain - 1e-12);
++    }
++}
++
++test "block verification: sampled with the production noise, the joint law matches (Monte Carlo)" {
++    const ctx = [_]u32{ 1, 2 };
++    const gamma = 3;
++    const len = gamma + 1;
++    const n = std.math.pow(usize, tv, len);
++    var want: [256]f64 = undefined;
++    var count: [256]f64 = @splat(0);
++    const runs: usize = 400_000;
++    for ([_]Toy{ toys[1], toys[4], toys[5] }) |toy| {
++        targetLaw(toy, &ctx, len, want[0..n]);
++        @memset(count[0..n], 0);
++        var drafts: [max_drafts]u32 = undefined;
++        var scratch: [law_k]f64 = undefined;
++        for (0..runs) |run| {
++            // drafts from Q by the drafter's own (independent) noise
++            var buf: [max_ctx]u32 = undefined;
++            @memcpy(buf[0..ctx.len], &ctx);
++            const dseed = draftSeed(77, run);
++            for (0..gamma) |k| {
++                var ids: [tv]u32 = undefined;
++                var probs: [tv]f64 = undefined;
++                const m = toy.draft(buf[0 .. ctx.len + k], &ids, &probs);
++                var kd: Keyed = .{ .seed = dseed, .nonce = k };
++                drafts[k] = ids[kd.pick(0, probs[0..m])];
++                buf[ctx.len + k] = drafts[k];
++            }
++            var rows: Rows = .{};
++            rows.fill(toy, &ctx, drafts[0..gamma], gamma);
++            var r: Keyed = .{ .seed = 1234, .nonce = run };
++            var picks: [max_drafts + 1]u32 = undefined;
++            _ = verify(Keyed, &r, rows.p[0 .. gamma + 1], rows.q[0..gamma], drafts[0..gamma], &picks, &scratch);
++            var emitted: [max_ctx]u32 = undefined;
++            var k = committed(drafts[0..gamma], &picks, &emitted);
++            // the target's own continuation up to len tokens, by a third noise
++            while (k < len) : (k += 1) {
++                @memcpy(buf[ctx.len..][0..k], emitted[0..k]);
++                var ids: [tv]u32 = undefined;
++                var probs: [tv]f64 = undefined;
++                const m = toy.target(buf[0 .. ctx.len + k], &ids, &probs);
++                var kc: Keyed = .{ .seed = 999, .nonce = run * 16 + k };
++                emitted[k] = ids[kc.pick(0, probs[0..m])];
++            }
++            count[seqIndex(emitted[0..len])] += 1;
++        }
++        // every cell within 5 standard errors
++        for (count[0..n], want[0..n]) |c, w| {
++            const f = c / @as(f64, @floatFromInt(runs));
++            const se = @sqrt(@max(w * (1 - w), 1e-12) / @as(f64, @floatFromInt(runs)));
++            try testing.expect(@abs(f - w) <= 5 * se + 1e-9);
++        }
++    }
++}
++
++test "keyed noise: uniforms in [0, 1), distinct per nonce" {
++    var k: Keyed = .{ .seed = 5, .nonce = 1 };
++    const w = [_]f64{ 0, 0.25, 0, 0.75 };
++    const j = k.pick(3, &w);
++    try testing.expect(j == 1 or j == 3);
++    try testing.expect(uniform(1, 2, 3) != uniform(1, 3, 3));
++    try testing.expect(draftSeed(1, 0) != draftSeed(1, 1));
++    for (0..1000) |i| {
++        const u = uniform(9, i, 0);
++        try testing.expect(u >= 0 and u < 1);
++    }
++}
+diff --git a/zig/src/families/inkling2/mini_dflash.zig b/zig/src/families/inkling2/mini_dflash.zig
+index 2bf660f81..b59fe7232 100644
+--- a/zig/src/families/inkling2/mini_dflash.zig
++++ b/zig/src/families/inkling2/mini_dflash.zig
+@@ -12,6 +12,7 @@ const wts = @import("mini_weights.zig");
+ const mm = @import("mini_model.zig");
+ const ops = @import("ops.zig");
+ const hotvocab = @import("mini_hotvocab.zig");
++const bv = @import("mini_bv.zig");
+ 
+ const dr = lanes.drafter;
+ const Stream = lanes.Stream;
+@@ -53,9 +54,13 @@ const attn_chunks = 16;
+ /// A stream's context ring: K and V of every layer, a window of positions each.
+ pub const ring_bytes: usize = layers_n * 2 * window * kv_width * 2;
+ 
++/// A walk's u32 words: the pending token and drafts, each draft's chance, then (block verification) each draft row's
++/// 16 candidates and their probabilities at the request's temperature.
++const walk_words = 2 * block + depth * 2 * top;
++
+ /// Device bytes a stream holds: its ring and its walk.
+ pub fn laneBytes() usize {
+-    return ring_bytes + 256;
++    return ring_bytes + 1024;
+ }
+ 
+ fn envOn(name: [*:0]const u8) bool {
+@@ -105,7 +110,8 @@ fn keyedOn() bool {
+     return envOn("TF_INKLING2_DRAFT_KEYED");
+ }
+ /// dflash.cu's DraftKey (mtp.cu's ink2m::DraftKey).
+-const DraftKey = extern struct { seed: u64, inv_t: f32, pos: u32 };
++/// bv: block verification's hold (the seed is mini_bv.draftSeed's; the walk gets each row's law).
++const DraftKey = extern struct { seed: u64, inv_t: f32, pos: u32, bv: u32 = 0, pad: u32 = 0 };
+ /// TF_INKLING2_DRAFT_LAYERS8=0: the block pass's linears in BF16; on: per-tensor FP8 (draft only, verify unchanged).
+ fn layers8On() bool {
+     return envOn("TF_INKLING2_DRAFT_LAYERS8");
+@@ -237,7 +243,10 @@ const LaneState = struct {
+     held: u32 = 0,
+     anchor: u64 = 0, // the last hold's pending position
+     fetched: bool = false, // the last hold's walk is on the host
+-    walk: [2 * block]u32 = @splat(0), // the walk as read back: the pending token and drafts, then each step's chance
++    walk: [walk_words]u32 = @splat(0), // the walk as read back: the pending token and drafts, each step's chance, laws
++    holds: u64 = 0, // holds so far: block verification's draft nonce
++    bv: bool = false, // the last hold drew its drafts for block verification (own noise, laws in the walk)
++    bv_stats: bool = false, // with bv: the drafts are the keyed race's (laws exported for statistics only)
+ 
+     fn draft(l: *const LaneState, i: usize) u32 {
+         return l.walk[1 + i];
+@@ -718,7 +727,7 @@ pub const Drafter = struct {
+     pub fn reserve(x: *Drafter, streams: u32) !void {
+         while (x.slots.items.len < streams) {
+             const ring = try x.slotAlloc(ring_bytes);
+-            const walk = try x.slotAlloc(2 * block * 4); // int32 [block] path, fp32 [block] chances
++            const walk = try x.slotAlloc(walk_words * 4); // int32 [block] path, fp32 [block] chances, [depth] laws
+             try x.slots.append(x.gpa, .{ .ring = ring, .walk = walk });
+         }
+     }
+@@ -774,7 +783,8 @@ pub const Drafter = struct {
+             try x.s.synchronize();
+             x.synced = true;
+         }
+-        try cuda.memory.download(x.d, x.slots.items[l.slot].walk, std.mem.sliceAsBytes(&l.walk));
++        const words: usize = if (l.bv) walk_words else 2 * block;
++        try cuda.memory.download(x.d, x.slots.items[l.slot].walk, std.mem.sliceAsBytes(l.walk[0..words]));
+         for (0..l.held) |i| if (l.draft(i) >= x.vocab) return error.DraftNonfinite;
+         l.fetched = true;
+     }
+@@ -807,6 +817,16 @@ pub const Drafter = struct {
+         return true;
+     }
+ 
++    /// Block verification's view of a stream's held drafts: the drafts and each draft row's selector law (16 ids, then
++    /// 16 fp32 probabilities a row). Null unless the last hold drew them for BV, is on the host, and its first draft is
++    /// keyed at `position` (the verify window's first row).
++    pub const Laws = struct { drafts: []const u32, rows: []const u32, keyed: bool };
++    pub fn laws(x: *Drafter, s: *const Stream, position: u64) ?Laws {
++        const l = x.lanes.getPtr(@constCast(s)) orelse return null;
++        if (!l.bv or !l.fetched or l.held == 0 or l.anchor + 1 != position) return null;
++        return .{ .drafts = l.walk[1 .. 1 + l.held], .rows = l.walk[2 * block ..][0 .. l.held * 2 * top], .keyed = l.bv_stats };
++    }
++
+     /// The rows a verify kept (the pending row and the drafts that landed) and the target's token after the last:
+     /// each kept draft landed, the next one landed iff the target's token is it.
+     fn observe(x: *Drafter, l: *const LaneState, item: dr.Absorb) void {
+@@ -1139,10 +1159,24 @@ pub const Drafter = struct {
+             depths[s] = @min(item.depth, depth);
+             l.anchor = anchor;
+             l.fetched = false;
++            l.bv = false;
+             if (keyedOn()) if (cuda.sample.ruleFor(item.sampling)) |r| {
+                 keys[s] = .{ .seed = r.seed, .inv_t = r.inv_t, .pos = @intCast(item.position) };
++                if (bv.on() and bv.eligible(r)) {
++                    // block verification: drafts from the selector's law under this hold's own noise
++                    keys[s].seed = bv.draftSeed(r.seed, (item.position << 16) ^ l.holds);
++                    keys[s].bv = 1;
++                    l.bv = true;
++                    l.bv_stats = false;
++                } else if (bv.stats() and bv.eligible(r)) {
++                    // the keyed race as before, its rows' laws exported for TF_INKLING2_DFLASH2_BV_STATS
++                    keys[s].bv = 2;
++                    l.bv = true;
++                    l.bv_stats = true;
++                }
+                 keyed = true;
+             };
++            l.holds += 1;
+         }
+         const M = S * block;
+         try cuda.copy_source.enqueue(x.d, x.ids, std.mem.sliceAsBytes(ids[0..M]), x.s);
+diff --git a/zig/src/families/inkling2/mini_native.zig b/zig/src/families/inkling2/mini_native.zig
+index 4dff1ad7f..70d6ce30a 100644
+--- a/zig/src/families/inkling2/mini_native.zig
++++ b/zig/src/families/inkling2/mini_native.zig
+@@ -131,10 +131,12 @@ pub fn openDrafter(gpa: std.mem.Allocator, io: std.Io, p: *anyopaque, dir: []con
+     if (dflash.isDFlash2(gpa, io, dir)) {
+         const d = try dflash.Drafter.init(gpa, io, own.m.d, own.s, &own.w, &own.k, own.m.context, dir);
+         own.m.drafter_window = dflash.window;
+-        std.log.info("Inkling 2 Mini DFlash2: {d} drafts a block from {s} (Apache-2.0), {s} head, chances {s}, {d:.2} GiB fixed, {d:.2} GiB a stream", .{ dflash.depth, dir, if (d.head) |h| (if (h.mode == .fp4) "nvfp4" else "fp8") else "bf16", if (d.chances) "lone streams" else "off", gib(d.fixedBytes()), gib(dflash.laneBytes()) });
++        try own.b.attachDFlash(d);
++        std.log.info("Inkling 2 Mini DFlash2: {d} drafts a block from {s} (Apache-2.0), {s} head, chances {s}, block verification {s}, {d:.2} GiB fixed, {d:.2} GiB a stream", .{ dflash.depth, dir, if (d.head) |h| (if (h.mode == .fp4) "nvfp4" else "fp8") else "bf16", if (d.chances) "lone streams" else "off", if (@import("mini_bv.zig").on()) "on" else "off", gib(d.fixedBytes()), gib(dflash.laneBytes()) });
+         return .{ .drafter = d.drafter(), .ctx = d, .close = closeDFlash, .reserve = reserveDFlash };
+     }
+     own.m.drafter_window = null;
++    own.b.dflash = null;
+     const d = try dspark.Drafter.init(gpa, io, own.m.d, own.s, &own.w, &own.k, own.m.context, dir);
+     std.log.info("Inkling 2 Mini DSpark: {d} drafts a block from {s}, bf16 weights (--drafter-bits {d} serves bf16), {d:.2} GiB fixed, {d:.2} GiB a stream", .{ dspark.depth, dir, bits, gib(d.fixedBytes()), gib(dspark.laneBytes(own.m.context)) });
+     return .{ .drafter = d.drafter(), .ctx = d, .close = closeDrafter, .reserve = reserveDrafter };
+-- 
+2.43.0
+

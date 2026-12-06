@@ -9,7 +9,7 @@
     }
   },
   "kit": {
-    "commit": "155c9622398cfab6d5391a86abcb8d19643f4645",
+    "commit": "bea5f8f8e059728ca937b5befffe07a1f3678d47",
     "repo": "MiaAI-Lab/Inkling-2-Small-DGX-Sparks"
   }
 }

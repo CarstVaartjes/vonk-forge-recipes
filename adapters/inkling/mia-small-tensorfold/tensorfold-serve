@@ -8,15 +8,57 @@ NCCL_COMM_ID=<rank 0's address>:<port>) and passes no rank flags, so this wrappe
 variables, resolving the two placeholders from the platform's environment, and fails closed when any is missing or
 malformed. Every rank runs the same serve command, as start.sh does. The Controller supplies NCCL_SOCKET_IFNAME,
 NCCL_IB_HCA and NCCL_IB_GID_INDEX for the link. The checkpoint is mounted at /models/ink on every rank (the kit's
-MODEL_MOUNT). The engine is TensorFold 1.3.5, which takes no shared rank key (that arrived in 1.3.8).
+MODEL_MOUNT); rank 0 serves a symlink view of it with the kit's chat template. The engine is TensorFold 1.3.5, which takes no shared rank key (that arrived in 1.3.8).
 """
 
 import os
 import sys
+import tempfile
 from ipaddress import IPv4Address, ip_address
+from pathlib import Path
 
 PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
 WORLDS = ("2", "4")
+CHECKPOINT = Path("/models/ink")
+TEMPLATE = Path("/opt/vonk/chat_template.jinja")
+
+
+def sync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def atomic_bytes(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(prefix=".write-", dir=path.parent)
+    try:
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(name, path)
+        sync_dir(path.parent)
+    finally:
+        Path(name).unlink(missing_ok=True)
+
+
+def model_view(source, destination, template):
+    destination.mkdir(parents=True, exist_ok=True)
+    for item in source.iterdir():
+        if item.name == "chat_template.jinja":
+            continue
+        target = destination / item.name
+        if target.is_symlink() and target.resolve() == item.resolve():
+            continue
+        temporary = destination / (".link-" + item.name)
+        temporary.unlink(missing_ok=True)
+        temporary.symlink_to(item)
+        os.replace(temporary, target)
+    atomic_bytes(destination / "chat_template.jinja", template.read_bytes())
+    sync_dir(destination)
 
 
 def fail(message):
@@ -72,7 +114,14 @@ def main(arguments):
     # (nothing else is writable).
     for path in (os.path.join(environ["HOME"], ".cache", "tensorfold"), environ["TMPDIR"], environ["CUDA_CACHE_PATH"]):
         os.makedirs(path, exist_ok=True)
-    os.execvpe("tensorfold-native", ["tensorfold-native", "serve", "/models/ink", *serve], environ)
+    model = CHECKPOINT
+    if environ["TF_INKLING2_RANK"] == "0":
+        # Rank 0 renders the kit's chat template (model/chat_template.jinja, the kit's CHAT_TEMPLATE default): a view of the
+        # read-only checkpoint with that file in place of the checkpoint's own. Not --chat-template, which turns off the
+        # engine's native Inkling 2 reply handling. The workers render nothing.
+        model = Path(environ["HOME"]) / ".cache" / "tensorfold" / "model-view"
+        model_view(CHECKPOINT, model, TEMPLATE)
+    os.execvpe("tensorfold-native", ["tensorfold-native", "serve", str(model), *serve], environ)
 
 
 if __name__ == "__main__":

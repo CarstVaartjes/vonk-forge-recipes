@@ -1,0 +1,1108 @@
+From 6363d33525d657cf0c49cfa44db861df55cae543 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 04:16:07 +0200
+Subject: [PATCH 42/44] inkling2: target head on exactly coded 12-bit bf16x
+ weights (TF_INKLING2_HEAD_BF16X)
+
+The target head (200,058 x 2,304 BF16, 921.9 MB) is read in full on every
+sampled step and every wide greedy step. It is now stored in pico's bf16x format
+(Andy Shu, MIT; LICENSES/pico-MIT.txt): tiles of 8 rows x 32 inputs keep every
+sign and mantissa byte and the exponents as 4-bit offsets from the tile's least;
+a tile whose exponents span more than 16 values stays raw. On Inkling 2 Mini
+25,526 of 1,800,576 tiles are raw (1.42%, the last row tile's zero padding
+included): 711.7 MB, 0.772 of the BF16 bytes. Weights 17.60 -> 17.40 GiB.
+
+The coder is on the host at load (mini_bf16x.zig). Each lane's 8 values are
+placed in qmmf's m16n8k16 B fragment order, so one tile's decode in registers
+is exactly two of qmmf's bf16 lane loads. The head kernel (bf16x.cuh, M 1..64
+in 16-row m tiles, 8 warps, K staged through shared memory in chunks, the next
+chunk's tiles prefetched to registers) runs qmmf's mma chain from zero in K
+order, so the logits equal the BF16 head's bit for bit. The softcap (fp32, or
+fp32 plus capped bf16 rows for TF_INKLING2_SAMPLED_TAIL_V2) is in its epilogue.
+The lazy head's exact and full passes read the coded head too. Load-time
+derivations (the lazy FP8 proxy and bounds, DFlash2's NVFP4/FP8 draft heads)
+read a temporary decoded BF16 copy; a drafter that reads the BF16 head at run
+time (DFlash2 without a draft head, DSpark) keeps its own decoded copy.
+=0 restores the BF16 qmmf head. TF_INKLING2_HEAD_BF16X_CHECK=1 keeps both and
+compares them at start-up.
+
+Census of the checkpoint: 35 distinct exponents, 99.984% of values in the 15
+exponents 109..123 (74,319 outside), round trip bit-exact.
+
+Bit-exact: with _CHECK=1 on real weights the decode equals the BF16 head
+(0 of 460,947,456 values differ) and the logits (fp32 and capped) at rows
+1, 2, 4, 8, 16, 17, 32, 33, 48, 64 differ in 0 places, none non-finite.
+exact.py pad=0 (fp8 KV, no FP8_TC) passes with the same token SHAs as before.
+With TF_INKLING2_DFLASH2_BV=0 every dec8 token SHA matches between =0 and =1.
+
+Head time (BF16 head + softcap -> bf16x head): rows 1 3.90 -> 3.05 ms,
+8 3.92 -> 2.98, 16 4.05 -> 3.09, 64 4.54 -> 3.42 (about 235 GB/s, the BF16
+head's own rate). The five tile shapes (TF_INKLING2_HEAD_BF16X_SHAPE) are within
+noise of one another.
+
+dec8, FP8_TC=1 (=0 -> =1): bench1 72.3 -> 74.0, bench2 97.5 -> 97.7,
+bench4 133.9 -> 136.6, bench8 187.7 -> 189.3, live8 171.6 -> 170.5 (BV on:
+sampled tokens differ with batching); greedy1 and plain1 flat (lazy head).
+Fixed tokens (BV=0): bench1 68.2 -> 69.6, bench2 93.5 -> 95.0,
+bench4 130.7 -> 132.3, bench8 179.2 -> 180.9, live8 158.6 -> 158.8.
+---
+ LICENSES/pico-MIT.txt                      |  21 ++
+ THIRD_PARTY_NOTICES.md                     |   8 +
+ zig/kernels/cuda/inkling2/bf16x.cuh        | 244 +++++++++++++++++++++
+ zig/kernels/cuda/inkling2/ops.cu           |  70 ++++++
+ zig/src/families/inkling2/mini_bf16x.zig   | 213 ++++++++++++++++++
+ zig/src/families/inkling2/mini_dflash.zig  |  18 +-
+ zig/src/families/inkling2/mini_dspark.zig  |  26 ++-
+ zig/src/families/inkling2/mini_model.zig   |  97 +++++++-
+ zig/src/families/inkling2/mini_visit.zig   |  15 +-
+ zig/src/families/inkling2/mini_weights.zig |  44 +++-
+ zig/src/families/inkling2/ops.zig          |  37 +++-
+ 11 files changed, 776 insertions(+), 17 deletions(-)
+ create mode 100644 LICENSES/pico-MIT.txt
+ create mode 100644 zig/kernels/cuda/inkling2/bf16x.cuh
+ create mode 100644 zig/src/families/inkling2/mini_bf16x.zig
+
+diff --git a/LICENSES/pico-MIT.txt b/LICENSES/pico-MIT.txt
+new file mode 100644
+index 000000000..2ad02b957
+--- /dev/null
++++ b/LICENSES/pico-MIT.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2026 Andy Shu
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the "Software"), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+diff --git a/THIRD_PARTY_NOTICES.md b/THIRD_PARTY_NOTICES.md
+index 9ad13c676..206765508 100644
+--- a/THIRD_PARTY_NOTICES.md
++++ b/THIRD_PARTY_NOTICES.md
+@@ -573,6 +573,14 @@ these layers of Hugging Face transformers' `src/transformers/models/inkling2/mod
+ `Inkling2DynamicShortConvolution`, `Inkling2TopKRouter`, `Inkling2SoftcappedSwiGLU` and `Inkling2Softcap`. The kernels
+ are TensorFold's own.
+ 
++## Inkling 2 Mini coded head (bf16x)
++
++`zig/kernels/cuda/inkling2/bf16x.cuh` and `zig/src/families/inkling2/mini_bf16x.zig` store the target head in pico's
++exactly coded 12-bit `bf16x` format (sign and mantissa bytes, 4-bit exponent offsets a tile, raw tiles kept as they
++were). The format and its tile reader (`raw_off`, `mad_imm`, `dec`, `ldg`) follow pico by Andy Shu
++(`engine/kernels/gemv16.cu`), MIT License, Copyright (c) 2026 Andy Shu; see [the license text](LICENSES/pico-MIT.txt).
++The coder, the lane order and the head kernels are TensorFold's own.
++
+ ## Inkling 2 reply blocks
+ 
+ `zig/src/server/inkling_reply.zig` and `zig/src/server/chat_inkling.zig` follow the state table of vLLM's Inkling
+diff --git a/zig/kernels/cuda/inkling2/bf16x.cuh b/zig/kernels/cuda/inkling2/bf16x.cuh
+new file mode 100644
+index 000000000..b4f3d7b0c
+--- /dev/null
++++ b/zig/kernels/cuda/inkling2/bf16x.cuh
+@@ -0,0 +1,244 @@
++// The target head on exactly coded 12-bit BF16 weights (TF_INKLING2_HEAD_BF16X): pico's `bf16x` format.
++//
++// The format and its reader (raw_off, mad_imm, dec and the predicated tile load ldg below) follow pico by Andy Shu
++// (dsgx10 ds41f-4xgx10-switchless/engine/kernels/gemv16.cu), MIT License, Copyright (c) 2026 Andy Shu; licence text
++// in LICENSES/pico-MIT.txt. The coder is ours (mini_bf16x.zig), as are the kernels after the reader.
++//
++// A BF16 weight W [N][K] (N padded to a multiple of 8 with zero rows, K a multiple of 32) in tiles (n8, p): rows
++// 8 n8 .. 8 n8 + 7, inputs 32 p .. 32 p + 31. Lane l of a warp owns row 8 n8 + l / 4 and the 8 values j = 0..7 at
++// k = 32 p + 16 (j / 4) + 2 (l % 4) + (j & 1) + 8 ((j >> 1) & 1): the B fragments of qmmf's two m16n8k16 steps
++// (b0, b1 of the first, then of the second), so one tile's decode is two of qmmf's bf16 lane loads, bit for bit.
++// With T = N/8 * K/32 tiles, tile i = n8 * (K/32) + p:
++//   [T][256 B]  sign and mantissa bytes (sign << 7 | mantissa): lane l's 8 values at 8 l
++//   [T][128 B]  exponent offsets: lane l's u32 at 4 l, nibble j (bits 4 j) value 2 j, nibble 4 + j value 2 j + 1
++//   [T] u32     header: (b << 23) | (b << 7), b the tile's least exponent; raw tile r: 0x80000000 | r
++//   [R][512 B]  the raw tiles (exponents spanning more than 16 values), from the first multiple of 256 bytes after
++//               the headers: lane l's 16 bytes (its 8 values as bf16, j in order) at 16 l
++#pragma once
++#include <cstddef>
++#include <cstdint>
++#include <cuda_bf16.h>
++#include "common/qmm_frag.cuh"
++
++namespace ink2x {
++
++__host__ __device__ constexpr size_t raw_off(size_t T) { return (T * 388 + 255) & ~static_cast<size_t>(255); }
++
++// a * M + c as one multiply-add
++template <uint32_t M>
++__device__ __forceinline__ uint32_t mad_imm(uint32_t a, uint32_t c) {
++    uint32_t d;
++    asm("mad.lo.u32 %0, %1, %2, %3;" : "=r"(d) : "r"(a), "n"(M), "r"(c));
++    return d;
++}
++
++// A lane's 8 values of a coded tile (s0, s1: their sign-mantissa bytes; e: their exponent offsets; hb: the tile's
++// header) -> the lane's 16 raw bytes (4 words of bf16 pairs)
++__device__ __forceinline__ uint4 dec(uint32_t s0, uint32_t s1, uint32_t e, uint32_t hb) {
++    const uint32_t e2 = e >> 8;
++    uint4 o;
++    o.x = (__byte_perm(s0, 0, 0x1100) & 0x807F807Fu) | mad_imm<128>(e & 0x000F000Fu, hb);
++    o.y = (__byte_perm(s0, 0, 0x3322) & 0x807F807Fu) | mad_imm<8>(e & 0x00F000F0u, hb);
++    o.z = (__byte_perm(s1, 0, 0x1100) & 0x807F807Fu) | mad_imm<128>(e2 & 0x000F000Fu, hb);
++    o.w = (__byte_perm(s1, 0, 0x3322) & 0x807F807Fu) | mad_imm<8>(e2 & 0x00F000F0u, hb);
++    return o;
++}
++
++// A lane's load of one tile by the tile's header h: a raw tile's 16 bytes at r, or a coded one's 8 at s and 4 at e
++// (x, y; z). Predicated rather than branched (h is warp-uniform). Streamed past L1.
++__device__ __forceinline__ uint4 ldg(uint32_t h, const uint8_t* r, const uint8_t* s, const uint8_t* e) {
++    uint4 v;
++    asm volatile(
++        "{\n\t.reg .pred p;\n\tsetp.lt.s32 p, %4, 0;\n\t"
++        "@p ld.global.nc.L1::no_allocate.v4.u32 {%0, %1, %2, %3}, [%5];\n\t"
++        "@!p ld.global.nc.L1::no_allocate.v2.u32 {%0, %1}, [%6];\n\t"
++        "@!p ld.global.nc.L1::no_allocate.u32 %2, [%7];\n\t}"
++        : "=r"(v.x), "=r"(v.y), "=r"(v.z), "=r"(v.w)
++        : "r"(h), "l"(r), "l"(s), "l"(e));
++    return v;
++}
++
++// The 16 raw bytes of lane `l` of tile i, any lane on its own (headers need not agree across the warp).
++__device__ __forceinline__ uint4 lane16(const uint8_t* __restrict__ w, size_t T, size_t i, int l) {
++    const uint32_t h = reinterpret_cast<const uint32_t*>(w + T * 384)[i];
++    if (static_cast<int>(h) < 0)
++        return reinterpret_cast<const uint4*>(w + raw_off(T) + static_cast<size_t>(h & 0x7FFFFFFFu) * 512)[l];
++    const uint2 s = reinterpret_cast<const uint2*>(w + i * 256)[l];
++    const uint32_t e = reinterpret_cast<const uint32_t*>(w + T * 256 + i * 128)[l];
++    return dec(s.x, s.y, e, h);
++}
++
++// Every tile back to qmmf's packed bf16 lane order (qmmf.zig packBf16 [npad/64][k/64][8][4][32][4]); a thread a
++// lane of a tile. Rows past 8 N8 (npad's padding) are the caller's zeros.
++__device__ __forceinline__ void unpack(const uint8_t* __restrict__ w, long long T, int KT, uint2* __restrict__ out) {
++    const long long g = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x;
++    if (g >= T * 32) return;
++    const long long i = g >> 5;
++    const int l = static_cast<int>(g & 31);
++    const long long n8 = i / KT;
++    const int p = static_cast<int>(i % KT);
++    const uint4 v = lane16(w, static_cast<size_t>(T), static_cast<size_t>(i), l);
++    const size_t tg = static_cast<size_t>(n8 / 8) * (KT / 2) + p / 2;
++    const size_t at = ((tg * 8 + (n8 % 8)) * 4 + 2 * (p % 2)) * 32 + l;
++    out[at] = make_uint2(v.x, v.y);
++    out[at + 32] = make_uint2(v.z, v.w);
++}
++
++// The lazy head's exact8 (ops.cu) on the coded head: row m's 8 columns (lane g holds column g's) through qmmf's bf16
++// mma chain from zero, k in order; the same fp32 sums in lanes 0..3 (columns 2t, 2t + 1).
++__device__ __forceinline__ void exact8(const uint16_t* __restrict__ xr, const uint8_t* __restrict__ w, size_t T, int KT,
++                                       int col, float (&acc)[4]) {
++    const int lane = threadIdx.x & 31, g = lane >> 2, t = lane & 3;
++    acc[0] = acc[1] = acc[2] = acc[3] = 0.0f;
++    const size_t row_t = static_cast<size_t>(col / 8) * KT;
++    const int l = (col % 8) * 4 + t;
++    for (int p = 0; p < KT; ++p) {
++        const uint4 b = lane16(w, T, row_t + p, l);
++#pragma unroll
++        for (int s = 0; s < 2; ++s) {
++            const int k0 = 32 * p + 16 * s;
++            const uint32_t a0 = g == 0 ? *reinterpret_cast<const uint32_t*>(xr + k0 + 2 * t) : 0u;
++            const uint32_t a2 = g == 0 ? *reinterpret_cast<const uint32_t*>(xr + k0 + 2 * t + 8) : 0u;
++            qmm_frag::mma(acc, a0, 0u, a2, 0u, s ? b.z : b.x, s ? b.w : b.y);
++        }
++    }
++}
++
++// The head: y [M][N] = x [M][K] (bf16, rows ldx apart) times W^T, M <= 16 MT, every output qmmf's bf16 lane sum
++// (one mma chain from zero, k in order), then as `mode` says: 0 fp32 y; 1 fp32 tanh(y / cap) * cap
++// (tf_ink2_softcap); 2 fp32 y and bf16 capped rows in out16 (tf_ink2_softcap_bf16).
++// 8 warps a block, NT n8 tiles a warp, K in chunks of TC tiles: the chunk's inputs staged in shared memory (double
++// buffered, cp.async), the next chunk's tiles loaded to registers while this one's multiply.
++template <int MT, int NT, int TC>
++struct Head {
++    static constexpr int WARPS = 8;
++    static constexpr int ROWS = MT * 16;
++    static constexpr int ROWB = TC * 64;   // bytes of one staged input row
++    static constexpr int CH = ROWB / 16;   // its 16-byte chunks
++    static constexpr int STAGE = ROWS * ROWB;
++    static constexpr int SMEM = 2 * STAGE;
++    static_assert(CH >= 8 && NT * TC <= 32, "chunk shape");
++};
++
++template <int MT, int NT, int TC>
++__device__ __forceinline__ void head(const uint16_t* __restrict__ x, int ldx, int M, const uint8_t* __restrict__ w,
++                                     long long T, int KT, int N8, int N, float* __restrict__ out, float cap, int mode,
++                                     __nv_bfloat16* __restrict__ out16) {
++    using H = Head<MT, NT, TC>;
++    extern __shared__ __align__(128) unsigned char sm[];
++    const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
++    const int nb0 = (blockIdx.x * H::WARPS + warp) * NT;
++    const int chunks = KT / TC;
++    const uint8_t* wexp = w + static_cast<size_t>(T) * 256;
++    const uint32_t* hdr = reinterpret_cast<const uint32_t*>(w + static_cast<size_t>(T) * 384);
++    const uint8_t* wraw = w + raw_off(static_cast<size_t>(T));
++    size_t tile0[NT];
++#pragma unroll
++    for (int j = 0; j < NT; ++j) tile0[j] = static_cast<size_t>(min(nb0 + j, N8 - 1)) * KT;
++
++    auto stage = [&](int c) {
++        unsigned char* b = sm + (c & 1) * H::STAGE;
++        const uint16_t* src = x + c * TC * 32;
++        for (int q = tid; q < H::ROWS * H::CH; q += H::WARPS * 32) {
++            const int r = q / H::CH, ch = q % H::CH;
++            const bool live = r < M;
++            qmm_frag::cp16z(b + r * H::ROWB + ((ch ^ (r & 7)) * 16), live ? src + static_cast<size_t>(r) * ldx + ch * 8 : x, live);
++        }
++        qmm_frag::commit();
++    };
++    // lane j * TC + t holds tile (j, t)'s header of a chunk
++    auto heads = [&](int c) -> uint32_t {
++        if (lane >= NT * TC || c >= chunks) return 0u;
++        return hdr[static_cast<size_t>(min(nb0 + lane / TC, N8 - 1)) * KT + c * TC + lane % TC];
++    };
++    uint4 cur[NT][TC], nxt[NT][TC];
++    uint32_t hc = heads(0), hn = heads(1);
++    auto load = [&](uint4 (&v)[NT][TC], uint32_t hh, int c) {
++#pragma unroll
++        for (int j = 0; j < NT; ++j)
++#pragma unroll
++            for (int t = 0; t < TC; ++t) {
++                const uint32_t h = __shfl_sync(0xffffffffu, hh, j * TC + t);
++                const size_t i = tile0[j] + c * TC + t;
++                v[j][t] = ldg(h, wraw + static_cast<size_t>(h & 0x7FFFFFFFu) * 512 + lane * 16, w + i * 256 + lane * 8,
++                              wexp + i * 128 + lane * 4);
++            }
++    };
++    float acc[MT][NT][4];
++#pragma unroll
++    for (int i = 0; i < MT; ++i)
++#pragma unroll
++        for (int j = 0; j < NT; ++j)
++#pragma unroll
++            for (int e = 0; e < 4; ++e) acc[i][j][e] = 0.0f;
++
++    stage(0);
++    load(cur, hc, 0);
++    for (int c = 0; c < chunks; ++c) {
++        const bool more = c + 1 < chunks;
++        if (more) {
++            stage(c + 1);
++            load(nxt, hn, c + 1);
++        }
++        const uint32_t hcur = hc;
++        hc = hn;
++        hn = heads(c + 2);
++        if (more) qmm_frag::wait<1>();
++        else qmm_frag::wait<0>();
++        __syncthreads();
++        const unsigned char* b = sm + (c & 1) * H::STAGE;
++#pragma unroll
++        for (int t = 0; t < TC; ++t) {
++            uint4 bw[NT];
++#pragma unroll
++            for (int j = 0; j < NT; ++j) {
++                const uint32_t h = __shfl_sync(0xffffffffu, hcur, j * TC + t);
++                const uint4 v = cur[j][t];
++                bw[j] = static_cast<int>(h) < 0 ? v : dec(v.x, v.y, v.z, h);
++            }
++#pragma unroll
++            for (int s = 0; s < 2; ++s) {
++                uint32_t a[MT][4];
++#pragma unroll
++                for (int i = 0; i < MT; ++i) {
++                    const int r = i * 16 + (lane & 15);
++                    const int ch = (2 * t + s) * 2 + (lane >> 4);
++                    qmm_frag::ldmatrix4(a[i], b + r * H::ROWB + ((ch ^ (r & 7)) * 16));
++                }
++#pragma unroll
++                for (int j = 0; j < NT; ++j)
++#pragma unroll
++                    for (int i = 0; i < MT; ++i) qmm_frag::mma(acc[i][j], a[i], s ? bw[j].z : bw[j].x, s ? bw[j].w : bw[j].y);
++            }
++        }
++        __syncthreads();  // every warp done with this stage before the next iteration's copies overwrite it
++        if (more) {
++#pragma unroll
++            for (int j = 0; j < NT; ++j)
++#pragma unroll
++                for (int t = 0; t < TC; ++t) cur[j][t] = nxt[j][t];
++        }
++    }
++#pragma unroll
++    for (int j = 0; j < NT; ++j) {
++        if (nb0 + j >= N8) continue;
++#pragma unroll
++        for (int i = 0; i < MT; ++i)
++#pragma unroll
++            for (int e = 0; e < 4; ++e) {
++                const int m = i * 16 + (lane >> 2) + (e >> 1) * 8;
++                const int n = (nb0 + j) * 8 + 2 * (lane & 3) + (e & 1);
++                if (m >= M || n >= N) continue;
++                const float y = acc[i][j][e];
++                const size_t at = static_cast<size_t>(m) * N + n;
++                if (mode == 1) {
++                    out[at] = tanhf(y / cap) * cap;
++                } else {
++                    out[at] = y;
++                    if (mode == 2) out16[at] = __float2bfloat16_rn(tanhf(y / cap) * cap);
++                }
++            }
++    }
++}
++
++}  // namespace ink2x
+diff --git a/zig/kernels/cuda/inkling2/ops.cu b/zig/kernels/cuda/inkling2/ops.cu
+index 42b0783af..0c9ff09c0 100644
+--- a/zig/kernels/cuda/inkling2/ops.cu
++++ b/zig/kernels/cuda/inkling2/ops.cu
+@@ -1174,3 +1174,73 @@ extern "C" __global__ void __launch_bounds__(256) tf_ink2_vis_splice(
+     const __nv_bfloat16* s = src + static_cast<size_t>(m) * H;
+     for (int c = threadIdx.x; c < H; c += blockDim.x) d[c] = s[c];
+ }
++
++// ---- The target head on pico's exactly coded 12-bit bf16x weights (TF_INKLING2_HEAD_BF16X, inkling2/bf16x.cuh).
++#include "inkling2/bf16x.cuh"
++
++#define TF_INK2_HEADX(MT, NT, TC)                                                                                       \
++    extern "C" __global__ void __launch_bounds__(256) tf_ink2_headx_##MT##_##NT##_##TC(                                \
++        const uint16_t* __restrict__ x, int ldx, int M, const uint8_t* __restrict__ w, long long T, int KT, int N8,    \
++        int N, float* __restrict__ out, float cap, int mode, __nv_bfloat16* __restrict__ out16) {                     \
++        ink2x::head<MT, NT, TC>(x, ldx, M, w, T, KT, N8, N, out, cap, mode, out16);                                    \
++    }
++#define TF_INK2_HEADX_M(NT, TC) TF_INK2_HEADX(1, NT, TC) TF_INK2_HEADX(2, NT, TC) TF_INK2_HEADX(3, NT, TC) TF_INK2_HEADX(4, NT, TC)
++TF_INK2_HEADX_M(2, 4)
++TF_INK2_HEADX_M(1, 8)
++TF_INK2_HEADX_M(4, 2)
++TF_INK2_HEADX_M(2, 8)
++TF_INK2_HEADX_M(4, 4)
++#undef TF_INK2_HEADX_M
++#undef TF_INK2_HEADX
++
++// The coded head back in qmmf's packed bf16 order (load-time derivations: the lazy head's proxy, draft heads).
++extern "C" __global__ void __launch_bounds__(256) tf_ink2_bf16x_unpack(const uint8_t* __restrict__ w, long long T, int KT,
++                                                                     uint2* __restrict__ out) {
++    ink2x::unpack(w, T, KT, out);
++}
++
++// tf_ink2_lazy_exact and tf_ink2_lazy_full on the coded head: the same sums and caps.
++extern "C" __global__ void __launch_bounds__(128) tf_ink2_lazy_exact_x(const uint16_t* __restrict__ x, int ldx,
++                                                                     const uint8_t* __restrict__ w, long long T, int KT,
++                                                                     int V, const int* __restrict__ cand, int C,
++                                                                     const int* __restrict__ count, float* __restrict__ logits,
++                                                                     float cap) {
++    const int m = blockIdx.y, n = count[m];
++    if (n > C) return;
++    const int base = (blockIdx.x * ink2z::kExactWarps + (threadIdx.x >> 5)) * 8;
++    if (base >= n) return;
++    const int lane = threadIdx.x & 31, g = lane >> 2, t = lane & 3;
++    const int* cr = cand + static_cast<size_t>(m) * C;
++    const int col = cr[min(base + g, n - 1)];
++    float acc[4];
++    ink2x::exact8(x + static_cast<size_t>(m) * ldx, w, static_cast<size_t>(T), KT, col, acc);
++    if (g == 0) {
++        for (int h = 0; h < 2; ++h) {
++            const int j = base + 2 * t + h;
++            if (j < n) {
++                const float y = acc[h] * 1.0f;
++                logits[static_cast<size_t>(m) * V + cr[j]] = tanhf(y / cap) * cap;
++            }
++        }
++    }
++}
++
++extern "C" __global__ void __launch_bounds__(128) tf_ink2_lazy_full_x(const uint16_t* __restrict__ x, int ldx,
++                                                                    const uint8_t* __restrict__ w, long long T, int KT,
++                                                                    int V, int C, const int* __restrict__ count, int M,
++                                                                    float* __restrict__ logits, float cap) {
++    const int lane = threadIdx.x & 31, g = lane >> 2, t = lane & 3;
++    for (int m = 0; m < M; ++m) {
++        if (count[m] <= C) continue;
++        for (int base = (blockIdx.x * ink2z::kExactWarps + (threadIdx.x >> 5)) * 8; base < V;
++             base += gridDim.x * ink2z::kExactWarps * 8) {
++            float acc[4];
++            ink2x::exact8(x + static_cast<size_t>(m) * ldx, w, static_cast<size_t>(T), KT, min(base + g, V - 1), acc);
++            if (g == 0)
++                for (int h = 0; h < 2; ++h) {
++                    const int v = base + 2 * t + h;
++                    if (v < V) logits[static_cast<size_t>(m) * V + v] = tanhf((acc[h] * 1.0f) / cap) * cap;
++                }
++        }
++    }
++}
+diff --git a/zig/src/families/inkling2/mini_bf16x.zig b/zig/src/families/inkling2/mini_bf16x.zig
+new file mode 100644
+index 000000000..9cafff4b9
+--- /dev/null
++++ b/zig/src/families/inkling2/mini_bf16x.zig
+@@ -0,0 +1,213 @@
++//! The target head on exactly coded 12-bit BF16 weights (TF_INKLING2_HEAD_BF16X, default on): pico's `bf16x` format
++//! (Andy Shu, MIT; LICENSES/pico-MIT.txt), its layout in kernels/cuda/inkling2/bf16x.cuh. Each tile of 8 rows x 32
++//! inputs keeps every sign and mantissa byte and its exponents as 4-bit offsets from the tile's least; a tile whose
++//! exponents span more than 16 values stays raw. The decode gives the original BF16 bits, and each lane's 8 values
++//! sit in qmmf's B fragment order, so the head's fp32 sums are the BF16 qmmf head's bit for bit at about 0.77 of
++//! its bytes (Inkling 2 Mini: 711.7 MB for 921.9 MB, 1.42% of tiles raw).
++const std = @import("std");
++const cuda = @import("cuda");
++
++pub const Bf16x = struct {
++    ptr: u64 = 0,
++    n: u32, // rows that hold real tokens
++    k: u32,
++    n8: u32, // row tiles: ceil(n / 8)
++    tiles: u64, // n8 * k / 32
++    raw: u32, // raw tiles
++    bytes: usize,
++};
++
++/// TF_INKLING2_HEAD_BF16X=0: the BF16 qmmf head, as before.
++pub fn on() bool {
++    const v = std.c.getenv("TF_INKLING2_HEAD_BF16X") orelse return true;
++    return v[0] != '0';
++}
++
++pub fn rawOff(tiles: u64) u64 {
++    return (tiles * 388 + 255) & ~@as(u64, 255);
++}
++
++/// k of lane l's value j in a tile at input 0 (qmmf's m16n8k16 B fragments: two k16 steps, b0 then b1 each).
++fn kOf(l: usize, j: usize) usize {
++    return 16 * (j / 4) + 2 * (l % 4) + (j & 1) + 8 * ((j >> 1) & 1);
++}
++
++fn expOf(b: u16) u8 {
++    return @truncate(b >> 7);
++}
++
++/// bf16 [n][k] row-major (k % 32 == 0) coded as bf16x; the caller frees the bytes.
++pub fn pack(gpa: std.mem.Allocator, src: []const u16, n: usize, k: usize) !struct { bytes: []u8, info: Bf16x } {
++    if (k % 32 != 0 or src.len < n * k) return error.Bf16xShape;
++    const n8 = (n + 7) / 8;
++    const kt = k / 32;
++    const tiles = n8 * kt;
++    const lo = try gpa.alloc(u8, tiles); // each tile's least exponent
++    defer gpa.free(lo);
++    const is_raw = try gpa.alloc(bool, tiles); // exponents spanning more than 16 values
++    defer gpa.free(is_raw);
++    var raw: usize = 0;
++    for (0..n8) |r8| for (0..kt) |p| {
++        var mn: u8 = 255;
++        var mx: u8 = 0;
++        for (0..8) |r| {
++            const row = r8 * 8 + r;
++            for (0..32) |c| {
++                const e: u8 = if (row < n) expOf(src[row * k + p * 32 + c]) else 0;
++                mn = @min(mn, e);
++                mx = @max(mx, e);
++            }
++        }
++        const i = r8 * kt + p;
++        lo[i] = mn;
++        is_raw[i] = mx - mn > 15;
++        raw += @intFromBool(is_raw[i]);
++    };
++    const total = rawOff(tiles) + raw * 512;
++    const out = try gpa.alloc(u8, total);
++    errdefer gpa.free(out);
++    @memset(out, 0);
++    const sm = out[0 .. tiles * 256];
++    const ex = out[tiles * 256 .. tiles * 384];
++    const hd = out[tiles * 384 .. tiles * 388];
++    const rw = out[rawOff(tiles)..];
++    var r_next: u32 = 0;
++    for (0..n8) |r8| for (0..kt) |p| {
++        const i = r8 * kt + p;
++        const b = lo[i];
++        const raw_t = is_raw[i];
++        const h: u32 = if (raw_t) 0x80000000 | r_next else (@as(u32, b) << 23) | (@as(u32, b) << 7);
++        std.mem.writeInt(u32, hd[i * 4 ..][0..4], h, .little);
++        for (0..32) |l| {
++            const row = r8 * 8 + l / 4;
++            var word: u32 = 0;
++            for (0..8) |j| {
++                const v: u16 = if (row < n) src[row * k + p * 32 + kOf(l, j)] else 0;
++                if (raw_t) {
++                    std.mem.writeInt(u16, rw[@as(usize, r_next) * 512 + 16 * l + 2 * j ..][0..2], v, .little);
++                } else {
++                    sm[i * 256 + 8 * l + j] = @truncate(((v >> 8) & 0x80) | (v & 0x7F));
++                    const q: u5 = @intCast(if (j & 1 != 0) 4 + j / 2 else j / 2);
++                    word |= @as(u32, expOf(v) - b) << (4 * q);
++                }
++            }
++            if (!raw_t) std.mem.writeInt(u32, ex[i * 128 + 4 * l ..][0..4], word, .little);
++        }
++        if (raw_t) r_next += 1;
++    };
++    std.debug.assert(r_next == raw);
++    return .{ .bytes = out, .info = .{ .n = @intCast(n), .k = @intCast(k), .n8 = @intCast(n8), .tiles = tiles, .raw = @intCast(raw), .bytes = total } };
++}
++
++/// Value (row, col) back from the coded bytes (host; the tests' reference of the device reader).
++pub fn at(bytes: []const u8, x: Bf16x, row: usize, col: usize) u16 {
++    const kt = x.k / 32;
++    const i = (row / 8) * kt + col / 32;
++    const c = col % 32;
++    // the lane and value holding col: k = 16 s + 2 t + (j & 1) + 8 ((j >> 1) & 1)
++    const s = c / 16;
++    const q = c % 16;
++    const t = (q % 8) / 2;
++    const j = 4 * s + (q & 1) + 2 * (q / 8);
++    const l = (row % 8) * 4 + t;
++    const h = std.mem.readInt(u32, bytes[x.tiles * 384 + i * 4 ..][0..4], .little);
++    if (h & 0x80000000 != 0) return std.mem.readInt(u16, bytes[rawOff(x.tiles) + (h & 0x7FFFFFFF) * 512 + 16 * l + 2 * j ..][0..2], .little);
++    const b: u16 = @truncate(h >> 7);
++    const smb: u16 = bytes[i * 256 + 8 * l + j];
++    const word = std.mem.readInt(u32, bytes[x.tiles * 256 + i * 128 + 4 * l ..][0..4], .little);
++    const qn: u5 = @intCast(if (j & 1 != 0) 4 + j / 2 else j / 2);
++    const off: u16 = @truncate((word >> (4 * qn)) & 15);
++    return ((smb & 0x80) << 8) | (((b & 0xFF) + off) << 7) | (smb & 0x7F);
++}
++
++/// The head kernels' tile shapes (ops.cu tf_ink2_headx_MT_NT_TC): n8 tiles a warp, K tiles a chunk.
++pub const shapes = [_][2]u32{ .{ 2, 4 }, .{ 1, 8 }, .{ 4, 2 }, .{ 2, 8 }, .{ 4, 4 } };
++
++pub fn symbol(comptime mt: u32, comptime s: [2]u32) [:0]const u8 {
++    return std.fmt.comptimePrint("tf_ink2_headx_{d}_{d}_{d}", .{ mt, s[0], s[1] });
++}
++
++/// Dynamic shared bytes of a launch: two stages of 16 MT rows x 32 TC inputs (bf16x.cuh Head::SMEM).
++pub fn sharedBytes(mt: u32, tc: u32) u32 {
++    return 2 * mt * 16 * tc * 64;
++}
++
++/// TF_INKLING2_HEAD_BF16X_SHAPE: an index into `shapes` (default 0) for timing the others.
++pub fn shapeIndex() usize {
++    const v = std.c.getenv("TF_INKLING2_HEAD_BF16X_SHAPE") orelse return 0;
++    const i = std.fmt.parseInt(usize, std.mem.span(v), 10) catch return 0;
++    return @min(i, shapes.len - 1);
++}
++
++pub const Mode = enum(i32) { f32 = 0, capped = 1, f32_and_bf16 = 2 };
++
++pub const Fns = [shapes.len][4]cuda.Function;
++
++pub fn load(mod: cuda.Module) !Fns {
++    var f: Fns = undefined;
++    inline for (shapes, 0..) |s, si| inline for (1..5) |mt| {
++        const fun = try mod.function(symbol(mt, s));
++        try fun.allowDynamicShared(sharedBytes(mt, s[1]));
++        f[si][mt - 1] = fun;
++    };
++    return f;
++}
++
++/// rows [0, m) of x (bf16, ldx apart), m <= 64, through the coded head: logits [m][n] fp32 as `mode` says; `out16`
++/// gets the capped bf16 rows with .f32_and_bf16.
++pub fn head(fns: *const Fns, s: cuda.Stream, w: Bf16x, x: u64, ldx: usize, m: usize, out: u64, cap: f32, mode: Mode, out16: u64) !void {
++    if (m == 0 or m > 64) return error.Bf16xRows;
++    const si = shapeIndex();
++    const sh = shapes[si];
++    const mt: u32 = @intCast((m + 15) / 16);
++    var a: cuda.Args = .{};
++    a.add(x);
++    a.add(@as(i32, @intCast(ldx)));
++    a.add(@as(i32, @intCast(m)));
++    a.add(w.ptr);
++    a.add(@as(i64, @intCast(w.tiles)));
++    a.add(@as(i32, @intCast(w.k / 32)));
++    a.add(@as(i32, @intCast(w.n8)));
++    a.add(@as(i32, @intCast(w.n)));
++    a.add(out);
++    a.add(cap);
++    a.add(@intFromEnum(mode));
++    a.add(out16);
++    const per_block: u32 = 8 * sh[0];
++    try cuda.launch.launch(fns[si][mt - 1], .{
++        .grid = .{ .x = (w.n8 + per_block - 1) / per_block },
++        .block = .{ .x = 256 },
++        .shared = sharedBytes(mt, sh[1]),
++    }, s, &a);
++}
++
++/// The coded head back in qmmf's packed bf16 order, into `out` (npad x k bf16, zeroed here first).
++pub fn unpack(d: *const cuda.Driver, f: cuda.Function, s: cuda.Stream, w: Bf16x, out: u64, npad: usize) !void {
++    try d.check(d.api.cuMemsetD8Async(out, 0, npad * w.k * 2, s.handle), "cuMemsetD8Async");
++    var a: cuda.Args = .{};
++    a.add(w.ptr);
++    a.add(@as(i64, @intCast(w.tiles)));
++    a.add(@as(i32, @intCast(w.k / 32)));
++    a.add(out);
++    try cuda.launch.launch(f, .{ .grid = .{ .x = @intCast((w.tiles * 32 + 255) / 256) }, .block = .{ .x = 256 } }, s, &a);
++}
++
++test "bf16x codes every value back bit for bit, raw tiles and padding rows included" {
++    const gpa = std.testing.allocator;
++    const n = 21;
++    const k = 64;
++    const src = try gpa.alloc(u16, n * k);
++    defer gpa.free(src);
++    var rng = std.Random.DefaultPrng.init(7);
++    const r = rng.random();
++    for (src, 0..) |*v, i| {
++        const e: u16 = 110 + r.uintLessThan(u16, 14);
++        v.* = (r.int(u16) & 0x807F) | (e << 7);
++        if (i == 5 * k + 40) v.* = 0x8001 | (20 << 7); // a tiny exponent: tile (0, 1) raw
++    }
++    const p = try pack(gpa, src, n, k);
++    defer gpa.free(p.bytes);
++    try std.testing.expect(p.info.raw >= 2); // tile (0, 1), and the last row tile's zero rows
++    for (0..n) |row| for (0..k) |col| try std.testing.expectEqual(src[row * k + col], at(p.bytes, p.info, row, col));
++    try std.testing.expectEqual(@as(u64, 3 * 2), p.info.tiles);
++}
+diff --git a/zig/src/families/inkling2/mini_dflash.zig b/zig/src/families/inkling2/mini_dflash.zig
+index ca556dd65..3884820a1 100644
+--- a/zig/src/families/inkling2/mini_dflash.zig
++++ b/zig/src/families/inkling2/mini_dflash.zig
+@@ -278,6 +278,7 @@ pub const Drafter = struct {
+     pred: u64 = 0, // the selector's codebooks, bf16 [vocab][rank]
+     succ: u64 = 0,
+     head: ?Lane = null, // TF_INKLING2_DRAFT_FP8: an FP8 copy of the target's unembedding for candidate logits
++    ue: Lane = undefined, // the target's BF16 unembedding (decoded and owned here when the target keeps only bf16x)
+     hot_host: []u32 = &.{}, // TF_INKLING2_DFLASH2_HOTVOCAB: the head's rows' target ids, ascending
+     hot_ids: u64 = 0, // u32 [hot rows] on the device, or 0 (the head covers the whole vocabulary)
+     // scratch: one block pass or one absorb at a time on the target's stream
+@@ -392,15 +393,20 @@ pub const Drafter = struct {
+             x.hot_ids = try x.upload(std.mem.sliceAsBytes(x.hot_host));
+         }
+         const sel: ?[]const u32 = if (x.hot_ids != 0) x.hot_host else null;
++        // TF_INKLING2_HEAD_BF16X: the target head decoded for these derivations (kept only if read as BF16 below)
++        var hb = try x.target.headBf16(x.d, x.s, x.tk.ops.bf16x_unpack);
++        defer if (hb.owned) hb.buf.free();
++        const ue = hb.lane;
+         if (head4On()) {
+-            x.head = try x.fp4Of(x.target.unembed, sel);
++            x.head = try x.fp4Of(ue, sel);
+         } else if (sel) |rows| {
+-            var tmp = try x.gatherBf16(x.target.unembed, rows);
++            var tmp = try x.gatherBf16(ue, rows);
+             defer tmp.free();
+-            const hot = cuda.modelopt.bf16Weight(tmp.ptr, rows.len, x.target.unembed.k);
++            const hot = cuda.modelopt.bf16Weight(tmp.ptr, rows.len, ue.k);
+             x.head = if (fp8HeadOn()) try x.fp8Of(hot) else try x.keep(&tmp, hot);
+-            try x.s.synchronize(); // the FP8 repack has read `tmp`
+-        } else if (fp8HeadOn()) x.head = try x.fp8Of(x.target.unembed);
++        } else if (fp8HeadOn()) x.head = try x.fp8Of(ue);
++        try x.s.synchronize(); // the repacks have read `tmp` and the decoded head
++        x.ue = if (x.head == null and hb.owned) try x.keep(&hb.buf, ue) else ue;
+         x.chances = chancesOn();
+         x.vcap = x.chances and vcapOn();
+         x.chances_shared = chancesSharedOn() or x.vcap;
+@@ -696,7 +702,7 @@ pub const Drafter = struct {
+ 
+     /// The weight candidate logits read: the FP8 copy if built, else the target's own head.
+     fn draftHead(x: *const Drafter) Lane {
+-        return x.head orelse x.target.unembed;
++        return x.head orelse x.ue;
+     }
+ 
+     pub fn deinit(x: *Drafter) void {
+diff --git a/zig/src/families/inkling2/mini_dspark.zig b/zig/src/families/inkling2/mini_dspark.zig
+index ee908d7e1..b3c358f61 100644
+--- a/zig/src/families/inkling2/mini_dspark.zig
++++ b/zig/src/families/inkling2/mini_dspark.zig
+@@ -213,6 +213,7 @@ pub const Drafter = struct {
+     beta: u64 = 0,
+     dflare: u64 = 0, // [4][H]: the three layers' then the Markov head's
+     head: ?Lane = null, // TF_INKLING2_DRAFT_FP8: an FP8 copy of the target's unembedding for draft logits
++    ue: Lane = undefined, // the target's BF16 unembedding (decoded and owned here when the target keeps only bf16x)
+     phi8: u64 = 0, // TF_INKLING2_DRAFT_PHI8: e4m3 phi [V][R] for the walk, row scales in phi_scales (0: the bf16 phi)
+     phi_scales: u64 = 0,
+     keys: u64 = 0, // DraftKey [max_batch]: each held stream's keyed-draw seed, 1 / T and first position (fp8 walk only)
+@@ -254,6 +255,14 @@ pub const Drafter = struct {
+         return b.ptr;
+     }
+ 
++    /// A buffer the caller made, owned (and counted as weights) from now on.
++    fn keep(x: *Drafter, b: *DeviceBuffer, w: Lane) !Lane {
++        try x.buffers.append(x.gpa, b.*);
++        x.weight_bytes += b.len;
++        b.* = .{ .d = b.d, .ptr = 0, .len = 0, .borrowed = true };
++        return w;
++    }
++
+     fn upload(x: *Drafter, bytes: []const u8) !u64 {
+         var b = try DeviceBuffer.fromHost(x.d, bytes);
+         errdefer b.free();
+@@ -299,6 +308,11 @@ pub const Drafter = struct {
+             std.log.err("Inkling 2 Mini DSpark: cannot open {s}/mtp.safetensors ({s})", .{ dir, @errorName(e) });
+             return error.DSparkMissingFile;
+         };
++        {
++            // TF_INKLING2_HEAD_BF16X: the drafter reads the target head as BF16, so it keeps a decoded copy
++            var hb = try target.headBf16(d, s, tk.ops.bf16x_unpack);
++            x.ue = if (hb.owned) try x.keep(&hb.buf, hb.lane) else hb.lane;
++        }
+         try x.loadWeights(&ck);
+         if (layers8On()) for (&x.layers) |*l| {
+             l.qkv = try x.fp8Of(l.qkv);
+@@ -317,7 +331,7 @@ pub const Drafter = struct {
+     /// The target's unembedding as a per-tensor FP8 lane weight (e4m3 at amax / 448), repacked on the GPU. Only draft
+     /// logits read it: verification keeps the BF16 head, so outputs are unchanged and the hold reads half the bytes.
+     fn fp8Head(x: *Drafter) !void {
+-        x.head = try x.fp8Of(x.target.unembed);
++        x.head = try x.fp8Of(x.ue);
+     }
+ 
+     /// A bf16 lane weight as a per-tensor FP8 lane weight (e4m3 at amax / 448), repacked on the GPU.
+@@ -400,7 +414,7 @@ pub const Drafter = struct {
+ 
+     /// The weight draft logits read: the FP8 copy if built, else the target's own head.
+     fn draftHead(x: *const Drafter) Lane {
+-        return x.head orelse x.target.unembed;
++        return x.head orelse x.ue;
+     }
+ 
+     fn get(ck: *core.checkpoint.Checkpoint, name: []const u8, shape: []const usize) !core.checkpoint.Tensor {
+@@ -487,8 +501,8 @@ pub const Drafter = struct {
+             };
+             for (1..R + 1) |m| part = @max(part, x.tk.lane.partBytes(m, l.ctx));
+         }
+-        part = @max(part, x.tk.lane.partBytes(depth, x.target.unembed));
+-        for (1..max_batch + 1) |nb| part = @max(part, x.tk.lane.partBytes(nb * block, x.target.unembed));
++        part = @max(part, x.tk.lane.partBytes(depth, x.ue));
++        for (1..max_batch + 1) |nb| part = @max(part, x.tk.lane.partBytes(nb * block, x.ue));
+         x.part = try x.alloc(part);
+     }
+ 
+@@ -510,9 +524,9 @@ pub const Drafter = struct {
+         defer xin.free();
+         var y = try DeviceBuffer.alloc(x.d, (rank + 1) * V * 4);
+         defer y.free();
+-        var part = try DeviceBuffer.alloc(x.d, @max(256, x.tk.lane.partBytes(rank + 1, x.target.unembed)));
++        var part = try DeviceBuffer.alloc(x.d, @max(256, x.tk.lane.partBytes(rank + 1, x.ue)));
+         defer part.free();
+-        try x.tk.lane.matmulOut(x.s, xin.ptr, H, rank + 1, x.target.unembed, y.ptr, .f32, part.ptr);
++        try x.tk.lane.matmulOut(x.s, xin.ptr, H, rank + 1, x.ue, y.ptr, .f32, part.ptr);
+         x.phi = try x.alloc(V * rank * 2);
+         x.beta = try x.alloc(V * 2);
+         x.weight_bytes += V * (rank + 1) * 2;
+diff --git a/zig/src/families/inkling2/mini_model.zig b/zig/src/families/inkling2/mini_model.zig
+index 89380fe84..3f73a50e7 100644
+--- a/zig/src/families/inkling2/mini_model.zig
++++ b/zig/src/families/inkling2/mini_model.zig
+@@ -6,6 +6,7 @@ const config = @import("config.zig");
+ const wts = @import("mini_weights.zig");
+ const attn = @import("kernels.zig");
+ const ops = @import("ops.zig");
++const bf16x = @import("mini_bf16x.zig");
+ const loop = @import("loop.zig");
+ const visit = @import("mini_visit.zig");
+ const mini_vision = @import("mini_vision.zig");
+@@ -358,6 +359,95 @@ pub const Model = struct {
+         try m.scratch(k);
+         if (lazyOn()) try m.buildLazy(s, k);
+         if (attnFp8On()) try m.buildAttn8(s, k);
++        if (wts.checkX() and m.planned == null and m.w.unembed_x != null and m.w.unembed.codes != 0) try m.checkHeadX(s, k);
++    }
++
++    /// TF_INKLING2_HEAD_BF16X_CHECK=1: the coded head against the BF16 one at start-up: the decode byte for byte,
++    /// then logits of seeded rows (1 to 64) bit for bit and their times (logged; a difference fails the start).
++    fn checkHeadX(m: *Model, s: cuda.Stream, k: *const Kernels) !void {
++        const u = m.w.unembed;
++        const ux = m.w.unembed_x.?;
++        const gpa = m.gpa;
++        const n_el: usize = @as(usize, u.npad) * u.k;
++        {
++            var tmp = try cuda.DeviceBuffer.alloc(m.d, n_el * 2);
++            defer tmp.free();
++            try bf16x.unpack(m.d, k.ops.bf16x_unpack, s, ux, tmp.ptr, u.npad);
++            try s.synchronize();
++            const a = try gpa.alloc(u16, n_el);
++            defer gpa.free(a);
++            const b = try gpa.alloc(u16, n_el);
++            defer gpa.free(b);
++            try cuda.memory.download(m.d, u.codes, std.mem.sliceAsBytes(a));
++            try cuda.memory.download(m.d, tmp.ptr, std.mem.sliceAsBytes(b));
++            var bad: usize = 0;
++            for (a, b) |x, y| bad += @intFromBool(x != y);
++            std.log.info("bf16x check: decode vs the BF16 head: {d} of {d} values differ", .{ bad, n_el });
++            if (bad != 0) return error.Bf16xDecode;
++        }
++        const H: usize = u.k;
++        const V: usize = u.n;
++        const rows_max = 64;
++        var xb = try cuda.DeviceBuffer.alloc(m.d, rows_max * H * 2);
++        defer xb.free();
++        var ya = try cuda.DeviceBuffer.alloc(m.d, rows_max * V * 4);
++        defer ya.free();
++        var yb = try cuda.DeviceBuffer.alloc(m.d, rows_max * V * 4);
++        defer yb.free();
++        var y16 = try cuda.DeviceBuffer.alloc(m.d, rows_max * V * 2);
++        defer y16.free();
++        var part = try cuda.DeviceBuffer.alloc(m.d, @max(256, k.lane.partBytes(rows_max, u)));
++        defer part.free();
++        {
++            const hx = try gpa.alloc(u16, rows_max * H);
++            defer gpa.free(hx);
++            var rng = std.Random.DefaultPrng.init(0x1b16);
++            const r = rng.random();
++            for (hx) |*v| v.* = @truncate(@as(u32, @bitCast(@as(f32, r.floatNorm(f32) * 1.5))) >> 16);
++            try xb.upload(0, std.mem.sliceAsBytes(hx));
++        }
++        const ha = try gpa.alloc(f32, rows_max * V);
++        defer gpa.free(ha);
++        const hb = try gpa.alloc(f32, rows_max * V);
++        defer gpa.free(hb);
++        var e0 = try cuda.Event.init(m.d, true);
++        defer e0.deinit();
++        var e1 = try cuda.Event.init(m.d, true);
++        defer e1.deinit();
++        const cap = m.c.logit_cap;
++        for ([_]usize{ 1, 2, 4, 8, 16, 17, 32, 33, 48, 64 }) |rows| {
++            for (0..2) |mode| {
++                try k.lane.matmulOut(s, xb.ptr, H, rows, u, ya.ptr, .f32, part.ptr);
++                if (mode == 1) try ops.softcap(&k.ops, s, ya.ptr, rows * V, cap);
++                try bf16x.head(&k.ops.headx, s, ux, xb.ptr, H, rows, yb.ptr, cap, if (mode == 1) .capped else .f32_and_bf16, y16.ptr);
++                try s.synchronize();
++                try cuda.memory.download(m.d, ya.ptr, std.mem.sliceAsBytes(ha[0 .. rows * V]));
++                try cuda.memory.download(m.d, yb.ptr, std.mem.sliceAsBytes(hb[0 .. rows * V]));
++                var bad: usize = 0;
++                var nan: usize = 0;
++                var worst: f32 = 0;
++                for (ha[0 .. rows * V], hb[0 .. rows * V]) |x, y| {
++                    if (!std.math.isFinite(y)) nan += 1;
++                    if (@as(u32, @bitCast(x)) != @as(u32, @bitCast(y))) bad += 1;
++                    worst = @max(worst, @abs(x - y));
++                }
++                std.log.info("bf16x check: rows {d} {s}: {d} of {d} logits differ (max |d| {e}), {d} not finite", .{ rows, if (mode == 1) "capped" else "fp32", bad, rows * V, worst, nan });
++                if (bad != 0 or nan != 0) return error.Bf16xHead;
++            }
++            const reps = 20;
++            try e0.record(s);
++            for (0..reps) |_| try k.lane.matmulOut(s, xb.ptr, H, rows, u, ya.ptr, .f32, part.ptr);
++            for (0..reps) |_| try ops.softcap(&k.ops, s, ya.ptr, rows * V, cap);
++            try e1.record(s);
++            try e1.synchronize();
++            const t_bf16 = try cuda.Event.elapsedMs(e0, e1) / reps;
++            try e0.record(s);
++            for (0..reps) |_| try bf16x.head(&k.ops.headx, s, ux, xb.ptr, H, rows, yb.ptr, cap, .capped, 0);
++            try e1.record(s);
++            try e1.synchronize();
++            const t_x = try cuda.Event.elapsedMs(e0, e1) / reps;
++            std.log.info("bf16x check: rows {d}: bf16 head + softcap {d:.3} ms, bf16x head {d:.3} ms ({d:.0} GB/s)", .{ rows, t_bf16, t_x, @as(f64, @floatFromInt(ux.bytes)) / (@as(f64, t_x) * 1e6) });
++        }
+     }
+ 
+     fn attnFp8On() bool {
+@@ -440,7 +530,7 @@ pub const Model = struct {
+ 
+     /// The lazy head's FP8 proxy (per-tensor e4m3 at amax / 448, mtp.cu's repack) and each row's error bound.
+     fn buildLazy(m: *Model, s: cuda.Stream, k: *const Kernels) !void {
+-        const u = m.w.unembed;
++        var u = m.w.unembed;
+         const total: usize = @as(usize, u.npad) * u.k;
+         const R = ops.Lazy.max_rows;
+         var z: ops.Lazy = undefined;
+@@ -453,6 +543,11 @@ pub const Model = struct {
+         z.cand = try m.alloc(R * ops.Lazy.cands * 4);
+         const amax = try m.alloc(4);
+         if (m.planned != null) return;
++        // TF_INKLING2_HEAD_BF16X: the proxy and its bounds from the coded head decoded, bit for bit, then dropped
++        var hb = try m.w.headBf16(m.d, s, k.ops.bf16x_unpack);
++        defer if (hb.owned) hb.buf.free();
++        defer if (hb.owned) s.synchronize() catch {};
++        u = hb.lane;
+         try m.d.check(m.d.api.cuMemsetD8Async(amax, 0, 4, s.handle), "cuMemsetD8Async");
+         var a: cuda.Args = .{};
+         a.add(u.codes);
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index 1c7263323..bbd0e6f56 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -6,6 +6,7 @@ const config = @import("config.zig");
+ const plan_ = @import("plan.zig");
+ const attn = @import("kernels.zig");
+ const ops = @import("ops.zig");
++const bf16x = @import("mini_bf16x.zig");
+ const loop = @import("loop.zig");
+ const mm = @import("mini_model.zig");
+ const wts = @import("mini_weights.zig");
+@@ -125,7 +126,19 @@ pub fn run(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, head0:
+     if (m.taps_on) try m.tap(k, s, m.s.xf, r.n, mm.tap_visits.len);
+     if (heads == 0) return;
+     const v: usize = t.unpadded_vocab;
+-    if (m.lazyFor(heads)) return ops.lazyHead(&k.ops, k.lane, s, m.lazy.?, m.w.unembed, m.s.xf + head0 * h * 2, h, heads, m.s.logits, m.s.lane_part, t.logit_cap);
++    if (m.lazyFor(heads)) return ops.lazyHead(&k.ops, k.lane, s, m.lazy.?, m.w.unembed, m.w.unembed_x, m.s.xf + head0 * h * 2, h, heads, m.s.logits, m.s.lane_part, t.logit_cap);
++    // TF_INKLING2_HEAD_BF16X: the coded head, the softcap in its epilogue (the BF16 head's sums and caps, bit for bit)
++    if (m.w.unembed_x) |ux| {
++        const x0 = m.s.xf + head0 * h * 2;
++        var r0: usize = 0;
++        while (r0 < heads) : (r0 += 64) {
++            const n = @min(64, heads - r0);
++            if (m.head16 != 0) {
++                try bf16x.head(&k.ops.headx, s, ux, x0 + r0 * h * 2, h, n, m.s.logits + r0 * v * 4, t.logit_cap, .f32_and_bf16, m.head16 + r0 * v * 2);
++            } else try bf16x.head(&k.ops.headx, s, ux, x0 + r0 * h * 2, h, n, m.s.logits + r0 * v * 4, t.logit_cap, .capped, 0);
++        }
++        return;
++    }
+     try k.lane.matmulOut(s, m.s.xf + head0 * h * 2, h, heads, m.w.unembed, m.s.logits, .f32, m.s.lane_part);
+     // every head row sampled (TF_INKLING2_SAMPLED_TAIL_V2): the capped rows as bf16 alone; s.logits stays uncapped
+     if (m.head16 != 0) return ops.softcapBf16(&k.ops, s, m.s.logits, heads * v, t.logit_cap, m.head16);
+diff --git a/zig/src/families/inkling2/mini_weights.zig b/zig/src/families/inkling2/mini_weights.zig
+index ecdd32f87..90bfeaf72 100644
+--- a/zig/src/families/inkling2/mini_weights.zig
++++ b/zig/src/families/inkling2/mini_weights.zig
+@@ -6,6 +6,7 @@ const cuda = @import("cuda");
+ const config = @import("config.zig");
+ const names = @import("names.zig");
+ const plan_ = @import("plan.zig");
++const bf16x = @import("mini_bf16x.zig");
+ 
+ const DeviceBuffer = cuda.DeviceBuffer;
+ const Lane = cuda.qmmf.Weight;
+@@ -88,7 +89,8 @@ pub const Weights = struct {
+     embed: u64 = 0, // bf16 [V, H]
+     embed_norm: u64 = 0,
+     norm: u64 = 0,
+-    unembed: Lane = undefined, // the first unpadded_vocab rows
++    unembed: Lane = undefined, // the first unpadded_vocab rows; codes 0 when only the coded head is on the GPU
++    unembed_x: ?bf16x.Bf16x = null, // TF_INKLING2_HEAD_BF16X: the head as pico's exactly coded 12-bit bf16x
+     output_query: u64 = 0, // fp32 [H]
+     cross_main: u64 = 0, // fp32 [2 core, H]
+     cross_kv: u64 = 0,
+@@ -142,6 +144,33 @@ pub const Weights = struct {
+         for (lanes, parts, offs) |l, t, o| l.* = try view.at(base, o, t.dim(0), k, sk);
+     }
+ 
++    /// The first `rows` rows of a bf16 [n, k] tensor as bf16x, on the GPU.
++    fn coded(w: *Weights, d: *const cuda.Driver, t: Tensor, rows: usize) !bf16x.Bf16x {
++        const k = t.dim(t.rank - 1);
++        const src = try w.gpa.alloc(u16, rows * k);
++        defer w.gpa.free(src);
++        @memcpy(std.mem.sliceAsBytes(src), t.bytes[0 .. rows * k * 2]);
++        const p = try bf16x.pack(w.gpa, src, rows, k);
++        defer w.gpa.free(p.bytes);
++        var x = p.info;
++        x.ptr = try w.upload(d, p.bytes);
++        std.log.info("Inkling 2 Mini head: bf16x ({d} x {d}, {d:.1} MB for {d:.1} MB bf16, {d} of {d} tiles raw)", .{ rows, k, @as(f64, @floatFromInt(x.bytes)) / 1e6, @as(f64, @floatFromInt(cuda.modelopt.padded(rows) * k * 2)) / 1e6, x.raw, x.tiles });
++        return x;
++    }
++
++    /// The head as a BF16 lane weight in a buffer the caller frees: the coded head decoded (bit for bit) when only
++    /// that is on the GPU, else `owned` false and the weights' own buffer.
++    pub fn headBf16(w: *const Weights, d: *const cuda.Driver, s: cuda.Stream, unpack: cuda.Function) !struct { lane: Lane, buf: DeviceBuffer, owned: bool } {
++        if (w.unembed.codes != 0 or w.unembed_x == null) return .{ .lane = w.unembed, .buf = .{ .d = d, .ptr = 0, .len = 0, .borrowed = true }, .owned = false };
++        const u = w.unembed;
++        var b = try DeviceBuffer.alloc(d, @as(usize, u.npad) * u.k * 2);
++        errdefer b.free();
++        try bf16x.unpack(d, unpack, s, w.unembed_x.?, b.ptr, u.npad);
++        var l = u;
++        l.codes = b.ptr;
++        return .{ .lane = l, .buf = b, .owned = true };
++    }
++
+     /// A bf16 [n, k] projection (its first `rows` rows) in the lane's order, padded to 128 rows.
+     fn lane(w: *Weights, d: *const cuda.Driver, t: Tensor, rows: usize) !Lane {
+         const k = t.dim(t.rank - 1);
+@@ -201,6 +230,12 @@ fn admit(gpa: std.mem.Allocator, ck: *core.checkpoint.Checkpoint, c: *const conf
+     return error.Inkling2WeightMap;
+ }
+ 
++/// TF_INKLING2_HEAD_BF16X_CHECK=1: keep the BF16 head beside the coded one and compare them at start-up.
++pub fn checkX() bool {
++    const v = std.c.getenv("TF_INKLING2_HEAD_BF16X_CHECK") orelse return false;
++    return v[0] == '1';
++}
++
+ /// config.json read and admitted (inkling2_loop, ModelOpt via core), the map checked, then layer by layer to the GPU.
+ pub fn load(gpa: std.mem.Allocator, io: std.Io, d: *const cuda.Driver, dir: []const u8) !Weights {
+     const path = try std.fs.path.join(gpa, &.{ dir, "config.json" });
+@@ -227,7 +262,12 @@ pub fn load(gpa: std.mem.Allocator, io: std.Io, d: *const cuda.Driver, dir: []co
+     w.output_query = try raw(&w, d, &ck, "model.llm.attn_res.output_query", .{});
+     w.cross_main = try raw(&w, d, &ck, "model.llm.middle_cycle_cross_pass_queries", .{});
+     w.cross_kv = try raw(&w, d, &ck, "model.llm.middle_cycle_cross_pass_kv_queries", .{});
+-    w.unembed = try w.lane(d, try ck.get("model.llm.unembed.weight"), t.unpadded_vocab);
++    const ue = try ck.get("model.llm.unembed.weight");
++    if (bf16x.on()) {
++        w.unembed_x = try w.coded(d, ue, t.unpadded_vocab);
++        // TF_INKLING2_HEAD_BF16X_CHECK=1: the BF16 head too, for the start-up comparison (mini_model checkHeadX)
++        w.unembed = if (checkX()) try w.lane(d, ue, t.unpadded_vocab) else cuda.modelopt.bf16Weight(0, t.unpadded_vocab, ue.dim(1));
++    } else w.unembed = try w.lane(d, ue, t.unpadded_vocab);
+     w.ones = try w.upload(d, std.mem.sliceAsBytes(&@as([64]f32, @splat(1.0))));
+     for (w.layers, 0..) |*l, i| {
+         l.* = try layer(&w, d, &ck, @intCast(i), prec[i]);
+diff --git a/zig/src/families/inkling2/ops.zig b/zig/src/families/inkling2/ops.zig
+index 012776f91..6f4327712 100644
+--- a/zig/src/families/inkling2/ops.zig
++++ b/zig/src/families/inkling2/ops.zig
+@@ -1,6 +1,7 @@
+ //! Inkling 2's glue kernels (inkling2/ops.cu): embedding, residual mix, row dots, router, SwiGLU epilogue, convs.
+ const std = @import("std");
+ const cuda = @import("cuda");
++const bf16x = @import("mini_bf16x.zig");
+ 
+ pub const max_blocks = 8;
+ pub const max_queries = 3;
+@@ -81,6 +82,9 @@ pub const Kernels = struct {
+     rewind: cuda.Function,
+     race1: cuda.Function,
+     lazy: [8]cuda.Function, // the certified lazy head: delta, prep, low, pick, fill, exact, full, low2
++    lazy_x: [2]cuda.Function, // its exact and full passes on the coded head (TF_INKLING2_HEAD_BF16X)
++    headx: bf16x.Fns, // the head on the coded weights
++    bf16x_unpack: cuda.Function,
+     split_cols: cuda.Function,
+     masked_argmax: cuda.Function,
+     masked_argmax16: cuda.Function,
+@@ -134,6 +138,9 @@ pub const Kernels = struct {
+                 try mod.function("tf_ink2_lazy_fill"),  try mod.function("tf_ink2_lazy_exact"),
+                 try mod.function("tf_ink2_lazy_full"),  try mod.function("tf_ink2_lazy_low2"),
+             },
++            .lazy_x = .{ try mod.function("tf_ink2_lazy_exact_x"), try mod.function("tf_ink2_lazy_full_x") },
++            .headx = try bf16x.load(mod),
++            .bf16x_unpack = try mod.function("tf_ink2_bf16x_unpack"),
+         };
+     }
+ 
+@@ -394,7 +401,7 @@ pub fn lazyDelta(k: *const Kernels, s: cuda.Stream, head: cuda.qmmf.Weight, inv:
+ 
+ /// Rows [0, rows) of x (bf16, h wide) through the lazy head into `logits` (fp32 [rows][V], capped): the proxy's
+ /// candidates exact, every other logit -inf; a row past `cands` candidates gets every logit exact.
+-pub fn lazyHead(k: *const Kernels, lane: cuda.qmmf.Lane, s: cuda.Stream, z: Lazy, head: cuda.qmmf.Weight, x: u64, h: usize, rows: usize, logits: u64, part: u64, cap: f32) !void {
++pub fn lazyHead(k: *const Kernels, lane: cuda.qmmf.Lane, s: cuda.Stream, z: Lazy, head: cuda.qmmf.Weight, hx: ?bf16x.Bf16x, x: u64, h: usize, rows: usize, logits: u64, part: u64, cap: f32) !void {
+     const v: usize = head.n;
+     {
+         var a: cuda.Args = .{};
+@@ -437,6 +444,34 @@ pub fn lazyHead(k: *const Kernels, lane: cuda.qmmf.Lane, s: cuda.Stream, z: Lazy
+         a.add(@as(i64, @intCast(rows * v)));
+         try go(k.lazy[4], s, .{ .x = 384 }, 256, &a);
+     }
++    if (hx) |c| {
++        var a: cuda.Args = .{};
++        a.add(x);
++        a.add(int(h));
++        a.add(c.ptr);
++        a.add(@as(i64, @intCast(c.tiles)));
++        a.add(int(c.k / 32));
++        a.add(int(v));
++        a.add(z.cand);
++        a.add(int(Lazy.cands));
++        a.add(z.count);
++        a.add(logits);
++        a.add(cap);
++        try go(k.lazy_x[0], s, .{ .x = Lazy.cands / 32, .y = @intCast(rows) }, 128, &a);
++        var b: cuda.Args = .{};
++        b.add(x);
++        b.add(int(h));
++        b.add(c.ptr);
++        b.add(@as(i64, @intCast(c.tiles)));
++        b.add(int(c.k / 32));
++        b.add(int(v));
++        b.add(int(Lazy.cands));
++        b.add(z.count);
++        b.add(int(rows));
++        b.add(logits);
++        b.add(cap);
++        return go(k.lazy_x[1], s, .{ .x = 192 }, 128, &b);
++    }
+     {
+         var a: cuda.Args = .{};
+         a.add(x);
+-- 
+2.43.0
+
