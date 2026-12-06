@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
+from sweep_fakes import GB, FakeModel, FakeRecipe, Gateway, make_sweep
+from test_sweep_measured_memory import DOCUMENT, RAN, smoke_row
 
 from spark_sweep import smoke_job, sweep_smoke
 from spark_sweep.policy import TimeoutPolicy
@@ -94,10 +95,17 @@ def _mid_loading(tmp_path: Path, gateway: Gateway):
     return sweep, fleet, clock, sent, lambda: None
 
 
+def _measured() -> FakeRecipe:
+    """A service recipe whose pass records what its run held, from the launch document."""
+    return FakeRecipe(
+        "a", memory=100 * GB, observed_memory=93 * GB, content=RAN, detail=DOCUMENT
+    )
+
+
 def _mid_smoke(tmp_path: Path, gateway: Gateway):
     sweep, fleet, clock = make_sweep(
         tmp_path,
-        [FakeRecipe("a")],
+        [_measured()],
         [FakeModel("m1")],
         gateway=gateway,
         restore_owner=2,
@@ -194,26 +202,15 @@ def test_a_detached_sweep_leaves_its_work_running_and_the_next_process_finishes_
         if where == "loading"
         else [FakeRecipe("a", adapter="artifact-job")]
         if where == "job"
-        else [FakeRecipe("a")],
+        else [_measured()],
         [FakeModel("m1")],
         fleet=fleet,
         restore_owner=2,
         timeouts=TIMEOUTS,
     )
-    applications: list[Any] = []
-    facts = again._chat_facts
-
-    def record(recipe: Any, alias: str, application: Any) -> Any:
-        applications.append(application)
-        return facts(recipe, alias, application)
-
-    monkeypatch.setattr(again, "_chat_facts", record)
     assert again.run() == 0
-    if (
-        where == "smoke"
-    ):  # the adopted lane's smoke gets the document of the launch that ran
-        assert applications
-        assert all(applications)
+    if where == "smoke":  # the adopted lane measured the launch that ran
+        assert smoke_row(tmp_path)["measured_memory"]
     entry = again.state.recipes[KEY]
     assert entry["status"] == "passed"
     assert entry["attempts"] == 1
