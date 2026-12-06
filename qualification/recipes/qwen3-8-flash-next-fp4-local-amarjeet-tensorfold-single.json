@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/qwen3-8-flash-next-fp4-local-amarjeet-tensorfold-single",
+  "service_recipes": {
+    "alias": "qwen3.8-flash-next",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start with warm restart"
+      ],
+      "stress": [
+        "Bounded 5-stream concurrency and long-context canaries, with the first-start model load time recorded separately"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ]
+  }
+}

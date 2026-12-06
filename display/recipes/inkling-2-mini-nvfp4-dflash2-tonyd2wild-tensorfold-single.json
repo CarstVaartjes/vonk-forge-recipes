@@ -1,0 +1,25 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "tonyd2wild's TensorFold + DFlash2 lane of his Inkling 2 Mini kit (kit commit 2fe0eb57, tensorfold/) on one Spark: thinkingmachines/Inkling-2-Mini (26.4B total, 3.4B active looped mixture of experts; NVFP4 experts in layers 0-19, MXFP8 in 20-23) on TensorFold's Zig engine (tensorfold-native), built as the kit describes: Jürgen Schmied's Inkling 2 Mini CUDA engine (TensorFold PR #4441, commit dc2ca8a1) plus MiaAI-Lab's Inkling 2 Mini TensorFold kit at commit 6061fa8 (patches 0001 to 0017: CUDA drafting, fp8 KV cache, the Inkling reply, reasoning and tool parser, structured output and tool_choice, native CUDA vision for PNG, JPEG and WebP images, prefill tensor cores) plus tonyd2wild's own patch 0018, which adds IncoAI's DFlash2 draft model (incoai/Inkling-2-Mini-DFlash2, Apache-2.0, 1 GB, mounted at /models/dflash2; the checkpoint's own DSpark head stays in the Model) as a second drafter behind the same interface. This 0018 is not the 0018 Mia published later (that is the Mia recipe's). The creator publishes no image, so this recipe builds the kit's image (Zig 0.17.0, xgrammar v0.2.8, libjpeg-turbo 3.1.4.1, libwebp 1.6.0 on NVIDIA's PyTorch 26.07 container) and scans the build for sm_121 kernels. Settings are the creator's live ones: eight streams, a 262,144-token window, fp8 KV (lossy; bf16 is exact), fp8 attention projections and tensor-core prefill (lossy, on in the kit), replies of up to 32,768 tokens without max_tokens, thinking on by default (reasoning_effort is chosen per request) and TENSORFOLD_MEMORY_RESERVE_GIB 14, which only shrinks the prompt cache and keeps more headroom for the OS. The creator's recipe patch (DRAFTER=dflash2 in his start.sh and config.sh) edits launcher scripts the Controller replaces, so it is not applied. The creator reports, on one Spark, 105.5 tok/s decode for one user (mean of eight prompt types) against 68.2 for TensorFold DSpark and 88.2 for vLLM DFlash2, 191 tok/s aggregate at six users against 227 for vLLM DFlash2, unchanged prefill and time to first token, and greedy output identical to the undrafted run; his tests were text only (images were not tested with this drafter) and sampled requests get greedy drafts, so acceptance is lower there. Those are claims until measured here. Memory: the declared peak is the 93 GiB (99,857,989,632 bytes) the Mia DFlash2 recipe measured, an estimate until tried here; the creator saw the engine take 59.7 GiB plus a 20.3 GiB prompt cache with about 27 GiB of MemAvailable left at a 14 GiB reserve. Nothing large should share the Spark. Licences (information only): the checkpoint is Apache-2.0 with Thinking Machines' Model Acceptable Use Policy; the draft model is Apache-2.0; tonyd2wild's kit is MIT, MiaAI-Lab's kit is Apache-2.0 and TensorFold is Apache-2.0 from 0.6.0 (MIT before); the image carries NVIDIA's container terms and the licences of xgrammar, libjpeg-turbo and libwebp.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dflash2-tonyd2wild-tensorfold-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "image-input",
+    "inkling",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Inkling 2 Mini NVFP4 DFlash2 TensorFold single Spark (tonyd2wild)"
+}

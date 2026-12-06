@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:ecdf0ccc663d86332459f5a50a38c30861a5079bc3924aa08fdc657ef10dd648",
+      "kind": "digest",
+      "ref": "sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337",
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "revision": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337"
+    }
+  },
+  "kit": {
+    "commit": "92e96d1c2c99ef403017f0e8517d352913e87675",
+    "repo": "amarjeet/dgx-spark-recipes"
+  }
+}

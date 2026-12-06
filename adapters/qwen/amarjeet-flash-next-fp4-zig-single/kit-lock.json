@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "93a2e93ecebff8aa52b88e58c5dd222516e69c5f",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "93a2e93ecebff8aa52b88e58c5dd222516e69c5f",
+      "repo": "ashhart/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "b9ce18a6887e18c089fdea8509a33e63429a3300",
+      "repo": "nvidia/Qwen3.8-Flash-Next-FP4-Local",
+      "revision": "b9ce18a6887e18c089fdea8509a33e63429a3300"
+    }
+  },
+  "kit": {
+    "commit": "92e96d1c2c99ef403017f0e8517d352913e87675",
+    "repo": "amarjeet/dgx-spark-recipes"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "dc2ca8a1785df6ee5c8489ee7cd18e29cf7b4568",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "dc2ca8a1",
+      "repo": "jschmied/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337",
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "revision": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337"
+    }
+  },
+  "kit": {
+    "commit": "2fe0eb57429013c0ccb1c6535339ae61a9e44d9a",
+    "repo": "tonyd2wild/Inkling-2-Mini-NVFP4-DGX-Spark"
+  }
+}

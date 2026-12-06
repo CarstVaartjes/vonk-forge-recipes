@@ -1,0 +1,27 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "recipes/Qwen3.8-Flash-Next-FP4-TensorFold-Zig/profiles.sh",
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/Qwen3.8-Flash-Next-FP4-TensorFold-Zig/manifests/fp4.json",
+        "pattern": "^[ \\t]*\"repo\":\\ \"(?P<repo>[^\\s\"\\'`}),;\\]:]+/[^\\s\"\\'`}),;\\]:]+)\",[^\\n]*\\n^[ \\t]*\"revision\":\\ \"(?P<version>[0-9a-f]{40})\","
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "licenses/",
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed_dirs": {
+    "patches/": "recipes/Qwen3.8-Flash-Next-FP4-TensorFold-Zig/patches/"
+  }
+}

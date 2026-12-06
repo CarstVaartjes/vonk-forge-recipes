@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "adapter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "fedf3083b1bb63ec2928866c9ee507e16d78cb16",
+      "repo": "harness-hub/Qwen3.8-27B-pi-adapted",
+      "revision": "fedf3083b1bb63ec2928866c9ee507e16d78cb16"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:3016f449f5bf9bbe171406b7715822acb49026a4a404ba830f482575c02302d6",
+      "kind": "digest",
+      "ref": "sha256:3016f449f5bf9bbe171406b7715822acb49026a4a404ba830f482575c02302d6",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "repo": "Qwen/Qwen3.8-27B",
+      "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+    }
+  },
+  "kit": {
+    "commit": "92e96d1c2c99ef403017f0e8517d352913e87675",
+    "repo": "amarjeet/dgx-spark-recipes"
+  }
+}
