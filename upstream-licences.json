@@ -175,18 +175,6 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/kindlingai/glm-5.3-flash-gx10/issues/102"
     },
-    "kindlingai/sage-s2.1-flash-exlr8-2x-spark": {
-      "license": "MIT",
-      "texts": [
-        "adapters/sage/kindlingai-gr8-sage-dual/LICENSE"
-      ]
-    },
-    "kindlingai/sage-s2.1-flash-exlr8-4x-spark": {
-      "license": "MIT",
-      "texts": [
-        "adapters/sage/kindlingai-gr8-sage-four/LICENSE"
-      ]
-    },
     "kindlingai/tessera": {
       "license": "MIT",
       "texts": [
