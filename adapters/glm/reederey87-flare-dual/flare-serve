@@ -8,21 +8,22 @@ cycle, sudo cache flush and KV floor gate are the creator's host operations; the
 arguments and admission replace them and none of them is reproduced here.
 
 Flare serves an exported core (CUDA graphs and kernels for this model, this checkpoint and two GB10 ranks), and the export
-takes about 79 minutes. The core is cached under /outputs/cache/flare/<key>; the key names every input of the export
-(checkpoint revision, export arguments, signing identity), so a refresh or a changed export arguments start a fresh
-directory and the old one is removed by the platform's cache retention.
+takes about 79 minutes. The core is cached under /outputs/cache/flare, a directory the platform's compile cache keys by the image, the
+environment (the checkpoint revision) and the arguments, so a refresh or a changed argument starts a fresh directory and
+the old one is removed by the platform's cache retention.
 
 Rank 0 is a state machine:  RESOLVE -> (core ready ? SERVE : EXPORT -> SERVE).
-  RESOLVE  a core is ready only when its marker, its primary file and a CPU-only `flare inspect` all agree; any doubt
-           deletes the core and exports again.
-  EXPORT   `ignition export` on both ranks (rank 1 joins), rendezvous at VONK_MASTER_PORT + 1; the output streams to
+  RESOLVE  a core is ready when its marker names a primary file of the recorded size; any doubt deletes the core and
+           exports again. The export is the only place the core is inspected: it was verified before the marker existed.
+  EXPORT   `ignition export` on both ranks (rank 1 joins), rendezvous at VONK_MASTER_PORT + 1, with the recipe's own
+           --max-concurrency (Flare refuses to serve above the concurrency a core was captured for); the output streams to
            stdout and an export that prints nothing for STALL_SECONDS ends; the marker is written only after the
            export exited 0 and the inspect passed.
   SERVE    exec `flare run CORE --rank 0` at VONK_MASTER_PORT.
 Rank 1 follows what rank 0 does and never decides alone:  OBSERVE -> JOIN -> OBSERVE -> SERVE.
   OBSERVE  look at rank 0's two listeners every POLL_SECONDS: the serve rendezvous means SERVE, the export rendezvous
            means JOIN, neither for OBSERVE_SECONDS ends.
-  JOIN     `ignition join` (the export), then OBSERVE again: rank 0 may export once more or serve.
+  JOIN     `ignition join` (the export; Ignition bounds it and ends when rank 0 drops), then OBSERVE again: rank 0 may export once more or serve.
   SERVE    exec `flare run --rank 1` at the same serve rendezvous.
 An edge that is not in the tables, an export that fails and a core that does not verify exit non-zero; the platform
 restarts the whole gang and the next start observes afresh.
@@ -66,11 +67,9 @@ PREPARATION_TOKEN = "80b9a533859adacda326f31d3e54de8bd7a73830487fdf978b9f6019f37
 SIGNING_SEED = "474e9f3562df0f73821eac719f1ce7fea89fea3eb64d6550726c3320b09c2161"
 PKCS8_ED25519_PREFIX = "302e020100300506032b657004220420"
 
-# The creator's export (recipes/flare-glm53.json): concurrency 4, prefill chunk 4096, MTP-3 fixed, context parallel
+# The creator's export (recipes/flare-glm53.json): the recipe's concurrency, prefill chunk 4096, MTP-3 fixed, context parallel
 # (the default), row-shard prefill and attention, native dense activations, two compile workers, reserve 4 GiB.
 EXPORT_ARGUMENTS = (
-    "--max-concurrency",
-    "4",
     "--prefill-chunk-size",
     "4096",
     "--mtp-draft-tokens",
@@ -201,21 +200,10 @@ class Placement:
 
 
 class Layout:
-    """Where one export's files live; the key names every input of the export."""
+    """Where the export's files live; the platform's compile-cache key already names its inputs."""
 
-    def __init__(self, revision: str, root: Path | None = None) -> None:
-        identity = {
-            "repository": REPOSITORY,
-            "revision": revision,
-            "export": EXPORT_ARGUMENTS,
-            "environment": EXPORT_ENVIRONMENT,
-            "fingerprint": FINGERPRINT,
-            "nodes": NODES,
-            "reserve": RESERVE,
-            "compile_workers": COMPILE_WORKERS,
-        }
-        self.key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:16]
-        self.root = (root or STATE_ROOT) / self.key
+    def __init__(self, root: Path | None = None) -> None:
+        self.root = root or STATE_ROOT
         self.config = self.root / "config.toml"
         self.cores = self.root / "cores"
         self.kernels = self.root / "kernels"
@@ -304,7 +292,7 @@ def prepare_tree(layout: Layout, placement: Placement) -> None:
 
 
 def child_environment(layout: Layout) -> dict[str, str]:
-    # Unbuffered, so a quiet hour of a healthy export is not mistaken for a stall; not part of the export's key.
+    # Unbuffered, so a quiet hour of a healthy export is not mistaken for a stall.
     return {
         **os.environ,
         **EXPORT_ENVIRONMENT,
@@ -349,19 +337,17 @@ def core_ready(layout: Layout) -> bool:
     try:
         marker = json.loads(layout.marker.read_text())
         core = Path(marker["primary"])
-        ready = (
-            marker["key"] == layout.key
-            and core.is_relative_to(layout.cores)
+        return (
+            core.is_relative_to(layout.cores)
             and core.stat().st_size == marker["bytes"]
             and primaries(layout) == [core]
         )
     except (OSError, ValueError, KeyError, TypeError):
         return False
-    return ready and inspect(layout, core)
 
 
-def stream(command: list[str], environment: dict[str, str], stall: float) -> int:
-    """Run a child with its output on our stdout; no output at all for `stall` seconds ends it."""
+def stream(command: list[str], environment: dict[str, str], stall: float | None) -> int:
+    """Run a child with its output on our stdout; no output at all for `stall` seconds ends it (None: never)."""
     child = subprocess.Popen(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     last = [now()]
 
@@ -382,7 +368,7 @@ def stream(command: list[str], environment: dict[str, str], stall: float) -> int
     signal.signal(signal.SIGTERM, forward)
     signal.signal(signal.SIGINT, forward)
     while child.poll() is None:
-        if now() - last[0] > stall:
+        if stall is not None and now() - last[0] > stall:
             child.kill()
             child.wait()
             raise Refused(f"{command[1]} printed nothing for {stall:.0f} s and was ended")
@@ -391,7 +377,7 @@ def stream(command: list[str], environment: dict[str, str], stall: float) -> int
     return child.returncode
 
 
-def export(layout: Layout, placement: Placement) -> None:
+def export(layout: Layout, placement: Placement, concurrency: str) -> None:
     command = [
         IGNITION,
         "export",
@@ -404,6 +390,8 @@ def export(layout: Layout, placement: Placement) -> None:
         placement.export_rendezvous,
         "--gpus",
         "0",
+        "--max-concurrency",
+        concurrency,
         *EXPORT_ARGUMENTS,
     ]
     say(phase=Phase.EXPORT.value, argv=command)
@@ -414,7 +402,7 @@ def export(layout: Layout, placement: Placement) -> None:
     if len(found) != 1 or not inspect(layout, found[0]):
         clear_core(layout)
         raise Refused("the export left no single core that verifies; it was deleted")
-    marker = {"key": layout.key, "primary": str(found[0]), "bytes": found[0].stat().st_size}
+    marker = {"primary": str(found[0]), "bytes": found[0].stat().st_size}
     write_atomic(layout.marker, json.dumps(marker, sort_keys=True).encode(), 0o644)
 
 
@@ -431,7 +419,7 @@ def join(layout: Layout, placement: Placement) -> None:
         NODES,
     ]
     say(phase=Phase.JOIN.value, argv=command)
-    code = stream(command, child_environment(layout), STALL_SECONDS)
+    code = stream(command, child_environment(layout), None)
     if code != 0:
         raise Refused(f"ignition join exited {code}")
 
@@ -491,10 +479,25 @@ def check_arguments(arguments: list[str]) -> None:
         raise Refused(f"the recipe's arguments name flags the launcher owns: {', '.join(owned)}")
 
 
+def concurrency_of(arguments: list[str]) -> str:
+    """The recipe's --max-concurrency: the export captures the core for it and the serve must not exceed it."""
+    for index, argument in enumerate(arguments):
+        if argument == "--max-concurrency" and index + 1 < len(arguments):
+            value = arguments[index + 1]
+        elif argument.startswith("--max-concurrency="):
+            value = argument.split("=", 1)[1]
+        else:
+            continue
+        if value.isdigit() and int(value) > 0:
+            return value
+        raise Refused(f"--max-concurrency {value!r} is not a positive integer")
+    raise Refused("the recipe's arguments carry no --max-concurrency")
+
+
 def run_rank0(layout: Layout, placement: Placement, arguments: list[str]) -> None:
     phase = Phase.RESOLVE
     while True:
-        say(phase=phase.value, rank=0, key=layout.key)
+        say(phase=phase.value, rank=0)
         if phase is Phase.RESOLVE:
             if core_ready(layout):
                 event = Event.READY
@@ -502,7 +505,7 @@ def run_rank0(layout: Layout, placement: Placement, arguments: list[str]) -> Non
                 clear_core(layout)
                 event = Event.STALE
         elif phase is Phase.EXPORT:
-            export(layout, placement)
+            export(layout, placement, concurrency_of(arguments))
             event = Event.EXPORTED
         elif phase is Phase.SERVE:
             core = Path(json.loads(layout.marker.read_text())["primary"])
@@ -516,7 +519,7 @@ def run_rank0(layout: Layout, placement: Placement, arguments: list[str]) -> Non
 def run_rank1(layout: Layout, placement: Placement, arguments: list[str]) -> None:
     phase = Phase.OBSERVE
     while True:
-        say(phase=phase.value, rank=1, key=layout.key)
+        say(phase=phase.value, rank=1)
         if phase is Phase.OBSERVE:
             event = observe(placement)
         elif phase is Phase.JOIN:
@@ -540,7 +543,8 @@ def main(arguments: list[str], environment: dict[str, str]) -> int:
     try:
         placement = Placement(environment)
         check_arguments(arguments)
-        layout = Layout(placement.revision)
+        concurrency_of(arguments)
+        layout = Layout()
         prepare_tree(layout, placement)
         (run_rank0 if placement.rank == 0 else run_rank1)(layout, placement, arguments)
     except Refused as error:

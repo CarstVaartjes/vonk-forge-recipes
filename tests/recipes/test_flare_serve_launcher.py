@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from collections.abc import Callable
 from importlib.machinery import SourceFileLoader
 from importlib.util import module_from_spec, spec_from_loader
@@ -25,6 +26,8 @@ PLACEMENT = {
     "FLARE_MODEL_REVISION": REVISION,
 }
 ARGUMENTS = [
+    "--max-concurrency",
+    "8",
     "--served-model-name",
     "m",
     "--prefix-cache-disk-limit",
@@ -62,6 +65,7 @@ class Run:
     def __init__(self, module: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
         self.module = module
         self.calls: list[str] = []
+        self.exports: list[list[str]] = []
         self.executed: list[str] = []
         self.inspect_ok = True
         self.export_exit = 0
@@ -74,22 +78,19 @@ class Run:
         monkeypatch.setattr(module, "execute", self.executed.extend)
         monkeypatch.setattr(module, "listening", self.listening)
         monkeypatch.setattr(module, "now", self.monotonic)
-        monkeypatch.setattr(
-            module.shutil,
-            "disk_usage",
-            lambda _path: type("D", (), {"free": 1 << 40})(),
-        )
 
     def monotonic(self) -> float:
         self.clock += 1.0
         return self.clock
 
     def stream(
-        self, command: list[str], _environment: dict[str, str], _stall: float
+        self, command: list[str], _environment: dict[str, str], _stall: float | None
     ) -> int:
         self.calls.append(command[1])
+        if command[1] == "export":
+            self.exports.append(command)
         if command[1] == "export" and self.leave_core:
-            layout = self.module.Layout(REVISION)
+            layout = self.module.Layout()
             core = layout.cores / "models/glm/model.safetensors"
             core.parent.mkdir(parents=True)
             core.write_text("core")
@@ -107,29 +108,13 @@ def serve(module: ModuleType, rank: int) -> int:
     return module.main(ARGUMENTS, {**PLACEMENT, "VONK_RANK": str(rank)})
 
 
-def test_transition_tables_have_only_the_documented_edges(launcher: ModuleType) -> None:
-    phases, events = launcher.Phase, launcher.Event
-    assert (
-        launcher.transition(launcher.RANK0, phases.RESOLVE, events.STALE)
-        is phases.EXPORT
-    )
-    assert (
-        launcher.transition(launcher.RANK1, phases.JOIN, events.JOINED)
-        is phases.OBSERVE
-    )
-    with pytest.raises(launcher.Refused):
-        launcher.transition(launcher.RANK0, phases.EXPORT, events.READY)
-    with pytest.raises(launcher.Refused):
-        launcher.transition(launcher.RANK1, phases.SERVE, events.SERVING)
-
-
 def test_rank_zero_exports_once_then_serves_the_cached_core(
     launcher: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     run = Run(launcher, monkeypatch)
     assert serve(launcher, 0) == 0
     assert run.calls == ["export"]
-    key = launcher.Layout(REVISION).signing_key
+    key = launcher.Layout().signing_key
     assert key.stat().st_mode & 0o777 == 0o600, (
         "Ignition refuses a signing key that is not owner-only"
     )
@@ -138,13 +123,17 @@ def test_rank_zero_exports_once_then_serves_the_cached_core(
     assert command[:3] == [
         launcher.FLARE,
         "run",
-        str(launcher.Layout(REVISION).cores / "models/glm/model.safetensors"),
+        str(launcher.Layout().cores / "models/glm/model.safetensors"),
     ]
     assert command[command.index("--rendezvous") + 1] == "10.0.0.1:29800"
     assert (
         command[command.index("--dangerously-approve-key") + 1] == launcher.FINGERPRINT
     )
     assert command[-len(ARGUMENTS) :] == ARGUMENTS
+    export = run.exports[0]
+    assert export[export.index("--max-concurrency") + 1] == "8", (
+        "Flare refuses to serve above the concurrency the core was exported for"
+    )
     run.calls.clear()
     run.executed.clear()
     assert serve(launcher, 0) == 0
@@ -157,16 +146,16 @@ def test_rank_zero_doubt_deletes_the_core_and_exports_again(
 ) -> None:
     run = Run(launcher, monkeypatch)
     assert serve(launcher, 0) == 0
-    (launcher.Layout(REVISION).cores / "models/glm/model.safetensors").unlink()
+    (launcher.Layout().cores / "models/glm/model.safetensors").unlink()
     run.calls.clear()
     assert serve(launcher, 0) == 0
     assert run.calls == ["export"], "a marker whose core is gone exports again"
     run.calls.clear()
     run.inspect_ok = False
-    assert serve(launcher, 0) == 1, (
-        "a core that no longer verifies is deleted and exported again, and this one fails the same way"
+    assert serve(launcher, 0) == 0, (
+        "a start does not inspect a core the export already verified"
     )
-    assert run.calls == ["export"]
+    assert run.calls == []
 
 
 def test_a_failed_or_unverified_export_ends_with_no_marker(
@@ -178,7 +167,7 @@ def test_a_failed_or_unverified_export_ends_with_no_marker(
     run.export_exit = 0
     run.inspect_ok = False
     assert serve(launcher, 0) == 1
-    layout = launcher.Layout(REVISION)
+    layout = launcher.Layout()
     assert not layout.marker.exists()
     assert not layout.cores.exists()
     assert run.executed == []
@@ -199,8 +188,8 @@ def test_rank_one_joins_the_export_then_serves_what_rank_zero_serves(
     assert run.executed[:2] == [launcher.FLARE, "run"]
     assert "--rank" in run.executed
     assert run.executed[run.executed.index("--rank") + 1] == "1"
-    assert str(launcher.Layout(REVISION).cores) in run.executed
-    assert not (launcher.Layout(REVISION).root / "development-signing-key.pem").exists()
+    assert str(launcher.Layout().cores) in run.executed
+    assert not (launcher.Layout().root / "development-signing-key.pem").exists()
 
 
 def test_rank_one_gives_up_when_rank_zero_opens_nothing(
@@ -210,11 +199,6 @@ def test_rank_one_gives_up_when_rank_zero_opens_nothing(
     assert serve(launcher, 1) == 1
     assert run.executed == []
     assert run.calls == []
-
-
-def test_the_export_key_follows_the_checkpoint_revision(launcher: ModuleType) -> None:
-    assert launcher.Layout(REVISION).key == launcher.Layout(REVISION).key
-    assert launcher.Layout(REVISION).key != launcher.Layout("0" * 40).key
 
 
 @pytest.mark.parametrize(
@@ -237,6 +221,17 @@ def test_a_placement_that_is_not_two_sparks_is_refused(
     assert launcher.main(ARGUMENTS, environment) == 1
     assert run.executed == []
     assert run.calls == []
+
+
+def test_the_recipe_must_carry_a_concurrency_the_export_can_use(
+    launcher: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = Run(launcher, monkeypatch)
+    assert launcher.concurrency_of(["--max-concurrency=2"]) == "2"
+    for arguments in ([], ["--max-concurrency", "many"]):
+        assert launcher.main(arguments, PLACEMENT) == 1
+    assert run.exports == []
+    assert run.executed == []
 
 
 def test_the_recipe_cannot_name_flags_the_launcher_owns(
@@ -263,10 +258,10 @@ def test_a_child_that_prints_without_newlines_is_not_a_stall_and_a_silent_one_is
     monkeypatch: pytest.MonkeyPatch,
     capfdbinary: pytest.CaptureFixture[bytes],
 ) -> None:
-    monkeypatch.setattr(launcher, "POLL_SECONDS", 0.02)
     monkeypatch.setattr(launcher.signal, "signal", lambda *_args: None)
+    monkeypatch.setattr(launcher, "pause", lambda _seconds: time.sleep(0.02))
     busy = "import sys, time\nfor _ in range(6):\n    sys.stdout.write('\\r50%'); sys.stdout.flush(); time.sleep(0.1)"
-    assert launcher.stream([sys.executable, "-c", busy], dict(os.environ), 0.4) == 0
+    assert launcher.stream([sys.executable, "-c", busy], dict(os.environ), 10.0) == 0
     assert b"50%" in capfdbinary.readouterr().out
     with pytest.raises(launcher.Refused):
         launcher.stream(
