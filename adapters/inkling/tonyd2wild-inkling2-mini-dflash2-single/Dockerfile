@@ -14,11 +14,22 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/Inkling-2-M
 
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm
 COPY verify-runtime.py /opt/vonk/verify-runtime.py
-COPY apply-dflash2.py /opt/vonk/build/apply-dflash2.py
 COPY dflash2 /opt/vonk/build/dflash2
 COPY LICENSE.upstream /opt/vonk/licenses/tonyd2wild/LICENSE
 
-RUN python3 /opt/vonk/build/apply-dflash2.py /opt/vonk/build/dflash2 \
+RUN set -e; \
+    D=/opt/vonk/build/dflash2; S=/opt/vonk/build/check; \
+    VL=/usr/local/lib/python3.14/dist-packages/vllm; \
+    FILES="model_executor/models/qwen3_dflash.py:qwen3_dflash.py \
+model_executor/models/qwen3_dflash2.py:qwen3_dflash2.py \
+v1/worker/gpu/spec_decode/dflash2/speculator.py:dflash2_speculator.py \
+v1/worker/gpu/spec_decode/eagle/eagle3_utils.py:eagle3_utils.py"; \
+    mkdir -p $S/stock; \
+    for pair in $FILES; do cp "$VL/${pair%%:*}" "$S/stock/${pair#*:}"; done; \
+    (cd $S && grep ' stock/' $D/SHA256SUMS | sha256sum -c -); \
+    for d in $D/patches/*.diff; do (cd /usr/local/lib/python3.14/dist-packages && patch -p1 --fuzz=0 --forward --batch --no-backup-if-mismatch < "$d") || exit 1; done; \
+    for pair in $FILES; do cp "$VL/${pair%%:*}" "$S/${pair#*:}"; done; \
+    (cd $S && grep -v ' stock/' $D/SHA256SUMS | sha256sum -c -) \
     && python3 /opt/vonk/verify-runtime.py \
     && cp /opt/vonk/build/dflash2/LICENSE /opt/vonk/licenses/tonyd2wild/LICENSE.dflash2 \
     && rm -rf /opt/vonk/build \

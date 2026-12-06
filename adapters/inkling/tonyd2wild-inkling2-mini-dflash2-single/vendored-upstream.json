@@ -17,7 +17,6 @@
   },
   "ours": [
     ".gitattributes",
-    "apply-dflash2.py",
     "verify-runtime.py",
     "vllm"
   ],

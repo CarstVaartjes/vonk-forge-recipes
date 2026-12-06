@@ -17,7 +17,6 @@
     "reasoning",
     "single",
     "spark",
-    "speculative-decoding",
     "tool-use",
     "vllm"
   ],
