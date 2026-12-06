@@ -38,6 +38,10 @@ class GlmModelInventoryTests(unittest.TestCase):
             if (
                 candidate["identity"]["model"] != selected["identity"]["model"]
                 or candidate["identity"]["slug"] == primary["slug"]
+                or any(
+                    candidate["identity"]["slug"] in recipe_path.read_text()
+                    for recipe_path in (ROOT / "recipes").glob("*.json")
+                )
             ):
                 continue
             other_payload = {
