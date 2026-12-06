@@ -8,8 +8,9 @@ vonkctl render the same words from the release they serve instead of keeping
 hand copies. Every enum member must have an entry; the producer checks that when it builds
 the index (``recipe_tooling.library_checks.require_complete_vocabulary``).
 
-A status counts as verified only when a real hardware pass backs the current
-content, which is ``Working``. Published names are plain strings, so a reader on
+A status counts as verified when a real hardware pass backs it: ``Working`` for
+the current content, ``Re-check`` for an earlier version, now awaiting a
+re-test. Published names are plain strings, so a reader on
 an older minor tolerates a name a newer minor adds.
 """
 
@@ -181,8 +182,12 @@ STATUS_TEXT: Mapping[QualificationStatus, StatusText] = {
         "Passed on a real DGX Spark for this exact recipe, runtime image and model.",
         True,
     ),
+    # Worked on hardware: consumers show it green with Working, marked by what
+    # changed since the pass; never grouped with never-tested recipes.
     QualificationStatus.RECHECK: StatusText(
-        "Passed before, but the recipe, image or model has changed since.", False
+        "Worked on a real DGX Spark; the recipe, image or model was updated since"
+        " and awaits a re-test.",
+        True,
     ),
     QualificationStatus.FIX_TO_VERIFY: StatusText(
         "A recipe failure was followed by a change to the recipe, image or model.",

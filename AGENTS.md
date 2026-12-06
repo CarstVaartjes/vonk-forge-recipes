@@ -445,7 +445,8 @@ sweep-only enums live in `recipe_tooling` (`library_checks`, `qualification/stat
 shape, live in that tool (the sweep's records: `spark_sweep/sweep_contract.py`).
 The index also publishes the vocabulary (`vonk_forge_contracts.vocabulary`): every capability's
 label, description and category and every qualification status's meaning and whether it counts as
-verified. Change user-facing words only there; the site, Controller UI and vonkctl render the
+verified (the green group consumers show: Working, and Re-check, which worked on hardware and awaits a
+re-test after an update; never-tested statuses never count). Change user-facing words only there; the site, Controller UI and vonkctl render the
 release's copy. A new `CapabilityName` or `QualificationStatus` without an entry fails the catalog build (`require_complete_vocabulary`).
 `tools/build-catalog-index --release-dir DIR` builds catalog/qualification
 indexes, recipe archives, coverage, the future vector and `SHA256SUMS`. The future vector

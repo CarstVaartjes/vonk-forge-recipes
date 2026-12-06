@@ -11,6 +11,7 @@ from recipe_tooling.library_checks import (
 )
 from vonk_forge_contracts import (
     CapabilityName,
+    QualificationStatus,
     catalog_vocabulary,
     read_catalog_index,
 )
@@ -25,9 +26,9 @@ def test_a_missing_entry_fails_the_completeness_check() -> None:
         require_complete("capability", without_one, CapabilityName)
 
 
-def test_only_working_counts_as_verified() -> None:
-    verified = [s.status for s in catalog_vocabulary().statuses if s.verified]
-    assert verified == ["Working"]
+def test_working_and_recheck_count_as_verified() -> None:
+    verified = {s.status for s in catalog_vocabulary().statuses if s.verified}
+    assert verified == {QualificationStatus.WORKING, QualificationStatus.RECHECK}
 
 
 def test_the_built_index_carries_the_vocabulary(
