@@ -9,7 +9,7 @@
     }
   },
   "kit": {
-    "commit": "70473ebd9445c1c2b14cdc74157698b95e220ad3",
+    "commit": "d7c3e1bf7fcf55a54570e03f47ed7ad4f0d4e986",
     "repo": "tonyd2wild/Qwen4-35B-A3B-DGX-Spark"
   }
 }

@@ -12,4 +12,4 @@ rm -rf "$serve"
 mkdir -p "$serve"
 for f in /models/target/*.safetensors /models/target/*.json; do ln -sfn "$f" "$serve/$(basename "$f")"; done
 for f in /models/target/tokenizer-compat/*; do ln -sfn "$f" "$serve/$(basename "$f")"; done
-exec /opt/tensorfold/bin/tensorfold-native serve "$serve" "$@"
+exec /opt/tensorfold/native/bin/tensorfold-native serve "$serve" "$@"

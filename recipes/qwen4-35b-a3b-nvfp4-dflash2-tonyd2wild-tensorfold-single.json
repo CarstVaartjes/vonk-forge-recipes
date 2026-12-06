@@ -12,8 +12,7 @@
       "network": {
         "hosts": [
           "github.com",
-          "objects.githubusercontent.com",
-          "release-assets.githubusercontent.com"
+          "ziglang.org"
         ]
       },
       "patches": []

@@ -5,7 +5,7 @@ FROM vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3
 # digest (index sha256:63a160da..., the digest the creator tested; its vLLM build commit f247de72 is not on GitHub).
 # The kit patches nothing. We add the Vonk launcher, the writable cache paths and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/Qwen4-35B-A3B-DGX-Spark" \
-      org.opencontainers.image.revision="70473ebd9445c1c2b14cdc74157698b95e220ad3" \
+      org.opencontainers.image.revision="d7c3e1bf7fcf55a54570e03f47ed7ad4f0d4e986" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0" \
       io.vonk.vllm.build-commit="f247de72ba79b767ef778ec3b8ae042f77f56c13"
 
