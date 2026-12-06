@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "4a422e7b25833a69c3226e432369ba6c2b2df90b41b3cc1ce851317143dabbd9",
+        "digest": "669a324664153a6b7e7c7170f8b2fc761de4963911f0cbba575eab8c48f04018",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1329,10 +1329,10 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/tessera/tree/e46cd725bd24e416a929fe5e07ce4d3dd97baaff/examples/recipes/hy4-flash"
+    "source_reference": "https://github.com/kindlingai/tessera/tree/3b47672168c029fac568198ac51276168b71b600/examples/recipes/hy4-flash"
   },
   "release": {
-    "released_at": "2026-12-04",
+    "released_at": "2026-12-06",
     "version": "ad0019b3"
   },
   "runtime": {
