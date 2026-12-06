@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -54,7 +55,6 @@ def launcher(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
     (models / "tensors/native-QB.safetensors").write_text("x")
     monkeypatch.setattr(module, "STATE_ROOT", tmp_path / "cache")
     monkeypatch.setattr(module, "MODEL_DIRECTORY", models)
-    monkeypatch.setattr(module, "KIT", ADAPTER / "flare")
     monkeypatch.setattr(module, "pause", lambda _seconds: None)
     return module
 
@@ -118,7 +118,7 @@ def test_rank_zero_exports_once_then_serves_the_cached_core(
     assert key.stat().st_mode & 0o777 == 0o600, (
         "Ignition refuses a signing key that is not owner-only"
     )
-    assert key.read_text().startswith("-----BEGIN PRIVATE KEY-----\n")
+    assert key.read_bytes() == launcher.Identity(REVISION).pem
     command = run.executed
     assert command[:3] == [
         launcher.FLARE,
@@ -127,7 +127,8 @@ def test_rank_zero_exports_once_then_serves_the_cached_core(
     ]
     assert command[command.index("--rendezvous") + 1] == "10.0.0.1:29800"
     assert (
-        command[command.index("--dangerously-approve-key") + 1] == launcher.FINGERPRINT
+        command[command.index("--dangerously-approve-key") + 1]
+        == launcher.Identity(REVISION).fingerprint
     )
     assert command[-len(ARGUMENTS) :] == ARGUMENTS
     export = run.exports[0]
@@ -242,15 +243,25 @@ def test_the_recipe_cannot_name_flags_the_launcher_owns(
     assert run.executed == []
 
 
-def test_the_committed_development_identity_matches_its_pinned_fingerprint(
-    launcher: ModuleType,
+def test_both_ranks_derive_the_same_identity_and_another_input_a_different_one(
+    launcher: ModuleType, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    profile = (ADAPTER / "flare/development-publisher.json").read_bytes()
-    launcher.check_profile(profile)
-    entries = json.loads(profile)
-    entries[0]["public_key"][0] ^= 1
-    with pytest.raises(launcher.Refused):
-        launcher.check_profile(json.dumps(entries).encode())
+    Run(launcher, monkeypatch)
+    for rank in (0, 1):
+        launcher.prepare_tree(
+            launcher.Layout(), launcher.Placement({**PLACEMENT, "VONK_RANK": str(rank)})
+        )
+    one, same, other = (launcher.Identity(r) for r in (REVISION, REVISION, "0" * 40))
+    assert one.fingerprint == same.fingerprint
+    assert one.token == same.token
+    assert one.pem == same.pem
+    assert one.fingerprint != other.fingerprint
+    assert one.token != other.token
+    entry = json.loads(one.profile)[0]
+    assert hashlib.sha256(bytes(entry["public_key"])).hexdigest() == one.fingerprint
+    layout = launcher.Layout()
+    assert layout.profile.read_bytes() == one.profile
+    assert layout.token.read_bytes() == one.token
 
 
 def test_a_child_that_prints_without_newlines_is_not_a_stall_and_a_silent_one_is(

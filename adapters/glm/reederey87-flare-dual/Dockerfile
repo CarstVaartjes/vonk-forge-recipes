@@ -93,9 +93,8 @@ RUN install -D -m 0644 /opt/flare/src/flare/LICENSE /opt/vonk/licenses/flare/LIC
     && install -D -m 0644 /opt/flare/src/flashinfer/NOTICE /opt/vonk/licenses/flashinfer/NOTICE
 COPY LICENSE NOTICE /opt/vonk/licenses/kit/
 
-# The launcher and the development signing identity's public profile (the identity is public by design; see the launcher).
+# The launcher (it derives the public development signing identity at start; see its note).
 COPY --chmod=0755 flare-serve /opt/vonk/bin/flare-serve
-COPY flare/development-publisher.json /opt/flare/kit/
 
 RUN test -x /opt/vonk/bin/flare-serve \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

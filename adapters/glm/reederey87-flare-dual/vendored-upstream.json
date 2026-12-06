@@ -30,7 +30,6 @@
     "whole": false
   },
   "ours": [
-    "flare/development-publisher.json",
     "flare-serve",
     "requirements.constraints",
     "requirements.in",

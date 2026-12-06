@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/opt/flare/venv/bin/python
 """Run NVIDIA Flare's two-Spark GLM-5.3-Flash-FP4-Local core the way the creator's kit does.
 
 Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/0507c3a24554ab3d899cecd2655d997696aed68e/scripts/flare_candidate.py
@@ -28,15 +28,15 @@ Rank 1 follows what rank 0 does and never decides alone:  OBSERVE -> JOIN -> OBS
 An edge that is not in the tables, an export that fails and a core that does not verify exit non-zero; the platform
 restarts the whole gang and the next start observes afresh.
 
-The development signing key below is public by design: it signs only a core this launcher exports and verifies on
-the Sparks' own fabric, nothing is published under it, and the fingerprint pin stops a different key from being used.
-The preparation token is likewise a constant: it only pairs the two preparation ranks on the fabric-only rendezvous.
-No secret is held here.
+The development signing key is derived at start, on both ranks, from public facts both know: SHA-256 over a fixed domain
+string and the checkpoint revision (FLARE_MODEL_REVISION, the recipe's environment, identical on both ranks and on every
+restart, so a cached core keeps verifying). It is public by derivation: it proves only Flare's core format, nothing is
+published under it and no secret is held. Integrity rests on --verify-weights and the helper-owned cache, not on this key.
+The preparation token is derived the same way under another domain string; it only pairs the two preparation ranks.
 """
 
 from __future__ import annotations
 
-import base64
 import enum
 import hashlib
 import json
@@ -50,22 +50,21 @@ import threading
 import time
 from pathlib import Path
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 REPOSITORY = "nvidia/GLM-5.3-Flash-FP4-Local"
 MODEL_DIRECTORY = Path("/models")
 STATE_ROOT = Path("/outputs/cache/flare")
 FLARE = "/opt/flare/bin/flare"
 IGNITION = "/opt/flare/venv/bin/ignition"
-KIT = Path("/opt/flare/kit")
 NODES = "2"
 RECIPE = "glm-5.3-flash"
 
-# The committed development identity (see the module note); KIT holds its public profile.
+# The development identity is derived from these domain strings and the checkpoint revision (see the module note).
 NAMESPACE = "local-development"
-FINGERPRINT = "5a8db8bbdf7961ade98a66093408c665e1e4697cb310014891282ffd7dd79131"
-PREPARATION_TOKEN = "80b9a533859adacda326f31d3e54de8bd7a73830487fdf978b9f6019f37b7ff0"
-# The Ed25519 seed of that identity; Ignition reuses a development-signing-key.pem (PKCS#8) beside its config.
-SIGNING_SEED = "474e9f3562df0f73821eac719f1ce7fea89fea3eb64d6550726c3320b09c2161"
-PKCS8_ED25519_PREFIX = "302e020100300506032b657004220420"
+SIGNING_DOMAIN = "vonk-forge flare local-development signing v1"
+PREPARATION_DOMAIN = "vonk-forge flare local-development preparation v1"
 
 # The creator's export (recipes/flare-glm53.json): the recipe's concurrency, prefill chunk 4096, MTP-3 fixed, context parallel
 # (the default), row-shard prefill and attention, native dense activations, two compile workers, reserve 4 GiB.
@@ -244,18 +243,32 @@ def config_text(layout: Layout) -> str:
     )
 
 
-def signing_key_pem() -> bytes:
-    der = bytes.fromhex(PKCS8_ED25519_PREFIX + SIGNING_SEED)
-    return f"-----BEGIN PRIVATE KEY-----\n{base64.b64encode(der).decode()}\n-----END PRIVATE KEY-----\n".encode()
+def derive(domain: str, revision: str) -> bytes:
+    return hashlib.sha256(f"{domain}\n{revision}".encode()).digest()
 
 
-def check_profile(profile: bytes) -> None:
-    entries = json.loads(profile)
-    if len(entries) != 1 or entries[0]["namespace"] != NAMESPACE:
-        raise Refused("the committed development profile must hold exactly the local-development publisher")
-    public = bytes(entries[0]["public_key"])
-    if len(public) != 32 or hashlib.sha256(public).hexdigest() != FINGERPRINT:
-        raise Refused("the committed development profile does not match the pinned fingerprint")
+class Identity:
+    """The development signing identity of one checkpoint revision; both ranks derive the same one."""
+
+    def __init__(self, revision: str) -> None:
+        key = Ed25519PrivateKey.from_private_bytes(derive(SIGNING_DOMAIN, revision))
+        self.pem = key.private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+        )
+        public = key.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+        self.fingerprint = hashlib.sha256(public).hexdigest()
+        self.profile = json.dumps(
+            [
+                {
+                    "name": "Local development signer",
+                    "namespace": NAMESPACE,
+                    "public_key": list(public),
+                    "development": True,
+                }
+            ],
+            indent=2,
+        ).encode()
+        self.token = derive(PREPARATION_DOMAIN, revision).hex().encode()
 
 
 def link_checkpoint(layout: Layout, revision: str) -> None:
@@ -280,13 +293,12 @@ def link_checkpoint(layout: Layout, revision: str) -> None:
 def prepare_tree(layout: Layout, placement: Placement) -> None:
     for directory in (layout.root, layout.kernels, layout.staging, layout.prefix):
         directory.mkdir(parents=True, exist_ok=True)
-    profile = (KIT / "development-publisher.json").read_bytes()
-    check_profile(profile)
-    write_atomic(layout.profile, profile, 0o644)
+    identity = Identity(placement.revision)
+    write_atomic(layout.profile, identity.profile, 0o644)
     if placement.rank == 0:
         # Ignition reuses development-signing-key.pem beside its config, and refuses one that is not owner-only.
-        write_atomic(layout.signing_key, signing_key_pem(), 0o600)
-    write_atomic(layout.token, PREPARATION_TOKEN.encode(), 0o600)
+        write_atomic(layout.signing_key, identity.pem, 0o600)
+    write_atomic(layout.token, identity.token, 0o600)
     write_atomic(layout.config, config_text(layout).encode(), 0o644)
     link_checkpoint(layout, placement.revision)
 
@@ -466,7 +478,7 @@ def serve_command(layout: Layout, placement: Placement, arguments: list[str], co
         str(layout.prefix),
         "--offline",
         "--dangerously-approve-key",
-        FINGERPRINT,
+        Identity(placement.revision).fingerprint,
         "--dangerously-accept-publisher",
         NAMESPACE,
     ]
