@@ -33,8 +33,7 @@
       "adapter": "openai",
       "health_path": "/v1/models",
       "model_aliases": [
-        "qwen3.8-flash-next",
-        "Qwen3.8-Flash-Next"
+        "qwen3.8-flash-next"
       ],
       "port": 8888
     }

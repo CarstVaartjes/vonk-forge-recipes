@@ -455,11 +455,6 @@
         "value": null
       },
       {
-        "name": "disable-flashinfer-autotune",
-        "setting": null,
-        "value": true
-      },
-      {
         "name": "kv-cache-dtype",
         "setting": null,
         "value": "fp8"

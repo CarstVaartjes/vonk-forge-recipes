@@ -24,8 +24,7 @@
       "adapter": "openai",
       "health_path": "/v1/models",
       "model_aliases": [
-        "qwen3.8-pi",
-        "qwen3.8-27b"
+        "qwen3.8-pi"
       ],
       "port": 8000
     }
@@ -421,7 +420,7 @@
             "working_bytes": 164762599794
           },
           "memory": {
-            "peak_bytes": 101602803712,
+            "peak_bytes": 104197423616,
             "reserve_bytes": 8000000000
           }
         }

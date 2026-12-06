@@ -1244,6 +1244,33 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "setting": null,
+              "value": "{\"model\": \"/models/draft\", \"num_speculative_tokens\": 7, \"method\": \"dflash\"}"
+            }
+          ],
+          "default": true,
+          "help": "The model card's DGX Spark command: dflash drafting with the LiLiCorr draft at 7 tokens.",
+          "label": "dflash + LiLiCorr (spark, default)",
+          "value": "dflash"
+        },
+        {
+          "help": "The kit's nodraft profile: the same command without speculative decoding.",
+          "label": "No draft (nodraft)",
+          "value": "nodraft"
+        }
+      ],
+      "help": "The kit's profiles: spark (dflash with the LiLiCorr draft, 7 tokens) or nodraft (no speculative decoding, a baseline to isolate a failure to the draft). The draft files stay mounted either way.",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    }
+  ],
   "provenance": {
     "attribution": [
       "amarjeet",
@@ -1302,11 +1329,6 @@
         "name": "enable-auto-tool-choice",
         "setting": null,
         "value": true
-      },
-      {
-        "name": "speculative-config",
-        "setting": null,
-        "value": "{\"model\": \"/models/draft\", \"num_speculative_tokens\": 7, \"method\": \"dflash\"}"
       },
       {
         "name": "mamba-backend",

@@ -196,11 +196,15 @@
           "args": [
             {
               "name": "gpu-memory-utilization",
-              "value": "0.92"
+              "value": "0.9"
             },
             {
               "name": "kv-cache-memory-bytes",
               "value": 85899345920
+            },
+            {
+              "name": "max-model-len",
+              "value": 1048576
             }
           ],
           "help": "Exact 80 GiB BF16 KV pool (2,075,828 tokens at 1,048,576 context, 1.98 full 1M requests at once, measured upstream). Upstream measured 7.2 to 7.4 GiB MemAvailable idle.",
@@ -217,7 +221,7 @@
           "args": [
             {
               "name": "gpu-memory-utilization",
-              "value": "0.92"
+              "value": "0.9"
             },
             {
               "name": "kv-cache-memory-bytes",
@@ -226,6 +230,10 @@
             {
               "name": "kv-cache-dtype",
               "value": "fp8"
+            },
+            {
+              "name": "max-model-len",
+              "value": 1048576
             }
           ],
           "help": "Exact 74 GiB FP8 (E4M3, unit scales, uncalibrated) KV pool (3,308,911 tokens at 1,048,576 context, 3.16 full 1M requests at once, measured upstream). FP8 KV needs about 5 GiB more outside the pool, hence 74 GiB; upstream passed a 949,953-token needle and scored 87.0 against 88.4 for BF16 on its 69-scenario tool eval.",
@@ -241,7 +249,7 @@
           "value": "max-fp8"
         }
       ],
-      "help": "The creator's three launch tiers on one Spark. Standard sizes a BF16 KV cache from gpu-memory-utilization 0.80 after warmup (1,346,671 tokens at 262,144 context, about 20 GiB MemAvailable left). The two max tiers set an exact KV pool for the model's native 1,048,576-token context (set the context setting to 1048576) and leave only about 7 to 8 GiB MemAvailable, so nothing else should run on the Spark.",
+      "help": "The creator's three launch tiers on one Spark. Standard sizes a BF16 KV cache from gpu-memory-utilization 0.80 after warmup (1,346,671 tokens at 262,144 context, about 20 GiB MemAvailable left). The two max tiers set an exact KV pool for the model's native 1,048,576-token context (the choice sets max-model-len 1,048,576) and leave only about 7 to 8 GiB MemAvailable, so nothing else should run on the Spark.",
       "label": "Memory tier",
       "name": "tier"
     }
@@ -354,7 +362,7 @@
             "working_bytes": 10095821635
           },
           "memory": {
-            "peak_bytes": 107293635379,
+            "peak_bytes": 110902259712,
             "reserve_bytes": 8000000000
           }
         }
