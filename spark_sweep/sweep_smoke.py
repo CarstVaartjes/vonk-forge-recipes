@@ -329,6 +329,7 @@ class SweepSmoke:
             return None
 
     def _advance_smoking(self: Sweep, key: str, slot: dict[str, Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        slot["last_tick"] = self.clock.now()  # a restart does not count the time away
         future = self.futures.get(key)
         watch = slot.get("smoke_watch") or {}
         wait = (

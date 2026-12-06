@@ -37,15 +37,16 @@ class SweepPlatform:
     def adopt_in_flight(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """A restarted sweep carries on with a load it submitted itself instead of redoing it.
 
-        The application keeps running on the Controller whatever happens to this process; the
-        saved lane slots and the saved ``load`` pick it up on the next pass, and the clearing
-        step is skipped while a slot exists. The time this process was away is not load time
-        and not a stalled copy.
+        The application keeps running on the Controller whatever happens to this process (a
+        detach, a crash); the saved lane slots and the saved ``load`` pick it up on the next
+        pass, and the clearing step is skipped while a slot exists. A lane that was smoking
+        runs its smoke again against the same run (the smoke is idempotent). The time this
+        process was away is not load time, not smoke time and not a stalled copy.
         """
         now = self.clock.now()
         adopted = []
         for key, slot in self.state.slots.items():
-            if slot["phase"] != "loading":
+            if slot["phase"] not in (SweepSlotPhase.LOADING, SweepSlotPhase.SMOKING):
                 continue
             gap = now - float(slot.get("last_tick", slot["started_at"]))
             if gap > 2 * self.cfg.poll_seconds:
@@ -53,6 +54,13 @@ class SweepPlatform:
                     watch = slot.get(name)
                     if isinstance(watch, dict) and "progressed_at" in watch:
                         watch["progressed_at"] = float(watch["progressed_at"]) + gap
+                if slot["phase"] == SweepSlotPhase.SMOKING:
+                    watch = slot.get("smoke_watch") or {}
+                    for name in ("wait_started_at", "wait_deadline"):
+                        if name in watch:
+                            watch[name] = float(watch[name]) + gap
+                    if "smoke_started_at" in slot:
+                        slot["smoke_started_at"] = float(slot["smoke_started_at"]) + gap
             slot["last_tick"] = now
             adopted.append(key)
         if adopted:

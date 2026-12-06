@@ -38,6 +38,7 @@ from .source_serving import (
     SourceServing,
 )
 from .state import StateLock
+from .stop import Detach, StopMode
 from .sweep_contract import (
     HOLD_SLOT_PHASES,
     HoldEnd,
@@ -62,7 +63,11 @@ if TYPE_CHECKING:
 
 class SweepFailure:
     def run(self: Sweep) -> int:  # pyright: ignore[reportGeneralTypeIssues]
-        """Run the sweep. One sweep per state directory; SIGINT and SIGTERM end it cleanly."""
+        """Run the sweep. One sweep per state directory.
+
+        SIGTERM detaches (the Controller's work keeps running), SIGINT cancels it, and a
+        ``pause`` file in the state directory drains: see ``stop``.
+        """
         lock = StateLock(self.cfg.state_dir)
         lock.acquire()
         previous = _install_signal_handlers()
@@ -70,7 +75,8 @@ class SweepFailure:
             try:
                 return self._run()
             finally:
-                self._flush_evidence()
+                if self.stop_mode is not StopMode.DETACH:
+                    self._flush_evidence()
         finally:
             _restore_signal_handlers(previous)
             lock.release()
@@ -140,6 +146,9 @@ class SweepFailure:
                         started = True
                     self.tick()
                     self.observe_source_wait()
+                    if self.drained():
+                        self.state.event("drained: nothing in flight, leaving the fleet")
+                        break
                     if self.done():
                         self.state.data.pop("pending_idle", None)
                         self.state.data["alerts"] = []
@@ -181,6 +190,9 @@ class SweepFailure:
                         ),
                     )
                 )
+        except Detach:
+            self.detach()
+            return 143
         except KeyboardInterrupt:
             self.interrupt()
             self.finish(interrupted=True)

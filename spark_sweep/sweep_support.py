@@ -41,6 +41,7 @@ from .smoke import (
 from .source_serving import (
     SOURCE_WAIT_SECONDS,
 )
+from .stop import Detach
 from .window import Window
 
 WAIT_EVENT_SECONDS = 60.0  # a wait says what it waits for at least this often
@@ -105,8 +106,13 @@ def _interrupt(_signum: int, _frame: Any) -> None:
     raise KeyboardInterrupt
 
 
+def _detach(_signum: int, _frame: Any) -> None:
+    raise Detach
+
+
 def _install_signal_handlers() -> dict[int, Any]:
-    """SIGINT and SIGTERM raise KeyboardInterrupt, even when started with SIGINT ignored.
+    """SIGINT raises KeyboardInterrupt (cancel), SIGTERM raises ``Detach``, even when started
+    with SIGINT ignored.
 
     A process started in the background of a non-interactive shell inherits SIGINT as
     ignored, and Python then installs no handler of its own: Ctrl-C and ``kill -INT``
@@ -115,8 +121,8 @@ def _install_signal_handlers() -> dict[int, Any]:
     if threading.current_thread() is not threading.main_thread():
         return {}
     previous: dict[int, Any] = {}
-    for number in (signal.SIGINT, signal.SIGTERM):
-        previous[number] = signal.signal(number, _interrupt)
+    for number, handler in ((signal.SIGINT, _interrupt), (signal.SIGTERM, _detach)):
+        previous[number] = signal.signal(number, handler)
     return previous
 
 
