@@ -625,6 +625,32 @@ def collect_items(
                         compared = compare_commits(http, repo, current, target.sha)
                     except (RuntimeError, KeyError, TypeError):
                         compared = None
+            if (
+                compared is not None
+                and target.ref is not None
+                and line is None
+                and (
+                    compared.status == "behind"
+                    or (
+                        compared.status == "diverged"
+                        and pin_is_newer_by_date(http, repo, current, target.sha)
+                    )
+                )
+            ):
+                # The pin is past the newest release or tag (a stale one, or one cut
+                # from a release branch before the pin): it follows its branch, so that
+                # branch's head is the newest, not the pin.
+                try:
+                    target = refresh_pinning.github_head(http, repo, target.branch)
+                except (RuntimeError, KeyError, TypeError) as error:
+                    result.unreachable.append(f"github:{repo}: {str(error)[:200]}")
+                    return
+                if target.sha == current:
+                    return
+                try:
+                    compared = compare_commits(http, repo, current, target.sha)
+                except (RuntimeError, KeyError, TypeError):
+                    compared = None  # assessed (and reported) later
             if compared is not None and (
                 pin_is_current(compared)
                 or (
@@ -790,7 +816,11 @@ def compare_commits(
 
 
 def pin_is_current(comparison: refresh_model.Comparison) -> bool:
-    """The pin is the newest release/head or already ahead of it (never downgrade)."""
+    """The pin is the target or already ahead of it (never downgrade).
+
+    A pin ahead of a release or tag target is re-judged against its branch head first
+    (``collect_items``): past a stale release, the head is the newest.
+    """
     return comparison.status in {"behind", "identical"}
 
 
