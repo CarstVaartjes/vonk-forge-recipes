@@ -924,14 +924,68 @@ class KitMoveTests(unittest.TestCase):
         )
         assert _match(OBSERVED, {NEWER: {"status": "behind"}}, []) is None
 
-    def test_a_truncated_compare_is_never_silent(self) -> None:
-        files = [(f"raw/{i}.json", "added", str(i)) for i in range(300)]
-        found = _match(OBSERVED, {NEWER: _compare(1, *files)}, [])
+    def test_cut_or_rewritten_compares_are_never_silent_nor_keyed_on_the_head(
+        self,
+    ) -> None:
+        cut = [(f"raw/{i}.json", "added", str(i)) for i in range(300)]
+        found = _match(OBSERVED, {NEWER: _compare(1, *cut)}, [])
         assert found is not None
         assert found.changed_files == []
-        again = _match(NEWER, {PINNED: _compare(1, *files)}, [])
+        # A later head with the same flagged content keeps the (closed) issue's key.
+        again = _match(NEWER, {NEWER: _compare(3, *cut)}, [])
         assert again is not None
-        assert again.dedupe_key != found.dedupe_key
+        assert again.dedupe_key == found.dedupe_key
+        lost = _match(OBSERVED, {PINNED: {"status": "unrelated"}}, [])
+        assert lost is not None
+        assert _match(NEWER, {PINNED: {"status": "unrelated"}}, []) == lost.model_copy(
+            update={"linked_commit": NEWER}
+        )
+        assert _match(OBSERVED, {NEWER: {"status": "unrelated"}}, []).dedupe_key != (
+            lost.dedupe_key
+        )
+
+    def test_vendored_copies_count_under_their_upstream_names(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        adapter = root / "adapters" / "kit"
+        adapter.mkdir(parents=True)
+        (adapter / "Dockerfile").write_text("FROM x\n")
+        (adapter / "kit-lock.json").write_text(
+            json.dumps({"kit": {"repo": KIT, "commit": PINNED}})
+        )
+        for name in ("upstream-launch.sh", "entrypoint.sh", "upstream-start.sh"):
+            (adapter / name).write_text("#!/bin/sh\n")
+        (adapter / "vendored-upstream.json").write_text(
+            json.dumps(
+                {
+                    "source": {"repo": KIT, "commit": PINNED},
+                    "renamed": {
+                        "upstream-launch.sh": "recipe/launch.sh",
+                        "entrypoint.sh": "model/1x/entrypoint.sh",
+                    },
+                }
+            )
+        )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        found = drift_kit_moves.match_kit_move(
+            kits[KIT],
+            OBSERVED,
+            {
+                PINNED: drift_kit_moves.Compare.model_validate(
+                    _compare(
+                        1,
+                        ("recipe/launch.sh", "modified", "1"),
+                        ("model/1x/entrypoint.sh", "modified", "2"),
+                        ("start.sh", "modified", "3"),
+                        ("entrypoint.sh", "added", "4"),
+                    )
+                )
+            },
+            [],
+        )
+        assert found is not None
+        assert found.changed_files == ["added entrypoint.sh"]
 
     def test_scan_reads_kit_locks_and_isolates_compare_failures(self) -> None:
         root = Path(tempfile.mkdtemp())
@@ -980,16 +1034,16 @@ class KitMoveTests(unittest.TestCase):
         watches = [_watch("recipe/vonk-forge/qwen", KIT)]
         client = FakeClient(
             {
-                f"{API}/repos/{KIT}/compare/{PINNED}...{OBSERVED}": _compare(
+                f"{API}/repos/{KIT}/compare/{PINNED}...{OBSERVED}?per_page=1": _compare(
                     1,
                     ("launch/context.sh", "modified", "1"),
                     ("launch/tensorfold.sh", "added", "2"),
                 ),
-                f"{API}/repos/creator/gone/compare/{PINNED}...{OBSERVED}": RuntimeError(
+                f"{API}/repos/creator/gone/compare/{PINNED}...{OBSERVED}?per_page=1": RuntimeError(
                     "provider returned HTTP 500"
                 ),
                 # GitHub answers 404 when the head shares no history with the pin.
-                f"{API}/repos/creator/rewritten/compare/{PINNED}...{OBSERVED}": (
+                f"{API}/repos/creator/rewritten/compare/{PINNED}...{OBSERVED}?per_page=1": (
                     drift_model.RemoteNotFound("no common ancestor")
                 ),
             }

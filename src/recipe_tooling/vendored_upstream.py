@@ -234,9 +234,10 @@ def _source(adapter: Path, manifest: VendoredManifest) -> tuple[str, str] | None
     return label_source(dockerfile.read_text(encoding="utf-8", errors="replace"))
 
 
-def _candidates(
+def candidates(
     rel: str, renamed: dict[str, str], renamed_dirs: dict[str, str]
 ) -> list[str]:
+    """The upstream paths an adapter file ``rel`` may be a verbatim copy of."""
     if rel in renamed:
         return [renamed[rel]]
     for local_dir, upstream_dir in renamed_dirs.items():
@@ -283,6 +284,11 @@ def upstream_files(adapter: Path) -> dict[str, list[str]]:
     if not path.is_file():
         return {}
     manifest = VendoredManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    return vendored_files(adapter, manifest)
+
+
+def vendored_files(adapter: Path, manifest: VendoredManifest) -> dict[str, list[str]]:
+    """``upstream_files`` for an already parsed manifest."""
     source = _source(adapter, manifest)
     if source is None:
         return {}
@@ -417,8 +423,8 @@ def check_adapter(
                 )
                 report.problems.append(message)
             continue
-        candidates = _candidates(rel, renamed, renamed_dirs)
-        present = [c for c in candidates if c in tree.blobs]
+        names = candidates(rel, renamed, renamed_dirs)
+        present = [c for c in names if c in tree.blobs]
         if rel in renamed and not present:
             report.problems.append(
                 f"{label}: {rel}: renamed target '{renamed[rel]}' is missing upstream at {(at or commit)[:12]}"

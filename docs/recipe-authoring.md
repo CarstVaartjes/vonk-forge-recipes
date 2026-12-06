@@ -126,7 +126,10 @@ carry is a refresh, nothing relevant closes it. Its key is the kit plus a digest
 flagged files' blobs: a closed issue stays closed while later moves touch only docs or
 results, a changed or new deployment file files again, and an open issue of the same
 kit is retitled and refreshed instead of duplicated. A compare GitHub cut at 300 files,
-or a rewritten history that no longer contains our pin, is always a finding.
+or a rewritten history that no longer contains our pin, is always a finding; the latter
+is keyed on the lost pin, never on the head. Vendored copies count under their upstream
+names (`renamed`, `renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream`
+maps them).
 
 GitHub drops scheduled runs, so the daily cron of the drift audit and the hourly one of
 the refresh are fallbacks: an external scheduler dispatches both workflows

@@ -30,16 +30,13 @@ from recipe_tooling.upstream_drift.model import (
 from recipe_tooling.upstream_drift.observe import JsonClient
 from recipe_tooling.vendored_manifest import VendoredManifest
 
-# GitHub's compare lists at most this many files; a longer list is cut, not paged.
-COMPARE_FILE_CAP = 300
 MAX_LISTED_FILES = 60
 README_LINES = 12
 UNRELATED = "unrelated"  # GitHub's compare 404: no common ancestor with the head
 # What deploys a model: scripts, units, compose and image files, patches and configs.
 DEPLOYMENT_SUFFIXES = frozenset(
-    {".sh", ".bash", ".service", ".patch", ".diff", ".dockerfile", ".yaml", ".yml",
-     ".toml", ".env", ".jinja"}
-)  # fmt: skip
+    refresh_model.BLOCKING_SUFFIXES - {".json", ".ini", ".cfg", ".conf"}
+)
 DEPLOYMENT_NAMES = refresh_model.BLOCKING_NAMES
 # Measurements and their logs never deploy anything, at any depth.
 NOT_DEPLOYMENT_DIRS = frozenset(
@@ -90,9 +87,7 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                 )
                 if manifest.kit is not None:
                     entry.used |= {d.file for d in manifest.kit.dependencies.values()}
-                for source, files in vendored.upstream_files(adapter).items():
-                    if source.lower() == repo.lower():
-                        entry.used |= set(files)
+                entry.used |= _vendored_paths(adapter, manifest, repo)
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(
                 SignalError(
@@ -122,6 +117,26 @@ class Compare(BaseModel):
     files: list[CompareFile] = []
 
 
+def _vendored_paths(adapter: Path, manifest: VendoredManifest, repo: str) -> set[str]:
+    """The upstream paths of ``repo`` that the adapter's files are copies of.
+
+    An ``also`` file keeps its path; a source file maps through the manifest's renames
+    (the mapping ``check-vendored-upstream`` verifies the bytes with).
+    """
+    paths: set[str] = set()
+    for source, files in vendored.vendored_files(adapter, manifest).items():
+        if source.lower() != repo.lower():
+            continue
+        for rel in files:
+            if any(rel.startswith(tuple(e.files)) for e in manifest.also):
+                paths.add(rel)
+            else:
+                paths.update(
+                    vendored.candidates(rel, manifest.renamed, manifest.renamed_dirs)
+                )
+    return paths
+
+
 def _readme_added(files: list[CompareFile]) -> list[str]:
     patch = next(
         (
@@ -146,10 +161,7 @@ def match_kit_move(
     compares: dict[str, Compare],
     recipe_slugs: list[str],
 ) -> CreatorFinding | None:
-    """The finding for one moved kit, judged from its newest pin (fewest commits behind).
-
-    A truncated compare is always a finding: what it hides may be a new deployment.
-    """
+    """The finding for one moved kit, judged from its newest pin (fewest commits behind)."""
     usable = {
         pin: compare
         for pin, compare in compares.items()
@@ -161,8 +173,8 @@ def match_kit_move(
         usable, key=lambda p: (usable[p].status == UNRELATED, usable[p].ahead_by, p)
     )
     files = usable[pin].files
-    # A rewritten history (no common ancestor) hides every change, like a cut list.
-    truncated = len(files) >= COMPARE_FILE_CAP or usable[pin].status == UNRELATED
+    rewritten = usable[pin].status == UNRELATED
+    truncated = len(files) >= refresh_model.COMPARE_FILE_LIMIT
     flagged = sorted(
         (f.filename, f.status, f.sha or "")
         for f in files
@@ -170,13 +182,16 @@ def match_kit_move(
         and deployment_file(f.filename)
         and f.filename not in kit.used
     )
-    if not flagged and not truncated:
+    # A cut list or a rewritten history may hide a new deployment: always a finding.
+    if not flagged and not (truncated or rewritten):
         return None
-    # Content identity of what is flagged: a closed issue stays closed while later moves
-    # touch only docs or results, and a changed or new deployment file files again.
+    # Content identity, never the head (a noop move leaves our pin, so a head-keyed
+    # issue would file again on every move): the flagged files' blobs, and for a
+    # rewritten history the pin it lost. A closed issue stays closed while later moves
+    # touch only docs or results; a changed or new deployment file files again.
     identity = "\n".join(f"{name}\0{sha}" for name, _, sha in flagged)
-    if truncated:
-        identity += f"\0{head}"
+    if rewritten:
+        identity = f"rewritten\0{pin}"
     digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
     listed = [f"{status} {name}" for name, status, _ in flagged]
     if len(listed) > MAX_LISTED_FILES:
@@ -186,11 +201,12 @@ def match_kit_move(
         f"{len(flagged)} deployment file(s) added or changed since our pin that no "
         "adapter vendors"
     )
-    if usable[pin].status == UNRELATED:
+    if rewritten:
         detail = "the kit's history no longer contains our pin; review it at the head"
     elif truncated:
         detail += (
-            f"; the compare stopped at {COMPARE_FILE_CAP} files, more may be missing"
+            f"; the compare stopped at {refresh_model.COMPARE_FILE_LIMIT} files, "
+            "more may be missing"
         )
     return CreatorFinding(
         kind="kit-moved",
@@ -227,7 +243,8 @@ def scan_kit_moves(
     def compare(repo: str, pin: str, head: str) -> Compare:
         try:
             document = client.json(
-                f"https://api.github.com/repos/{repo}/compare/{pin}...{head}", "github"
+                f"https://api.github.com/repos/{repo}/compare/{pin}...{head}?per_page=1",
+                "github",
             )
         except RemoteNotFound:
             # A force-push or rewrite: the head shares no history with our pin.

@@ -110,6 +110,7 @@ LAUNCH_SCRIPT = re.compile(
     re.IGNORECASE,
 )
 LOCK_FILES = {"package-lock.json", "composer.lock", "tsconfig.json"}
+COMPARE_FILE_LIMIT = 300  # GitHub's compare lists at most this many files
 # What a recipe never runs, wherever it sits: documentation, pictures and licence texts.
 DOC_SUFFIXES = {".md", ".rst", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"}
 DOC_NAMES = re.compile(
