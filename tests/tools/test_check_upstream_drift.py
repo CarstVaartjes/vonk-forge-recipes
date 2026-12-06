@@ -936,7 +936,12 @@ class KitMoveTests(unittest.TestCase):
     def test_scan_reads_kit_locks_and_isolates_compare_failures(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
-        for name, repo in (("a", KIT), ("b", "creator/gone"), ("c", "creator/same")):
+        for name, repo in (
+            ("a", KIT),
+            ("b", "creator/gone"),
+            ("c", "creator/same"),
+            ("d", "creator/rewritten"),
+        ):
             adapter = root / "adapters" / name
             adapter.mkdir(parents=True)
             (adapter / "Dockerfile").write_text("FROM x\n")
@@ -969,6 +974,7 @@ class KitMoveTests(unittest.TestCase):
                 ("qwen", KIT, OBSERVED),
                 ("gone", "creator/gone", OBSERVED),
                 ("same", "creator/same", PINNED),
+                ("rewritten", "creator/rewritten", OBSERVED),
             )
         ]
         watches = [_watch("recipe/vonk-forge/qwen", KIT)]
@@ -982,12 +988,19 @@ class KitMoveTests(unittest.TestCase):
                 f"{API}/repos/creator/gone/compare/{PINNED}...{OBSERVED}": RuntimeError(
                     "provider returned HTTP 500"
                 ),
+                # GitHub answers 404 when the head shares no history with the pin.
+                f"{API}/repos/creator/rewritten/compare/{PINNED}...{OBSERVED}": (
+                    drift_model.RemoteNotFound("no common ancestor")
+                ),
             }
         )
         signals = drift_kit_moves.scan_kit_moves(root, observations, watches, client)
         assert [
             (f.source_repo, f.recipe_slugs, f.changed_files) for f in signals.findings
-        ] == [(KIT, ["qwen"], ["added launch/tensorfold.sh"])]
+        ] == [
+            (KIT, ["qwen"], ["added launch/tensorfold.sh"]),
+            ("creator/rewritten", [], []),  # a rewritten history is never silent
+        ]
         assert [e.subject for e in signals.signal_errors] == ["creator/gone"]
         assert not any("creator/same" in url for url, _ in client.requests)
 

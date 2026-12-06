@@ -1,73 +1,24 @@
 name: Audit upstream drift
 
-# A creator move (new repository, supersession notice, kit move) should reach an
-# issue within a few hours. GitHub drops scheduled runs (2026-12: the hourly refresh
-# cron ran about four times a day, this daily one not at all on some days), so no
-# single trigger is trusted: the audit also chains after every completed run of the
-# other scheduled or merge-led workflows on main, and the freshness guard below lets
-# at most one audit through per window. It stops only when none of them runs.
 on:
   schedule:
-    - cron: "17 */4 * * *"
-  workflow_run:
-    workflows:
-      - Refresh upstream pins
-      - Publish recipe library release
-      - Nightly whole-repository checks
-      - Recipe runtime images
-    types: [completed]
-    branches: [main]
+    # Daily fallback: GitHub drops scheduled runs. The reliable trigger is an external
+    # scheduler's workflow_dispatch, which always runs the full audit.
+    - cron: "17 6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: upstream-drift
   cancel-in-progress: false
 
 jobs:
-  # A run proceeds when the newest audit report is older than FRESH_MINUTES (a manual
-  # run always does). The report artifact, not the run list, marks an audit: a skipped
-  # run also concludes success. One audit costs about 1,500 GitHub API calls from the
-  # token the refresh also uses, so the window bounds that share.
-  guard:
-    name: Skip when an audit is fresh
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      actions: read
-    outputs:
-      run: ${{ steps.fresh.outputs.run }}
-    steps:
-      - name: Check the newest audit report
-        id: fresh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          FRESH_MINUTES: "210"
-        shell: bash
-        run: |
-          set -euo pipefail
-          run=true
-          if [ "$EVENT" != "workflow_dispatch" ]; then
-            newest=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=upstream-drift-report&per_page=1" \
-              --jq '.artifacts[0].created_at // ""')
-            if [ -n "$newest" ] && [ $(( $(date +%s) - $(date -d "$newest" +%s) )) -lt $(( FRESH_MINUTES * 60 )) ]; then
-              run=false
-              echo "The audit report from $newest is fresh; skipped."
-            fi
-          fi
-          echo "run=$run" >> "$GITHUB_OUTPUT"
-
   audit:
     name: Compare immutable pins with upstream
-    needs: guard
-    if: needs.guard.outputs.run == 'true'
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      issues: write
     timeout-minutes: 20
     steps:
       - name: Check out recipes

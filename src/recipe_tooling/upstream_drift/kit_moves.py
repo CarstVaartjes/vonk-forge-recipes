@@ -34,6 +34,7 @@ from recipe_tooling.vendored_manifest import VendoredManifest
 COMPARE_FILE_CAP = 300
 MAX_LISTED_FILES = 60
 README_LINES = 12
+UNRELATED = "unrelated"  # GitHub's compare 404: no common ancestor with the head
 # What deploys a model: scripts, units, compose and image files, patches and configs.
 DEPLOYMENT_SUFFIXES = frozenset(
     {".sh", ".bash", ".service", ".patch", ".diff", ".dockerfile", ".yaml", ".yml",
@@ -152,13 +153,16 @@ def match_kit_move(
     usable = {
         pin: compare
         for pin, compare in compares.items()
-        if compare.status in {"ahead", "diverged"}
+        if compare.status in {"ahead", "diverged", UNRELATED}
     }
     if not usable:
         return None
-    pin = min(usable, key=lambda p: (usable[p].ahead_by, p))
+    pin = min(
+        usable, key=lambda p: (usable[p].status == UNRELATED, usable[p].ahead_by, p)
+    )
     files = usable[pin].files
-    truncated = len(files) >= COMPARE_FILE_CAP
+    # A rewritten history (no common ancestor) hides every change, like a cut list.
+    truncated = len(files) >= COMPARE_FILE_CAP or usable[pin].status == UNRELATED
     flagged = sorted(
         (f.filename, f.status, f.sha or "")
         for f in files
@@ -182,7 +186,9 @@ def match_kit_move(
         f"{len(flagged)} deployment file(s) added or changed since our pin that no "
         "adapter vendors"
     )
-    if truncated:
+    if usable[pin].status == UNRELATED:
+        detail = "the kit's history no longer contains our pin; review it at the head"
+    elif truncated:
         detail += (
             f"; the compare stopped at {COMPARE_FILE_CAP} files, more may be missing"
         )
@@ -218,23 +224,21 @@ def scan_kit_moves(
         and o.observed_revision is not None
     }
 
+    def compare(repo: str, pin: str, head: str) -> Compare:
+        try:
+            document = client.json(
+                f"https://api.github.com/repos/{repo}/compare/{pin}...{head}", "github"
+            )
+        except RemoteNotFound:
+            # A force-push or rewrite: the head shares no history with our pin.
+            return Compare(status=UNRELATED)
+        return Compare.model_validate(document)
+
     def scan(key: str) -> CreatorFinding | SignalError | None:
         kit, head = kits[key], heads[key]
         assert head is not None
         try:
-            compares = {
-                pin: Compare.model_validate(
-                    client.json(
-                        f"https://api.github.com/repos/{kit.repo}/compare/{pin}...{head}",
-                        "github",
-                    )
-                )
-                for pin in sorted(kit.pins)
-            }
-        except RemoteNotFound as error:
-            return SignalError(
-                subject=kit.repo, detail=f"compare not found: {error}"[:256]
-            )
+            compares = {pin: compare(kit.repo, pin, head) for pin in sorted(kit.pins)}
         except (RuntimeError, ValueError) as error:
             return SignalError(subject=kit.repo, detail=str(error)[:256])
         slugs = sorted(

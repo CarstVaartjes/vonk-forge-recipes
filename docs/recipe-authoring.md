@@ -125,15 +125,12 @@ a new recipe (a different engine is a separate recipe), a changed default of a t
 carry is a refresh, nothing relevant closes it. Its key is the kit plus a digest of the
 flagged files' blobs: a closed issue stays closed while later moves touch only docs or
 results, a changed or new deployment file files again, and an open issue of the same
-kit is retitled and refreshed instead of duplicated. A compare GitHub cut at 300 files
-is always a finding.
+kit is retitled and refreshed instead of duplicated. A compare GitHub cut at 300 files,
+or a rewritten history that no longer contains our pin, is always a finding.
 
-GitHub drops scheduled runs, so the audit has no single trigger: a 4-hourly cron plus
-a chain after every completed run of the refresh, the publication, the nightly checks
-and the recipe images on `main`. A guard job skips the run while the newest drift
-report artifact is younger than 210 minutes, which bounds the audit's share of the
-GitHub API budget it shares with the refresh. The audit stops only while none of those
-workflows runs at all.
+GitHub drops scheduled runs, so the daily cron of the drift audit and the hourly one of
+the refresh are fallbacks: an external scheduler dispatches both workflows
+(`workflow_dispatch`), and a dispatch always runs the full check.
 
 ## 3. Author the Model and Recipe
 
