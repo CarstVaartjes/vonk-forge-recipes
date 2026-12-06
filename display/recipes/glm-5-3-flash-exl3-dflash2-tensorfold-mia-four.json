@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "GLM-5.3-Flash on four DGX Sparks with TensorFold's native Zig/CUDA server (TensorFold 1.3.0, upstream 81de26f6 plus MiaAI-Lab's 16 engine patches), tensor parallel over four ranks, one per Spark, with NCCL carrying every exchange over the platform's fabric (the kit's start-tp4.sh settings for Sparks that share a switch; the engine's RoCE all-gathers are off at four ranks). Serves MiaAI-Lab's EXL3 4 bpw TensorFold checkpoint (EXL3 routed experts, BF16 elsewhere; Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold at the revision the kit pins) with the kit's four-Spark settings: a 1,048,576-token window per request, 8 concurrent requests sharing an FP8 KV pool of 512-row pages, an 8 GiB prompt cache a rank set aside first (TF_PROMPT_CACHE_FIRST=1), a 6.5 GiB memory reserve, 8-bit dense and head weights, DFlash2 drafts at 4 bits, image input (up to 50 images a request; the default image has no video runtime), tool calling and structured outputs, a default reply budget of 32,768 tokens, thinking off by default with reasoning effort Max when a request turns it on, and earlier turns' reasoning dropped from the prompt. Based on MiaAI-Lab's GLM-5.3-Flash DGX Sparks kit 1104 at commit 6c55c20d (Apache-2.0), which her earlier GLM-5.3-Flash EXL3 vLLM kit (two, three or four Sparks) now names as the better recipe; the creator publishes no image of it, so the recipe builds her Dockerfile (CUDA 13.3.1, Zig 0.17.0, sm_121) with her patches vendored, with a baseline-CPU Zig target because the image is built on a hosted arm64 runner, and without her optional video runtime; it shares that build with the two-Spark recipe. The kit labels four Sparks experimental and ran it only on four Sparks cabled as a ring; this recipe takes its switch launcher's settings, which the creator has not run, and does not declare a ring, because the ring's per-rank NCCL graph files are not part of a recipe. The kit's single-stream and aggregate rates, prefill rates and memory figures are upstream claims, not measured here; for this setting the kit's README reports 45.1 GiB of weights a rank, a 16,392-page KV pool (eight 1M-token windows), an 8.0 GiB prompt cache and as little as 7.4 GiB still available on the tightest Spark. The recipe keeps the creator's 6.5 GiB reserve and 8 GiB prompt cache as measured at four Sparks; the platform memory guard's 8 GiB threshold sits above that least-available figure, so the first hardware try decides. Licences, for information: the quantization is Apache-2.0 per the kit's NOTICE, with Z.AI's MIT licence kept for the base model; the DFlash2 drafter is CC BY-NC-ND 4.0 (non-commercial) and is not used with the MTP drafter option. Thinking is chosen per request: a request can set reasoning_effort or chat_template_kwargs.enable_thinking, and reasoning comes back in reasoning_content.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-exl3-dflash2-tensorfold-mia-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "exl3",
+    "glm-5.3",
+    "image-input",
+    "multimodal",
+    "reasoning",
+    "roce",
+    "spark",
+    "structured-outputs",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "GLM 5.3 Flash EXL3 DFlash2 TensorFold four Sparks"
+}

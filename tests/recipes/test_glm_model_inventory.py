@@ -33,15 +33,17 @@ class GlmModelInventoryTests(unittest.TestCase):
             for item in selected["files"]
             if item["roles"] != ["metadata"]
         }
+        used = {
+            selection["model"]["content_sha256"]
+            for recipe_path in (ROOT / "recipes").glob("*.json")
+            for selection in load(str(recipe_path.relative_to(ROOT)))["models"]
+        }
         for path in (ROOT / "models").glob("*.json"):
             candidate = load(str(path.relative_to(ROOT)))
             if (
                 candidate["identity"]["model"] != selected["identity"]["model"]
                 or candidate["identity"]["slug"] == primary["slug"]
-                or any(
-                    candidate["identity"]["slug"] in recipe_path.read_text()
-                    for recipe_path in (ROOT / "recipes").glob("*.json")
-                )
+                or digest(candidate) in used
             ):
                 continue
             other_payload = {

@@ -1,11 +1,15 @@
 #!/bin/bash
-# Entrypoint for the two-Spark TensorFold GLM-5.3-Flash recipe (MiaAI-Lab's kit 1104).
+# Entrypoint for the two- and four-Spark TensorFold GLM-5.3-Flash recipes (MiaAI-Lab's kit 1104).
 #
-# The kit's start.sh gives each rank the same `tensorfold-native serve /model ...` arguments and places the rank by
-# environment: TF_GLM_RANK, TF_GLM_WORLD=2, NCCL_COMM_ID=<rank 0's address>:<port>, the link's RDMA devices in
-# TF_ROCE_HCA, and NCCL_SOCKET_IFNAME / NCCL_IB_HCA / NCCL_IB_GID_INDEX. The platform appends `--tp N --rank R
-# --master VONK_MASTER_ADDR --master-port VONK_MASTER_PORT` and puts the fabric in NCCL_*; this wrapper turns those into the
-# kit's placement and fails closed when one is missing or malformed. The checkpoint is always mounted at /models/target.
+# The kit's start.sh (two Sparks) and start-tp4.sh (four) give each rank the same `tensorfold-native serve /model ...`
+# arguments and place the rank by environment: TF_GLM_RANK, TF_GLM_WORLD, NCCL_COMM_ID=<rank 0's address>:<port> and
+# NCCL_IB_HCA / NCCL_IB_GID_INDEX, plus, on the pair, the link's RDMA devices in TF_ROCE_HCA and NCCL_SOCKET_IFNAME on
+# both ranks. At four Sparks the engine's RoCE all-gather does not apply (the recipe sets TF_ROCE=0, so no TF_ROCE_HCA) and
+# the kit's scripts/tp4.sh gives NCCL_SOCKET_IFNAME to rank 0 only: a follower that names one makes the engine unset
+# NCCL_COMM_ID itself (zig/src/families/glm/cuda_native.zig, `p.rank > 0 and NCCL_SOCKET_IFNAME`), so this wrapper drops it
+# there. The platform appends `--tp N --rank R --master VONK_MASTER_ADDR --master-port VONK_MASTER_PORT` and puts the
+# fabric in NCCL_*; this wrapper turns those into the kit's placement and fails closed when one is missing or malformed.
+# The checkpoint is always mounted at /models/target.
 set -euo pipefail
 
 fail() { echo "tensorfold-serve: $*" >&2; exit 1; }
@@ -28,8 +32,8 @@ while (($#)); do
     esac
 done
 
-[[ $tp == 2 ]] || fail "this engine runs two ranks, not --tp '$tp'"
-[[ $rank == 0 || $rank == 1 ]] || fail "--rank must be 0 or 1, not '$rank'"
+[[ $tp == 2 || $tp == 4 ]] || fail "this recipe runs two or four ranks, not --tp '$tp'"
+[[ $rank =~ ^[0-9]$ ]] && ((rank < tp)) || fail "--rank must be 0 to $((tp - 1)), not '$rank'"
 [[ $master == VONK_MASTER_ADDR ]] && master=${VONK_MASTER_ADDR:-}
 [[ $master_port == VONK_MASTER_PORT ]] && master_port=${VONK_MASTER_PORT:-}
 octet='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
@@ -37,7 +41,8 @@ octet='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
 [[ $master_port =~ ^[0-9]{4,5}$ ]] && ((master_port >= 1024 && master_port < 65535)) \
     || fail "distributed TensorFold needs a valid VONK_MASTER_PORT (the ranks also use the next port)"
 
-# The Controller authorises the rails as NCCL_IB_HCA ("=mlx5_0:1,mlx5_1:1"); the engine's RoCE gather takes the device names.
+# The Controller authorises the rails as NCCL_IB_HCA ("=mlx5_0:1,mlx5_1:1"); the pair's RoCE gather takes the device names
+# (one or two of them: the engine's limit), NCCL itself reads NCCL_IB_HCA at four Sparks.
 rails=${NCCL_IB_HCA:-}
 rails=${rails#=}
 hca=()
@@ -47,9 +52,16 @@ for selector in "${selectors[@]}"; do
     for seen in "${hca[@]}"; do [[ $seen != "${BASH_REMATCH[1]}" ]] || fail "NCCL_IB_HCA repeats ${BASH_REMATCH[1]}"; done
     hca+=("${BASH_REMATCH[1]}")
 done
-((${#hca[@]} >= 1 && ${#hca[@]} <= 2)) || fail "the engine takes one or two RDMA devices, not '$rails'"
+((${#hca[@]} >= 1)) || fail "NCCL_IB_HCA names no RDMA device"
+((tp == 4 || ${#hca[@]} <= 2)) || fail "the pair's RoCE gather takes one or two RDMA devices, not '$rails'"
 [[ ${NCCL_IB_GID_INDEX:-} =~ ^[0-9]{1,3}$ ]] || fail "the Controller's RoCE GID index is absent or invalid"
-[[ -n ${NCCL_SOCKET_IFNAME:-} ]] || fail "the Controller's fabric netdev (NCCL_SOCKET_IFNAME) is absent"
+# The kit's scripts/tp4.sh: at four Sparks rank 0 alone names the bootstrap netdev; the followers find theirs from
+# NCCL_COMM_ID's subnet.
+if ((tp == 4 && rank != 0)); then
+    unset NCCL_SOCKET_IFNAME
+else
+    [[ -n ${NCCL_SOCKET_IFNAME:-} ]] || fail "the Controller's fabric netdev (NCCL_SOCKET_IFNAME) is absent"
+fi
 
 for name in HOME TMPDIR; do
     [[ -n ${!name:-} ]] || fail "$name is not set"
@@ -74,6 +86,6 @@ mkdir -p "$TMPDIR/vonk-template"
 printf '%s' "${src/"$effort_base"/$effort_line}" > "$TMPDIR/vonk-template/chat_template.jinja"
 serve+=(--chat-template "$TMPDIR/vonk-template/chat_template.jinja")
 
-export TF_GLM_RANK=$rank TF_GLM_WORLD=2 TF_CUDA_DEVICE=0 \
-    NCCL_COMM_ID="$master:$master_port" TF_ROCE_HCA="$(IFS=,; echo "${hca[*]}")"
+export TF_GLM_RANK=$rank TF_GLM_WORLD=$tp TF_CUDA_DEVICE=0 NCCL_COMM_ID="$master:$master_port"
+if ((tp == 2)); then export TF_ROCE_HCA="$(IFS=,; echo "${hca[*]}")"; fi
 exec tensorfold-native serve /models/target "${serve[@]}"
