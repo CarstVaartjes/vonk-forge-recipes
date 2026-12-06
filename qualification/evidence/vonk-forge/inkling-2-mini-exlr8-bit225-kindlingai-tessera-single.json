@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-exlr8-bit225-kindlingai-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "9b247d03f4a15e410ff706df8d513721f7a2d48e9be3b3c2ff6019f3987cd262",
+        "source_bundle_sha256": "382d1fb3431dea8f1e17368e548bb19473230a7ea9fc752c4209519876e8739d",
+        "runtime_image": {
+          "build_key": "b0614fcb72552fc2a9fc5f61a00dcd813ce62864b46f7d4569e07e181be04d50",
+          "image_digest": "sha256:3bf7dae2dded9ec92b7cd34bbdc29a53e9f31e5c35c416d36a600000e43fa400"
+        },
+        "model_digests": [
+          "80bbdb270ad62c113f59a74e41d2593eea0215a3751c9e97f3afc4a44e2cb1c9"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "150f52c890d71ff057498dc4aff02f1360e46e4566a80f8e863e5ad06d25925e"
+      ],
+      "tested_at": "2026-12-06T15:51:18.917717Z",
+      "platform": {
+        "controller_source_sha": "a7988a8f8a9ca8d2b792aa3a014387ce60303431",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "9b247d03f4a15e410ff706df8d513721f7a2d48e9be3b3c2ff6019f3987cd262",
+      "role": "entrypoint",
+      "steady_bytes": 110235672576
+    }
+  ]
+}
