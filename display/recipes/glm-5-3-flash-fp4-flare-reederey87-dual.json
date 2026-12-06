@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark at 0507c3a, 2026-12-02) on two Sparks: NVIDIA's Flare (hyperflare-inference 571a4471) serving a core that Ignition (hyperflare-recipes 339ca580, flashinfer e34540cc) exports from NVIDIA's ModelOpt mixed FP4 checkpoint of Z.ai GLM-5.3-Flash (quantization-aware distillation; NVIDIA Open Model Agreement, informational, base model MIT; checkpoint revision 76348ddb, about 178 GB of weights). The first start exports the core on both Sparks, which the creator measured at about 79 minutes (CUDA graphs and kernels for tensor-parallel two, four requests at once, MTP-3, context parallelism with row-sharded prefill and attention, language model only, so no image input); the core is kept in the runtime cache and later starts verify it and serve. The launch is the creator's production one: the creator's patch that caps prefill tokens per step at 512 while requests decode, the balanced scheduler, fixed MTP-3, weight verification at start, a 4 GiB free-memory reserve with the KV pool sized from the rest of memory, and a 200 GiB disk prefix cache kept up to 168 hours with lossless CPU compression. The signing key of the exported core is a committed development key, public by design: it signs only this core on the Sparks' own fabric and the launcher pins its fingerprint. The creator reports on its own pair about 44 tokens/s at one request and 162 at four, a 6.9 to 7.2 million-token KV pool and a 980,000-token retrieval in 466 seconds (upstream claims, not measured here). Left out because the platform owns them: the creator's systemd units and watchdog, its TPS-decay power cycle, the sudo cache flush before start and its KV-capacity floor gate. Creator status: the creator's release is marked approved-provisional, not final. Predicted memory outcome before the first try (an estimate): the checkpoint's about 178 GB of weights split over two ranks is about 89 GB (83 GiB) of weights per rank, plus loading overhead, against about 114 GiB usable per Spark after the 4 GiB reserve (the declared peak, 122,305,032,704 bytes); it should fit with room for the KV pool the engine sizes from the rest, and the export's own load peak is unknown until measured. Memory: the engine takes the free memory of each Spark beyond its 4 GiB reserve, so the declared peak is an idle Spark's available memory less that reserve; it is an estimate until the hardware try measures it, and the load peak of the export is unknown.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-fp4-flare-reederey87-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1m-context",
+    "dual",
+    "executable",
+    "flare",
+    "glm",
+    "glm-5-3",
+    "mtp",
+    "nvfp4",
+    "reasoning",
+    "reederey87",
+    "spark",
+    "tool-use"
+  ],
+  "title": "GLM 5.3 Flash FP4-Local Flare MTP-3 1M two Sparks (Reederey87)"
+}

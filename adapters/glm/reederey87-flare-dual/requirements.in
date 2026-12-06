@@ -1,0 +1,49 @@
+# The Python stack of the creator's Flare export environment (kit scripts/flare_prepare_recipes_env.sh):
+# `uv sync --extra test` in hyperflare-recipes 339ca580 with ignition and flare-heliopause from flare 571a4471 and
+# flashinfer-python from flashinfer e34540cc7. The creator's uv.lock was left unlocked (uv re-resolved on its host),
+# so this is our own resolution of the same declared inputs for Python 3.12 on linux/aarch64.
+# The three source trees are installed from their pinned commits with --no-deps (see the Dockerfile).
+# requirements.constraints holds the versions hyperflare-recipes 339ca580 locks for the packages it shares.
+# Regenerate: see the header of requirements.lock.
+
+# ignition[prepare] (flare 571a4471 pyproject.toml)
+cryptography>=46,<52
+torch==2.14.1+cu132
+torchvision==0.29.1+cu132
+transformers[torch,vision,chat_template]==5.23.0
+cuda-python==13.3.1
+cuda-tile[tileiras]==1.6.0
+safetensors==0.8.0
+tokenizers==0.23.2
+huggingface-hub==1.33.0
+accelerate==1.14.0
+Pillow==12.3.0
+protobuf>=7.36.2,<8
+rich>=13
+
+# flashinfer-python[b12x] and its requirements.txt (flashinfer e34540cc7)
+nvidia-cutlass-dsl[cu13]>=4.8.0
+apache-tvm-ffi>=0.1.11,<0.2
+click
+einops
+filelock
+nccl-extensions>=0.1.0
+nccl4py>=0.4.1
+ninja
+numpy
+nvidia-cudnn-frontend>=1.32.0
+nvidia-ml-py
+packaging>=24.2
+portalocker>=4.4.2
+requests
+tabulate
+tqdm
+
+# hyperflare-recipes test extra (the creator syncs and runs with it)
+pytest>=9,<10
+tiktoken>=0.12,<1
+
+# build tools: the editable flashinfer and ignition builds and the heliopause maturin build run without build isolation
+setuptools>=77
+wheel
+maturin>=1.9,<2

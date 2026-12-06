@@ -253,6 +253,7 @@ def _coverage_group(engine: str, interface: str, signals: list[str]) -> str:
     if engine in {
         "ds4",
         "exllamav3",
+        "flare",
         "gr8",
         "llama-cpp",
         "pytorch-server",

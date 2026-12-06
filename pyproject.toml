@@ -40,6 +40,8 @@ dev = [
     "Pillow>=13.0.0",
     # tools/check-display-licences reads the SPDX licence list packaging.licenses ships.
     "packaging>=26.4",
+    # tests/recipes/test_flare_serve_launcher.py runs the Flare launcher, which derives its Ed25519 key with it.
+    "cryptography>=50.0.2",
 ]
 # The producer test environment (validate.yml, publish.yml, refresh-upstream.yml):
 # `uv sync --frozen` (a default group); uv.lock is the one owner of every version.
