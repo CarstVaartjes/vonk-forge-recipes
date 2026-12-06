@@ -41,13 +41,15 @@
       "kind": "always-on"
     },
     "streaming": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_messages": true,
     "tools": {
       "kind": "supported",
       "parallel_calls": true,
       "tool_choice": [
-        "auto"
+        "auto",
+        "required",
+        "named"
       ]
     }
   },

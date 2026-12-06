@@ -1,0 +1,214 @@
+From e0a08a1790b39edfd00247849c6843eb260177b6 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 06:09:24 +0200
+Subject: [PATCH 44/44] inkling2: E2 prompt kernels at every prompt row count
+ (FA2, LOOP_TC, ROWS_TC)
+
+The prompt cache's marks cut a prompt pass into chunks, and whether a mark
+is kept depends on the cache's room, which other streams change: alone, a
+3k prompt ran [12, len-1) then a 1-row chunk [len-1, len) at the kept tail
+state; sent with three others ("kept 0") it ran [12, len) whole. The E2
+prompt kernels (TF_INKLING2_PROMPT_ATTN_FA2, TF_INKLING2_LOOP_TC,
+TF_INKLING2_ROWS_TC) sum in another fp32 order than the kernels they
+replace, and each was taken only above a row count (sliding FA2 64 rows,
+global FA2 outside split(), glue v2 / LOOP_TC 16 rows, ROWS_TC 64 rows),
+so the prompt's last row got the old order alone and the E2 order
+concurrently. exact.py bf16 KV pad=3k failed conc on 1-3 prompts a run;
+any one of the three flags at =0 still failed, all three at =0 passed.
+
+Each now takes every prompt-pass row whatever the chunk's row count, so a
+row keeps its bits whichever chunk it lands in:
+- FA2: attn.Rows.prompt; one stream's prompt rows take FA2 on sliding
+  layers below slide_rows and on global layers before split(); global FA2
+  always runs the fused single pass (chunk partials through tf_ink2_merge
+  were a third fp32 order, chosen by the call's block count). Decode and
+  verify rows keep the fold at every stream count.
+- LOOP_TC: glue v2 takes prompt calls under 16 rows when the TC gates run
+  them (tf_ink2_loop_gate_tc holds a partial 16-row tile).
+- ROWS_TC: rowdotTcFits drops its 64-row floor (prompt calls only).
+=0 on each flag still restores the old kernels and bits.
+
+exact.py (ex.sh, bf16 and fp8 KV x pads 0 / 3k / 24k): 6/6 PASS, draft
+and conc. Token SHAs move where a 1-row tail chunk now takes the E2 order.
+---
+ zig/src/families/inkling2/kernels.zig    | 40 +++++++++++++-----------
+ zig/src/families/inkling2/loop.zig       |  8 +++--
+ zig/src/families/inkling2/mini_visit.zig |  4 +--
+ zig/src/families/inkling2/ops.zig        |  8 +++--
+ 4 files changed, 35 insertions(+), 25 deletions(-)
+
+diff --git a/zig/src/families/inkling2/kernels.zig b/zig/src/families/inkling2/kernels.zig
+index 3a3301959..8fe50d135 100644
+--- a/zig/src/families/inkling2/kernels.zig
++++ b/zig/src/families/inkling2/kernels.zig
+@@ -226,6 +226,7 @@ pub const Rows = struct {
+     last_pos: u32, // the call's latest row position (a global layer's chunks run to it)
+     streams: u32 = 1, // segments in `segs`: one stream's prompt rows take the prompt kernel
+     off: ?u64 = null, // with one stream, its segment's cache element offset (Seg.off) when the caller knows it
++    prompt: bool = false, // a prompt pass's rows (one stream): TF_INKLING2_PROMPT_ATTN_FA2 takes them at any row count
+ };
+ 
+ fn int(x: anytype) c_int {
+@@ -362,6 +363,7 @@ fn promptBlocks(r: Rows, strips: bool) u32 {
+ 
+ /// Whether attend takes a prompt launch for these rows (sliding: tf_ink2_attn_slide*; global: tf_ink2_attn_prompt*).
+ fn promptLaunch(r: Rows, l: Layer, stride: u32, slots: usize) bool {
++    if (fa2Rows(r)) return l.window == 0 or (slideOn() and std.c.getenv("TF_INKLING2_SLIDE_CHECK") == null);
+     if (l.window > 0) return r.streams == 1 and r.rows >= slide_rows and slideOn() and std.c.getenv("TF_INKLING2_SLIDE_CHECK") == null;
+     return !split(r, stride, slots) and r.streams == 1;
+ }
+@@ -391,6 +393,14 @@ fn fa2On() bool {
+     return S.v.?;
+ }
+ 
++/// Whether rows take FA2: a prompt pass's rows, whatever their count. FA2 sums in another fp32 order than the fold,
++/// so the choice must not hang on the chunk's row count or on split(): the prompt cache's marks cut chunks (a 1-row
++/// chunk at a kept state), and a row must keep its bits whichever chunk it lands in. Decode and verify rows keep the
++/// fold at every stream count.
++fn fa2Rows(r: Rows) bool {
++    return fa2On() and r.prompt and r.streams == 1;
++}
++
+ /// Blocks of an FA2 prompt launch: tasks of 16 rows and one query head, fa2_warps a block, every key head.
+ fn fa2Blocks(r: Rows) u32 {
+     const tasks = std.math.divCeil(u32, r.rows, 16) catch unreachable;
+@@ -467,7 +477,7 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+         if (res[0] != 0 or D.calls % 40 == 0) std.debug.print("[slide-check] call {d} rows {d}: {d} differing of {d}; first at {d} (row {d} head {d} dim {d}) old {x} new {x}\n", .{ D.calls, r.rows, res[0], n, res[1], res[1] / (r.heads * head_dim), (res[1] / head_dim) % r.heads, res[1] % head_dim, res[2], res[3] });
+         return;
+     }
+-    if (l.window > 0 and r.streams == 1 and r.rows >= slide_rows and slideOn() and S_check.on and pt != null and fa2On())
++    if (l.window > 0 and S_check.on and pt != null and fa2Rows(r))
+         return fa2Go(if (kv.fp8()) k.fa2[1] else k.fa2[0], s, r, l, kv, q, tab, pt.?, sink, gate, out, 0, 0, 0, 1);
+     if (l.window > 0 and r.streams == 1 and r.rows >= slide_rows and slideOn() and S_check.on) {
+         var p: cuda.Args = .{};
+@@ -486,6 +496,17 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+         a.add(int(0));
+         addScales(&a, kv);
+         try attnGo(k, s, kv, .{ .x = r.n_tiles, .y = r.kv_heads, .z = tileChunks(r.heads / r.kv_heads, l) }, &a);
++    } else if (pt != null and fa2Rows(r)) {
++        // FA2: one pass over every key with the sink and gate fused, at every row count (chunk partials through
++        // tf_ink2_merge would be yet another fp32 order: a row's bits would hang on its chunk's block count)
++        // TF_INKLING2_FA2_KV8_EXPAND: fp8 caches expanded once into bf16 rows (deq8_fast's bits), read by the bf16 launch
++        var ckv = kv;
++        var cl = l;
++        if (kv.fp8()) if (try kv8Expand(k, s, r, l, kv)) |e| {
++            ckv = e.kv;
++            cl.ring = e.ring;
++        };
++        return fa2Go(if (ckv.fp8()) k.fa2[3] else k.fa2[2], s, r, cl, ckv, q, tab, pt.?, sink, gate, out, 0, 0, 0, 1);
+     } else if (split(r, stride, slots)) {
+         // every sub-chunk of `stride` chunks (past the rows return at once), so graphs replay by stride
+         per = subs;
+@@ -495,20 +516,6 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+         a.add(int(1));
+         addScales(&a, kv);
+         try attnGo(k, s, kv, .{ .x = r.n_tiles, .y = r.kv_heads, .z = zBlocks(slots_rh, r.n_tiles * r.kv_heads) }, &a);
+-    } else if (r.streams == 1 and pt != null and fa2On()) {
+-        // FA2: one pass over every key with the sink and gate fused when the blocks fill the GPU (or one chunk);
+-        // else a block a (rows, chunk) and the merge, as V2
+-        const z: u32 = slotsFor(l, r.last_pos + 1);
+-        // TF_INKLING2_FA2_KV8_EXPAND: fp8 caches expanded once into bf16 rows (deq8_fast's bits), read by the bf16 launch
+-        var ckv = kv;
+-        var cl = l;
+-        if (kv.fp8()) if (try kv8Expand(k, s, r, l, kv)) |e| {
+-            ckv = e.kv;
+-            cl.ring = e.ring;
+-        };
+-        if (fa2Blocks(r) >= fa2_fused_blocks or z == 1)
+-            return fa2Go(if (ckv.fp8()) k.fa2[3] else k.fa2[2], s, r, cl, ckv, q, tab, pt.?, sink, gate, out, 0, 0, 0, 1);
+-        try fa2Go(if (ckv.fp8()) k.fa2[5] else k.fa2[4], s, r, cl, ckv, q, tab, pt.?, sink, gate, out, part_o, part_ml, stride, z);
+     } else if (r.streams == 1) { // one stream's rows: 128 pairs a block share each K/V tile, the fold's bits
+         var p: cuda.Args = .{};
+         for ([_]u64{ q, kv.k, kv.v, tab, r.segs, part_o, part_ml }) |v| p.add(v);
+@@ -533,9 +540,6 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+     try go(k.merge, s, .{ .x = r.rows * r.heads }, head_dim, &b);
+ }
+ 
+-/// Blocks from which a global FA2 launch takes one pass with the epilogue fused (two waves of a GB10's 48 SMs).
+-const fa2_fused_blocks = 96;
+-
+ /// TF_INKLING2_FA2_KV8_EXPAND=0: global fp8 prompt calls read the fp8 cache in tf_ink2_fa2_prompt8 (every query block
+ /// dequantizing the same prefix tiles). Default on: from TF_INKLING2_FA2_KV8_EXPAND_ROWS rows (1024) and
+ /// TF_INKLING2_FA2_KV8_EXPAND_KEYS keys (8192), one launch expands keys [0, last_pos] into a reusable bf16 scratch
+diff --git a/zig/src/families/inkling2/loop.zig b/zig/src/families/inkling2/loop.zig
+index ad0871ac8..bdccb25cc 100644
+--- a/zig/src/families/inkling2/loop.zig
++++ b/zig/src/families/inkling2/loop.zig
+@@ -216,9 +216,11 @@ pub fn glueV2On() bool {
+     return S.v.?;
+ }
+ 
+-/// Glue v2's prompt gates: the fused down path (rank 64, H % 256 == 0, rows the tiled kernels take).
++/// Glue v2's prompt gates: the fused down path (rank 64, H % 256 == 0, rows the tiled kernels take). With
++/// TF_INKLING2_LOOP_TC every prompt call takes them, whatever its row count: the TC gates reorder fp32 sums, and the
++/// prompt cache's marks cut chunks down to one row, so a row must keep its bits whichever chunk it lands in.
+ pub fn glueFits(rows: usize, h: usize, rank: usize) bool {
+-    return rows >= tiled_down_min_rows and rank == 64 and h % 256 == 0;
++    return rows > 0 and (rows >= tiled_down_min_rows or loopTcOn()) and rank == 64 and h % 256 == 0;
+ }
+ 
+ /// TF_INKLING2_LOOP_TC=0: glue v2's prompt gates run down, lin and norm as three scalar kernels (bitwise the old gates).
+@@ -266,9 +268,11 @@ pub fn gatesPrefillInv(k: *const Kernels, s: cuda.Stream, a: GateArgs, gi: GateI
+     args.add(gi);
+     args.add(ms);
+     if (loopTcOn() and ms.n > 0 and h % 64 == 0) {
++        // tf_ink2_loop_gate_tc holds a partial last 16-row tile: any row count
+         const tg: cuda.Dim3 = .{ .x = @intCast(n), .y = std.math.divCeil(u32, rows, tc_rows) catch unreachable, .z = 1 };
+         return cuda.launch.launch(k.gate_tc, .{ .grid = tg, .block = .{ .x = threads } }, s, &args);
+     }
++    if (rows < tiled_down_min_rows) return error.Inkling2LoopShape;
+     // the gate is the fastest grid axis in both: a row tile's gates run together, their shared reads hit L2
+     const dg: cuda.Dim3 = .{ .x = @intCast(n), .y = std.math.divCeil(u32, rows, down_rows) catch unreachable, .z = 1 };
+     try cuda.launch.launch(k.gate_down_inv, .{ .grid = dg, .block = .{ .x = threads } }, s, &args);
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index cf6f2e9be..ca971a3f5 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -509,7 +509,7 @@ fn visitOne(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, v: u32
+             try proj(m, k, s, a.sink, xq_tail, o.sink, tn);
+         }
+         const tr = try Rows.stageTail(m, s, r.prompt_slot, r.prompt_p0 + tail0, tn);
+-        const tail_rows: attn.Rows = .{ .rows = @intCast(tn), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[1], .tiles = m.s.tiles, .n_tiles = tr.n_tiles, .last_pos = tr.last_pos, .streams = 1, .off = tr.globalOff(m) };
++        const tail_rows: attn.Rows = .{ .rows = @intCast(tn), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[1], .tiles = m.s.tiles, .n_tiles = tr.n_tiles, .last_pos = tr.last_pos, .streams = 1, .off = tr.globalOff(m), .prompt = true };
+         try attn.prepQOnly(&k.attn, s, tail_rows, l, prep_cfg, o.q, o.rel, .{ a.q_scale, a.rel_scale }, m.s.qp, m.s.relp, cache);
+         const stride = attn.slotsFor(l, m.context);
+         try attn.attendRel(&k.attn, s, tail_rows, l, stride, m.s.entries, m.s.qp, cache, m.s.relp, a.rel_proj, m.s.tab, m.s.part_o, m.s.part_ml, o.sink, o.gate, m.s.att);
+@@ -589,7 +589,7 @@ fn visitOne(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, v: u32
+     };
+     // q, rel and the caches' new K and V rows, the bias table, then attention through the sink and the output gate
+     const l = if (global) m.full else m.sliding;
+-    const rows: attn.Rows = .{ .rows = @intCast(n), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[@intFromBool(global)], .tiles = m.s.tiles, .n_tiles = r.n_tiles, .last_pos = r.last_pos, .streams = @intCast(r.streams), .off = if (global) r.globalOff(m) else null };
++    const rows: attn.Rows = .{ .rows = @intCast(n), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[@intFromBool(global)], .tiles = m.s.tiles, .n_tiles = r.n_tiles, .last_pos = r.last_pos, .streams = @intCast(r.streams), .off = if (global) r.globalOff(m) else null, .prompt = r.prompt };
+     const cache: attn.Cache = .{ .k = m.kv[0][v], .v = m.kv[1][v], .ks = m.kvs[0][v], .vs = m.kvs[1][v] };
+     const prep: attn.Prep = .{ .qk_clip = t.qk_clip, .rel_clip = t.rel_clip, .floor = @floatFromInt(t.log_floor), .alpha = t.log_alpha, .eps = t.eps };
+     if (!r.prompt and decodeKvConvPrepOn()) {
+diff --git a/zig/src/families/inkling2/ops.zig b/zig/src/families/inkling2/ops.zig
+index 6f4327712..e1b842426 100644
+--- a/zig/src/families/inkling2/ops.zig
++++ b/zig/src/families/inkling2/ops.zig
+@@ -206,7 +206,9 @@ pub fn rowdot(k: *const Kernels, s: cuda.Stream, x: u64, w: u64, out: u64, rows:
+ }
+ 
+ /// TF_INKLING2_ROWS_TC=0: prompt rows' router and conv-tap dots run the scalar fp32 kernels (tf_ink2_rowdot_tiles,
+-/// tf_dense_rows_scaled_32) as before. On (default): tf_ink2_rowdot_tc*, bf16 mma, the same products in another fp32 order.
++/// tf_dense_rows_scaled_32) as before. On (default): tf_ink2_rowdot_tc*, bf16 mma, the same products in another fp32 order,
++/// for every prompt call whatever its row count (the prompt cache's marks cut chunks down to one row: a row's bits must
++/// not hang on its chunk).
+ pub fn rowsTcOn() bool {
+     const S = struct {
+         var v: ?bool = null;
+@@ -217,9 +219,9 @@ pub fn rowsTcOn() bool {
+ 
+ pub const RowAct = enum(i32) { none = 0, sigmoid = 1, scaled = 2 };
+ 
+-/// Whether rowdotTc takes a prompt call: C % 64 == 0, 16-byte aligned rows (16 consecutive bf16 a lane).
++/// Whether rowdotTc takes a prompt call: C % 64 == 0, 16-byte aligned rows (16 consecutive bf16 a lane), any rows.
+ pub fn rowdotTcFits(rows: usize, c: usize) bool {
+-    return rowsTcOn() and rows >= 64 and c % 64 == 0;
++    return rowsTcOn() and rows > 0 and c % 64 == 0;
+ }
+ 
+ /// Prompt rows only (a row's sums depend on neither its tile nor the row count, but not the decode kernels' order):
+-- 
+2.43.0
+

@@ -1,0 +1,216 @@
+From b5ca0c5c10ef6fb4f205a892e0f535effe328dc6 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 01:56:32 +0200
+Subject: [PATCH 39/44] inkling2: fp8 global prompt keys expanded once into
+ bf16 scratch (TF_INKLING2_FA2_KV8_EXPAND)
+
+tf_ink2_fa2_prompt8 had every query block dequantize the same prefix K/V tiles. From 1024 rows and 8192 keys
+(TF_INKLING2_FA2_KV8_EXPAND_ROWS / _KEYS), one tf_ink2_kv8_expand launch writes keys [0, last_pos] of the
+stream's fp8 global cache as bf16 rows (deq8_fast's bits) into a reusable scratch shared by every global visit
+(grown to a power of two keys, capped at the ring: 512 MiB at 128k), and the bf16 FA2 launch reads it. Same tile
+bits, same MMA and softmax order: same output bits. The cache stays fp8 for decode and prompt-cache snapshots.
+Graph capture, several streams or a failed allocation keep the direct fp8 launch. =0 restores it.
+
+pre1 (fp8 KV, FP8_TC), EXPAND=0 -> 1: pre4k 5216 -> 5225, pre8k 5405 -> 5405, pre32k 5182 -> 5257 (+1.4%),
+pre128k 3974 -> 4178 (+5.1%, 32.11 s -> 30.55 s); token SHAs 7/7 equal; exact.py pad=0 PASS with expand forced.
+---
+ zig/kernels/cuda/inkling2/prompt_attention.cu | 24 ++++++
+ zig/src/families/inkling2/kernels.zig         | 84 ++++++++++++++++++-
+ zig/src/families/inkling2/mini_visit.zig      | 11 ++-
+ 3 files changed, 115 insertions(+), 4 deletions(-)
+
+diff --git a/zig/kernels/cuda/inkling2/prompt_attention.cu b/zig/kernels/cuda/inkling2/prompt_attention.cu
+index d63fbc709..0efd86b71 100644
+--- a/zig/kernels/cuda/inkling2/prompt_attention.cu
++++ b/zig/kernels/cuda/inkling2/prompt_attention.cu
+@@ -1313,3 +1313,27 @@ TF_INK2_FA2(tf_ink2_fa2_prompt, false, false, false)
+ TF_INK2_FA2(tf_ink2_fa2_prompt8, true, false, false)
+ TF_INK2_FA2(tf_ink2_fa2_promptp, false, false, true)
+ TF_INK2_FA2(tf_ink2_fa2_prompt8p, true, false, true)
++
++// TF_INKLING2_FA2_KV8_EXPAND (default on): one stream's fp8 global K and V for keys [0, keys) expanded once into
++// bf16 rows [kv_heads][sring][128] (deq8_fast's bits, the tile fp8 FA2 dequantizes in each block), so the bf16 FA2
++// launch reads them instead of every query block dequantizing the same prefix. `off` the stream's element offset,
++// `ring` the layer's slots a key head. A thread: 16 codes of one key (one 16-byte load, two 16-byte stores).
++extern "C" __global__ void tf_ink2_kv8_expand(const uint8_t* __restrict__ kc, const uint8_t* __restrict__ vc,
++                                              const float* __restrict__ ksc, const float* __restrict__ vsc,
++                                              uint16_t* __restrict__ ko, uint16_t* __restrict__ vo, long long off,
++                                              int ring, int sring, int keys, int kv_heads) {
++    const long long per = static_cast<long long>(keys) * (ink2p::kDim / 16);
++    const long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x;
++    if (i >= per * kv_heads) return;
++    const int kvh = static_cast<int>(i / per);
++    const long long r = i - kvh * per;
++    const int key = static_cast<int>(r >> 3), col = static_cast<int>(r & 7) * 16;
++    const bool v = blockIdx.y != 0;
++    const size_t src = static_cast<size_t>(off) + (static_cast<size_t>(kvh) * ring + key) * ink2p::kDim;
++    const size_t dst = (static_cast<size_t>(kvh) * sring + key) * ink2p::kDim + col;
++    const uint4 c = __ldg(reinterpret_cast<const uint4*>((v ? vc : kc) + src + col));
++    const float sc = __ldg((v ? vsc : ksc) + src / ink2p::kDim);
++    uint16_t* o = (v ? vo : ko) + dst;
++    reinterpret_cast<uint4*>(o)[0] = ink2p::deq8_fast(make_uint2(c.x, c.y), sc);
++    reinterpret_cast<uint4*>(o)[1] = ink2p::deq8_fast(make_uint2(c.z, c.w), sc);
++}
+diff --git a/zig/src/families/inkling2/kernels.zig b/zig/src/families/inkling2/kernels.zig
+index 61a06b2fb..3a3301959 100644
+--- a/zig/src/families/inkling2/kernels.zig
++++ b/zig/src/families/inkling2/kernels.zig
+@@ -140,6 +140,7 @@ pub const Kernels = struct {
+     // TF_INKLING2_PROMPT_ATTN_FA2: single-accumulator prompt attention (slide, slide8, prompt, prompt8, promptp, prompt8p)
+     fa2: [6]cuda.Function,
+     proj_p: cuda.Function,
++    kv8_expand: cuda.Function, // TF_INKLING2_FA2_KV8_EXPAND: a global fp8 prefix into bf16 rows for the bf16 FA2 launch
+ 
+     pub fn load(d: *const cuda.Driver) !Kernels {
+         if (!cuda.kernels.available) return error.BuiltWithoutKernels;
+@@ -174,6 +175,7 @@ pub const Kernels = struct {
+         return .{
+             .fa2 = fa2,
+             .proj_p = try pmod.function("tf_ink2_proj_p"),
++            .kv8_expand = try pmod.function("tf_ink2_kv8_expand"),
+             .attn_prompt_rel = rel[0],
+             .attn_prompt8_rel = rel[1],
+             .attn_slide_rel = rel[2],
+@@ -223,6 +225,7 @@ pub const Rows = struct {
+     n_tiles: u32,
+     last_pos: u32, // the call's latest row position (a global layer's chunks run to it)
+     streams: u32 = 1, // segments in `segs`: one stream's prompt rows take the prompt kernel
++    off: ?u64 = null, // with one stream, its segment's cache element offset (Seg.off) when the caller knows it
+ };
+ 
+ fn int(x: anytype) c_int {
+@@ -496,9 +499,16 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+         // FA2: one pass over every key with the sink and gate fused when the blocks fill the GPU (or one chunk);
+         // else a block a (rows, chunk) and the merge, as V2
+         const z: u32 = slotsFor(l, r.last_pos + 1);
++        // TF_INKLING2_FA2_KV8_EXPAND: fp8 caches expanded once into bf16 rows (deq8_fast's bits), read by the bf16 launch
++        var ckv = kv;
++        var cl = l;
++        if (kv.fp8()) if (try kv8Expand(k, s, r, l, kv)) |e| {
++            ckv = e.kv;
++            cl.ring = e.ring;
++        };
+         if (fa2Blocks(r) >= fa2_fused_blocks or z == 1)
+-            return fa2Go(if (kv.fp8()) k.fa2[3] else k.fa2[2], s, r, l, kv, q, tab, pt.?, sink, gate, out, 0, 0, 0, 1);
+-        try fa2Go(if (kv.fp8()) k.fa2[5] else k.fa2[4], s, r, l, kv, q, tab, pt.?, sink, gate, out, part_o, part_ml, stride, z);
++            return fa2Go(if (ckv.fp8()) k.fa2[3] else k.fa2[2], s, r, cl, ckv, q, tab, pt.?, sink, gate, out, 0, 0, 0, 1);
++        try fa2Go(if (ckv.fp8()) k.fa2[5] else k.fa2[4], s, r, cl, ckv, q, tab, pt.?, sink, gate, out, part_o, part_ml, stride, z);
+     } else if (r.streams == 1) { // one stream's rows: 128 pairs a block share each K/V tile, the fold's bits
+         var p: cuda.Args = .{};
+         for ([_]u64{ q, kv.k, kv.v, tab, r.segs, part_o, part_ml }) |v| p.add(v);
+@@ -526,6 +536,76 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+ /// Blocks from which a global FA2 launch takes one pass with the epilogue fused (two waves of a GB10's 48 SMs).
+ const fa2_fused_blocks = 96;
+ 
++/// TF_INKLING2_FA2_KV8_EXPAND=0: global fp8 prompt calls read the fp8 cache in tf_ink2_fa2_prompt8 (every query block
++/// dequantizing the same prefix tiles). Default on: from TF_INKLING2_FA2_KV8_EXPAND_ROWS rows (1024) and
++/// TF_INKLING2_FA2_KV8_EXPAND_KEYS keys (8192), one launch expands keys [0, last_pos] into a reusable bf16 scratch
++/// with deq8_fast's bits and the bf16 FA2 launch reads it: the same tiles, the same MMA and softmax order, the same bits.
++/// The cache itself stays fp8 (decode, prompt-cache snapshots).
++fn kv8ExpandCfg() struct { on: bool, rows: u32, keys: u32 } {
++    const S = struct {
++        var v: ?bool = null;
++        var rows: u32 = 1024;
++        var keys: u32 = 8192;
++    };
++    if (S.v == null) {
++        S.v = if (std.c.getenv("TF_INKLING2_FA2_KV8_EXPAND")) |e| e[0] != '0' else true;
++        if (std.c.getenv("TF_INKLING2_FA2_KV8_EXPAND_ROWS")) |e| S.rows = std.fmt.parseInt(u32, std.mem.span(e), 10) catch S.rows;
++        if (std.c.getenv("TF_INKLING2_FA2_KV8_EXPAND_KEYS")) |e| S.keys = std.fmt.parseInt(u32, std.mem.span(e), 10) catch S.keys;
++    }
++    return .{ .on = S.v.?, .rows = S.rows, .keys = S.keys };
++}
++
++/// The expand scratch: bf16 K then V, [kv_heads][cap][128] each, grown (never past the layer's ring) as prompts grow.
++const Kv8Scratch = struct {
++    var buf: ?cuda.DeviceBuffer = null;
++    var cap: u32 = 0; // keys a key head
++    var kv_heads: u32 = 0;
++    var failed: bool = false; // an allocation failed: the direct fp8 launch from then on
++};
++
++/// Expands one stream's global fp8 keys [0, last_pos] into the scratch; the bf16 cache view (and its ring) for the FA2
++/// launch, or null (the direct fp8 launch) when off, below the thresholds, capturing, or out of memory.
++fn kv8Expand(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, kv: Cache) !?struct { kv: Cache, ring: u32 } {
++    const cfg = kv8ExpandCfg();
++    const off = r.off orelse return null;
++    const keys: u32 = r.last_pos + 1;
++    if (!cfg.on or Kv8Scratch.failed or l.window != 0 or r.streams != 1 or r.rows < cfg.rows or keys < cfg.keys or keys > l.ring) return null;
++    const d = k.pmod.d;
++    var cs: cuda.abi.CaptureStatus = .none;
++    _ = d.api.cuStreamIsCapturing(s.handle, &cs);
++    if (cs != .none) return null;
++    const need: u32 = @intCast(std.mem.alignForward(usize, keys, tile_keys));
++    if (Kv8Scratch.buf == null or Kv8Scratch.cap < need or Kv8Scratch.kv_heads != r.kv_heads) {
++        // grow to the next power of two keys (at least 32768), capped at the ring: a few allocations a process
++        var cap: u32 = @max(need, 32768);
++        cap = @min(std.math.ceilPowerOfTwo(u32, cap) catch l.ring, l.ring);
++        cap = @max(cap, need);
++        if (Kv8Scratch.buf) |*b| {
++            try s.synchronize(); // the last launches reading it are done
++            b.free();
++            Kv8Scratch.buf = null;
++        }
++        const bytes = @as(usize, cap) * r.kv_heads * head_dim * 2 * 2;
++        Kv8Scratch.buf = cuda.DeviceBuffer.allocVia(d, bytes, null) catch {
++            Kv8Scratch.failed = true;
++            Kv8Scratch.cap = 0;
++            return null;
++        };
++        Kv8Scratch.cap = cap;
++        Kv8Scratch.kv_heads = r.kv_heads;
++    }
++    const base = Kv8Scratch.buf.?.ptr;
++    const plane = @as(u64, Kv8Scratch.cap) * r.kv_heads * head_dim * 2;
++    var a: cuda.Args = .{};
++    for ([_]u64{ kv.k, kv.v, kv.ks, kv.vs, base, base + plane }) |v| a.add(v);
++    a.add(@as(i64, @intCast(off)));
++    for ([_]u32{ l.ring, Kv8Scratch.cap, keys, r.kv_heads }) |v| a.add(int(v));
++    const threads: u64 = @as(u64, keys) * (head_dim / 16) * r.kv_heads;
++    try go(k.kv8_expand, s, .{ .x = @intCast(std.math.divCeil(u64, threads, 256) catch unreachable), .y = 2 }, 256, &a);
++    // the launch adds the segment's offset (Seg.off, in elements) to these: start them that many bf16 rows early
++    return .{ .kv = .{ .k = base -% off * 2, .v = base + plane -% off * 2 }, .ring = Kv8Scratch.cap };
++}
++
+ const S_check = struct {
+     var on: bool = true;
+ };
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index b3bc94c1c..d7baa4b96 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -60,6 +60,13 @@ pub const Rows = struct {
+         return .{ .n = rows, .streams = chains.len, .prompt = prompt, .last_pos = last, .n_tiles = @intCast(n_tiles), .prompt_slot = chains[0].slot, .prompt_p0 = chains[0].p0 };
+     }
+ 
++    /// One prompt stream's global cache element offset (its segment's Seg.off), for kernels that read the caches
++    /// through another view (TF_INKLING2_FA2_KV8_EXPAND); null for several streams.
++    fn globalOff(r: *const Rows, m: *const Model) ?u64 {
++        if (!r.prompt or r.streams != 1) return null;
++        return @as(u64, r.prompt_slot) * m.c.local.kv * m.c.local.dim * m.full.ring;
++    }
++
+     /// Stage a tail sub-range [p0, p0 + rows) of one prompt stream (used by P1 last-visit trim).
+     fn stageTail(m: *Model, s: cuda.Stream, slot: usize, p0: usize, rows: usize) !Rows {
+         const gpa = m.gpa;
+@@ -480,7 +487,7 @@ fn visitOne(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, v: u32
+             try proj(m, k, s, a.sink, xq_tail, o.sink, tn);
+         }
+         const tr = try Rows.stageTail(m, s, r.prompt_slot, r.prompt_p0 + tail0, tn);
+-        const tail_rows: attn.Rows = .{ .rows = @intCast(tn), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[1], .tiles = m.s.tiles, .n_tiles = tr.n_tiles, .last_pos = tr.last_pos, .streams = 1 };
++        const tail_rows: attn.Rows = .{ .rows = @intCast(tn), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[1], .tiles = m.s.tiles, .n_tiles = tr.n_tiles, .last_pos = tr.last_pos, .streams = 1, .off = tr.globalOff(m) };
+         try attn.prepQOnly(&k.attn, s, tail_rows, l, prep_cfg, o.q, o.rel, .{ a.q_scale, a.rel_scale }, m.s.qp, m.s.relp, cache);
+         const stride = attn.slotsFor(l, m.context);
+         try attn.attendRel(&k.attn, s, tail_rows, l, stride, m.s.entries, m.s.qp, cache, m.s.relp, a.rel_proj, m.s.tab, m.s.part_o, m.s.part_ml, o.sink, o.gate, m.s.att);
+@@ -553,7 +560,7 @@ fn visitOne(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, v: u32
+     };
+     // q, rel and the caches' new K and V rows, the bias table, then attention through the sink and the output gate
+     const l = if (global) m.full else m.sliding;
+-    const rows: attn.Rows = .{ .rows = @intCast(n), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[@intFromBool(global)], .tiles = m.s.tiles, .n_tiles = r.n_tiles, .last_pos = r.last_pos, .streams = @intCast(r.streams) };
++    const rows: attn.Rows = .{ .rows = @intCast(n), .heads = t.local.q, .kv_heads = t.local.kv, .pos = m.s.pos, .seg_of = m.s.seg_of, .segs = m.s.segs[@intFromBool(global)], .tiles = m.s.tiles, .n_tiles = r.n_tiles, .last_pos = r.last_pos, .streams = @intCast(r.streams), .off = if (global) r.globalOff(m) else null };
+     const cache: attn.Cache = .{ .k = m.kv[0][v], .v = m.kv[1][v], .ks = m.kvs[0][v], .vs = m.kvs[1][v] };
+     const prep: attn.Prep = .{ .qk_clip = t.qk_clip, .rel_clip = t.rel_clip, .floor = @floatFromInt(t.log_floor), .alpha = t.log_alpha, .eps = t.eps };
+     if (!r.prompt and decodeKvConvPrepOn()) {
+-- 
+2.43.0
+

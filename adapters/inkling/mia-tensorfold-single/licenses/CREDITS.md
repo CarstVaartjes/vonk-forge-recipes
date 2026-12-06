@@ -3,6 +3,25 @@
 This repository is a thin layer of scripts. Almost everything that makes it work was built by others. Its own work is licensed under the Apache
 License, Version 2.0 ([`LICENSE`](LICENSE)). The image `scripts/prepare.sh` builds also carries TensorFold's license files from the pinned checkout.
 
+## Contributed in v3.5
+
+- Patch `0050` (stray-call rescue): designed and built by **professorpalmer** ([kintsugi-method](https://github.com/professorpalmer/kintsugi-method/)). Tested and added to the recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab)**; see [`docs/patch-0050-stray-call-rescue.md`](docs/patch-0050-stray-call-rescue.md).
+
+## Original in v3
+
+- Patches `0038`–`0041` and `0043`–`0049`: designed and built by **[MiaAI-Lab](https://github.com/MiaAI-Lab)** for this recipe,
+  not borrowed:
+  - `0038` a one-launch sampled verify tail;
+  - `0039` reusable BF16 prompt scratch for FP8 global attention;
+  - `0040` a merged separate-input Q/K/V decode launch;
+  - `0041` full-vocabulary Block Verification for `top_k=0` (Block Verification itself is Sun et al.'s algorithm);
+  - `0043` rank-ordered prompt MoE activations with 128-pair items, and `0044` consistent E2 prompt kernels at every chunk size;
+  - `0045`–`0049` (zero quality loss): native `e4m3x2` widening on narrow FP8 decode tiles, re-timed verify and DFlash2 hold cost tables,
+    3-stage 128×128 FP8 prompt projections (2 CTAs/SM, 0 spills), an uncapped loop-gate register budget, and Prompt MoE V3 tiles;
+  - the native TensorFold implementations of the ideas borrowed in `0031`–`0037` and `0042` (below), including the fix for TensorFold's
+    shared-round backoff found while building `0031`; the exact-law Block Verification unit tests (`mini_bv.zig`); and the zero-quality-loss
+    checks (`tools/exact.py` 6/6, token SHA parity).
+
 ## Model
 
 - **[Inkling 2 Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini)** by Thinking Machines: the looped mixture-of-experts model, its
@@ -43,6 +62,18 @@ License, Version 2.0 ([`LICENSE`](LICENSE)). The image `scripts/prepare.sh` buil
 - **[libjpeg-turbo](https://libjpeg-turbo.org)** 3.1.4.1 (IJG, BSD-3-Clause and zlib licenses) and **[libwebp](https://chromium.googlesource.com/webm/libwebp)**
   1.6.0 (BSD-3-Clause) by their authors: the JPEG and WebP decoders for image inputs, built in the image (licenses under `LICENSES-codecs`).
 - **SvangenStudios**: the reply-grammar leak fix in patch `0017` (their PR #28, by way of the GLM-5.3-Flash DGX Sparks recipe's patch 0007).
+- **plotarmordev** ([plotarmordev](https://github.com/plotarmordev)): fused prompt loop `gate_prep` into `tf_ink2_loop_gate_down_rows` and direct
+  consumer-plane stores from fused prompt attention projections
+  ([PR #6](https://github.com/MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold/pull/6), integrated in patch `0029` with `tf_ck8_128_row_split`),
+  and widening prompt chunks from 4,096 to 8,192 rows
+  ([PR #7](https://github.com/MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold/pull/7), integrated in patch `0030`).
+- **knapcio** ([knapcio](https://github.com/knapcio)): ideas borrowed from their SGLang recipe [Inkling-2-Mini-1x-DGX-Spark](https://github.com/knapcio/Inkling-2-Mini-1x-DGX-Spark) (MIT).
+  Patch `0032` embeds the top 65,536 token IDs from its `inkling2-mini-hot-r2.json` hot-vocabulary list (idea from FR-Spec, Zhao et al., 2025),
+  and patches `0031`–`0042` adapt several single-Spark speed levers explored there (multi-stream verify-width capping, block verification,
+  in-kernel relative-position bias, fused loop-gate prefill, and 12-bit `bf16x` target head).
+- **Andy Shu** ([blaesus](https://github.com/blaesus)): [dsgb10](https://github.com/blaesus/dsgb10) / [pico](https://github.com/Picom-code/pico-dgx-ds4)
+  (MIT) lossless 12-bit `bf16x` tiled weight format, used for the target LM head in patch `0042`.
+- **Sun et al.**: "Block Verification Accelerates Speculative Decoding" (ICLR 2025), the algorithm implemented in patches `0033` and `0041`.
 - **[Basalt](https://github.com/jesdga95/basalt)** by [jesdga95](https://github.com/jesdga95): the Blackwell prefill and chunking ideas behind patches
   `0014` and `0015`.
 - **[Zig](https://ziglang.org)** by the Zig Software Foundation and contributors.

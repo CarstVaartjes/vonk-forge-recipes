@@ -1,0 +1,344 @@
+From 8e5a6c54de356d870f7da9ec2cf6446116ac43f5 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 04:52:46 +0200
+Subject: [PATCH 43/44] inkling2: rank-ordered prompt expert activations,
+ 128-pair items (TF_INKLING2_PROMPT_MOE_V2)
+
+The soft-capped NVFP4 prompt gate-up writes its quantized activations at
+their plan rank instead of at the member's slot, so the down reads each
+item's rows contiguously. The plan holds items of 128 pairs: the gate-up
+walks an item as two 64-row halves (the 64-row tiles as before) and the
+down keeps 8 row tiles a warp with 4 column warps. Every row's MMA chain
+and epilogue are unchanged, so outputs are bit for bit the same.
+
+TF_INKLING2_PROMPT_MOE_V2=0 restores the previous path;
+TF_INKLING2_PROMPT_MOE_V2_MODE=1 keeps 64-pair items with rank order.
+
+GB10 kprof (8k + 128k prompts): gate-up 4778 -> 4731 ms, down
+2400 -> 2141 ms, total 32046 -> 31670 ms. pre1 with FP8_TC, V2=0 vs 1:
+pre4k 5239 -> 5271, pre8k 5447 -> 5492, pre32k 5273 -> 5328,
+pre128k 4187 -> 4224 tok/s; 7/7 token SHAs equal; exact.py pad 0 PASS.
+---
+ zig/kernels/cuda/nvfp4_experts.cu        | 113 +++++++++++++++++++++--
+ zig/src/cuda/experts.zig                 |  82 +++++++++++++++-
+ zig/src/families/inkling2/mini_visit.zig |  12 ++-
+ 3 files changed, 197 insertions(+), 10 deletions(-)
+
+diff --git a/zig/kernels/cuda/nvfp4_experts.cu b/zig/kernels/cuda/nvfp4_experts.cu
+index 61add83b3..61c4b8141 100644
+--- a/zig/kernels/cuda/nvfp4_experts.cu
++++ b/zig/kernels/cuda/nvfp4_experts.cu
+@@ -650,7 +650,9 @@ struct Prompt4Q {
+   static constexpr int STAGES = SU * 16 * 4 <= 49152 ? 4 : SU * 16 * 3 <= 49152 ? 3 : 2;
+ };
+ 
+-template <int M, int EPI, int RT, int WM, int WN, int NT, bool QUANT_OUT = false>
++// RIO (TF_INKLING2_PROMPT_MOE_V2): 1 reads the input rows at their plan rank (first + r) rather than at the member's
++// slot, 2 writes the quantized output rows at their plan rank. Every row's arithmetic is unchanged; only addresses move.
++template <int M, int EPI, int RT, int WM, int WN, int NT, bool QUANT_OUT = false, int RIO = 0>
+ __device__ __forceinline__ void prompt_tiles_tc_q(const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc,
+                                                   int x_stride, int slots, const uint4* __restrict__ W,
+                                                   const float* __restrict__ scale, int KG, int NB,
+@@ -672,13 +674,13 @@ __device__ __forceinline__ void prompt_tiles_tc_q(const uint8_t* __restrict__ xc
+     xdst[i] = r * P::XC + c;
+     xsrc[i] = nullptr;
+     if (q < P::XU && r < cnt) {
+-      const int p = __ldg(members + first + r);
++      const int p = RIO == 1 ? first + r : __ldg(members + first + r);
+       xsrc[i] = xc + (size_t)(slots ? p / slots : p) * c_stride + 16 * c;
+     }
+   }
+   const uint8_t* ssrc = nullptr;
+   if (tid < P::BM && tid < cnt) {
+-    const int p = __ldg(members + first + tid);
++    const int p = RIO == 1 ? first + tid : __ldg(members + first + tid);
+     ssrc = xsc + (size_t)(slots ? p / slots : p) * s_stride;
+   }
+   const uint4* wsrc = W + ((size_t)e * NB + cbt * WN) * (size_t)KG * P::WB;
+@@ -782,7 +784,7 @@ __device__ __forceinline__ void prompt_tiles_tc_q(const uint8_t* __restrict__ xc
+ #pragma unroll
+         for (int h = 0; h < 2; ++h) {
+           const bool live_h = h ? v1 : v0;
+-          const int row = h ? p1 : p0;
++          const int row = RIO == 2 ? first + (h ? m1 : m0) : (h ? p1 : p0);
+           float vf[4][2];
+ #pragma unroll
+           for (int j = 0; j < 4; ++j) {
+@@ -831,7 +833,7 @@ __device__ __forceinline__ void prompt_tiles_tc_q(const uint8_t* __restrict__ xc
+   }
+ }
+ 
+-template <int M, int EPI, int RT, int WM, int WN, bool QUANT_OUT = false>
++template <int M, int EPI, int RT, int WM, int WN, bool QUANT_OUT = false, int RIO = 0>
+ __device__ __forceinline__ void prompt_body_tc_q(const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc,
+                                                  int x_stride, int slots, const uint4* __restrict__ W,
+                                                  const float* __restrict__ scale, int KG, int NB,
+@@ -846,7 +848,7 @@ __device__ __forceinline__ void prompt_body_tc_q(const uint8_t* __restrict__ xc,
+   if (e == skip) return;
+   const int nt = max(0, min(RT, (cnt - 16 * RT * ((threadIdx.x >> 5) / WN) + 15) >> 4));
+ #define TF_TILES_TCQ(NT) \
+-  prompt_tiles_tc_q<M, EPI, RT, WM, WN, NT, QUANT_OUT>(xc, xsc, x_stride, slots, W, scale, KG, NB, members, out, N, \
++  prompt_tiles_tc_q<M, EPI, RT, WM, WN, NT, QUANT_OUT, RIO>(xc, xsc, x_stride, slots, W, scale, KG, NB, members, out, N, \
+                                                        limit, cbt, e, first, cnt, limit2, out_sc)
+   switch (nt) {
+     case 4: TF_TILES_TCQ(4); break;
+@@ -858,6 +860,65 @@ __device__ __forceinline__ void prompt_body_tc_q(const uint8_t* __restrict__ xc,
+ #undef TF_TILES_TCQ
+ }
+ 
++// TF_INKLING2_PROMPT_MOE_V2's items of up to 128 pairs: the gate-up walks an item as two 64-row halves (each the
++// RT=4 tiles above, bit for bit); the down holds RT=8 row tiles a warp (every row's MMA chain unchanged).
++template <int M, int EPI, int WN, bool QUANT_OUT, int RIO>
++__device__ __forceinline__ void prompt_body_tc_q_halves(const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc,
++                                                        int x_stride, int slots, const uint4* __restrict__ W,
++                                                        const float* __restrict__ scale, int KG, int NB,
++                                                        const int* __restrict__ items, const int* __restrict__ counts,
++                                                        const int* __restrict__ members, void* __restrict__ out, int N,
++                                                        float limit, int skip, float limit2, uint8_t* __restrict__ out_sc) {
++  const int nbt = (NB + WN - 1) / WN, it = blockIdx.x / nbt, cbt = blockIdx.x - it * nbt;
++  if (it >= __ldg(counts)) return;
++  const int e = __ldg(items + 3 * it), first = __ldg(items + 3 * it + 1), cnt = __ldg(items + 3 * it + 2);
++  if (e == skip) return;
++  for (int h = 0; h < 2; ++h) {
++    const int f = first + 64 * h, c = min(64, cnt - 64 * h);
++    if (c <= 0) break;
++    if (h) __syncthreads();  // the first half's last stage read before the second's prologue overwrites it
++    const int nt = max(0, min(4, (c + 15) >> 4));
++#define TF_TILES_H(NT)                                                                                              \
++  prompt_tiles_tc_q<M, EPI, 4, 1, WN, NT, QUANT_OUT, RIO>(xc, xsc, x_stride, slots, W, scale, KG, NB, members, out, N, \
++                                                          limit, cbt, e, f, c, limit2, out_sc)
++    switch (nt) {
++      case 4: TF_TILES_H(4); break;
++      case 3: TF_TILES_H(3); break;
++      case 2: TF_TILES_H(2); break;
++      default: TF_TILES_H(1);
++    }
++#undef TF_TILES_H
++  }
++}
++
++template <int M, int EPI, int WN, int RIO>
++__device__ __forceinline__ void prompt_body_tc_q8(const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc,
++                                                  int x_stride, int slots, const uint4* __restrict__ W,
++                                                  const float* __restrict__ scale, int KG, int NB,
++                                                  const int* __restrict__ items, const int* __restrict__ counts,
++                                                  const int* __restrict__ members, void* __restrict__ out, int N,
++                                                  float limit, int skip) {
++  const int nbt = (NB + WN - 1) / WN, it = blockIdx.x / nbt, cbt = blockIdx.x - it * nbt;
++  if (it >= __ldg(counts)) return;
++  const int e = __ldg(items + 3 * it), first = __ldg(items + 3 * it + 1), cnt = __ldg(items + 3 * it + 2);
++  if (e == skip) return;
++  const int nt = max(0, min(8, (cnt + 15) >> 4));
++#define TF_TILES_8(NT)                                                                                          \
++  prompt_tiles_tc_q<M, EPI, 8, 1, WN, NT, false, RIO>(xc, xsc, x_stride, slots, W, scale, KG, NB, members, out, N, \
++                                                      limit, cbt, e, first, cnt)
++  switch (nt) {
++    case 8: TF_TILES_8(8); break;
++    case 7: TF_TILES_8(7); break;
++    case 6: TF_TILES_8(6); break;
++    case 5: TF_TILES_8(5); break;
++    case 4: TF_TILES_8(4); break;
++    case 3: TF_TILES_8(3); break;
++    case 2: TF_TILES_8(2); break;
++    default: TF_TILES_8(1);
++  }
++#undef TF_TILES_8
++}
++
+ }  // namespace tf_nvfp4_experts
+ 
+ // Pre-quantize BF16 rows [M, K] into NVFP4 codes [M, K/2] and UE4M3 scales [M, K/16] (one thread per 16-value block).
+@@ -973,6 +1034,46 @@ extern "C" __global__ void __launch_bounds__(256)
+                                                     out, N, limit, skip);
+ }
+ 
++// TF_INKLING2_PROMPT_MOE_V2: the fused gate-up's quantized activations at their plan rank and the down reading them
++// there (each item's rows contiguous). _v2 on items of 64 pairs; _v2_h and _v2_r8 on items of 128 pairs, the gate-up
++// in two 64-row halves and the down 8 row tiles a warp (4 column warps), so each unpacked weight fragment feeds twice
++// the MMAs. Every row's MMA chain and epilogue are the 64-row tiles' own.
++extern "C" __global__ void __launch_bounds__(128) tf_nvfp4_prompt_softcap_tc_qq_v2(
++    const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc, int x_stride, int slots,
++    const uint4* __restrict__ W, const float* __restrict__ scale, int KG, int NB, const int* __restrict__ items,
++    const int* __restrict__ counts, const int* __restrict__ members, void* __restrict__ out_codes,
++    uint8_t* __restrict__ out_scales, int N, float gate_cap, float up_cap, int skip) {
++  tf_nvfp4_experts::prompt_body_tc_q<2, 4, 4, 1, 4, true, 2>(xc, xsc, x_stride, slots, W, scale, KG, NB, items, counts,
++                                                             members, out_codes, N, gate_cap, skip, up_cap, out_scales);
++}
++
++extern "C" __global__ void __launch_bounds__(256) tf_nvfp4_prompt_down_tc_q_v2(
++    const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc, int x_stride, int slots,
++    const uint4* __restrict__ W, const float* __restrict__ scale, int KG, int NB, const int* __restrict__ items,
++    const int* __restrict__ counts, const int* __restrict__ members, void* __restrict__ out, int N, float limit,
++    int skip) {
++  tf_nvfp4_experts::prompt_body_tc_q<1, 3, 4, 1, 8, false, 1>(xc, xsc, x_stride, slots, W, scale, KG, NB, items, counts,
++                                                              members, out, N, limit, skip);
++}
++
++extern "C" __global__ void __launch_bounds__(128) tf_nvfp4_prompt_softcap_tc_qq_v2_h(
++    const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc, int x_stride, int slots,
++    const uint4* __restrict__ W, const float* __restrict__ scale, int KG, int NB, const int* __restrict__ items,
++    const int* __restrict__ counts, const int* __restrict__ members, void* __restrict__ out_codes,
++    uint8_t* __restrict__ out_scales, int N, float gate_cap, float up_cap, int skip) {
++  tf_nvfp4_experts::prompt_body_tc_q_halves<2, 4, 4, true, 2>(xc, xsc, x_stride, slots, W, scale, KG, NB, items, counts,
++                                                              members, out_codes, N, gate_cap, skip, up_cap, out_scales);
++}
++
++extern "C" __global__ void __launch_bounds__(128) tf_nvfp4_prompt_down_tc_q_v2_r8(
++    const uint8_t* __restrict__ xc, const uint8_t* __restrict__ xsc, int x_stride, int slots,
++    const uint4* __restrict__ W, const float* __restrict__ scale, int KG, int NB, const int* __restrict__ items,
++    const int* __restrict__ counts, const int* __restrict__ members, void* __restrict__ out, int N, float limit,
++    int skip) {
++  tf_nvfp4_experts::prompt_body_tc_q8<1, 3, 4, 1>(xc, xsc, x_stride, slots, W, scale, KG, NB, items, counts, members, out,
++                                                  N, limit, skip);
++}
++
+ // Inkling 2 Mini's decode experts two warps a unit (16 columns each): tf_nvfp4_softcap's and
+ // nvfp4_expert_kernel<1, 0, 4>'s outputs bit for bit (each output's MMA tile, scale word and k-ordered fmaf chain).
+ extern "C" __global__ void __launch_bounds__(128)
+diff --git a/zig/src/cuda/experts.zig b/zig/src/cuda/experts.zig
+index 4ea92b372..078738179 100644
+--- a/zig/src/cuda/experts.zig
++++ b/zig/src/cuda/experts.zig
+@@ -354,6 +354,8 @@ pub const Nvfp4Experts = struct {
+     prompt_fns: [3]Function, // relu^2 up, SwiGLU gate-up, bf16 sums down
+     quant_x_fn: Function = undefined, // tf_nvfp4_quant_x
+     prompt_down_tc_q: Function = undefined, // tf_nvfp4_prompt_down_tc_q
++    v2_up: [2]Function = undefined, // tf_nvfp4_prompt_softcap_tc_qq_v2, _v2_h (promptMoeV2)
++    v2_down: [2]Function = undefined, // tf_nvfp4_prompt_down_tc_q_v2, _v2_r8
+     fact_fns: [2]Function, // the decode form's sums on prompt tiles: SwiGLU gate-up, fp32 down
+     softcap: mx.Softcap = .{}, // Inkling's soft-capped SwiGLU gate-up, decode and prompt (experts_mx.zig)
+     warps: usize = 4,
+@@ -476,6 +478,12 @@ pub const Nvfp4Experts = struct {
+         e.quant_x_fn = try mod.function("tf_nvfp4_quant_x");
+         e.prompt_down_tc_q = try mod.function("tf_nvfp4_prompt_down_tc_q");
+         try e.prompt_down_tc_q.allowDynamicShared(promptQSmem(1, prompt_wn[2]));
++        for (v2_forms, v2_up_names, v2_down_names, &e.v2_up, &e.v2_down) |md, un, dn, *u, *dw| {
++            u.* = try mod.function(un);
++            try u.allowDynamicShared(promptQSmemRows(2, mx.Softcap.prompt_wn, 64));
++            dw.* = try mod.function(dn);
++            try dw.allowDynamicShared(promptQSmemRows(1, md.down_wn, md.tile));
++        }
+         for (symbols.fact, &e.fact_fns, [2]usize{ 2, 1 }, fact_wn) |name, *f, parts, wn| {
+             f.* = try mod.function(name);
+             try f.allowDynamicShared(promptSmem(parts, wn));
+@@ -514,7 +522,12 @@ pub const Nvfp4Experts = struct {
+     }
+ 
+     pub fn promptQSmem(parts: usize, wn: usize) u32 {
+-        const su = 64 * 2 + 16 + wn * 2 * parts * 36;
++        return promptQSmemRows(parts, wn, 64);
++    }
++
++    /// Prompt4Q<M, RT, WM, WN>'s dynamic shared bytes for `bm` = 16 RT WM rows a CTA.
++    pub fn promptQSmemRows(parts: usize, wn: usize, bm: usize) u32 {
++        const su = bm * 2 + bm / 4 + wn * 2 * parts * 36;
+         const stages: usize = if (su * 16 * 4 <= 49152) 4 else if (su * 16 * 3 <= 49152) 3 else 2;
+         return @intCast(stages * su * 16);
+     }
+@@ -556,6 +569,73 @@ pub const Nvfp4Experts = struct {
+         try launch_.launch(e.prompt_down_tc_q, cfg, s, &a);
+     }
+ 
++    /// A promptMoeV2 form: the plan's tile (pairs an item), the down's column warps, the entries' index.
++    pub const V2 = struct { tile: usize, down_wn: usize, fi: usize };
++    const v2_up_names = [2][:0]const u8{ "tf_nvfp4_prompt_softcap_tc_qq_v2", "tf_nvfp4_prompt_softcap_tc_qq_v2_h" };
++    const v2_down_names = [2][:0]const u8{ "tf_nvfp4_prompt_down_tc_q_v2", "tf_nvfp4_prompt_down_tc_q_v2_r8" };
++    /// 64-pair items (the 64-row tiles); 128-pair items (the gate-up in two halves, the down 8 row tiles a warp).
++    const v2_forms = [2]V2{ .{ .tile = 64, .down_wn = 8, .fi = 0 }, .{ .tile = 128, .down_wn = 4, .fi = 1 } };
++
++    /// TF_INKLING2_PROMPT_MOE_V2 (default on; =0 restores 6363d3352's 64-row tiles at slot rows): the soft-capped
++    /// NVFP4 prompt experts' quantized activations at their plan rank (each item's rows contiguous for the down), on
++    /// 128-pair items (TF_INKLING2_PROMPT_MOE_V2_MODE=1: 64-pair items). Bit for bit the same outputs.
++    /// GB10 kprof, 8k + 128k prompts: gate-up 4778 -> 4733 ms, down 2400 -> 2135 ms (64-pair items: 4731, 2182).
++    pub fn promptMoeV2() ?V2 {
++        const S = struct {
++            var v: ?u8 = null;
++        };
++        if (S.v == null) {
++            const on = if (std.c.getenv("TF_INKLING2_PROMPT_MOE_V2")) |e| e[0] != '0' else true;
++            const small = if (std.c.getenv("TF_INKLING2_PROMPT_MOE_V2_MODE")) |e| e[0] == '1' else false;
++            S.v = if (!on) 0 else if (small) 1 else 2;
++        }
++        return if (S.v.? == 0) null else v2_forms[S.v.? - 1];
++    }
++
++    /// The fused soft-capped gate-up to rank-ordered NVFP4 activations, then the down from them (a promptMoeV2 form;
++    /// the plan's items hold at most md.tile pairs).
++    pub fn runPromptV2(e: *const Nvfp4Experts, s: Stream, md: V2, xc: u64, xsc: u64, x_stride: usize, slots: usize, act_stride: usize, l: Layer, p: Plan, act_codes: u64, act_scales: u64, out: u64, items: usize) !void {
++        if (items < 1) return;
++        {
++            const wn = mx.Softcap.prompt_wn;
++            const nb = l.width / cols;
++            const caps = mx.kernelCaps(l);
++            var a: launch_.Args = .{};
++            a.add(xc);
++            a.add(xsc);
++            a.add(@as(i32, @intCast(x_stride)));
++            a.add(@as(i32, @intCast(slots)));
++            a.add(l.up);
++            a.add(l.up_scale);
++            a.add(@as(i32, @intCast(l.dims / 32)));
++            a.add(@as(i32, @intCast(nb)));
++            for ([_]u64{ p.items, p.counts, p.members, act_codes, act_scales }) |v| a.add(v);
++            a.add(@as(i32, @intCast(l.width)));
++            a.add(caps[0]);
++            a.add(caps[1]);
++            a.add(@as(i32, -1));
++            const cfg: launch_.Config = .{ .grid = .{ .x = @intCast(items * ((nb + wn - 1) / wn)), .y = 1, .z = 1 }, .block = .{ .x = @intCast(wn * 32), .y = 1, .z = 1 }, .shared = promptQSmemRows(2, wn, 64) };
++            try launch_.launch(e.v2_up[md.fi], cfg, s, &a);
++        }
++        const wn = md.down_wn;
++        const nb = l.dims / cols;
++        var a: launch_.Args = .{};
++        a.add(act_codes);
++        a.add(act_scales);
++        a.add(@as(i32, @intCast(act_stride)));
++        a.add(@as(i32, 0));
++        a.add(l.down);
++        a.add(l.down_scale);
++        a.add(@as(i32, @intCast(l.width / 32)));
++        a.add(@as(i32, @intCast(nb)));
++        for ([_]u64{ p.items, p.counts, p.members, out }) |v| a.add(v);
++        a.add(@as(i32, @intCast(l.dims)));
++        a.add(@as(f32, 0.0));
++        a.add(@as(i32, -1));
++        const cfg: launch_.Config = .{ .grid = .{ .x = @intCast(items * ((nb + wn - 1) / wn)), .y = 1, .z = 1 }, .block = .{ .x = @intCast(wn * 32), .y = 1, .z = 1 }, .shared = promptQSmemRows(1, wn, md.tile) };
++        try launch_.launch(e.v2_down[md.fi], cfg, s, &a);
++    }
++
+     /// Prompt rows on a plan of at most `items` items of 64 pairs: up (relu^2 or SwiGLU by the layer), bf16 sums down.
+     pub fn runPrompt(e: *const Nvfp4Experts, s: Stream, epi: Epi, in: Rows, l: Layer, p: Plan, out: u64, items: usize, skip: i32) !void {
+         if (epi == .down_f32) return error.EpilogueNotBuilt;
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index bbd0e6f56..cf6f2e9be 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -642,16 +642,22 @@ fn moe(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, L: *const w
+         try ops.rowdotTc(&k.ops, s, m.s.xm, L.router, m.s.scores, 0, n, t.experts, h, t.experts, .sigmoid);
+     } else try ops.rowdot(&k.ops, s, m.s.xm, L.router, m.s.scores, n, t.experts, h, false, true);
+     try ops.topk(&k.ops, s, m.s.scores, L.router_bias, m.s.pick, m.s.rw, n, t.experts, t.topk, t.route_scale);
+-    const tile: usize = if (r.prompt) cuda.experts.promptTile(L.experts.format) else 16;
++    const tc_nv = r.prompt and cuda.experts_mx.prefillTcMode() != 0 and L.experts.format == .nvfp4 and h % 64 == 0 and t.expert_inter % 64 == 0;
++    const v2 = if (tc_nv and cuda.experts_mx.prefillTcFusedQ() and L.experts.caps[0] != 0) cuda.experts.Nvfp4Experts.promptMoeV2() else null;
++    const tile: usize = if (v2) |md| md.tile else if (r.prompt) cuda.experts.promptTile(L.experts.format) else 16;
+     const items = cuda.grouped.maxItems(pairs, t.experts, tile);
+     try k.router.route(s, m.s.pick, pairs, t.experts, tile, m.s.plan);
+     const gx = k.experts();
+     const up_in: cuda.experts.Rows = .{ .x = m.s.xm, .stride = h, .slots = t.topk };
+     const down_in: cuda.experts.Rows = .{ .x = m.s.act, .stride = t.expert_inter };
+     if (r.prompt) {
+-        if (cuda.experts_mx.prefillTcMode() != 0 and L.experts.format == .nvfp4 and h % 64 == 0 and t.expert_inter % 64 == 0) {
++        if (tc_nv) {
+             try k.nv.quantX(s, m.s.xm, h, n, h, m.s.x_tc_codes, m.s.x_tc_scales);
+-            if (cuda.experts_mx.prefillTcFusedQ()) {
++            if (v2) |md| {
++                const act_codes = m.s.act;
++                const act_scales = m.s.act + std.mem.alignForward(usize, pairs * (t.expert_inter / 2), 256);
++                try k.nv.runPromptV2(s, md, m.s.x_tc_codes, m.s.x_tc_scales, h, t.topk, t.expert_inter, L.experts, m.s.plan, act_codes, act_scales, m.s.y, items);
++            } else if (cuda.experts_mx.prefillTcFusedQ()) {
+                 const act_codes = m.s.act;
+                 const act_scales = m.s.act + std.mem.alignForward(usize, pairs * (t.expert_inter / 2), 256);
+                 try k.nv.softcap.runTcQQ(s, m.s.x_tc_codes, m.s.x_tc_scales, h, t.topk, L.experts, m.s.plan, act_codes, act_scales, items, -1);
+-- 
+2.43.0
+

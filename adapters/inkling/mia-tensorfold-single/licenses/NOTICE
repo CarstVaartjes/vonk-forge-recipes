@@ -80,4 +80,12 @@ Inkling-2-Mini-DFlash2 (a local folder; not included in this repository or its i
   it is copied, modified or redistributed by this project. DFlash (https://github.com/z-lab/dflash, MIT) is the method
   it follows.
 
+knapcio/Inkling-2-Mini-1x-DGX-Spark
+  https://github.com/knapcio/Inkling-2-Mini-1x-DGX-Spark by knapcio, MIT License. Patch 0032 embeds the first 65,536
+  token IDs from overlay/inkling_draftbytes/hotvocab/inkling2-mini-hot-r2.json as a compact membership bitmap.
+
+dsgb10 / pico (bf16x lossless 12-bit format)
+  https://github.com/blaesus/dsgb10 and https://github.com/Picom-code/pico-dgx-ds4 by Andy Shu (@blaesus), MIT License.
+  Patch 0042 implements the tiled 12-bit bf16x weight coding for the target LM head and ships LICENSES/pico-MIT.txt.
+
 See CREDITS.md for everyone this project builds on.

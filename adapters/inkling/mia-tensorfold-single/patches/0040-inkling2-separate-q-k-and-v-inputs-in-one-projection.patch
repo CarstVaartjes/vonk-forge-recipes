@@ -1,0 +1,227 @@
+From 25f40dde87861a3ae9ce8cbf8d32aff6810d2e3a Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 03:02:33 +0200
+Subject: [PATCH 40/44] inkling2: separate q, k and v inputs in one projection
+ launch (TF_INKLING2_QKV3)
+
+On the 28 of 48 decode visits whose attention inputs are separate (global
+visits and core passes after the first gate), q/gate/rel/sink, k and v ran as
+three lane launches: qx on xin, wk on xin + plane, wv on xin + 2 planes. The six
+parts are contiguous 64-column-aligned row ranges of one packed weight with one
+pinned K split (and one FP8 scale), so qmmf_kernel3 runs the whole weight once:
+column tiles from f.k read the k plane, from f.v the v plane. Each tile is
+qmmf_kernel's body on the same weight bytes, slices and cluster meeting, so
+every column keeps its bits. One row writes the fused row in place as before;
+more rows split all six parts (splitCols n = 6). Prompt rows, fused or reduced
+slices, half tiles and FP4 weights keep the three launches. Two launches fewer
+a separate visit: 56 a forward. =0 restores the three launches.
+
+Bit-exact: exact.py pad=0 (fp8 KV, no FP8_TC) passes; with
+TF_INKLING2_DFLASH2_BV=0 every dec8 token SHA matches between =0 and =1, with
+FP8 attention and with TF_INKLING2_ATTN_FP8=0 (BF16 instances).
+
+dec8, FP8_TC=1 (=0 -> =1, two runs, second in reverse arm order):
+plain1 45.0 -> 45.6 / 44.3 -> 45.7, greedy1 69.5 -> 70.0 / 69.3 -> 70.1,
+bench2 97.0 -> 97.6 / 96.9 -> 98.4, bench4 131.6 -> 133.5 / 132.4 -> 132.5,
+live8 flat. bench8 with BV on depends on batching (sampled tokens differ run to
+run); at fixed tokens (BV=0, arms alternated three times) bench8
+176.0/175.9/175.8 -> 177.1/177.1/176.8 (+0.64%).
+
+Measured and not taken: a 4-deep NVFP4 decode ring (TF_NVFP4_RING_D=4) is flat
+at one row and 1.7% slower at eight; experts with more than 16 routed rows hold
+0.8% (bench4) and 5.3% (bench8) of decode expert items, 0.4% / 2.9% re-reads.
+---
+ zig/kernels/cuda/qmmf.cu                 | 25 ++++++++++++
+ zig/src/cuda/qmmf.zig                    | 48 ++++++++++++++++++++++++
+ zig/src/families/inkling2/mini_visit.zig | 34 ++++++++++++-----
+ 3 files changed, 98 insertions(+), 9 deletions(-)
+
+diff --git a/zig/kernels/cuda/qmmf.cu b/zig/kernels/cuda/qmmf.cu
+index 97344b7cc..d5a20c73d 100644
+--- a/zig/kernels/cuda/qmmf.cu
++++ b/zig/kernels/cuda/qmmf.cu
+@@ -71,6 +71,31 @@ __global__ void __launch_bounds__(WM * WN * 32) qmmf_kernel(
+ #undef TF_QMMF_WFIRST
+ }
+ 
++// Three inputs a launch (Inkling 2's separate q, k and v sources on one packed weight): column tiles from n1 read the
++// rows xstep further on, from n2 twice that. Each tile's sums are qmmf_kernel's over the same weight bytes.
++template <int MODE, int BM, int BN, int WM, int WN, int STAGES, bool F32, bool CLUSTER, bool FUSE = false>
++__global__ void __launch_bounds__(WM * WN * 32) qmmf_kernel3(
++        const __nv_bfloat16* __restrict__ x0, const unsigned char* __restrict__ w, const uint8_t* __restrict__ bs,
++        float scale, void* __restrict__ out, float* __restrict__ part, int M, int N, int K, int SK, int npad, int ldx,
++        int group, int n1, int n2, long long xstep) {
++    qmm_frag::grid_launch();
++    const int nt0 = tile_of(blockIdx.x, M, N, BM, BN, group).y;
++    const __nv_bfloat16* __restrict__ x = x0 + (nt0 >= n2 ? 2 * xstep : nt0 >= n1 ? xstep : 0);
++#define TF_QMMF_WFIRST
++#include "qmmf_body.cuh"
++#undef TF_QMMF_WFIRST
++}
++
++#define TF_QMMF3(MODE, BM, CL) \
++    template __global__ void qmmf_kernel3<MODE, BM, 64, 1, 4, 4, false, CL, false>( \
++        const __nv_bfloat16* __restrict__, const unsigned char* __restrict__, const uint8_t* __restrict__, float, \
++        void* __restrict__, float* __restrict__, int, int, int, int, int, int, int, int, int, long long);
++TF_QMMF3(FP8, 16, false) TF_QMMF3(FP8, 16, true) TF_QMMF3(FP8, 32, false) TF_QMMF3(FP8, 32, true)
++TF_QMMF3(FP8, 64, false) TF_QMMF3(FP8, 64, true)
++TF_QMMF3(BF16, 16, false) TF_QMMF3(BF16, 16, true) TF_QMMF3(BF16, 32, false) TF_QMMF3(BF16, 32, true)
++TF_QMMF3(BF16, 64, false) TF_QMMF3(BF16, 64, true)
++#undef TF_QMMF3
++
+ // The shared down has one K slice; only the output address changes from the existing BF16-weight product.
+ #define TF_SHARED_DOWN(NAME, BM, BN) \
+ extern "C" __global__ void __launch_bounds__(128) NAME( \
+diff --git a/zig/src/cuda/qmmf.zig b/zig/src/cuda/qmmf.zig
+index 67c45c08a..0285b5533 100644
+--- a/zig/src/cuda/qmmf.zig
++++ b/zig/src/cuda/qmmf.zig
+@@ -102,6 +102,12 @@ fn symbol(
+     return std.fmt.comptimePrint(name, .{ @backingInt(mode), bm, flags[0], flags[1], flags[2] });
+ }
+ 
++/// qmmf_kernel3's instances (bf16 out, 64 columns, not fused).
++fn threeSymbol(comptime mode: Mode, comptime bm: u32, comptime cluster: bool) [:0]const u8 {
++    const name = "_ZN7tf_qmmf12qmmf_kernel3ILi{d}ELi{d}ELi64ELi1ELi4ELi4ELb0ELb{d}ELb0EEEvPK13__nv_bfloat16PKhS5_fPvPfiiiiiiiiix";
++    return std.fmt.comptimePrint(name, .{ @backingInt(mode), bm, @intFromBool(cluster) });
++}
++
+ /// The 16-row tile at 32 columns a block (MXFP8 and BF16): plain, then with a cluster.
+ fn halfSymbol(comptime mode: Mode, comptime cluster: bool, comptime wide: bool) [:0]const u8 {
+     const name = "_ZN7tf_qmmf11qmmf_kernelILi{d}ELi16ELi32ELi1ELi4ELi4ELb{d}ELb{d}ELb0EEEvPK13__nv_bfloat16PKhS5_fPvPfiiiiiii";
+@@ -207,6 +213,7 @@ pub const Lane = struct {
+     prompt_sms: usize = 0, // the device's SMs: the tile runs when its blocks fill more than half of them
+     clusters: bool, // sm_90 on: slices meet in a cluster's shared memory
+     pdl: bool = false, // decode launches dependent (qmmf_kernel waits after its weight loads); weights fixed after load
++    three: [2][6]Function = undefined, // qmmf_kernel3 (FP8, then BF16): row tiles 16, 32, 64, each plain then cluster
+ 
+     pub fn load(d: *const Driver, capability_major: u32) !Lane {
+         if (!kernels.available) return error.BuiltWithoutKernels;
+@@ -234,6 +241,11 @@ pub const Lane = struct {
+             f.* = try mod.function(name);
+             try f.allowDynamicShared(sharedBytes(.bf16, 64));
+         }
++        inline for (.{ Mode.fp8, Mode.bf16 }, 0..) |mode, mi| inline for (row_tiles, 0..) |bm, ti| inline for (.{ false, true }, 0..) |cl, ci| {
++            const f = try mod.function(threeSymbol(mode, bm, cl));
++            try f.allowDynamicShared(sharedBytes(mode, bm));
++            l.three[mi][ti * 2 + ci] = f;
++        };
+         l.half_below = try halfBelow();
+         return l;
+     }
+@@ -299,6 +311,42 @@ pub const Lane = struct {
+             2 * promptBlocks(m, w.n) > l.prompt_sms;
+     }
+ 
++    /// Three inputs in one launch of one packed weight: bf16 y [m, w.n] where columns [0, n1) read x, [n1, n2) the rows
++    /// `xstep` bytes on and [n2, n) twice that on; each column the sums matmul() gives it. False (nothing launched)
++    /// when the call would not take the plain decode tiles (prompt tile, fused or reduced slices, half tile, FP4).
++    pub fn matmul3(l: Lane, s: Stream, x: u64, xstep: usize, ldx: usize, m: usize, w: Weight, y: u64, n1: usize, n2: usize) !bool {
++        const mi: usize = switch (w.mode) {
++            .fp8 => 0,
++            .bf16 => 1,
++            else => return false,
++        };
++        if (n1 % bn != 0 or n2 % bn != 0 or xstep % 2 != 0) return false;
++        const p = planFor(m, w, l.clusters);
++        if (p.fused or p.reduce or l.usesPrompt(m, w)) return false;
++        const rows_t = (m + p.bm - 1) / p.bm;
++        const tiles = (w.n + bn - 1) / bn;
++        if (halfModeIndex(w.mode) != null and p.bm == 16 and rows_t * tiles * p.sk < l.half_below) return false;
++        const ti: usize = if (p.bm == 16) 0 else if (p.bm == 32) 1 else 2;
++        const band = @max(1, @min(rows_t, (12 << 20) / (p.bm * w.k * 2)));
++        var args: launch_.Args = .{};
++        args.add(x);
++        args.add(w.codes);
++        args.add(w.scales);
++        args.add(w.scale);
++        args.add(y);
++        args.add(@as(u64, 0));
++        for ([_]usize{ m, w.n, w.k, p.sk, w.npad, if (m == 1) w.k else ldx, band, n1, n2 }) |v| args.add(@as(i32, @intCast(v)));
++        args.add(@as(i64, @intCast(xstep / 2)));
++        try launch_.launch(l.three[mi][ti * 2 + @intFromBool(p.cluster)], .{
++            .grid = .{ .x = @intCast(rows_t * tiles), .y = 1, .z = p.sk },
++            .block = .{ .x = threads, .y = 1, .z = 1 },
++            .shared = sharedBytes(w.mode, p.bm),
++            .cluster = if (p.cluster) .{ .x = 1, .y = 1, .z = p.sk } else null,
++            .pdl = l.pdl,
++        }, s, &args);
++        return true;
++    }
++
+     /// matmul() writing y as `out` says: bf16, or fp32.
+     pub fn matmulOut(l: Lane, s: Stream, x: u64, ldx: usize, m: usize, w: Weight, y: u64, out: Out, part: u64) !void {
+         const p = planFor(m, w, l.clusters);
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index d7baa4b96..1c7263323 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -208,6 +208,15 @@ fn projPrompt(m: *const Model, k: *const Kernels, s: cuda.Stream, prompt: bool,
+     return proj(m, k, s, w, x, out, n);
+ }
+ 
++/// TF_INKLING2_QKV3=0: decode visits with separate q, k and v inputs run three projections, as before b5ca0c5c1.
++fn qkv3On() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_QKV3")) |e| e[0] != '0' else true;
++    return S.v.?;
++}
++
+ /// TF_INKLING2_FUSED_ROWS=0: forwards of more than one row run the six input projections one GEMM each, as before.
+ fn fusedRows() bool {
+     const S = struct {
+@@ -511,33 +520,40 @@ fn visitOne(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, v: u32
+         }.col;
+         const fz = m.s.fused;
+         o = .{ .q = at(fz, f.q), .k = at(fz, f.k), .v = at(fz, f.v), .rel = at(fz, f.rel), .gate = at(fz, f.gate), .sink = at(fz, f.sink) };
+-        try proj(m, k, s, if (separate) a.qx else a.all, xq, fz, 1);
+-        if (separate) {
+-            try proj(m, k, s, a.wk, xk, o.k, 1);
+-            try proj(m, k, s, a.wv, xv, o.v, 1);
++        if (!(separate and qkv3On() and try k.lane.matmul3(s, xq, plane * 2, h, 1, a.all, fz, f.k, f.v))) {
++            try proj(m, k, s, if (separate) a.qx else a.all, xq, fz, 1);
++            if (separate) {
++                try proj(m, k, s, a.wk, xk, o.k, 1);
++                try proj(m, k, s, a.wv, xv, o.v, 1);
++            }
+         }
+     } else if (fusedRows()) {
+         // the fused rows' one GEMM (each column the same chain as its part's own: one weight, the same pinned slices),
+         // then each part copied to the plane its consumers read
+         const f = wts.Fused.of(t);
+-        const ld: usize = if (separate) f.qx else f.all;
++        // separate q, k, v inputs in one launch of the whole weight (TF_INKLING2_QKV3), then all six parts split
++        const three = separate and !r.prompt and qkv3On() and try k.lane.matmul3(s, xq, plane * 2, h, n, a.all, m.s.fused, f.k, f.v);
++        const split = separate and !three;
++        const ld: usize = if (split) f.qx else f.all;
+         const qw: usize = @as(usize, t.local.q) * t.local.dim;
+-        var sc: ops.SplitCols = .{ .n = if (separate) 4 else 6 };
++        var sc: ops.SplitCols = .{ .n = if (split) 4 else 6 };
+         const parts = [6]struct { u64, usize, usize }{ .{ o.q, f.q, qw }, .{ o.gate, f.gate, qw }, .{ o.rel, f.rel, @as(usize, t.local.q) * t.d_rel }, .{ o.sink, f.sink, t.local.q }, .{ o.k, f.k, kvWidth(m) }, .{ o.v, f.v, kvWidth(m) } };
+         for (parts[0..@intCast(sc.n)], 0..) |pt, pi| {
+             sc.dst[pi] = pt[0];
+             sc.off[pi] = @intCast(pt[1]);
+             sc.w[pi] = @intCast(pt[2]);
+         }
+-        const weight = if (separate) a.qx else a.all;
+-        if (r.prompt and weight.mode == .fp8 and attnFp8TcOn() and n >= 64 and weight.k % 64 == 0) {
++        const weight = if (split) a.qx else a.all;
++        if (three) {
++            try ops.splitCols(&k.ops, s, m.s.fused, ld, n, sc);
++        } else if (r.prompt and weight.mode == .fp8 and attnFp8TcOn() and n >= 64 and weight.k % 64 == 0) {
+             try quant8Row(k, s, xq, n, weight.k, m.s.x_tc_codes, m.s.x_tc_scales);
+             try projTcSplit(k, s, weight, m.s.x_tc_codes, m.s.x_tc_scales, n, sc);
+         } else {
+             try projPrompt(m, k, s, r.prompt, weight, xq, m.s.fused, n);
+             try ops.splitCols(&k.ops, s, m.s.fused, ld, n, sc);
+         }
+-        if (separate) {
++        if (split) {
+             try projPrompt(m, k, s, r.prompt, a.wk, xk, o.k, n);
+             try projPrompt(m, k, s, r.prompt, a.wv, xv, o.v, n);
+         }
+-- 
+2.43.0
+

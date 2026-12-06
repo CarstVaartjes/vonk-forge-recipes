@@ -53,7 +53,7 @@ class QualificationGlbProfile(StrEnum):
 def _changes(
     previous: QualificationIdentity, current: QualificationIdentity
 ) -> tuple[QualificationChange, ...]:
-    return tuple(
+    changes = tuple(
         change
         for change, differs in (
             (
@@ -78,6 +78,17 @@ def _changes(
         )
         if differs
     )
+    if (
+        not changes
+        and previous.runtime_image is None
+        and current.runtime_image is not None
+        and same_execution(previous, current)
+    ):
+        # An unbound record of the same execution that is not current only
+        # because image-bound evidence superseded it: it never proved this
+        # image, so the image is the change (a published Re-check names one).
+        return (QualificationChange.IMAGE,)
+    return changes
 
 
 def derive_status(

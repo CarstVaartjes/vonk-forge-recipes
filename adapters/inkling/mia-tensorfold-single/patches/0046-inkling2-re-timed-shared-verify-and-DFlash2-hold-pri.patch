@@ -1,0 +1,95 @@
+From 512ecac02017b13fb5944575c60c7915202a4b28 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 10:52:03 +0200
+Subject: [PATCH 46/49] inkling2: re-timed shared verify and DFlash2 hold
+ prices (TF_INKLING2_DFLASH2_PRICING_V2)
+
+Shared verify rounds re-timed on one GB10 after the E2 prompt kernels and
+native e4m3x2 tiles, priced at each row count by the fewest-stream median
+so the per-stream-count residual stays non-negative; the table extends to
+64 rows. Hold passes re-timed with the NVFP4 hot-vocabulary head
+(2.7 / 2.9 / 3.3 / 4.1 ms at 1 / 2 / 4 / 8 streams).
+
+Fixed-token (BV=0) A/B, 3 alternations: bench1 +1.55%, bench2 +0.42%,
+bench4 +1.40%, bench8 +2.43%; tokens identical. exact.py pad 0 (fp8 KV)
+passes. TF_INKLING2_DFLASH2_PRICING_V2=0 restores the previous tables.
+---
+ zig/src/families/inkling2/mini_backend.zig | 21 ++++++++++++++++++++-
+ zig/src/families/inkling2/mini_dflash.zig  | 15 ++++++++++++++-
+ 2 files changed, 34 insertions(+), 2 deletions(-)
+
+diff --git a/zig/src/families/inkling2/mini_backend.zig b/zig/src/families/inkling2/mini_backend.zig
+index d59f4165a..ac5adbe6e 100644
+--- a/zig/src/families/inkling2/mini_backend.zig
++++ b/zig/src/families/inkling2/mini_backend.zig
+@@ -251,7 +251,7 @@ pub const Mini = struct {
+     /// with TF_INKLING2_COPY_DRAFTS=1), streams sharing a forward.
+     pub fn facts(x: *const Mini) lanes.Model {
+         const copies = copyDrafts();
+-        const sc: []const lanes.config.Cost = if (!sharedCostsOn()) &.{} else if (repriceOn()) &shared_costs else &shared_costs_old;
++        const sc: []const lanes.config.Cost = if (!sharedCostsOn()) &.{} else if (pricingV2On()) &shared_costs_v2 else if (repriceOn()) &shared_costs else &shared_costs_old;
+         const wc: []const lanes.config.Cost = if (loneCostsOn()) &lone_costs else &.{};
+         return .{ .copy_drafts = copies, .exact_width = verify_rows, .gpu_tokens = false, .mtp = false, .speculate = false, .hidden_rows = true, .plain_share = true, .batch_rows = round_rows, .max_streams = @intCast(@min(x.m.slots, round_rows)), .shared_costs = sc, .window_costs = wc, .window_costs_lone = true };
+     }
+@@ -265,6 +265,25 @@ pub const Mini = struct {
+         .{ .width = 56, .ms = 108.8 }, .{ .width = 64, .ms = 112.0 },
+     };
+ 
++    /// A shared verify round's ms by total rows on one GB10 (TF_INKLING2_VERIFY_TRACE=1, 2026-11-29, after the E2
++    /// prompt kernels and native e4m3x2 tiles): the fewest-stream median at each row count, so the per-stream-count
++    /// residual the rule adds stays non-negative. 56 and 64 rows extend the 40-50 row slope.
++    const shared_costs_v2 = [_]lanes.config.Cost{
++        .{ .width = 1, .ms = 24.0 },  .{ .width = 2, .ms = 32.0 },  .{ .width = 3, .ms = 34.2 },  .{ .width = 4, .ms = 38.3 },
++        .{ .width = 5, .ms = 42.3 },  .{ .width = 6, .ms = 45.3 },  .{ .width = 7, .ms = 48.1 },  .{ .width = 8, .ms = 50.8 },
++        .{ .width = 9, .ms = 52.4 },  .{ .width = 10, .ms = 55.6 }, .{ .width = 12, .ms = 59.5 }, .{ .width = 16, .ms = 70.7 },
++        .{ .width = 20, .ms = 79.4 }, .{ .width = 24, .ms = 87.0 }, .{ .width = 28, .ms = 94.5 }, .{ .width = 32, .ms = 100.5 },
++        .{ .width = 36, .ms = 106.0 }, .{ .width = 40, .ms = 107.0 }, .{ .width = 44, .ms = 110.5 }, .{ .width = 48, .ms = 114.0 },
++        .{ .width = 56, .ms = 121.0 }, .{ .width = 64, .ms = 128.0 },
++    };
++
++    /// TF_INKLING2_DFLASH2_PRICING_V2=0: shared rounds and holds priced by the 2026-11-26 tables (or older, by
++    /// TF_INKLING2_REPRICE).
++    pub fn pricingV2On() bool {
++        const v = std.c.getenv("TF_INKLING2_DFLASH2_PRICING_V2") orelse return true;
++        return v[0] != '0';
++    }
++
+     const shared_costs_old = [_]lanes.config.Cost{
+         .{ .width = 1, .ms = 30.1 },  .{ .width = 2, .ms = 38.3 },  .{ .width = 3, .ms = 45.8 },  .{ .width = 4, .ms = 50.6 },
+         .{ .width = 8, .ms = 60.5 },  .{ .width = 12, .ms = 72.0 }, .{ .width = 16, .ms = 76.0 }, .{ .width = 20, .ms = 81.0 },
+diff --git a/zig/src/families/inkling2/mini_dflash.zig b/zig/src/families/inkling2/mini_dflash.zig
+index 3884820a1..c27ededca 100644
+--- a/zig/src/families/inkling2/mini_dflash.zig
++++ b/zig/src/families/inkling2/mini_dflash.zig
+@@ -138,6 +138,19 @@ const hold_costs = [_]HoldCost{
+     .{ .streams = 4, .depth = 1, .ms = 4.8 }, .{ .streams = 4, .depth = 7, .ms = 4.8 },
+     .{ .streams = 8, .depth = 1, .ms = 6.1 }, .{ .streams = 8, .depth = 7, .ms = 6.1 },
+ };
++/// The hold pass re-timed 2026-11-29 (TF_INKLING2_DRAFT_TRACE=1, FP8 layers, NVFP4 hot-vocabulary head); 5 to 7
++/// streams run the 8-wide pass. TF_INKLING2_DFLASH2_PRICING_V2=0 restores hold_costs.
++const hold_costs_v2 = [_]HoldCost{
++    .{ .streams = 1, .depth = 1, .ms = 2.7 }, .{ .streams = 1, .depth = 7, .ms = 2.7 },
++    .{ .streams = 2, .depth = 1, .ms = 2.9 }, .{ .streams = 2, .depth = 7, .ms = 2.9 },
++    .{ .streams = 3, .depth = 1, .ms = 3.3 }, .{ .streams = 3, .depth = 7, .ms = 3.3 },
++    .{ .streams = 4, .depth = 1, .ms = 3.3 }, .{ .streams = 4, .depth = 7, .ms = 3.3 },
++    .{ .streams = 5, .depth = 1, .ms = 4.0 }, .{ .streams = 5, .depth = 7, .ms = 4.0 },
++    .{ .streams = 8, .depth = 1, .ms = 4.1 }, .{ .streams = 8, .depth = 7, .ms = 4.1 },
++};
++fn pricingV2On() bool {
++    return envOn("TF_INKLING2_DFLASH2_PRICING_V2");
++}
+ const hold_costs_old = [_]HoldCost{
+     .{ .streams = 1, .depth = 1, .ms = 4.3 }, .{ .streams = 1, .depth = 7, .ms = 4.3 },
+     .{ .streams = 2, .depth = 1, .ms = 4.6 }, .{ .streams = 2, .depth = 7, .ms = 4.6 },
+@@ -760,7 +773,7 @@ pub const Drafter = struct {
+ 
+     fn factsFn(ptr: *anyopaque) dr.Facts {
+         const x = self(ptr);
+-        const costs: []const HoldCost = if (!costsOn()) &.{} else if (repriceOn()) &hold_costs else &hold_costs_old;
++        const costs: []const HoldCost = if (!costsOn()) &.{} else if (pricingV2On()) &hold_costs_v2 else if (repriceOn()) &hold_costs else &hold_costs_old;
+         return .{ .depth = depth, .step_ms = 0, .fixed_block = true, .plain_guard = true, .batched = true, .stream_bytes = laneBytes(), .hold_costs = costs, .chances = x.chances, .slack = if (x.chances) depth else 0, .confidence_floor = confidence(), .fresh_holds = x.vcap, .fresh_lone = x.vcap };
+     }
+ 
+-- 
+2.43.0
+

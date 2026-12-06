@@ -1,0 +1,582 @@
+From 361d61826d12e6c4e1f1b410d6c61d0f0b08f806 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 00:53:34 +0200
+Subject: [PATCH 37/44] inkling2: prompt loop gates and row dots on tensor
+ cores (TF_INKLING2_LOOP_TC, TF_INKLING2_ROWS_TC)
+
+The prompt's rank-64 loop gates and its router and conv-tap row dots run on
+bf16 m16n8k16. The math is the same: bf16 operands, fp32 sums; only the fp32
+summation order changes (E2), as in the FA2 prompt attention.
+
+TF_INKLING2_LOOP_TC (default on): tf_ink2_loop_gate_tc, one CTA a (gate,
+16-row tile), replaces glue v2's gate_down_inv, gate_lin_rows_g and gate_mix.
+- down: the normed [state, message] rows (messages rebuilt from the bank's
+  bf16 sources, as glue v2) times W_down by mma, K split over the 8 warps,
+  partials summed in warp order, rounded to bf16 as before.
+- lin: f = Wf d and g = Wg d by mma (K = 64), twice: once for each row's sum
+  of squares, once to write norm * ys * inv in bf16. No fp32 ys plane, no down
+  plane; the second and third reads of the state and message hit L2.
+- lane t's operands of k step s are columns 16 t + 4 s + {0..3}: 16
+  consecutive bf16 a lane, two 16-byte loads. 128 registers, 0 spills.
+The loop kernels were DRAM-bound (about 200-270 GB/s), so fusing them is what
+saves time; tensor cores keep the fused CTA's arithmetic off the critical path.
+32-row tiles measured slower (4.40 vs 3.40 ms a call: L2 working set).
+
+TF_INKLING2_ROWS_TC (default on): prompt rows only (C % 64 == 0, 64 rows or
+more), tf_ink2_rowdot_tc16 for the router (sigmoid of x . W, 128 experts) and
+tf_ink2_rowdot_tc4 for the global layers' conv taps (float(bf16(sum)) * 1),
+in place of the scalar fp32 tf_ink2_rowdot_tiles and tf_dense_rows_scaled_32.
+A row's sums depend on neither its tile nor the row count. Decode and verify
+rows keep their kernels.
+
+TF_INKLING2_GLUE_CHECK=1 now also counts the differing bf16 values and their
+largest error. Over 60, 2020 and 9120 token prompts (192 gated calls): 0.096%
+of the values differ, max |d| 0.0625 = 1 bf16 ulp of the largest outputs
+(0.6% of max |ref|).
+
+=0 on both restores P3's kernels and bits.
+
+pre1, fp8 KV, FP8_TC=1, same binary, both off -> both on (tok/s):
+  pre4k 4861 -> 5228 (+7.5%), pre8k 4989 -> 5439 (+9.0%),
+  pre32k 4778 -> 5187 (+8.5%), pre128k 3727 -> 3977 (+6.7%).
+exact.py pad 0, fp8 KV (no FP8_TC): PASS. Token SHAs differ from the off arm
+in 4 of 7 word-salad replies (summation order); teacher-forced top-1
+agreement with the exact bf16 reference (d2gate, 1152 positions): off 95.83%,
+on 96.09%.
+kprof 8k + 128k prefill: total 34.05 s -> 30.66 s; loop gates 3.41 s ->
+2.49 s, router 1.21 s -> 0.35 s, conv taps 0.76 s -> 0.06 s.
+---
+ zig/kernels/cuda/inkling2/loop.cu        | 219 +++++++++++++++++++++++
+ zig/kernels/cuda/inkling2/rows.cu        |  78 ++++++++
+ zig/src/families/inkling2/loop.zig       |  18 ++
+ zig/src/families/inkling2/mini_visit.zig |  55 +++++-
+ zig/src/families/inkling2/ops.zig        |  35 ++++
+ 5 files changed, 398 insertions(+), 7 deletions(-)
+
+diff --git a/zig/kernels/cuda/inkling2/loop.cu b/zig/kernels/cuda/inkling2/loop.cu
+index c9b653263..aab701d8d 100644
+--- a/zig/kernels/cuda/inkling2/loop.cu
++++ b/zig/kernels/cuda/inkling2/loop.cu
+@@ -475,3 +475,222 @@ __device__ __forceinline__ void gateLinRows(const LoopGateArgs& a, int g, int ti
+         a.ys[(static_cast<size_t>(g) * a.rows + row) * H + i] = (1.0f - tanhf(f)) * h[i] + tanhf(gn) * mv;
+     }
+ }
++
++// ---- TF_INKLING2_LOOP_TC: a prompt gate's down, lin and norm in one CTA on bf16 tensor cores (E2: fp32 sums reordered). ----
++// A block takes kTR rows of one gate (grid x the gate, y the row tile): the down rows by m16n8k16 over the 2H normed
++// [state, message] columns (K split over the warps, partials summed in warp order, rounded to bf16 as gate_down), then
++// f = Wf d and g = Wg d by m16n8k16 (K = 64) twice: once for each row's sum of squares, once for the normed bf16 output.
++// The state and message rows are read three times; the second and third reads hit L2. No ys plane, no down plane.
++// K order inside an mma is free: lane t's operands of k step s are physical columns 16 t + 4 s + {0, 1} (logical 2 t, 2 t + 1)
++// and 16 t + 4 s + {2, 3} (logical 2 t + 8, 2 t + 9), so a lane loads 16 consecutive bf16 of a row for four k steps.
++constexpr int kTR = 16;
++struct GateTcSmem {
++    float part[kWarps][kTR][kLRank];          // per-warp down partials
++    __align__(16) uint16_t dn[kTR][kLRank + 8];  // the bf16 down rows (padded)
++    float cm[kTR][kMaxBlocks + 1];
++    float inv[kTR][2];
++    float ssw[kWarps][kTR];
++    float yinv[kTR];
++};
++
++__device__ __forceinline__ void mmaBf16(float (&d)[4], uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t b0, uint32_t b1) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
++    asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0, %1, %2, %3}, {%4, %5, %6, %7}, {%8, %9}, {%0, %1, %2, %3};\n"
++                 : "+f"(d[0]), "+f"(d[1]), "+f"(d[2]), "+f"(d[3])
++                 : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0), "r"(b1));
++#endif
++}
++
++__device__ __forceinline__ void ld16(uint32_t (&p)[8], const uint16_t* src) {
++    const uint4 u0 = *reinterpret_cast<const uint4*>(src), u1 = *reinterpret_cast<const uint4*>(src + 8);
++    p[0] = u0.x; p[1] = u0.y; p[2] = u0.z; p[3] = u0.w; p[4] = u1.x; p[5] = u1.y; p[6] = u1.z; p[7] = u1.w;
++}
++
++__device__ __forceinline__ uint32_t pack2(float lo, float hi) { return static_cast<uint32_t>(tobf(lo)) | (static_cast<uint32_t>(tobf(hi)) << 16); }
++
++// 16 consecutive values of row `row` at physical column c (0 <= c < 2H, a 16-column run all state or all message),
++// normed (and rounded to bf16 pairs) as gate_down_inv stages them; rows past the tile are zero.
++template <int MN>
++__device__ __forceinline__ void stageX(uint32_t (&p)[8], const LoopGateArgs& a, const LoopMsgSrc& ms, const GateTcSmem& sm, int g,
++                                       size_t row0, int j, int nr, int c) {
++    const int H = a.H;
++    if (j >= nr) {
++#pragma unroll
++        for (int q = 0; q < 8; ++q) p[q] = 0u;
++        return;
++    }
++    const size_t row = row0 + j;
++    float xv[16];
++    float sc;
++    if (c < H) {
++        sc = sm.inv[j][0];
++        const float4* hp = reinterpret_cast<const float4*>(a.h[g] + row * H + c);
++#pragma unroll
++        for (int q = 0; q < 4; ++q) {
++            const float4 v = hp[q];
++            xv[4 * q] = v.x; xv[4 * q + 1] = v.y; xv[4 * q + 2] = v.z; xv[4 * q + 3] = v.w;
++        }
++    } else {
++        sc = sm.inv[j][1];
++        const size_t at = row * H + (c - H);
++#pragma unroll
++        for (int q = 0; q < 16; ++q) xv[q] = 0.0f;
++        const int n = MN > 0 ? MN : ms.n;
++#pragma unroll
++        for (int s = 0; s < (MN > 0 ? MN : kMaxBlocks + 1); ++s) {
++            if (MN <= 0 && s >= n) break;
++            uint32_t w[8];
++            ld16(w, ms.src[s] + at);
++            const float cs = sm.cm[j][s];
++#pragma unroll
++            for (int q = 0; q < 8; ++q) {
++                xv[2 * q] = fmaf(cs, __uint_as_float(w[q] << 16), xv[2 * q]);
++                xv[2 * q + 1] = fmaf(cs, __uint_as_float(w[q] & 0xFFFF0000u), xv[2 * q + 1]);
++            }
++        }
++    }
++#pragma unroll
++    for (int q = 0; q < 8; ++q) p[q] = pack2(xv[2 * q] * sc, xv[2 * q + 1] * sc);
++}
++
++// The gated row values of columns (col, col + 1) of tile row j given f, g pairs; zero past the tile.
++template <int MN>
++__device__ __forceinline__ void gatedPair(float (&y)[2], const LoopGateArgs& a, const LoopMsgSrc& ms, const GateTcSmem& sm, int g,
++                                          size_t row0, int j, int nr, int col, float f0, float f1, float g0, float g1) {
++    if (j >= nr) { y[0] = y[1] = 0.0f; return; }
++    const size_t row = row0 + j;
++    const int H = a.H;
++    const float2 hv = *reinterpret_cast<const float2*>(a.h[g] + row * H + col);
++    float m0 = 0.0f, m1 = 0.0f;
++    const int n = MN > 0 ? MN : ms.n;
++#pragma unroll
++    for (int s = 0; s < (MN > 0 ? MN : kMaxBlocks + 1); ++s) {
++        if (MN <= 0 && s >= n) break;
++        const uint32_t w = *reinterpret_cast<const uint32_t*>(ms.src[s] + row * H + col);
++        const float cs = sm.cm[j][s];
++        m0 = fmaf(cs, __uint_as_float(w << 16), m0);
++        m1 = fmaf(cs, __uint_as_float(w & 0xFFFF0000u), m1);
++    }
++    y[0] = (1.0f - tanhf(f0)) * hv.x + tanhf(g0) * m0;
++    y[1] = (1.0f - tanhf(f1)) * hv.y + tanhf(g1) * m1;
++}
++
++template <int MN>
++__device__ __forceinline__ void gateTc(const LoopGateArgs& a, const LoopGateInv& gi, const LoopMsgSrc& ms, GateTcSmem& sm) {
++    const int g = blockIdx.x, H = a.H, H2 = 2 * H;
++    const size_t row0 = static_cast<size_t>(blockIdx.y) * kTR;
++    const int nr = min(kTR, a.rows - static_cast<int>(row0));
++    const int lane = threadIdx.x & 31, w = threadIdx.x >> 5, gq = lane >> 2, t = lane & 3;
++    if (threadIdx.x < kTR) {
++        const int j = threadIdx.x;
++        sm.inv[j][0] = j < nr ? gi.h[g][row0 + j] : 0.0f;
++        sm.inv[j][1] = j < nr ? gi.m[g][row0 + j] : 0.0f;
++    }
++    {
++        const float* csrc = ms.coef + (static_cast<size_t>(a.slot[g]) * a.rows + row0) * (kMaxBlocks + 1);
++        for (int e = threadIdx.x; e < kTR * (kMaxBlocks + 1); e += kThreads) {
++            const int j = e / (kMaxBlocks + 1);
++            sm.cm[j][e % (kMaxBlocks + 1)] = j < nr ? csrc[e] : 0.0f;
++        }
++    }
++    __syncthreads();
++    // down: warp w takes 64-column groups w, w + 8, ...
++    {
++        float acc[8][4];
++#pragma unroll
++        for (int n = 0; n < 8; ++n)
++#pragma unroll
++            for (int q = 0; q < 4; ++q) acc[n][q] = 0.0f;
++        const uint16_t* wd = a.down_w[g];
++        for (int grp = w; grp < H2 / 64; grp += kWarps) {
++            const int c = grp * 64 + 16 * t;
++            uint32_t xl[8], xh[8];
++            stageX<MN>(xl, a, ms, sm, g, row0, gq, nr, c);
++            stageX<MN>(xh, a, ms, sm, g, row0, gq + 8, nr, c);
++#pragma unroll
++            for (int n = 0; n < 8; ++n) {
++                uint32_t b[8];
++                ld16(b, wd + static_cast<size_t>(8 * n + gq) * H2 + c);
++#pragma unroll
++                for (int s = 0; s < 4; ++s) mmaBf16(acc[n], xl[2 * s], xh[2 * s], xl[2 * s + 1], xh[2 * s + 1], b[2 * s], b[2 * s + 1]);
++            }
++        }
++#pragma unroll
++        for (int n = 0; n < 8; ++n) {
++            sm.part[w][gq][8 * n + 2 * t] = acc[n][0];
++            sm.part[w][gq][8 * n + 2 * t + 1] = acc[n][1];
++            sm.part[w][gq + 8][8 * n + 2 * t] = acc[n][2];
++            sm.part[w][gq + 8][8 * n + 2 * t + 1] = acc[n][3];
++        }
++    }
++    __syncthreads();
++    for (int e = threadIdx.x; e < kTR * kLRank; e += kThreads) {
++        const int j = e / kLRank, r = e % kLRank;
++        float v = 0.0f;
++#pragma unroll
++        for (int q = 0; q < kWarps; ++q) v += sm.part[q][j][r];
++        sm.dn[j][r] = tobf(v);
++    }
++    __syncthreads();
++    uint32_t dl[8], dh[8];
++    ld16(dl, &sm.dn[gq][16 * t]);
++    ld16(dh, &sm.dn[gq + 8][16 * t]);
++    const uint16_t* wf = a.forget[g];
++    const uint16_t* wg = a.gain[g];
++    // lin twice: pass 0 sums each row's squares, pass 1 writes norm * ys * inv
++    for (int pass = 0; pass < 2; ++pass) {
++        float ss_lo = 0.0f, ss_hi = 0.0f;
++        const float il = pass ? sm.yinv[gq] : 0.0f, ih = pass ? sm.yinv[gq + 8] : 0.0f;
++        for (int cc = w; cc < H / 32; cc += kWarps) {
++#pragma unroll
++            for (int n = 0; n < 4; ++n) {
++                const int n0 = cc * 32 + 8 * n;
++                uint32_t bf_[8], bg_[8];
++                ld16(bf_, wf + static_cast<size_t>(n0 + gq) * kLRank + 16 * t);
++                ld16(bg_, wg + static_cast<size_t>(n0 + gq) * kLRank + 16 * t);
++                float f[4] = {0.0f, 0.0f, 0.0f, 0.0f}, gn[4] = {0.0f, 0.0f, 0.0f, 0.0f};
++#pragma unroll
++                for (int s = 0; s < 4; ++s) {
++                    mmaBf16(f, dl[2 * s], dh[2 * s], dl[2 * s + 1], dh[2 * s + 1], bf_[2 * s], bf_[2 * s + 1]);
++                    mmaBf16(gn, dl[2 * s], dh[2 * s], dl[2 * s + 1], dh[2 * s + 1], bg_[2 * s], bg_[2 * s + 1]);
++                }
++                const int col = n0 + 2 * t;
++                float yl[2], yh[2];
++                gatedPair<MN>(yl, a, ms, sm, g, row0, gq, nr, col, f[0], f[1], gn[0], gn[1]);
++                gatedPair<MN>(yh, a, ms, sm, g, row0, gq + 8, nr, col, f[2], f[3], gn[2], gn[3]);
++                if (!pass) {
++                    ss_lo = fmaf(yl[0], yl[0], ss_lo); ss_lo = fmaf(yl[1], yl[1], ss_lo);
++                    ss_hi = fmaf(yh[0], yh[0], ss_hi); ss_hi = fmaf(yh[1], yh[1], ss_hi);
++                } else {
++                    const uint32_t nw = *reinterpret_cast<const uint32_t*>(a.norm[g] + col);
++                    const float n0f = __uint_as_float(nw << 16), n1f = __uint_as_float(nw & 0xFFFF0000u);
++                    uint16_t* dst = a.out + g * a.out_stride;
++                    if (gq < nr) *reinterpret_cast<uint32_t*>(dst + (row0 + gq) * H + col) = pack2(n0f * (yl[0] * il), n1f * (yl[1] * il));
++                    if (gq + 8 < nr) *reinterpret_cast<uint32_t*>(dst + (row0 + gq + 8) * H + col) = pack2(n0f * (yh[0] * ih), n1f * (yh[1] * ih));
++                }
++            }
++        }
++        if (!pass) {
++            ss_lo += __shfl_xor_sync(0xffffffffu, ss_lo, 1);
++            ss_lo += __shfl_xor_sync(0xffffffffu, ss_lo, 2);
++            ss_hi += __shfl_xor_sync(0xffffffffu, ss_hi, 1);
++            ss_hi += __shfl_xor_sync(0xffffffffu, ss_hi, 2);
++            if (t == 0) { sm.ssw[w][gq] = ss_lo; sm.ssw[w][gq + 8] = ss_hi; }
++            __syncthreads();
++            if (threadIdx.x < kTR) {
++                float v = 0.0f;
++                for (int q = 0; q < kWarps; ++q) v += sm.ssw[q][threadIdx.x];
++                sm.yinv[threadIdx.x] = rsqrtf(v / static_cast<float>(H) + a.eps);
++            }
++            __syncthreads();
++        }
++    }
++}
++
++// Prompt gates with TF_INKLING2_LOOP_TC (rank 64, H % 64 == 0, messages from the bank's sources: ms.n > 0).
++extern "C" __global__ void __launch_bounds__(kThreads, 2) tf_ink2_loop_gate_tc(const LoopGateArgs a, const __grid_constant__ LoopGateInv gi,
++                                                                             const __grid_constant__ LoopMsgSrc ms) {
++    __shared__ GateTcSmem sm;
++    if (ms.n == 2) gateTc<2>(a, gi, ms, sm);
++    else gateTc<-1>(a, gi, ms, sm);
++}
+diff --git a/zig/kernels/cuda/inkling2/rows.cu b/zig/kernels/cuda/inkling2/rows.cu
+index cb29302c0..96ca0f1a8 100644
+--- a/zig/kernels/cuda/inkling2/rows.cu
++++ b/zig/kernels/cuda/inkling2/rows.cu
+@@ -81,3 +81,81 @@ extern "C" __global__ void __launch_bounds__(32) tf_ink2_prompt_tail(const float
+         tf_exl3_store(y, static_cast<uint64_t>(row) * n + c, __fmul_rn(v[q], __fmul_rn(__half2float(svh[c]), 0.125f)), y_f32);
+     }
+ }
++
++// ---- TF_INKLING2_ROWS_TC: prompt-row dots on bf16 tensor cores (E2: the same products, fp32 sums reordered). ----
++// out[row * ostride + j] = act(x[row] . W[j]) for C % 64 == 0: a warp 16 rows, 8 NT outputs; a block 64 rows.
++// act 0: the sum; 1: sigmoid (the router); 2: float(bf16(sum)) * scale[j] (the conv taps, torch's bf16 linear).
++// Lane t's operands of k step s are physical columns 16 t + 4 s + {0, 1} and 16 t + 4 s + {2, 3}: 16 consecutive bf16 a row.
++namespace ink2r {
++
++__device__ __forceinline__ void ld16(uint32_t (&p)[8], const uint16_t* src) {
++    const uint4 u0 = *reinterpret_cast<const uint4*>(src), u1 = *reinterpret_cast<const uint4*>(src + 8);
++    p[0] = u0.x; p[1] = u0.y; p[2] = u0.z; p[3] = u0.w; p[4] = u1.x; p[5] = u1.y; p[6] = u1.z; p[7] = u1.w;
++}
++
++__device__ __forceinline__ void mma(float (&d)[4], uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t b0, uint32_t b1) {
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 800
++    asm volatile("mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32 {%0, %1, %2, %3}, {%4, %5, %6, %7}, {%8, %9}, {%0, %1, %2, %3};\n"
++                 : "+f"(d[0]), "+f"(d[1]), "+f"(d[2]), "+f"(d[3])
++                 : "r"(a0), "r"(a1), "r"(a2), "r"(a3), "r"(b0), "r"(b1));
++#endif
++}
++
++template <int NT>
++__device__ __forceinline__ void rowdotTc(const uint16_t* __restrict__ x, const uint16_t* __restrict__ W, float* __restrict__ out,
++                                         const float* __restrict__ scale, int rows, int J, int C, long long ostride, int act) {
++    const int lane = threadIdx.x & 31, w = threadIdx.x >> 5, gq = lane >> 2, t = lane & 3;
++    const int r0 = blockIdx.x * 64 + w * 16, j0 = blockIdx.y * 8 * NT;
++    const int rl = r0 + gq, rh = r0 + gq + 8;
++    float acc[NT][4];
++#pragma unroll
++    for (int n = 0; n < NT; ++n)
++#pragma unroll
++        for (int q = 0; q < 4; ++q) acc[n][q] = 0.0f;
++    for (int k0 = 0; k0 < C; k0 += 64) {
++        uint32_t xl[8], xh[8];
++        const int c = k0 + 16 * t;
++        if (rl < rows) ld16(xl, x + static_cast<size_t>(rl) * C + c);
++        else
++#pragma unroll
++            for (int q = 0; q < 8; ++q) xl[q] = 0u;
++        if (rh < rows) ld16(xh, x + static_cast<size_t>(rh) * C + c);
++        else
++#pragma unroll
++            for (int q = 0; q < 8; ++q) xh[q] = 0u;
++#pragma unroll
++        for (int n = 0; n < NT; ++n) {
++            const int jn = j0 + 8 * n + gq;
++            uint32_t b[8];
++            if (jn < J) ld16(b, W + static_cast<size_t>(jn) * C + c);
++            else
++#pragma unroll
++                for (int q = 0; q < 8; ++q) b[q] = 0u;
++#pragma unroll
++            for (int s = 0; s < 4; ++s) mma(acc[n], xl[2 * s], xh[2 * s], xl[2 * s + 1], xh[2 * s + 1], b[2 * s], b[2 * s + 1]);
++        }
++    }
++#pragma unroll
++    for (int n = 0; n < NT; ++n)
++#pragma unroll
++        for (int q = 0; q < 4; ++q) {
++            const int row = q < 2 ? rl : rh, j = j0 + 8 * n + 2 * t + (q & 1);
++            if (row >= rows || j >= J) continue;
++            float v = acc[n][q];
++            if (act == 1) v = 1.0f / (1.0f + expf(-v));
++            else if (act == 2) v = __fmul_rn(__bfloat162float(__float2bfloat16_rn(v)), scale[j]);
++            out[static_cast<size_t>(row) * ostride + j] = v;
++        }
++}
++
++}  // namespace ink2r
++
++extern "C" __global__ void __launch_bounds__(128) tf_ink2_rowdot_tc16(const uint16_t* x, const uint16_t* W, float* out, const float* scale,
++                                                                    int rows, int J, int C, long long ostride, int act) {
++    ink2r::rowdotTc<16>(x, W, out, scale, rows, J, C, ostride, act);
++}
++
++extern "C" __global__ void __launch_bounds__(128) tf_ink2_rowdot_tc4(const uint16_t* x, const uint16_t* W, float* out, const float* scale,
++                                                                   int rows, int J, int C, long long ostride, int act) {
++    ink2r::rowdotTc<4>(x, W, out, scale, rows, J, C, ostride, act);
++}
+diff --git a/zig/src/families/inkling2/loop.zig b/zig/src/families/inkling2/loop.zig
+index 84822a50e..ad0871ac8 100644
+--- a/zig/src/families/inkling2/loop.zig
++++ b/zig/src/families/inkling2/loop.zig
+@@ -76,6 +76,7 @@ pub const Kernels = struct {
+     mix_coef: cuda.Function,
+     gate_down_inv: cuda.Function,
+     gate_lin_rows_g: cuda.Function,
++    gate_tc: cuda.Function,
+     tiled: bool,
+ 
+     pub fn load(d: *const cuda.Driver) !Kernels {
+@@ -96,6 +97,7 @@ pub const Kernels = struct {
+             .mix_coef = try mod.function("tf_ink2_loop_mix_coef"),
+             .gate_down_inv = try mod.function("tf_ink2_loop_gate_down_inv"),
+             .gate_lin_rows_g = try mod.function("tf_ink2_loop_gate_lin_rows_g"),
++            .gate_tc = try mod.function("tf_ink2_loop_gate_tc"),
+             .tiled = tiledOn(),
+         };
+     }
+@@ -219,6 +221,18 @@ pub fn glueFits(rows: usize, h: usize, rank: usize) bool {
+     return rows >= tiled_down_min_rows and rank == 64 and h % 256 == 0;
+ }
+ 
++/// TF_INKLING2_LOOP_TC=0: glue v2's prompt gates run down, lin and norm as three scalar kernels (bitwise the old gates).
++/// On (default): one tensor-core kernel a (gate, 16-row tile), tf_ink2_loop_gate_tc; the same math, fp32 sums reordered.
++pub fn loopTcOn() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_LOOP_TC")) |e| e[0] != '0' else true;
++    return S.v.?;
++}
++
++const tc_rows = 16; // loop.cu kTR
++
+ /// loop.mix, also writing `inv` (fp32 [nq][rows]): each mixed row's unit-norm 1/rms as the gates form it.
+ pub fn mixInv(k: *const Kernels, s: cuda.Stream, a: MixArgs, inv: u64, eps_unit: f32) !void {
+     try mixFits(a);
+@@ -251,6 +265,10 @@ pub fn gatesPrefillInv(k: *const Kernels, s: cuda.Stream, a: GateArgs, gi: GateI
+     args.add(a);
+     args.add(gi);
+     args.add(ms);
++    if (loopTcOn() and ms.n > 0 and h % 64 == 0) {
++        const tg: cuda.Dim3 = .{ .x = @intCast(n), .y = std.math.divCeil(u32, rows, tc_rows) catch unreachable, .z = 1 };
++        return cuda.launch.launch(k.gate_tc, .{ .grid = tg, .block = .{ .x = threads } }, s, &args);
++    }
+     // the gate is the fastest grid axis in both: a row tile's gates run together, their shared reads hit L2
+     const dg: cuda.Dim3 = .{ .x = @intCast(n), .y = std.math.divCeil(u32, rows, down_rows) catch unreachable, .z = 1 };
+     try cuda.launch.launch(k.gate_down_inv, .{ .grid = dg, .block = .{ .x = threads } }, s, &args);
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index c7bbfdedc..ce05bc872 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -268,7 +268,8 @@ fn glueV2(m: *const Model, r: *const Rows) bool {
+ }
+ 
+ /// TF_INKLING2_GLUE_CHECK=1 (ungraphed prompts only): every glue v2 call also runs the old path and compares the gated
+-/// outputs bytewise; totals print every 48 calls and at each mismatch.
++/// outputs bytewise; totals print every 48 calls and, without TF_INKLING2_LOOP_TC, at each mismatch. The differing bf16
++/// values are counted with their largest error (TF_INKLING2_LOOP_TC's gates reorder fp32 sums: not bitwise).
+ const glue_check = struct {
+     var state: enum(u8) { unknown, off, enabled } = .unknown;
+     var calls: u64 = 0;
+@@ -282,6 +283,37 @@ const glue_check = struct {
+         }
+         return state == .enabled;
+     }
++    var ndiff: u64 = 0;
++    var nval: u64 = 0;
++    var max_abs: f32 = 0;
++    var max_rel: f32 = 0;
++    var max_ulp: u32 = 0;
++    var over1: u64 = 0;
++    fn val(u: u16) f32 {
++        return @bitCast(@as(u32, u) << 16);
++    }
++    /// TF_INKLING2_LOOP_TC's gates are not bitwise the old ones: the bf16 values that differ and by how much.
++    fn diff(w: []const u8, got: []const u8) void {
++        const a = std.mem.bytesAsSlice(u16, w);
++        const b = std.mem.bytesAsSlice(u16, got);
++        var ref: f32 = 0;
++        var mx: f32 = 0;
++        for (a, b) |x, y| {
++            ref = @max(ref, @abs(val(x)));
++            nval += 1;
++            if (x == y) continue;
++            ndiff += 1;
++            mx = @max(mx, @abs(val(x) - val(y)));
++            // ulps between same-sign values of at least 2^-20 (below that a step is noise around zero)
++            if ((x ^ y) & 0x8000 == 0 and @min(x & 0x7fff, y & 0x7fff) >= 0x3580) {
++                const u: u32 = @intCast(@abs(@as(i32, x & 0x7fff) - @as(i32, y & 0x7fff)));
++                max_ulp = @max(max_ulp, u);
++                if (u > 1) over1 += 1;
++            }
++        }
++        max_abs = @max(max_abs, mx);
++        if (ref > 0) max_rel = @max(max_rel, mx / ref);
++    }
+     fn grab(s: cuda.Stream, out: u64, bytes: usize) ![]u8 {
+         const buf = try std.heap.page_allocator.alloc(u8, bytes);
+         try s.synchronize();
+@@ -328,9 +360,12 @@ fn gated(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, nb: usize
+             const got = try glue_check.grab(s, out, w.len);
+             defer std.heap.page_allocator.free(got);
+             glue_check.calls += 1;
+-            if (!std.mem.eql(u8, w, got)) glue_check.bad += 1;
+-            if (glue_check.calls % 48 == 0 or !std.mem.eql(u8, w, got))
+-                std.debug.print("[gluecheck] {d} calls: {d} mismatches\n", .{ glue_check.calls, glue_check.bad });
++            if (!std.mem.eql(u8, w, got)) {
++                glue_check.bad += 1;
++                glue_check.diff(w, got);
++            }
++            if (glue_check.calls % 48 == 0 or (!std.mem.eql(u8, w, got) and !loop.loopTcOn()))
++                std.debug.print("[gluecheck] {d} calls: {d} mismatches; bf16 values differing {d} of {d}, max |d| {e:.3}, max |d| / max |ref| {e:.3}, max ulp {d} ({d} over 1)\n", .{ glue_check.calls, glue_check.bad, glue_check.ndiff, glue_check.nval, glue_check.max_abs, glue_check.max_rel, glue_check.max_ulp, glue_check.over1 });
+         }
+         return;
+     }
+@@ -410,7 +445,9 @@ fn visitOne(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, v: u32
+         try projPrompt(m, k, s, true, a.wk, xk, o.k, n);
+         try projPrompt(m, k, s, true, a.wv, xv, o.v, n);
+         for ([_]u64{ xk, xv }, [_]u64{ a.k_taps, a.v_taps }, 0..) |x, w, side| {
+-            try k.dense.rowsScaled(s, x, h, w, m.w.ones, m.s.dyn[side], taps, n, taps, h);
++            if (ops.rowdotTcFits(n, h)) {
++                try ops.rowdotTc(&k.ops, s, x, w, m.s.dyn[side], m.w.ones, n, taps, h, taps, .scaled);
++            } else try k.dense.rowsScaled(s, x, h, w, m.w.ones, m.s.dyn[side], taps, n, taps, h);
+         }
+         for ([_]Site{ .k, .v }, [_]u64{ o.k, o.v }, [_]u64{ m.s.kc, m.s.vc }, [_]u64{ a.k_conv, a.v_conv }, 0..) |site, x, out, w, side| {
+             try conv(m, k, s, r, v, site, .{ .x = x, .state = 0, .w = w, .dyn = m.s.dyn[side], .out = out, .x_bf16 = 1, .heads = @intCast(kvh), .c = @intCast(kvw), .rows = 0, .mode = 0 });
+@@ -508,7 +545,9 @@ fn visitOne(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, v: u32
+     const taps = kvh * config.conv_taps;
+     if (global) for ([_]u64{ xk, xv }, [_]u64{ a.k_taps, a.v_taps }, 0..) |x, w, side| {
+         // the taps as torch's bf16 linear leaves them: float(bf16(sum)) times 1
+-        try k.dense.rowsScaled(s, x, h, w, m.w.ones, m.s.dyn[side], taps, n, taps, h);
++        if (r.prompt and ops.rowdotTcFits(n, h)) {
++            try ops.rowdotTc(&k.ops, s, x, w, m.s.dyn[side], m.w.ones, n, taps, h, taps, .scaled);
++        } else try k.dense.rowsScaled(s, x, h, w, m.w.ones, m.s.dyn[side], taps, n, taps, h);
+     };
+     // q, rel and the caches' new K and V rows, the bias table, then attention through the sink and the output gate
+     const l = if (global) m.full else m.sliding;
+@@ -561,7 +600,9 @@ fn moe(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, L: *const w
+     const h: usize = t.hidden;
+     const n = r.n;
+     const pairs = n * t.topk;
+-    try ops.rowdot(&k.ops, s, m.s.xm, L.router, m.s.scores, n, t.experts, h, false, true);
++    if (r.prompt and ops.rowdotTcFits(n, h)) {
++        try ops.rowdotTc(&k.ops, s, m.s.xm, L.router, m.s.scores, 0, n, t.experts, h, t.experts, .sigmoid);
++    } else try ops.rowdot(&k.ops, s, m.s.xm, L.router, m.s.scores, n, t.experts, h, false, true);
+     try ops.topk(&k.ops, s, m.s.scores, L.router_bias, m.s.pick, m.s.rw, n, t.experts, t.topk, t.route_scale);
+     const tile: usize = if (r.prompt) cuda.experts.promptTile(L.experts.format) else 16;
+     const items = cuda.grouped.maxItems(pairs, t.experts, tile);
+diff --git a/zig/src/families/inkling2/ops.zig b/zig/src/families/inkling2/ops.zig
+index 245c78a99..764ed4852 100644
+--- a/zig/src/families/inkling2/ops.zig
++++ b/zig/src/families/inkling2/ops.zig
+@@ -62,6 +62,8 @@ pub const Kernels = struct {
+     mod: cuda.Module,
+     rows_mod: cuda.Module,
+     rowdot_tiles: cuda.Function,
++    rowdot_tc16: cuda.Function,
++    rowdot_tc4: cuda.Function,
+     prompt_tail: cuda.Function,
+     embed: cuda.Function,
+     mix: cuda.Function,
+@@ -98,6 +100,8 @@ pub const Kernels = struct {
+             .mod = mod,
+             .rows_mod = rows_mod,
+             .rowdot_tiles = try rows_mod.function("tf_ink2_rowdot_tiles"),
++            .rowdot_tc16 = try rows_mod.function("tf_ink2_rowdot_tc16"),
++            .rowdot_tc4 = try rows_mod.function("tf_ink2_rowdot_tc4"),
+             .prompt_tail = try rows_mod.function("tf_ink2_prompt_tail"),
+             .embed = try mod.function("tf_ink2_embed"),
+             .mix = try mod.function("tf_ink2_mix"),
+@@ -192,6 +196,37 @@ pub fn rowdot(k: *const Kernels, s: cuda.Stream, x: u64, w: u64, out: u64, rows:
+     try go(k.rowdot, s, .{ .x = @intCast(rows), .y = @intCast((j + 7) / 8) }, 256, &a);
+ }
+ 
++/// TF_INKLING2_ROWS_TC=0: prompt rows' router and conv-tap dots run the scalar fp32 kernels (tf_ink2_rowdot_tiles,
++/// tf_dense_rows_scaled_32) as before. On (default): tf_ink2_rowdot_tc*, bf16 mma, the same products in another fp32 order.
++pub fn rowsTcOn() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_ROWS_TC")) |e| e[0] != '0' else true;
++    return S.v.?;
++}
++
++pub const RowAct = enum(i32) { none = 0, sigmoid = 1, scaled = 2 };
++
++/// Whether rowdotTc takes a prompt call: C % 64 == 0, 16-byte aligned rows (16 consecutive bf16 a lane).
++pub fn rowdotTcFits(rows: usize, c: usize) bool {
++    return rowsTcOn() and rows >= 64 and c % 64 == 0;
++}
++
++/// Prompt rows only (a row's sums depend on neither its tile nor the row count, but not the decode kernels' order):
++/// out[row * ostride + j] = act(x[row] . w[j]) over `c` bf16 columns; scaled: float(bf16(sum)) * scale[j].
++pub fn rowdotTc(k: *const Kernels, s: cuda.Stream, x: u64, w: u64, out: u64, scale: u64, rows: usize, j: usize, c: usize, ostride: usize, act: RowAct) !void {
++    if (c % 64 != 0) return error.Inkling2RowdotShape;
++    var a: cuda.Args = .{};
++    for ([_]u64{ x, w, out, scale }) |v| a.add(v);
++    for ([_]i32{ int(rows), int(j), int(c) }) |v| a.add(v);
++    a.add(@as(i64, @intCast(ostride)));
++    a.add(@intFromEnum(act));
++    const wide = j > 32;
++    const nt: usize = if (wide) 16 else 4;
++    return go(if (wide) k.rowdot_tc16 else k.rowdot_tc4, s, .{ .x = @intCast((rows + 63) / 64), .y = @intCast((j + 8 * nt - 1) / (8 * nt)) }, 128, &a);
++}
++
+ /// The router's picks and weights from fp32 sigmoid scores [rows, experts] and the selection bias.
+ pub fn topk(k: *const Kernels, s: cuda.Stream, scores: u64, bias: u64, pick: u64, wts: u64, rows: usize, experts: usize, top: usize, scale: f32) !void {
+     try routerFits(experts, top);
+-- 
+2.43.0
+

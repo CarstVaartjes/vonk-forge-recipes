@@ -1,0 +1,51 @@
+From 13e18fd606e91021a18572627d81e7dfa82debf2 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 13:11:01 +0200
+Subject: [PATCH 48/49] inkling2: uncap loop-gate registers to one CTA per SM
+ (TF_INKLING2_LOOP_TC_R1)
+
+tf_ink2_loop_gate_tc at __launch_bounds__(256, 2) was register-starved on
+sm_121a. Running the same 16-row tile at (256, 1) uses 168 registers with 0
+spills and identical outputs, cutting gate time by 20.4% (2,458 -> 1,956 ms on
+8k+128k) and lifting prefill throughput across the board:
+  pre4k +2.6%, pre8k +2.5%, pre32k +2.6%, pre128k +1.7%.
+
+exact.py pad=0 fp8 KV: PASS. TF_INKLING2_ATTN_FP8_TC=1 parity 6/6 identical,
+pre1 token SHAs identical. TF_INKLING2_LOOP_TC_R1=0 restores (256, 2).
+---
+ zig/kernels/cuda/inkling2/loop.cu  | 8 ++++++++
+ zig/src/families/inkling2/loop.zig | 2 +-
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/zig/kernels/cuda/inkling2/loop.cu b/zig/kernels/cuda/inkling2/loop.cu
+index aab701d8d..2a3fc9d4d 100644
+--- a/zig/kernels/cuda/inkling2/loop.cu
++++ b/zig/kernels/cuda/inkling2/loop.cu
+@@ -694,3 +694,11 @@ extern "C" __global__ void __launch_bounds__(kThreads, 2) tf_ink2_loop_gate_tc(c
+     if (ms.n == 2) gateTc<2>(a, gi, ms, sm);
+     else gateTc<-1>(a, gi, ms, sm);
+ }
++
++// tf_ink2_loop_gate_tc bounded at one CTA an SM: the same code and sums, registers uncapped (no spill at 128).
++extern "C" __global__ void __launch_bounds__(kThreads, 1) tf_ink2_loop_gate_tc_r1(const LoopGateArgs a, const __grid_constant__ LoopGateInv gi,
++                                                                                const __grid_constant__ LoopMsgSrc ms) {
++    __shared__ GateTcSmem sm;
++    if (ms.n == 2) gateTc<2>(a, gi, ms, sm);
++    else gateTc<-1>(a, gi, ms, sm);
++}
+diff --git a/zig/src/families/inkling2/loop.zig b/zig/src/families/inkling2/loop.zig
+index bdccb25cc..d2c27e148 100644
+--- a/zig/src/families/inkling2/loop.zig
++++ b/zig/src/families/inkling2/loop.zig
+@@ -97,7 +97,7 @@ pub const Kernels = struct {
+             .mix_coef = try mod.function("tf_ink2_loop_mix_coef"),
+             .gate_down_inv = try mod.function("tf_ink2_loop_gate_down_inv"),
+             .gate_lin_rows_g = try mod.function("tf_ink2_loop_gate_lin_rows_g"),
+-            .gate_tc = try mod.function("tf_ink2_loop_gate_tc"),
++            .gate_tc = try mod.function(if (if (std.c.getenv("TF_INKLING2_LOOP_TC_R1")) |e| e[0] != '0' else true) "tf_ink2_loop_gate_tc_r1" else "tf_ink2_loop_gate_tc"),
+             .tiled = tiledOn(),
+         };
+     }
+-- 
+2.43.0
+
