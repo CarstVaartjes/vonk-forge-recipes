@@ -757,9 +757,6 @@ def collect_items(
     return result
 
 
-COMPARE_FILE_LIMIT = 300  # GitHub's compare lists at most this many files
-
-
 def compare_commits(
     http: refresh_http.Http, repo: str, old: str, new: str
 ) -> refresh_model.Comparison:
@@ -788,7 +785,7 @@ def compare_commits(
             break
     # GitHub lists every changed file on the first page, up to 300; the commit pages
     # only feed the evidence, so a long range with few files is complete.
-    truncated = len(files) >= COMPARE_FILE_LIMIT
+    truncated = len(files) >= refresh_model.COMPARE_FILE_LIMIT
     return refresh_model.Comparison(status, commits, files, truncated, url)
 
 

@@ -22,6 +22,7 @@ from repo_root import ROOT
 from recipe_tooling.upstream_drift import embedded as drift_embedded
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_drift import issues as drift_issues
+from recipe_tooling.upstream_drift import kit_moves as drift_kit_moves
 from recipe_tooling.upstream_drift import model as drift_model
 from recipe_tooling.upstream_drift import observe as drift_observe
 from recipe_tooling.upstream_drift import signals as drift_signals
@@ -825,6 +826,239 @@ class CreatorSignalTests(unittest.TestCase):
         assert "```" not in finding.detail
 
 
+KIT = "creator/qwen-kit"
+NEWER = "c" * 40
+
+
+def _compare(ahead_by: int, *files: tuple[str, str, str]) -> dict[str, Any]:
+    return {
+        "status": "ahead",
+        "ahead_by": ahead_by,
+        "files": [{"filename": n, "status": st, "sha": sha} for n, st, sha in files],
+    }
+
+
+def _match(head: str, compares: dict[str, dict[str, Any]], slugs: list[str]) -> Any:
+    return drift_kit_moves.match_kit_move(
+        KitMoveTests.kit,
+        head,
+        {pin: drift_kit_moves.Compare.model_validate(c) for pin, c in compares.items()},
+        slugs,
+    )
+
+
+class KitMoveTests(unittest.TestCase):
+    kit = drift_kit_moves.KitPins(KIT, {PINNED, NEWER}, {"launch/context.sh"})
+
+    def test_deployment_files_are_launch_paths_not_results_or_docs(self) -> None:
+        for path, expected in (
+            ("launch/tensorfold.sh", True),
+            ("launch/tensorfold.env.example", True),
+            ("launch/qwen4-tensorfold.service", True),
+            ("tensorfold/patches/mxfp8-head-hc.diff", True),
+            ("recipes/llm/new-model-vllm.yaml", True),
+            ("serve_qwen.py", True),
+            ("Dockerfile.sglang", True),
+            ("README.md", False),
+            ("LICENSE", False),
+            ("bench/results/ab_tf_fast.json", False),
+            ("tensorfold/raw/perf_best2.json", False),
+            ("tensorfold/logs/sweep5.tsv", False),
+            ("tensorfold/results/run.sh", False),
+            ("tensorfold/mx8_convert.py", False),
+            ("docs/setup.sh", False),
+        ):
+            with self.subTest(path=path):
+                assert drift_kit_moves.deployment_file(path) is expected
+
+    def test_new_tier_beside_a_used_file_is_found_from_the_newest_pin(self) -> None:
+        readme = "@@ -1 +1,2 @@\n-# Old\n+# Qwen 4 with TensorFold\n+\n+Default: `tensorfold.sh`"
+        compares = {
+            PINNED: _compare(9, ("launch/old_tier.sh", "added", "1")),
+            NEWER: _compare(
+                2,
+                ("README.md", "modified", "2"),
+                ("launch/context.sh", "modified", "3"),
+                ("launch/tensorfold.sh", "added", "4"),
+                ("launch/vllm_nvfp4.sh", "modified", "5"),
+                ("launch/retired.sh", "removed", "6"),
+                ("bench/results/tf.json", "added", "7"),
+            ),
+        }
+        compares[NEWER]["files"][0]["patch"] = readme
+        found = _match(OBSERVED, compares, ["r"])
+        assert found is not None
+        assert (found.kind, found.label) == ("kit-moved", "upstream-kit-moved")
+        assert (found.source_commit, found.linked_commit) == (NEWER, OBSERVED)
+        assert found.changed_files == [
+            "added launch/tensorfold.sh",
+            "modified launch/vllm_nvfp4.sh",
+        ]
+        assert found.readme_added == [
+            "# Qwen 4 with TensorFold",
+            "Default: 'tensorfold.sh'",
+        ]
+        assert found.dedupe_key.startswith(f"kit-moved:{KIT}@".lower())
+        assert (
+            drift_issues.parse_issue_body(
+                f"```json\n{found.model_dump_json(indent=2)}\n```"
+            )
+            == found
+        )
+
+    def test_key_follows_the_flagged_content_not_the_head(self) -> None:
+        def key(*files: tuple[str, str, str], head: str = OBSERVED) -> str | None:
+            found = _match(head, {NEWER: _compare(1, *files)}, [])
+            return None if found is None else found.dedupe_key
+
+        tier = ("launch/tensorfold.sh", "added", "4")
+        first = key(tier)
+        assert first is not None
+        assert key(tier, ("README.md", "modified", "9"), head=NEWER) == first
+        assert key(("launch/tensorfold.sh", "added", "5")) != first
+        assert key(tier, ("launch/serve.service", "added", "6")) != first
+        # Only docs, results or what an adapter already uses: no finding.
+        assert (
+            key(("README.md", "modified", "1"), ("launch/context.sh", "modified", "2"))
+            is None
+        )
+        assert _match(OBSERVED, {NEWER: {"status": "behind"}}, []) is None
+
+    def test_cut_or_rewritten_compares_are_never_silent_nor_keyed_on_the_head(
+        self,
+    ) -> None:
+        cut = [(f"raw/{i}.json", "added", str(i)) for i in range(300)]
+        found = _match(OBSERVED, {NEWER: _compare(1, *cut)}, [])
+        assert found is not None
+        assert found.changed_files == []
+        # A later head with the same flagged content keeps the (closed) issue's key.
+        again = _match(NEWER, {NEWER: _compare(3, *cut)}, [])
+        assert again is not None
+        assert again.dedupe_key == found.dedupe_key
+        lost = _match(OBSERVED, {PINNED: {"status": "unrelated"}}, [])
+        assert lost is not None
+        assert _match(NEWER, {PINNED: {"status": "unrelated"}}, []) == lost.model_copy(
+            update={"linked_commit": NEWER}
+        )
+        assert _match(OBSERVED, {NEWER: {"status": "unrelated"}}, []).dedupe_key != (
+            lost.dedupe_key
+        )
+
+    def test_vendored_copies_count_under_their_upstream_names(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        adapter = root / "adapters" / "kit"
+        adapter.mkdir(parents=True)
+        (adapter / "Dockerfile").write_text("FROM x\n")
+        (adapter / "kit-lock.json").write_text(
+            json.dumps({"kit": {"repo": KIT, "commit": PINNED}})
+        )
+        for name in ("upstream-launch.sh", "entrypoint.sh", "upstream-start.sh"):
+            (adapter / name).write_text("#!/bin/sh\n")
+        (adapter / "vendored-upstream.json").write_text(
+            json.dumps(
+                {
+                    "source": {"repo": KIT, "commit": PINNED},
+                    "renamed": {
+                        "upstream-launch.sh": "recipe/launch.sh",
+                        "entrypoint.sh": "model/1x/entrypoint.sh",
+                    },
+                }
+            )
+        )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        found = drift_kit_moves.match_kit_move(
+            kits[KIT],
+            OBSERVED,
+            {
+                PINNED: drift_kit_moves.Compare.model_validate(
+                    _compare(
+                        1,
+                        ("recipe/launch.sh", "modified", "1"),
+                        ("model/1x/entrypoint.sh", "modified", "2"),
+                        ("start.sh", "modified", "3"),
+                        ("entrypoint.sh", "added", "4"),
+                    )
+                )
+            },
+            [],
+        )
+        assert found is not None
+        assert found.changed_files == ["added entrypoint.sh"]
+
+    def test_scan_reads_kit_locks_and_isolates_compare_failures(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        for name, repo in (
+            ("a", KIT),
+            ("b", "creator/gone"),
+            ("c", "creator/same"),
+            ("d", "creator/rewritten"),
+        ):
+            adapter = root / "adapters" / name
+            adapter.mkdir(parents=True)
+            (adapter / "Dockerfile").write_text("FROM x\n")
+            (adapter / "kit-lock.json").write_text(
+                json.dumps({"kit": {"repo": repo, "commit": PINNED}})
+            )
+        (root / "adapters/a/vendored-upstream.json").write_text(
+            json.dumps({"kit": {"dependencies": {"image": {
+                "datasource": "oci-image", "file": "launch/context.sh", "pattern": "x",
+            }}}})
+        )  # fmt: skip
+        observations = [
+            drift_model.Observation(
+                f"recipe/vonk-forge/{slug}",
+                "x.json",
+                "github",
+                repo,
+                "default-branch",
+                None,
+                PINNED,
+                None,
+                head,
+                None,
+                None,
+                None,
+                "advanced",
+                None,
+            )
+            for slug, repo, head in (
+                ("qwen", KIT, OBSERVED),
+                ("gone", "creator/gone", OBSERVED),
+                ("same", "creator/same", PINNED),
+                ("rewritten", "creator/rewritten", OBSERVED),
+            )
+        ]
+        watches = [_watch("recipe/vonk-forge/qwen", KIT)]
+        client = FakeClient(
+            {
+                f"{API}/repos/{KIT}/compare/{PINNED}...{OBSERVED}?per_page=1": _compare(
+                    1,
+                    ("launch/context.sh", "modified", "1"),
+                    ("launch/tensorfold.sh", "added", "2"),
+                ),
+                f"{API}/repos/creator/gone/compare/{PINNED}...{OBSERVED}?per_page=1": RuntimeError(
+                    "provider returned HTTP 500"
+                ),
+                # GitHub answers 404 when the head shares no history with the pin.
+                f"{API}/repos/creator/rewritten/compare/{PINNED}...{OBSERVED}?per_page=1": (
+                    drift_model.RemoteNotFound("no common ancestor")
+                ),
+            }
+        )
+        signals = drift_kit_moves.scan_kit_moves(root, observations, watches, client)
+        assert [
+            (f.source_repo, f.recipe_slugs, f.changed_files) for f in signals.findings
+        ] == [
+            (KIT, ["qwen"], ["added launch/tensorfold.sh"]),
+            ("creator/rewritten", [], []),  # a rewritten history is never silent
+        ]
+        assert [e.subject for e in signals.signal_errors] == ["creator/gone"]
+        assert not any("creator/same" in url for url, _ in client.requests)
+
+
 FAKE_GH = """#!{python}
 import json, sys
 state_path = {state!r}
@@ -851,6 +1085,8 @@ elif args[:2] == ["issue", "edit"]:
     for i in state["issues"]:
         if str(i["number"]) == args[2]:
             i["body"] = flag("--body")
+            if "--title" in args:
+                i["title"] = flag("--title")
 save()
 """
 
@@ -924,6 +1160,49 @@ class IssueWritingTests(unittest.TestCase):
         assert (
             sum(1 for call in state["log"] if call[:2] == ["issue", "create"]) == 2
         )  # the refused write did not stop the fresh one
+
+    def test_a_kit_move_updates_its_open_issue_and_refiles_after_close(self) -> None:
+        def move(digest: str, repo: str = "o/kit") -> Any:
+            return drift_model.CreatorFinding(
+                kind="kit-moved", label="upstream-kit-moved", dedupe_key=f"kit-moved:{repo}@{digest}",
+                source_repo=repo, source_commit=PINNED, linked_repo=repo,
+                linked_commit=OBSERVED, recipe_slugs=["r"], matched_family=None,
+                detail="d", changed_files=["added launch/tf.sh"],
+            )  # fmt: skip
+
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+        state_path = directory / "state.json"
+        state_path.write_text(
+            json.dumps(
+                {
+                    "log": [],
+                    "issues": [
+                        self._issue(1, move("old")),
+                        self._issue(2, move("closed", "o/shut"), "CLOSED"),
+                        self._issue(3, move("old", "o/kit-2")),
+                    ],
+                }
+            )
+        )
+        gh = directory / "gh"
+        gh.write_text(FAKE_GH.format(python=sys.executable, state=str(state_path)))
+        gh.chmod(0o755)
+        signals = drift_model.CreatorSignals(
+            findings=[move("new"), move("next", "o/shut")]
+        )
+        with mock.patch.dict(
+            "os.environ", {"PATH": f"{directory}:{os.environ['PATH']}"}
+        ):
+            assert drift_issues.file_issues(signals) == 0
+        state = json.loads(state_path.read_text())
+        by_number = {i["number"]: i for i in state["issues"]}
+        assert by_number[1]["title"] == "[upstream-kit-moved] kit-moved:o/kit@new"
+        assert drift_issues.parse_issue_body(by_number[1]["body"]) == move("new")
+        assert by_number[2]["state"] == "CLOSED"
+        assert by_number[3]["title"].endswith("kit-moved:o/kit-2@old")
+        assert by_number[4]["title"] == "[upstream-kit-moved] kit-moved:o/shut@next"
+        assert len(state["issues"]) == 4
 
 
 if __name__ == "__main__":

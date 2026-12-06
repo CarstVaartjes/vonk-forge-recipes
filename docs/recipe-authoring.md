@@ -109,6 +109,32 @@ reason, or port its required behavior before replacing it. Do not use mutable
 coverage before relying on it. A clean report for watched sources does not
 prove that every embedded source, container, or dependency is current.
 
+The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue per
+creator finding for the recipe agent, never changing a recipe itself:
+`upstream-superseded` (a pinned repository's README names its successor),
+`upstream-new-repo` (a followed creator's recent repository names a carried family)
+and `upstream-kit-moved`. The refresh judges only the files a recipe uses, so a kit
+move that adds another tier or changes a launch script we only mirror is a noop there.
+`upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
+`kit-lock.json` whose default branch moved past our pin and, since the newest pin,
+added or changed deployment files (scripts, service units, compose and image files,
+patches, YAML/TOML/env configs, launch-named Python; not under docs, tests, bench,
+results, logs or raw, at any depth) that no adapter vendors or declares. The issue
+lists those files and the README lines the move added; decide per file: a new tier is
+a new recipe (a different engine is a separate recipe), a changed default of a tier we
+carry is a refresh, nothing relevant closes it. Its key is the kit plus a digest of the
+flagged files' blobs: a closed issue stays closed while later moves touch only docs or
+results, a changed or new deployment file files again, and an open issue of the same
+kit is retitled and refreshed instead of duplicated. A compare GitHub cut at 300 files,
+or a rewritten history that no longer contains our pin, is always a finding; the latter
+is keyed on the lost pin, never on the head. Vendored copies count under their upstream
+names (`renamed`, `renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream`
+maps them).
+
+GitHub drops scheduled runs, so the daily cron of the drift audit and the hourly one of
+the refresh are fallbacks: an external scheduler dispatches both workflows
+(`workflow_dispatch`), and a dispatch always runs the full check.
+
 ## 3. Author the Model and Recipe
 
 The [Pydantic definitions](../contracts/src/vonk_forge_contracts) are the source

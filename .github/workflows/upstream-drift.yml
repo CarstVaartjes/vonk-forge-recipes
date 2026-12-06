@@ -2,8 +2,8 @@ name: Audit upstream drift
 
 on:
   schedule:
-    # Daily: GitHub drops scheduled runs, and a new creator repository or a
-    # supersession notice should reach an issue within a day, not a week.
+    # Daily fallback: GitHub drops scheduled runs. The reliable trigger is an external
+    # scheduler's workflow_dispatch, which always runs the full audit.
     - cron: "17 6 * * *"
   workflow_dispatch:
 
@@ -158,13 +158,15 @@ jobs:
               lines.append("")
           signals = report.get("creator_signals", {})
           findings = signals.get("findings", [])
-          lines.append(f"### Creator findings (superseded sources, new family repositories): {len(findings)}")
+          lines.append(f"### Creator findings (superseded sources, new family repositories, kit moves): {len(findings)}")
           lines.append("")
           for f in findings:
               lines.append(
                   f"- {f['kind']}: `{f['source_repo'] or '-'}` → `{f['linked_repo']}` "
                   f"(family {f['matched_family'] or '-'}; recipes {', '.join(f['recipe_slugs']) or '-'}): {f['detail']}"
               )
+              for name in f.get("changed_files", [])[:20]:
+                  lines.append(f"  - `{name}`")
           lines.append("" if findings else "None.\n")
           for e in signals.get("signal_errors", []):
               lines.append(f"- signal check failed for `{e['subject']}`: {e['detail']}")
