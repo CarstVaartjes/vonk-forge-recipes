@@ -116,20 +116,27 @@ creator finding for the recipe agent, never changing a recipe itself:
 and `upstream-kit-moved`. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
-`kit-lock.json` whose default branch moved past our pin and, since the newest pin,
-added or changed deployment files (scripts, service units, compose and image files,
-patches, YAML/TOML/env configs, launch-named Python; not under docs, tests, bench,
-results, logs or raw, at any depth) that no adapter vendors or declares. The issue
-lists those files and the README lines the move added; decide per file: a new tier is
-a new recipe (a different engine is a separate recipe), a changed default of a tier we
-carry is a refresh, nothing relevant closes it. Its key is the kit plus a digest of the
-flagged files' blobs: a closed issue stays closed while later moves touch only docs or
-results, a changed or new deployment file files again, and an open issue of the same
-kit is retitled and refreshed instead of duplicated. A compare GitHub cut at 300 files,
-or a rewritten history that no longer contains our pin, is always a finding; the latter
-is keyed on the lost pin, never on the head. Vendored copies count under their upstream
-names (`renamed`, `renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream`
-maps them).
+`kit-lock.json` is compared by content, file blob by file blob (GitHub trees, read per
+top-level directory and skipping one that is unchanged or never deploys, so a rewritten
+history, a mode-only change, a move of more than 300 files or a huge experiments tree
+needs no special case), at the commit the refresh's pinning rule follows: its newest release or version
+tag while every pin is at or behind it, else the default branch head. It lists every
+deployment file (scripts, service units, compose and image files, patches, YAML/TOML/env
+configs, launch-named Python) whose blob differs from any of the kit's pins, so a tier
+added between two pins is not lost behind the newer one, and every runtime file an
+adapter vendors or declares (marked "an adapter uses it") that differs from the pin of
+that adapter or went away. Not deployment, at any depth: docs, tests, bench, results,
+logs, raw, experiments, qualification, monitoring, receipts and systemd directories,
+other hardware's directories (`rtx-*`, `geforce-*`, `dgx-station*`, `mac-*`,
+`strix-*`), `port*.sh` porting scripts and `performance.yaml` records. A pin GitHub no
+longer has counts every deployment file as added. The issue lists those files and the
+README lines the move added; decide per file: a new tier is a new recipe (a different
+engine is a separate recipe), a changed default of a tier we carry is a refresh, nothing
+relevant closes it. Its key is the kit plus a digest of the flagged files' blobs: a
+closed issue stays closed while later moves touch only docs or results, a changed or new
+deployment file files again, and an open issue of the same kit is retitled and refreshed
+instead of duplicated. Vendored copies count under their upstream names (`renamed`,
+`renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream` maps them).
 
 GitHub drops scheduled runs, so the daily cron of the drift audit and the hourly one of
 the refresh are fallbacks: an external scheduler dispatches both workflows

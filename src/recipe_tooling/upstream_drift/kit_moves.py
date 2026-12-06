@@ -1,23 +1,30 @@
-"""Creator signal: a kit we build from moved and added deployments we do not follow.
+"""Creator signal: a kit we build from changed what it deploys since our pins.
 
-The refresh judges only the upstream files a recipe uses, so a new launch path in the
+The refresh judges a kit move only by what a recipe uses, so a new launch path in the
 same kit (another engine tier, a changed default script) is invisible to it. This signal
-compares our kit-lock pin with the observed head and lists the deployment files the move
-added or changed that no adapter vendors or declares.
+compares the content of our kit-lock pins with the kit at the commit the pinning rule
+follows (the newest release or version tag while no pin is past it, else the default
+branch head) and lists every deployment file whose blob differs from a pin, and every
+file an adapter vendors or declares that changed or went away.
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
+from typing import Any
+from urllib.parse import quote
 
 from pydantic import BaseModel, ConfigDict
 
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
+from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_drift.model import (
     SIGNAL_WORKERS,
     CreatorFinding,
@@ -30,26 +37,54 @@ from recipe_tooling.upstream_drift.model import (
 from recipe_tooling.upstream_drift.observe import JsonClient
 from recipe_tooling.vendored_manifest import VendoredManifest
 
+API = "https://api.github.com/repos"
 MAX_LISTED_FILES = 60
 README_LINES = 12
-UNRELATED = "unrelated"  # GitHub's compare 404: no common ancestor with the head
 # What deploys a model: scripts, units, compose and image files, patches and configs.
 DEPLOYMENT_SUFFIXES = frozenset(
     refresh_model.BLOCKING_SUFFIXES - {".json", ".ini", ".cfg", ".conf"}
 )
 DEPLOYMENT_NAMES = refresh_model.BLOCKING_NAMES
-# Measurements and their logs never deploy anything, at any depth.
+# What never deploys a model on a Spark, at any depth: docs, tests, measurements and
+# their logs, a creator's experiments, qualification runs, monitoring, receipts and host
+# service units, and the tiers of other hardware (RTX, GeForce, DGX Station, Mac, Strix
+# Halo directories).
 NOT_DEPLOYMENT_DIRS = frozenset(
-    refresh_model.HARMLESS_DIRS | {"results", "logs", "raw"}
+    refresh_model.HARMLESS_DIRS
+    | {
+        "results",
+        "logs",
+        "raw",
+        "experiments",
+        "qualification",
+        "monitoring",
+        "receipts",
+        "systemd",
+    }
+)
+OTHER_HARDWARE = re.compile(
+    r"^(rtx|geforce|dgx-station|mac|strix)([-_]|$)", re.IGNORECASE
+)
+# Nor does a script that ports patches to a newer engine (scripts/port.sh) or a
+# measured performance record (performance.yaml).
+NOT_DEPLOYMENT_NAMES = re.compile(
+    r"^(port([-_][\w-]*)?\.sh|performance\.ya?ml)$", re.IGNORECASE
 )
 
 
+def excluded_dir(name: str) -> bool:
+    """A directory that never holds a Spark deployment, at any depth."""
+    return name.lower() in NOT_DEPLOYMENT_DIRS or bool(OTHER_HARDWARE.match(name))
+
+
 def deployment_file(path: str) -> bool:
-    """Whether a changed kit file can be (part of) a way to serve a model."""
+    """Whether a kit file can be (part of) a way to serve a model on a Spark."""
     pure = PurePosixPath(path)
-    if any(part.lower() in NOT_DEPLOYMENT_DIRS for part in pure.parts[:-1]):
+    if any(excluded_dir(part) for part in pure.parts[:-1]):
         return False
     name = pure.name
+    if NOT_DEPLOYMENT_NAMES.match(name):
+        return False
     return bool(
         pure.suffix.lower() in DEPLOYMENT_SUFFIXES
         or DEPLOYMENT_NAMES.match(name)
@@ -61,10 +96,8 @@ def deployment_file(path: str) -> bool:
 @dataclass(slots=True)
 class KitPins:
     repo: str
-    pins: set[str] = field(default_factory=set)
-    used: set[str] = field(
-        default_factory=set
-    )  # upstream paths an adapter vendors or declares
+    # Each kit-lock pin -> the upstream paths its adapters vendor or declare.
+    pins: dict[str, set[str]] = field(default_factory=dict)
 
 
 def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
@@ -78,16 +111,17 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
         try:
             kit = json.loads(lock.read_text(encoding="utf-8"))["kit"]
             repo, commit = str(kit["repo"]), str(kit["commit"])
-            entry = kits.setdefault(repo.lower(), KitPins(repo))
-            entry.pins.add(commit)
+            used = kits.setdefault(repo.lower(), KitPins(repo)).pins.setdefault(
+                commit, set()
+            )
             manifest_path = adapter / vendored.MANIFEST
             if manifest_path.is_file():
                 manifest = VendoredManifest.model_validate_json(
                     manifest_path.read_text(encoding="utf-8")
                 )
                 if manifest.kit is not None:
-                    entry.used |= {d.file for d in manifest.kit.dependencies.values()}
-                entry.used |= _vendored_paths(adapter, manifest, repo)
+                    used |= {d.file for d in manifest.kit.dependencies.values()}
+                used |= _vendored_paths(adapter, manifest, repo)
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(
                 SignalError(
@@ -98,23 +132,21 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
     return kits, errors
 
 
-class CompareFile(BaseModel):
+class TreeEntry(BaseModel):
     model_config = ConfigDict(extra="ignore", frozen=True)
 
-    filename: str
-    status: str
-    sha: str | None = None  # absent for a submodule or an oversized file
-    patch: str | None = None
+    path: str
+    type: str
+    sha: str
 
 
-class Compare(BaseModel):
-    """The fields of a GitHub compare this signal reads."""
+class Tree(BaseModel):
+    """The fields of a recursive GitHub tree this signal reads."""
 
     model_config = ConfigDict(extra="ignore", frozen=True)
 
-    status: str
-    ahead_by: int = 0
-    files: list[CompareFile] = []
+    tree: list[TreeEntry] = []
+    truncated: bool = False
 
 
 def _vendored_paths(adapter: Path, manifest: VendoredManifest, repo: str) -> set[str]:
@@ -137,90 +169,110 @@ def _vendored_paths(adapter: Path, manifest: VendoredManifest, repo: str) -> set
     return paths
 
 
-def _readme_added(files: list[CompareFile]) -> list[str]:
-    patch = next(
+def readme_path(files: dict[str, str]) -> str | None:
+    """The kit's top-level README, whatever its spelling."""
+    return next(
         (
-            f.patch
-            for f in files
-            if "/" not in f.filename
-            and PurePosixPath(f.filename).stem.lower() == "readme"
+            path
+            for path in sorted(files)
+            if "/" not in path and PurePosixPath(path).stem.lower() == "readme"
         ),
         None,
     )
-    added = [
-        line[1:].strip()[:200]
-        for line in (patch or "").splitlines()
-        if line.startswith("+") and not line.startswith("+++") and line[1:].strip()
-    ]
+
+
+def readme_added(target: str, pins: list[str]) -> list[str]:
+    """The first README lines at the target that no pin's README has."""
+    known = {line.strip() for text in pins for line in text.splitlines()}
+    added: list[str] = []
+    for raw in target.splitlines():
+        line = raw.strip()[:200]
+        if line and raw.strip() not in known and line not in added:
+            added.append(line)
     return added[:README_LINES]
 
 
 def match_kit_move(
     kit: KitPins,
-    head: str,
-    compares: dict[str, Compare],
+    target: str,
+    target_files: dict[str, str],
+    pin_files: dict[str, dict[str, str] | None],
     recipe_slugs: list[str],
+    readme: list[str] | None = None,
+    release: str | None = None,
 ) -> CreatorFinding | None:
-    """The finding for one moved kit, judged from its newest pin (fewest commits behind)."""
-    usable = {
-        pin: compare
-        for pin, compare in compares.items()
-        if compare.status in {"ahead", "diverged", UNRELATED}
-    }
-    if not usable:
-        return None
-    pin = min(
-        usable, key=lambda p: (usable[p].status == UNRELATED, usable[p].ahead_by, p)
+    """The finding for one kit: its files at ``target`` against each pin's.
+
+    ``pin_files`` maps a pin to its path -> blob listing, None when GitHub no longer has
+    the commit: nothing of it is known, so every deployment file counts as added. A file
+    an adapter vendors or declares is flagged when it differs from a pin that uses it
+    (or went away); any other deployment file when it differs from any pin, so a tier
+    added between two pins is not lost behind the newer one. Blobs, not commits, decide:
+    a mode change or a rewritten history with the same files is no change.
+    """
+    lost = sorted(pin for pin, files in pin_files.items() if files is None)
+    known = {pin: files or {} for pin, files in pin_files.items()}
+    flagged: list[tuple[str, str, str, bool]] = []  # path, status, blob, used
+    differs = dict.fromkeys(known, 0)
+    for path, blob in sorted(target_files.items()):
+        users = [pin for pin, paths in kit.pins.items() if path in paths]
+        if not (deployment_file(path) or (users and refresh_model.runs(path))):
+            continue
+        stale = [pin for pin in users or known if known[pin].get(path) != blob]
+        if not stale:
+            continue
+        for pin in stale:
+            differs[pin] += 1
+        added = any(path not in known[pin] for pin in stale)
+        flagged.append((path, "added" if added else "modified", blob, bool(users)))
+    flagged.extend(  # a file we use went away
+        (path, "removed", "", True)
+        for path in sorted(
+            {
+                path
+                for pin, paths in kit.pins.items()
+                for path in paths - target_files.keys()
+                if path in known[pin] and refresh_model.runs(path)
+            }
+        )
     )
-    files = usable[pin].files
-    rewritten = usable[pin].status == UNRELATED
-    truncated = len(files) >= refresh_model.COMPARE_FILE_LIMIT
-    flagged = sorted(
-        (f.filename, f.status, f.sha or "")
-        for f in files
-        if f.status != "removed"
-        and deployment_file(f.filename)
-        and f.filename not in kit.used
-    )
-    # A cut list or a rewritten history may hide a new deployment: always a finding.
-    if not flagged and not (truncated or rewritten):
+    if not flagged:
         return None
     # Content identity, never the head (a noop move leaves our pin, so a head-keyed
-    # issue would file again on every move): the flagged files' blobs, and for a
-    # rewritten history the pin it lost. A closed issue stays closed while later moves
-    # touch only docs or results; a changed or new deployment file files again.
-    identity = "\n".join(f"{name}\0{sha}" for name, _, sha in flagged)
-    if rewritten:
-        identity = f"rewritten\0{pin}"
+    # issue would file again on every move): the flagged files' blobs. A closed issue
+    # stays closed while later moves touch only docs or results; a changed or new
+    # deployment file files again.
+    identity = "\n".join(f"{path}\0{blob}" for path, _, blob, _ in sorted(flagged))
     digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
-    listed = [f"{status} {name}" for name, status, _ in flagged]
+    # What an adapter uses first, so the cap never hides it.
+    listed = [
+        f"{status} {path}" + (" (an adapter uses it)" if used else "")
+        for path, status, _, used in sorted(flagged, key=lambda f: not f[3])
+    ]
     if len(listed) > MAX_LISTED_FILES:
         more = f"... and {len(listed) - MAX_LISTED_FILES} more"
         listed = [*listed[:MAX_LISTED_FILES], more]
-    detail = (
-        f"{len(flagged)} deployment file(s) added or changed since our pin that no "
-        "adapter vendors"
-    )
-    if rewritten:
-        detail = "the kit's history no longer contains our pin; review it at the head"
-    elif truncated:
+    at = f"the newest release {release}" if release else "the default branch head"
+    detail = f"{len(flagged)} deployment file(s) at {at} differ from our pin"
+    if lost:
         detail += (
-            f"; the compare stopped at {refresh_model.COMPARE_FILE_LIMIT} files, "
-            "more may be missing"
+            f"; the kit's history no longer has our pin {', '.join(p[:12] for p in lost)}"
+            ", so every deployment file counts as added"
         )
     return CreatorFinding(
         kind="kit-moved",
         label="upstream-kit-moved",
         dedupe_key=f"kit-moved:{kit.repo}@{digest}".lower(),
         source_repo=kit.repo,
-        source_commit=pin,
+        # The pin the list is measured from: the one most files differ from.
+        source_commit=max(differs, key=lambda pin: (differs[pin], pin)),
         linked_repo=kit.repo,
-        linked_commit=head,
+        linked_commit=target,
         recipe_slugs=recipe_slugs,
         matched_family=None,
         detail=detail,
         changed_files=listed,
-        readme_added=_readme_added(files),
+        readme_added=readme or [],
     )
 
 
@@ -230,7 +282,7 @@ def scan_kit_moves(
     watches: list[Watch],
     client: JsonClient,
 ) -> CreatorSignals:
-    """One finding per moved kit; heads come from this run's default-branch observations."""
+    """One finding per kit that changed since a pin; heads come from this run's observations."""
     kits, errors = adapter_kits(root)
     heads = {
         o.repository.lower(): o.observed_revision
@@ -240,32 +292,120 @@ def scan_kit_moves(
         and o.observed_revision is not None
     }
 
-    def compare(repo: str, pin: str, head: str) -> Compare:
+    def get(path: str) -> Any:
+        return client.json(f"{API}/{path}", "github")
+
+    def followed(kit: KitPins, head: str) -> tuple[str, str | None]:
+        """The commit the pinning rule follows, and its release or tag name.
+
+        The newest release (else version tag) while every pin is at or behind it, as the
+        refresh pins it; with a pin past it (a stale release) or off its history, the head.
+        """
         try:
-            document = client.json(
-                f"https://api.github.com/repos/{repo}/compare/{pin}...{head}?per_page=1",
-                "github",
-            )
+            tag = get(f"{kit.repo}/releases/latest").get("tag_name")
         except RemoteNotFound:
-            # A force-push or rewrite: the head shares no history with our pin.
-            return Compare(status=UNRELATED)
-        return Compare.model_validate(document)
+            found = refresh_pinning.pick_version_tag(
+                get(f"{kit.repo}/tags?per_page=100")
+            )
+            tag = None if found is None else found["name"]
+        if not tag:
+            return head, None
+        sha = str(get(f"{kit.repo}/commits/{quote(tag, safe='')}")["sha"])
+        for pin in sorted(kit.pins.keys() - {sha}):
+            try:
+                compare = get(f"{kit.repo}/compare/{pin}...{sha}?per_page=1")
+            except RemoteNotFound:
+                return head, None  # no common history with the release
+            if compare.get("status") != "ahead":
+                return head, None
+        return sha, str(tag)
+
+    def tree(repo: str, ref: str) -> list[TreeEntry] | None:
+        """One tree's entries (``<sha>?recursive=1``: everything under it)."""
+        try:
+            document = get(f"{repo}/git/trees/{ref}")
+        except RemoteNotFound:
+            return None  # GitHub no longer has the commit
+        listing = Tree.model_validate(document)
+        if listing.truncated:
+            raise ValueError(f"GitHub cut the file listing of {ref[:12]}")
+        return listing.tree
+
+    def listings(
+        kit: KitPins, target: str
+    ) -> tuple[dict[str, str], dict[str, dict[str, str] | None]]:
+        """Path -> blob of the target and of each pin (None: GitHub lost it).
+
+        Read top-level directory by directory: one whose tree is the same at the target
+        and every pin cannot differ, and one that never deploys (a creator's experiments
+        can be tens of thousands of files) is not read unless an adapter uses a file in it.
+        """
+        roots = {c: tree(kit.repo, c) for c in {target, *kit.pins}}
+        tops = {c: {e.path: e for e in r or []} for c, r in roots.items()}
+        if roots[target] is None:
+            raise ValueError(f"GitHub has no tree for {target[:12]}")
+        used = {p.split("/", 1)[0] for paths in kit.pins.values() for p in paths}
+        names = {name for top in tops.values() for name in top}
+        changed = {
+            name
+            for name in names
+            if (name in used or not excluded_dir(name))
+            and len({e.sha if (e := tops[c].get(name)) else None for c in tops}) > 1
+        }
+        subtrees: dict[str, dict[str, str]] = {}  # tree sha -> relative path -> blob
+
+        def files(commit: str) -> dict[str, str]:
+            found: dict[str, str] = {}
+            for name, entry in tops[commit].items():
+                if entry.type == "blob":
+                    found[name] = entry.sha
+                elif entry.type == "tree" and name in changed:
+                    if entry.sha not in subtrees:
+                        subtrees[entry.sha] = {
+                            e.path: e.sha
+                            for e in tree(kit.repo, f"{entry.sha}?recursive=1") or []
+                            if e.type == "blob"
+                        }
+                    found |= {f"{name}/{p}": b for p, b in subtrees[entry.sha].items()}
+            return found
+
+        return files(target), {
+            pin: None if roots[pin] is None else files(pin) for pin in sorted(kit.pins)
+        }
+
+    def text(repo: str, blob: str) -> str:
+        content = str(get(f"{repo}/git/blobs/{blob}")["content"])
+        return base64.b64decode(content).decode("utf-8", "replace")
 
     def scan(key: str) -> CreatorFinding | SignalError | None:
         kit, head = kits[key], heads[key]
         assert head is not None
         try:
-            compares = {pin: compare(kit.repo, pin, head) for pin in sorted(kit.pins)}
-        except (RuntimeError, ValueError) as error:
+            target, release = followed(kit, head)
+            if set(kit.pins) == {target}:
+                return None
+            target_files, pin_files = listings(kit, target)
+            readme: list[str] = []
+            path = readme_path(target_files)
+            olds = {(files or {}).get(path or "") for files in pin_files.values()}
+            if path is not None and target_files[path] not in olds:
+                readme = readme_added(
+                    text(kit.repo, target_files[path]),
+                    [text(kit.repo, blob) for blob in sorted(b for b in olds if b)],
+                )
+        except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as error:
+            # One kit's unreadable answer is that kit's signal error, never the run's.
             return SignalError(subject=kit.repo, detail=str(error)[:256])
         slugs = sorted(
             w.entity.rsplit("/", 1)[1]
             for w in watches
             if w.entity.startswith("recipe/") and w.repository.lower() == key
         )
-        return match_kit_move(kit, head, compares, slugs)
+        return match_kit_move(
+            kit, target, target_files, pin_files, slugs, readme, release
+        )
 
-    moved = sorted(k for k in kits if heads.get(k) and heads[k] not in kits[k].pins)
+    moved = sorted(k for k in kits if heads.get(k) and set(kits[k].pins) != {heads[k]})
     with ThreadPoolExecutor(max_workers=SIGNAL_WORKERS) as pool:
         outcomes = list(pool.map(scan, moved))
     return CreatorSignals(

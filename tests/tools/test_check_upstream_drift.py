@@ -828,35 +828,38 @@ class CreatorSignalTests(unittest.TestCase):
 
 KIT = "creator/qwen-kit"
 NEWER = "c" * 40
+RELEASE = "d" * 40
 
 
-def _compare(ahead_by: int, *files: tuple[str, str, str]) -> dict[str, Any]:
-    return {
-        "status": "ahead",
-        "ahead_by": ahead_by,
-        "files": [{"filename": n, "status": st, "sha": sha} for n, st, sha in files],
-    }
+def _tree(*entries: tuple[str, str, str]) -> dict[str, Any]:
+    return {"tree": [{"path": p, "type": t, "sha": sha} for p, t, sha in entries]}
 
 
-def _match(head: str, compares: dict[str, dict[str, Any]], slugs: list[str]) -> Any:
+def _match(
+    target: dict[str, str],
+    pins: dict[str, dict[str, str] | None],
+    head: str = OBSERVED,
+    kit: Any = None,
+) -> Any:
     return drift_kit_moves.match_kit_move(
-        KitMoveTests.kit,
+        kit or drift_kit_moves.KitPins(KIT, {pin: set() for pin in pins}),
         head,
-        {pin: drift_kit_moves.Compare.model_validate(c) for pin, c in compares.items()},
-        slugs,
+        target,
+        pins,
+        ["r"],
     )
 
 
 class KitMoveTests(unittest.TestCase):
-    kit = drift_kit_moves.KitPins(KIT, {PINNED, NEWER}, {"launch/context.sh"})
-
-    def test_deployment_files_are_launch_paths_not_results_or_docs(self) -> None:
+    def test_deployment_files_are_spark_launch_paths(self) -> None:
         for path, expected in (
             ("launch/tensorfold.sh", True),
             ("launch/tensorfold.env.example", True),
             ("launch/qwen4-tensorfold.service", True),
             ("tensorfold/patches/mxfp8-head-hc.diff", True),
             ("recipes/llm/new-model-vllm.yaml", True),
+            ("models/q/dgx-spark-2gpu/linux/vllm/recipe.yaml", True),
+            ("scripts/config.sh", True),
             ("serve_qwen.py", True),
             ("Dockerfile.sglang", True),
             ("README.md", False),
@@ -867,36 +870,51 @@ class KitMoveTests(unittest.TestCase):
             ("tensorfold/results/run.sh", False),
             ("tensorfold/mx8_convert.py", False),
             ("docs/setup.sh", False),
+            ("experiments/candidate-77/vllm/0870-x.patch", False),
+            ("qualification/windows/bounded/serve.sh", False),
+            ("monitoring/flare-alerts.yml", False),
+            ("receipts/run.sh", False),
+            ("systemd/flare.service", False),
+            ("scripts/port.sh", False),
+            ("scripts/port_test.sh", False),
+            ("models/q/dgx-spark/linux/vllm/performance.yaml", False),
+            ("glm/rtx-pro-6000/1x/exlr8-tessera/recipe.toml", False),
+            ("models/q/geforce-rtx/linux/vllm/recipe.yaml", False),
+            ("models/q/dgx-station-2gpu/linux/vllm/recipe.yaml", False),
+            ("qwen/mac-studio/1x/recipe.toml", False),
+            ("qwen/strix-halo/1x/recipe.toml", False),
         ):
             with self.subTest(path=path):
                 assert drift_kit_moves.deployment_file(path) is expected
 
-    def test_new_tier_beside_a_used_file_is_found_from_the_newest_pin(self) -> None:
-        readme = "@@ -1 +1,2 @@\n-# Old\n+# Qwen 4 with TensorFold\n+\n+Default: `tensorfold.sh`"
-        compares = {
-            PINNED: _compare(9, ("launch/old_tier.sh", "added", "1")),
-            NEWER: _compare(
-                2,
-                ("README.md", "modified", "2"),
-                ("launch/context.sh", "modified", "3"),
-                ("launch/tensorfold.sh", "added", "4"),
-                ("launch/vllm_nvfp4.sh", "modified", "5"),
-                ("launch/retired.sh", "removed", "6"),
-                ("bench/results/tf.json", "added", "7"),
-            ),
+    def test_files_are_judged_against_every_pin_and_what_adapters_use(self) -> None:
+        kit = drift_kit_moves.KitPins(
+            KIT,
+            {
+                PINNED: set(),
+                NEWER: {"launch/context.sh", "compose.yaml", "launch/gone.sh"},
+            },
+        )
+        old = {"launch/serve.sh": "1", "launch/context.sh": "2", "launch/gone.sh": "9"}
+        new = {**old, "launch/between.sh": "3", "compose.yaml": "7"}
+        target = {
+            "launch/serve.sh": "1",  # unchanged, or only its mode changed
+            "launch/context.sh": "4",  # changed under an adapter that vendors it
+            "launch/between.sh": "3",  # a tier added between the two pins
+            "compose.yaml": "7",  # carried as-is by the pin that uses it
+            "launch/tier.sh": "5",
+            "bench/results/x.json": "6",
+            "README.md": "8",
         }
-        compares[NEWER]["files"][0]["patch"] = readme
-        found = _match(OBSERVED, compares, ["r"])
+        found = _match(target, {PINNED: old, NEWER: new}, kit=kit)
         assert found is not None
         assert (found.kind, found.label) == ("kit-moved", "upstream-kit-moved")
-        assert (found.source_commit, found.linked_commit) == (NEWER, OBSERVED)
+        assert found.linked_commit == OBSERVED
         assert found.changed_files == [
-            "added launch/tensorfold.sh",
-            "modified launch/vllm_nvfp4.sh",
-        ]
-        assert found.readme_added == [
-            "# Qwen 4 with TensorFold",
-            "Default: 'tensorfold.sh'",
+            "modified launch/context.sh (an adapter uses it)",
+            "removed launch/gone.sh (an adapter uses it)",
+            "added launch/between.sh",
+            "added launch/tier.sh",
         ]
         assert found.dedupe_key.startswith(f"kit-moved:{KIT}@".lower())
         assert (
@@ -905,44 +923,39 @@ class KitMoveTests(unittest.TestCase):
             )
             == found
         )
-
-    def test_key_follows_the_flagged_content_not_the_head(self) -> None:
-        def key(*files: tuple[str, str, str], head: str = OBSERVED) -> str | None:
-            found = _match(head, {NEWER: _compare(1, *files)}, [])
-            return None if found is None else found.dedupe_key
-
-        tier = ("launch/tensorfold.sh", "added", "4")
-        first = key(tier)
-        assert first is not None
-        assert key(tier, ("README.md", "modified", "9"), head=NEWER) == first
-        assert key(("launch/tensorfold.sh", "added", "5")) != first
-        assert key(tier, ("launch/serve.service", "added", "6")) != first
-        # Only docs, results or what an adapter already uses: no finding.
+        # Nothing judged differs: no finding.
         assert (
-            key(("README.md", "modified", "1"), ("launch/context.sh", "modified", "2"))
+            _match({**new, "README.md": "8"}, {PINNED: new, NEWER: new}, kit=kit)
             is None
         )
-        assert _match(OBSERVED, {NEWER: {"status": "behind"}}, []) is None
 
-    def test_cut_or_rewritten_compares_are_never_silent_nor_keyed_on_the_head(
-        self,
-    ) -> None:
-        cut = [(f"raw/{i}.json", "added", str(i)) for i in range(300)]
-        found = _match(OBSERVED, {NEWER: _compare(1, *cut)}, [])
+    def test_key_follows_the_flagged_content_not_the_head(self) -> None:
+        pin = {"launch/context.sh": "1", "README.md": "2"}
+
+        def key(target: dict[str, str], head: str = OBSERVED) -> str | None:
+            found = _match(target, {PINNED: pin}, head)
+            return None if found is None else found.dedupe_key
+
+        tier = {**pin, "launch/tensorfold.sh": "4"}
+        first = key(tier)
+        assert first is not None
+        assert key({**tier, "README.md": "9"}, NEWER) == first
+        assert key({**pin, "launch/tensorfold.sh": "5"}) != first
+        assert key({**tier, "launch/serve.service": "6"}) != first
+        assert key({**pin, "README.md": "3"}) is None
+
+    def test_a_lost_pin_counts_every_deployment_file_as_added(self) -> None:
+        target = {"start.sh": "1", "README.md": "2", "docs/x.sh": "3"}
+        found = _match(target, {PINNED: None})
         assert found is not None
-        assert found.changed_files == []
-        # A later head with the same flagged content keeps the (closed) issue's key.
-        again = _match(NEWER, {NEWER: _compare(3, *cut)}, [])
-        assert again is not None
-        assert again.dedupe_key == found.dedupe_key
-        lost = _match(OBSERVED, {PINNED: {"status": "unrelated"}}, [])
-        assert lost is not None
-        assert _match(NEWER, {PINNED: {"status": "unrelated"}}, []) == lost.model_copy(
-            update={"linked_commit": NEWER}
-        )
-        assert _match(OBSERVED, {NEWER: {"status": "unrelated"}}, []).dedupe_key != (
-            lost.dedupe_key
-        )
+        assert found.changed_files == ["added start.sh"]
+        assert found.source_commit == PINNED
+        assert _match(target, {PINNED: None}, NEWER).dedupe_key == found.dedupe_key
+
+    def test_readme_lines_the_target_added(self) -> None:
+        assert drift_kit_moves.readme_added(
+            "# Qwen 4\n\n  # Old\nDefault: `tensorfold.sh`\n# Qwen 4\n", ["# Old\n"]
+        ) == ["# Qwen 4", "Default: `tensorfold.sh`"]
 
     def test_vendored_copies_count_under_their_upstream_names(self) -> None:
         root = Path(tempfile.mkdtemp())
@@ -968,48 +981,39 @@ class KitMoveTests(unittest.TestCase):
         )
         kits, errors = drift_kit_moves.adapter_kits(root)
         assert errors == []
-        found = drift_kit_moves.match_kit_move(
-            kits[KIT],
-            OBSERVED,
-            {
-                PINNED: drift_kit_moves.Compare.model_validate(
-                    _compare(
-                        1,
-                        ("recipe/launch.sh", "modified", "1"),
-                        ("model/1x/entrypoint.sh", "modified", "2"),
-                        ("start.sh", "modified", "3"),
-                        ("entrypoint.sh", "added", "4"),
-                    )
-                )
-            },
-            [],
+        pin = {"recipe/launch.sh": "1", "model/1x/entrypoint.sh": "2", "start.sh": "3"}
+        found = _match(
+            {**pin, "recipe/launch.sh": "4", "entrypoint.sh": "5"},
+            {PINNED: pin},
+            kit=kits[KIT],
         )
         assert found is not None
-        assert found.changed_files == ["added entrypoint.sh"]
+        assert found.changed_files == [
+            "modified recipe/launch.sh (an adapter uses it)",
+            "added entrypoint.sh",
+        ]
 
-    def test_scan_reads_kit_locks_and_isolates_compare_failures(self) -> None:
+    def test_scan_follows_the_pinning_rule_and_isolates_failures(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
-        for name, repo in (
-            ("a", KIT),
-            ("b", "creator/gone"),
-            ("c", "creator/same"),
-            ("d", "creator/rewritten"),
-        ):
+        kits = {
+            "a": KIT,  # no release: judged at the head
+            "b": "creator/gone",
+            "c": "creator/same",
+            "d": "creator/released",  # pinned to its newest release
+            "e": "creator/stale",  # pinned past a stale release
+            "f": "creator/ahead",  # a newer release than the pin
+        }
+        for name, repo in kits.items():
             adapter = root / "adapters" / name
             adapter.mkdir(parents=True)
             (adapter / "Dockerfile").write_text("FROM x\n")
             (adapter / "kit-lock.json").write_text(
                 json.dumps({"kit": {"repo": repo, "commit": PINNED}})
             )
-        (root / "adapters/a/vendored-upstream.json").write_text(
-            json.dumps({"kit": {"dependencies": {"image": {
-                "datasource": "oci-image", "file": "launch/context.sh", "pattern": "x",
-            }}}})
-        )  # fmt: skip
         observations = [
             drift_model.Observation(
-                f"recipe/vonk-forge/{slug}",
+                f"recipe/vonk-forge/{name}",
                 "x.json",
                 "github",
                 repo,
@@ -1017,46 +1021,82 @@ class KitMoveTests(unittest.TestCase):
                 None,
                 PINNED,
                 None,
-                head,
+                PINNED if name == "c" else OBSERVED,
                 None,
                 None,
                 None,
                 "advanced",
                 None,
             )
-            for slug, repo, head in (
-                ("qwen", KIT, OBSERVED),
-                ("gone", "creator/gone", OBSERVED),
-                ("same", "creator/same", PINNED),
-                ("rewritten", "creator/rewritten", OBSERVED),
-            )
+            for name, repo in kits.items()
         ]
         watches = [_watch("recipe/vonk-forge/qwen", KIT)]
+        pin = _tree(("README.md", "blob", "r1"), ("start.sh", "blob", "1"))
+        moved = _tree(
+            ("README.md", "blob", "r2"),
+            ("start.sh", "blob", "1"),
+            ("launch", "tree", "L"),
+            ("experiments", "tree", "X"),  # never read: it deploys nothing
+        )
+        gone = drift_model.RemoteNotFound("not found")
+
+        def kit(
+            repo: str, release: object, *more: tuple[str, object]
+        ) -> dict[str, object]:
+            base = f"{API}/repos/{repo}"
+            return {
+                f"{base}/releases/latest": release,
+                f"{base}/tags?per_page=100": [{"name": "nightly"}],
+                f"{base}/git/trees/{PINNED}": pin,
+                f"{base}/git/trees/{OBSERVED}": moved,
+                f"{base}/git/trees/L?recursive=1": _tree(("tier.sh", "blob", "2")),
+                f"{base}/git/blobs/r1": {
+                    "content": base64.b64encode(b"# Kit").decode()
+                },
+                f"{base}/git/blobs/r2": {
+                    "content": base64.b64encode(b"# Kit\nDefault: tier.sh").decode()
+                },
+                **{f"{base}/{path}": answer for path, answer in more},
+            }
+
+        def released(tag: str, sha: str, status: str | None = None) -> tuple[Any, ...]:
+            answers: list[tuple[str, object]] = [(f"commits/{tag}", {"sha": sha})]
+            if status:
+                answers.append(
+                    (f"compare/{PINNED}...{sha}?per_page=1", {"status": status})
+                )
+            return ({"tag_name": tag}, *answers)
+
         client = FakeClient(
             {
-                f"{API}/repos/{KIT}/compare/{PINNED}...{OBSERVED}?per_page=1": _compare(
-                    1,
-                    ("launch/context.sh", "modified", "1"),
-                    ("launch/tensorfold.sh", "added", "2"),
-                ),
-                f"{API}/repos/creator/gone/compare/{PINNED}...{OBSERVED}?per_page=1": RuntimeError(
+                **kit(KIT, gone),
+                f"{API}/repos/creator/gone/releases/latest": RuntimeError(
                     "provider returned HTTP 500"
                 ),
-                # GitHub answers 404 when the head shares no history with the pin.
-                f"{API}/repos/creator/rewritten/compare/{PINNED}...{OBSERVED}?per_page=1": (
-                    drift_model.RemoteNotFound("no common ancestor")
+                **kit("creator/released", *released("r1", PINNED)),
+                **kit("creator/stale", *released("v0.1", RELEASE, "behind")),
+                **kit(
+                    "creator/ahead",
+                    *released("v2", RELEASE, "ahead"),
+                    (f"git/trees/{RELEASE}", moved),
                 ),
             }
         )
         signals = drift_kit_moves.scan_kit_moves(root, observations, watches, client)
         assert [
-            (f.source_repo, f.recipe_slugs, f.changed_files) for f in signals.findings
+            (f.source_repo, f.linked_commit, f.recipe_slugs, f.changed_files)
+            for f in signals.findings
         ] == [
-            (KIT, ["qwen"], ["added launch/tensorfold.sh"]),
-            ("creator/rewritten", [], []),  # a rewritten history is never silent
+            ("creator/ahead", RELEASE, [], ["added launch/tier.sh"]),
+            (KIT, OBSERVED, ["qwen"], ["added launch/tier.sh"]),
+            ("creator/stale", OBSERVED, [], ["added launch/tier.sh"]),
         ]
+        assert signals.findings[1].readme_added == ["Default: tier.sh"]
         assert [e.subject for e in signals.signal_errors] == ["creator/gone"]
-        assert not any("creator/same" in url for url, _ in client.requests)
+        requested = [url for url, _ in client.requests]
+        assert not any(
+            "creator/same" in url or "released/git" in url for url in requested
+        )
 
 
 FAKE_GH = """#!{python}
