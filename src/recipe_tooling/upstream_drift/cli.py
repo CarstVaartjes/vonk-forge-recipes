@@ -14,6 +14,7 @@ from recipe_tooling.upstream_drift.embedded import embedded_inventory
 from recipe_tooling.upstream_drift.heads import observe_embedded_heads
 from recipe_tooling.upstream_drift.inventory import discover_watches, load_manifest
 from recipe_tooling.upstream_drift.issues import file_issues, render_table
+from recipe_tooling.upstream_drift.kit_moves import scan_kit_moves
 from recipe_tooling.upstream_drift.model import (
     DEFAULT_MANIFEST,
     CreatorSignals,
@@ -89,6 +90,16 @@ def main() -> int:
                 SignalError(subject="creator-signals", detail=str(error)[:256])
             ]
         )
+    try:
+        moves = scan_kit_moves(root, observations, watches, client)
+    except (OSError, ValueError, RuntimeError, TypeError, KeyError) as error:
+        moves = CreatorSignals(
+            signal_errors=[SignalError(subject="kit-moves", detail=str(error)[:256])]
+        )
+    signals = CreatorSignals(
+        findings=signals.findings + moves.findings,
+        signal_errors=signals.signal_errors + moves.signal_errors,
+    )
     document = report(observations, checked_at, embedded, signals)
     rendered_json = json.dumps(document, indent=2, sort_keys=True) + "\n"
     if arguments.output:

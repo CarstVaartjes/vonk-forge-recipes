@@ -511,6 +511,10 @@ cross-module calls go through the module, `refresh_<module>.name`, so a test pat
 `tools/build-plan`, `tools/contract-version`, `tools/generate-contract-examples`, `tools/prebuilt-images` and `tools/prepare-remote-code-smoke` are launchers over
 modules of the same names in `src/recipe_tooling/` (underscores); tests import the module, never load the script.
 
+The drift audit's creator findings (supersession, new repository, kit moved) and its
+triggers are described in [the recipe authoring guide](docs/recipe-authoring.md#2-check-the-actual-upstreams); it
+runs chained after the refresh, publication, nightly and image workflows behind a freshness guard, not on its cron alone.
+
 Provider JSON (GitHub, Hugging Face) is read by one client, `recipe_tooling.upstream_clients.ProviderJson`; the
 refresh's `Http` and the drift check's `ProviderClient` pass their own user agent, timeout, size bound and ETag cache.
 

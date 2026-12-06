@@ -48,7 +48,11 @@ NON_OWNER_SEGMENTS = frozenset(
 NON_REPO_PAGES = frozenset({"pull", "pulls", "issues", "discussions"})
 MAX_LISTING_PAGES = 5
 LISTING_PAGE_SIZE = 100
-LABELS = {"supersession": "upstream-superseded", "new-repo": "upstream-new-repo"}
+LABELS = {
+    "supersession": "upstream-superseded",
+    "new-repo": "upstream-new-repo",
+    "kit-moved": "upstream-kit-moved",
+}
 DEDUPE_MARKER = "<!-- dedupe-key: {key} -->"
 
 
@@ -115,10 +119,13 @@ class CreatorFinding(_Finding):
     recipe_slugs are the recipes pinned to source_repo.
     new-repo: linked_repo is a recent repository of a followed creator that names
     a carried model family; recipe_slugs are the recipes whose model is in it.
+    kit-moved: the kit repository a recipe is built from moved from source_commit
+    (our pin) to linked_commit and added or changed deployment files no adapter
+    vendors; changed_files lists them, readme_added the README lines it added.
     """
 
-    kind: Literal["supersession", "new-repo"]
-    label: Literal["upstream-superseded", "upstream-new-repo"]
+    kind: Literal["supersession", "new-repo", "kit-moved"]
+    label: Literal["upstream-superseded", "upstream-new-repo", "upstream-kit-moved"]
     dedupe_key: str
     source_repo: str | None
     source_commit: str | None
@@ -127,6 +134,8 @@ class CreatorFinding(_Finding):
     recipe_slugs: list[str]
     matched_family: str | None
     detail: str
+    changed_files: list[str] = []
+    readme_added: list[str] = []
 
     @model_validator(mode="before")
     @classmethod
@@ -150,6 +159,11 @@ class CreatorFinding(_Finding):
     def _no_fence(cls, value: str) -> str:
         # The record is embedded in a fenced issue body.
         return value.replace("`", "'")
+
+    @field_validator("readme_added")
+    @classmethod
+    def _no_fences(cls, value: list[str]) -> list[str]:
+        return [line.replace("`", "'") for line in value]
 
 
 class SignalError(_Finding):
