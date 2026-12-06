@@ -2,10 +2,10 @@
 
 The refresh judges a kit move only by what a recipe uses, so a new launch path in the
 same kit (another engine tier, a changed default script) is invisible to it. This signal
-compares the content of our kit-lock pins with the kit at the commit the pinning rule
-follows (the newest release or version tag while no pin is past it, else the default
-branch head) and lists every deployment file whose blob differs from a pin, and every
-file an adapter vendors or declares that changed or went away.
+compares the content of our kit-lock pins with the kit's default branch head (never a
+release: a stale release would hide the head for good) and lists every deployment file
+whose blob differs from a pin, and every file an adapter vendors or declares that
+changed or went away.
 """
 
 from __future__ import annotations
@@ -13,18 +13,16 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
-from urllib.parse import quote
 
 from pydantic import BaseModel, ConfigDict
 
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
-from recipe_tooling.refresh_upstream import pinning as refresh_pinning
+from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift.model import (
     SIGNAL_WORKERS,
     CreatorFinding,
@@ -45,46 +43,17 @@ DEPLOYMENT_SUFFIXES = frozenset(
     refresh_model.BLOCKING_SUFFIXES - {".json", ".ini", ".cfg", ".conf"}
 )
 DEPLOYMENT_NAMES = refresh_model.BLOCKING_NAMES
-# What never deploys a model on a Spark, at any depth: docs, tests, measurements and
-# their logs, a creator's experiments, qualification runs, monitoring, receipts and host
-# service units, and the tiers of other hardware (RTX, GeForce, DGX Station, Mac, Strix
-# Halo directories).
-NOT_DEPLOYMENT_DIRS = frozenset(
-    refresh_model.HARMLESS_DIRS
-    | {
-        "results",
-        "logs",
-        "raw",
-        "experiments",
-        "qualification",
-        "monitoring",
-        "receipts",
-        "systemd",
-    }
-)
-OTHER_HARDWARE = re.compile(
-    r"^(rtx|geforce|dgx-station|mac|strix)([-_]|$)", re.IGNORECASE
-)
-# Nor does a script that ports patches to a newer engine (scripts/port.sh) or a
-# measured performance record (performance.yaml).
-NOT_DEPLOYMENT_NAMES = re.compile(
-    r"^(port([-_][\w-]*)?\.sh|performance\.ya?ml)$", re.IGNORECASE
-)
-
-
-def excluded_dir(name: str) -> bool:
-    """A directory that never holds a Spark deployment, at any depth."""
-    return name.lower() in NOT_DEPLOYMENT_DIRS or bool(OTHER_HARDWARE.match(name))
 
 
 def deployment_file(path: str) -> bool:
-    """Whether a kit file can be (part of) a way to serve a model on a Spark."""
+    """Whether a kit file can be (part of) a way to serve a model on a Spark.
+
+    What never runs is the refresh's own rule (``refresh_model.never_runs``).
+    """
     pure = PurePosixPath(path)
-    if any(excluded_dir(part) for part in pure.parts[:-1]):
+    if refresh_model.never_runs(path):
         return False
     name = pure.name
-    if NOT_DEPLOYMENT_NAMES.match(name):
-        return False
     return bool(
         pure.suffix.lower() in DEPLOYMENT_SUFFIXES
         or DEPLOYMENT_NAMES.match(name)
@@ -194,14 +163,14 @@ def readme_added(target: str, pins: list[str]) -> list[str]:
 
 def match_kit_move(
     kit: KitPins,
-    target: str,
-    target_files: dict[str, str],
+    head: str,
+    head_files: dict[str, str],
     pin_files: dict[str, dict[str, str] | None],
     recipe_slugs: list[str],
     readme: list[str] | None = None,
-    release: str | None = None,
+    unlisted: dict[str, str] | None = None,
 ) -> CreatorFinding | None:
-    """The finding for one kit: its files at ``target`` against each pin's.
+    """The finding for one kit: its files at ``head`` against each pin's.
 
     ``pin_files`` maps a pin to its path -> blob listing, None when GitHub no longer has
     the commit: nothing of it is known, so every deployment file counts as added. A file
@@ -209,14 +178,19 @@ def match_kit_move(
     (or went away); any other deployment file when it differs from any pin, so a tier
     added between two pins is not lost behind the newer one. Blobs, not commits, decide:
     a mode change or a rewritten history with the same files is no change.
+    ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
+    its tree at the head: always flagged, keyed on that tree.
     """
     lost = sorted(pin for pin, files in pin_files.items() if files is None)
     known = {pin: files or {} for pin, files in pin_files.items()}
     flagged: list[tuple[str, str, str, bool]] = []  # path, status, blob, used
     differs = dict.fromkeys(known, 0)
-    for path, blob in sorted(target_files.items()):
+    for path, blob in sorted(head_files.items()):
         users = [pin for pin, paths in kit.pins.items() if path in paths]
-        if not (deployment_file(path) or (users and refresh_model.runs(path))):
+        # A file an adapter uses is judged wherever it sits; only its docs are not.
+        if not (
+            deployment_file(path) or (users and not refresh_model.documentation(path))
+        ):
             continue
         stale = [pin for pin in users or known if known[pin].get(path) != blob]
         if not stale:
@@ -231,10 +205,14 @@ def match_kit_move(
             {
                 path
                 for pin, paths in kit.pins.items()
-                for path in paths - target_files.keys()
-                if path in known[pin] and refresh_model.runs(path)
+                for path in paths - head_files.keys()
+                if path in known[pin] and not refresh_model.documentation(path)
             }
         )
+    )
+    flagged.extend(
+        (f"{name}/", "too large to list, review", tree, False)
+        for name, tree in sorted((unlisted or {}).items())
     )
     if not flagged:
         return None
@@ -252,8 +230,7 @@ def match_kit_move(
     if len(listed) > MAX_LISTED_FILES:
         more = f"... and {len(listed) - MAX_LISTED_FILES} more"
         listed = [*listed[:MAX_LISTED_FILES], more]
-    at = f"the newest release {release}" if release else "the default branch head"
-    detail = f"{len(flagged)} deployment file(s) at {at} differ from our pin"
+    detail = f"{len(flagged)} deployment file(s) at the default branch head differ from our pin"
     if lost:
         detail += (
             f"; the kit's history no longer has our pin {', '.join(p[:12] for p in lost)}"
@@ -267,7 +244,7 @@ def match_kit_move(
         # The pin the list is measured from: the one most files differ from.
         source_commit=max(differs, key=lambda pin: (differs[pin], pin)),
         linked_repo=kit.repo,
-        linked_commit=target,
+        linked_commit=head,
         recipe_slugs=recipe_slugs,
         matched_family=None,
         detail=detail,
@@ -295,30 +272,8 @@ def scan_kit_moves(
     def get(path: str) -> Any:
         return client.json(f"{API}/{path}", "github")
 
-    def followed(kit: KitPins, head: str) -> tuple[str, str | None]:
-        """The commit the pinning rule follows, and its release or tag name.
-
-        The newest release (else version tag) while every pin is at or behind it, as the
-        refresh pins it; with a pin past it (a stale release) or off its history, the head.
-        """
-        try:
-            tag = get(f"{kit.repo}/releases/latest").get("tag_name")
-        except RemoteNotFound:
-            found = refresh_pinning.pick_version_tag(
-                get(f"{kit.repo}/tags?per_page=100")
-            )
-            tag = None if found is None else found["name"]
-        if not tag:
-            return head, None
-        sha = str(get(f"{kit.repo}/commits/{quote(tag, safe='')}")["sha"])
-        for pin in sorted(kit.pins.keys() - {sha}):
-            try:
-                compare = get(f"{kit.repo}/compare/{pin}...{sha}?per_page=1")
-            except RemoteNotFound:
-                return head, None  # no common history with the release
-            if compare.get("status") != "ahead":
-                return head, None
-        return sha, str(tag)
+    class Unlisted(Exception):
+        """GitHub cannot list a tree whole (cut at its limit, or over our size bound)."""
 
     def tree(repo: str, ref: str) -> list[TreeEntry] | None:
         """One tree's entries (``<sha>?recursive=1``: everything under it)."""
@@ -326,33 +281,41 @@ def scan_kit_moves(
             document = get(f"{repo}/git/trees/{ref}")
         except RemoteNotFound:
             return None  # GitHub no longer has the commit
+        except RuntimeError as error:
+            if isinstance(error.__cause__, ProviderTooLarge):
+                raise Unlisted from error
+            raise
         listing = Tree.model_validate(document)
         if listing.truncated:
-            raise ValueError(f"GitHub cut the file listing of {ref[:12]}")
+            raise Unlisted
         return listing.tree
 
     def listings(
-        kit: KitPins, target: str
-    ) -> tuple[dict[str, str], dict[str, dict[str, str] | None]]:
-        """Path -> blob of the target and of each pin (None: GitHub lost it).
+        kit: KitPins, head: str
+    ) -> tuple[dict[str, str], dict[str, dict[str, str] | None], dict[str, str]]:
+        """Path -> blob of the head and of each pin (None: GitHub lost it), and the
+        changed top-level directories GitHub cannot list (name -> tree at the head).
 
-        Read top-level directory by directory: one whose tree is the same at the target
-        and every pin cannot differ, and one that never deploys (a creator's experiments
-        can be tens of thousands of files) is not read unless an adapter uses a file in it.
+        Read top-level directory by directory: one whose tree is the same at the head
+        and every pin cannot differ, and one that never runs (a creator's experiments
+        can be tens of thousands of files) is not read unless an adapter uses a file in
+        it. Calls are sequential on purpose: one rate-limited token serves the whole
+        run and the kits already fan out over a pool of SIGNAL_WORKERS.
         """
-        roots = {c: tree(kit.repo, c) for c in {target, *kit.pins}}
+        roots = {c: tree(kit.repo, c) for c in {head, *kit.pins}}
+        if roots[head] is None:
+            raise ValueError(f"GitHub has no tree for {head[:12]}")
         tops = {c: {e.path: e for e in r or []} for c, r in roots.items()}
-        if roots[target] is None:
-            raise ValueError(f"GitHub has no tree for {target[:12]}")
         used = {p.split("/", 1)[0] for paths in kit.pins.values() for p in paths}
         names = {name for top in tops.values() for name in top}
         changed = {
             name
             for name in names
-            if (name in used or not excluded_dir(name))
+            if (name in used or not refresh_model.never_runs_dir(name, top=True))
             and len({e.sha if (e := tops[c].get(name)) else None for c in tops}) > 1
         }
-        subtrees: dict[str, dict[str, str]] = {}  # tree sha -> relative path -> blob
+        subtrees: dict[str, dict[str, str] | None] = {}  # tree sha -> path -> blob
+        unlisted: dict[str, str] = {}
 
         def files(commit: str) -> dict[str, str]:
             found: dict[str, str] = {}
@@ -361,17 +324,36 @@ def scan_kit_moves(
                     found[name] = entry.sha
                 elif entry.type == "tree" and name in changed:
                     if entry.sha not in subtrees:
-                        subtrees[entry.sha] = {
-                            e.path: e.sha
-                            for e in tree(kit.repo, f"{entry.sha}?recursive=1") or []
-                            if e.type == "blob"
-                        }
-                    found |= {f"{name}/{p}": b for p, b in subtrees[entry.sha].items()}
+                        try:
+                            listed = tree(kit.repo, f"{entry.sha}?recursive=1") or []
+                            subtrees[entry.sha] = {
+                                e.path: e.sha for e in listed if e.type == "blob"
+                            }
+                        except Unlisted:
+                            subtrees[entry.sha] = None
+                    within = subtrees[entry.sha]
+                    if within is None:
+                        head_tree = tops[head].get(name)
+                        unlisted[name] = head_tree.sha if head_tree else ""
+                        continue
+                    found |= {f"{name}/{p}": b for p, b in within.items()}
             return found
 
-        return files(target), {
+        head_files = files(head)
+        pin_files = {
             pin: None if roots[pin] is None else files(pin) for pin in sorted(kit.pins)
         }
+        for name in unlisted:  # judged as a whole, never file by file on one side
+            head_files = {
+                p: b for p, b in head_files.items() if not p.startswith(f"{name}/")
+            }
+            pin_files = {
+                pin: None
+                if found is None
+                else {p: b for p, b in found.items() if not p.startswith(f"{name}/")}
+                for pin, found in pin_files.items()
+            }
+        return head_files, pin_files, unlisted
 
     def text(repo: str, blob: str) -> str:
         content = str(get(f"{repo}/git/blobs/{blob}")["content"])
@@ -381,16 +363,13 @@ def scan_kit_moves(
         kit, head = kits[key], heads[key]
         assert head is not None
         try:
-            target, release = followed(kit, head)
-            if set(kit.pins) == {target}:
-                return None
-            target_files, pin_files = listings(kit, target)
+            head_files, pin_files, unlisted = listings(kit, head)
             readme: list[str] = []
-            path = readme_path(target_files)
+            path = readme_path(head_files)
             olds = {(files or {}).get(path or "") for files in pin_files.values()}
-            if path is not None and target_files[path] not in olds:
+            if path is not None and head_files[path] not in olds:
                 readme = readme_added(
-                    text(kit.repo, target_files[path]),
+                    text(kit.repo, head_files[path]),
                     [text(kit.repo, blob) for blob in sorted(b for b in olds if b)],
                 )
         except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as error:
@@ -401,9 +380,7 @@ def scan_kit_moves(
             for w in watches
             if w.entity.startswith("recipe/") and w.repository.lower() == key
         )
-        return match_kit_move(
-            kit, target, target_files, pin_files, slugs, readme, release
-        )
+        return match_kit_move(kit, head, head_files, pin_files, slugs, readme, unlisted)
 
     moved = sorted(k for k in kits if heads.get(k) and set(kits[k].pins) != {heads[k]})
     with ThreadPoolExecutor(max_workers=SIGNAL_WORKERS) as pool:

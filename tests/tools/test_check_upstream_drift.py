@@ -828,7 +828,6 @@ class CreatorSignalTests(unittest.TestCase):
 
 KIT = "creator/qwen-kit"
 NEWER = "c" * 40
-RELEASE = "d" * 40
 
 
 def _tree(*entries: tuple[str, str, str]) -> dict[str, Any]:
@@ -883,6 +882,8 @@ class KitMoveTests(unittest.TestCase):
             ("models/q/dgx-station-2gpu/linux/vllm/recipe.yaml", False),
             ("qwen/mac-studio/1x/recipe.toml", False),
             ("qwen/strix-halo/1x/recipe.toml", False),
+            ("models/q/rtx-spark/linux/vllm/recipe.yaml", True),
+            ("models/q/rtx-spark/windows/llama.cpp/recipe.yaml", False),
         ):
             with self.subTest(path=path):
                 assert drift_kit_moves.deployment_file(path) is expected
@@ -892,10 +893,20 @@ class KitMoveTests(unittest.TestCase):
             KIT,
             {
                 PINNED: set(),
-                NEWER: {"launch/context.sh", "compose.yaml", "launch/gone.sh"},
+                NEWER: {
+                    "launch/context.sh",
+                    "compose.yaml",
+                    "launch/gone.sh",
+                    "tier/performance.yaml",  # noise, but an adapter vendors it
+                },
             },
         )
-        old = {"launch/serve.sh": "1", "launch/context.sh": "2", "launch/gone.sh": "9"}
+        old = {
+            "launch/serve.sh": "1",
+            "launch/context.sh": "2",
+            "launch/gone.sh": "9",
+            "tier/performance.yaml": "a",
+        }
         new = {**old, "launch/between.sh": "3", "compose.yaml": "7"}
         target = {
             "launch/serve.sh": "1",  # unchanged, or only its mode changed
@@ -905,6 +916,7 @@ class KitMoveTests(unittest.TestCase):
             "launch/tier.sh": "5",
             "bench/results/x.json": "6",
             "README.md": "8",
+            "tier/performance.yaml": "b",
         }
         found = _match(target, {PINNED: old, NEWER: new}, kit=kit)
         assert found is not None
@@ -912,6 +924,7 @@ class KitMoveTests(unittest.TestCase):
         assert found.linked_commit == OBSERVED
         assert found.changed_files == [
             "modified launch/context.sh (an adapter uses it)",
+            "modified tier/performance.yaml (an adapter uses it)",
             "removed launch/gone.sh (an adapter uses it)",
             "added launch/between.sh",
             "added launch/tier.sh",
@@ -993,16 +1006,16 @@ class KitMoveTests(unittest.TestCase):
             "added entrypoint.sh",
         ]
 
-    def test_scan_follows_the_pinning_rule_and_isolates_failures(self) -> None:
+    def test_scan_judges_every_kit_at_its_head_and_isolates_failures(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
         kits = {
-            "a": KIT,  # no release: judged at the head
+            "a": KIT,
             "b": "creator/gone",
             "c": "creator/same",
-            "d": "creator/released",  # pinned to its newest release
-            "e": "creator/stale",  # pinned past a stale release
-            "f": "creator/ahead",  # a newer release than the pin
+            # Pinned at a release that went stale: the head's changes still report.
+            "d": "creator/released",
+            "e": "creator/huge",  # a changed directory GitHub cannot list whole
         }
         for name, repo in kits.items():
             adapter = root / "adapters" / name
@@ -1036,50 +1049,32 @@ class KitMoveTests(unittest.TestCase):
             ("README.md", "blob", "r2"),
             ("start.sh", "blob", "1"),
             ("launch", "tree", "L"),
-            ("experiments", "tree", "X"),  # never read: it deploys nothing
+            ("experiments", "tree", "X"),  # never read: it never runs
         )
-        gone = drift_model.RemoteNotFound("not found")
 
-        def kit(
-            repo: str, release: object, *more: tuple[str, object]
-        ) -> dict[str, object]:
+        def kit(repo: str, launch: object) -> dict[str, object]:
             base = f"{API}/repos/{repo}"
             return {
-                f"{base}/releases/latest": release,
-                f"{base}/tags?per_page=100": [{"name": "nightly"}],
                 f"{base}/git/trees/{PINNED}": pin,
                 f"{base}/git/trees/{OBSERVED}": moved,
-                f"{base}/git/trees/L?recursive=1": _tree(("tier.sh", "blob", "2")),
+                f"{base}/git/trees/L?recursive=1": launch,
                 f"{base}/git/blobs/r1": {
                     "content": base64.b64encode(b"# Kit").decode()
                 },
                 f"{base}/git/blobs/r2": {
                     "content": base64.b64encode(b"# Kit\nDefault: tier.sh").decode()
                 },
-                **{f"{base}/{path}": answer for path, answer in more},
             }
 
-        def released(tag: str, sha: str, status: str | None = None) -> tuple[Any, ...]:
-            answers: list[tuple[str, object]] = [(f"commits/{tag}", {"sha": sha})]
-            if status:
-                answers.append(
-                    (f"compare/{PINNED}...{sha}?per_page=1", {"status": status})
-                )
-            return ({"tag_name": tag}, *answers)
-
+        tier = _tree(("tier.sh", "blob", "2"))
         client = FakeClient(
             {
-                **kit(KIT, gone),
-                f"{API}/repos/creator/gone/releases/latest": RuntimeError(
+                **kit(KIT, tier),
+                f"{API}/repos/creator/gone/git/trees/{OBSERVED}": RuntimeError(
                     "provider returned HTTP 500"
                 ),
-                **kit("creator/released", *released("r1", PINNED)),
-                **kit("creator/stale", *released("v0.1", RELEASE, "behind")),
-                **kit(
-                    "creator/ahead",
-                    *released("v2", RELEASE, "ahead"),
-                    (f"git/trees/{RELEASE}", moved),
-                ),
+                **kit("creator/released", tier),
+                **kit("creator/huge", {**tier, "truncated": True}),
             }
         )
         signals = drift_kit_moves.scan_kit_moves(root, observations, watches, client)
@@ -1087,16 +1082,35 @@ class KitMoveTests(unittest.TestCase):
             (f.source_repo, f.linked_commit, f.recipe_slugs, f.changed_files)
             for f in signals.findings
         ] == [
-            ("creator/ahead", RELEASE, [], ["added launch/tier.sh"]),
+            ("creator/huge", OBSERVED, [], ["too large to list, review launch/"]),
             (KIT, OBSERVED, ["qwen"], ["added launch/tier.sh"]),
-            ("creator/stale", OBSERVED, [], ["added launch/tier.sh"]),
+            ("creator/released", OBSERVED, [], ["added launch/tier.sh"]),
         ]
         assert signals.findings[1].readme_added == ["Default: tier.sh"]
         assert [e.subject for e in signals.signal_errors] == ["creator/gone"]
         requested = [url for url, _ in client.requests]
         assert not any(
-            "creator/same" in url or "released/git" in url for url in requested
+            "creator/same" in url or "releases" in url or "/X" in url
+            for url in requested
         )
+
+    def test_an_unlisted_directory_is_keyed_on_its_tree(self) -> None:
+        pin = {"start.sh": "1"}
+
+        def key(tree: str) -> str:
+            found = drift_kit_moves.match_kit_move(
+                drift_kit_moves.KitPins(KIT, {PINNED: set()}),
+                OBSERVED,
+                pin,
+                {PINNED: pin},
+                [],
+                unlisted={"models": tree},
+            )
+            assert found is not None
+            return found.dedupe_key
+
+        assert key("t1") == key("t1")
+        assert key("t1") != key("t2")
 
 
 FAKE_GH = """#!{python}

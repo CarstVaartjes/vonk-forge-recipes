@@ -120,9 +120,8 @@ class CreatorFinding(_Finding):
     new-repo: linked_repo is a recent repository of a followed creator that names
     a carried model family; recipe_slugs are the recipes whose model is in it.
     kit-moved: the kit repository a recipe is built from differs at linked_commit (its
-    newest release, or its head) from source_commit (our pin) in deployment files or
-    files an adapter uses; changed_files lists them, readme_added the README lines it
-    added.
+    default branch head) from source_commit (our pin) in deployment files or files an
+    adapter uses; changed_files lists them, readme_added the README lines it added.
     """
 
     kind: Literal["supersession", "new-repo", "kit-moved"]
