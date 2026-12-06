@@ -736,6 +736,13 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
     },
+    "tonyd2wild/Inkling-2-Mini-NVFP4-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",
+        "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/dflash2/LICENSE"
+      ]
+    },
     "tonyd2wild/Ling-3.2-air-NVFP4-DGX-Spark": {
       "license": "MIT",
       "texts": [
