@@ -51,3 +51,15 @@ def test_tensorfold_serve_is_byte_identical() -> None:
         assert (ADAPTERS / adapter / "tensorfold-serve").read_bytes() == reference, (
             adapter
         )
+
+
+@pytest.mark.parametrize("name", ["sync_dir", "atomic_bytes", "model_view"])
+def test_inkling_small_serve_reuses_the_checkpoint_view_helpers(name: str) -> None:
+    """Rank 0 of Inkling 2 Small serves a symlink view with the kit's chat template: the same helpers."""
+    reference = function("mia-1017-tensorfold-dual", "prepare_cache.py", name)
+    tree = ast.parse(
+        (ROOT / "adapters/inkling/mia-small-tensorfold/tensorfold-serve").read_text()
+    )
+    found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
+    assert len(found) == 1
+    assert ast.dump(found[0]) == reference

@@ -79,6 +79,7 @@ COPY --from=codecs /opt/codecs/lib/ /opt/tensorfold/native/lib/
 COPY --from=codecs /opt/codecs/doc/ /opt/tensorfold/share/doc/tensorfold/LICENSES-codecs/
 RUN ln -s /opt/tensorfold/native/bin/tensorfold-native /usr/local/bin/tensorfold-native
 COPY licenses /opt/vonk/licenses
+COPY chat_template.jinja /opt/vonk/chat_template.jinja
 COPY --chmod=0755 tensorfold-serve /opt/vonk/bin/tensorfold-serve
 RUN test -x "$(command -v tensorfold-native)" \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
