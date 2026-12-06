@@ -19,6 +19,7 @@ from urllib.request import Request
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift import embedded as drift_embedded
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_drift import issues as drift_issues
@@ -1015,7 +1016,8 @@ class KitMoveTests(unittest.TestCase):
             "c": "creator/same",
             # Pinned at a release that went stale: the head's changes still report.
             "d": "creator/released",
-            "e": "creator/huge",  # a changed directory GitHub cannot list whole
+            "e": "creator/huge",  # a changed directory GitHub cuts
+            "f": "creator/vast",  # one over the client's size bound
         }
         for name, repo in kits.items():
             adapter = root / "adapters" / name
@@ -1067,6 +1069,8 @@ class KitMoveTests(unittest.TestCase):
             }
 
         tier = _tree(("tier.sh", "blob", "2"))
+        too_large = RuntimeError("provider response exceeds 4194304 bytes")
+        too_large.__cause__ = ProviderTooLarge("too large")
         client = FakeClient(
             {
                 **kit(KIT, tier),
@@ -1075,6 +1079,7 @@ class KitMoveTests(unittest.TestCase):
                 ),
                 **kit("creator/released", tier),
                 **kit("creator/huge", {**tier, "truncated": True}),
+                **kit("creator/vast", too_large),
             }
         )
         signals = drift_kit_moves.scan_kit_moves(root, observations, watches, client)
@@ -1085,6 +1090,7 @@ class KitMoveTests(unittest.TestCase):
             ("creator/huge", OBSERVED, [], ["too large to list, review launch/"]),
             (KIT, OBSERVED, ["qwen"], ["added launch/tier.sh"]),
             ("creator/released", OBSERVED, [], ["added launch/tier.sh"]),
+            ("creator/vast", OBSERVED, [], ["too large to list, review launch/"]),
         ]
         assert signals.findings[1].readme_added == ["Default: tier.sh"]
         assert [e.subject for e in signals.signal_errors] == ["creator/gone"]

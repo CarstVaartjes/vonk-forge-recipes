@@ -272,8 +272,10 @@ def scan_kit_moves(
     def get(path: str) -> Any:
         return client.json(f"{API}/{path}", "github")
 
-    class Unlisted(Exception):
-        """GitHub cannot list a tree whole (cut at its limit, or over our size bound)."""
+    class Unlisted(RuntimeError):
+        """GitHub cannot list a tree whole (cut at its limit, or over our size bound).
+
+        A RuntimeError, so an unlistable root tree is that kit's signal error."""
 
     def tree(repo: str, ref: str) -> list[TreeEntry] | None:
         """One tree's entries (``<sha>?recursive=1``: everything under it)."""
