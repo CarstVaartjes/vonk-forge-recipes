@@ -4,8 +4,8 @@ The refresh judges a kit move only by what a recipe uses, so a new launch path i
 same kit (another engine tier, a changed default script) is invisible to it. This signal
 compares the content of our kit-lock pins with the kit's default branch head (never a
 release: a stale release would hide the head for good) and lists every deployment file
-whose blob differs from a pin, and every file an adapter vendors or declares that
-changed or went away.
+whose blob differs from a pin, unless a pin carries that blob inside a directory its own
+adapters use, and every file an adapter vendors or declares that changed or went away.
 """
 
 from __future__ import annotations
@@ -173,11 +173,13 @@ def match_kit_move(
     """The finding for one kit: its files at ``head`` against each pin's.
 
     ``pin_files`` maps a pin to its path -> blob listing, None when GitHub no longer has
-    the commit: nothing of it is known, so every deployment file counts as added. A file
-    an adapter vendors or declares is flagged when it differs from a pin that uses it
-    (or went away); any other deployment file when it differs from any pin, so a tier
-    added between two pins is not lost behind the newer one. Blobs, not commits, decide:
-    a mode change or a rewritten history with the same files is no change.
+    the commit: it carries no file. A file an adapter vendors or declares is flagged when
+    it differs from a pin that uses it (or went away); any other deployment file when it
+    differs from any pin, unless a pin carries its head blob inside a directory that
+    pin's adapters use (its scope): that recipe's author judged what sits beside the
+    files they follow, so a tier added between two pins is not lost behind the newer
+    one unless the newer pin's scope holds it. Blobs, not commits, decide: a mode change
+    or a rewritten history with the same files is no change.
     ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
     its tree at the head: always flagged, keyed on that tree.
     """
@@ -185,6 +187,18 @@ def match_kit_move(
     known = {pin: files or {} for pin, files in pin_files.items()}
     flagged: list[tuple[str, str, str, bool]] = []  # path, status, blob, used
     differs = dict.fromkeys(known, 0)
+    # A pin's scope: the directories of the files its adapters use ("" is the root).
+    scopes = {
+        pin: {p.rpartition("/")[0] for p in paths} for pin, paths in kit.pins.items()
+    }
+
+    def covered(path: str, blob: str) -> bool:
+        return any(
+            known[pin].get(path) == blob
+            and any(d == "" or path.startswith(f"{d}/") for d in scopes.get(pin, ()))
+            for pin in known
+        )
+
     for path, blob in sorted(head_files.items()):
         users = [pin for pin, paths in kit.pins.items() if path in paths]
         # A file an adapter uses is judged wherever it sits; only its docs are not.
@@ -193,11 +207,11 @@ def match_kit_move(
         ):
             continue
         stale = [pin for pin in users or known if known[pin].get(path) != blob]
-        if not stale:
+        if not stale or (not users and covered(path, blob)):
             continue
         for pin in stale:
             differs[pin] += 1
-        added = any(path not in known[pin] for pin in stale)
+        added = all(path not in known[pin] for pin in stale)
         flagged.append((path, "added" if added else "modified", blob, bool(users)))
     flagged.extend(  # a file we use went away
         (path, "removed", "", True)
@@ -234,14 +248,14 @@ def match_kit_move(
     if lost:
         detail += (
             f"; the kit's history no longer has our pin {', '.join(p[:12] for p in lost)}"
-            ", so every deployment file counts as added"
+            ", so it carries no file"
         )
     return CreatorFinding(
         kind="kit-moved",
         label="upstream-kit-moved",
         dedupe_key=f"kit-moved:{kit.repo}@{digest}".lower(),
         source_repo=kit.repo,
-        # The pin the list is measured from: the one most files differ from.
+        # The pin the list is measured from: the one most flagged files differ from.
         source_commit=max(differs, key=lambda pin: (differs[pin], pin)),
         linked_repo=kit.repo,
         linked_commit=head,
