@@ -181,8 +181,12 @@ STATUS_TEXT: Mapping[QualificationStatus, StatusText] = {
         "Passed on a real DGX Spark for this exact recipe, runtime image and model.",
         True,
     ),
+    # Worked on hardware: consumers show it green with Working, marked by what
+    # changed since the pass; never grouped with never-tested recipes.
     QualificationStatus.RECHECK: StatusText(
-        "Passed before, but the recipe, image or model has changed since.", False
+        "Worked on a real DGX Spark; the recipe, image or model was updated since"
+        " and awaits a re-test.",
+        True,
     ),
     QualificationStatus.FIX_TO_VERIFY: StatusText(
         "A recipe failure was followed by a change to the recipe, image or model.",
