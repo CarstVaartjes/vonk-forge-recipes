@@ -30,10 +30,10 @@ ADAPTER = ROOT / "adapters/video/wan-dancer-diffsynth-disk"
 RECIPE = ROOT / "recipes/wan-dancer-14b-disk-offload-pytorch-single.json"
 MODEL = ROOT / "models/wan-dancer-14b.json"
 ARCHIVE = (
-    ADAPTER / "vendor/diffsynth-studio-84f93fc4907b6c193be5501bab0b5c37f383033c.tar.gz"
+    ADAPTER / "vendor/diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz"
 )
-ARCHIVE_SHA256 = "5f0dfef5351341613e2c8ba96806bddb576e5e1f44aaa104c5d5c388cf44bc1b"
-DIFFSYNTH_REVISION = "84f93fc4907b6c193be5501bab0b5c37f383033c"
+ARCHIVE_SHA256 = "78d4093597115f522d784b62d36ca3ef0b74561d30361d855bb1be1b329b7b87"
+DIFFSYNTH_REVISION = "59e064d03b9ddc3c6eeed71c8c3262a2049c5acf"
 PACKAGE = GENERATED / "packages/wan-dancer-14b-disk-offload-pytorch-single.tar.gz"
 BASE_IMAGE = {
     "repository": "nvcr.io/nvidia/cuda",
@@ -94,11 +94,11 @@ class WanDancerDiskOffloadAuthorityTests(unittest.TestCase):
         assert build["network"] == {"hosts": BUILD_NETWORK_HOSTS}
         dockerfile = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
         assert (
-            'org.opencontainers.image.revision="84f93fc4907b6c193be5501bab0b5c37f383033c"'
+            'org.opencontainers.image.revision="59e064d03b9ddc3c6eeed71c8c3262a2049c5acf"'
             in dockerfile
         )
         assert (
-            "diffsynth-studio-84f93fc4907b6c193be5501bab0b5c37f383033c.tar.gz"
+            "diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz"
             in dockerfile
         )
         assert (
@@ -108,7 +108,7 @@ class WanDancerDiskOffloadAuthorityTests(unittest.TestCase):
         assert (
             recipe["provenance"]["source_reference"]
             == "https://github.com/modelscope/DiffSynth-Studio/tree/"
-            "84f93fc4907b6c193be5501bab0b5c37f383033c"
+            "59e064d03b9ddc3c6eeed71c8c3262a2049c5acf"
         )
         assert {
             "experimental",

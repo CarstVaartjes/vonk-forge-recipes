@@ -5,7 +5,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-EXPECTED_VERSION = "__version__ = '2.1.5'"
+EXPECTED_VERSION = "__version__ = '2.2.4'"
 
 
 def replace_once(path: Path, old: str, new: str) -> None:
@@ -24,7 +24,6 @@ def main() -> None:
         root / "diffsynth/core/loader/config.py",
         root / "diffsynth/core/data/__init__.py",
         root / "diffsynth/pipelines/wan_video.py",
-        root / "diffsynth/configs/vram_management_module_maps.py",
     )
     missing = [str(path.relative_to(root)) for path in required if not path.is_file()]
     if missing:
@@ -46,32 +45,19 @@ def main() -> None:
     # ModelConfig.path is mandatory in this image. Keep the upstream loader API
     # but make every accidental downloader path fail before network access.
     config = required[2]
-    replace_once(
-        config,
-        "from modelscope import snapshot_download\n"
+    for downloader in (
+        "from modelscope import snapshot_download",
         "from huggingface_hub import snapshot_download as hf_snapshot_download",
-        "def snapshot_download(*args, **kwargs):\n"
-        "    raise RuntimeError('network model loading is disabled')\n\n"
-        "def hf_snapshot_download(*args, **kwargs):\n"
-        "    raise RuntimeError('network model loading is disabled')",
-    )
+    ):
+        replace_once(
+            config,
+            f"            {downloader}\n",
+            "            raise RuntimeError('network model loading is disabled')\n",
+        )
 
     value = config.read_text(encoding="utf-8")
     if "from modelscope" in value or "from huggingface_hub" in value:
         raise SystemExit("runtime downloader imports remain")
-
-    # Disk offload builds parameters on meta and only wrapped modules load them
-    # back. The WanToDance music encoder's nn.MultiheadAttention is not in the
-    # WanModel map, so its in_proj_weight/in_proj_bias stayed meta and the
-    # pipeline's `music_encoder.to(...)` failed. Wrap it as a whole module, as
-    # upstream already does for SiglipVisionModelSO400M.
-    replace_once(
-        required[5],
-        '    "diffsynth.models.wan_video_dit.WanModel": {\n',
-        '    "diffsynth.models.wan_video_dit.WanModel": {\n'
-        '        "torch.nn.MultiheadAttention": '
-        '"diffsynth.core.vram.layers.AutoWrappedModule",\n',
-    )
 
 
 if __name__ == "__main__":

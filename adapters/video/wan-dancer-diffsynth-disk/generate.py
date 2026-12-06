@@ -164,7 +164,7 @@ def _pipeline(stage: str):
 
 
 def _disk_loaded_parameters(model) -> set[str]:
-    """Parameter names a DiffSynth 2.1.5 disk wrapper inside ``model`` loads back."""
+    """Parameter names a DiffSynth 2.2.4 disk wrapper inside ``model`` loads back."""
     from diffsynth.core.vram.layers import AutoTorchModule
 
     covered = set()
