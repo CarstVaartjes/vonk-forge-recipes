@@ -44,6 +44,10 @@ colorama==0.4.6 \
     --hash=sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44 \
     --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
+cwevals==0.0.1b3 \
+    --hash=sha256:2647ffa8338634db70e9cbd1d9232f0a62f2b7d7b2c5d8a2f0bb750d4aeced45 \
+    --hash=sha256:3ff43ebab38a553877da8951305924a39a6f30809aae7f567de9ed1104d7ef15
+    # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
 cytoolz==1.1.0 \
     --hash=sha256:02feeeda93e1fa3b33414eb57c2b0aefd1db8f558dd33fdfcce664a0f86056e4 \
     --hash=sha256:047defa7f5f9a32f82373dbc3957289562e8a3fa58ae02ec8e4dca4f43a33a21 \
@@ -227,9 +231,13 @@ decorator==5.2.1 \
     --hash=sha256:65f266143752f734b0a7cc83c46f4618af75b8c5911b00ccb61d0ac9b6da0360 \
     --hash=sha256:d316bb415a2d9e2d2b3abcc4084c6502fc09240e292cd76a76afc106a1c8e04a
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
-hydra-core==1.3.2 \
-    --hash=sha256:8a878ed67216997c3e9d88a8e72e7b4767e81af37afb4ea3334b269a4390a824 \
-    --hash=sha256:fa0238a9e31df3373b35b0bfb672c34cc92718d21f81311d8996a16de1141d8b
+distro==1.9.0 \
+    --hash=sha256:2fa77c6fd8940f116ee1d6b94a2f90b13b5ea8d019b98bc8bafdcabcdd9bdbed \
+    --hash=sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2
+    # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
+hydra-core==1.3.8 \
+    --hash=sha256:18d5dfb841734a936507e75e7b8390b406ed22494f7fb8b4b7b7c122102de3d5 \
+    --hash=sha256:d5f184c291691cba835c7f04bc4e36270ad88b1d7e394a3712f5af084c30b394
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
 indic-numtowords==1.1.0 \
     --hash=sha256:bf4b7b9e539323d9b00bc868caa2d9369170b8f3ac4d19619bf9c6cdc6f89572 \
@@ -282,17 +290,17 @@ lazy-loader==0.5 \
     --hash=sha256:717f9179a0dbed357012ddad50a5ad3d5e4d9a0b8712680d4e687f5e6e6ed9b3 \
     --hash=sha256:ab0ea149e9c554d4ffeeb21105ac60bed7f3b4fd69b1d2360a4add51b170b005
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
-lhotse==2.0.0a6 \
-    --hash=sha256:15145bd072a3d6c5f6b52b07e40f0425f7189ec3a409fedd416c04331422cac3 \
-    --hash=sha256:c79f2bb7f39c39386e8bb9df79923633eddb0ed64949c89ac15502ee23fea4ea
+lhotse==2.0.1 \
+    --hash=sha256:140c38ad706d8b2e0aa846867a64f1954e0fdf67eff76e70571eeec4438a8895 \
+    --hash=sha256:156f3b745b47509d07e36ed9881a50ce310ccf62e9806de44a2a55bf73d312df
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
 librosa==0.11.0 \
     --hash=sha256:0b6415c4fd68bff4c29288abe67c6d80b587e0e1e2cfb0aad23e4559504a7fa1 \
     --hash=sha256:f5ed951ca189b375bbe2e33b2abd7e040ceeee302b9bbaeeffdfddb8d0ace908
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
-lightning==2.4.0 \
-    --hash=sha256:560163af9711cf59055c448232c473150a299089efce0d2be3cc3288082d8768 \
-    --hash=sha256:9156604cc56e4b2b603f34fa7f0fe5107375c8e6d85e74544b319a15faa9ed0e
+lightning==2.6.6 \
+    --hash=sha256:1c6329e241f8a85f29fedead89c1ee138b36caa08de60c260c6a7eaee81c8295 \
+    --hash=sha256:2bcbd6ee840071cd076c7dc9953d7ac1040df92f1c5fa76583aae644f037ab85
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
 lightning-utilities==0.15.3 \
     --hash=sha256:6c55f1bee70084a1cbeaa41ada96e4b3a0fea5909e844dd335bd80f5a73c5f91 \
@@ -464,10 +472,6 @@ nv-one-logger-core==2.3.1 \
     --hash=sha256:0c8b77bcdac4daa1ea913bf8d4afd2a057bd5526e3654ac39f67caba157341a6 \
     --hash=sha256:cbb2f87604c78b96a302f32d87199902129d76153a73a20f8455a250b3246c1d
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
-nv-one-logger-pytorch-lightning-integration==2.3.1 \
-    --hash=sha256:b32d99b6a8f02a16538bcade939b0a7edd7249e936aacefe336b5519447340c3 \
-    --hash=sha256:f92904055fb0082516480cc1e3dd0bb6cedb2b033985ebfd4814b9cbf7da2cb2
-    # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
 nv-one-logger-training-telemetry==2.3.1 \
     --hash=sha256:5319443829b59378a498c3c62ac98973e14f31be675c229ff2b14e2fe109aa0b \
     --hash=sha256:8c67940ea71799afaf1f46df3ba2f52f93aea26321c6f1c1d54aae02efc2a4af
@@ -635,9 +639,9 @@ pyarrow==24.0.0 \
     --hash=sha256:f7616236ec1bc2b15bfdec22a71ab38851c86f8f05ff64f379e1278cf20c634a \
     --hash=sha256:fb24ac194bfc5e86839d7dcd52092ee31e5fe6733fe11f5e3b06ef0812b20072
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
-pytorch-lightning==2.6.1 \
-    --hash=sha256:1f8118567ec829e3055f16cf1aa320883a86a47c836951bfd9dcfa34ec7ffd59 \
-    --hash=sha256:ba08f8901cf226fcca473046ad9346f414e99117762dc869c76e650d5b3d7bdc
+pytorch-lightning==2.6.6 \
+    --hash=sha256:52c52b20522dd3d3feb3bb3aae2dbe3f291e8e836d4111a74cfd72e9df018834 \
+    --hash=sha256:71f95c7b22f25c4f91cc659e1734bcdc6c69c8b66543f2ed2d78dbe29ce2f167
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
 pytz==2026.1.post1 \
     --hash=sha256:3378dde6a0c3d26719182142c56e60c7f9af7e968076f31aae569d72a0358ee1 \
@@ -831,17 +835,16 @@ tzdata==2026.1 \
     --hash=sha256:4b1d2be7ac37ceafd7327b961aa3a54e467efbdb563a23655fbfe0d39cfc42a9 \
     --hash=sha256:67658a1903c75917309e753fdc349ac0efd8c27db7a0cb406a25be4840f87f98
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
-wandb==0.28.1 \
-    --hash=sha256:3da3db219c54bfd1082c00e9061c8ea894ba43e42733b5af00bb10c09d7158fe \
-    --hash=sha256:4aa07f13dd3bcac2c0524c8d0f49f76e83ab5c1054fd09f3b1a436cfcde146a6 \
-    --hash=sha256:4bc461cda3ce23a19d8df5e42981a664d95fa3231efb10fd1e85d9d4824c7d29 \
-    --hash=sha256:7233061080507a4b4098bed1ccb381ce6f890c60397cd4153d060285bcb267bd \
-    --hash=sha256:870ccb1a01238b0ac07c6fd96a0810a1f79090aba04ea29f4ee012ac8327705d \
-    --hash=sha256:8cfb898b6a6c884d9c9294b02764e88bce65049f027a124d6bee53fe722469b6 \
-    --hash=sha256:ae9ae6fb29e2e2b1d097ed8b75c0c0240c778c2a8cad1d996dee870a1e401c2c \
-    --hash=sha256:cf2b1533945395e4fdbe6182b272bb0ca8a02c10b3086a395e2d57686ae3ed0d \
-    --hash=sha256:d98a10370162b1e970850237114c56e9c4c58f3cb701e4b8cb38f36f6749fd52 \
-    --hash=sha256:da909a76e65c64c0d93acc485d2a19f66e336f1e3f725f1c98a070883e084943
+wandb==0.31.2 \
+    --hash=sha256:07e67ac5c14aa43d6dea150a6100df479b47f9092c384b730b1f3407d1fdd542 \
+    --hash=sha256:0a0227581a6f412430ce2b70d4932259f1423fa5034ca4a6789a8904a1142ab4 \
+    --hash=sha256:27b093559e0d46600df5f06416d4b2491ae35eae5f9a60bc5d8f8df1284a882a \
+    --hash=sha256:4dce3c91cb58c09610f20f2558cb296ed75ec8ea207b69689fb7676e9eb4a8c7 \
+    --hash=sha256:809f513214589958fddc3e86b98694009ff1222f16445c6b1509aa10ef84931c \
+    --hash=sha256:81663b302e0f4e6092f8131543819d268f1cc7edfbeb0a9f989e835a54430927 \
+    --hash=sha256:8e4afd2684847f747a3b4b745191659d5bd9fa0ba478cde9f45e165cb1e3dcdf \
+    --hash=sha256:ba2bc69e062c1b4d7898cd8ff7b579bf261d2895ebced84e95467958dab1c122 \
+    --hash=sha256:d47d0c5ebcb5f91e4acb5e1546a8f553fa9e5590629c2fe24e666b98dc5ca3fb
     # via -r adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/requirements-nemo.in
 webdataset==1.0.2 \
     --hash=sha256:3dbfced32b25c0d199c6b9787937b6f85742bc3c84f652c846893075c1c082d9 \

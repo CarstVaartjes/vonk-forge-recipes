@@ -1,20 +1,20 @@
-FROM vllm/vllm-openai@sha256:befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34
+FROM vllm/vllm-openai@sha256:d825baf9ce4b1b6bfc5ecc7b79880c7e6748c65a72d697ce3d47607aafa84c6e
 
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA-NeMo/Speech" \
-      org.opencontainers.image.revision="9b3fc483286e428e93d4426fb08599e89b8d46e3" \
-      org.opencontainers.image.version="vllm 0.32.0" \
-      io.vonk.upstream-image="vllm/vllm-openai:v0.32.0 (named by the model card: vLLM 0.32.0 and NeMo Speech main)"
+      org.opencontainers.image.revision="a12deb916b25e87ab957e2fbfcff79d9664009e1" \
+      org.opencontainers.image.version="vllm 0.33.0" \
+      io.vonk.upstream-image="vllm/vllm-openai:v0.33.0 (named by NeMo Speech main a12deb91: pyproject vllm==0.33.0, docs/source/speechlm2/nemotron_transcribe.rst)"
 
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm
 COPY verify-runtime.py /opt/vonk/verify-runtime.py
 # The model card installs NeMo Speech with `uv sync --extra asr --extra vllm` and adds
-# av==19.0.2. The immutable vLLM 0.32.0 base already supplies the Torch and vLLM stack,
+# av==19.0.2. The immutable vLLM 0.33.0 base already supplies the Torch and vLLM stack,
 # so only the packages it lacks are installed, at the versions NeMo's uv.lock pins.
 COPY requirements-nemo.lock /opt/vonk/requirements-nemo.lock
 RUN pip install --no-cache-dir --no-deps --require-hashes -r /opt/vonk/requirements-nemo.lock
 # NeMo Speech main, pinned by commit and archive digest; it provides the nemo_speechlm vLLM plugin.
-RUN curl -fsSL -o /tmp/nemo-speech.tar.gz https://codeload.github.com/NVIDIA-NeMo/Speech/tar.gz/9b3fc483286e428e93d4426fb08599e89b8d46e3 \
-    && echo "2fdc00b8827cecd05586fb4d1bc24e00dbb195214ade797d157fa645f3ffe796  /tmp/nemo-speech.tar.gz" | sha256sum --check --strict - \
+RUN curl -fsSL -o /tmp/nemo-speech.tar.gz https://codeload.github.com/NVIDIA-NeMo/Speech/tar.gz/a12deb916b25e87ab957e2fbfcff79d9664009e1 \
+    && echo "8aa413c5dc7aead1daa6c0c501526cb1d1a4254c6ea452746da78c29c6eb5540  /tmp/nemo-speech.tar.gz" | sha256sum --check --strict - \
     && mkdir /tmp/nemo-speech \
     && tar -xzf /tmp/nemo-speech.tar.gz -C /tmp/nemo-speech --strip-components=1 \
     && pip install --no-cache-dir --no-deps /tmp/nemo-speech \

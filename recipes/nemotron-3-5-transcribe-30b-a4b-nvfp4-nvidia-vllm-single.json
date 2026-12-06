@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "befccf0e7e4089aa23926bb6f887a85c0d46c2a99e6de5c5ffdf5cb7957c5b34",
+        "digest": "d825baf9ce4b1b6bfc5ecc7b79880c7e6748c65a72d697ce3d47607aafa84c6e",
         "repository": "vllm/vllm-openai"
       },
       "context": {
@@ -246,8 +246,8 @@
     "source_reference": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4/tree/66c6adc4020179567074d0399cda2a4eeb2bb347"
   },
   "release": {
-    "released_at": "2026-10-29",
-    "version": "0.32.0"
+    "released_at": "2026-12-06",
+    "version": "0.33.0"
   },
   "runtime": {
     "arguments": [
