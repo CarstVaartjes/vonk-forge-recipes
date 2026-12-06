@@ -1,0 +1,111 @@
+From b12b542b995eee2c42c91bcce5e028fa416862b8 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 12:17:08 +0200
+Subject: [PATCH 47/49] ck_lane: 3-stage 48 KiB 128x128 row-scaled FP8 tiles,
+ two CTAs an SM (TF_CK8_3STAGE)
+
+tf_ck8_128_row3 and tf_ck8_128_row_split3 run the same K order on a 3-stage
+cp.async ring (49152 bytes) under __launch_bounds__(256, 2): 110/112 registers,
+no spills, two CTAs resident an SM on sm_121a (one at 64 KiB). Sums, scaling and
+stores are unchanged, so the planes are bitwise the 4-stage ones.
+
+TF_CK8_3STAGE=0 restores the 4-stage 64 KiB tiles.
+---
+ zig/kernels/cuda/ck_lane.cu              | 19 ++++++++++++++++++-
+ zig/src/families/inkling2/mini_model.zig | 13 +++++++++----
+ zig/src/families/inkling2/mini_visit.zig |  4 ++--
+ 3 files changed, 29 insertions(+), 7 deletions(-)
+
+diff --git a/zig/kernels/cuda/ck_lane.cu b/zig/kernels/cuda/ck_lane.cu
+index e7bfffa48..c570d30b9 100644
+--- a/zig/kernels/cuda/ck_lane.cu
++++ b/zig/kernels/cuda/ck_lane.cu
+@@ -38,7 +38,7 @@ struct SplitCols {
+ };
+ 
+ // x e4m3 [M, K] and w e4m3 [npad/64, K/64, 8, 32, 2, 8], both in the fragment order quant8 and the FP8 pack write.
+-template <typename C, bool CLUSTER, bool ROW_SCALE = false, bool SPLIT = false>
++template <typename C, bool CLUSTER, bool ROW_SCALE = false, bool SPLIT = false, int STAGES = tf_ck::STAGES>
+ __device__ __forceinline__ void lane(const uint8_t* __restrict__ x, const uint8_t* __restrict__ w, float alpha,
+                                      __nv_bfloat16* __restrict__ out, float* __restrict__ part, int M, int N, int K,
+                                      int SK, int group, const float* __restrict__ row_scales = nullptr,
+@@ -217,6 +217,23 @@ extern "C" __global__ void __launch_bounds__(256)
+                                                                      group, row_scales, &split);
+ }
+ 
++// The same two tiles on a 3-stage ring (48 KiB): two CTAs share an SM. Same K order, same sums, same stores.
++extern "C" __global__ void __launch_bounds__(256, 2)
++    tf_ck8_128_row3(const uint8_t* __restrict__ x, const uint8_t* __restrict__ w, float w_scale,
++                    const float* __restrict__ row_scales, __nv_bfloat16* __restrict__ out, int M, int N, int K,
++                    int group) {
++    tf_ck::lane<tf_ck::Cfg<128, 128, 2, 4, true>, false, true, false, 3>(x, w, w_scale, out, nullptr, M, N, K, 1,
++                                                                         group, row_scales);
++}
++
++extern "C" __global__ void __launch_bounds__(256, 2)
++    tf_ck8_128_row_split3(const uint8_t* __restrict__ x, const uint8_t* __restrict__ w, float w_scale,
++                          const float* __restrict__ row_scales, int M, int N, int K, int group,
++                          const tf_ck::SplitCols split) {
++    tf_ck::lane<tf_ck::Cfg<128, 128, 2, 4, true>, false, true, true, 3>(x, w, w_scale, nullptr, nullptr, M, N, K, 1,
++                                                                        group, row_scales, &split);
++}
++
+ // P3: Per-row e4m3 quantization into fragment order (1 block of 256 threads per row).
+ extern "C" __global__ void __launch_bounds__(256)
+     tf_ck_quant8_row(const __nv_bfloat16* __restrict__ x, int ldx, int M, int K, uint8_t* __restrict__ out,
+diff --git a/zig/src/families/inkling2/mini_model.zig b/zig/src/families/inkling2/mini_model.zig
+index 3f73a50e7..5e00bdc9b 100644
+--- a/zig/src/families/inkling2/mini_model.zig
++++ b/zig/src/families/inkling2/mini_model.zig
+@@ -61,6 +61,7 @@ pub const Kernels = struct {
+     ck_quant8_row: cuda.Function,
+     ck8_128_row: cuda.Function,
+     ck8_128_row_split: cuda.Function,
++    ck8_smem: u32, // dynamic shared bytes of the two 128x128 row-scaled tiles: 48 KiB at 3 stages, 64 KiB at 4
+ 
+     pub fn load(ctx: *const cuda.Context) !Kernels {
+         const d = ctx.d;
+@@ -101,10 +102,14 @@ pub const Kernels = struct {
+         k.ck_mod = try cuda.Module.load(d, cuda.kernels.ck_lane);
+         errdefer k.ck_mod.unload();
+         k.ck_quant8_row = try k.ck_mod.function("tf_ck_quant8_row");
+-        k.ck8_128_row = try k.ck_mod.function("tf_ck8_128_row");
+-        try k.ck8_128_row.allowDynamicShared(65536);
+-        k.ck8_128_row_split = try k.ck_mod.function("tf_ck8_128_row_split");
+-        try k.ck8_128_row_split.allowDynamicShared(65536);
++        // TF_CK8_3STAGE=0: the 4-stage 64 KiB tiles, one CTA an SM, as before. On (default), the 3-stage 48 KiB ring,
++        // two CTAs an SM; the K order and every sum are the same, so the planes are too.
++        const three = if (std.c.getenv("TF_CK8_3STAGE")) |e| e[0] != '0' else true;
++        k.ck8_smem = if (three) 49152 else 65536;
++        k.ck8_128_row = try k.ck_mod.function(if (three) "tf_ck8_128_row3" else "tf_ck8_128_row");
++        try k.ck8_128_row.allowDynamicShared(k.ck8_smem);
++        k.ck8_128_row_split = try k.ck_mod.function(if (three) "tf_ck8_128_row_split3" else "tf_ck8_128_row_split");
++        try k.ck8_128_row_split.allowDynamicShared(k.ck8_smem);
+         return k;
+     }
+ 
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index ca971a3f5..c8a581ed8 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -194,7 +194,7 @@ fn projTc(k: *const Kernels, s: cuda.Stream, w: cuda.qmmf.Weight, x8: u64, xsc:
+     a.add(xsc);
+     a.add(out);
+     for ([_]usize{ n, w.n, w.k, group }) |v| a.add(@as(i32, @intCast(v)));
+-    try cuda.launch.launch(k.ck8_128_row, .{ .grid = .{ .x = @intCast(rows_t * cols_t) }, .block = .{ .x = 256 }, .shared = 65536 }, s, &a);
++    try cuda.launch.launch(k.ck8_128_row, .{ .grid = .{ .x = @intCast(rows_t * cols_t) }, .block = .{ .x = 256 }, .shared = k.ck8_smem }, s, &a);
+ }
+ 
+ fn projTcSplit(k: *const Kernels, s: cuda.Stream, w: cuda.qmmf.Weight, x8: u64, xsc: u64, n: usize, sc: ops.SplitCols) !void {
+@@ -210,7 +210,7 @@ fn projTcSplit(k: *const Kernels, s: cuda.Stream, w: cuda.qmmf.Weight, x8: u64,
+     a.add(xsc);
+     for ([_]usize{ n, w.n, w.k, group }) |v| a.add(@as(i32, @intCast(v)));
+     a.add(sc);
+-    try cuda.launch.launch(k.ck8_128_row_split, .{ .grid = .{ .x = @intCast(rows_t * cols_t) }, .block = .{ .x = 256 }, .shared = 65536 }, s, &a);
++    try cuda.launch.launch(k.ck8_128_row_split, .{ .grid = .{ .x = @intCast(rows_t * cols_t) }, .block = .{ .x = 256 }, .shared = k.ck8_smem }, s, &a);
+ }
+ 
+ fn projPrompt(m: *const Model, k: *const Kernels, s: cuda.Stream, prompt: bool, w: cuda.qmmf.Weight, x: u64, out: u64, n: usize) !void {
+-- 
+2.43.0
+

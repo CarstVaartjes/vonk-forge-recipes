@@ -1,0 +1,516 @@
+From 006b5b3b3d232f7ce0cc97e964253ccbd238d148 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 22:34:17 +0200
+Subject: [PATCH 35/44] inkling2: prompt loop gates read their inputs once
+ (TF_INKLING2_PREFILL_GLUE_V2)
+
+Prompt chunks of a looped pass no longer write the four fp32 message planes
+or read each gate's fp32 state and message twice:
+
+- tf_ink2_loop_mix_inv: the state mix also writes each row's unit-norm
+  1/rms, summed in the 256-thread stride order the gates' norm used, so
+  tf_ink2_loop_gate_down_inv skips its norm pass and stages h once with
+  16-byte loads.
+- tf_ink2_loop_mix_coef: the messages write only their coefficients and
+  1/rms; down_inv and tf_ink2_loop_gate_lin_rows_g rebuild each message
+  element from the two bf16 bank planes with the mix's own fma chain, the
+  same fp32 value the plane held.
+- The gate is the fastest grid axis of down and lin: a row tile's gates
+  run together and share the bank and state reads in L2.
+
+Every gated output is bitwise the old one: TF_INKLING2_GLUE_CHECK=1
+(ungraphed) runs both paths per call and compares the bytes (192 of 192
+equal over 60, 2020 and 9120 token prompts). TF_INKLING2_PREFILL_GLUE_V2=0
+restores the old path.
+
+pre1, fp8 KV, FP8_TC=1, same binary, V2=0 -> V2=1 (tok/s):
+  pre4k 4434 -> 4591 (+3.5%), pre8k 4498 -> 4687 (+4.2%),
+  pre32k 4295 -> 4444 (+3.5%), pre128k 3321 -> 3416 (+2.9%);
+  token SHAs equal (7 replies), exact.py pad 0 fp8 KV: PASS.
+kprof 8k + 128k prefill: loop kernels 5.40 s -> 4.43 s, total 37.68 s -> 36.68 s.
+---
+ zig/kernels/cuda/inkling2/loop.cu        | 154 +++++++++++++++++++++--
+ zig/src/families/inkling2/loop.zig       |  84 +++++++++++++
+ zig/src/families/inkling2/mini_model.zig |   4 +
+ zig/src/families/inkling2/mini_visit.zig |  79 ++++++++++++
+ 4 files changed, 308 insertions(+), 13 deletions(-)
+
+diff --git a/zig/kernels/cuda/inkling2/loop.cu b/zig/kernels/cuda/inkling2/loop.cu
+index 63a982fae..c9b653263 100644
+--- a/zig/kernels/cuda/inkling2/loop.cu
++++ b/zig/kernels/cuda/inkling2/loop.cu
+@@ -46,11 +46,26 @@ struct LoopMixArgs {
+     float eps, scale;  // eps: the sources' rms; scale: H^-0.5 on the scores
+ };
+ 
+-// Per row: each source's 1/rms, each query's softmax over (q . source) / rms * scale, then the fp32 mixes.
+-__device__ __forceinline__ void loopMixRow(const LoopMixArgs& a, size_t row);
++// Per row: each source's 1/rms, each query's softmax over (q . source) / rms * scale, then the fp32 mixes. With
++// `inv`, also each mix's unit-norm 1/rms, inv[q][row], summed as the gates' norm sums it (eps_unit their eps).
++// With `coef_out` the planes are not written: each query's coefficients go to coef_out[q][row][kMaxBlocks + 1].
++__device__ __forceinline__ void loopMixRow(const LoopMixArgs& a, size_t row, float* inv_out = nullptr, float eps_unit = 0.0f,
++                                           float* coef_out = nullptr);
+ 
+ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_mix(const LoopMixArgs a) { loopMixRow(a, blockIdx.x); }
+ 
++// tf_ink2_loop_mix plus inv [nq][rows]: 1/rms of each mixed row exactly as gate_prep / gate_down form it from the plane
++// (TF_INKLING2_PREFILL_GLUE_V2: the prompt gates then read their states and messages once).
++extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_mix_inv(const LoopMixArgs a, float* inv, float eps_unit) {
++    loopMixRow(a, blockIdx.x, inv, eps_unit);
++}
++
++// tf_ink2_loop_mix_inv without the planes: the coefficients instead, coef [nq][rows][kMaxBlocks + 1], for gates that
++// rebuild each mixed element from the sources (the same chain, the same fp32 value).
++extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_mix_coef(const LoopMixArgs a, float* inv, float eps_unit, float* coef) {
++    loopMixRow(a, blockIdx.x, inv, eps_unit, coef);
++}
++
+ // tf_ink2_loop_mix for several layers at once (blockIdx.y): layer y's queries sit query_step bytes past layer 0's,
+ // its output planes out_step floats past. Each (row, layer) block does exactly what tf_ink2_loop_mix's would.
+ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_mix_layers(const LoopMixArgs a0, long long query_step, long long out_step) {
+@@ -61,7 +76,7 @@ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_mix_layers(c
+     loopMixRow(a, blockIdx.x);
+ }
+ 
+-__device__ __forceinline__ void loopMixRow(const LoopMixArgs& a, size_t row) {
++__device__ __forceinline__ void loopMixRow(const LoopMixArgs& a, size_t row, float* inv_out, float eps_unit, float* coef_out) {
+     __shared__ float sh[kWarps];
+     __shared__ float inv[kMaxBlocks + 1];
+     __shared__ float coef[kMaxQueries][kMaxBlocks + 1];
+@@ -99,12 +114,22 @@ __device__ __forceinline__ void loopMixRow(const LoopMixArgs& a, size_t row) {
+         }
+     }
+     __syncthreads();
++    if (coef_out && threadIdx.x < a.nq * S) {
++        const int q = threadIdx.x / S, s = threadIdx.x - q * S;
++        coef_out[(static_cast<size_t>(q) * a.rows + row) * (kMaxBlocks + 1) + s] = coef[q][s];
++    }
+     for (int q = 0; q < a.nq; ++q) {
+         float* dst = a.out + q * a.out_stride + row * H;
++        float ss = 0.0f;
+         for (int i = threadIdx.x; i < H; i += kThreads) {
+             float u = 0.0f;
+             for (int s = 0; s < S; ++s) u = fmaf(coef[q][s], src(s, i), u);
+-            dst[i] = u;
++            if (!coef_out) dst[i] = u;
++            ss = fmaf(u, u, ss);
++        }
++        if (inv_out) {
++            const float t = rsqrtf(blockSum(ss, sh) / static_cast<float>(H) + eps_unit);
++            if (threadIdx.x == 0) inv_out[static_cast<size_t>(q) * a.rows + row] = t;
+         }
+     }
+ }
+@@ -223,13 +248,54 @@ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_gate_prep(co
+ constexpr int kDR = 8;
+ constexpr int kDK = 8;
+ constexpr int kDC = 256;
++// Each gate's unit-norm inverses from tf_ink2_loop_mix_inv: state h[g][row], message m[g][row].
++struct LoopGateInv {
++    const float* h[kMaxGates];
++    const float* m[kMaxGates];
++};
++
++// The messages as tf_ink2_loop_mix_coef left them: bf16 sources (the bank's blocks, then its partial) and coefficients
++// coef [slots][rows][kMaxBlocks + 1]; message element i of slot q, row r is the loop mix's chain over the sources.
++struct LoopMsgSrc {
++    const uint16_t* src[kMaxBlocks + 1];
++    const float* coef;
++    int n, pad;
++};
++
++// MN > 0: the source count as a constant (the bank's 2 in Mini); MN < 0: ms.n at run time.
++template <int MN>
++__device__ __forceinline__ float msgVal(const LoopMsgSrc& ms, const float* c, size_t at) {
++    float u = 0.0f;
++    if constexpr (MN > 0) {
++#pragma unroll
++        for (int s = 0; s < MN; ++s) u = fmaf(c[s], bf(ms.src[s][at]), u);
++    } else {
++        for (int s = 0; s < ms.n; ++s) u = fmaf(c[s], bf(ms.src[s][at]), u);
++    }
++    return u;
++}
++
++__device__ __forceinline__ void gateDownRows(const LoopGateArgs& a, const uint16_t* xs, const LoopGateInv* gi, const LoopMsgSrc* ms = nullptr);
++
+ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_gate_down_rows(const LoopGateArgs a, const uint16_t* xs) {
++    gateDownRows(a, xs, nullptr);
++}
++
++// The fused prompt path (xs null) with the norms read, not formed: one pass over h and m, 16-byte loads.
++// ms.n > 0: the messages rebuilt from their bf16 sources instead of read from fp32 planes.
++extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_gate_down_inv(const LoopGateArgs a, const __grid_constant__ LoopGateInv gi,
++                                                                                const __grid_constant__ LoopMsgSrc ms) {
++    gateDownRows(a, nullptr, &gi, ms.n > 0 ? &ms : nullptr);
++}
++
++__device__ __forceinline__ void gateDownRows(const LoopGateArgs& a, const uint16_t* xs, const LoopGateInv* gi, const LoopMsgSrc* ms) {
+     __shared__ __align__(16) uint16_t sx[kDR][kDC];
+     __shared__ __align__(16) uint16_t sw[kWarps * kDK][kDC];
+     __shared__ float red[kWarps];
+     __shared__ float inv[kDR][2];
+-    const int g = blockIdx.y, H = a.H, R = a.rank, H2 = 2 * H;
+-    const size_t row0 = static_cast<size_t>(blockIdx.x) * kDR;
++    // with gi the gate is the fastest grid axis: a row tile's gates run together and share their reads in L2
++    const int g = gi ? blockIdx.x : blockIdx.y, H = a.H, R = a.rank, H2 = 2 * H;
++    const size_t row0 = static_cast<size_t>(gi ? blockIdx.y : blockIdx.x) * kDR;
+     const int nr = min(kDR, a.rows - static_cast<int>(row0));
+     const int lane = threadIdx.x & 31, w = threadIdx.x >> 5;
+     const int rb = blockIdx.z * kWarps * kDK;  // the block's first rank
+@@ -240,7 +306,13 @@ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_gate_down_ro
+ #pragma unroll
+         for (int j = 0; j < kDR; ++j) acc[k][j] = 0.0f;
+     // Prompt-only fusion: normalize inside the down CTA instead of writing/reading BF16 [rows, 2H] through ys.
+-    if (!xs) {
++    if (!xs && gi) {
++        if (threadIdx.x < nr) {
++            inv[threadIdx.x][0] = gi->h[g][row0 + threadIdx.x];
++            inv[threadIdx.x][1] = gi->m[g][row0 + threadIdx.x];
++        }
++        __syncthreads();
++    } else if (!xs) {
+         for (int j = 0; j < nr; ++j) {
+             const float* h = a.h[g] + (row0 + j) * H;
+             const float* m = a.msg + a.slot[g] * a.msg_stride + (row0 + j) * H;
+@@ -262,7 +334,35 @@ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_gate_down_ro
+         __syncthreads();
+         for (int e = threadIdx.x; e < kDR * V; e += kThreads) {
+             const int j = e / V, v = e - j * V;
+-            if (j < nr && !xs) {
++            if (j < nr && !xs && gi) {
++                const int c = c0 + v * 8;  // kDC divides H (gi only when H % 256 == 0): 8 columns all h or all m
++                const float sc = inv[j][c < H ? 0 : 1];
++                float xv[8];
++                if (c >= H && ms) {
++                    const size_t at = (row0 + j) * H + (c - H);
++                    const float* cm = ms->coef + (static_cast<size_t>(a.slot[g]) * a.rows + row0 + j) * (kMaxBlocks + 1);
++#pragma unroll
++                    for (int q = 0; q < 8; ++q) xv[q] = 0.0f;
++                    for (int s = 0; s < ms->n; ++s) {
++                        const uint4 u = *reinterpret_cast<const uint4*>(ms->src[s] + at);
++                        const uint32_t wv[4] = {u.x, u.y, u.z, u.w};
++                        const float cs = cm[s];
++#pragma unroll
++                        for (int q = 0; q < 4; ++q) {
++                            xv[2 * q] = fmaf(cs, __uint_as_float(wv[q] << 16), xv[2 * q]);
++                            xv[2 * q + 1] = fmaf(cs, __uint_as_float(wv[q] & 0xFFFF0000u), xv[2 * q + 1]);
++                        }
++                    }
++                } else {
++                    const float* p = c < H ? a.h[g] + (row0 + j) * H + c : a.msg + a.slot[g] * a.msg_stride + (row0 + j) * H + (c - H);
++                    const float4 p0 = *reinterpret_cast<const float4*>(p), p1 = *reinterpret_cast<const float4*>(p + 4);
++                    xv[0] = p0.x; xv[1] = p0.y; xv[2] = p0.z; xv[3] = p0.w; xv[4] = p1.x; xv[5] = p1.y; xv[6] = p1.z; xv[7] = p1.w;
++                }
++                uint32_t pk[4];
++#pragma unroll
++                for (int q = 0; q < 4; ++q) pk[q] = static_cast<uint32_t>(tobf(xv[2 * q] * sc)) | (static_cast<uint32_t>(tobf(xv[2 * q + 1] * sc)) << 16);
++                *reinterpret_cast<uint4*>(&sx[j][v * 8]) = make_uint4(pk[0], pk[1], pk[2], pk[3]);
++            } else if (j < nr && !xs) {
+                 const float* h = a.h[g] + (row0 + j) * H;
+                 const float* m = a.msg + a.slot[g] * a.msg_stride + (row0 + j) * H;
+                 for (int b = 0; b < 8; ++b) {
+@@ -310,14 +410,42 @@ extern "C" __global__ void __launch_bounds__(kThreads) tf_ink2_loop_gate_down_ro
+ // the tile's down rows in shared memory; each output's ascending-rank chain per row, as gate_lin.
+ constexpr int kLR = 64;
+ constexpr int kLRank = 64;
++struct LinSmem {
++    float dn[kLR][kLRank];
++    float cm[kLR][kMaxBlocks + 1];
++};
++
++template <int MN = 0>
++__device__ __forceinline__ void gateLinRows(const LoopGateArgs& a, int g, int tile, LinSmem& sm, const LoopMsgSrc* ms = nullptr);
++
+ extern "C" __global__ void __launch_bounds__(kLin) tf_ink2_loop_gate_lin_rows(const LoopGateArgs a) {
+-    __shared__ float dn[kLR][kLRank];
+-    const int g = blockIdx.y, H = a.H;
++    __shared__ LinSmem sm;
++    gateLinRows(a, blockIdx.y, blockIdx.x, sm);
++}
++
++// gate_lin_rows with the gate the fastest grid axis (x): a tile's gates share their reads in L2; ms.n > 0: the
++// messages rebuilt from their bf16 sources.
++extern "C" __global__ void __launch_bounds__(kLin) tf_ink2_loop_gate_lin_rows_g(const LoopGateArgs a, const __grid_constant__ LoopMsgSrc ms) {
++    __shared__ LinSmem sm;
++    if (ms.n == 2) gateLinRows<2>(a, blockIdx.x, blockIdx.y, sm, &ms);
++    else if (ms.n > 0) gateLinRows<-1>(a, blockIdx.x, blockIdx.y, sm, &ms);
++    else gateLinRows(a, blockIdx.x, blockIdx.y, sm);
++}
++
++template <int MN>
++__device__ __forceinline__ void gateLinRows(const LoopGateArgs& a, int g, int tile, LinSmem& sm, const LoopMsgSrc* ms) {
++    auto& dn = sm.dn;
++    auto& cm = sm.cm;
++    const int H = a.H;
+     const int i = blockIdx.z * kLin + threadIdx.x;
+-    const size_t row0 = static_cast<size_t>(blockIdx.x) * kLR;
++    const size_t row0 = static_cast<size_t>(tile) * kLR;
+     const int nr = min(kLR, a.rows - static_cast<int>(row0));
+     const uint16_t* dsrc = a.down + (static_cast<size_t>(g) * a.rows + row0) * kLRank;
+     for (int e = threadIdx.x; e < nr * kLRank; e += kLin) dn[e / kLRank][e % kLRank] = bf(dsrc[e]);
++    if (MN != 0) {
++        const float* csrc = ms->coef + (static_cast<size_t>(a.slot[g]) * a.rows + row0) * (kMaxBlocks + 1);
++        for (int e = threadIdx.x; e < nr * (kMaxBlocks + 1); e += kLin) cm[e / (kMaxBlocks + 1)][e % (kMaxBlocks + 1)] = csrc[e];
++    }
+     uint32_t wf[kLRank / 2], wg[kLRank / 2];
+     if (i < H) {
+         const uint4* pf = reinterpret_cast<const uint4*>(a.forget[g] + static_cast<size_t>(i) * kLRank);
+@@ -343,7 +471,7 @@ extern "C" __global__ void __launch_bounds__(kLin) tf_ink2_loop_gate_lin_rows(co
+         }
+         const size_t row = row0 + j;
+         const float* h = a.h[g] + row * H;
+-        const float* m = a.msg + a.slot[g] * a.msg_stride + row * H;
+-        a.ys[(static_cast<size_t>(g) * a.rows + row) * H + i] = (1.0f - tanhf(f)) * h[i] + tanhf(gn) * m[i];
++        const float mv = MN != 0 ? msgVal<MN>(*ms, cm[j], row * H + i) : a.msg[a.slot[g] * a.msg_stride + row * H + i];
++        a.ys[(static_cast<size_t>(g) * a.rows + row) * H + i] = (1.0f - tanhf(f)) * h[i] + tanhf(gn) * mv;
+     }
+ }
+diff --git a/zig/src/families/inkling2/loop.zig b/zig/src/families/inkling2/loop.zig
+index 519f2a5b0..84822a50e 100644
+--- a/zig/src/families/inkling2/loop.zig
++++ b/zig/src/families/inkling2/loop.zig
+@@ -47,6 +47,21 @@ pub const GateArgs = extern struct {
+     ys: u64 = 0, // fp32 [gates][rows, H] scratch: the gated rows before their norm
+ };
+ 
++/// loop.cu's LoopMsgSrc: the messages' bf16 sources (bank blocks, then the bank's partial) and coefficients
++/// (fp32 [slots][rows][max_blocks + 1]); n == 0: the messages are fp32 planes (GateArgs.msg).
++pub const MsgSrc = extern struct {
++    src: [max_blocks + 1]u64 = @splat(0),
++    coef: u64 = 0,
++    n: i32 = 0,
++    pad: i32 = 0,
++};
++
++/// loop.cu's LoopGateInv: each gate's unit-norm inverses (fp32 [rows]) of its state and its message.
++pub const GateInv = extern struct {
++    h: [max_gates]u64 = @splat(0),
++    m: [max_gates]u64 = @splat(0),
++};
++
+ pub const Kernels = struct {
+     mod: cuda.Module,
+     mix: cuda.Function,
+@@ -57,6 +72,10 @@ pub const Kernels = struct {
+     gate_prep: cuda.Function,
+     gate_down_rows: cuda.Function,
+     gate_lin_rows: cuda.Function,
++    mix_inv: cuda.Function,
++    mix_coef: cuda.Function,
++    gate_down_inv: cuda.Function,
++    gate_lin_rows_g: cuda.Function,
+     tiled: bool,
+ 
+     pub fn load(d: *const cuda.Driver) !Kernels {
+@@ -73,6 +92,10 @@ pub const Kernels = struct {
+             .gate_prep = try mod.function("tf_ink2_loop_gate_prep"),
+             .gate_down_rows = try mod.function("tf_ink2_loop_gate_down_rows"),
+             .gate_lin_rows = try mod.function("tf_ink2_loop_gate_lin_rows"),
++            .mix_inv = try mod.function("tf_ink2_loop_mix_inv"),
++            .mix_coef = try mod.function("tf_ink2_loop_mix_coef"),
++            .gate_down_inv = try mod.function("tf_ink2_loop_gate_down_inv"),
++            .gate_lin_rows_g = try mod.function("tf_ink2_loop_gate_lin_rows_g"),
+             .tiled = tiledOn(),
+         };
+     }
+@@ -182,6 +205,65 @@ const check = struct {
+     }
+ };
+ 
++/// TF_INKLING2_PREFILL_GLUE_V2=0: prompt gates form their norms from the planes in a second pass, as before.
++pub fn glueV2On() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_PREFILL_GLUE_V2")) |e| e[0] != '0' else true;
++    return S.v.?;
++}
++
++/// Glue v2's prompt gates: the fused down path (rank 64, H % 256 == 0, rows the tiled kernels take).
++pub fn glueFits(rows: usize, h: usize, rank: usize) bool {
++    return rows >= tiled_down_min_rows and rank == 64 and h % 256 == 0;
++}
++
++/// loop.mix, also writing `inv` (fp32 [nq][rows]): each mixed row's unit-norm 1/rms as the gates form it.
++pub fn mixInv(k: *const Kernels, s: cuda.Stream, a: MixArgs, inv: u64, eps_unit: f32) !void {
++    try mixFits(a);
++    var args: cuda.Args = .{};
++    args.add(a);
++    args.add(inv);
++    args.add(eps_unit);
++    try cuda.launch.launch(k.mix_inv, .{ .grid = .{ .x = @intCast(a.rows) }, .block = .{ .x = threads } }, s, &args);
++}
++
++/// mixInv without the planes: each query's coefficients into `coef` (fp32 [nq][rows][max_blocks + 1]) instead.
++pub fn mixCoef(k: *const Kernels, s: cuda.Stream, a: MixArgs, inv: u64, eps_unit: f32, coef: u64) !void {
++    try mixFits(a);
++    var args: cuda.Args = .{};
++    args.add(a);
++    args.add(inv);
++    args.add(eps_unit);
++    args.add(coef);
++    try cuda.launch.launch(k.mix_coef, .{ .grid = .{ .x = @intCast(a.rows) }, .block = .{ .x = threads } }, s, &args);
++}
++
++/// gatesPrefill with the norms from mixInv: down reads h and m once (bitwise the same down, out); ms.n > 0: the
++/// messages rebuilt from mixCoef's sources and coefficients.
++pub fn gatesPrefillInv(k: *const Kernels, s: cuda.Stream, a: GateArgs, gi: GateInv, ms: MsgSrc, n: usize) !void {
++    try gateFits(a, n);
++    const rows: u32 = @intCast(a.rows);
++    const h: u32 = @intCast(a.h_dim);
++    if (!glueFits(rows, h, @intCast(a.rank))) return error.Inkling2LoopShape;
++    var args: cuda.Args = .{};
++    args.add(a);
++    args.add(gi);
++    args.add(ms);
++    // the gate is the fastest grid axis in both: a row tile's gates run together, their shared reads hit L2
++    const dg: cuda.Dim3 = .{ .x = @intCast(n), .y = std.math.divCeil(u32, rows, down_rows) catch unreachable, .z = 1 };
++    try cuda.launch.launch(k.gate_down_inv, .{ .grid = dg, .block = .{ .x = threads } }, s, &args);
++    var la: cuda.Args = .{};
++    la.add(a);
++    la.add(ms);
++    const lin: cuda.Dim3 = .{ .x = @intCast(n), .y = std.math.divCeil(u32, rows, lin_rows) catch unreachable, .z = std.math.divCeil(u32, h, lin_threads) catch unreachable };
++    try cuda.launch.launch(k.gate_lin_rows_g, .{ .grid = lin, .block = .{ .x = lin_threads } }, s, &la);
++    var ma: cuda.Args = .{};
++    ma.add(a);
++    try cuda.launch.launch(k.gate_mix, .{ .grid = .{ .x = rows, .y = @intCast(n) }, .block = .{ .x = threads } }, s, &ma);
++}
++
+ fn gatesWith(k: *const Kernels, tiled: bool, s: cuda.Stream, a: GateArgs, n: usize, prefill: bool) !void {
+     try gateFits(a, n);
+     var args: cuda.Args = .{};
+@@ -216,6 +298,8 @@ fn gatesWith(k: *const Kernels, tiled: bool, s: cuda.Stream, a: GateArgs, n: usi
+ }
+ 
+ test "loop: the argument structs keep loop.cu's layouts" {
++    try std.testing.expectEqual(@as(usize, 6 * 8), @sizeOf(GateInv));
++    try std.testing.expectEqual(@as(usize, 9 * 8 + 8 + 8), @sizeOf(MsgSrc));
+     try std.testing.expectEqual(@as(usize, 8 * 8 + 8 + 4 * 8 + 8 + 8 + 5 * 4 + 2 * 4 + 4), @sizeOf(MixArgs));
+     try std.testing.expectEqual(@as(usize, 3 * 8 + 8 + 8 + 3 * 4 + 4 + 4 * 3 * 8 + 3 * 8 + 3 * 4 + 2 * 4 + 4 + 8), @sizeOf(GateArgs));
+ }
+diff --git a/zig/src/families/inkling2/mini_model.zig b/zig/src/families/inkling2/mini_model.zig
+index 785c243b9..52330c875 100644
+--- a/zig/src/families/inkling2/mini_model.zig
++++ b/zig/src/families/inkling2/mini_model.zig
+@@ -149,6 +149,8 @@ pub const Scratch = struct {
+     gate: u64,
+     sink: u64,
+     gys: u64, // fp32 [3][rows, H]: the gates' rows before their norm
++    ginv: u64, // fp32 [7][R]: glue v2's unit-norm inverses, the 4 messages' then the 3 state mixes'
++    gcoef: u64, // fp32 [4][R][9]: glue v2's message coefficients
+     fused: u64, // a one-row forward's fused projections, Fused.all bf16 columns (q, gate, rel, sink, k, v)
+     dyn: [2]u64, // fp32 [R, kv * 4]
+     kc: u64,
+@@ -557,6 +559,8 @@ pub const Model = struct {
+             .gate = try m.alloc(r * q * 2),
+             .sink = try m.alloc(r * heads * 2),
+             .gys = try m.alloc(3 * r * h * 4),
++            .ginv = try m.alloc(7 * r * 4),
++            .gcoef = try m.alloc(4 * r * (loop.max_blocks + 1) * 4),
+             .fused = try m.alloc(r * wts.Fused.of(t).all * 2), // r rows: the n > 1 fused projections too
+             .dyn = .{ try m.alloc(r * t.global.kv * config.conv_taps * 4), try m.alloc(r * t.global.kv * config.conv_taps * 4) },
+             .kc = try m.alloc(r * kvw * 2),
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index 5e47288a0..c7bbfdedc 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -225,6 +225,11 @@ fn messages(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, j: u32
+     for (0..m.w.plan.bank_blocks) |b| a.blocks[b] = m.s.bank + b * plane * 2;
+     const row = @as(usize, j) * 2 * h * 4;
+     a.query = .{ m.w.cross_main + row, m.w.cross_kv + row, m.w.cross_kv + row + h * 4, m.w.cross_main + row + h * 4 };
++    if (glueV2(m, r)) {
++        // the planes only for the check's old path: glue v2's gates rebuild the messages from the bank
++        if (glue_check.on()) try loop.mix(&k.loop, s, a);
++        return loop.mixCoef(&k.loop, s, a, m.s.ginv, m.c.eps, m.s.gcoef);
++    }
+     try loop.mix(&k.loop, s, a);
+ }
+ 
+@@ -256,9 +261,83 @@ fn scale(h: usize) f32 {
+     return @floatCast(1.0 / @sqrt(@as(f64, @floatFromInt(h))));
+ }
+ 
++/// Prompt glue v2 (loop.glueV2On): the messages and state mixes also write their unit-norm inverses (m.s.ginv) and
++/// the gates' down reads its inputs once. Both gated inputs of a visit or neither: their messages are formed once.
++fn glueV2(m: *const Model, r: *const Rows) bool {
++    return r.prompt and loop.glueV2On() and loop.glueFits(r.n, m.c.hidden, m.c.loop.?.rank);
++}
++
++/// TF_INKLING2_GLUE_CHECK=1 (ungraphed prompts only): every glue v2 call also runs the old path and compares the gated
++/// outputs bytewise; totals print every 48 calls and at each mismatch.
++const glue_check = struct {
++    var state: enum(u8) { unknown, off, enabled } = .unknown;
++    var calls: u64 = 0;
++    var bad: u64 = 0;
++    fn on() bool {
++        if (state == .unknown) {
++            state = .off;
++            if (std.c.getenv("TF_INKLING2_GLUE_CHECK")) |e| if (e[0] == '1') {
++                state = .enabled;
++            };
++        }
++        return state == .enabled;
++    }
++    fn grab(s: cuda.Stream, out: u64, bytes: usize) ![]u8 {
++        const buf = try std.heap.page_allocator.alloc(u8, bytes);
++        try s.synchronize();
++        try s.d.check(s.d.api.cuMemcpyDtoH_v2(buf.ptr, out, bytes), "dtoh");
++        return buf;
++    }
++};
++
+ /// A core input through its gates: the residual mix of `nq` queries over `nb` blocks and the partial, then each gate
+ /// (controllers[g], message plane slots[g]) and its norm into `out` planes.
+ fn gated(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, nb: usize, partial: u64, f32_partial: bool, query: u64, nq: usize, ctl: []const wts.Controller, slots: [3]i32, norms: [3]u64, out: u64, msg: u64) !void {
++    const h: usize = m.c.hidden;
++    const plane = r.n * h;
++    if (glueV2(m, r)) {
++        var want: ?[]u8 = null;
++        defer if (want) |w| std.heap.page_allocator.free(w);
++        if (glue_check.on()) {
++            try gatedOld(m, k, s, r, nb, partial, f32_partial, query, nq, ctl, slots, norms, out, msg);
++            want = try glue_check.grab(s, out, ctl.len * plane * 2);
++        }
++        const inv_h = m.s.ginv + 4 * r.n * 4;
++        var a: loop.MixArgs = .{ .partial = partial, .out = m.s.mixf, .out_stride = @intCast(plane), .n_blocks = @intCast(nb), .partial_f32 = @intFromBool(f32_partial), .nq = @intCast(nq), .rows = @intCast(r.n), .h = @intCast(h), .eps = m.c.eps, .scale = scale(h) };
++        for (0..nb) |b| a.blocks[b] = m.s.blocks + b * plane * 2;
++        for (0..nq) |q| a.query[q] = query + q * h * 4;
++        try loop.mixInv(&k.loop, s, a, inv_h, m.c.eps);
++        var g: loop.GateArgs = .{ .msg = msg, .msg_stride = @intCast(plane), .down = m.s.gdown, .ys = m.s.gys, .out = out, .out_stride = @intCast(plane), .rows = @intCast(r.n), .h_dim = @intCast(h), .rank = @intCast(m.c.loop.?.rank), .eps_unit = m.c.eps, .eps = m.c.eps };
++        var gi: loop.GateInv = .{};
++        for (0..ctl.len) |i| {
++            const hq = if (nq == 3) i else 0;
++            g.h[i] = m.s.mixf + hq * plane * 4;
++            g.slot[i] = slots[i];
++            g.down_w[i] = ctl[i].down;
++            g.forget[i] = ctl[i].forget;
++            g.gain[i] = ctl[i].gain;
++            g.norm[i] = norms[i];
++            gi.h[i] = inv_h + hq * r.n * 4;
++            gi.m[i] = m.s.ginv + @as(usize, @intCast(slots[i])) * r.n * 4;
++        }
++        var ms: loop.MsgSrc = .{ .coef = m.s.gcoef, .n = @intCast(m.w.plan.bank_blocks + 1) };
++        for (0..m.w.plan.bank_blocks) |b| ms.src[b] = m.s.bank + b * plane * 2;
++        ms.src[m.w.plan.bank_blocks] = m.s.bank_h;
++        try loop.gatesPrefillInv(&k.loop, s, g, gi, ms, ctl.len);
++        if (want) |w| {
++            const got = try glue_check.grab(s, out, w.len);
++            defer std.heap.page_allocator.free(got);
++            glue_check.calls += 1;
++            if (!std.mem.eql(u8, w, got)) glue_check.bad += 1;
++            if (glue_check.calls % 48 == 0 or !std.mem.eql(u8, w, got))
++                std.debug.print("[gluecheck] {d} calls: {d} mismatches\n", .{ glue_check.calls, glue_check.bad });
++        }
++        return;
++    }
++    return gatedOld(m, k, s, r, nb, partial, f32_partial, query, nq, ctl, slots, norms, out, msg);
++}
++
++fn gatedOld(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, nb: usize, partial: u64, f32_partial: bool, query: u64, nq: usize, ctl: []const wts.Controller, slots: [3]i32, norms: [3]u64, out: u64, msg: u64) !void {
+     const h: usize = m.c.hidden;
+     const plane = r.n * h;
+     var a: loop.MixArgs = .{ .partial = partial, .out = m.s.mixf, .out_stride = @intCast(plane), .n_blocks = @intCast(nb), .partial_f32 = @intFromBool(f32_partial), .nq = @intCast(nq), .rows = @intCast(r.n), .h = @intCast(h), .eps = m.c.eps, .scale = scale(h) };
+-- 
+2.43.0
+

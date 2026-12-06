@@ -1,0 +1,93 @@
+From f595703197fff90e6e339ba0c30022989345fe8b Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 10:04:11 +0200
+Subject: [PATCH 45/49] qmmf: native e4m3x2 widening on FP8 tiles narrower than
+ 128 columns (TF_QMMF_BN64_NAT_E4M3)
+
+The FP8 decode projections (qmmf_kernel and qmmf_kernel3, 64-column tiles)
+widened e4m3 weights with fp8pair's bf16 fma; only the 128-column prompt tile
+used cvt.rn.bf16x2.e4m3x2. The two agree on every code except the NaN bytes
+0x7F/0xFF, which SATFINITE packing never writes (checkpoint F8_E4M3 tensors:
+0 NaN codes). A second image of qmmf.cu built with -DTF_QMMF_FP8_NATIVE_ALL
+uses the native widening at every tile width; TF_QMMF_BN64_NAT_E4M3=0 loads
+the previous image.
+
+FP8 16x64 qmmf_kernel: 648 -> 536 SASS instructions.
+kprof d1: qmmf_kernel FP8 16x64 53.33 -> 52.09 us, qmmf_kernel3 89.58 -> 87.57 us.
+kprof d8: qmmf_kernel FP8 16x64 57.51 -> 56.09 us, qmmf_kernel3 100.28 -> 100.21 us.
+exact.py pad=0 fp8 KV: PASS. b8fixed (BV=0) A/B x2: prose +0.26%, code +0.25%,
+token SHAs identical. plain1 A/B x3: 45.51 -> 45.69 tok/s (+0.41%), SHAs identical.
+---
+ zig/build/cuda_kernels.zig     | 1 +
+ zig/kernels/cuda/qmmf_body.cuh | 7 ++++++-
+ zig/src/cuda/kernels.zig       | 1 +
+ zig/src/cuda/qmmf.zig          | 9 ++++++++-
+ 4 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/zig/build/cuda_kernels.zig b/zig/build/cuda_kernels.zig
+index c86c84715..1dff79fd0 100644
+--- a/zig/build/cuda_kernels.zig
++++ b/zig/build/cuda_kernels.zig
+@@ -134,6 +134,7 @@ pub const kernels = [_]Kernel{
+     .{ .name = "gdn_prep", .flags = &.{"-O3"} }, // ours: Gated DeltaNet conv, norms, g and beta (cuda/gdn_prep.zig)
+     .{ .name = "qk_rows", .flags = &.{"-O3"} }, // ours: QK norm, RoPE and the cache write (cuda/qk_rows.zig)
+     .{ .name = "qmmf", .flags = &.{"-O3"}, .native_fp = true }, // nvfp4/qmmf.cu (FP8G, FP4), tensorfold_nvfp4_v3
++    .{ .name = "qmmf_nat8", .src = "qmmf", .flags = &.{ "-O3", "-DTF_QMMF_FP8_NATIVE_ALL" }, .native_fp = true }, // qmmf.cu with native e4m3x2 widening at every FP8 tile width
+     .{ .name = "prompt16", .flags = &.{"-O3"}, .native_fp = true }, // nvfp4/prompt.cu FP4/FP8 tile 4, nvfp4_prompt_v1
+     .{ .name = "tree_attention", .flags = &.{"-O3"} }, // ours: committed keys and paths (cuda/tree_attention.zig)
+     .{ .name = "block_attention", .flags = &.{"-O3"} }, // ours: a drafter's block over its context (cuda/block_attention.zig)
+diff --git a/zig/kernels/cuda/qmmf_body.cuh b/zig/kernels/cuda/qmmf_body.cuh
+index d19cd63bb..6d20b5402 100644
+--- a/zig/kernels/cuda/qmmf_body.cuh
++++ b/zig/kernels/cuda/qmmf_body.cuh
+@@ -218,7 +218,12 @@
+                 } else {
+                     const uint32_t word = comp(wq[j], kt);
+ #if TF_FP_NATIVE
+-                    if constexpr (MODE == FP8 && BN == 128) {
++#ifdef TF_QMMF_FP8_NATIVE_ALL
++                    constexpr bool nat8 = MODE == FP8;  // e4m3x2 equals fp8pair on every SATFINITE code (no 0x7F, 0xFF)
++#else
++                    constexpr bool nat8 = MODE == FP8 && BN == 128;
++#endif
++                    if constexpr (nat8) {
+                         b0 = tf_common::e4m3x2(word);
+                         b1 = tf_common::e4m3x2(word >> 16);
+                     } else {
+diff --git a/zig/src/cuda/kernels.zig b/zig/src/cuda/kernels.zig
+index d76ad3cb2..10b910994 100644
+--- a/zig/src/cuda/kernels.zig
++++ b/zig/src/cuda/kernels.zig
+@@ -85,6 +85,7 @@ pub const qwen35_kv8: []const u8 = if (available) &Blob("fatbin_qwen35_kv8").byt
+ pub const qwen35_bf16_rows: []const u8 = if (available) &Blob("fatbin_qwen35_bf16_rows").bytes else &.{};
+ pub const gdn_prefill: []const u8 = if (available) &Blob("fatbin_gdn_prefill").bytes else &.{};
+ pub const qmmf: []const u8 = if (available) &Blob("fatbin_qmmf").bytes else &.{};
++pub const qmmf_nat8: []const u8 = if (available) &Blob("fatbin_qmmf_nat8").bytes else &.{};
+ pub const prompt16: []const u8 = if (available) &Blob("fatbin_prompt16").bytes else &.{};
+ pub const tree_attention: []const u8 = if (available) &Blob("fatbin_tree_attention").bytes else &.{};
+ pub const block_attention: []const u8 = if (available) &Blob("fatbin_block_attention").bytes else &.{};
+diff --git a/zig/src/cuda/qmmf.zig b/zig/src/cuda/qmmf.zig
+index 0285b5533..12d9f1554 100644
+--- a/zig/src/cuda/qmmf.zig
++++ b/zig/src/cuda/qmmf.zig
+@@ -215,9 +215,16 @@ pub const Lane = struct {
+     pdl: bool = false, // decode launches dependent (qmmf_kernel waits after its weight loads); weights fixed after load
+     three: [2][6]Function = undefined, // qmmf_kernel3 (FP8, then BF16): row tiles 16, 32, 64, each plain then cluster
+ 
++    /// TF_QMMF_BN64_NAT_E4M3=0: FP8 weight tiles narrower than 128 columns widen e4m3 by fp8pair's bf16 fma, as
++    /// before; on (default), by the native cvt.rn.bf16x2.e4m3x2 the 128-column tiles use (the same bf16 values).
++    fn bn64NatE4m3() bool {
++        const v = std.c.getenv("TF_QMMF_BN64_NAT_E4M3") orelse return true;
++        return v[0] != '0';
++    }
++
+     pub fn load(d: *const Driver, capability_major: u32) !Lane {
+         if (!kernels.available) return error.BuiltWithoutKernels;
+-        var mod = try Module.load(d, kernels.qmmf);
++        var mod = try Module.load(d, if (bn64NatE4m3()) kernels.qmmf_nat8 else kernels.qmmf);
+         errdefer mod.unload();
+         var l: Lane = .{
+             .mod = mod,
+-- 
+2.43.0
+

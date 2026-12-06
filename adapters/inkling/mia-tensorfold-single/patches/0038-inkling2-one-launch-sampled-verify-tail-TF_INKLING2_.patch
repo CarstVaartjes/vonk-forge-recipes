@@ -1,0 +1,441 @@
+From 5ea511b8cee92a9e41de928828617c448fba11ac Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sun, 29 Nov 2026 01:40:04 +0200
+Subject: [PATCH 38/44] inkling2: one-launch sampled verify tail
+ (TF_INKLING2_SAMPLED_TAIL_V2)
+
+A sampled verify round converted, drew and exported laws a window at a time,
+every window through logits16's first rows: up to nine serialized toBf16, tf_draw
+and tf_law_rows launches at eight streams, after an fp32 softcap over every row.
+
+On (the default), a round without grammar masks:
+- an all-sampled round's head writes its capped rows as bf16 directly
+  (tf_ink2_softcap_bf16: tf_ink2_softcap's tanh(x / cap) * cap, then
+  round-to-nearest, in one pass); the forward's graphs key on it (graphs16,
+  WideGraphKey.head16); the lazy head and mixed rounds keep the fp32 rows and
+  convert each sampled run at its own rows of logits16;
+- every row's rule and position go up in one small Tail upload, and one
+  tf_draw_rows launch draws each run of consecutive sampled windows;
+- one tf_law_rows_at launch exports every block-verified row's target law
+  (tf_law_rows' body moved into law_row, shared by both).
+Greedy windows keep their argmax. =0 restores the per-window path.
+
+Bit-exact: exact.py pad=0 (fp8 KV) passes; plain1, greedy1, bench1 and live8
+token SHAs match between =0 and =1, and every dec8 SHA (bench2/4/8 included)
+matches with TF_INKLING2_DFLASH2_BV=0. With BV on, concurrent sampled replies
+depend on batching (as before this change), so bench2-8 SHAs vary run to run.
+
+dec8, FP8_TC=1, one arm each (=0 -> =1): bench8 184.7 -> 187.3 (+1.4%),
+live8 156.9 -> 157.5, bench2 96.4 -> 97.7, bench1/greedy1/plain1 flat.
+Verify trace at eight streams: about 1.1 ms a round saved on bench8, 0.5 ms on
+live8.
+---
+ zig/kernels/cuda/inkling2/ops.cu           |  7 ++
+ zig/kernels/cuda/sample.cu                 | 31 ++++++--
+ zig/src/cuda/sample.zig                    | 17 ++++-
+ zig/src/families/inkling2/mini_backend.zig | 89 +++++++++++++++++++++-
+ zig/src/families/inkling2/mini_model.zig   | 18 ++++-
+ zig/src/families/inkling2/mini_visit.zig   |  2 +
+ zig/src/families/inkling2/ops.zig          | 12 +++
+ 7 files changed, 160 insertions(+), 16 deletions(-)
+
+diff --git a/zig/kernels/cuda/inkling2/ops.cu b/zig/kernels/cuda/inkling2/ops.cu
+index 2a1235cbb..42b0783af 100644
+--- a/zig/kernels/cuda/inkling2/ops.cu
++++ b/zig/kernels/cuda/inkling2/ops.cu
+@@ -501,6 +501,13 @@ extern "C" __global__ void tf_ink2_softcap(float* __restrict__ x, long long n, f
+     if (i < n) x[i] = tanhf(x[i] / cap) * cap;
+ }
+ 
++// The same cap written as bf16 to OUT (TF_INKLING2_SAMPLED_TAIL_V2): tf_ink2_softcap then tf_f32_to_bf16_kernel's
++// round-to-nearest, bit for bit, in one pass; X (the head's fp32 rows) is left as it was.
++extern "C" __global__ void tf_ink2_softcap_bf16(const float* __restrict__ x, long long n, float cap, __nv_bfloat16* __restrict__ out) {
++    const long long i = static_cast<long long>(blockIdx.x) * blockDim.x + threadIdx.x;
++    if (i < n) out[i] = __float2bfloat16_rn(tanhf(x[i] / cap) * cap);
++}
++
+ namespace ink2o {
+ 
+ __device__ __forceinline__ bool better(float v, int i, float bv, int bi) { return v > bv || (v == bv && i < bi); }
+diff --git a/zig/kernels/cuda/sample.cu b/zig/kernels/cuda/sample.cu
+index 6fdc657f0..a45bc9a71 100644
+--- a/zig/kernels/cuda/sample.cu
++++ b/zig/kernels/cuda/sample.cu
+@@ -553,18 +553,15 @@ extern "C" __global__ void __launch_bounds__(1024) tf_draw(const __nv_bfloat16*
+ // tf_gpu_sample keeps it: OUT + r * (2 + 2 * LAW_K) gets the kept count, the row max's bits, the kept ids, then their
+ // scaled logits (the race's values, in its order). A rule past LAW_K (or top_k off) writes count 0.
+ constexpr unsigned LAW_K = 64;
+-extern "C" __global__ void __launch_bounds__(1024) tf_law_rows(const __nv_bfloat16* L, unsigned V, const tf_sample::Rule* rule,
+-                                                               unsigned* OUT) {
+-    using namespace tf_sample;
+-    __shared__ Shared s;
+-    const unsigned row = blockIdx.x, t = threadIdx.x;
+-    const Rule rl = rule[0];
+-    unsigned* o = OUT + static_cast<size_t>(row) * (2u + 2u * LAW_K);
++namespace tf_sample {
++// Row L of bf16 logits under RL (top_k 1..LAW_K) as tf_gpu_sample keeps it, into O (tf_law_rows' words).
++__device__ void law_row(const __nv_bfloat16* L, unsigned V, const Rule& rl, unsigned* o, Shared& s) {
++    const unsigned t = threadIdx.x;
+     if (rl.top_k == 0u || rl.top_k > LAW_K) {
+         if (t == 0) o[0] = 0u;
+         return;
+     }
+-    const Row r{L + static_cast<size_t>(row) * V, V, rl.inv_t, t, t & 31u, t >> 5};
++    const Row r{L, V, rl.inv_t, t, t & 31u, t >> 5};
+     const float m = row_max(r, s);
+     float z = 0.0f;
+     const unsigned n_cand = first_block(r, m, rl.top_p, rl.near, rl.top_k, z, s);
+@@ -580,6 +577,24 @@ extern "C" __global__ void __launch_bounds__(1024) tf_law_rows(const __nv_bfloat
+         o[2u + LAW_K + t] = __float_as_uint(val(s.ck[t]));
+     }
+ }
++}  // namespace tf_sample
++
++extern "C" __global__ void __launch_bounds__(1024) tf_law_rows(const __nv_bfloat16* L, unsigned V, const tf_sample::Rule* rule,
++                                                               unsigned* OUT) {
++    __shared__ tf_sample::Shared s;
++    const unsigned row = blockIdx.x;
++    const tf_sample::Rule rl = rule[0];
++    tf_sample::law_row(L + static_cast<size_t>(row) * V, V, rl, OUT + static_cast<size_t>(row) * (2u + 2u * LAW_K), s);
++}
++
++// The same over a round's chosen rows: block b takes row ROWS[b] under rule[ROWS[b]] (TF_INKLING2_SAMPLED_TAIL_V2).
++extern "C" __global__ void __launch_bounds__(1024) tf_law_rows_at(const __nv_bfloat16* L, unsigned V, const tf_sample::Rule* rule,
++                                                                  const unsigned* ROWS, unsigned* OUT) {
++    __shared__ tf_sample::Shared s;
++    const unsigned row = ROWS[blockIdx.x];
++    const tf_sample::Rule rl = rule[row];
++    tf_sample::law_row(L + static_cast<size_t>(row) * V, V, rl, OUT + static_cast<size_t>(row) * (2u + 2u * LAW_K), s);
++}
+ 
+ // The same over a column subset whose token ids are IDS (int64, a draft head's vocabulary): noise and token by id.
+ extern "C" __global__ void __launch_bounds__(1024) tf_draw_ids(const __nv_bfloat16* L, unsigned V, const tf_sample::Rule* rule,
+diff --git a/zig/src/cuda/sample.zig b/zig/src/cuda/sample.zig
+index 8be366de9..0d11da31b 100644
+--- a/zig/src/cuda/sample.zig
++++ b/zig/src/cuda/sample.zig
+@@ -77,6 +77,8 @@ pub const Draws = struct {
+     penalize_fn: ?Function = null,
+     /// tf_law_rows: block verification's kept target law a row (null in a kernel set built before it: no BV).
+     law_rows_fn: ?Function = null,
++    /// tf_law_rows_at: the same over chosen rows of a round, each under its own rule (null in an older kernel set).
++    law_rows_at_fn: ?Function = null,
+ 
+     /// sample.cu's SW: a slice's entries.
+     pub const draw_slice = 8192;
+@@ -87,7 +89,7 @@ pub const Draws = struct {
+     pub const topk_slice = 4096;
+ 
+     pub fn resolve(mod: Module) !Draws {
+-        return .{ .draw_fn = try mod.function("tf_draw"), .draw_ids_fn = try mod.function("tf_draw_ids"), .logprob_rows_fn = try mod.function("tf_logprob_rows"), .topk_slices_fn = try mod.function("tf_topk_slices"), .topk_merge_fn = try mod.function("tf_topk_merge"), .draw_rows_fn = mod.function("tf_draw_rows") catch null, .draw_ids_rows_fn = mod.function("tf_draw_ids_rows") catch null, .slices = slicesOf(mod), .penalize_fn = mod.function("tf_penalize_rows") catch null, .law_rows_fn = mod.function("tf_law_rows") catch null };
++        return .{ .draw_fn = try mod.function("tf_draw"), .draw_ids_fn = try mod.function("tf_draw_ids"), .logprob_rows_fn = try mod.function("tf_logprob_rows"), .topk_slices_fn = try mod.function("tf_topk_slices"), .topk_merge_fn = try mod.function("tf_topk_merge"), .draw_rows_fn = mod.function("tf_draw_rows") catch null, .draw_ids_rows_fn = mod.function("tf_draw_ids_rows") catch null, .slices = slicesOf(mod), .penalize_fn = mod.function("tf_penalize_rows") catch null, .law_rows_fn = mod.function("tf_law_rows") catch null, .law_rows_at_fn = mod.function("tf_law_rows_at") catch null };
+     }
+ 
+     /// tf_law_rows' u32 words a row (mini_bv.law_words): the kept count, the max's bits, LAW_K ids, LAW_K values.
+@@ -105,6 +107,19 @@ pub const Draws = struct {
+         try launch_.launch(f, .{ .grid = .{ .x = @intCast(rows) }, .block = .{ .x = 1024 } }, s, &a);
+     }
+ 
++    /// lawRows over `n` chosen rows: rows[i] (u32 on the device) of bf16 logits under rule[rows[i]], out row rows[i].
++    pub fn lawRowsAt(d: *const Draws, s: Stream, logits: u64, vocab: usize, rules: u64, rows: u64, out: u64, n: usize) !void {
++        if (n == 0) return;
++        const f = d.law_rows_at_fn orelse return error.NoLawKernel;
++        var a: launch_.Args = .{};
++        a.add(logits);
++        a.add(@as(u32, @intCast(vocab)));
++        a.add(rules);
++        a.add(rows);
++        a.add(out);
++        try launch_.launch(f, .{ .grid = .{ .x = @intCast(n) }, .block = .{ .x = 1024 } }, s, &a);
++    }
++
+     fn slicesOf(mod: Module) ?[2]Function {
+         var out: [2]Function = undefined;
+         for (&out, [_][:0]const u8{ "tf_draw_slice_top", "tf_draw_rows_finish" }) |*f, name| f.* = mod.function(name) catch return null;
+diff --git a/zig/src/families/inkling2/mini_backend.zig b/zig/src/families/inkling2/mini_backend.zig
+index cec69f4fc..6d791b643 100644
+--- a/zig/src/families/inkling2/mini_backend.zig
++++ b/zig/src/families/inkling2/mini_backend.zig
+@@ -84,6 +84,25 @@ pub const Draws = struct {
+     }
+ };
+ 
++/// TF_INKLING2_SAMPLED_TAIL_V2's descriptors a round: every row's rule and position minus one, then the rows whose
++/// target laws block verification reads, uploaded at once.
++const Tail = extern struct {
++    rules: [round_rows]cuda.sample.Rule,
++    meta: [round_rows]i32,
++    law_rows: [round_rows]u32,
++};
++
++/// TF_INKLING2_SAMPLED_TAIL_V2=0: each window's bf16 logits, draw and target laws a launch of their own, as before.
++/// On (default): an all-sampled round's head writes its capped rows as bf16 directly, then one draw launch a run of
++/// sampled windows and one tf_law_rows_at over every block-verified row, from one upload of per-row rules.
++fn tailV2On() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_SAMPLED_TAIL_V2")) |e| e[0] != '0' else true;
++    return S.v.?;
++}
++
+ const Lane = struct {
+     slot: usize,
+     len: u64 = 0, // positions [0, len) hold this stream's keys and its conv states are at len
+@@ -144,6 +163,7 @@ pub const Mini = struct {
+     logits16: cuda.DeviceBuffer, // a round's logits as bf16 for keyed draws
+     tok: cuda.DeviceBuffer, // drawn tokens: the handle ring, then a round's rows
+     meta: cuda.DeviceBuffer, // a draw's first position minus one, a window each
++    tail: cuda.DeviceBuffer, // a round's Tail (TF_INKLING2_SAMPLED_TAIL_V2)
+     slot_bufs: []cuda.DeviceBuffer, // a slot's last-row logits, then its rule: two a slot
+     bits: cuda.DeviceBuffer, // structured output: a round's rows of allowed-token bits, bits_words apart
+     bits_words: usize, // u32 a row's bits hold: the grammar's padded vocabulary (vocab_size), exactly
+@@ -162,7 +182,7 @@ pub const Mini = struct {
+     /// The device bytes `init` allocates: bf16 logits, the token ring, metas, grammar bits, each slot's last row and
+     /// rule (`padded`: the config's vocab_size, which the grammar's bits cover).
+     pub fn openBytes(vocab_: usize, padded: usize, slots: usize) usize {
+-        return round_rows * vocab_ * 2 + (ring + round_rows) * 4 + round_rows * 16 + round_rows * bitsWords(padded) * 4 + round_rows * 4 + slots * (vocab_ * 4 + @sizeOf(cuda.sample.Rule));
++        return round_rows * vocab_ * 2 + (ring + round_rows) * 4 + round_rows * 16 + round_rows * bitsWords(padded) * 4 + round_rows * 4 + @sizeOf(Tail) + slots * (vocab_ * 4 + @sizeOf(cuda.sample.Rule));
+     }
+ 
+     fn bitsWords(padded: usize) usize {
+@@ -180,6 +200,8 @@ pub const Mini = struct {
+         errdefer tok.free();
+         var meta = try cuda.DeviceBuffer.alloc(d, round_rows * 16);
+         errdefer meta.free();
++        var tail = try cuda.DeviceBuffer.alloc(d, @sizeOf(Tail));
++        errdefer tail.free();
+         const bw = bitsWords(m.c.vocab);
+         if (bw * 32 < v) return error.InvalidGrammarMasks;
+         var bits = try cuda.DeviceBuffer.alloc(d, round_rows * bw * 4);
+@@ -194,7 +216,7 @@ pub const Mini = struct {
+             b.* = try cuda.DeviceBuffer.alloc(d, if (i % 2 == 0) v * 4 else @sizeOf(cuda.sample.Rule));
+             made += 1;
+         }
+-        return .{ .gpa = gpa, .d = d, .m = m, .k = k, .x = x, .s = s, .image_token = image_token, .free = free, .logits16 = logits16, .tok = tok, .meta = meta, .bits = bits, .bits_words = bw, .guard = guard, .slot_bufs = bufs };
++        return .{ .gpa = gpa, .d = d, .m = m, .k = k, .x = x, .s = s, .image_token = image_token, .free = free, .logits16 = logits16, .tok = tok, .meta = meta, .tail = tail, .bits = bits, .bits_words = bw, .guard = guard, .slot_bufs = bufs };
+     }
+ 
+     pub fn deinit(x: *Mini) void {
+@@ -209,6 +231,7 @@ pub const Mini = struct {
+         x.logits16.free();
+         x.tok.free();
+         x.meta.free();
++        x.tail.free();
+         x.bits.free();
+         x.guard.free();
+     }
+@@ -340,6 +363,56 @@ pub const Mini = struct {
+         if (masks.len != 0) try ops.grammarGuard(&x.k.ops, x.s, x.logits16.ptr, v, x.guard.ptr, x.tok.ptr + at * 4, rows, true, bits, words);
+     }
+ 
++    /// A verify round's draws without grammar masks (TF_INKLING2_SAMPLED_TAIL_V2), the same tokens and laws as drawRows
++    /// and lawRows a window: greedy windows' argmax each; sampled rows' bf16 logits at their own rows of logits16 (from
++    /// the head when it wrote them), every row's rule and position in one upload, one tf_draw_rows a run of sampled
++    /// windows, and one tf_law_rows_at over the block-verified windows' rows.
++    fn drawRound(x: *Mini, windows: []const be.Window, total: usize, blocks: *[round_rows]?dflash.Drafter.Laws) !void {
++        const v = x.vocab();
++        const wrote = x.m.wroteHead16(total);
++        var t: Tail = std.mem.zeroes(Tail);
++        var runs: [round_rows][2]usize = undefined; // [first row, rows] of consecutive sampled windows
++        var n_runs: usize = 0;
++        var n_law: usize = 0;
++        for (windows, 0..) |w, i| {
++            const l = x.lanes.getPtr(w.stream).?;
++            const n = l.rows.items.len;
++            const at = l.row0;
++            if (!l.sampled) {
++                try x.x.argmax(x.s, x.m.s.logits + at * v * 4, n, v, x.tok.ptr + (ring + at) * 4);
++                continue;
++            }
++            for (0..n) |r| {
++                t.rules[at + r] = l.rule_host;
++                t.meta[at + r] = @intCast(w.positions[0] - 1 + r);
++            }
++            if (n_runs > 0 and runs[n_runs - 1][0] + runs[n_runs - 1][1] == at) {
++                runs[n_runs - 1][1] += n;
++            } else {
++                runs[n_runs] = .{ at, n };
++                n_runs += 1;
++            }
++            if (x.bvLaws(w, l)) |laws| {
++                blocks[i] = laws;
++                for (0..n) |r| t.law_rows[n_law + r] = @intCast(at + r);
++                n_law += n;
++            }
++        }
++        if (n_runs == 0) return;
++        if (total > round_rows) return error.RoundTooWide;
++        try x.upload(x.tail.ptr, std.mem.asBytes(&t));
++        const rules = x.tail.ptr + @offsetOf(Tail, "rules");
++        const meta = x.tail.ptr + @offsetOf(Tail, "meta");
++        const rs = @sizeOf(cuda.sample.Rule);
++        for (runs[0..n_runs]) |run| {
++            const at = run[0];
++            const n = run[1];
++            if (!wrote) try x.x.toBf16(x.s, x.m.s.logits + at * v * 4, x.logits16.ptr + at * v * 2, n * v);
++            try x.x.draws.drawRows(x.s, x.logits16.ptr + at * v * 2, v, rules + at * rs, meta + at * 4, x.tok.ptr + (ring + at) * 4, n, null);
++        }
++        if (n_law != 0) try x.x.draws.lawRowsAt(x.s, x.logits16.ptr, v, rules, x.tail.ptr + @offsetOf(Tail, "law_rows"), x.law.?.ptr, n_law);
++    }
++
+     /// A sampled DFlash2 window block verification takes (mini_bv.zig): a chain of the drafter's own drafts, held for
+     /// BV under its own noise, at a rule whose kept tokens tf_law_rows exports; null keeps the keyed race's tokens.
+     fn bvLaws(x: *Mini, w: be.Window, l: *const Lane) ?dflash.Drafter.Laws {
+@@ -682,6 +755,13 @@ pub const Mini = struct {
+             if (!ok) break false;
+         } else true;
+         defer x.m.lazy_ok = false;
++        // one launch each for the round's draws and laws; an all-sampled round's head writes the bf16 rows itself
++        const v2 = tailV2On() and !masked and x.x.draws.draw_rows_fn != null and x.x.draws.law_rows_at_fn != null;
++        const all_sampled = for (windows) |w| {
++            if (!x.lanes.getPtr(w.stream).?.sampled) break false;
++        } else true;
++        x.m.head16 = if (v2 and all_sampled) x.logits16.ptr else 0;
++        defer x.m.head16 = 0;
+         try x.m.forward(x.k, x.s, chains, false, 0, total);
+         for (windows) |w| {
+             const l = x.lanes.getPtr(w.stream).?;
+@@ -690,7 +770,8 @@ pub const Mini = struct {
+         }
+         var at: usize = 0;
+         var blocks: [round_rows]?dflash.Drafter.Laws = @splat(null);
+-        for (windows, 0..) |w, i| {
++        if (v2) try x.drawRound(windows, total, &blocks);
++        if (!v2) for (windows, 0..) |w, i| {
+             const l = x.lanes.getPtr(w.stream).?;
+             try x.drawRows(l, x.m.s.logits, at, l.rows.items.len, w.positions[0], ring + at, i, w.masks, at);
+             if (x.bvLaws(w, l)) |laws| {
+@@ -699,7 +780,7 @@ pub const Mini = struct {
+                 blocks[i] = laws;
+             }
+             at += l.rows.items.len;
+-        }
++        };
+         var got: [round_rows]u32 = undefined;
+         try x.s.synchronize();
+         if (verifyTrace()) std.log.info("verify rows={d} streams={d} wide={} ms={d:.3}", .{ total, windows.len, wide, @as(f64, @floatFromInt(clockNs() - t0)) / 1e6 });
+diff --git a/zig/src/families/inkling2/mini_model.zig b/zig/src/families/inkling2/mini_model.zig
+index 52330c875..89380fe84 100644
+--- a/zig/src/families/inkling2/mini_model.zig
++++ b/zig/src/families/inkling2/mini_model.zig
+@@ -22,6 +22,7 @@ const WideGraphKey = struct {
+     hist_on: bool,
+     lazy: bool,
+     taps_on: bool,
++    head16: bool,
+ };
+ const WideGraph = struct {
+     key: WideGraphKey,
+@@ -199,6 +200,11 @@ pub const Model = struct {
+     graphs: [round_rows + 1]?cuda.graph.Exec = @splat(null),
+     /// The same forwards with the certified lazy head (`lazy_ok` set by the caller: every row greedy).
+     graphs_lazy: [round_rows + 1]?cuda.graph.Exec = @splat(null),
++    /// The same forwards whose head writes bf16 logits to `head16` alone.
++    graphs16: [round_rows + 1]?cuda.graph.Exec = @splat(null),
++    /// Set by the caller around a forward whose head rows are all sampled (TF_INKLING2_SAMPLED_TAIL_V2): their capped
++    /// logits as bf16 rows here, and s.logits left uncapped (0: the fp32 capped rows, as before). The lazy head ignores it.
++    head16: u64 = 0,
+     /// Drafted / multi-row verify rounds as CUDA graphs, keyed by (rows, streams, n_tiles, hist_on, lazy, taps_on).
+     wide_graphs: [wide_graph_cap]?WideGraph = @splat(null),
+     wide_graph_next: usize = 0,
+@@ -301,7 +307,7 @@ pub const Model = struct {
+ 
+     pub fn deinit(m: *Model) void {
+         if (m.attn8) |a| m.gpa.free(a);
+-        for ([_]*[round_rows + 1]?cuda.graph.Exec{ &m.graphs, &m.graphs_lazy }) |set| for (set) |*g| if (g.*) |*e| {
++        for ([_]*[round_rows + 1]?cuda.graph.Exec{ &m.graphs, &m.graphs_lazy, &m.graphs16 }) |set| for (set) |*g| if (g.*) |*e| {
+             e.deinit();
+             g.* = null;
+         };
+@@ -504,7 +510,7 @@ pub const Model = struct {
+ 
+     /// Captured graphs forget their launches (the taps were turned on after them).
+     pub fn dropGraphs(m: *Model) void {
+-        for ([_]*[round_rows + 1]?cuda.graph.Exec{ &m.graphs, &m.graphs_lazy }) |set| for (set) |*g| if (g.*) |*e| {
++        for ([_]*[round_rows + 1]?cuda.graph.Exec{ &m.graphs, &m.graphs_lazy, &m.graphs16 }) |set| for (set) |*g| if (g.*) |*e| {
+             e.deinit();
+             g.* = null;
+         };
+@@ -638,7 +644,7 @@ pub const Model = struct {
+             return;
+         }
+         if (!m.hist_on and r.streams == rows and r.n_tiles == rows) {
+-            const g = if (m.lazyFor(heads)) &m.graphs_lazy[rows] else &m.graphs[rows];
++            const g = if (m.lazyFor(heads)) &m.graphs_lazy[rows] else if (m.head16 != 0) &m.graphs16[rows] else &m.graphs[rows];
+             if (g.* == null) g.* = try m.capture(k, s, &r);
+             try g.*.?.launchOn(s);
+             if (m.lazyFor(heads)) try m.lazyTrace(s, heads);
+@@ -652,6 +658,7 @@ pub const Model = struct {
+                 .hist_on = m.hist_on,
+                 .lazy = m.lazyFor(heads),
+                 .taps_on = m.taps_on,
++                .head16 = m.head16 != 0 and !m.lazyFor(heads),
+             };
+             for (&m.wide_graphs) |*wg| {
+                 if (wg.*) |*e| {
+@@ -675,6 +682,11 @@ pub const Model = struct {
+         if (m.lazyFor(heads)) try m.lazyTrace(s, heads);
+     }
+ 
++    /// The last forward of `heads` head rows wrote them as bf16 to `head16` (not the fp32 capped rows).
++    pub fn wroteHead16(m: *const Model, heads: usize) bool {
++        return m.head16 != 0 and heads > 0 and !m.lazyFor(heads);
++    }
++
+     /// TF_INKLING2_WIDE_GRAPHS=0: disable CUDA graphs on drafted/multi-row verify rounds.
+     fn wideGraphsOn() bool {
+         const S = struct {
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index ce05bc872..b3bc94c1c 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -120,6 +120,8 @@ pub fn run(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, head0:
+     const v: usize = t.unpadded_vocab;
+     if (m.lazyFor(heads)) return ops.lazyHead(&k.ops, k.lane, s, m.lazy.?, m.w.unembed, m.s.xf + head0 * h * 2, h, heads, m.s.logits, m.s.lane_part, t.logit_cap);
+     try k.lane.matmulOut(s, m.s.xf + head0 * h * 2, h, heads, m.w.unembed, m.s.logits, .f32, m.s.lane_part);
++    // every head row sampled (TF_INKLING2_SAMPLED_TAIL_V2): the capped rows as bf16 alone; s.logits stays uncapped
++    if (m.head16 != 0) return ops.softcapBf16(&k.ops, s, m.s.logits, heads * v, t.logit_cap, m.head16);
+     try ops.softcap(&k.ops, s, m.s.logits, heads * v, t.logit_cap);
+ }
+ 
+diff --git a/zig/src/families/inkling2/ops.zig b/zig/src/families/inkling2/ops.zig
+index 764ed4852..012776f91 100644
+--- a/zig/src/families/inkling2/ops.zig
++++ b/zig/src/families/inkling2/ops.zig
+@@ -74,6 +74,7 @@ pub const Kernels = struct {
+     gateup: cuda.Function,
+     conv: cuda.Function,
+     softcap: cuda.Function,
++    softcap_bf16: cuda.Function,
+     top1: cuda.Function,
+     tobf: cuda.Function,
+     put_words: cuda.Function,
+@@ -112,6 +113,7 @@ pub const Kernels = struct {
+             .gateup = try mod.function("tf_ink2_gateup"),
+             .conv = try mod.function("tf_ink2_conv"),
+             .softcap = try mod.function("tf_ink2_softcap"),
++            .softcap_bf16 = try mod.function("tf_ink2_softcap_bf16"),
+             .top1 = try mod.function("tf_ink2_top1"),
+             .tobf = try mod.function("tf_ink2_tobf"),
+             .put_words = try mod.function("tf_ink2_put_words"),
+@@ -288,6 +290,16 @@ pub fn softcap(k: *const Kernels, s: cuda.Stream, x: u64, n: usize, cap: f32) !v
+     try go(k.softcap, s, .{ .x = @intCast((n + 255) / 256) }, 256, &a);
+ }
+ 
++/// tanh(x / cap) * cap over `n` fp32 logits written as bf16 to `out` (softcap then round to nearest); x unchanged.
++pub fn softcapBf16(k: *const Kernels, s: cuda.Stream, x: u64, n: usize, cap: f32, out: u64) !void {
++    var a: cuda.Args = .{};
++    a.add(x);
++    a.add(@as(i64, @intCast(n)));
++    a.add(cap);
++    a.add(out);
++    try go(k.softcap_bf16, s, .{ .x = @intCast((n + 255) / 256) }, 256, &a);
++}
++
+ /// Each of `rows` fp32 rows (`stride` apart): its largest value among the first `n` (lowest id on ties), id + `base`.
+ pub fn top1(k: *const Kernels, s: cuda.Stream, x: u64, rows: usize, stride: usize, n: usize, base: usize, val: u64, id: u64) !void {
+     var a: cuda.Args = .{};
+-- 
+2.43.0
+

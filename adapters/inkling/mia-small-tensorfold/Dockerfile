@@ -1,7 +1,7 @@
-# Mia AI Lab's Inkling-2-Small / two or four DGX Sparks / TensorFold kit (MiaAI-Lab/Inkling-2-Small-DGX-Sparks 155c9622, v1.0).
+# Mia AI Lab's Inkling-2-Small / two or four DGX Sparks / TensorFold kit (MiaAI-Lab/Inkling-2-Small-DGX-Sparks bea5f8f8, v1.2).
 # The creator publishes no image: scripts/prepare.sh builds a local tag (tensorfold-inkling2-small:tp4-29b5f93) with an inline
 # Dockerfile. This file is that build, pinned: TensorFold from ajensenwaud's fork (PR #4841 ink-small-tp2, commit 29b5f938, release
-# 1.3.5, locked in kit-lock.json) plus the kit's patches 0001 to 0085 (vendored), Zig 0.17.0, libtfgrammar built from xgrammar
+# 1.3.5, locked in kit-lock.json) plus the kit's patches 0001 to 0089 (vendored), Zig 0.17.0, libtfgrammar built from xgrammar
 # v0.2.8 (commit checked), and the JPEG and WebP decoders for image input (libjpeg-turbo 3.1.4.1, libwebp 1.6.0), on the
 # nvcr.io/nvidia/pytorch:26.07-py3 the kit builds on, with a build-time sm_121 kernel scan after. One image serves the kit's
 # TP=2 and TP=4 launches. The thin Controller layer on top is the launcher wrapper, the licence texts and the non-root user.
@@ -70,7 +70,7 @@ RUN ls /opt/tensorfold/fatbin/*.fatbin >/dev/null \
 
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/Inkling-2-Small-DGX-Sparks" \
-      org.opencontainers.image.revision="155c9622398cfab6d5391a86abcb8d19643f4645" \
+      org.opencontainers.image.revision="bea5f8f8e059728ca937b5befffe07a1f3678d47" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1" \
       tf.kernels=embedded

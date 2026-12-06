@@ -1,0 +1,568 @@
+From 8583fd4c80788607590f57e4d12601db6151da69 Mon Sep 17 00:00:00 2001
+From: MiaAI Lab <83042094+MiaAI-Lab@users.noreply.github.com>
+Date: Sat, 28 Nov 2026 23:56:08 +0200
+Subject: [PATCH 36/44] inkling2: FlashAttention-2 prompt attention, one
+ accumulator a row (TF_INKLING2_PROMPT_ATTN_FA2)
+
+One stream's prompt rows on sliding and global layers (tf_ink2_fa2_slide*,
+tf_ink2_fa2_prompt*) keep a single fp32 accumulator a row over all its
+keys with the standard online softmax. The V2 kernels folded 256-key (slide)
+and 1024-key (global) partials in tf_ink2_merge's order with a second
+accumulator, which spilled at 255 registers. The math is exact; only the
+fp32 summation order changes.
+
+- A warp is 16 consecutive rows of one query head. A block's 8 warps are
+  consecutive (row block, head) tasks, so a key head's group shares each
+  K/V tile in shared memory. Blocks are launched last rows first.
+- Bias in-kernel by MMA: the warp's [16, 16] rel taps times the packed
+  rel_logits_proj columns of a tile's 79 distances (10 m16n8k16,
+  tf_ink2_proj_p), rounded to bf16, staged per warp (stmatrix on sliding
+  layers) and read back sheared.
+- fp8 caches: raw codes cp.async'd a tile ahead, deq8_fast into the bf16
+  tile (same dequantized values). bf16 caches: two cp.async stages.
+- Sink and gate fused in the epilogue on sliding and global calls: no
+  partials, no tf_ink2_merge. Global calls with fewer than 96 blocks and
+  several 16384-key chunks write chunk partials for tf_ink2_merge as before.
+- 229-245 registers, 0 spills (V2: 255 registers with spills), 87 KiB of
+  shared memory.
+
+TF_INKLING2_PROMPT_ATTN_FA2=0 restores the V2 kernels and their bits
+(default on). Decode, several streams and split global calls are unchanged.
+
+Standalone check against an fp64 reference (Mini shapes, sampled rows, all
+heads): the max abs error equals V2's in every case (e.g. slide fp8 8192
+rows 7.11e-3 both, global fp8 1024 rows at 20K 6.72e-3 both), no NaN/Inf.
+
+GB10, pre1, fp8 KV, FP8_TC=1, same binary, FA2=0 -> FA2=1 (tok/s):
+  pre4k 4601 -> 4845 (+5.3%), pre8k 4677 -> 4969 (+6.2%),
+  pre32k 4446 -> 4769 (+7.3%), pre128k 3417 -> 3718 (+8.8%).
+exact.py pad=0: PASS on fp8 and on bf16 KV. Token SHAs differ from FA2=0
+on 5 of 7 pre1 replies (the summation order changed).
+kprof 8k + 128k prefill: global 10.86 s -> 9.60 s (97.0 -> 85.7 ms a call),
+sliding 2.98 s -> 1.56 s (4.72 -> 2.47 ms a visit), tf_ink2_merge 0.25 s -> 0,
+total 36.68 s -> 33.89 s.
+---
+ zig/kernels/cuda/inkling2/prompt_attention.cu | 392 ++++++++++++++++++
+ zig/src/families/inkling2/kernels.zig         |  57 ++-
+ 2 files changed, 448 insertions(+), 1 deletion(-)
+
+diff --git a/zig/kernels/cuda/inkling2/prompt_attention.cu b/zig/kernels/cuda/inkling2/prompt_attention.cu
+index c4cfc1eb9..d63fbc709 100644
+--- a/zig/kernels/cuda/inkling2/prompt_attention.cu
++++ b/zig/kernels/cuda/inkling2/prompt_attention.cu
+@@ -921,3 +921,395 @@ extern "C" __global__ void __launch_bounds__(ink2p::kThreads, 1)
+     ink2p::slideTile<false, true>(q, kc, vc, tab, segs, sink, gate, out, heads, kv_heads, ring, window, chunk, scale,
+                                   smem, nullptr, nullptr, part_o, part_ml, chunks);
+ }
++
++// ---------------------------------------------------------------------------------------------------------------
++// TF_INKLING2_PROMPT_ATTN_FA2 (default on): one stream's prompt rows, sliding and global layers, as FlashAttention-2:
++// one fp32 accumulator a row over all its keys (no chunk partials folded in tf_ink2_merge's order, no second
++// accumulator), the sink and gate in the epilogue. Exact math; the fp32 sums run in another order than the merge.
++//
++// - A warp is 16 consecutive rows of one query head (task rb * group + h); a block's kFW warps are consecutive tasks,
++//   so the group's heads share every K/V tile (one tile fill for kFW * 16 * 64 scores).
++// - Bias: each warp's [16, 16] rel taps are an MMA A fragment; times the packed proj columns of the tile's 79
++//   distances (10 m16n8k16 MMAs, tf_ink2_proj_p), rounded to bf16 (the table's value up to fp32 order), staged in
++//   shared memory (stmatrix on sliding layers) and read back sheared: score (a, b) takes column a + 63 - b.
++// - fp8 caches: raw codes cp.async'd two stages ahead, dequantized once a tile into the bf16 tile (deq8_fast's bits).
++//   bf16 caches: two bf16 stages.
++// - Global calls with few blocks (PART): blockIdx.y is a 16384-key chunk, partials for tf_ink2_merge as before.
++namespace ink2p {
++
++constexpr int kFW = 8;
++constexpr int kFThreads = kFW * 32;
++constexpr int kTStride = 88;                         // bf16 a staged bias row (<= 2-way bank conflicts)
++constexpr int kTOff = 2 * kStage * 2 + 2 * kKeys * 4 * 2;  // bytes: bf16 stages (or tile + raw stages) then scales
++constexpr int kFa2Shared = kTOff + kFW * 16 * kTStride * 2;  // 89,088 bytes
++
++__device__ __forceinline__ float ex2a(float x) {
++    float y;
++    asm("ex2.approx.ftz.f32 %0, %1;\n" : "=f"(y) : "f"(x));
++    return y;
++}
++
++__device__ __forceinline__ void cp4z(void* dst, const void* src, bool read) {
++    asm volatile("cp.async.ca.shared.global [%0], [%1], 4, %2;\n" ::"r"(tf_common::smem(dst)), "l"(src), "r"(read ? 4 : 0));
++}
++
++__device__ __forceinline__ uint32_t pack2f(float lo, float hi) {
++    const __nv_bfloat162 v = __floats2bfloat162_rn(lo, hi);
++    return *reinterpret_cast<const uint32_t*>(&v);
++}
++
++template <bool KV8, bool LOCAL, bool PART>
++__device__ __forceinline__ void fa2Tile(const uint16_t* __restrict__ q, const uint16_t* __restrict__ kc,
++                                        const uint16_t* __restrict__ vc, const uint16_t* __restrict__ rel,
++                                        const Seg* __restrict__ segs, const uint16_t* __restrict__ projp,
++                                        const uint16_t* __restrict__ sink, const uint16_t* __restrict__ gate,
++                                        uint16_t* __restrict__ out, float* __restrict__ part_o,
++                                        float2* __restrict__ part_ml, int heads, int kv_heads, int ring, int window,
++                                        int chunk, int chunks, float scale, const float* __restrict__ ksc,
++                                        const float* __restrict__ vsc, uint16_t* smem) {
++    const Seg s = segs[0];
++    const int group = heads / kv_heads;
++    const int ntask = (s.n + 15) / 16 * group;
++    const int lin = static_cast<int>(gridDim.x - 1 - blockIdx.x);  // the last rows (most keys) first
++    const int kvh = lin % kv_heads, blk = lin / kv_heads;
++    const int t0 = blk * kFW;
++    if (t0 >= ntask) return;
++    const int t1 = min(t0 + kFW, ntask) - 1;
++    const int row_lo = t0 / group * 16, row_hi = min(s.n - 1, t1 / group * 16 + 15);
++    const int c = PART ? static_cast<int>(blockIdx.y) : 0;
++    int lo_key = LOCAL ? max(0, s.p0 + row_lo - window + 1) : (PART ? c * chunk : 0);
++    int hi_key = s.p0 + row_hi;
++    if (PART) {
++        if (lo_key > hi_key) return;
++        hi_key = min(hi_key, c * chunk + chunk - 1);
++    }
++    const int nb_lo = lo_key / kKeys;
++    const int ntile = hi_key / kKeys - nb_lo + 1;
++
++    const int warp = threadIdx.x >> 5, lane = threadIdx.x & 31, g = lane >> 2, t = lane & 3;
++    const int task = t0 + warp;
++    const bool wok = task < ntask;
++    const int wrow0 = wok ? task / group * 16 : 0;
++    const int head = kvh * group + (wok ? task % group : 0);
++    const int pw0 = s.p0 + wrow0;
++    const int r0 = wrow0 + g, r1 = r0 + 8;
++    const bool v0 = wok && r0 < s.n, v1 = wok && r1 < s.n;
++    const size_t pr0 = static_cast<size_t>(s.row0 + (v0 ? r0 : 0)) * heads + head;
++    const size_t pr1 = static_cast<size_t>(s.row0 + (v1 ? r1 : 0)) * heads + head;
++
++    uint32_t qa[8][4], ra[4];
++    {
++        const uint32_t* q0 = reinterpret_cast<const uint32_t*>(q + pr0 * kDim);
++        const uint32_t* q1 = reinterpret_cast<const uint32_t*>(q + pr1 * kDim);
++#pragma unroll
++        for (int kk = 0; kk < 8; ++kk) {
++            const int cw = 8 * kk + t;  // u32 words: dims 16kk + 2t
++            qa[kk][0] = v0 ? __ldg(q0 + cw) : 0u;
++            qa[kk][1] = v1 ? __ldg(q1 + cw) : 0u;
++            qa[kk][2] = v0 ? __ldg(q0 + cw + 4) : 0u;
++            qa[kk][3] = v1 ? __ldg(q1 + cw + 4) : 0u;
++        }
++        const uint32_t* e0 = reinterpret_cast<const uint32_t*>(rel + pr0 * kRel);
++        const uint32_t* e1 = reinterpret_cast<const uint32_t*>(rel + pr1 * kRel);
++        ra[0] = v0 ? __ldg(e0 + t) : 0u;
++        ra[1] = v1 ? __ldg(e1 + t) : 0u;
++        ra[2] = v0 ? __ldg(e0 + t + 4) : 0u;
++        ra[3] = v1 ? __ldg(e1 + t + 4) : 0u;
++    }
++
++    float o[16][4];
++#pragma unroll
++    for (int i = 0; i < 16; ++i) o[i][0] = o[i][1] = o[i][2] = o[i][3] = 0.0f;
++    float mrow[2] = {-INFINITY, -INFINITY}, lrow[2] = {0.0f, 0.0f};
++
++    const size_t head_base = s.off + static_cast<size_t>(kvh) * ring * kDim;
++    uint8_t* sb = reinterpret_cast<uint8_t*>(smem);
++    uint16_t* tw = reinterpret_cast<uint16_t*>(sb + kTOff) + warp * 16 * kTStride;
++    const int par = g & 1;
++
++    // bf16: stage st's K at smem + st * kStage, V after it. fp8: the bf16 K, V tile at smem, raw stages after it.
++    auto loadB = [&](int st, int nb) {
++        uint16_t* ks = smem + st * kStage;
++        uint16_t* vs = ks + kTile;
++        const int n0 = nb * kKeys;
++        const size_t slot0 = static_cast<size_t>(n0 % ring);
++#pragma unroll
++        for (int i = 0; i < kKeys * 16 / kFThreads; ++i) {
++            const int e = threadIdx.x + i * kFThreads;
++            const int key = e >> 4, cc = e & 15;
++            const int kp = n0 + key;
++            const bool in = kp >= lo_key && kp <= hi_key;
++            const size_t at = in ? head_base + (slot0 + key) * kDim + cc * 8 : head_base;
++            tf_common::cp16z(ks + piece(key, cc), kc + at, in);
++            tf_common::cp16z(vs + piece(key, cc), vc + at, in);
++        }
++        tf_common::cp_commit();
++    };
++    auto rawAt = [&](int st) { return sb + 2 * kTile * 2 + st * kRawStageBytes; };
++    auto scAt = [&](int st) { return reinterpret_cast<float*>(sb + 2 * kTile * 2 + 2 * kRawStageBytes) + st * 2 * kKeys; };
++    auto loadR = [&](int st, int nb) {
++        uint8_t* rk = rawAt(st);
++        uint8_t* rv = rk + kRawTileBytes;
++        float* scb = scAt(st);
++        const int n0 = nb * kKeys;
++        const size_t slot0 = static_cast<size_t>(n0 % ring);
++        const uint8_t* k8 = reinterpret_cast<const uint8_t*>(kc);
++        const uint8_t* v8 = reinterpret_cast<const uint8_t*>(vc);
++#pragma unroll
++        for (int i = 0; i < kKeys * 8 / kFThreads; ++i) {
++            const int e = threadIdx.x + i * kFThreads;
++            const int key = e >> 3, col = (e & 7) * 16;
++            const int kp = n0 + key;
++            const bool in = kp >= lo_key && kp <= hi_key;
++            const size_t at = in ? head_base + (slot0 + key) * kDim + col : head_base;
++            tf_common::cp16z(rk + key * kDim + col, k8 + at, in);
++            tf_common::cp16z(rv + key * kDim + col, v8 + at, in);
++        }
++        if (threadIdx.x < 2 * kKeys) {
++            const int key = threadIdx.x & (kKeys - 1);
++            const int kp = n0 + key;
++            const bool in = kp >= lo_key && kp <= hi_key;
++            const size_t si = in ? head_base / kDim + slot0 + key : 0;
++            cp4z(scb + threadIdx.x, (threadIdx.x < kKeys ? ksc : vsc) + si, in);
++        }
++        tf_common::cp_commit();
++    };
++    auto deq = [&](int st) {
++        uint16_t* ks = smem;
++        uint16_t* vs = smem + kTile;
++        const uint8_t* rk = rawAt(st);
++        const uint8_t* rv = rk + kRawTileBytes;
++        const float* scb = scAt(st);
++#pragma unroll
++        for (int i = 0; i < kKeys * 16 / kFThreads; ++i) {
++            const int e = threadIdx.x + i * kFThreads;
++            const int key = e >> 4, cc = e & 15;
++            const uint2 k2 = *reinterpret_cast<const uint2*>(rk + key * kDim + cc * 8);
++            const uint2 v2 = *reinterpret_cast<const uint2*>(rv + key * kDim + cc * 8);
++            *reinterpret_cast<uint4*>(ks + piece(key, cc)) = deq8_fast(k2, scb[key]);
++            *reinterpret_cast<uint4*>(vs + piece(key, cc)) = deq8_fast(v2, scb[kKeys + key]);
++        }
++    };
++
++    const float sl = scale * kLog2e;
++    if constexpr (KV8) loadR(0, nb_lo);
++    else loadB(0, nb_lo);
++    for (int it = 0; it < ntile; ++it) {
++        const int nb = nb_lo + it;
++        const int n0 = nb * kKeys;
++        const uint16_t* ks;
++        if constexpr (KV8) {
++            if (it + 1 < ntile) loadR((it + 1) & 1, nb + 1);
++            else tf_common::cp_commit();
++            tf_common::cp_wait<1>();
++            __syncthreads();  // raw tile `it` in; every warp is past tile it - 1's bf16 tile
++            deq(it & 1);
++            __syncthreads();
++            ks = smem;
++        } else {
++            tf_common::cp_wait<0>();
++            __syncthreads();  // tile `it` in; every warp is past tile it - 1, whose stage the next load takes
++            if (it + 1 < ntile) loadB((it + 1) & 1, nb + 1);
++            ks = smem + (it & 1) * kStage;
++        }
++        const uint16_t* vs = ks + kTile;
++        const bool active = wok && n0 <= pw0 + 15 && (!LOCAL || n0 + kKeys - 1 >= pw0 - window + 1);
++        if (!active) continue;
++        // the bias tile first (its 40 accumulators die before the scores live): d(a, b) = dbase + a + 63 - b
++        const int dbase = pw0 - n0 - (kKeys - 1);
++        const bool biased = dbase < kExtent;
++        if (biased) {
++            float tb[10][4];
++#pragma unroll
++            for (int ct = 0; ct < 10; ++ct) {
++                tb[ct][0] = tb[ct][1] = tb[ct][2] = tb[ct][3] = 0.0f;
++                const int d = dbase + 8 * ct + g;
++                const int row = d >= 0 && d < kExtent ? d : kExtent;  // the zero row
++                const uint2 w = __ldg(reinterpret_cast<const uint2*>(projp + static_cast<size_t>(row) * kRel) + t);
++                qmm_frag::mma(tb[ct], ra, w.x, w.y);
++            }
++            if constexpr (LOCAL) {  // every tile biased: 5 stmatrix, the odd rows' reads unaligned (two words)
++                const int mi = lane >> 3, rr = (mi & 1) * 8 + (lane & 7);
++#pragma unroll
++                for (int ct = 0; ct < 10; ct += 2) {
++                    const uint32_t a0 = pack2f(tb[ct][0], tb[ct][1]), a1 = pack2f(tb[ct][2], tb[ct][3]);
++                    const uint32_t a2 = pack2f(tb[ct + 1][0], tb[ct + 1][1]), a3 = pack2f(tb[ct + 1][2], tb[ct + 1][3]);
++                    const uint32_t ad = tf_common::smem(tw + rr * kTStride + 8 * (ct + (mi >> 1)));
++                    asm volatile("stmatrix.sync.aligned.m8n8.x4.shared.b16 [%0], {%1, %2, %3, %4};\n" ::"r"(ad), "r"(a0),
++                                 "r"(a1), "r"(a2), "r"(a3)
++                                 : "memory");
++                }
++            } else {  // odd rows staged one column right: the sheared reads are 4-byte aligned
++#pragma unroll
++                for (int ct = 0; ct < 10; ++ct) {
++                    const int col = 8 * ct + 2 * t + par;
++                    tw[g * kTStride + col] = tobf(tb[ct][0]);
++                    tw[g * kTStride + col + 1] = tobf(tb[ct][1]);
++                    tw[(g + 8) * kTStride + col] = tobf(tb[ct][2]);
++                    tw[(g + 8) * kTStride + col + 1] = tobf(tb[ct][3]);
++                }
++            }
++        }
++        float sc[8][4];
++#pragma unroll
++        for (int i = 0; i < 8; ++i) sc[i][0] = sc[i][1] = sc[i][2] = sc[i][3] = 0.0f;
++#pragma unroll
++        for (int kk = 0; kk < 8; ++kk) {
++#pragma unroll
++            for (int np = 0; np < 4; ++np) {
++                const int key = 8 * (2 * np + (lane >> 4)) + (lane & 7);
++                const int cc = 2 * kk + ((lane >> 3) & 1);
++                uint32_t b[4];
++                qmm_frag::ldmatrix4(b, ks + piece(key, cc));
++                qmm_frag::mma(sc[2 * np], qa[kk], b[0], b[1]);
++                qmm_frag::mma(sc[2 * np + 1], qa[kk], b[2], b[3]);
++            }
++        }
++        if (biased) {
++            __syncwarp();
++#pragma unroll
++            for (int nt = 0; nt < 8; ++nt) {
++#pragma unroll
++                for (int h = 0; h < 2; ++h) {
++                    const int a = g + 8 * h;
++                    uint32_t w;  // low half: column a + 62 - 8nt - 2t (key b + 1), high: the next (key b)
++                    if constexpr (LOCAL) {
++                        const int s1 = a + (kKeys - 2) - 8 * nt - 2 * t - par;  // even
++                        const uint32_t w0 = *reinterpret_cast<const uint32_t*>(tw + a * kTStride + s1);
++                        const uint32_t w1 = *reinterpret_cast<const uint32_t*>(tw + a * kTStride + s1 + 2);
++                        w = par ? __byte_perm(w0, w1, 0x5432) : w0;
++                    } else {
++                        const int s1 = a + (kKeys - 2) - 8 * nt - 2 * t + par;  // even
++                        w = *reinterpret_cast<const uint32_t*>(tw + a * kTStride + s1);
++                    }
++                    sc[nt][2 * h] = __fmaf_rn(sc[nt][2 * h], sl, __uint_as_float(w & 0xffff0000u) * kLog2e);
++                    sc[nt][2 * h + 1] = __fmaf_rn(sc[nt][2 * h + 1], sl, __uint_as_float(w << 16) * kLog2e);
++                }
++            }
++        } else {
++#pragma unroll
++            for (int i = 0; i < 8; ++i)
++#pragma unroll
++                for (int e = 0; e < 4; ++e) sc[i][e] *= sl;
++        }
++        // causal diagonal and window edge (rows past the segment see zero keys and are never stored)
++        if (n0 + kKeys - 1 > pw0 || (LOCAL && n0 < pw0 + 15 - window + 1)) {
++#pragma unroll
++            for (int nt = 0; nt < 8; ++nt)
++#pragma unroll
++                for (int e = 0; e < 4; ++e) {
++                    const int pr = pw0 + g + 8 * (e >> 1);
++                    const int j = n0 + 8 * nt + 2 * t + (e & 1);
++                    if (j > pr || (LOCAL && j < pr - window + 1)) sc[nt][e] = -INFINITY;
++                }
++        }
++        uint32_t pa[8][2];  // P as bf16 pairs: pa[nt][h] keys 8nt + 2t, +1 of row g + 8h
++#pragma unroll
++        for (int h = 0; h < 2; ++h) {
++            float mx = -INFINITY;
++#pragma unroll
++            for (int nt = 0; nt < 8; ++nt) mx = fmaxf(mx, fmaxf(sc[nt][2 * h], sc[nt][2 * h + 1]));
++            mx = fmaxf(mx, __shfl_xor_sync(0xffffffffu, mx, 1));
++            mx = fmaxf(mx, __shfl_xor_sync(0xffffffffu, mx, 2));
++            const float mn = fmaxf(mrow[h], mx);
++            const float mu = mn == -INFINITY ? 0.0f : mn;
++            const float alpha = ex2a(mrow[h] - mu);
++            mrow[h] = mn;
++            float sum = 0.0f;
++#pragma unroll
++            for (int nt = 0; nt < 8; ++nt) {
++                const uint32_t w = pack2f(ex2a(sc[nt][2 * h] - mu), ex2a(sc[nt][2 * h + 1] - mu));
++                pa[nt][h] = w;
++                sum += __uint_as_float(w << 16) + __uint_as_float(w & 0xffff0000u);  // the bf16 P the MMA sums
++            }
++            lrow[h] = __fmaf_rn(lrow[h], alpha, sum);
++#pragma unroll
++            for (int dn = 0; dn < 16; ++dn) {
++                o[dn][2 * h] *= alpha;
++                o[dn][2 * h + 1] *= alpha;
++            }
++        }
++#pragma unroll
++        for (int kk = 0; kk < 4; ++kk) {
++            const uint32_t a[4] = {pa[2 * kk][0], pa[2 * kk][1], pa[2 * kk + 1][0], pa[2 * kk + 1][1]};
++#pragma unroll
++            for (int dp = 0; dp < 8; ++dp) {
++                const int i4 = lane >> 3;
++                const int key = 16 * kk + 8 * (i4 & 1) + (lane & 7);
++                const int cc = 2 * dp + (i4 >> 1);
++                uint32_t b[4];
++                qmm_frag::ldmatrix4t(b, vs + piece(key, cc));
++                qmm_frag::mma(o[2 * dp], a, b[0], b[1]);
++                qmm_frag::mma(o[2 * dp + 1], a, b[2], b[3]);
++            }
++        }
++    }
++    tf_common::cp_wait<0>();
++    if (!wok) return;
++#pragma unroll
++    for (int h = 0; h < 2; ++h) {
++        float l = lrow[h];
++        l += __shfl_xor_sync(0xffffffffu, l, 1);
++        l += __shfl_xor_sync(0xffffffffu, l, 2);
++        const bool v = h ? v1 : v0;
++        const size_t rh = h ? pr1 : pr0;
++        if (!v) continue;
++        if constexpr (PART) {
++            if (s.p0 + wrow0 + g + 8 * h < c * chunk) continue;  // the merge reads chunks up to the row's own
++            const size_t at = rh * chunks + c;
++            if (t == 0) part_ml[at] = make_float2(mrow[h], l);
++            float* po = part_o + at * kDim + 2 * t;
++#pragma unroll
++            for (int dn = 0; dn < 16; ++dn) *reinterpret_cast<float2*>(po + 8 * dn) = make_float2(o[dn][2 * h], o[dn][2 * h + 1]);
++        } else {
++            const float sk = bf(sink[rh]) * kLog2e;
++            const float mf = fmaxf(mrow[h], sk);
++            const float a = exp2f(mrow[h] - mf);
++            const float inv = a / (l * a + exp2f(sk - mf));
++            const uint32_t* gr = reinterpret_cast<const uint32_t*>(gate + rh * kDim) + t;
++            uint32_t* orow = reinterpret_cast<uint32_t*>(out + rh * kDim) + t;
++#pragma unroll
++            for (int dn = 0; dn < 16; ++dn) {
++                const uint32_t gw = __ldg(gr + 4 * dn);
++                const float g0 = __uint_as_float(gw << 16), g1 = __uint_as_float(gw & 0xffff0000u);
++                const float y0 = o[dn][2 * h] * inv * (1.0f / (1.0f + expf(-g0)));
++                const float y1 = o[dn][2 * h + 1] * inv * (1.0f / (1.0f + expf(-g1)));
++                orow[4 * dn] = pack(tobf(y0), tobf(y1));
++            }
++        }
++    }
++}
++
++}  // namespace ink2p
++
++// proj [16][1024] -> projp [1025][16]: row d {P(0,d), P(1,d), P(8,d), P(9,d), P(2,d), P(3,d), P(10,d), P(11,d), ...},
++// lane t's B-fragment words {P(2t,d), P(2t+1,d)}, {P(2t+8,d), P(2t+9,d)} in 8 bytes; row 1024 zero (beyond the extent).
++extern "C" __global__ void tf_ink2_proj_p(const uint16_t* __restrict__ proj, uint16_t* __restrict__ projp) {
++    const int i = static_cast<int>(blockIdx.x * blockDim.x + threadIdx.x);
++    if (i >= (ink2p::kExtent + 1) * ink2p::kRel) return;
++    const int d = i / ink2p::kRel, slot = i % ink2p::kRel;
++    const int qd = slot / 4, w = slot % 4;
++    const int e = 2 * qd + (w & 1) + 8 * (w >> 1);
++    projp[i] = d < ink2p::kExtent ? proj[e * ink2p::kExtent + d] : 0;
++}
++
++#define TF_INK2_FA2_ARGS                                                                                          \
++    const uint16_t *__restrict__ q, const uint16_t *__restrict__ kc, const uint16_t *__restrict__ vc,             \
++        const uint16_t *__restrict__ rel, const ink2p::Seg *__restrict__ segs, const uint16_t *__restrict__ projp, \
++        const uint16_t *__restrict__ sink, const uint16_t *__restrict__ gate, uint16_t *__restrict__ out,          \
++        float *__restrict__ part_o, float2 *__restrict__ part_ml, int heads, int kv_heads, int ring, int window,  \
++        int chunk, int chunks, float scale, const float *__restrict__ ksc, const float *__restrict__ vsc
++#define TF_INK2_FA2_PASS                                                                                          \
++    q, kc, vc, rel, segs, projp, sink, gate, out, part_o, part_ml, heads, kv_heads, ring, window, chunk, chunks,   \
++        scale, ksc, vsc, smem
++#define TF_INK2_FA2(name, KV8, LOCAL, PART)                                                                       \
++    extern "C" __global__ void __launch_bounds__(ink2p::kFThreads, 1) name(TF_INK2_FA2_ARGS) {                    \
++        extern __shared__ __align__(16) uint16_t smem[];                                                          \
++        ink2p::fa2Tile<KV8, LOCAL, PART>(TF_INK2_FA2_PASS);                                                       \
++    }
++TF_INK2_FA2(tf_ink2_fa2_slide, false, true, false)
++TF_INK2_FA2(tf_ink2_fa2_slide8, true, true, false)
++TF_INK2_FA2(tf_ink2_fa2_prompt, false, false, false)
++TF_INK2_FA2(tf_ink2_fa2_prompt8, true, false, false)
++TF_INK2_FA2(tf_ink2_fa2_promptp, false, false, true)
++TF_INK2_FA2(tf_ink2_fa2_prompt8p, true, false, true)
+diff --git a/zig/src/families/inkling2/kernels.zig b/zig/src/families/inkling2/kernels.zig
+index 0645a7d37..61a06b2fb 100644
+--- a/zig/src/families/inkling2/kernels.zig
++++ b/zig/src/families/inkling2/kernels.zig
+@@ -23,6 +23,10 @@ pub const prompt_shared = 3 * 2 * tile_keys * head_dim * 2;
+ /// The V2 (in-kernel bias) launches: over fp8 caches two raw stages and the block's Q rows (prompt_attention.cu
+ /// kQSharedBytes); the bf16 forms use prompt_shared of it.
+ pub const prompt_rel_shared = 2 * tile_keys * head_dim * 2 + 2 * 2 * tile_keys * head_dim + 2 * 2 * tile_keys * 4 + prompt_pairs * head_dim * 2;
++/// TF_INKLING2_PROMPT_ATTN_FA2's blocks: 8 warps, two K/V stages (bf16, or a bf16 tile and two raw fp8 stages), the
++/// stages' scales and each warp's [16][88] bias tile (prompt_attention.cu kFa2Shared).
++pub const fa2_warps = 8;
++pub const fa2_shared = 2 * 2 * tile_keys * head_dim * 2 + 2 * 2 * tile_keys * 4 + fa2_warps * 16 * 88 * 2;
+ 
+ /// One stream's rows in a call (attention.cu's Seg): rows row0.. at positions p0.., its caches `off` elements in.
+ pub const Seg = extern struct { row0: i32, n: i32, p0: i32, pad: i32 = 0, off: i64 };
+@@ -133,6 +137,9 @@ pub const Kernels = struct {
+     attn_slide_rel: cuda.Function,
+     attn_slide8_rel: cuda.Function,
+     proj_t: cuda.Function,
++    // TF_INKLING2_PROMPT_ATTN_FA2: single-accumulator prompt attention (slide, slide8, prompt, prompt8, promptp, prompt8p)
++    fa2: [6]cuda.Function,
++    proj_p: cuda.Function,
+ 
+     pub fn load(d: *const cuda.Driver) !Kernels {
+         if (!cuda.kernels.available) return error.BuiltWithoutKernels;
+@@ -159,7 +166,14 @@ pub const Kernels = struct {
+             f.* = try pmod.function(name);
+             try f.allowDynamicShared(prompt_rel_shared);
+         }
++        var fa2: [6]cuda.Function = undefined;
++        for (&fa2, [_][:0]const u8{ "tf_ink2_fa2_slide", "tf_ink2_fa2_slide8", "tf_ink2_fa2_prompt", "tf_ink2_fa2_prompt8", "tf_ink2_fa2_promptp", "tf_ink2_fa2_prompt8p" }) |*f, name| {
++            f.* = try pmod.function(name);
++            try f.allowDynamicShared(fa2_shared);
++        }
+         return .{
++            .fa2 = fa2,
++            .proj_p = try pmod.function("tf_ink2_proj_p"),
+             .attn_prompt_rel = rel[0],
+             .attn_prompt8_rel = rel[1],
+             .attn_slide_rel = rel[2],
+@@ -356,13 +370,42 @@ pub fn attendRel(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u
+         var a: cuda.Args = .{};
+         a.add(proj);
+         a.add(tab);
+-        try go(k.proj_t, s, .{ .x = extent / 128 }, 128, &a);
++        if (fa2On()) try go(k.proj_p, s, .{ .x = std.math.divCeil(u32, (extent + 1) * d_rel, 128) catch unreachable }, 128, &a)
++        else try go(k.proj_t, s, .{ .x = extent / 128 }, 128, &a);
+         return attendWith(k, s, r, l, stride, slots, q, kv, rel, tab, part_o, part_ml, sink, gate, out);
+     }
+     try relTable(k, s, r, rel, proj, tab);
+     return attend(k, s, r, l, stride, slots, q, kv, tab, part_o, part_ml, sink, gate, out);
+ }
+ 
++/// TF_INKLING2_PROMPT_ATTN_FA2=0: the V2 prompt kernels, tf_ink2_merge's bits (default on: one fp32 accumulator a row
++/// over all its keys, FlashAttention-2's online softmax; exact math, another fp32 order).
++fn fa2On() bool {
++    const S = struct {
++        var v: ?bool = null;
++    };
++    if (S.v == null) S.v = if (std.c.getenv("TF_INKLING2_PROMPT_ATTN_FA2")) |e| e[0] != '0' else true;
++    return S.v.?;
++}
++
++/// Blocks of an FA2 prompt launch: tasks of 16 rows and one query head, fa2_warps a block, every key head.
++fn fa2Blocks(r: Rows) u32 {
++    const tasks = std.math.divCeil(u32, r.rows, 16) catch unreachable;
++    return (std.math.divCeil(u32, tasks * (r.heads / r.kv_heads), fa2_warps) catch unreachable) * r.kv_heads;
++}
++
++/// One FA2 prompt launch (`f` one of k.fa2): `projp` the packed proj (tab), `rel` the rows' rel taps; with `z` > 1
++/// (global, PART) blockIdx.y is a key chunk and the partials go to tf_ink2_merge, else the sink and gate are fused.
++fn fa2Go(f: cuda.Function, s: cuda.Stream, r: Rows, l: Layer, kv: Cache, q: u64, rel: u64, projp: u64, sink: u64, gate: u64, out: u64, part_o: u64, part_ml: u64, chunks_rh: u32, z: u32) !void {
++    var p: cuda.Args = .{};
++    for ([_]u64{ q, kv.k, kv.v, rel, r.segs, projp, sink, gate, out, part_o, part_ml }) |v| p.add(v);
++    for ([_]u32{ r.heads, r.kv_heads, l.ring, l.window, l.chunk, chunks_rh }) |v| p.add(int(v));
++    p.add(@as(f32, 1.0 / @sqrt(@as(f32, head_dim))));
++    p.add(kv.ks);
++    p.add(kv.vs);
++    try goShared(f, s, .{ .x = fa2Blocks(r), .y = z }, fa2_warps * 32, fa2_shared, &p);
++}
++
+ /// attend; with `pt` (the proj transposed), `tab` is the rows' rel taps and a prompt launch computes the bias itself.
+ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32, slots: usize, q: u64, kv: Cache, tab: u64, pt: ?u64, part_o: u64, part_ml: u64, sink: u64, gate: u64, out: u64) anyerror!void {
+     try headsFit(r);
+@@ -421,6 +464,8 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+         if (res[0] != 0 or D.calls % 40 == 0) std.debug.print("[slide-check] call {d} rows {d}: {d} differing of {d}; first at {d} (row {d} head {d} dim {d}) old {x} new {x}\n", .{ D.calls, r.rows, res[0], n, res[1], res[1] / (r.heads * head_dim), (res[1] / head_dim) % r.heads, res[1] % head_dim, res[2], res[3] });
+         return;
+     }
++    if (l.window > 0 and r.streams == 1 and r.rows >= slide_rows and slideOn() and S_check.on and pt != null and fa2On())
++        return fa2Go(if (kv.fp8()) k.fa2[1] else k.fa2[0], s, r, l, kv, q, tab, pt.?, sink, gate, out, 0, 0, 0, 1);
+     if (l.window > 0 and r.streams == 1 and r.rows >= slide_rows and slideOn() and S_check.on) {
+         var p: cuda.Args = .{};
+         for ([_]u64{ q, kv.k, kv.v, tab, r.segs, sink, gate, out }) |v| p.add(v);
+@@ -447,6 +492,13 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+         a.add(int(1));
+         addScales(&a, kv);
+         try attnGo(k, s, kv, .{ .x = r.n_tiles, .y = r.kv_heads, .z = zBlocks(slots_rh, r.n_tiles * r.kv_heads) }, &a);
++    } else if (r.streams == 1 and pt != null and fa2On()) {
++        // FA2: one pass over every key with the sink and gate fused when the blocks fill the GPU (or one chunk);
++        // else a block a (rows, chunk) and the merge, as V2
++        const z: u32 = slotsFor(l, r.last_pos + 1);
++        if (fa2Blocks(r) >= fa2_fused_blocks or z == 1)
++            return fa2Go(if (kv.fp8()) k.fa2[3] else k.fa2[2], s, r, l, kv, q, tab, pt.?, sink, gate, out, 0, 0, 0, 1);
++        try fa2Go(if (kv.fp8()) k.fa2[5] else k.fa2[4], s, r, l, kv, q, tab, pt.?, sink, gate, out, part_o, part_ml, stride, z);
+     } else if (r.streams == 1) { // one stream's rows: 128 pairs a block share each K/V tile, the fold's bits
+         var p: cuda.Args = .{};
+         for ([_]u64{ q, kv.k, kv.v, tab, r.segs, part_o, part_ml }) |v| p.add(v);
+@@ -471,6 +523,9 @@ fn attendWith(k: *const Kernels, s: cuda.Stream, r: Rows, l: Layer, stride: u32,
+     try go(k.merge, s, .{ .x = r.rows * r.heads }, head_dim, &b);
+ }
+ 
++/// Blocks from which a global FA2 launch takes one pass with the epilogue fused (two waves of a GB10's 48 SMs).
++const fa2_fused_blocks = 96;
++
+ const S_check = struct {
+     var on: bool = true;
+ };
+-- 
+2.43.0
+
