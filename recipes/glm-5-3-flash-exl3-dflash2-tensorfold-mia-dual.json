@@ -1310,10 +1310,10 @@
       "Z.AI",
       "wagzee"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104/tree/a691916c16b6287ebb79ef8ee37ea182b5240a29"
+    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104/tree/6c55c20da31a02d6d381a268fa42f8a9ebe0c5d2"
   },
   "release": {
-    "released_at": "2026-11-20",
+    "released_at": "2026-11-21",
     "version": "1104"
   },
   "runtime": {

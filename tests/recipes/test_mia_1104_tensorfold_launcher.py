@@ -1,4 +1,4 @@
-"""The Mia 1104 GLM dual wrapper turns the Controller's placement into the kit's per-rank environment, or refuses."""
+"""The Mia 1104 GLM wrapper (two and four Sparks) turns the Controller's placement into the kit's per-rank environment, or refuses."""
 
 import os
 import subprocess
@@ -39,6 +39,12 @@ PLACEMENT = [
     "--master-port",
     "VONK_MASTER_PORT",
 ]
+
+
+def placed(world: str, rank: str) -> list[str]:
+    placement = list(PLACEMENT)
+    placement[1], placement[3] = world, rank
+    return placement
 
 
 def seen(stdout: str) -> tuple[list[str], dict[str, str]]:
@@ -212,6 +218,41 @@ def test_malformed_placement_does_not_start_the_engine(
     tmp_path: Path, bad: dict[str, str]
 ) -> None:
     result = run(tmp_path, list(PLACEMENT), **{**FABRIC, **bad})
+    assert result.returncode != 0
+    assert result.stdout == ""
+
+
+@pytest.mark.parametrize("rank", ["0", "1", "2", "3"])
+def test_four_ranks_get_the_kits_tp4_placement(tmp_path: Path, rank: str) -> None:
+    """start-tp4.sh: world 4, no RoCE gather devices, and the bootstrap netdev on rank 0 only."""
+    fabric = {**FABRIC, "NCCL_IB_HCA": "=a:1,b:1,c:1,d:1"}
+    result = run(tmp_path, ["--port", "8888", *placed("4", rank)], **fabric)
+    assert result.returncode == 0, result.stderr
+    argv, env = seen(result.stdout)
+    assert argv[:4] == ["serve", "/models/target", "--port", "8888"]
+    assert env["TF_GLM_RANK"] == rank
+    assert env["TF_GLM_WORLD"] == "4"
+    assert env["NCCL_COMM_ID"] == "192.0.2.10:29500"
+    assert env["NCCL_IB_HCA"] == fabric["NCCL_IB_HCA"]
+    assert "TF_ROCE_HCA" not in env
+    assert ("NCCL_SOCKET_IFNAME" in env) == (rank == "0")
+
+
+def test_a_four_rank_follower_starts_without_the_bootstrap_netdev(
+    tmp_path: Path,
+) -> None:
+    fabric = {k: v for k, v in FABRIC.items() if k != "NCCL_SOCKET_IFNAME"}
+    assert run(tmp_path, placed("4", "1"), **fabric).returncode == 0
+    result = run(tmp_path, placed("4", "0"), **fabric)
+    assert result.returncode != 0
+    assert result.stdout == ""
+
+
+@pytest.mark.parametrize(("world", "rank"), [("2", "2"), ("4", "4"), ("4", "x")])
+def test_a_rank_outside_the_world_is_refused(
+    tmp_path: Path, world: str, rank: str
+) -> None:
+    result = run(tmp_path, placed(world, rank), **FABRIC)
     assert result.returncode != 0
     assert result.stdout == ""
 

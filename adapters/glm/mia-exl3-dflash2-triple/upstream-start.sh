@@ -3,9 +3,8 @@
 # start.sh — Spark runtime for GLM-5.3-Flash EXL3 (SM121 / GB10)
 # ============================================================================
 #
-# We serve Mia-AiLab/GLM-5.3-Flash-EXL3-TR3-4bpw (mirror of
-# brandonmusic/GLM-5.3-Flash-tr3-4bpw @ 5ab363a8) on this 2× DGX Spark (GB10 /
-# SM121) kit: vLLM TP=2 over CX7, OpenAI API on :8888, NoPE-MLA overlay image.
+# We serve Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold on this 2× DGX Spark
+# (GB10 / SM121) kit: vLLM TP=2 over CX7, OpenAI API on :8888, NoPE-MLA overlay image.
 # DFlash2-7 is the default speculator. Target KV stays packed fp8_ds_mla;
 # the SM120 B12X recipe (EP2/DCP2 + nvfp4_ds_mla) is a different image/arch.
 #
@@ -26,7 +25,7 @@
 #                   Dockerfile/overlay also rebuilds once (recipe stamp);
 #                   SKIP_BUILD=1 keeps GHCR. Local-only tags (no slash) skip
 #                   pull. SKIP_SHIP=1 never copies.
-#   3. download   — EXL3/TR3 (+ DFlash2) into the local HF cache if missing
+#   3. download   — EXL3 (+ DFlash2) into the local HF cache if missing
 #   4. sync       — rsync that cache to the worker (each rank loads local disk)
 #   5. launch     — worker --headless, then head + `vllm serve` (both
 #                   --network host --ipc=host)
@@ -113,13 +112,13 @@ unset _glm53_env_watch _name _cval
 unset _k _kv _flags _caller_overrides
 
 # ----------------------------- configuration -------------------------------
-MODEL="${MODEL:-Mia-AiLab/GLM-5.3-Flash-EXL3-TR3-4bpw}"
-# If the durable mirror is empty/moved, download.sh falls back to this id.
-MODEL_FALLBACK="${MODEL_FALLBACK:-brandonmusic/GLM-5.3-Flash-tr3-4bpw}"
+MODEL="${MODEL:-Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold}"
+# Same repo unless the operator points MODEL_FALLBACK at another complete cache.
+MODEL_FALLBACK="${MODEL_FALLBACK:-Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold}"
 MODEL_CACHE_NAME="${MODEL_CACHE_NAME:-models--${MODEL//\//--}}"
 MODEL_FALLBACK_CACHE_NAME="${MODEL_FALLBACK_CACHE_NAME:-models--${MODEL_FALLBACK//\//--}}"
-# Hub commit on the Mia-AiLab mirror (the 5ab363a8-byte-identical upload).
-MODEL_REVISION="${MODEL_REVISION:-25a44fdbf16862a46b7cc9921142c6c81350af2f}"
+# Hub commit of the default TensorFold EXL3 pack.
+MODEL_REVISION="${MODEL_REVISION:-76c0b5173166d2795dd48860f45d8224817f894c}"
 # Optional pinned-checkpoint preset (start-abliterated.sh). It pins repo,
 # fallback, revision and inventory, and that exact snapshot is then required on
 # every path: refs/main is not consulted for it, and a complete but different
@@ -144,8 +143,10 @@ case "$GLM53_MODEL_PRESET" in
         ;;
     dense-h3)
         # TP2 dense-EXL3 H3 target + 6-bpw DFlash2 draft, built on the head
-        # from pinned public inputs by build_dense_h3; the TR3 target above is
-        # its base, and tools/pack_profile.py selects the serving settings.
+        # from pinned public inputs by build_dense_h3; the base is the
+        # checkpoint whose config and index match the pinned hashes below,
+        # and tools/pack_profile.py selects the serving settings.
+        # With ABLIT=1 the target keeps o_proj L15-44 BF16 for the runtime edit.
         ;;
     *)
         printf 'FATAL: unknown GLM53_MODEL_PRESET: %s\n' "$GLM53_MODEL_PRESET" >&2
@@ -439,7 +440,8 @@ GLM53_DENSE_FP8="${GLM53_DENSE_FP8:-off}"
 # (see docs/kda-bf16-large-m.md); default off.
 GLM53_KDA_BF16_LARGE_M="${GLM53_KDA_BF16_LARGE_M-0}"
 # Dense-EXL3 for the non-routed linears (overlay/exl3.py [dense-exl3]; README
-# env table). Mutually exclusive with GLM53_DENSE_FP8 and ABLIT; TP=2 only.
+# env table). Mutually exclusive with GLM53_DENSE_FP8; ABLIT only on layers
+# whose o_proj the pack leaves BF16. TP=2 only.
 GLM53_DENSE_EXL3="${GLM53_DENSE_EXL3-0}"
 # Manual mode retains no BF16 copy unless selected. A validated pack profile
 # selects the six H3 groups before numeric validation and lifecycle operations.
@@ -540,7 +542,7 @@ CLUSTER_LOCK_PID="$LOGDIR/cluster.lock.pid"
 CLUSTER_LOCK_WAIT=30
 HEAD_SCRIPT="$SCRIPT_DIR/.glm53-exl3-head.inner.sh"
 WORKER_SCRIPT="$SCRIPT_DIR/.glm53-exl3-worker.inner.sh"
-EXPECTED_SHARDS="${EXPECTED_SHARDS:-120}"
+EXPECTED_SHARDS="${EXPECTED_SHARDS:-83}"
 # Under a preset the pinned inventory wins: a caller EXPECTED_SHARDS must not
 # lower the gate for one exact checkpoint.
 [ -n "$MODEL_PINNED_SHARDS" ] && EXPECTED_SHARDS="$MODEL_PINNED_SHARDS"
@@ -784,8 +786,18 @@ validate_numeric_config() {
                return 2 ;;
         esac
         if [ "${ABLIT-0}" = "1" ]; then
-            echo "GLM53_DENSE_EXL3=1 requires ABLIT=0 — a dense-EXL3 pack quantizes o_proj on every layer; ABLIT edits BF16 o_proj only" >&2
-            return 2
+            # The pack decides which o_proj stay BF16; ablit_runtime.py refuses
+            # an EXL3 o_proj per module as the in-container backstop.
+            local _asnap="${MODEL_SNAPSHOT:-}"
+            if [ -z "$_asnap" ] && [ -n "${MODEL_PATH:-}" ] && [ -f "$MODEL_PATH/refs/main" ]; then
+                _asnap="$(<"$MODEL_PATH/refs/main")"
+            fi
+            if [ -z "$_asnap" ] || [ ! -f "$MODEL_PATH/snapshots/$_asnap/config.json" ]; then
+                echo "GLM53_DENSE_EXL3=1 with ABLIT=1 needs the staged pack's config.json to check which o_proj stay BF16" >&2
+                return 2
+            fi
+            python3 "$SCRIPT_DIR/tools/pack_profile.py" "$MODEL_PATH/snapshots/$_asnap" \
+                --check-ablit "$ABLIT_LAYERS" || return 2
         fi
     else
         # Pre-stop mirror of the in-container pack/flag refusal
@@ -1026,9 +1038,11 @@ usage() {
 # Newest snapshot, for a missing refs/main. A built dense-h3 target is never
 # an implicit fallback: only select_dense_h3 names it.
 newest_snapshot() {
-    local repo="$1" skip=/
-    [ -s "$repo/refs/$DENSE_H3_REF" ] && skip="$(<"$repo/refs/$DENSE_H3_REF")"
-    ls -1t "$repo/snapshots" 2>/dev/null | grep -vxF -- "$skip" | head -n 1 || true
+    local repo="$1" ref skip=()
+    for ref in "$DENSE_H3_REF" "$DENSE_H3_ABLIT_REF"; do
+        [ -f "$repo/refs/$ref" ] && [ -s "$repo/refs/$ref" ] && skip+=(-e "$(<"$repo/refs/$ref")")
+    done
+    ls -1t "$repo/snapshots" 2>/dev/null | grep -vxF "${skip[@]:--e/}" | head -n 1 || true
 }
 
 count_shards() {
@@ -1123,29 +1137,41 @@ resolve_dflash_dir() {
 # GLM53_MODEL_PRESET=dense-h3 inputs. All public and pinned; the pair itself
 # is built on the head (no Hub repo carries it: the IncoAI draft license is
 # CC BY-NC-ND 4.0, so its quantized derivative is not redistributed).
-DENSE_H3_TR3_CONFIG_SHA256=4f5341e048984459471bfb9c894e6bf87e69b9c67402672af901631d1349f265
-DENSE_H3_TR3_INDEX_SHA256=2f64d21c67c90bbafeb36c4e9b2f06f54063ed439e9f7cf95962d425a1d8515d
+DENSE_H3_BASE_CONFIG_SHA256=4f5341e048984459471bfb9c894e6bf87e69b9c67402672af901631d1349f265
+DENSE_H3_BASE_INDEX_SHA256=2f64d21c67c90bbafeb36c4e9b2f06f54063ed439e9f7cf95962d425a1d8515d
 DENSE_H3_QUANT_BRANCH=4.05bpw
 DENSE_H3_QUANT_REV=2a30229e67012798ba9f0cd832bb78abf4c363d5
 # Both builds are byte-reproducible (2026-09-26 and 2026-09-28 builds identical):
 # a build that differs is refused rather than served.
 DENSE_H3_OVERLAY_SHA256=1a1b0793bebfa273ed8f5307c5c6d8ebcdb3c7d1faabc9956304abd095bfdeac
+# ABLIT=1 variant: the same overlay minus o_proj on layers 15-44, which stay
+# native BF16 from the base pack so the runtime hook (overlay/ablit_runtime.py) can edit
+# them. ABLIT_LAYERS must stay inside 15-45 (45 = the MTP block, unloaded here).
+DENSE_H3_ABLIT_BF16=self_attn.o_proj:15-44
+DENSE_H3_ABLIT_OVERLAY_SHA256=0623ec344b5ae4dc0926480f12c236c84606a9c97b9b4094275dca15be219e2f
 DENSE_H3_DRAFT_SRC=incoai/GLM-5.3-Flash-DFlash2
 DENSE_H3_DRAFT_SRC_REV=dc77ff1c99eeb2df044ee3d4f0094eb033fee410
 DENSE_H3_DRAFT_REPO=local/GLM-5.3-Flash-DFlash2-EXL3-6bpw
 DENSE_H3_DRAFT_REV=27d192863a9a167d443be34200861ed42b4557a7
-# refs/<name> in the TR3 repo names the built target; refs/main stays on the
+# refs/<name> in the base repo names the built target; refs/main stays on the
 # ordinary snapshot so leaving the preset restores the ordinary pack.
 DENSE_H3_REF=glm53-dense-h3
+DENSE_H3_ABLIT_REF=glm53-dense-h3-ablit
 
-# Adopt an already built pair from the primary or fallback TR3 repo.
+# The target variant this start serves: stock, or o_proj L15-44 BF16 for ABLIT=1.
+dense_h3_ref() {
+    if [ "${ABLIT:-0}" = "1" ]; then printf '%s' "$DENSE_H3_ABLIT_REF"; else printf '%s' "$DENSE_H3_REF"; fi
+}
+
+# Adopt an already built pair from the primary or fallback base repo.
 select_dense_h3() {
     [ "$GLM53_MODEL_PRESET" = "dense-h3" ] || return 0
-    local entry repo name rev
+    local entry repo name rev ref
+    ref="$(dense_h3_ref)"
     for entry in "$MODEL_PATH|$MODEL_CACHE_NAME" "$FALLBACK_MODEL_PATH|$MODEL_FALLBACK_CACHE_NAME"; do
         repo="${entry%%|*}"; name="${entry#*|}"
-        [ -s "$repo/refs/$DENSE_H3_REF" ] || continue
-        rev="$(<"$repo/refs/$DENSE_H3_REF")"
+        [ -s "$repo/refs/$ref" ] || continue
+        rev="$(<"$repo/refs/$ref")"
         [ -d "$repo/snapshots/$rev" ] || continue
         MODEL_PATH="$repo"
         MODEL_CACHE_NAME="$name"
@@ -1156,7 +1182,7 @@ select_dense_h3() {
 }
 
 # Build the pair once: dense EXL3 tensors range-read from turboderp's quant
-# (~5.3 GB, CPU) over the downloaded TR3 snapshot, and the IncoAI BF16 draft
+# (~5.3 GB, CPU) over the downloaded base snapshot, and the IncoAI BF16 draft
 # quantized to 6 bpw on the head GPU. resolve_pack_profile validates the result.
 build_dense_h3() {
     [ "$GLM53_MODEL_PRESET" = "dense-h3" ] || return 0
@@ -1169,9 +1195,9 @@ build_dense_h3() {
     local hub="$HF_CACHE_DIR/hub" work="$HF_CACHE_DIR/glm53-dense-h3"
     local src overlay marker draft_root draft_rev rev sources
     src="$MODEL_PATH/snapshots/$(<"$MODEL_PATH/refs/main")"
-    if [ "$(sha256sum <"$src/config.json" | cut -d' ' -f1)" != "$DENSE_H3_TR3_CONFIG_SHA256" ] \
-       || [ "$(sha256sum <"$src/model.safetensors.index.json" | cut -d' ' -f1)" != "$DENSE_H3_TR3_INDEX_SHA256" ]; then
-        die "dense-h3 builds on the pinned TR3 4-bpw pack; $src is a different checkpoint"
+    if [ "$(sha256sum <"$src/config.json" | cut -d' ' -f1)" != "$DENSE_H3_BASE_CONFIG_SHA256" ] \
+       || [ "$(sha256sum <"$src/model.safetensors.index.json" | cut -d' ' -f1)" != "$DENSE_H3_BASE_INDEX_SHA256" ]; then
+        die "dense-h3 builds on the pinned 4-bpw base pack; $src is a different checkpoint"
     fi
     resolve_hf_bin || die "no 'hf' / 'huggingface-cli' on PATH and no python huggingface_hub — pip install --user -U 'huggingface_hub[cli]' (or set HF_BIN=/path/to/hf)"
     mkdir -p "$work"
@@ -1199,22 +1225,30 @@ build_dense_h3() {
     fi
 
     # A verified overlay survives a later failure; the marker names its inputs.
-    overlay="$MODEL_PATH/snapshots/.glm53-dense-h3-build"
-    marker="$work/overlay.complete"
+    local ref keep=() want_sha="$DENSE_H3_OVERLAY_SHA256" tag=""
+    ref="$(dense_h3_ref)"
+    if [ "$ref" = "$DENSE_H3_ABLIT_REF" ]; then
+        keep=(--keep-bf16 "$DENSE_H3_ABLIT_BF16")
+        want_sha="$DENSE_H3_ABLIT_OVERLAY_SHA256"
+        tag="-ablit"
+    fi
+    overlay="$MODEL_PATH/snapshots/.glm53-dense-h3${tag}-build"
+    marker="$work/overlay${tag}.complete"
     if [ ! -d "$overlay" ] || [ "$(cat "$marker" 2>/dev/null)" != "$src|$DENSE_H3_QUANT_REV" ]; then
         rm -rf "$overlay" "$marker"
         log "dense-h3: fetching dense EXL3 tensors from turboderp/GLM-5.3-Flash-exl3@${DENSE_H3_QUANT_BRANCH} (${DENSE_H3_QUANT_REV:0:8}, ~5.3 GB, ~2 min) ..."
         python3 "$SCRIPT_DIR/tools/dense_overlay.py" --branch "$DENSE_H3_QUANT_BRANCH" --revision "$DENSE_H3_QUANT_REV" \
             --src "$src" --out "$overlay" --prefix-rewrite model.language_model.:language_model.model. \
-            --cache "$work/headers" || die "dense-h3: dense EXL3 overlay build failed (re-run to retry)"
-        [ "$(sha256sum <"$overlay/dense-exl3-${DENSE_H3_QUANT_BRANCH}.safetensors" | cut -d' ' -f1)" = "$DENSE_H3_OVERLAY_SHA256" ] \
+            "${keep[@]}" --cache "$work/headers" || die "dense-h3: dense EXL3 overlay build failed (re-run to retry)"
+        [ "$(sha256sum <"$overlay/dense-exl3-${DENSE_H3_QUANT_BRANCH}.safetensors" | cut -d' ' -f1)" = "$want_sha" ] \
             || die "dense-h3: the dense EXL3 overlay does not match its pinned SHA-256 — refusing to serve it"
         printf '%s' "$src|$DENSE_H3_QUANT_REV" > "$marker"
     fi
-    sources="$(printf '{"tr3_config_sha256":"%s","dense_exl3":"turboderp/GLM-5.3-Flash-exl3@%s","draft":"%s@%s"}' \
-        "$DENSE_H3_TR3_CONFIG_SHA256" "$DENSE_H3_QUANT_REV" "$DENSE_H3_DRAFT_SRC" "$DENSE_H3_DRAFT_SRC_REV")"
+    sources="$(printf '{"base_config_sha256":"%s","dense_exl3":"turboderp/GLM-5.3-Flash-exl3@%s","draft":"%s@%s"%s}' \
+        "$DENSE_H3_BASE_CONFIG_SHA256" "$DENSE_H3_QUANT_REV" "$DENSE_H3_DRAFT_SRC" "$DENSE_H3_DRAFT_SRC_REV" \
+        "${keep[1]:+,\"keep_bf16\":\"${keep[1]}\"}")"
     rev="$(python3 "$SCRIPT_DIR/tools/stage_dense_h3.py" target --overlay "$overlay" --hub "$hub" \
-        --draft-repo "$DENSE_H3_DRAFT_REPO" --draft-rev "$draft_rev" --ref "$DENSE_H3_REF" \
+        --draft-repo "$DENSE_H3_DRAFT_REPO" --draft-rev "$draft_rev" --ref "$ref" \
         --sources "$sources")" || die "dense-h3: staging the target failed"
     rm -f "$marker"
     select_dense_h3 || die "dense-h3: staged target $rev not found"
@@ -1230,7 +1264,7 @@ resolve_pack_profile() {
     [ -n "$snap" ] || return 0
     values="$(
         export TP GLM53_DENSE_EXL3 GLM53_DENSE_FP8 GLM53_DENSE_EXL3_PREFILL_BF16
-        export GLM53_KDA_BF16_LARGE_M ABLIT SPEC_METHOD DFLASH_DRAFT_TP
+        export GLM53_KDA_BF16_LARGE_M ABLIT ABLIT_LAYERS SPEC_METHOD DFLASH_DRAFT_TP
         export DFLASH_MODEL DFLASH_REVISION DFLASH_CACHE_NAME EXPECTED_SHARDS
         python3 "$SCRIPT_DIR/tools/pack_profile.py" "$MODEL_PATH/snapshots/$snap" \
             --hub "$HF_CACHE_DIR/hub" --explicit "$_GLM53_PROFILE_EXPLICIT"
@@ -1356,7 +1390,7 @@ preflight() {
     # Each rank's GID index must be populated on EVERY selected CX7 device.
     # HEAD_CX7_IB / WORKER_CX7_IB are literal names or comma-separated lists;
     # pass the original values unchanged to NCCL below.
-    local gid_head=ok gid_worker=ok gid_path hca i
+    local gid_head=ok gid_worker=ok gid_path hca i _ndev
     local -a head_hcas worker_hcas
     IFS=, read -r -a head_hcas <<< "$HEAD_CX7_IB"
     IFS=, read -r -a worker_hcas <<< "$WORKER_CX7_IB"
@@ -1365,6 +1399,8 @@ preflight() {
         if [ -z "$(cat "$gid_path" 2>/dev/null | tr -d ':0' || true)" ]; then
             gid_head=""
             warn "head GID index ${HEAD_GID} is EMPTY on ${hca}"
+            _ndev=$(cat "/sys/class/infiniband/${hca}/ports/1/gid_attrs/ndevs/0" 2>/dev/null || true)
+            [ -n "$_ndev" ] && warn "  ${hca} -> ${_ndev}: $(ip -o addr show dev "$_ndev" 2>/dev/null | awk '{printf "%s=%s ", $3, $4}')"
         fi
     done
     for hca in "${worker_hcas[@]}"; do
@@ -1372,11 +1408,19 @@ preflight() {
         if [ -z "$(worker_ssh "cat '$gid_path' 2>/dev/null" | tr -d ':0' || true)" ]; then
             gid_worker=""
             warn "worker GID index ${WORKER_GID} is EMPTY on ${hca}"
+            _ndev=$(worker_ssh "cat /sys/class/infiniband/${hca}/ports/1/gid_attrs/ndevs/0 2>/dev/null" || true)
+            [ -n "$_ndev" ] && warn "  ${hca} -> ${_ndev}: $(worker_ssh "ip -o addr show dev '${_ndev}' 2>/dev/null | awk '{printf \"%s=%s \", \$3, \$4}'" || true)"
         fi
     done
     if [ -z "$gid_head" ] || [ -z "$gid_worker" ]; then
         warn "GID tables — pick each node's ::ffff:<ip> entry whose type is RoCE v2;"
         warn "the two indices need not match, and a v1 entry at the same index will not work:"
+        warn "if an index moved after a reboot, look for a second IPv6 address on that"
+        warn "interface: NetworkManager's default ipv6.addr-gen-mode=stable-privacy adds one,"
+        warn "which pushes the IPv4 GID later in the table. Check with:"
+        warn "  nmcli -g ipv6.addr-gen-mode connection show <con>; ip -o addr show dev <if>"
+        warn "Fixing it means one link-local only (addr-gen-mode eui64) and/or a driver"
+        warn "rebind so the GID table is rebuilt from the current addresses."
         for hca in "${head_hcas[@]}"; do
             for i in 0 1 2 3 4 5 6 7; do
                 printf '    head   %s gid%s: %-40s %s\n' "$hca" "$i" \
@@ -1739,9 +1783,9 @@ ensure_image() {
 }
 
 # ---------------------------- weight download ------------------------------
-# Use an already-complete local tree (primary or upstream fallback). If the
-# durable Mia-AiLab mirror is still filling / 404s, keep serving from the
-# brandonmusic cache folder without a second 164 GiB pull.
+# Use an already-complete local tree (primary, or MODEL_FALLBACK when that
+# id differs). A partial primary cache can adopt the fallback folder
+# without a second ~164 GiB pull.
 adopt_complete_weights() {
     local have
     have="$(count_shards "$MODEL_PATH" "$MODEL_SNAPSHOT")"
@@ -1887,7 +1931,7 @@ download_only() {
 # MODEL_REVISION: the marker lives inside each synced repo folder, so a MODEL /
 # revision switch re-syncs automatically.
 # Without it, every ./start.sh pays a full size+mtime re-verification walk
-# over ~164 GiB / 120 shards on both ends for zero bytes of difference
+# over ~164 GiB / 83 shards on both ends for zero bytes of difference
 # (issue #22, item 2). FORCE_SYNC=1 bypasses the marker; deleting the
 # marker file on the worker has the same effect.
 # The marker is a claim, not proof: it is written only after the synced
@@ -2077,6 +2121,7 @@ GLM53_OVERLAY_ORDER=(
     patch_loadclone.py
     patch_default_max_new_tokens.py
     patch_indexer_workspace.py
+    patch_indexer_warmup_range.py
     patch_cache_reset.py
     patch_ablit.py
 )
@@ -2103,6 +2148,7 @@ ARGS=(
     --tensor-parallel-size "${TP}"
     --nnodes "${NNODES}"
     --node-rank 0
+    --enable-prompt-tokens-details
     --master-addr "${HEAD_IP}"
     --master-port "${MASTER_PORT}"
     --distributed-executor-backend mp
@@ -2182,6 +2228,7 @@ ARGS=(
     --tensor-parallel-size "${TP}"
     --nnodes "${NNODES}"
     --node-rank 1
+    --enable-prompt-tokens-details
     --master-addr "${HEAD_IP}"
     --master-port "${MASTER_PORT}"
     --distributed-executor-backend mp

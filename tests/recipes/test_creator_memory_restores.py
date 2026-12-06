@@ -32,7 +32,7 @@ from recipe_tooling.qualification.memory_need.swap import (
 from recipe_tooling.qualification.memory_need.warnings import memory_estimate_warnings
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
-MIA = "https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks/blob/94ae731f4619f769be1f4dfe6f6607ce0a3e869d"
+MIA = "https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks/blob/fffe64fc093f65fa8f033957e16b744dc266c2ec"
 EUGR = "https://github.com/eugr/spark-vllm-docker/blob/4709188da2921c89b12ae1231a6e712c6ab536e9/recipes"
 MIA_G26 = "https://github.com/MiaAI-Lab/Gemma-4-26B-A4B-DGX-Spark-18-concurrencies/blob/39e94192bd6f114a222d434cf2bf4dcf173248a5"
 MIA_G31 = "https://github.com/MiaAI-Lab/Gemma-4-31B-IT-NVFP4-Recipe/blob/ac429cca70aedfa4afb446cefc5f5f1bfa1e8802"
@@ -87,13 +87,8 @@ class Creator:
 
 
 CREATOR = {
-    "glm-5-3-flash-exl3-dflash2-vllm-mia-four": Creator(
-        source=f"{MIA}/.env.tp4.example#L115",
-        arguments={"gpu-memory-utilization": "0.75"},
-        absent=("kv-cache-memory-bytes",),
-    ),
     "glm-5-3-flash-exl3-dflash2-vllm-mia-triple": Creator(
-        source=f"{MIA}/.env.tp3.example#L172",
+        source=f"{MIA}/.env.tp3.example#L182",
         arguments={"gpu-memory-utilization": "0.80"},
         absent=("kv-cache-memory-bytes",),
     ),

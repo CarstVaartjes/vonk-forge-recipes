@@ -33,11 +33,17 @@ class GlmModelInventoryTests(unittest.TestCase):
             for item in selected["files"]
             if item["roles"] != ["metadata"]
         }
+        used = {
+            selection["model"]["content_sha256"]
+            for recipe_path in (ROOT / "recipes").glob("*.json")
+            for selection in load(str(recipe_path.relative_to(ROOT)))["models"]
+        }
         for path in (ROOT / "models").glob("*.json"):
             candidate = load(str(path.relative_to(ROOT)))
             if (
                 candidate["identity"]["model"] != selected["identity"]["model"]
                 or candidate["identity"]["slug"] == primary["slug"]
+                or digest(candidate) in used
             ):
                 continue
             other_payload = {
@@ -86,12 +92,9 @@ class GlmModelInventoryTests(unittest.TestCase):
         assert "model-input-scales.safetensors" in files
         assert "model.safetensors.index.json" in files
 
-    def test_native_mtp_choice_reaches_the_mia_triple_and_four_runtimes(self) -> None:
+    def test_native_mtp_choice_reaches_the_mia_triple_runtime(self) -> None:
 
-        for slug in (
-            "glm-5-3-flash-exl3-dflash2-vllm-mia-four",
-            "glm-5-3-flash-exl3-dflash2-vllm-mia-triple",
-        ):
+        for slug in ("glm-5-3-flash-exl3-dflash2-vllm-mia-triple",):
             recipe = read_recipe(load(f"recipes/{slug}.json"))
             assert recipe.resolve_options()["speculation"] == "dflash2"
             arguments = recipe.with_option_choices(

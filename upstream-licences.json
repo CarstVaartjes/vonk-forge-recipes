@@ -285,9 +285,8 @@
     "MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks": {
       "license": "AGPL-3.0",
       "texts": [
-        "adapters/glm/mia-exl3-dflash2-four/upstream-LICENSE",
-        "adapters/glm/mia-exl3-dflash2-four/upstream-LICENSE-MIT",
-        "adapters/glm/mia-exl3-dflash2-triple/upstream-LICENSE"
+        "adapters/glm/mia-exl3-dflash2-triple/upstream-LICENSE",
+        "adapters/glm/mia-exl3-dflash2-triple/upstream-LICENSE-MIT"
       ]
     },
     "MiaAI-Lab/GLM-5.3-Flash-NVFP4-Dual-DGX-Spark": {
