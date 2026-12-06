@@ -1535,8 +1535,10 @@ repository's newest revision or an image repository's newest tag.
   the scan finds.
 - **Judging kit changes.** An adapter built from a whole kit (declared, or one whose files
   cite `github.com/<kit>/tree/<commit>`) is judged by every changed kit file, not only by
-  files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests and client-side
-  helper scripts such as a new `tools/*.py`. Runtime, so a review: patches, launch
+  files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests, client-side
+  helper scripts such as a new `tools/*.py`, and every path the shared noise rule
+  `refresh_model.never_runs` excludes (the rule the kit-moved signal uses too, e.g.
+  `experiments/`, `systemd/`, `scripts/port*.sh`, other-hardware tiers). Runtime, so a review: patches, launch
   scripts (`*.sh`, `start`/`serve`/`run` Python), configuration and dependency files,
   Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
   comparison is never trusted, nor a truncated one: GitHub lists every changed file of a
