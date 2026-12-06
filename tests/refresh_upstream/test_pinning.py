@@ -96,6 +96,25 @@ class NeverDowngradeTests(unittest.TestCase):
         assert not at_head.drifted
         assert not at_head.reasons
 
+    def test_pin_after_a_release_branch_cut_follows_the_head(self) -> None:
+        # A release cut from a release branch, our pin on main after it: diverged and
+        # newer, so the head is the target, as for a release behind the pin.
+        with patch(
+            "recipe_tooling.refresh_upstream.items.pin_is_newer_by_date",
+            return_value=True,
+        ):
+            result = self.collect("diverged", BranchHead("a" * 40), "ahead")
+        assert [i.target.sha for i in result.items] == ["a" * 40]
+
+    def test_an_unresolvable_head_is_unreachable_not_current(self) -> None:
+        def down(path: str):
+            raise RuntimeError(f"HTTP 500 for {path}")
+
+        http = type("Down", (), {"github": staticmethod(down)})()
+        result = self.collect("behind", http)
+        assert not result.items
+        assert len(result.unreachable) == 1
+
     def test_release_ahead_of_pin_is_refreshed(self) -> None:
         result = self.collect("ahead")
         assert len(result.items) == 1
@@ -185,7 +204,7 @@ class DivergedReleaseTests(unittest.TestCase):
             "recipe_tooling.refresh_upstream.items.pin_is_newer_by_date",
             return_value=True,
         ):
-            assert not collector.collect("diverged").drifted
+            assert not collector.collect("diverged", BranchHead(OLD)).drifted
         with patch(
             "recipe_tooling.refresh_upstream.items.pin_is_newer_by_date",
             return_value=False,

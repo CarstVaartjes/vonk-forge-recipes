@@ -627,12 +627,19 @@ def collect_items(
                         compared = None
             if (
                 compared is not None
-                and compared.status == "behind"
                 and target.ref is not None
                 and line is None
+                and (
+                    compared.status == "behind"
+                    or (
+                        compared.status == "diverged"
+                        and pin_is_newer_by_date(http, repo, current, target.sha)
+                    )
+                )
             ):
-                # The pin is past the newest release or tag (a stale one): it follows
-                # the branch, so that branch's head is the newest, not the pin.
+                # The pin is past the newest release or tag (a stale one, or one cut
+                # from a release branch before the pin): it follows its branch, so that
+                # branch's head is the newest, not the pin.
                 try:
                     target = refresh_pinning.github_head(http, repo, target.branch)
                 except (RuntimeError, KeyError, TypeError) as error:
