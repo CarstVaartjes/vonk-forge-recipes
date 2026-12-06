@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-nvfp4-amarjeet-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "4e20f3f05c5cad9a67702a3ae6c6e21a31501f1b0c848c422a63e9be5dca1662",
+        "source_bundle_sha256": "b82b1bc9f1abecaf3603dd28595d3c41c4822088a33a364b681a5f19b68bd510",
+        "runtime_image": {
+          "build_key": "64deb6b64674f64a7dc82ea723490b31ff1a06bb8ecc6b6e82fb916d9e249d42",
+          "image_digest": "sha256:9686babbb084141e50e3897e3280aac72b9d0d45713b9095ff1fb43160c26f1d"
+        },
+        "model_digests": [
+          "65cfc0d0751bd14d2a25d115daae900313a723ade2f9256b1218026ff219d08c"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "e7921eec5e89b34aac6347a2fd18cdc076c372bd1d99c4be35f2b2f5b2909a97"
+      ],
+      "tested_at": "2026-12-06T18:41:46.255606Z",
+      "platform": {
+        "controller_source_sha": "a7988a8f8a9ca8d2b792aa3a014387ce60303431",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "4e20f3f05c5cad9a67702a3ae6c6e21a31501f1b0c848c422a63e9be5dca1662",
+      "role": "entrypoint",
+      "steady_bytes": 87916761088,
+      "budget_bytes": 81011203523
+    }
+  ]
+}

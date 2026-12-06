@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-nvfp4-dflash2-tonyd2wild-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "dd9924411b2c1f7c6b19033bd2a58e8c4f8d92d8f5c4432248b64bc0ebf81d23",
+        "source_bundle_sha256": "ee860251377b37e94fc8a8cc76862a09103fa783a140f5d3a4cabc88437a6f8c",
+        "runtime_image": {
+          "build_key": "7c6cde217e7972217ea6fdd93a44df86db5b568fb80a00b70f537fe2eaa9bf98",
+          "image_digest": "sha256:6a5c8dbe28eb78b633c7713da5386951d5b7732831046df0731d6980ce93b7f0"
+        },
+        "model_digests": [
+          "06445ebcca9c226a32837824d9f15760a0c8514b21d1f3a79f859a9fda243d2e",
+          "ab2b3d76ea9855994f7775f352a0a443d993e16f4df36ab24d7e24199472e68a"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "87badf7140543bee7aee6e97c6d4b51359989de1bdd2ad91f6e88044fc414129"
+      ],
+      "tested_at": "2026-12-06T18:13:20.871943Z",
+      "platform": {
+        "controller_source_sha": "a7988a8f8a9ca8d2b792aa3a014387ce60303431",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "dd9924411b2c1f7c6b19033bd2a58e8c4f8d92d8f5c4432248b64bc0ebf81d23",
+      "role": "entrypoint",
+      "steady_bytes": 70474928128
+    }
+  ]
+}

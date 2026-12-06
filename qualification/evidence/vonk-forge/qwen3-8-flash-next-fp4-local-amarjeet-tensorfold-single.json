@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-flash-next-fp4-local-amarjeet-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "25ede31237e7c3072278441d653d9757e15159d58c8804337eb236f52fe447b8",
+        "source_bundle_sha256": "36ef2c494abdc04ad69da29b898b63f24d7613cd31e34e1a1df9b4fc0e8fd8cc",
+        "runtime_image": {
+          "build_key": "642e27ef1ddb009de0574924cdf635227c41d1535f608841c97e6a21b4b14f2b",
+          "image_digest": "sha256:620d5a7908adb31910f9117f95fd58c17d855eb1ee1c0d2cde545614c4efabc4"
+        },
+        "model_digests": [
+          "931762538fa420f9bdbb400dd4a99b2373a2dacf40067b05f207a4dcce4278c9"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "e69535871749a93f80f246b1c4a99258d592696ab1ae424db9b87e3b863fb481"
+      ],
+      "tested_at": "2026-12-06T18:59:33.403151Z",
+      "platform": {
+        "controller_source_sha": "999d50d2e8c619e892d331826971e90c517c1e30",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "25ede31237e7c3072278441d653d9757e15159d58c8804337eb236f52fe447b8",
+      "role": "entrypoint",
+      "steady_bytes": 89100926976
+    }
+  ]
+}
