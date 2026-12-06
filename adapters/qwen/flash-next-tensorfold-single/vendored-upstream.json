@@ -1,11 +1,11 @@
 {
   "kit": {
     "dependencies": {
-      "image": {
-        "datasource": "oci-image",
+      "engine": {
+        "datasource": "git-ref",
         "file": "scripts/config.sh",
-        "pattern": "^IMAGE_DIGEST=\"\\$\\{IMAGE_DIGEST:-(?P<version>sha256:[0-9a-f]{64})\\}\"",
-        "repo_pattern": "^GHCR_IMAGE=\"\\$\\{GHCR_IMAGE:-(?P<repo>[^}\"\\s]+)\\}\"$"
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
       },
       "model": {
         "binds": "primary",
@@ -17,10 +17,11 @@
   },
   "ours": [
     "licenses/",
+    "scan-sm121.py",
     "tensorfold-serve"
   ],
   "source": {
-    "commit": "20e15e41f2f514a0d287710f4665ee1b5009ba41",
+    "commit": "4238157bcddc62d38cdab876be2eea94c8cca8aa",
     "repo": "MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold"
   }
 }

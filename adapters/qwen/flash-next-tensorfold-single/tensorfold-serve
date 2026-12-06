@@ -6,4 +6,13 @@ set -eu
 # The platform binds /outputs/cache; the cache and temporary directories below
 # it are created here (nothing else is writable).
 mkdir -p "$HOME/.cache/tensorfold" "$CUDA_CACHE_PATH" "$TORCH_EXTENSIONS_DIR" "$TRITON_CACHE_DIR" "$TMPDIR"
+# The creator keeps libtfvideo.so (video input) off every path the server probes, in
+# libexec/tfvideo, and puts that directory on the loader's path only when it passes
+# --vision-video-tokens (VIDEO=1 in its start.sh), after what the container already has.
+for arg in "$@"; do
+  if [ "$arg" = "--vision-video-tokens" ]; then
+    export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}/opt/tensorfold/libexec/tfvideo"
+    break
+  fi
+done
 exec tensorfold-native serve /models "$@"
