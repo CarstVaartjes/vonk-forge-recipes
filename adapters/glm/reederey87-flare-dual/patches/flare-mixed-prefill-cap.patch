@@ -1,0 +1,241 @@
+diff --git a/flare-cli/src/cli.rs b/flare-cli/src/cli.rs
+index 5b11fcfd..50c05523 100644
+--- a/flare-cli/src/cli.rs
++++ b/flare-cli/src/cli.rs
+@@ -546,6 +546,7 @@ impl OrbitPush {
+             scheduler_terminal_value: None,
+             scheduler_terminal_age_price: None,
+             scheduler_checkpoint_extra_work_fraction: None,
++            scheduler_mixed_prefill_max_tokens: None,
+             bypass_performance_check: false,
+             serving: self.serving.clone(),
+         }
+@@ -653,6 +654,10 @@ pub struct OrbitRun {
+     #[arg(long, value_name = "FRACTION", value_parser = checkpoint_extra_work_fraction, help_heading = "Serving options")]
+     pub scheduler_checkpoint_extra_work_fraction: Option<f64>,
+ 
++    /// Cap prefill chunk capacity when decode streams are active (0/omitted disables).
++    #[arg(long, value_name = "TOKENS", help_heading = "Serving options")]
++    pub scheduler_mixed_prefill_max_tokens: Option<usize>,
++
+     /// File on rank zero's node containing the serving API key; overrides its [server].api_key.
+     #[arg(long, value_name = "PATH", help_heading = "Serving options")]
+     pub api_key_file: Option<PathBuf>,
+@@ -699,6 +704,9 @@ impl OrbitRun {
+         if let Some(fraction) = self.scheduler_checkpoint_extra_work_fraction {
+             options.extend(["--scheduler-checkpoint-extra-work-fraction".into(), fraction.to_string()]);
+         }
++        if let Some(tokens) = self.scheduler_mixed_prefill_max_tokens {
++            options.extend(["--scheduler-mixed-prefill-max-tokens".into(), tokens.to_string()]);
++        }
+         if let Some(path) = &self.api_key_file {
+             options.extend(["--api-key-file".into(), path.display().to_string()]);
+         }
+@@ -729,6 +737,7 @@ impl OrbitRun {
+             scheduler_terminal_value: self.scheduler_terminal_value,
+             scheduler_terminal_age_price: self.scheduler_terminal_age_price,
+             scheduler_checkpoint_extra_work_fraction: self.scheduler_checkpoint_extra_work_fraction,
++            scheduler_mixed_prefill_max_tokens: self.scheduler_mixed_prefill_max_tokens,
+             bypass_performance_check: false,
+             serving: self.serving.clone(),
+         }
+@@ -856,6 +865,10 @@ pub struct Run {
+     #[arg(long, value_name = "FRACTION", value_parser = checkpoint_extra_work_fraction, help_heading = "Serving options")]
+     pub scheduler_checkpoint_extra_work_fraction: Option<f64>,
+ 
++    /// Cap prefill chunk capacity when decode streams are active (0/omitted disables).
++    #[arg(long, value_name = "TOKENS", help_heading = "Serving options")]
++    pub scheduler_mixed_prefill_max_tokens: Option<usize>,
++
+     /// Skip Linux PCIe TP>1 host performance checks (NVIDIA driver params and IOMMU) after GPU init.
+     #[arg(long, help_heading = "Serving options")]
+     pub bypass_performance_check: bool,
+diff --git a/flare-cli/src/main.rs b/flare-cli/src/main.rs
+index a81da443..83137757 100644
+--- a/flare-cli/src/main.rs
++++ b/flare-cli/src/main.rs
+@@ -356,6 +356,9 @@ fn run() -> Result<std::process::ExitCode, Box<dyn std::error::Error>> {
+     if let Some(fraction) = args.scheduler_checkpoint_extra_work_fraction {
+         config["scheduler_checkpoint_extra_work_fraction"] = fraction.into();
+     }
++    if let Some(tokens) = args.scheduler_mixed_prefill_max_tokens {
++        config["scheduler_mixed_prefill_max_tokens"] = tokens.into();
++    }
+     if let Some(name) = args.served_model_name {
+         config["served_names"] = serde_json::json!([name]);
+     }
+diff --git a/helios/src/scheduler.rs b/helios/src/scheduler.rs
+index e1d27476..2573aea4 100644
+--- a/helios/src/scheduler.rs
++++ b/helios/src/scheduler.rs
+@@ -1107,6 +1107,9 @@ impl RequestScheduler {
+     }
+ 
+     fn prefill_step_requires_feedback(&self, plan: &ScheduledPlan) -> bool {
++        if self.policy.mixed_prefill_max_tokens.is_some() && self.has_active_decoders() {
++            return true;
++        }
+         if plan
+             .checkpoint_plans
+             .iter()
+diff --git a/helios/src/scheduler/policy.rs b/helios/src/scheduler/policy.rs
+index 19c2778f..4e51c979 100644
+--- a/helios/src/scheduler/policy.rs
++++ b/helios/src/scheduler/policy.rs
+@@ -24,6 +24,7 @@ pub struct PolicyConfig {
+     pub adaptive_verification_alpha: f64,
+     pub checkpoint_extra_work_fraction: f64,
+     pub coalescing_horizon_tokens: f64,
++    pub mixed_prefill_max_tokens: Option<usize>,
+ }
+ 
+ impl Default for PolicyConfig {
+@@ -40,6 +41,7 @@ impl Default for PolicyConfig {
+             checkpoint_extra_work_fraction: 0.05,
+             adaptive_verification_alpha: 1.0,
+             coalescing_horizon_tokens: 64.0,
++            mixed_prefill_max_tokens: None,
+         }
+     }
+ }
+@@ -214,6 +216,9 @@ impl RequestScheduler {
+         if !policy.adaptive_verification_alpha.is_finite() || policy.adaptive_verification_alpha <= 0.0 {
+             return Err("adaptive verification alpha must be finite and greater than zero".into());
+         }
++        if policy.mixed_prefill_max_tokens == Some(0) {
++            return Err("mixed prefill max tokens must be positive".into());
++        }
+         if !policy.output_token_value.is_finite()
+             || policy.output_token_value <= 0.0
+             || !policy.adaptation_ms.is_finite()
+@@ -330,6 +335,23 @@ impl RequestScheduler {
+         }
+     }
+ 
++    pub(super) fn has_active_decoders(&self) -> bool {
++        self.slots.iter().any(|s| {
++            s.request.as_ref().is_some_and(|r| r.phase == RequestPhase::Decode)
++        })
++    }
++
++    fn capped_prefill_catalog<'a>(&self, catalog: &'a [usize]) -> &'a [usize] {
++        let Some(cap) = self.policy.mixed_prefill_max_tokens else {
++            return catalog;
++        };
++        if catalog.is_empty() || !self.has_active_decoders() {
++            return catalog;
++        }
++        let count = catalog.iter().take_while(|&&c| c <= cap).count().max(1);
++        &catalog[..count]
++    }
++
+     fn prefill_catalog(&self, kind: GraphKind) -> &[usize] {
+         match kind {
+             GraphKind::ScoredPrefill => &self.scored_prefill_catalog,
+@@ -1108,13 +1130,13 @@ impl RequestScheduler {
+                 }
+             }
+         };
+-        for &width in &self.prefill_catalog {
++        for &width in self.capped_prefill_catalog(&self.prefill_catalog) {
+             consider(GraphKind::Prefill, 1, width, 0);
+         }
+-        for &width in &self.terminal_prefill_catalog {
++        for &width in self.capped_prefill_catalog(&self.terminal_prefill_catalog) {
+             consider(GraphKind::TerminalPrefill, 1, width, 0);
+         }
+-        for &width in &self.scored_prefill_catalog {
++        for &width in self.capped_prefill_catalog(&self.scored_prefill_catalog) {
+             consider(GraphKind::ScoredPrefill, 1, width, 0);
+         }
+         for &batch in self.costs.batches(GraphKind::Resume) {
+@@ -1254,7 +1276,7 @@ impl RequestScheduler {
+             for slot in bits(mask) {
+                 let r = self.slots[slot].request.as_ref().unwrap();
+                 let cut = self.estimated_checkpoint_cut(r);
+-                let catalog = self.effective_prefill_catalog(r, kind, cut);
++                let catalog = self.capped_prefill_catalog(self.effective_prefill_catalog(r, kind, cut));
+                 let work = self.prefill_work_through(r, capacity, cut);
+                 let resolved = self.resolve_prefill_kind(r, capacity, work, cut);
+                 // Restrict unmeasured pure prefill discovery to the natural-fit capacity
+@@ -1405,7 +1427,7 @@ impl RequestScheduler {
+                 continue;
+             }
+             if kind.is_prefill() {
+-                for &capacity in self.prefill_catalog(kind) {
++                for &capacity in self.capped_prefill_catalog(self.prefill_catalog(kind)) {
+                     self.add_candidate(output, kind, 1, capacity, mask, values, age_price);
+                 }
+             } else if kind == GraphKind::Vision {
+@@ -1669,7 +1691,7 @@ impl RequestScheduler {
+             let prefill = catalog.filter(|&capacity| capacity >= work).min()?;
+             (candidate.kind, candidate.capacity, prefill, work)
+         } else {
+-            let catalog = self.effective_prefill_catalog(request, request.prefill_kind(), cut);
++            let catalog = self.capped_prefill_catalog(self.effective_prefill_catalog(request, request.prefill_kind(), cut));
+             let work = self.prefill_work_through(request, *catalog.last()?, cut);
+             let capacity = *catalog.iter().find(|&&capacity| capacity >= work)?;
+             let kind = self.resolve_prefill_kind(request, capacity, work, cut);
+diff --git a/helios/src/scheduler/policy_tests.rs b/helios/src/scheduler/policy_tests.rs
+index ea37ef21..e6fefa65 100644
+--- a/helios/src/scheduler/policy_tests.rs
++++ b/helios/src/scheduler/policy_tests.rs
+@@ -6820,3 +6820,40 @@ fn unmeasured_terminal_prefill_discovery_uses_terminal_catalog_and_mixed_respect
+     let expected_opt = super::rounds::forecast_tokens(&m.powered_curve(req, true), 8);
+     assert!((opt - expected_opt).abs() < 1e-12, "opt={opt} != expected={expected_opt}");
+ }
++
++#[test]
++fn mixed_prefill_max_tokens_caps_only_when_decoders_are_active() {
++    let mut s = engine(4, false);
++    s.configure_policy(PolicyConfig {
++        mixed_prefill_max_tokens: Some(256),
++        ..PolicyConfig::default()
++    }).unwrap();
++    let p_handle = add(&mut s, 1, 1024, 64);
++    s.request_mut(p_handle).unwrap().phase = RequestPhase::Prefill;
++    let (values, age, _) = s.lane_values(s.window_remaining().unwrap());
++    let mut cands = Vec::new();
++    s.candidates(&mut cands, &values, age);
++    // Pure prefill (no active decoders): full 512 capacity remains eligible.
++    assert!(cands.iter().any(|c| c.kind.is_prefill() && c.capacity == 512));
++
++    // Activate a decoder in slot 1: prefill candidates must stay <= 256 and require feedback.
++    let d_handle = add(&mut s, 2, 64, 128);
++    let d_req = s.request_mut(d_handle).unwrap();
++    d_req.phase = RequestPhase::Decode;
++    d_req.consumed_tokens = 64;
++    d_req.scheduled_consumed = 64;
++    d_req.generated_tokens = 1;
++    let (values2, age2, _) = s.lane_values(s.window_remaining().unwrap());
++    s.candidates(&mut cands, &values2, age2);
++    let prefill_caps: Vec<usize> = cands.iter().filter(|c| c.kind.is_prefill()).map(|c| c.capacity).collect();
++    assert!(!prefill_caps.is_empty());
++    assert!(prefill_caps.iter().all(|&cap| cap <= 256), "expected all prefill caps <= 256, got {prefill_caps:?}");
++    let plan = s.available_plan(
++        *cands.iter().find(|c| c.kind == GraphKind::Prefill).unwrap(),
++        &values2,
++        age2,
++        0.0,
++        PlanOrigin::Ordinary,
++    ).unwrap();
++    assert!(s.plan_requires_feedback(&plan));
++}
+diff --git a/helios/src/server/config.rs b/helios/src/server/config.rs
+index c5206911..f8338670 100644
+--- a/helios/src/server/config.rs
++++ b/helios/src/server/config.rs
+@@ -328,6 +328,13 @@ impl Bootstrap {
+                 .filter(|v| v.is_finite() && *v > 0.0)
+                 .ok_or("adaptive verification alpha must be finite and greater than zero")?;
+         }
++        if let Some(value) = object.get("scheduler_mixed_prefill_max_tokens") {
++            let tokens = value.as_u64()
++                .and_then(|v| usize::try_from(v).ok())
++                .filter(|&v| v > 0)
++                .ok_or("scheduler_mixed_prefill_max_tokens must be a positive integer")?;
++            scheduling_policy.mixed_prefill_max_tokens = Some(tokens);
++        }
+         let server = ServerConfig {
+             log_to_stderr: true,
+             scheduling_policy,
