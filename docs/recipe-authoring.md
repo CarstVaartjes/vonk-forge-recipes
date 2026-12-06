@@ -36,7 +36,8 @@ The local sweep view uses the `QualificationStatus` values. Their user-facing
 meanings, and which status counts as verified, have one owner:
 `contracts/src/vonk_forge_contracts/vocabulary.py`; do not restate them here.
 The view adds detail per status: for Re-check, the recipe, image and/or Model
-changes and the last successful test; for Failed: recipe, the cause and public
+changes (an image-less pass superseded by image-bound evidence names the image)
+and the last successful test; for Failed: recipe, the cause and public
 fix reference, or “needs fix”; for Blocked: platform, never recipe blame; for
 Testing now, the prior proof stays visible.
 
