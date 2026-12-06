@@ -889,11 +889,11 @@ class KitMoveTests(unittest.TestCase):
             with self.subTest(path=path):
                 assert drift_kit_moves.deployment_file(path) is expected
 
-    def test_files_are_judged_against_every_pin_and_what_adapters_use(self) -> None:
+    def test_files_no_pin_carries_and_what_adapters_use_are_judged(self) -> None:
         kit = drift_kit_moves.KitPins(
             KIT,
             {
-                PINNED: set(),
+                PINNED: {"launch/standard.sh"},
                 NEWER: {
                     "launch/context.sh",
                     "compose.yaml",
@@ -906,15 +906,25 @@ class KitMoveTests(unittest.TestCase):
             "launch/serve.sh": "1",
             "launch/context.sh": "2",
             "launch/gone.sh": "9",
+            "launch/standard.sh": "s1",
             "tier/performance.yaml": "a",
         }
-        new = {**old, "launch/between.sh": "3", "compose.yaml": "7"}
+        new = {
+            **old,
+            "launch/between.sh": "3",
+            "launch/later.sh": "l1",
+            "launch/standard.sh": "s2",
+            "compose.yaml": "7",
+        }
         target = {
             "launch/serve.sh": "1",  # unchanged, or only its mode changed
             "launch/context.sh": "4",  # changed under an adapter that vendors it
-            "launch/between.sh": "3",  # a tier added between the two pins
+            "launch/between.sh": "3",  # added before the newer pin: judged there
+            "launch/later.sh": "l2",  # changed after every pin
+            # The older pin's adapter uses it: the newer pin carrying it is no cover.
+            "launch/standard.sh": "s2",
             "compose.yaml": "7",  # carried as-is by the pin that uses it
-            "launch/tier.sh": "5",
+            "launch/tier.sh": "5",  # a tier added after every pin
             "bench/results/x.json": "6",
             "README.md": "8",
             "tier/performance.yaml": "b",
@@ -925,9 +935,10 @@ class KitMoveTests(unittest.TestCase):
         assert found.linked_commit == OBSERVED
         assert found.changed_files == [
             "modified launch/context.sh (an adapter uses it)",
+            "modified launch/standard.sh (an adapter uses it)",
             "modified tier/performance.yaml (an adapter uses it)",
             "removed launch/gone.sh (an adapter uses it)",
-            "added launch/between.sh",
+            "modified launch/later.sh",
             "added launch/tier.sh",
         ]
         assert found.dedupe_key.startswith(f"kit-moved:{KIT}@".lower())
@@ -942,6 +953,16 @@ class KitMoveTests(unittest.TestCase):
             _match({**new, "README.md": "8"}, {PINNED: new, NEWER: new}, kit=kit)
             is None
         )
+        # The newer pin is the head and the older pin's inputs are unchanged.
+        head = {**new, "launch/standard.sh": "s1"}
+        assert _match(head, {PINNED: old, NEWER: head}, kit=kit) is None
+        # A pin covers only the directories its adapters use.
+        scoped = drift_kit_moves.KitPins(KIT, {PINNED: set(), NEWER: {"a/x.sh"}})
+        pin = {"a/x.sh": "1"}
+        head = {**pin, "a/y.sh": "2", "b/new.sh": "3"}
+        found = _match(head, {PINNED: pin, NEWER: head}, kit=scoped)
+        assert found is not None
+        assert found.changed_files == ["added b/new.sh"]
 
     def test_key_follows_the_flagged_content_not_the_head(self) -> None:
         pin = {"launch/context.sh": "1", "README.md": "2"}
