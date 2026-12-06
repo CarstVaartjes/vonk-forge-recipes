@@ -204,7 +204,27 @@ class SweepSmoke:
             return True
         return False
 
+    def _read_launch_document(self: Sweep, slot: dict[str, Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        """A lane adopted by a new process has no launch document: read it once.
+
+        The smoke's facts and the pass's measured peak come from the document of the launch
+        that ran. Unreadable: the smoke runs as written and the pass measures nothing.
+        """
+        request = str(slot["request_key"])
+        if request in self.documents:
+            return
+        reply = self.vk.run(
+            "profile",
+            "progress",
+            "--request-key",
+            request,
+            profile=self.cfg.sweep_profile,
+        )
+        if reply.ok and isinstance(reply.document, dict):
+            self.documents[request] = reply.document
+
     def _submit_smoke(self: Sweep, key: str, slot: dict[str, Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        self._read_launch_document(slot)
         accepted = AcceptedRequest.read(slot)
         if accepted is None:
             self.requeue(key, IdentityReason.UNBOUND)

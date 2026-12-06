@@ -29,7 +29,7 @@ from .smoke import HttpConfig
 from .soak import MAXIMUM_SOAK_SECONDS, MINIMUM_SOAK_SECONDS
 from .source_serving import authored_contents, describe, unserved
 from .state import ResultsLog, State, StateLock, StateLocked
-from .stop import Detach
+from .stop import DETACH_EXIT, Detach
 from .sweep_contract import SweepEvidenceExit
 from .sweep_support import DEFAULT_BOOST, Clock, SweepConfig, selects
 from .vonkctl import OWNER_PROFILES, Vonkctl, VonkctlError
@@ -505,9 +505,11 @@ def main(
         print(f"sweep-recipes: {error}", file=sys.stderr)
         return 2
     except Detach:
-        return 143
+        return DETACH_EXIT
     except KeyboardInterrupt:
         return 130
+    if code == DETACH_EXIT:
+        return code  # the state stays as the last deliberate save left it
     if args.file_issues:
         for item in file_issues(state.recipes, REPO):
             print(f"{item['recipe']}: {item['url']}")

@@ -38,7 +38,7 @@ from .source_serving import (
     SourceServing,
 )
 from .state import StateLock
-from .stop import Detach, StopMode
+from .stop import DETACH_EXIT, Detach, StopEvent, StopMode, stop_after
 from .sweep_contract import (
     HOLD_SLOT_PHASES,
     HoldEnd,
@@ -75,8 +75,11 @@ class SweepFailure:
             try:
                 return self._run()
             except Detach:  # also while starting or while leaving the fleet
+                self.stop_mode = stop_after(self.stop_mode, StopEvent.SIGTERM)
+                if self.stop_mode is not StopMode.DETACH:
+                    return 130  # a cancel already under way stays a cancel
                 self.detach()
-                return 143
+                return DETACH_EXIT
             finally:
                 if self.stop_mode is not StopMode.DETACH:
                     self._flush_evidence()

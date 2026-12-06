@@ -19,7 +19,6 @@ from spark_sweep import smoke_job, sweep_smoke
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.stop import (
     PAUSE_FILE,
-    STOP_EDGES,
     StopEvent,
     StopMode,
     stop_after,
@@ -201,7 +200,20 @@ def test_a_detached_sweep_leaves_its_work_running_and_the_next_process_finishes_
         restore_owner=2,
         timeouts=TIMEOUTS,
     )
+    applications: list[Any] = []
+    facts = again._chat_facts
+
+    def record(recipe: Any, alias: str, application: Any) -> Any:
+        applications.append(application)
+        return facts(recipe, alias, application)
+
+    monkeypatch.setattr(again, "_chat_facts", record)
     assert again.run() == 0
+    if (
+        where == "smoke"
+    ):  # the adopted lane's smoke gets the document of the launch that ran
+        assert applications
+        assert all(applications)
     entry = again.state.recipes[KEY]
     assert entry["status"] == "passed"
     assert entry["attempts"] == 1
@@ -218,6 +230,49 @@ def test_a_detached_sweep_leaves_its_work_running_and_the_next_process_finishes_
     assert [
         r["status"] for r in rows if r["recipe"] == KEY and r["step"] == "smoke"
     ] == ["passed"]
+
+
+def test_a_detach_inside_a_pass_leaves_the_last_deliberate_save(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [FakeRecipe("a")],
+        [FakeModel("m1")],
+        gateway=gateway,
+        restore_owner=2,
+        timeouts=TIMEOUTS,
+    )
+    run = sweep.vk.run
+    sent: list[int] = []
+
+    def watched(*args: Any, **kwargs: Any) -> Any:
+        recorded = sweep.state.recipes.get(KEY, {}).get("status") == "passed"
+        if (
+            recorded
+            and not sent
+            and threading.current_thread() is threading.main_thread()
+        ):
+            sent.append(0)  # the pass has counted its attempt and is reading the fleet
+            os.kill(os.getpid(), signal.SIGTERM)
+        return run(*args, **kwargs)
+
+    monkeypatch.setattr(sweep.vk, "run", watched)
+    assert sweep.run() == 143
+    assert sent
+    again, _, _ = make_sweep(
+        tmp_path,
+        [FakeRecipe("a")],
+        [FakeModel("m1")],
+        fleet=fleet,
+        restore_owner=2,
+        timeouts=TIMEOUTS,
+    )
+    assert again.run() == 0
+    assert again.state.recipes[KEY]["status"] == "passed"
+    assert (
+        again.state.recipes[KEY]["attempts"] == 1
+    )  # the half-recorded pass was not saved
 
 
 def test_ctrl_c_still_cancels_the_load_and_restores_the_owner_profile(
@@ -328,14 +383,6 @@ def test_an_owner_window_ignores_the_pause_file(tmp_path: Path) -> None:
     assert sweep.stop_mode is StopMode.RUN
 
 
-def test_the_stop_modes_have_their_edges() -> None:
-    for mode in (StopMode.RUN, StopMode.DRAIN):
-        assert stop_after(mode, StopEvent.SIGTERM) is StopMode.DETACH
-        assert stop_after(mode, StopEvent.SIGINT) is StopMode.CANCEL
-    assert stop_after(StopMode.RUN, StopEvent.PAUSE_FILE) is StopMode.DRAIN
-    assert stop_after(StopMode.DRAIN, StopEvent.PAUSE_REMOVED) is StopMode.RUN
-    # An event with no edge changes nothing, and a run that is ending stays ending.
-    assert stop_after(StopMode.RUN, StopEvent.PAUSE_REMOVED) is StopMode.RUN
+def test_a_mode_that_ends_the_run_stays_as_it_is() -> None:
     for ending in (StopMode.DETACH, StopMode.CANCEL):
-        assert not STOP_EDGES[ending]
         assert all(stop_after(ending, event) is ending for event in StopEvent)

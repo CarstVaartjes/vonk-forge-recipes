@@ -19,6 +19,7 @@ from enum import StrEnum
 from pathlib import Path
 
 PAUSE_FILE = "pause"
+DETACH_EXIT = 143  # 128 + SIGTERM
 
 
 class Detach(KeyboardInterrupt):

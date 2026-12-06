@@ -22,6 +22,7 @@ from .lifecycle import (
 )
 from .prefetch import DOWNLOAD_RETIRED
 from .sweep_contract import (
+    ADOPTABLE_SLOT_PHASES,
     SweepSlotPhase,
 )
 from .sweep_support import (
@@ -46,7 +47,7 @@ class SweepPlatform:
         now = self.clock.now()
         adopted = []
         for key, slot in self.state.slots.items():
-            if slot["phase"] not in (SweepSlotPhase.LOADING, SweepSlotPhase.SMOKING):
+            if slot["phase"] not in ADOPTABLE_SLOT_PHASES:
                 continue
             gap = now - float(slot.get("last_tick", slot["started_at"]))
             if gap > 2 * self.cfg.poll_seconds:

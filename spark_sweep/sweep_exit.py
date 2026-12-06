@@ -49,15 +49,20 @@ class SweepExit:
         )
 
     def detach(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        """SIGTERM: save and go. Loads and runs stay on the Controller; the next process adopts them.
+        """SIGTERM: go. Loads and runs stay on the Controller; the next process adopts them.
 
-        No cancel, no requeue, no restore of the owner profile and no final evidence flush
-        (the publisher sends whatever a run left at the next start).
+        The state file stays as the last deliberate save left it, exactly as after a crash:
+        a mid-pass snapshot could hold half a step. No cancel, no requeue, no restore of
+        the owner profile and no final evidence flush (the publisher sends whatever a run
+        left at the next start). Only the status page learns the mode.
         """
-        self.stop_mode = stop_after(self.stop_mode, StopEvent.SIGTERM)
         self.executor.shutdown(wait=False, cancel_futures=True)
-        self.state.event("detached: loads and runs left running for the next process")
-        self._save_quietly()
+        try:
+            write_status(self)
+        except Exception as error:  # noqa: BLE001 - a status page never holds a stop
+            print(
+                f"sweep: final status not written ({type(error).__name__})", flush=True
+            )
 
     def interrupt(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """Ctrl-C: cancel the lane's current load and give its recipes back to the queue."""
