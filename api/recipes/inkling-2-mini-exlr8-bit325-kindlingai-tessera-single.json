@@ -10,7 +10,7 @@
     ],
     "input_modalities": {
       "audio": false,
-      "image": false,
+      "image": true,
       "pdf": false,
       "text": true,
       "video": false
@@ -22,7 +22,7 @@
     "mode": "chat",
     "reasoning": {
       "effort": {
-        "default": "none",
+        "default": "high",
         "key": "reasoning_effort",
         "kind": "levels",
         "levels": [

@@ -1,7 +1,8 @@
 """Keep recipes on the pinning rule; hand the cases a script cannot vouch for to review.
 
 Pinning rule: when an upstream publishes releases or version tags, pin the newest
-published version (by its commit); otherwise follow the latest commit. Model weights
+published version (by its commit); otherwise follow the latest commit. A pin already
+past the newest published version (a stale release) follows its branch head. Model weights
 on Hugging Face follow the newest revision. Recipes are refreshed in place (same id).
 
 ``run`` (the hourly workflow) looks at every recipe, its adapter pin and its Models:
