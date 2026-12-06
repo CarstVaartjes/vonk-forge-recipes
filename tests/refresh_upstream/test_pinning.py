@@ -35,8 +35,25 @@ class PinningRuleTests(unittest.TestCase):
         )
 
 
+class BranchHead:
+    """GitHub answering the default branch head (``commits/HEAD``) of a live repository."""
+
+    def __init__(self, head: str) -> None:
+        self.head = head
+
+    def github(self, path: str):
+        if path == "repos/example/recipe":
+            return {"archived": False}
+        assert path == "repos/example/recipe/commits/HEAD", path
+        return {
+            "sha": self.head,
+            "html_url": "u",
+            "commit": {"committer": {"date": "2026-12-01T00:00:00Z"}},
+        }
+
+
 class NeverDowngradeTests(unittest.TestCase):
-    def collect(self, status: str):
+    def collect(self, status: str, http: object = None, *then: str):
         catalog = refresh_catalog_view.Catalog(
             Path(tempfile.gettempdir()),
             recipes={
@@ -57,19 +74,46 @@ class NeverDowngradeTests(unittest.TestCase):
         )
         with patch(
             "recipe_tooling.refresh_upstream.items.compare_commits",
-            return_value=refresh_model.Comparison(status, [], [], False, "u"),
+            side_effect=[
+                refresh_model.Comparison(s, [], [], False, "u") for s in (status, *then)
+            ],
         ):
             return refresh_items.collect_items(
                 catalog,
                 "recipe",
-                object(),  # pyright: ignore[reportArgumentType]
+                http or object(),  # pyright: ignore[reportArgumentType]
                 lambda _p, _r: target,
             )
 
-    def test_pin_ahead_of_release_is_current(self) -> None:
-        result = self.collect("behind")
-        assert not result.drifted
+    def test_pin_past_a_stale_release_follows_the_branch_head(self) -> None:
+        # #3584/#3587: a release 129 commits behind the pin made the pin look current.
+        result = self.collect("behind", BranchHead("a" * 40), "ahead")
+        assert [(i.target.sha, i.target.ref) for i in result.items] == [
+            ("a" * 40, None)
+        ]
         assert not result.reasons
+        at_head = self.collect("behind", BranchHead(OLD))
+        assert not at_head.drifted
+        assert not at_head.reasons
+
+    def test_pin_after_a_release_branch_cut_follows_the_head(self) -> None:
+        # A release cut from a release branch, our pin on main after it: diverged and
+        # newer, so the head is the target, as for a release behind the pin.
+        with patch(
+            "recipe_tooling.refresh_upstream.items.pin_is_newer_by_date",
+            return_value=True,
+        ):
+            result = self.collect("diverged", BranchHead("a" * 40), "ahead")
+        assert [i.target.sha for i in result.items] == ["a" * 40]
+
+    def test_an_unresolvable_head_is_unreachable_not_current(self) -> None:
+        def down(path: str):
+            raise RuntimeError(f"HTTP 500 for {path}")
+
+        http = type("Down", (), {"github": staticmethod(down)})()
+        result = self.collect("behind", http)
+        assert not result.items
+        assert len(result.unreachable) == 1
 
     def test_release_ahead_of_pin_is_refreshed(self) -> None:
         result = self.collect("ahead")
@@ -160,7 +204,7 @@ class DivergedReleaseTests(unittest.TestCase):
             "recipe_tooling.refresh_upstream.items.pin_is_newer_by_date",
             return_value=True,
         ):
-            assert not collector.collect("diverged").drifted
+            assert not collector.collect("diverged", BranchHead(OLD)).drifted
         with patch(
             "recipe_tooling.refresh_upstream.items.pin_is_newer_by_date",
             return_value=False,

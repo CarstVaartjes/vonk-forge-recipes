@@ -1337,7 +1337,9 @@ make base weights chat-trained (`tests/recipes/test_chat_configuration.py`).
 The hourly `.github/workflows/refresh-upstream.yml` and `tools/refresh-upstream`
 implement automatic selection (`tests/tools/test_check_upstream_drift.py`,
 `tests/refresh_upstream/`): newest release/tag or head, preserving inferred
-non-default branches and declared release lines. Never downgrade an ahead pin.
+non-default branches and declared release lines. Never downgrade an ahead pin: a pin
+already past the newest release/tag (ahead of it, or diverged and committed later, as
+with a release cut from a release branch) follows its branch head instead.
 Both scanners read providers through `src/recipe_tooling/upstream_http.py`: a 429 or 5xx is retried with
 backoff and jitter, honouring `Retry-After` (seconds or date); a 429/503 that persists marks
 the host busy and the item "not checked this run" (`unchecked` in the drift report,
