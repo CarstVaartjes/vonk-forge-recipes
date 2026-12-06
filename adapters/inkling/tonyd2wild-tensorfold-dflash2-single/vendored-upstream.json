@@ -1,0 +1,56 @@
+{
+  "also": [
+    {
+      "commit": "6061fa89a34d2a245bc4a230f04948f312347a5e",
+      "files": [
+        "patches/0001-mini-verify-windows-rollback-taps.patch",
+        "patches/0002-mini-dspark-drafter.patch",
+        "patches/0003-mini-kv-cache-fp8.patch",
+        "patches/0004-inkling-reply-split.patch",
+        "patches/0005-mini-speed.patch",
+        "patches/0006-mini-drafts.patch",
+        "patches/0007-mini-expert-split.patch",
+        "patches/0008-mini-lazy-head.patch",
+        "patches/0009-mini-prompt-attention-fused-rows.patch",
+        "patches/0010-inkling-thinking-effort-reasoning-field.patch",
+        "patches/0011-mini-attention-prefetch.patch",
+        "patches/0012-mini-attention-fp8-optin.patch",
+        "patches/0013-mini-structured-output.patch",
+        "patches/0014-mini-wide-graphs-prompt-rows.patch",
+        "patches/0015-mini-prefill-tc.patch",
+        "patches/0016-mini-vision.patch",
+        "patches/0017-server-compat-fixes.patch",
+        "CREDITS.md",
+        "LICENSE",
+        "NOTICE"
+      ],
+      "repo": "MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold"
+    }
+  ],
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "README.md",
+        "pattern": "^cd Inkling-2-Mini-DGX-Spark-TensorFold\\s+# tested on commit 6061fa8 \\(TensorFold (?P<version>[0-9a-f]{8}) \\+ 0001-0017\\)\\s*$",
+        "repo": "jschmied/TensorFold"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "README.md",
+        "pattern": "^\\| Weights \\| Hugging Face revision `(?P<version>[0-9a-f]{40})`",
+        "repo": "thinkingmachines/Inkling-2-Mini"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "patches/0018-mini-dflash2-drafter.patch": "tensorfold/patches/0018-mini-dflash2-drafter.patch",
+    "upstream-LICENSE": "LICENSE"
+  }
+}
