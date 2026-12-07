@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "minimax-m3-license-b53f2fdda304-a5a4d182be",
+      "path": "MiniMax M3 LICENSE.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b53f2fdda3049b0e9013207be51efc2d372cda1fcfdd8bb4bb8b22658ca5db9c",
+      "size_bytes": 3339
+    },
+    {
+      "id": "readme-f5bf9ae276a1-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f5bf9ae276a1371659fa51a74e64a9d8b122bd8b5e55ed1b86fc9b55f7b95233",
+      "size_bytes": 4154
+    },
+    {
+      "id": "config-8d5858703da7-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8d5858703da7a4020683cdea56a78ec41ad30dfa68237acbc9ab4025a97f5d03",
+      "size_bytes": 762
+    },
+    {
+      "id": "model-3e1f32dc942b-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3e1f32dc942bd49bd19bce54518eeeddda48b32070ea83fb9cd5d4787c185412",
+      "size_bytes": 6527473392
+    }
+  ],
+  "format": {
+    "precision": "int4",
+    "quantization": "rtn-int4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "inferact",
+      "slug": "minimax-m3-eagle3"
+    },
+    "publisher": "inferact",
+    "slug": "minimax-m3-eagle3-inferact-44cafa5a",
+    "variant": "MiniMax M3 EAGLE3 draft (Inferact) 44cafa5a",
+    "version": "MiniMax M3 EAGLE3 draft (Inferact) 44cafa5a"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Inferact/MiniMax-M3-EAGLE3",
+    "revision": "44cafa5ace418d8b22e2958df0c6aa1f2476842c"
+  }
+}

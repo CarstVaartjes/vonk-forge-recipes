@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:7094664bb85abf28be8cc5d678d8fc2a954160479d31f3a8402d394f74eb5dca",
+      "kind": "digest",
+      "ref": "sha256:7094664bb85abf28be8cc5d678d8fc2a954160479d31f3a8402d394f74eb5dca",
+      "repo": "docker.io/eugr/spark-vllm"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "ec4ff3df205028f4e81c954c2227f9312b3ec2ea",
+      "repo": "nvidia/diffusiongemma-26B-A4B-it-NVFP4",
+      "revision": "ec4ff3df205028f4e81c954c2227f9312b3ec2ea"
+    }
+  },
+  "kit": {
+    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "repo": "NVIDIA/local-ai-inference-recipes"
+  }
+}

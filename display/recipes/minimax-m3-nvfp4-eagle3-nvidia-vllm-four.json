@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for four DGX Sparks: NVIDIA's MiniMax M3 NVFP4 at the revision the kit measured (90146408) with Inferact's MiniMax-M3-EAGLE3 drafter (44cafa5a, the drafter's current revision; the kit names none) on eugr's spark-vllm image nightly-20261013 (the digest the kit measured; only the Vonk launcher and the peer watchdog are added), tensor parallel 4 with one rank per Spark, with the kit's command and environment: eight sequences, 8,192 batched tokens, gpu-memory-utilization 0.87, an FP8 KV cache, the flashinfer_b12x MoE backend, InstantTensor loading, block size 128, the 262,144-token window, Triton attention, the minimax_m3 tool and reasoning parsers with thinking_mode enabled as the server default, EAGLE3 speculative decoding at 3 tokens, RoCE on and float32 matmuls at high precision. The kit reports that this configuration currently runs out of memory with recent vLLM builds; this recipe runs the exact image the kit measured. Image and video input are served (vLLM loads every input the model takes). Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model MiniMax licence (see the model card); vLLM Apache-2.0; eugr's image MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minimax-m3-nvfp4-eagle3-nvidia-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "eagle3",
+    "four",
+    "minimax",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "MiniMax M3 NVFP4 EAGLE3 vLLM four Sparks (NVIDIA)"
+}

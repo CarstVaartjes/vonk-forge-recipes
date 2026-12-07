@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for two DGX Sparks: NVIDIA's Qwen3.6-27B NVFP4 at the revision the kit measured (0893e160) on vLLM v0.31.0 (the digest the kit measured; only the Vonk launcher and the peer watchdog is added), with the kit's command: tensor parallel 2 with one rank per Spark, an FP8 KV cache, FlashInfer attention, gpu-memory-utilization 0.5, the 262,144-token window, eight sequences, 8,192 batched tokens, chunked prefill, async scheduling, prefix caching, MTP speculative decoding at 5 tokens over 2-way draft tensor parallel, fastsafetensors loading, the qwen3 reasoning parser and the qwen3_xml tool parser, and the kit's environment (expandable CUDA segments, vLLM's V2 model runner, RoCE on, CPU affinity ignored, high float32 matmul precision). Image and video input are served (the kit switches none off). Reasoning is on by default; a request turns it off with chat_template_kwargs enable_thinking false. Memory is a per-Spark estimate (the kit's utilization budget plus the multi-Spark vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model Apache-2.0; vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-6-27b-nvfp4-mtp-nvidia-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "qwen3.6",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen3.6 27B NVFP4 MTP vLLM dual Spark (NVIDIA)"
+}

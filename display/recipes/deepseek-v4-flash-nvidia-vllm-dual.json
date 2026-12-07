@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for two DGX Sparks: DeepSeek's official DeepSeek V4 Flash at the revision the kit measured (60d8d707) on eugr's spark-vllm image nightly-20261016 (the digest the kit measured; only the Vonk launcher and the peer watchdog are added), tensor parallel 2 with one rank per Spark, with the kit's command and environment: an FP8 KV cache with block size 256, a 500,000-token window, four sequences, 8,192 batched tokens, gpu-memory-utilization 0.85, prefix caching, MTP speculative decoding at 2 tokens, the deepseek_v4 tokenizer, tool and reasoning parsers with thinking on and reasoning_effort high as the server default, InstantTensor loading, breakable CUDA graphs and RoCE all-reduce. A request turns thinking off with chat_template_kwargs thinking false or picks another reasoning_effort. Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model MIT; vLLM Apache-2.0; eugr's image MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-flash-nvidia-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "dual",
+    "fp8",
+    "mtp",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "DeepSeek V4 Flash vLLM two Sparks (NVIDIA)"
+}

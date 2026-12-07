@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 64 GB tier for one DGX Spark: NVIDIA's Qwen3.6-35B-A3B NVFP4 at the revision the kit measured (1355db6a) on vLLM v0.28.0 (the digest the kit measured; only the Vonk launcher is added), with the kit's command: tensor parallel 1, an FP8 KV cache, FlashInfer attention, the Marlin MoE backend, gpu-memory-utilization 0.40, the 262,144-token window, eight sequences, 8,192 batched tokens, chunked prefill, async scheduling, prefix caching, MTP speculative decoding at 3 tokens with the Triton MoE backend for the draft, safetensors loading, the qwen3 reasoning parser and the qwen3_xml tool parser. This is the kit's 64 GB Spark tier: its gpu-memory-utilization 0.8 is a budget on a 64 GB Spark, so it is converted to the same bytes on a 128 GB Spark (0.40) as the authoring guide's memory rule A requires; everything else is the kit's command. Image and video input are served (the kit switches none off). Reasoning is on by default; a request turns it off with chat_template_kwargs enable_thinking false. Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model Apache-2.0; vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-6-35b-a3b-nvfp4-mtp-64gb-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "moe",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "qwen3.6",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen3.6 35B-A3B NVFP4 MTP vLLM single Spark, 64 GB tier (NVIDIA)"
+}
