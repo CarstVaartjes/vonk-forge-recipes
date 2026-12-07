@@ -1414,7 +1414,8 @@ rate-limited run never shrinks it.
 What a GitHub repository is now (its latest release, its newest 100 tags, its
 default-branch head, archived, private) is one GraphQL read per 25 repositories
 (`recipe_tooling.github_facts`, four batches at once), with the run's token and counted in
-GraphQL's own quota. The refresh asks it up front for every recipe source, adapter pin and
+GraphQL's own quota (GraphQL refuses anonymous reads: a local run needs `GITHUB_TOKEN`; the refresh
+also takes `GH_TOKEN`). The refresh asks it up front for every recipe source, adapter pin and
 embedded source (embedded-source heads use the token too); the drift audit for every watched
 and embedded GitHub repository, and reads its default-branch, latest-release and creator
 README heads from it. A repository GitHub does not know is missing (404); a batch that got
