@@ -1118,6 +1118,20 @@ are the platform's: the first `NCCL_IB_HCA` entry (the device holding the fabric
 `--tp-dev1`, and `NCCL_IB_GID_INDEX` is `--tp-gid-index`.
 The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
 
+bonellisystems' Pico recipe (`runtime.engine: dsgb10`, `adapters/deepseek/bonellisystems-pico-four`,
+`tests/recipes/test_dsgb10_launcher.py`) builds the kit's dsgb10 engine (`dsgb10_rank`, `dsw_convert`, `engram_pack`)
+with CMake and CUDA 13.0 and its `dsfront` front end with cargo from its lock, from the commit and archive digest the
+Dockerfile pins; the archive's tree is the image's `/opt/pico`, so the creator's `start.sh` runs byte for byte (the
+adapter vendors the same file, which the test runs and the build compares). Its last step, the creator's SSH
+supervisor `engine/server/service.sh`, is replaced in the image by `dsgb10-rank`, which starts this Spark's one rank
+(and dsfront on rank 0) with the arguments `start.sh` composed. Before that, `dsgb10-launch` does `prepare-weights.sh`'s
+steps for its own rank into `$XDG_CACHE_HOME/dsgb10/r<rank>` (staging directory renamed into place), writes the fleet
+file from the placement (every ring address of a rank is its `VONK_PEER_ADDRS` entry, every device the first
+`NCCL_IB_HCA` entry, `GID_INDEX` the `NCCL_IB_GID_INDEX`), and waits at `start_gate.py` (`VONK_MASTER_PORT + 1`) until
+every rank is prepared, because the engine's ring bootstrap gives a neighbour only 600 s. The recipe environment holds
+`start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
+creator's CPU-relay ring.
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a

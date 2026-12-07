@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark: prepare-weights.sh's steps
+# for this rank, then the creator's start.sh (without the download, the distribution over SSH and the SSH supervisor).
+#
+#   arguments  --port P (start.sh's LISTEN_PORT; the Controller binds it to the host endpoint port), --model-name NAME
+#              (MODEL_NAME: the one name dsfront serves), --max-ctx N (MAX_CTX), --slots N (SLOTS). Anything else
+#              refuses. Every other start.sh setting (PROFILE, BIG_SLOTS, WIDE_ROWS, USE_HAIRPIN, PICO_EXTRA) is the
+#              recipe's environment, which start.sh reads as it reads .env.
+#   prepare    prepare-weights.sh's steps for this rank alone, from the read-only checkpoint (/models/target) into
+#              $XDG_CACHE_HOME/dsgb10/r<rank>, laid out as its DATA_DIR: weights/rank<r>.dsw (dsw_convert --threads 4
+#              --mem-gib 8), engram/engram-l1-r<r>of4.bin and engram-l14-r<r>of4.bin (engram_pack), and
+#              engram/engram_hashmap.bin (make_hashmap_stdlib.py, which checks the map's digest itself). They are
+#              written into a staging directory renamed into place once complete, so a run killed mid-way prepares
+#              again and a complete one is reused (the cache belongs to this installation, whose engine and checkpoint
+#              never change). A stop (TERM) during it ends it at once.
+#   start.sh   its checks hold on every rank: ckpt-official is the checkpoint (its tokenizer); weights/rank0.dsw is
+#              rank 0's file on rank 0 and a link to this rank's own on ranks 1-3 (upstream it runs on rank 0 only; the
+#              engine reads each rank's file from the fleet file); the API key file it requires is generated, and
+#              dsgb10-rank does not give it to dsfront (the platform's gateway authenticates); LISTEN_ADDR is loopback
+#              and this host's IPv4 addresses (dsfront refuses 0.0.0.0; a multi-Spark workload shares the host
+#              network); CF_MLP_LOSSLESS_FILE is tools/stack4/cfmlp_cml.bin, the file prepare-weights.sh copies to $HOME.
+#   placement  four Sparks, the rank from VONK_RANK. The fleet file (fleet.conf.example's keys) gives each rank's four
+#              ring addresses as its fabric address (VONK_PEER_ADDRS, in rank order), on the platform's one addressed
+#              RDMA device (the first NCCL_IB_HCA entry, without "=" and ":port") for both PCI domains and both
+#              neighbours, with NCCL_IB_GID_INDEX. The creator cables a switchless ring with a subnet per link and
+#              domain; the platform's fabric gives each Spark one address that every rank reaches.
+#   start gate before start.sh, every rank waits until every rank's files are prepared (start_gate.py, at
+#              VONK_MASTER_PORT + 1), so no ring bootstrap (600 s) times out behind a peer's first conversion.
+set -euo pipefail
+
+CKPT=/models/target
+PICO=/opt/pico
+SRC=$PICO/ds41f-4xgx10-switchless
+GATE=/opt/vonk/bin/start_gate.py
+
+fail() {
+  echo "dsgb10-launch: $*" >&2
+  exit 2
+}
+
+port= name= max_ctx= slots=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) port=$2; shift 2 ;;
+    --model-name) name=$2; shift 2 ;;
+    --max-ctx) max_ctx=$2; shift 2 ;;
+    --slots) slots=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$port" ] && [ -n "$name" ] && [ -n "$max_ctx" ] && [ -n "$slots" ] ||
+  fail "--port, --model-name, --max-ctx and --slots are required"
+
+# --- placement --------------------------------------------------------------------------------------------------------
+[ "${VONK_WORLD_SIZE:-}" = 4 ] || fail "dsgb10 runs on four Sparks (TP=4), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+rank=${VONK_RANK:?dsgb10-launch: VONK_RANK is not set}
+case "$rank" in 0 | 1 | 2 | 3) ;; *) fail "VONK_RANK must be 0-3" ;; esac
+local_addr=${VONK_LOCAL_ADDR:?dsgb10-launch: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?dsgb10-launch: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?dsgb10-launch: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = 4 ] || fail "VONK_PEER_ADDRS must name four ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+hca=${NCCL_IB_HCA:?dsgb10-launch: NCCL_IB_HCA is not set; the ring needs its RDMA device}
+hca=${hca#=}
+dev=${hca%%,*}
+dev=${dev%%:*}
+[ -n "$dev" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+gid=${NCCL_IB_GID_INDEX:?dsgb10-launch: NCCL_IB_GID_INDEX is not set}
+
+# --- prepare: this rank's files ---------------------------------------------------------------------------------------
+[ -f "$CKPT/config.json" ] || fail "no checkpoint at $CKPT"
+root=${XDG_CACHE_HOME:-/outputs/cache}/dsgb10
+pack=$root/r$rank
+complete() {
+  [ -s "$1/weights/rank$rank.dsw" ] && [ -s "$1/engram/engram-l1-r${rank}of4.bin" ] &&
+    [ -s "$1/engram/engram-l14-r${rank}of4.bin" ] && [ -s "$1/engram/engram_hashmap.bin" ]
+}
+mkdir -p "$root"
+if ! complete "$pack"; then
+  staging=$pack.partial
+  rm -rf "$staging" "$pack"
+  mkdir -p "$staging/weights" "$staging/engram"
+  echo "dsgb10-launch: preparing rank $rank's files from $CKPT into $pack (first start of this checkpoint and rank)" >&2
+  child=
+  trap 'kill "$child" 2>/dev/null; exit 143' TERM
+  trap 'kill "$child" 2>/dev/null; exit 130' INT
+  step() {
+    "$@" &
+    child=$!
+    wait "$child"
+  }
+  step "$SRC/engine/build/weights/dsw_convert" --ckpt "$CKPT" --rank "$rank" --out "$staging/weights/rank$rank.dsw" \
+    --threads 4 --mem-gib 8
+  step "$SRC/engine/build/engram/engram_pack" "$CKPT" "$staging/engram" "$rank"
+  step python3 "$SRC/engine/engram/py/make_hashmap_stdlib.py" "$CKPT" "$staging/engram/engram_hashmap.bin"
+  trap - TERM INT
+  complete "$staging" || fail "the preparation left an incomplete $staging"
+  sync "$staging"/weights/* "$staging"/engram/*
+  mv "$staging" "$pack"
+fi
+mkdir -p -m 700 "$pack/spill"
+ln -sfn "$CKPT" "$pack/ckpt-official"
+[ "$rank" = 0 ] || ln -sfn "rank$rank.dsw" "$pack/weights/rank0.dsw"
+if [ ! -s "$root/api-key" ]; then
+  (umask 077 && python3 -c 'import secrets; print("sk-pico-" + secrets.token_hex(24))' > "$root/api-key")
+fi
+
+# --- the fleet file ---------------------------------------------------------------------------------------------------
+fleet=$root/fleet.conf
+{
+  echo "NEXT_DEV0=$dev"
+  echo "NEXT_DEV1=$dev"
+  echo "PREV_DEV0=$dev"
+  echo "PREV_DEV1=$dev"
+  echo "GID_INDEX=$gid"
+  for r in 0 1 2 3; do
+    echo "RANK${r}_NAME=rank$r"
+    for key in NEXT_IP0 NEXT_IP1 PREV_IP0 PREV_IP1; do echo "RANK${r}_$key=${addrs[$r]}"; done
+    echo "RANK${r}_WEIGHTS=$root/r$r/weights/rank$r.dsw"
+    echo "RANK${r}_HASHMAP=$root/r$r/engram/engram_hashmap.bin"
+    echo "RANK${r}_ENGRAM=$root/r$r/engram"
+    echo "RANK${r}_SPILL=$root/r$r/spill"
+  done
+} > "$fleet.new"
+mv "$fleet.new" "$fleet"
+
+# --- start gate: every rank prepared -----------------------------------------------------------------------------------
+python3 "$GATE" open "$local_addr" "$((master_port + 1))" &
+python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
+
+# --- start.sh ---------------------------------------------------------------------------------------------------------
+listen=$(printf '%s\n' 127.0.0.1 $(hostname -I) | grep -v ':' | awk '!seen[$0]++' | paste -sd' ' -)
+export DATA_DIR=$pack FLEET_CONF=$fleet API_KEY_FILE=$root/api-key LISTEN_ADDR=$listen LISTEN_PORT=$port \
+  MODEL_NAME=$name MAX_CTX=$max_ctx SLOTS=$slots CF_MLP_LOSSLESS_FILE=$SRC/tools/stack4/cfmlp_cml.bin
+exec "$PICO/start.sh"

@@ -1,0 +1,17 @@
+{
+  "ours": [
+    "dsgb10-launch",
+    "dsgb10-rank",
+    "dsgb10-serve",
+    "peer_watch.py",
+    "scan-sm121.py",
+    "start_gate.py"
+  ],
+  "reason": {
+    "dsgb10-rank": "the creator's engine/server/service.sh is an SSH supervisor on rank 0 that starts ranks 1-3 itself; on the platform each Spark runs its own rank, so the image puts this per-rank launcher at that path, where start.sh execs it"
+  },
+  "source": {
+    "commit": "3448989b4fb78aaf6139077846be719c1f7491a7",
+    "repo": "bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark"
+  }
+}
