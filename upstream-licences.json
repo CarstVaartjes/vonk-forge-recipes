@@ -72,6 +72,13 @@
         "licenses/Blackwellboy/DeepSeek-V4.1-Flash-1017-BLACKFOLD-TP2/NOTICE"
       ]
     },
+    "bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "licenses/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark/LICENSE",
+        "licenses/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark/NOTICE"
+      ]
+    },
     "christopherowen/spark-ds41f": {
       "license": "Apache-2.0",
       "texts": [
