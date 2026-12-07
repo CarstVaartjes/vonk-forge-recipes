@@ -373,6 +373,32 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Load the vision encoder and accept images and video, as the kit's command runs.",
+          "label": "Vision and text",
+          "value": "multimodal"
+        },
+        {
+          "args": [
+            {
+              "name": "language-model-only",
+              "value": true
+            }
+          ],
+          "help": "The kit's text-only variant: pass --language-model-only so vLLM does not load the vision encoder, which shortens startup and frees its memory; image and video inputs are rejected.",
+          "label": "Language model only",
+          "value": "text-only"
+        }
+      ],
+      "help": "Keep image and video input, or load only the language model (the kit's documented text-only use).",
+      "label": "Model modality",
+      "name": "modality"
+    }
+  ],
   "provenance": {
     "attribution": [
       "NVIDIA",
