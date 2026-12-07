@@ -246,8 +246,8 @@
     "source_reference": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-NVFP4/tree/66c6adc4020179567074d0399cda2a4eeb2bb347"
   },
   "release": {
-    "released_at": "2026-12-06",
-    "version": "0.33.0"
+    "released_at": "2026-12-07",
+    "version": "0.33.1"
   },
   "runtime": {
     "arguments": [
@@ -430,7 +430,7 @@
             "working_bytes": 10788713599
           },
           "memory": {
-            "peak_bytes": 93800000000,
+            "peak_bytes": 96102903808,
             "reserve_bytes": 6000000000
           }
         }
