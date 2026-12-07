@@ -32,7 +32,7 @@ from recipe_tooling.upstream_http import (
 )
 
 GRAPHQL_URL = "https://api.github.com/graphql"
-BATCH = 50
+BATCH = 25  # 50 x 100 tags hit a 502 (timeout) once in 5 live queries
 WORKERS = 4
 TAGS = 100
 

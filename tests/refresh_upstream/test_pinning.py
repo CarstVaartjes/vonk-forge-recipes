@@ -51,6 +51,22 @@ class ResolveGitHubTests(unittest.TestCase):
         assert self.resolve(head_facts("o/r", NEW)) == (NEW, None)
 
 
+def test_an_unreadable_recipe_is_left_out_of_the_prefetch_not_the_run() -> None:
+    catalog = refresh_catalog_view.Catalog(
+        Path(tempfile.gettempdir()),
+        recipes={
+            "broken": {"provenance": {}},  # no execution: its own assessment reports it
+            "fine": {
+                "provenance": {
+                    "source_reference": f"https://github.com/o/r/tree/{OLD}"
+                },
+                "execution": {"build": {"context": {"path": "missing"}}},
+            },
+        },
+    )
+    assert refresh_catalog_view.github_repositories(catalog) == {"o/r"}
+
+
 class BranchHead:
     """The run's facts of a live repository: its default-branch head."""
 

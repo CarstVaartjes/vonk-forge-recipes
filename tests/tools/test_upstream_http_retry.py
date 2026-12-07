@@ -411,7 +411,10 @@ def test_repository_facts_are_asked_in_batches_and_a_missing_one_is_named():
     facts, posts = _graphql(answer)
     repositories = [f"o/r{i}" for i in range(120)] + ["o/gone"]
     facts.prefetch(repositories)
-    assert sorted(len(p) // 2 for p in posts) == [21, 50, 50]
+    sizes = [len(p) // 2 for p in posts]
+    assert sum(sizes) == 121
+    assert max(sizes) <= github_facts.BATCH
+    assert len(posts) == -(-121 // github_facts.BATCH)
     found = facts.get("o/r7")
     assert found.head == github_facts.Commit(NEW, "2026-12-01T00:00:00Z")
     assert found.latest_release is not None
@@ -419,9 +422,10 @@ def test_repository_facts_are_asked_in_batches_and_a_missing_one_is_named():
     assert found.tags[0][1].oid == OLD
     with pytest.raises(github_facts.RepositoryMissing):
         facts.get("o/gone")
+    asked = len(posts)
     facts.get("o/late")  # not prefetched: asked alone, once
     facts.get("o/late")
-    assert len(posts) == 4
+    assert len(posts) == asked + 1
 
 
 def test_a_rate_limited_batch_leaves_its_repositories_unanswered_this_run():

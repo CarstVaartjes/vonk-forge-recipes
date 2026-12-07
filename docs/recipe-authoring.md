@@ -1412,7 +1412,7 @@ answer, and a definitive refusal is remembered for the run. After a complete run
 keeps only what that run used; a run that got no answer somewhere keeps everything, so a
 rate-limited run never shrinks it.
 What a GitHub repository is now (its latest release, its newest 100 tags, its
-default-branch head, archived, private) is one GraphQL read per 50 repositories
+default-branch head, archived, private) is one GraphQL read per 25 repositories
 (`recipe_tooling.github_facts`, four batches at once), with the run's token and counted in
 GraphQL's own quota. The refresh asks it up front for every recipe source, adapter pin and
 embedded source (embedded-source heads use the token too); the drift audit for every watched
