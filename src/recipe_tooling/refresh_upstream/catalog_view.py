@@ -365,6 +365,27 @@ def source_pin(recipe: dict[str, Any]) -> tuple[str, str, str] | None:
     return location.provider, location.repository, location.embedded_revision
 
 
+def github_repositories(catalog_: Catalog) -> set[str]:
+    """Every GitHub repository whose newest release or head a run resolves.
+
+    The recipes' sources and adapter pins: what the run prefetches in GraphQL batches.
+    Only an optimisation: a recipe whose pins cannot be read here is skipped (its own
+    assessment reports it), and a repository left out is asked alone on first use.
+    """
+    found: set[str] = set()
+    for recipe in catalog_.recipes.values():
+        try:
+            source = source_pin(recipe)
+            pin = adapter_pin(catalog_.root, recipe)
+        except (KeyError, TypeError, ValueError, OSError, AttributeError):
+            continue
+        if source is not None and source[0] == "github":
+            found.add(source[1])
+        if pin is not None:
+            found.add(pin.repo)
+    return found
+
+
 # Everything that makes an adapter depend on the whole upstream repository rather than on
 # the individual files it vendors or fetches by URL.
 WEAK_WHOLE_REPO = (

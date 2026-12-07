@@ -30,8 +30,8 @@ from recipe_tooling.upstream_drift.model import (
 )
 from recipe_tooling.upstream_drift.observe import (
     ProviderClient,
-    _github_commit,
     _required_string,
+    repo_facts,
 )
 
 
@@ -163,8 +163,16 @@ def _recent_repos(
     return repos, True
 
 
+def _head(client: ProviderClient, repository: str) -> str:
+    """The default-branch head, from the audit's repository facts (one GraphQL batch)."""
+    head = repo_facts(client, repository).head
+    if head is None:
+        raise RuntimeError(f"{repository} has no default-branch head")
+    return head.oid
+
+
 def _readme_notice(client: ProviderClient, repository: str) -> CreatorFinding | None:
-    commit, _, _ = _github_commit(client, repository, "HEAD")
+    commit = _head(client, repository)
     document = client.json(
         f"https://api.github.com/repos/{repository}/readme?ref={commit}", "github"
     )
@@ -211,7 +219,7 @@ def scan_creator_signals(
 
     def head(repository: str) -> str | None:
         try:
-            return _github_commit(client, repository, "HEAD")[0]
+            return _head(client, repository)
         except (RemoteNotFound, RuntimeError, KeyError, TypeError):
             return None
 
