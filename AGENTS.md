@@ -42,6 +42,9 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
   with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
+- A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level,
+  because spawned workers re-run the launcher's main file (Inkling atakann SGLang, 2026-12-07);
+  `tests/recipes/test_creator_intake_launchers.py::test_no_python_launcher_runs_an_engine_at_module_level` guards it.
 - A multi-node vLLM launcher not on Ray execs the engine through its adapter's byte-identical `peer_watch.py`
   (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring guide, distributed launchers);
   `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and `tests/recipes/test_peer_watch.py`
