@@ -1385,7 +1385,9 @@ Both scanners read providers through `src/recipe_tooling/upstream_http.py`, whic
 every failed read once (`Failure`). A rate limit (429, 503, or GitHub's 403 rate limit:
 `x-ratelimit-remaining: 0`, `Retry-After`, or a "rate limit" message) is retried with
 backoff and jitter, honouring `Retry-After` (seconds or date) or `x-ratelimit-reset`; if it
-persists it marks the host busy for the advised time (the rest of the run does not ask it)
+persists it marks that quota pool busy for the advised time (the rest of the run does not
+ask it; pools are GitHub REST and GraphQL, the Hugging Face API and its resolver, each with
+and without a credential)
 and the item is "not checked this run" (`unchecked` in the drift report, unreachable in
 refresh), never a review issue or a failed run (a busy provider while reading a kit dependency's newest-release information only turns that information line into "unavailable"). A 5xx or a dropped
 connection is retried the same way and, if it persists, is `UpstreamUnavailable`: an error
@@ -1406,7 +1408,8 @@ The refresh keeps one provider cache between runs (`ProviderJson`, saved with th
 upstream trees in the refresh cache). A URL that names only full commit SHAs (a commit, a
 compare of two commits, a file, README or tree at a commit, a Hugging Face revision) has
 one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
-can be published later). Other URLs keep their ETag and are revalidated. Within a run each
+can be published later). Whether a pinned commit, release or asset still exists is asked
+every run, never from the kept cache: a force-push and garbage collection can remove it. Other URLs keep their ETag and are revalidated. Within a run each
 URL is asked once: concurrent recipes sharing a repository wait for the first caller's
 answer, and a definitive refusal is remembered for the run. After a complete run the cache
 keeps only what that run used; a run that got no answer somewhere keeps everything, so a
@@ -1419,7 +1422,8 @@ also takes `GH_TOKEN`). The refresh asks it up front for every recipe source, ad
 embedded source (embedded-source heads use the token too); the drift audit for every watched
 and embedded GitHub repository, and reads its default-branch, latest-release and creator
 README heads from it. A repository GitHub does not know is missing (404); a batch that got
-no answer leaves its repositories unanswered this run. Named branches, release lines,
+no answer, or that answered a repository only in part (a GraphQL error on its release or
+tags), leaves those repositories unanswered this run, never "no release". Named branches, release lines,
 branch following, kit files and release assets stay REST reads. The drift audit keeps a
 provider cache between runs too (`--cache-dir`), so commit-addressed reads cost nothing twice.
 A mechanical move requires compatible vendored/used bytes, retained referenced

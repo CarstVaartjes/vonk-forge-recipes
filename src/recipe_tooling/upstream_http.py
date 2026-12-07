@@ -55,7 +55,9 @@ LOW_QUOTA_SHARE = 0.25
 NO_ANSWER = "no answer"
 NOT_SENT_BUSY = "not sent (busy)"
 
-_busy_until: dict[tuple[str, bool], float] = {}
+# Busy memory per quota pool: (host, authorized, pool). One pool's limit never stops
+# another (GitHub REST vs GraphQL, the Hugging Face API vs its resolver).
+_busy_until: dict[tuple[str, bool, str], float] = {}
 _lock = threading.Lock()
 
 
@@ -249,14 +251,45 @@ def forget_busy() -> None:
     LEDGER.clear()
 
 
-def _advised(error: HTTPError, now: float) -> float | None:
+def quota_pool(request: urllib.request.Request) -> tuple[str, bool, str]:
+    """The quota a request spends: host, credential, and the provider's pool name
+    (the ``resource`` the ledger reads from the answer: GitHub ``core``/``graphql``,
+    Hugging Face ``api``/``resolvers``)."""
+    path = urlsplit(request.full_url).path
+    if request.host == "api.github.com":
+        pool = "graphql" if path == "/graphql" else "core"
+    elif request.host == "huggingface.co":
+        pool = "api" if path.startswith("/api/") else "resolvers"
+    else:
+        pool = "-"
+    return request.host, request.has_header("Authorization"), pool
+
+
+def mark_busy(
+    request: urllib.request.Request,
+    headers: Any,
+    clock: Callable[[], float] = time.time,
+) -> None:
+    """Remember the request's pool as busy for the wait its answer advises.
+
+    For a provider that states a rate limit in a 200 answer (GitHub GraphQL's
+    ``RATE_LIMITED`` error): the rest of the run does not ask that pool again.
+    """
+    advised = _advised(headers, clock())
+    with _lock:
+        _busy_until[quota_pool(request)] = clock() + (
+            advised if advised is not None else MAX_WAIT_SECONDS
+        )
+
+
+def _advised(headers: Any, now: float) -> float | None:
     """The wait the provider asks for: ``Retry-After``, else GitHub's quota reset."""
-    if not error.headers:
+    if not headers:
         return None
-    value = error.headers.get("Retry-After")
+    value = headers.get("Retry-After")
     if not value:
-        reset = error.headers.get("x-ratelimit-reset")
-        if error.headers.get("x-ratelimit-remaining") != "0" or not reset:
+        reset = headers.get("x-ratelimit-reset")
+        if headers.get("x-ratelimit-remaining") != "0" or not reset:
             return None
         try:
             return max(0.0, float(reset) - now)
@@ -402,8 +435,9 @@ def fetch[T](
     """
     # An authenticated read has its own quota: one anonymous 429 must not block it.
     host = (request.host, request.has_header("Authorization"))
+    pool = quota_pool(request)
     with _lock:
-        waiting = _busy_until.get(host, 0.0) - clock()
+        waiting = _busy_until.get(pool, 0.0) - clock()
     if waiting > 0:
         LEDGER.record(host, NOT_SENT_BUSY)
         LEDGER.rate_limited(host)
@@ -433,7 +467,9 @@ def fetch[T](
                     raise
                 raise answer from None  # a refusal whose body was read: readable again
             advised = (
-                _advised(answer, clock()) if isinstance(answer, HTTPError) else None
+                _advised(answer.headers, clock())
+                if isinstance(answer, HTTPError)
+                else None
             )
             if advised is None and failure is Failure.RATE_LIMITED and code == 403:
                 advised = SECONDARY_LIMIT_WAIT_SECONDS
@@ -441,7 +477,7 @@ def fetch[T](
                 if failure is Failure.UNAVAILABLE:
                     raise UpstreamUnavailable(what) from error
                 with _lock:
-                    _busy_until[host] = clock() + (
+                    _busy_until[pool] = clock() + (
                         advised if advised is not None else MAX_WAIT_SECONDS
                     )
                 raise UpstreamBusy(what) from error

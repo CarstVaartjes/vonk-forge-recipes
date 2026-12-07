@@ -115,8 +115,15 @@ class ProviderJson:
             headers["X-GitHub-Api-Version"] = self.github_api_version
         return headers
 
-    def get(self, url: str, provider: str, *, anonymous: bool = False) -> Any:
-        """The answer for ``url``, asked at most once per run however many callers ask."""
+    def get(
+        self, url: str, provider: str, *, anonymous: bool = False, stored: bool = True
+    ) -> Any:
+        """The answer for ``url``, asked at most once per run however many callers ask.
+
+        ``stored=False`` neither reads nor writes the cache kept between runs: for a
+        question whose answer can change although its URL names a commit (does the
+        commit still exist? a force-push and garbage collection can remove it).
+        """
         key = f"{url}#anonymous" if anonymous else url
         with self.lock:
             if key in self.memo:
@@ -130,7 +137,7 @@ class ProviderJson:
         if waiting is not None:
             return waiting.result()  # the first caller's answer, or its error
         try:
-            value = self._ask(key, url, provider, anonymous=anonymous)
+            value = self._ask(key, url, provider, anonymous=anonymous, stored=stored)
         except (ProviderHttpError, ProviderDecodeError) as error:
             with self.lock:
                 self.refused[key] = error
@@ -149,10 +156,13 @@ class ProviderJson:
         asking.set_result(value)
         return value
 
-    def _ask(self, key: str, url: str, provider: str, *, anonymous: bool) -> Any:
+    def _ask(
+        self, key: str, url: str, provider: str, *, anonymous: bool, stored: bool
+    ) -> Any:
         immutable = IMMUTABLE_URL.match(url) is not None
+        cache = self.cache if stored else None
         with self.lock:
-            cached = self.cache.get(key) if self.cache is not None else None
+            cached = cache.get(key) if cache is not None else None
             if cached is not None:
                 self.touched.add(key)
         if cached is not None and "etag" not in cached:
@@ -166,7 +176,7 @@ class ProviderJson:
 
         def read(response: Any) -> tuple[bytes, str | None]:
             payload = response.read() if limit is None else response.read(limit + 1)
-            etag = response.headers.get("ETag") if self.cache is not None else None
+            etag = response.headers.get("ETag") if cache is not None else None
             return payload, etag
 
         try:
@@ -187,7 +197,7 @@ class ProviderJson:
             value = json.loads(payload)
         except json.JSONDecodeError as error:
             raise ProviderDecodeError(str(error)) from error
-        if self.cache is not None and len(payload) < MAX_CACHED_BYTES:
+        if cache is not None and len(payload) < MAX_CACHED_BYTES:
             entry = (
                 {"body": value}
                 if immutable
@@ -197,7 +207,7 @@ class ProviderJson:
             )
             if entry is not None:
                 with self.lock:
-                    self.cache[key] = entry
+                    cache[key] = entry
                     self.touched.add(key)
         return value
 

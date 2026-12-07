@@ -80,9 +80,11 @@ class Http:
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
         self.cache_path.write_text(json.dumps(kept), encoding="utf-8")
 
-    def json(self, url: str, provider: str, *, anonymous: bool = False) -> Any:
+    def json(
+        self, url: str, provider: str, *, anonymous: bool = False, stored: bool = True
+    ) -> Any:
         try:
-            return self.client.get(url, provider, anonymous=anonymous)
+            return self.client.get(url, provider, anonymous=anonymous, stored=stored)
         except ProviderHttpError as error:
             if anonymous and error.code in {401, 403}:
                 raise AccessRestricted(
@@ -101,8 +103,8 @@ class Http:
         except github_facts.RepositoryMissing as error:
             raise NotFound(f"https://github.com/{repo}") from error
 
-    def github(self, path: str) -> Any:
-        return self.json(f"https://api.github.com/{path}", "github")
+    def github(self, path: str, *, stored: bool = True) -> Any:
+        return self.json(f"https://api.github.com/{path}", "github", stored=stored)
 
 
 def kit_upstream(http: Http) -> Any:

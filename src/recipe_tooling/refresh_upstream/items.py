@@ -425,7 +425,8 @@ def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | 
     checked this run.
     """
     try:
-        http.github(f"repos/{repo}/commits/{commit}")
+        # Asked every run (never from the kept cache): a commit can vanish.
+        http.github(f"repos/{repo}/commits/{commit}", stored=False)
     except refresh_http.NotFound:
         return False
     except UpstreamUnanswered:

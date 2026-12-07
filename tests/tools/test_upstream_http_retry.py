@@ -438,3 +438,67 @@ def test_a_rate_limited_batch_leaves_its_repositories_unanswered_this_run():
     assert len(posts) == 1
     assert LEDGER.snapshot()[3] == {("api.github.com", True): 1}
     forget_busy()
+
+
+def test_a_body_that_cannot_be_read_leaves_only_its_batch_unanswered():
+    class _Broken(_Json):
+        def read(self, *_size):
+            raise TimeoutError("read timed out")
+
+    def opener(request, timeout):
+        variables = json.loads(request.data)["variables"]
+        names = [
+            f"{variables['o' + k[1:]]}/{variables[k]}" for k in variables if k[0] == "n"
+        ]
+        if "o/bad" in names:
+            return _Broken({})
+        return _Json(
+            {"data": {f"r{i}": _repo_node(n, NEW) for i, n in enumerate(names)}}
+        )
+
+    facts = github_facts.GitHubFacts("t", opener=opener, sleep=lambda _s: None)
+    good = [f"o/g{i}" for i in range(github_facts.BATCH)]
+    facts.prefetch(["o/bad", *good])  # "o/bad" sorts into the first batch only
+    with pytest.raises(RuntimeError):
+        facts.get("o/bad")
+    assert len(facts.known) == len(good) + 1  # nothing asked again lazily
+    assert facts.get(max(good)).head == github_facts.Commit(NEW, "2026-12-01T00:00:00Z")
+
+
+def test_a_partly_failed_answer_is_unanswered_not_without_releases():
+    def answer(_variables):
+        node = _repo_node("o/r", NEW)
+        node["latestRelease"] = None  # null because its resolution failed
+        return {
+            "data": {"r0": node},
+            "errors": [{"type": "INTERNAL", "path": ["r0", "latestRelease"]}],
+        }
+
+    facts, _posts = _graphql(answer)
+    with pytest.raises(RuntimeError):
+        facts.get("o/r")
+
+
+def test_a_graphql_rate_limit_stops_graphql_but_not_rest():
+    forget_busy()
+    facts, posts = _graphql(lambda _v: {"errors": [{"type": "RATE_LIMITED"}]})
+    with pytest.raises(UpstreamBusy):
+        facts.get("o/a")
+    with pytest.raises(UpstreamBusy):
+        facts.get("o/b")  # the GraphQL pool is busy: not asked
+    assert len(posts) == 1
+    rest = urllib.request.Request(
+        "https://api.github.com/repos/o/r", headers={"Authorization": "Bearer t"}
+    )
+    assert fetch(rest, lambda r: r.status, opener=lambda _r, timeout: _Json({})) == 200
+    forget_busy()
+
+
+def test_an_existence_check_never_uses_the_kept_cache():
+    url = f"https://api.github.com/repos/o/r/commits/{OLD}"
+    cache = {url: {"body": {"sha": OLD}}}
+    client, asked = _client(cache, _not_found)
+    with pytest.raises(ProviderHttpError):
+        client.get(url, "github", stored=False)  # the commit vanished
+    assert asked == [url]
+    assert cache == {url: {"body": {"sha": OLD}}}
