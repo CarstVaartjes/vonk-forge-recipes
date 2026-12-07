@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from repo_root import FIXTURES
 from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
 
-from spark_sweep import policy, verdict
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.smoke import HttpConfig
 from spark_sweep.vonkctl import VonkctlTimeout
@@ -360,21 +360,37 @@ def test_generic_platform_fault_never_blames_recipe_or_siblings(
     ]
 
 
-def test_smoke_transport_failure_with_exited_workload_is_runtime_exit() -> None:
-
-    request = policy.classify(
-        "smoke", "", "HTTP 500", "smoke-request", {"case": "stream", "http_status": 500}
+def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    """The engine dies of its own exception mid-smoke: the gateway answers 500, the run leaves
+    the fleet and the agent's exit account arrives after the failed request (sweep 6e6e2ebc)."""
+    gateway.broken.add("crash")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
     )
-    assert verdict.blame(request.klass, request.code) is verdict.Blame.PLATFORM
+    account = json.loads(
+        (FIXTURES / "sweep-verdicts/fleet-loginfo-workload-exited.json").read_text()
+    )
 
-    exited = verdict.smoke_workload_exit(request, ["failed"])
-    assert verdict.blame(exited.klass, exited.code) is verdict.Blame.RECIPE
-    assert verdict.disposition(exited) is verdict.Disposition.FAIL
-    assert exited.code == QualificationCauseCode.RUNTIME_EXIT
-    assert exited.evidence["smoke_failure_class"] == "smoke-request"
+    def engine_dies(_now: float) -> None:
+        if gateway.requests and not fleet.exited_runs:
+            for run in fleet.runs:
+                fleet.exited_runs[run["run_id"]] = [
+                    {**entry, "evidence_id": run["run_id"]}
+                    for entry in account["entries"]
+                ]
 
-    # The workload still runs: a true transport failure keeps its class.
-    assert verdict.smoke_workload_exit(request, ["running"]) is request
+    clock.hooks.append(engine_dies)
+    sweep.run()
+    entry = _entry(sweep, "crash")
+    assert (entry["status"], entry["code"]) == (
+        "failed",
+        QualificationCauseCode.RUNTIME_EXIT,
+    )
+    assert entry["evidence"]["exit_cause"] == "python_exception"
+    assert entry["evidence"]["code"] == QualificationCauseCode.RUNTIME_EXIT
+    assert entry["evidence"]["failure_class"] == "smoke-request"
 
 
 def test_a_failed_attempt_row_carries_no_timings_from_an_earlier_pass(

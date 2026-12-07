@@ -209,6 +209,9 @@ class SweepConfig:
     blocked_release_seconds: float = 300.0
     # How long recipes wait for the catalog to serve this sweep's source.
     source_wait_seconds: float = SOURCE_WAIT_SECONDS
+    # A smoke request that got no answer waits this long for the agent's word on the workload's
+    # exit (it reports every 10 s, after the failed request); then the failure keeps its class.
+    exit_report_seconds: float = 60.0
     # An owner-started soak or fault window (``tools/sweep-recipes soak`` / ``fault``).
     window: Window | None = None
 

@@ -872,10 +872,23 @@ content (the accepted request or catalog differs from the source file) blames no
 `deferred` until the next sweep restart re-reads the source, or a content change
 (`Sweep._skewed`, `tests/sweep/test_sweep_release.py`).
 
-A smoke request that gets no answer (`smoke-request`, `smoke-busy`, `smoke-timeout`) while the
-run's workload has exited (`run_state: failed`) is the recipe's `runtime_exit`, like a start-time exit
-(`verdict.smoke_workload_exit`, `tests/sweep/test_sweep_failures.py`); while the run still runs it keeps
-its class.
+Every start and smoke failure is decided by what the workload did, through one state machine
+(`spark_sweep/workload_exit.py`: `ExitVerdict`, `EXIT_EDGES`, the one transition `exit_verdict`).
+When the agent reported the workload's own exit, its fixed facts decide: an engine-side cause
+(`python_exception`, `bad_arguments`, `missing_file`, `unsupported_gpu_arch`, `image_arch_mismatch`)
+is the recipe's `runtime_exit`, an OOM kill (or the memory guard's NVIDIA allocation-failure
+trigger) its `runtime_oom`, any other or unreadable cause the
+platform's `platform-exit` (three identical ones end it, see above). A start failure reads the facts
+from its assignment reason. A smoke request that gets no answer (`smoke-request`, `smoke-busy`,
+`smoke-timeout`) reads them from each rank's `vonkctl fleet loginfo <node> --source runtime` from the
+lane's start: only whole `preflight: exit_cause=` / `trigger=` lines under the run's id, never the
+workload's stdout/stderr. The account arrives after the failed request (the agent observes every
+10 s), so the lane keeps the finished smoke and looks again until `SweepConfig.exit_report_seconds`
+(60 s); a busy answer reads once and goes on to its retry. With no exit reported the failure keeps
+its class. The fleet document cannot show
+this: the Controller drops ended runs from `loaded`, and recovery may restart a crashed rank under
+the same run id (`tests/sweep/test_sweep_failures.py`, vector
+`tests/fixtures/sweep-verdicts/fleet-loginfo-workload-exited.json`).
 
 A POST smoke case answered with an HTTP error that is no wait and no key refusal, after the
 engine passed an earlier POST of the run (the stream probe or a POST case; the gateway answers

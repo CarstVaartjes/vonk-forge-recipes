@@ -8,7 +8,7 @@ import json
 import pytest
 from repo_root import FIXTURES
 
-from spark_sweep import policy
+from spark_sweep import policy, workload_exit
 from spark_sweep.sweep_contract import SweepFailureClass, WorkloadExitCause
 from vonk_forge_contracts import QualificationCauseCode
 
@@ -46,7 +46,7 @@ def test_exit_cause_enum_and_helper_vector_hold_the_same_tokens() -> None:
 
 @pytest.mark.parametrize("token", sorted(_tokens()))
 def test_every_helper_exit_cause_is_classified_by_the_sweep(token: str) -> None:
-    failure = policy.classify_application_failure(
+    failure = workload_exit.classify_application_failure(
         "start", "runtime_process_exited", f"exit_cause={token}"
     )
     assert failure.evidence["exit_cause"] == token  # parsed as a fact, not dropped

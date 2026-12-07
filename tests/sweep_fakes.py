@@ -501,6 +501,9 @@ class FakeFleet:
         self.worker_observation_age = 0.0
         self.worker_issue: str | None = None
         self.offline_nodes: set[str] = set()
+        # run id -> the exit account the Controller keeps for it (``fleet loginfo --source
+        # runtime``); an exited run leaves ``loaded``, as the Controller drops ended runs.
+        self.exited_runs: dict[str, list[dict[str, Any]]] = {}
         # The Controller's connection facts of an offline node (offline_reason, last_seen_at).
         self.offline_facts: dict[str, dict[str, Any]] = {}
         self.cleanup_stop_seconds: dict[str, float] = {}
@@ -916,6 +919,16 @@ class FakeFleet:
             return 0, self._platform()
         if noun == "fleet" and not verb:
             return 0, self._fleet()
+        if noun == "fleet" and verb == "loginfo":
+            return 0, {
+                "node_id": a[2],
+                "entries": [
+                    entry
+                    for run in self.runs
+                    if a[2] in run["node_ids"]
+                    for entry in self.exited_runs.get(run["run_id"], [])
+                ],
+            }
         if noun == "fleet" and verb == "evidence":
             Path(a[a.index("--output") + 1]).write_text(
                 json.dumps({"operation": a[2]}), encoding="utf-8"
@@ -1329,7 +1342,7 @@ class FakeFleet:
                     "run_state": "running" if run["ready"] else "starting",
                 }
                 for run in self.runs
-                if node_id in run["node_ids"]
+                if node_id in run["node_ids"] and run["run_id"] not in self.exited_runs
             ]
             nodes.append(
                 {

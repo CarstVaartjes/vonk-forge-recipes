@@ -38,6 +38,19 @@ class WorkloadExitFacts(BaseModel):
     trigger: WorkloadMemoryTrigger | None = None
 
 
+class RuntimeLogEntry(BaseModel):
+    """One ``vonkctl fleet loginfo`` entry (the Controller's ``FleetLogEntry``) as the sweep reads it."""
+
+    evidence_id: str
+    message: str
+
+
+class RuntimeLog(BaseModel):
+    """``vonkctl fleet loginfo --source runtime``: a rank's workload exit is narrated under its run id."""
+
+    entries: list[RuntimeLogEntry]
+
+
 class WorkloadFailureCode(StrEnum):
     APPLICATION_FAILED = "application.failed"
     RECIPE_START_FAILED = "recipe_start_failed"

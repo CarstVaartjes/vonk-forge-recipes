@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from recipe_tooling.qualification.identity import execution_key
 
-from . import policy, verdict
+from . import policy, verdict, workload_exit
 from .catalog import (
     dig,
     fetch_fleet,
@@ -555,7 +555,7 @@ class SweepLoading:
                     ),
                     None,
                 )
-                failure = policy.classify_application_failure(
+                failure = workload_exit.classify_application_failure(
                     phase,
                     WorkloadFailureCode.APPLICATION_FAILED,
                     own_failure.reason or detail if own_failure else detail,
