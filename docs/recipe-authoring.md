@@ -1060,7 +1060,9 @@ that move `--sess` with them are one option, because two options may not change 
 A kit that pins a Model revision other than the catalogued one binds the one catalogued Model through the dependency's
 `override` when the two differ only in files the recipe does not select, or only in metadata files (README, model card
 images, eval results), even when the recipe mounts them; the reason records the file-level evidence. A code or
-configuration difference is never metadata: the recipe then binds the kit's revision.
+configuration difference is never metadata: the recipe then binds the kit's revision, unless the reason shows the changed
+field never reaches the engine (the launch sets it, or the engine does not read it). A kit revision the hub no longer
+serves binds the catalogued Model the same way, with the comparison against the served head as its reason.
 
 The embedding kits of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-embed-*`, `settings.kind: embedding`) are the same shape with a
 shorter wrapper: it takes only `--host` and `--port`, because an embedding recipe has no `context_tokens`, so the creator's `MAX_MODEL_LEN`
