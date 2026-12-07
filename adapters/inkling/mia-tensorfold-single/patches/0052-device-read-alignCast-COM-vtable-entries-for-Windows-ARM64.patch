@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: plotarmordev <plotarmordev@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 19:15:00 +0800
+Subject: [PATCH] device/read: @alignCast the DXGI vtable entries, so Windows
+ on ARM64 builds
+
+On aarch64 Zig gives function pointers 4-byte alignment, so casting a
+*const anyopaque vtable entry to a function pointer needs @alignCast
+("@ptrCast increases pointer alignment"). On x86_64 their alignment is 1 and
+nothing changes.
+---
+diff --git a/zig/src/server/device/read.zig b/zig/src/server/device/read.zig
+index f8c72fc..6a3c212 100644
+--- a/zig/src/server/device/read.zig
++++ b/zig/src/server/device/read.zig
+@@ -145,16 +145,16 @@ const win = struct {
+         var raw: ?*anyopaque = null;
+         if (create(&iid_factory1, &raw) < 0) return &.{};
+         const factory: *Com = @ptrCast(@alignCast(raw orelse return &.{}));
+-        defer _ = @as(Release, @ptrCast(factory.vtable[2]))(factory);
++        defer _ = @as(Release, @ptrCast(@alignCast(factory.vtable[2])))(factory);
+         var out: std.ArrayList(parse.Adapter) = .empty;
+         var i: u32 = 0;
+         while (i < 16) : (i += 1) {
+             var adapter: ?*Com = null;
+-            if (@as(EnumAdapters1, @ptrCast(factory.vtable[12]))(factory, i, &adapter) < 0) break;
++            if (@as(EnumAdapters1, @ptrCast(@alignCast(factory.vtable[12])))(factory, i, &adapter) < 0) break;
+             const ad = adapter orelse break;
+-            defer _ = @as(Release, @ptrCast(ad.vtable[2]))(ad);
++            defer _ = @as(Release, @ptrCast(@alignCast(ad.vtable[2])))(ad);
+             var d: Desc = undefined;
+-            if (@as(GetDesc1, @ptrCast(ad.vtable[10]))(ad, &d) < 0) continue;
++            if (@as(GetDesc1, @ptrCast(@alignCast(ad.vtable[10])))(ad, &d) < 0) continue;
+             const name = std.unicode.utf16LeToUtf8Alloc(a, std.mem.sliceTo(&d.description, 0)) catch "";
+             try out.append(a, .{ .name = name, .vendor = d.vendor, .device = d.device, .memory = d.dedicated_video, .software = (d.flags & 2) != 0 });
+         }
+-- 
+2.47.1
+

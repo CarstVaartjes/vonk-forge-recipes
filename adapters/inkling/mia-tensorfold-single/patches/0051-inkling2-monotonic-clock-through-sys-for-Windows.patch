@@ -1,0 +1,127 @@
+From 66ef86a19b862b2f48e78ab5e8374dfdc4f7392b Mon Sep 17 00:00:00 2001
+From: plotarmordev <plotarmordev@users.noreply.github.com>
+Date: Wed, 2 Dec 2026 18:54:00 +0800
+Subject: [PATCH] inkling2: read the monotonic clock through sys, so Mini
+ builds for Windows
+
+The UCRT has no clock_gettime, and std.c declares none for Windows, so the
+seven timing reads added for DFlash2/DSpark traces and verify pricing stop a
+Windows build of tensorfold-native. TensorFold's sys.c (win_clock.zig on
+Windows, std.c elsewhere) is what the rest of the engine uses; on Linux this is
+the same call.
+---
+ zig/src/families/inkling2/mini_backend.zig |  5 +++--
+ zig/src/families/inkling2/mini_dflash.zig  | 19 ++++++++++---------
+ zig/src/families/inkling2/mini_dspark.zig  |  9 +++++----
+ 3 files changed, 18 insertions(+), 15 deletions(-)
+
+diff --git a/zig/src/families/inkling2/mini_backend.zig b/zig/src/families/inkling2/mini_backend.zig
+index ac5adbe..868b148 100644
+--- a/zig/src/families/inkling2/mini_backend.zig
++++ b/zig/src/families/inkling2/mini_backend.zig
+@@ -2,6 +2,7 @@
+ //! a round over every stream's window. A window wider than one row (drafts) backs its conv states up first and
+ //! records each row's conv inputs, so `keep` rolls a cut window back; a drafter reads the tapped rows (features).
+ const std = @import("std");
++const platform = @import("sys");
+ const cuda = @import("cuda");
+ const lanes = @import("lanes");
+ const mm = @import("mini_model.zig");
+@@ -329,8 +330,8 @@ pub const Mini = struct {
+     }
+ 
+     fn clockNs() u64 {
+-        var t: std.c.timespec = undefined;
+-        _ = std.c.clock_gettime(.MONOTONIC, &t);
++        var t: platform.c.timespec = undefined;
++        _ = platform.c.clock_gettime(platform.c.CLOCK.MONOTONIC, &t);
+         return @as(u64, @intCast(t.sec)) * 1_000_000_000 + @as(u64, @intCast(t.nsec));
+     }
+ 
+diff --git a/zig/src/families/inkling2/mini_dflash.zig b/zig/src/families/inkling2/mini_dflash.zig
+index c27eded..389de69 100644
+--- a/zig/src/families/inkling2/mini_dflash.zig
++++ b/zig/src/families/inkling2/mini_dflash.zig
+@@ -5,6 +5,7 @@
+ //! tokens, and the candidate selector's greedy path. It runs on the target's stream, so the tapped rows are read in
+ //! order with no fence. Math: z-lab/dflash (MIT) as SGLang serves it, and GLM-5.3-Flash's CUDA DFlash2 (dflash.cu).
+ const std = @import("std");
++const platform = @import("sys");
+ const cuda = @import("cuda");
+ const core = @import("core");
+ const lanes = @import("lanes");
+@@ -913,12 +914,12 @@ pub const Drafter = struct {
+     fn absorbFn(ptr: *anyopaque, items: []const dr.Absorb) anyerror!void {
+         const x = self(ptr);
+         const trace = std.c.getenv("TF_INKLING2_DRAFT_TRACE") != null;
+-        var t0: std.c.timespec = undefined;
++        var t0: platform.c.timespec = undefined;
+         var traced_rows: usize = 0;
+         var any_prompt = false;
+         if (trace) {
+             try x.s.synchronize();
+-            _ = std.c.clock_gettime(.MONOTONIC, &t0);
++            _ = platform.c.clock_gettime(platform.c.CLOCK.MONOTONIC, &t0);
+         }
+         // D2.1: batch multi-stream decode absorbs into one fc + 5 kv pass + scatter.
+         if (batchIngestOn() and items.len > 1) blk: {
+@@ -1005,10 +1006,10 @@ pub const Drafter = struct {
+         if (trace and traced_rows > 0) try traceAbsorb(x, items.len, traced_rows, any_prompt, t0);
+     }
+ 
+-    fn traceAbsorb(x: *Drafter, n_items: usize, rows: usize, is_prompt: bool, t0: std.c.timespec) !void {
++    fn traceAbsorb(x: *Drafter, n_items: usize, rows: usize, is_prompt: bool, t0: platform.c.timespec) !void {
+         try x.s.synchronize();
+-        var t1: std.c.timespec = undefined;
+-        _ = std.c.clock_gettime(.MONOTONIC, &t1);
++        var t1: platform.c.timespec = undefined;
++        _ = platform.c.clock_gettime(platform.c.CLOCK.MONOTONIC, &t1);
+         const dt = @as(f64, @floatFromInt(t1.sec - t0.sec)) * 1e3 + @as(f64, @floatFromInt(t1.nsec - t0.nsec)) / 1e6;
+         if (is_prompt) return;
+         const T = struct {
+@@ -1124,12 +1125,12 @@ pub const Drafter = struct {
+                 var calls: u64 = 0;
+             };
+             try x.s.synchronize();
+-            var t0: std.c.timespec = undefined;
+-            _ = std.c.clock_gettime(.MONOTONIC, &t0);
++            var t0: platform.c.timespec = undefined;
++            _ = platform.c.clock_gettime(platform.c.CLOCK.MONOTONIC, &t0);
+             try x.holdInner(items);
+             try x.s.synchronize();
+-            var t1: std.c.timespec = undefined;
+-            _ = std.c.clock_gettime(.MONOTONIC, &t1);
++            var t1: platform.c.timespec = undefined;
++            _ = platform.c.clock_gettime(platform.c.CLOCK.MONOTONIC, &t1);
+             const dt = @as(f64, @floatFromInt(t1.sec - t0.sec)) * 1e3 + @as(f64, @floatFromInt(t1.nsec - t0.nsec)) / 1e6;
+             const b = @min(items.len, max_batch);
+             T.ms[b] += dt;
+diff --git a/zig/src/families/inkling2/mini_dspark.zig b/zig/src/families/inkling2/mini_dspark.zig
+index b3c358f..6621f40 100644
+--- a/zig/src/families/inkling2/mini_dspark.zig
++++ b/zig/src/families/inkling2/mini_dspark.zig
+@@ -3,6 +3,7 @@
+ //! stream, so the target's tapped rows are read in order with no fence. Math: the Metal Mini drafter (#4337, #4447)
+ //! and Inkling 2 Small's CUDA DSpark kernels (#4128), at Mini's widths (mtp.cu).
+ const std = @import("std");
++const platform = @import("sys");
+ const cuda = @import("cuda");
+ const core = @import("core");
+ const lanes = @import("lanes");
+@@ -818,12 +819,12 @@ pub const Drafter = struct {
+                 var n: [9]u64 = @splat(0);
+             };
+             try x.s.synchronize();
+-            var t0: std.c.timespec = undefined;
+-            _ = std.c.clock_gettime(.MONOTONIC, &t0);
++            var t0: platform.c.timespec = undefined;
++            _ = platform.c.clock_gettime(platform.c.CLOCK.MONOTONIC, &t0);
+             try x.holdInner(items);
+             try x.s.synchronize();
+-            var t1: std.c.timespec = undefined;
+-            _ = std.c.clock_gettime(.MONOTONIC, &t1);
++            var t1: platform.c.timespec = undefined;
++            _ = platform.c.clock_gettime(platform.c.CLOCK.MONOTONIC, &t1);
+             const dt = @as(f64, @floatFromInt(t1.sec - t0.sec)) * 1e3 + @as(f64, @floatFromInt(t1.nsec - t0.nsec)) / 1e6;
+             const b = @min(items.len, 8);
+             M.ms[b] += dt;
