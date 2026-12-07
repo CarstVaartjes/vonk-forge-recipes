@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "22b15c2143a0ab707764826bf62f0551804ce894ab067d5ef82c40d59e36f6c1",
+        "digest": "9ae1e71a771b6e2087b96db6f884ca7706e626d7614131ee90d3184db01c9f77",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -2462,11 +2462,11 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/d8f9f7f44e6b2d075df930a475418c1fe8281746/glm-5.3-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/408123ad667c4ff543a7aa5ee2c720339110248d/glm-5.3-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-07",
-    "version": "0.6.2"
+    "version": "0.6.3"
   },
   "runtime": {
     "arguments": [
@@ -2545,7 +2545,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 115220000000,
+            "peak_bytes": 121006825472,
             "reserve_bytes": 8000000000
           }
         }
