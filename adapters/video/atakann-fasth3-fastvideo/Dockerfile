@@ -14,12 +14,12 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 # requirements-sdist.txt, then fastvideo-kernel (built from the checkout, as the project's aarch64 uv source
 # does) and FastVideo itself, both --no-deps --no-build-isolation. No weights inside. We add the Vonk job
 # runner, the job-input contract and the runtime user.
-ARG UV_VERSION=0.13.1
+ARG UV_RELEASE=0.13.1
 ARG UV_SHA256=9041c73c99fdc5892cf128140beb354eca9231d502068cc36e6cb53a8e59ad14
 RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 RUN curl -sfL -o /tmp/uv.tgz \
-      https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-aarch64-unknown-linux-gnu.tar.gz \
+      https://github.com/astral-sh/uv/releases/download/${UV_RELEASE}/uv-aarch64-unknown-linux-gnu.tar.gz \
     && echo "${UV_SHA256}  /tmp/uv.tgz" | sha256sum -c - \
     && tar -xzf /tmp/uv.tgz -C /usr/local/bin --strip-components=1 && rm /tmp/uv.tgz
 ARG FASTVIDEO_SHA=d4f144581d6882d5bceb288ca13d767c054ca041
