@@ -1,0 +1,24 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/thinkingmachines/inkling-2-mini/dgx-spark/linux/sglang/128gb/fp4-fp8-mixed/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/lmsysorg/sglang"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "models/thinkingmachines/inkling-2-mini/dgx-spark/linux/sglang/128gb/fp4-fp8-mixed/performance.yaml",
+        "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "thinkingmachines/Inkling-2-Mini"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "sglang-serve"
+  ]
+}

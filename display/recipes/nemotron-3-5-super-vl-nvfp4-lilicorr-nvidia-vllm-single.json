@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for one DGX Spark: NVIDIA's Nemotron 3.5 Super VL 120B-A12B NVFP4 at the revision the kit measured (ae136832) with its LiLiCorr draft (292bf1ef, the draft repository's current revision; the kit names no draft revision) on vLLM v0.34.0 (the digest the kit measured; only the Vonk launcher is added), with the kit's command: an FP8 KV cache, eight sequences, gpu-memory-utilization 0.8, 8,192 batched tokens, dflash speculative decoding from the LiLiCorr draft at 7 tokens, the flashinfer Mamba backend with a float16 SSM cache, stochastic rounding (philox 5 rounds) and shared-prefix checkpoints, prefix match unit and block size 64, the qwen3_coder tool parser and nemotron_v3 reasoning parser, no multimodal processor cache, one image and one video per prompt, video pruning 0.5 at 2 fps and up to 256 frames, and InstantTensor loading. The kit launches with max-model-len auto; the window here is the model's own 1,048,576 tokens, the context the kit benchmarked. The kit's text-only note (add --language-model-only) is not taken: the default launch serves images and video. Reasoning is on by default; a request turns it off with chat_template_kwargs enable_thinking false. Memory is an estimate (the kit's utilization budget plus the measured separate-drafter allowance) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model OpenMDW-1.1; vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash",
+    "multimodal",
+    "nemotron",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Nemotron 3.5 Super VL 120B-A12B NVFP4 LiLiCorr vLLM single Spark (NVIDIA)"
+}
