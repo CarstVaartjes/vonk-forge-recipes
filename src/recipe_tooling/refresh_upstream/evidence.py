@@ -193,8 +193,15 @@ def carry_role_peaks(payload: dict[str, Any]) -> bool:
     evidence table, never git); a declared load peak keeps its rise above the
     peak. Returns whether any peak was raised.
     """
+    identity = payload.get("identity", {})
+    publisher, slug = identity.get("publisher"), identity.get("slug")
+    if not (publisher and slug):
+        return False
+    evidence = recipe_evidence(f"{publisher}/{slug}")
+    if not evidence.measured_memory:  # nothing measured: nothing to carry
+        return False
     recipe = RecipeDefinition.model_validate(payload)
-    carried = carried_peaks(recipe, recipe_evidence(recipe), document_sha256(payload))
+    carried = carried_peaks(recipe, evidence, document_sha256(payload))
     raised = False
     for role in payload.get("topology", {}).get("roles", []):
         memory = role.get("resources", {}).get("memory", {})

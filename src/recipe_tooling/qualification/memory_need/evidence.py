@@ -36,9 +36,9 @@ def _evidence(key: str):
     return read_evidence(mn_constants.ROOT, key)
 
 
-def recipe_evidence(recipe: RecipeDefinition) -> RecipeQualificationEvidence:
-    """The committed hardware evidence for this recipe's slug."""
-    return _evidence(f"{recipe.identity.publisher}/{recipe.identity.slug}")
+def recipe_evidence(key: str) -> RecipeQualificationEvidence:
+    """The committed hardware evidence for one ``publisher/slug`` key."""
+    return _evidence(key)
 
 
 def unchanged_recipe(

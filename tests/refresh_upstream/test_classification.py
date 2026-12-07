@@ -192,13 +192,6 @@ class NothingRunsTests(unittest.TestCase):
                 refresh_assessment.Assessor, "_used_changes", return_value=used
             ),
         ]
-        if document is None:  # minimal documents: the carry needs a full recipe
-            patches.append(
-                patch(
-                    "recipe_tooling.refresh_upstream.evidence.carry_role_peaks",
-                    return_value=False,
-                )
-            )
         if report is not None:
             pin = refresh_catalog_view.AdapterPin(
                 "example/recipe", OLD, Path("missing")
@@ -766,10 +759,6 @@ class ReleaseAssetTests(unittest.TestCase):
                 vendored_upstream,
                 "check_adapter",
                 return_value=vendored_upstream.Report("adapters/tf"),
-            ),
-            patch(
-                "recipe_tooling.refresh_upstream.evidence.carry_role_peaks",
-                return_value=False,
             ),
         ):
             active.start()
