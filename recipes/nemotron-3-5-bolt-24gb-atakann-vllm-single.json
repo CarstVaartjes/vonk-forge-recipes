@@ -13,7 +13,10 @@
         "hosts": [
           "pypi.org",
           "files.pythonhosted.org",
-          "edge.urm.nvidia.com"
+          "flashinfer.ai",
+          "github.com",
+          "release-assets.githubusercontent.com",
+          "objects.githubusercontent.com"
         ]
       },
       "patches": []

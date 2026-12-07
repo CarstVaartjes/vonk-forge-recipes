@@ -23,6 +23,7 @@
     "whole": false
   },
   "ours": [
+    "kernels.lock",
     "requirements.lock"
   ],
   "renamed": {},

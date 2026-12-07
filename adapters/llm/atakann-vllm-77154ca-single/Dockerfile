@@ -36,5 +36,6 @@ ENV HOME=/outputs/cache/home \
     UV_CACHE_DIR=/outputs/cache/uv
 
 WORKDIR /tmp
+COPY LICENSE /opt/vonk/LICENSE.dgx-spark-recipes
 USER 10001:10001
 ENTRYPOINT []

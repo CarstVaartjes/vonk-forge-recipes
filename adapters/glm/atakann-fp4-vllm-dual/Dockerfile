@@ -32,5 +32,6 @@ ENV HF_HUB_OFFLINE=1 \
     FLASHINFER_WORKSPACE_BASE=/outputs/cache
 
 WORKDIR /state
+COPY LICENSE /opt/vonk/LICENSE.dgx-spark-recipes
 USER 10001:10001
 ENTRYPOINT []

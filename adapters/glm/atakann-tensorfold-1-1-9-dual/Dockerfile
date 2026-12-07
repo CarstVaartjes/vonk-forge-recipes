@@ -29,5 +29,6 @@ ENV HF_HUB_OFFLINE=1 \
     XDG_CACHE_HOME=/outputs/cache \
     TMPDIR=/outputs/cache/tmp
 WORKDIR /opt/vonk
+COPY LICENSE /opt/vonk/LICENSE.dgx-spark-recipes
 USER 10001:10001
 ENTRYPOINT []

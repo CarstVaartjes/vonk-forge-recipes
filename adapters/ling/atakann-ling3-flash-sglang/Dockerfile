@@ -39,5 +39,6 @@ ENV HF_HUB_OFFLINE=1 \
     TRITON_CACHE_DIR=/outputs/cache/triton
 
 WORKDIR /state
+COPY LICENSE /opt/vonk/LICENSE.dgx-spark-recipes
 USER 10001:10001
 ENTRYPOINT []

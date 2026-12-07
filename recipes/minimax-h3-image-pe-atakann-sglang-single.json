@@ -238,11 +238,6 @@
         "value": "MiniMax-H3-Image-PE"
       },
       {
-        "name": "model-type",
-        "setting": null,
-        "value": "llm"
-      },
-      {
         "name": "reasoning-parser",
         "setting": null,
         "value": "qwen3"

@@ -45,5 +45,6 @@ RUN groupadd --gid 10001 vonk \
 
 ENV HOME=/state
 WORKDIR /state
+COPY LICENSE /opt/vonk/LICENSE.dgx-spark-recipes
 USER 10001:10001
 ENTRYPOINT []
