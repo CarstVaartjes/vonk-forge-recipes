@@ -47,11 +47,10 @@ class ProviderClient:
     ) -> None:
         self.github_token = github_token
         self.huggingface_token = huggingface_token
-        self.opener = opener
+        self.opener = opener  # None: the default opens (no redirect for the resolver)
         self.lock = threading.Lock()
-        self.resolved: dict[
-            tuple[str, str], str | None
-        ] = {}  # resolver answers, per run  # None: the default opens (no redirect for the resolver)
+        # The Hugging Face resolver's answers, per run.
+        self.resolved: dict[tuple[str, str], str | None] = {}
         self.sleep = sleep
         self.client = ProviderJson(
             user_agent="vonk-forge-upstream-drift/1",
