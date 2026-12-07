@@ -26,7 +26,6 @@ from typing import Any
 from unittest.mock import patch
 
 from repo_root import ROOT
-from test_ray_vllm_launchers import build_time_text
 
 PLACEMENT = {
     "VONK_LOCAL_ADDR": "10.0.0.1",
@@ -116,11 +115,6 @@ def ray_poll_commands(commands: list[list[str]]) -> list[list[str]]:
     ]
 
 
-def ray_status_commands(commands: list[list[str]]) -> list[list[str]]:
-    """The `<ray> status` polls of a mentat-shim launcher."""
-    return [command for command in commands if command[1:2] == ["status"]]
-
-
 class RayPollInterpreterTest(unittest.TestCase):
     def test_the_class_covers_every_ray_backend_recipe(self) -> None:
         launchers = {slug for slug, _, _ in ray_launchers()}
@@ -138,20 +132,11 @@ class RayPollInterpreterTest(unittest.TestCase):
             with self.subTest(recipe=slug, launcher=str(launcher.relative_to(ROOT))):
                 commands = ray_commands(recipe, launcher)
                 polls = ray_poll_commands(commands)
-                statuses = ray_status_commands(commands)
-                assert polls or statuses, "rank 0 never polled the Ray cluster"
-                # A launcher that polls with the CLI (a mentat shim: `ray status`)
-                # needs no interpreter, but the executable it names must be the one
-                # the image build checks.
-                for command in statuses:
-                    assert command[0] in build_time_text(recipe), (
-                        "poll Ray with an executable the image build checks"
-                    )
-                if polls:
-                    assert {command[0] for command in polls} == {sys.executable}, (
-                        "poll Ray with sys.executable, not a hard-coded interpreter "
-                        "path the image may not have"
-                    )
+                assert polls, "rank 0 never polled the Ray cluster"
+                assert {command[0] for command in polls} == {sys.executable}, (
+                    "poll Ray with sys.executable, not a hard-coded interpreter "
+                    "path the image may not have"
+                )
 
 
 if __name__ == "__main__":
