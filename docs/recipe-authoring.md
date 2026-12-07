@@ -559,12 +559,7 @@ parallelism backend starts Ray, so a build step must check the Ray CLI or
 package it uses (`tests/recipes/test_ray_vllm_launchers.py`). When the parent image
 has no Ray, install it from a hash lock as described in
 [Dependency locks and build-time smokes](#dependency-locks-and-build-time-smokes).
-A mentat-shim image (KindlingAI's Ray replacement, `adapters/glm/kindlingai-glm53f-exlr8-vllm-dual`)
-needs no host daemon: its launcher starts `mentatd daemon` in rank 0 on the rendezvous port
-(`VONK_MASTER_PORT`), every rank's agent (`ray start`) registers with it, rank 0 waits until the
-group reports one GPU per rank, then execs `vllm serve`, and a worker execs `ray start --block`
-against rank 0. `ray` there is a symlink to `mentatd`, which the `/bin/ray` build check accepts.
-A daemon that exits stops the launch, and the platform restarts the run. The image workflow lists, in each
+The image workflow lists, in each
 run summary, why a recipe has no prebuilt image. Every image builds on a hosted
 runner within the build job's 360-minute timeout; there is no exclusion list.
 
@@ -1412,6 +1407,10 @@ moved by the refresh and has no guard; the hardware sweep is the backstop.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.
+One rule moves it: when the Dockerfile fetches the pinned archive (`codeload.github.com/<repo>/tar.gz/<commit>`
+or `github.com/<repo>/archive/<commit>.tar.gz`), every digest equal to the old archive's digest moves to the new one,
+wherever it is written. Announcing it with an `io.vonk.source-archive-sha256` label stays recommended so a reader sees the pin,
+but the label is not the only trigger.
 An adapter that installs a creator's GitHub release asset pins it by version and
 sha256. A refresh moves the `releases/download/<tag>/<asset>` URL and re-pins the
 sha256 from the creator's `<asset>.sha256`, checked against GitHub's recorded
