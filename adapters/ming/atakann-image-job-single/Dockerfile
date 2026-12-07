@@ -7,7 +7,8 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 # atakann's images/ming-image: vLLM 0.32.0's arm64 image (pinned by digest), only for its torch with sm_121
 # kernels; Ming-Image's code at the commit the kit pins (here a digest-checked codeload archive) and the
 # packages its requirements.txt pins, at the kit's versions (torch and transformer-engine left out, the
-# image's torch stays). No weights inside. We add the Vonk job runner, the job-input contract and the
+# image's torch stays), installed from requirements.lock with --require-hashes (generated from
+# requirements.in by the command in its header; torch's own stack is the image's). No weights inside. We add the Vonk job runner, the job-input contract and the
 # runtime user.
 ARG MING=d5615110e3ae7d27f270eafe5556d669b2069971
 ARG MING_ARCHIVE_SHA256=3581784e3c7bf6288c9c171abd08c4acf9c699af46ebc907783484d83a99af40
@@ -16,9 +17,10 @@ RUN mkdir -p /opt/ming \
     && echo "${MING_ARCHIVE_SHA256}  /tmp/ming.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/ming.tar.gz --strip-components=1 -C /opt/ming \
     && rm /tmp/ming.tar.gz
-RUN pip install --no-cache-dir transformers==4.57.1 diffusers==0.36.0 accelerate==1.13.0 peft==0.17.0 \
-    safetensors==0.7.0 tokenizers==0.22.2 \
- && python3 -c "import torch, transformers, diffusers; print(torch.__version__, transformers.__version__, diffusers.__version__)"
+COPY requirements.lock /opt/vonk/build/requirements.lock
+RUN pip install --no-cache-dir --require-hashes --no-deps --only-binary=:all: -r /opt/vonk/build/requirements.lock \
+ && rm -rf /opt/vonk/build \
+ && python3 -c "import torch, transformers, diffusers, accelerate, peft; print(torch.__version__, transformers.__version__, diffusers.__version__)"
 COPY vonk_agent_protocol-4.1.0-py3-none-any.whl /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl
 RUN python3 -m pip install --no-cache-dir /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl \
     && python3 -c "import sys; sys.path.insert(0, '/opt/ming'); import infer, inference_profile" \

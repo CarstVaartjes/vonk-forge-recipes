@@ -6,9 +6,9 @@
         "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
-        "path": "adapters/ling/atakann-nvfp4-vllm-single"
+        "path": "adapters/mimo/atakann-vllm-mimo-nvfp4"
       },
-      "dockerfile": "adapters/ling/atakann-nvfp4-vllm-single/Dockerfile",
+      "dockerfile": "adapters/mimo/atakann-vllm-mimo-nvfp4/Dockerfile",
       "network": {
         "hosts": []
       },

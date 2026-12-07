@@ -11,9 +11,7 @@
       "dockerfile": "adapters/ernie/atakann-vllm-dual/Dockerfile",
       "network": {
         "hosts": [
-          "codeload.github.com",
-          "files.pythonhosted.org",
-          "pypi.org"
+          "codeload.github.com"
         ]
       },
       "patches": []

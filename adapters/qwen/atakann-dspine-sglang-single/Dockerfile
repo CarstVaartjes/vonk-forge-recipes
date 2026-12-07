@@ -9,8 +9,10 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 # the draft attention may use triton, ragged verify graphs are skipped when the backend has none, and
 # flashinfer's softmax is off in the sampled verify step (it gave NaN rows on the GB10). The kit clones
 # the DSpine repository; this image takes the same commit as a digest-checked codeload archive, applies
-# the same patch with git apply and installs the plugin editable with --no-deps as the kit does (pip
-# fetches the build backend from PyPI). We add the Vonk launcher and the runtime user.
+# the same patch with git apply and installs the plugin editable with --no-deps as the kit does, built
+# with --no-build-isolation from the image's own setuptools (the plugin's backend needs >=77; a build
+# check fails if it is older), so the build fetches nothing from PyPI. We add the Vonk launcher and the
+# runtime user.
 ARG DSPINE_COMMIT=0cc92d857a8f7bf252de67995ad4c19251620143
 ARG DSPINE_ARCHIVE_SHA256=53e36d984b608dc8973068e31d99165e0a3620ae6b9a72b723d48d39196ff8b2
 RUN mkdir -p /opt/dspine \
@@ -20,7 +22,8 @@ RUN mkdir -p /opt/dspine \
     && rm /tmp/dspine.tar.gz
 COPY images/dspine/gb10.patch /opt/dspine/
 RUN cd /opt/dspine && git apply gb10.patch \
-    && pip install --no-deps -e . \
+    && python3 -c "import setuptools, sys; sys.exit(tuple(map(int, setuptools.__version__.split('.')[:2])) < (77, 0))" \
+    && pip install --no-deps --no-build-isolation -e . \
     && python3 -c "import sglang_dspine.plugin"
 COPY --chmod=0755 sglang-serve /opt/vonk/bin/sglang-serve
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

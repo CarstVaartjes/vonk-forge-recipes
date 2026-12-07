@@ -17,8 +17,9 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
+      "overridden": "Aleph-Alpha renamed the kit's Aleph-Alpha/Kolibri-1.1-GGUF to Aleph-Alpha/Bienenelfe-1.1-GGUF (the old name redirects). Same repository and the same revision the kit pins, under its current name, so the Model's source stays resolvable if the redirect goes.",
       "ref": "90116812a1669494a894b729e677ed75d6068320",
-      "repo": "Aleph-Alpha/Kolibri-1.1-GGUF",
+      "repo": "Aleph-Alpha/Bienenelfe-1.1-GGUF",
       "revision": "90116812a1669494a894b729e677ed75d6068320"
     }
   },

@@ -6,9 +6,9 @@
         "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
-        "path": "adapters/mimo/atakann-nvfp4-vllm-dual"
+        "path": "adapters/mimo/atakann-vllm-mimo-nvfp4"
       },
-      "dockerfile": "adapters/mimo/atakann-nvfp4-vllm-dual/Dockerfile",
+      "dockerfile": "adapters/mimo/atakann-vllm-mimo-nvfp4/Dockerfile",
       "network": {
         "hosts": []
       },
@@ -1088,10 +1088,6 @@
       {
         "name": "MAX_JOBS",
         "value": "4"
-      },
-      {
-        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
-        "value": "3600"
       }
     ],
     "lifecycle": {

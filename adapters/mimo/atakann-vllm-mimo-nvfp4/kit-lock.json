@@ -6,13 +6,6 @@
       "kind": "digest",
       "ref": "sha256:eaa63fd6ee3aac77f3158e80ed79ec425db3a53f7cd666bf1954e96abfaf19a7",
       "repo": "docker.io/vllm/vllm-openai"
-    },
-    "model": {
-      "datasource": "hf-revision",
-      "kind": "commit",
-      "ref": "a01b9c21680a104ccefcbce5b9e6745c004fb89b",
-      "repo": "primitive-ai/Ling-3.2-air-NVFP4",
-      "revision": "a01b9c21680a104ccefcbce5b9e6745c004fb89b"
     }
   },
   "kit": {
