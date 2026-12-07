@@ -84,11 +84,11 @@
       "Z.ai",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/83356ca91afd6d09422bc23af601ceb203cdd4d9"
+    "source_reference": "https://github.com/antirez/ds4/tree/9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e"
   },
   "release": {
-    "released_at": "2026-12-06",
-    "version": "1.0.1"
+    "released_at": "2026-12-07",
+    "version": "1.0.2"
   },
   "runtime": {
     "arguments": [
