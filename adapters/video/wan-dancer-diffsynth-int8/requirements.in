@@ -2,6 +2,7 @@ torch==2.14.0
 torchvision==0.29.0
 accelerate==1.15.0
 einops==0.8.1
+entropack[cuda13]==0.1.9
 ftfy==6.3.1
 huggingface-hub==1.33.0
 imageio==2.37.0
@@ -9,7 +10,7 @@ imageio-ffmpeg==0.6.0
 librosa==0.11.0
 loguru==0.7.3
 moviepy==2.2.1
-numpy==1.26.4
+numpy==2.5.5
 opencv-python-headless==4.11.0.86
 Pillow==11.3.0
 protobuf==4.25.8

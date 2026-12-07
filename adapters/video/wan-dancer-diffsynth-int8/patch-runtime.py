@@ -1,0 +1,52 @@
+"""Fail-closed offline adaptation of pinned DiffSynth-Studio source."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+EXPECTED_VERSION = "__version__ = '2.2.4'"
+
+
+def replace_once(path: Path, old: str, new: str) -> None:
+    value = path.read_text(encoding="utf-8")
+    count = value.count(old)
+    if count != 1:
+        raise SystemExit(f"{path}: expected one patch target, found {count}: {old!r}")
+    path.write_text(value.replace(old, new), encoding="utf-8")
+
+
+def main() -> None:
+    root = Path(sys.argv[1]).resolve()
+    required = (
+        root / "LICENSE",
+        root / "diffsynth/version.py",
+        root / "diffsynth/core/loader/config.py",
+        root / "diffsynth/pipelines/wan_video.py",
+    )
+    missing = [str(path.relative_to(root)) for path in required if not path.is_file()]
+    if missing:
+        raise SystemExit(f"DiffSynth-Studio source is incomplete: {missing}")
+    if EXPECTED_VERSION not in required[1].read_text(encoding="utf-8"):
+        raise SystemExit("unexpected DiffSynth-Studio version")
+
+    # ModelConfig.path is mandatory in this image. Keep the upstream loader API
+    # but make every accidental downloader path fail before network access.
+    config = required[2]
+    for downloader in (
+        "from modelscope import snapshot_download",
+        "from huggingface_hub import snapshot_download as hf_snapshot_download",
+    ):
+        replace_once(
+            config,
+            f"            {downloader}\n",
+            "            raise RuntimeError('network model loading is disabled')\n",
+        )
+
+    value = config.read_text(encoding="utf-8")
+    if "from modelscope" in value or "from huggingface_hub" in value:
+        raise SystemExit("runtime downloader imports remain")
+
+
+if __name__ == "__main__":
+    main()

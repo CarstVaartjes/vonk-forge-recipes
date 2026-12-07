@@ -326,7 +326,7 @@ MINIMAL_MEDIA_PARAMETERS = {
         "num-inference-steps-global": 2,
         "num-inference-steps-local": 2,
     },
-    "wan-dancer-14b-disk-offload-pytorch-single": {
+    "wan-dancer-14b-int8-diffsynth-pytorch-single": {
         "style": "street",
         "num-inference-steps-global": 2,
         "num-inference-steps-local": 2,

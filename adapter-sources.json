@@ -126,12 +126,6 @@
         "tests/fixtures/canonical-synthetic-canary/package/canonical-synthetic-canary.tar.gz"
       ]
     },
-    "5f0dfef5351341613e2c8ba96806bddb576e5e1f44aaa104c5d5c388cf44bc1b": {
-      "size_bytes": 3234101,
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-disk/vendor/diffsynth-studio-84f93fc4907b6c193be5501bab0b5c37f383033c.tar.gz"
-      ]
-    },
     "6787714a5deeff0233a2502d881ff1bd743a10c5c0f728122b3a2b20c12c1d2e": {
       "size_bytes": 8388608,
       "paths": [
@@ -142,6 +136,13 @@
       "size_bytes": 7470294,
       "paths": [
         "adapters/deepseek/r0b0tlab-sglang-v41-four/references/root-model-index.json"
+      ]
+    },
+    "78d4093597115f522d784b62d36ca3ef0b74561d30361d855bb1be1b329b7b87": {
+      "size_bytes": 4176230,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/59e064d03b9ddc3c6eeed71c8c3262a2049c5acf",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz"
       ]
     },
     "8233f2947cf85404441fd7e0085f53b10c93e0ee78611099b5c7237e36aacbf7": {
