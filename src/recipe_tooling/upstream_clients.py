@@ -205,9 +205,10 @@ class ProviderJson:
         return value
 
     def kept_cache(self, *, complete: bool) -> dict[str, dict[str, Any]]:
-        """What to persist: what this run used, plus every entry of an origin where a
-        read got no answer (this run's own reads, or any other reader's in the ledger:
-        a busy kit download stops a recipe before it asks its entries).
+        """What to persist: what this run used, plus the entries of each origin (host
+        and credential) where a read to that same origin got no answer, this client's
+        or another reader's in the ledger. An unanswered read to another origin does
+        not protect them: a pruned entry is asked again next run.
 
         A run the caller knows stopped short (``complete`` False: a recipe failed) keeps
         everything.

@@ -14,6 +14,7 @@ from recipe_tooling.upstream_clients import ProviderHttpError, ProviderJson
 from recipe_tooling.upstream_http import (
     ATTEMPTS,
     LEDGER,
+    NO_ANSWER,
     NOT_SENT_BUSY,
     UpstreamBusy,
     UpstreamUnavailable,
@@ -359,6 +360,18 @@ def test_an_origin_without_an_answer_keeps_its_entries_and_only_its_entries():
     with pytest.raises(UpstreamBusy):
         client.get(HEAD, "github")
     assert set(client.kept_cache(complete=True)) == {github}
+
+
+def test_another_reader_s_unanswered_read_keeps_that_origin_s_entries():
+    github = "https://api.github.com/repos/gone/r"
+    hub = "https://huggingface.co/api/models/gone/m"
+    client, _ = _client({github: {"body": {}}, hub: {"body": {}}}, _not_found)
+    LEDGER.clear()
+    LEDGER.record(("api.github.com", False), NO_ANSWER)  # e.g. a busy compare read
+    try:
+        assert set(client.kept_cache(complete=True)) == {github}
+    finally:
+        LEDGER.clear()
 
 
 def test_immutability_is_the_url_s_not_the_entry_s():
