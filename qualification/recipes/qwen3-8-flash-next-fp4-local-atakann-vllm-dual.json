@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/qwen3-8-flash-next-fp4-local-atakann-vllm-dual",
+  "service_recipes": {
+    "alias": "qwen3.8-flash-next",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Native context canary, concurrent request throughput and rank-loss canaries"
+      ]
+    }
+  }
+}

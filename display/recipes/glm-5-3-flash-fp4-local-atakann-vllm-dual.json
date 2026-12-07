@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's GLM 5.3 Flash tier on two Sparks: NVIDIA's GLM-5.3-Flash-FP4-Local with vLLM tensor parallel 2 over the QSFP link, the command from NVIDIA's model card, on the kit's images/vllm-glm-flash: eugr's spark-vllm-b12x image (vLLM 8244d1c4) pinned by digest with the card's environment. The kit's command: ModelOpt mixed quantization, FP8 KV cache, B12X attention with block size 256, b12x MoE and linear kernels and weight loading, the model's MTP with 5 tokens (humming MoE, B12X attention), 4,096 batched tokens, 4 sequences, the glm45 reasoning and glm47 tool-call parsers, RoCE all-reduce. The kit's changes from the card: expandable CUDA segments (without them free memory falls to about 4 GiB right after the weights load), GPU memory utilization 0.80 with a fixed 3 GB KV cache (302K tokens) instead of 0.87, a 262,144-token context instead of 500K, and text only. Thinking is always on; reasoning_effort (low, high, max; max by default) sets its depth. The creator reports 31 tok/s for one user and 55 for four, and an 8K prompt in 3.6 s; the first start takes about 8 minutes. Memory: the declared per-Spark peak is the creator's lowest free memory (12 GiB of 130,663,231,488 bytes, right after the load) less the 2 GiB OS floor. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-fp4-local-atakann-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "b12x",
+    "dual",
+    "glm",
+    "mtp",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "GLM 5.3 Flash FP4 Local vLLM two Sparks (atakann)"
+}
