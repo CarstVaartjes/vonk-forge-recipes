@@ -44,8 +44,8 @@
           ]
         },
         {
-          "file_id": "readme-d3d1af38cf1a-b335630551",
-          "id": "primary-readme-d3d1af38cf1a-b335630551",
+          "file_id": "readme-340e3303d0a9-b335630551",
+          "id": "primary-readme-340e3303d0a9-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -124,8 +124,8 @@
           ]
         },
         {
-          "file_id": "configuration-nemotron-h-puzzle-42febc0395d7-5753175326",
-          "id": "primary-configuration-nemotron-h-puzzle-42febc0395d7-5753175326",
+          "file_id": "configuration-nemotron-h-puzzle-b13b837322dd-5753175326",
+          "id": "primary-configuration-nemotron-h-puzzle-b13b837322dd-5753175326",
           "mount": {
             "target": "/models/target"
           },
@@ -1216,10 +1216,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "746d699b85f46e03e3d0b2b91258c022f45c9abf4427df099abf78f901367d65",
+        "content_sha256": "09a885b3e4ca97bb96027369464e127f4d2f33e8c35ef480080665979d411afc",
         "kind": "model",
         "publisher": "nvidia",
-        "slug": "nemotron-3-5-bolt-24gb-e0590ed2"
+        "slug": "nemotron-3-5-bolt-24gb-c6cc2e8f"
       }
     },
     {
@@ -1294,6 +1294,32 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Load the vision encoder and accept images and video, as the kit's command runs.",
+          "label": "Vision and text",
+          "value": "multimodal"
+        },
+        {
+          "args": [
+            {
+              "name": "language-model-only",
+              "value": true
+            }
+          ],
+          "help": "The kit's text-only variant: pass --language-model-only so vLLM does not load the vision encoder, which shortens startup and frees its memory; image and video inputs are rejected.",
+          "label": "Language model only",
+          "value": "text-only"
+        }
+      ],
+      "help": "Keep image and video input, or load only the language model (the kit's documented text-only use).",
+      "label": "Model modality",
+      "name": "modality"
+    }
+  ],
   "provenance": {
     "attribution": [
       "NVIDIA",
@@ -1330,7 +1356,7 @@
       },
       {
         "name": "gpu-memory-utilization",
-        "value": "0.7"
+        "value": "0.40"
       },
       {
         "name": "speculative-config",
@@ -1424,13 +1450,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 25082874596,
+            "artifact_bytes": 25082874590,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 16000000000
           },
           "memory": {
-            "peak_bytes": 118111600640,
+            "peak_bytes": 62165292596,
             "reserve_bytes": 0
           }
         }

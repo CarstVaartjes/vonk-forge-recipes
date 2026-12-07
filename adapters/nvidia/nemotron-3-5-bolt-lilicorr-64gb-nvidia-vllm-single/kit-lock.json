@@ -6,6 +6,13 @@
       "kind": "digest",
       "ref": "sha256:431593a0a7064bd41d9b2720ca5d00185540ce0fdf1e893adf85af9c07dc7175",
       "repo": "docker.io/eugr/spark-vllm"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "c6cc2e8ffa353403213d6b9b18aaf8eb684d705a",
+      "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB",
+      "revision": "c6cc2e8ffa353403213d6b9b18aaf8eb684d705a"
     }
   },
   "kit": {
