@@ -1,5 +1,8 @@
 # The wheels `python3 -m flashinfer download-kernels` installs for FlashInfer 0.7.0.post1 on CUDA 13.0
 # (flashinfer-cubin and flashinfer-jit-cache with its providers), resolved from flashinfer.ai with uv pip compile.
+# Input req.in, two lines: flashinfer-cubin==0.7.0.post1 and flashinfer-jit-cache==0.7.0.post1+cu130.
+# Reproduced byte for byte (entries below) with uv 0.13.10 on 2026-12-07 by:
+#    uv pip compile req.in --python-version 3.12 --python-platform aarch64-manylinux_2_28 --index-url https://flashinfer.ai/whl/cu130 --extra-index-url https://flashinfer.ai/whl --generate-hashes --no-header -o kernels.lock
 flashinfer-cubin==0.7.0.post1 \
     --hash=sha256:f5b5fbf6e914b358219b845ed3ee586ffc1ae3c9768c8b135115ac14afbceed3
     # via -r req.in
