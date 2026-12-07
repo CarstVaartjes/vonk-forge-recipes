@@ -10,7 +10,7 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 # (uv, CUDA 13, fastvideo-kernel built for sm_121) on the CUDA 13.0.3 devel image the kit names (pinned by
 # its arm64 digest). The kit clones FastVideo with git and checks out the commit with the two kernel
 # submodules, as here. The kit installs whatever uv astral.sh serves; this image copies uv from the
-# digest-pinned astral-sh/uv image at the release CI's setup action owns. The kit's `uv pip install -e .` resolves
+# digest-pinned astral-sh/uv image (uv 0.13.10 by digest). The kit's `uv pip install -e .` resolves
 # FastVideo's dependencies at build time; here they come from requirements.lock with --require-hashes
 # (generated from requirements.in by the command in its header), the source-only ones from
 # requirements-sdist.txt, then fastvideo-kernel (built from the checkout, as the project's aarch64 uv source
