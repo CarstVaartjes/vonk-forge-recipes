@@ -1,0 +1,19 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Kolibri 1.1 tier on one Spark: Aleph Alpha's own Q8_0 GGUF (80 GB) of Kolibri 1.1, a 75B MoE with 3.4B active parameters and sparse attention for German and English, on llama.cpp built from ggml-org/llama.cpp pull request #32891 at the head the kit pins (5f4d2228, which adds the model and its lightning indexer; Kolibri's own vLLM plugin accepts only SM90 and SM100) for sm_121a with CUDA 13.0.3, as the kit's images/llama-kolibri does: all layers on the GPU, flash attention, the GGUF's Jinja chat template, metrics, one 131,072-token slot and the card's sampling (temperature 1.0, top-p 0.99, top-k 128). Thinking levels come from reasoning_effort (minimal, low, medium, high; high by default), and enable_thinking false in chat_template_kwargs turns it off. The creator notes that several slots need --kv-unified with this model, so the kit keeps one. The creator reports about 50 tok/s decode for one user and 43.7, 39.8 and 36.1 tok/s at 32K, 64K and 120K context. The repository has since been renamed Aleph-Alpha/Bienenelfe-1.1-GGUF; the recipe pins the creator's revision. Memory: the declared peak is the creator's free memory while serving (about 37 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "kolibri-1-1-q8-0-atakann-llama-cpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "gguf",
+    "kolibri",
+    "llama-cpp",
+    "q8",
+    "reasoning",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Kolibri 1.1 Q8_0 llama.cpp single Spark (atakann)"
+}

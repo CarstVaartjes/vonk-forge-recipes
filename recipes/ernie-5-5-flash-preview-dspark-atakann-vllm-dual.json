@@ -1,0 +1,1821 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/ernie/atakann-vllm-dual"
+      },
+      "dockerfile": "adapters/ernie/atakann-vllm-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "files.pythonhosted.org",
+          "pypi.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ernie-5-5-flash-preview-dspark-atakann-vllm-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "ernie-5.5-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-fe24dff32212-618cd5b83d",
+          "id": "primary-metadata-fe24dff32212-618cd5b83d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "license-b9f4eb32dc46-c693279643",
+          "id": "primary-license-b9f4eb32dc46-c693279643",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "readme-331044aa8749-b335630551",
+          "id": "primary-readme-331044aa8749-b335630551",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "eval-results-667bfa3f181a-2c44fb65a5",
+          "id": "primary-eval-results-667bfa3f181a-2c44fb65a5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "logo-e1c533934d3d-90580d12fb",
+          "id": "primary-logo-e1c533934d3d-90580d12fb",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "config-e249f88ab157-587cb980af",
+          "id": "primary-config-e249f88ab157-587cb980af",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "decoding-ernie-0ff13c80fcc8-9bacb0dcf2",
+          "id": "primary-decoding-ernie-0ff13c80fcc8-9bacb0dcf2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "encoding-ernie-0b353d1eb330-9b5f12de1d",
+          "id": "primary-encoding-ernie-0b353d1eb330-9b5f12de1d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "flashindexer-44fd87744c15-2d011937fe",
+          "id": "primary-flashindexer-44fd87744c15-2d011937fe",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "generation-config-094c1db050f9-97dd3d578b",
+          "id": "primary-generation-config-094c1db050f9-97dd3d578b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00128-a4560dca8132-07ca53a78f",
+          "id": "primary-model-00001-of-00128-a4560dca8132-07ca53a78f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00128-d7c74e369959-a17a898d69",
+          "id": "primary-model-00002-of-00128-d7c74e369959-a17a898d69",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00003-of-00128-96415a874561-fc81b9ea67",
+          "id": "primary-model-00003-of-00128-96415a874561-fc81b9ea67",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00004-of-00128-6f522e988fc6-2f0e763074",
+          "id": "primary-model-00004-of-00128-6f522e988fc6-2f0e763074",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00005-of-00128-4c0e4118d21e-89e1d82bee",
+          "id": "primary-model-00005-of-00128-4c0e4118d21e-89e1d82bee",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00006-of-00128-5105b72ea844-ec79ba2885",
+          "id": "primary-model-00006-of-00128-5105b72ea844-ec79ba2885",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00007-of-00128-d2db38301984-fdc47982e6",
+          "id": "primary-model-00007-of-00128-d2db38301984-fdc47982e6",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00008-of-00128-d4c7791484b3-254eb6107c",
+          "id": "primary-model-00008-of-00128-d4c7791484b3-254eb6107c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00009-of-00128-5281819a7a8d-42bee1e833",
+          "id": "primary-model-00009-of-00128-5281819a7a8d-42bee1e833",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00010-of-00128-dfa0b8dafad5-801a6dea31",
+          "id": "primary-model-00010-of-00128-dfa0b8dafad5-801a6dea31",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00011-of-00128-e9713d4e534c-02df75f494",
+          "id": "primary-model-00011-of-00128-e9713d4e534c-02df75f494",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00012-of-00128-3d646d13c418-e7a7e6cc7e",
+          "id": "primary-model-00012-of-00128-3d646d13c418-e7a7e6cc7e",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00013-of-00128-227bedb9dedc-0d518cf199",
+          "id": "primary-model-00013-of-00128-227bedb9dedc-0d518cf199",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00014-of-00128-8df3607d1a04-fea263b53c",
+          "id": "primary-model-00014-of-00128-8df3607d1a04-fea263b53c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00015-of-00128-d00519372387-ce87ef44b2",
+          "id": "primary-model-00015-of-00128-d00519372387-ce87ef44b2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00016-of-00128-85c85b2e94f2-5a151871b9",
+          "id": "primary-model-00016-of-00128-85c85b2e94f2-5a151871b9",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00017-of-00128-18c121e543d6-1faffc9f0a",
+          "id": "primary-model-00017-of-00128-18c121e543d6-1faffc9f0a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00018-of-00128-2c746fe3ad69-1b07ae8113",
+          "id": "primary-model-00018-of-00128-2c746fe3ad69-1b07ae8113",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00019-of-00128-e3bdc1fb8463-be2e87addb",
+          "id": "primary-model-00019-of-00128-e3bdc1fb8463-be2e87addb",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00020-of-00128-d4efc5290d66-6624d7fdcc",
+          "id": "primary-model-00020-of-00128-d4efc5290d66-6624d7fdcc",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00021-of-00128-4fc562b33e1e-91a208fc21",
+          "id": "primary-model-00021-of-00128-4fc562b33e1e-91a208fc21",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00022-of-00128-0bbb0ca09e96-d2b7d88ba4",
+          "id": "primary-model-00022-of-00128-0bbb0ca09e96-d2b7d88ba4",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00023-of-00128-54ebffa3f62a-9493ff267a",
+          "id": "primary-model-00023-of-00128-54ebffa3f62a-9493ff267a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00024-of-00128-69d3878a55ca-ff112ee7f1",
+          "id": "primary-model-00024-of-00128-69d3878a55ca-ff112ee7f1",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00025-of-00128-ff3303182550-b67cf9dabc",
+          "id": "primary-model-00025-of-00128-ff3303182550-b67cf9dabc",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00026-of-00128-4e992224425a-81db3d7cac",
+          "id": "primary-model-00026-of-00128-4e992224425a-81db3d7cac",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00027-of-00128-aa6c44760d56-f0f6db2eb9",
+          "id": "primary-model-00027-of-00128-aa6c44760d56-f0f6db2eb9",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00028-of-00128-0f172665143a-2574abe947",
+          "id": "primary-model-00028-of-00128-0f172665143a-2574abe947",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00029-of-00128-7b9bb3cfffc4-fadc46f6ef",
+          "id": "primary-model-00029-of-00128-7b9bb3cfffc4-fadc46f6ef",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00030-of-00128-085f5f868800-526773f9e9",
+          "id": "primary-model-00030-of-00128-085f5f868800-526773f9e9",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00031-of-00128-6992c7130711-b1d3514113",
+          "id": "primary-model-00031-of-00128-6992c7130711-b1d3514113",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00032-of-00128-70ef78d2d465-5ad7c654c2",
+          "id": "primary-model-00032-of-00128-70ef78d2d465-5ad7c654c2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00033-of-00128-b1063307627d-fc4dd7baa4",
+          "id": "primary-model-00033-of-00128-b1063307627d-fc4dd7baa4",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00034-of-00128-d37a9f3c531d-f4e49bfec3",
+          "id": "primary-model-00034-of-00128-d37a9f3c531d-f4e49bfec3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00035-of-00128-9c4c73b4f1d9-b63540cea0",
+          "id": "primary-model-00035-of-00128-9c4c73b4f1d9-b63540cea0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00036-of-00128-80353c58502f-5f7cde8779",
+          "id": "primary-model-00036-of-00128-80353c58502f-5f7cde8779",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00037-of-00128-9b3f000de356-3b0d1dc892",
+          "id": "primary-model-00037-of-00128-9b3f000de356-3b0d1dc892",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00038-of-00128-464b5d49057a-9a97cfcacc",
+          "id": "primary-model-00038-of-00128-464b5d49057a-9a97cfcacc",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00039-of-00128-9e3e21e2a4dc-2f6cdd151b",
+          "id": "primary-model-00039-of-00128-9e3e21e2a4dc-2f6cdd151b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00040-of-00128-10838e0867b5-880f6f9c49",
+          "id": "primary-model-00040-of-00128-10838e0867b5-880f6f9c49",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00041-of-00128-2646c3a52f0e-ace32785a7",
+          "id": "primary-model-00041-of-00128-2646c3a52f0e-ace32785a7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00042-of-00128-c438998d7e4b-95276b99b2",
+          "id": "primary-model-00042-of-00128-c438998d7e4b-95276b99b2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00043-of-00128-2e32b8a49040-653a15ba79",
+          "id": "primary-model-00043-of-00128-2e32b8a49040-653a15ba79",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00044-of-00128-f356bfaeab0f-f719688a3c",
+          "id": "primary-model-00044-of-00128-f356bfaeab0f-f719688a3c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00045-of-00128-244ca9fcb5f1-276a32f63a",
+          "id": "primary-model-00045-of-00128-244ca9fcb5f1-276a32f63a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00046-of-00128-f3b050c5d661-eef171fd34",
+          "id": "primary-model-00046-of-00128-f3b050c5d661-eef171fd34",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00047-of-00128-02386e65ebde-03883802e0",
+          "id": "primary-model-00047-of-00128-02386e65ebde-03883802e0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00048-of-00128-226dd24977cf-72b96bfd80",
+          "id": "primary-model-00048-of-00128-226dd24977cf-72b96bfd80",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00049-of-00128-5f017d758a67-d473f61444",
+          "id": "primary-model-00049-of-00128-5f017d758a67-d473f61444",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00050-of-00128-d1be07e693ac-413adf269a",
+          "id": "primary-model-00050-of-00128-d1be07e693ac-413adf269a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00051-of-00128-4c948e02c6b9-c149cfa625",
+          "id": "primary-model-00051-of-00128-4c948e02c6b9-c149cfa625",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00052-of-00128-d16c7e754f8b-6ed8187c9b",
+          "id": "primary-model-00052-of-00128-d16c7e754f8b-6ed8187c9b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00053-of-00128-7ad986fafec4-f216e091de",
+          "id": "primary-model-00053-of-00128-7ad986fafec4-f216e091de",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00054-of-00128-79764c32e01b-019d6e4eaf",
+          "id": "primary-model-00054-of-00128-79764c32e01b-019d6e4eaf",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00055-of-00128-496a729c9b08-ea11080eff",
+          "id": "primary-model-00055-of-00128-496a729c9b08-ea11080eff",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00056-of-00128-4ae37a2204f7-70899f8ced",
+          "id": "primary-model-00056-of-00128-4ae37a2204f7-70899f8ced",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00057-of-00128-783d02fa2d08-5ebdefc760",
+          "id": "primary-model-00057-of-00128-783d02fa2d08-5ebdefc760",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00058-of-00128-2900b1988328-27d1bd8bc1",
+          "id": "primary-model-00058-of-00128-2900b1988328-27d1bd8bc1",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00059-of-00128-4b8d8b217f27-5fa9294325",
+          "id": "primary-model-00059-of-00128-4b8d8b217f27-5fa9294325",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00060-of-00128-fe852e1ae6e1-3312ebbd3b",
+          "id": "primary-model-00060-of-00128-fe852e1ae6e1-3312ebbd3b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00061-of-00128-9938a70210b1-e94ab0e1dd",
+          "id": "primary-model-00061-of-00128-9938a70210b1-e94ab0e1dd",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00062-of-00128-41b256bf872b-3bb22a9c87",
+          "id": "primary-model-00062-of-00128-41b256bf872b-3bb22a9c87",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00063-of-00128-518feae8d2d0-15006fc861",
+          "id": "primary-model-00063-of-00128-518feae8d2d0-15006fc861",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00064-of-00128-96c5042a8802-83b8cebffe",
+          "id": "primary-model-00064-of-00128-96c5042a8802-83b8cebffe",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00065-of-00128-b425207b9f62-14aa6d372b",
+          "id": "primary-model-00065-of-00128-b425207b9f62-14aa6d372b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00066-of-00128-efbd9bde90e7-8c00d656b5",
+          "id": "primary-model-00066-of-00128-efbd9bde90e7-8c00d656b5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00067-of-00128-e9a969be979c-b3cf92feed",
+          "id": "primary-model-00067-of-00128-e9a969be979c-b3cf92feed",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00068-of-00128-a749a93008cb-0ca2ee8474",
+          "id": "primary-model-00068-of-00128-a749a93008cb-0ca2ee8474",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00069-of-00128-2d810b575918-da112c516e",
+          "id": "primary-model-00069-of-00128-2d810b575918-da112c516e",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00070-of-00128-025446437a42-1d4bd18f47",
+          "id": "primary-model-00070-of-00128-025446437a42-1d4bd18f47",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00071-of-00128-21a2ecd8aa8d-5ea9345a66",
+          "id": "primary-model-00071-of-00128-21a2ecd8aa8d-5ea9345a66",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00072-of-00128-bc6fda2afd22-1ee4d753c0",
+          "id": "primary-model-00072-of-00128-bc6fda2afd22-1ee4d753c0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00073-of-00128-e445313dec5e-e7a75530e1",
+          "id": "primary-model-00073-of-00128-e445313dec5e-e7a75530e1",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00074-of-00128-b64f92a89025-fca14d97a7",
+          "id": "primary-model-00074-of-00128-b64f92a89025-fca14d97a7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00075-of-00128-c89aa257268b-ebf9966420",
+          "id": "primary-model-00075-of-00128-c89aa257268b-ebf9966420",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00076-of-00128-d305ccd0c545-cfa2c45a5a",
+          "id": "primary-model-00076-of-00128-d305ccd0c545-cfa2c45a5a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00077-of-00128-09db79e675f1-106c749e63",
+          "id": "primary-model-00077-of-00128-09db79e675f1-106c749e63",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00078-of-00128-b82ab8729efe-b166672884",
+          "id": "primary-model-00078-of-00128-b82ab8729efe-b166672884",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00079-of-00128-8b0df7648a9a-9de2429ca2",
+          "id": "primary-model-00079-of-00128-8b0df7648a9a-9de2429ca2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00080-of-00128-7a0743b11142-9b03b6b06d",
+          "id": "primary-model-00080-of-00128-7a0743b11142-9b03b6b06d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00081-of-00128-2ec51050cb00-1b40a869f2",
+          "id": "primary-model-00081-of-00128-2ec51050cb00-1b40a869f2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00082-of-00128-dd0d0ec00b77-aea24a5d2c",
+          "id": "primary-model-00082-of-00128-dd0d0ec00b77-aea24a5d2c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00083-of-00128-7d6170fe36d0-56c8bcc4d5",
+          "id": "primary-model-00083-of-00128-7d6170fe36d0-56c8bcc4d5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00084-of-00128-034a43bf3198-aa8d2e2ffd",
+          "id": "primary-model-00084-of-00128-034a43bf3198-aa8d2e2ffd",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00085-of-00128-c01a67f2cb41-91bb300c9a",
+          "id": "primary-model-00085-of-00128-c01a67f2cb41-91bb300c9a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00086-of-00128-594cae4c7a0e-c53249a7c3",
+          "id": "primary-model-00086-of-00128-594cae4c7a0e-c53249a7c3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00087-of-00128-a62073db8e51-deee67c8eb",
+          "id": "primary-model-00087-of-00128-a62073db8e51-deee67c8eb",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00088-of-00128-341617647286-9948c184ba",
+          "id": "primary-model-00088-of-00128-341617647286-9948c184ba",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00089-of-00128-159b7c5e9217-9f0bc66466",
+          "id": "primary-model-00089-of-00128-159b7c5e9217-9f0bc66466",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00090-of-00128-746573dd79aa-3330817bd7",
+          "id": "primary-model-00090-of-00128-746573dd79aa-3330817bd7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00091-of-00128-2257b5b8916e-4444eff995",
+          "id": "primary-model-00091-of-00128-2257b5b8916e-4444eff995",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00092-of-00128-d5f369beab88-de70d67412",
+          "id": "primary-model-00092-of-00128-d5f369beab88-de70d67412",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00093-of-00128-8515a8ac5700-89c8580d60",
+          "id": "primary-model-00093-of-00128-8515a8ac5700-89c8580d60",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00094-of-00128-4c0419d6650f-5b8b93dcb5",
+          "id": "primary-model-00094-of-00128-4c0419d6650f-5b8b93dcb5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00095-of-00128-2e406eab62fb-321c682c3b",
+          "id": "primary-model-00095-of-00128-2e406eab62fb-321c682c3b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00096-of-00128-63ab98371a83-00e10e9f30",
+          "id": "primary-model-00096-of-00128-63ab98371a83-00e10e9f30",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00097-of-00128-6840e185b222-f8804c1e63",
+          "id": "primary-model-00097-of-00128-6840e185b222-f8804c1e63",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00098-of-00128-de541f7c3f66-7f8acdd4db",
+          "id": "primary-model-00098-of-00128-de541f7c3f66-7f8acdd4db",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00099-of-00128-b8d18064dcd0-8ec374ddeb",
+          "id": "primary-model-00099-of-00128-b8d18064dcd0-8ec374ddeb",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00100-of-00128-c10e67236348-2f4357b547",
+          "id": "primary-model-00100-of-00128-c10e67236348-2f4357b547",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00101-of-00128-9c35c2145971-a68a72b24e",
+          "id": "primary-model-00101-of-00128-9c35c2145971-a68a72b24e",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00102-of-00128-875b46c60dea-7757c01ff7",
+          "id": "primary-model-00102-of-00128-875b46c60dea-7757c01ff7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00103-of-00128-da94e01d113d-e22805a72d",
+          "id": "primary-model-00103-of-00128-da94e01d113d-e22805a72d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00104-of-00128-e2ddec3e1541-b176b69428",
+          "id": "primary-model-00104-of-00128-e2ddec3e1541-b176b69428",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00105-of-00128-53f7d4e9f438-6e366ba5c6",
+          "id": "primary-model-00105-of-00128-53f7d4e9f438-6e366ba5c6",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00106-of-00128-9b2439c39fc5-18ba442078",
+          "id": "primary-model-00106-of-00128-9b2439c39fc5-18ba442078",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00107-of-00128-c7bbe31875bd-65d39ad6e7",
+          "id": "primary-model-00107-of-00128-c7bbe31875bd-65d39ad6e7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00108-of-00128-85b7cb3a36c9-84d6c4cd7d",
+          "id": "primary-model-00108-of-00128-85b7cb3a36c9-84d6c4cd7d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00109-of-00128-b06cf1d2b7e9-8f7185a66c",
+          "id": "primary-model-00109-of-00128-b06cf1d2b7e9-8f7185a66c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00110-of-00128-82842743f986-f269e8fb35",
+          "id": "primary-model-00110-of-00128-82842743f986-f269e8fb35",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00111-of-00128-f49a96fd8be5-93e52e7328",
+          "id": "primary-model-00111-of-00128-f49a96fd8be5-93e52e7328",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00112-of-00128-bd9aa33d349f-2308afb63e",
+          "id": "primary-model-00112-of-00128-bd9aa33d349f-2308afb63e",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00113-of-00128-46926bc3ae94-36bf048a94",
+          "id": "primary-model-00113-of-00128-46926bc3ae94-36bf048a94",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00114-of-00128-182bf646631c-17dad2aaea",
+          "id": "primary-model-00114-of-00128-182bf646631c-17dad2aaea",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00115-of-00128-d75a44e48d27-656a7c6f8d",
+          "id": "primary-model-00115-of-00128-d75a44e48d27-656a7c6f8d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00116-of-00128-570ba3b2be6b-b1f1aa8660",
+          "id": "primary-model-00116-of-00128-570ba3b2be6b-b1f1aa8660",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00117-of-00128-75d525683721-02c11213c3",
+          "id": "primary-model-00117-of-00128-75d525683721-02c11213c3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00118-of-00128-7225181f75a2-a279d36014",
+          "id": "primary-model-00118-of-00128-7225181f75a2-a279d36014",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00119-of-00128-26862ff59a13-9869a46594",
+          "id": "primary-model-00119-of-00128-26862ff59a13-9869a46594",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00120-of-00128-e4ae750e7ff9-0cf40fca79",
+          "id": "primary-model-00120-of-00128-e4ae750e7ff9-0cf40fca79",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00121-of-00128-f25f2d75e737-57340ea025",
+          "id": "primary-model-00121-of-00128-f25f2d75e737-57340ea025",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00122-of-00128-2f29947b653a-70b6661234",
+          "id": "primary-model-00122-of-00128-2f29947b653a-70b6661234",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00123-of-00128-70555bc50219-b036512632",
+          "id": "primary-model-00123-of-00128-70555bc50219-b036512632",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00124-of-00128-25990e9238be-bf22839866",
+          "id": "primary-model-00124-of-00128-25990e9238be-bf22839866",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00125-of-00128-5e1fb01680f9-6158a0f87a",
+          "id": "primary-model-00125-of-00128-5e1fb01680f9-6158a0f87a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00126-of-00128-eee754bf1bc1-56d0c0cd54",
+          "id": "primary-model-00126-of-00128-eee754bf1bc1-56d0c0cd54",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00127-of-00128-9125b5dfc347-2f2b390b49",
+          "id": "primary-model-00127-of-00128-9125b5dfc347-2f2b390b49",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00128-of-00128-7ead9b7f648d-1630f399a3",
+          "id": "primary-model-00128-of-00128-7ead9b7f648d-1630f399a3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-8016d3e1997f-0a05be8238",
+          "id": "primary-model-safetensors-index-8016d3e1997f-0a05be8238",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenization-ernie-50dde281b991-4477b691e5",
+          "id": "primary-tokenization-ernie-50dde281b991-4477b691e5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-20e7c81f36fd-224931eb13",
+          "id": "primary-tokenizer-20e7c81f36fd-224931eb13",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-3643352cfb6e-94d5c6ba8f",
+          "id": "primary-tokenizer-config-3643352cfb6e-94d5c6ba8f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "c7e83230e1a91284f5ef57f31098de9746bcd662017e62cf9320adaa56d57c63",
+        "kind": "model",
+        "publisher": "baidu",
+        "slug": "ernie-5-5-flash-preview-ace1100d"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Baidu",
+      "atakann",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/01bddf1598726a643d8c211c0c75883372fd5214"
+  },
+  "release": {
+    "released_at": "2026-12-02",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "ernie-5.5-flash"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 2
+      },
+      {
+        "name": "enable-expert-parallel",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.75"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "ernie5"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "ernie5"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"draft_sample_method\":\"probabilistic\"}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "4"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 65536
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 165935900630,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 108397423616,
+            "reserve_bytes": 5000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 165935900630,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 108397423616,
+            "reserve_bytes": 5000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "ernie-5.5-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

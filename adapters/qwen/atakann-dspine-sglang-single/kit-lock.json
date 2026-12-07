@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "draft": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "5f54174d301dbca65d9aa4448dc47e56732d9a12",
+      "repo": "tencent/Qwen3.8-27B-DSpine-b16",
+      "revision": "5f54174d301dbca65d9aa4448dc47e56732d9a12"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:06441be3de19a816ddbac917535e920cbfc7fc43171abc08417394f43634ffb6",
+      "kind": "digest",
+      "ref": "sha256:e3a4f06001a29542fc4a8638536d9ffc5eb9c9942b08603c09b19a56eae4a1ae",
+      "repo": "docker.io/lmsysorg/sglang"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "repo": "Qwen/Qwen3.8-27B",
+      "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0"
+    },
+    "plugin": {
+      "commit": "0cc92d857a8f7bf252de67995ad4c19251620143",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "0cc92d857a8f7bf252de67995ad4c19251620143",
+      "repo": "Tencent/DSpine"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

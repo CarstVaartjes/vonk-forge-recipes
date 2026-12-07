@@ -1,0 +1,60 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-bf65d148b704-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bf65d148b7046de06451d6c4a53207885ffc7d57030f837e138c4c3ab866c5f2",
+      "size_bytes": 2427
+    },
+    {
+      "id": "kolibri-1-1-q8-0-2125b48a86fd-c49bb1be68",
+      "path": "Kolibri-1.1-Q8_0.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2125b48a86fddb2963aece33355bf30e5a7086d8b9273ed5c92573b28e4472ad",
+      "size_bytes": 79952302528
+    },
+    {
+      "id": "license-cfc7749b96f6-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    {
+      "id": "readme-69add319db3d-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "69add319db3d08919fcb14ce83e682f321ef8f1348cd84277154f81c647c8ee8",
+      "size_bytes": 124036
+    }
+  ],
+  "format": {
+    "precision": "int8",
+    "quantization": "gguf-q8-0"
+  },
+  "identity": {
+    "model": {
+      "publisher": "aleph-alpha",
+      "slug": "kolibri-1-1"
+    },
+    "publisher": "aleph-alpha",
+    "slug": "kolibri-1-1-q8-0-gguf-90116812",
+    "variant": "Kolibri 1.1 Q8_0 GGUF 90116812",
+    "version": "Kolibri 1.1 Q8_0 GGUF 90116812"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Aleph-Alpha/Kolibri-1.1-GGUF",
+    "revision": "90116812a1669494a894b729e677ed75d6068320"
+  }
+}

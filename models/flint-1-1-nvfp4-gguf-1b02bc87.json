@@ -1,0 +1,51 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-e0605057d814-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e0605057d8149d5ccedb656b976c2a351c5f22ab794d2fecba862becf14f426f",
+      "size_bytes": 1750
+    },
+    {
+      "id": "flint-v1-1-nvfp4-f4a6e31e25ce-8d8d6630fe",
+      "path": "Flint-v1.1-NVFP4.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f4a6e31e25ceb96a9b774d3981242e9fc702cb85003290d355cc917e94ed8529",
+      "size_bytes": 22624090944
+    },
+    {
+      "id": "readme-9a4508c508c5-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "9a4508c508c53ee427ea477cecc349fb5ba0aee81dc1f0220d069a98097a6b27",
+      "size_bytes": 1051
+    }
+  ],
+  "format": {
+    "precision": "fp4",
+    "quantization": "gguf-nvfp4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "recursive",
+      "slug": "flint-1-1"
+    },
+    "publisher": "ggml-org",
+    "slug": "flint-1-1-nvfp4-gguf-1b02bc87",
+    "variant": "Flint 1.1 NVFP4 GGUF 1b02bc87",
+    "version": "Flint 1.1 NVFP4 GGUF 1b02bc87"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ggml-org/Flint-v1.1-GGUF",
+    "revision": "1b02bc87634fcb7d93250afdd9f4303f7aa118c8"
+  }
+}

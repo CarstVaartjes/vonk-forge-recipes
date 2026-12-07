@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/mimo-v2-6-flash-rl-nvfp4-mtp-atakann-vllm-dual",
+  "service_recipes": {
+    "alias": "mimo-v2.6-flash",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context, four-stream concurrency and rank-loss canaries"
+      ]
+    }
+  }
+}

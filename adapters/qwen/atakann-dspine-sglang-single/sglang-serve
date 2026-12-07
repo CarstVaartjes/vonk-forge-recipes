@@ -1,0 +1,3 @@
+#!/bin/sh
+# The kit's images/dspine runs "sglang serve"; every engine option comes from the recipe.
+exec sglang serve "$@"

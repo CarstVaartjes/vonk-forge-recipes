@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/qwen3-8-27b-dspine-atakann-sglang-single",
+  "service_recipes": {
+    "alias": "qwen3.8-27b",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}

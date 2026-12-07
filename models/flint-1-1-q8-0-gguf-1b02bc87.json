@@ -1,0 +1,51 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-e0605057d814-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e0605057d8149d5ccedb656b976c2a351c5f22ab794d2fecba862becf14f426f",
+      "size_bytes": 1750
+    },
+    {
+      "id": "flint-v1-1-q8-0-f71e40abfa48-6b5ed3181a",
+      "path": "Flint-v1.1-Q8_0.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f71e40abfa484f0592ed43a72f91b690c789ba3994a17c543b996fbc1f2d852f",
+      "size_bytes": 42350359520
+    },
+    {
+      "id": "readme-9a4508c508c5-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "9a4508c508c53ee427ea477cecc349fb5ba0aee81dc1f0220d069a98097a6b27",
+      "size_bytes": 1051
+    }
+  ],
+  "format": {
+    "precision": "int8",
+    "quantization": "gguf-q8-0"
+  },
+  "identity": {
+    "model": {
+      "publisher": "recursive",
+      "slug": "flint-1-1"
+    },
+    "publisher": "ggml-org",
+    "slug": "flint-1-1-q8-0-gguf-1b02bc87",
+    "variant": "Flint 1.1 Q8_0 GGUF 1b02bc87",
+    "version": "Flint 1.1 Q8_0 GGUF 1b02bc87"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ggml-org/Flint-v1.1-GGUF",
+    "revision": "1b02bc87634fcb7d93250afdd9f4303f7aa118c8"
+  }
+}
