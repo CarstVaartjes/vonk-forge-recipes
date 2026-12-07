@@ -61,6 +61,7 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "pytorch-server": ("max-model-len",),
     "tessera": ("max-model-len",),
     "qwengb10": ("max-seq",),
+    "dsgb10": ("max-ctx",),
 }
 # The capability a Model declares for each non-text input modality it accepts: the
 # one table the API check and the Model modality guard share.

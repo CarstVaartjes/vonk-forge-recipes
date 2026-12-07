@@ -34,7 +34,7 @@ KIT_FLAGS = QUALIFICATION_DIR / "kit-engine-flags.json"
 # Engines that parse tool calls and reasoning only when a flag asks them to.
 FLAG_ENGINES = frozenset({"vllm", "sglang", "tensorrt-llm"})
 # Engines whose server always parses (llama.cpp through its chat template,
-# TensorFold, the exllamav3 OpenAI server, ds4, gr8, tessera, flare, qwengb10's qwenfront):
+# TensorFold, the exllamav3 OpenAI server, ds4, gr8, tessera, flare, qwengb10's qwenfront, dsgb10's dsfront):
 # no flag decides.
 NATIVE_ENGINES = frozenset(
     {
@@ -46,6 +46,7 @@ NATIVE_ENGINES = frozenset(
         "tessera",
         "flare",
         "qwengb10",
+        "dsgb10",
     }
 )
 # A generic server whose launch takes no engine flags and whose answers no engine
