@@ -1,6 +1,7 @@
 """Exercise managed configuration and native placement at new launcher boundaries."""
 
 import argparse
+import ast
 import importlib.util
 import json
 import os
@@ -248,3 +249,58 @@ def test_fp4_dual_binds_controller_placement(tmp_path: Path, valid: bool) -> Non
     else:
         assert result.returncode != 0
         assert not result.stdout
+
+
+@pytest.mark.parametrize(
+    "adapter",
+    [
+        "inkling/atakann-inkling2-mini-sglang-single",
+        "minimax/atakann-h3-image-pe-sglang-single",
+    ],
+)
+def test_atakann_sglang_launcher_execs_the_server(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, adapter: str
+) -> None:
+    (tmp_path / "config.json").touch()
+    launcher = tmp_path / "sglang-serve"
+    launcher.write_text(
+        (ROOT / "adapters" / adapter / "sglang-serve")
+        .read_text()
+        .replace('Path("/models")', f"Path({str(tmp_path)!r})")
+    )
+    arguments = ["--model-path", str(tmp_path), "--port", "30000"]
+    monkeypatch.setattr(sys, "argv", [str(launcher), *arguments])
+    calls: list[tuple[str, tuple[str, ...]]] = []
+    monkeypatch.setattr(os, "execv", lambda path, argv: calls.append((path, argv)))
+    runpy.run_path(str(launcher), run_name="__main__")
+    assert calls == [
+        (sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))
+    ]
+
+
+def test_no_python_launcher_runs_an_engine_at_module_level() -> None:
+    """A spawned engine child re-runs its parent's main file: a top-level runpy launch starts it again."""
+    offenders = []
+    for path in (ROOT / "adapters").rglob("*"):
+        if not path.is_file() or "third_party" in path.parts:
+            continue
+        data = path.read_bytes()
+        if b"runpy" not in data:
+            continue
+        if not (path.suffix == ".py" or (data.startswith(b"#!") and b"python" in data.split(b"\n", 1)[0])):
+            continue
+        try:
+            tree = ast.parse(data.decode())
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        for node in tree.body:
+            call = node.value if isinstance(node, ast.Expr) else None
+            if (
+                isinstance(call, ast.Call)
+                and isinstance(call.func, ast.Attribute)
+                and call.func.attr in {"run_module", "run_path"}
+                and isinstance(call.func.value, ast.Name)
+                and call.func.value.id == "runpy"
+            ):
+                offenders.append(str(path.relative_to(ROOT)))
+    assert offenders == []
