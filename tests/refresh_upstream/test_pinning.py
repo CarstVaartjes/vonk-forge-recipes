@@ -5,15 +5,18 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from email.message import Message
 from pathlib import Path
 from typing import ClassVar
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 import pytest
 from refresh_helpers import NEW, OLD, classify, comparison, head_facts, model_with
 
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
+from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
@@ -67,6 +70,33 @@ def test_an_unreadable_recipe_is_left_out_of_the_prefetch_not_the_run() -> None:
     assert refresh_catalog_view.github_repositories(catalog) == {"o/r"}
 
 
+class Answer:
+    """A provider's 200 JSON answer with an ETag."""
+
+    status = 200
+
+    def __init__(self, document) -> None:
+        self.document = document
+        self.headers = Message()
+        self.headers["ETag"] = "e"
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, *_size):
+        return json.dumps(self.document).encode()
+
+
+class MainMoved(refresh_http.Http):
+    """The refresh's client, with a resolver that says ``main`` is at ``NEW``."""
+
+    def huggingface_commit(self, repo: str) -> str | None:
+        return NEW
+
+
 class ResolveHuggingFaceTests(unittest.TestCase):
     class FakeHttp:
         def __init__(self, resolved: str | None) -> None:
@@ -109,11 +139,41 @@ class ResolveHuggingFaceTests(unittest.TestCase):
         assert not self.collect(http).items
         assert http.asked == []
 
-    def test_a_moved_model_reads_its_date_from_the_api(self) -> None:
-        http = self.FakeHttp(NEW)
-        items = self.collect(http).items
-        assert [(i.target.sha, i.target.date) for i in items] == [(NEW, "2026-12-01")]
-        assert "https://huggingface.co/api/models/o/m" in http.asked
+    def test_a_model_that_stays_moved_asks_only_its_branch_list_again(self) -> None:
+        refs = "https://huggingface.co/api/models/o/m/refs"
+        answers = {
+            f"https://huggingface.co/api/models/o/m/revision/{NEW}": {
+                "sha": NEW,
+                "lastModified": "2026-12-01T00:00:00Z",
+            },
+            refs: {"branches": [{"name": "main", "targetCommit": NEW}]},
+            f"https://huggingface.co/api/models/o/m/commits/{NEW}?p=0": [
+                {"id": NEW},
+                {"id": OLD},
+            ],
+        }
+
+        def run(cache: Path) -> tuple[list[tuple[str, str]], list[str]]:
+            asked: list[str] = []
+
+            def opener(request, timeout):
+                asked.append(request.full_url)
+                if request.get_header("If-none-match"):
+                    raise HTTPError(request.full_url, 304, "same", Message(), None)
+                return Answer(answers[request.full_url])
+
+            http = MainMoved(github_token=None, hf_token=None, cache_path=cache)
+            http.client.opener = opener
+            items = self.collect(http).items
+            http.save(complete=True)
+            return [(i.target.sha, i.target.date) for i in items], asked
+
+        with tempfile.TemporaryDirectory() as root:
+            cache = Path(root) / "cache.json"
+            first, _ = run(cache)
+            again, asked = run(cache)
+        assert first == again == [(NEW, "2026-12-01")]
+        assert asked == [refs]  # the commit's date and history are kept for good
 
 
 class BranchHead:
@@ -323,8 +383,8 @@ class BranchFollowingTests(unittest.TestCase):
             def json(self, url, _provider, *, anonymous=False):
                 if url.endswith("/refs"):
                     return {"branches": branches}
-                name = url.split("/commits/")[1].split("?")[0]
-                return histories[name]
+                head = url.split("/commits/")[1].split("?")[0]
+                return histories[head]
 
         main = refresh_model.Target(
             "huggingface",
@@ -363,12 +423,12 @@ class BranchFollowingTests(unittest.TestCase):
                 {"name": "2.00bpw", "targetCommit": "c" * 40},
             ],
             {
-                "main": [{"id": self.MAIN_HEAD}],
-                "3.00bpw": [
+                self.MAIN_HEAD: [{"id": self.MAIN_HEAD}],
+                self.BRANCH_HEAD: [
                     {"id": self.BRANCH_HEAD, "date": "2026-10-01T00:00:00.000Z"},
                     {"id": OLD},
                 ],
-                "2.00bpw": [{"id": "c" * 40}],
+                "c" * 40: [{"id": "c" * 40}],
             },
         )
         assert len(result.items) == 1
@@ -381,7 +441,7 @@ class BranchFollowingTests(unittest.TestCase):
                 {"name": "main", "targetCommit": self.MAIN_HEAD},
                 {"name": "other", "targetCommit": "c" * 40},
             ],
-            {"main": [{"id": self.MAIN_HEAD}, {"id": OLD}]},
+            {self.MAIN_HEAD: [{"id": self.MAIN_HEAD}, {"id": OLD}]},
         )
         assert len(result.items) == 1
         assert result.items[0].target.sha == self.MAIN_HEAD

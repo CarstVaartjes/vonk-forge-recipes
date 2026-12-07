@@ -69,6 +69,7 @@ class Http:
             cache=self.cache,
         )
         self.kit_source: Any = None  # kit_upstream: one per run
+        self.commits: dict[str, str | None] = {}  # the resolver's answers this run
         # What each GitHub repository is now (release, tags, head, archived): one
         # GraphQL batch per BATCH repositories, prefetched by the run.
         self.facts = github_facts.GitHubFacts(github_token)
@@ -98,8 +99,14 @@ class Http:
             raise RuntimeError(f"request failed for {url}: {error}") from error
 
     def huggingface_commit(self, repo: str) -> str | None:
-        """A public model's default-branch commit from the resolver; None: ask the API."""
-        return huggingface_commit(repo)
+        """A public model's default-branch commit from the resolver; None: ask the API.
+
+        Asked once per repository per run (a Model and the kits that declare it).
+        """
+        key = repo.lower()
+        if key not in self.commits:
+            self.commits[key] = huggingface_commit(repo)
+        return self.commits[key]
 
     def repo_facts(self, repo: str) -> github_facts.RepoFacts:
         """The run's facts of ``repo``; a repository GitHub does not know is ``NotFound``."""
@@ -124,7 +131,8 @@ def kit_upstream(http: Http) -> Any:
             kit_providers.HuggingFace(
                 lambda path: http.json(
                     f"https://huggingface.co/api/{path}", "huggingface", anonymous=True
-                )
+                ),
+                commit=http.huggingface_commit,
             ),
             kit_providers.Registry(kit_providers.fetch),
         )

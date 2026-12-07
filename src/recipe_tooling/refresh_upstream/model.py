@@ -245,7 +245,7 @@ class Target:
     committed_at: str | None = None  # the commit's own timestamp (ISO 8601), when known
     archived: bool = False  # archived on GitHub (evidence)
     # False for a Hugging Face resolver answer: the commit only (public, no date); a
-    # model that moved reads the API for its date and access (pinning.huggingface_api).
+    # model that moved reads its date at that commit (pinning.detailed).
     detailed: bool = True
 
 
