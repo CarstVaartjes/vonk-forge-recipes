@@ -1,0 +1,24 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/qwen/qwen3.8-flash-next/dgx-spark/linux/vllm/fp4-local/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/eugr/spark-vllm-b12x"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "models/qwen/qwen3.8-flash-next/dgx-spark/linux/vllm/fp4-local/performance.yaml",
+        "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "nvidia/Qwen3.8-Flash-Next-FP4-Local"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "vllm-wrapper"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "NVIDIA local-ai-inference-recipes v0.71 128 GB tier for one DGX Spark: NVIDIA's Qwen3.8-27B NVFP4 at the revision the kit measured (482ca0f3) with z-lab's Qwen3.8-27B DFlash2 draft (50307d4c, the draft repository's current revision; the kit names no draft revision) on NVIDIA's NGC vLLM 26.10.pre1 image (vLLM 0.31.0; the digest the kit measured; only the Vonk launcher is added), with the kit's command: an FP8 KV cache, the 262,144-token window, eight sequences, async scheduling, FlashInfer autotuning, gpu-memory-utilization 0.60, the kit's kernel configuration (dynamic NVFP4 linear layers up to 16 tokens, flashinfer_cudnn for unquantized layers, cutlass for FP8), DFlash speculative decoding from the DFlash2 draft at 7 tokens with probabilistic draft sampling and standard rejection sampling, fused activation quantization with CUDA graphs up to 64, the qwen3 reasoning parser and the qwen3_xml tool parser. The kit's text-only note (add --language-model-only) is not taken: the default launch serves images. Reasoning is on by default; a request turns it off with chat_template_kwargs enable_thinking false. Memory is an estimate (the kit's utilization budget plus the separate-drafter allowance) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model and draft Apache-2.0; vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "qwen3.8",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen3.8 27B NVFP4 DFlash2 vLLM single Spark (NVIDIA)"
+}
