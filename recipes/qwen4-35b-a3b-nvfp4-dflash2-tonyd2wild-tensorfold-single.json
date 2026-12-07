@@ -167,8 +167,8 @@
           ]
         },
         {
-          "file_id": "model-00010-of-00011-6679357c331d-418939ece1",
-          "id": "target-model-00010-of-00011-6679357c331d-418939ece1",
+          "file_id": "model-00010-of-00011-090252248c28-418939ece1",
+          "id": "target-model-00010-of-00011-090252248c28-418939ece1",
           "mount": {
             "target": "/models/target"
           },
@@ -177,8 +177,8 @@
           ]
         },
         {
-          "file_id": "model-00011-of-00011-7b9c7021126c-fe7fbfbe20",
-          "id": "target-model-00011-of-00011-7b9c7021126c-fe7fbfbe20",
+          "file_id": "model-00011-of-00011-367f88bb5173-fe7fbfbe20",
+          "id": "target-model-00011-of-00011-367f88bb5173-fe7fbfbe20",
           "mount": {
             "target": "/models/target"
           },
@@ -217,8 +217,8 @@
           ]
         },
         {
-          "file_id": "chat-template-50383841da44-8da702dab3",
-          "id": "target-chat-template-50383841da44-8da702dab3",
+          "file_id": "chat-template-33d8fe1cbc49-8da702dab3",
+          "id": "target-chat-template-33d8fe1cbc49-8da702dab3",
           "mount": {
             "target": "/models/target"
           },
@@ -247,8 +247,8 @@
           ]
         },
         {
-          "file_id": "tokenizer-config-370f3e904d06-c69e88ac6b",
-          "id": "target-tokenizer-config-370f3e904d06-c69e88ac6b",
+          "file_id": "tokenizer-config-316eca8075be-c69e88ac6b",
+          "id": "target-tokenizer-config-316eca8075be-c69e88ac6b",
           "mount": {
             "target": "/models/target"
           },
@@ -279,10 +279,10 @@
       ],
       "id": "target",
       "model": {
-        "content_sha256": "65cfc0d0751bd14d2a25d115daae900313a723ade2f9256b1218026ff219d08c",
+        "content_sha256": "25d7e0d00593d62a65365dcef282eda009e440a56938e5cc3a6d69291d6850a4",
         "kind": "model",
         "publisher": "radixark",
-        "slug": "qwen4-35b-a3b-nvfp4-radixark-7d83fac3"
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-b5e5f103"
       }
     },
     {
@@ -328,8 +328,8 @@
     "source_reference": "https://github.com/tonyd2wild/Qwen4-35B-A3B-DGX-Spark/tree/d7c3e1bf7fcf55a54570e03f47ed7ad4f0d4e986"
   },
   "release": {
-    "released_at": "2026-12-06",
-    "version": "1.0.0"
+    "released_at": "2026-12-07",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -415,7 +415,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 47705896309,
+            "artifact_bytes": 47705897165,
             "image_bytes": 26000000000,
             "safety_margin_bytes": 15000000000,
             "working_bytes": 8000000000
