@@ -1088,10 +1088,6 @@
       {
         "name": "MAX_JOBS",
         "value": "4"
-      },
-      {
-        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
-        "value": "3600"
       }
     ],
     "lifecycle": {

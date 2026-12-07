@@ -14,7 +14,7 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 ARG LLAMA_COMMIT=7d58ebd90fb169f49ef5c55c953ef8c8e1413096
 ARG LLAMA_ARCHIVE_SHA256=d6fcbd0e3e268563fcf7068776fdb1a49b7d33661b0f47813693e7054343f215
 RUN apt-get update && apt-get install -y --no-install-recommends cmake build-essential \
-    libcurl4-openssl-dev ca-certificates curl && rm -rf /var/lib/apt/lists/*
+    libcurl4-openssl-dev ca-certificates curl python3 && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/llama.cpp
 RUN test "$(uname -m)" = aarch64 \
     && curl -fsSL "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/${LLAMA_COMMIT}" -o /tmp/llama.tar.gz \
@@ -30,6 +30,13 @@ RUN cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_T
     && cmake --build build -j 6 --target llama-server \
     && test -x build/bin/llama-server \
     && ! ldd build/bin/llama-server | grep "not found" | grep -v -e libcuda.so -e libnvidia
+# Build-time sm_121 kernel scan (scan-sm121.py; rules in docs/recipe-authoring.md): llama-server and every
+# library of this build it loads (ldd) must carry an image a GB10 loads; libggml-cuda.so, which holds the
+# CUDA kernels, is required to have device code. python3 (installed above) runs the scan.
+COPY scan-sm121.py /opt/vonk-build/scan-sm121.py
+RUN python3 /opt/vonk-build/scan-sm121.py --require build/bin/libggml-cuda.so build/bin/llama-server \
+        $(ldd build/bin/llama-server | awk '$3 ~ /^\/opt\/llama\.cpp\// {print $3}') \
+    && rm -rf /opt/vonk-build
 
 RUN groupadd --gid 10001 vonk \
     && useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home \
