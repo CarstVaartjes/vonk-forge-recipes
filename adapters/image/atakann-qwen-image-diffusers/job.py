@@ -9,7 +9,6 @@ comes from the job's declared prompt slot and the one image goes to the output d
 from __future__ import annotations
 
 import argparse
-import hashlib
 from pathlib import Path
 
 import torch
@@ -45,8 +44,6 @@ def _load_prompt() -> str:
     payload = prompt_path.read_bytes()
     if len(payload) != prompt_file.size_bytes or not 1 <= len(payload) <= MAX_PROMPT_BYTES:
         raise SystemExit("prompt file size does not match the job manifest or exceeds 16384 bytes")
-    if hashlib.sha256(payload).hexdigest() != prompt_file.sha256:
-        raise SystemExit("prompt file digest does not match the job manifest")
     try:
         prompt = payload.decode("utf-8").strip()
     except UnicodeDecodeError as error:

@@ -8,7 +8,11 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 # (uv, CUDA 13, fastvideo-kernel built for sm_121) on the CUDA 13.0.3 devel image the kit names (pinned by
 # its arm64 digest). The kit clones FastVideo with git and checks out the commit with the two kernel
 # submodules, as here. The kit installs whatever uv astral.sh serves; this image takes uv 0.13.1, the
-# digest-checked release the kit's nemotron-transcribe image pins. No weights inside. We add the Vonk job
+# digest-checked release the kit's nemotron-transcribe image pins. The kit's `uv pip install -e .` resolves
+# FastVideo's dependencies at build time; here they come from requirements.lock with --require-hashes
+# (generated from requirements.in by the command in its header), the source-only ones from
+# requirements-sdist.txt, then fastvideo-kernel (built from the checkout, as the project's aarch64 uv source
+# does) and FastVideo itself, both --no-deps --no-build-isolation. No weights inside. We add the Vonk job
 # runner, the job-input contract and the runtime user.
 ARG UV_VERSION=0.13.1
 ARG UV_SHA256=9041c73c99fdc5892cf128140beb354eca9231d502068cc36e6cb53a8e59ad14
@@ -23,11 +27,16 @@ RUN git clone https://github.com/hao-ai-lab/FastVideo.git /opt/FastVideo \
     && cd /opt/FastVideo && git checkout "$FASTVIDEO_SHA" \
     && git submodule update --init --recursive fastvideo-kernel/include/cutlass fastvideo-kernel/include/tk
 WORKDIR /opt/FastVideo
-ENV UV_PYTHON_INSTALL_DIR=/opt/python VIRTUAL_ENV=/opt/FastVideo/.venv PATH=/opt/FastVideo/.venv/bin:$PATH
-RUN uv venv .venv --python 3.12 --python-preference only-managed --seed
+ENV VIRTUAL_ENV=/opt/FastVideo/.venv PATH=/opt/FastVideo/.venv/bin:$PATH
+RUN UV_PYTHON_INSTALL_DIR=/opt/python uv venv .venv --python 3.12 --python-preference only-managed --seed
+COPY requirements.lock requirements-sdist.txt /opt/vonk/build/
 # no GPU during the build, so name the arch and the torch backend (the guide's CI/Docker path)
 # MAX_JOBS: the kernel build runs parallel nvcc jobs that can fill the 128 GB
-RUN MAX_JOBS=4 UV_TORCH_BACKEND=cu130 TORCH_CUDA_ARCH_LIST=12.1a uv pip install -e .
+RUN UV_TORCH_BACKEND=cu130 uv pip install --require-hashes --no-deps -r /opt/vonk/build/requirements.lock \
+    && uv pip install --require-hashes --no-deps --no-build-isolation -r /opt/vonk/build/requirements-sdist.txt \
+    && MAX_JOBS=4 TORCH_CUDA_ARCH_LIST=12.1a uv pip install --no-deps --no-build-isolation ./fastvideo-kernel \
+    && uv pip install --no-deps --no-build-isolation -e . \
+    && rm -rf /opt/vonk/build
 RUN python -c "import torch; print(torch.__version__, torch.version.cuda)"
 # Build-time sm_121 kernel scan (scan-sm121.py): fastvideo-kernel's compiled ops, which FastVideo's FP4 attention
 # needs, must carry a loadable image; the FP4 attention and quantization modules are scanned when built. Not
@@ -39,7 +48,7 @@ RUN set -eux; \
       $(ls "$SP"/fp4attn_cuda*.so "$SP"/fp4quant_cuda*.so 2>/dev/null || true); \
     rm /opt/scan-sm121.py
 COPY vonk_agent_protocol-4.1.0-py3-none-any.whl /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl
-RUN uv pip install /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl \
+RUN uv pip install --no-deps /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl \
     && python -c "import vonk_agent_protocol.job_inputs, yaml" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

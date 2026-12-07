@@ -17,6 +17,8 @@
     "whole": false
   },
   "ours": [
+    "requirements.in",
+    "requirements.lock",
     "scan-sm121.py",
     "vllm"
   ],

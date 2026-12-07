@@ -47,6 +47,9 @@ def load_inputs() -> tuple[str, list[Path]]:
         )
     except (OSError, ValidationError) as error:
         raise SystemExit(f"invalid Vonk job input manifest: {error}") from error
+    declared = {item.name for item in manifest.files} | {"manifest.json"}
+    if {entry.name for entry in INPUT_ROOT.iterdir()} != declared:
+        raise SystemExit("job input files do not match the manifest")
     prompts = [item for item in manifest.files if item.slot == "prompt"]
     images = [item for item in manifest.files if item.slot == "image"]
     raw = (INPUT_ROOT / prompts[0].name).read_bytes()

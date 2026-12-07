@@ -10,7 +10,6 @@ model is the mounted snapshot and the one MP4 goes to the output directory.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import shutil
 import subprocess
@@ -65,8 +64,6 @@ def _load_prompt() -> str:
     payload = prompt_path.read_bytes()
     if len(payload) != prompt_file.size_bytes or not 1 <= len(payload) <= MAX_PROMPT_BYTES:
         raise SystemExit("prompt file size does not match the job manifest or exceeds 16384 bytes")
-    if hashlib.sha256(payload).hexdigest() != prompt_file.sha256:
-        raise SystemExit("prompt file digest does not match the job manifest")
     try:
         prompt = payload.decode("utf-8").strip()
     except UnicodeDecodeError as error:

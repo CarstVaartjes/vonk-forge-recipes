@@ -26,6 +26,10 @@
   "ours": [
     "job.py",
     "launcher",
+    "overrides.txt",
+    "requirements-sdist.txt",
+    "requirements.in",
+    "requirements.lock",
     "scan-sm121.py",
     "@protocol.wheel@"
   ],

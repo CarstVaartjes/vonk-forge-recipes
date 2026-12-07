@@ -26,11 +26,16 @@ RUN curl -fsSL -o /tmp/nemo-speech.tar.gz "https://codeload.github.com/NVIDIA-Ne
     && echo "${NEMO_ARCHIVE_SHA256}  /tmp/nemo-speech.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/nemo-speech.tar.gz -C /opt/nemo-speech --strip-components=1 \
     && rm /tmp/nemo-speech.tar.gz
-ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python
-RUN uv venv --python 3.13 .venv \
+# uv's managed Python 3.13 goes to /opt/uv-python, not root's 0700 home where the kit (running as root) keeps
+# it: the venv's python links there and the runtime user must reach it.
+# av and opencv-python-headless at the kit's versions, from requirements.lock with --require-hashes (generated
+# from requirements.in by the command in its header); NeMo Speech itself builds with the locked setuptools.
+COPY requirements.lock /opt/vonk/build/requirements.lock
+RUN UV_PYTHON_INSTALL_DIR=/opt/uv-python uv venv --python 3.13 .venv \
     && UV_PROJECT_ENVIRONMENT=/opt/nemo-speech/.venv uv sync --extra asr --extra vllm --locked --no-install-project \
-    && uv pip install --python .venv/bin/python --no-deps -e . \
-    && uv pip install --python .venv/bin/python --no-deps av==19.0.2 opencv-python-headless==5.0.0.93
+    && uv pip install --python .venv/bin/python --no-deps --no-build-isolation -e . \
+    && uv pip install --python .venv/bin/python --require-hashes --no-deps -r /opt/vonk/build/requirements.lock \
+    && rm -rf /opt/vonk/build
 
 ENV PATH=/opt/nemo-speech/.venv/bin:$PATH \
     VLLM_PLUGINS=nemo_speechlm \
