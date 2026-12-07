@@ -589,8 +589,8 @@
       },
       {
         "name": "num-frames",
-        "setting": null,
-        "value": 243
+        "setting": "num-frames",
+        "value": null
       }
     ],
     "engine": "pytorch-pipeline",
@@ -614,7 +614,15 @@
   "settings": {
     "concurrency": null,
     "kind": "job",
-    "knobs": {}
+    "knobs": {
+      "num-frames": {
+        "change_effect": "none",
+        "maximum": 243,
+        "minimum": 124,
+        "step": 17,
+        "value": 243
+      }
+    }
   },
   "topology": {
     "name": "solo",

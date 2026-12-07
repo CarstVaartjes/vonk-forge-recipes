@@ -5,9 +5,11 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 # atakann's images/nemotron-transcribe: Nemotron 3.5 Transcribe on vLLM with the NeMo Speech plugin, set up
-# the way the model card says (uv sync --locked from NeMo Speech's own uv.lock, Python 3.13), on the CUDA
-# 12.9 devel base the kit pins by digest. uv 0.13.1 is the kit's digest-checked release. The kit fetches
-# NeMo Speech at 2ed70aba with git; this image takes the same commit as a digest-checked codeload archive.
+# the way the model card says (uv sync --locked from NeMo Speech's own uv.lock), on the CUDA 12.9 devel base
+# the kit pins by digest. The kit creates a Python 3.13 venv; uv sync recreates it on NeMo Speech's pinned
+# Python 3.12 (.python-version), so the image runs 3.12, as the kit's does. uv 0.13.1 is the kit's
+# digest-checked release. The kit fetches NeMo Speech at 2ed70aba with git; this image takes the same commit
+# as a digest-checked codeload archive.
 # No weights inside. We add the Vonk launcher, the writable cache paths and the runtime user.
 ARG UV_VERSION=0.13.1
 ARG UV_SHA256=9041c73c99fdc5892cf128140beb354eca9231d502068cc36e6cb53a8e59ad14
@@ -26,12 +28,14 @@ RUN curl -fsSL -o /tmp/nemo-speech.tar.gz "https://codeload.github.com/NVIDIA-Ne
     && echo "${NEMO_ARCHIVE_SHA256}  /tmp/nemo-speech.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/nemo-speech.tar.gz -C /opt/nemo-speech --strip-components=1 \
     && rm /tmp/nemo-speech.tar.gz
-# uv's managed Python 3.13 goes to /opt/uv-python, not root's 0700 home where the kit (running as root) keeps
-# it: the venv's python links there and the runtime user must reach it.
+# uv's managed Pythons (that 3.12 included) go to /opt/uv-python for every uv command of the step, not root's
+# 0700 home where the kit (running as root) keeps them: the venv's python links there and the runtime user must
+# reach it.
 # av and opencv-python-headless at the kit's versions, from requirements.lock with --require-hashes (generated
 # from requirements.in by the command in its header); NeMo Speech itself builds with the locked setuptools.
 COPY requirements.lock /opt/vonk/build/requirements.lock
-RUN UV_PYTHON_INSTALL_DIR=/opt/uv-python uv venv --python 3.13 .venv \
+RUN export UV_PYTHON_INSTALL_DIR=/opt/uv-python \
+    && uv venv --python 3.13 .venv \
     && UV_PROJECT_ENVIRONMENT=/opt/nemo-speech/.venv uv sync --extra asr --extra vllm --locked --no-install-project \
     && uv pip install --python .venv/bin/python --no-deps --no-build-isolation -e . \
     && uv pip install --python .venv/bin/python --require-hashes --no-deps -r /opt/vonk/build/requirements.lock \
@@ -48,8 +52,8 @@ ENV PATH=/opt/nemo-speech/.venv/bin:$PATH \
 # at run time.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN set -eux; \
-    SP=/opt/nemo-speech/.venv/lib/python3.13/site-packages; \
-    python /opt/scan-sm121.py --require "$SP"/vllm/_C.abi3.so --require "$SP"/vllm/_moe_C.abi3.so; \
+    SP="$(python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"; \
+    python /opt/scan-sm121.py --require "$(ls "$SP"/vllm/_C*.abi3.so)" --require "$(ls "$SP"/vllm/_moe_C*.abi3.so)"; \
     rm /opt/scan-sm121.py
 
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm
