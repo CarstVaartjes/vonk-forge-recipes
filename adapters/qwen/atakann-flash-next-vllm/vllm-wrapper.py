@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bind Controller placement to the ``vllm serve`` launch of atakann's Qwen3.8 Flash Next FP4 one-Spark tier.
+"""Bind Controller placement to the ``vllm serve`` launch of atakann's Qwen3.8 Flash Next FP4 one- and two-Spark tier.
 
 Single Spark: run ``vllm serve`` exactly as given (eugr's ``--solo`` mode).
 Two Sparks: the Controller renders vLLM's native multi-node

@@ -1358,6 +1358,14 @@
       {
         "name": "TRANSFORMERS_OFFLINE",
         "value": "1"
+      },
+      {
+        "name": "FLASHINFER_WORKSPACE_BASE",
+        "value": "/outputs/cache"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "4"
       }
     ],
     "lifecycle": {

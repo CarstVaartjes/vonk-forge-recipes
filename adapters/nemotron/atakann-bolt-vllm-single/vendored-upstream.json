@@ -6,11 +6,25 @@
         "file": "images/vllm-bolt/Dockerfile",
         "pattern": "^FROM vllm/vllm-openai@(?P<version>sha256:[0-9a-f]{64})$",
         "repo": "docker.io/vllm/vllm-openai"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/nemotron-3.5-bolt-vllm.yaml",
+        "override": {
+          "reason": "The kit pins c6cc2e8f, whose files are identical to the catalogued a326822a (the repository's first commit) except README.md and explainability.md (compared by SHA-256 on 2026-12-07; the commits between are README and explainability.md edits), so the recipes reuse that Model instead of cataloguing a duplicate.",
+          "ref": "a326822af111290f2af5ac59ef4b5040347dabc4",
+          "revision": "a326822af111290f2af5ac59ef4b5040347dabc4"
+        },
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
       }
     },
     "whole": false
   },
-  "ours": [],
+  "ours": [
+    "requirements.lock"
+  ],
   "renamed": {},
   "source": {
     "commit": "01bddf1598726a643d8c211c0c75883372fd5214",

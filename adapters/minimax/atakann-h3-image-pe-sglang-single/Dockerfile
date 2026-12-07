@@ -16,7 +16,6 @@ RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
 
 ENV HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
-    SGLANG_DISABLE_USAGE_REPORT=1 \
     HOME=/state \
     XDG_CACHE_HOME=/outputs/cache \
     TORCH_EXTENSIONS_DIR=/outputs/cache/torch_extensions \

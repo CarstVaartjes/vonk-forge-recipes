@@ -25,7 +25,6 @@ RUN test -x /opt/tensorfold/bin/tensorfold-native \
 
 ENV HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
-    TENSORFOLD_NO_UPDATE_CHECK=1 \
     HOME=/outputs/cache/home \
     XDG_CACHE_HOME=/outputs/cache \
     TMPDIR=/outputs/cache/tmp

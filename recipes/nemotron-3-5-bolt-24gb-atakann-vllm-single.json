@@ -48,8 +48,8 @@
           ]
         },
         {
-          "file_id": "readme-340e3303d0a9-b335630551",
-          "id": "primary-readme-340e3303d0a9-b335630551",
+          "file_id": "readme-f1ec8852427f-b335630551",
+          "id": "primary-readme-f1ec8852427f-b335630551",
           "mount": {
             "target": "/models"
           },
@@ -148,8 +148,8 @@
           ]
         },
         {
-          "file_id": "explainability-d0b0543151b2-c9ed671e8a",
-          "id": "primary-explainability-d0b0543151b2-c9ed671e8a",
+          "file_id": "explainability-e4cc0b65ba75-c9ed671e8a",
+          "id": "primary-explainability-e4cc0b65ba75-c9ed671e8a",
           "mount": {
             "target": "/models"
           },
@@ -1220,10 +1220,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "5e12922db6cb11fc4bb53e32e738c9aad4b80d4d7fa6058a1cfa3ac5c7afc8a9",
+        "content_sha256": "487c27ede6ea79eb6d020116090e953877709c1a2fd9a8d1b1798023286f6bc9",
         "kind": "model",
         "publisher": "nvidia",
-        "slug": "nemotron-3-5-bolt-24gb-c6cc2e8f"
+        "slug": "nemotron-3-5-bolt-24gb-a326822a"
       }
     }
   ],
@@ -1366,7 +1366,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 24120362142,
+            "artifact_bytes": 24120362058,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 20000000000

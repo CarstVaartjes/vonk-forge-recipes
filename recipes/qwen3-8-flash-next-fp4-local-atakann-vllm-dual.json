@@ -6,9 +6,9 @@
         "repository": "docker.io/eugr/spark-vllm-b12x"
       },
       "context": {
-        "path": "adapters/qwen/atakann-flash-next-vllm-dual"
+        "path": "adapters/qwen/atakann-flash-next-vllm"
       },
-      "dockerfile": "adapters/qwen/atakann-flash-next-vllm-dual/Dockerfile",
+      "dockerfile": "adapters/qwen/atakann-flash-next-vllm/Dockerfile",
       "network": {
         "hosts": []
       },
@@ -603,6 +603,14 @@
       {
         "name": "MAX_JOBS",
         "value": "4"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
       }
     ],
     "lifecycle": {

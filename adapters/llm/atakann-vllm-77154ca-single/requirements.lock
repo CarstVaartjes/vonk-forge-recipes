@@ -1,0 +1,4 @@
+# b12x 1.5.1, the version the kit's images/vllm and images/vllm-bolt install, hash-pinned (PyPI digests).
+b12x==1.5.1 \
+    --hash=sha256:8731e23571d8d45db26d78e7699ec0b23e7ba20b52487adf8c1063c8d8b53a3d \
+    --hash=sha256:dfda8b15c3dd45cd1e54bbec1b4b02530aba73a777dc35aa9bc36fe5f918f109

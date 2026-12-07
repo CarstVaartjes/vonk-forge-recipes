@@ -6,9 +6,9 @@
         "repository": "docker.io/eugr/spark-vllm-b12x"
       },
       "context": {
-        "path": "adapters/qwen/atakann-flash-next-vllm-single"
+        "path": "adapters/qwen/atakann-flash-next-vllm"
       },
-      "dockerfile": "adapters/qwen/atakann-flash-next-vllm-single/Dockerfile",
+      "dockerfile": "adapters/qwen/atakann-flash-next-vllm/Dockerfile",
       "network": {
         "hosts": []
       },

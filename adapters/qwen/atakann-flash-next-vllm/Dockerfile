@@ -25,8 +25,6 @@ RUN test -x /opt/vonk/bin/vllm \
 
 ENV HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
-    VLLM_NO_USAGE_STATS=1 \
-    DO_NOT_TRACK=1 \
     HOME=/state \
     XDG_CACHE_HOME=/outputs/cache \
     VLLM_CACHE_ROOT=/outputs/cache/vllm \

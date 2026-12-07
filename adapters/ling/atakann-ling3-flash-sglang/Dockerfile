@@ -32,7 +32,6 @@ RUN python3 -c "import sglang.srt.models.bailing_moe_v3, sglang.srt.models.baili
 
 ENV HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1 \
-    SGLANG_DISABLE_USAGE_REPORT=1 \
     HOME=/state \
     XDG_CACHE_HOME=/outputs/cache \
     FLASHINFER_WORKSPACE_BASE=/outputs/cache \

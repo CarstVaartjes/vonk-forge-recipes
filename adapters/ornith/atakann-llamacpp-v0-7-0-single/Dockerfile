@@ -13,7 +13,7 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 ARG LLAMA_COMMIT=620d2225cc436ab0b001e3200e590e3b286ef9ab
 ARG LLAMA_ARCHIVE_SHA256=1d4a987d9bd048f6e93107e838026438df70fbde237fc0c69c63d600512b4bd9
 RUN apt-get update && apt-get install -y --no-install-recommends cmake build-essential \
-    libcurl4-openssl-dev ca-certificates curl && rm -rf /var/lib/apt/lists/*
+    libcurl4-openssl-dev ca-certificates curl python3 && rm -rf /var/lib/apt/lists/*
 WORKDIR /opt/llama.cpp
 RUN test "$(uname -m)" = aarch64 \
     && curl -fsSL "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/${LLAMA_COMMIT}" -o /tmp/llama.tar.gz \
@@ -29,6 +29,11 @@ RUN cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=121 -DCMAKE_BUILD_T
     && cmake --build build -j 6 --target llama-server \
     && test -x build/bin/llama-server \
     && ! ldd build/bin/llama-server | grep "not found" | grep -v -e libcuda.so -e libnvidia
+# Build-time sm_121 kernel scan (scan-sm121.py, docs/recipe-authoring.md): the CUDA backend the server loads must
+# carry code a GB10 can load.
+COPY scan-sm121.py /opt/scan-sm121.py
+RUN python3 /opt/scan-sm121.py --require "$(find build/bin -name 'libggml-cuda.so*' -type f | head -n 1)" \
+    && rm /opt/scan-sm121.py
 
 RUN groupadd --gid 10001 vonk \
     && useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home \

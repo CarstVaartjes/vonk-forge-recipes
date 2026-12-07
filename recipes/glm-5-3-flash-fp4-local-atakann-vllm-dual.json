@@ -802,6 +802,14 @@
       {
         "name": "MAX_JOBS",
         "value": "4"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
       }
     ],
     "lifecycle": {

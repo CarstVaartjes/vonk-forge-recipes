@@ -4,12 +4,17 @@ FROM docker.io/vllm/vllm-openai@sha256:1ee85ca80e0fc110017d79ea2081a0cbef9a208a0
 # linux/arm64 manifest of the index digest the kit's Dockerfile names, plus the b12x 1.5.1 kernels from PyPI
 # and NVIDIA's "download-kernels" step at build time so the server starts offline, as the kit builds it. The
 # kernels go to a fixed directory the runtime user reads (the kit keeps them in root's home). We add the Vonk
-# launcher, the writable cache paths (HF_MODULES_CACHE for the model's remote code) and the runtime user.
+# launcher, the writable cache paths (HF_MODULES_CACHE for the model's remote code) and the runtime user. b12x
+# comes from a hash lock without its dependencies, which vLLM's own stack is expected to provide (the import check
+# fails the build if one b12x imports is missing).
 LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-recipes" \
       org.opencontainers.image.revision="01bddf1598726a643d8c211c0c75883372fd5214" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
-RUN pip install --no-cache-dir b12x==1.5.1
+COPY requirements.lock /tmp/requirements.lock
+RUN pip install --no-cache-dir --no-deps --require-hashes -r /tmp/requirements.lock \
+    && python3 -c "import b12x" \
+    && rm /tmp/requirements.lock
 ENV FLASHINFER_CUBIN_DIR=/opt/flashinfer/cubins
 RUN python3 -m flashinfer download-kernels \
     && test -n "$(ls -A /opt/flashinfer/cubins)"

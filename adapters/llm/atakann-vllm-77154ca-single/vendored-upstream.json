@@ -10,7 +10,9 @@
     },
     "whole": false
   },
-  "ours": [],
+  "ours": [
+    "requirements.lock"
+  ],
   "renamed": {},
   "source": {
     "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
