@@ -9,8 +9,9 @@ or ``ProviderDecodeError`` and the caller words it as it always did.
 The cache (when kept) holds two kinds of entry. A URL that names only full commit SHAs
 (``IMMUTABLE_URL``: a commit, a compare of two commits, a file or tree at a commit) has
 one answer forever, so its 200 is stored and never asked again (a 404 is not stored: a
-commit can be published later). Any other URL keeps its ETag and is revalidated. Within
-a run each URL is asked once (single-flight): concurrent callers wait for the first
+commit can be published later); whether an entry is immutable is decided by its URL,
+never by the entry's shape. Any other URL keeps its ETag and is revalidated. Within a
+run each URL is asked once (single-flight): concurrent callers wait for the first
 caller's answer, and a definitive refusal is remembered for the run too.
 """
 
@@ -25,8 +26,9 @@ from collections.abc import Callable
 from concurrent.futures import Future
 from contextlib import AbstractContextManager
 from typing import Any
+from urllib.parse import urlsplit
 
-from recipe_tooling.upstream_http import fetch
+from recipe_tooling.upstream_http import LEDGER, Origin, fetch
 
 _SHA = r"[0-9a-f]{40}"
 #: A provider URL whose answer is fixed: it names only full commit SHAs.
@@ -72,7 +74,8 @@ class ProviderJson:
 
     Explicit per-run state: ``memo`` (answered), ``refused`` (a definitive refusal),
     ``pending`` (being asked), ``touched`` (cache keys this run used) and ``unanswered``
-    (some read got no answer: the run is incomplete, so its cache is not pruned).
+    (the origins, host and credential, where a read got no answer: their entries are
+    kept whole, since this run may not have asked what the next one needs).
     """
 
     def __init__(
@@ -100,7 +103,7 @@ class ProviderJson:
         self.refused: dict[str, RuntimeError] = {}
         self.pending: dict[str, Future[object]] = {}
         self.touched: set[str] = set()
-        self.unanswered = False
+        self.unanswered: set[Origin] = set()
 
     def headers(self, provider: str, token: str | None) -> dict[str, str]:
         headers = {
@@ -146,7 +149,7 @@ class ProviderJson:
             raise
         except BaseException as error:
             with self.lock:
-                self.unanswered = True
+                self.unanswered.add(self._origin(key))
                 del self.pending[key]
             asking.set_exception(error)
             raise
@@ -165,11 +168,11 @@ class ProviderJson:
             cached = cache.get(key) if cache is not None else None
             if cached is not None:
                 self.touched.add(key)
-        if cached is not None and "etag" not in cached:
+        if cached is not None and immutable:
             return cached["body"]  # an immutable answer: never asked again
         token = None if anonymous else self.tokens.get(provider)
         headers = self.headers(provider, token)
-        if cached:
+        if cached and "etag" in cached:
             headers["If-None-Match"] = cached["etag"]
         request = urllib.request.Request(url, headers=headers)
         limit = self.max_bytes
@@ -212,14 +215,30 @@ class ProviderJson:
         return value
 
     def kept_cache(self, *, complete: bool) -> dict[str, dict[str, Any]]:
-        """What to persist: after a complete run only what it used, else everything.
+        """What to persist: what this run used, plus every entry of an origin where a
+        read got no answer (this run's own reads, or any other reader's in the ledger:
+        a busy kit download stops a recipe before it asks its entries).
 
-        A run that got no answer somewhere (or that the caller knows stopped short)
-        used less than it needs, so it never shrinks the cache the next run relies on.
+        A run the caller knows stopped short (``complete`` False: a recipe failed) keeps
+        everything.
         """
         with self.lock:
             if self.cache is None:
                 return {}
-            if self.unanswered or not complete:
+            if not complete:
                 return dict(self.cache)
-            return {k: v for k, v in self.cache.items() if k in self.touched}
+            short = self.unanswered | LEDGER.unanswered()
+            return {
+                k: v
+                for k, v in self.cache.items()
+                if k in self.touched or self._origin(k) in short
+            }
+
+    def _origin(self, key: str) -> Origin:
+        """The ledger's origin of a cache key: its host, and whether it was asked
+        with a credential (``#anonymous`` keys never are)."""
+        url = key.removesuffix("#anonymous")
+        host = urlsplit(url).hostname or ""
+        provider = "github" if host.endswith("github.com") else "huggingface"
+        authorized = not key.endswith("#anonymous") and bool(self.tokens.get(provider))
+        return host, authorized

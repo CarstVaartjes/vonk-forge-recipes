@@ -122,6 +122,7 @@ def main() -> int:
         watches = discover_watches(root, defaults, overrides)
     except (DriftInputError, OSError, json.JSONDecodeError) as error:
         print(f"upstream drift input error: {error}", file=sys.stderr)
+        write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
         return 1
     cache = _read_cache(arguments.cache_dir)
     client = ProviderClient(
@@ -133,6 +134,7 @@ def main() -> int:
         embedded = embedded_inventory(root, watches)
     except (DriftInputError, OSError, json.JSONDecodeError) as error:
         print(f"embedded source inventory error: {error}", file=sys.stderr)
+        write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
         return 1
     # One GraphQL batch per many repositories: every watched and embedded GitHub
     # repository is asked before the watches are observed.

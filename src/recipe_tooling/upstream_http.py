@@ -143,6 +143,16 @@ class Ledger:
             self.last_quota.clear()
             self.limited.clear()
 
+    def unanswered(self) -> set[Origin]:
+        """The origins where some open got no answer this run: rate limited, not sent
+        (busy), no connection, or a provider error (5xx)."""
+        with self._lock:
+            return set(self.limited) | {
+                (host, authorized)
+                for host, authorized, answer in self.answers
+                if answer == NO_ANSWER or answer.startswith("5")
+            }
+
     def snapshot(
         self,
     ) -> tuple[
@@ -181,9 +191,10 @@ def _origin_name(host: str, *, authorized: bool) -> str:
 def ledger_report(ledger: Ledger = LEDGER) -> tuple[list[str], list[str]]:
     """The run summary's lines (one per origin) and its warnings.
 
-    A warning is due when a provider's quota ended the run below ``LOW_QUOTA_SHARE``, or
-    when any open was rate limited: the next run then starts short, and other readers of
-    the same pool (the drift audit, validation) are affected too.
+    A warning is due when one of our credentials' quotas ended the run below
+    ``LOW_QUOTA_SHARE``, or when any authorized open was rate limited: the next run then
+    starts short, and other readers of the same pool (the drift audit, validation) are
+    affected too. Anonymous origins are listed, never warned about.
     """
     answers, first, last, limited = ledger.snapshot()
     origins = sorted({(host, authorized) for host, authorized, _ in answers})
@@ -202,14 +213,18 @@ def ledger_report(ledger: Ledger = LEDGER) -> tuple[list[str], list[str]]:
                 f"{start.used} -> {end.used}, remaining {end.remaining}"
             )
         lines.append(line + ".")
+    # Only our credentials' pools warn: an anonymous quota is per runner IP, shared
+    # with strangers, and expected to run short; it shows in the lines above only.
     warnings = [
         f"{_origin_name(pool[0], authorized=pool[1])} ended the run with {quota.remaining} of "
         f"{quota.limit} left in its `{pool[2]}` quota"
         for pool, quota in ledger.low_quota()
+        if pool[1]
     ]
     warnings += [
         f"{_origin_name(origin[0], authorized=origin[1])} rate limited {count} open(s) this run"
         for origin, count in sorted(limited.items())
+        if origin[1]
     ]
     return lines, warnings
 
@@ -410,11 +425,28 @@ def open_once(request: urllib.request.Request | str, timeout: float) -> Any:
 
     For the callers that must not be retried: the App credential exchange (a security
     edge), a download that has its own jittered retry and mirror fallback, and a local
-    fixture. Every provider open of the repository is here.
+    fixture. Every provider open of the repository is here or in ``fetch``; both count
+    in ``LEDGER``.
     """
-    return urllib.request.build_opener(_SameOriginCredentials).open(
-        request, timeout=timeout
+    if isinstance(request, str):
+        request = urllib.request.Request(request)
+    origin = (request.host, request.has_header("Authorization"))
+    try:
+        context = urllib.request.build_opener(_SameOriginCredentials).open(
+            request, timeout=timeout
+        )
+    except HTTPError as error:
+        LEDGER.record(origin, str(error.code), error.headers)
+        raise
+    except (URLError, OSError, http.client.HTTPException):
+        LEDGER.record(origin, NO_ANSWER)
+        raise
+    LEDGER.record(
+        origin,
+        str(getattr(context, "status", None) or 200),
+        getattr(context, "headers", None),
     )
+    return context
 
 
 def fetch[T](

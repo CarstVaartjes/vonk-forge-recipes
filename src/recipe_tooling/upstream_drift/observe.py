@@ -24,7 +24,7 @@ from recipe_tooling.upstream_drift.model import (
     RemoteNotFound,
     Watch,
 )
-from recipe_tooling.upstream_http import UpstreamBusy, open_once
+from recipe_tooling.upstream_http import UpstreamBusy
 
 
 class JsonClient(Protocol):
@@ -39,7 +39,7 @@ class ProviderClient:
         *,
         github_token: str | None = None,
         huggingface_token: str | None = None,
-        opener: Callable[..., AbstractContextManager[Any]] = open_once,
+        opener: Callable[..., AbstractContextManager[Any]] | None = None,
         sleep: Callable[[float], None] | None = None,
         cache: dict[str, dict[str, Any]] | None = None,
     ) -> None:

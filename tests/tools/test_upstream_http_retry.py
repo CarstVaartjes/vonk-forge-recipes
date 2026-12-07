@@ -21,6 +21,7 @@ from recipe_tooling.upstream_http import (
     fetch,
     forget_busy,
     ledger_report,
+    open_once,
     read_quota,
 )
 
@@ -345,8 +346,13 @@ def test_a_complete_run_keeps_only_what_it_used():
     assert len(client.kept_cache(complete=False)) == 2
 
 
-def test_a_run_without_an_answer_keeps_the_whole_cache():
-    cache = {"https://api.github.com/repos/gone/r": {"etag": "x", "body": {}}}
+def test_an_origin_without_an_answer_keeps_its_entries_and_only_its_entries():
+    github = "https://api.github.com/repos/gone/r"
+    hub = "https://huggingface.co/api/models/gone/m"
+    cache = {
+        github: {"etag": "x", "body": {}},
+        hub: {"etag": "y", "body": {}},
+    }
 
     def busy(request):
         raise HTTPError(request.full_url, 429, "busy", Message(), BytesIO(b""))
@@ -354,7 +360,7 @@ def test_a_run_without_an_answer_keeps_the_whole_cache():
     client, _ = _client(cache, busy)
     with pytest.raises(UpstreamBusy):
         client.get(HEAD, "github")
-    assert len(client.kept_cache(complete=True)) == 1
+    assert set(client.kept_cache(complete=True)) == {github}
 
 
 def _repo_node(name, head, *, release=None, tag=None):
@@ -502,3 +508,48 @@ def test_an_existence_check_never_uses_the_kept_cache():
         client.get(url, "github", stored=False)  # the commit vanished
     assert asked == [url]
     assert cache == {url: {"body": {"sha": OLD}}}
+
+
+def test_immutability_is_the_url_s_not_the_entry_s():
+    commit = f"https://api.github.com/repos/o/r/commits/{OLD}"
+    cache = {
+        commit: {"etag": "old", "body": {"sha": OLD}},  # written before #3665
+        HEAD: {"etag": "e", "body": {"sha": OLD}},
+    }
+    sent = []
+
+    def answer(request):
+        sent.append((request.full_url, request.get_header("If-none-match")))
+        return _Json({"sha": NEW}, etag="f")
+
+    client, _ = _client(cache, answer)
+    assert client.get(commit, "github") == {"sha": OLD}
+    assert client.get(HEAD, "github") == {"sha": NEW}
+    assert sent == [(HEAD, "e")]  # the mutable URL is revalidated, the commit never
+
+
+def test_an_anonymous_shortage_is_listed_but_never_warned():
+    def opener(request, timeout):
+        headers = Message()
+        for name, value in _quota(0, 60, limit=60).items():
+            headers[name] = value
+        raise HTTPError(request.full_url, 429, "busy", headers, BytesIO(b""))
+
+    request = urllib.request.Request("https://api.github.com/repos/o/r")
+    with pytest.raises(UpstreamBusy):
+        fetch(request, lambda r: r, opener=opener, sleep=lambda _s: None)
+    lines, warnings = ledger_report()
+    assert len(lines) == 1
+    assert warnings == []
+
+
+def test_a_raw_open_is_counted_too(monkeypatch):
+    class _Opener:
+        def open(self, request, timeout):
+            raise HTTPError(request.full_url, 404, "no", Message(), BytesIO(b""))
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *_h: _Opener())
+    with pytest.raises(HTTPError):
+        open_once("https://codeload.github.com/o/r/tar.gz/x", timeout=1)
+    answers, _, _, _ = LEDGER.snapshot()
+    assert answers[("codeload.github.com", False, "404")] == 1
