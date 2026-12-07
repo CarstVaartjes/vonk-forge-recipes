@@ -1,0 +1,233 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/ornith/atakann-llamacpp-v0-7-0-single"
+      },
+      "dockerfile": "adapters/ornith/atakann-llamacpp-v0-7-0-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ornith-1-5-122b-q4-k-m-atakann-llama-cpp-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "ornith"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "ornith-1-5-122b-q4-k-m-729fe18c2491-f81d0f0346",
+          "id": "primary-ornith-1-5-122b-q4-k-m-729fe18c2491-f81d0f0346",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "1e9745ceec25e498b99881912eaaff2a8774a127539db221f7f6cc83b72e93ff",
+        "kind": "model",
+        "publisher": "ornith-ai",
+        "slug": "ornith-1-5-122b-q4-k-m-gguf-5514dc9e"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "ornith-ai (Ornith-1.5-122B GGUF, MIT)",
+      "atakann (recipe, MIT)",
+      "llama.cpp contributors"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/01bddf1598726a643d8c211c0c75883372fd5214"
+  },
+  "release": {
+    "released_at": "2026-10-20",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/Ornith-1.5-122B-Q4_K_M.gguf"
+      },
+      {
+        "name": "alias",
+        "setting": null,
+        "value": "ornith"
+      },
+      {
+        "name": "n-gpu-layers",
+        "setting": null,
+        "value": 999
+      },
+      {
+        "name": "ctx-size",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "flash-attn",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "jinja",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "load-mode",
+        "setting": null,
+        "value": "none"
+      },
+      {
+        "name": "fit",
+        "setting": null,
+        "value": "off"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      }
+    ],
+    "engine": "llama-cpp",
+    "entrypoint": [
+      "/opt/vonk/bin/llama-server"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 65536
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 75843911648,
+            "image_bytes": 15000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 85899345920,
+            "reserve_bytes": 5000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "ornith"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

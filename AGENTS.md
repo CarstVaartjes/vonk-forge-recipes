@@ -520,7 +520,7 @@ triggers are described in [the recipe authoring guide](docs/recipe-authoring.md#
 external scheduler dispatches it and the refresh (`workflow_dispatch` runs the full check), their crons are fallbacks.
 
 Provider JSON (GitHub, Hugging Face) is read by one client, `recipe_tooling.upstream_clients.ProviderJson`; the
-refresh's `Http` and the drift check's `ProviderClient` pass their own user agent, timeout, size bound and ETag cache.
+refresh's `Http` and the drift check's `ProviderClient` pass their own user agent, timeout, size bound and cache (commit-addressed answers kept forever, others by ETag; single-flight per URL within a run). What a GitHub repository is now (latest release, tags, default-branch head, archived) comes from one GraphQL batch per 25 repositories, `recipe_tooling.github_facts`, for both the refresh and the drift audit. A Hugging Face Model's newest commit comes from the resolver (`upstream_clients.huggingface_commit`); the model API only for gated/private/missing or moved Models, and a moved Model's date and branch histories are read by commit (`revision/{sha}`, `commits/{sha}`), so they are kept forever too.
 
 The code lives in `src/recipe_tooling/` (imported as `recipe_tooling`); the data it reads
 (`qualification/`, `recipes/`, `models/`) stays at the repository root. Each `tools/<name>`

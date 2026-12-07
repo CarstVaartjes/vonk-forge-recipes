@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/ling-3-0-flash-mxfp4-mtp-atakann-sglang-single",
+  "service_recipes": {
+    "alias": "ling-3.0-flash",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}

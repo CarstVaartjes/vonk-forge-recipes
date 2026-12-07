@@ -34,9 +34,12 @@ secrets/
 /adapters/glm/tonyd2wild-flash-tensorfold/vendor/creator-1758bc2dab8ae56bf9592b74b312b398577850cc.tar.gz
 /adapters/glm/vcruz-full-tensorfold-four/vendor/b12x.tar.gz
 /adapters/glm/vcruz-full-tensorfold-four/vendor/tensorfold.tar.gz
+/adapters/image/atakann-minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/image/atakann-qwen-image-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/birefnet-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/marigold-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/ming/atakann-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/minicpm/r0b0tlab-exl3-single/vendor/exllamav3.tar.gz
 /adapters/minicpm/vcruz305-exl3-single/vendor/exllamav3.tar.gz
 /adapters/minicpm/vcruz305-exl3-single/vendor/tabby.tar.gz
@@ -67,6 +70,7 @@ secrets/
 /adapters/three-d/kimodo/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/motionbricks/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/three-d/partcrafter/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/video/atakann-fasth3-fastvideo/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/drowzeys-fasth3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/drowzeys-keys-heretic-h3/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/ltx2-pytorch/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl

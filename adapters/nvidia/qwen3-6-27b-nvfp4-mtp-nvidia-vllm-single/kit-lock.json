@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:3f7dd5b777d34d1724456ce71f87385dca288c3bb23029ab27dee358f5d2b971",
+      "kind": "digest",
+      "ref": "sha256:3f7dd5b777d34d1724456ce71f87385dca288c3bb23029ab27dee358f5d2b971",
+      "repo": "docker.io/vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "0893e1606ff3d5f97a441f405d5fc541a6bdf404",
+      "repo": "nvidia/Qwen3.6-27B-NVFP4",
+      "revision": "0893e1606ff3d5f97a441f405d5fc541a6bdf404"
+    }
+  },
+  "kit": {
+    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "repo": "NVIDIA/local-ai-inference-recipes"
+  }
+}

@@ -88,16 +88,19 @@ class HuggingFace:
     """Anonymous reads of Hugging Face model repositories through ``path -> JSON``.
 
     Paths are relative to ``https://huggingface.co/api/``. No token is ever sent: a
-    repository that is not anonymously readable cannot be locked.
+    repository that is not anonymously readable cannot be locked. ``commit`` answers a
+    public repository's default-branch commit from the resolver (None: ask the API).
     """
 
     def __init__(
         self,
         api: Callable[[str], Any],
         inventory: Callable[[str, str], list[dict[str, Any]]] | None = None,
+        commit: Callable[[str], str | None] | None = None,
     ) -> None:
         self.api = api
         self._inventory = inventory
+        self._commit = commit
 
     def inventory(self, repo: str, revision: str) -> list[dict[str, Any]]:
         """The files of a snapshot (``tools/catalog-hf-model``'s artifact records)."""
@@ -134,6 +137,9 @@ class HuggingFace:
 
     def head(self, repo: str) -> str | None:
         try:
+            found = self._commit(repo) if self._commit is not None else None
+            if found is not None:
+                return found  # the resolver's quota, not the API's
             document = self.api(f"models/{repo}")
         except UpstreamUnanswered:
             raise

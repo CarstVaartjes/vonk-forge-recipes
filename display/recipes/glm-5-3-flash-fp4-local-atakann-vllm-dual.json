@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's GLM 5.3 Flash tier on two Sparks: NVIDIA's GLM-5.3-Flash-FP4-Local with vLLM tensor parallel 2 over the QSFP link, the command from NVIDIA's model card, on the kit's images/vllm-glm-flash: eugr's spark-vllm-b12x image (vLLM 8244d1c4) pinned by digest with the card's environment. The kit's command: ModelOpt mixed quantization, FP8 KV cache, B12X attention with block size 256, b12x MoE and linear kernels and weight loading, the model's MTP with 5 tokens (humming MoE, B12X attention), 4,096 batched tokens, 4 sequences, the glm45 reasoning and glm47 tool-call parsers, RoCE all-reduce. The kit's changes from the card: expandable CUDA segments (without them free memory falls to about 4 GiB right after the weights load), GPU memory utilization 0.80 with a fixed KV cache instead of 0.87, a 262,144-token context instead of 500K, and text only. Our change: the kit's 3 GiB KV cache (it reports 302K tokens) becomes 3,850,371,072 bytes, the smallest pool from which vLLM's hybrid allocator serves one 262,144-token request: block size 256 pads each rank's 2,293,760-byte KDA state to a 2,304-token, 2,359,296-byte attention page; the request needs 114 attention blocks, 7 per KDA group for its 3 groups (align caching plus 5 MTP tokens) and the null block, 136 blocks of 12 layers, where 3 GiB holds 113. Thinking is always on; reasoning_effort (low, high, max; max by default) sets its depth. The creator reports 31 tok/s for one user and 55 for four, and an 8K prompt in 3.6 s; the first start takes about 8 minutes. Memory: the declared per-Spark peak is the creator's lowest free memory (12 GiB of 130,663,231,488 bytes, right after the load) less the 2 GiB OS floor, plus the 629,145,600 bytes the larger KV cache adds. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-fp4-local-atakann-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "b12x",
+    "dual",
+    "glm",
+    "mtp",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "GLM 5.3 Flash FP4 Local vLLM two Sparks (atakann)"
+}

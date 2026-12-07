@@ -244,6 +244,9 @@ class Target:
     branch: str | None = None  # non-default branch the pin follows, when it does
     committed_at: str | None = None  # the commit's own timestamp (ISO 8601), when known
     archived: bool = False  # archived on GitHub (evidence)
+    # False for a Hugging Face resolver answer: the commit only (public, no date); a
+    # model that moved reads its date at that commit (pinning.detailed).
+    detailed: bool = True
 
 
 # ---------------------------------------------------------------------------

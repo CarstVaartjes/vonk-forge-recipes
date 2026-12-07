@@ -1,0 +1,19 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Nanbeige tier on one Spark: primitive-ai's NVFP4 build of Nanbeige4.3-33B (dense Llama architecture, 22.1 GB) with ProCreations' DFlash2 draft (2.0 GB, 7 tokens; made for SGLang, vLLM 77154ca loads it as DFlash2DraftModel), on the kit's images/vllm: the vLLM nightly 77154ca pinned by digest with b12x 1.5.1. The kit's command: a 262,144-token context with a fixed 56 GB KV cache, 4 sequences, prefix caching, the qwen3 reasoning parser and the qwen3_coder tool-call parser, and the model card's sampling defaults (temperature 0.6, top-p 0.95; the repository's generation config has none) which a request can override. Text only. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports 10.9 to 24.2 tok/s for one user depending on the prompt (11.3 without the draft); the first start takes about 6 minutes. Memory: the declared peak is the creator's free memory (30 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nanbeige4-3-33b-nvfp4-dflash2-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash",
+    "nanbeige",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Nanbeige4.3 33B NVFP4 DFlash2 vLLM single Spark (atakann)"
+}

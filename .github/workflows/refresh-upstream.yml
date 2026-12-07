@@ -41,6 +41,8 @@ jobs:
     name: Refresh recipes from upstream
     runs-on: ubuntu-24.04
     timeout-minutes: 150
+    outputs:
+      saved: ${{ steps.save.outcome == 'success' }}
     steps:
       - name: Check out main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,11 +54,12 @@ jobs:
       - name: Set up uv and Python
         uses: ./.github/actions/setup-tooling
 
-      # ETags make repeat polls free (a 304 does not count against the API quota);
-      # upstream trees and Model inventories are immutable per commit.
+      # Commit-addressed answers and upstream trees are immutable and kept; other
+      # provider answers keep their ETag. A complete run keeps only what it used. One
+      # entry is kept: after a run saves its own, the older ones are deleted.
       - name: Restore the upstream cache
         if: ${{ !inputs.verify_app_only }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/refresh-cache
           key: refresh-cache-${{ github.run_id }}
@@ -105,9 +108,55 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           "$REFRESH_PYTHON" tools/refresh-upstream --github-app --cache-dir "$RUNNER_TEMP/refresh-cache"
 
+      - name: Save the upstream cache
+        id: save
+        if: ${{ !inputs.verify_app_only && steps.guard.outputs.run != 'false' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/refresh-cache
+          key: refresh-cache-${{ github.run_id }}
+
+      - name: List the upstream cache's parts
+        if: ${{ steps.save.outcome == 'success' }}
+        env:
+          CACHE: ${{ runner.temp }}/refresh-cache
+        shell: bash
+        run: du -sh "$CACHE"/* 2>/dev/null | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+
       - name: Verify App authentication and repository scope
         if: ${{ inputs.verify_app_only }}
         env:
           REFRESH_APP_CLIENT_ID: ${{ vars.REFRESH_APP_CLIENT_ID }}
           REFRESH_APP_PRIVATE_KEY: ${{ secrets.REFRESH_APP_PRIVATE_KEY }}
         run: '"$REFRESH_PYTHON" tools/refresh-upstream --github-app --verify-app'
+
+  # Each refresh-cache entry is a whole cache (~740 MiB); older ones only crowd the
+  # 10 GB cap and evict the adapter-source and tree caches. Its own job, so only this
+  # job's token may delete caches. Nothing is deleted unless this run's entry is
+  # listed; a failed list or delete is retried by the next run, never a failure.
+  prune-caches:
+    name: Delete older upstream caches
+    needs: refresh
+    if: ${{ needs.refresh.outputs.saved == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Delete older upstream caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: refresh-cache-${{ github.run_id }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          keys=$(gh cache list --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" \
+            --key refresh-cache- --limit 100 --json key --jq '.[].key') || exit 0
+          if ! printf '%s\n' "$keys" | grep -qxF "$KEEP"; then
+            echo "::notice::$KEEP is not listed yet; nothing deleted"
+            exit 0
+          fi
+          printf '%s\n' "$keys" | grep -vxF "$KEEP" | while read -r key; do
+            gh cache delete "$key" --repo "$GITHUB_REPOSITORY" ||
+              echo "::notice::kept $key (delete failed; retried next run)"
+          done || true

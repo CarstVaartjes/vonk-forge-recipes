@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/diffusiongemma-26b-a4b-it-nvfp4-canvas256-nvidia-vllm-single",
+  "service_recipes": {
+    "alias": "diffusiongemma-26b-a4b",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start and offline warm-cache restart with exact model alias"
+      ],
+      "stress": [
+        "Context and concurrency boundary canaries on the declared topology"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ]
+  }
+}

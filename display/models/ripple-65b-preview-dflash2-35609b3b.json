@@ -1,0 +1,27 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "ricursiveAI's DFlash2 speculative-decoding draft for Ripple-65B-Preview; 8.1 GB.",
+  "family_title": "Ripple",
+  "identity": {
+    "publisher": "ricursiveai",
+    "slug": "ripple-65b-preview-dflash2-35609b3b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ricursiveAI"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview-DFlash2/blob/35609b3be3dd08a822b3ba1257c1ea5dd6f87632/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Ripple 65B Preview DFlash2",
+  "tags": [
+    "ricursiveai",
+    "ripple-65b-preview-dflash2"
+  ]
+}

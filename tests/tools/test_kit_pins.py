@@ -140,6 +140,9 @@ class FakeApi:
     def github(self, path: str) -> Any:
         return self(path)
 
+    def huggingface_commit(self, _repo: str) -> str | None:
+        return None  # the resolver does not say: the API answers
+
 
 def upstream(api: Any, **sources: Any) -> Any:
     return kit_upstream.Upstream(kit_upstream.GitHub(api), **sources)

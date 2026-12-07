@@ -1,0 +1,15 @@
+{
+  "id": "vonk-forge/nemotron-3-5-bolt-24gb-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "bolt",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}

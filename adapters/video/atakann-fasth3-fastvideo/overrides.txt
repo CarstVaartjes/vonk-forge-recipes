@@ -1,0 +1,4 @@
+# vonk-agent-protocol 4.1.0 needs pydantic>=2.13.5; FastVideo's gradio==5.32.0 (its web demo, not on the
+# job's `fastvideo generate` path) caps pydantic<2.12. The job's contract reader wins, as it did when the
+# protocol wheel was installed with its dependencies over FastVideo's environment.
+pydantic>=2.13.5

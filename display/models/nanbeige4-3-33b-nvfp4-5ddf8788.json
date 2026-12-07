@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "primitive-ai's NVFP4 quantization of Nanbeige/Nanbeige4.3-33B (dense Llama architecture); 22.1 GB.",
+  "family_title": "Nanbeige",
+  "identity": {
+    "publisher": "primitive-ai",
+    "slug": "nanbeige4-3-33b-nvfp4-5ddf8788"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Nanbeige",
+      "primitive-ai"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/primitive-ai/Nanbeige4.3-33B-NVFP4/blob/5ddf8788ed1fa4bec0c0b6fc74ddb0bef7dc4212/README.md"
+  },
+  "lineage": {
+    "base_model": "Nanbeige/Nanbeige4.3-33B",
+    "family": "nanbeige",
+    "generation": "Nanbeige4.3",
+    "line": "nanbeige-33b",
+    "model": "nanbeige4-3-33b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Nanbeige4.3 33B",
+  "tags": [
+    "nanbeige",
+    "nanbeige4-3-33b"
+  ]
+}

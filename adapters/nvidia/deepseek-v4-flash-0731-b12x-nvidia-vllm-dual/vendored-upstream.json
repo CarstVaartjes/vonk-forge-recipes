@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/deepseek/deepseek-v4-flash-0731/dgx-spark-2gpu/linux/vllm/fp4-fp8-mixed/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/eugr/spark-vllm-b12x"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "models/deepseek/deepseek-v4-flash-0731/dgx-spark-2gpu/linux/vllm/fp4-fp8-mixed/performance.yaml",
+        "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "deepseek-ai/DeepSeek-V4-Flash-0731"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "peer_watch.py",
+    "vllm-wrapper"
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-34448b82c17d-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "size_bytes": 1570
+    },
+    {
+      "id": "readme-dff32517289c-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "dff32517289cd832778cc0c21d34a5865b9165cdc82ee502cd4749a1e2581638",
+      "size_bytes": 29289
+    },
+    {
+      "id": "chat-template-49c37bcc86c7-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "49c37bcc86c7f7f20ed2ebf79e9f872be41ba2b5f9d0d51e6712cc038ef51d6c",
+      "size_bytes": 7249
+    },
+    {
+      "id": "config-5472f1be7296-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "5472f1be7296b4f1e7eecf111a626508cab73799befe3d384b64bb4c85a6d5e4",
+      "size_bytes": 42143
+    },
+    {
+      "id": "generation-config-402b12b1edb6-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "402b12b1edb604100b161f4f29dba1e31474ed095bd816793424c25c697da123",
+      "size_bytes": 188
+    },
+    {
+      "id": "model-00001-of-00002-2d5a99b95fb5-27a6880801",
+      "path": "model-00001-of-00002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2d5a99b95fb521ac1d05265668ce986eaf43586555ae69f588e33d2c7312d729",
+      "size_bytes": 20011635992
+    },
+    {
+      "id": "model-00002-of-00002-dd860b66be7d-2cca3b5a88",
+      "path": "model-00002-of-00002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "dd860b66be7dedd9d5f7d837d0262c6fe0e5e29af6a9dcd27d0ca6fb3a86bc39",
+      "size_bytes": 2612571512
+    },
+    {
+      "id": "model-safetensors-index-f256f25ac27c-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f256f25ac27cad248fd3c572df61001df33d92d032c42f32e90c863650d9f13d",
+      "size_bytes": 10427987
+    },
+    {
+      "id": "preprocessor-config-9ad666f0e966-36afccab5d",
+      "path": "preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9ad666f0e9663eb04b19945b60b067bb402d170f9aafb40d625aaa771d5b3174",
+      "size_bytes": 149
+    },
+    {
+      "id": "processor-config-ca3d163bab05-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "size_bytes": 3
+    },
+    {
+      "id": "recipe-0bd4ed4381dd-e6afb07ce9",
+      "path": "recipe.yaml",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0bd4ed4381dd682c3011f806a5166464b47a4a57aa97ca9014d3c44a2c379b6d",
+      "size_bytes": 2188
+    },
+    {
+      "id": "tokenizer-e4608c5d7b3f-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e4608c5d7b3f4f30ba83be16a82cdac856b2e7191d40f0a08cbacc76c2a926ee",
+      "size_bytes": 20001935
+    },
+    {
+      "id": "tokenizer-config-ef080852e94c-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ef080852e94c20190074c3341e7a458077719646240f9daf046badd281bbe479",
+      "size_bytes": 1623
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "awq"
+  },
+  "identity": {
+    "model": {
+      "publisher": "openbmb",
+      "slug": "minicpm-v-4-7-35b-a3b-awq"
+    },
+    "publisher": "openbmb",
+    "slug": "minicpm-v-4-7-35b-a3b-awq-e83f81c2",
+    "variant": "AWQ e83f81c2",
+    "version": "AWQ e83f81c2"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B-AWQ",
+    "revision": "e83f81c27e20d01d79cebd37f7c1b38afa86aad3"
+  }
+}

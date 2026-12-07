@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "atakann's NVIDIA Model Optimizer 0.48 NVFP4 checkpoint of Qwen4 35B-A3B (routed experts and the n-gram table in NVFP4, the rest in BF16): a natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "atakans",
+    "slug": "qwen4-35b-a3b-nvfp4-atakans-48c1be67"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "atakans",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/atakans/Qwen4-35B-A3B-NVFP4/blob/48c1be678924a8bf79c22c327e1742e41ab3ae7e/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "atakans Qwen4 35B-A3B NVFP4",
+  "tags": [
+    "qwen"
+  ]
+}

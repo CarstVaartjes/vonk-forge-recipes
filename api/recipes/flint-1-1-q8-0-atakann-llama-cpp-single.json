@@ -1,0 +1,44 @@
+{
+  "api": {
+    "audio_output": false,
+    "default_output_tokens": {
+      "remaining": "slot_context"
+    },
+    "endpoints": [
+      "/v1/chat/completions",
+      "/v1/completions",
+      "/v1/responses",
+      "/v1/messages"
+    ],
+    "input_modalities": {
+      "audio": false,
+      "image": false,
+      "pdf": false,
+      "text": true,
+      "video": false
+    },
+    "max_input_tokens": 131072,
+    "max_output_tokens": {
+      "value": 131072
+    },
+    "mode": "chat",
+    "reasoning": {
+      "effort": null,
+      "kind": "always-on"
+    },
+    "streaming": true,
+    "structured_output": true,
+    "system_messages": true,
+    "tools": {
+      "kind": "supported",
+      "parallel_calls": true,
+      "tool_choice": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "flint-1-1-q8-0-atakann-llama-cpp-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

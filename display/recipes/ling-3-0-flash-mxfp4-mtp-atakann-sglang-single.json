@@ -1,0 +1,19 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Ling 3.0 Flash MXFP4 tier on one Spark: inclusionAI's own MXFP4 checkpoint of Ling-3.0-flash (70.4 GB), NVIDIA's DGX Spark setup from inclusionAI's ling-cookbook with FlashInfer's MXFP4 MoE kernel instead of the humming kernel (with humming, long answers carried broken tokens in the creator's tests), on the kit's images/sglang-ling: SGLang 20621aa pinned by digest with the three files of inclusionAI's commit 079d404 (online FP8 lm_head, the MTP draft sharing it, and the Ling-3.0 load fix), checked against their sha256. The kit's command: the model's own NextN (MTP) layer with 3 steps and 4 draft tokens, BF16, FlashInfer attention without autotune, CUTLASS FP8 GEMMs, static memory fraction 0.68, 4 running requests, a 16-entry Mamba cache, 8,192-token prefill chunks, page size 64, full decode CUDA graphs up to batch 4, YaRN to a 262,144-token context, the ling3 reasoning and tool-call parsers, the creator's default sampling (temperature 0.6, top-p 0.95, top-k 20) which a request can override, and metrics. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports 40.1 to 57.3 tok/s for one user and 48.9 for four, 0 of 8 broken SVG answers, GPQA Diamond 68.2% and IFEval 84.0% with thinking off; the first start takes about 9 minutes. Memory: the declared peak is the creator's free memory (29 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights MIT, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-0-flash-mxfp4-mtp-atakann-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "ling",
+    "mtp",
+    "mxfp4",
+    "reasoning",
+    "sglang",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Ling 3.0 Flash MXFP4 MTP SGLang single Spark (atakann)"
+}

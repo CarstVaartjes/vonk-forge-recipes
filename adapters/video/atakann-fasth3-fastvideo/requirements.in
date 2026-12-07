@@ -1,0 +1,77 @@
+# The dependencies FastVideo d4f144581d6882d5bceb288ca13d767c054ca041 declares in pyproject.toml
+# ([project].dependencies, unchanged), resolved as the kit's `UV_TORCH_BACKEND=cu130 uv pip install -e .`
+# does (the project's [tool.uv] prerelease = "allow"), as of the creator's 2026-10-22 measurement (--exclude-newer), except:
+# - fastvideo-kernel==0.3.5: built from the checkout's fastvideo-kernel/ (the project's aarch64 uv source)
+#   and installed --no-deps --no-build-isolation after this lock; its torch==2.12.0 is above, its triton below.
+# - test-tube, gpustat, watch: source-only, in requirements-sdist.txt (installed --no-deps
+#   --no-build-isolation); their declared dependencies, read from each sdist, are below.
+scipy>=1.14.1
+six>=1.16.0
+h5py>=3.12.1
+requests>=2.32.2
+transformers>=5.15.0
+tokenizers>=0.20.1,<0.23
+sentencepiece>=0.2.0
+timm>=1.0.11
+peft>=0.15.0
+diffusers>=0.38.0
+torch==2.12.0
+torchvision
+torchaudio
+flashinfer-python; sys_platform == 'linux'
+accelerate==1.0.1
+opencv-python>=4.10.0.84
+pillow>=10.3.0
+imageio>=2.36.0
+imageio-ffmpeg>=0.5.1
+einops
+wandb>=0.21.0
+loguru
+tqdm
+pytest
+PyYAML>=6.0.1
+protobuf>=5.28.3
+gradio==5.32.0
+moviepy>=2.0.0
+flask
+flask_restful
+aiohttp
+aiofiles
+huggingface_hub
+cloudpickle
+omegaconf
+remote-pdb
+wheel
+torchdata
+pyarrow
+datasets>=4.0.0
+av
+torchcodec
+ray>=2.49.1
+ftfy>=6.3.1
+fastapi>=0.129.0
+orjson>=3.9.0
+python-multipart>=0.0.18
+uvicorn>=0.41.0
+# fastvideo-kernel 0.3.5 (dependencies)
+triton>=2.0.0; sys_platform == 'linux'
+# test-tube 0.7.5 (setup.py install_requires)
+pandas>=0.20.3
+numpy>=1.13.3
+tensorboard>=1.15.0
+future
+# gpustat 1.1.1 (egg-info requires.txt)
+nvidia-ml-py>=11.450.129
+psutil>=5.6.0
+blessed>=1.17.1
+# Build backends for the --no-build-isolation installs: FastVideo itself as an editable (setuptools>=64) and the sdists (setuptools,
+# gpustat's setuptools_scm), fastvideo-kernel (scikit-build-core>=0.10, CMake>=3.26 for its CMakeLists, Ninja)
+setuptools>=64
+setuptools-scm[toml]>=6.2
+scikit-build-core>=0.10
+cmake>=3.26
+ninja
+# vonk-agent-protocol 4.1.0 requirements (jsonschema>=4.26.0, pydantic>=2.13.5): the wheel is
+# installed with --no-deps, so the hash lock carries them (as in adapters/three-d/kimodo).
+pydantic>=2.13.5
+jsonschema>=4.26.0

@@ -1055,9 +1055,14 @@ and the Dockerfile header, and declares the Model from the file that holds its p
 A kit that is one directory of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-qw38-*`) cites a blob URL of its
 `compose.yaml` and keeps `"whole": true`, so a creator edit to `CAP` or `SESS` still raises a review. Its options that
 only add a word to `EXTRA_ENV` are wrapper variables the wrapper appends and unsets (`VISION`, `NO_MTP`, `DFL`); options
-that move `--sess` with them are one option, because two options may not change one argument. A kit that pins an older
-revision of a Model whose newer revision holds the same files plus a file the recipe does not select binds the one
-catalogued Model through the dependency's `override`.
+that move `--sess` with them are one option, because two options may not change one argument.
+
+A kit that pins a Model revision other than the catalogued one binds the one catalogued Model through the dependency's
+`override` when the two differ only in files the recipe does not select, or only in metadata files (README, model card
+images, eval results), even when the recipe mounts them; the reason records the file-level evidence. A code or
+configuration difference is never metadata: the recipe then binds the kit's revision, unless the reason shows the changed
+field never reaches the engine (the launch sets it, or the engine does not read it). A kit revision the hub no longer
+serves binds the catalogued Model the same way, with the comparison against the served head as its reason.
 
 The embedding kits of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-embed-*`, `settings.kind: embedding`) are the same shape with a
 shorter wrapper: it takes only `--host` and `--port`, because an embedding recipe has no `context_tokens`, so the creator's `MAX_MODEL_LEN`
@@ -1117,6 +1122,22 @@ so engine and checkpoint never change under it). On two Sparks the rank converts
 are the platform's: the first `NCCL_IB_HCA` entry (the device holding the fabric address) is `--tp-dev0`, a second one
 `--tp-dev1`, and `NCCL_IB_GID_INDEX` is `--tp-gid-index`.
 The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
+
+bonellisystems' Pico recipe (`runtime.engine: dsgb10`, `adapters/deepseek/bonellisystems-pico-four`,
+`tests/recipes/test_dsgb10_launcher.py`) builds the kit's dsgb10 engine (`dsgb10_rank`, `dsw_convert`, `engram_pack`)
+with CMake and CUDA 13.0 and its `dsfront` front end with cargo from its lock, from the commit and archive digest the
+Dockerfile pins; the archive's tree is the image's `/opt/pico`, so the creator's `start.sh` runs byte for byte (the
+adapter vendors the same file, which the test runs and the build compares). Its last step, the creator's SSH
+supervisor `engine/server/service.sh`, is replaced in the image by `dsgb10-rank`, which starts this Spark's one rank
+(and dsfront on rank 0) with the arguments `start.sh` composed. Before that, `dsgb10-launch` does `prepare-weights.sh`'s
+steps for its own rank into `$XDG_CACHE_HOME/dsgb10/r<rank>` (staging directory renamed into place), writes the fleet
+file from the placement (every ring address of a rank is its `VONK_PEER_ADDRS` entry, every device the first
+`NCCL_IB_HCA` entry, `GID_INDEX` the `NCCL_IB_GID_INDEX`, the rank's `ENGRAM_READ_BATCH` by the sysfs model of the drive
+holding its cache, as `fleet.conf.example` says), and waits at `start_gate.py` (`VONK_MASTER_PORT + 1`) until every rank
+is prepared, because the engine's ring bootstrap gives a neighbour only 600 s. The gate prints only when the set of
+ranks it waits for changes, so a stuck peer stops its output and the platform's start stall window ends the start. The recipe environment holds
+`start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
+creator's CPU-relay ring.
 
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
@@ -1380,7 +1401,9 @@ Both scanners read providers through `src/recipe_tooling/upstream_http.py`, whic
 every failed read once (`Failure`). A rate limit (429, 503, or GitHub's 403 rate limit:
 `x-ratelimit-remaining: 0`, `Retry-After`, or a "rate limit" message) is retried with
 backoff and jitter, honouring `Retry-After` (seconds or date) or `x-ratelimit-reset`; if it
-persists it marks the host busy for the advised time (the rest of the run does not ask it)
+persists it marks that quota pool busy for the advised time (the rest of the run does not
+ask it; pools are GitHub REST and GraphQL, the Hugging Face API and its resolver, each with
+and without a credential)
 and the item is "not checked this run" (`unchecked` in the drift report, unreachable in
 refresh), never a review issue or a failed run (a busy provider while reading a kit dependency's newest-release information only turns that information line into "unavailable"). A 5xx or a dropped
 connection is retried the same way and, if it persists, is `UpstreamUnavailable`: an error
@@ -1389,6 +1412,64 @@ item is unreachable (recipe unchanged, no pull request, an open review issue onl
 never created or reopened; asked again next run). Any other answer is definitive: a 404
 or a refusal (a 403 that is not a rate limit, such as a private repository) is judged as
 before, and a kit file that cannot be read for such a reason is a review.
+`upstream_http` also counts every provider read made in Python (`LEDGER`: `fetch` and
+`open_once` alike): by host, with or without a credential, and by answer (304s, 404s and
+"not sent (busy)" included), with the provider quota per pool that the first and the last
+answer stated (GitHub's `x-ratelimit-*`, Hugging Face's `RateLimit`). `gh` subprocess calls
+are not opens of ours; they show only in the quota delta. The refresh and the drift audit
+print it in their step summaries ("Upstream requests"), and annotate the run with a
+warning, never a failure, when one of our credentials' quotas ended the run below a
+quarter or an authorized open was rate limited. Anonymous origins (per runner IP, shared
+with strangers) are listed, never warned about. The pool is shared (the refresh, the drift
+audit and validation spend the same `GITHUB_TOKEN` quota), so the warning watches the pool,
+not a per-run count.
+The refresh keeps one provider cache between runs (`ProviderJson`, saved with the
+upstream trees in the refresh cache). A URL that names only full commit SHAs (a commit, a
+compare of two commits, a file, README or tree at a commit, a Hugging Face revision or a
+page of a Hugging Face commit's history) has
+one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
+can be published later). Whether a pinned commit, release or asset still exists is asked
+every run, never from the kept cache nor from a stored answer earlier in the run: a
+force-push and garbage collection can remove it. A GraphQL batch left unanswered keeps
+GitHub's entries whole, like any other unanswered read.
+Other URLs keep their ETag and are revalidated. Within a run each
+URL is asked once: concurrent recipes sharing a repository wait for the first caller's
+answer, and a definitive refusal is remembered for the run. Whether an entry is
+commit-addressed is decided by its URL, never by the entry's shape. The cache then keeps
+what the run used, plus the entries of each origin (host, with or without a credential)
+where some read to that same origin got no answer this run (rate limited, unavailable;
+any reader's, from the ledger). An unanswered read elsewhere (a codeload or registry
+download, a busy Hugging Face read) does not protect `api.github.com` entries: a pruned
+entry is asked again next run. A run where a recipe failed keeps everything.
+The workflow keeps one cache entry: it lists the cache's parts and sizes in its summary,
+and a separate job (the only one whose token may delete caches) deletes the older
+`refresh-cache-*` entries of the branch once this run's entry is listed; a failed list or
+delete is left to the next run.
+What a GitHub repository is now (its latest release, its newest 100 tags, its
+default-branch head, archived) is one GraphQL read per 25 repositories
+(`recipe_tooling.github_facts`, four batches at once), with the run's token and counted in
+GraphQL's own quota (GraphQL refuses anonymous reads: a local run needs `GITHUB_TOKEN`; the refresh
+also takes `GH_TOKEN`). The refresh asks it up front for every recipe source, adapter pin and
+embedded source (embedded-source heads use the token too); the drift audit for every watched
+and embedded GitHub repository, and reads its default-branch, latest-release and creator
+README heads from it. A repository GitHub does not know is missing (404); a batch that got
+no answer, or that answered a repository only in part (a GraphQL error on its release or
+tags), leaves those repositories unanswered this run, never "no release". Named branches, release lines,
+branch following, kit files and release assets stay REST reads. The drift audit keeps a
+provider cache between runs too (`--cache-dir`), so commit-addressed reads cost nothing twice.
+A Hugging Face Model's newest commit comes from the resolver first
+(`upstream_clients.huggingface_commit`: an anonymous `HEAD` of
+`/{repo}/resolve/main/.gitattributes`, not followed, whose redirect carries
+`x-repo-commit`, as does the 404 `EntryNotFound` of a repository without that file; the
+resolver's quota is six times the API's, and a busy resolver never stops the API). Each
+repository and revision is asked once per run. The model API is read only when the
+resolver does not say (gated, private, disabled, missing) or the Model moved, in the
+refresh and in the drift audit alike. In the refresh a moved Model's date is read at its
+new commit (`models/{repo}/revision/{sha}`) and branch following reads a branch's history
+by its head commit (`commits/{sha}`): both are commit-addressed, so a Model that stays
+moved (a pin on a non-default branch, a metadata-only `main` commit the refresh leaves
+alone) reads only its branch list (`refs`) again on later runs. A kit dependency's newest
+revision (information only) comes from the resolver too.
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only

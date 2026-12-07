@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for two DGX Sparks: NVIDIA's GLM-5.3-Flash FP4-Local checkpoint on eugr's spark-vllm-b12x image nightly-20261015 (the digest the kit measured; only the Vonk launcher and the peer watchdog are added), tensor parallel 2 with one rank per Spark, with the kit's command and environment: decode context parallel 1, align-mode Mamba cache, prefix caching, chunked prefill, bfloat16 with an FP8 KV cache, modelopt_mixed quantization, B12X attention with block size 256, b12x MoE, linear and loading, FlashInfer autotuning off, a 500,000-token window, four sequences, 4,096 batched tokens, MTP speculative decoding at 5 tokens with the humming MoE and B12X attention backends for the draft, the glm45 reasoning parser and glm47 tool parser, gpu-memory-utilization 0.87, RoCE all-reduce (PCIe all-reduce off) and the kit's b12x FP4 switches. The kit measured checkpoint revision f5a0baba; this recipe runs the catalogued 76348ddb, whose files are byte-identical apart from README.md. Reederey87's carried two-Spark b12x recipe runs the same image and checkpoint with its own settings (a 17G KV pool, a 1,000,000-token window and 3 draft tokens). Image and video input are served (vLLM loads every input the model takes). Reasoning is always on; a request picks a reasoning_effort. Memory is a per-Spark estimate (the kit's utilization budget plus the multi-Spark vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model NVIDIA Open Model Agreement (the base model's MIT licence applies as well); vLLM Apache-2.0; b12x and eugr's image MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-fp4-local-nvidia-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "b12x",
+    "dual",
+    "fp4",
+    "glm",
+    "mtp",
+    "multimodal",
+    "nvidia",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "GLM-5.3-Flash FP4-Local vLLM dual Spark (NVIDIA)"
+}

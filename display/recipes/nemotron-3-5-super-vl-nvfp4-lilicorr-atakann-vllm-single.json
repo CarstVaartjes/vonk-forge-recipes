@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Nemotron 3.5 Super VL tier on one Spark: NVIDIA's NVFP4 Nemotron-3.5-Super-VL-120B-A12B (Mamba-2, MoE and attention, with vision) with NVIDIA's LiLiCorr DFlash draft (7 tokens), on vLLM 0.32.0 (the linux/arm64 manifest the kit names, vLLM 5df63a7). NVIDIA's DGX Spark command from the model card with the kit's two changes: GPU memory utilization 0.70 instead of 0.75 and a 262,144-token window instead of 1M, which keeps 10+ GiB free; one sequence, 8,192 batched tokens, FlashInfer Mamba with an FP16 SSM cache, stochastic rounding and shared-prefix checkpoints, video pruning 0.5 at 2 fps and up to 256 frames, block size 64, the qwen3_coder tool-call parser and the nemotron_v3 reasoning parser. The model's remote code is trusted as the kit does (the creator read its 8 .py files: config and image processing only). Unlike the carried NVIDIA-card recipe, this tier uses the kit's vLLM image and the 262,144-token window. The first start autotunes kernels (ready about 12 minutes after the command). Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports 30 to 71 tok/s for one user depending on the prompt, and 33 and 29 tok/s decode at 32K and 128K. Memory: the declared peak is the creator's lowest free memory from a clean start (20.2 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-super-vl-nvfp4-lilicorr-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash",
+    "mamba",
+    "nemotron",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vision",
+    "vllm"
+  ],
+  "title": "Nemotron 3.5 Super VL NVFP4 LiLiCorr vLLM single Spark (atakann)"
+}

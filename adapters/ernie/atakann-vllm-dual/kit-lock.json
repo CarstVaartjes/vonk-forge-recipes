@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc",
+      "kind": "digest",
+      "ref": "sha256:6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc",
+      "repo": "docker.io/vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "ace1100dcde7bf4eb06add6ae11ce4f43a11ddfe",
+      "repo": "baidu/ERNIE-5.5-Flash-Preview",
+      "revision": "ace1100dcde7bf4eb06add6ae11ce4f43a11ddfe"
+    },
+    "plugin": {
+      "commit": "ba322a5634f91d3e6f96ae711df72ddaf3c38b6e",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "ba322a5634f91d3e6f96ae711df72ddaf3c38b6e",
+      "repo": "baidu/vLLM-ERNIE"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

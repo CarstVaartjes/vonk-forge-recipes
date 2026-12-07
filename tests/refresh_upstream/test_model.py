@@ -377,7 +377,7 @@ class ModelTests(unittest.TestCase):
                 return {"sha": OLD, "gated": "auto", "private": False}
 
         http = FakeHttp()
-        target = refresh_pinning.resolve_huggingface(http, "example/model")  # pyright: ignore[reportArgumentType]
+        target = refresh_pinning.huggingface_api(http, "example/model")  # pyright: ignore[reportArgumentType]
         assert target.access_status == "gated"
         assert http.anonymous
 

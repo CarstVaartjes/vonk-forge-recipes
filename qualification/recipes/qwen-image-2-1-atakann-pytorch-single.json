@@ -1,0 +1,54 @@
+{
+  "id": "vonk-forge/qwen-image-2-1-atakann-pytorch-single",
+  "recipes": {
+    "assertions": [
+      {
+        "exact": 1,
+        "kind": "file-count"
+      },
+      {
+        "allowed": [
+          "image/png"
+        ],
+        "kind": "media-type"
+      },
+      {
+        "kind": "minimum-bytes",
+        "value": 1
+      },
+      {
+        "format": "png",
+        "kind": "format"
+      },
+      {
+        "exact": [
+          "image.png"
+        ],
+        "kind": "file-names"
+      },
+      {
+        "height": 2048,
+        "kind": "image-metadata",
+        "media_type": "image/png",
+        "width": 2048
+      }
+    ],
+    "inputs": [
+      {
+        "fixture": "generic-prompt-text",
+        "slot": "prompt"
+      }
+    ],
+    "interface": "image-job",
+    "output_limits": {
+      "allowed_media_types": [
+        "image/png"
+      ],
+      "max_file_bytes": 33554432,
+      "max_files": 1,
+      "max_total_bytes": 33554432
+    },
+    "parameters": {},
+    "timeout_seconds": 3600
+  }
+}

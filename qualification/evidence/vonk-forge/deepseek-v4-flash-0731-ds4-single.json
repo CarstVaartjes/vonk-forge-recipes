@@ -24,11 +24,11 @@
     },
     {
       "identity": {
-        "content_sha256": "244dab3b111f5b09309e7bd88c5798a31f073a361d982361da0417cd0535d4ac",
-        "source_bundle_sha256": "ec0e23ddf820ef4a6783f13ed5950a2bcc443105ab2fbf66627292143f131738",
+        "content_sha256": "606d1a49a6fe814f8f2814224790ff0d0fdf2c7464a532a8bdaa51e2b0179a91",
+        "source_bundle_sha256": "87fac30bde85bc38e0053ca5a3954d1bcf6e628a9f712b2d0cfb350a09c74126",
         "runtime_image": {
-          "build_key": "2645f4a456b8418424db528eb53f285c35f99fc4a26c248a38691e783e5af588",
-          "image_digest": "sha256:da0ec42da80c74f377825527a425c94edf43173fc3f66127c62c86f89d744877"
+          "build_key": "5d7029310d63563041c27db30ef80fc9d5f51df8af14ebbffebac44daa1e5e6c",
+          "image_digest": "sha256:9e9c8a517db63a90a1d5d5c13d7cbf7de4044ce197915728b6e4bf6984db9c56"
         },
         "model_digests": [
           "7b6c1743663a942d1c09947792c3e15b87bc8de85a4bbf41db360b78ea4a0e29"
@@ -40,19 +40,23 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "2e6589275b32d7abbbf7474a32a656ec87cc17129dc4255c5de2468ecf2351bc"
+        "123e78c98ed31328943ba14adaba1824583ae2a84c921f424a590699ce8426a0"
       ],
-      "tested_at": "2026-11-04T08:11:54.528662Z",
+      "tested_at": "2026-12-07T12:11:21.906304Z",
       "platform": {
-        "controller_source_sha": "e07971e4c35f3e58cc967301787a367ead9dfd54",
+        "controller_source_sha": "d9e4b375a594ba9ed803fd7ce42cb82844599714",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
       },
-      "quality_notes": [
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
-      ]
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "606d1a49a6fe814f8f2814224790ff0d0fdf2c7464a532a8bdaa51e2b0179a91",
+      "role": "entrypoint",
+      "steady_bytes": 121029128192
     }
   ]
 }

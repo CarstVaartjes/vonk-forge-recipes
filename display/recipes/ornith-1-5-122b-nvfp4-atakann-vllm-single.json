@@ -1,0 +1,17 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Ornith NVFP4 tier on one Spark: ornith-ai's own ModelOpt NVFP4 build of Ornith-1.5-122B-A10B (77.7 GB), on the kit's images/vllm: the vLLM nightly 77154ca pinned by digest with b12x 1.5.1. The kit's command: text only (the vision tower is not loaded), a 65,536-token context, 8 sequences, GPU memory utilization 0.85, FP8 KV cache, prefix caching and the qwen3 reasoning parser; the kit enables no tool-call parser, so tool calls are not served. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports 26.5 tok/s decode for one user and about 2,450 tok/s prefill. Memory: the declared peak is the creator's measured use (about 110 GiB; vLLM itself takes about 103 GB). Weights MIT, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ornith-1-5-122b-nvfp4-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "nvfp4",
+    "ornith",
+    "reasoning",
+    "spark",
+    "vllm"
+  ],
+  "title": "Ornith 1.5 122B NVFP4 vLLM single Spark (atakann)"
+}

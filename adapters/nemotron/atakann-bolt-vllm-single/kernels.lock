@@ -1,0 +1,42 @@
+# The wheels `python3 -m flashinfer download-kernels` installs for FlashInfer 0.7.0.post1 on CUDA 13.0
+# (flashinfer-cubin and flashinfer-jit-cache with its providers), resolved from flashinfer.ai with uv pip compile.
+# Input req.in, two lines: flashinfer-cubin==0.7.0.post1 and flashinfer-jit-cache==0.7.0.post1+cu130.
+# Reproduced byte for byte (entries below) with uv 0.13.10 on 2026-12-07 by:
+#    uv pip compile req.in --python-version 3.12 --python-platform aarch64-manylinux_2_28 --index-url https://flashinfer.ai/whl/cu130 --extra-index-url https://flashinfer.ai/whl --generate-hashes --no-header -o kernels.lock
+flashinfer-cubin==0.7.0.post1 \
+    --hash=sha256:f5b5fbf6e914b358219b845ed3ee586ffc1ae3c9768c8b135115ac14afbceed3
+    # via -r req.in
+flashinfer-jit-cache==0.7.0.post1+cu130 \
+    --hash=sha256:9630eeb32396adb89ce8ffa8465fedd14549eb2e2ad3aff182d9e69be4a12075 \
+    --hash=sha256:dcad7b6519e85b9332d1a18c84046797ce26206d4f15b9e484e2abc66f50d6fb
+    # via -r req.in
+flashinfer-jit-cache-sm100a==0.7.0.post1+cu130 \
+    --hash=sha256:09d34f7a7ac5ef0ffeceefcb02c3926b9812d79d1922b3eda09a28902c98ef96 \
+    --hash=sha256:3654aad2bbaebf7ede45590e5fc241035fec92219e505ea2d2d8b77b0d88ee91
+    # via flashinfer-jit-cache
+flashinfer-jit-cache-sm103a==0.7.0.post1+cu130 \
+    --hash=sha256:cd1e327d17be3e9683595d9461e1cf594a069923c940a5c91e7ed809dd7f8f1f \
+    --hash=sha256:f68545c055e52d674df5ba590a7e35414ccdd0fc6817e697fa0c302129f75f17
+    # via flashinfer-jit-cache
+flashinfer-jit-cache-sm110a==0.7.0.post1+cu130 \
+    --hash=sha256:a77273cb80cb81a98b827f495ca0204e8db83a3aabbbacdc576ecd4808fbd92f
+    # via flashinfer-jit-cache
+flashinfer-jit-cache-sm120f==0.7.0.post1+cu130 \
+    --hash=sha256:1c8b5a3614fdc9ad4f0e26502c5438657e28d667d165b05ff0383ca8d208568f \
+    --hash=sha256:bfa5e2025a7a09755bdaa102b3ddc03809081a5c0bf06bb5e910407a43bb3acb
+    # via flashinfer-jit-cache
+flashinfer-jit-cache-sm121a==0.7.0.post1+cu130 \
+    --hash=sha256:1bf568b1c7452a697ad313a82aed8102b15204d9843ad2247d9778ca84513f75
+    # via flashinfer-jit-cache
+flashinfer-jit-cache-sm80==0.7.0.post1+cu130 \
+    --hash=sha256:aebb89a7781caa17e42e5b43782f88cc679f8bc9a5e218d9d4a3fe5f91800a65 \
+    --hash=sha256:b142aef0b32682a80ff2fd55aa74630678820776ffe03ecc183f4a01ada1c02a
+    # via flashinfer-jit-cache
+flashinfer-jit-cache-sm89==0.7.0.post1+cu130 \
+    --hash=sha256:056a86546f8970ad4f345eecc4cccb3f36e9b4491109a26cc0fcc3703578a0ca \
+    --hash=sha256:284f4be6e2ce311b2666903d49fd21f9e6318f1c99bbfdaccf1bbdce28512970
+    # via flashinfer-jit-cache
+flashinfer-jit-cache-sm90a==0.7.0.post1+cu130 \
+    --hash=sha256:9f6398cf38d3d772ce9244f5c7882ee572ec3dbcb495313839d6f908b1ea3ea6 \
+    --hash=sha256:a5b1eb7505895d799896ba4f206bdbead53ca3300c6659dd5a91d3be547df918
+    # via flashinfer-jit-cache
