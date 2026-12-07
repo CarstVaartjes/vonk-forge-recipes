@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "code": {
+      "commit": "d4f144581d6882d5bceb288ca13d767c054ca041",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "d4f144581d6882d5bceb288ca13d767c054ca041",
+      "repo": "hao-ai-lab/FastVideo"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+      "kind": "tag",
+      "ref": "13.0.3-devel-ubuntu24.04",
+      "repo": "docker.io/nvidia/cuda"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "a0dc05a76acdba7733c196b67b424889b6a2272b",
+      "repo": "FastVideo/FastH3-QAD-v2",
+      "revision": "a0dc05a76acdba7733c196b67b424889b6a2272b"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

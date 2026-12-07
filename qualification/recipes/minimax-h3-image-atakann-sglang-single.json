@@ -1,0 +1,69 @@
+{
+  "id": "vonk-forge/minimax-h3-image-atakann-sglang-single",
+  "recipes": {
+    "assertions": [
+      {
+        "exact": 1,
+        "kind": "file-count"
+      },
+      {
+        "allowed": [
+          "image/png"
+        ],
+        "kind": "media-type"
+      },
+      {
+        "kind": "minimum-bytes",
+        "value": 1
+      },
+      {
+        "format": "png",
+        "kind": "format"
+      },
+      {
+        "exact": [
+          "minimax-h3-image.png"
+        ],
+        "kind": "file-names"
+      },
+      {
+        "height": 4096,
+        "kind": "image-metadata",
+        "media_type": "image/png",
+        "width": 4096
+      }
+    ],
+    "cases": [
+      {
+        "id": "image-edit",
+        "inputs": [
+          {
+            "fixture": "generic-prompt-text",
+            "slot": "prompt"
+          },
+          {
+            "fixture": "generic-image-png",
+            "slot": "image"
+          }
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "fixture": "generic-prompt-text",
+        "slot": "prompt"
+      }
+    ],
+    "interface": "image-job",
+    "output_limits": {
+      "allowed_media_types": [
+        "image/png"
+      ],
+      "max_file_bytes": 67108864,
+      "max_files": 1,
+      "max_total_bytes": 67108864
+    },
+    "parameters": {},
+    "timeout_seconds": 3600
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's speech/drama-3 tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): Fish Audio's Drama 3 (35B MoE, 3B active, FP8 experts) text to speech on SGLang-Omni 22d4ace, built as the kit's images/sglang-omni does (SGLang base pinned by digest, UCX built from source, OpenFst 1.8.3 for pynini, only the fishaudio extra, FlashInfer compiled for SM121 on the first start). As the creator runs it: `sgl-omni serve` with the model's own codec and 0.45 of the GPU memory for the TTS engine (SGLang's default 0.70 leaves the box 1 GiB free), at the Drama 3 revision the kit pins (e0a9218a, eight weight shards). /v1/audio/speech returns audio; the served model name is set to the alias. The creator measured 1.07x to 1.11x real time for one request with about 80 GiB in use. Memory: the declared peak is that 80 GiB and is an estimate until our own hardware run. Weights under the Fish Audio Community License; SGLang-Omni Apache-2.0; kit MIT. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "drama-3-atakann-sglang-omni-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "audio",
+    "dialogue",
+    "drama-3",
+    "executable",
+    "fish-audio",
+    "openai",
+    "sglang",
+    "sglang-omni",
+    "single",
+    "spark",
+    "speech",
+    "text-to-speech",
+    "tts"
+  ],
+  "title": "Fish Audio Drama 3 (SGLang-Omni, single Spark, atakann)"
+}

@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:933d999bafbc7afa344e0e600fec13a6c3c0a191225fcd65db22185679b1476f",
+      "kind": "digest",
+      "ref": "sha256:933d999bafbc7afa344e0e600fec13a6c3c0a191225fcd65db22185679b1476f",
+      "repo": "docker.io/nvidia/cuda"
+    },
+    "nemo": {
+      "commit": "2ed70aba1104df1940af0d6a0b811d3e255f3053",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "2ed70aba1104df1940af0d6a0b811d3e255f3053",
+      "repo": "NVIDIA-NeMo/Speech"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}
