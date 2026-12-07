@@ -1,4 +1,4 @@
-"""Vonk job adapter for the pinned DiffSynth Wan-Dancer disk canary."""
+"""Vonk job adapter for the pinned DiffSynth Wan-Dancer INT8 recipe."""
 
 from __future__ import annotations
 
