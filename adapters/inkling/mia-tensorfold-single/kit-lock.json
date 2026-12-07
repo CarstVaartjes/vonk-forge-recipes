@@ -24,7 +24,7 @@
     }
   },
   "kit": {
-    "commit": "3c1c460cc9e0d1aeee97060f99c76ea45c8de92d",
+    "commit": "e4e31939777b30932965d431aed82795ec1ae08e",
     "repo": "MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold"
   }
 }
