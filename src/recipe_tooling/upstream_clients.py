@@ -7,9 +7,9 @@ each caller passes the values it always used. A failed answer raises ``ProviderH
 or ``ProviderDecodeError`` and the caller words it as it always did.
 
 The cache (when kept) holds two kinds of entry. A URL that names only full commit SHAs
-(``IMMUTABLE_URL``: a commit, a compare of two commits, a file or tree at a commit) has
-one answer forever, so its 200 is stored and never asked again (a 404 is not stored: a
-commit can be published later); whether an entry is immutable is decided by its URL,
+(``IMMUTABLE_URL``: a commit, a compare of two commits, a file or tree at a commit, a
+commit's history) has one answer forever, so its 200 is stored and never asked again (a
+404 is not stored: a commit can be published later); whether an entry is immutable is decided by its URL,
 never by the entry's shape. Any other URL keeps its ETag and is revalidated. Within a
 run each URL is asked once (single-flight): concurrent callers wait for the first
 caller's answer, and a definitive refusal is remembered for the run too.
@@ -42,6 +42,7 @@ IMMUTABLE_URL = re.compile(
     rf"|git/(?:trees|blobs)/{_SHA}(?:\?[^?]*)?"
     r")$"
     rf"|^https://huggingface\.co/api/models/[^?]+/revision/{_SHA}$"
+    rf"|^https://huggingface\.co/api/models/[^?]+/commits/{_SHA}\?p=\d+$"
 )
 # Answers above this size are not kept in the cache (a run still uses them).
 MAX_CACHED_BYTES = 2_000_000

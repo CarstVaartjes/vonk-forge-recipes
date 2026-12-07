@@ -1420,7 +1420,8 @@ audit and validation spend the same `GITHUB_TOKEN` quota), so the warning watche
 not a per-run count.
 The refresh keeps one provider cache between runs (`ProviderJson`, saved with the
 upstream trees in the refresh cache). A URL that names only full commit SHAs (a commit, a
-compare of two commits, a file, README or tree at a commit, a Hugging Face revision) has
+compare of two commits, a file, README or tree at a commit, a Hugging Face revision or a
+page of a Hugging Face commit's history) has
 one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
 can be published later). Whether a pinned commit, release or asset still exists is asked
 every run, never from the kept cache nor from a stored answer earlier in the run: a
@@ -1457,9 +1458,13 @@ A Hugging Face Model's newest commit comes from the resolver first
 `x-repo-commit`, as does the 404 `EntryNotFound` of a repository without that file; the
 resolver's quota is six times the API's, and a busy resolver never stops the API). Each
 repository and revision is asked once per run. The model API is read only when the
-resolver does not say (gated, private, disabled, missing) or the Model moved (its date and
-access), in the refresh and in the drift audit alike; a pin on a non-default branch
-differs from `main` every run, so it still reads the API.
+resolver does not say (gated, private, disabled, missing) or the Model moved, in the
+refresh and in the drift audit alike. In the refresh a moved Model's date is read at its
+new commit (`models/{repo}/revision/{sha}`) and branch following reads a branch's history
+by its head commit (`commits/{sha}`): both are commit-addressed, so a Model that stays
+moved (a pin on a non-default branch, a metadata-only `main` commit the refresh leaves
+alone) reads only its branch list (`refs`) again on later runs. A kit dependency's newest
+revision (information only) comes from the resolver too.
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only

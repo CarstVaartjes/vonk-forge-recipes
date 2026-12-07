@@ -879,17 +879,33 @@ class KitModelAssessmentTests(unittest.TestCase):
             {"model": (NEW, NEW_REV), "drafter": (DRAFT, DRAFT_REV)},
             {},
             hub=hub_for(),
-            resolved={NEW: NEW_REV2},  # the resolver's commit: the API adds the date
+            resolved={NEW: NEW_REV2},  # the resolver's commit; its date is read at it
         )
         assert not result.drifted, result.reasons
         assert not [i for i in result.items if i.kind == "model"]
         assert any(
             "information" in e
             and NEW_REV2[:12] in e
-            and "2026-10-03" in e
+            and "2026-10-02" in e  # the commit's own date, read at that commit
             and "follows the kit" in e
             for e in result.evidence
         ), result.evidence
+
+    def test_a_public_kit_dependency_s_newest_revision_costs_no_api_read(
+        self,
+    ) -> None:
+        hub = hub_for()
+        result, _ = self.assess(
+            KIT_NEW,
+            KIT_NEW,
+            self.models(NEW, NEW_REV, NEW_FILES),
+            {"model": (NEW, NEW_REV), "drafter": (DRAFT, DRAFT_REV)},
+            {},
+            hub=hub,
+            resolved={NEW: NEW_REV, DRAFT: DRAFT_REV},  # both public: the resolver
+        )
+        assert not result.drifted, result.reasons
+        assert hub.calls == []
 
     def test_an_unmoved_kit_declared_model_shows_no_empty_date(
         self,

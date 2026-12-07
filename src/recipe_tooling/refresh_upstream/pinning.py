@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -233,7 +234,7 @@ def _archived(http: refresh_http.Http, repo: str) -> bool:
 def resolve_huggingface(http: refresh_http.Http, repo: str) -> refresh_model.Target:
     """The default-branch commit, from the resolver first (its quota is six times the
     API's); the API only when the resolver does not say (gated, private, disabled,
-    missing), and for a model that moved (``detailed`` False: date and access)."""
+    missing); a model that moved reads its date at that commit (``detailed``)."""
     sha = http.huggingface_commit(repo)
     if sha is None:
         return huggingface_api(http, repo)
@@ -253,14 +254,22 @@ def resolve_huggingface(http: refresh_http.Http, repo: str) -> refresh_model.Tar
 def detailed(
     http: refresh_http.Http, target: refresh_model.Target, current: str
 ) -> refresh_model.Target:
-    """``target`` with its date and access when it moved from ``current``.
+    """``target`` with its date when it moved from ``current``.
 
-    A resolver answer carries the commit only; every reader of a moved one (a proposal,
-    the kit's information line) goes through here, so the API is read only on a move.
+    A resolver answer carries the commit only (public: its access is known); every
+    reader of a moved one (a proposal, the kit's information line) goes through here.
+    The date is the commit's own, read at that commit: one answer forever, kept in the
+    cache, so a model that stays moved costs no API read on later runs.
     """
     if target.detailed or target.sha == current:
         return target
-    return huggingface_api(http, target.repo)
+    document = http.json(
+        f"https://huggingface.co/api/models/{quote(target.repo, safe='/')}"
+        f"/revision/{target.sha}",
+        "huggingface",
+        anonymous=True,
+    )
+    return replace(target, date=_date(document.get("lastModified")), detailed=True)
 
 
 def huggingface_api(http: refresh_http.Http, repo: str) -> refresh_model.Target:
@@ -409,10 +418,12 @@ def follow_huggingface_branch(
     def get(url: str) -> Any:
         return http.json(url, "huggingface", anonymous=True)
 
-    def history(branch: str) -> list[dict[str, Any]]:
+    def history(head: str) -> list[dict[str, Any]]:
+        # Asked by the branch's head commit, not its name: a commit's history is one
+        # answer forever (kept in the cache), so an unmoved branch costs no API read.
         commits: list[dict[str, Any]] = []
         for page in range(HF_HISTORY_PAGES):
-            batch = get(f"{base}/commits/{quote(branch, safe='')}?p={page}")
+            batch = get(f"{base}/commits/{quote(head, safe='')}?p={page}")
             commits.extend(batch)
             if len(batch) < 50:
                 break
@@ -432,12 +443,12 @@ def follow_huggingface_branch(
         if chosen is None:
             main = next((b for b in branches if b["targetCommit"] == default.sha), None)
             if main is not None and any(
-                c["id"] == current for c in history(main["name"])
+                c["id"] == current for c in history(main["targetCommit"])
             ):
                 return None  # the default branch's own history
             found: list[tuple[str, str, str]] = []
             for branch in others[:BRANCH_SEARCH_LIMIT]:
-                commits = history(branch["name"])
+                commits = history(branch["targetCommit"])
                 if any(c["id"] == current for c in commits):
                     found.append(
                         (
