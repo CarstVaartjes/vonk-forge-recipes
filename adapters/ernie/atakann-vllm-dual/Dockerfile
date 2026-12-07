@@ -10,8 +10,10 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 # DeepseekV4FlashInferSM120Attention, DSA layers on a FlashInfer SM120 sparse MLA impl that passes the
 # per-head attention sink; the plugin's FLASHMLA_SPARSE path has no sm_12x build). The kit ADDs the
 # plugin's Git repository; this image takes the same commit as a digest-checked codeload archive and
-# installs it with --no-deps as the kit does (pip fetches the build backend from PyPI). We add the
-# Controller rendezvous launcher with its peer watchdog and the runtime user.
+# installs it with --no-deps as the kit does. It is built with --no-build-isolation from the image's own
+# setuptools (vLLM 5df63a7 requires setuptools>=78.1.1, the plugin's backend needs >=77.0.3; a build
+# check fails if it is older), so the build fetches nothing from PyPI. We add the Controller rendezvous
+# launcher with its peer watchdog and the runtime user.
 ARG ERNIE_COMMIT=ba322a5634f91d3e6f96ae711df72ddaf3c38b6e
 ARG ERNIE_ARCHIVE_SHA256=b841096a281288b2a09f56bc3ed021ce05667acbd1b7f8ec0682019ca0cd9841
 RUN mkdir -p /opt/vllm-ernie \
@@ -19,7 +21,8 @@ RUN mkdir -p /opt/vllm-ernie \
     && echo "${ERNIE_ARCHIVE_SHA256}  /tmp/vllm-ernie.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/vllm-ernie.tar.gz --strip-components=1 -C /opt/vllm-ernie \
     && rm /tmp/vllm-ernie.tar.gz \
-    && pip install --no-deps --no-cache-dir /opt/vllm-ernie \
+    && python3 -c "import setuptools, sys; sys.exit(tuple(map(int, setuptools.__version__.split('.')[:2])) < (77, 0))" \
+    && pip install --no-deps --no-build-isolation --no-cache-dir /opt/vllm-ernie \
     && python3 -c "import vllm, vllm_ernie; print(vllm.__version__)"
 COPY images/vllm-ernie/attention.py /usr/local/lib/python3.12/dist-packages/vllm_ernie/models/ernie5_5/nvidia/attention.py
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm

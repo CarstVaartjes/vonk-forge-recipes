@@ -387,10 +387,10 @@
       ],
       "id": "lora",
       "model": {
-        "content_sha256": "9afd4a4dc715ba777cfd69bc8048e886890785e97c5c397d075efe72b1a4405e",
+        "content_sha256": "f19e8419393d07e7b3ed0e98171aa8b5c1a733beddffa466c50e3ecde962ae44",
         "kind": "model",
         "publisher": "harness-hub",
-        "slug": "qwen3-8-27b-pi-adapted-7d42b119"
+        "slug": "qwen3-8-27b-pi-adapted-fedf3083"
       }
     }
   ],

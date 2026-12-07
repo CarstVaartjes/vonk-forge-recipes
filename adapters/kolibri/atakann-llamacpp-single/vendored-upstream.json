@@ -18,12 +18,19 @@
         "datasource": "hf-revision",
         "file": "recipes/llm/kolibri-1.1-q8-llamacpp.yaml",
         "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
-        "repo_pattern": "^model: (?P<repo>\\S+)$"
+        "repo_pattern": "^model: (?P<repo>\\S+)$",
+        "override": {
+          "reason": "Aleph-Alpha renamed the kit's Aleph-Alpha/Kolibri-1.1-GGUF to Aleph-Alpha/Bienenelfe-1.1-GGUF (the old name redirects). Same repository and the same revision the kit pins, under its current name, so the Model's source stays resolvable if the redirect goes.",
+          "repo": "Aleph-Alpha/Bienenelfe-1.1-GGUF",
+          "revision": "90116812a1669494a894b729e677ed75d6068320"
+        }
       }
     },
     "whole": false
   },
-  "ours": [],
+  "ours": [
+    "scan-sm121.py"
+  ],
   "renamed": {},
   "source": {
     "commit": "01bddf1598726a643d8c211c0c75883372fd5214",

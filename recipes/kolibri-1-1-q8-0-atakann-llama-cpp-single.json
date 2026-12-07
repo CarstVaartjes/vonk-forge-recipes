@@ -81,7 +81,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "cbb6e4fd84cc2a4e9ed85c15997f5a6700ee5541a5f073d3c15a80f9a6c2778a",
+        "content_sha256": "6c6056f2cc9a452a56337598c93befe070fa6f4ca4ab0e9d64283ce7a01806a3",
         "kind": "model",
         "publisher": "aleph-alpha",
         "slug": "kolibri-1-1-q8-0-gguf-90116812"

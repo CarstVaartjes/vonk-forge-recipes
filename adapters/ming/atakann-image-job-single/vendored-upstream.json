@@ -26,6 +26,8 @@
   "ours": [
     "job.py",
     "launcher",
+    "requirements.in",
+    "requirements.lock",
     "vonk_agent_protocol-4.1.0-py3-none-any.whl"
   ],
   "renamed": {},
