@@ -41,6 +41,7 @@ from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
+from recipe_tooling.upstream_clients import ProviderHttpError
 from recipe_tooling.upstream_drift import heads as drift_heads
 from vonk_forge_contracts import RecipeDefinition
 
@@ -695,16 +696,24 @@ class RewrittenHistoryTests(unittest.TestCase):
 
     def test_the_provider_message_is_read_from_the_error_body(self) -> None:
 
-        error = urllib.error.HTTPError(
+        error = ProviderHttpError(
             "u",
-            404,
-            "Not Found",
-            Message(),
-            io.BytesIO(b'{"message": "No common ancestor"}'),
+            urllib.error.HTTPError(
+                "u",
+                404,
+                "Not Found",
+                Message(),
+                io.BytesIO(b'{"message": "No common ancestor"}'),
+            ),
         )
         assert refresh_http._error_message(error) == "No common ancestor"
-        error = urllib.error.HTTPError(
-            "u", 404, "Not Found", Message(), io.BytesIO(b"<html>")
+        # A later caller of the same refusal (remembered for the run) reads it too.
+        assert refresh_http._error_message(error) == "No common ancestor"
+        error = ProviderHttpError(
+            "u",
+            urllib.error.HTTPError(
+                "u", 404, "Not Found", Message(), io.BytesIO(b"<html>")
+            ),
         )
         assert refresh_http._error_message(error) == ""
 

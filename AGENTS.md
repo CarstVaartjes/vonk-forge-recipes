@@ -520,7 +520,7 @@ triggers are described in [the recipe authoring guide](docs/recipe-authoring.md#
 external scheduler dispatches it and the refresh (`workflow_dispatch` runs the full check), their crons are fallbacks.
 
 Provider JSON (GitHub, Hugging Face) is read by one client, `recipe_tooling.upstream_clients.ProviderJson`; the
-refresh's `Http` and the drift check's `ProviderClient` pass their own user agent, timeout, size bound and ETag cache.
+refresh's `Http` and the drift check's `ProviderClient` pass their own user agent, timeout, size bound and cache (commit-addressed answers kept forever, others by ETag; single-flight per URL within a run).
 
 The code lives in `src/recipe_tooling/` (imported as `recipe_tooling`); the data it reads
 (`qualification/`, `recipes/`, `models/`) stays at the repository root. Each `tools/<name>`

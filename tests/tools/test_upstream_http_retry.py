@@ -1,6 +1,8 @@
 import http.client
+import json
 import socket
 import ssl
+import threading
 import urllib.request
 from email.message import Message
 from io import BytesIO
@@ -8,6 +10,7 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
+from recipe_tooling.upstream_clients import ProviderHttpError, ProviderJson
 from recipe_tooling.upstream_http import (
     ATTEMPTS,
     LEDGER,
@@ -240,3 +243,113 @@ def test_hugging_face_states_its_quota_in_ratelimit_headers():
         497,
         3,
     )
+
+
+OLD, NEW = "a" * 40, "b" * 40
+COMPARE = f"https://api.github.com/repos/o/r/compare/{OLD}...{NEW}?per_page=100&page=1"
+HEAD = "https://api.github.com/repos/o/r/commits/HEAD"
+
+
+class _Json:
+    status = 200
+
+    def __init__(self, document, etag=None):
+        self.document = document
+        self.headers = Message()
+        if etag:
+            self.headers["ETag"] = etag
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, *_size):
+        return json.dumps(self.document).encode()
+
+
+def _client(cache, answer):
+    asked = []
+
+    def opener(request, timeout):
+        asked.append(request.full_url)
+        return answer(request)
+
+    client = ProviderJson(
+        user_agent="t", timeout=1, cache=cache, opener=opener, sleep=lambda _s: None
+    )
+    return client, asked
+
+
+def _not_found(request):
+    raise HTTPError(request.full_url, 404, "no", Message(), BytesIO(b"{}"))
+
+
+def test_a_commit_addressed_answer_is_kept_and_never_asked_again():
+    cache = {}
+    client, asked = _client(cache, lambda _r: _Json({"status": "ahead"}))
+    assert client.get(COMPARE, "github") == {"status": "ahead"}
+    next_run, asked_next = _client(client.kept_cache(complete=True), _not_found)
+    assert next_run.get(COMPARE, "github") == {"status": "ahead"}
+    assert asked == [COMPARE]
+    assert asked_next == []
+
+
+def test_a_missing_commit_is_asked_again_next_run():
+    cache = {}
+    client, _ = _client(cache, _not_found)
+    with pytest.raises(ProviderHttpError):
+        client.get(COMPARE, "github")
+    with pytest.raises(ProviderHttpError):
+        client.get(COMPARE, "github")  # remembered for the run
+    next_run, asked = _client(client.kept_cache(complete=True), _not_found)
+    with pytest.raises(ProviderHttpError):
+        next_run.get(COMPARE, "github")
+    assert asked == [COMPARE]
+
+
+def test_concurrent_callers_of_one_url_share_one_open():
+    entered, release = threading.Event(), threading.Event()
+
+    def answer(_request):
+        entered.set()
+        release.wait(5)
+        return _Json({"sha": NEW})
+
+    client, asked = _client(None, answer)
+    results = []
+    owner = threading.Thread(target=lambda: results.append(client.get(HEAD, "github")))
+    owner.start()
+    entered.wait(5)
+    waiters = [
+        threading.Thread(target=lambda: results.append(client.get(HEAD, "github")))
+        for _ in range(7)
+    ]
+    for thread in waiters:
+        thread.start()
+    release.set()
+    for thread in [owner, *waiters]:
+        thread.join(5)
+    assert asked == [HEAD]
+    assert results == [{"sha": NEW}] * 8
+
+
+def test_a_complete_run_keeps_only_what_it_used():
+    cache = {"https://api.github.com/repos/gone/r": {"etag": "x", "body": {}}}
+    client, _ = _client(cache, lambda _r: _Json({"sha": NEW}, etag="e"))
+    client.get(HEAD, "github")
+    assert set(client.kept_cache(complete=True)) == {HEAD}
+    assert len(client.kept_cache(complete=False)) == 2
+
+
+def test_a_run_without_an_answer_keeps_the_whole_cache():
+    cache = {"https://api.github.com/repos/gone/r": {"etag": "x", "body": {}}}
+
+    def busy(request):
+        raise HTTPError(request.full_url, 429, "busy", Message(), BytesIO(b""))
+
+    client, _ = _client(cache, busy)
+    with pytest.raises(UpstreamBusy):
+        client.get(HEAD, "github")
+    assert len(client.kept_cache(complete=True)) == 1

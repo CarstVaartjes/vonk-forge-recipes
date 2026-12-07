@@ -52,8 +52,8 @@ jobs:
       - name: Set up uv and Python
         uses: ./.github/actions/setup-tooling
 
-      # ETags make repeat polls free (a 304 does not count against the API quota);
-      # upstream trees and Model inventories are immutable per commit.
+      # Commit-addressed answers and upstream trees are immutable and kept; other
+      # provider answers keep their ETag. A complete run keeps only what it used.
       - name: Restore the upstream cache
         if: ${{ !inputs.verify_app_only }}
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

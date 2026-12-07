@@ -148,7 +148,7 @@ def command_run(arguments: argparse.Namespace) -> int:
     assessed = {r.recipe_id: r for r in results}
     read_optional(
         "upstream HTTP cache",
-        http.save,
+        lambda: http.save(complete=not failed),
         lambda diagnostic: summary.failures.append(diagnostic.model_dump_json()),
     )
     if arguments.dry_run:

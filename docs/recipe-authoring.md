@@ -1402,6 +1402,15 @@ and annotate the run with a warning, never a failure, when a provider's quota en
 run below a quarter or any open was rate limited. The pool is shared (the refresh, the
 drift audit and validation spend the same `GITHUB_TOKEN` quota), so the warning watches
 the pool, not a per-run count.
+The refresh keeps one provider cache between runs (`ProviderJson`, saved with the
+upstream trees in the refresh cache). A URL that names only full commit SHAs (a commit, a
+compare of two commits, a file, README or tree at a commit, a Hugging Face revision) has
+one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
+can be published later). Other URLs keep their ETag and are revalidated. Within a run each
+URL is asked once: concurrent recipes sharing a repository wait for the first caller's
+answer, and a definitive refusal is remembered for the run. After a complete run the cache
+keeps only what that run used; a run that got no answer somewhere keeps everything, so a
+rate-limited run never shrinks it.
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only

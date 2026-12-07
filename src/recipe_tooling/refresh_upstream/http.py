@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import json
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -28,12 +26,12 @@ class NotFound(RuntimeError):
         self.message = message
 
 
-def _error_message(error: urllib.error.HTTPError) -> str:
+def _error_message(error: ProviderHttpError) -> str:
     """The ``message`` of a provider's JSON error body ('' when there is none)."""
     try:
-        body = json.loads(error.read())
+        body = json.loads(error.body)
         return str(body.get("message", "")) if isinstance(body, dict) else ""
-    except (OSError, ValueError):
+    except ValueError:
         return ""
 
 
@@ -42,7 +40,11 @@ class AccessRestricted(RuntimeError):
 
 
 class Http:
-    """GET JSON with an ETag cache: a 304 answer costs no API quota."""
+    """GET JSON through one ``ProviderJson`` whose cache persists between runs.
+
+    Answers of commit-addressed URLs are kept forever, others by ETag; ``save`` keeps
+    only what a complete run used (``ProviderJson.kept_cache``).
+    """
 
     def __init__(
         self,
@@ -62,16 +64,17 @@ class Http:
             user_agent="vonk-forge-refresh-upstream/1",
             timeout=30,
             tokens={"github": github_token, "huggingface": hf_token},
-            etag_cache=self.cache,
+            cache=self.cache,
         )
         self.kit_source: Any = None  # kit_upstream: one per run
 
-    def save(self) -> None:
+    def save(self, *, complete: bool) -> None:
+        """Persist the cache; ``complete``: every recipe was assessed this run."""
         if self.cache_path is None:
             return
+        kept = self.client.kept_cache(complete=complete)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        with self.client.lock:
-            self.cache_path.write_text(json.dumps(self.cache), encoding="utf-8")
+        self.cache_path.write_text(json.dumps(kept), encoding="utf-8")
 
     def json(self, url: str, provider: str, *, anonymous: bool = False) -> Any:
         try:
@@ -82,7 +85,7 @@ class Http:
                     f"anonymous provider request returned HTTP {error.code}"
                 ) from error.error
             if error.code == 404:
-                raise NotFound(url, _error_message(error.error)) from error.error
+                raise NotFound(url, _error_message(error)) from error.error
             raise RuntimeError(f"HTTP {error.code} for {url}") from error.error
         except ProviderDecodeError as error:
             raise RuntimeError(f"request failed for {url}: {error}") from error
