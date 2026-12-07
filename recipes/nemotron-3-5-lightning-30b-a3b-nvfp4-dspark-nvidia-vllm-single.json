@@ -865,7 +865,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.8"
+        "value": "0.40"
       },
       {
         "name": "enable-prefix-caching",
@@ -973,7 +973,7 @@
             "working_bytes": 16000000000
           },
           "memory": {
-            "peak_bytes": 110730585191,
+            "peak_bytes": 58465292596,
             "reserve_bytes": 0
           }
         }

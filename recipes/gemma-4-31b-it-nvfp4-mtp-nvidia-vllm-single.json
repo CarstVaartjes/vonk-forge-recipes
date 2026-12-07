@@ -279,12 +279,17 @@
       "choices": [
         {
           "default": true,
-          "help": "The kit's 128 GB tier: fastsafetensors loading and the concurrency setting (eight sequences by default).",
+          "help": "The kit's 128 GB tier: gpu-memory-utilization 0.80, fastsafetensors loading and the concurrency setting (eight sequences by default).",
           "label": "128 GB tier",
           "value": "tier-128gb"
         },
         {
           "args": [
+            {
+              "name": "gpu-memory-utilization",
+              "setting": null,
+              "value": "0.40"
+            },
             {
               "name": "load-format",
               "setting": null,
@@ -296,18 +301,18 @@
               "value": 4
             }
           ],
-          "help": "The kit's 64 GB tier: plain safetensors loading and four sequences.",
+          "help": "The kit's 64 GB tier: plain safetensors loading, four sequences and gpu-memory-utilization 0.40 (the kit's 0.80 of a 64 GB Spark, as the same bytes on a 128 GB Spark).",
           "label": "64 GB tier",
           "memory": {
             "entrypoint": {
-              "peak_bytes": 110730585191,
+              "peak_bytes": 58465292596,
               "reserve_bytes": 0
             }
           },
           "value": "tier-64gb"
         }
       ],
-      "help": "NVIDIA's 128 GB tier (fastsafetensors loading, eight sequences) or its 64 GB tier (plain safetensors loading, four sequences); both use the same image and memory fraction.",
+      "help": "NVIDIA's 128 GB tier (gpu-memory-utilization 0.80, fastsafetensors loading, eight sequences) or its 64 GB tier (0.40, plain safetensors loading, four sequences); both use the same image.",
       "label": "NVIDIA kit tier",
       "name": "kit-tier"
     }

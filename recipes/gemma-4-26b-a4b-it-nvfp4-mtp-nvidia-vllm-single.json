@@ -244,6 +244,39 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's 128 GB tier: gpu-memory-utilization 0.8.",
+          "label": "128 GB tier",
+          "value": "tier-128gb"
+        },
+        {
+          "args": [
+            {
+              "name": "gpu-memory-utilization",
+              "setting": null,
+              "value": "0.40"
+            }
+          ],
+          "help": "The kit's 64 GB tier: the same command with gpu-memory-utilization 0.40 (the kit's 0.8 of a 64 GB Spark, as the same bytes on a 128 GB Spark).",
+          "label": "64 GB tier",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 58465292596,
+              "reserve_bytes": 0
+            }
+          },
+          "value": "tier-64gb"
+        }
+      ],
+      "help": "NVIDIA's 128 GB tier (gpu-memory-utilization 0.8) or its 64 GB tier (0.40); both use the same image and command.",
+      "label": "NVIDIA kit tier",
+      "name": "kit-tier"
+    }
+  ],
   "provenance": {
     "attribution": [
       "NVIDIA",

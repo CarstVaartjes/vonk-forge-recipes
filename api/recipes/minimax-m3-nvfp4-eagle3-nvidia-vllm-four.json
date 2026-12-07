@@ -23,7 +23,7 @@
     },
     "mode": "chat",
     "reasoning": {
-      "default": "model",
+      "default": "on",
       "effort": null,
       "keys": [
         "thinking_mode"
