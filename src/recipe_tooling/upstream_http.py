@@ -103,6 +103,7 @@ def read_quota(headers: Any) -> Quota | None:
 
 
 Origin = tuple[str, bool]  # (host, authorized)
+Pool = tuple[str, bool, str]  # (host, authorized, quota resource): one rate-limit pool
 
 
 class Ledger:
@@ -116,8 +117,8 @@ class Ledger:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self.answers: Counter[tuple[str, bool, str]] = Counter()
-        self.first_quota: dict[Origin, Quota] = {}
-        self.last_quota: dict[Origin, Quota] = {}
+        self.first_quota: dict[Pool, Quota] = {}
+        self.last_quota: dict[Pool, Quota] = {}
         self.limited: Counter[Origin] = Counter()
 
     def record(self, origin: Origin, answer: str, headers: Any = None) -> None:
@@ -125,8 +126,9 @@ class Ledger:
         with self._lock:
             self.answers[(*origin, answer)] += 1
             if quota is not None:
-                self.first_quota.setdefault(origin, quota)
-                self.last_quota[origin] = quota
+                pool = (*origin, quota.resource or "-")
+                self.first_quota.setdefault(pool, quota)
+                self.last_quota[pool] = quota
 
     def rate_limited(self, origin: Origin) -> None:
         with self._lock:
@@ -143,8 +145,8 @@ class Ledger:
         self,
     ) -> tuple[
         dict[tuple[str, bool, str], int],
-        dict[Origin, Quota],
-        dict[Origin, Quota],
+        dict[Pool, Quota],
+        dict[Pool, Quota],
         dict[Origin, int],
     ]:
         with self._lock:
@@ -155,12 +157,12 @@ class Ledger:
                 dict(self.limited),
             )
 
-    def low_quota(self) -> list[tuple[Origin, Quota]]:
-        """The origins whose last stated quota has less than ``LOW_QUOTA_SHARE`` left."""
+    def low_quota(self) -> list[tuple[Pool, Quota]]:
+        """The pools whose last stated quota has less than ``LOW_QUOTA_SHARE`` left."""
         with self._lock:
             return [
-                (origin, quota)
-                for origin, quota in sorted(self.last_quota.items())
+                (pool, quota)
+                for pool, quota in sorted(self.last_quota.items())
                 if quota.limit
                 and quota.remaining is not None
                 and quota.remaining < LOW_QUOTA_SHARE * quota.limit
@@ -170,8 +172,8 @@ class Ledger:
 LEDGER = Ledger()
 
 
-def _origin_name(origin: Origin) -> str:
-    return f"`{origin[0]}` ({'authorized' if origin[1] else 'anonymous'})"
+def _origin_name(host: str, *, authorized: bool) -> str:
+    return f"`{host}` ({'authorized' if authorized else 'anonymous'})"
 
 
 def ledger_report(ledger: Ledger = LEDGER) -> tuple[list[str], list[str]]:
@@ -187,24 +189,24 @@ def ledger_report(ledger: Ledger = LEDGER) -> tuple[list[str], list[str]]:
     for origin in origins:
         counts = {a: n for (h, z, a), n in answers.items() if (h, z) == origin}
         line = (
-            f"- {_origin_name(origin)}: {sum(counts.values())} opens ("
+            f"- {_origin_name(origin[0], authorized=origin[1])}: {sum(counts.values())} opens ("
             + ", ".join(f"{a}: {n}" for a, n in sorted(counts.items()))
             + ")"
         )
-        if origin in last:
-            start, end = first[origin], last[origin]
+        for pool in sorted(p for p in last if p[:2] == origin):
+            start, end = first[pool], last[pool]
             line += (
-                f"; quota `{end.resource or '-'}`: limit {end.limit}, used "
+                f"; quota `{pool[2]}`: limit {end.limit}, used "
                 f"{start.used} -> {end.used}, remaining {end.remaining}"
             )
         lines.append(line + ".")
     warnings = [
-        f"{_origin_name(origin)} ended the run with {quota.remaining} of "
-        f"{quota.limit} requests left in its quota"
-        for origin, quota in ledger.low_quota()
+        f"{_origin_name(pool[0], authorized=pool[1])} ended the run with {quota.remaining} of "
+        f"{quota.limit} left in its `{pool[2]}` quota"
+        for pool, quota in ledger.low_quota()
     ]
     warnings += [
-        f"{_origin_name(origin)} rate limited {count} open(s) this run"
+        f"{_origin_name(origin[0], authorized=origin[1])} rate limited {count} open(s) this run"
         for origin, count in sorted(limited.items())
     ]
     return lines, warnings

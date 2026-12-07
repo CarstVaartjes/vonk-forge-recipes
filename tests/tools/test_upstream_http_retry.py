@@ -200,7 +200,7 @@ def test_the_ledger_counts_every_answer_and_the_quota_span():
         (*GITHUB, "404"): 1,
         (*GITHUB, "200"): 1,
     }
-    assert (first[GITHUB].used, last[GITHUB].used) == (100, 101)
+    assert (first[(*GITHUB, "core")].used, last[(*GITHUB, "core")].used) == (100, 101)
     assert not limited
     lines, warnings = ledger_report()
     assert len(lines) == 1
