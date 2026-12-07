@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:04c6ebe982a2708585217977b037dcb4a980cf8d26115d019b67c3ffb10d2ad5",
+      "kind": "digest",
+      "ref": "sha256:7d2f322fbe8eda16ee65f969f8c9c2be602ecb0a29bf3c8b219945432f3992b2",
+      "repo": "lmsysorg/sglang"
+    },
+    "image-mxfp8": {
+      "datasource": "oci-image",
+      "digest": "sha256:04c6ebe982a2708585217977b037dcb4a980cf8d26115d019b67c3ffb10d2ad5",
+      "kind": "digest",
+      "ref": "sha256:7d2f322fbe8eda16ee65f969f8c9c2be602ecb0a29bf3c8b219945432f3992b2",
+      "repo": "lmsysorg/sglang"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "5f90473023975e6271b0ed1dd84c4e88e4bbc6d3",
+      "repo": "MiniMaxAI/MiniMax-H3-Image",
+      "revision": "5f90473023975e6271b0ed1dd84c4e88e4bbc6d3"
+    },
+    "text-encoder": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "42ed227ee7df40d41602854ae760620d6eb651fe",
+      "repo": "MiniMaxAI/MiniMax-H3",
+      "revision": "42ed227ee7df40d41602854ae760620d6eb651fe"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

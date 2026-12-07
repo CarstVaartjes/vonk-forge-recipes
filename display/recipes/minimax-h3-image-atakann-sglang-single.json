@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's image/minimax-h3-image-sglang and image/minimax-h3-image-mxfp8-sglang tiers from atakann/dgx-spark-recipes at 01bddf15 (MIT), as one recipe with a precision option: MiniMax's MiniMax-H3-Image (a 33.1B DiT distilled to 6 steps) on SGLang's nightly image of 2026-11-13, pinned by digest and used as it ships (only the Vonk job runner is added). The job starts `sglang serve` with the text encoder of MiniMaxAI/MiniMax-H3 and warm-up off, as the kit does, and sends one request: a prompt alone generates, and one or two reference images turn it into an edit. Defaults follow the kit's example request: 4096 x 4096, seed 7. The creator measured the BF16 server ready 8.3 min after the start, a 4096 x 4096 image in 81-82 s and a 2048 x 2048 one in 15.9 s, with 22.8 GiB free at the lowest; the first request compiles kernels. Memory: BF16 declares the 106 GiB that SGLang asks to have available at the start (start it with nothing else loaded); the MXFP8 choice declares its peak from the creator's 49.8 GiB free. Both are estimates until our own hardware run. The MiniMax-H3-Image Community License does not cover the EU, the UK, South Korea and the US; kit MIT; SGLang Apache-2.0. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minimax-h3-image-atakann-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "editing",
+    "executable",
+    "full-node",
+    "image",
+    "image-to-image",
+    "minimax",
+    "mxfp8",
+    "sglang",
+    "single",
+    "spark",
+    "text-to-image"
+  ],
+  "title": "MiniMax H3 Image SGLang single Spark (atakann)"
+}

@@ -1,0 +1,8 @@
+# Source-only FastVideo dependencies (no wheels on PyPI), installed after requirements.lock with
+#   uv pip install --require-hashes --no-deps --no-build-isolation -r requirements-sdist.txt
+# Their build backends (setuptools, gpustat's setuptools-scm) and their declared dependencies are in
+# requirements.lock. Versions are the newest releases, which FastVideo's floors (test-tube>=0.7.5,
+# gpustat and watch unpinned) resolve to.
+test-tube @ https://files.pythonhosted.org/packages/91/f0/5c32f2fbd824f32354f7f4632c957163071597bb2c6a4105f507bc9af7c0/test_tube-0.7.5.tar.gz --hash=sha256:1379c33eb8cde3e9b36610f87da0f16c2e06496b1cfebac473df4e7be2faa124
+gpustat @ https://files.pythonhosted.org/packages/79/c4/46d005aec3bf911cb030467d91e062a5386ff4a03e51874424cacc0f60c1/gpustat-1.1.1.tar.gz --hash=sha256:c18d3ed5518fc16300c42d694debc70aebb3be55cae91f1db64d63b5fa8af9d8
+watch @ https://files.pythonhosted.org/packages/4d/30/05e13da086995c5d9fde762ff3cb742884aa76fb6167eda9a73a876aee8b/watch-0.2.7.tar.gz --hash=sha256:d51f3648091c031e08d0cf0f3177da884078f25538a9d8dc568693ab5ac2dee0
