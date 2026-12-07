@@ -11,9 +11,7 @@
       "dockerfile": "adapters/qwen/atakann-dspine-sglang-single/Dockerfile",
       "network": {
         "hosts": [
-          "codeload.github.com",
-          "files.pythonhosted.org",
-          "pypi.org"
+          "codeload.github.com"
         ]
       },
       "patches": []
