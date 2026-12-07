@@ -17,7 +17,7 @@
       "Aleph Alpha"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/Aleph-Alpha/Kolibri-1.1-GGUF/blob/90116812a1669494a894b729e677ed75d6068320/LICENSE"
+    "url": "https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1-GGUF/blob/90116812a1669494a894b729e677ed75d6068320/LICENSE"
   },
   "lineage": {
     "base_model": "Aleph-Alpha/Kolibri-1.1",
