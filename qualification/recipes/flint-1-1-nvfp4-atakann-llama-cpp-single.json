@@ -1,0 +1,15 @@
+{
+  "id": "vonk-forge/flint-1-1-nvfp4-atakann-llama-cpp-single",
+  "service_recipes": {
+    "alias": "flint",
+    "smoke_cases": [
+      "M0",
+      "T_PRODUCT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and two-slot concurrency canaries; Flint always reasons, so use budgets of at least 8K tokens"
+      ]
+    }
+  }
+}

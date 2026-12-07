@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ggml-org's NVFP4 GGUF of Recursive's Flint 1.1, a 39.8B MoE coding model (about 2.5B active, 256 routed experts plus a shared expert, 262K context) that always reasons. Text only; only the NVFP4 file is catalogued.",
+  "family_title": "Flint",
+  "identity": {
+    "publisher": "ggml-org",
+    "slug": "flint-1-1-nvfp4-gguf-1b02bc87"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Recursive",
+      "ggml-org"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ggml-org/Flint-v1.1-GGUF/blob/1b02bc87634fcb7d93250afdd9f4303f7aa118c8/README.md"
+  },
+  "lineage": {
+    "base_model": "RecursiveSI/flint-v1.1",
+    "family": "flint",
+    "generation": "Flint 1.1",
+    "line": "flint-40b",
+    "model": "flint-1-1",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Flint 1.1",
+  "tags": [
+    "recursive",
+    "flint"
+  ]
+}

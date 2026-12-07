@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import dataclasses
 import json
 import os
 import shutil
@@ -17,8 +18,10 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 import pytest
+from refresh_helpers import head_facts
 from repo_root import ROOT
 
+from recipe_tooling import github_facts
 from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift import embedded as drift_embedded
 from recipe_tooling.upstream_drift import inventory as drift_inventory
@@ -33,12 +36,33 @@ PINNED = "a" * 40
 OBSERVED = "b" * 40
 
 
+class FakeFacts:
+    """The audit's repository facts; a repository not listed is missing upstream."""
+
+    def __init__(self, facts: dict[str, github_facts.RepoFacts]) -> None:
+        self.facts = facts
+
+    def get(self, repository: str) -> github_facts.RepoFacts:
+        if repository not in self.facts:
+            raise github_facts.RepositoryMissing(repository)
+        return self.facts[repository]
+
+
 class FakeClient:
-    def __init__(self, responses: dict[str, object]) -> None:
+    def __init__(
+        self,
+        responses: dict[str, object],
+        facts: dict[str, github_facts.RepoFacts] | None = None,
+    ) -> None:
         self.responses = responses
         self.requests: list[tuple[str, str]] = []
+        self.facts = FakeFacts(facts or {})
+        self.resolved: dict[str, str] = {}  # the Hugging Face resolver's commits
 
-    def json(self, url: str, provider: str) -> Any:
+    def huggingface_commit(self, repository: str, _revision: str) -> str | None:
+        return self.resolved.get(repository)
+
+    def json(self, url: str, provider: str, *, stored: bool = True) -> Any:
         self.requests.append((url, provider))
         response = self.responses[url]
         if isinstance(response, Exception):
@@ -292,23 +316,20 @@ class ObservationTests(unittest.TestCase):
         )
 
     def test_github_latest_release_reports_advanced(self) -> None:
-        release_url = "https://api.github.com/repos/example/runtime/releases/latest"
-        tag_url = "https://api.github.com/repos/example/runtime/commits/v2.0.0"
         pinned_url = f"https://api.github.com/repos/example/runtime/commits/{PINNED}"
         client = FakeClient(
             {
-                release_url: {"tag_name": "v2.0.0"},
-                tag_url: {
-                    "sha": OBSERVED,
-                    "html_url": "https://github.com/example/runtime/commit/observed",
-                    "commit": {"committer": {"date": "2026-08-23T00:00:00Z"}},
-                },
                 pinned_url: {
                     "sha": PINNED,
                     "html_url": "https://github.com/example/runtime/commit/pinned",
                     "commit": {"committer": {"date": "2026-08-01T00:00:00Z"}},
                 },
-            }
+            },
+            {
+                "example/runtime": head_facts(
+                    "example/runtime", "c" * 40, release=("v2.0.0", OBSERVED)
+                )
+            },
         )
 
         observation = drift_observe.observe(
@@ -335,20 +356,47 @@ class ObservationTests(unittest.TestCase):
         assert observation.observed_revision == PINNED
         assert client.requests == [(url, "huggingface")]
 
+    def test_hugging_face_asks_the_api_only_when_the_resolver_saw_a_move(
+        self,
+    ) -> None:
+        url = "https://huggingface.co/api/models/example/runtime"
+        client = FakeClient(
+            {url: {"sha": OBSERVED, "lastModified": "2026-08-23T00:00:00Z"}}
+        )
+        watch = self.watch(provider="huggingface", policy="default-branch")
+        client.resolved["example/runtime"] = PINNED
+        assert drift_observe.observe(watch, client).status == "current"  # pyright: ignore[reportArgumentType]
+        assert client.requests == []
+        client.resolved["example/runtime"] = OBSERVED
+        client.responses[
+            f"https://huggingface.co/api/models/example/runtime/revision/{PINNED}"
+        ] = {"sha": PINNED}
+        observation = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert (observation.status, observation.observed_at) == (
+            "advanced",
+            "2026-08-23T00:00:00Z",
+        )
+
+    def test_watches_of_one_model_ask_the_resolver_once_per_run(self) -> None:
+        methods: list[str] = []
+
+        def resolver(request: Any, timeout: float) -> Any:
+            methods.append(request.get_method())
+            headers = Message()
+            headers["X-Repo-Commit"] = PINNED
+            raise HTTPError(request.full_url, 307, "redirect", headers, None)
+
+        client = drift_observe.ProviderClient(opener=resolver)
+        watch = self.watch(provider="huggingface", policy="default-branch")
+        for _ in range(2):
+            assert drift_observe.observe(watch, client).status == "current"
+        assert methods == ["HEAD"]
+
     def test_missing_pinned_revision_is_distinct_from_drift(self) -> None:
-        repository_url = "https://api.github.com/repos/example/runtime"
-        head_url = "https://api.github.com/repos/example/runtime/commits/main"
         pinned_url = f"https://api.github.com/repos/example/runtime/commits/{PINNED}"
         client = FakeClient(
-            {
-                repository_url: {"default_branch": "main"},
-                head_url: {
-                    "sha": OBSERVED,
-                    "html_url": "https://github.com/example/runtime/commit/observed",
-                    "commit": {"committer": {"date": "2026-08-23T00:00:00Z"}},
-                },
-                pinned_url: drift_model.RemoteNotFound(pinned_url),
-            }
+            {pinned_url: drift_model.RemoteNotFound(pinned_url)},
+            {"example/runtime": head_facts("example/runtime", OBSERVED)},
         )
 
         observation = drift_observe.observe(
@@ -523,16 +571,27 @@ class ReleaseAssetWatchTests(unittest.TestCase):
         watch = self.watch()
         base = "https://api.github.com/repos/valeoai/NAF/releases"
         pinned = {"id": 264676230, "assets": [{"id": 320107386}]}
-        latest = {
-            **pinned,
-            "tag_name": "model",
-            "html_url": "https://github.com/valeoai/NAF/releases/tag/model",
-            "published_at": "2025-11-24T12:00:00Z",
-        }
-        client = FakeClient({f"{base}/264676230": pinned, f"{base}/latest": latest})
+
+        def release_facts(release_id: int) -> github_facts.RepoFacts:
+            return dataclasses.replace(
+                head_facts("valeoai/NAF", OBSERVED),
+                latest_release=github_facts.Release(
+                    release_id,
+                    "model",
+                    "2025-11-24T12:00:00Z",
+                    None,
+                    "https://github.com/valeoai/NAF/releases/tag/model",
+                    None,
+                ),
+            )
+
+        client = FakeClient(
+            {f"{base}/264676230": pinned},
+            {"valeoai/NAF": release_facts(264676230)},
+        )
         assert drift_observe.observe(watch, client).status == "current"  # pyright: ignore[reportArgumentType]
-        assert len(client.requests) == 2
-        client.responses[f"{base}/latest"] = {**latest, "id": 264676231}
+        assert len(client.requests) == 1
+        client.facts.facts["valeoai/NAF"] = release_facts(264676231)
         assert drift_observe.observe(watch, client).status == "advanced"  # pyright: ignore[reportArgumentType]
         # A release tag still existing cannot hide a deleted/replaced asset.
         client.responses[f"{base}/264676230"] = {**pinned, "assets": []}
@@ -590,10 +649,10 @@ API = "https://api.github.com"
 class QuietClient(FakeClient):
     """Unknown URLs are absent upstream, like a real 404."""
 
-    def json(self, url: str, provider: str) -> Any:
+    def json(self, url: str, provider: str, *, stored: bool = True) -> Any:
         if url not in self.responses:
             raise drift_model.RemoteNotFound(url)
-        return super().json(url, provider)
+        return super().json(url, provider, stored=stored)
 
 
 def _listing_url(owner: str, page: int = 1) -> str:
@@ -777,17 +836,13 @@ class CreatorSignalTests(unittest.TestCase):
         readme = base64.b64encode(MIA_BANNER.encode()).decode()
         client = QuietClient(
             {
-                f"{API}/repos/{MIA_OLD}/commits/HEAD": {
-                    "sha": OBSERVED,
-                    "html_url": "u",
-                },
                 f"{API}/repos/{MIA_OLD}/readme?ref={OBSERVED}": {"content": readme},
-                f"{API}/repos/{MIA_NEW}/commits/HEAD": {
-                    "sha": NEWHEAD,
-                    "html_url": "u",
-                },
                 _listing_url("MiaAI-Lab"): [MIA_LISTING],
-            }
+            },
+            {
+                MIA_OLD: head_facts(MIA_OLD, OBSERVED),
+                MIA_NEW: head_facts(MIA_NEW, NEWHEAD),
+            },
         )
         signals = drift_signals.scan_creator_signals(root, self.watches, client, NOW)  # pyright: ignore[reportArgumentType]
         by_kind = {f.kind: f for f in signals.findings}
@@ -807,13 +862,8 @@ class CreatorSignalTests(unittest.TestCase):
         )
         readme = base64.b64encode(MIA_BANNER.encode()).decode()
         client = QuietClient(
-            {
-                f"{API}/repos/{MIA_OLD}/commits/HEAD": {
-                    "sha": OBSERVED,
-                    "html_url": "u",
-                },
-                f"{API}/repos/{MIA_OLD}/readme?ref={OBSERVED}": {"content": readme},
-            }
+            {f"{API}/repos/{MIA_OLD}/readme?ref={OBSERVED}": {"content": readme}},
+            {MIA_OLD: head_facts(MIA_OLD, OBSERVED)},
         )
         signals = drift_signals.scan_creator_signals(root, self.watches, client, NOW)  # pyright: ignore[reportArgumentType]
         assert [f.kind for f in signals.findings] == ["supersession"]

@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "atakann's nemotron-3.5-lightning-nvfp4-dspark-vllm tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): NVIDIA's NVFP4 Nemotron 3.5 Lightning 30B-A3B (hybrid Mamba and attention MoE, 3B active) with its DSpark draft (3 speculative tokens) on vLLM 0.30.0 (vllm/vllm-openai:v0.30.0, arm64 digest pinned; only the Vonk launcher is added). The card's DGX Spark command as the creator runs it: Marlin MoE backend, FP8 KV cache, prefix caching, FlashInfer Mamba in align cache mode, the nemotron_v3 reasoning and qwen3_coder tool parsers, with gpu-memory-utilization 0.60 and a 262,144-token window. Thinking is on by default; a request turns it off with chat template kwargs. Memory is declared from the vLLM budget plus the platform margin until our own hardware run measures it. Licences (information only): model under NVIDIA's open model licence (see the Model); vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "dspark",
+    "nemotron",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Nemotron 3.5 Lightning 30B-A3B NVFP4 DSpark vLLM single Spark (atakann)"
+}

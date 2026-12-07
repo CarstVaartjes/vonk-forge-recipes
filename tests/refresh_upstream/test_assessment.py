@@ -22,11 +22,16 @@ from urllib.request import Request
 import documents
 import pytest
 from catalog_documents import catalog_models
-from refresh_helpers import NEW, OLD, OLD_YAML, comparison, model_with
+from refresh_helpers import NEW, OLD, OLD_YAML, comparison, head_facts, model_with
 from repo_root import ROOT
 from warning_asserts import assert_not_warns, assert_warns
 
-from recipe_tooling import catalog_hf_model, upstream_http, vendored_upstream
+from recipe_tooling import (
+    catalog_hf_model,
+    github_facts,
+    upstream_http,
+    vendored_upstream,
+)
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.qualification import documents as qualification_documents
@@ -41,21 +46,15 @@ from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
+from recipe_tooling.upstream_clients import ProviderHttpError
 from recipe_tooling.upstream_drift import heads as drift_heads
 from vonk_forge_contracts import RecipeDefinition
 
 
 class EmbeddedSourceReviewTests(unittest.TestCase):
     def test_an_archived_repository_is_reported_as_archived(self) -> None:
-        class FakeProvider:
-            def json(self, url: str, _provider: str):
-                if url.endswith("/repos/example/kit"):
-                    return {"default_branch": "main", "archived": True}
-                return {
-                    "sha": NEW,
-                    "html_url": "https://github.com/example/kit/commit/new",
-                    "commit": {"committer": {"date": "2026-09-30T00:00:00Z"}},
-                }
+        def facts(repository: str) -> github_facts.RepoFacts:
+            return head_facts(repository, NEW, archived=True)
 
         embedded = {
             "coverage": {},
@@ -66,28 +65,20 @@ class EmbeddedSourceReviewTests(unittest.TestCase):
                 }
             ],
         }
-        drift_heads.observe_embedded_heads(embedded, FakeProvider())
+        drift_heads.observe_embedded_heads(embedded, facts)
         item = embedded["recipes"][0]["inputs"][0]
         assert item["candidate_status"] == "archived"
         assert embedded["coverage"]["counts_by_candidate_status"] == {"archived": 1}
         embedded["recipes"][0]["inputs"][0]["revision"] = OLD
-        drift_heads.observe_embedded_heads(embedded, FakeProvider())
+        drift_heads.observe_embedded_heads(embedded, facts)
         assert embedded["recipes"][0]["inputs"][0]["candidate_status"] == "advanced"
 
     def test_unrelated_default_head_advance_does_not_block_safe_refresh(
         self,
     ) -> None:
-        class FakeProvider:
-            def json(self, url: str, _provider: str):
-                if url.endswith("/repos/example/dependency"):
-                    return {"default_branch": "main"}
-                if url.endswith("/commits/main"):
-                    return {
-                        "sha": NEW,
-                        "html_url": "https://github.com/example/dependency/commit/new",
-                        "commit": {"committer": {"date": "2026-09-30T00:00:00Z"}},
-                    }
-                raise AssertionError(url)
+        def facts(repository: str) -> github_facts.RepoFacts:
+            assert repository == "example/dependency"
+            return head_facts(repository, NEW)
 
         embedded = {
             "coverage": {},
@@ -104,7 +95,7 @@ class EmbeddedSourceReviewTests(unittest.TestCase):
                 }
             ],
         }
-        drift_heads.observe_embedded_heads(embedded, FakeProvider())
+        drift_heads.observe_embedded_heads(embedded, facts)
         catalog = refresh_catalog_view.Catalog(
             Path(tempfile.gettempdir()),
             recipes={
@@ -695,16 +686,24 @@ class RewrittenHistoryTests(unittest.TestCase):
 
     def test_the_provider_message_is_read_from_the_error_body(self) -> None:
 
-        error = urllib.error.HTTPError(
+        error = ProviderHttpError(
             "u",
-            404,
-            "Not Found",
-            Message(),
-            io.BytesIO(b'{"message": "No common ancestor"}'),
+            urllib.error.HTTPError(
+                "u",
+                404,
+                "Not Found",
+                Message(),
+                io.BytesIO(b'{"message": "No common ancestor"}'),
+            ),
         )
         assert refresh_http._error_message(error) == "No common ancestor"
-        error = urllib.error.HTTPError(
-            "u", 404, "Not Found", Message(), io.BytesIO(b"<html>")
+        # A later caller of the same refusal (remembered for the run) reads it too.
+        assert refresh_http._error_message(error) == "No common ancestor"
+        error = ProviderHttpError(
+            "u",
+            urllib.error.HTTPError(
+                "u", 404, "Not Found", Message(), io.BytesIO(b"<html>")
+            ),
         )
         assert refresh_http._error_message(error) == ""
 

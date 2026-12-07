@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "atakann's minicpm-v-4.7-35b-a3b-fp8-dspark-vllm tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): OpenBMB's official FP8 MiniCPM-V 4.7 35B-A3B (38 GB, Qwen3.5-MoE text model) with OpenBMB's DSpark draft (5 draft tokens), on a vLLM nightly (0.34.0rc1, f2f9edcac; arm64 digest pinned, only the Vonk launcher added), since vLLM 0.30.0 does not know the model. OpenBMB's DSpark command for one Spark without its two-GPU flags, as the creator runs it: gpu-memory-utilization 0.60, a 65,536-token window, four sequences, prefix caching, 4x image downsampling, per-request multimodal kwargs, plus the minicpmv reasoning parser and qwen3_coder tool parser the creator added. Thinking is off by default as on the card; a request turns it on with chat template kwargs. Image input. The creator notes the draft costs more than it gains at long context. The creator reports about 43 GiB free, steady through a quality run, and 44 to 92 tok/s for one user; those are the creator's figures. Licences (information only): models Apache-2.0; vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minicpm-v-4-7-35b-a3b-fp8-dspark-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "dspark",
+    "fp8",
+    "image-input",
+    "minicpm",
+    "multimodal",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "MiniCPM-V 4.7 35B-A3B FP8 DSpark vLLM single Spark (atakann)"
+}

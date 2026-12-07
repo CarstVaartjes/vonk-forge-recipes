@@ -1,0 +1,15 @@
+{
+  "id": "vonk-forge/kolibri-1-1-q8-0-atakann-llama-cpp-single",
+  "service_recipes": {
+    "alias": "kolibri",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "OpenBMB's official FP8 checkpoint of MiniCPM-V 4.7 35B-A3B, a vision-language mixture-of-experts model (Qwen3.5-MoE text model) with 3B active parameters.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "openbmb",
+    "slug": "minicpm-v-4-7-35b-a3b-fp8-4b7b0537"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenBMB"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B-FP8/blob/4b7b0537539b0ba6216bc4c4d0247d65956d40e2/README.md"
+  },
+  "lineage": {
+    "base_model": "openbmb/MiniCPM-V-4.7-35B-A3B",
+    "family": "minicpm",
+    "flavor": "vision",
+    "generation": "MiniCPM-V 4.7",
+    "line": "minicpm-v-35b-a3b",
+    "model": "minicpm-v-4-7-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "MiniCPM-V 4.7 35B-A3B FP8",
+  "tags": [
+    "openbmb",
+    "minicpm"
+  ]
+}
