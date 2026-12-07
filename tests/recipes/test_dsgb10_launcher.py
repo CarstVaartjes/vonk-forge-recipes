@@ -52,6 +52,9 @@ FAKE_ENGINE = """#!/bin/bash
 trap 'echo "dsgb10_rank got TERM" >> "$LOG"; kill "$nap" 2>/dev/null; exit 0' TERM
 echo "dsgb10_rank $*" >> "$LOG"
 [ "$2" = 0 ] || exit 0
+if [ -n "${EXIT_AFTER_FRONT:-}" ]; then  # exit once the front end runs (its TERM trap is set)
+  for _ in $(seq 600); do grep -q '^dsfront' "$LOG" && exit 0; sleep 0.05; done
+fi
 sleep "${ENGINE_SECONDS:-30}" &
 nap=$!
 wait "$nap"
@@ -353,7 +356,7 @@ def test_a_stop_during_the_preparation_ends_it(launch) -> None:
 
 
 def test_the_engine_exiting_ends_the_front_end_too(launch) -> None:
-    done, log = launch(0, env={"ENGINE_SECONDS": "0", "FRONT_SECONDS": "30"})
+    done, log = launch(0, env={"EXIT_AFTER_FRONT": "1", "FRONT_SECONDS": "30"})
     assert done.returncode == 1, done.stderr
     assert "dsfront got TERM" in log
 
