@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/wan-dancer-14b-int8-diffsynth-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "6f25eff9d9f285249987acb60e58b9ab79b5c047636108e7cd56d3e29453f20c",
+        "source_bundle_sha256": "74fe75b0becf96bac2358ca8724a35af97353669ec05390a693a8d1f7fa5044e",
+        "runtime_image": {
+          "build_key": "517a32ff01b014e95872adf9fec78234022eb083abceda663e5ae094df0cd7c3",
+          "image_digest": "sha256:8f75b1c2abf101400c20553cf71c8d055f5221f518dd4cf15a3c8d0d7719bc18"
+        },
+        "model_digests": [
+          "1b2527364dcb8d3486dfa87cf5e9e5432c626867f60bd428786a389ba22ba5a6"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "402419adc9bc1c05d2e2dbffe8bc28d21b39b9889043bfa2de45845c57aaadd0"
+      ],
+      "tested_at": "2026-12-07T08:12:55.407253Z",
+      "platform": {
+        "controller_source_sha": "d9e4b375a594ba9ed803fd7ce42cb82844599714",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
