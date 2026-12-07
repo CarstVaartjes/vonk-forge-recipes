@@ -49,6 +49,12 @@ RUN curl -fsSL -o /tmp/openfst.tar.gz https://www.openfst.org/twiki/pub/FST/FstD
     && ldconfig \
     && rm -rf /tmp/openfst-${OPENFST_VERSION}
 
+# Build-time sm_121 kernel scan (scan-sm121.py) over the UCX libraries this layer compiles against CUDA; any of
+# them with device code must carry a loadable image. Not covered: the SGLang base image's kernels, as it publishes
+# them, and FlashInfer's kernels, which compile for SM121 at the first start.
+COPY scan-sm121.py /opt/scan-sm121.py
+RUN set -eux; python3 /opt/scan-sm121.py /usr/local/lib/libuc*.so* /usr/local/lib/ucx/*.so*; rm /opt/scan-sm121.py
+
 RUN git clone --filter=blob:none https://github.com/sgl-project/sglang-omni.git /opt/sglang-omni \
     && git -C /opt/sglang-omni checkout "${OMNI_COMMIT}"
 RUN cd /opt/sglang-omni \

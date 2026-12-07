@@ -26,6 +26,7 @@
   "ours": [
     "job.py",
     "launcher",
+    "scan-sm121.py",
     "@protocol.wheel@"
   ],
   "renamed": {},

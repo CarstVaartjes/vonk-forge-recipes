@@ -30,7 +30,8 @@
     "whole": false
   },
   "ours": [
-    "pytorch-server"
+    "pytorch-server",
+    "scan-sm121.py"
   ],
   "renamed": {},
   "source": {

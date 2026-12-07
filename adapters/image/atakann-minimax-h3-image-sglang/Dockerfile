@@ -16,7 +16,7 @@ RUN python3 -m pip install --no-cache-dir --no-deps /opt/vonk/vonk_agent_protoco
     && install --directory --mode=0770 --owner=10001 --group=10001 /state /outputs
 COPY job.py /opt/vonk/job.py
 COPY --chmod=0755 launcher /opt/vonk/bin/pytorch-pipeline
-ENV HOME=/state HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+ENV HOME=/state
 WORKDIR /state
 USER 10001:10001
 ENTRYPOINT []

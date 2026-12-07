@@ -436,8 +436,8 @@
         "value": "1"
       },
       {
-        "name": "TRANSFORMERS_OFFLINE",
-        "value": "1"
+        "name": "MAX_JOBS",
+        "value": "4"
       },
       {
         "name": "VLLM_DISABLED_KERNELS",

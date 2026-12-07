@@ -17,6 +17,7 @@
     "whole": false
   },
   "ours": [
+    "scan-sm121.py",
     "vllm"
   ],
   "renamed": {},

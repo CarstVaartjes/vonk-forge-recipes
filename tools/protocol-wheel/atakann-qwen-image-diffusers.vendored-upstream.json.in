@@ -13,6 +13,8 @@
   "ours": [
     "job.py",
     "launcher",
+    "requirements.in",
+    "requirements.lock",
     "@protocol.wheel@"
   ],
   "renamed": {},

@@ -26,6 +26,7 @@
   "ours": [
     "job.py",
     "launcher",
+    "scan-sm121.py",
     "vonk_agent_protocol-4.1.0-py3-none-any.whl"
   ],
   "renamed": {},

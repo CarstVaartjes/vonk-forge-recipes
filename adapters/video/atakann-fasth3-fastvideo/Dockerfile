@@ -29,8 +29,17 @@ RUN uv venv .venv --python 3.12 --python-preference only-managed --seed
 # MAX_JOBS: the kernel build runs parallel nvcc jobs that can fill the 128 GB
 RUN MAX_JOBS=4 UV_TORCH_BACKEND=cu130 TORCH_CUDA_ARCH_LIST=12.1a uv pip install -e .
 RUN python -c "import torch; print(torch.__version__, torch.version.cuda)"
+# Build-time sm_121 kernel scan (scan-sm121.py): fastvideo-kernel's compiled ops, which FastVideo's FP4 attention
+# needs, must carry a loadable image; the FP4 attention and quantization modules are scanned when built. Not
+# covered: torch's and FlashInfer's own kernels, as their wheels publish them, and Triton/FlashInfer JIT kernels.
+COPY scan-sm121.py /opt/scan-sm121.py
+RUN set -eux; \
+    SP=/opt/FastVideo/.venv/lib/python3.12/site-packages; \
+    python /opt/scan-sm121.py --require "$(ls "$SP"/fastvideo_kernel/_C/fastvideo_kernel_ops*.so)" \
+      $(ls "$SP"/fp4attn_cuda*.so "$SP"/fp4quant_cuda*.so 2>/dev/null || true); \
+    rm /opt/scan-sm121.py
 COPY vonk_agent_protocol-4.1.0-py3-none-any.whl /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl
-RUN uv pip install --no-deps /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl \
+RUN uv pip install /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.whl \
     && python -c "import vonk_agent_protocol.job_inputs, yaml" \
     && install --directory --mode=0755 /opt/vonk/bin /inputs \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
@@ -38,7 +47,7 @@ RUN uv pip install --no-deps /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.wh
     && install --directory --mode=0770 --owner=10001 --group=10001 /state /outputs
 COPY job.py /opt/vonk/job.py
 COPY --chmod=0755 launcher /opt/vonk/bin/pytorch-pipeline
-ENV HOME=/state HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+ENV HOME=/state FLASHINFER_WORKSPACE_BASE=/state/flashinfer
 WORKDIR /state
 USER 10001:10001
 ENTRYPOINT []

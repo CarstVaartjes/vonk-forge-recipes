@@ -38,6 +38,15 @@ ENV PATH=/opt/nemo-speech/.venv/bin:$PATH \
     VLLM_MAX_AUDIO_CLIP_FILESIZE_MB=180 \
     VLLM_USE_V2_MODEL_RUNNER=0
 
+# Build-time sm_121 kernel scan (scan-sm121.py): vLLM's compiled ops from the locked environment must carry a
+# loadable image. Not covered: torch's, FlashInfer's and the Mamba kernels' own wheels, and kernels that compile
+# at run time.
+COPY scan-sm121.py /opt/scan-sm121.py
+RUN set -eux; \
+    SP=/opt/nemo-speech/.venv/lib/python3.13/site-packages; \
+    python /opt/scan-sm121.py --require "$SP"/vllm/_C.abi3.so --require "$SP"/vllm/_moe_C.abi3.so; \
+    rm /opt/scan-sm121.py
+
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi \
