@@ -1,16 +1,24 @@
 """The one place the tools open a provider URL: bounded retry, never a false finding.
 
-A rate limit (429) or a "busy" answer (503) is transient: it is retried with exponential
-backoff and jitter, honouring ``Retry-After`` (seconds or an HTTP date). If it persists the
-item is "not checked this run" (``UpstreamBusy``); the next run asks again. The host is then
-remembered as busy for the advised time, so the rest of the run does not queue behind it.
-A dropped or timed-out connection is retried the same way. Other failures (outages, definitive
-network answers such as a certificate error, anything else) are our own faults and stay errors.
+Every failed open is classified once (``classify``, ``Failure``):
+
+- rate limited: 429, 503, or GitHub's 403 rate limit (``x-ratelimit-remaining: 0``,
+  ``Retry-After``, or a "rate limit" message). Retried with exponential backoff and jitter,
+  honouring ``Retry-After`` (seconds or an HTTP date) or ``x-ratelimit-reset``. If it
+  persists the item is "not checked this run" (``UpstreamBusy``) and the host is remembered
+  as busy for the advised time, so the rest of the run does not queue behind it.
+- unavailable: 500, 502, 504, or a dropped or timed-out connection. Retried the same way;
+  if it persists, ``UpstreamUnavailable``. The drift check reports it as an error (an
+  outage is worth seeing); the refresh and the kit pins catch both as
+  ``UpstreamUnanswered`` and leave the item for the next run.
+- definitive: any other answer (404, a refusal such as a 403 on a private repository, a
+  certificate error). Raised at once, for the caller to judge.
 """
 
 from __future__ import annotations
 
 import http.client
+import io
 import random
 import socket
 import ssl
@@ -19,21 +27,51 @@ import time
 import urllib.request
 from collections.abc import Callable
 from email.utils import parsedate_to_datetime
+from enum import StrEnum
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
-RETRY_CODES = frozenset({429, 500, 502, 503, 504})
+UNAVAILABLE_CODES = frozenset({500, 502, 504})
 BUSY_CODES = frozenset({429, 503})
 ATTEMPTS = 4
 MAX_WAIT_SECONDS = 30.0
+# GitHub's advice for a secondary rate limit that names no wait: at least a minute.
+SECONDARY_LIMIT_WAIT_SECONDS = 60.0
+MAX_ERROR_BODY = 65536
 
 _busy_until: dict[tuple[str, bool], float] = {}
 _lock = threading.Lock()
 
 
-class UpstreamBusy(RuntimeError):
-    """The provider kept answering "try later"; this item was not checked this run."""
+class UpstreamUnanswered(RuntimeError):
+    """The provider gave no answer this run (rate limited or unavailable): not checked.
+
+    Never a finding: the caller leaves the item as it is and the next run asks again.
+    """
+
+
+class UpstreamBusy(UpstreamUnanswered):
+    """The provider kept answering "try later" (a rate limit)."""
+
+
+class UpstreamUnavailable(UpstreamUnanswered):
+    """The provider kept failing (5xx, dropped or timed-out connection) past the bound.
+
+    The drift check reports it as an error (an outage is worth seeing); readers that
+    only need "not checked this run" catch ``UpstreamUnanswered``.
+    """
+
+
+class Failure(StrEnum):
+    """What a failed open means; ``classify`` is the one place that decides it."""
+
+    # retried in bounds, then the host waits: UpstreamBusy
+    RATE_LIMITED = "rate-limited"
+    # retried in bounds, then UpstreamUnavailable
+    UNAVAILABLE = "unavailable"
+    # the provider's answer (or a bad certificate): raised as is
+    DEFINITIVE = "definitive"
 
 
 def forget_busy() -> None:
@@ -43,9 +81,18 @@ def forget_busy() -> None:
 
 
 def _advised(error: HTTPError, now: float) -> float | None:
-    value = error.headers.get("Retry-After") if error.headers else None
-    if not value:
+    """The wait the provider asks for: ``Retry-After``, else GitHub's quota reset."""
+    if not error.headers:
         return None
+    value = error.headers.get("Retry-After")
+    if not value:
+        reset = error.headers.get("x-ratelimit-reset")
+        if error.headers.get("x-ratelimit-remaining") != "0" or not reset:
+            return None
+        try:
+            return max(0.0, float(reset) - now)
+        except ValueError:
+            return None
     try:
         return max(0.0, float(value))
     except ValueError:
@@ -79,6 +126,44 @@ def _transient(error: BaseException) -> bool:
             socket.gaierror,
         ),
     )
+
+
+def _github_rate_limit(error: HTTPError) -> tuple[bool, HTTPError]:
+    """Whether a 403 is GitHub's rate limit rather than a refusal.
+
+    GitHub answers its primary limit (``x-ratelimit-remaining: 0``) and its secondary
+    limits (``Retry-After``, or only a message) with 403 as well as 429. When the body has
+    to be read to tell, a refusal comes back as an equal error whose body is still readable.
+    """
+    headers = error.headers
+    if headers and (
+        headers.get("Retry-After") or headers.get("x-ratelimit-remaining") == "0"
+    ):
+        return True, error
+    try:
+        body = error.read(MAX_ERROR_BODY)
+    except (OSError, ValueError):  # no body, or already closed
+        return False, error
+    if b"rate limit" in body.lower():
+        return True, error
+    return False, HTTPError(error.url, error.code, error.msg, headers, io.BytesIO(body))
+
+
+def classify(error: BaseException) -> tuple[Failure, BaseException]:
+    """The ``Failure`` of a failed open, and the error to raise when it is definitive."""
+    if isinstance(error, HTTPError):
+        if error.code in BUSY_CODES:
+            return Failure.RATE_LIMITED, error
+        if error.code in UNAVAILABLE_CODES:
+            return Failure.UNAVAILABLE, error
+        if error.code == 403:
+            limited, error = _github_rate_limit(error)
+            if limited:
+                return Failure.RATE_LIMITED, error
+        return Failure.DEFINITIVE, error
+    if _transient(error):
+        return Failure.UNAVAILABLE, error
+    return Failure.DEFINITIVE, error
 
 
 def _backoff(attempt: int, jitter: Callable[[], float]) -> float:
@@ -142,8 +227,9 @@ def fetch[T](
 ) -> T:
     """Open ``request`` and return ``read(response)``; retry transient answers in bounds.
 
-    Raises ``UpstreamBusy`` when the host is rate limited past the bound, ``RuntimeError``
-    when another transient failure outlasts it; any other HTTP error propagates unchanged.
+    Raises ``UpstreamBusy`` when a rate limit outlasts the bound, ``UpstreamUnavailable``
+    when an unavailable provider does; a definitive HTTP answer propagates as its
+    ``HTTPError``, any other definitive failure (a certificate error) as ``RuntimeError``.
     """
     # An authenticated read has its own quota: one anonymous 429 must not block it.
     host = (request.host, request.has_header("Authorization"))
@@ -155,25 +241,34 @@ def fetch[T](
         last = attempt == ATTEMPTS - 1
         try:
             context = open_request(request, timeout, opener)
-        except HTTPError as error:
-            if error.code not in RETRY_CODES:
-                raise
-            advised = _advised(error, clock())
-            if last or (advised is not None and advised > MAX_WAIT_SECONDS):
-                if error.code in BUSY_CODES:
-                    with _lock:
-                        _busy_until[host] = clock() + (
-                            advised if advised is not None else MAX_WAIT_SECONDS
-                        )
-                    raise UpstreamBusy(
-                        f"provider returned HTTP {error.code}"
-                    ) from error
-                raise RuntimeError(f"provider returned HTTP {error.code}") from error
-            wait = advised if advised is not None else _backoff(attempt, jitter)
         except (URLError, OSError, http.client.HTTPException) as error:
-            if last or not _transient(error):
-                raise RuntimeError(f"provider request failed: {error}") from error
-            wait = _backoff(attempt, jitter)
+            failure, answer = classify(error)
+            code = answer.code if isinstance(answer, HTTPError) else None
+            what = (
+                f"provider returned HTTP {code}"
+                if code is not None
+                else f"provider request failed: {error}"
+            )
+            if failure is Failure.DEFINITIVE:
+                if code is None:
+                    raise RuntimeError(what) from error
+                if answer is error:
+                    raise
+                raise answer from None  # a refusal whose body was read: readable again
+            advised = (
+                _advised(answer, clock()) if isinstance(answer, HTTPError) else None
+            )
+            if advised is None and failure is Failure.RATE_LIMITED and code == 403:
+                advised = SECONDARY_LIMIT_WAIT_SECONDS
+            if last or (advised is not None and advised > MAX_WAIT_SECONDS):
+                if failure is Failure.UNAVAILABLE:
+                    raise UpstreamUnavailable(what) from error
+                with _lock:
+                    _busy_until[host] = clock() + (
+                        advised if advised is not None else MAX_WAIT_SECONDS
+                    )
+                raise UpstreamBusy(what) from error
+            wait = advised if advised is not None else _backoff(attempt, jitter)
         else:
             # Only opening is retried: a failure while reading the body is the caller's.
             with context as response:
