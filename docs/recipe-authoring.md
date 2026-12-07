@@ -1071,14 +1071,20 @@ one `recipe.toml` each). One adapter vendors every such `recipe.toml` byte for b
 `/opt/vonk/tessera` and runs `FROM` the release image the creator promoted to `:latest`, whose commit it cites (`source`
 in `vendored-upstream.json`: the directories name no image, so there is no kit lock; the published-image follow moves
 both). Each recipe names its directory with a `recipe` argument; a `recipe.toml` with named `[profile.<name>]` tables
-is resolved by tesserax's own hardware filter (GPU count from `--peers`); the wrapper runs
+is resolved by tesserax's own hardware filter (GPU count from `--peers`), and a creator profile that is a user's choice
+(KindlingAI's `--profile fast`) is an option whose choice passes a `profile` argument, which the wrapper hands on as
+`--profile`; the wrapper runs
 `tesserax --recipe <dir> --model /models/target serve` (the release in place: nothing is fetched) and adds `--max-model-len` (`CONTEXT_ARGUMENTS`), `--slots` (concurrency) and `--served-model-name`, the
 alias, because tesserax answers 404 to any other request `model` (`tests/recipes/test_served_model_name.py`). On several
 Sparks it adds `--rank`, `--peers` (each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`) and `--verbs`, the devices of the
 platform's `NCCL_IB_HCA` without its `=` prefix and `:port` suffixes (tessera reads `:n` as a GID index); `--moe` and
 `--sums` stay in the creator's `recipe.toml`. A recipe whose `module` is a Rust crate gets the crate built to wasm in a
-Dockerfile stage at the same commit and placed at that path, where tesserax reads it as a file. The test binds each
-recipe's Model to its `recipe.toml`'s `[weights] hf` pin. What the API claims follows the serving path: speculative
+Dockerfile stage at the same commit and placed at that path, where tesserax reads it as a file. A `[weights] extra`
+repository (a drafter, given as a one-line inline table `extra = { draft = "owner/repo@commit" }`) is a second Model the recipe
+mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
+directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
+extra it cannot read or that is not mounted. The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
+and `extra` pins. What the API claims follows the serving path: speculative
 decoding (`mtp`) and a launch without `--guided` refuse `response_format`, so `structured_output` is false; a forced
 `tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
 A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-single`) gets its own adapter context
@@ -1087,7 +1093,8 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
-`-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`). A kit directory with no `recipe.toml` has nothing for the wrapper to run
+`-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single`
+declares its drafter as a second `hf-revision`). A kit directory with no `recipe.toml` has nothing for the wrapper to run
 until the creator publishes one.
 
 blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,

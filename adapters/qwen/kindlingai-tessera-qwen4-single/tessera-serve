@@ -4,9 +4,15 @@
 # model the platform mounts, and maps what the platform gives a workload onto tesserax's flags:
 #
 #   arguments    --recipe NAME -> --recipe /opt/vonk/tessera/examples/recipes/NAME (its [serve] table: manifest,
-#                KV pool, MTP, --moe, --sums, ...), --model /models/target (the release used in place: Origin::Paired,
-#                nothing is fetched), then serve with --host, --port, --max-model-len, --slots and
-#                --served-model-name, which tesserax applies after the recipe's own values.
+#                KV pool, MTP, --moe, --sums, ...), --profile NAME -> --profile NAME (the recipe's [profile.NAME]),
+#                --model /models/target (the release used in place: Origin::Paired, nothing is fetched), then serve
+#                with --host, --port, --max-model-len, --slots and --served-model-name, which tesserax applies after
+#                the recipe's own values.
+#   extras       each repository of the recipe's [weights] extra inline table (name = "owner/repo@commit", e.g. a
+#                drafter) is mounted read-only at /models/<name>. tesserax fetches an extra into its recipes cache
+#                (TESSERA_RECIPES, else ~/.cache/tessera/recipes) at hf/<owner>/<repo>/<commit> unless that directory
+#                holds a .complete marker, so the wrapper links the mounted files there and writes the marker:
+#                nothing is fetched, and tesserax passes that directory as --<name>.
 #   placement    a run on more than one Spark adds --rank VONK_RANK and --peers, every VONK_PEER_ADDRS entry (rank
 #                order) at VONK_MASTER_PORT, which each rank binds on its own address. The arx sums need RDMA ports:
 #                --verbs takes the devices of the platform's NCCL_IB_HCA (=dev:port,...) with the "=" prefix and the
@@ -16,12 +22,15 @@
 set -euo pipefail
 
 recipes=/opt/vonk/tessera/examples/recipes
+mounts=/models
 
-recipe= host= port= max_model_len= slots= served=
+recipe= profile= host= port= max_model_len= slots= served=
 while [ $# -gt 0 ]; do
   case "$1" in
     --recipe) recipe=$2; shift 2 ;;
     --recipe=*) recipe=${1#*=}; shift ;;
+    --profile) profile=$2; shift 2 ;;
+    --profile=*) profile=${1#*=}; shift ;;
     --host) host=$2; shift 2 ;;
     --host=*) host=${1#*=}; shift ;;
     --port) port=$2; shift 2 ;;
@@ -38,9 +47,37 @@ done
 case "$recipe" in
   '' | *[!a-z0-9-]*) echo "tessera-serve: --recipe names one of $recipes/*" >&2; exit 2 ;;
 esac
-[ -f "$recipes/$recipe/recipe.toml" ] || { echo "tessera-serve: no recipe $recipes/$recipe" >&2; exit 2; }
+toml=$recipes/$recipe/recipe.toml
+[ -f "$toml" ] || { echo "tessera-serve: no recipe $recipes/$recipe" >&2; exit 2; }
+case "$profile" in
+  *[!A-Za-z0-9_-]*) echo "tessera-serve: --profile names a [profile.NAME] of the recipe" >&2; exit 2 ;;
+esac
 
-args=(--recipe "$recipes/$recipe" --model /models/target serve)
+# The [weights] table's extra: one line, an inline table. Any other form is refused, never guessed.
+extra=$(sed -n '/^\[weights\][[:space:]]*$/,/^\[/{/^extra[[:space:]]*=/p;}' "$toml")
+if grep -q '^\[weights\.extra\]' "$toml" || [ "$(printf '%s\n' "$extra" | grep -c .)" -gt 1 ]; then
+  echo "tessera-serve: $toml declares [weights] extra in a form this wrapper does not read" >&2; exit 2
+fi
+if [ -n "$extra" ]; then
+  inline='^extra[[:space:]]*=[[:space:]]*\{(.*)\}[[:space:]]*$'
+  pair='^[[:space:]]*([a-z][a-z0-9_]*)[[:space:]]*=[[:space:]]*"([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)@([0-9a-f]{40})"[[:space:]]*$'
+  [[ $extra =~ $inline ]] || { echo "tessera-serve: unreadable [weights] extra in $toml" >&2; exit 2; }
+  hub=${TESSERA_RECIPES:-$HOME/.cache/tessera/recipes}/hf
+  IFS=, read -r -a entries <<< "${BASH_REMATCH[1]}"
+  for entry in "${entries[@]}"; do
+    [[ $entry =~ $pair ]] || { echo "tessera-serve: unreadable [weights] extra entry '$entry'" >&2; exit 2; }
+    name=${BASH_REMATCH[1]} repo=${BASH_REMATCH[2]} commit=${BASH_REMATCH[3]}
+    [ -d "$mounts/$name" ] || { echo "tessera-serve: extra $name ($repo) is not mounted at $mounts/$name" >&2; exit 2; }
+    staged=$hub/$repo/$commit
+    mkdir -p "$staged"
+    for file in "$mounts/$name"/*; do ln -sfn "$file" "$staged/"; done
+    : > "$staged/.complete"
+  done
+fi
+
+args=(--recipe "$recipes/$recipe")
+[ -z "$profile" ] || args+=(--profile "$profile")
+args+=(--model /models/target serve)
 [ -z "$host" ] || args+=(--host "$host")
 [ -z "$port" ] || args+=(--port "$port")
 [ -z "$max_model_len" ] || args+=(--max-model-len "$max_model_len")

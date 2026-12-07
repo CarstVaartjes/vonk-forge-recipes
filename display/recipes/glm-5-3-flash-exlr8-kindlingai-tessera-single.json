@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "GLM-5.3-Flash on one DGX Spark with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), on KindlingAI's exlr8 release (kindlingai/glm-5.3-flash-exlr8-k2-k3-k4 at ed2df048) with the creator's recipe.toml byte for byte: the bit248-opt manifest (2.48 bits a routed weight: the 5,700 most KL-sensitive routed experts at K3, the rest at K2, all shared experts at K4), an MXFP8 head with BF16 compute and activations, an INT4 KV pool of 1,310,720 tokens shared by eight slots of up to 1,048,576 tokens each, prefix reuse, IncoAI's GLM-5.3-Flash DFlash2 drafter (at 6cc6c481), reasoning effort low when a request names none, and the creator's anti-loop sampling defaults when a request omits them (temperature 0.8, top_p 0.95, top_k 20, min_p 0). The option Creator preset runs the creator's --profile fast instead: the bit201-k4sh manifest (2.01 bits) with a 2,097,152-token FP8 KV pool. The recipe mounts the expert width files both manifests read, the dense and vocab weights and the manifests, 355.15 GB, and the drafter, 2.34 GB. It runs tessera's release image v0.6.2 (ghcr.io/kindlingai/tessera, by digest), the first release the kit's tesserax 0.6.2 floor admits; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the declared peak is the creator's tesserax size, 115.22 GB for the default (104.99 GB weights, 6.32 GB KV) and 105.46 GB for fast, estimates until the hardware try measures them. Creator claims, unmeasured here: 54.4 tok/s for one request writing code and 89.8 tok/s aggregate at eight streams (fast: 62.4 and 99.8). Text only: tessera loads no vision tower for GLM-5.3-Flash. Thinking is on unless a request sets chat_template_kwargs enable_thinking (or thinking) to false or reasoning_effort to none, when tessera closes the template's open think block; reasoning_effort takes low, high or max. response_format is refused (the recipe does not load guided decoding), so structured output is off; tool calls are served. Licences, for information: the weights MIT (Z.AI), the DFlash2 drafter Apache-2.0 at this revision, the engine MIT, the kit MIT (its card calls the recipe files Apache-2.0).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-exlr8-kindlingai-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "exlr8",
+    "glm-5.3",
+    "mxfp8",
+    "reasoning",
+    "spark",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "GLM 5.3 Flash EXLR8 tessera one Spark (KindlingAI)"
+}
