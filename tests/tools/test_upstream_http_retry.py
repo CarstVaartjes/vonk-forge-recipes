@@ -16,6 +16,7 @@ from recipe_tooling.upstream_http import (
     UpstreamUnavailable,
     fetch,
     ledger_report,
+    open_once,
     read_quota,
 )
 
@@ -240,3 +241,30 @@ def test_hugging_face_states_its_quota_in_ratelimit_headers():
         497,
         3,
     )
+
+
+def test_an_anonymous_shortage_is_listed_but_never_warned():
+    def opener(request, timeout):
+        headers = Message()
+        for name, value in _quota(0, 60, limit=60).items():
+            headers[name] = value
+        raise HTTPError(request.full_url, 429, "busy", headers, BytesIO(b""))
+
+    request = urllib.request.Request("https://api.github.com/repos/o/r")
+    with pytest.raises(UpstreamBusy):
+        fetch(request, lambda r: r, opener=opener, sleep=lambda _s: None)
+    lines, warnings = ledger_report()
+    assert len(lines) == 1
+    assert warnings == []
+
+
+def test_a_raw_open_is_counted_too(monkeypatch):
+    class _Opener:
+        def open(self, request, timeout):
+            raise HTTPError(request.full_url, 404, "no", Message(), BytesIO(b""))
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *_h: _Opener())
+    with pytest.raises(HTTPError):
+        open_once("https://codeload.github.com/o/r/tar.gz/x", timeout=1)
+    answers, _, _, _ = LEDGER.snapshot()
+    assert answers[("codeload.github.com", False, "404")] == 1
