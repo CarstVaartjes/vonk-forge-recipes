@@ -261,10 +261,14 @@ def test_an_anonymous_shortage_is_listed_but_never_warned():
 def test_a_raw_open_is_counted_too(monkeypatch):
     class _Opener:
         def open(self, request, timeout):
-            raise HTTPError(request.full_url, 404, "no", Message(), BytesIO(b""))
+            headers = Message()
+            for name, value in _quota(10, 4990, limit=5000).items():
+                headers[name] = value
+            raise HTTPError(request.full_url, 404, "no", headers, BytesIO(b""))
 
     monkeypatch.setattr(urllib.request, "build_opener", lambda *_h: _Opener())
     with pytest.raises(HTTPError):
         open_once("https://codeload.github.com/o/r/tar.gz/x", timeout=1)
-    answers, _, _, _ = LEDGER.snapshot()
+    answers, first, _, _ = LEDGER.snapshot()
     assert answers[("codeload.github.com", False, "404")] == 1
+    assert first == {}  # another pool's quota is never taken for the reported one
