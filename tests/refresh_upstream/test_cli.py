@@ -126,6 +126,7 @@ class PerRecipeFaultTests(unittest.TestCase):
                 drift_embedded, "embedded_inventory", return_value={"coverage": {}}
             ),
             patch.object(drift_heads, "observe_embedded_heads"),
+            patch.object(refresh_cli, "prefetch_facts"),
             patch.object(refresh_assessment, "Assessor", FakeAssessor),
             patch.object(refresh_github, "ensure_labels"),
             patch.object(refresh_publish, "foreign_open_prs", return_value={}),
