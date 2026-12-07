@@ -284,11 +284,13 @@ def test_no_python_launcher_runs_an_engine_at_module_level() -> None:
     for path in (ROOT / "adapters").rglob("*"):
         if not path.is_file() or "third_party" in path.parts:
             continue
-        head = path.read_bytes()[:64]
-        if not (path.suffix == ".py" or head.startswith(b"#!") and b"python" in head.split(b"\n")[0]):
+        data = path.read_bytes()
+        if b"runpy" not in data:
+            continue
+        if not (path.suffix == ".py" or data.startswith(b"#!") and b"python" in data.split(b"\n", 1)[0]):
             continue
         try:
-            tree = ast.parse(path.read_text())
+            tree = ast.parse(data.decode())
         except (SyntaxError, UnicodeDecodeError):
             continue
         for node in tree.body:
