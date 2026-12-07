@@ -1,0 +1,438 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-c5f4052f6d3a-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c5f4052f6d3ab5e4b409c2f4ea85c33cfbc8b32e7cdec20ba52d459c7311e19e",
+      "size_bytes": 2358
+    },
+    {
+      "id": "scheduler-config-d1ebb13a0072-d5d5004f55",
+      "path": "audio_scheduler/scheduler_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d1ebb13a00722b864c8b306e85bfa61ffee4350c7a809c589b4163441800f31f",
+      "size_bytes": 97
+    },
+    {
+      "id": "config-9a3c645ff892-4092e5fbaa",
+      "path": "audio_vae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9a3c645ff892b376c6f5f4c8685964cd75474731af594ff058492a0000caabb6",
+      "size_bytes": 2271
+    },
+    {
+      "id": "diffusion-pytorch-model-52c59e67ba8d-40eb23f3c1",
+      "path": "audio_vae/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "52c59e67ba8de5477c81bfbced0327aabf500f1bfdeefd5ee754529241cb26cb",
+      "size_bytes": 605429340
+    },
+    {
+      "id": "fastvideo-inference-cf8ab9fd3949-aa9cae855f",
+      "path": "fastvideo_inference.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "cf8ab9fd3949cae5c700f67711429e27b54e0868f432018da19a674d3d2f9e2a",
+      "size_bytes": 911
+    },
+    {
+      "id": "model-index-3817aa39f426-ee03ace9a3",
+      "path": "model_index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3817aa39f426eb97db62740573a7538c9a998032bd40ed5b6f42a258e93337a2",
+      "size_bytes": 2608
+    },
+    {
+      "id": "modular-model-index-3817aa39f426-854eab417c",
+      "path": "modular_model_index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3817aa39f426eb97db62740573a7538c9a998032bd40ed5b6f42a258e93337a2",
+      "size_bytes": 2608
+    },
+    {
+      "id": "chat-template-5c72a170d2a4-9ea95ca7fc",
+      "path": "processor/chat_template.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "5c72a170d2a4a1a3bc5adad2e689ae28138a9700e5b8c96c0266331e86c0acce",
+      "size_bytes": 5499
+    },
+    {
+      "id": "merges-599bab540750-5c109f0066",
+      "path": "processor/merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "size_bytes": 1671839
+    },
+    {
+      "id": "preprocessor-config-27225450ac9c-f112452e22",
+      "path": "processor/preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "size_bytes": 390
+    },
+    {
+      "id": "tokenizer-a5d85b6dcc53-05256ef213",
+      "path": "processor/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7",
+      "size_bytes": 7032403
+    },
+    {
+      "id": "tokenizer-config-a07e942ac874-c2c3c4f263",
+      "path": "processor/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a07e942ac874baa13758de8d1fbdb186683cc03416b5589e1b6671c6b3057c68",
+      "size_bytes": 11003
+    },
+    {
+      "id": "video-preprocessor-config-7768af27c1fa-318665c6b3",
+      "path": "processor/video_preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+      "size_bytes": 385
+    },
+    {
+      "id": "vocab-ca10d7e9fb3e-1ffa00cf15",
+      "path": "processor/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size_bytes": 2776833
+    },
+    {
+      "id": "scheduler-config-4c8e640b2150-67ecb3dc37",
+      "path": "scheduler/scheduler_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "4c8e640b2150ac967dc359859964a20ca3aef50c3034016bdf5cfb53ef17586d",
+      "size_bytes": 98
+    },
+    {
+      "id": "chat-template-5c72a170d2a4-1187694af5",
+      "path": "text_encoder/chat_template.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "5c72a170d2a4a1a3bc5adad2e689ae28138a9700e5b8c96c0266331e86c0acce",
+      "size_bytes": 5499
+    },
+    {
+      "id": "config-0d58b4f74ea6-bcfd37e83e",
+      "path": "text_encoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "0d58b4f74ea66343d13d05eafe76f39faf9ec178985c0e80084cb93a733cf7f8",
+      "size_bytes": 1930
+    },
+    {
+      "id": "merges-599bab540750-fd9a7ce579",
+      "path": "text_encoder/merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "size_bytes": 1671839
+    },
+    {
+      "id": "model-00001-of-00004-969e7d251a87-4b3f04e898",
+      "path": "text_encoder/model-00001-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "969e7d251a873d16d3f487d9a5e82f8901132cfac9344530aa4e25ba9338e9e7",
+      "size_bytes": 4290567132
+    },
+    {
+      "id": "model-00002-of-00004-ff092cd64c48-bf09924b57",
+      "path": "text_encoder/model-00002-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ff092cd64c489ce4609a08ba5d9f8548591bf835cd98fa4154a7eccd0ea16dfd",
+      "size_bytes": 4270035088
+    },
+    {
+      "id": "model-00003-of-00004-3dab4af0342c-4d08688fb4",
+      "path": "text_encoder/model-00003-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3dab4af0342cfc9b31839458d059327c7cd1e5be1fe779ded253939cabb36a51",
+      "size_bytes": 4241221712
+    },
+    {
+      "id": "model-00004-of-00004-628852eb94bd-6d8c6d3e15",
+      "path": "text_encoder/model-00004-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "628852eb94bd2e3c297d120683f900b49051f236e2cd9d1f26476c30cedc2add",
+      "size_bytes": 3659204564
+    },
+    {
+      "id": "model-safetensors-index-8693c89448b8-5fc12c01f9",
+      "path": "text_encoder/model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8693c89448b838afcdf34df8baf380ceaf2a537e7921ac611085c8087cb0e858",
+      "size_bytes": 159196
+    },
+    {
+      "id": "preprocessor-config-27225450ac9c-a788ac5484",
+      "path": "text_encoder/preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "size_bytes": 390
+    },
+    {
+      "id": "tokenizer-a5d85b6dcc53-9b5d4488eb",
+      "path": "text_encoder/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7",
+      "size_bytes": 7032403
+    },
+    {
+      "id": "tokenizer-config-a07e942ac874-683269f7c6",
+      "path": "text_encoder/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a07e942ac874baa13758de8d1fbdb186683cc03416b5589e1b6671c6b3057c68",
+      "size_bytes": 11003
+    },
+    {
+      "id": "video-preprocessor-config-7768af27c1fa-f4177064cb",
+      "path": "text_encoder/video_preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+      "size_bytes": 385
+    },
+    {
+      "id": "vocab-ca10d7e9fb3e-0377681b2a",
+      "path": "text_encoder/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size_bytes": 2776833
+    },
+    {
+      "id": "merges-599bab540750-ebbb0f71ea",
+      "path": "tokenizer/merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "size_bytes": 1671839
+    },
+    {
+      "id": "tokenizer-a5d85b6dcc53-b87c178459",
+      "path": "tokenizer/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7",
+      "size_bytes": 7032403
+    },
+    {
+      "id": "tokenizer-config-a07e942ac874-47a6faaf45",
+      "path": "tokenizer/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a07e942ac874baa13758de8d1fbdb186683cc03416b5589e1b6671c6b3057c68",
+      "size_bytes": 11003
+    },
+    {
+      "id": "vocab-ca10d7e9fb3e-8c35116cc3",
+      "path": "tokenizer/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size_bytes": 2776833
+    },
+    {
+      "id": "adaln-tables-2ae3bdebed7d-208e0d53dc",
+      "path": "transformer/adaln_tables.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2ae3bdebed7d92a71ba930da9cabacafed92c3c2aa550a284f324aba7841a234",
+      "size_bytes": 154971509
+    },
+    {
+      "id": "config-d1eab6c65e05-98e965502a",
+      "path": "transformer/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d1eab6c65e05cca96551a3741fea0269e5764240cb4f90b64166e207b2bc513b",
+      "size_bytes": 547
+    },
+    {
+      "id": "diffusion-pytorch-model-00001-of-00006-c1650a7ffce9-dd1e2a7ff7",
+      "path": "transformer/diffusion_pytorch_model-00001-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c1650a7ffce97cc5d0b3b99e226ac237701e753a61d971e6b7870b686876f83a",
+      "size_bytes": 5331870504
+    },
+    {
+      "id": "diffusion-pytorch-model-00002-of-00006-d67f27340030-cbcb9c8d63",
+      "path": "transformer/diffusion_pytorch_model-00002-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d67f2734003051e1723fc55a57d769810f347b0d17af8c7f9c618ef6db6b0056",
+      "size_bytes": 5204410000
+    },
+    {
+      "id": "diffusion-pytorch-model-00003-of-00006-cffd8d067f0f-dccd284a79",
+      "path": "transformer/diffusion_pytorch_model-00003-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "cffd8d067f0f85ee378fba7f88b5d6416ceffaa75139f7d4d467abb55c7c3ea7",
+      "size_bytes": 5204410000
+    },
+    {
+      "id": "diffusion-pytorch-model-00004-of-00006-db41a003f6d2-a7b110cc3f",
+      "path": "transformer/diffusion_pytorch_model-00004-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "db41a003f6d23abf7c64e5709e99e8dc897436da9557f9d33dc4fb1cff03dba0",
+      "size_bytes": 5204410000
+    },
+    {
+      "id": "diffusion-pytorch-model-00005-of-00006-1e69e359939b-1bec77f1a7",
+      "path": "transformer/diffusion_pytorch_model-00005-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1e69e359939bbf2c4fe269d7a0d652ee6fd3c6511a6ace83e079da4479307289",
+      "size_bytes": 5204410000
+    },
+    {
+      "id": "diffusion-pytorch-model-00006-of-00006-de2bcf98a5b9-75fb3ccf24",
+      "path": "transformer/diffusion_pytorch_model-00006-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "de2bcf98a5b91da3914853b6524b1138201f98868ee8e38951038b8e30bbac9b",
+      "size_bytes": 1561345392
+    },
+    {
+      "id": "diffusion-pytorch-model-safetensors-ind-da4016ceeaa9-322b43acad",
+      "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "da4016ceeaa9d23f6152d71b8befbde91c445ccdf6957c4a3a88944740929921",
+      "size_bytes": 34166
+    },
+    {
+      "id": "nvfp4-weights-1ad3eddd512b-b97e872724",
+      "path": "transformer/nvfp4_weights.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1ad3eddd512bba7beef35a4bc1145547399d98629a810cff159af2fbe457cd1e",
+      "size_bytes": 11921994548
+    },
+    {
+      "id": "config-096b26aca6ec-101abd63da",
+      "path": "vae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "096b26aca6ec00998d5dd976de5b6e80b598b67eef6a511744880e45679562a7",
+      "size_bytes": 2012
+    },
+    {
+      "id": "diffusion-pytorch-model-73fc5a61caeb-86e9ee3b4f",
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "73fc5a61caeba438633eb8f8efd3a57f4915adfa46731a1c991312c724a3b5cc",
+      "size_bytes": 4225603880
+    },
+    {
+      "id": "minimax-h3-video-vae-int8-convrot-f11f8b9b96c9-db9b02ee54",
+      "path": "vae/minimax_h3_video_vae_int8_convrot.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f11f8b9b96c9dd22b36bc6c18464b6929c207d247e6d865d90fe31588e58e7e2",
+      "size_bytes": 2137493384
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "minimax",
+      "slug": "fasth3-qad-v2"
+    },
+    "publisher": "fastvideo",
+    "slug": "fasth3-qad-v2-a0dc05a7",
+    "variant": "a0dc05a7",
+    "version": "a0dc05a7"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/FastVideo/FastH3-QAD-v2",
+    "revision": "a0dc05a76acdba7733c196b67b424889b6a2272b"
+  }
+}

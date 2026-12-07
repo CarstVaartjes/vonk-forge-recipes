@@ -1,0 +1,34 @@
+{
+  "capabilities": [
+    "audio-generation",
+    "text-to-speech"
+  ],
+  "description": "Fish Audio Drama 3 text-to-speech checkpoint at the revision atakann's SGLang-Omni recipe pins (eight weight shards).",
+  "family_title": "Fish Audio",
+  "identity": {
+    "publisher": "fishaudio",
+    "slug": "drama-3-e0a9218a"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Fish Audio"
+    ],
+    "spdx": "LicenseRef-Fish-Audio-Community-1.0",
+    "url": "https://huggingface.co/fishaudio/drama-3/blob/e0a9218aa48888270f06ef1ed9ea67622c0e17d2/LICENSE"
+  },
+  "lineage": {
+    "family": "fish-audio",
+    "line": "drama-35b-a3b",
+    "model": "drama-3",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "audio"
+  ],
+  "model_title": "Fish Audio Drama 3",
+  "tags": [
+    "fishaudio",
+    "fish-audio"
+  ]
+}
