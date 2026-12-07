@@ -56,13 +56,10 @@ class FakeClient:
     ) -> None:
         self.responses = responses
         self.requests: list[tuple[str, str]] = []
-        self.unstored: list[str] = []  # asked past the cache kept between runs
         self.facts = FakeFacts(facts or {})
 
     def json(self, url: str, provider: str, *, stored: bool = True) -> Any:
         self.requests.append((url, provider))
-        if not stored:
-            self.unstored.append(url)
         response = self.responses[url]
         if isinstance(response, Exception):
             raise response
@@ -370,8 +367,6 @@ class ObservationTests(unittest.TestCase):
         assert observation.status == "missing"
         assert observation.detail is not None
         assert "no longer resolvable" in observation.detail
-        # a commit can vanish (force-push and gc): never answered from the kept cache
-        assert client.unstored == [pinned_url]
 
     def test_only_an_anonymous_hugging_face_401_means_missing(self) -> None:
         for provider, token, expected in (

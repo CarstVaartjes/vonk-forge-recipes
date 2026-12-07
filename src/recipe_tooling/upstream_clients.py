@@ -127,7 +127,9 @@ class ProviderJson:
         question whose answer can change although its URL names a commit (does the
         commit still exist? a force-push and garbage collection can remove it).
         """
-        key = f"{url}#anonymous" if anonymous else url
+        # A live read has its own memo key: a stored answer of the same URL earlier in
+        # the run must not answer it.
+        key = url + ("#anonymous" if anonymous else "") + ("" if stored else "#live")
         with self.lock:
             if key in self.memo:
                 return self.memo[key]
@@ -237,6 +239,7 @@ class ProviderJson:
     def _origin(self, key: str) -> Origin:
         """The ledger's origin of a cache key: its host, and whether it was asked
         with a credential (``#anonymous`` keys never are)."""
+        key = key.removesuffix("#live")
         url = key.removesuffix("#anonymous")
         host = urlsplit(url).hostname or ""
         provider = "github" if host.endswith("github.com") else "huggingface"

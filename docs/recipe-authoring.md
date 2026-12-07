@@ -1412,7 +1412,9 @@ upstream trees in the refresh cache). A URL that names only full commit SHAs (a 
 compare of two commits, a file, README or tree at a commit, a Hugging Face revision) has
 one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
 can be published later). Whether a pinned commit, release or asset still exists is asked
-every run, never from the kept cache: a force-push and garbage collection can remove it.
+every run, never from the kept cache nor from a stored answer earlier in the run: a
+force-push and garbage collection can remove it. A GraphQL batch left unanswered keeps
+GitHub's entries whole, like any other unanswered read.
 Other URLs keep their ETag and are revalidated. Within a run each
 URL is asked once: concurrent recipes sharing a repository wait for the first caller's
 answer, and a definitive refusal is remembered for the run. Whether an entry is

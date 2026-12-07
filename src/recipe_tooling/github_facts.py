@@ -212,6 +212,7 @@ class GitHubFacts:
             with self.lock:
                 for repository in batch:
                     self.known[repository.lower()] = unanswered
+            self._unanswered()
             return
         data = document.get("data") or {}
         errors = {
@@ -249,6 +250,16 @@ class GitHubFacts:
                 )
         with self.lock:
             self.known.update(found)
+        if any(
+            not isinstance(value, RepoFacts | RepositoryMissing)
+            for value in found.values()
+        ):
+            self._unanswered()
+
+    def _unanswered(self) -> None:
+        """Tell the run that GitHub left something unanswered: the provider cache keeps
+        that origin's entries whole (the recipes that stopped here used none of them)."""
+        LEDGER.mark_unanswered(("api.github.com", bool(self.token)))
 
     def _post(self, text: str, variables: dict[str, str]) -> dict[str, Any]:
         headers = {
