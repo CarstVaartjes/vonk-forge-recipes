@@ -9,7 +9,7 @@
     }
   },
   "kit": {
-    "commit": "228fed3e236036887dcbb1a2f09d4db3c71620f9",
+    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
     "repo": "NVIDIA/local-ai-inference-recipes"
   }
 }

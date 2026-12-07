@@ -65,7 +65,7 @@
   "vonk-forge/muse-glimmer-30b-nvfp4-r0b0tlab-vllm-single": "ad641e18b2c2725cd7fd0df475e55d153d864556a1bda1c7d9034b208878eaed",
   "vonk-forge/muse-glimmer-30b-nvfp4-vllm-mia-single": "77aecf4412566a2cc4231ac07fce48a515266d60bb0195ae2d83e3455656f051",
   "vonk-forge/nemotron-3-5-bolt-lilicorr-mia-tensorfold-single": "8b5a20e1443547572233eda215872c38c7bc49ca0a83cdea7b686d9432e5accb",
-  "vonk-forge/nemotron-3-5-bolt-lilicorr-nvidia-vllm-single": "604c1bc908adab3fb33963a73ac4dd626a46151bea67d3755bd2ea7de129707e",
+  "vonk-forge/nemotron-3-5-bolt-lilicorr-nvidia-vllm-single": "2343bc0dd797596bb2a203c63987589aaa05f16c057e72bd3c319177fa6300ba",
   "vonk-forge/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single": "52c0ab0d2e62c9aca74c7398c58a3bb93e9300f158a1792739ed57119620924e",
   "vonk-forge/nemotron-3-5-lightning-30b-a3b-ashhart-tensorfold-single": "f015e088940eb6d3618c7874ad416c8e8afecfebce9575cf5d5073f8bc4c0b98",
   "vonk-forge/nemotron-3-5-lightning-30b-a3b-nvfp4-eugr-vllm-dual": "8b57de3b8cf48574c4a2ae72c9f837e781c40b3fbe9ff86a0e1e12dfb78ae515",

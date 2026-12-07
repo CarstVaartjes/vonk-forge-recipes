@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for one DGX Spark: NVIDIA's Nemotron Labs 3 Puzzle 75B-A9B NVFP4 at the revision the kit measured (1d370e47) on vLLM v0.31.0 (the kit's digest-pinned image; only the Vonk launcher is added), with the kit's command: tensor parallel 1 with expert parallel, async scheduling, the full 262,144-token window, eight sequences, gpu-memory-utilization 0.8, MTP speculative decoding at 3 tokens, the flashinfer Mamba backend with a float16 SSM cache, stochastic rounding (philox 5 rounds), the qwen3_coder tool parser and the nemotron_v3 reasoning parser. The kit notes that the stochastic rounding of the float16 SSM cache makes outputs nondeterministic across runs, even at temperature 0. Reasoning is on by default; a request turns it off with chat_template_kwargs enable_thinking false. Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model OpenMDW-1.1; vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-labs-3-puzzle-75b-a9b-nvfp4-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "mtp",
+    "nemotron",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Nemotron Labs 3 Puzzle 75B-A9B NVFP4 vLLM single Spark (NVIDIA)"
+}

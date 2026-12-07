@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:3f7dd5b777d34d1724456ce71f87385dca288c3bb23029ab27dee358f5d2b971",
+      "kind": "digest",
+      "ref": "sha256:c1c9f6fd5c109ba7f0546a59f5b2f15fb87f64c77782e90a27b648b42a8e67c3",
+      "repo": "docker.io/vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "1d370e47fbc56d1019a471c2339663cdbbb5236f",
+      "repo": "nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-NVFP4",
+      "revision": "1d370e47fbc56d1019a471c2339663cdbbb5236f"
+    }
+  },
+  "kit": {
+    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "repo": "NVIDIA/local-ai-inference-recipes"
+  }
+}

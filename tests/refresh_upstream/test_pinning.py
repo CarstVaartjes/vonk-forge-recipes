@@ -10,7 +10,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
-from refresh_helpers import NEW, OLD, classify, comparison, model_with
+from refresh_helpers import NEW, OLD, classify, comparison, head_facts, model_with
 
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
@@ -35,21 +35,96 @@ class PinningRuleTests(unittest.TestCase):
         )
 
 
+class ResolveGitHubTests(unittest.TestCase):
+    def resolve(self, facts):
+        http = type("Facts", (), {"repo_facts": staticmethod(lambda _r: facts)})()
+        target = refresh_pinning.resolve_github(http, "o/r")  # pyright: ignore[reportArgumentType]
+        return target.sha, target.ref
+
+    def test_the_latest_release_then_the_newest_version_tag_then_the_head(self) -> None:
+        assert self.resolve(head_facts("o/r", NEW, release=("v2.0", OLD))) == (
+            OLD,
+            "v2.0",
+        )
+        tags = (("nightly", "c" * 40), ("v1.9", "d" * 40), ("v1.10", OLD))
+        assert self.resolve(head_facts("o/r", NEW, tags=tags)) == (OLD, "v1.10")
+        assert self.resolve(head_facts("o/r", NEW)) == (NEW, None)
+
+
+def test_an_unreadable_recipe_is_left_out_of_the_prefetch_not_the_run() -> None:
+    catalog = refresh_catalog_view.Catalog(
+        Path(tempfile.gettempdir()),
+        recipes={
+            "broken": {"provenance": {}},  # no execution: its own assessment reports it
+            "fine": {
+                "provenance": {
+                    "source_reference": f"https://github.com/o/r/tree/{OLD}"
+                },
+                "execution": {"build": {"context": {"path": "missing"}}},
+            },
+        },
+    )
+    assert refresh_catalog_view.github_repositories(catalog) == {"o/r"}
+
+
+class ResolveHuggingFaceTests(unittest.TestCase):
+    class FakeHttp:
+        def __init__(self, resolved: str | None) -> None:
+            self.resolved = resolved
+            self.asked: list[str] = []
+
+        def huggingface_commit(self, _repo: str) -> str | None:
+            return self.resolved
+
+        def json(self, url: str, _provider: str, *, anonymous: bool = False):
+            self.asked.append(url)
+            return {
+                "sha": NEW,
+                "private": False,
+                "lastModified": "2026-12-01T00:00:00Z",
+            }
+
+    def collect(self, http):
+        model = model_with(("model.safetensors",))
+        model["identity"]["slug"] = "m"
+        model["source"] = {"repository": "https://huggingface.co/o/m", "revision": OLD}
+        recipe = {
+            "identity": {"slug": "recipe"},
+            "models": [{"model": {"slug": "m"}}],
+            "execution": {"build": {"context": {"path": "missing-context"}}},
+        }
+        with tempfile.TemporaryDirectory() as root:
+            catalog = refresh_catalog_view.Catalog(
+                Path(root), recipes={"recipe": recipe}, models={"m": model}
+            )
+            return refresh_items.collect_items(
+                catalog,
+                "recipe",
+                http,
+                lambda _p, r: refresh_pinning.resolve_huggingface(http, r),
+            )
+
+    def test_an_unmoved_public_model_never_asks_the_api(self) -> None:
+        http = self.FakeHttp(OLD)
+        assert not self.collect(http).items
+        assert http.asked == []
+
+    def test_a_moved_model_reads_its_date_from_the_api(self) -> None:
+        http = self.FakeHttp(NEW)
+        items = self.collect(http).items
+        assert [(i.target.sha, i.target.date) for i in items] == [(NEW, "2026-12-01")]
+        assert "https://huggingface.co/api/models/o/m" in http.asked
+
+
 class BranchHead:
-    """GitHub answering the default branch head (``commits/HEAD``) of a live repository."""
+    """The run's facts of a live repository: its default-branch head."""
 
     def __init__(self, head: str) -> None:
         self.head = head
 
-    def github(self, path: str):
-        if path == "repos/example/recipe":
-            return {"archived": False}
-        assert path == "repos/example/recipe/commits/HEAD", path
-        return {
-            "sha": self.head,
-            "html_url": "u",
-            "commit": {"committer": {"date": "2026-12-01T00:00:00Z"}},
-        }
+    def repo_facts(self, repo: str):
+        assert repo == "example/recipe", repo
+        return head_facts(repo, self.head)
 
 
 class NeverDowngradeTests(unittest.TestCase):
@@ -107,10 +182,10 @@ class NeverDowngradeTests(unittest.TestCase):
         assert [i.target.sha for i in result.items] == ["a" * 40]
 
     def test_an_unresolvable_head_is_unreachable_not_current(self) -> None:
-        def down(path: str):
-            raise RuntimeError(f"HTTP 500 for {path}")
+        def down(repo: str):
+            raise RuntimeError(f"GitHub GraphQL gave no answer for {repo}")
 
-        http = type("Down", (), {"github": staticmethod(down)})()
+        http = type("Down", (), {"repo_facts": staticmethod(down)})()
         result = self.collect("behind", http)
         assert not result.items
         assert len(result.unreachable) == 1
@@ -190,7 +265,7 @@ class DivergedReleaseTests(unittest.TestCase):
         ):
             with self.subTest(fault=type(fault).__name__):
 
-                def unanswered(_path: str, fault: Exception = fault):
+                def unanswered(_path: str, fault: Exception = fault, **_options):
                     raise fault
 
                 http = type("Unanswered", (), {"github": staticmethod(unanswered)})()
@@ -313,10 +388,13 @@ class BranchFollowingTests(unittest.TestCase):
         assert result.items[0].target.branch is None
 
     def github_collect(self, *, heads, branches, statuses):
+        main_head = self.MAIN_HEAD
+
         class FakeHttp:
+            def repo_facts(self, repo: str):
+                return head_facts(repo, main_head)
+
             def github(self, path):
-                if path == "repos/example/recipe":
-                    return {"default_branch": "main"}
                 if path.endswith("/branches-where-head"):
                     return [{"name": n} for n in heads]
                 if path.startswith("repos/example/recipe/branches"):
@@ -324,16 +402,13 @@ class BranchFollowingTests(unittest.TestCase):
                 if "/compare/" in path:
                     head = path.split("...")[1].split("?")[0]
                     return {"status": statuses[head], "ahead_by": 2}
-                if path.endswith("/tags?per_page=100"):
-                    return []
                 sha = path.rsplit("/", 1)[1]
                 return {
-                    "sha": main_sha.get(sha, sha),
+                    "sha": sha,
                     "html_url": "u/" + sha,
                     "commit": {"committer": {"date": "2026-10-01T00:00:00Z"}},
                 }
 
-        main_sha: dict[str, str] = {"main": self.MAIN_HEAD}
         catalog = refresh_catalog_view.Catalog(
             Path(tempfile.gettempdir()),
             recipes={
@@ -426,9 +501,11 @@ class ReleaseLineTests(unittest.TestCase):
         releases, shas, repo = self.RELEASES, self.SHAS, self.REPO
 
         class FakeHttp:
+            def repo_facts(self, name: str):
+                latest = str(releases[1]["tag_name"])
+                return head_facts(name, "e" * 40, release=(latest, shas[latest]))
+
             def github(self, path: str):
-                if path == f"repos/{repo}/releases/latest":
-                    return releases[1]
                 if path == f"repos/{repo}/releases?per_page=100":
                     return releases
                 ref = path.rsplit("/", 1)[1]
@@ -514,3 +591,18 @@ class ReleaseLineTests(unittest.TestCase):
         assert refresh_pinning.in_line((0, 6, 6), refresh_pinning.line_parts("0.6"))
         with pytest.raises(RuntimeError):
             refresh_pinning.line_parts("0.6.x")
+
+
+def test_a_tags_only_repository_takes_the_newest_tag_of_its_line() -> None:
+    tags = (("v1.0.0", "a" * 40), ("v0.6.7", "b" * 40), ("v0.6.10", "c" * 40))
+
+    class FakeHttp:
+        def github(self, path: str):
+            assert path == "repos/o/r/releases?per_page=100", path
+            return []
+
+        def repo_facts(self, repo: str):
+            return head_facts(repo, NEW, tags=tags)
+
+    target = refresh_pinning.resolve_github_line(FakeHttp(), "o/r", "0.6")  # pyright: ignore[reportArgumentType]
+    assert (target.sha, target.ref) == ("c" * 40, "v0.6.10")

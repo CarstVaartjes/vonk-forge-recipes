@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for one DGX Spark: Thinking Machines' official Inkling 2 Mini (NVFP4 and MXFP8 experts) at the revision the kit measured (ed40e7da) on vLLM's inkling-2-mini image, built from vllm-project/vllm#69028 (the digest the kit measured; only the Vonk launcher is added), with the kit's command: tensor parallel 1, the 262,144-token window, gpu-memory-utilization 0.8, the inkling reasoning parser and DSpark speculative decoding from the draft head bundled in the checkpoint at 7 tokens with probabilistic draft sampling. The kit's command enables no tool-call parser, so this route serves no tool calls; the other carried Inkling 2 Mini vLLM recipes add the inkling tool parser. Image input is served (vLLM loads every input the model takes). Reasoning is always on; a request lowers it with chat_template_kwargs reasoning_effort. Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model Apache-2.0; vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dspark-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dspark",
+    "inkling",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "single",
+    "spark",
+    "vllm"
+  ],
+  "title": "Inkling 2 Mini NVFP4 DSpark vLLM single Spark (NVIDIA)"
+}

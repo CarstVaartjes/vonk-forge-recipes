@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# The platform's per-rank launcher, at the path of the creator's engine/server/service.sh, which start.sh execs as
+# `service.sh start` once it has composed the engine's and the front end's arguments. The creator's service.sh is a
+# supervisor on rank 0 that starts ranks 1-3 over SSH, restarts what fails and lends the ring to development jobs;
+# here every Spark runs its own rank and the platform restarts the group, so this does service.sh's start_engine and
+# start_front for this rank alone, with service.sh's arguments:
+#   every rank  drops the page cache of this rank's files (tools/evict_cache.py with the fleet file's paths for the rank,
+#               and the checkpoint the preparation read; best effort, as upstream): on GB10 a CUDA allocation sees
+#               only free pages
+#   ranks 1-3   exec dsgb10_rank --rank R --fleet FLEET --mode serve --socket S --disk-tag service --keep-gib 4
+#               $DSGB10_ENGINE_ARGS
+#   rank 0      the same engine and dsfront serve, one --listen per DSGB10_ADDR address at DSGB10_PORT, --engine-socket S
+#               --hold-s 600 --table-file T $DSGB10_FRONT_ARGS; no --api-key-file (the platform's gateway
+#               authenticates) and no --admin-socket (nothing lends the ring). When either exits, the other is ended
+#               and this exits 1, so the platform restarts the group.
+set -euo pipefail
+
+CKPT=/models/target
+
+fail() {
+  echo "dsgb10-rank: $*" >&2
+  exit 2
+}
+
+[ "${1:-}" = start ] || fail "only 'start' (start.sh's last step), not '${1:-}'"
+SRC=$(cd "$(dirname "$0")/../.." && pwd)
+rank=${VONK_RANK:?dsgb10-rank: VONK_RANK is not set}
+fleet=${FLEET:?dsgb10-rank: FLEET is not set (start.sh exports it)}
+: "${DSGB10_ENGINE_ARGS:?dsgb10-rank: DSGB10_ENGINE_ARGS is not set (start.sh exports it)}"
+run=$(dirname "$fleet")/run
+mkdir -p -m 700 "$run"
+sock=$run/engine.sock
+
+value() { sed -n "s/^RANK${rank}_$1=//p" "$fleet"; }
+weights=$(value WEIGHTS) hashmap=$(value HASHMAP) engram=$(value ENGRAM)
+python3 "$SRC/engine/server/tools/evict_cache.py" "$weights" "$hashmap" "$engram/engram-l1-r${rank}of4.bin" \
+  "$engram/engram-l14-r${rank}of4.bin" "$CKPT/*.safetensors" || echo "dsgb10-rank: the page-cache eviction failed" >&2
+
+# The arguments are start.sh's word lists, split as service.sh splits them (unquoted), never globbed.
+set -f
+engine=("$SRC/engine/build/server/dsgb10_rank" --rank "$rank" --fleet "$fleet" --mode serve --socket "$sock"
+  --disk-tag service --keep-gib "${DSGB10_KEEP_GIB:-4}" $DSGB10_ENGINE_ARGS)
+front_args=(${DSGB10_FRONT_ARGS:-})
+set +f
+[ "$rank" = 0 ] || exec "${engine[@]}"
+
+# --- rank 0: the engine and the OpenAI front end on its socket -----------------------------------------------------
+listen=()
+for addr in $(tr ', ' '\n\n' <<< "${DSGB10_ADDR:?dsgb10-rank: DSGB10_ADDR is not set}"); do
+  case "$addr" in
+    0.0.0.0 | :: | '[::]' | '*') fail "will not listen on '$addr': specific addresses only" ;;
+  esac
+  listen+=(--listen "$addr:${DSGB10_PORT:?dsgb10-rank: DSGB10_PORT is not set}")
+done
+rm -f "$sock"
+front=("$SRC/frontend/target/release/dsfront" serve "${listen[@]}" --engine-socket "$sock"
+  --hold-s "${DSGB10_HOLD_S:-600}" --table-file "$run/front.table" "${front_args[@]}")
+
+pids=()
+stop() {
+  trap - TERM INT
+  kill "${pids[@]}" 2>/dev/null || true
+  wait 2>/dev/null || true
+}
+trap 'stop; exit 143' TERM
+trap 'stop; exit 130' INT
+"${engine[@]}" &
+pids+=($!)
+"${front[@]}" &
+pids+=($!)
+code=0
+wait -n "${pids[@]}" || code=$?
+echo "dsgb10-rank: a process exited (code $code); ending the other" >&2
+stop
+exit 1
