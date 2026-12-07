@@ -34,14 +34,14 @@
     },
     {
       "identity": {
-        "content_sha256": "77f4d8e7a34187c28948d176fe9825ba7d395a6928fefbc9534c92fc684f2731",
+        "content_sha256": "ac4300172654fa54e7e8162e6d311b8366a2823321ce421464787f87945d9839",
         "source_bundle_sha256": "ec0e23ddf820ef4a6783f13ed5950a2bcc443105ab2fbf66627292143f131738",
         "runtime_image": {
           "build_key": "2645f4a456b8418424db528eb53f285c35f99fc4a26c248a38691e783e5af588",
           "image_digest": "sha256:da0ec42da80c74f377825527a425c94edf43173fc3f66127c62c86f89d744877"
         },
         "model_digests": [
-          "4a0a7938cf5806781ae24757c7181b00209b35be0f226b1ce0dfd9350aef39c1"
+          "5d5afc7318e72007f30502a8c50d44a06de7544f6cac2f8fd72a0e413f68581f"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -60,8 +60,7 @@
         "topology": "single"
       },
       "quality_notes": [
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
+        "Carried from the identical execution document before the Model facts split"
       ]
     }
   ]
