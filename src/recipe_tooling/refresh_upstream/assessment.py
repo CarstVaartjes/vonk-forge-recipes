@@ -26,7 +26,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
-from recipe_tooling.upstream_http import UpstreamBusy
+from recipe_tooling.upstream_http import UpstreamUnanswered
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
 # ---------------------------------------------------------------------------
@@ -153,7 +153,7 @@ class Assessor:
                         "- the source reference alone is not a refresh.\n"
                     )
                     self._retarget_reference(new_recipe, item)
-            except UpstreamBusy as error:
+            except UpstreamUnanswered as error:
                 result.unreachable.append(f"{item.label}: {str(error)[:200]}")
             except (RuntimeError, SystemExit, KeyError, ValueError, OSError) as error:
                 result.reasons.append(
@@ -490,7 +490,7 @@ class Assessor:
             try:
                 old = vendored.fetch_tree(item.repo, item.current)
                 new = vendored.fetch_tree(item.repo, item.target.sha)
-            except UpstreamBusy:
+            except UpstreamUnanswered:
                 raise
             except RuntimeError:
                 return None
@@ -571,7 +571,7 @@ class Assessor:
                     text, relabelled = refresh_classification.retarget_archive_labels(
                         text, item
                     )
-                except UpstreamBusy:
+                except UpstreamUnanswered:
                     raise
                 except (RuntimeError, OSError) as error:
                     result.reasons.append(
@@ -871,7 +871,7 @@ class Assessor:
         """
         try:
             before = {f["path"] for f in self._inventory(item.repo, item.current)}
-        except UpstreamBusy:
+        except UpstreamUnanswered:
             raise  # not read this run: every file would look new
         except (RuntimeError, SystemExit, KeyError, ValueError, OSError):
             return new_files  # unknown history: judge every file

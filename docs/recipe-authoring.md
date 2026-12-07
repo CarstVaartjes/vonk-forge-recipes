@@ -1381,11 +1381,19 @@ implement automatic selection (`tests/tools/test_check_upstream_drift.py`,
 non-default branches and declared release lines. Never downgrade an ahead pin: a pin
 already past the newest release/tag (ahead of it, or diverged and committed later, as
 with a release cut from a release branch) follows its branch head instead.
-Both scanners read providers through `src/recipe_tooling/upstream_http.py`: a 429 or 5xx is retried with
-backoff and jitter, honouring `Retry-After` (seconds or date); a 429/503 that persists marks
-the host busy and the item "not checked this run" (`unchecked` in the drift report,
-unreachable in refresh), never a review issue or a failed run (a busy provider while reading a kit dependency's newest-release information only turns that information line into "unavailable"). Outages and network errors
-are our own faults and stay errors.
+Both scanners read providers through `src/recipe_tooling/upstream_http.py`, which classifies
+every failed read once (`Failure`). A rate limit (429, 503, or GitHub's 403 rate limit:
+`x-ratelimit-remaining: 0`, `Retry-After`, or a "rate limit" message) is retried with
+backoff and jitter, honouring `Retry-After` (seconds or date) or `x-ratelimit-reset`; if it
+persists it marks the host busy for the advised time (the rest of the run does not ask it)
+and the item is "not checked this run" (`unchecked` in the drift report, unreachable in
+refresh), never a review issue or a failed run (a busy provider while reading a kit dependency's newest-release information only turns that information line into "unavailable"). A 5xx or a dropped
+connection is retried the same way and, if it persists, is `UpstreamUnavailable`: an error
+in the drift report. The refresh and the kit pins catch both as `UpstreamUnanswered`: the
+item is unreachable (recipe unchanged, no pull request, an open review issue only updated,
+never created or reopened; asked again next run). Any other answer is definitive: a 404
+or a refusal (a 403 that is not a rate limit, such as a private repository) is judged as
+before, and a kit file that cannot be read for such a reason is a review.
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only

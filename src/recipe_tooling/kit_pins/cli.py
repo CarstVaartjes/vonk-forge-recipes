@@ -182,7 +182,7 @@ def process(
             print(f"{recipe_id}: " + ("; ".join(moved) if moved else "lock is current"))
             return 0
         problems = check_recipe(ROOT, recipe_id, recipe, source, print_notice)
-    except (KitError, RuntimeError, OSError) as error:  # incl. UpstreamBusy
+    except (KitError, RuntimeError, OSError) as error:  # incl. UpstreamUnanswered
         if command == "check" and is_outage(error):
             print_notice(f"{recipe_id}: not checked this run: {error}")
             return 0
