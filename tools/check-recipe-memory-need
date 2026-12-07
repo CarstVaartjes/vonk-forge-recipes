@@ -132,8 +132,10 @@ def main() -> int:
         lowered = lowered_peaks(recipe, digest, read_evidence(ROOT, key))
         if args.base:
             failures += lowered
-        else:  # untouched content is not a content change: advisory only
+        else:  # the whole catalog is advisory, always: untouched content is no change
             mismatches += lowered
+            for item in lowered:
+                print(f"WARNING {item}")
         found = memory_estimate_findings(
             recipe, models, inputs, document_digest=digest, touched=bool(args.base)
         )

@@ -7,7 +7,8 @@ Keep repository process here and authoring rules there; package READMEs document
 the installable contracts. Do not add separate guidance files (adapters excepted).
 Recipe memory policy lives in the authoring guide's memory section. A content change keeps the
 hardware-measured peak of the content it replaces (`carried_peaks`): refresh-upstream raises to
-it for every engine, and `tools/check-recipe-memory-need --base` fails a lower declared peak.
+it for every engine, and `tools/check-recipe-memory-need --base` fails a lower declared peak
+(whole-catalog runs only warn, permanently); nothing carries across a model-digest change.
 
 ## Work and evidence
 

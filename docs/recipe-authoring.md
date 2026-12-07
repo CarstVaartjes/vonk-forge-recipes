@@ -680,7 +680,10 @@ still-Working content it replaces, read from the evidence rows and never from gi
 (`carried_peaks`); `tools/refresh-upstream` raises to it for every engine, and
 `tools/check-recipe-memory-need --base` fails a touched recipe declaring less (the
 message names the value to raise to) unless its own content has a measured row. A
-role measured above the admission maximum carries nothing. It is checked for admissibility
+role measured above the admission maximum, a row measured under a larger vLLM budget than
+the new recipe's, and content that ran other model digests (a weight switch) carry nothing.
+The whole-catalog run (no `--base`) lists a lower peak as a `WARNING` and stays advisory
+permanently. It is checked for admissibility
 on an idle Spark. An honest peak that is not admissible is an estimate; the
 try decides, so it warns and never blocks. Never shave the number. Before the
 first try, compare selected weights per rank plus loading overhead with usable
@@ -833,7 +836,8 @@ swap rules) produce **WARNING** lines in `tools/build-catalog-index` and
 `tools/check-recipe-memory-need`, and in the PR step summary; on `main` the one
 “Memory estimate mismatches” issue lists only estimates that cannot be computed
 (missing sourced inputs), never disagreements. The one failing memory check is the carried
-measured peak (rule B), judged on touched recipes only. The estimates never fail a build or a PR, rewrite a recipe
+measured peak (rule B), judged on touched recipes only (`--base`; the whole catalog
+stays advisory). The estimates never fail a build or a PR, rewrite a recipe
 or assign a “does not fit” verdict. Qualification status comes only
 from `qualification/evidence/` and the shared `derive_status` reducer (`recipe_tooling.qualification.status`). There is
 no second pass/failure list in memory inputs; that file contains numerical

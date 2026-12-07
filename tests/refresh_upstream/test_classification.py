@@ -18,10 +18,13 @@ from refresh_helpers import (
     single_recipe_catalog,
 )
 from repo_root import ROOT
+from test_admission_maximum_cap import record
 
 from recipe_tooling import vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.qualification import documents
+from recipe_tooling.qualification.memory_need import evidence as memory_evidence
+from recipe_tooling.qualification.memory_need.evidence import measured_peak_bytes
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
@@ -29,6 +32,12 @@ from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
+from vonk_forge_contracts import (
+    QualificationIdentity,
+    QualificationMeasuredRoleMemory,
+    RecipeDefinition,
+    RecipeQualificationEvidence,
+)
 
 
 class ClassificationTests(unittest.TestCase):
@@ -183,6 +192,13 @@ class NothingRunsTests(unittest.TestCase):
                 refresh_assessment.Assessor, "_used_changes", return_value=used
             ),
         ]
+        if document is None:  # minimal documents: the carry needs a full recipe
+            patches.append(
+                patch(
+                    "recipe_tooling.refresh_upstream.evidence.carry_role_peaks",
+                    return_value=False,
+                )
+            )
         if report is not None:
             pin = refresh_catalog_view.AdapterPin(
                 "example/recipe", OLD, Path("missing")
@@ -304,6 +320,51 @@ class NothingRunsTests(unittest.TestCase):
         assert result.peaks_raised
         body = self.body(result)
         assert "raised to the vLLM budget envelope" in body
+
+    def test_a_moved_document_carries_the_replaced_measured_peak(self) -> None:
+        recipe = documents.recipe("d3-lite-vllm-single", ROOT).model_copy(deep=True)
+        recipe.provenance.source_reference = (
+            f"https://github.com/example/recipe/tree/{OLD}"
+        )
+        recipe.execution.build.context.path = "missing"
+        for role in recipe.topology.roles:
+            role.resources.memory.peak_bytes = 1 << 30
+            role.resources.memory.load_peak_bytes = None
+        document = recipe.model_dump(mode="json", exclude_none=True)
+        digest = "a" * 64
+        used = 110 * 10**9
+        role = recipe.topology.roles[0].name
+        evidence = RecipeQualificationEvidence(
+            recipe_key=f"{recipe.identity.publisher}/{recipe.identity.slug}",
+            records=(
+                record(recipe, digest).model_copy(
+                    update={
+                        "identity": QualificationIdentity(
+                            content_sha256=digest,
+                            required_sparks=recipe.topology.node_count,
+                            model_digests=tuple(
+                                sorted({m.model.content_sha256 for m in recipe.models})
+                            ),
+                        )
+                    }
+                ),
+            ),
+            measured_memory=(
+                QualificationMeasuredRoleMemory(
+                    content_sha256=digest, role=role, steady_bytes=used
+                ),
+            ),
+        )
+        with patch.object(memory_evidence, "_evidence", return_value=evidence):
+            result = self.assess(
+                comparison(files=("src/engine.py",)), document=document
+            )
+        assert result.peaks_raised
+        raised = RecipeDefinition.model_validate_json(
+            result.edits["recipes/recipe.json"]  # pyright: ignore[reportArgumentType]
+        )
+        peaks = {r.name: r.resources.memory.peak_bytes for r in raised.topology.roles}
+        assert peaks[role] == measured_peak_bytes(used)
 
     def test_body_names_held_pins_and_does_not_claim_they_moved(self) -> None:
         result = refresh_model.Assessment(
@@ -705,6 +766,10 @@ class ReleaseAssetTests(unittest.TestCase):
                 vendored_upstream,
                 "check_adapter",
                 return_value=vendored_upstream.Report("adapters/tf"),
+            ),
+            patch(
+                "recipe_tooling.refresh_upstream.evidence.carry_role_peaks",
+                return_value=False,
             ),
         ):
             active.start()

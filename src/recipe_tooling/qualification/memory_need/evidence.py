@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
@@ -165,25 +164,44 @@ def carried_peaks(
     Read from the rows of the slug's newest still-Working content other than
     ``current_digest`` (same OS-floor conversion as ``published_measured_peaks``):
     a content change keeps the peak hardware measured for the content it
-    replaces. A role measured above the admission maximum carries nothing (the
-    declaration stays and the Controller warns). Evidence only, never git.
+    replaces. Nothing carries when that content ran other model digests (a weight
+    switch does not inherit the old weights' peak), for a role measured above the
+    admission maximum (the declaration stays and the Controller warns), or from a
+    row measured under a larger vLLM budget than this recipe's (as
+    ``keeps_measured_peaks``). Evidence only, never git.
     """
-    working: dict[str, datetime] = {}
-    for item in evidence.records:
-        digest = item.identity.content_sha256
-        if (
-            digest != current_digest
-            and item.outcome == QualificationOutcome.PASSED
-            and hardware_proven(recipe, digest, evidence)
-        ):
-            working[digest] = max(item.tested_at, working.get(digest, item.tested_at))
-    if not working:
+    replaced = [
+        item
+        for item in evidence.records
+        if item.identity.content_sha256 != current_digest
+        and item.outcome == QualificationOutcome.PASSED
+        and hardware_proven(recipe, item.identity.content_sha256, evidence)
+    ]
+    if not replaced:
         return {}
-    newest = max(working, key=lambda digest: (working[digest], digest))
+    newest = max(
+        replaced, key=lambda item: (item.tested_at, item.identity.content_sha256)
+    )
+    models = tuple(
+        sorted({selection.model.content_sha256 for selection in recipe.models})
+    )
+    if newest.identity.model_digests != models:
+        return {}
+    budgets = [
+        b for v in mn_args.measured_variants(recipe) if (b := vllm_budget_bytes(v))
+    ]
     carried = {}
     for row in evidence.measured_memory:
         measured = measured_peak_bytes(row.steady_bytes)
-        if row.content_sha256 == newest and measured <= ADMISSION_MAXIMUM_PEAK_BYTES:
+        if (
+            row.content_sha256 == newest.identity.content_sha256
+            and measured <= ADMISSION_MAXIMUM_PEAK_BYTES
+            and not (
+                row.budget_bytes is not None
+                and budgets
+                and max(budgets) < row.budget_bytes
+            )
+        ):
             carried[row.role] = measured
     return carried
 

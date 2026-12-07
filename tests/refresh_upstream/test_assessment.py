@@ -151,6 +151,10 @@ class EmbeddedSourceReviewTests(unittest.TestCase):
             patch.object(
                 refresh_assessment.Assessor, "_used_changes", return_value=None
             ),
+            patch(
+                "recipe_tooling.refresh_upstream.evidence.carry_role_peaks",
+                return_value=False,
+            ),
         ):
             result = assessor.assess("recipe")
 
