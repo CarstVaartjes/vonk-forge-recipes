@@ -891,6 +891,22 @@ class KitModelAssessmentTests(unittest.TestCase):
             for e in result.evidence
         ), result.evidence
 
+    def test_an_unmoved_kit_declared_model_shows_no_empty_date(
+        self,
+    ) -> None:
+        result, _ = self.assess(
+            KIT_NEW,
+            KIT_NEW,
+            self.models(NEW, NEW_REV, NEW_FILES),
+            {"model": (NEW, NEW_REV), "drafter": (DRAFT, DRAFT_REV)},
+            {},
+            hub=hub_for(),
+            resolved={NEW: NEW_REV},  # the resolver: the catalogued revision
+        )
+        line = next(e for e in result.evidence if "follows the kit" in e and NEW in e)
+        assert NEW_REV[:12] in line
+        assert "()" not in line
+
     def test_the_newest_revision_of_a_kit_declared_model_is_never_proposed(
         self,
     ) -> None:

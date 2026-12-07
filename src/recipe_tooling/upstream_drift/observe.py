@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections import Counter
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -46,7 +47,11 @@ class ProviderClient:
     ) -> None:
         self.github_token = github_token
         self.huggingface_token = huggingface_token
-        self.opener = opener  # None: the default opens (no redirect for the resolver)
+        self.opener = opener
+        self.lock = threading.Lock()
+        self.resolved: dict[
+            tuple[str, str], str | None
+        ] = {}  # resolver answers, per run  # None: the default opens (no redirect for the resolver)
         self.sleep = sleep
         self.client = ProviderJson(
             user_agent="vonk-forge-upstream-drift/1",
@@ -62,15 +67,25 @@ class ProviderClient:
         self.facts = GitHubFacts(github_token, opener=opener, sleep=sleep)
 
     def huggingface_commit(self, repository: str, revision: str) -> str | None:
-        """A public model's commit from the resolver; None: ask the API."""
-        return huggingface_commit(
+        """A public model's commit from the resolver; None: ask the API.
+
+        Asked once per run for each (repository, revision): many watches share one.
+        """
+        key = (repository, revision)
+        with self.lock:
+            if key in self.resolved:
+                return self.resolved[key]
+        found = huggingface_commit(
             repository, revision, opener=self.opener, sleep=self.sleep
         )
+        with self.lock:
+            self.resolved[key] = found
+        return found
 
-    def json(self, url: str, provider: str) -> object:
+    def json(self, url: str, provider: str, *, stored: bool = True) -> object:
         token = self.github_token if provider == "github" else self.huggingface_token
         try:
-            return self.client.get(url, provider)
+            return self.client.get(url, provider, stored=stored)
         except ProviderHttpError as error:
             # Hugging Face answers an anonymous request for a deleted or
             # private repository with 401, not 404 (gated ones still list).
@@ -101,11 +116,13 @@ def repo_facts(client: ProviderClient, repository: str) -> RepoFacts:
 
 
 def _github_commit(
-    client: JsonClient, repository: str, ref: str
+    client: ProviderClient, repository: str, ref: str, *, stored: bool = True
 ) -> tuple[str, str | None, str]:
     encoded = quote(ref, safe="")
     document = client.json(
-        f"https://api.github.com/repos/{repository}/commits/{encoded}", "github"
+        f"https://api.github.com/repos/{repository}/commits/{encoded}",
+        "github",
+        stored=stored,
     )
     revision = _required_string(document, "sha", "commit")
     url = _required_string(document, "html_url", "commit")
@@ -116,11 +133,14 @@ def _github_commit(
 
 
 def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
+    """Whether the pin still exists; asked every run, never from the kept cache (a
+    force-pushed commit, a deleted release or asset vanishes although its URL is fixed)."""
     try:
         if watch.release_source is not None:
             release = client.json(
                 f"https://api.github.com/repos/{watch.repository}/releases/{watch.release_source.release_id}",
                 "github",
+                stored=False,
             )
             assets = release.get("assets") if isinstance(release, dict) else None
             if not isinstance(assets, list):
@@ -130,12 +150,15 @@ def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
                 asset.asset_id in asset_ids for asset in watch.release_source.assets
             )
         if watch.provider == "github":
-            _github_commit(client, watch.repository, watch.pinned_revision)
+            _github_commit(
+                client, watch.repository, watch.pinned_revision, stored=False
+            )
         elif watch.provider == "huggingface":
             repository = quote(watch.repository, safe="/")
             client.json(
                 f"https://huggingface.co/api/models/{repository}/revision/{watch.pinned_revision}",
                 "huggingface",
+                stored=False,
             )
         else:
             return True

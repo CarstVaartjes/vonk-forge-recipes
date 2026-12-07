@@ -425,7 +425,8 @@ def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | 
     checked this run.
     """
     try:
-        http.github(f"repos/{repo}/commits/{commit}")
+        # Asked every run (never from the kept cache): a commit can vanish.
+        http.github(f"repos/{repo}/commits/{commit}", stored=False)
     except refresh_http.NotFound:
         return False
     except UpstreamUnanswered:
@@ -773,7 +774,8 @@ def collect_items(
                 result.evidence.append(
                     f"### Model {location.repository} follows the kit\n\n- catalogued "
                     f"revision `{model_source['revision']}`\n- the repository's newest "
-                    f"revision `{newest.sha}` ({newest.date}) is shown for information; the "
+                    f"revision `{newest.sha}`{f' ({newest.date})' if newest.date else ''}"
+                    " is shown for information; the "
                     "pin follows the kit's declaration\n"
                 )
             except (RuntimeError, KeyError, TypeError):

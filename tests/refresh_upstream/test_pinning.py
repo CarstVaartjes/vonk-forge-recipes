@@ -111,13 +111,9 @@ class ResolveHuggingFaceTests(unittest.TestCase):
 
     def test_a_moved_model_reads_its_date_from_the_api(self) -> None:
         http = self.FakeHttp(NEW)
-        with patch(
-            "recipe_tooling.refresh_upstream.pinning.follow_huggingface_branch",
-            return_value=None,
-        ):
-            items = self.collect(http).items
+        items = self.collect(http).items
         assert [(i.target.sha, i.target.date) for i in items] == [(NEW, "2026-12-01")]
-        assert http.asked == ["https://huggingface.co/api/models/o/m"]
+        assert "https://huggingface.co/api/models/o/m" in http.asked
 
 
 class BranchHead:
@@ -269,7 +265,7 @@ class DivergedReleaseTests(unittest.TestCase):
         ):
             with self.subTest(fault=type(fault).__name__):
 
-                def unanswered(_path: str, fault: Exception = fault):
+                def unanswered(_path: str, fault: Exception = fault, **_options):
                     raise fault
 
                 http = type("Unanswered", (), {"github": staticmethod(unanswered)})()
@@ -595,3 +591,18 @@ class ReleaseLineTests(unittest.TestCase):
         assert refresh_pinning.in_line((0, 6, 6), refresh_pinning.line_parts("0.6"))
         with pytest.raises(RuntimeError):
             refresh_pinning.line_parts("0.6.x")
+
+
+def test_a_tags_only_repository_takes_the_newest_tag_of_its_line() -> None:
+    tags = (("v1.0.0", "a" * 40), ("v0.6.7", "b" * 40), ("v0.6.10", "c" * 40))
+
+    class FakeHttp:
+        def github(self, path: str):
+            assert path == "repos/o/r/releases?per_page=100", path
+            return []
+
+        def repo_facts(self, repo: str):
+            return head_facts(repo, NEW, tags=tags)
+
+    target = refresh_pinning.resolve_github_line(FakeHttp(), "o/r", "0.6")  # pyright: ignore[reportArgumentType]
+    assert (target.sha, target.ref) == ("c" * 40, "v0.6.10")

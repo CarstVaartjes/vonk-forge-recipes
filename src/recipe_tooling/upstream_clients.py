@@ -9,8 +9,9 @@ or ``ProviderDecodeError`` and the caller words it as it always did.
 The cache (when kept) holds two kinds of entry. A URL that names only full commit SHAs
 (``IMMUTABLE_URL``: a commit, a compare of two commits, a file or tree at a commit) has
 one answer forever, so its 200 is stored and never asked again (a 404 is not stored: a
-commit can be published later). Any other URL keeps its ETag and is revalidated. Within
-a run each URL is asked once (single-flight): concurrent callers wait for the first
+commit can be published later); whether an entry is immutable is decided by its URL,
+never by the entry's shape. Any other URL keeps its ETag and is revalidated. Within a
+run each URL is asked once (single-flight): concurrent callers wait for the first
 caller's answer, and a definitive refusal is remembered for the run too.
 """
 
@@ -25,9 +26,9 @@ from collections.abc import Callable
 from concurrent.futures import Future
 from contextlib import AbstractContextManager
 from typing import Any
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
-from recipe_tooling.upstream_http import fetch, open_unredirected
+from recipe_tooling.upstream_http import LEDGER, Origin, fetch, open_unredirected
 
 _SHA = r"[0-9a-f]{40}"
 _COMMIT = re.compile(_SHA)
@@ -74,7 +75,8 @@ class ProviderJson:
 
     Explicit per-run state: ``memo`` (answered), ``refused`` (a definitive refusal),
     ``pending`` (being asked), ``touched`` (cache keys this run used) and ``unanswered``
-    (some read got no answer: the run is incomplete, so its cache is not pruned).
+    (the origins, host and credential, where a read got no answer: their entries are
+    kept whole, since this run may not have asked what the next one needs).
     """
 
     def __init__(
@@ -102,7 +104,7 @@ class ProviderJson:
         self.refused: dict[str, RuntimeError] = {}
         self.pending: dict[str, Future[object]] = {}
         self.touched: set[str] = set()
-        self.unanswered = False
+        self.unanswered: set[Origin] = set()
 
     def headers(self, provider: str, token: str | None) -> dict[str, str]:
         headers = {
@@ -117,8 +119,15 @@ class ProviderJson:
             headers["X-GitHub-Api-Version"] = self.github_api_version
         return headers
 
-    def get(self, url: str, provider: str, *, anonymous: bool = False) -> Any:
-        """The answer for ``url``, asked at most once per run however many callers ask."""
+    def get(
+        self, url: str, provider: str, *, anonymous: bool = False, stored: bool = True
+    ) -> Any:
+        """The answer for ``url``, asked at most once per run however many callers ask.
+
+        ``stored=False`` neither reads nor writes the cache kept between runs: for a
+        question whose answer can change although its URL names a commit (does the
+        commit still exist? a force-push and garbage collection can remove it).
+        """
         key = f"{url}#anonymous" if anonymous else url
         with self.lock:
             if key in self.memo:
@@ -132,7 +141,7 @@ class ProviderJson:
         if waiting is not None:
             return waiting.result()  # the first caller's answer, or its error
         try:
-            value = self._ask(key, url, provider, anonymous=anonymous)
+            value = self._ask(key, url, provider, anonymous=anonymous, stored=stored)
         except (ProviderHttpError, ProviderDecodeError) as error:
             with self.lock:
                 self.refused[key] = error
@@ -141,7 +150,7 @@ class ProviderJson:
             raise
         except BaseException as error:
             with self.lock:
-                self.unanswered = True
+                self.unanswered.add(self._origin(key))
                 del self.pending[key]
             asking.set_exception(error)
             raise
@@ -151,24 +160,27 @@ class ProviderJson:
         asking.set_result(value)
         return value
 
-    def _ask(self, key: str, url: str, provider: str, *, anonymous: bool) -> Any:
+    def _ask(
+        self, key: str, url: str, provider: str, *, anonymous: bool, stored: bool
+    ) -> Any:
         immutable = IMMUTABLE_URL.match(url) is not None
+        cache = self.cache if stored else None
         with self.lock:
-            cached = self.cache.get(key) if self.cache is not None else None
+            cached = cache.get(key) if cache is not None else None
             if cached is not None:
                 self.touched.add(key)
-        if cached is not None and "etag" not in cached:
+        if cached is not None and immutable:
             return cached["body"]  # an immutable answer: never asked again
         token = None if anonymous else self.tokens.get(provider)
         headers = self.headers(provider, token)
-        if cached:
+        if cached and "etag" in cached:
             headers["If-None-Match"] = cached["etag"]
         request = urllib.request.Request(url, headers=headers)
         limit = self.max_bytes
 
         def read(response: Any) -> tuple[bytes, str | None]:
             payload = response.read() if limit is None else response.read(limit + 1)
-            etag = response.headers.get("ETag") if self.cache is not None else None
+            etag = response.headers.get("ETag") if cache is not None else None
             return payload, etag
 
         try:
@@ -189,7 +201,7 @@ class ProviderJson:
             value = json.loads(payload)
         except json.JSONDecodeError as error:
             raise ProviderDecodeError(str(error)) from error
-        if self.cache is not None and len(payload) < MAX_CACHED_BYTES:
+        if cache is not None and len(payload) < MAX_CACHED_BYTES:
             entry = (
                 {"body": value}
                 if immutable
@@ -199,22 +211,38 @@ class ProviderJson:
             )
             if entry is not None:
                 with self.lock:
-                    self.cache[key] = entry
+                    cache[key] = entry
                     self.touched.add(key)
         return value
 
     def kept_cache(self, *, complete: bool) -> dict[str, dict[str, Any]]:
-        """What to persist: after a complete run only what it used, else everything.
+        """What to persist: what this run used, plus every entry of an origin where a
+        read got no answer (this run's own reads, or any other reader's in the ledger:
+        a busy kit download stops a recipe before it asks its entries).
 
-        A run that got no answer somewhere (or that the caller knows stopped short)
-        used less than it needs, so it never shrinks the cache the next run relies on.
+        A run the caller knows stopped short (``complete`` False: a recipe failed) keeps
+        everything.
         """
         with self.lock:
             if self.cache is None:
                 return {}
-            if self.unanswered or not complete:
+            if not complete:
                 return dict(self.cache)
-            return {k: v for k, v in self.cache.items() if k in self.touched}
+            short = self.unanswered | LEDGER.unanswered()
+            return {
+                k: v
+                for k, v in self.cache.items()
+                if k in self.touched or self._origin(k) in short
+            }
+
+    def _origin(self, key: str) -> Origin:
+        """The ledger's origin of a cache key: its host, and whether it was asked
+        with a credential (``#anonymous`` keys never are)."""
+        url = key.removesuffix("#anonymous")
+        host = urlsplit(url).hostname or ""
+        provider = "github" if host.endswith("github.com") else "huggingface"
+        authorized = not key.endswith("#anonymous") and bool(self.tokens.get(provider))
+        return host, authorized
 
 
 #: A file every Hugging Face repository has from its creation.
@@ -233,8 +261,9 @@ def huggingface_commit(
 
     ``HEAD /{repo}/resolve/{revision}/.gitattributes`` answers a public repository with a
     redirect that carries ``x-repo-commit``, from the resolver's quota (six times the
-    API's). None when it does not say (gated 401, private, disabled, missing, no such
-    file): the caller asks the API. A busy or unavailable resolver raises as ``fetch``
+    API's), and a repository without the file with a 404 ``EntryNotFound`` that carries it
+    too. None when it does not say (gated 401, private, disabled, missing): the caller asks
+    the API. A busy or unavailable resolver raises as ``fetch``
     does.
     """
     request = urllib.request.Request(
@@ -252,7 +281,12 @@ def huggingface_commit(
             timeout=timeout,
         )
     except urllib.error.HTTPError as error:
-        if not 300 <= error.code < 400:
+        # A redirect is the answer; so is a 404 for a repository without the file
+        # (``EntryNotFound``), which still names the commit it looked in.
+        missing_file = (
+            error.code == 404 and error.headers.get("x-error-code") == "EntryNotFound"
+        )
+        if not (300 <= error.code < 400 or missing_file):
             return None
         headers = error.headers
     commit = headers.get("x-repo-commit") if headers is not None else None

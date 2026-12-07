@@ -145,12 +145,15 @@ def resolve_github_line(
             release.get("published_at"),
         )
     if not releases:  # a repository that publishes only tags
-        tags = http.github(f"repos/{repo}/tags?per_page=100")
+        facts = http.repo_facts(repo)
+        tags = dict(facts.tags)
         found = pick_version_tag(
-            t for t in tags if (k := version_key(t.get("name"))) and in_line(k, parts)
+            {"name": name}
+            for name in tags
+            if (k := version_key(name)) and in_line(k, parts)
         )
         if found is not None:
-            return _github_target(http, repo, found["name"], None, None)
+            return _facts_target(repo, facts, tags[found["name"]], found["name"])
     raise RuntimeError(f"{repo} publishes no release in the declared {line} line")
 
 
@@ -196,7 +199,9 @@ def _github_target(
     released: str | None,
     branch: str | None = None,
 ) -> refresh_model.Target:
-    ref = tag or branch or "HEAD"
+    ref = tag or branch
+    if ref is None:
+        raise RuntimeError(f"{repo}: a tag or a branch is needed")
     commit = http.github(f"repos/{repo}/commits/{quote(ref, safe='')}")
     sha = commit["sha"]
     if not refresh_model.SHA.match(sha):

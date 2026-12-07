@@ -25,6 +25,7 @@ from recipe_tooling.upstream_http import (
     fetch,
     forget_busy,
     ledger_report,
+    open_once,
     read_quota,
 )
 
@@ -349,8 +350,13 @@ def test_a_complete_run_keeps_only_what_it_used():
     assert len(client.kept_cache(complete=False)) == 2
 
 
-def test_a_run_without_an_answer_keeps_the_whole_cache():
-    cache = {"https://api.github.com/repos/gone/r": {"etag": "x", "body": {}}}
+def test_an_origin_without_an_answer_keeps_its_entries_and_only_its_entries():
+    github = "https://api.github.com/repos/gone/r"
+    hub = "https://huggingface.co/api/models/gone/m"
+    cache = {
+        github: {"etag": "x", "body": {}},
+        hub: {"etag": "y", "body": {}},
+    }
 
     def busy(request):
         raise HTTPError(request.full_url, 429, "busy", Message(), BytesIO(b""))
@@ -358,7 +364,7 @@ def test_a_run_without_an_answer_keeps_the_whole_cache():
     client, _ = _client(cache, busy)
     with pytest.raises(UpstreamBusy):
         client.get(HEAD, "github")
-    assert len(client.kept_cache(complete=True)) == 1
+    assert set(client.kept_cache(complete=True)) == {github}
 
 
 def _repo_node(name, head, *, release=None, tag=None):
@@ -463,6 +469,11 @@ def test_a_public_model_commit_comes_from_the_resolver_redirect():
     assert asked == [("HEAD", "https://huggingface.co/o/m/resolve/main/.gitattributes")]
 
 
+def test_a_repository_without_the_file_still_names_its_commit():
+    headers = {"X-Error-Code": "EntryNotFound", "X-Repo-Commit": NEW}
+    assert huggingface_commit("o/m", opener=_resolver(404, headers)[1]) == NEW
+
+
 def test_a_gated_or_missing_model_is_left_to_the_api():
     for code, headers in ((401, {"X-Error-Code": "GatedRepo"}), (404, {})):
         assert huggingface_commit("o/m", opener=_resolver(code, headers)[1]) is None
@@ -473,3 +484,112 @@ def test_a_busy_resolver_is_not_a_missing_model():
     with pytest.raises(UpstreamBusy):
         huggingface_commit("o/m", opener=_resolver(429, {})[1], sleep=lambda _s: None)
     forget_busy()
+
+
+def test_a_body_that_cannot_be_read_leaves_only_its_batch_unanswered():
+    class _Broken(_Json):
+        def read(self, *_size):
+            raise TimeoutError("read timed out")
+
+    def opener(request, timeout):
+        variables = json.loads(request.data)["variables"]
+        names = [
+            f"{variables['o' + k[1:]]}/{variables[k]}" for k in variables if k[0] == "n"
+        ]
+        if "o/bad" in names:
+            return _Broken({})
+        return _Json(
+            {"data": {f"r{i}": _repo_node(n, NEW) for i, n in enumerate(names)}}
+        )
+
+    facts = github_facts.GitHubFacts("t", opener=opener, sleep=lambda _s: None)
+    good = [f"o/g{i}" for i in range(github_facts.BATCH)]
+    facts.prefetch(["o/bad", *good])  # "o/bad" sorts into the first batch only
+    with pytest.raises(RuntimeError):
+        facts.get("o/bad")
+    assert len(facts.known) == len(good) + 1  # nothing asked again lazily
+    assert facts.get(max(good)).head == github_facts.Commit(NEW, "2026-12-01T00:00:00Z")
+
+
+def test_a_partly_failed_answer_is_unanswered_not_without_releases():
+    def answer(_variables):
+        node = _repo_node("o/r", NEW)
+        node["latestRelease"] = None  # null because its resolution failed
+        return {
+            "data": {"r0": node},
+            "errors": [{"type": "INTERNAL", "path": ["r0", "latestRelease"]}],
+        }
+
+    facts, _posts = _graphql(answer)
+    with pytest.raises(RuntimeError):
+        facts.get("o/r")
+
+
+def test_a_graphql_rate_limit_stops_graphql_but_not_rest():
+    forget_busy()
+    facts, posts = _graphql(lambda _v: {"errors": [{"type": "RATE_LIMITED"}]})
+    with pytest.raises(UpstreamBusy):
+        facts.get("o/a")
+    with pytest.raises(UpstreamBusy):
+        facts.get("o/b")  # the GraphQL pool is busy: not asked
+    assert len(posts) == 1
+    rest = urllib.request.Request(
+        "https://api.github.com/repos/o/r", headers={"Authorization": "Bearer t"}
+    )
+    assert fetch(rest, lambda r: r.status, opener=lambda _r, timeout: _Json({})) == 200
+    forget_busy()
+
+
+def test_an_existence_check_never_uses_the_kept_cache():
+    url = f"https://api.github.com/repos/o/r/commits/{OLD}"
+    cache = {url: {"body": {"sha": OLD}}}
+    client, asked = _client(cache, _not_found)
+    with pytest.raises(ProviderHttpError):
+        client.get(url, "github", stored=False)  # the commit vanished
+    assert asked == [url]
+    assert cache == {url: {"body": {"sha": OLD}}}
+
+
+def test_immutability_is_the_url_s_not_the_entry_s():
+    commit = f"https://api.github.com/repos/o/r/commits/{OLD}"
+    cache = {
+        commit: {"etag": "old", "body": {"sha": OLD}},  # written before #3665
+        HEAD: {"etag": "e", "body": {"sha": OLD}},
+    }
+    sent = []
+
+    def answer(request):
+        sent.append((request.full_url, request.get_header("If-none-match")))
+        return _Json({"sha": NEW}, etag="f")
+
+    client, _ = _client(cache, answer)
+    assert client.get(commit, "github") == {"sha": OLD}
+    assert client.get(HEAD, "github") == {"sha": NEW}
+    assert sent == [(HEAD, "e")]  # the mutable URL is revalidated, the commit never
+
+
+def test_an_anonymous_shortage_is_listed_but_never_warned():
+    def opener(request, timeout):
+        headers = Message()
+        for name, value in _quota(0, 60, limit=60).items():
+            headers[name] = value
+        raise HTTPError(request.full_url, 429, "busy", headers, BytesIO(b""))
+
+    request = urllib.request.Request("https://api.github.com/repos/o/r")
+    with pytest.raises(UpstreamBusy):
+        fetch(request, lambda r: r, opener=opener, sleep=lambda _s: None)
+    lines, warnings = ledger_report()
+    assert len(lines) == 1
+    assert warnings == []
+
+
+def test_a_raw_open_is_counted_too(monkeypatch):
+    class _Opener:
+        def open(self, request, timeout):
+            raise HTTPError(request.full_url, 404, "no", Message(), BytesIO(b""))
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *_h: _Opener())
+    with pytest.raises(HTTPError):
+        open_once("https://codeload.github.com/o/r/tar.gz/x", timeout=1)
+    answers, _, _, _ = LEDGER.snapshot()
+    assert answers[("codeload.github.com", False, "404")] == 1

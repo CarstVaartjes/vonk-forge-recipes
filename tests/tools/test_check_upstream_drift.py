@@ -56,14 +56,17 @@ class FakeClient:
     ) -> None:
         self.responses = responses
         self.requests: list[tuple[str, str]] = []
+        self.unstored: list[str] = []  # asked past the cache kept between runs
         self.facts = FakeFacts(facts or {})
         self.resolved: dict[str, str] = {}  # the Hugging Face resolver's commits
 
     def huggingface_commit(self, repository: str, _revision: str) -> str | None:
         return self.resolved.get(repository)
 
-    def json(self, url: str, provider: str) -> Any:
+    def json(self, url: str, provider: str, *, stored: bool = True) -> Any:
         self.requests.append((url, provider))
+        if not stored:
+            self.unstored.append(url)
         response = self.responses[url]
         if isinstance(response, Exception):
             raise response
@@ -377,6 +380,21 @@ class ObservationTests(unittest.TestCase):
             "2026-08-23T00:00:00Z",
         )
 
+    def test_watches_of_one_model_ask_the_resolver_once_per_run(self) -> None:
+        methods: list[str] = []
+
+        def resolver(request: Any, timeout: float) -> Any:
+            methods.append(request.get_method())
+            headers = Message()
+            headers["X-Repo-Commit"] = PINNED
+            raise HTTPError(request.full_url, 307, "redirect", headers, None)
+
+        client = drift_observe.ProviderClient(opener=resolver)
+        watch = self.watch(provider="huggingface", policy="default-branch")
+        for _ in range(2):
+            assert drift_observe.observe(watch, client).status == "current"
+        assert methods == ["HEAD"]
+
     def test_missing_pinned_revision_is_distinct_from_drift(self) -> None:
         pinned_url = f"https://api.github.com/repos/example/runtime/commits/{PINNED}"
         client = FakeClient(
@@ -392,6 +410,8 @@ class ObservationTests(unittest.TestCase):
         assert observation.status == "missing"
         assert observation.detail is not None
         assert "no longer resolvable" in observation.detail
+        # a commit can vanish (force-push and gc): never answered from the kept cache
+        assert client.unstored == [pinned_url]
 
     def test_only_an_anonymous_hugging_face_401_means_missing(self) -> None:
         for provider, token, expected in (
@@ -634,10 +654,10 @@ API = "https://api.github.com"
 class QuietClient(FakeClient):
     """Unknown URLs are absent upstream, like a real 404."""
 
-    def json(self, url: str, provider: str) -> Any:
+    def json(self, url: str, provider: str, *, stored: bool = True) -> Any:
         if url not in self.responses:
             raise drift_model.RemoteNotFound(url)
-        return super().json(url, provider)
+        return super().json(url, provider, stored=stored)
 
 
 def _listing_url(owner: str, page: int = 1) -> str:

@@ -42,7 +42,6 @@ def head_facts(
     return github_facts.RepoFacts(
         repository=repository,
         archived=archived,
-        private=False,
         default_branch="main",
         head=github_facts.Commit(head, DATE),
         latest_release=None

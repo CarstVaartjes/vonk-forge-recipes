@@ -3,18 +3,20 @@
 The refresh (newest release, version tags, default-branch head, archived) and the drift
 audit (watched heads, latest releases, embedded-source heads, creator READMEs) ask the
 same few facts of a few hundred repositories every run. Asked one REST call at a time
-that is ~1,000 reads per run, and a ``GITHUB_TOKEN`` is new every job, so its ETags do
-not carry over. One GraphQL query answers ``BATCH`` repositories at about one point of
+that is several reads per repository per run, and a ``GITHUB_TOKEN`` is new every job,
+so its ETags do not carry over. One GraphQL query answers ``BATCH`` repositories at about one point of
 GraphQL's own quota; the batches go out with bounded fan-out (``WORKERS``).
 
 Explicit state per repository: ``RepoFacts`` (answered), ``RepositoryMissing`` (GitHub
-says there is no such repository) or the error that left it unanswered this run (raised
-to every caller; the next run asks again). A repository not prefetched is asked on first
-use as a batch of one, through the same query.
+says there is no such repository) or the error that left it unanswered this run (no
+answer, a partial answer, or a rate limit; raised to every caller; the next run asks
+again). A repository not prefetched is asked on first use as a batch of one, through the
+same query.
 """
 
 from __future__ import annotations
 
+import http.client
 import json
 import threading
 import urllib.request
@@ -22,13 +24,13 @@ from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any
-from urllib.error import HTTPError
 
 from recipe_tooling.upstream_http import (
     LEDGER,
     UpstreamBusy,
     UpstreamUnanswered,
     fetch,
+    mark_busy,
 )
 
 GRAPHQL_URL = "https://api.github.com/graphql"
@@ -40,7 +42,6 @@ FACTS = f"""
 fragment facts on Repository {{
   nameWithOwner
   isArchived
-  isPrivate
   defaultBranchRef {{ name target {{ ... on Commit {{ oid committedDate }} }} }}
   latestRelease {{
     databaseId tagName publishedAt description url
@@ -80,7 +81,6 @@ class Release:
 class RepoFacts:
     repository: str
     archived: bool
-    private: bool
     default_branch: str | None
     head: Commit | None
     latest_release: Release | None
@@ -114,7 +114,6 @@ def parse(node: dict[str, Any]) -> RepoFacts:
     return RepoFacts(
         repository=str(node["nameWithOwner"]),
         archived=node.get("isArchived") is True,
-        private=node.get("isPrivate") is True,
         default_branch=branch.get("name"),
         head=_commit(branch.get("target")),
         latest_release=None
@@ -162,7 +161,6 @@ class GitHubFacts:
         self.opener = opener
         self.sleep = sleep
         self.lock = threading.Lock()
-        self.lazy = threading.Lock()  # a repository not prefetched is asked once
         self.known: dict[str, RepoFacts | BaseException] = {}
 
     def prefetch(self, repositories: Iterable[str]) -> None:
@@ -186,13 +184,11 @@ class GitHubFacts:
         with self.lock:
             found = self.known.get(key)
         if found is None:
-            with self.lazy:
-                with self.lock:
-                    found = self.known.get(key)
-                if found is None:
-                    self._ask([repository])
-                    with self.lock:
-                        found = self.known[key]
+            # Not prefetched: asked alone. Two callers may both ask; the read is
+            # idempotent and about one point, so no lock is held across the network.
+            self._ask([repository])
+            with self.lock:
+                found = self.known[key]
         if isinstance(found, BaseException):
             raise found
         return found
@@ -203,7 +199,8 @@ class GitHubFacts:
         except (
             UpstreamUnanswered,
             RuntimeError,
-            HTTPError,
+            OSError,  # HTTPError, and a body read that timed out or was reset
+            http.client.HTTPException,  # IncompleteRead
             ValueError,
             TypeError,
         ) as error:
@@ -225,6 +222,17 @@ class GitHubFacts:
         found: dict[str, RepoFacts | BaseException] = {}
         for index, repository in enumerate(batch):
             node = data.get(f"r{index}")
+            error = errors.get(f"r{index}")
+            if error is not None and not (
+                node is None and error.get("type") == "NOT_FOUND"
+            ):
+                # Part of its answer failed (a release or the tags): unknown is not
+                # "none", so the repository is unanswered this run.
+                found[repository.lower()] = RuntimeError(
+                    f"GitHub GraphQL answered {repository} in part: "
+                    f"{str(error.get('message', 'error'))[:200]}"
+                )
+                continue
             if isinstance(node, dict):
                 try:
                     found[repository.lower()] = parse(node)
@@ -233,13 +241,11 @@ class GitHubFacts:
                         f"GitHub GraphQL answer for {repository} is malformed: {error}"
                     )
                 continue
-            error = errors.get(f"r{index}", {})
-            if error.get("type") == "NOT_FOUND":
+            if error is not None:  # NOT_FOUND with no node
                 found[repository.lower()] = RepositoryMissing(repository)
             else:
                 found[repository.lower()] = RuntimeError(
-                    f"GitHub GraphQL gave no answer for {repository}: "
-                    f"{str(error.get('message', 'no data'))[:200]}"
+                    f"GitHub GraphQL gave no answer for {repository}"
                 )
         with self.lock:
             self.known.update(found)
@@ -258,19 +264,19 @@ class GitHubFacts:
             headers=headers,
             method="POST",
         )
-        document = fetch(
+        stated, answer = fetch(
             request,
-            lambda response: json.loads(response.read()),
+            lambda response: (response.headers, json.loads(response.read())),
             opener=self.opener,
             sleep=self.sleep,
         )
-        if not isinstance(document, dict):
+        if not isinstance(answer, dict):
             raise TypeError("GitHub GraphQL answer is not an object")
         if any(
             isinstance(error, dict) and error.get("type") == "RATE_LIMITED"
-            for error in document.get("errors") or []
+            for error in answer.get("errors") or []
         ):
-            origin = (request.host, request.has_header("Authorization"))
-            LEDGER.rate_limited(origin)
+            LEDGER.rate_limited((request.host, request.has_header("Authorization")))
+            mark_busy(request, stated)  # the rest of the run does not ask GraphQL
             raise UpstreamBusy("GitHub GraphQL is rate limited; not checked this run")
-        return document
+        return answer
