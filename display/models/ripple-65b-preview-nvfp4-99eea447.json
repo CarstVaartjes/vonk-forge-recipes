@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ricursiveAI's own NVFP4 checkpoint of Ripple-65B-Preview; 57.2 GB.",
+  "family_title": "Ripple",
+  "identity": {
+    "publisher": "ricursiveai",
+    "slug": "ripple-65b-preview-nvfp4-99eea447"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ricursiveAI"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ricursiveAI/Ripple-65B-Preview-NVFP4/blob/99eea4477a001a41b86914e41feb4b2ed86105e5/LICENSE"
+  },
+  "lineage": {
+    "base_model": "ricursiveAI/Ripple-65B-Preview",
+    "family": "ripple",
+    "line": "ripple-65b",
+    "model": "ripple-65b-preview",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Ripple 65B Preview",
+  "tags": [
+    "ricursiveai",
+    "ripple-65b-preview"
+  ]
+}

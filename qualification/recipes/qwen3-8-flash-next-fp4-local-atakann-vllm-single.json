@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/qwen3-8-flash-next-fp4-local-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "qwen3.8-flash-next",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Native context canary and concurrent request throughput; the first start compiles the b12x kernels (about 32 minutes)"
+      ]
+    }
+  }
+}

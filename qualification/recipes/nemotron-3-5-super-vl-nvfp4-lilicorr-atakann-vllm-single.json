@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/nemotron-3-5-super-vl-nvfp4-lilicorr-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "nemotron-3.5-super-vl",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Context and concurrency boundary canaries; the first start autotunes kernels (about 12 minutes)"
+      ]
+    }
+  }
+}

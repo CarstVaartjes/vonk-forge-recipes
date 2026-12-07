@@ -1,0 +1,213 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-34448b82c17d-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "size_bytes": 1570
+    },
+    {
+      "id": "file--quant-summary-c2ffaa7a932f-e17ab81a0d",
+      "path": ".quant_summary.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c2ffaa7a932ff8afcf58e31e45894c87cd997218fc91ab58df6861bbeb7313c3",
+      "size_bytes": 317773
+    },
+    {
+      "id": "license-bbedc3fda330-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "size_bytes": 11544
+    },
+    {
+      "id": "readme-2f5256beb511-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "2f5256beb511bb48cd2aa10fdfcade0ba20a7ae1191ea83e27f57f8976cb1f69",
+      "size_bytes": 2017
+    },
+    {
+      "id": "chat-template-c3cf9e34abf4-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "size_bytes": 8952
+    },
+    {
+      "id": "config-a34828fc1b09-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a34828fc1b0913e16f377b65a68757d705009daed11fb22e3abaf7653075e73b",
+      "size_bytes": 87346
+    },
+    {
+      "id": "crc32-b42dd291f5f9-6aa5bad9ef",
+      "path": "crc32.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b42dd291f5f98b05807e458f5b47849969a9b3326acbf0c97d28b05826740b83",
+      "size_bytes": 238
+    },
+    {
+      "id": "generation-config-d0d0ed2e37cd-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d0d0ed2e37cdfafef4a5067d5ea2407b05f4fb50526e47c008a5b235d50240fb",
+      "size_bytes": 214
+    },
+    {
+      "id": "hf-quant-config-7700a5006b87-a481ad90fa",
+      "path": "hf_quant_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7700a5006b879365f216485f63f224b00a548a6d223aad6d8f0e66edb8c4e445",
+      "size_bytes": 53631
+    },
+    {
+      "id": "merges-a9d356d7bdf1-b0d6dcfed4",
+      "path": "merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+      "size_bytes": 3353259
+    },
+    {
+      "id": "model-00001-of-00003-4fda47cab972-5ad6951325",
+      "path": "model-00001-of-00003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4fda47cab9722c2e2f40faed0fc88ae1698333cdf0871064b1cf9338fc0b014f",
+      "size_bytes": 9965652544
+    },
+    {
+      "id": "model-00002-of-00003-690710fa4aed-b421ec05d0",
+      "path": "model-00002-of-00003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "690710fa4aed30ed681bafc7226c9f93399b7183fcb9e318068ccdb2f9958e5e",
+      "size_bytes": 9985757064
+    },
+    {
+      "id": "model-00003-of-00003-bcfffdc08bb8-c5bdb3d6ec",
+      "path": "model-00003-of-00003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "bcfffdc08bb822f7492920c1f66336aa347c1ffdb969f8b5700914c8bca2f34d",
+      "size_bytes": 3797922736
+    },
+    {
+      "id": "model-safetensors-index-5ebbbcdb7e1b-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "5ebbbcdb7e1b5efb1081b4e82e5bf6c8bb7257d8de09e520db15b8b1f118ed4c",
+      "size_bytes": 214673
+    },
+    {
+      "id": "preprocessor-config-27225450ac9c-36afccab5d",
+      "path": "preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "size_bytes": 390
+    },
+    {
+      "id": "processor-config-d89ef49ce9cd-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+      "size_bytes": 1191
+    },
+    {
+      "id": "recipe-27edbefa861b-e6afb07ce9",
+      "path": "recipe.yaml",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "27edbefa861b0af70817db22b7ee9d971a8931dd710653d9c71d01b153c23c14",
+      "size_bytes": 1440
+    },
+    {
+      "id": "tokenizer-0997f410c57a-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+      "size_bytes": 12809320
+    },
+    {
+      "id": "tokenizer-config-e5d078b00e6c-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e5d078b00e6c1223b32444db8c1001dc71d86ceef8ee706b5bf084c3a43a1f9c",
+      "size_bytes": 1121
+    },
+    {
+      "id": "video-preprocessor-config-7768af27c1fa-35d01a7325",
+      "path": "video_preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+      "size_bytes": 385
+    },
+    {
+      "id": "vocab-ce99b4cb2983-ba05d8e2e4",
+      "path": "vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+      "size_bytes": 6722759
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4-modelopt"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen3-8-27b-nvfp4"
+    },
+    "publisher": "atakans",
+    "slug": "qwen3-8-27b-nvfp4-bf16head-393d750c",
+    "variant": "NVFP4 BF16-head 393d750c",
+    "version": "NVFP4 BF16-head 393d750c"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/atakans/Qwen3.8-27B-NVFP4-BF16head",
+    "revision": "393d750c371b10740a8fc1c13ab146eda0d5c221"
+  }
+}

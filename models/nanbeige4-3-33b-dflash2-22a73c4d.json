@@ -1,0 +1,312 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "bounded-exposure-approval-e1ab8781d266-3ed483352b",
+      "path": "BOUNDED_EXPOSURE_APPROVAL.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e1ab8781d266213513f60d4e3aef2f646d7cfd7c80044ea0f8f4b24645cd7907",
+      "size_bytes": 1000
+    },
+    {
+      "id": "checkpoint-ready-63df007cab61-86b0152d8d",
+      "path": "CHECKPOINT_READY.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "63df007cab618c299799aa170d71655a536290587c602211073039eeb85cc483",
+      "size_bytes": 485
+    },
+    {
+      "id": "code-f53f5074f5c6-084a358f5f",
+      "path": "CODE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f53f5074f5c61d23721cfbd4a7ceeecda826c9cec2a203274c7d86cf075b5d3e",
+      "size_bytes": 4742
+    },
+    {
+      "id": "committed-9462dec0bee7-a29cad6621",
+      "path": "COMMITTED.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9462dec0bee71fbb0c3361c5848c4f00d7b9152ef13ed8dfff0795f6dda2ed79",
+      "size_bytes": 283
+    },
+    {
+      "id": "complete-cbf32e7883cb-9f3587611f",
+      "path": "COMPLETE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "cbf32e7883cb7f2af2bd0fa634696acc7b35b6b00a2b6ad7f0f1f653fce0e446",
+      "size_bytes": 21568
+    },
+    {
+      "id": "continuation-recipe-3b946379234a-f071efe4d7",
+      "path": "CONTINUATION_RECIPE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3b946379234af0b4d23677743d751a8d0f70ce7ec02fbbe2a71caa3c56ff83c0",
+      "size_bytes": 6743
+    },
+    {
+      "id": "continuation-source-d1536b800882-3d68d7e770",
+      "path": "CONTINUATION_SOURCE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d1536b800882ed7c1ec32c10d85ea2c3e1a1964050b4888e98b0ed90d8474d6c",
+      "size_bytes": 2788
+    },
+    {
+      "id": "dtype-equivalence-ec69bf4a293a-0f347f8a76",
+      "path": "DTYPE_EQUIVALENCE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ec69bf4a293aa97e2f6eb2797e74034001741f796a90958c2482a78871c37a60",
+      "size_bytes": 7935
+    },
+    {
+      "id": "greedy-numerics-4fdd895ab087-a5412523d8",
+      "path": "GREEDY_NUMERICS.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "4fdd895ab08793a6fda71690c1f48f6d9b56447a5321fb57a6e983fc74996961",
+      "size_bytes": 970
+    },
+    {
+      "id": "license-c71d239df917-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size_bytes": 11357
+    },
+    {
+      "id": "main-training-selection-f66e9ccc0e18-f56cb3a8f3",
+      "path": "MAIN_TRAINING_SELECTION.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f66e9ccc0e1877c660a44dffb9eb3465467eabc2539608dbdb8c75f5d8bd3f35",
+      "size_bytes": 9478
+    },
+    {
+      "id": "manifest-fd68b91c43a6-ac1a57d943",
+      "path": "MANIFEST.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fd68b91c43a604ce10eaaa9b3ad398bcf50c7d8abd5100c18b8328c7253f8fdb",
+      "size_bytes": 4267
+    },
+    {
+      "id": "manifest-a2e14cc5d746-5efcd9be17",
+      "path": "MANIFEST.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a2e14cc5d746db871489acaf1525af24f7868c71c12d3c8a366f9e872ce4d372",
+      "size_bytes": 2567
+    },
+    {
+      "id": "measurements-8aa17f6bebed-819fb08d73",
+      "path": "MEASUREMENTS.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8aa17f6bebed9717b1c70f577fc1fc11f1b1a56cab90a2e668228768f5dc0bdf",
+      "size_bytes": 46621
+    },
+    {
+      "id": "metadata-redactions-ec0f325d687f-90ef0af9ab",
+      "path": "METADATA_REDACTIONS.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ec0f325d687f0bf7c5405b43672fd177edfe785975a14a1cf815f45d40161b16",
+      "size_bytes": 609
+    },
+    {
+      "id": "notice-e82a09af6c67-53337bf7ea",
+      "path": "NOTICE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e82a09af6c678d467c95171b00c9ce386ff9bbba03403ffdd1ca139b2048500c",
+      "size_bytes": 4088
+    },
+    {
+      "id": "original-serving-provenance-90d423ac677d-8f39eff978",
+      "path": "ORIGINAL_SERVING_PROVENANCE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "90d423ac677d012a379095dca2f38ca64512f03a0c735980b2f1446c44aa5ebf",
+      "size_bytes": 2218
+    },
+    {
+      "id": "plan-fffc19ca1150-5888190530",
+      "path": "PLAN.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fffc19ca11501bdfc52802ce12699a84c86b506fd7f514a1fe8ed934d9dad21f",
+      "size_bytes": 5773
+    },
+    {
+      "id": "provenance-90ca54ae808a-1a9fea295a",
+      "path": "PROVENANCE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "90ca54ae808abe45ca0b89dd7c912051b8753b93c60426c48d49e96cb24ac6d6",
+      "size_bytes": 2424
+    },
+    {
+      "id": "proxy-report-0306a6b21c54-2ff314c00d",
+      "path": "PROXY_REPORT.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0306a6b21c54e8332d3c301a58d08eaccb0add2d6bda37549b50e73fa2e0f639",
+      "size_bytes": 8349
+    },
+    {
+      "id": "readme-2903f9998e23-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "2903f9998e23b9a9183599623e35bbb3bfd5ec25d169d62caf1255d8d32ba4c6",
+      "size_bytes": 20521
+    },
+    {
+      "id": "release-gate-9aa0d29f5cbd-e69cae8691",
+      "path": "RELEASE_GATE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9aa0d29f5cbd045d47c5129b6dcefead7678023efffd9e47c91f0ac136a4afaa",
+      "size_bytes": 4117
+    },
+    {
+      "id": "release-provenance-b278edaac267-f086af9341",
+      "path": "RELEASE_PROVENANCE.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "b278edaac267e47be0f8f1ca3a50909a1bc1097a100ff134528376264b73aaac",
+      "size_bytes": 968
+    },
+    {
+      "id": "specforge-license-da25818d68a3-af0a649988",
+      "path": "SPECFORGE-LICENSE.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "da25818d68a3da676fed16a019beadd6b12f5e4d59ade85840c23a6070240323",
+      "size_bytes": 1068
+    },
+    {
+      "id": "target-precision-strategy-8245b8071156-e349304dbb",
+      "path": "TARGET_PRECISION_STRATEGY.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8245b8071156a89ac41c8a8fd8501fd8861b5a8cd32c21132265ebdca258c758",
+      "size_bytes": 538
+    },
+    {
+      "id": "training-selection-dfa9b9e7e916-a7b40162fe",
+      "path": "TRAINING_SELECTION.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "dfa9b9e7e9165b5ebb20ad2918803374ca3d55e906048b1db1f1a959e87d900c",
+      "size_bytes": 8812
+    },
+    {
+      "id": "config-9758e1a951a0-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9758e1a951a00f9ba51ddc08381ac5f7e4d8b4807880577120f798b3875662e3",
+      "size_bytes": 1191
+    },
+    {
+      "id": "dataset-source-policy-9f1931c71f18-8e7c677b9a",
+      "path": "dataset-source-policy.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9f1931c71f1882112cd1bc8608c1bb33e81a4f63706c62809d2cfd489a6a9776",
+      "size_bytes": 12146
+    },
+    {
+      "id": "model-b031ede26614-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b031ede26614f8800110e062f81fbaf3d1974dfc43bb32f346e6de941dc0efff",
+      "size_bytes": 1959467984
+    },
+    {
+      "id": "recipe-096db4fc54f5-449afccfc3",
+      "path": "recipe.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "096db4fc54f5cfd25c36139f85d63397098e926cacaa78a54bcefb3feb4f525c",
+      "size_bytes": 6755
+    },
+    {
+      "id": "training-selection-f66e9ccc0e18-61d1cca7c0",
+      "path": "training-selection.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f66e9ccc0e1877c660a44dffb9eb3465467eabc2539608dbdb8c75f5d8bd3f35",
+      "size_bytes": 9478
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "procreations",
+      "slug": "nanbeige4-3-33b-dflash2"
+    },
+    "publisher": "procreations",
+    "slug": "nanbeige4-3-33b-dflash2-22a73c4d",
+    "variant": "DFlash2 22a73c4d",
+    "version": "DFlash2 22a73c4d"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ProCreations/Nanbeige4.3-33B-DFlash2",
+    "revision": "22a73c4d099e61a34b6a26251b0a3a98a7b41746"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Ling 3.0 Flash FP8 tier on two Sparks: inclusionAI's own FP8 checkpoint of Ling-3.0-flash (128.5 GB) with SGLang tensor parallel 2 over the QSFP link, on the kit's images/sglang-ling: SGLang 20621aa pinned by digest with the three files of inclusionAI's commit 079d404 (online FP8 lm_head, the MTP draft sharing it, and the Ling-3.0 load fix), checked against their sha256. The kit's command: the model's own NextN (MTP) layer with 3 steps and 4 draft tokens, BF16, FlashInfer attention without autotune, CUTLASS FP8 GEMMs, static memory fraction 0.68, 4 running requests, a 16-entry Mamba cache, 8,192-token prefill chunks, page size 64, full decode CUDA graphs up to batch 4, YaRN to a 262,144-token context, the ling3 reasoning and tool-call parsers, the creator's default sampling (temperature 0.6, top-p 0.95, top-k 20) which a request can override, and metrics. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator keeps SGLang's default MoE kernel for FP8 (the humming kernel of NVIDIA's one-Spark guide put broken tokens into long answers). The creator reports 56.4 to 80.1 tok/s for one user and 71.2 for four, with 0 of 8 broken SVG answers; the first start takes about 14 minutes. Memory: the declared per-Spark peak is the creator's free memory (28 GiB of 130,663,231,488 bytes on each Spark) less the 2 GiB OS floor. Weights MIT, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-0-flash-fp8-mtp-atakann-sglang-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual",
+    "fp8",
+    "ling",
+    "mtp",
+    "reasoning",
+    "sglang",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Ling 3.0 Flash FP8 MTP SGLang two Sparks (atakann)"
+}

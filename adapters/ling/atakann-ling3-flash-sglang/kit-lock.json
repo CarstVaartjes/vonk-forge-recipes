@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:40b02a1d78982c85dda79ade7522b30d8152ee9487d5c075ea7f9134b197d25f",
+      "kind": "digest",
+      "ref": "sha256:40b02a1d78982c85dda79ade7522b30d8152ee9487d5c075ea7f9134b197d25f",
+      "repo": "docker.io/lmsysorg/sglang"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "images/vllm-flash-next/Dockerfile",
+        "pattern": "^FROM eugr/spark-vllm-b12x@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/eugr/spark-vllm-b12x"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/qwen3.8-flash-next-fp4-vllm.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "peer_watch.py",
+    "vllm-wrapper.py"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

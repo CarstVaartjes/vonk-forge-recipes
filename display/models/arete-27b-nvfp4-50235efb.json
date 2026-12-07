@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "atakann's NVFP4 (ModelOpt 0.48.0, NVIDIA's Qwen3.8-27B recipe: MLP NVFP4, attention FP8) quantization of NousResearch's Arete-27B, a Qwen3.8-27B fine-tune with its vision tower; 21.1 GB.",
+  "family_title": "Arete",
+  "identity": {
+    "publisher": "atakans",
+    "slug": "arete-27b-nvfp4-50235efb"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NousResearch",
+      "atakann"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/atakans/Arete-27B-NVFP4/blob/50235efb8aaa20e7d9338ad9d64f9451da784f91/LICENSE"
+  },
+  "lineage": {
+    "base_model": "NousResearch/Arete-27B",
+    "family": "arete",
+    "line": "arete-27b",
+    "model": "arete-27b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text",
+    "video"
+  ],
+  "model_title": "Arete 27B",
+  "tags": [
+    "nousresearch",
+    "arete-27b"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/arete-27b-nvfp4-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "arete",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}
