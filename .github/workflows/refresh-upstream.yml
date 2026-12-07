@@ -40,6 +40,9 @@ jobs:
   refresh:
     name: Refresh recipes from upstream
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read # upstream observations; mutations use the repository-scoped App
+      actions: write # the chain guard lists workflow runs; older refresh caches are deleted
     timeout-minutes: 150
     steps:
       - name: Check out main
@@ -53,10 +56,11 @@ jobs:
         uses: ./.github/actions/setup-tooling
 
       # Commit-addressed answers and upstream trees are immutable and kept; other
-      # provider answers keep their ETag. A complete run keeps only what it used.
+      # provider answers keep their ETag. A complete run keeps only what it used. One
+      # entry is kept: after a run saves its own, the older ones are deleted.
       - name: Restore the upstream cache
         if: ${{ !inputs.verify_app_only }}
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/refresh-cache
           key: refresh-cache-${{ github.run_id }}
@@ -104,6 +108,30 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           "$REFRESH_PYTHON" tools/refresh-upstream --github-app --cache-dir "$RUNNER_TEMP/refresh-cache"
+
+      - name: Save the upstream cache
+        if: ${{ !inputs.verify_app_only && steps.guard.outputs.run != 'false' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/refresh-cache
+          key: refresh-cache-${{ github.run_id }}
+
+      # Each entry is a whole cache (~740 MiB); older ones only crowd the 10 GB cap and
+      # evict the adapter-source and tree caches. A failed delete is retried next run.
+      - name: Delete older upstream caches
+        if: ${{ !inputs.verify_app_only && steps.guard.outputs.run != 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEEP: refresh-cache-${{ github.run_id }}
+          CACHE: ${{ runner.temp }}/refresh-cache
+        shell: bash
+        run: |
+          set -uo pipefail
+          du -sh "$CACHE"/* 2>/dev/null | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY" || true
+          gh cache list --repo "$GITHUB_REPOSITORY" --key refresh-cache- --limit 100 \
+            --json key --jq '.[].key' | grep -vxF "$KEEP" | while read -r key; do
+            gh cache delete "$key" --repo "$GITHUB_REPOSITORY" || echo "::notice::kept $key (delete failed; retried next run)"
+          done
 
       - name: Verify App authentication and repository scope
         if: ${{ inputs.verify_app_only }}

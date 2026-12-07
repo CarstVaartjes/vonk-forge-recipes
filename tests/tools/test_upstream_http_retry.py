@@ -344,8 +344,13 @@ def test_a_complete_run_keeps_only_what_it_used():
     assert len(client.kept_cache(complete=False)) == 2
 
 
-def test_a_run_without_an_answer_keeps_the_whole_cache():
-    cache = {"https://api.github.com/repos/gone/r": {"etag": "x", "body": {}}}
+def test_an_origin_without_an_answer_keeps_its_entries_and_only_its_entries():
+    github = "https://api.github.com/repos/gone/r"
+    hub = "https://huggingface.co/api/models/gone/m"
+    cache = {
+        github: {"etag": "x", "body": {}},
+        hub: {"etag": "y", "body": {}},
+    }
 
     def busy(request):
         raise HTTPError(request.full_url, 429, "busy", Message(), BytesIO(b""))
@@ -353,7 +358,25 @@ def test_a_run_without_an_answer_keeps_the_whole_cache():
     client, _ = _client(cache, busy)
     with pytest.raises(UpstreamBusy):
         client.get(HEAD, "github")
-    assert len(client.kept_cache(complete=True)) == 1
+    assert set(client.kept_cache(complete=True)) == {github}
+
+
+def test_immutability_is_the_url_s_not_the_entry_s():
+    commit = f"https://api.github.com/repos/o/r/commits/{OLD}"
+    cache = {
+        commit: {"etag": "old", "body": {"sha": OLD}},  # written before #3665
+        HEAD: {"etag": "e", "body": {"sha": OLD}},
+    }
+    sent = []
+
+    def answer(request):
+        sent.append((request.full_url, request.get_header("If-none-match")))
+        return _Json({"sha": NEW}, etag="f")
+
+    client, _ = _client(cache, answer)
+    assert client.get(commit, "github") == {"sha": OLD}
+    assert client.get(HEAD, "github") == {"sha": NEW}
+    assert sent == [(HEAD, "e")]  # the mutable URL is revalidated, the commit never
 
 
 def test_an_anonymous_shortage_is_listed_but_never_warned():

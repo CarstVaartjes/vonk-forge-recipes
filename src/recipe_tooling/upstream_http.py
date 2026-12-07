@@ -141,6 +141,16 @@ class Ledger:
             self.last_quota.clear()
             self.limited.clear()
 
+    def unanswered(self) -> set[Origin]:
+        """The origins where some open got no answer this run: rate limited, not sent
+        (busy), no connection, or a provider error (5xx)."""
+        with self._lock:
+            return set(self.limited) | {
+                (host, authorized)
+                for host, authorized, answer in self.answers
+                if answer == NO_ANSWER or answer.startswith("5")
+            }
+
     def snapshot(
         self,
     ) -> tuple[

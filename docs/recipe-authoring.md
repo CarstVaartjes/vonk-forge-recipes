@@ -1394,25 +1394,6 @@ item is unreachable (recipe unchanged, no pull request, an open review issue onl
 never created or reopened; asked again next run). Any other answer is definitive: a 404
 or a refusal (a 403 that is not a rate limit, such as a private repository) is judged as
 before, and a kit file that cannot be read for such a reason is a review.
-<<<<<<< HEAD
-`upstream_http` also counts every open (`LEDGER`): by host, with or without a credential,
-and by answer (304s, 404s and "not sent (busy)" included), with the provider quota the
-first and the last answer stated (GitHub's `x-ratelimit-*`, Hugging Face's `RateLimit`).
-The refresh and the drift audit print it in their step summaries ("Upstream requests"),
-and annotate the run with a warning, never a failure, when a provider's quota ended the
-run below a quarter or any open was rate limited. The pool is shared (the refresh, the
-drift audit and validation spend the same `GITHUB_TOKEN` quota), so the warning watches
-the pool, not a per-run count.
-The refresh keeps one provider cache between runs (`ProviderJson`, saved with the
-upstream trees in the refresh cache). A URL that names only full commit SHAs (a commit, a
-compare of two commits, a file, README or tree at a commit, a Hugging Face revision) has
-one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
-can be published later). Other URLs keep their ETag and are revalidated. Within a run each
-URL is asked once: concurrent recipes sharing a repository wait for the first caller's
-answer, and a definitive refusal is remembered for the run. After a complete run the cache
-keeps only what that run used; a run that got no answer somewhere keeps everything, so a
-rate-limited run never shrinks it.
-=======
 `upstream_http` also counts every provider read made in Python (`LEDGER`: `fetch` and
 `open_once` alike): by host, with or without a credential, and by answer (304s, 404s and
 "not sent (busy)" included), with the provider quota per pool that the first and the last
@@ -1424,7 +1405,19 @@ quarter or an authorized open was rate limited. Anonymous origins (per runner IP
 with strangers) are listed, never warned about. The pool is shared (the refresh, the drift
 audit and validation spend the same `GITHUB_TOKEN` quota), so the warning watches the pool,
 not a per-run count.
->>>>>>> budget/pr1-request-ledger
+The refresh keeps one provider cache between runs (`ProviderJson`, saved with the
+upstream trees in the refresh cache). A URL that names only full commit SHAs (a commit, a
+compare of two commits, a file, README or tree at a commit, a Hugging Face revision) has
+one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
+can be published later). Other URLs keep their ETag and are revalidated. Within a run each
+URL is asked once: concurrent recipes sharing a repository wait for the first caller's
+answer, and a definitive refusal is remembered for the run. Whether an entry is
+commit-addressed is decided by its URL, never by the entry's shape. The cache then keeps
+what the run used, plus every entry of an origin (host, with or without a credential)
+where some read got no answer this run (rate limited, unavailable; any reader's, from the
+ledger), so a short origin never shrinks; a run where a recipe failed keeps everything.
+The workflow keeps one cache entry: after a run saves its own, it deletes the older
+`refresh-cache-*` entries and lists the cache's parts and sizes in its summary.
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only
