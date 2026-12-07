@@ -105,7 +105,7 @@ def main() -> None:
         config = Path(scratch) / "config.yaml"
         config.write_text(yaml.safe_dump(cfg, sort_keys=False, allow_unicode=True))
         subprocess.run(
-            ["fastvideo", "generate", "--config", str(config)], check=True, env=env, cwd=FASTVIDEO
+            ["fastvideo", "generate", "--config", str(config)], check=True, env=env, cwd=scratch
         )
         videos = sorted(out.rglob("*.mp4"))
         if len(videos) != 1:
