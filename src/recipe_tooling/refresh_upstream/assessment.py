@@ -182,6 +182,14 @@ class Assessor:
                         result.reasons.append(
                             f"memory envelope: peaks could not be raised: {str(error)[:300]}"
                         )
+                try:
+                    # Every engine: a content change keeps the measured peak of
+                    # the content it replaces.
+                    result.peaks_raised |= refresh_evidence.carry_role_peaks(new_recipe)
+                except (KeyError, TypeError, ValueError) as error:
+                    result.reasons.append(
+                        f"memory carry: peaks could not be raised: {str(error)[:300]}"
+                    )
                 edits[f"recipes/{recipe_id}.json"] = refresh_pinning.canonical(
                     new_recipe
                 )

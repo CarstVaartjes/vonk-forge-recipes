@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from recipe_tooling.qualification.status import (
 from vonk_forge_contracts import (
     PublishedRoleMemory,
     QualificationMeasuredRoleMemory,
+    QualificationOutcome,
     QualificationStatus,
     RecipeDefinition,
     RecipeQualificationEvidence,
@@ -33,6 +35,11 @@ from vonk_forge_contracts import (
 def _evidence(key: str):
     """The committed hardware evidence for one recipe (tests swap the corpus here)."""
     return read_evidence(mn_constants.ROOT, key)
+
+
+def recipe_evidence(recipe: RecipeDefinition) -> RecipeQualificationEvidence:
+    """The committed hardware evidence for this recipe's slug."""
+    return _evidence(f"{recipe.identity.publisher}/{recipe.identity.slug}")
 
 
 def unchanged_recipe(
@@ -146,6 +153,61 @@ def published_measured_peaks(
             )
         )
     return tuple(published)
+
+
+def carried_peaks(
+    recipe: RecipeDefinition,
+    evidence: RecipeQualificationEvidence,
+    current_digest: str,
+) -> dict[str, int]:
+    """Per role, the measured peak this content must not declare below.
+
+    Read from the rows of the slug's newest still-Working content other than
+    ``current_digest`` (same OS-floor conversion as ``published_measured_peaks``):
+    a content change keeps the peak hardware measured for the content it
+    replaces. A role measured above the admission maximum carries nothing (the
+    declaration stays and the Controller warns). Evidence only, never git.
+    """
+    working: dict[str, datetime] = {}
+    for item in evidence.records:
+        digest = item.identity.content_sha256
+        if (
+            digest != current_digest
+            and item.outcome == QualificationOutcome.PASSED
+            and hardware_proven(recipe, digest, evidence)
+        ):
+            working[digest] = max(item.tested_at, working.get(digest, item.tested_at))
+    if not working:
+        return {}
+    newest = max(working, key=lambda digest: (working[digest], digest))
+    carried = {}
+    for row in evidence.measured_memory:
+        measured = measured_peak_bytes(row.steady_bytes)
+        if row.content_sha256 == newest and measured <= ADMISSION_MAXIMUM_PEAK_BYTES:
+            carried[row.role] = measured
+    return carried
+
+
+def lowered_peaks(
+    recipe: RecipeDefinition, digest: str, evidence: RecipeQualificationEvidence
+) -> list[str]:
+    """Roles declaring less than the replaced content measured, without own measurement."""
+    carried = carried_peaks(recipe, evidence, digest)
+    own = (
+        {row.role for row in evidence.measured_memory if row.content_sha256 == digest}
+        if hardware_proven(recipe, digest, evidence)
+        else set()
+    )
+    key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
+    return [
+        f"{key}: role {role.name} peak_bytes {role.resources.memory.peak_bytes} is below "
+        f"the measured peak {carried[role.name]} of the content it replaces; "
+        f"raise to {carried[role.name]}"
+        for role in recipe.topology.roles
+        if role.name in carried
+        and role.name not in own
+        and role.resources.memory.peak_bytes < carried[role.name]
+    ]
 
 
 def load_inputs(root: Path = mn_constants.ROOT) -> MemoryInputs:

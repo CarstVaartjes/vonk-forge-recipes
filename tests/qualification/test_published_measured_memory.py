@@ -18,11 +18,14 @@ from recipe_tooling.qualification.memory_need.constants import (
     OS_FLOOR_BYTES,
 )
 from recipe_tooling.qualification.memory_need.evidence import (
+    carried_peaks,
     holds_within,
+    lowered_peaks,
     measured_peak_bytes,
     published_measured_peaks,
     vllm_budget_bytes,
 )
+from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from vonk_forge_contracts import (
     PublishedMeasuredMemory,
     PublishedQualificationStatusView,
@@ -329,3 +332,70 @@ def test_a_choice_with_its_own_memory_leaves_the_default_measurement_covering() 
     small["memory"] = {"entrypoint": {"peak_bytes": 30 * GB, "reserve_bytes": 0}}
     [entry] = published(slug, evidence, RecipeDefinition.model_validate(document))
     assert entry.peak_bytes == 60 * GB - OS_FLOOR_BYTES
+
+
+OLD = "a" * 64
+
+
+def replaced_content(slug: str, used: int) -> RecipeQualificationEvidence:
+    """Evidence of an older Working content that measured ``used`` on the first role."""
+    recipe = documents.recipe(slug)
+    role = recipe.topology.roles[0].name
+    return RecipeQualificationEvidence(
+        recipe_key=f"vonk-forge/{slug}",
+        records=(record(recipe, OLD),),
+        measured_memory=(
+            QualificationMeasuredRoleMemory(
+                content_sha256=OLD, role=role, steady_bytes=used, budget_bytes=None
+            ),
+        ),
+    )
+
+
+def test_a_content_change_carries_the_replaced_measured_peak(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    slug = "deepseek-v4-1-flash-exl3-sfxnz-vllm-dual"
+    recipe = declaring(slug, 40 * GB)
+    role = recipe.topology.roles[0].name
+    evidence = replaced_content(slug, 90 * GB)
+    measure = measured_peak_bytes(90 * GB)
+    assert carried_peaks(recipe, evidence, digest_of(slug)) == {role: measure}
+    # the guard fires on a lower hand edit and names the value to raise to
+    (message,) = lowered_peaks(recipe, digest_of(slug), evidence)
+    assert str(measure) in message
+    # refresh raises the declaration (and the load peak by the same amount)
+    document = recipe.model_dump(mode="json", by_alias=True)
+    memory = document["topology"]["roles"][0]["resources"]["memory"]
+    memory["load_peak_bytes"] = memory["peak_bytes"] + GB
+    monkeypatch.setattr(refresh_evidence, "recipe_evidence", lambda _: evidence)
+    assert refresh_evidence.carry_role_peaks(document)
+    assert memory["peak_bytes"] == measure
+    assert memory["load_peak_bytes"] == measure + GB
+    # a declaration at the carried peak is clean, and so is a failed replaced content
+    memory_peak = declaring(slug, measure)
+    assert lowered_peaks(memory_peak, digest_of(slug), evidence) == []
+    failure = record(documents.recipe(slug), OLD, failed=True, day=1)
+    withdrawn = evidence.model_copy(update={"records": (*evidence.records, failure)})
+    assert carried_peaks(recipe, withdrawn, digest_of(slug)) == {}
+
+
+def test_a_measurement_over_the_maximum_carries_nothing() -> None:
+    slug = "deepseek-v4-1-flash-exl3-sfxnz-vllm-dual"
+    evidence = replaced_content(slug, ADMISSION_MAXIMUM_PEAK_BYTES + OS_FLOOR_BYTES + 1)
+    assert carried_peaks(documents.recipe(slug), evidence, digest_of(slug)) == {}
+
+
+def test_a_measured_row_of_the_current_content_silences_the_guard() -> None:
+    slug = "deepseek-v4-1-flash-exl3-sfxnz-vllm-dual"
+    recipe = declaring(slug, 40 * GB)
+    current = measured(slug, (recipe.topology.roles[0].name, 30 * GB, None))
+    evidence = replaced_content(slug, 90 * GB)
+    both = evidence.model_copy(
+        update={
+            "records": (*evidence.records, *current.records),
+            "measured_memory": (*evidence.measured_memory, *current.measured_memory),
+        }
+    )
+    assert lowered_peaks(recipe, digest_of(slug), evidence)
+    assert lowered_peaks(recipe, digest_of(slug), both) == []

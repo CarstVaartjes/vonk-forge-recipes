@@ -1,9 +1,13 @@
 #!/usr/bin/env -S uv run --no-project --python 3.14 --with-editable contracts python
-"""Report where declared memory disagrees with the estimate; warnings only, exit 0.
+"""Report where declared memory disagrees with the estimate (advisory), and fail on a lowered measured peak.
 
 The recipes are estimates until the hardware try measures them. Findings go to
 stdout; ``--report FILE`` writes only the estimates that cannot be computed
 (missing sourced inputs) as an issue body. Disagreements are advisories, not issues.
+
+One check fails (exit 1): a touched recipe (``--base``) whose role peak is below the measured
+peak of the content it replaces (``carried_peaks``), unless its own content has a
+passed measured row for that role. The message says the value to raise to.
 """
 
 from __future__ import annotations
@@ -22,6 +26,7 @@ from recipe_tooling.qualification.memory_need.args import memory_variants
 from recipe_tooling.qualification.memory_need.evidence import (
     hardware_proven,
     load_inputs,
+    lowered_peaks,
     unchanged_recipe,
 )
 from recipe_tooling.qualification.memory_need.need import per_rank_need
@@ -92,6 +97,7 @@ def main() -> int:
     flagged = proven_count = applicable = 0
     mismatches: list[str] = []
     unavailable: list[str] = []
+    failures: list[str] = []
     paths = (
         touched_recipes(ROOT, args.base)
         if args.base
@@ -123,6 +129,11 @@ def main() -> int:
                 f"{key}: maximum loading floor {max(n.peak_bytes for n in needs)} bytes/rank"
             )
             continue
+        lowered = lowered_peaks(recipe, digest, read_evidence(ROOT, key))
+        if args.base:
+            failures += lowered
+        else:  # untouched content is not a content change: advisory only
+            mismatches += lowered
         found = memory_estimate_findings(
             recipe, models, inputs, document_digest=digest, touched=bool(args.base)
         )
@@ -159,7 +170,9 @@ def main() -> int:
             )
     if args.report:
         args.report.write_text(report_markdown(unavailable), encoding="utf-8")
-    return 0
+    for failure in failures:
+        print(f"FAIL {failure}")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":

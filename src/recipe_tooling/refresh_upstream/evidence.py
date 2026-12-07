@@ -5,9 +5,13 @@ from __future__ import annotations
 from pathlib import PurePosixPath
 from typing import Any
 
-from recipe_tooling.qualification.memory_need.evidence import raise_peaks_to_envelope
+from recipe_tooling.qualification.memory_need.evidence import (
+    carried_peaks,
+    raise_peaks_to_envelope,
+    recipe_evidence,
+)
 from recipe_tooling.refresh_upstream import model as refresh_model
-from vonk_forge_contracts import RecipeDefinition
+from vonk_forge_contracts import RecipeDefinition, document_sha256
 
 # ---------------------------------------------------------------------------
 # Evidence for people (and the later AI step) reading an issue or pull request
@@ -179,3 +183,26 @@ def raise_role_peaks(
         if kept.resources.memory.load_peak_bytes is not None:
             memory["load_peak_bytes"] = kept.resources.memory.load_peak_bytes
     return True
+
+
+def carry_role_peaks(payload: dict[str, Any]) -> bool:
+    """Raise a moved ``payload``'s role peaks (in place) to the replaced content's measurement.
+
+    Any engine. The declared peak never falls below the hardware-measured peak of
+    the newest still-Working content it replaces (``carried_peaks``, from the
+    evidence table, never git); a declared load peak keeps its rise above the
+    peak. Returns whether any peak was raised.
+    """
+    recipe = RecipeDefinition.model_validate(payload)
+    carried = carried_peaks(recipe, recipe_evidence(recipe), document_sha256(payload))
+    raised = False
+    for role in payload.get("topology", {}).get("roles", []):
+        memory = role.get("resources", {}).get("memory", {})
+        gap = carried.get(role.get("name"), 0) - memory.get("peak_bytes", 0)
+        if gap > 0:
+            load = memory.get("load_peak_bytes")
+            if load is not None:
+                memory["load_peak_bytes"] = load + gap
+            memory["peak_bytes"] = memory.get("peak_bytes", 0) + gap
+            raised = True
+    return raised
