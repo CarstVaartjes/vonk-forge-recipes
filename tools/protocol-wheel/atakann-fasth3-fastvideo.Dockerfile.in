@@ -1,3 +1,5 @@
+FROM ghcr.io/astral-sh/uv@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f AS uv
+
 FROM docker.io/nvidia/cuda:13.0.3-devel-ubuntu24.04@sha256:2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240
 
 LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-recipes" \
@@ -7,21 +9,16 @@ LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-reci
 # atakann's images/fastvideo: FastVideo at the commit the kit pins, following its DGX Spark install guide
 # (uv, CUDA 13, fastvideo-kernel built for sm_121) on the CUDA 13.0.3 devel image the kit names (pinned by
 # its arm64 digest). The kit clones FastVideo with git and checks out the commit with the two kernel
-# submodules, as here. The kit installs whatever uv astral.sh serves; this image takes uv 0.13.1, the
-# digest-checked release the kit's nemotron-transcribe image pins. The kit's `uv pip install -e .` resolves
+# submodules, as here. The kit installs whatever uv astral.sh serves; this image copies uv from the
+# digest-pinned astral-sh/uv image at the release CI's setup action owns. The kit's `uv pip install -e .` resolves
 # FastVideo's dependencies at build time; here they come from requirements.lock with --require-hashes
 # (generated from requirements.in by the command in its header), the source-only ones from
 # requirements-sdist.txt, then fastvideo-kernel (built from the checkout, as the project's aarch64 uv source
 # does) and FastVideo itself, both --no-deps --no-build-isolation. No weights inside. We add the Vonk job
 # runner, the job-input contract and the runtime user.
-ARG UV_RELEASE=0.13.1
-ARG UV_SHA256=9041c73c99fdc5892cf128140beb354eca9231d502068cc36e6cb53a8e59ad14
 RUN apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates ffmpeg \
     && rm -rf /var/lib/apt/lists/*
-RUN curl -sfL -o /tmp/uv.tgz \
-      https://github.com/astral-sh/uv/releases/download/${UV_RELEASE}/uv-aarch64-unknown-linux-gnu.tar.gz \
-    && echo "${UV_SHA256}  /tmp/uv.tgz" | sha256sum -c - \
-    && tar -xzf /tmp/uv.tgz -C /usr/local/bin --strip-components=1 && rm /tmp/uv.tgz
+COPY --from=uv /uv /uvx /usr/local/bin/
 ARG FASTVIDEO_SHA=d4f144581d6882d5bceb288ca13d767c054ca041
 RUN git clone https://github.com/hao-ai-lab/FastVideo.git /opt/FastVideo \
     && cd /opt/FastVideo && git checkout "$FASTVIDEO_SHA" \
