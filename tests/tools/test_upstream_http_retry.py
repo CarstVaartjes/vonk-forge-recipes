@@ -15,6 +15,7 @@ from recipe_tooling.upstream_clients import ProviderHttpError, ProviderJson
 from recipe_tooling.upstream_http import (
     ATTEMPTS,
     LEDGER,
+    NO_ANSWER,
     NOT_SENT_BUSY,
     UpstreamBusy,
     UpstreamUnavailable,
@@ -363,6 +364,18 @@ def test_an_origin_without_an_answer_keeps_its_entries_and_only_its_entries():
     assert set(client.kept_cache(complete=True)) == {github}
 
 
+def test_another_reader_s_unanswered_read_keeps_that_origin_s_entries():
+    github = "https://api.github.com/repos/gone/r"
+    hub = "https://huggingface.co/api/models/gone/m"
+    client, _ = _client({github: {"body": {}}, hub: {"body": {}}}, _not_found)
+    LEDGER.clear()
+    LEDGER.record(("api.github.com", False), NO_ANSWER)  # e.g. a busy compare read
+    try:
+        assert set(client.kept_cache(complete=True)) == {github}
+    finally:
+        LEDGER.clear()
+
+
 def _repo_node(name, head, *, release=None, tag=None):
     def commit(oid):
         return {"oid": oid, "committedDate": "2026-12-01T00:00:00Z"}
@@ -465,6 +478,7 @@ def test_a_body_that_cannot_be_read_leaves_only_its_batch_unanswered():
             {"data": {f"r{i}": _repo_node(n, NEW) for i, n in enumerate(names)}}
         )
 
+    LEDGER.clear()
     facts = github_facts.GitHubFacts("t", opener=opener, sleep=lambda _s: None)
     good = [f"o/g{i}" for i in range(github_facts.BATCH)]
     facts.prefetch(["o/bad", *good])  # "o/bad" sorts into the first batch only
@@ -478,6 +492,7 @@ def test_a_body_that_cannot_be_read_leaves_only_its_batch_unanswered():
         user_agent="t", timeout=1, tokens={"github": "t"}, cache={kept: {"body": {}}}
     )
     assert set(client.kept_cache(complete=True)) == {kept}
+    LEDGER.clear()
 
 
 def test_a_partly_failed_answer_is_unanswered_not_without_releases():
@@ -564,10 +579,14 @@ def test_an_anonymous_shortage_is_listed_but_never_warned():
 def test_a_raw_open_is_counted_too(monkeypatch):
     class _Opener:
         def open(self, request, timeout):
-            raise HTTPError(request.full_url, 404, "no", Message(), BytesIO(b""))
+            headers = Message()
+            for name, value in _quota(10, 4990, limit=5000).items():
+                headers[name] = value
+            raise HTTPError(request.full_url, 404, "no", headers, BytesIO(b""))
 
     monkeypatch.setattr(urllib.request, "build_opener", lambda *_h: _Opener())
     with pytest.raises(HTTPError):
         open_once("https://codeload.github.com/o/r/tar.gz/x", timeout=1)
-    answers, _, _, _ = LEDGER.snapshot()
+    answers, first, _, _ = LEDGER.snapshot()
     assert answers[("codeload.github.com", False, "404")] == 1
+    assert first == {}  # another pool's quota is never taken for the reported one

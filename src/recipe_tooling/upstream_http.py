@@ -448,17 +448,15 @@ def open_once(request: urllib.request.Request | str, timeout: float) -> Any:
         context = urllib.request.build_opener(_SameOriginCredentials).open(
             request, timeout=timeout
         )
+    # Counted without the quota: a raw open is not a read of the quota pool the
+    # ledger reports (the App token exchange answers with the App's own pool).
     except HTTPError as error:
-        LEDGER.record(origin, str(error.code), error.headers)
+        LEDGER.record(origin, str(error.code))
         raise
     except (URLError, OSError, http.client.HTTPException):
         LEDGER.record(origin, NO_ANSWER)
         raise
-    LEDGER.record(
-        origin,
-        str(getattr(context, "status", None) or 200),
-        getattr(context, "headers", None),
-    )
+    LEDGER.record(origin, str(getattr(context, "status", None) or 200))
     return context
 
 
