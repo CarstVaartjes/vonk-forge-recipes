@@ -1,0 +1,273 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/kolibri/atakann-llamacpp-single"
+      },
+      "dockerfile": "adapters/kolibri/atakann-llamacpp-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "kolibri-1-1-q8-0-atakann-llama-cpp-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "kolibri"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-bf65d148b704-618cd5b83d",
+          "id": "primary-metadata-bf65d148b704-618cd5b83d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "kolibri-1-1-q8-0-2125b48a86fd-c49bb1be68",
+          "id": "primary-kolibri-1-1-q8-0-2125b48a86fd-c49bb1be68",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "license-cfc7749b96f6-c693279643",
+          "id": "primary-license-cfc7749b96f6-c693279643",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-69add319db3d-b335630551",
+          "id": "primary-readme-69add319db3d-b335630551",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "cbb6e4fd84cc2a4e9ed85c15997f5a6700ee5541a5f073d3c15a80f9a6c2778a",
+        "kind": "model",
+        "publisher": "aleph-alpha",
+        "slug": "kolibri-1-1-q8-0-gguf-90116812"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Aleph Alpha",
+      "atakann",
+      "llama.cpp contributors"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/01bddf1598726a643d8c211c0c75883372fd5214"
+  },
+  "release": {
+    "released_at": "2026-11-24",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/Kolibri-1.1-Q8_0.gguf"
+      },
+      {
+        "name": "alias",
+        "setting": null,
+        "value": "kolibri"
+      },
+      {
+        "name": "ctx-size",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "n-gpu-layers",
+        "setting": null,
+        "value": 999
+      },
+      {
+        "name": "flash-attn",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "jinja",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "metrics",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "temp",
+        "setting": null,
+        "value": 1.0
+      },
+      {
+        "name": "top-p",
+        "setting": null,
+        "value": 0.99
+      },
+      {
+        "name": "top-k",
+        "setting": null,
+        "value": 128
+      }
+    ],
+    "engine": "llama-cpp",
+    "entrypoint": [
+      "/opt/vonk/bin/llama-server"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 131072
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 79952440349,
+            "image_bytes": 15000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 88787300352,
+            "reserve_bytes": 5000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "kolibri"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

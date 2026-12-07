@@ -1,0 +1,38 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Aleph Alpha's own Q8_0 GGUF of Kolibri 1.1, a 75B MoE (3.4B active) with sparse attention, for German and English. Only the Q8_0 file is catalogued. The repository was later renamed Aleph-Alpha/Bienenelfe-1.1-GGUF; this pins the creator's revision.",
+  "family_title": "Kolibri",
+  "identity": {
+    "publisher": "aleph-alpha",
+    "slug": "kolibri-1-1-q8-0-gguf-90116812"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Aleph Alpha"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Aleph-Alpha/Kolibri-1.1-GGUF/blob/90116812a1669494a894b729e677ed75d6068320/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Aleph-Alpha/Kolibri-1.1",
+    "family": "kolibri",
+    "generation": "Kolibri 1.1",
+    "line": "kolibri-75b",
+    "model": "kolibri-1-1",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Kolibri 1.1",
+  "tags": [
+    "aleph-alpha",
+    "kolibri"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "flint-1-1",
+          "title": "Flint 1.1"
+        }
+      ],
+      "slug": "flint-40b",
+      "title": "Flint 40B"
+    }
+  ],
+  "slug": "flint",
+  "title": "Flint"
+}

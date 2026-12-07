@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "code": {
+      "commit": "d5615110e3ae7d27f270eafe5556d669b2069971",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "d5615110e3ae7d27f270eafe5556d669b2069971",
+      "repo": "inclusionAI/Ming-Image"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc",
+      "kind": "digest",
+      "ref": "sha256:6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc",
+      "repo": "docker.io/vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "3538f4c311cf8f5256d631ddb7f47793f741aa2e",
+      "repo": "inclusionAI/Ming-Image-0.2-Design",
+      "revision": "3538f4c311cf8f5256d631ddb7f47793f741aa2e"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

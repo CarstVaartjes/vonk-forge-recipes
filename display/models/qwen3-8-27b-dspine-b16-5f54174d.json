@@ -1,0 +1,26 @@
+{
+  "capabilities": [
+    "speculative-decoding"
+  ],
+  "description": "Tencent's DSpine draft for Qwen3.8-27B (5 layers, 16 tokens per block, 4.05 GB BF16), for SGLang with the DSpine plugin. A speculative-decoding helper, not served on its own.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "tencent",
+    "slug": "qwen3-8-27b-dspine-b16-5f54174d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Tencent"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/tencent/Qwen3.8-27B-DSpine-b16/blob/5f54174d301dbca65d9aa4448dc47e56732d9a12/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen3.8 27B DSpine b16 draft",
+  "tags": [
+    "qwen"
+  ]
+}
