@@ -19,6 +19,7 @@ from recipe_tooling.upstream_clients import (
 from recipe_tooling.upstream_http import (
     ATTEMPTS,
     LEDGER,
+    NO_ANSWER,
     NOT_SENT_BUSY,
     UpstreamBusy,
     UpstreamUnavailable,
@@ -367,6 +368,18 @@ def test_an_origin_without_an_answer_keeps_its_entries_and_only_its_entries():
     assert set(client.kept_cache(complete=True)) == {github}
 
 
+def test_another_reader_s_unanswered_read_keeps_that_origin_s_entries():
+    github = "https://api.github.com/repos/gone/r"
+    hub = "https://huggingface.co/api/models/gone/m"
+    client, _ = _client({github: {"body": {}}, hub: {"body": {}}}, _not_found)
+    LEDGER.clear()
+    LEDGER.record(("api.github.com", False), NO_ANSWER)  # e.g. a busy compare read
+    try:
+        assert set(client.kept_cache(complete=True)) == {github}
+    finally:
+        LEDGER.clear()
+
+
 def _repo_node(name, head, *, release=None, tag=None):
     def commit(oid):
         return {"oid": oid, "committedDate": "2026-12-01T00:00:00Z"}
@@ -491,7 +504,10 @@ def test_a_body_that_cannot_be_read_leaves_only_its_batch_unanswered():
         def read(self, *_size):
             raise TimeoutError("read timed out")
 
+    posts = []
+
     def opener(request, timeout):
+        posts.append(request.full_url)
         variables = json.loads(request.data)["variables"]
         names = [
             f"{variables['o' + k[1:]]}/{variables[k]}" for k in variables if k[0] == "n"
@@ -502,13 +518,21 @@ def test_a_body_that_cannot_be_read_leaves_only_its_batch_unanswered():
             {"data": {f"r{i}": _repo_node(n, NEW) for i, n in enumerate(names)}}
         )
 
+    LEDGER.clear()
     facts = github_facts.GitHubFacts("t", opener=opener, sleep=lambda _s: None)
     good = [f"o/g{i}" for i in range(github_facts.BATCH)]
     facts.prefetch(["o/bad", *good])  # "o/bad" sorts into the first batch only
     with pytest.raises(RuntimeError):
         facts.get("o/bad")
-    assert len(facts.known) == len(good) + 1  # nothing asked again lazily
     assert facts.get(max(good)).head == github_facts.Commit(NEW, "2026-12-01T00:00:00Z")
+    assert len(posts) == 2  # one per batch: neither repository is asked again
+    # The failed batch keeps GitHub's provider-cache entries from being pruned.
+    kept = f"https://api.github.com/repos/o/bad/compare/{OLD}...{NEW}"
+    client = ProviderJson(
+        user_agent="t", timeout=1, tokens={"github": "t"}, cache={kept: {"body": {}}}
+    )
+    assert set(client.kept_cache(complete=True)) == {kept}
+    LEDGER.clear()
 
 
 def test_a_partly_failed_answer_is_unanswered_not_without_releases():
@@ -538,6 +562,15 @@ def test_a_graphql_rate_limit_stops_graphql_but_not_rest():
     )
     assert fetch(rest, lambda r: r.status, opener=lambda _r, timeout: _Json({})) == 200
     forget_busy()
+
+
+def test_a_stored_answer_earlier_in_the_run_never_answers_a_live_read():
+    url = f"https://api.github.com/repos/o/r/commits/{OLD}"
+    client, asked = _client({url: {"body": {"sha": OLD}}}, _not_found)
+    assert client.get(url, "github") == {"sha": OLD}  # e.g. a date lookup
+    with pytest.raises(ProviderHttpError):
+        client.get(url, "github", stored=False)  # does it still exist? it vanished
+    assert asked == [url]
 
 
 def test_an_existence_check_never_uses_the_kept_cache():
@@ -586,10 +619,14 @@ def test_an_anonymous_shortage_is_listed_but_never_warned():
 def test_a_raw_open_is_counted_too(monkeypatch):
     class _Opener:
         def open(self, request, timeout):
-            raise HTTPError(request.full_url, 404, "no", Message(), BytesIO(b""))
+            headers = Message()
+            for name, value in _quota(10, 4990, limit=5000).items():
+                headers[name] = value
+            raise HTTPError(request.full_url, 404, "no", headers, BytesIO(b""))
 
     monkeypatch.setattr(urllib.request, "build_opener", lambda *_h: _Opener())
     with pytest.raises(HTTPError):
         open_once("https://codeload.github.com/o/r/tar.gz/x", timeout=1)
-    answers, _, _, _ = LEDGER.snapshot()
+    answers, first, _, _ = LEDGER.snapshot()
     assert answers[("codeload.github.com", False, "404")] == 1
+    assert first == {}  # another pool's quota is never taken for the reported one

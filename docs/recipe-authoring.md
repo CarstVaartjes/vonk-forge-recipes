@@ -1412,16 +1412,22 @@ upstream trees in the refresh cache). A URL that names only full commit SHAs (a 
 compare of two commits, a file, README or tree at a commit, a Hugging Face revision) has
 one answer forever: its 200 is kept and never asked again (a 404 is not kept, since a commit
 can be published later). Whether a pinned commit, release or asset still exists is asked
-every run, never from the kept cache: a force-push and garbage collection can remove it.
+every run, never from the kept cache nor from a stored answer earlier in the run: a
+force-push and garbage collection can remove it. A GraphQL batch left unanswered keeps
+GitHub's entries whole, like any other unanswered read.
 Other URLs keep their ETag and are revalidated. Within a run each
 URL is asked once: concurrent recipes sharing a repository wait for the first caller's
 answer, and a definitive refusal is remembered for the run. Whether an entry is
 commit-addressed is decided by its URL, never by the entry's shape. The cache then keeps
-what the run used, plus every entry of an origin (host, with or without a credential)
-where some read got no answer this run (rate limited, unavailable; any reader's, from the
-ledger), so a short origin never shrinks; a run where a recipe failed keeps everything.
-The workflow keeps one cache entry: after a run saves its own, it deletes the older
-`refresh-cache-*` entries and lists the cache's parts and sizes in its summary.
+what the run used, plus the entries of each origin (host, with or without a credential)
+where some read to that same origin got no answer this run (rate limited, unavailable;
+any reader's, from the ledger). An unanswered read elsewhere (a codeload or registry
+download, a busy Hugging Face read) does not protect `api.github.com` entries: a pruned
+entry is asked again next run. A run where a recipe failed keeps everything.
+The workflow keeps one cache entry: it lists the cache's parts and sizes in its summary,
+and a separate job (the only one whose token may delete caches) deletes the older
+`refresh-cache-*` entries of the branch once this run's entry is listed; a failed list or
+delete is left to the next run.
 What a GitHub repository is now (its latest release, its newest 100 tags, its
 default-branch head, archived) is one GraphQL read per 25 repositories
 (`recipe_tooling.github_facts`, four batches at once), with the run's token and counted in

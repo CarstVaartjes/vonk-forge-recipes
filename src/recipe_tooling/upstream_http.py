@@ -122,6 +122,9 @@ class Ledger:
         self.first_quota: dict[Pool, Quota] = {}
         self.last_quota: dict[Pool, Quota] = {}
         self.limited: Counter[Origin] = Counter()
+        # Origins a reader found unanswered although the open itself succeeded (a body
+        # that could not be read, a partial GraphQL answer).
+        self.short: set[Origin] = set()
 
     def record(self, origin: Origin, answer: str, headers: Any = None) -> None:
         quota = read_quota(headers)
@@ -142,16 +145,26 @@ class Ledger:
             self.first_quota.clear()
             self.last_quota.clear()
             self.limited.clear()
+            self.short.clear()
+
+    def mark_unanswered(self, origin: Origin) -> None:
+        """A reader got no usable answer from ``origin`` although the open succeeded."""
+        with self._lock:
+            self.short.add(origin)
 
     def unanswered(self) -> set[Origin]:
-        """The origins where some open got no answer this run: rate limited, not sent
-        (busy), no connection, or a provider error (5xx)."""
+        """The origins where some read got no answer this run: rate limited, not sent
+        (busy), no connection, a provider error (5xx), or marked by a reader."""
         with self._lock:
-            return set(self.limited) | {
-                (host, authorized)
-                for host, authorized, answer in self.answers
-                if answer == NO_ANSWER or answer.startswith("5")
-            }
+            return (
+                set(self.limited)
+                | self.short
+                | {
+                    (host, authorized)
+                    for host, authorized, answer in self.answers
+                    if answer == NO_ANSWER or answer.startswith("5")
+                }
+            )
 
     def snapshot(
         self,
@@ -435,17 +448,15 @@ def open_once(request: urllib.request.Request | str, timeout: float) -> Any:
         context = urllib.request.build_opener(_SameOriginCredentials).open(
             request, timeout=timeout
         )
+    # Counted without the quota: a raw open is not a read of the quota pool the
+    # ledger reports (the App token exchange answers with the App's own pool).
     except HTTPError as error:
-        LEDGER.record(origin, str(error.code), error.headers)
+        LEDGER.record(origin, str(error.code))
         raise
     except (URLError, OSError, http.client.HTTPException):
         LEDGER.record(origin, NO_ANSWER)
         raise
-    LEDGER.record(
-        origin,
-        str(getattr(context, "status", None) or 200),
-        getattr(context, "headers", None),
-    )
+    LEDGER.record(origin, str(getattr(context, "status", None) or 200))
     return context
 
 
