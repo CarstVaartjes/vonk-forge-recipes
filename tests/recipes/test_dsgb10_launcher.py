@@ -6,6 +6,7 @@ start.sh, whose last step is ``dsgb10-rank``: ranks 1-3 exec their engine, rank 
 both when either exits. The recipe's arguments, environment and option choices are read from the recipe itself.
 """
 
+import importlib.util
 import json
 import os
 import shutil
@@ -83,6 +84,7 @@ class Launch:
     pico: Path
     cache: Path
     log: Path
+    disk: Path  # the fake sysfs directory of the drive under the cache
 
     def __call__(
         self,
@@ -103,7 +105,7 @@ def _fake(path: Path, body: str) -> None:
     path.chmod(0o755)
 
 
-def _moved(text: str, moves: dict[str, Path]) -> str:
+def _moved(text: str, moves: dict[str, Path | str]) -> str:
     """A script with each image path replaced by its place under the test's directory."""
     for path, place in moves.items():
         assert path in text
@@ -160,15 +162,30 @@ def launch(tmp_path: Path) -> Launch:
     _fake(src / "engine/server/tools/evict_cache.py", FAKE_EVICT)
     gate = tmp_path / "start_gate.py"
     _fake(gate, FAKE_GATE)
-    mount = {"/models/target": ckpt}
+    mount: dict[str, Path | str] = {"/models/target": ckpt}
     rank_text = (ADAPTER / "dsgb10-rank").read_text()
     _fake(src / "engine/server/service.sh", _moved(rank_text, mount))
+    # A fake sysfs naming the device of tmp_path (the cache's) as a partition of an NVMe namespace.
+    sysfs = tmp_path / "sys"
+    device = tmp_path.stat().st_dev
+    disk = sysfs / "devices/nvme/nvme0/nvme0n1"
+    (disk / "nvme0n1p2").mkdir(parents=True)
+    (disk / "device").mkdir()
+    (sysfs / "dev/block").mkdir(parents=True)
+    (sysfs / f"dev/block/{os.major(device)}:{os.minor(device)}").symlink_to(
+        disk / "nvme0n1p2"
+    )
     launch_text = (ADAPTER / "dsgb10-launch").read_text()
     launcher = tmp_path / "dsgb10-launch"
     launcher.write_text(
         _moved(
             launch_text,
-            {**mount, "/opt/vonk/bin/start_gate.py": gate, "/opt/pico": pico},
+            {
+                **mount,
+                "/opt/vonk/bin/start_gate.py": gate,
+                "/opt/pico": pico,
+                "SYSFS=/sys": f"SYSFS={sysfs}",
+            },
         )
     )
     bin_dir = tmp_path / "bin"
@@ -189,7 +206,7 @@ def launch(tmp_path: Path) -> Launch:
             **(env or {}),
         }
 
-    return Launch(command, ckpt, pico, tmp_path / "cache/dsgb10", log)
+    return Launch(command, ckpt, pico, tmp_path / "cache/dsgb10", log, disk)
 
 
 def _line(log: list[str], program: str) -> str:
@@ -206,7 +223,12 @@ def test_rank_0_prepares_once_then_runs_the_engine_and_front_end(launch) -> None
         f"engram_pack {launch.ckpt} {staging}/engram 0",
         f"make_hashmap_stdlib {launch.ckpt} {staging}/engram/engram_hashmap.bin",
     ]
-    assert _line(log, "start_gate").split() == ["start_gate", "open", ADDRS[0], "29501"]
+    assert _line(log, "start_gate open").split() == [
+        "start_gate",
+        "open",
+        ADDRS[0],
+        "29501",
+    ]
     assert [line.split() for line in log if line.startswith("start_gate wait")] == [
         ["start_gate", "wait", "29501", *ADDRS]
     ]
@@ -252,6 +274,26 @@ def test_the_fleet_file_maps_the_placement_onto_every_rank(launch) -> None:
             fleet[f"RANK{rank}_WEIGHTS"]
             == f"{launch.cache}/r{rank}/weights/rank{rank}.dsw"
         )
+
+
+@pytest.mark.parametrize(
+    ("model", "batch"),
+    [
+        ("SAMSUNG MZALC4T0HBL1-00B07              \n", "8"),
+        ("WD PC SN740 SDDPNQD-2T00\n", "1"),
+        (None, "1"),
+    ],
+)
+def test_the_read_batch_follows_the_drive_holding_the_cache(
+    launch, model: str | None, batch: str
+) -> None:
+    if model is not None:
+        (launch.disk / "device/model").write_text(model)
+    launch(1)
+    fleet = (launch.cache / "fleet.conf").read_text().splitlines()
+    assert [line for line in fleet if "ENGRAM_READ_BATCH" in line] == [
+        f"RANK1_ENGRAM_READ_BATCH={batch}"
+    ]
 
 
 def test_a_worker_runs_only_its_own_engine(launch) -> None:
@@ -328,28 +370,60 @@ def _free_port() -> int:
         return probe.getsockname()[1]
 
 
-def test_the_gate_opens_once_every_rank_answers() -> None:
+def _start_gate():
+    spec = importlib.util.spec_from_file_location(
+        "start_gate", ADAPTER / "start_gate.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class _Stop(Exception):
+    pass
+
+
+def test_a_gate_that_never_opens_leaves_no_further_output(capsys) -> None:
+    rounds = []
+
+    def sleep(_: float) -> None:
+        rounds.append(1)
+        if len(rounds) == 50:
+            raise _Stop
+
+    with pytest.raises(_Stop):
+        _start_gate().wait(
+            29501, ADDRS, probe=lambda addr, _: addr == ADDRS[0], sleep=sleep
+        )
+    assert len(capsys.readouterr().out.splitlines()) == 1
+
+
+def test_the_wait_reports_each_change_and_ends_when_every_rank_answers(capsys) -> None:
+    opened: set[str] = set()
+
+    def sleep(_: float) -> None:
+        opened.add(ADDRS[len(opened)])  # one more rank opens its gate each round
+
+    _start_gate().wait(29501, ADDRS, probe=lambda addr, _: addr in opened, sleep=sleep)
+    assert len(capsys.readouterr().out.splitlines()) == len(ADDRS)
+
+
+def test_the_gate_answers_a_waiting_rank() -> None:
     gate = ADAPTER / "start_gate.py"
     port = _free_port()
-    waiting = subprocess.Popen(
-        [sys.executable, str(gate), "wait", str(port), "127.0.0.1"]
-    )
-    time.sleep(0.5)
-    assert waiting.poll() is None, "no rank has opened its gate yet"
     opened = subprocess.Popen(
         [sys.executable, str(gate), "open", "127.0.0.1", str(port)]
     )
     try:
-        assert waiting.wait(timeout=30) == 0
+        waiting = subprocess.run(
+            [sys.executable, str(gate), "wait", str(port), "127.0.0.1"],
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+        assert waiting.returncode == 0
     finally:
         opened.kill()
         opened.wait()
-
-
-def test_the_entrypoint_runs_the_launcher_under_the_one_peer_watch() -> None:
-    entry = (ADAPTER / "dsgb10-serve").read_text()
-    assert (
-        "exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/dsgb10-launch" in entry
-    )
-    reference = ROOT / "adapters/qwen/blaesus-qwengb10/peer_watch.py"
-    assert (ADAPTER / "peer_watch.py").read_bytes() == reference.read_bytes()

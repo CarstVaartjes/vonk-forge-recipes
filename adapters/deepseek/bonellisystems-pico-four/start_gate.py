@@ -8,8 +8,10 @@ done would time out again. So a rank whose pack is complete first opens its gate
 answers, and only then starts its engine; the ranks then reach the ring within seconds of each other.
 
   start_gate.py open ADDR PORT     answer connections on ADDR:PORT for as long as the rank runs (in the background)
-  start_gate.py wait PORT ADDR...  return once every ADDR:PORT answers; there is no deadline: the platform's start
-                                   stall window owns that wait, as for the peer watchdog's beacons
+  start_gate.py wait PORT ADDR...  return once every ADDR:PORT answers. It has no deadline of its own and prints only
+                                   when the set of ranks it waits for changes (as the peer watchdog does), so a rank
+                                   that never prepares leaves no output, and the platform's start stall window, which
+                                   counts output as progress, ends the start
 
 PORT is one above the platform's rendezvous port (VONK_MASTER_PORT), which a worker's peer watchdog beacon holds.
 `open` closes every inherited descriptor first, so it never keeps that beacon open after the engine has exited.
@@ -22,9 +24,9 @@ import os
 import socket
 import sys
 import time
+from collections.abc import Callable
 
 RETRY_S = 1.0
-REPORT_S = 60.0
 
 
 def open_gate(addr: str, port: int) -> None:
@@ -43,18 +45,21 @@ def answers(addr: str, port: int) -> bool:
         return False
 
 
-def wait(port: int, addrs: list[str]) -> None:
-    pending = list(addrs)
-    reported = 0.0
+def wait(
+    port: int,
+    addrs: list[str],
+    probe: Callable[[str, int], bool] = answers,
+    sleep: Callable[[float], None] = time.sleep,
+) -> None:
+    reported: list[str] = []
     while True:
-        pending = [addr for addr in pending if not answers(addr, port)]
+        pending = [addr for addr in addrs if not probe(addr, port)]
         if not pending:
             return
-        now = time.monotonic()
-        if now - reported >= REPORT_S:
+        if pending != reported:
             print(f"start_gate: waiting for the ranks at {', '.join(pending)} to finish preparing", flush=True)
-            reported = now
-        time.sleep(RETRY_S)
+            reported = pending
+        sleep(RETRY_S)
 
 
 def main(argv: list[str]) -> int:

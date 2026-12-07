@@ -23,7 +23,8 @@
 #              ring addresses as its fabric address (VONK_PEER_ADDRS, in rank order), on the platform's one addressed
 #              RDMA device (the first NCCL_IB_HCA entry, without "=" and ":port") for both PCI domains and both
 #              neighbours, with NCCL_IB_GID_INDEX. The creator cables a switchless ring with a subnet per link and
-#              domain; the platform's fabric gives each Spark one address that every rank reaches.
+#              domain; the platform's fabric gives each Spark one address that every rank reaches. This rank's
+#              ENGRAM_READ_BATCH follows fleet.conf.example by the model of the drive holding its cache.
 #   start gate before start.sh, every rank waits until every rank's files are prepared (start_gate.py, at
 #              VONK_MASTER_PORT + 1), so no ring bootstrap (600 s) times out behind a peer's first conversion.
 set -euo pipefail
@@ -32,6 +33,7 @@ CKPT=/models/target
 PICO=/opt/pico
 SRC=$PICO/ds41f-4xgx10-switchless
 GATE=/opt/vonk/bin/start_gate.py
+SYSFS=/sys
 
 fail() {
   echo "dsgb10-launch: $*" >&2
@@ -89,6 +91,7 @@ if ! complete "$pack"; then
     child=$!
     wait "$child"
   }
+  # One step after the other, in prepare-weights.sh's order: all three read the same checkpoint from one NVMe.
   step "$SRC/engine/build/weights/dsw_convert" --ckpt "$CKPT" --rank "$rank" --out "$staging/weights/rank$rank.dsw" \
     --threads 4 --mem-gib 8
   step "$SRC/engine/build/engram/engram_pack" "$CKPT" "$staging/engram" "$rank"
@@ -106,6 +109,21 @@ if [ ! -s "$root/api-key" ]; then
 fi
 
 # --- the fleet file ---------------------------------------------------------------------------------------------------
+# fleet.conf.example's ENGRAM_READ_BATCH: 8 for the Samsung MZALC4T0HBL1, 1 for other NVMe SKUs, by the model of the
+# drive that holds this rank's Engram shards (read from sysfs; a drive sysfs does not name gets 1). The engine reads
+# only its own rank's value.
+read_batch=$(python3 -c '
+import os, sys
+st = os.stat(sys.argv[1])
+node = os.path.realpath(f"{sys.argv[2]}/dev/block/{os.major(st.st_dev)}:{os.minor(st.st_dev)}")
+for directory in (node, os.path.dirname(node)):
+    try:
+        model = open(f"{directory}/device/model").read()
+        break
+    except OSError:
+        model = ""
+print(8 if "MZALC4T0HBL1" in model else 1)
+' "$pack/engram" "$SYSFS")
 fleet=$root/fleet.conf
 {
   echo "NEXT_DEV0=$dev"
@@ -119,6 +137,7 @@ fleet=$root/fleet.conf
     echo "RANK${r}_WEIGHTS=$root/r$r/weights/rank$r.dsw"
     echo "RANK${r}_HASHMAP=$root/r$r/engram/engram_hashmap.bin"
     echo "RANK${r}_ENGRAM=$root/r$r/engram"
+    [ "$r" != "$rank" ] || echo "RANK${r}_ENGRAM_READ_BATCH=$read_batch"
     echo "RANK${r}_SPILL=$root/r$r/spill"
   done
 } > "$fleet.new"

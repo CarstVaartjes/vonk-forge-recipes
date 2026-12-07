@@ -1127,8 +1127,10 @@ supervisor `engine/server/service.sh`, is replaced in the image by `dsgb10-rank`
 (and dsfront on rank 0) with the arguments `start.sh` composed. Before that, `dsgb10-launch` does `prepare-weights.sh`'s
 steps for its own rank into `$XDG_CACHE_HOME/dsgb10/r<rank>` (staging directory renamed into place), writes the fleet
 file from the placement (every ring address of a rank is its `VONK_PEER_ADDRS` entry, every device the first
-`NCCL_IB_HCA` entry, `GID_INDEX` the `NCCL_IB_GID_INDEX`), and waits at `start_gate.py` (`VONK_MASTER_PORT + 1`) until
-every rank is prepared, because the engine's ring bootstrap gives a neighbour only 600 s. The recipe environment holds
+`NCCL_IB_HCA` entry, `GID_INDEX` the `NCCL_IB_GID_INDEX`, the rank's `ENGRAM_READ_BATCH` by the sysfs model of the drive
+holding its cache, as `fleet.conf.example` says), and waits at `start_gate.py` (`VONK_MASTER_PORT + 1`) until every rank
+is prepared, because the engine's ring bootstrap gives a neighbour only 600 s. The gate prints only when the set of
+ranks it waits for changes, so a stuck peer stops its output and the platform's start stall window ends the start. The recipe environment holds
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
 
