@@ -749,7 +749,7 @@
       {
         "name": "kv-cache-memory-bytes",
         "setting": null,
-        "value": "3G"
+        "value": 3850371072
       }
     ],
     "engine": "vllm",
@@ -851,7 +851,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 115630845952,
+            "peak_bytes": 116259991552,
             "reserve_bytes": 5000000000
           }
         }
@@ -868,7 +868,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 115630845952,
+            "peak_bytes": 116259991552,
             "reserve_bytes": 5000000000
           }
         }

@@ -25,7 +25,8 @@ ENV SGLANG_ENABLE_FP8_LM_HEAD=1 SGLANG_ALLOW_OVERWRITE_LONGER_CONTEXT_LEN=1 \
 
 COPY --chmod=0755 sglang-serve /opt/vonk/bin/sglang-serve
 
-RUN python3 -c "import sglang.srt.models.bailing_moe_v3, sglang.srt.models.bailing_moe_nextn" \
+RUN cd /sgl-workspace/sglang/python/sglang/srt \
+    && python3 -m py_compile environ.py models/bailing_moe_v3.py models/bailing_moe_nextn.py \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home --shell /usr/sbin/nologin vonk; fi \
     && install --directory --owner 10001 --group 10001 /state /outputs /outputs/cache

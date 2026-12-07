@@ -1360,10 +1360,6 @@
         "value": "1"
       },
       {
-        "name": "FLASHINFER_WORKSPACE_BASE",
-        "value": "/outputs/cache"
-      },
-      {
         "name": "MAX_JOBS",
         "value": "4"
       }
