@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "OpenBMB's own 4-bit AWQ checkpoint (W4A16, group 128, compressed-tensors; the vision tower is not quantized) of MiniCPM-V 4.7 35B-A3B, a vision-language mixture-of-experts model with 3B active parameters.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "openbmb",
+    "slug": "minicpm-v-4-7-35b-a3b-awq-e83f81c2"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenBMB"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B-AWQ/blob/e83f81c27e20d01d79cebd37f7c1b38afa86aad3/README.md"
+  },
+  "lineage": {
+    "base_model": "openbmb/MiniCPM-V-4.7-35B-A3B",
+    "family": "minicpm",
+    "flavor": "vision",
+    "generation": "MiniCPM-V 4.7",
+    "line": "minicpm-v-35b-a3b",
+    "model": "minicpm-v-4-7-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "MiniCPM-V 4.7 35B-A3B AWQ",
+  "tags": [
+    "openbmb",
+    "minicpm"
+  ]
+}

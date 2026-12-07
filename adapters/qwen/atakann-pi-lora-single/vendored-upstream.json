@@ -1,0 +1,32 @@
+{
+  "kit": {
+    "dependencies": {
+      "extra": {
+        "binds": "lora",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/qwen3.8-27b-pi-adapted-vllm.yaml",
+        "pattern": "^extra_revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^extra: (?P<repo>\\S+)$"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/llm/qwen3.8-27b-pi-adapted-vllm.yaml",
+        "pattern": "^image: (?P<repo>[^@:\\s]+):(?P<version>[A-Za-z0-9_][\\w.-]*)$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/qwen3.8-27b-pi-adapted-vllm.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [],
+  "renamed": {},
+  "source": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

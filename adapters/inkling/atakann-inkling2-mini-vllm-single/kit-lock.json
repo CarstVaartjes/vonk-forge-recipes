@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:ecdf0ccc663d86332459f5a50a38c30861a5079bc3924aa08fdc657ef10dd648",
+      "kind": "digest",
+      "ref": "sha256:c2dc759f5984f69c1e2418c6af7c26eb756f5ed2a8934c768ae1253645d1449e",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "overridden": "The kit names revision 6e7c8248f75265bdd4fbab5273304243b5d8c2cb, which is not in thinkingmachines/Inkling-2-Mini's history (Hugging Face answers 'Invalid rev id', checked 2026-12-07). 1fb4134b is the repository's weights upload, the catalogued Model every other Inkling 2 Mini recipe runs; the later revisions change README, eval metadata and a top-level dtype key in config.json only.",
+      "ref": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337",
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "revision": "1fb4134b9a74f9681054f4ef82e4bf1f458a2337"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

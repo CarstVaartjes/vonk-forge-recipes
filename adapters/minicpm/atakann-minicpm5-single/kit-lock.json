@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "draft": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "085c6980b4773cfb99335368ea07603f66559505",
+      "repo": "openbmb/MiniCPM5-15B-A2.5B-DSpark",
+      "revision": "085c6980b4773cfb99335368ea07603f66559505"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:41c40704f3e16e5a384c467481cad06dd134a757d393a38bc6c19a3d006da531",
+      "kind": "digest",
+      "ref": "sha256:4d062f862c8e905f99e5a0927d2833d042982e39e0ae2287b50e2500d0532cca",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "81279f7556c5ea854f405300225858684e5a047a",
+      "repo": "openbmb/MiniCPM5-15B-A2.5B",
+      "revision": "81279f7556c5ea854f405300225858684e5a047a"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

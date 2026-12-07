@@ -1,0 +1,38 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "OpenBMB's official BF16 weights of MiniCPM5 15B-A2.5B, a 15B mixture-of-experts language model with 2.5B active parameters.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "openbmb",
+    "slug": "minicpm5-15b-a2-5b-81279f75"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenBMB"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B/blob/81279f7556c5ea854f405300225858684e5a047a/README.md"
+  },
+  "lineage": {
+    "base_model": "openbmb/MiniCPM5-15B-A2.5B",
+    "family": "minicpm",
+    "generation": "MiniCPM5",
+    "line": "minicpm-15b-a2-5b",
+    "model": "minicpm5-15b-a2-5b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "MiniCPM5 15B-A2.5B",
+  "tags": [
+    "openbmb",
+    "minicpm"
+  ]
+}

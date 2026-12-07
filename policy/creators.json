@@ -21,6 +21,7 @@
     {"name": "Picom-code", "url": "https://github.com/Picom-code", "aliases": ["picom-code", "picom", "pico-dgx"], "focus": "Single-Spark Qwen3.8 Flash Next on TensorFold: MiaAI-Lab's kit plus 29 patches, official NVIDIA FP4-Local weights, bf16 KV cache; also a 4-Spark DeepSeek V4.1 Flash engine fork (pico-dgx-ds4)."},
     {"name": "ajensenwaud", "url": "https://github.com/ajensenwaud", "aliases": ["ajensenwaud", "anders jensen-waud", "inkspark"], "focus": "InkSpark: Inkling 2 Small and Mini on two Sparks with TensorFold, from the creator's own EXL3 quantization and patches on a TensorFold release."},
     {"name": "blaesus", "url": "https://github.com/blaesus", "aliases": ["blaesus"], "focus": "dsgb10: a from-scratch C++/CUDA DeepSeek V4 Flash engine for DGX Spark, the base of the Picom and bonellisystems Pico forks; qwengb10: the same for Qwen4-35B-A3B (BF16 and FP8, one or two Sparks)."},
+    {"name": "atakann", "url": "https://github.com/atakann", "aliases": ["atakann", "atakans"], "focus": "dgx-spark-recipes: one-command single- and dual-Spark recipes on vLLM, SGLang, llama.cpp and kit-built images (Hy4, Inkling 2 Mini, MiniCPM, Qwen4, ERNIE, MiMo, image, speech and vision tiers)."},
     {"name": "bonellisystems", "url": "https://github.com/bonellisystems", "aliases": ["bonellisystems", "bonelli systems"], "focus": "Four-Spark DeepSeek-V4.1-Flash-1017 on the Pico v2 (dsgb10) engine fork over a switchless ConnectX-7 ring; also a TensorFold fork for Apple M5 Metal."}
   ]
 }

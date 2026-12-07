@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's qwen3.8-27b-pi-adapted-vllm tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): Qwen3.8 27B in BF16 with harness-hub's pi adapter (a rank-32 LoRA trained for the pi coding agent, harness-hub/Qwen3.8-27B-pi-adapted at 7d42b119; only its adapter config and weights are loaded) on vLLM 0.30.0 (vllm/vllm-openai:v0.30.0, arm64 digest pinned; only the Vonk launcher is added). It is the 'Use with pi' command of the adapter card as the creator runs it: language model only (no image input), LoRA rank 32, prefix caching in Mamba align mode, qwen3_xml tool calls, the qwen3 reasoning parser with thinking off by default, a 131,072-token window, eight sequences and gpu-memory-utilization 0.60. One server gives two models: the route's model is the adapter, qwen3.8-pi, and vLLM serves the base as qwen3.8-27b beside it. It differs from amarjeet's pi tier in image (vLLM 0.30.0 against 0.26.0), window, sequences, batched tokens and memory budget. The creator reports 43 GiB staying free, ready in 8 minutes, 4.2 to 4.5 tok/s for one user and about 30 tok/s in total for 8 requests; those are the creator's figures. Licences (information only): adapter and base Apache-2.0; vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-27b-pi-lora-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "agentic",
+    "atakann",
+    "bf16",
+    "lora",
+    "qwen",
+    "qwen3-8",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen3.8 27B pi LoRA vLLM single Spark (atakann)"
+}
