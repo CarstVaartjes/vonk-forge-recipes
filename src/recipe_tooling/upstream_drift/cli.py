@@ -90,6 +90,7 @@ def main() -> int:
         watches = discover_watches(root, defaults, overrides)
     except (DriftInputError, OSError, json.JSONDecodeError) as error:
         print(f"upstream drift input error: {error}", file=sys.stderr)
+        write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
         return 1
     client = ProviderClient(
         github_token=os.environ.get("GITHUB_TOKEN"),
@@ -102,6 +103,7 @@ def main() -> int:
         observe_embedded_heads(embedded, client)
     except (DriftInputError, OSError, json.JSONDecodeError) as error:
         print(f"embedded source inventory error: {error}", file=sys.stderr)
+        write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
         return 1
     # After the pin observations, not beside them: both share one rate-limited
     # GITHUB_TOKEN (P21), so the creator pool must not starve the pin checks.

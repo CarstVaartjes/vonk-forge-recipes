@@ -1394,6 +1394,7 @@ item is unreachable (recipe unchanged, no pull request, an open review issue onl
 never created or reopened; asked again next run). Any other answer is definitive: a 404
 or a refusal (a 403 that is not a rate limit, such as a private repository) is judged as
 before, and a kit file that cannot be read for such a reason is a review.
+<<<<<<< HEAD
 `upstream_http` also counts every open (`LEDGER`): by host, with or without a credential,
 and by answer (304s, 404s and "not sent (busy)" included), with the provider quota the
 first and the last answer stated (GitHub's `x-ratelimit-*`, Hugging Face's `RateLimit`).
@@ -1411,6 +1412,19 @@ URL is asked once: concurrent recipes sharing a repository wait for the first ca
 answer, and a definitive refusal is remembered for the run. After a complete run the cache
 keeps only what that run used; a run that got no answer somewhere keeps everything, so a
 rate-limited run never shrinks it.
+=======
+`upstream_http` also counts every provider read made in Python (`LEDGER`: `fetch` and
+`open_once` alike): by host, with or without a credential, and by answer (304s, 404s and
+"not sent (busy)" included), with the provider quota per pool that the first and the last
+answer stated (GitHub's `x-ratelimit-*`, Hugging Face's `RateLimit`). `gh` subprocess calls
+are not opens of ours; they show only in the quota delta. The refresh and the drift audit
+print it in their step summaries ("Upstream requests"), and annotate the run with a
+warning, never a failure, when one of our credentials' quotas ended the run below a
+quarter or an authorized open was rate limited. Anonymous origins (per runner IP, shared
+with strangers) are listed, never warned about. The pool is shared (the refresh, the drift
+audit and validation spend the same `GITHUB_TOKEN` quota), so the warning watches the pool,
+not a per-run count.
+>>>>>>> budget/pr1-request-ledger
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only
