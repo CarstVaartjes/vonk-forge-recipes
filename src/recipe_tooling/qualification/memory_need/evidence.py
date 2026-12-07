@@ -23,6 +23,7 @@ from recipe_tooling.qualification.status import (
 from vonk_forge_contracts import (
     PublishedRoleMemory,
     QualificationMeasuredRoleMemory,
+    QualificationOutcome,
     QualificationStatus,
     RecipeDefinition,
     RecipeQualificationEvidence,
@@ -33,6 +34,11 @@ from vonk_forge_contracts import (
 def _evidence(key: str):
     """The committed hardware evidence for one recipe (tests swap the corpus here)."""
     return read_evidence(mn_constants.ROOT, key)
+
+
+def recipe_evidence(key: str) -> RecipeQualificationEvidence:
+    """The committed hardware evidence for one ``publisher/slug`` key."""
+    return _evidence(key)
 
 
 def unchanged_recipe(
@@ -146,6 +152,80 @@ def published_measured_peaks(
             )
         )
     return tuple(published)
+
+
+def carried_peaks(
+    recipe: RecipeDefinition,
+    evidence: RecipeQualificationEvidence,
+    current_digest: str,
+) -> dict[str, int]:
+    """Per role, the measured peak this content must not declare below.
+
+    Read from the rows of the slug's newest still-Working content other than
+    ``current_digest`` (same OS-floor conversion as ``published_measured_peaks``):
+    a content change keeps the peak hardware measured for the content it
+    replaces. Nothing carries when that content ran other model digests (a weight
+    switch does not inherit the old weights' peak), for a role measured above the
+    admission maximum (the declaration stays and the Controller warns), or from a
+    row measured under a larger vLLM budget than this recipe's (as
+    ``keeps_measured_peaks``). Evidence only, never git.
+    """
+    replaced = [
+        item
+        for item in evidence.records
+        if item.identity.content_sha256 != current_digest
+        and item.outcome == QualificationOutcome.PASSED
+        and hardware_proven(recipe, item.identity.content_sha256, evidence)
+    ]
+    if not replaced:
+        return {}
+    newest = max(
+        replaced, key=lambda item: (item.tested_at, item.identity.content_sha256)
+    )
+    models = tuple(
+        sorted({selection.model.content_sha256 for selection in recipe.models})
+    )
+    if newest.identity.model_digests != models:
+        return {}
+    budgets = [
+        b for v in mn_args.measured_variants(recipe) if (b := vllm_budget_bytes(v))
+    ]
+    carried = {}
+    for row in evidence.measured_memory:
+        measured = measured_peak_bytes(row.steady_bytes)
+        if (
+            row.content_sha256 == newest.identity.content_sha256
+            and measured <= ADMISSION_MAXIMUM_PEAK_BYTES
+            and not (
+                row.budget_bytes is not None
+                and budgets
+                and max(budgets) < row.budget_bytes
+            )
+        ):
+            carried[row.role] = measured
+    return carried
+
+
+def lowered_peaks(
+    recipe: RecipeDefinition, digest: str, evidence: RecipeQualificationEvidence
+) -> list[str]:
+    """Roles declaring less than the replaced content measured, without own measurement."""
+    carried = carried_peaks(recipe, evidence, digest)
+    own = (
+        {row.role for row in evidence.measured_memory if row.content_sha256 == digest}
+        if hardware_proven(recipe, digest, evidence)
+        else set()
+    )
+    key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
+    return [
+        f"{key}: role {role.name} peak_bytes {role.resources.memory.peak_bytes} is below "
+        f"the measured peak {carried[role.name]} of the content it replaces; "
+        f"raise to {carried[role.name]}"
+        for role in recipe.topology.roles
+        if role.name in carried
+        and role.name not in own
+        and role.resources.memory.peak_bytes < carried[role.name]
+    ]
 
 
 def load_inputs(root: Path = mn_constants.ROOT) -> MemoryInputs:
