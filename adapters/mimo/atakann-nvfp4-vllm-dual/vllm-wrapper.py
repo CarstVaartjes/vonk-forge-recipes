@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""The launcher of atakann's vllm-mimo-nvfp4 image.
-
-MiMo V2.6 Flash NVFP4 on two Sparks: bind Controller placement to the torch-distributed launch.
-Ling 3.2 Air NVFP4 on one Spark (no --nnodes): run vLLM as is.
-"""
+"""Bind Controller placement to the torch-distributed launch of atakann's MiMo V2.6 Flash NVFP4 tier."""
 
 from __future__ import annotations
 
@@ -29,12 +25,6 @@ def _value(arguments: list[str], option: str) -> str | None:
 
 
 arguments = sys.argv[1:]
-if "--nnodes" not in arguments:
-    single = shutil.which("vllm", path="/usr/local/bin:/usr/bin")
-    if single is None:
-        raise SystemExit("the pinned vLLM executable is missing")
-    os.execv(single, (single, *arguments))
-
 node_count = _value(arguments, "--nnodes")
 node_rank = _value(arguments, "--node-rank")
 mechanism = _value(arguments, "--distributed-executor-backend")
