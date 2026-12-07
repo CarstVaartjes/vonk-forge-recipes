@@ -12,17 +12,21 @@ from repo_root import ROOT
 from test_admission_maximum_cap import record
 
 from recipe_tooling.qualification import documents
+from recipe_tooling.qualification.memory_need import evidence as memory_evidence
 from recipe_tooling.qualification.memory_need.args import memory_variants
 from recipe_tooling.qualification.memory_need.constants import (
     ADMISSION_MAXIMUM_PEAK_BYTES,
     OS_FLOOR_BYTES,
 )
 from recipe_tooling.qualification.memory_need.evidence import (
+    carried_peaks,
     holds_within,
+    lowered_peaks,
     measured_peak_bytes,
     published_measured_peaks,
     vllm_budget_bytes,
 )
+from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from vonk_forge_contracts import (
     PublishedMeasuredMemory,
     PublishedQualificationStatusView,
@@ -329,3 +333,114 @@ def test_a_choice_with_its_own_memory_leaves_the_default_measurement_covering() 
     small["memory"] = {"entrypoint": {"peak_bytes": 30 * GB, "reserve_bytes": 0}}
     [entry] = published(slug, evidence, RecipeDefinition.model_validate(document))
     assert entry.peak_bytes == 60 * GB - OS_FLOOR_BYTES
+
+
+OLD = "a" * 64
+CARRY_SLUG = "deepseek-v4-1-flash-exl3-sfxnz-vllm-dual"
+
+
+def old_record(recipe: RecipeDefinition, models: tuple[str, ...], **flags: Any):
+    """The older content's record, as it ran these model digests."""
+    old = record(recipe, OLD, **flags)
+    identity = old.identity.model_copy(update={"model_digests": models})
+    return old.model_copy(update={"identity": identity})
+
+
+def replaced_content(
+    slug: str,
+    used: int,
+    *,
+    budget: int | None = None,
+    models: tuple[str, ...] | None = None,
+) -> RecipeQualificationEvidence:
+    """Evidence of an older Working content that measured ``used`` on the first role.
+
+    It ran the recipe's own model digests unless ``models`` says otherwise.
+    """
+    recipe = documents.recipe(slug)
+    role = recipe.topology.roles[0].name
+    ran = models or tuple(sorted({s.model.content_sha256 for s in recipe.models}))
+    return RecipeQualificationEvidence(
+        recipe_key=f"vonk-forge/{slug}",
+        records=(old_record(recipe, ran),),
+        measured_memory=(
+            QualificationMeasuredRoleMemory(
+                content_sha256=OLD, role=role, steady_bytes=used, budget_bytes=budget
+            ),
+        ),
+    )
+
+
+def test_the_guard_names_the_replaced_measured_peak() -> None:
+    recipe = declaring(CARRY_SLUG, 40 * GB)
+    evidence = replaced_content(CARRY_SLUG, 90 * GB)
+    measure = measured_peak_bytes(90 * GB)
+    role = recipe.topology.roles[0].name
+    assert carried_peaks(recipe, evidence, digest_of(CARRY_SLUG)) == {role: measure}
+    (message,) = lowered_peaks(recipe, digest_of(CARRY_SLUG), evidence)
+    assert str(measure) in message
+    at_peak = declaring(CARRY_SLUG, measure)
+    assert lowered_peaks(at_peak, digest_of(CARRY_SLUG), evidence) == []
+
+
+def test_a_failed_replaced_content_carries_nothing() -> None:
+    recipe = declaring(CARRY_SLUG, 40 * GB)
+    evidence = replaced_content(CARRY_SLUG, 90 * GB)
+    ran = evidence.records[0].identity.model_digests
+    failure = old_record(documents.recipe(CARRY_SLUG), ran, failed=True, day=1)
+    withdrawn = evidence.model_copy(update={"records": (*evidence.records, failure)})
+    assert carried_peaks(recipe, withdrawn, digest_of(CARRY_SLUG)) == {}
+
+
+def test_refresh_raises_the_peak_and_the_load_peak_to_the_carried(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    recipe = declaring(CARRY_SLUG, 40 * GB)
+    evidence = replaced_content(CARRY_SLUG, 90 * GB)
+    measure = measured_peak_bytes(90 * GB)
+    document = recipe.model_dump(mode="json", by_alias=True)
+    memory = document["topology"]["roles"][0]["resources"]["memory"]
+    memory["load_peak_bytes"] = memory["peak_bytes"] + GB
+    monkeypatch.setattr(memory_evidence, "_evidence", lambda _key: evidence)
+    assert refresh_evidence.carry_role_peaks(document)
+    assert memory["peak_bytes"] == measure
+    assert memory["load_peak_bytes"] == measure + GB
+
+
+def test_a_measurement_over_the_maximum_carries_nothing() -> None:
+    evidence = replaced_content(
+        CARRY_SLUG, ADMISSION_MAXIMUM_PEAK_BYTES + OS_FLOOR_BYTES + 1
+    )
+    recipe = documents.recipe(CARRY_SLUG)
+    assert carried_peaks(recipe, evidence, digest_of(CARRY_SLUG)) == {}
+
+
+def test_a_measured_row_of_the_current_content_silences_the_guard() -> None:
+    recipe = declaring(CARRY_SLUG, 40 * GB)
+    current = measured(CARRY_SLUG, (recipe.topology.roles[0].name, 30 * GB, None))
+    evidence = replaced_content(CARRY_SLUG, 90 * GB)
+    both = evidence.model_copy(
+        update={
+            "records": (*evidence.records, *current.records),
+            "measured_memory": (*evidence.measured_memory, *current.measured_memory),
+        }
+    )
+    assert lowered_peaks(recipe, digest_of(CARRY_SLUG), evidence)
+    assert lowered_peaks(recipe, digest_of(CARRY_SLUG), both) == []
+
+
+def test_a_weight_switch_does_not_inherit_the_old_weights_peak() -> None:
+    recipe = declaring(CARRY_SLUG, 40 * GB)
+    evidence = replaced_content(CARRY_SLUG, 90 * GB, models=("b" * 64,))
+    assert carried_peaks(recipe, evidence, digest_of(CARRY_SLUG)) == {}
+
+
+def test_a_row_measured_under_a_larger_budget_carries_nothing() -> None:
+    recipe = declaring(VLLM_DUAL, 40 * GB, ("0.80", "0.90"))
+    [*_, budget] = sorted(
+        b for v in memory_variants(recipe) if (b := vllm_budget_bytes(v))
+    )
+    smaller = replaced_content(VLLM_DUAL, 90 * GB, budget=budget + 1)
+    assert carried_peaks(recipe, smaller, digest_of(VLLM_DUAL)) == {}
+    same = replaced_content(VLLM_DUAL, 90 * GB, budget=budget)
+    assert carried_peaks(recipe, same, digest_of(VLLM_DUAL))

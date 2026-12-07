@@ -59,8 +59,8 @@ def principles_section(assessment: refresh_model.Assessment) -> list[str]:
         )
     if assessment.peaks_raised:
         lines.append(
-            "- Declared role peaks were raised to the vLLM budget envelope and never "
-            "lowered; hardware-measured peaks are kept (`keeps_measured_peaks`)."
+            "- Declared role peaks were raised to the vLLM budget envelope or to the "
+            "measured peak of the content replaced, and never lowered; hardware-measured peaks are kept (`keeps_measured_peaks`)."
         )
     if changes_recipe(assessment):
         lines.append(
