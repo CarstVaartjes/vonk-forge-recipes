@@ -1,7 +1,7 @@
 {
   "id": "vonk-forge/minicpm5-15b-a2-5b-dspark-atakann-vllm-single",
   "service_recipes": {
-    "alias": "MiniCPM5-15B-A2.5B",
+    "alias": "minicpm5-15b-a2.5b",
     "smoke_cases": [
       "M0",
       "MIS_A391",
