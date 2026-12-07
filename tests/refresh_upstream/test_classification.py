@@ -532,6 +532,24 @@ class ArchiveLabelTests(unittest.TestCase):
         assert moved.count(self.NEW_DIGEST) == 2
         assert self.OTHER in moved
 
+    def test_unlabelled_download_check_moves_with_the_pin(self) -> None:
+        # PR #3652 moved the codeload URL but left the old inline digest: build failed.
+        text = (
+            f"RUN curl -o /tmp/s.tar.gz https://codeload.github.com/o/r/tar.gz/{NEW}\n"
+            f"    && printf '%s  %s' {self.OLD_DIGEST} /tmp/s.tar.gz | sha256sum -c\n"
+            f"    && printf '%s  %s' {self.OTHER} /tmp/wheel.whl | sha256sum -c\n"
+        )
+        with patch(
+            "recipe_tooling.refresh_upstream.classification.archive_sha256", self.digest
+        ):
+            moved, changed = refresh_classification.retarget_archive_labels(
+                text, self.item()
+            )
+        assert changed
+        assert self.OLD_DIGEST not in moved
+        assert self.NEW_DIGEST in moved
+        assert self.OTHER in moved
+
     def test_arg_only_digest_moves_with_the_pin(self) -> None:
         # ComfyUI/DS4 adapters pin the archive in an ARG (or a label that only
         # references it); the revision moved but the sha256sum check kept the old one.
