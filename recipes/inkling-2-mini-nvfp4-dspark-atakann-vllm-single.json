@@ -64,8 +64,8 @@
           ]
         },
         {
-          "file_id": "config-8216dd43157f-587cb980af",
-          "id": "config-8216dd43157f-587cb980af",
+          "file_id": "config-a7a349601f09-587cb980af",
+          "id": "config-a7a349601f09-587cb980af",
           "mount": {
             "target": "/models"
           },
@@ -176,10 +176,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "ab2b3d76ea9855994f7775f352a0a443d993e16f4df36ab24d7e24199472e68a",
+        "content_sha256": "934198ab0eb2772a27a7dc881d0cb138a352b6797737f3065caad8a16ea5ebde",
         "kind": "model",
         "publisher": "thinkingmachines",
-        "slug": "inkling-2-mini-nvfp4-1fb4134b"
+        "slug": "inkling-2-mini-nvfp4-ed40e7da"
       }
     }
   ],
@@ -284,7 +284,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 20191643271,
+            "artifact_bytes": 20191643294,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 10095821635

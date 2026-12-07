@@ -1,0 +1,12 @@
+{
+  "id": "vonk-forge/inkling-2-mini-nvfp4-dspark-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "inkling-2-mini",
+    "smoke_cases": [
+      "M0",
+      "MIS_A391",
+      "MIS_T_REPORT",
+      "MIS_V_RED"
+    ]
+  }
+}
