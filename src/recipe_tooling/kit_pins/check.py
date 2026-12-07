@@ -71,7 +71,7 @@ def check_images(
     def scan(key: tuple[str, str, str]) -> list[dict[str, Any]] | KitError:
         try:
             return kit_images(source, *key)
-        except (KitError, RuntimeError, OSError) as error:  # incl. UpstreamBusy
+        except (KitError, RuntimeError, OSError) as error:  # incl. UpstreamUnanswered
             return OutageError(str(error)) if is_outage(error) else KitError(str(error))
 
     keys = sorted(set(wanted.values()))

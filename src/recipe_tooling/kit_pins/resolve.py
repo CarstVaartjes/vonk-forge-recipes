@@ -8,7 +8,7 @@ from collections.abc import Iterable
 from recipe_tooling.kit_pins.declarations import read_declared
 from recipe_tooling.kit_pins.model import IMAGE_DIGEST, SHA, Declaration, Pin
 from recipe_tooling.kit_pins.upstream import GitHub, Upstream
-from recipe_tooling.upstream_http import UpstreamBusy
+from recipe_tooling.upstream_http import UpstreamUnanswered
 
 
 def resolve(
@@ -66,7 +66,7 @@ def newest_release(source: GitHub, repo: str) -> str | None:
     """The repository's newest version tag, for information in issues only."""
     try:
         tags = source.api(f"repos/{repo}/tags?per_page=100")
-    except UpstreamBusy:
+    except UpstreamUnanswered:
         raise
     except (RuntimeError, KeyError):
         return None
