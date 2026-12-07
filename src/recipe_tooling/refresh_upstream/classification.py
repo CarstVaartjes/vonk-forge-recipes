@@ -52,9 +52,16 @@ def archive_sha256(repo: str, commit: str) -> str:
 
 
 def fetches_archive(dockerfile: str, item: refresh_model.Item) -> bool:
-    """Whether the Dockerfile downloads the codeload archive of the old or new pin."""
-    url = f"codeload.github.com/{item.repo}/tar.gz/"
-    return url + item.current in dockerfile or url + item.target.sha in dockerfile
+    """Whether the Dockerfile downloads the archive of the old or new pin (codeload or /archive/)."""
+    urls = (
+        f"codeload.github.com/{item.repo}/tar.gz/{{}}",
+        f"github.com/{item.repo}/archive/{{}}.tar.gz",
+    )
+    return any(
+        url.format(commit) in dockerfile
+        for url in urls
+        for commit in (item.current, item.target.sha)
+    )
 
 
 def retarget_archive_labels(

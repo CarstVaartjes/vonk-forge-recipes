@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -549,6 +550,53 @@ class ArchiveLabelTests(unittest.TestCase):
         assert self.OLD_DIGEST not in moved
         assert self.NEW_DIGEST in moved
         assert self.OTHER in moved
+
+    def test_archive_form_download_check_moves_with_the_pin(self) -> None:
+        text = (
+            f"RUN curl -L https://github.com/o/r/archive/{NEW}.tar.gz -o /tmp/s.tar.gz \\\n"
+            f'    && echo "{self.OLD_DIGEST}  /tmp/s.tar.gz" | sha256sum --check\n'
+        )
+        with patch(
+            "recipe_tooling.refresh_upstream.classification.archive_sha256", self.digest
+        ):
+            moved, changed = refresh_classification.retarget_archive_labels(
+                text, self.item()
+            )
+        assert changed
+        assert self.NEW_DIGEST in moved
+        assert self.OLD_DIGEST not in moved
+
+    def test_every_adapter_archive_download_reaches_the_digest_source(self) -> None:
+        # Class guard: an adapter that fetches a pinned GitHub archive and checks a
+        # sha256 must have the refresh compute the archive digest, never skip it.
+        url = re.compile(
+            r"github\.com/([\w.-]+/[\w.-]+)/(?:archive/|tar\.gz/)([0-9a-f]{40})"
+        )
+        sha = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
+        checked = 0
+        for path in sorted((ROOT / "adapters").glob("*/*/Dockerfile")):
+            text = path.read_text()
+            if "sha256sum" not in text or not sha.search(text):
+                continue
+            for repo, commit in url.findall(text):
+                asked: list[str] = []
+
+                def source(_repo: str, sha_: str, asked: list[str] = asked) -> str:
+                    asked.append(sha_)
+                    return "4" * 64
+
+                target = refresh_model.Target(
+                    "github", repo, NEW, "2026-09-30", None, None, "u"
+                )
+                item = refresh_model.Item("source", "github", repo, commit, target)
+                with patch(
+                    "recipe_tooling.refresh_upstream.classification.archive_sha256",
+                    source,
+                ):
+                    refresh_classification.retarget_archive_labels(text, item)
+                assert commit in asked, f"{path}: {repo}@{commit[:8]}"
+                checked += 1
+        assert checked
 
     def test_arg_only_digest_moves_with_the_pin(self) -> None:
         # ComfyUI/DS4 adapters pin the archive in an ARG (or a label that only
