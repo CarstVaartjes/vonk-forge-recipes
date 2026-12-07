@@ -1422,6 +1422,12 @@ README heads from it. A repository GitHub does not know is missing (404); a batc
 no answer leaves its repositories unanswered this run. Named branches, release lines,
 branch following, kit files and release assets stay REST reads. The drift audit keeps a
 provider cache between runs too (`--cache-dir`), so commit-addressed reads cost nothing twice.
+A Hugging Face Model's newest commit comes from the resolver first
+(`upstream_clients.huggingface_commit`: an anonymous `HEAD` of
+`/{repo}/resolve/main/.gitattributes`, not followed, whose redirect carries
+`x-repo-commit`; the resolver's quota is six times the API's). The model API is read only
+when the resolver does not say (gated, private, disabled, missing) or the Model moved (its
+date and access), in the refresh and in the drift audit alike.
 A mechanical move requires compatible vendored/used bytes, retained referenced
 launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only

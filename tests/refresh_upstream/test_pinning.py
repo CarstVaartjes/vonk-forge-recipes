@@ -67,6 +67,59 @@ def test_an_unreadable_recipe_is_left_out_of_the_prefetch_not_the_run() -> None:
     assert refresh_catalog_view.github_repositories(catalog) == {"o/r"}
 
 
+class ResolveHuggingFaceTests(unittest.TestCase):
+    class FakeHttp:
+        def __init__(self, resolved: str | None) -> None:
+            self.resolved = resolved
+            self.asked: list[str] = []
+
+        def huggingface_commit(self, _repo: str) -> str | None:
+            return self.resolved
+
+        def json(self, url: str, _provider: str, *, anonymous: bool = False):
+            self.asked.append(url)
+            return {
+                "sha": NEW,
+                "private": False,
+                "lastModified": "2026-12-01T00:00:00Z",
+            }
+
+    def collect(self, http):
+        model = model_with(("model.safetensors",))
+        model["identity"]["slug"] = "m"
+        model["source"] = {"repository": "https://huggingface.co/o/m", "revision": OLD}
+        recipe = {
+            "identity": {"slug": "recipe"},
+            "models": [{"model": {"slug": "m"}}],
+            "execution": {"build": {"context": {"path": "missing-context"}}},
+        }
+        with tempfile.TemporaryDirectory() as root:
+            catalog = refresh_catalog_view.Catalog(
+                Path(root), recipes={"recipe": recipe}, models={"m": model}
+            )
+            return refresh_items.collect_items(
+                catalog,
+                "recipe",
+                http,
+                lambda _p, r: refresh_pinning.resolve_huggingface(http, r),
+            )
+
+    def test_an_unmoved_public_model_never_asks_the_api(self) -> None:
+        http = self.FakeHttp(OLD)
+        assert not self.collect(http).items
+        assert http.asked == []
+
+    def test_a_moved_model_reads_its_date_from_the_api(self) -> None:
+        http = self.FakeHttp(NEW)
+        with patch(
+            "recipe_tooling.refresh_upstream.pinning.follow_huggingface_branch",
+            return_value=None,
+        ):
+            items = self.collect(http).items
+        assert [(i.target.sha, i.target.date) for i in items] == [(NEW, "2026-12-01")]
+        assert http.asked == ["https://huggingface.co/api/models/o/m"]
+
+
 class BranchHead:
     """The run's facts of a live repository: its default-branch head."""
 

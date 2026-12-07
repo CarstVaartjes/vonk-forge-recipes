@@ -226,6 +226,40 @@ def _archived(http: refresh_http.Http, repo: str) -> bool:
 
 
 def resolve_huggingface(http: refresh_http.Http, repo: str) -> refresh_model.Target:
+    """The default-branch commit, from the resolver first (its quota is six times the
+    API's); the API only when the resolver does not say (gated, private, disabled,
+    missing), and for a model that moved (``detailed`` False: date and access)."""
+    sha = http.huggingface_commit(repo)
+    if sha is None:
+        return huggingface_api(http, repo)
+    return refresh_model.Target(
+        provider="huggingface",
+        repo=repo,
+        sha=sha,
+        date="",
+        ref=None,
+        version=None,
+        url=f"https://huggingface.co/{repo}/tree/{sha}",
+        access_status="public",
+        detailed=False,
+    )
+
+
+def detailed(
+    http: refresh_http.Http, target: refresh_model.Target, current: str
+) -> refresh_model.Target:
+    """``target`` with its date and access when it moved from ``current``.
+
+    A resolver answer carries the commit only; every reader of a moved one (a proposal,
+    the kit's information line) goes through here, so the API is read only on a move.
+    """
+    if target.detailed or target.sha == current:
+        return target
+    return huggingface_api(http, target.repo)
+
+
+def huggingface_api(http: refresh_http.Http, repo: str) -> refresh_model.Target:
+    """The default-branch commit with its date and access, from the model API."""
     document = http.json(
         f"https://huggingface.co/api/models/{quote(repo, safe='/')}",
         "huggingface",

@@ -384,6 +384,22 @@ def open_once(request: urllib.request.Request | str, timeout: float) -> Any:
     )
 
 
+class _Unredirected(urllib.request.HTTPRedirectHandler):
+    """Follow no redirect: for a provider whose redirect is itself the answer."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: ARG002
+        return None
+
+
+def open_unredirected(request: urllib.request.Request, timeout: float) -> Any:
+    """One raw open that answers a redirect as an ``HTTPError`` (3xx) with its headers.
+
+    The Hugging Face resolver answers a public file with a redirect that carries the
+    commit (``x-repo-commit``); following it would download the file from storage.
+    """
+    return urllib.request.build_opener(_Unredirected).open(request, timeout=timeout)
+
+
 def fetch[T](
     request: urllib.request.Request,
     read: Callable[[Any], T],

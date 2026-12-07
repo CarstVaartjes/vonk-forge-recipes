@@ -15,6 +15,7 @@ from recipe_tooling.upstream_clients import (
     ProviderHttpError,
     ProviderJson,
     ProviderTooLarge,
+    huggingface_commit,
 )
 from recipe_tooling.upstream_drift.model import (
     MAX_RESPONSE_BYTES,
@@ -24,7 +25,7 @@ from recipe_tooling.upstream_drift.model import (
     RemoteNotFound,
     Watch,
 )
-from recipe_tooling.upstream_http import UpstreamBusy, open_once
+from recipe_tooling.upstream_http import UpstreamBusy
 
 
 class JsonClient(Protocol):
@@ -39,13 +40,14 @@ class ProviderClient:
         *,
         github_token: str | None = None,
         huggingface_token: str | None = None,
-        opener: Callable[..., AbstractContextManager[Any]] = open_once,
+        opener: Callable[..., AbstractContextManager[Any]] | None = None,
         sleep: Callable[[float], None] | None = None,
         cache: dict[str, dict[str, Any]] | None = None,
     ) -> None:
         self.github_token = github_token
         self.huggingface_token = huggingface_token
-        self.opener = opener
+        self.opener = opener  # None: the default opens (no redirect for the resolver)
+        self.sleep = sleep
         self.client = ProviderJson(
             user_agent="vonk-forge-upstream-drift/1",
             timeout=20,
@@ -58,6 +60,12 @@ class ProviderClient:
         )
         # What each watched GitHub repository is now: one GraphQL batch per many.
         self.facts = GitHubFacts(github_token, opener=opener, sleep=sleep)
+
+    def huggingface_commit(self, repository: str, revision: str) -> str | None:
+        """A public model's commit from the resolver; None: ask the API."""
+        return huggingface_commit(
+            repository, revision, opener=self.opener, sleep=self.sleep
+        )
 
     def json(self, url: str, provider: str) -> object:
         token = self.github_token if provider == "github" else self.huggingface_token
@@ -194,19 +202,23 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
                     client, watch.repository, watch.ref
                 )
         else:
-            repository = quote(watch.repository, safe="/")
-            suffix = f"/revision/{quote(watch.ref, safe='')}" if watch.ref else ""
-            document = client.json(
-                f"https://huggingface.co/api/models/{repository}{suffix}",
-                "huggingface",
-            )
-            revision = _required_string(document, "sha", "model")
-            observed_at_value = (
-                document.get("lastModified") if isinstance(document, dict) else None
-            )
-            observed_at = (
-                observed_at_value if isinstance(observed_at_value, str) else None
-            )
+            # The resolver first (not the API's quota); the API only when it does not
+            # say (gated, private, missing) or the model moved (its date).
+            resolved = client.huggingface_commit(watch.repository, watch.ref or "main")
+            if resolved is not None and resolved == watch.pinned_revision:
+                revision, observed_at = resolved, None
+            else:
+                repository = quote(watch.repository, safe="/")
+                suffix = f"/revision/{quote(watch.ref, safe='')}" if watch.ref else ""
+                document = client.json(
+                    f"https://huggingface.co/api/models/{repository}{suffix}",
+                    "huggingface",
+                )
+                revision = _required_string(document, "sha", "model")
+                modified = (
+                    document.get("lastModified") if isinstance(document, dict) else None
+                )
+                observed_at = modified if isinstance(modified, str) else None
             upstream_url = f"https://huggingface.co/{watch.repository}/tree/{revision}"
         if watch.release_source is None and not SHA.fullmatch(revision):
             raise RuntimeError("provider returned a non-Git revision")

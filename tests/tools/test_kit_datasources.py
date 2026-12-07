@@ -823,6 +823,10 @@ class HubApi(FakeApi):
     def __init__(self, config: dict[str, str], hub: FakeHub) -> None:
         super().__init__(config)
         self.hub = hub
+        self.resolved: dict[str, str] = {}  # the resolver's commits; absent: the API
+
+    def huggingface_commit(self, repo: str) -> str | None:
+        return self.resolved.get(repo)
 
     def json(self, url: str, provider: str, *, anonymous: bool = False) -> Any:
         assert provider == "huggingface", (provider, anonymous)
@@ -841,11 +845,13 @@ class KitModelAssessmentTests(unittest.TestCase):
         locked: dict[str, tuple[str, str]],
         inventories: dict[tuple[str, str], list[dict[str, Any]]],
         hub: FakeHub | None = None,
+        resolved: dict[str, str] | None = None,
     ) -> tuple[Any, Any]:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         world, catalog = refresh_world(Path(tmp.name), kit_pinned, models, locked)
         api = HubApi(CONFIGS, hub or hub_for())
+        api.resolved = resolved or {}
         api.compare[(kit_pinned, kit_head)] = {
             "status": "ahead",
             "commits": [],
@@ -873,11 +879,15 @@ class KitModelAssessmentTests(unittest.TestCase):
             {"model": (NEW, NEW_REV), "drafter": (DRAFT, DRAFT_REV)},
             {},
             hub=hub_for(),
+            resolved={NEW: NEW_REV2},  # the resolver's commit: the API adds the date
         )
         assert not result.drifted, result.reasons
         assert not [i for i in result.items if i.kind == "model"]
         assert any(
-            "information" in e and NEW_REV2[:12] in e and "follows the kit" in e
+            "information" in e
+            and NEW_REV2[:12] in e
+            and "2026-10-03" in e
+            and "follows the kit" in e
             for e in result.evidence
         ), result.evidence
 

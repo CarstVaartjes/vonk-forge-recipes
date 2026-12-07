@@ -57,6 +57,10 @@ class FakeClient:
         self.responses = responses
         self.requests: list[tuple[str, str]] = []
         self.facts = FakeFacts(facts or {})
+        self.resolved: dict[str, str] = {}  # the Hugging Face resolver's commits
+
+    def huggingface_commit(self, repository: str, _revision: str) -> str | None:
+        return self.resolved.get(repository)
 
     def json(self, url: str, provider: str) -> Any:
         self.requests.append((url, provider))
@@ -351,6 +355,27 @@ class ObservationTests(unittest.TestCase):
         assert observation.status == "current"
         assert observation.observed_revision == PINNED
         assert client.requests == [(url, "huggingface")]
+
+    def test_hugging_face_asks_the_api_only_when_the_resolver_saw_a_move(
+        self,
+    ) -> None:
+        url = "https://huggingface.co/api/models/example/runtime"
+        client = FakeClient(
+            {url: {"sha": OBSERVED, "lastModified": "2026-08-23T00:00:00Z"}}
+        )
+        watch = self.watch(provider="huggingface", policy="default-branch")
+        client.resolved["example/runtime"] = PINNED
+        assert drift_observe.observe(watch, client).status == "current"  # pyright: ignore[reportArgumentType]
+        assert client.requests == []
+        client.resolved["example/runtime"] = OBSERVED
+        client.responses[
+            f"https://huggingface.co/api/models/example/runtime/revision/{PINNED}"
+        ] = {"sha": PINNED}
+        observation = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert (observation.status, observation.observed_at) == (
+            "advanced",
+            "2026-08-23T00:00:00Z",
+        )
 
     def test_missing_pinned_revision_is_distinct_from_drift(self) -> None:
         pinned_url = f"https://api.github.com/repos/example/runtime/commits/{PINNED}"

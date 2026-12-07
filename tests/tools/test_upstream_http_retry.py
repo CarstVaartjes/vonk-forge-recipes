@@ -11,7 +11,11 @@ from urllib.error import HTTPError, URLError
 import pytest
 
 from recipe_tooling import github_facts
-from recipe_tooling.upstream_clients import ProviderHttpError, ProviderJson
+from recipe_tooling.upstream_clients import (
+    ProviderHttpError,
+    ProviderJson,
+    huggingface_commit,
+)
 from recipe_tooling.upstream_http import (
     ATTEMPTS,
     LEDGER,
@@ -437,4 +441,35 @@ def test_a_rate_limited_batch_leaves_its_repositories_unanswered_this_run():
             facts.get(name)
     assert len(posts) == 1
     assert LEDGER.snapshot()[3] == {("api.github.com", True): 1}
+    forget_busy()
+
+
+def _resolver(code, headers):
+    asked = []
+
+    def opener(request, timeout):
+        asked.append((request.get_method(), request.full_url))
+        answer = Message()
+        for name, value in headers.items():
+            answer[name] = value
+        raise HTTPError(request.full_url, code, "r", answer, BytesIO(b""))
+
+    return asked, opener
+
+
+def test_a_public_model_commit_comes_from_the_resolver_redirect():
+    asked, opener = _resolver(307, {"X-Repo-Commit": NEW, "X-Error-Code": ""})
+    assert huggingface_commit("o/m", opener=opener) == NEW
+    assert asked == [("HEAD", "https://huggingface.co/o/m/resolve/main/.gitattributes")]
+
+
+def test_a_gated_or_missing_model_is_left_to_the_api():
+    for code, headers in ((401, {"X-Error-Code": "GatedRepo"}), (404, {})):
+        assert huggingface_commit("o/m", opener=_resolver(code, headers)[1]) is None
+
+
+def test_a_busy_resolver_is_not_a_missing_model():
+    forget_busy()
+    with pytest.raises(UpstreamBusy):
+        huggingface_commit("o/m", opener=_resolver(429, {})[1], sleep=lambda _s: None)
     forget_busy()

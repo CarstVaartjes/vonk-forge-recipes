@@ -25,10 +25,12 @@ from collections.abc import Callable
 from concurrent.futures import Future
 from contextlib import AbstractContextManager
 from typing import Any
+from urllib.parse import quote
 
-from recipe_tooling.upstream_http import fetch
+from recipe_tooling.upstream_http import fetch, open_unredirected
 
 _SHA = r"[0-9a-f]{40}"
+_COMMIT = re.compile(_SHA)
 #: A provider URL whose answer is fixed: it names only full commit SHAs.
 IMMUTABLE_URL = re.compile(
     r"^https://api\.github\.com/repos/[^/?]+/[^/?]+/(?:"
@@ -213,3 +215,45 @@ class ProviderJson:
             if self.unanswered or not complete:
                 return dict(self.cache)
             return {k: v for k, v in self.cache.items() if k in self.touched}
+
+
+#: A file every Hugging Face repository has from its creation.
+RESOLVER_FILE = ".gitattributes"
+
+
+def huggingface_commit(
+    repo: str,
+    revision: str = "main",
+    *,
+    opener: Callable[..., Any] | None = None,
+    sleep: Callable[[float], None] | None = None,
+    timeout: float = 20,
+) -> str | None:
+    """The commit ``revision`` of a public Hugging Face model is at, from the resolver.
+
+    ``HEAD /{repo}/resolve/{revision}/.gitattributes`` answers a public repository with a
+    redirect that carries ``x-repo-commit``, from the resolver's quota (six times the
+    API's). None when it does not say (gated 401, private, disabled, missing, no such
+    file): the caller asks the API. A busy or unavailable resolver raises as ``fetch``
+    does.
+    """
+    request = urllib.request.Request(
+        f"https://huggingface.co/{quote(repo, safe='/')}/resolve/"
+        f"{quote(revision, safe='')}/{RESOLVER_FILE}",
+        headers={"User-Agent": "vonk-forge-recipes/1"},
+        method="HEAD",
+    )
+    try:
+        headers = fetch(
+            request,
+            lambda response: response.headers,
+            opener=opener or open_unredirected,
+            sleep=sleep,
+            timeout=timeout,
+        )
+    except urllib.error.HTTPError as error:
+        if not 300 <= error.code < 400:
+            return None
+        headers = error.headers
+    commit = headers.get("x-repo-commit") if headers is not None else None
+    return commit if isinstance(commit, str) and _COMMIT.fullmatch(commit) else None

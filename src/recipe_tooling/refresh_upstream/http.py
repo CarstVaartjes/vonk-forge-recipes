@@ -12,6 +12,7 @@ from recipe_tooling.upstream_clients import (
     ProviderDecodeError,
     ProviderHttpError,
     ProviderJson,
+    huggingface_commit,
 )
 
 # ---------------------------------------------------------------------------
@@ -93,6 +94,10 @@ class Http:
             raise RuntimeError(f"HTTP {error.code} for {url}") from error.error
         except ProviderDecodeError as error:
             raise RuntimeError(f"request failed for {url}: {error}") from error
+
+    def huggingface_commit(self, repo: str) -> str | None:
+        """A public model's default-branch commit from the resolver; None: ask the API."""
+        return huggingface_commit(repo)
 
     def repo_facts(self, repo: str) -> github_facts.RepoFacts:
         """The run's facts of ``repo``; a repository GitHub does not know is ``NotFound``."""
