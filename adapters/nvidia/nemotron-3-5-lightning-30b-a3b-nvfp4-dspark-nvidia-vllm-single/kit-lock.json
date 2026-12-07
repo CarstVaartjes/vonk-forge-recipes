@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:431593a0a7064bd41d9b2720ca5d00185540ce0fdf1e893adf85af9c07dc7175",
+      "kind": "digest",
+      "ref": "sha256:431593a0a7064bd41d9b2720ca5d00185540ce0fdf1e893adf85af9c07dc7175",
+      "repo": "docker.io/eugr/spark-vllm"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "bee7596271d1495f6992ae224aefde4410e816b8",
+      "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+      "revision": "bee7596271d1495f6992ae224aefde4410e816b8"
+    }
+  },
+  "kit": {
+    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "repo": "NVIDIA/local-ai-inference-recipes"
+  }
+}

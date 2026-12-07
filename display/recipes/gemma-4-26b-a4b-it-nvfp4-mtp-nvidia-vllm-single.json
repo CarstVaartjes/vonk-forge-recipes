@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "assistant"
+  ],
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for one DGX Spark: NVIDIA's Gemma 4 26B-A4B NVFP4 at the revision the kit measured (a19cfe00) with Google's gemma-4-26B-A4B-it-assistant drafter (6e5aaaf4, the drafter's current revision; the kit names none) on eugr's spark-vllm image nightly-20261016 (the digest the kit measured; only the Vonk launcher is added), with the kit's command: the 262,144-token window, gpu-memory-utilization 0.8, eight sequences, 4,096 batched tokens, InstantTensor loading, prefix caching, the gemma4 tool and reasoning parsers, and MTP speculative decoding from the assistant drafter at 4 tokens with the Triton MoE backend. NVIDIA's 64 GB tier runs the same image and command; its gpu-memory-utilization 0.8 is a budget on a 64 GB Spark, so the kit-tier option selects it at 0.40 (the kit's budget converted to the same bytes on a 128 GB Spark as the authoring guide's memory rule A requires), with its own memory envelope. Image and video input are served (vLLM loads every input the model takes). Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA)",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "gemma-4-26b-a4b-it-nvfp4-mtp-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "gemma",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Gemma 4 26B-A4B NVFP4 MTP vLLM single Spark (NVIDIA)"
+}

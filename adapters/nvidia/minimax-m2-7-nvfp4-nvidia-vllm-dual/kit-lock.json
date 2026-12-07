@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:d33f2b78ef6b4f11447521a3e496a0711bbd2ac9bb3ff8802a27ab757de9637a",
+      "kind": "digest",
+      "ref": "sha256:d33f2b78ef6b4f11447521a3e496a0711bbd2ac9bb3ff8802a27ab757de9637a",
+      "repo": "docker.io/eugr/spark-vllm"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "e79701cb1f9dce8fe5395b9ed2b20170beebecde",
+      "repo": "nvidia/MiniMax-M2.7-NVFP4",
+      "revision": "e79701cb1f9dce8fe5395b9ed2b20170beebecde"
+    }
+  },
+  "kit": {
+    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "repo": "NVIDIA/local-ai-inference-recipes"
+  }
+}

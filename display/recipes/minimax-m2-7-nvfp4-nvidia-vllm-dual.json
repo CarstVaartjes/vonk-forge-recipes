@@ -1,0 +1,20 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for two DGX Sparks: NVIDIA's MiniMax M2.7 NVFP4 at the revision the kit measured (e79701cb) on eugr's spark-vllm image nightly-20261013 (the digest the kit measured; only the Vonk launcher and the peer watchdog are added), tensor parallel 2 with one rank per Spark, with the kit's command and environment: gpu-memory-utilization 0.85, an FP8 KV cache, the model's 196,608-token window, InstantTensor loading, the minimax_m2 tool and reasoning parsers, RoCE on and float32 matmuls at high precision. The kit notes that MTP is not supported by this configuration and passes no sequence limit (vLLM's default). Reasoning is always on. Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model MiniMax licence (see the model card); vLLM Apache-2.0; eugr's image MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minimax-m2-7-nvfp4-nvidia-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual",
+    "minimax",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "MiniMax M2.7 NVFP4 vLLM two Sparks (NVIDIA)"
+}

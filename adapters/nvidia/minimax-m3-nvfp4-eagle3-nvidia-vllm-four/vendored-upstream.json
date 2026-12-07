@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/minimax/minimax-m3/dgx-spark-4gpu/linux/vllm/128gb/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/eugr/spark-vllm"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "models/minimax/minimax-m3/dgx-spark-4gpu/linux/vllm/128gb/performance.yaml",
+        "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "nvidia/MiniMax-M3-NVFP4"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "peer_watch.py",
+    "vllm-wrapper"
+  ]
+}
