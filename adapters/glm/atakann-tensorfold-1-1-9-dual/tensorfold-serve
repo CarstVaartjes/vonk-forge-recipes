@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Controller launcher for one rank of atakann's GLM-5.3-Flash-FP4-Local TensorFold 1.1.9 two-Spark tier.
+
+The platform appends `--tp`, `--rank`, `--master VONK_MASTER_ADDR` and `--master-port VONK_MASTER_PORT` to the
+named `tensorfold-native serve` options. The kit starts TensorFold 1.1.9's ranks with TF_GLM_WORLD, TF_GLM_RANK and
+NCCL_COMM_ID in the environment and the same serve flags on both ranks, so this launcher takes the four placement
+flags off, resolves the rendezvous placeholders and exports those three variables. NCCL_SOCKET_IFNAME and
+NCCL_IB_HCA stay environment; the launcher fails closed when the rendezvous or the interface is missing. The kit runs
+each rank on GB10's efficiency cores (CPUs 0-4 and 10-14, TensorFold's runbook); the launcher keeps that affinity
+where the container may use those CPUs.
+"""
+
+import os
+import sys
+from ipaddress import ip_address
+
+ENGINE = "/opt/tensorfold/bin/tensorfold-native"
+MODEL = "/models"
+CPUS = {0, 1, 2, 3, 4, 10, 11, 12, 13, 14}
+
+
+def fail(message):
+    raise SystemExit(f"tensorfold-serve: {message}")
+
+
+def take(arguments, name):
+    if name not in arguments:
+        fail(f"the platform did not pass {name}")
+    index = arguments.index(name)
+    if index + 1 >= len(arguments):
+        fail(f"{name} has no value")
+    value = arguments[index + 1]
+    del arguments[index : index + 2]
+    return value
+
+
+def number(text, low, high, what):
+    if not (text.isascii() and text.isdigit() and low <= int(text) <= high):
+        fail(f"{what} is not a number from {low} to {high}")
+    return int(text)
+
+
+arguments = sys.argv[1:]
+world = number(take(arguments, "--tp"), 2, 2, "--tp")
+rank = number(take(arguments, "--rank"), 0, world - 1, "--rank")
+master = take(arguments, "--master")
+port = take(arguments, "--master-port")
+if master == "VONK_MASTER_ADDR":
+    master = os.environ.get(master, "")
+if port == "VONK_MASTER_PORT":
+    port = os.environ.get(port, "")
+try:
+    ip_address(master)
+except ValueError:
+    fail("distributed TensorFold needs a valid VONK_MASTER_ADDR")
+port = number(port, 1024, 65534, "the rendezvous port")
+if not os.environ.get("NCCL_SOCKET_IFNAME"):
+    fail("NCCL_SOCKET_IFNAME is not set")
+for name in ("HOME", "TMPDIR"):
+    if not os.environ.get(name):
+        fail(f"{name} is not set")
+    os.makedirs(os.environ[name], exist_ok=True)
+os.environ["TF_GLM_WORLD"] = str(world)
+os.environ["TF_GLM_RANK"] = str(rank)
+os.environ["NCCL_COMM_ID"] = f"{master}:{port}"
+allowed = CPUS & os.sched_getaffinity(0)
+if allowed:
+    os.sched_setaffinity(0, allowed)
+os.execv(ENGINE, [ENGINE, "serve", MODEL, *arguments])

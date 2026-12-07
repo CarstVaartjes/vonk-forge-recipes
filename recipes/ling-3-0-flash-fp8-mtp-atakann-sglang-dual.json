@@ -1,0 +1,705 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "40b02a1d78982c85dda79ade7522b30d8152ee9487d5c075ea7f9134b197d25f",
+        "repository": "docker.io/lmsysorg/sglang"
+      },
+      "context": {
+        "path": "adapters/ling/atakann-ling3-flash-sglang"
+      },
+      "dockerfile": "adapters/ling/atakann-ling3-flash-sglang/Dockerfile",
+      "network": {
+        "hosts": [
+          "raw.githubusercontent.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-0-flash-fp8-mtp-atakann-sglang-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "ling-3.0-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-d1a8f4a1d2e3-618cd5b83d",
+          "id": "primary-metadata-d1a8f4a1d2e3-618cd5b83d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "readme-716a1c700f2c-b335630551",
+          "id": "primary-readme-716a1c700f2c-b335630551",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "chat-template-b4ab3a1c8f74-00824420d1",
+          "id": "primary-chat-template-b4ab3a1c8f74-00824420d1",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "config-621969ccadf2-587cb980af",
+          "id": "primary-config-621969ccadf2-587cb980af",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "configuration-bailing-moe-v3-f2c048966aec-1c61f7e634",
+          "id": "primary-configuration-bailing-moe-v3-f2c048966aec-1c61f7e634",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00024-a319950a9071-981a6af000",
+          "id": "primary-model-00001-of-00024-a319950a9071-981a6af000",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00024-227219b60c39-6c12bab0ac",
+          "id": "primary-model-00002-of-00024-227219b60c39-6c12bab0ac",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00003-of-00024-dda4cdcf41d6-d7ce8b4c47",
+          "id": "primary-model-00003-of-00024-dda4cdcf41d6-d7ce8b4c47",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00004-of-00024-2aba0f142528-7d5947fd3d",
+          "id": "primary-model-00004-of-00024-2aba0f142528-7d5947fd3d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00005-of-00024-88815e7f0678-996d6bcee3",
+          "id": "primary-model-00005-of-00024-88815e7f0678-996d6bcee3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00006-of-00024-fadf3e933ea4-bcff67d9dd",
+          "id": "primary-model-00006-of-00024-fadf3e933ea4-bcff67d9dd",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00007-of-00024-61797ab82e9a-894801ec24",
+          "id": "primary-model-00007-of-00024-61797ab82e9a-894801ec24",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00008-of-00024-2d55a299bab1-9770f4eb54",
+          "id": "primary-model-00008-of-00024-2d55a299bab1-9770f4eb54",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00009-of-00024-91401afbda44-8c127bd519",
+          "id": "primary-model-00009-of-00024-91401afbda44-8c127bd519",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00010-of-00024-9a186b15cbad-9dfc60e678",
+          "id": "primary-model-00010-of-00024-9a186b15cbad-9dfc60e678",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00011-of-00024-0eb8e19317d9-24ee93d9ae",
+          "id": "primary-model-00011-of-00024-0eb8e19317d9-24ee93d9ae",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00012-of-00024-2a86d1c9ea8f-4c2eeaf374",
+          "id": "primary-model-00012-of-00024-2a86d1c9ea8f-4c2eeaf374",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00013-of-00024-c4db745bdd41-b59a8f0220",
+          "id": "primary-model-00013-of-00024-c4db745bdd41-b59a8f0220",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00014-of-00024-beaa28853caf-c120a58b47",
+          "id": "primary-model-00014-of-00024-beaa28853caf-c120a58b47",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00015-of-00024-82f8cbd78182-59852ffcc7",
+          "id": "primary-model-00015-of-00024-82f8cbd78182-59852ffcc7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00016-of-00024-9c4a772e14a1-424217a436",
+          "id": "primary-model-00016-of-00024-9c4a772e14a1-424217a436",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00017-of-00024-24ea9aad83bd-aed687d6d0",
+          "id": "primary-model-00017-of-00024-24ea9aad83bd-aed687d6d0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00018-of-00024-304862dc104c-92f682e1a0",
+          "id": "primary-model-00018-of-00024-304862dc104c-92f682e1a0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00019-of-00024-368bd01a0734-bbebbb6507",
+          "id": "primary-model-00019-of-00024-368bd01a0734-bbebbb6507",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00020-of-00024-10a955ff781c-c8b7458de7",
+          "id": "primary-model-00020-of-00024-10a955ff781c-c8b7458de7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00021-of-00024-45c29632813b-7b46c70271",
+          "id": "primary-model-00021-of-00024-45c29632813b-7b46c70271",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00022-of-00024-a1db93965b99-24bdc0b633",
+          "id": "primary-model-00022-of-00024-a1db93965b99-24bdc0b633",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00023-of-00024-519c24073b9a-03883823f2",
+          "id": "primary-model-00023-of-00024-519c24073b9a-03883823f2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00024-of-00024-4a1eb1224243-cc904a7aeb",
+          "id": "primary-model-00024-of-00024-4a1eb1224243-cc904a7aeb",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-c5b0212d2f4a-0a05be8238",
+          "id": "primary-model-safetensors-index-c5b0212d2f4a-0a05be8238",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "modeling-bailing-moe-v3-c2509bf7ac58-7291f1f898",
+          "id": "primary-modeling-bailing-moe-v3-c2509bf7ac58-7291f1f898",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "special-tokens-map-69b63b9f8104-c07a9be597",
+          "id": "primary-special-tokens-map-69b63b9f8104-c07a9be597",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-40fb9d7d7795-224931eb13",
+          "id": "primary-tokenizer-40fb9d7d7795-224931eb13",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-2456b0372956-94d5c6ba8f",
+          "id": "primary-tokenizer-config-2456b0372956-94d5c6ba8f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "2fd94ab6320eac4a5b8a86c9d493e6b73bd80814ae9c644e9a98c5a074ae54fe",
+        "kind": "model",
+        "publisher": "inclusionai",
+        "slug": "ling-3-0-flash-fp8-88d48c5a"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "inclusionAI (Ling-3.0-flash, MIT; SGLang commit 079d404)",
+      "atakann (recipe, MIT)",
+      "SGLang contributors"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/01bddf1598726a643d8c211c0c75883372fd5214"
+  },
+  "release": {
+    "released_at": "2026-10-29",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model-path",
+        "setting": null,
+        "value": "/models"
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "ling-3.0-flash"
+      },
+      {
+        "name": "tp-size",
+        "setting": null,
+        "value": 2
+      },
+      {
+        "name": "dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "max-running-requests",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-mamba-cache-size",
+        "setting": null,
+        "value": 16
+      },
+      {
+        "name": "chunked-prefill-size",
+        "setting": null,
+        "value": 8192
+      },
+      {
+        "name": "max-prefill-tokens",
+        "setting": null,
+        "value": 16384
+      },
+      {
+        "name": "page-size",
+        "setting": null,
+        "value": 64
+      },
+      {
+        "name": "context-length",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "cuda-graph-backend-decode",
+        "setting": null,
+        "value": "full"
+      },
+      {
+        "name": "cuda-graph-max-bs-decode",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "cuda-graph-backend-prefill",
+        "setting": null,
+        "value": "disabled"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "ling3"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "ling3"
+      },
+      {
+        "name": "preferred-sampling-params",
+        "setting": null,
+        "value": "{\"temperature\":0.6,\"top_p\":0.95,\"top_k\":20}"
+      },
+      {
+        "name": "attention-backend",
+        "setting": null,
+        "value": "flashinfer"
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mem-fraction-static",
+        "setting": null,
+        "value": "0.68"
+      },
+      {
+        "name": "fp8-gemm-backend",
+        "setting": null,
+        "value": "cutlass"
+      },
+      {
+        "name": "disable-shared-experts-fusion",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "speculative-algorithm",
+        "setting": null,
+        "value": "NEXTN"
+      },
+      {
+        "name": "speculative-draft-model-path",
+        "setting": null,
+        "value": "/models"
+      },
+      {
+        "name": "speculative-num-steps",
+        "setting": null,
+        "value": 3
+      },
+      {
+        "name": "speculative-eagle-topk",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "speculative-num-draft-tokens",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "enable-metrics",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "json-model-override-args",
+        "setting": null,
+        "value": "{\"max_position_embeddings\":262144,\"rope_scaling\":{\"rope_type\":\"yarn\",\"factor\":2.0,\"rope_theta\":6000000,\"partial_rotary_factor\":0.5,\"original_max_position_embeddings\":131072}}"
+      }
+    ],
+    "engine": "sglang",
+    "entrypoint": [
+      "/opt/vonk/bin/sglang-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "4"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 128468070684,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 98450976768,
+            "reserve_bytes": 5000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 128468070684,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 98450976768,
+            "reserve_bytes": 5000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "ling-3.0-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/nanbeige4-3-33b-nvfp4-dflash2-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "nanbeige",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}
