@@ -384,6 +384,129 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream default (RadixArk/Qwen4-35B-A3B-Dflash2).",
+          "label": "DFlash2 draft",
+          "value": "dflash2"
+        },
+        {
+          "args": [
+            {
+              "name": "draft",
+              "value": "mtp"
+            }
+          ],
+          "help": "Upstream DRAFT=mtp: the pack's built-in head, no separate drafter.",
+          "label": "MTP head",
+          "value": "mtp"
+        },
+        {
+          "args": [
+            {
+              "name": "draft",
+              "value": "off"
+            }
+          ],
+          "help": "Upstream DRAFT=off: target only.",
+          "label": "No drafting",
+          "value": "off"
+        }
+      ],
+      "help": "How tokens are drafted. DFlash2 uses the separate 7-token block-diffusion drafter (about 0.75 GiB extra); MTP uses the pack's built-in head; off serves the target only. Speed statements are upstream claims until measured on Vonk hardware; draft on is not guaranteed token-identical to draft off.",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream default SPARSE_DRAFT_HEAD=32768.",
+          "label": "Sparse (32,768 columns)",
+          "value": "sparse"
+        },
+        {
+          "args": [
+            {
+              "name": "sparse-draft-head",
+              "value": 0
+            }
+          ],
+          "help": "Upstream SPARSE_DRAFT_HEAD=0: the full vocabulary head.",
+          "label": "Full 248K vocabulary",
+          "value": "full"
+        }
+      ],
+      "help": "Only used with DFlash2 drafting. The sparse head learns token frequencies across requests, so acceptance starts lower on a fresh cache; the full head avoids that warm-up.",
+      "label": "DFlash2 draft head",
+      "name": "sparse-draft-head"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream default (22,528 bytes per token).",
+          "label": "FP16",
+          "value": "fp16"
+        },
+        {
+          "args": [
+            {
+              "name": "cache-mode",
+              "value": "Q8"
+            }
+          ],
+          "help": "Upstream CACHE_MODE=Q8.",
+          "label": "Q8",
+          "value": "q8"
+        },
+        {
+          "args": [
+            {
+              "name": "cache-mode",
+              "value": "Q4"
+            }
+          ],
+          "help": "Upstream CACHE_MODE=Q4.",
+          "label": "Q4",
+          "value": "q4"
+        }
+      ],
+      "help": "Format of the attention KV cache. FP16 is the only mode upstream measured on Spark; Q8 and Q4 are documented as supported.",
+      "label": "KV cache format",
+      "name": "kv-cache"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream default EXL3_NGRAM_STREAM=0.",
+          "label": "Held in RAM",
+          "value": "ram"
+        },
+        {
+          "env": {
+            "EXL3_NGRAM_STREAM": "1"
+          },
+          "help": "Upstream EXL3_NGRAM_STREAM=1: streams the table from NVMe instead of RAM.",
+          "label": "Streamed from NVMe",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 31200000000,
+              "reserve_bytes": 10000000000
+            }
+          },
+          "value": "stream"
+        }
+      ],
+      "help": "Where the 38.15 GiB unquantized BF16 n-gram table lives. Streaming it from NVMe frees that RAM for other workloads. The lowered memory is the default peak minus the table, an estimate until the hardware try.",
+      "label": "N-gram table",
+      "name": "ngram-table"
+    }
+  ],
   "provenance": {
     "attribution": [
       "vcruz305",

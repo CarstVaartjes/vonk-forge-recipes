@@ -264,6 +264,32 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream default (DRAFT=3.17bpw).",
+          "label": "DSpark draft",
+          "value": "draft"
+        },
+        {
+          "args": [
+            {
+              "name": "draft",
+              "value": "off"
+            }
+          ],
+          "help": "Upstream DRAFT=off: target only.",
+          "label": "No drafting",
+          "value": "off"
+        }
+      ],
+      "help": "Whether the companion DSpark drafter speeds up generation. It stands down with two or more active streams. Speed statements are upstream claims until measured on Vonk hardware; draft on is not guaranteed token-identical to draft off.",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    }
+  ],
   "provenance": {
     "attribution": [
       "vcruz305",
