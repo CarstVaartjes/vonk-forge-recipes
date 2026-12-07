@@ -1,0 +1,19 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Arete tier on one Spark: atakann's own NVFP4 build (ModelOpt 0.48.0 with NVIDIA's Qwen3.8-27B recipe: MLP NVFP4, attention FP8; 21.1 GB) of NousResearch's Arete-27B, a Qwen3.8-27B fine-tune, on the vLLM nightly image the kit pins (vLLM 4fab5a07, linux/arm64 by digest). The kit's command: a 262,144-token context with a fixed 24 GB KV cache, 4 sequences, prefix caching, the qwen3 reasoning parser and the qwen3_coder tool-call parser. Arete has no MTP weights, so there is no draft. vLLM loads the vision tower, so image and video input are served. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs, and reasoning_effort (xhigh, medium, low) sets its depth. The creator reports 13.2 tok/s for one user on every prompt type and 9.1 at 128K. Memory: the declared peak is the creator's lowest free memory (65.3 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "arete-27b-nvfp4-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "arete",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vision",
+    "vllm"
+  ],
+  "title": "Arete 27B NVFP4 vLLM single Spark (atakann)"
+}

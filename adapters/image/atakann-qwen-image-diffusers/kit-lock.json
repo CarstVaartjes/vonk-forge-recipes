@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+      "kind": "tag",
+      "ref": "26.07-py3",
+      "repo": "nvcr.io/nvidia/pytorch"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:1ee85ca80e0fc110017d79ea2081a0cbef9a208a05d7f22724801bcf6a956620",
+      "kind": "digest",
+      "ref": "sha256:a7deff2c216def98c193352aca50fb03a2ee29231355b3033dc3789009f6d23e",
+      "repo": "docker.io/vllm/vllm-openai"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

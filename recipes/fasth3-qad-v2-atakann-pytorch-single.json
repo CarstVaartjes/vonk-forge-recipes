@@ -1,0 +1,682 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/video/atakann-fasth3-fastvideo"
+      },
+      "dockerfile": "adapters/video/atakann-fasth3-fastvideo/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "download.pytorch.org",
+          "download-r2.pytorch.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "fasth3-qad-v2-atakann-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "video-job",
+      "input": {
+        "max_bytes": 16384,
+        "media_types": [
+          "text/plain"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "Text prompt describing the video and its sound.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "prompt",
+            "label": "Prompt",
+            "max_file_bytes": 16384,
+            "max_files": 1,
+            "max_total_bytes": 16384,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 536870912,
+        "slots": [
+          {
+            "description": "Generated 1344x768 MP4 video with sound, 243 frames at 24 fps.",
+            "extensions": [
+              ".mp4"
+            ],
+            "id": "video",
+            "label": "Generated video",
+            "max_file_bytes": 536870912,
+            "max_files": 1,
+            "max_total_bytes": 536870912,
+            "media_types": [
+              "video/mp4"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "metadata-11ad7efa2497-618cd5b83d",
+          "id": "primary-11ad7efa24975ee4-618cd5b8",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "readme-c5f4052f6d3a-b335630551",
+          "id": "primary-c5f4052f6d3ab5e4-b3356305",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "scheduler-config-d1ebb13a0072-d5d5004f55",
+          "id": "primary-d1ebb13a00722b86-d5d5004f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-9a3c645ff892-4092e5fbaa",
+          "id": "primary-9a3c645ff892b376-4092e5fb",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-52c59e67ba8d-40eb23f3c1",
+          "id": "primary-52c59e67ba8de547-40eb23f3",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "fastvideo-inference-cf8ab9fd3949-aa9cae855f",
+          "id": "primary-cf8ab9fd3949cae5-aa9cae85",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-index-3817aa39f426-ee03ace9a3",
+          "id": "primary-3817aa39f426eb97-ee03ace9",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "modular-model-index-3817aa39f426-854eab417c",
+          "id": "primary-3817aa39f426eb97-854eab41",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "chat-template-5c72a170d2a4-9ea95ca7fc",
+          "id": "primary-5c72a170d2a4a1a3-9ea95ca7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-599bab540750-5c109f0066",
+          "id": "primary-599bab5407508877-5c109f00",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-27225450ac9c-f112452e22",
+          "id": "primary-27225450ac9c6529-f112452e",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-a5d85b6dcc53-05256ef213",
+          "id": "primary-a5d85b6dcc535e6b-05256ef2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-a07e942ac874-c2c3c4f263",
+          "id": "primary-a07e942ac874baa1-c2c3c4f2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "video-preprocessor-config-7768af27c1fa-318665c6b3",
+          "id": "primary-7768af27c1fafa9c-318665c6",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-ca10d7e9fb3e-1ffa00cf15",
+          "id": "primary-ca10d7e9fb3ed185-1ffa00cf",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "scheduler-config-4c8e640b2150-67ecb3dc37",
+          "id": "primary-4c8e640b2150ac96-67ecb3dc",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "chat-template-5c72a170d2a4-1187694af5",
+          "id": "primary-5c72a170d2a4a1a3-1187694a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-0d58b4f74ea6-bcfd37e83e",
+          "id": "primary-0d58b4f74ea66343-bcfd37e8",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-599bab540750-fd9a7ce579",
+          "id": "primary-599bab5407508877-fd9a7ce5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00004-969e7d251a87-4b3f04e898",
+          "id": "primary-969e7d251a873d16-4b3f04e8",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00004-ff092cd64c48-bf09924b57",
+          "id": "primary-ff092cd64c489ce4-bf09924b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00003-of-00004-3dab4af0342c-4d08688fb4",
+          "id": "primary-3dab4af0342cfc9b-4d08688f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00004-of-00004-628852eb94bd-6d8c6d3e15",
+          "id": "primary-628852eb94bd2e3c-6d8c6d3e",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-8693c89448b8-5fc12c01f9",
+          "id": "primary-8693c89448b838af-5fc12c01",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-27225450ac9c-a788ac5484",
+          "id": "primary-27225450ac9c6529-a788ac54",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-a5d85b6dcc53-9b5d4488eb",
+          "id": "primary-a5d85b6dcc535e6b-9b5d4488",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-a07e942ac874-683269f7c6",
+          "id": "primary-a07e942ac874baa1-683269f7",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "video-preprocessor-config-7768af27c1fa-f4177064cb",
+          "id": "primary-7768af27c1fafa9c-f4177064",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-ca10d7e9fb3e-0377681b2a",
+          "id": "primary-ca10d7e9fb3ed185-0377681b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-599bab540750-ebbb0f71ea",
+          "id": "primary-599bab5407508877-ebbb0f71",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-a5d85b6dcc53-b87c178459",
+          "id": "primary-a5d85b6dcc535e6b-b87c1784",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-a07e942ac874-47a6faaf45",
+          "id": "primary-a07e942ac874baa1-47a6faaf",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-ca10d7e9fb3e-8c35116cc3",
+          "id": "primary-ca10d7e9fb3ed185-8c35116c",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "adaln-tables-2ae3bdebed7d-208e0d53dc",
+          "id": "primary-2ae3bdebed7d92a7-208e0d53",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-d1eab6c65e05-98e965502a",
+          "id": "primary-d1eab6c65e05cca9-98e96550",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-00001-of-00006-c1650a7ffce9-dd1e2a7ff7",
+          "id": "primary-c1650a7ffce97cc5-dd1e2a7f",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-00002-of-00006-d67f27340030-cbcb9c8d63",
+          "id": "primary-d67f2734003051e1-cbcb9c8d",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-00003-of-00006-cffd8d067f0f-dccd284a79",
+          "id": "primary-cffd8d067f0f85ee-dccd284a",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-00004-of-00006-db41a003f6d2-a7b110cc3f",
+          "id": "primary-db41a003f6d23abf-a7b110cc",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-00005-of-00006-1e69e359939b-1bec77f1a7",
+          "id": "primary-1e69e359939bbf2c-1bec77f1",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-00006-of-00006-de2bcf98a5b9-75fb3ccf24",
+          "id": "primary-de2bcf98a5b91da3-75fb3ccf",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-safetensors-ind-da4016ceeaa9-322b43acad",
+          "id": "primary-da4016ceeaa9d23f-322b43ac",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "nvfp4-weights-1ad3eddd512b-b97e872724",
+          "id": "primary-1ad3eddd512bba7b-b97e8727",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-096b26aca6ec-101abd63da",
+          "id": "primary-096b26aca6ec0099-101abd63",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "diffusion-pytorch-model-73fc5a61caeb-86e9ee3b4f",
+          "id": "primary-73fc5a61caeba438-86e9ee3b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "minimax-h3-video-vae-int8-convrot-f11f8b9b96c9-db9b02ee54",
+          "id": "primary-f11f8b9b96c9dd22-db9b02ee",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "8bdd46c758b777149710531d2573da3122f96fc80d5346a4a492ec5672b37979",
+        "kind": "model",
+        "publisher": "fastvideo",
+        "slug": "fasth3-qad-v2-a0dc05a7"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "FastVideo",
+      "minimax",
+      "atakann"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/01bddf1598726a643d8c211c0c75883372fd5214"
+  },
+  "release": {
+    "released_at": "2026-10-24",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "video/mp4"
+      },
+      {
+        "name": "seed",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "width",
+        "setting": null,
+        "value": 1344
+      },
+      {
+        "name": "height",
+        "setting": null,
+        "value": 768
+      },
+      {
+        "name": "num-frames",
+        "setting": "num-frames",
+        "value": null
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "4"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "num-frames": {
+        "change_effect": "none",
+        "maximum": 243,
+        "minimum": 124,
+        "step": 17,
+        "value": 243
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 63252076156,
+            "image_bytes": 35000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 107374182400,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "video-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/prompt.txt",
+            "input_slots": {
+              "prompt": "qualification/fixtures/prompt.txt"
+            },
+            "output_slot": "video",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "video-job"
+    }
+  }
+}

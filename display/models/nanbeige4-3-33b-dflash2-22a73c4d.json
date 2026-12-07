@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "ProCreations' DFlash2 speculative-decoding draft for Nanbeige4.3-33B; 2.0 GB.",
+  "family_title": "Nanbeige",
+  "identity": {
+    "publisher": "procreations",
+    "slug": "nanbeige4-3-33b-dflash2-22a73c4d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ProCreations",
+      "Nanbeige"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ProCreations/Nanbeige4.3-33B-DFlash2/blob/22a73c4d099e61a34b6a26251b0a3a98a7b41746/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Nanbeige4.3 33B DFlash2",
+  "tags": [
+    "procreations",
+    "nanbeige4-3-33b-dflash2"
+  ]
+}

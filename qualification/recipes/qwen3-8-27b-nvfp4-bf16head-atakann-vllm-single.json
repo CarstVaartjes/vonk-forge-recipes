@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/qwen3-8-27b-nvfp4-bf16head-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "qwen3.8-27b",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries"
+      ]
+    }
+  }
+}

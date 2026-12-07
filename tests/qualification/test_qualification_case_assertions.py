@@ -309,6 +309,7 @@ MINIMAL_MEDIA_PARAMETERS = {
     "partcrafter-pytorch-single": {"num-parts": 2, "seed": 0},
     "ltx-2-19b-dev-fp4-pytorch-single": {"num-frames": 1, "num-inference-steps": 2},
     "fasth3-8step-v2-drowzeys-tensorfold-single": {"num-frames": 124},
+    "fasth3-qad-v2-atakann-pytorch-single": {"num-frames": 124},
     "minimax-h3-keys-heretic-drowzeys-comfyui-single": {"num-frames": 124},
     "stable-audio-3-small-sfx-pytorch-single": {"duration-seconds": 2},
     "tangoflux-pytorch-single": {"duration-seconds": 2.0, "steps": 10, "seed": 0},

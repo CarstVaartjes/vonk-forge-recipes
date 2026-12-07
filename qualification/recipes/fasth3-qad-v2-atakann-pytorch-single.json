@@ -1,0 +1,64 @@
+{
+  "id": "vonk-forge/fasth3-qad-v2-atakann-pytorch-single",
+  "recipes": {
+    "assertions": [
+      {
+        "exact": 1,
+        "kind": "file-count"
+      },
+      {
+        "allowed": [
+          "video/mp4"
+        ],
+        "kind": "media-type"
+      },
+      {
+        "kind": "minimum-bytes",
+        "value": 1024
+      },
+      {
+        "format": "mp4",
+        "kind": "format"
+      },
+      {
+        "exact": [
+          "fasth3.mp4"
+        ],
+        "kind": "file-names"
+      },
+      {
+        "audio_streams": 1,
+        "codec": "h264",
+        "fps": 24,
+        "fps_tolerance": 0.01,
+        "frame_count": 124,
+        "height": 768,
+        "kind": "video-metadata",
+        "maximum_duration_seconds": 5.208333333333333,
+        "media_type": "video/mp4",
+        "minimum_duration_seconds": 5.125,
+        "stream_count": 2,
+        "width": 1344
+      }
+    ],
+    "inputs": [
+      {
+        "fixture": "generic-prompt-text",
+        "slot": "prompt"
+      }
+    ],
+    "interface": "video-job",
+    "output_limits": {
+      "allowed_media_types": [
+        "video/mp4"
+      ],
+      "max_file_bytes": 536870912,
+      "max_files": 1,
+      "max_total_bytes": 536870912
+    },
+    "parameters": {
+      "num-frames": 124
+    },
+    "timeout_seconds": 3600
+  }
+}

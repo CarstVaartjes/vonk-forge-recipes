@@ -1,0 +1,18 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Qwen3.8-27B BF16-head tier on one Spark: atakann's own NVFP4 build of Qwen/Qwen3.8-27B (NVIDIA ModelOpt 0.47.0) that keeps the LM head in BF16 (23.8 GB with the vision tower), on vLLM 0.30.0 (linux/arm64 by digest). The kit's command: a 131,072-token context, GPU memory utilization 0.60, 8 sequences and the qwen3 reasoning parser; the kit enables no tool-call parser, so tool calls are not served. vLLM loads the vision tower, so image and video input are served. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs, and reasoning_effort (xhigh, medium, low) sets its depth. The creator reports 11.1 tok/s for one user on every prompt type, without a draft. Memory: the declared peak is the creator's free memory (41 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-27b-nvfp4-bf16head-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "nvfp4",
+    "qwen",
+    "reasoning",
+    "spark",
+    "vision",
+    "vllm"
+  ],
+  "title": "Qwen3.8 27B NVFP4 BF16 head vLLM single Spark (atakann)"
+}

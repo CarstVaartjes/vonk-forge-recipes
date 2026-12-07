@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:04c6ebe982a2708585217977b037dcb4a980cf8d26115d019b67c3ffb10d2ad5",
+      "kind": "digest",
+      "ref": "sha256:7d2f322fbe8eda16ee65f969f8c9c2be602ecb0a29bf3c8b219945432f3992b2",
+      "repo": "lmsysorg/sglang"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "35603d4b63949afa12cb098227fffefedf081afa",
+      "repo": "MiniMaxAI/MiniMax-H3-Image-PE",
+      "revision": "35603d4b63949afa12cb098227fffefedf081afa"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

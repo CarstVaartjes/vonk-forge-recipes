@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's video/fasth3-qad tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): FastVideo's FastH3-QAD-v2 (MiniMax H3 with an NVFP4 DiT trained with quantization-aware distillation) for video with sound from text, on FastVideo d4f14458 built as the kit's images/fastvideo does (CUDA 13.0.3 devel, fastvideo-kernel built for sm_121). The job runs FastVideo's own DGX Spark config (basic_fasth3_spark_qad_v2_nvfp4.yaml: FP4 sparse attention, eight DiT forwards) with the environment its header lists and the model card's AdaLN table, at the kit's clip settings: 1344 x 768, 243 frames at 24 fps (10 s), seed 0. A num-frames option takes FastVideo's 17-frame steps from 124 (the config's own count) up to the kit's 243. The creator measured 489 s (8.1 min) for that clip with a peak of 46.6 GiB allocated; the first run compiles FlashInfer's FP4 kernels (about 3 min). Memory: the declared peak is the kit's container limit for this tier (memory: 100g, 100 GiB), which covers the measured 46.6 GiB allocated, and is an estimate until our own hardware run. The MiniMax H3 Community License does not cover the EU, the UK, South Korea and the US; FastVideo Apache-2.0; kit MIT. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "fasth3-qad-v2-atakann-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "audio",
+    "executable",
+    "fastvideo",
+    "minimax",
+    "nvfp4",
+    "pytorch-pipeline",
+    "spark",
+    "text-to-video",
+    "video"
+  ],
+  "title": "FastH3 QAD v2 FastVideo single Spark (atakann)"
+}

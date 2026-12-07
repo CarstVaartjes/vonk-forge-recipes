@@ -23,6 +23,9 @@ VIDEO = ROOT / "adapters/video"
 FASTH3 = VIDEO / "drowzeys-fasth3-tensorfold/comfyui_job.py"
 KEYS_HERETIC = VIDEO / "drowzeys-keys-heretic-h3/comfyui_job.py"
 MINIMAX_RECIPES = ("minimax-h3-diffusers-single", "minimax-h3-fl2va-diffusers-single")
+# Recipes whose `num-frames` knob is the grid: FastVideo d4f14458 (minimax_h3/packing.py) aligns
+# to 17-frame chunks at offset 5, 124-362; the knob spans the kit's 124 (the config's own) to 243.
+KNOB_GRID = (*MINIMAX_RECIPES, "fasth3-qad-v2-atakann-pytorch-single")
 GRID_NAMES = (
     "FRAME_GRID_STEP",
     "FRAME_GRID_OFFSET",
@@ -189,8 +192,11 @@ def test_every_video_case_asks_for_a_frame_count_on_its_adapter_grid():
     for slug, frames in _video_cases():
         seen.add(slug)
         adapter = _adapter_dir(slug)
-        if slug in MINIMAX_RECIPES:
+        if slug in KNOB_GRID:
             assert _on_grid(_knob_grid(slug), frames), (slug, frames)
+            # every count the knob admits is on the pinned H3 causal-VAE grid
+            admitted = set(_accepted(_knob_grid(slug)))
+            assert admitted <= set(_accepted(_grid(FASTH3))), slug
         elif slug in EXPORTED_GRID:
             assert _on_grid(_grid(EXPORTED_GRID[slug]), frames), (slug, frames)
         elif adapter in HAND_COPIED_ADAPTERS:

@@ -17,6 +17,14 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/image/atakann-minimax-h3-image-sglang",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/image/atakann-qwen-image-diffusers",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/image/birefnet-pytorch",
       "wheel_directory": ""
     },
@@ -70,6 +78,10 @@
     },
     {
       "context": "adapters/three-d/partcrafter",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/video/atakann-fasth3-fastvideo",
       "wheel_directory": ""
     },
     {
