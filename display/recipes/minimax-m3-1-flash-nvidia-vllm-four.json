@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for four DGX Sparks: MiniMax's official MiniMax M3.1 Flash (NVFP4 MoE weights, MXFP8 elsewhere) on the official vllm/vllm v0.34.0 image (the digest the kit measured; only the Vonk launcher and the peer watchdog are added), tensor parallel 4 with one rank per Spark, with the kit's command: gpu-memory-utilization 0.8, the 262,144-token window, two sequences, an FP8 indexer cache and the cutlass MiniMax sparse-attention decode backend, an FP8 KV cache, the minimax_m3 tool and reasoning parsers, DSpark speculative decoding at 7 tokens over 4-way draft tensor parallel with a bfloat16 draft KV cache and probabilistic draft sampling, InstantTensor loading, and the kit's NCCL settings (RoCE on, CPU affinity ignored, 8 CTAs). The kit's measured checkpoint revision (76faee1b) is not served by Hugging Face; this recipe uses the catalogued 54e4e69d, whose weights and configuration are those of the current head (later commits add only evaluation files and README text). Image and video input are served (vLLM loads every input the model takes; the kit notes they are not validated). Reasoning is always on. Memory is an estimate (the kit's utilization budget plus the multi-Spark vLLM margin) until a four-Spark hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model MiniMax Community Licence; vLLM Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minimax-m3-1-flash-nvidia-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dspark",
+    "four",
+    "minimax",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "MiniMax M3.1 Flash vLLM four Sparks (NVIDIA)"
+}

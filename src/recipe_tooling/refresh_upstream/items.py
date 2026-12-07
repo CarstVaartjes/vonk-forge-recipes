@@ -425,7 +425,8 @@ def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | 
     checked this run.
     """
     try:
-        http.github(f"repos/{repo}/commits/{commit}")
+        # Asked every run (never from the kept cache): a commit can vanish.
+        http.github(f"repos/{repo}/commits/{commit}", stored=False)
     except refresh_http.NotFound:
         return False
     except UpstreamUnanswered:
@@ -562,7 +563,7 @@ def collect_items(
             return
         seen.add(key) if kind != "model" else None
         try:
-            target = targets(provider, repo)
+            target = refresh_pinning.detailed(http, targets(provider, repo), current)
             if line is not None:
                 note = refresh_pinning.newer_line_note(repo, line, target)
                 if note is not None:
@@ -765,11 +766,16 @@ def collect_items(
             # The kit pins this model: the repository's newest revision is information,
             # never an independent proposal (the kit's own declaration is checked above).
             try:
-                newest = targets("huggingface", location.repository)
+                newest = refresh_pinning.detailed(
+                    http,
+                    targets("huggingface", location.repository),
+                    model_source["revision"],
+                )
                 result.evidence.append(
                     f"### Model {location.repository} follows the kit\n\n- catalogued "
                     f"revision `{model_source['revision']}`\n- the repository's newest "
-                    f"revision `{newest.sha}` ({newest.date}) is shown for information; the "
+                    f"revision `{newest.sha}`{f' ({newest.date})' if newest.date else ''}"
+                    " is shown for information; the "
                     "pin follows the kit's declaration\n"
                 )
             except (RuntimeError, KeyError, TypeError):

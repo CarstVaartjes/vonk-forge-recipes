@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for one DGX Spark: Thinking Machines' official Inkling 2 Mini (NVFP4 and MXFP8 experts) at the revision the kit measured (ed40e7da) on SGLang's inkling-2-mini image, built from sgl-project/sglang#51926 (the digest the kit measured; the Vonk launcher and our shared Inkling forced-tool-choice build patch are added, so a required or named tool choice gives one call), with the kit's command and environment: tensor and expert parallel 1, FA4 attention, bfloat16, page size 128, DSpark speculative decoding from the bundled draft head at 8 draft tokens with block verification, mem-fraction-static 0.45, the xgrammar grammar backend, multimodal input, the inkling reasoning parser, the inkling2 tool parser, metrics, and the kit's DSpark and verify-kernel switches. The kit passes no context length; the window is the model's own 1,048,576 tokens (the kit reports a KV cache of about 482,000 tokens). Reasoning is always on; a request lowers it with chat_template_kwargs reasoning_effort. Memory is an estimate (the kit's static fraction plus the SGLang margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model Apache-2.0; SGLang Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dspark-nvidia-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dspark",
+    "inkling",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "sglang",
+    "single",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Inkling 2 Mini NVFP4 DSpark SGLang single Spark (NVIDIA)"
+}

@@ -1,0 +1,30 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/minimax/minimax-m3.1-flash/dgx-spark-4gpu/linux/vllm/fp4-fp8-mixed/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/vllm/vllm"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "models/minimax/minimax-m3.1-flash/dgx-spark-4gpu/linux/vllm/fp4-fp8-mixed/performance.yaml",
+        "override": {
+          "reason": "The kit's model_revision 76faee1b4ac0f412e547781172e94548a6526a88 is not served by Hugging Face (404, checked 2026-12-07). 54e4e69d is the catalogued MiniMaxAI/MiniMax-M3.1-Flash revision; its file tree differs from the current main ce7f4df8 only in README.md and .eval_results/*.yaml (blob comparison 2026-12-07), so the weights, configuration and tokenizer are the current upstream bytes.",
+          "ref": "54e4e69dfc452b1e94a426c24a4fdeeaa8e3ad5e",
+          "revision": "54e4e69dfc452b1e94a426c24a4fdeeaa8e3ad5e"
+        },
+        "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "MiniMaxAI/MiniMax-M3.1-Flash"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "peer_watch.py",
+    "vllm-wrapper"
+  ]
+}

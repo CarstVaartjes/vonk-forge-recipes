@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "description": "DeepSeek-V4.1-Flash-1017 on four DGX Sparks with bonellisystems' Pico v2 `spark-max` (Wave 12), a fork of Picom-code's pico-dgx-ds4, itself a fork of blaesus's dsgb10: a from-scratch C++/CUDA engine (no vLLM, PyTorch or NCCL) at tensor parallel 4 over a ConnectX-7 RDMA ring, with a Rust OpenAI front end (dsfront). Built from source at 3448989b (the creator publishes no image) and started with the creator's start.sh byte for byte. On first start each Spark converts its share of DeepSeek's official checkpoint (read in place from the read-only model mount, about 510 GB a box) into the engine's per-rank weight file (about 72 GiB) and Engram shards (about 47 GiB), kept in the installation's cache; every rank waits until all four are done before the ring starts. Defaults are the creator's: 126 chats at once, one of them up to 1,048,576 tokens and the others up to 65,536, MXFP4 routed experts, FP8 sliding-window and MXFP4 compressed KV, DSpark speculative drafts, and the bit-exact certified LM head. Options: the creator's lossless profile, the dual-1M slot layout (82 chats, two at 1M) and its opt-in wide-step draft tuning. Two changes from the creator's setup: the hardware ConnectX-7 hairpin (USE_HAIRPIN=1) needs sudo NIC rules on every Spark, which a workload cannot set up, so the recipe runs the creator's CPU-relay ring (USE_HAIRPIN=0); and the creator cables a switchless ring with one subnet per link and PCI domain, while the platform gives each Spark one fabric address on one RDMA device, so every ring link uses that address and device (untried: the creator runs only the cabled ring). Creator claims, measured on the Keys-abliterated variant of the checkpoint with the hairpin on, unmeasured here: 116.12 GiB peak a rank and no swap at 1M context; one stream 93-191 tok/s thinking off by workload; 1,521.7 tok/s at 96 streams thinking off and 1,207.4 at 80 thinking on within its goodput limits; 16.3K tok/s cold prefill; 90.02 on its OpenLLMs index at max effort. Thinking is off by default; a request turns it on with chat_template_kwargs thinking or enable_thinking, the thinking field or a reasoning_effort. Text only: the creator's vision encoder is a separate Docker sidecar, and its loop adapter, nightly dreaming and self-distilled drafter need files trained locally, so none is included. Licences, for information: engine MIT, weights MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1017-bonellisystems-dsgb10-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "deepseek-v4-1",
+    "1017",
+    "dsgb10",
+    "pico",
+    "engine",
+    "engram",
+    "four",
+    "dspark",
+    "reasoning",
+    "roce",
+    "spark",
+    "tool-use"
+  ],
+  "title": "DeepSeek V4.1 Flash 1017 Pico v2 dsgb10 four Sparks (bonellisystems)"
+}

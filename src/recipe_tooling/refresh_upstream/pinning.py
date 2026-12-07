@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from recipe_tooling import github_facts
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
@@ -33,18 +34,56 @@ def _date(value: str | None) -> str:
 
 
 def resolve_github(http: refresh_http.Http, repo: str) -> refresh_model.Target:
-    tag: str | None = None
-    notes: str | None = None
-    released: str | None = None
-    try:
-        release = http.github(f"repos/{repo}/releases/latest")
-        tag = release.get("tag_name")
-        notes = release.get("body")
-        released = release.get("published_at")
-    except refresh_http.NotFound:
-        found = pick_version_tag(http.github(f"repos/{repo}/tags?per_page=100"))
-        tag = None if found is None else found["name"]
-    return _github_target(http, repo, tag, notes, released)
+    """The newest published version of ``repo``, else its default-branch head.
+
+    Read from the run's ``RepoFacts`` (one GraphQL batch for every repository): the
+    latest release, else the highest plain version tag, else the default-branch head.
+    """
+    facts = http.repo_facts(repo)
+    release = facts.latest_release
+    if release is not None and release.commit is not None:
+        return _facts_target(
+            repo,
+            facts,
+            release.commit,
+            release.tag,
+            notes=release.notes,
+            released=release.published_at,
+        )
+    tags = dict(facts.tags)
+    found = pick_version_tag({"name": name} for name in tags)
+    if found is not None:
+        return _facts_target(repo, facts, tags[found["name"]], found["name"])
+    if facts.head is None:
+        raise RuntimeError(f"{repo}: the repository has no default-branch head")
+    return _facts_target(repo, facts, facts.head, None)
+
+
+def _facts_target(
+    repo: str,
+    facts: github_facts.RepoFacts,
+    commit: github_facts.Commit,
+    tag: str | None,
+    *,
+    notes: str | None = None,
+    released: str | None = None,
+    branch: str | None = None,
+) -> refresh_model.Target:
+    if not refresh_model.SHA.match(commit.oid):
+        raise RuntimeError(f"{repo}: provider returned a non-Git revision")
+    return refresh_model.Target(
+        provider="github",
+        repo=repo,
+        sha=commit.oid,
+        date=_date(released or commit.committed_at),
+        ref=tag,
+        version=tag.removeprefix("v") if tag else None,
+        url=f"https://github.com/{repo}/commit/{commit.oid}",
+        notes=notes,
+        branch=branch,
+        committed_at=commit.committed_at,
+        archived=facts.archived,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -106,12 +145,15 @@ def resolve_github_line(
             release.get("published_at"),
         )
     if not releases:  # a repository that publishes only tags
-        tags = http.github(f"repos/{repo}/tags?per_page=100")
+        facts = http.repo_facts(repo)
+        tags = dict(facts.tags)
         found = pick_version_tag(
-            t for t in tags if (k := version_key(t.get("name"))) and in_line(k, parts)
+            {"name": name}
+            for name in tags
+            if (k := version_key(name)) and in_line(k, parts)
         )
         if found is not None:
-            return _github_target(http, repo, found["name"], None, None)
+            return _facts_target(repo, facts, tags[found["name"]], found["name"])
     raise RuntimeError(f"{repo} publishes no release in the declared {line} line")
 
 
@@ -141,6 +183,11 @@ def github_head(
     (a creator's one-off release months behind the branch the pin follows) is no newer
     than the pin, so the branch head is.
     """
+    if branch is None:
+        facts = http.repo_facts(repo)
+        if facts.head is None:
+            raise RuntimeError(f"{repo}: the repository has no default-branch head")
+        return _facts_target(repo, facts, facts.head, None)
     return _github_target(http, repo, None, None, None, branch)
 
 
@@ -152,7 +199,9 @@ def _github_target(
     released: str | None,
     branch: str | None = None,
 ) -> refresh_model.Target:
-    ref = tag or branch or "HEAD"
+    ref = tag or branch
+    if ref is None:
+        raise RuntimeError(f"{repo}: a tag or a branch is needed")
     commit = http.github(f"repos/{repo}/commits/{quote(ref, safe='')}")
     sha = commit["sha"]
     if not refresh_model.SHA.match(sha):
@@ -176,12 +225,46 @@ def _github_target(
 def _archived(http: refresh_http.Http, repo: str) -> bool:
     """Advisory: a failed lookup means "not known to be archived", never a failed target."""
     try:
-        return http.github(f"repos/{repo}").get("archived") is True
+        return http.repo_facts(repo).archived
     except (refresh_http.NotFound, RuntimeError, AttributeError):
         return False
 
 
 def resolve_huggingface(http: refresh_http.Http, repo: str) -> refresh_model.Target:
+    """The default-branch commit, from the resolver first (its quota is six times the
+    API's); the API only when the resolver does not say (gated, private, disabled,
+    missing), and for a model that moved (``detailed`` False: date and access)."""
+    sha = http.huggingface_commit(repo)
+    if sha is None:
+        return huggingface_api(http, repo)
+    return refresh_model.Target(
+        provider="huggingface",
+        repo=repo,
+        sha=sha,
+        date="",
+        ref=None,
+        version=None,
+        url=f"https://huggingface.co/{repo}/tree/{sha}",
+        access_status="public",
+        detailed=False,
+    )
+
+
+def detailed(
+    http: refresh_http.Http, target: refresh_model.Target, current: str
+) -> refresh_model.Target:
+    """``target`` with its date and access when it moved from ``current``.
+
+    A resolver answer carries the commit only; every reader of a moved one (a proposal,
+    the kit's information line) goes through here, so the API is read only on a move.
+    """
+    if target.detailed or target.sha == current:
+        return target
+    return huggingface_api(http, target.repo)
+
+
+def huggingface_api(http: refresh_http.Http, repo: str) -> refresh_model.Target:
+    """The default-branch commit with its date and access, from the model API."""
     document = http.json(
         f"https://huggingface.co/api/models/{quote(repo, safe='/')}",
         "huggingface",
@@ -240,9 +323,11 @@ def follow_github_branch(
 ) -> refresh_model.Target | None:
     """The non-default branch a GitHub pin follows, as a Target at that branch's head."""
     try:
-        default = http.github(f"repos/{repo}")["default_branch"]
-        default_head = http.github(f"repos/{repo}/commits/{quote(default, safe='')}")
-        if _github_compare_status(http, repo, current, default_head["sha"]) in {
+        facts = http.repo_facts(repo)
+        default = facts.default_branch
+        if facts.head is None:
+            return None
+        if _github_compare_status(http, repo, current, facts.head.oid) in {
             "ahead",
             "identical",
         }:
@@ -284,7 +369,7 @@ def follow_github_branch(
             branch=name,
             committed_at=commit["commit"]["committer"]["date"],
         )
-        return _prefer_branch_release(http, repo, target)
+        return _prefer_branch_release(http, repo, target, facts)
     except UpstreamUnanswered:
         raise  # not checked this run: the caller lists the item as unreachable
     except (refresh_http.NotFound, RuntimeError, KeyError, TypeError, AttributeError):
@@ -292,30 +377,23 @@ def follow_github_branch(
 
 
 def _prefer_branch_release(
-    http: refresh_http.Http, repo: str, target: refresh_model.Target
+    http: refresh_http.Http,
+    repo: str,
+    target: refresh_model.Target,
+    facts: github_facts.RepoFacts,
 ) -> refresh_model.Target:
     """The newest published version tag inside the branch, else the branch head."""
     try:
-        found = pick_version_tag(http.github(f"repos/{repo}/tags?per_page=100"))
+        tags = dict(facts.tags)
+        found = pick_version_tag({"name": name} for name in tags)
         if found is None:
             return target
-        tag_sha = found["commit"]["sha"]
-        if tag_sha != target.sha and _github_compare_status(
-            http, repo, tag_sha, target.sha
+        commit = tags[found["name"]]
+        if commit.oid != target.sha and _github_compare_status(
+            http, repo, commit.oid, target.sha
         ) not in {"ahead", "identical"}:
             return target  # the tag is not on this branch
-        commit = http.github(f"repos/{repo}/commits/{tag_sha}")
-        return refresh_model.Target(
-            provider="github",
-            repo=repo,
-            sha=tag_sha,
-            date=_date(commit["commit"]["committer"]["date"]),
-            ref=found["name"],
-            version=found["name"].removeprefix("v"),
-            url=commit["html_url"],
-            branch=target.branch,
-            committed_at=commit["commit"]["committer"]["date"],
-        )
+        return _facts_target(repo, facts, commit, found["name"], branch=target.branch)
     except UpstreamUnanswered:
         raise  # not checked this run: the caller lists the item as unreachable
     except (refresh_http.NotFound, RuntimeError, KeyError, TypeError):

@@ -35,6 +35,16 @@ jobs:
           uv sync --frozen
           echo "UPSTREAM_AUDIT_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
 
+      # Commit-addressed provider answers never change: kept between audits (a
+      # complete audit keeps only what it used). Heads come from one GraphQL batch
+      # per many repositories, so the moving reads are few.
+      - name: Restore the provider cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/drift-cache
+          key: drift-cache-${{ github.run_id }}
+          restore-keys: drift-cache-
+
       # Report-only: advanced or vanished upstream pins are listed in the job
       # summary for review, never a failed run. The job fails only when the
       # tool itself cannot produce a report or cannot query a watched source.
@@ -46,6 +56,7 @@ jobs:
         run: |
           set +e
           "$UPSTREAM_AUDIT_PYTHON" tools/check-upstream-drift \
+            --cache-dir "$RUNNER_TEMP/drift-cache" \
             --output upstream-drift.json \
             > upstream-drift.txt
           status=$?

@@ -71,8 +71,8 @@
           ]
         },
         {
-          "file_id": "readme-e26127a64e21-b335630551",
-          "id": "primary-readme-e26127a64e21-b335630551",
+          "file_id": "readme-281699305a26-b335630551",
+          "id": "primary-readme-281699305a26-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -421,8 +421,8 @@
           ]
         },
         {
-          "file_id": "model-00031-of-00033-9e8e75e76c5a-bb8164a3b4",
-          "id": "primary-model-00031-of-00033-9e8e75e76c5a-bb8164a3b4",
+          "file_id": "model-00031-of-00033-666d902ca53b-bb8164a3b4",
+          "id": "primary-model-00031-of-00033-666d902ca53b-bb8164a3b4",
           "mount": {
             "target": "/models/target"
           },
@@ -431,8 +431,8 @@
           ]
         },
         {
-          "file_id": "model-00032-of-00033-8b1e94aea5e9-5a4880be1d",
-          "id": "primary-model-00032-of-00033-8b1e94aea5e9-5a4880be1d",
+          "file_id": "model-00032-of-00033-38bdaf8a27f1-5a4880be1d",
+          "id": "primary-model-00032-of-00033-38bdaf8a27f1-5a4880be1d",
           "mount": {
             "target": "/models/target"
           },
@@ -441,8 +441,8 @@
           ]
         },
         {
-          "file_id": "model-00033-of-00033-f0a4425c3f49-06d0d7ed05",
-          "id": "primary-model-00033-of-00033-f0a4425c3f49-06d0d7ed05",
+          "file_id": "model-00033-of-00033-2d1211f241b8-06d0d7ed05",
+          "id": "primary-model-00033-of-00033-2d1211f241b8-06d0d7ed05",
           "mount": {
             "target": "/models/target"
           },
@@ -593,10 +593,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "0e889702d9e50f2f2750e05b66bb4c65dc834da00c87e91c9f1a3de80e1f6dab",
+        "content_sha256": "78fe4e19d346f602ff5c750f228b1015410f699ba84576d4d7a01dac163e8162",
         "kind": "model",
         "publisher": "qwen",
-        "slug": "qwen4-35b-a3b-c06f0c19"
+        "slug": "qwen4-35b-a3b-e45bb952"
       }
     }
   ],
@@ -609,8 +609,8 @@
     "source_reference": "https://github.com/blaesus/qwengb10/tree/c36763a05e2b9f71cd26b7f1c4b53925f07289e3"
   },
   "release": {
-    "released_at": "2026-12-04",
-    "version": "1.0.0"
+    "released_at": "2026-12-07",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -688,7 +688,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 113675734245,
+            "artifact_bytes": 113675734149,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 114000000000
