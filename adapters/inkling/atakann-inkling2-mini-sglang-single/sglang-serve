@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -12,7 +13,6 @@ if "--model-path" not in arguments or str(MODEL) not in arguments:
     raise SystemExit("the immutable /models checkpoint argument is required")
 if not (MODEL / "config.json").is_file():
     raise SystemExit(f"immutable model artifact is missing: {MODEL / 'config.json'}")
-sys.argv = [sys.executable, *arguments]
-import runpy  # noqa: E402
-
-runpy.run_module("sglang.launch_server", run_name="__main__")
+# Exec, never run the server in this process: SGLang spawns its scheduler, and a spawned child
+# re-runs the parent's main file, so an in-process launch here starts the server again in it.
+os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))
