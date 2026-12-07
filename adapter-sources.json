@@ -151,6 +151,13 @@
         "adapters/minicpm/vcruz305-exl3-single/vendor/tabby.tar.gz"
       ]
     },
+    "8b2dce6c8c86d6a43bda0ea00c71e389b3342d017332ff1969a1c22cab05cad2": {
+      "size_bytes": 9745958,
+      "paths": [
+        "adapters/deepseek/ds4-tp2/vendor/ds4-83356ca91afd6d09422bc23af601ceb203cdd4d9.tar.gz",
+        "adapters/deepseek/ds4/vendor/ds4-83356ca91afd6d09422bc23af601ceb203cdd4d9.tar.gz"
+      ]
+    },
     "8bf12b9a2e44cbc78e669eb08b3d02aba8ab1e4dae0d66dfa1c5e856f7f836d4": {
       "size_bytes": 8216841,
       "paths": [
@@ -168,13 +175,6 @@
       "size_bytes": 531434,
       "paths": [
         "adapters/three-d/kimodo/kimodo/assets/skeletons/somaskel77/skin_standard.npz"
-      ]
-    },
-    "93e93dd013ee2ec95b87ac588a8a5907d7e237c0c35b805ee89c4f6b68bec6f2": {
-      "size_bytes": 9667604,
-      "paths": [
-        "adapters/deepseek/ds4-tp2/vendor/ds4-b3f50180ec2c7324892be1f50bc83555ccb8d5e7.tar.gz",
-        "adapters/deepseek/ds4/vendor/ds4-b3f50180ec2c7324892be1f50bc83555ccb8d5e7.tar.gz"
       ]
     },
     "97b1f9b02efdaf6304c05ac9a13bfd9062571292fa11973bc6fca47a744d8b24": {
