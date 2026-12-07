@@ -1,0 +1,150 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-34448b82c17d-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "size_bytes": 1570
+    },
+    {
+      "id": "readme-d351f3665c56-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d351f3665c5683b6aa09ac27a370ff148f110cc1eaadf2f8ee7e59d1e2c01ec2",
+      "size_bytes": 11634
+    },
+    {
+      "id": "added-tokens-9e3b127a2764-dec41b9537",
+      "path": "added_tokens.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "9e3b127a27647df2c353cc1e5500826f7cdbe8bd15a458e368bba8422e9719cf",
+      "size_bytes": 174
+    },
+    {
+      "id": "config-0c1830b5776e-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "0c1830b5776e566f9f920e0369afe6c6579baad265916243c414c7e722f56d58",
+      "size_bytes": 1991
+    },
+    {
+      "id": "generation-config-fa8b09c0d2ab-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fa8b09c0d2ab1db7a2736a780586df21b1602f8e02e29fa9feee325bb57d18ee",
+      "size_bytes": 164
+    },
+    {
+      "id": "model-00001-e8c6ef82af56-589a28310e",
+      "path": "model-00001.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e8c6ef82af56c691ad8c941f0b6b4a4a5f75dfc553e73fbde0147fbb97eddfea",
+      "size_bytes": 4653166712
+    },
+    {
+      "id": "model-00002-266d18327d0c-691923d010",
+      "path": "model-00002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "266d18327d0cf5066d5b736d60c2120b297f4268cdb232c1f90a398a359ea298",
+      "size_bytes": 4653166992
+    },
+    {
+      "id": "model-00003-04c7d30f5142-fba50bff6f",
+      "path": "model-00003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "04c7d30f514281fafcf388cc1a97a83a4df151f3cb85e7468e0a1b6912c8b545",
+      "size_bytes": 4653166992
+    },
+    {
+      "id": "model-00004-fcb3b94231e3-b0ed563cd0",
+      "path": "model-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "fcb3b94231e3d4835df90d816242e4699202534b5ee917620149cebce267c266",
+      "size_bytes": 8110909416
+    },
+    {
+      "id": "model-safetensors-index-1a0c1eb38c02-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "1a0c1eb38c027967f0cf6c2fe037ba2cf16839006c246f9b35932be49bf5436b",
+      "size_bytes": 124152
+    },
+    {
+      "id": "special-tokens-map-b718fce2b7a8-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "b718fce2b7a8940ffeddc1e67f3b092cc0d13ac885c63a021528786f8c4cf6c0",
+      "size_bytes": 623
+    },
+    {
+      "id": "tokenizer-1d858a0fc007-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "1d858a0fc007f22af6ae18bfa1ae52d30e398aa9cd1ea06e7777176869346a3f",
+      "size_bytes": 18450979
+    },
+    {
+      "id": "tokenizer-fb41d04798b7-6a714af7b4",
+      "path": "tokenizer.model",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36",
+      "size_bytes": 2782298
+    },
+    {
+      "id": "tokenizer-config-91f4aec9f1fa-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "91f4aec9f1fafb9924659bc3d843130bd3b092418327f31a998156aa07aa44b7",
+      "size_bytes": 11033
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "nanbeige",
+      "slug": "nanbeige4-3-33b"
+    },
+    "publisher": "primitive-ai",
+    "slug": "nanbeige4-3-33b-nvfp4-5ddf8788",
+    "variant": "NVFP4 5ddf8788",
+    "version": "NVFP4 5ddf8788"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/primitive-ai/Nanbeige4.3-33B-NVFP4",
+    "revision": "5ddf8788ed1fa4bec0c0b6fc74ddb0bef7dc4212"
+  }
+}

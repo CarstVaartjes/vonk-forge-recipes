@@ -1,0 +1,177 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "chat-template-c3cf9e34abf4-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+      "size_bytes": 8952
+    },
+    {
+      "id": "config-427ba497599c-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "427ba497599c4a59d5882f1832369d82920dac99fd55ad56eccd3d02e9b1ccdf",
+      "size_bytes": 37526
+    },
+    {
+      "id": "generation-config-cff27a6859fe-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "cff27a6859feabcf61753d3879aa769a118bb74f0b559d1c7e5ab4f1c5623007",
+      "size_bytes": 306
+    },
+    {
+      "id": "hf-quant-config-29f2470957db-a481ad90fa",
+      "path": "hf_quant_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "29f2470957db2701d005973f4158cca9ce8ea3b3139fb76c94c5733647dbc329",
+      "size_bytes": 9968
+    },
+    {
+      "id": "model-00001-of-00004-aa1e601a201b-1913267ec8",
+      "path": "model-00001-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "aa1e601a201bda8d8b3d70c95f03a728e645e373242c51a46937bacb2387f41a",
+      "size_bytes": 4976117204
+    },
+    {
+      "id": "model-00002-of-00004-8cfb1eb9706a-60f6088da9",
+      "path": "model-00002-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "8cfb1eb9706a69e35e8ef24f24bf337a5be5119401c9f725f6a6726a2222b632",
+      "size_bytes": 4990902864
+    },
+    {
+      "id": "model-00003-of-00004-27bc4c3b1627-fc35f2c4d5",
+      "path": "model-00003-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "27bc4c3b16271aa5d159256d4f3ada1dbdf74bed07bad0d39843cf308d2a0822",
+      "size_bytes": 4995248056
+    },
+    {
+      "id": "model-00004-of-00004-2f181cb7b178-5078e75d62",
+      "path": "model-00004-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2f181cb7b1789a20078e3f17f7717dbdc9a1952b08ce9d382656cf28eb62918c",
+      "size_bytes": 2953855884
+    },
+    {
+      "id": "model-safetensors-index-884c902d6ebe-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "884c902d6ebe2e55dc51e164ef3190bd016818cfe12228b8c9d5f727de11af0f",
+      "size_bytes": 236472
+    },
+    {
+      "id": "processor-config-d89ef49ce9cd-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d89ef49ce9cd37fbf510158e13c1ef063d9286411c1ec9049932dbe0487143b1",
+      "size_bytes": 1191
+    },
+    {
+      "id": "task-prompt-c5695dbfc07a-b118012e30",
+      "path": "prompt/edit/task_prompt.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c5695dbfc07a9e65555cef67d92467c613371cc2039b96f057022246a30a57b2",
+      "size_bytes": 38489
+    },
+    {
+      "id": "manifest-6b0969322669-05103da03f",
+      "path": "prompt/manifest.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "6b0969322669d9713e33148d36c401f73b18939337ea2384d90dc457430b6a5b",
+      "size_bytes": 611
+    },
+    {
+      "id": "request-params-dfc608bf0c02-ddfd466e48",
+      "path": "prompt/t2i/request_params.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "dfc608bf0c02dd6ce7463be636aa8b148aef200513fa4c46e653ee2e5affbe3e",
+      "size_bytes": 1034
+    },
+    {
+      "id": "system-prompt-818ab3f652ec-46338c97c2",
+      "path": "prompt/t2i/system_prompt.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "818ab3f652ec36b3b489b55c29f072f87e14af703cd11a4f3bff75f423d0beac",
+      "size_bytes": 327
+    },
+    {
+      "id": "task-prompt-890213ad61e1-7a61bc9d6f",
+      "path": "prompt/t2i/task_prompt.txt",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "890213ad61e143bbd5b7906a802430296e82ca5c61ba16df717dcef5477bbcf4",
+      "size_bytes": 15821
+    },
+    {
+      "id": "tokenizer-06b9509352d2-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523",
+      "size_bytes": 19989325
+    },
+    {
+      "id": "tokenizer-config-ac0ef305ebf7-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ac0ef305ebf7c0eb1d657249aff0c03045c8369924f3109cbfb46f5d97001f80",
+      "size_bytes": 1116
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4-modelopt"
+  },
+  "identity": {
+    "model": {
+      "publisher": "minimax",
+      "slug": "minimax-h3-image-pe"
+    },
+    "publisher": "minimax",
+    "slug": "minimax-h3-image-pe-35603d4b",
+    "variant": "PE 35603d4b",
+    "version": "PE 35603d4b"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE",
+    "revision": "35603d4b63949afa12cb098227fffefedf081afa"
+  }
+}

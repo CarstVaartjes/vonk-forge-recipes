@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ornith-ai's own Q4_K_M GGUF of Ornith-1.5-122B, the one 75.8 GB file the recipe runs (the repository's other quantizations and the vision projector are left out).",
+  "family_title": "Ornith",
+  "identity": {
+    "publisher": "ornith-ai",
+    "slug": "ornith-1-5-122b-q4-k-m-gguf-5514dc9e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ornith-ai"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-GGUF/blob/5514dc9eb187cb71eb3b1089716fbe1bdd7e7a7d/README.md"
+  },
+  "lineage": {
+    "base_model": "ornith-ai/Ornith-1.5-122B",
+    "family": "ornith",
+    "generation": "Ornith 1.5",
+    "line": "ornith-122b",
+    "model": "ornith-1-5-122b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Ornith 1.5 122B",
+  "tags": [
+    "ornith-ai",
+    "ornith-1-5-122b"
+  ]
+}

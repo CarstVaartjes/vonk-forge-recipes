@@ -74,6 +74,10 @@
         {
           "slug": "minimax-h3-image",
           "title": "MiniMax H3 Image"
+        },
+        {
+          "slug": "minimax-h3-image-pe",
+          "title": "MiniMax H3 Image PE"
         }
       ],
       "slug": "minimax-h-image",

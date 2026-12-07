@@ -1,0 +1,38 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation"
+  ],
+  "description": "MiniMax's prompt expansion model for MiniMax-H3-Image: a Qwen3.8-27B-based language model that rewrites text-to-image and edit requests into the image model's prompt format, with its prompt templates (prompt/); the weights, configuration, chat template and templates only (the repository's scripts, requirements and pictures are left out, as the kit does), 17.9 GB.",
+  "family_title": "MiniMax",
+  "identity": {
+    "publisher": "minimax",
+    "slug": "minimax-h3-image-pe-35603d4b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "MiniMax"
+    ],
+    "spdx": "LicenseRef-MiniMax-H3-Image-Community-License",
+    "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE/blob/35603d4b63949afa12cb098227fffefedf081afa/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-27B",
+    "family": "minimax",
+    "flavor": "image",
+    "generation": "MiniMax H3",
+    "line": "minimax-h-image",
+    "model": "minimax-h3-image-pe",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "MiniMax H3 Image PE",
+  "tags": [
+    "minimax",
+    "minimax-h3-image-pe"
+  ]
+}
