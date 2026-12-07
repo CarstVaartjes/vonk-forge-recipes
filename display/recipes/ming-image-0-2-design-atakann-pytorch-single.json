@@ -1,0 +1,20 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Ming-Image 0.2 Design tier on one Spark: inclusionAI's Ming-Image-0.2-Design (a 6B diffusion transformer driven by a BailingMM2 language model, BF16, 53 GB) for design images with exact text: posters, covers, menus, app screens. It runs Ming-Image's own inference code at the commit the kit pins (d5615110) on vLLM 0.32.0's arm64 image, pinned by digest and used only for its torch with sm_121 kernels, with the packages Ming-Image's requirements pin at the kit's versions, as the kit's images/ming-image does. One text prompt in, one 2048 x 2048 PNG out, with the model's defaults (12 steps, CFG 1.0, seed 42, eager attention). Write every visible word into the prompt: text it does not spell out comes out garbled. The creator measured a 360 s load and 101 to 128 s per image at 3.1 to 4.2 megapixels, and notes that short titles and menu-style lists come out right while counts and thin decorative type can go wrong. Memory: the declared peak is the kit's container limit for this tier (100 GiB); the creator states no measured free memory. Weights MIT, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ming-image-0-2-design-atakann-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "design",
+    "executable",
+    "generation",
+    "image",
+    "ming",
+    "pytorch-pipeline",
+    "spark",
+    "text-rendering"
+  ],
+  "title": "Ming-Image 0.2 Design single Spark (atakann)"
+}

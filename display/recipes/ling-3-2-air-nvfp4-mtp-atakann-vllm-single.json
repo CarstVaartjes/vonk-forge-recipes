@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Ling 3.2 Air tier on one Spark: primitive-ai's NVFP4 build of inclusionAI Ling-3.2-air (124B MoE, 5.5B active, 35 KDA linear-attention and 7 MLA layers, a vision tower; routed experts NVFP4, attention and shared experts BF16, 78 GB) on the kit's images/vllm-mimo-nvfp4: the vLLM nightly f2f9edcac, which serves bailing_moe_v3 natively, pinned by digest, with the two MiMo model files of vllm-project/vllm#70196 the kit copies in (they do not touch this model). The kit's command: the model's MTP draft with 3 tokens, BF16 KV cache (with FP8 KV the Triton MLA decode kernel asks for 102,400 bytes of shared memory and GB10 has 101,376), GPU memory utilization 0.68, prefix caching, 2,048-token prefill chunks, 131,072-token context, 4 sequences, the ling3 reasoning and tool-call parsers; vLLM loads the vision tower, so image and video input are served. The model's remote code is trusted as the kit does (the creator read it: it loads only the image processor). Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports 49.5 to 50.5 tok/s on code and JSON for one user (22.3 without MTP) and 26.0 tok/s decode at 128K. Unlike tonyd2wild's Ling 3.2 Air recipe (FP8 KV with two patched vLLM files at utilization 0.765), this tier keeps vLLM's BF16 KV. Memory: the declared peak is the creator's lowest free memory (17 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights MIT, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-2-air-nvfp4-mtp-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "ling",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Ling 3.2 Air NVFP4 MTP vLLM single Spark (atakann)"
+}

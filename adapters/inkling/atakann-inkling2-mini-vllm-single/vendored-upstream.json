@@ -1,0 +1,30 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/llm/inkling-2-mini-nvfp4-vllm.yaml",
+        "pattern": "^image: (?P<repo>[^@:\\s]+)@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/inkling-2-mini-nvfp4-vllm.yaml",
+        "override": {
+          "reason": "The kit names revision 6e7c8248f75265bdd4fbab5273304243b5d8c2cb, which is not in thinkingmachines/Inkling-2-Mini's history (Hugging Face answers 'Invalid rev id', checked 2026-12-07). The history is 1fb4134b (weights upload, 2026-11-20 22:02), ed40e7da (2026-11-20 22:55, config.json top-level dtype only), then README and eval-metadata commits only. The creator measured on 2026-11-21, so its checkpoint almost certainly carried the dtype fix; ed40e7da is the newest non-metadata content.",
+          "ref": "ed40e7da625f594fc9c4990f5f66be24873c22d7",
+          "revision": "ed40e7da625f594fc9c4990f5f66be24873c22d7"
+        },
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [],
+  "renamed": {},
+  "source": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

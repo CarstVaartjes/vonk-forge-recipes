@@ -1,0 +1,330 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-49b551745c2d-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "49b551745c2d66cc8f06979f6a6a23c0fa048b406944614c952b7c1e5dc1fd4d",
+      "size_bytes": 1946
+    },
+    {
+      "id": "license-b772c54f1f15-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b772c54f1f150a680e7c083a92431c518cf62821a407f6cccdf53f6a07bcf702",
+      "size_bytes": 1068
+    },
+    {
+      "id": "readme-98502edbc91b-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "98502edbc91bdc8ec61c655a078f33d93bafe1da2226766dd286de58b2dcbcaf",
+      "size_bytes": 8264
+    },
+    {
+      "id": "config-f797c39adcd1-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f797c39adcd1624e5bfc94f60d2a86095dc40978f8cf230fcd11ada877c597ea",
+      "size_bytes": 5557
+    },
+    {
+      "id": "config-d77f626989d1-55afa6c7f2",
+      "path": "connector/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d77f626989d10af81a3293735c1a4d1885ca2f8d72d88cfd05481113187bbc51",
+      "size_bytes": 1315
+    },
+    {
+      "id": "generation-config-cd5866254bd0-1c45c653c2",
+      "path": "connector/generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "cd5866254bd02b52464b75af06818afa882298a64d30a3819343a4fa4ed16ca9",
+      "size_bytes": 242
+    },
+    {
+      "id": "model-00001-of-00002-61de36bbaeb0-710f070609",
+      "path": "connector/model-00001-of-00002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "61de36bbaeb01ea90e951e83c5e51d796212a853cbb3bc46bdda145e14580b15",
+      "size_bytes": 4996670464
+    },
+    {
+      "id": "model-00002-of-00002-00791834d06a-29e5c438b7",
+      "path": "connector/model-00002-of-00002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "00791834d06a42457fb6f2d54ce20157edee41091da4bdc830b63095be4cefcc",
+      "size_bytes": 1178224960
+    },
+    {
+      "id": "model-safetensors-index-f004b386e071-ab55428863",
+      "path": "connector/model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f004b386e07101ea27aebc7eda98f92a88e41c45fa8f51fc49edcb12d6fd199f",
+      "size_bytes": 27729
+    },
+    {
+      "id": "config-f797c39adcd1-cd1341f4aa",
+      "path": "mllm/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f797c39adcd1624e5bfc94f60d2a86095dc40978f8cf230fcd11ada877c597ea",
+      "size_bytes": 5557
+    },
+    {
+      "id": "model-00001-of-00007-7cf3d5e41fb1-a903e0d472",
+      "path": "mllm/model-00001-of-00007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7cf3d5e41fb13a949e86608409ca1189750aa707c1d15629be96230d676547fb",
+      "size_bytes": 4998661520
+    },
+    {
+      "id": "model-00002-of-00007-5680a7125f2f-a7444c9b96",
+      "path": "mllm/model-00002-of-00007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "5680a7125f2fe651477965aaa2b6915b86a1c7a29290c352de0aa3b3a024d8af",
+      "size_bytes": 4998900968
+    },
+    {
+      "id": "model-00003-of-00007-98b2769083e8-47dc03a7ea",
+      "path": "mllm/model-00003-of-00007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "98b2769083e814bdf1fdb70005ac3283319c13a8e0d0e0f9aceb610e3072550c",
+      "size_bytes": 4998900968
+    },
+    {
+      "id": "model-00004-of-00007-aa782d99765e-97793d6c12",
+      "path": "mllm/model-00004-of-00007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "aa782d99765ec843e1ea9760b6f0b274a66a36c761b7de9ee36a1e32485df19d",
+      "size_bytes": 4998902480
+    },
+    {
+      "id": "model-00005-of-00007-92210b0acbca-3c01fe3419",
+      "path": "mllm/model-00005-of-00007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "92210b0acbca03b224498f8e1bad0fc17ed1898f38cfc5fead5247cb2bcdc3e3",
+      "size_bytes": 4998903352
+    },
+    {
+      "id": "model-00006-of-00007-66c4092e8235-41d587893f",
+      "path": "mllm/model-00006-of-00007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "66c4092e8235aabbfc44ff230bce613f7e31a75f0b14fe7a6532e05889d5dd31",
+      "size_bytes": 4998903352
+    },
+    {
+      "id": "model-00007-of-00007-139c1952cde5-afc12776b3",
+      "path": "mllm/model-00007-of-00007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "139c1952cde5680460d02eb1a8ad8d96273f0472afff0460bb39cbbeb43b4692",
+      "size_bytes": 4011054224
+    },
+    {
+      "id": "model-safetensors-index-ed43fe42536f-7076762456",
+      "path": "mllm/model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ed43fe42536f78c6178a134db1a83f5f424cb3e39f188699b527055c3288a773",
+      "size_bytes": 1464333
+    },
+    {
+      "id": "preprocessor-config-e63066dde032-7888caca83",
+      "path": "mllm/preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e63066dde0329df1642c8dd9a269d613307804084d12e0787ccc887839339091",
+      "size_bytes": 450
+    },
+    {
+      "id": "special-tokens-map-8c383d444e75-2979a2eeec",
+      "path": "mllm/special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "8c383d444e75b12f2643b4695bece7f3dd1d43725d8a26deeb019aa40a8f891d",
+      "size_bytes": 879
+    },
+    {
+      "id": "tokenizer-e7ff01708d50-f076d3875a",
+      "path": "mllm/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e7ff01708d504f7bf4dbf7f5815adde57bab9a40e7f563ab6ad1acace4464917",
+      "size_bytes": 12210709
+    },
+    {
+      "id": "tokenizer-config-861c20bea04c-310f089406",
+      "path": "mllm/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "861c20bea04c2057362f226658ad9209978ff294b8a95591a0d32f69dbd3fc28",
+      "size_bytes": 58759
+    },
+    {
+      "id": "config-682c34c6c391-97b9ec8d06",
+      "path": "mlp/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "682c34c6c39173b396aa24f444098e495c7b731247d935552dc7d6714154adce",
+      "size_bytes": 330
+    },
+    {
+      "id": "model-7bb7e09c8f56-005c9a5002",
+      "path": "mlp/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7bb7e09c8f56cc568a22afb9e4dfebfdf1efca06586c7dfcb995588cc984ca44",
+      "size_bytes": 124837576
+    },
+    {
+      "id": "scheduler-config-79bd98cddf1a-67ecb3dc37",
+      "path": "scheduler/scheduler_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "79bd98cddf1a60d365f3072d713ffad832239f57c837bba0e9da3cff40bfafc5",
+      "size_bytes": 173
+    },
+    {
+      "id": "config-9a64223dd985-98e965502a",
+      "path": "transformer/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9a64223dd9858f5a1120f4593534173b57741bb8ec4bac53f1636058c820abcd",
+      "size_bytes": 589
+    },
+    {
+      "id": "diffusion-pytorch-model-00001-of-00005-ed3d06ee23f3-a7496e4388",
+      "path": "transformer/diffusion_pytorch_model-00001-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ed3d06ee23f3262cce711ab28474f1d89849c14092c71de26570fcab0f89dd61",
+      "size_bytes": 2990953408
+    },
+    {
+      "id": "diffusion-pytorch-model-00002-of-00005-efb606d8e090-850b5987cd",
+      "path": "transformer/diffusion_pytorch_model-00002-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "efb606d8e090a294a30b8ff6543619f47fef38e0651c415fc1d3ec9805e78739",
+      "size_bytes": 2924069536
+    },
+    {
+      "id": "diffusion-pytorch-model-00003-of-00005-209c3e966b42-dde72b4064",
+      "path": "transformer/diffusion_pytorch_model-00003-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "209c3e966b4277a8a2e10bb2d5da705b5a2d38acb0edefe94ccbcc3673f026fa",
+      "size_bytes": 2973221624
+    },
+    {
+      "id": "diffusion-pytorch-model-00004-of-00005-f2119547bc31-474f4a3b49",
+      "path": "transformer/diffusion_pytorch_model-00004-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f2119547bc314265cd1822ed85bcc1922de0187929c21c200f151f20313fc28c",
+      "size_bytes": 2973221616
+    },
+    {
+      "id": "diffusion-pytorch-model-00005-of-00005-73a34df0a36e-4179629d89",
+      "path": "transformer/diffusion_pytorch_model-00005-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "73a34df0a36e328912c3c9450f06f94e96885bb6e5d335bfc1c52ba99ad65b7f",
+      "size_bytes": 448391960
+    },
+    {
+      "id": "diffusion-pytorch-model-safetensors-ind-21f362456d5f-322b43acad",
+      "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "21f362456d5f8394b516215521d7de8d44f8353e170043f82d902913eef5a2cc",
+      "size_bytes": 48821
+    },
+    {
+      "id": "config-8db67ee46bb5-101abd63da",
+      "path": "vae/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8db67ee46bb5810ed819d698a8acfc95936d157fe68b66c9ed16b2d5ea04413e",
+      "size_bytes": 411
+    },
+    {
+      "id": "diffusion-pytorch-model-06520463778e-86e9ee3b4f",
+      "path": "vae/diffusion_pytorch_model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "06520463778e64dca1039c7447890065ee220bc408d15412182e5c3e06f304f1",
+      "size_bytes": 253817336
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "inclusionai",
+      "slug": "ming-image-0-2-design"
+    },
+    "publisher": "inclusionai",
+    "slug": "ming-image-0-2-design-3538f4c3",
+    "variant": "Ming-Image 0.2 Design 3538f4c3",
+    "version": "Ming-Image 0.2 Design 3538f4c3"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design",
+    "revision": "3538f4c311cf8f5256d631ddb7f47793f741aa2e"
+  }
+}

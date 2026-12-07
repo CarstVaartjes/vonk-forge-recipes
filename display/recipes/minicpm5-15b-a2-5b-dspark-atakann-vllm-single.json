@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "atakann's minicpm5-15b-a2.5b-dspark-vllm tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): OpenBMB's official BF16 MiniCPM5 15B-A2.5B (15B MoE, 2.5B active) with OpenBMB's DSpark draft (7 draft tokens) on a vLLM nightly that carries MiniCPM5 support (#69127) and its tool parser fix (#69128) (arm64 digest pinned, only the Vonk launcher added). The model card's serve command plus tool calling (minicpm5 parser), the qwen3 reasoning parser, a 131,072-token window and gpu-memory-utilization 0.60, as the creator runs it. Thinking is on by default; a request turns it off with chat template kwargs. Memory is declared from the vLLM budget plus the platform margin until our own hardware run measures it. Licences (information only): models Apache-2.0; vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minicpm5-15b-a2-5b-dspark-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "bf16",
+    "dspark",
+    "minicpm",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "MiniCPM5 15B-A2.5B DSpark vLLM single Spark (atakann)"
+}

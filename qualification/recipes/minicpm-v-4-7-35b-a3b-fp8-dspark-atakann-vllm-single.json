@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/minicpm-v-4-7-35b-a3b-fp8-dspark-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "minicpm-v-4.7",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Optional bounded streaming and declared concurrency canaries"
+      ]
+    }
+  }
+}

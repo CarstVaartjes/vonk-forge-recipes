@@ -1,0 +1,25 @@
+{
+  "capabilities": [],
+  "description": "OpenBMB's DSpark speculative-decoding draft for MiniCPM-V 4.7 35B-A3B.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "openbmb",
+    "slug": "minicpm-v-4-7-35b-a3b-dspark-55249d3e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenBMB"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B-DSpark/blob/55249d3e69315892ca07bc956228b404f2526f9a/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "MiniCPM-V 4.7 35B-A3B DSpark companion",
+  "tags": [
+    "openbmb",
+    "minicpm"
+  ]
+}

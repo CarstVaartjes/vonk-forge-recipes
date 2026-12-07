@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Nemotron 3.5 Super VL 120B-A12B NVFP4 checkpoint at the revision amarjeet's kit pins.",
+  "family_title": "NVIDIA Nemotron",
+  "identity": {
+    "publisher": "nvidia",
+    "slug": "nemotron-3-5-super-vl-120b-a12b-nvfp4-ae136832"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "nvidia"
+    ],
+    "spdx": "LicenseRef-OpenMDW-1.1",
+    "url": "https://openmdw.ai/license/1-1/"
+  },
+  "lineage": {
+    "base_model": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16",
+    "family": "nemotron",
+    "flavor": "vision",
+    "generation": "Nemotron 3.5",
+    "line": "nemotron-super-vl-120b-a12b",
+    "model": "nemotron-3-5-super-vl-120b-a12b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Nemotron 3.5 Super VL 120B-A12B",
+  "tags": [
+    "nvidia",
+    "nemotron"
+  ]
+}
