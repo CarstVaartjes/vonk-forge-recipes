@@ -1,9 +1,10 @@
 """KindlingAI's tessera wrapper maps the platform's arguments and placement onto tesserax's flags.
 
 It also binds each recipe to its vendored creator recipe.toml: the recipe names the kit
-recipe, the build context vendors the recipe.toml of that name, and its ``[weights] hf`` pin
-is the Model the recipe mounts (the kit declares no image, so the tessera recipes carry no kit
-lock that would check this). Every tessera adapter ships the same wrapper.
+recipe, the build context vendors the recipe.toml of that name, its ``[weights] hf`` pin is the
+Model the recipe mounts at /models/target and each ``[weights] extra`` pin the Model it mounts at
+/models/<name> (the kit declares no image, so the tessera recipes carry no kit lock that would
+check this). Every tessera adapter ships the same wrapper.
 """
 
 import os
@@ -47,17 +48,21 @@ def tessera_recipes() -> list[RecipeDefinition]:
 
 @pytest.fixture
 def run(tmp_path: Path):
-    script = (ADAPTER / "tessera-serve").read_text()
-    script = script.replace("/opt/vonk/tessera", str(ADAPTER.relative_to(ROOT)))
-    wrapper = tmp_path / "tessera-serve"
-    wrapper.write_text(script)
-    wrapper.chmod(0o755)
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     (bin_dir / "tesserax").write_text(FAKE_TESSERAX)
     (bin_dir / "tesserax").chmod(0o755)
 
-    def call(env: dict[str, str], *args: str):
+    def call(env: dict[str, str], *args: str, image: Path | None = None):
+        # `image` stands in for the image's /opt/vonk/tessera; /models is tmp_path/mounts.
+        script = (ADAPTER / "tessera-serve").read_text()
+        script = script.replace(
+            "/opt/vonk/tessera", str(image or ADAPTER.relative_to(ROOT))
+        )
+        script = script.replace("mounts=/models", f"mounts={tmp_path / 'mounts'}")
+        wrapper = tmp_path / "tessera-serve"
+        wrapper.write_text(script)
+        wrapper.chmod(0o755)
         argv = tmp_path / "argv"
         argv.unlink(missing_ok=True)
         done = subprocess.run(
@@ -135,7 +140,21 @@ def test_ranks_without_a_device_list_stop_before_tesserax(run, hca):
     assert argv is None
 
 
-@pytest.mark.parametrize("args", [["--recipe", "../x"], [*SERVE, "--tp", "2"]])
+def test_a_profile_runs_that_profile_of_the_recipe(run):
+    done, argv = run({}, *SERVE, "--profile", "fast")
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    assert argv[2:6] == ["--profile", "fast", "--model", "/models/target"]
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["--recipe", "../x"],
+        [*SERVE, "--tp", "2"],
+        [*SERVE, "--profile", "../x"],
+    ],
+)
 def test_unknown_input_is_refused(run, args):
     done, argv = run({}, *args)
     assert done.returncode == 2
@@ -158,6 +177,67 @@ def installed_paths(context: Path, file: Path) -> set[PurePosixPath]:
     return paths
 
 
+def kit_recipe(document: RecipeDefinition) -> Path:
+    """The vendored recipe.toml that ``document``'s ``recipe`` argument names."""
+
+    arguments = {a.name: a.value for a in document.runtime.arguments}
+    context = ROOT / document.execution.build.context.path
+    named = [
+        path
+        for path in sorted(context.rglob("recipe.toml"))
+        if tomllib.loads(path.read_text())["name"] == arguments["recipe"]
+    ]
+    (kit_file,) = named
+    return kit_file
+
+
+def image_with(tmp_path: Path, kit_file: Path) -> Path:
+    """An /opt/vonk/tessera stand-in holding ``kit_file`` where the wrapper reads it."""
+
+    name = tomllib.loads(kit_file.read_text())["name"]
+    image = tmp_path / "image"
+    (image / "examples/recipes" / name).mkdir(parents=True)
+    (image / "examples/recipes" / name / "recipe.toml").write_bytes(
+        kit_file.read_bytes()
+    )
+    return image
+
+
+@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
+    run, tmp_path, document
+):
+    kit_file = kit_recipe(document)
+    pinned = tomllib.loads(kit_file.read_text())
+    extras = pinned["weights"].get("extra", {})
+    for name in extras:
+        (tmp_path / "mounts" / name).mkdir(parents=True)
+        (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
+    name = pinned["name"]
+    done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file))
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    assert argv[2:4] == ["--model", "/models/target"]
+    hub = tmp_path / "home/.cache/tessera/recipes/hf"
+    staged = sorted(p.parent for p in hub.rglob(".complete")) if hub.exists() else []
+    assert staged == sorted(hub / spec.replace("@", "/") for spec in extras.values())
+    for extra, spec in extras.items():
+        linked = hub / spec.replace("@", "/") / "model.safetensors"
+        assert linked.read_text() == extra
+
+
+def test_an_extra_that_is_not_mounted_stops_before_tesserax(run, tmp_path):
+    kit_file = next(
+        kit_recipe(d)
+        for d in tessera_recipes()
+        if "extra" in tomllib.loads(kit_recipe(d).read_text())["weights"]
+    )
+    name = tomllib.loads(kit_file.read_text())["name"]
+    done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file))
+    assert done.returncode == 2
+    assert argv is None
+
+
 def tessera_adapters() -> list[Path]:
     return sorted({ROOT / r.execution.build.context.path for r in tessera_recipes()})
 
@@ -170,24 +250,28 @@ def test_every_tessera_adapter_ships_the_same_wrapper(context):
 
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
-def test_each_recipe_mounts_the_model_its_creator_recipe_pins(document):
+def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
     arguments = {a.name: a.value for a in document.runtime.arguments}
     context = ROOT / document.execution.build.context.path
-    named = [
-        path
-        for path in sorted(context.rglob("recipe.toml"))
-        if tomllib.loads(path.read_text())["name"] == arguments["recipe"]
-    ]
-    (kit_file,) = named
+    kit_file = kit_recipe(document)
     # The wrapper reads IMAGE_RECIPES/<name>/recipe.toml: the Dockerfile installs it there.
     assert IMAGE_RECIPES / str(arguments["recipe"]) / "recipe.toml" in installed_paths(
         context, kit_file
     )
     pinned = tomllib.loads(kit_file.read_text())
-    repo, revision = pinned["weights"]["hf"].split("@")
-    (selection,) = document.models
-    source = model(selection.model.slug).source
-    assert isinstance(source, ModelSource)
-    assert re.fullmatch(r"[0-9a-f]{40}", revision)
-    assert str(source.repository) == f"https://huggingface.co/{repo}"
-    assert source.revision == revision
+    # [weights] hf is the Model at /models/target; each extra the Model at /models/<name>.
+    wanted = {"/models/target": pinned["weights"]["hf"]}
+    for name, spec in pinned["weights"].get("extra", {}).items():
+        wanted[f"/models/{name}"] = spec
+    mounted = {}
+    for selection in document.models:
+        (target,) = {f.mount.target for f in selection.files}
+        mounted[target] = model(selection.model.slug).source
+    assert mounted.keys() == wanted.keys()
+    for target, spec in wanted.items():
+        repo, revision = spec.split("@")
+        source = mounted[target]
+        assert isinstance(source, ModelSource)
+        assert re.fullmatch(r"[0-9a-f]{40}", revision)
+        assert str(source.repository) == f"https://huggingface.co/{repo}"
+        assert source.revision == revision

@@ -1,0 +1,27 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Exact public GLM 5.3 Flash DFlash2 6cc6c481 checkpoint, the drafter KindlingAI's one-Spark tessera recipe pins.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "incoai",
+    "slug": "glm-5-3-flash-dflash2-6cc6c481"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "IncoAI"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/incoai/GLM-5.3-Flash-DFlash2/blob/6cc6c481eee930a5139619ed919f78726371adbc/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.3 Flash DFlash2",
+  "tags": [
+    "incoai",
+    "glm-5-3-dflash"
+  ]
+}
