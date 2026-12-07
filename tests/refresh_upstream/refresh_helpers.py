@@ -9,6 +9,7 @@ from typing import Any
 
 from repo_root import ROOT
 
+from recipe_tooling import github_facts
 from recipe_tooling.catalog_model import file_id, roles_for
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
@@ -26,6 +27,36 @@ MODEL = json.loads(
 )
 OLD = "0123456789abcdef0123456789abcdef01234567"
 NEW = "f" * 40
+DATE = "2026-09-30T00:00:00Z"
+
+
+def head_facts(
+    repository: str,
+    head: str,
+    *,
+    archived: bool = False,
+    release: tuple[str, str] | None = None,
+    tags: tuple[tuple[str, str], ...] = (),
+) -> github_facts.RepoFacts:
+    """A repository's facts: its head, optionally a latest release and version tags."""
+    return github_facts.RepoFacts(
+        repository=repository,
+        archived=archived,
+        private=False,
+        default_branch="main",
+        head=github_facts.Commit(head, DATE),
+        latest_release=None
+        if release is None
+        else github_facts.Release(
+            1,
+            release[0],
+            DATE,
+            release[0],
+            f"https://github.com/{repository}/releases/tag/{release[0]}",
+            github_facts.Commit(release[1], DATE),
+        ),
+        tags=tuple((name, github_facts.Commit(sha, DATE)) for name, sha in tags),
+    )
 
 
 def comparison(

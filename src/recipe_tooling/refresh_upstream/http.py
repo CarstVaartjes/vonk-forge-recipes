@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling import github_facts
 from recipe_tooling.kit_pins import upstream as kit_providers
 from recipe_tooling.upstream_clients import (
     ProviderDecodeError,
@@ -67,6 +68,9 @@ class Http:
             cache=self.cache,
         )
         self.kit_source: Any = None  # kit_upstream: one per run
+        # What each GitHub repository is now (release, tags, head, archived): one
+        # GraphQL batch per BATCH repositories, prefetched by the run.
+        self.facts = github_facts.GitHubFacts(github_token)
 
     def save(self, *, complete: bool) -> None:
         """Persist the cache; ``complete``: every recipe was assessed this run."""
@@ -89,6 +93,13 @@ class Http:
             raise RuntimeError(f"HTTP {error.code} for {url}") from error.error
         except ProviderDecodeError as error:
             raise RuntimeError(f"request failed for {url}: {error}") from error
+
+    def repo_facts(self, repo: str) -> github_facts.RepoFacts:
+        """The run's facts of ``repo``; a repository GitHub does not know is ``NotFound``."""
+        try:
+            return self.facts.get(repo)
+        except github_facts.RepositoryMissing as error:
+            raise NotFound(f"https://github.com/{repo}") from error
 
     def github(self, path: str) -> Any:
         return self.json(f"https://api.github.com/{path}", "github")

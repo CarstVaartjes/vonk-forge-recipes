@@ -8,10 +8,14 @@ import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_drift.embedded import embedded_inventory
-from recipe_tooling.upstream_drift.heads import observe_embedded_heads
+from recipe_tooling.upstream_drift.heads import (
+    embedded_repositories,
+    observe_embedded_heads,
+)
 from recipe_tooling.upstream_drift.inventory import discover_watches, load_manifest
 from recipe_tooling.upstream_drift.issues import file_issues, render_table
 from recipe_tooling.upstream_drift.kit_moves import scan_kit_moves
@@ -42,12 +46,40 @@ def _arguments() -> argparse.Namespace:
         help="exit 2 when any watched source has advanced",
     )
     parser.add_argument(
+        "--cache-dir",
+        type=Path,
+        help="keep provider answers here between runs (commit-addressed ones forever)",
+    )
+    parser.add_argument(
         "--file-issues",
         type=Path,
         metavar="REPORT",
         help="file one issue per creator finding of a saved report, then exit",
     )
     return parser.parse_args()
+
+
+CACHE_FILE = "provider-cache.json"
+
+
+def _read_cache(directory: Path | None) -> dict[str, dict[str, Any]] | None:
+    """The audit's provider cache (commit-addressed answers, ETags); None keeps none."""
+    if directory is None:
+        return None
+    try:
+        found = json.loads((directory / CACHE_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
+def _write_cache(directory: Path | None, client: ProviderClient) -> None:
+    if directory is None:
+        return
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / CACHE_FILE).write_text(
+        json.dumps(client.client.kept_cache(complete=True)), encoding="utf-8"
+    )
 
 
 def write_ledger(summary_path: str | None) -> None:
@@ -91,18 +123,26 @@ def main() -> int:
     except (DriftInputError, OSError, json.JSONDecodeError) as error:
         print(f"upstream drift input error: {error}", file=sys.stderr)
         return 1
+    cache = _read_cache(arguments.cache_dir)
     client = ProviderClient(
         github_token=os.environ.get("GITHUB_TOKEN"),
         huggingface_token=os.environ.get("HF_TOKEN"),
+        cache=cache,
     )
-    observations = [observe(watch, client) for watch in watches]
-    checked_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
     try:
         embedded = embedded_inventory(root, watches)
-        observe_embedded_heads(embedded, client)
     except (DriftInputError, OSError, json.JSONDecodeError) as error:
         print(f"embedded source inventory error: {error}", file=sys.stderr)
         return 1
+    # One GraphQL batch per many repositories: every watched and embedded GitHub
+    # repository is asked before the watches are observed.
+    client.facts.prefetch(
+        {w.repository for w in watches if w.provider == "github"}
+        | embedded_repositories(embedded)
+    )
+    observations = [observe(watch, client) for watch in watches]
+    checked_at = datetime.now(UTC).isoformat().replace("+00:00", "Z")
+    observe_embedded_heads(embedded, client.facts.get)
     # After the pin observations, not beside them: both share one rate-limited
     # GITHUB_TOKEN (P21), so the creator pool must not starve the pin checks.
     # Any failure here is a signal_error; it never costs the drift report.
@@ -133,6 +173,7 @@ def main() -> int:
         end="",
     )
     write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
+    _write_cache(arguments.cache_dir, client)
     if any(observation.status in {"missing", "error"} for observation in observations):
         return 1
     if arguments.fail_on_drift and any(

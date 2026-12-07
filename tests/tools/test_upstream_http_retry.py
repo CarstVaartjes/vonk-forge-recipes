@@ -10,6 +10,7 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
+from recipe_tooling import github_facts
 from recipe_tooling.upstream_clients import ProviderHttpError, ProviderJson
 from recipe_tooling.upstream_http import (
     ATTEMPTS,
@@ -18,6 +19,7 @@ from recipe_tooling.upstream_http import (
     UpstreamBusy,
     UpstreamUnavailable,
     fetch,
+    forget_busy,
     ledger_report,
     read_quota,
 )
@@ -353,3 +355,82 @@ def test_a_run_without_an_answer_keeps_the_whole_cache():
     with pytest.raises(UpstreamBusy):
         client.get(HEAD, "github")
     assert len(client.kept_cache(complete=True)) == 1
+
+
+def _repo_node(name, head, *, release=None, tag=None):
+    def commit(oid):
+        return {"oid": oid, "committedDate": "2026-12-01T00:00:00Z"}
+
+    return {
+        "nameWithOwner": name,
+        "isArchived": False,
+        "isPrivate": False,
+        "defaultBranchRef": {"name": "main", "target": commit(head)},
+        "latestRelease": None
+        if release is None
+        else {
+            "databaseId": 7,
+            "tagName": release,
+            "publishedAt": "2026-12-01T00:00:00Z",
+            "description": "notes",
+            "url": "u",
+            "tagCommit": commit(OLD),
+        },
+        # an annotated tag points at a Tag object, which points at the commit
+        "refs": {
+            "nodes": []
+            if tag is None
+            else [{"name": tag, "target": {"target": commit(OLD)}}]
+        },
+    }
+
+
+def _graphql(answer):
+    posts = []
+
+    def opener(request, timeout):
+        body = json.loads(request.data)
+        posts.append(body["variables"])
+        return _Json(answer(body["variables"]))
+
+    return github_facts.GitHubFacts("t", opener=opener, sleep=lambda _s: None), posts
+
+
+def test_repository_facts_are_asked_in_batches_and_a_missing_one_is_named():
+    def answer(variables):
+        data, errors = {}, []
+        for key in (k for k in variables if k.startswith("n")):
+            alias, name = f"r{key[1:]}", f"{variables['o' + key[1:]]}/{variables[key]}"
+            if name == "o/gone":
+                data[alias] = None
+                errors.append({"type": "NOT_FOUND", "path": [alias]})
+            else:
+                data[alias] = _repo_node(name, NEW, release="v2", tag="v1.0")
+        return {"data": data, "errors": errors}
+
+    facts, posts = _graphql(answer)
+    repositories = [f"o/r{i}" for i in range(120)] + ["o/gone"]
+    facts.prefetch(repositories)
+    assert sorted(len(p) // 2 for p in posts) == [21, 50, 50]
+    found = facts.get("o/r7")
+    assert found.head == github_facts.Commit(NEW, "2026-12-01T00:00:00Z")
+    assert found.latest_release is not None
+    assert found.latest_release.tag == "v2"
+    assert found.tags[0][1].oid == OLD
+    with pytest.raises(github_facts.RepositoryMissing):
+        facts.get("o/gone")
+    facts.get("o/late")  # not prefetched: asked alone, once
+    facts.get("o/late")
+    assert len(posts) == 4
+
+
+def test_a_rate_limited_batch_leaves_its_repositories_unanswered_this_run():
+    forget_busy()
+    facts, posts = _graphql(lambda _v: {"errors": [{"type": "RATE_LIMITED"}]})
+    facts.prefetch(["o/a", "o/b"])
+    for name in ("o/a", "o/b"):
+        with pytest.raises(UpstreamBusy):
+            facts.get(name)
+    assert len(posts) == 1
+    assert LEDGER.snapshot()[3] == {("api.github.com", True): 1}
+    forget_busy()

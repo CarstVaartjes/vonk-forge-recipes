@@ -28,7 +28,6 @@ import os
 import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any
 
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.qualification.tolerant import InputReason, read_optional
@@ -46,22 +45,28 @@ from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_http import UpstreamUnanswered
 
 
-class AnonymousHeadClient:
-    """Adapt the refresh HTTP cache for public-only embedded Git observations."""
-
-    def __init__(self, http: refresh_http.Http) -> None:
-        self.http = http
-
-    def json(self, url: str, provider: str) -> Any:
-        return self.http.json(url, provider, anonymous=True)
-
-
 def record_failure(
     summary: refresh_publish.Summary, recipe_id: str, error: Exception
 ) -> None:
     """Record one recipe's failure; the full traceback goes to stderr for debugging."""
     traceback.print_exc()
     summary.failures.append(f"{recipe_id}: {type(error).__name__}: {str(error)[:300]}")
+
+
+def prefetch_facts(
+    http: refresh_http.Http,
+    catalog_: refresh_catalog_view.Catalog,
+    embedded: dict[str, object],
+) -> None:
+    """Ask GitHub about every source, adapter pin and embedded source up front.
+
+    One GraphQL batch per ``github_facts.BATCH`` repositories; a repository left out is
+    still asked, alone, on first use.
+    """
+    http.facts.prefetch(
+        refresh_catalog_view.github_repositories(catalog_)
+        | drift_heads.embedded_repositories(embedded)
+    )
 
 
 def command_run(arguments: argparse.Namespace) -> int:
@@ -109,7 +114,8 @@ def command_run(arguments: argparse.Namespace) -> int:
         )
         watches = drift_inventory.discover_watches(root, defaults, overrides)
         embedded = drift_embedded.embedded_inventory(root, watches)
-        drift_heads.observe_embedded_heads(embedded, AnonymousHeadClient(http))
+        prefetch_facts(http, catalog_, embedded)
+        drift_heads.observe_embedded_heads(embedded, http.facts.get)
         assessor = refresh_assessment.Assessor(catalog_, http, cache_dir, embedded)
 
         def assess_one(recipe_id: str) -> refresh_model.Assessment:

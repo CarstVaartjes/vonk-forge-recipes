@@ -245,6 +245,7 @@ def test_publication_repair_is_independent_of_assessment_and_housekeeping(
             stack.enter_context(
                 patch.object(DRIFT[name], name, return_value={"coverage": {}})
             )
+        stack.enter_context(patch.object(refresh_cli, "prefetch_facts"))
         stack.enter_context(
             patch.object(
                 refresh_assessment.Assessor,
@@ -505,6 +506,7 @@ def test_a_group_that_does_not_land_reports_to_every_member_and_keeps_its_pr(
             stack.enter_context(
                 patch.object(DRIFT[name], name, return_value={"coverage": {}})
             )
+        stack.enter_context(patch.object(refresh_cli, "prefetch_facts"))
         stack.enter_context(
             patch.object(
                 refresh_assessment.Assessor,

@@ -9,6 +9,7 @@ from dataclasses import asdict
 from typing import Any, Protocol
 from urllib.parse import quote
 
+from recipe_tooling.github_facts import GitHubFacts, RepoFacts, RepositoryMissing
 from recipe_tooling.upstream_clients import (
     ProviderDecodeError,
     ProviderHttpError,
@@ -40,6 +41,7 @@ class ProviderClient:
         huggingface_token: str | None = None,
         opener: Callable[..., AbstractContextManager[Any]] = open_once,
         sleep: Callable[[float], None] | None = None,
+        cache: dict[str, dict[str, Any]] | None = None,
     ) -> None:
         self.github_token = github_token
         self.huggingface_token = huggingface_token
@@ -49,10 +51,13 @@ class ProviderClient:
             timeout=20,
             tokens={"github": github_token, "huggingface": huggingface_token},
             max_bytes=MAX_RESPONSE_BYTES,
+            cache=cache,
             github_api_version="2022-11-28",
             opener=opener,
             sleep=sleep,
         )
+        # What each watched GitHub repository is now: one GraphQL batch per many.
+        self.facts = GitHubFacts(github_token, opener=opener, sleep=sleep)
 
     def json(self, url: str, provider: str) -> object:
         token = self.github_token if provider == "github" else self.huggingface_token
@@ -77,6 +82,14 @@ def _required_string(document: object, key: str, context: str) -> str:
     if not isinstance(value, str) or not value:
         raise RuntimeError(f"provider response is missing {context}.{key}")
     return value
+
+
+def repo_facts(client: ProviderClient, repository: str) -> RepoFacts:
+    """The audit's facts of ``repository``; one GitHub does not know is ``RemoteNotFound``."""
+    try:
+        return client.facts.get(repository)
+    except RepositoryMissing as error:
+        raise RemoteNotFound(f"https://github.com/{repository}") from error
 
 
 def _github_commit(
@@ -149,42 +162,36 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
         if watch.release_source is not None:
             if not _pinned_exists(client, watch):
                 raise RemoteNotFound("pinned release or selected assets are missing")
-            release = client.json(
-                f"https://api.github.com/repos/{watch.repository}/releases/latest",
-                "github",
-            )
-            if not isinstance(release, dict):
-                raise RuntimeError("provider response is not a release object")
-            release_id = release.get("id")
-            if type(release_id) is not int or release_id <= 0:
+            latest = repo_facts(client, watch.repository).latest_release
+            if latest is None:
+                raise RemoteNotFound("the repository has no latest release")
+            if latest.id <= 0:
                 raise RuntimeError("provider response is missing release.id")
-            revision = str(release_id)
-            observed_version = _required_string(release, "tag_name", "release")
-            upstream_url = _required_string(release, "html_url", "release")
-            observed_at_value = release.get("published_at")
-            observed_at = (
-                observed_at_value if isinstance(observed_at_value, str) else None
-            )
+            revision = str(latest.id)
+            observed_version = latest.tag
+            upstream_url = latest.url
+            observed_at = latest.published_at
         elif watch.provider == "github":
+            facts = repo_facts(client, watch.repository)
             if watch.policy == "latest-release":
-                release = client.json(
-                    f"https://api.github.com/repos/{watch.repository}/releases/latest",
-                    "github",
+                latest = facts.latest_release
+                if latest is None or latest.commit is None:
+                    raise RemoteNotFound("the repository has no latest release")
+                observed_version = latest.tag
+                revision, observed_at = latest.commit.oid, latest.commit.committed_at
+                upstream_url = (
+                    f"https://github.com/{watch.repository}/commit/{revision}"
                 )
-                ref = _required_string(release, "tag_name", "release")
-                observed_version = ref
-                revision, observed_at, upstream_url = _github_commit(
-                    client, watch.repository, ref
+            elif watch.ref is None:
+                if facts.head is None:
+                    raise RuntimeError("the repository has no default-branch head")
+                revision, observed_at = facts.head.oid, facts.head.committed_at
+                upstream_url = (
+                    f"https://github.com/{watch.repository}/commit/{revision}"
                 )
             else:
-                ref = watch.ref
-                if ref is None:
-                    repository = client.json(
-                        f"https://api.github.com/repos/{watch.repository}", "github"
-                    )
-                    ref = _required_string(repository, "default_branch", "repository")
                 revision, observed_at, upstream_url = _github_commit(
-                    client, watch.repository, ref
+                    client, watch.repository, watch.ref
                 )
         else:
             repository = quote(watch.repository, safe="/")

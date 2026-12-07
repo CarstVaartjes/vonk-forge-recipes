@@ -10,7 +10,7 @@ from typing import ClassVar
 from unittest.mock import patch
 
 import pytest
-from refresh_helpers import NEW, OLD, classify, comparison, model_with
+from refresh_helpers import NEW, OLD, classify, comparison, head_facts, model_with
 
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
@@ -35,21 +35,31 @@ class PinningRuleTests(unittest.TestCase):
         )
 
 
+class ResolveGitHubTests(unittest.TestCase):
+    def resolve(self, facts):
+        http = type("Facts", (), {"repo_facts": staticmethod(lambda _r: facts)})()
+        target = refresh_pinning.resolve_github(http, "o/r")  # pyright: ignore[reportArgumentType]
+        return target.sha, target.ref
+
+    def test_the_latest_release_then_the_newest_version_tag_then_the_head(self) -> None:
+        assert self.resolve(head_facts("o/r", NEW, release=("v2.0", OLD))) == (
+            OLD,
+            "v2.0",
+        )
+        tags = (("nightly", "c" * 40), ("v1.9", "d" * 40), ("v1.10", OLD))
+        assert self.resolve(head_facts("o/r", NEW, tags=tags)) == (OLD, "v1.10")
+        assert self.resolve(head_facts("o/r", NEW)) == (NEW, None)
+
+
 class BranchHead:
-    """GitHub answering the default branch head (``commits/HEAD``) of a live repository."""
+    """The run's facts of a live repository: its default-branch head."""
 
     def __init__(self, head: str) -> None:
         self.head = head
 
-    def github(self, path: str):
-        if path == "repos/example/recipe":
-            return {"archived": False}
-        assert path == "repos/example/recipe/commits/HEAD", path
-        return {
-            "sha": self.head,
-            "html_url": "u",
-            "commit": {"committer": {"date": "2026-12-01T00:00:00Z"}},
-        }
+    def repo_facts(self, repo: str):
+        assert repo == "example/recipe", repo
+        return head_facts(repo, self.head)
 
 
 class NeverDowngradeTests(unittest.TestCase):
@@ -107,10 +117,10 @@ class NeverDowngradeTests(unittest.TestCase):
         assert [i.target.sha for i in result.items] == ["a" * 40]
 
     def test_an_unresolvable_head_is_unreachable_not_current(self) -> None:
-        def down(path: str):
-            raise RuntimeError(f"HTTP 500 for {path}")
+        def down(repo: str):
+            raise RuntimeError(f"GitHub GraphQL gave no answer for {repo}")
 
-        http = type("Down", (), {"github": staticmethod(down)})()
+        http = type("Down", (), {"repo_facts": staticmethod(down)})()
         result = self.collect("behind", http)
         assert not result.items
         assert len(result.unreachable) == 1
@@ -313,10 +323,13 @@ class BranchFollowingTests(unittest.TestCase):
         assert result.items[0].target.branch is None
 
     def github_collect(self, *, heads, branches, statuses):
+        main_head = self.MAIN_HEAD
+
         class FakeHttp:
+            def repo_facts(self, repo: str):
+                return head_facts(repo, main_head)
+
             def github(self, path):
-                if path == "repos/example/recipe":
-                    return {"default_branch": "main"}
                 if path.endswith("/branches-where-head"):
                     return [{"name": n} for n in heads]
                 if path.startswith("repos/example/recipe/branches"):
@@ -324,16 +337,13 @@ class BranchFollowingTests(unittest.TestCase):
                 if "/compare/" in path:
                     head = path.split("...")[1].split("?")[0]
                     return {"status": statuses[head], "ahead_by": 2}
-                if path.endswith("/tags?per_page=100"):
-                    return []
                 sha = path.rsplit("/", 1)[1]
                 return {
-                    "sha": main_sha.get(sha, sha),
+                    "sha": sha,
                     "html_url": "u/" + sha,
                     "commit": {"committer": {"date": "2026-10-01T00:00:00Z"}},
                 }
 
-        main_sha: dict[str, str] = {"main": self.MAIN_HEAD}
         catalog = refresh_catalog_view.Catalog(
             Path(tempfile.gettempdir()),
             recipes={
@@ -426,9 +436,11 @@ class ReleaseLineTests(unittest.TestCase):
         releases, shas, repo = self.RELEASES, self.SHAS, self.REPO
 
         class FakeHttp:
+            def repo_facts(self, name: str):
+                latest = str(releases[1]["tag_name"])
+                return head_facts(name, "e" * 40, release=(latest, shas[latest]))
+
             def github(self, path: str):
-                if path == f"repos/{repo}/releases/latest":
-                    return releases[1]
                 if path == f"repos/{repo}/releases?per_page=100":
                     return releases
                 ref = path.rsplit("/", 1)[1]
