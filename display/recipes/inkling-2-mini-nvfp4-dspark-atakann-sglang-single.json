@@ -1,0 +1,21 @@
+{
+  "alignment": "standard",
+  "description": "atakann's inkling-2-mini-nvfp4-sglang tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): Thinking Machines' official NVFP4/MXFP8 Inkling 2 Mini weights (26.4B MoE, 3.4B active, middle 12 layers looped three times) on SGLang's published inkling-2-mini image (lmsysorg/sglang, arm64 digest pinned) with DSpark speculative decoding from the draft head in the checkpoint. This is the dgx-spark DSpark command of SGLang's Inkling-2-Mini cookbook as the creator runs it: FA4 attention, page size 128, 8 draft tokens, mem-fraction-static 0.45, xgrammar, the inkling reasoning and inkling2 tool-call parsers, metrics, and the creator's MAX_JOBS and SGLang DSpark/verify optimisation switches; text only. The window is the model's native 1,048,576 tokens, which SGLang uses when no context length is set. The image gets the shared forced Inkling tool-call grammar fix, so a required or named tool choice gives exactly one call. The kit names model revision 6e7c8248, which the model repository does not have; the recipe runs ed40e7da, the repository's newest non-metadata content (the upload plus a top-level dtype key in config.json), which the creator's 2026-11-21 measurement almost certainly ran. The creator reports 55 GiB staying free, a 6.7-minute clean start and 32 to 67 tok/s for one user with thinking off; those are the creator's figures. Licences (information only): model Apache-2.0; SGLang Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dspark-atakann-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "dspark",
+    "inkling",
+    "nvfp4",
+    "reasoning",
+    "sglang",
+    "single",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Inkling 2 Mini NVFP4 DSpark SGLang single Spark (atakann)"
+}

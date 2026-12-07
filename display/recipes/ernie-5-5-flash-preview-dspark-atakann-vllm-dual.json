@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's ERNIE 5.5 Flash Preview tier on two Sparks: Baidu's ERNIE-5.5-Flash-Preview (280B MoE, 14B active, blockwise FP8 with MXFP4 routed experts and a DSpark draft head, 166 GB) with vLLM tensor parallel 2 and expert parallel, on the kit's images/vllm-ernie: the official vLLM image (5df63a7) pinned by digest with Baidu's vLLM-ERNIE plugin at the commit the kit pins (ba322a56) and the kit's one changed plugin file so the model starts on compute capability 12 (HCA layers on vLLM's SM120 FlashInfer attention, DSA layers on a FlashInfer SM120 sparse MLA path that passes the attention sink). The kit's command: FP8 KV cache, 65,536-token context, 16 sequences, GPU memory utilization 0.75, the ernie5 reasoning and tool-call parsers, and the model's DSpark drafter with 7 tokens (probabilistic draft sampling). Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs; reasoning_effort low, medium or high sets its depth. The creator reports 25.0 to 44.6 tok/s on explanations, rewrites, code and JSON for one user (18.3 without the drafter). Memory: the creator gives no free memory for this tier, so the declared per-Spark peak is the utilization budget (0.75 of 130,663,231,488 bytes) plus the 10.4 GB multi-Spark vLLM margin, an estimate until the hardware try. Weights Apache-2.0, plugin Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ernie-5-5-flash-preview-dspark-atakann-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dspark",
+    "dual",
+    "ernie",
+    "expert-parallel",
+    "fp8",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "ERNIE 5.5 Flash Preview DSpark vLLM two Sparks (atakann)"
+}

@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "audio-understanding",
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "NVIDIA's ModelOpt NVFP4 quantization of Xiaomi MiMo-V2.6-Flash-RL (MIT): 309B total / 15B active MoE, 1M native context, with the MTP draft layer and the image, video and audio encoders; 174 GB in per-expert shards.",
+  "family_title": "MiMo",
+  "identity": {
+    "publisher": "nvidia",
+    "slug": "mimo-v2-6-flash-rl-nvidia-nvfp4-a8e51405"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Xiaomi MiMo",
+      "NVIDIA"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/nvidia/MiMo-V2.6-Flash-RL-NVFP4/blob/a8e51405a16b441ff0a08ef272ec6256d6ac822a/README.md"
+  },
+  "lineage": {
+    "base_model": "XiaomiMiMo/MiMo-V2.6-Flash-RL",
+    "family": "mimo",
+    "generation": "MiMo V2.6",
+    "line": "mimo-flash",
+    "model": "mimo-v2-6-flash-rl",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video",
+    "audio"
+  ],
+  "model_title": "MiMo V2.6 Flash RL",
+  "tags": [
+    "xiaomimimo",
+    "mimo"
+  ]
+}

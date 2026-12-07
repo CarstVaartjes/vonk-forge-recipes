@@ -1,0 +1,168 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-cn-ae3c79e19e16-91f00bee71",
+      "path": "README-cn.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ae3c79e19e1627f30dd550a1b0456a38bb72b5cf3be5a5011869ababeea02bb3",
+      "size_bytes": 100955
+    },
+    {
+      "id": "readme-381c17c7a210-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "381c17c7a210519a1da802415e138c22a320b3d3d6974f8ec17e320abc366563",
+      "size_bytes": 102963
+    },
+    {
+      "id": "chat-template-f921403fdf57-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "f921403fdf57b3c8ee5bfef4c8ede0260a80c89e1e4f51b2bf13f5fbdf707a55",
+      "size_bytes": 5862
+    },
+    {
+      "id": "config-01f8b06b0f6a-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "01f8b06b0f6aef54783a07995f9b9fede3234504096541910ac16d23ad42f5f0",
+      "size_bytes": 946
+    },
+    {
+      "id": "generation-config-9ac4f32e5f32-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9ac4f32e5f32358697a9f438a3ea89ef80e6ba786c72c49e932f9f21c122fdb1",
+      "size_bytes": 213
+    },
+    {
+      "id": "model-00000-of-00006-1146f0367586-a7ad6a57ce",
+      "path": "model-00000-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1146f0367586660979095a09b9dad88e2d51e006ea4fb70a42c54bf2e86ef126",
+      "size_bytes": 5369024392
+    },
+    {
+      "id": "model-00001-of-00006-b1c4e7ac9517-5d02ea0374",
+      "path": "model-00001-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b1c4e7ac9517f9e586f29aec4bc12cfc5aaca5dd69221c51cd3550ec29063dc1",
+      "size_bytes": 5369025600
+    },
+    {
+      "id": "model-00002-of-00006-a5547ef8f248-b612ec2587",
+      "path": "model-00002-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a5547ef8f248011ecf1181eba72d4e11a29df60b65592feffd8d075c140631e6",
+      "size_bytes": 5369026856
+    },
+    {
+      "id": "model-00003-of-00006-c0fce0a43cc5-08fb78242a",
+      "path": "model-00003-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c0fce0a43cc512964d1ba853702e8a370e30107a1c972f4e641358dc07276d3d",
+      "size_bytes": 5369026952
+    },
+    {
+      "id": "model-00004-of-00006-e728aa741129-7ab493784e",
+      "path": "model-00004-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e728aa7411295c81c8d5258a88ccbe78390a715c7473cd844b9e5315c499ccef",
+      "size_bytes": 5367946600
+    },
+    {
+      "id": "model-00005-of-00006-4f25733c3bc4-5e100f73d0",
+      "path": "model-00005-of-00006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4f25733c3bc4376d4dd3434d073a0b53400bece4a4c1f7a0c02ba27e48c1949d",
+      "size_bytes": 3162713760
+    },
+    {
+      "id": "model-safetensors-index-58f851f966b5-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "58f851f966b52ef4553fa6b129175e287674829e8b4c0c9643931d3bde15e645",
+      "size_bytes": 1197133
+    },
+    {
+      "id": "special-tokens-map-82d96d7a9e6c-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "82d96d7a9e6ced037f12394b7ea6a5b02e6ca87e0d11edaa8d60d9be857ce7db",
+      "size_bytes": 551
+    },
+    {
+      "id": "tokenizer-3e065a558a03-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "3e065a558a034185fe299917b398685c1facd0169a9eea1e629eb30c171fed81",
+      "size_bytes": 9894271
+    },
+    {
+      "id": "tokenizer-config-daab558a8748-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "daab558a87488612988d1700dc29b9989cc05b061e67d580cebb48cd81839112",
+      "size_bytes": 94391
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "openbmb",
+      "slug": "minicpm5-15b-a2-5b"
+    },
+    "publisher": "openbmb",
+    "slug": "minicpm5-15b-a2-5b-81279f75",
+    "variant": "BF16 81279f75",
+    "version": "BF16 81279f75"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+    "revision": "81279f7556c5ea854f405300225858684e5a047a"
+  }
+}

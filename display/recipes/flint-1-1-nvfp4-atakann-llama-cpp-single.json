@@ -1,0 +1,20 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Flint 1.1 tier on one Spark: ggml-org's NVFP4 GGUF (22.6 GB) of Recursive's Flint 1.1, a 39.8B MoE coding model with about 2.5B active parameters, on llama.cpp b12930 (the first release that reads Flint and NVFP4 GGUF files) built for sm_121 with CUDA 13.0.3 as the kit's images/llama-cpp-b12930 does: all layers on the GPU, flash attention, the GGUF's Jinja chat template, metrics, a 262,144-token context shared by two slots (131,072 tokens each) and the model card's sampling (temperature 1.0, top-p 0.95, top-k 20). Flint always reasons: give replies a large max_tokens (the card says 32K for hard problems). The image is built here from the same llama.cpp commit (a digest-checked archive, without the web UI). Memory: the declared peak is the kit's container limit for this tier (48 GiB); the creator states no measured free memory. Weights Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "flint-1-1-nvfp4-atakann-llama-cpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "code",
+    "flint",
+    "gguf",
+    "llama-cpp",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Flint 1.1 NVFP4 llama.cpp single Spark (atakann)"
+}

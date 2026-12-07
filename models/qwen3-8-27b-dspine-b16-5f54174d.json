@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-bbedc3fda330-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "size_bytes": 11544
+    },
+    {
+      "id": "readme-f81e53db946c-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f81e53db946c55ca6787a3fefd479ebc5852540dd86db69ef340f2b108bfb14b",
+      "size_bytes": 10731
+    },
+    {
+      "id": "config-c2aa9e3ff227-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "c2aa9e3ff22766ea7df0fa5b5f5f7d2035ae722671c6b7eb58b65578705e6815",
+      "size_bytes": 2302
+    },
+    {
+      "id": "model-ac90f1df842e-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ac90f1df842ea66b23e4224f3e86624add547526f689ffe9e9c6b7a5937116b1",
+      "size_bytes": 4051831880
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen3-8-27b-dspine-b16"
+    },
+    "publisher": "tencent",
+    "slug": "qwen3-8-27b-dspine-b16-5f54174d",
+    "variant": "DSpine b16 5f54174d",
+    "version": "DSpine b16 5f54174d"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/tencent/Qwen3.8-27B-DSpine-b16",
+    "revision": "5f54174d301dbca65d9aa4448dc47e56732d9a12"
+  }
+}

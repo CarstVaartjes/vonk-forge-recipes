@@ -1,0 +1,30 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "5f4d222898ddb12cf581edf1b7e841d80e0b2e17",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "5f4d222898ddb12cf581edf1b7e841d80e0b2e17",
+      "repo": "ggml-org/llama.cpp"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+      "kind": "tag",
+      "ref": "13.0.3-devel-ubuntu24.04",
+      "repo": "docker.io/nvidia/cuda"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "overridden": "Aleph-Alpha renamed the kit's Aleph-Alpha/Kolibri-1.1-GGUF to Aleph-Alpha/Bienenelfe-1.1-GGUF (the old name redirects). Same repository and the same revision the kit pins, under its current name, so the Model's source stays resolvable if the redirect goes.",
+      "ref": "90116812a1669494a894b729e677ed75d6068320",
+      "repo": "Aleph-Alpha/Bienenelfe-1.1-GGUF",
+      "revision": "90116812a1669494a894b729e677ed75d6068320"
+    }
+  },
+  "kit": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

@@ -1,0 +1,8 @@
+# Ming-Image requirements.txt pins at the kit commit (atakann images/ming-image: torch and transformer-engine
+# left out; the base image's torch stays).
+transformers==4.57.1
+diffusers==0.36.0
+accelerate==1.13.0
+peft==0.17.0
+safetensors==0.7.0
+tokenizers==0.22.2

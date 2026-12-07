@@ -1,0 +1,35 @@
+{
+  "capabilities": [
+    "image-generation"
+  ],
+  "description": "inclusionAI's Ming-Image 0.2 Design: a 6B diffusion transformer driven by a BailingMM2 language model, for design images with exact text (posters, covers, menus, UI drafts). BF16.",
+  "family_title": "Ming",
+  "identity": {
+    "publisher": "inclusionai",
+    "slug": "ming-image-0-2-design-3538f4c3"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "inclusionAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design/blob/3538f4c311cf8f5256d631ddb7f47793f741aa2e/LICENSE"
+  },
+  "lineage": {
+    "family": "ming",
+    "generation": "Ming-Image 0.2",
+    "line": "ming-image-6b",
+    "model": "ming-image-0-2-design",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "Ming-Image 0.2 Design",
+  "tags": [
+    "inclusionai",
+    "ming-image-0-2-design"
+  ]
+}
