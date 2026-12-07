@@ -489,6 +489,14 @@
         },
         {
           "env": {
+            "EXL3_NGRAM_LOCK": "1"
+          },
+          "help": "Upstream EXL3_NGRAM_LOCK=1: mlock()s the n-gram pages in RAM (upstream needs RLIMIT_MEMLOCK of at least 40 GiB; the platform runs workloads with memlock unlimited). Memory is the default's.",
+          "label": "Held in RAM, locked",
+          "value": "ram-locked"
+        },
+        {
+          "env": {
             "EXL3_NGRAM_STREAM": "1"
           },
           "help": "Upstream EXL3_NGRAM_STREAM=1: streams the table from NVMe instead of RAM.",
@@ -502,7 +510,7 @@
           "value": "stream"
         }
       ],
-      "help": "Where the 38.15 GiB unquantized BF16 n-gram table lives. Streaming it from NVMe frees that RAM for other workloads. The lowered memory is the default peak minus the table, an estimate until the hardware try.",
+      "help": "Where the 38.15 GiB unquantized BF16 n-gram table lives. Streaming it from NVMe frees that RAM for other workloads. The lowered memory is the default peak minus the table, an estimate until the hardware try. Locking overrides streaming upstream, so lock is a choice of this option, not a separate one.",
       "label": "N-gram table",
       "name": "ngram-table"
     }
@@ -518,7 +526,7 @@
   },
   "release": {
     "released_at": "2026-12-05",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
