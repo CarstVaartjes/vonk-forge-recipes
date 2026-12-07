@@ -1407,6 +1407,10 @@ moved by the refresh and has no guard; the hardware sweep is the backstop.
 A pinned source-archive digest moves with the pin wherever the Dockerfile states it: an
 `*archive-sha256` label or an `ARG *ARCHIVE_SHA256=<digest>` default marks it, and every
 occurrence (check line, label reference) moves together.
+One rule moves it: when the Dockerfile fetches the pinned archive (`codeload.github.com/<repo>/tar.gz/<commit>`
+or `github.com/<repo>/archive/<commit>.tar.gz`), every digest equal to the old archive's digest moves to the new one,
+wherever it is written. Announcing it with an `io.vonk.source-archive-sha256` label stays recommended so a reader sees the pin,
+but the label is not the only trigger.
 An adapter that installs a creator's GitHub release asset pins it by version and
 sha256. A refresh moves the `releases/download/<tag>/<asset>` URL and re-pins the
 sha256 from the creator's `<asset>.sha256`, checked against GitHub's recorded

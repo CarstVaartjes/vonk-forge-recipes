@@ -25,6 +25,7 @@ ARCHIVE_LABEL = re.compile(r'([\w.-]*archive-sha256="?)([0-9a-f]{64})("?)')
 ARCHIVE_ARG = re.compile(
     r"^\s*ARG\s+\w*ARCHIVE_SHA256=[\"']?([0-9a-f]{64})", re.MULTILINE | re.IGNORECASE
 )
+ARCHIVE_DIGEST = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 MAX_ARCHIVE_BYTES = 400_000_000
 
 
@@ -50,10 +51,27 @@ def archive_sha256(repo: str, commit: str) -> str:
     return digest.hexdigest()
 
 
+def fetches_archive(dockerfile: str, item: refresh_model.Item) -> bool:
+    """Whether the Dockerfile downloads the archive of the old or new pin (codeload or /archive/)."""
+    urls = (
+        f"codeload.github.com/{item.repo}/tar.gz/{{}}",
+        f"github.com/{item.repo}/archive/{{}}.tar.gz",
+    )
+    return any(
+        url.format(commit) in dockerfile
+        for url in urls
+        for commit in (item.current, item.target.sha)
+    )
+
+
 def retarget_archive_labels(
     dockerfile: str, item: refresh_model.Item
 ) -> tuple[str, bool]:
     """Move the pinned commit's archive digest wherever the Dockerfile states it.
+
+    A Dockerfile that downloads the pinned codeload archive without any label has its
+    inline ``sha256sum`` digest moved the same way (announce it with
+    ``io.vonk.source-archive-sha256`` to make the pin visible).
 
     An ``*archive-sha256`` label or an ``ARG *ARCHIVE_SHA256=<digest>`` default whose
     value equals the archive digest of the old pin marks the Dockerfile as fetching that archive; every occurrence of that digest (the
@@ -62,6 +80,10 @@ def retarget_archive_labels(
     """
     stated = [m.group(2) for m in ARCHIVE_LABEL.finditer(dockerfile)]
     stated += [m.group(1) for m in ARCHIVE_ARG.finditer(dockerfile)]
+    if not stated and fetches_archive(dockerfile, item):
+        # No label announces the digest, but the Dockerfile downloads the pinned archive:
+        # any digest it states that equals the old archive's moves too, never left stale.
+        stated = ARCHIVE_DIGEST.findall(dockerfile)
     if not stated:
         return dockerfile, False
     old = archive_sha256(item.repo, item.current)
