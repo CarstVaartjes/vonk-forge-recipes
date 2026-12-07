@@ -1,0 +1,43 @@
+# GLM-5.3-Flash on 1x NVIDIA DGX Spark (GB10, 128 GB unified).
+# - Default bit248-opt (2.48 bpw: top-5,700 KL-sensitive routed experts at K3 + K4 shared) fits fully resident with
+#   1M per-chat context, 1.31M (1,310,720) INT4 KV, 8 slots, and DFlash2 (~8.7 GiB free headroom).
+# - Profile `fast` drops to bit201-k4sh (2.01 bpw) with 2M (2,097,152) pure FP8 KV: faster decode, prefill and
+#   batched throughput, at higher KL vs BF16 (0.2823 vs 0.2053).
+name = "glm53f-spark"
+about = "GLM-5.3-Flash exlr8 bit248-opt with 1M context, 1.31M INT4 KV, 8 slots, MXFP8 head, and DFlash2 for 1x DGX Spark (GB10, 128 GB)"
+
+[weights]
+hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@ed2df048741ed387a9be5d43723057c843a3bcfd"
+extra = { draft = "incoai/GLM-5.3-Flash-DFlash2@6cc6c481eee930a5139619ed919f78726371adbc" }
+
+[lower]
+compute = "bf16"
+
+[lower.pins]
+activations = "bf16"
+
+[serve]
+task = "generate"
+manifest = "bit248-opt"
+head_dtype = "mxfp8"
+kv_dtype = "int4"
+max_model_len = 1048576
+kv_cache_tokens = 1310720
+slots = 8
+reuse_prefix = true
+default_reasoning_effort = "low"
+sampling_defaults = "model"
+
+[config."generation_config.json"]
+temperature = 0.8
+top_p = 0.95
+top_k = 20
+min_p = 0.0
+
+[profile.fast]
+about = "Faster EXLR8 bit201-k4sh (2.01 bpw) with 2M pure FP8 KV, still 100% resident on 128 GB GB10"
+
+[profile.fast.serve]
+manifest = "bit201-k4sh"
+kv_dtype = "fp8"
+kv_cache_tokens = 2097152
