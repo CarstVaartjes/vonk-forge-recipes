@@ -1,0 +1,34 @@
+{
+  "capabilities": [
+    "image-generation"
+  ],
+  "description": "Qwen Image 2.1 base text-to-image checkpoint in Diffusers layout (BF16).",
+  "family_title": "Qwen Image",
+  "identity": {
+    "publisher": "qwen",
+    "slug": "qwen-image-2-1-bf16-d26bb612"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen"
+    ],
+    "spdx": "LicenseRef-Qwen-Research-License",
+    "url": "https://huggingface.co/Qwen/Qwen-Image-2.1/blob/d26bb61231c349cf6b7896fa83353113880e1ba3/LICENSE"
+  },
+  "lineage": {
+    "family": "qwen",
+    "generation": "Qwen Image 2",
+    "line": "qwen-image-7b",
+    "model": "qwen-image-2-1",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "Qwen Image 2.1",
+  "tags": [
+    "qwen",
+    "qwen-image"
+  ]
+}

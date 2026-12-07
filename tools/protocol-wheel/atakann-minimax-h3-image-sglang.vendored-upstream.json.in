@@ -1,0 +1,41 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/image/minimax-h3-image-sglang.yaml",
+        "pattern": "^image: (?P<repo>[^@:\\s]+)@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "image-mxfp8": {
+        "datasource": "oci-image",
+        "file": "recipes/image/minimax-h3-image-mxfp8-sglang.yaml",
+        "pattern": "^image: (?P<repo>[^@:\\s]+)@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/image/minimax-h3-image-sglang.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      },
+      "text-encoder": {
+        "binds": "extra",
+        "datasource": "hf-revision",
+        "file": "recipes/image/minimax-h3-image-sglang.yaml",
+        "pattern": "^extra_revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^extra: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "job.py",
+    "launcher",
+    "@protocol.wheel@"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

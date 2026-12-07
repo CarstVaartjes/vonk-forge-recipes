@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's speech/nemotron-3.5-transcribe-nvfp4 tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): NVIDIA's Nemotron 3.5 Transcribe 30B-A4B (NVFP4), speech to text on vLLM with the NeMo Speech plugin, built as the kit's images/nemotron-transcribe does (CUDA 12.9 devel base pinned by digest, NeMo Speech 2ed70aba installed with uv sync --locked from its own uv.lock, Python 3.13). As the creator runs it: the model card's flags without --trust-remote-code, 8 sequences, a 65,536-token window, 0.62 of the memory, FP8 KV cache, MTP speculation with 8 tokens and NVIDIA's CTC middleware for word timestamps and speaker tags. Send audio to /v1/chat/completions as an audio_url. The creator measured WER 11.85 on three Earnings-22 calls (61 min in 110 s, 33x real time); the first start compiles kernels for about 21 min, later starts take about 7 min, and word timestamps can drop out in long one-speaker stretches. Memory: the declared peak is from the creator's lowest free memory (36 GiB) and is an estimate until our own hardware run. Weights OpenMDW-1.1; NeMo Speech and vLLM Apache-2.0; kit MIT. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-transcribe-30b-a4b-nvfp4-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "audio",
+    "executable",
+    "multimodal",
+    "nemotron",
+    "nvfp4",
+    "nvidia",
+    "openai",
+    "reasoning",
+    "single",
+    "spark",
+    "speech-to-text",
+    "transcription",
+    "vllm"
+  ],
+  "title": "Nemotron 3.5 Transcribe 30B-A4B NVFP4 single Spark (atakann)"
+}

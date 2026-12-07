@@ -1,0 +1,4 @@
+# The two packages the kit installs with --no-deps into the uv sync environment after NeMo Speech
+# (images/nemotron-transcribe: `uv pip install --no-deps av==19.0.2 opencv-python-headless==5.0.0.93`).
+av==19.0.2
+opencv-python-headless==5.0.0.93
