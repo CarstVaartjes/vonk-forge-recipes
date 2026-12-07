@@ -1,0 +1,34 @@
+FROM docker.io/vllm/vllm-openai@sha256:6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc
+
+LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-recipes" \
+      org.opencontainers.image.revision="01bddf1598726a643d8c211c0c75883372fd5214" \
+      org.opencontainers.image.licenses="MIT"
+
+# atakann's images/ming-image: vLLM 0.32.0's arm64 image (pinned by digest), only for its torch with sm_121
+# kernels; Ming-Image's code at the commit the kit pins (here a digest-checked codeload archive) and the
+# packages its requirements.txt pins, at the kit's versions (torch and transformer-engine left out, the
+# image's torch stays). No weights inside. We add the Vonk job runner, the job-input contract and the
+# runtime user.
+ARG MING=d5615110e3ae7d27f270eafe5556d669b2069971
+ARG MING_ARCHIVE_SHA256=3581784e3c7bf6288c9c171abd08c4acf9c699af46ebc907783484d83a99af40
+RUN mkdir -p /opt/ming \
+    && curl -fsSL "https://codeload.github.com/inclusionAI/Ming-Image/tar.gz/${MING}" -o /tmp/ming.tar.gz \
+    && echo "${MING_ARCHIVE_SHA256}  /tmp/ming.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/ming.tar.gz --strip-components=1 -C /opt/ming \
+    && rm /tmp/ming.tar.gz
+RUN pip install --no-cache-dir transformers==4.57.1 diffusers==0.36.0 accelerate==1.13.0 peft==0.17.0 \
+    safetensors==0.7.0 tokenizers==0.22.2 \
+ && python3 -c "import torch, transformers, diffusers; print(torch.__version__, transformers.__version__, diffusers.__version__)"
+COPY @protocol.wheel@ /opt/vonk/@protocol.wheel@
+RUN python3 -m pip install --no-cache-dir /opt/vonk/@protocol.wheel@ \
+    && python3 -c "import sys; sys.path.insert(0, '/opt/ming'); import infer, inference_profile" \
+    && install --directory --mode=0755 /opt/vonk/bin /inputs \
+    && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
+    && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home --shell /usr/sbin/nologin vonk; fi \
+    && install --directory --mode=0770 --owner=10001 --group=10001 /state /outputs
+COPY job.py /opt/vonk/job.py
+COPY --chmod=0755 launcher /opt/vonk/bin/pytorch-pipeline
+ENV HOME=/state HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1
+WORKDIR /state
+USER 10001:10001
+ENTRYPOINT []
