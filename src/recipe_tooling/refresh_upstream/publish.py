@@ -18,9 +18,9 @@ from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import github as refresh_github
-from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
+from recipe_tooling.upstream_http import ledger_report
 
 
 @dataclass(slots=True)
@@ -1015,10 +1015,13 @@ def publish_if_stale() -> None:
 
 def write_summary(
     summary: Summary,
-    http: refresh_http.Http,
     path: str | None,
     embedded: dict[str, Any],
 ) -> None:
+    requests, warnings = ledger_report()
+    for warning in warnings:  # a workflow annotation; the run still succeeds
+        print(f"::warning::{warning}")
+
     def section(title: str, rows: list[str]) -> list[str]:
         return [
             f"### {title}: {len(rows)}",
@@ -1034,9 +1037,12 @@ def write_summary(
             f"{summary.current} recipes had no drift in configured source, adapter and Model watches; "
             f"{len(summary.mechanical)} mechanical pull requests "
             f"({summary.prepared} prepared, {len(summary.armed)} armed); "
-            f"{len(summary.review)} need review; {len(summary.unreachable)} unreachable. "
-            f"{http.requests} upstream requests ({http.not_modified} answered 304)."
+            f"{len(summary.review)} need review; {len(summary.unreachable)} unreachable."
         ),
+        "",
+        "### Upstream requests (every open, by origin and answer)",
+        "",
+        *requests,
         "",
         "Embedded source inventory is evidence, not a latest-channel claim. Immutable image digests are pin-only; unresolved transitive dependencies remain unknown.",
         "",

@@ -10,9 +10,13 @@ import pytest
 
 from recipe_tooling.upstream_http import (
     ATTEMPTS,
+    LEDGER,
+    NOT_SENT_BUSY,
     UpstreamBusy,
     UpstreamUnavailable,
     fetch,
+    ledger_report,
+    read_quota,
 )
 
 
@@ -167,3 +171,72 @@ def test_a_persistent_server_error_is_unavailable_not_busy():
     assert len(calls) == ATTEMPTS
     calls, _, run = _github([None])
     assert run() == "ok"  # no busy memory: the next read asks
+
+
+GITHUB = ("api.github.com", True)
+
+
+def _quota(remaining, used, limit=1000):
+    return {
+        "x-ratelimit-limit": str(limit),
+        "x-ratelimit-remaining": str(remaining),
+        "x-ratelimit-used": str(used),
+        "x-ratelimit-resource": "core",
+    }
+
+
+def test_the_ledger_counts_every_answer_and_the_quota_span():
+    _, _, run = _github([_github_answer(304, _quota(900, 100))])
+    with pytest.raises(HTTPError):
+        run()
+    _, _, run = _github([_github_answer(404, _quota(899, 101))])
+    with pytest.raises(HTTPError):
+        run()
+    _, _, run = _github([None])
+    assert run() == "ok"
+    answers, first, last, limited = LEDGER.snapshot()
+    assert answers == {
+        (*GITHUB, "304"): 1,
+        (*GITHUB, "404"): 1,
+        (*GITHUB, "200"): 1,
+    }
+    assert (first[GITHUB].used, last[GITHUB].used) == (100, 101)
+    assert not limited
+    lines, warnings = ledger_report()
+    assert len(lines) == 1
+    assert not warnings
+
+
+def test_a_low_quota_at_the_end_of_the_run_warns():
+    _, _, run = _github([_github_answer(404, _quota(200, 800))])
+    with pytest.raises(HTTPError):
+        run()
+    _, warnings = ledger_report()
+    assert len(warnings) == 1
+
+
+def test_a_rate_limited_run_warns_and_counts_what_it_did_not_send():
+    calls, _, run = _github([_github_answer(403, _quota(0, 1000))])
+    for _ in range(2):
+        with pytest.raises(UpstreamBusy):
+            run()
+    assert len(calls) == 1
+    answers, _, _, limited = LEDGER.snapshot()
+    assert answers[(*GITHUB, NOT_SENT_BUSY)] == 1
+    assert limited[GITHUB] == 2
+    _, warnings = ledger_report()
+    assert len(warnings) == 2  # low quota, and rate limited
+
+
+def test_hugging_face_states_its_quota_in_ratelimit_headers():
+    message = Message()
+    message["RateLimit"] = '"api";r=497;t=34'
+    message["RateLimit-Policy"] = '"fixed window";"api";q=500;w=300'
+    quota = read_quota(message)
+    assert quota is not None
+    assert (quota.resource, quota.limit, quota.remaining, quota.used) == (
+        "api",
+        500,
+        497,
+        3,
+    )

@@ -66,14 +66,6 @@ class Http:
         )
         self.kit_source: Any = None  # kit_upstream: one per run
 
-    @property
-    def requests(self) -> int:
-        return self.client.requests
-
-    @property
-    def not_modified(self) -> int:
-        return self.client.not_modified
-
     def save(self) -> None:
         if self.cache_path is None:
             return

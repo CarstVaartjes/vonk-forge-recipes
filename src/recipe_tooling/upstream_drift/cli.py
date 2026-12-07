@@ -23,6 +23,7 @@ from recipe_tooling.upstream_drift.model import (
 )
 from recipe_tooling.upstream_drift.observe import ProviderClient, observe, report
 from recipe_tooling.upstream_drift.signals import scan_creator_signals
+from recipe_tooling.upstream_http import ledger_report
 
 ROOT = REPO_ROOT
 
@@ -47,6 +48,29 @@ def _arguments() -> argparse.Namespace:
         help="file one issue per creator finding of a saved report, then exit",
     )
     return parser.parse_args()
+
+
+def write_ledger(summary_path: str | None) -> None:
+    """Every provider open of this audit, to the step summary; warnings as annotations.
+
+    Standard output is the report, so the annotations go to standard error (the runner
+    reads workflow commands from both).
+    """
+    lines, warnings = ledger_report()
+    for warning in warnings:  # a workflow annotation; the audit still reports
+        print(f"::warning::{warning}", file=sys.stderr)
+    if summary_path:
+        with Path(summary_path).open("a", encoding="utf-8") as handle:
+            handle.write(
+                "\n".join(
+                    [
+                        "## Upstream requests (every open, by origin and answer)",
+                        "",
+                        *lines,
+                    ]
+                )
+                + "\n\n"
+            )
 
 
 def main() -> int:
@@ -108,6 +132,7 @@ def main() -> int:
         rendered_json if arguments.format == "json" else render_table(observations),
         end="",
     )
+    write_ledger(os.environ.get("GITHUB_STEP_SUMMARY"))
     if any(observation.status in {"missing", "error"} for observation in observations):
         return 1
     if arguments.fail_on_drift and any(

@@ -141,7 +141,7 @@ def command_run(arguments: argparse.Namespace) -> int:
     )
     if assessment is None:
         refresh_publish.write_summary(
-            summary, http, os.environ.get("GITHUB_STEP_SUMMARY"), {"coverage": {}}
+            summary, os.environ.get("GITHUB_STEP_SUMMARY"), {"coverage": {}}
         )
         return 1
     catalog_, results, embedded = assessment
@@ -305,7 +305,7 @@ def command_run(arguments: argparse.Namespace) -> int:
             InputReason.HOUSEKEEPING_UNAVAILABLE,
         )
     refresh_publish.write_summary(
-        summary, http, os.environ.get("GITHUB_STEP_SUMMARY"), embedded
+        summary, os.environ.get("GITHUB_STEP_SUMMARY"), embedded
     )
     return 1 if summary.failures else 0
 

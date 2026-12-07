@@ -13,6 +13,11 @@ Every failed open is classified once (``classify``, ``Failure``):
   ``UpstreamUnanswered`` and leave the item for the next run.
 - definitive: any other answer (404, a refusal such as a 403 on a private repository, a
   certificate error). Raised at once, for the caller to judge.
+
+Every open is also counted (``LEDGER``): by host, with or without a credential, and by
+answer (304s and errors included), with the quota the provider last reported. A 304 is
+free on GitHub only when authorized; a 404 is never cached, so it is billed every run.
+``ledger_report`` gives the run summary its lines and its warnings.
 """
 
 from __future__ import annotations
@@ -20,15 +25,17 @@ from __future__ import annotations
 import http.client
 import io
 import random
+import re
 import socket
 import ssl
 import threading
 import time
 import urllib.request
+from collections import Counter
 from collections.abc import Callable
 from email.utils import parsedate_to_datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 
@@ -40,8 +47,167 @@ MAX_WAIT_SECONDS = 30.0
 SECONDARY_LIMIT_WAIT_SECONDS = 60.0
 MAX_ERROR_BODY = 65536
 
+# The warning threshold: a provider quota with less than this share left at the end of a
+# run is reported (the pool is shared with every other reader of the same credential).
+LOW_QUOTA_SHARE = 0.25
+# The answer recorded for an open that got no HTTP status (a dropped connection) and for
+# a read refused before sending because the host was rate limited earlier in the run.
+NO_ANSWER = "no answer"
+NOT_SENT_BUSY = "not sent (busy)"
+
 _busy_until: dict[tuple[str, bool], float] = {}
 _lock = threading.Lock()
+
+
+class Quota(NamedTuple):
+    """What a provider said of its rate limit in one answer (None: not stated)."""
+
+    resource: str | None
+    limit: int | None
+    remaining: int | None
+    used: int | None
+
+
+_HF_RATE = re.compile(r'"(?P<resource>[^"]+)"\s*;\s*r=(?P<remaining>\d+)')
+_HF_POLICY = re.compile(r";\s*q=(?P<limit>\d+)")
+
+
+def _number(value: str | None) -> int | None:
+    return int(value) if value is not None and value.isdigit() else None
+
+
+def read_quota(headers: Any) -> Quota | None:
+    """GitHub's ``x-ratelimit-*`` or Hugging Face's ``RateLimit`` headers, if present."""
+    if not headers:
+        return None
+    if headers.get("x-ratelimit-limit") is not None:
+        used = _number(headers.get("x-ratelimit-used"))
+        return Quota(
+            headers.get("x-ratelimit-resource"),
+            _number(headers.get("x-ratelimit-limit")),
+            _number(headers.get("x-ratelimit-remaining")),
+            used,
+        )
+    rate = _HF_RATE.search(headers.get("RateLimit") or "")
+    if rate is None:
+        return None
+    policy = _HF_POLICY.search(headers.get("RateLimit-Policy") or "")
+    limit = None if policy is None else int(policy["limit"])
+    remaining = int(rate["remaining"])
+    return Quota(
+        rate["resource"],
+        limit,
+        remaining,
+        None if limit is None else limit - remaining,
+    )
+
+
+Origin = tuple[str, bool]  # (host, authorized)
+
+
+class Ledger:
+    """Every provider open of this run: by origin and answer, and the quota last stated.
+
+    Explicit state per origin: the counted answers, the first and the last quota the
+    provider stated, and how many opens were rate limited (or not sent because the host
+    was). ``forget_busy`` clears it with the busy memory (a new run, or a test).
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.answers: Counter[tuple[str, bool, str]] = Counter()
+        self.first_quota: dict[Origin, Quota] = {}
+        self.last_quota: dict[Origin, Quota] = {}
+        self.limited: Counter[Origin] = Counter()
+
+    def record(self, origin: Origin, answer: str, headers: Any = None) -> None:
+        quota = read_quota(headers)
+        with self._lock:
+            self.answers[(*origin, answer)] += 1
+            if quota is not None:
+                self.first_quota.setdefault(origin, quota)
+                self.last_quota[origin] = quota
+
+    def rate_limited(self, origin: Origin) -> None:
+        with self._lock:
+            self.limited[origin] += 1
+
+    def clear(self) -> None:
+        with self._lock:
+            self.answers.clear()
+            self.first_quota.clear()
+            self.last_quota.clear()
+            self.limited.clear()
+
+    def snapshot(
+        self,
+    ) -> tuple[
+        dict[tuple[str, bool, str], int],
+        dict[Origin, Quota],
+        dict[Origin, Quota],
+        dict[Origin, int],
+    ]:
+        with self._lock:
+            return (
+                dict(self.answers),
+                dict(self.first_quota),
+                dict(self.last_quota),
+                dict(self.limited),
+            )
+
+    def low_quota(self) -> list[tuple[Origin, Quota]]:
+        """The origins whose last stated quota has less than ``LOW_QUOTA_SHARE`` left."""
+        with self._lock:
+            return [
+                (origin, quota)
+                for origin, quota in sorted(self.last_quota.items())
+                if quota.limit
+                and quota.remaining is not None
+                and quota.remaining < LOW_QUOTA_SHARE * quota.limit
+            ]
+
+
+LEDGER = Ledger()
+
+
+def _origin_name(origin: Origin) -> str:
+    return f"`{origin[0]}` ({'authorized' if origin[1] else 'anonymous'})"
+
+
+def ledger_report(ledger: Ledger = LEDGER) -> tuple[list[str], list[str]]:
+    """The run summary's lines (one per origin) and its warnings.
+
+    A warning is due when a provider's quota ended the run below ``LOW_QUOTA_SHARE``, or
+    when any open was rate limited: the next run then starts short, and other readers of
+    the same pool (the drift audit, validation) are affected too.
+    """
+    answers, first, last, limited = ledger.snapshot()
+    origins = sorted({(host, authorized) for host, authorized, _ in answers})
+    lines: list[str] = []
+    for origin in origins:
+        counts = {a: n for (h, z, a), n in answers.items() if (h, z) == origin}
+        line = (
+            f"- {_origin_name(origin)}: {sum(counts.values())} opens ("
+            + ", ".join(f"{a}: {n}" for a, n in sorted(counts.items()))
+            + ")"
+        )
+        if origin in last:
+            start, end = first[origin], last[origin]
+            line += (
+                f"; quota `{end.resource or '-'}`: limit {end.limit}, used "
+                f"{start.used} -> {end.used}, remaining {end.remaining}"
+            )
+        lines.append(line + ".")
+    warnings = [
+        f"{_origin_name(origin)} ended the run with {quota.remaining} of "
+        f"{quota.limit} requests left in its quota"
+        for origin, quota in ledger.low_quota()
+    ]
+    warnings += [
+        f"{_origin_name(origin)} rate limited {count} open(s) this run"
+        for origin, count in sorted(limited.items())
+    ]
+    return lines, warnings
 
 
 class UpstreamUnanswered(RuntimeError):
@@ -75,9 +241,10 @@ class Failure(StrEnum):
 
 
 def forget_busy() -> None:
-    """Drop the busy memory (a new run, or a test)."""
+    """Drop the busy memory and the request ledger (a new run, or a test)."""
     with _lock:
         _busy_until.clear()
+    LEDGER.clear()
 
 
 def _advised(error: HTTPError, now: float) -> float | None:
@@ -236,13 +403,21 @@ def fetch[T](
     with _lock:
         waiting = _busy_until.get(host, 0.0) - clock()
     if waiting > 0:
+        LEDGER.record(host, NOT_SENT_BUSY)
+        LEDGER.rate_limited(host)
         raise UpstreamBusy(f"{host[0]} is rate limited; not checked this run")
     for attempt in range(ATTEMPTS):
         last = attempt == ATTEMPTS - 1
         try:
             context = open_request(request, timeout, opener)
         except (URLError, OSError, http.client.HTTPException) as error:
+            if isinstance(error, HTTPError):
+                LEDGER.record(host, str(error.code), error.headers)
+            else:
+                LEDGER.record(host, NO_ANSWER)
             failure, answer = classify(error)
+            if failure is Failure.RATE_LIMITED:
+                LEDGER.rate_limited(host)
             code = answer.code if isinstance(answer, HTTPError) else None
             what = (
                 f"provider returned HTTP {code}"
@@ -270,6 +445,11 @@ def fetch[T](
                 raise UpstreamBusy(what) from error
             wait = advised if advised is not None else _backoff(attempt, jitter)
         else:
+            LEDGER.record(
+                host,
+                str(getattr(context, "status", None) or 200),
+                getattr(context, "headers", None),
+            )
             # Only opening is retried: a failure while reading the body is the caller's.
             with context as response:
                 return read(response)

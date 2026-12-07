@@ -63,8 +63,6 @@ class ProviderJson:
         self.sleep = sleep
         self.lock = threading.Lock()
         self.memo: dict[str, object] = {}
-        self.requests = 0
-        self.not_modified = 0
 
     def headers(self, provider: str, token: str | None) -> dict[str, str]:
         headers = {
@@ -107,15 +105,10 @@ class ProviderJson:
             )
         except urllib.error.HTTPError as error:
             if error.code == 304 and cached:
-                with self.lock:
-                    self.requests += 1
-                    self.not_modified += 1
                 value = cached["body"]
             else:
                 raise ProviderHttpError(url, error) from error
         else:
-            with self.lock:
-                self.requests += 1
             if limit is not None and len(payload) > limit:
                 raise ProviderTooLarge(f"provider response exceeds {limit} bytes")
             try:
