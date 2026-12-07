@@ -6,6 +6,14 @@
       "kind": "digest",
       "ref": "sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1",
       "repo": "docker.io/vllm/vllm"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "overridden": "The kit's model_revision 76faee1b4ac0f412e547781172e94548a6526a88 is not served by Hugging Face (404, checked 2026-12-07). 54e4e69d is the catalogued MiniMaxAI/MiniMax-M3.1-Flash revision; its file tree differs from the current main ce7f4df8 only in README.md and .eval_results/*.yaml (blob comparison 2026-12-07), so the weights, configuration and tokenizer are the current upstream bytes.",
+      "ref": "54e4e69dfc452b1e94a426c24a4fdeeaa8e3ad5e",
+      "repo": "MiniMaxAI/MiniMax-M3.1-Flash",
+      "revision": "54e4e69dfc452b1e94a426c24a4fdeeaa8e3ad5e"
     }
   },
   "kit": {
