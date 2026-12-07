@@ -1,0 +1,19 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Ripple tier on one Spark: ricursiveAI's own NVFP4 build of Ripple-65B-Preview (dense 65B with 64 sliding-window and 16 full-attention layers; 57.2 GB) with ricursiveAI's DFlash2 draft (8.1 GB, 7 tokens), on the vLLM nightly image the kit pins (vLLM 4fab5a07, linux/arm64 by digest), where Ripple is in-tree (no remote code). The kit's command: a 262,144-token context with a fixed 24 GB KV cache, 4 sequences, prefix caching, the ripple reasoning and tool-call parsers, and the creator's default sampling (temperature 0.6, top-p 0.95; the repository ships none) which a request can override. Thinking cannot be turned off: the model decides per turn. The creator reports 7.7 to 28.9 tok/s for one user depending on the prompt, and 8.2 and 7.1 tok/s decode at 32K and 128K. Memory: the declared peak is the creator's lowest free memory (25.0 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ripple-65b-preview-nvfp4-dflash2-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash",
+    "nvfp4",
+    "reasoning",
+    "ripple",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Ripple 65B Preview NVFP4 DFlash2 vLLM single Spark (atakann)"
+}

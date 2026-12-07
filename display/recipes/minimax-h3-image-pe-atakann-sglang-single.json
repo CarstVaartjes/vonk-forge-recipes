@@ -1,0 +1,17 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's MiniMax-H3-Image-PE tier on one Spark: MiniMax's prompt expansion model for MiniMax-H3-Image (a Qwen3.8-27B fine-tune in MiniMax's own FP4, 17.9 GB with its prompt templates), on SGLang's published image the kit pins (linux/arm64 by digest). It turns a short image request into a long image prompt and an aspect ratio, as JSON. The flags are MiniMax's card plus the kit's small state cache: text only (the launcher starts SGLang's language-model server, which is what the kit's --model-type llm selects in `sglang serve`), the qwen3 reasoning parser, xgrammar with whitespace-free JSON, a 16,384-token context, 32,768 total tokens, 2 running requests and an 8-entry Mamba cache (SGLang's default of 101 takes 14 GB two requests do not need), with metrics. The creator runs it next to the MiniMax-H3-Image model and sends requests through both; this recipe serves the prompt expander alone. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports a 200 to 300 word prompt in 44 to 47 s. Memory: the declared peak is the kit's container limit for this tier (32 GiB). The MiniMax-H3-Image Community License does not cover the EU, the UK, South Korea and the US; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minimax-h3-image-pe-atakann-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "minimax",
+    "prompt-expansion",
+    "reasoning",
+    "sglang",
+    "spark"
+  ],
+  "title": "MiniMax H3 Image PE SGLang single Spark (atakann)"
+}

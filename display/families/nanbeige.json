@@ -1,0 +1,17 @@
+{
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "nanbeige4-3-33b",
+          "title": "Nanbeige4.3 33B"
+        }
+      ],
+      "slug": "nanbeige-33b",
+      "title": "Nanbeige 33B"
+    }
+  ],
+  "slug": "nanbeige",
+  "title": "Nanbeige"
+}

@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ornith-ai's own NVFP4 checkpoint of Ornith-1.5-122B (Qwen3.5-MoE architecture with a vision tower); 77.7 GB.",
+  "family_title": "Ornith",
+  "identity": {
+    "publisher": "ornith-ai",
+    "slug": "ornith-1-5-122b-nvfp4-dde0b1af"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ornith-ai"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-NVFP4/blob/dde0b1af263bd9249c71970d727d21f827272c37/README.md"
+  },
+  "lineage": {
+    "base_model": "ornith-ai/Ornith-1.5-122B",
+    "family": "ornith",
+    "generation": "Ornith 1.5",
+    "line": "ornith-122b",
+    "model": "ornith-1-5-122b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "Ornith 1.5 122B",
+  "tags": [
+    "ornith-ai",
+    "ornith-1-5-122b"
+  ]
+}

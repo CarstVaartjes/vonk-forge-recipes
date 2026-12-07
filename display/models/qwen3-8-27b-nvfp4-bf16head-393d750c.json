@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "atakann's NVFP4 (ModelOpt) quantization of Qwen/Qwen3.8-27B that keeps the LM head in BF16; 23.8 GB with the vision tower.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "atakans",
+    "slug": "qwen3-8-27b-nvfp4-bf16head-393d750c"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen",
+      "atakann"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/atakans/Qwen3.8-27B-NVFP4-BF16head/blob/393d750c371b10740a8fc1c13ab146eda0d5c221/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-27B",
+    "family": "qwen",
+    "generation": "Qwen3.8",
+    "line": "qwen-27b",
+    "model": "qwen3-8-27b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text",
+    "video"
+  ],
+  "model_title": "Qwen3.8 27B",
+  "tags": [
+    "qwen",
+    "qwen3-8-27b-nvfp4"
+  ]
+}

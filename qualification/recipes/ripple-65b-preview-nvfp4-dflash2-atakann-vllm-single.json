@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/ripple-65b-preview-nvfp4-dflash2-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "ripple",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries; the model decides per turn whether to think, so use budgets of at least 8K tokens"
+      ]
+    }
+  }
+}

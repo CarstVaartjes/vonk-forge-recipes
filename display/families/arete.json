@@ -1,0 +1,17 @@
+{
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "arete-27b",
+          "title": "Arete 27B"
+        }
+      ],
+      "slug": "arete-27b",
+      "title": "Arete 27B"
+    }
+  ],
+  "slug": "arete",
+  "title": "Arete"
+}

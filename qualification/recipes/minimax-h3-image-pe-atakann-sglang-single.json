@@ -1,0 +1,15 @@
+{
+  "id": "vonk-forge/minimax-h3-image-pe-atakann-sglang-single",
+  "service_recipes": {
+    "alias": "minimax-h3-image-pe",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded two-request concurrency canary with a JSON prompt expansion"
+      ]
+    }
+  }
+}

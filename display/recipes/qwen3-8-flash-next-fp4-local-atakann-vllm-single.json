@@ -1,0 +1,21 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Qwen3.8 Flash Next tier on one Spark: NVIDIA's QAD NVFP4 Qwen3.8-Flash-Next-FP4-Local with NVIDIA's DGX Spark command from the model card, on the kit's images/vllm-flash-next: eugr's spark-vllm-b12x image (vLLM 8244d1c4) pinned by digest with the card's environment (the PLE table on disk through io_uring, MXFP8 LM head, b12x policy). The kit's command: ModelOpt mixed quantization, FP8 KV cache, block size 16, the model's MTP with 4 tokens, b12x GDN, linear and MoE kernels, a 262,144-token context, 8 sequences, 4,096 batched tokens, GPU memory utilization 0.8, one b12x compile worker, the qwen3 reasoning and qwen3_xml tool-call parsers. Unlike NVIDIA's command it uses vLLM's own loader instead of --load-format b12x, which took the Spark under 1 GiB free at the end of every load. Image and video input are served. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs, and reasoning_effort (xhigh, medium, low) sets its depth. The creator reports 49 to 64 tok/s for one user; the first start compiles kernels for about 32 minutes, later starts take 12. Memory: the declared peak is the creator's lowest free memory (17.1 GiB of 130,663,231,488 bytes, first start) less the 2 GiB OS floor. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-flash-next-fp4-local-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "b12x",
+    "mtp",
+    "nvfp4",
+    "qwen",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vision",
+    "vllm"
+  ],
+  "title": "Qwen3.8 Flash Next FP4 Local vLLM single Spark (atakann)"
+}

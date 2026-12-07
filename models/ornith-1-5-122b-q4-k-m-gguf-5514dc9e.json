@@ -1,0 +1,33 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "ornith-1-5-122b-q4-k-m-729fe18c2491-f81d0f0346",
+      "path": "Ornith-1.5-122B-Q4_K_M.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "729fe18c2491aaa446074a923e12f184f9f2239ffd5ce3dae47b0ce9cf8df40c",
+      "size_bytes": 75843911648
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gguf-q4-k-m"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ornith-ai",
+      "slug": "ornith-1-5-122b"
+    },
+    "publisher": "ornith-ai",
+    "slug": "ornith-1-5-122b-q4-k-m-gguf-5514dc9e",
+    "variant": "Q4_K_M 5514dc9e",
+    "version": "Q4_K_M 5514dc9e"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ornith-ai/Ornith-1.5-122B-GGUF",
+    "revision": "5514dc9eb187cb71eb3b1089716fbe1bdd7e7a7d"
+  }
+}
