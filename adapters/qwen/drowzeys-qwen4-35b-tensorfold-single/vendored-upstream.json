@@ -3,7 +3,7 @@
     "tensorfold-serve"
   ],
   "source": {
-    "commit": "0f18453691c36f10561023f4a000436ac84073ef",
+    "commit": "ee5c8696a4615ddda52bf6eb9182343284aed9f6",
     "repo": "drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark"
   }
 }

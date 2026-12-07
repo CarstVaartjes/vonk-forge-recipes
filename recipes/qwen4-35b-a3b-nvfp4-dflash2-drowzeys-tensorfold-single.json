@@ -318,50 +318,7 @@
       }
     }
   ],
-  "options": [
-    {
-      "choices": [
-        {
-          "default": true,
-          "help": "RadixArk's DFlash2 drafter proposes an 8-token block from the target's hidden states and the target verifies it (the creator's default, serve.sh start).",
-          "label": "DFlash2",
-          "value": "dflash2"
-        },
-        {
-          "args": [
-            {
-              "name": "drafter",
-              "value": false
-            }
-          ],
-          "env": {
-            "TF_FLASHNEXT_PREFILL_MTP_LEAN": "1"
-          },
-          "help": "The checkpoint's own MTP head drafts instead (serve.sh start --mtp, which also sets TF_FLASHNEXT_PREFILL_MTP_LEAN=1: the head keeps only its caches while a prompt is read).",
-          "label": "MTP head",
-          "value": "mtp"
-        },
-        {
-          "args": [
-            {
-              "name": "drafter",
-              "value": false
-            },
-            {
-              "name": "no-drafts",
-              "value": true
-            }
-          ],
-          "help": "Plain one-token-at-a-time decoding (serve.sh start --plain); slower.",
-          "label": "No drafting",
-          "value": "plain"
-        }
-      ],
-      "help": "How the engine drafts tokens. The target verifies every draft, so greedy replies are token-for-token the same in all three modes (creator's check on seven prompts).",
-      "label": "Speculative drafting",
-      "name": "drafting"
-    }
-  ],
+  "options": [],
   "provenance": {
     "attribution": [
       "drowzeys (keys)",
@@ -369,11 +326,11 @@
       "RadixArk",
       "Qwen contributors"
     ],
-    "source_reference": "https://github.com/drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark/tree/0f18453691c36f10561023f4a000436ac84073ef"
+    "source_reference": "https://github.com/drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark/tree/ee5c8696a4615ddda52bf6eb9182343284aed9f6"
   },
   "release": {
-    "released_at": "2026-12-04",
-    "version": "1.1"
+    "released_at": "2026-12-05",
+    "version": "1.2"
   },
   "runtime": {
     "arguments": [
