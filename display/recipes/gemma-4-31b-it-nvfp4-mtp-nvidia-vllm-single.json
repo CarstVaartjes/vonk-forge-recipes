@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "assistant"
+  ],
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for one DGX Spark: NVIDIA's Gemma 4 31B IT NVFP4 at the revision the kit measured (4135a98a) with Google's gemma-4-31B-it-assistant drafter (627c5ec1, the drafter's current revision; the kit names none) on eugr's spark-vllm image nightly-20261016 (the digest the kit measured; only the Vonk launcher is added), with the kit's command: gpu-memory-utilization 0.80, the 262,144-token window, eight sequences, 4,096 batched tokens, prefix caching, the gemma4 reasoning and tool parsers, fastsafetensors loading, and speculative decoding from the assistant drafter at 4 tokens. NVIDIA's 64 GB tier runs the same image and memory fraction with plain safetensors loading and four sequences: the kit-tier option selects it, with the same memory envelope. Image and video input are served (vLLM loads every input the model takes). Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA)",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "gemma-4-31b-it-nvfp4-mtp-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "gemma",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Gemma 4 31B IT NVFP4 MTP vLLM single Spark (NVIDIA)"
+}

@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for two DGX Sparks: DeepSeek's DeepSeek V4 Flash Vision Exp at the revision the kit measured (6821d6ad) on eugr's spark-vllm-b12x image (the digest the kit measured; only the Vonk launcher and the peer watchdog are added), tensor parallel 2 with one rank per Spark, with the kit's command and environment: an FP8 KV cache with block size 256, eight sequences, 8,192 batched tokens, gpu-memory-utilization 0.85, prefix caching, the deepseek_v4 tokenizer, tool and reasoning parsers with thinking on and reasoning_effort high as the server default, b12x loading, MoE, linear and attention backends, CUDA graphs up to 48, DSpark speculative decoding at 6 tokens with probabilistic draft sampling, RoCE all-reduce and the kit's b12x and vLLM switches. The kit launches with max-model-len auto, which fits the window to the KV cache; the window here is 414,976 tokens, the window eugr's two-Spark recipe binds for the same checkpoint (a fixed window of the model's full 1,048,576 tokens may exceed what the KV cache of two Sparks holds). A request turns thinking off with chat_template_kwargs thinking false or picks another reasoning_effort. Image input is served (vLLM loads every input the model takes). Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model MIT; vLLM Apache-2.0; b12x and eugr's image MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "b12x",
+    "deepseek",
+    "dspark",
+    "fp8",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm",
+    "dual",
+    "multimodal"
+  ],
+  "title": "DeepSeek V4 Flash Vision Exp vLLM B12X two Sparks (NVIDIA)"
+}

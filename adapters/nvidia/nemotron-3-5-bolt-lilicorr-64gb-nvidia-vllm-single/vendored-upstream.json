@@ -1,0 +1,17 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/nvidia/nemotron-3.5-bolt-74b-a9b/dgx-spark/linux/vllm/64gb/iq2/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/eugr/spark-vllm"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "vllm-wrapper"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/minimax-m2-7-nvfp4-nvidia-vllm-dual",
+  "service_recipes": {
+    "alias": "minimax-m2.7",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start and offline warm-cache restart with exact model alias"
+      ],
+      "stress": [
+        "Context and concurrency boundary canaries on the declared topology"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ]
+  }
+}

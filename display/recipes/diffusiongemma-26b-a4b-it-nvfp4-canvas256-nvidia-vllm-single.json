@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.71 tier for one DGX Spark: NVIDIA's DiffusionGemma 26B-A4B-it NVFP4 at the revision the kit measured (ec4ff3df) on eugr's spark-vllm image nightly-20261014 (the digest the kit measured; only the Vonk launcher is added), with the kit's command: the 262,144-token window, gpu-memory-utilization 0.8, ten sequences, prefix caching, fastsafetensors loading, Triton attention, a 256-token diffusion canvas, no server cap on new tokens, the gemma4 tool and reasoning parsers and thinking on by default (a request turns it off with chat_template_kwargs enable_thinking false). Image and video input are served (vLLM loads every input the model takes). Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA)",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "diffusiongemma-26b-a4b-it-nvfp4-canvas256-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "diffusion",
+    "diffusiongemma",
+    "gemma",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "DiffusionGemma 26B-A4B NVFP4 vLLM single Spark (NVIDIA local-ai)"
+}
