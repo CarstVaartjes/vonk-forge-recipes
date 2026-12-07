@@ -22,7 +22,6 @@ def main() -> None:
         root / "LICENSE",
         root / "diffsynth/version.py",
         root / "diffsynth/core/loader/config.py",
-        root / "diffsynth/core/data/__init__.py",
         root / "diffsynth/pipelines/wan_video.py",
     )
     missing = [str(path.relative_to(root)) for path in required if not path.is_file()]
@@ -30,17 +29,6 @@ def main() -> None:
         raise SystemExit(f"DiffSynth-Studio source is incomplete: {missing}")
     if EXPECTED_VERSION not in required[1].read_text(encoding="utf-8"):
         raise SystemExit("unexpected DiffSynth-Studio version")
-
-    # Inference imports `diffsynth.core`, whose training-only data export eagerly
-    # imports pandas. Remove that optional surface from this inference runtime.
-    data_init = required[3]
-    original_data_init = data_init.read_text(encoding="utf-8")
-    if original_data_init != "from .unified_dataset import UnifiedDataset\n":
-        raise SystemExit("unexpected DiffSynth core data exports")
-    data_init.write_text(
-        '"""Training data helpers are excluded from the offline inference image."""\n',
-        encoding="utf-8",
-    )
 
     # ModelConfig.path is mandatory in this image. Keep the upstream loader API
     # but make every accidental downloader path fail before network access.

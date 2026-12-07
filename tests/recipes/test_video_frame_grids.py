@@ -54,7 +54,7 @@ NO_FRAME_KNOB = {
     "wan-2-2-ti2v-5b-comfyui-single",
     "wan-2-2-t2v-14b-comfyui-single",
     "wan-2-2-i2v-14b-comfyui-single",
-    "wan-dancer-14b-disk-offload-pytorch-single",
+    "wan-dancer-14b-int8-diffsynth-pytorch-single",
     "wan-dancer-14b-pytorch-single",
 }
 CHECK = re.compile(

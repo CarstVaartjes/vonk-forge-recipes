@@ -142,7 +142,7 @@
       "size_bytes": 4176230,
       "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/59e064d03b9ddc3c6eeed71c8c3262a2049c5acf",
       "paths": [
-        "adapters/video/wan-dancer-diffsynth-disk/vendor/diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz"
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz"
       ]
     },
     "8233f2947cf85404441fd7e0085f53b10c93e0ee78611099b5c7237e36aacbf7": {

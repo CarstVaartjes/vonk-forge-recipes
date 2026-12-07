@@ -6,9 +6,9 @@
         "repository": "nvcr.io/nvidia/cuda"
       },
       "context": {
-        "path": "adapters/video/wan-dancer-diffsynth-disk"
+        "path": "adapters/video/wan-dancer-diffsynth-int8"
       },
-      "dockerfile": "adapters/video/wan-dancer-diffsynth-disk/Dockerfile",
+      "dockerfile": "adapters/video/wan-dancer-diffsynth-int8/Dockerfile",
       "network": {
         "hosts": [
           "download.pytorch.org",
@@ -23,14 +23,14 @@
       },
       "patches": [
         {
-          "path": "adapters/video/wan-dancer-diffsynth-disk/patch-runtime.py"
+          "path": "adapters/video/wan-dancer-diffsynth-int8/patch-runtime.py"
         }
       ]
     }
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "wan-dancer-14b-disk-offload-pytorch-single"
+    "slug": "wan-dancer-14b-int8-diffsynth-pytorch-single"
   },
   "interfaces": [
     {
@@ -386,7 +386,7 @@
   },
   "release": {
     "released_at": "2026-12-07",
-    "version": "1.2.0"
+    "version": "1.0.0"
   },
   "runtime": {
     "arguments": [
@@ -530,7 +530,7 @@
             "working_bytes": 187335734368
           },
           "memory": {
-            "peak_bytes": 118000000000,
+            "peak_bytes": 81905370717,
             "reserve_bytes": 8000000000
           }
         }

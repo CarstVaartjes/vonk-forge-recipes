@@ -26,15 +26,15 @@ from vonk_forge_contracts import (
     document_sha256,
 )
 
-ADAPTER = ROOT / "adapters/video/wan-dancer-diffsynth-disk"
-RECIPE = ROOT / "recipes/wan-dancer-14b-disk-offload-pytorch-single.json"
+ADAPTER = ROOT / "adapters/video/wan-dancer-diffsynth-int8"
+RECIPE = ROOT / "recipes/wan-dancer-14b-int8-diffsynth-pytorch-single.json"
 MODEL = ROOT / "models/wan-dancer-14b.json"
 ARCHIVE = (
     ADAPTER / "vendor/diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz"
 )
 ARCHIVE_SHA256 = "78d4093597115f522d784b62d36ca3ef0b74561d30361d855bb1be1b329b7b87"
 DIFFSYNTH_REVISION = "59e064d03b9ddc3c6eeed71c8c3262a2049c5acf"
-PACKAGE = GENERATED / "packages/wan-dancer-14b-disk-offload-pytorch-single.tar.gz"
+PACKAGE = GENERATED / "packages/wan-dancer-14b-int8-diffsynth-pytorch-single.tar.gz"
 BASE_IMAGE = {
     "repository": "nvcr.io/nvidia/cuda",
     "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
@@ -78,18 +78,18 @@ def load_module(filename: str, name: str):
     return module
 
 
-class WanDancerDiskOffloadAuthorityTests(unittest.TestCase):
+class WanDancerInt8AuthorityTests(unittest.TestCase):
     def test_canary_resolves_pinned_model_runtime_and_bounded_memory(self) -> None:
         recipe = json.loads(RECIPE.read_text(encoding="utf-8"))
         assert recipe["models"][0]["model"]["content_sha256"] == canonical_digest(MODEL)
         build = recipe["execution"]["build"]
         assert build["base_image"] == BASE_IMAGE
-        assert build["context"] == {"path": "adapters/video/wan-dancer-diffsynth-disk"}
+        assert build["context"] == {"path": "adapters/video/wan-dancer-diffsynth-int8"}
         assert (
-            build["dockerfile"] == "adapters/video/wan-dancer-diffsynth-disk/Dockerfile"
+            build["dockerfile"] == "adapters/video/wan-dancer-diffsynth-int8/Dockerfile"
         )
         assert build["patches"] == [
-            {"path": "adapters/video/wan-dancer-diffsynth-disk/patch-runtime.py"}
+            {"path": "adapters/video/wan-dancer-diffsynth-int8/patch-runtime.py"}
         ]
         assert build["network"] == {"hosts": BUILD_NETWORK_HOSTS}
         dockerfile = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
@@ -112,13 +112,12 @@ class WanDancerDiskOffloadAuthorityTests(unittest.TestCase):
         )
         assert {
             "experimental",
-            "disk-offload",
-            "physical-oom-gated",
+            "int8",
             "not-default",
         } <= set(recipe_display(recipe["identity"]["slug"]).tags)
 
         memory = recipe["topology"]["roles"][0]["resources"]["memory"]
-        assert memory["peak_bytes"] == 118000000000
+        assert memory["peak_bytes"] == 81905370717
 
         runtime = recipe["runtime"]
         assert set(runtime) == {
@@ -186,29 +185,12 @@ class WanDancerDiskOffloadAuthorityTests(unittest.TestCase):
                 check=True,
             )
             config = (unpacked / "diffsynth/core/loader/config.py").read_text()
-            data_init = (unpacked / "diffsynth/core/data/__init__.py").read_text()
             assert "from modelscope import" not in config
             assert "from huggingface_hub import" not in config
             assert "network model loading is disabled" in config
-            assert "UnifiedDataset" not in data_init
-
-            # Disk offload materializes only wrapped modules; the music encoder's
-            # attention must be wrapped or its in_proj params stay on meta.
-            music_encoder = (unpacked / "diffsynth/models/wantodance.py").read_text()
-            assert "self.self_attn = nn.MultiheadAttention(" in music_encoder
-            maps_path = unpacked / "diffsynth/configs/vram_management_module_maps.py"
-            maps: dict[str, dict[str, dict[str, str]]] = {}
-            exec(compile(maps_path.read_bytes(), str(maps_path), "exec"), maps)  # noqa: S102
-            wan_model_map = maps["VRAM_MANAGEMENT_MODULE_MAPS"][
-                "diffsynth.models.wan_video_dit.WanModel"
-            ]
-            assert (
-                wan_model_map["torch.nn.MultiheadAttention"]
-                == "diffsynth.core.vram.layers.AutoWrappedModule"
-            )
 
     def test_pinned_global_stage_emits_one_keyframe_per_latent(self) -> None:
-        generator = load_module("generate.py", "wan_dancer_disk_generator")
+        generator = load_module("generate.py", "wan_dancer_int8_generator")
         with tarfile.open(ARCHIVE, "r:gz") as source:
             members = {
                 Path(member.name).relative_to(Path(member.name).parts[0]).as_posix(): (
@@ -280,13 +262,73 @@ class WanDancerDiskOffloadAuthorityTests(unittest.TestCase):
         assert len(frames) == generator.GLOBAL_KEYFRAMES
         assert decoded == [slice(k, k + 1) for k in range(generator.GLOBAL_KEYFRAMES)]
 
-    def test_runtime_uses_disk_mapping_process_isolation_and_no_downloads(self) -> None:
-        generator = (ADAPTER / "generate.py").read_text(encoding="utf-8")
+    def test_pipeline_loads_the_creators_low_vram_config(self) -> None:
+        generator = load_module("generate.py", "wan_dancer_int8_pipeline")
+        calls: dict[str, Any] = {}
+
+        def quantize_config(**kwargs: Any) -> tuple[str, dict[str, Any]]:
+            return ("quantize", kwargs)
+
+        def from_pretrained(**kwargs: Any) -> str:
+            calls.update(kwargs)
+            return "pipe"
+
+        total = 128 * 1024**3
+        torch = SimpleNamespace(
+            bfloat16="bf16",
+            cuda=SimpleNamespace(mem_get_info=lambda _device: (0, total)),
+        )
+        modules = {
+            "torch": torch,
+            "diffsynth": types.ModuleType("diffsynth"),
+            "diffsynth.core": types.ModuleType("diffsynth.core"),
+            "diffsynth.core.quant": SimpleNamespace(QuantizeConfig=quantize_config),
+            "diffsynth.pipelines": types.ModuleType("diffsynth.pipelines"),
+            "diffsynth.pipelines.wan_video": SimpleNamespace(
+                ModelConfig=lambda **kwargs: kwargs,
+                WanVideoPipeline=SimpleNamespace(from_pretrained=from_pretrained),
+            ),
+        }
+        with (
+            mock.patch.dict(sys.modules, modules),
+            mock.patch.dict("os.environ", {"DIFFSYNTH_SKIP_DOWNLOAD": "True"}),
+        ):
+            assert generator._pipeline("local") == "pipe"
+
+        # examples/wanvideo/model_inference_low_vram/Wan-Dancer-14B-local.py at
+        # the pinned revision.
+        creator = {
+            "offload_dtype": "bf16",
+            "offload_device": "cpu",
+            "onload_dtype": "bf16",
+            "onload_device": "cpu",
+            "preparing_dtype": "bf16",
+            "preparing_device": "cuda",
+            "computation_dtype": "bf16",
+            "computation_device": "cuda",
+            "quantize": (
+                "quantize",
+                {
+                    "method": "entropack_lossy_quant_int8_raw",
+                    "exclude_modules": ["music_projection", "self_attn.out_proj"],
+                },
+            ),
+        }
+        assert [config["path"] for config in calls["model_configs"]] == [
+            "/models/local_model.safetensors",
+            "/models/models_t5_umt5-xxl-enc-bf16.pth",
+            "/models/Wan2.1_VAE.pth",
+            "/models/models_clip_open-clip-xlm-roberta-large-vit-huge-14.pth",
+        ]
+        for config in calls["model_configs"]:
+            assert {key: config[key] for key in creator} == creator
+        assert calls["vram_limit"] == 126
+        assert calls["use_usp"] is False
+        assert calls["redirect_common_files"] is False
+
+    def test_runtime_runs_stages_in_processes_without_downloads(self) -> None:
         runner = (ADAPTER / "run.py").read_text(encoding="utf-8")
         dockerfile = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
-        assert '"offload_dtype": "disk"' in generator
-        assert '"offload_device": "disk"' in generator
-        assert "VRAM_LIMIT_GIB = 64.0" in generator
         assert '"--stage",\n            "global"' in runner
         assert '"--stage",\n            "local"' in runner
         assert "DIFFSYNTH_SKIP_DOWNLOAD=True" in dockerfile
@@ -295,16 +337,16 @@ class WanDancerDiskOffloadAuthorityTests(unittest.TestCase):
         assert "git clone" not in dockerfile
 
 
-class WanDancerDiskOffloadInputTests(unittest.TestCase):
+class WanDancerInt8InputTests(unittest.TestCase):
     def test_generation_canvas_accepts_720p_and_rejects_a_larger_canvas(self) -> None:
-        runner = load_module("run.py", "wan_dancer_disk_runner")
+        runner = load_module("run.py", "wan_dancer_int8_runner")
         assert runner._generation_dimensions(720, 1280) == (720, 1280)
         assert runner._generation_dimensions(1280, 720) == (1280, 720)
         with pytest.raises(ValueError, match="at most 921600 pixels"):
             runner._generation_dimensions(1280, 1280)
 
     def _local_keyframes(self, source_frames: int, output_frames: int):
-        generator = load_module("generate.py", "wan_dancer_disk_generator")
+        generator = load_module("generate.py", "wan_dancer_int8_generator")
 
         class Image:
             @staticmethod
@@ -335,8 +377,8 @@ class WanDancerDiskOffloadInputTests(unittest.TestCase):
     def test_local_keyframes_place_every_global_keyframe_on_its_latent_frame(
         self,
     ) -> None:
-        generator = load_module("generate.py", "wan_dancer_disk_generator")
-        runner = load_module("run.py", "wan_dancer_disk_runner")
+        generator = load_module("generate.py", "wan_dancer_int8_generator")
+        runner = load_module("run.py", "wan_dancer_int8_runner")
 
         with tempfile.TemporaryDirectory() as value:
             image = Path(value) / "reference.png"
@@ -362,144 +404,9 @@ class WanDancerDiskOffloadInputTests(unittest.TestCase):
     def test_local_stage_rejects_a_global_video_with_one_frame_per_local_frame(
         self,
     ) -> None:
-        generator = load_module("generate.py", "wan_dancer_disk_generator")
+        generator = load_module("generate.py", "wan_dancer_int8_generator")
         with pytest.raises(SystemExit, match="expected 38"):
             self._local_keyframes(generator.FRAME_COUNT, 24)
-
-
-class _FakeParameter:
-    def __init__(self, *, is_meta: bool) -> None:
-        self.is_meta = is_meta
-
-
-class _FakeModule:
-    """The torch.nn.Module traversal surface the disk net uses (no torch in CI)."""
-
-    def __init__(self, **members: object) -> None:
-        self._parameters: dict[str, _FakeParameter] = {}
-        self._modules: dict[str, _FakeModule] = {}
-        for name, value in members.items():
-            setattr(self, name, value)
-
-    def __setattr__(self, name: str, value: object) -> None:
-        if isinstance(value, _FakeParameter):
-            self._parameters[name] = value
-        elif isinstance(value, _FakeModule):
-            self._modules[name] = value
-        else:
-            object.__setattr__(self, name, value)
-
-    def __getattr__(self, name: str):
-        for members in ("_modules", "_parameters"):
-            if name in self.__dict__.get(members, {}):
-                return self.__dict__[members][name]
-        raise AttributeError(name)
-
-    def named_children(self):
-        return iter(self._modules.items())
-
-    def named_modules(self, prefix: str = ""):
-        yield prefix, self
-        for name, child in self._modules.items():
-            yield from child.named_modules(f"{prefix}.{name}" if prefix else name)
-
-    def named_parameters(self, prefix: str = "", recurse: bool = True):
-        modules = self.named_modules(prefix) if recurse else [(prefix, self)]
-        for path, module in modules:
-            for name, parameter in module._parameters.items():
-                yield (f"{path}.{name}" if path else name), parameter
-
-
-class _AutoTorchModule(_FakeModule):
-    """diffsynth.core.vram.layers.AutoTorchModule (layers.py:8): sets ``name``."""
-
-
-class _AutoWrappedModule(_AutoTorchModule):
-    """layers.py:93-129: wraps ``module``; with offload_dtype "disk" it sets
-    ``name``, ``disk_map``, ``disk_offload = True`` and ``required_params`` from
-    ``module.named_parameters()``; otherwise only ``disk_offload = False``."""
-
-    def __init__(self, module: _FakeModule, *, disk: bool = True) -> None:
-        super().__init__(module=module, disk_offload=disk)
-        if disk:
-            self.required_params = [name for name, _ in module.named_parameters()]
-
-
-class _AutoWrappedLinear(_AutoTorchModule):
-    """layers.py:295-341: owns ``weight``/``bias`` itself, sets ``disk_offload``
-    and has no ``required_params``; load_from_disk reads ``name.weight/bias``."""
-
-    def __init__(self) -> None:
-        super().__init__(
-            weight=_FakeParameter(is_meta=True),
-            bias=_FakeParameter(is_meta=True),
-            disk_offload=True,
-        )
-
-
-class WanDancerDiskLoadableNetTests(unittest.TestCase):
-    def _require(self, pipe: _FakeModule) -> None:
-        generator = load_module("generate.py", "wan_dancer_disk_net")
-        layers = types.ModuleType("diffsynth.core.vram.layers")
-        layers.AutoTorchModule = _AutoTorchModule  # type: ignore[attr-defined]
-        modules = {
-            "diffsynth": types.ModuleType("diffsynth"),
-            "diffsynth.core": types.ModuleType("diffsynth.core"),
-            "diffsynth.core.vram": types.ModuleType("diffsynth.core.vram"),
-            "diffsynth.core.vram.layers": layers,
-        }
-        with mock.patch.dict(sys.modules, modules):
-            generator._require_disk_loadable(pipe)
-
-    @staticmethod
-    def _pipe(self_attn: _FakeModule) -> _FakeModule:
-        layer = _FakeModule(self_attn=self_attn, linear1=_AutoWrappedLinear())
-        dit = _FakeModule(
-            # Root parameter materialized from the disk map (layers.py:563).
-            music_bias=_FakeParameter(is_meta=False),
-            music_encoder=_FakeModule(**{"0": layer}),
-        )
-        visual = _FakeModule(proj=_FakeParameter(is_meta=True))
-        image_encoder = _FakeModule(
-            model=_FakeModule(
-                visual=_AutoWrappedModule(visual),
-                log_scale=_FakeParameter(is_meta=True),
-            )
-        )
-        return _FakeModule(dit=dit, image_encoder=image_encoder)
-
-    @staticmethod
-    def _attention() -> _FakeModule:
-        return _FakeModule(
-            in_proj_weight=_FakeParameter(is_meta=True),
-            in_proj_bias=_FakeParameter(is_meta=True),
-            out_proj=_AutoWrappedLinear(),
-        )
-
-    def test_unwrapped_nested_parameter_fails_with_its_names(self) -> None:
-        with pytest.raises(SystemExit) as raised:
-            self._require(self._pipe(self._attention()))
-        message = str(raised.value)
-        assert "dit.music_encoder.0.self_attn.in_proj_weight" in message
-        assert "dit.music_encoder.0.self_attn.in_proj_bias" in message
-        assert "out_proj" not in message
-        assert "log_scale" not in message
-
-    def test_wrapped_parameters_pass(self) -> None:
-        self._require(self._pipe(_AutoWrappedModule(self._attention())))
-
-    def test_wrapper_without_disk_offload_does_not_cover(self) -> None:
-        with pytest.raises(SystemExit) as raised:
-            self._require(self._pipe(_AutoWrappedModule(self._attention(), disk=False)))
-        assert "self_attn.module.in_proj_weight" in str(raised.value)
-
-    def test_only_reviewed_unread_parameters_may_stay_meta(self) -> None:
-        pipe = self._pipe(_AutoWrappedModule(self._attention()))
-        pipe.image_encoder.model.logit_bias = _FakeParameter(is_meta=True)
-        with pytest.raises(SystemExit) as raised:
-            self._require(pipe)
-        assert "image_encoder.model.logit_bias" in str(raised.value)
-        assert "log_scale" not in str(raised.value)
 
 
 if __name__ == "__main__":

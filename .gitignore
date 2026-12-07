@@ -72,7 +72,7 @@ secrets/
 /adapters/video/ltx2-pytorch/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/ltx2-sync-native/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/ltx23-sync-native-disk/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
-/adapters/video/wan-dancer-diffsynth-disk/vendor/diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz
+/adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-59e064d03b9ddc3c6eeed71c8c3262a2049c5acf.tar.gz
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-000
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-001
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-002

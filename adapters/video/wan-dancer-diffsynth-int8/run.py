@@ -271,7 +271,6 @@ def _run(command: list[str], work: Path, timeout: int) -> None:
         "TRANSFORMERS_OFFLINE": "1",
         "HF_DATASETS_OFFLINE": "1",
         "DIFFSYNTH_SKIP_DOWNLOAD": "True",
-        "DIFFSYNTH_DISK_MAP_BUFFER_SIZE": str(256 * 1024 * 1024),
         "PYTHONPATH": str(RUNTIME_ROOT),
     }
     subprocess.run(
