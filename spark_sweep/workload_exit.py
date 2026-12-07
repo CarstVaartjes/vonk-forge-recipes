@@ -1,26 +1,19 @@
-"""Whose a failed start or smoke request is, decided by what the workload did.
+"""Whose a failed start or smoke request is, decided by what its workload did.
 
-One state machine for every start and smoke failure: ``ExitVerdict`` (the states),
-``EXIT_EDGES`` (the moves) and ``exit_verdict`` (the one transition). A failure whose workload
-the agent reported exited takes that exit's facts: an engine-side cause is the recipe's
-``runtime_exit`` (``runtime_oom`` for its own memory), any other or unreadable cause is the
-platform's ``platform-exit`` (three identical ones on one identity end it,
-``Sweep._bound_identical_exit``). A smoke request that got no answer waits a bounded time for
-the agent's word, which arrives after the request failed (it reports every 10 s); without one
-the failure keeps its class.
+One rule for both boundaries (``exit_failure``): a workload that exited of its engine's own
+cause is the recipe's ``runtime_exit`` (``runtime_oom`` for its own memory); any other exit is
+the platform's ``platform-exit``, and three identical ones on one identity end it
+(``Sweep._bound_identical_exit``).
 
-The facts come from the Controller only: a start failure's assignment reason, or the
-``vonkctl fleet loginfo --source runtime`` entries the Controller keeps for a rank whose
-workload exited after its start (``preflight: exit_cause=...``). Workload output never is a
-fact, even when it reads ``exit_cause=...``.
+The facts are the Controller's typed ones only: a start failure's assignment reason, or the
+fleet view's ``nodes[].run_exits`` for a workload that exited after its start
+(``smoke_exit_failure``). Workload output never is a fact, even when it reads ``exit_cause=``.
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
-from enum import StrEnum
 from typing import Any
 
 from pydantic import ValidationError
@@ -29,7 +22,7 @@ from vonk_forge_contracts import QualificationCauseCode
 
 from .policy import Failure, classify
 from .sweep_contract import (
-    RuntimeLog,
+    RunExit,
     SweepFailureClass,
     WorkloadExitCause,
     WorkloadExitFacts,
@@ -51,124 +44,81 @@ ENGINE_EXIT_CAUSES = frozenset(
     }
 )
 _FACT = re.compile(r"(?:^|\s)(exit_cause|trigger)=([a-z_]+)(?=\s|$)")
-_LOG_FACT = re.compile(r"preflight: (exit_cause|trigger)=([a-z_]+)")
 
 
-@dataclass(frozen=True)
-class WorkloadExit:
-    """The agent reported the workload process exited; ``facts`` is None when unreadable."""
-
-    facts: WorkloadExitFacts | None
-
-    @property
-    def recipe_code(self) -> QualificationCauseCode | None:
-        facts = self.facts
-        if facts is None:
-            return None
-        if facts.exit_cause in ENGINE_EXIT_CAUSES:
-            return QualificationCauseCode.RUNTIME_EXIT
-        if facts.exit_cause == WorkloadExitCause.OOM_KILLED or (
-            facts.exit_cause == WorkloadExitCause.HOST_MEMORY_EXHAUSTED
-            and facts.trigger == WorkloadMemoryTrigger.NVIDIA_ALLOCATION_FAILURE
-        ):
-            return QualificationCauseCode.RUNTIME_OOM
+def recipe_code(facts: WorkloadExitFacts | None) -> QualificationCauseCode | None:
+    """The recipe's code for an exit of its own doing; None for any other exit."""
+    if facts is None:
         return None
+    if facts.exit_cause in ENGINE_EXIT_CAUSES:
+        return QualificationCauseCode.RUNTIME_EXIT
+    if facts.exit_cause == WorkloadExitCause.OOM_KILLED or (
+        facts.exit_cause == WorkloadExitCause.HOST_MEMORY_EXHAUSTED
+        and facts.trigger == WorkloadMemoryTrigger.NVIDIA_ALLOCATION_FAILURE
+    ):
+        return QualificationCauseCode.RUNTIME_OOM
+    return None
 
 
-def _exit(facts: list[tuple[str, str]]) -> WorkloadExit:
-    try:
-        if len({name for name, _ in facts}) != len(facts):
-            raise ValueError("ambiguous exit facts")
-        return WorkloadExit(WorkloadExitFacts.model_validate(dict(facts)))
-    except (ValidationError, ValueError):
-        return WorkloadExit(None)
-
-
-def exit_from_reason(detail: str) -> WorkloadExit | None:
-    """A start failure's reason: its leading exit facts, never the exception text after them."""
-    facts_text = detail.split(" exception=", 1)[0]
-    facts = _FACT.findall(facts_text)
-    if not facts and WorkloadFailureCode.RUNTIME_PROCESS_EXITED not in facts_text:
-        return None
-    return _exit(facts)
-
-
-def exit_from_log(document: Any, run_id: str) -> WorkloadExit | None:
-    """The run's exit in one Spark's runtime log: whole ``preflight:`` lines only.
-
-    Every entry the Controller narrates for a run id is that rank's workload exit; stderr and
-    stdout lines are the workload's own words and never a fact.
-    """
-    try:
-        log = RuntimeLog.model_validate(document)
-    except ValidationError:
-        return None
-    lines = [entry.message for entry in log.entries if entry.evidence_id == run_id]
-    if not lines:
-        return None
-    return _exit([(m[1], m[2]) for line in lines if (m := _LOG_FACT.fullmatch(line))])
-
-
-class ExitVerdict(StrEnum):
-    #: A request got no answer; the agent's word on the workload may still come.
-    OBSERVING = "observing"
-    #: The workload exited of the engine's own cause: the recipe's verdict.
-    RECIPE_EXIT = "recipe-exit"
-    #: The workload exited of another or an unreadable cause: the platform's.
-    PLATFORM_EXIT = "platform-exit"
-    #: No exit was reported: the failure keeps its own class.
-    AS_SEEN = "as-seen"
-
-
-#: The edges: every failure starts OBSERVING; the other states are its outcome.
-EXIT_EDGES: dict[ExitVerdict, frozenset[ExitVerdict]] = {
-    ExitVerdict.OBSERVING: frozenset(ExitVerdict),
-    ExitVerdict.RECIPE_EXIT: frozenset(),
-    ExitVerdict.PLATFORM_EXIT: frozenset(),
-    ExitVerdict.AS_SEEN: frozenset(),
-}
-
-
-def exit_verdict(
-    failure: Failure, exits: Iterable[WorkloadExit], *, observing: bool
-) -> tuple[ExitVerdict, Failure]:
-    """The one transition from OBSERVING: what a failure is, given the exits reported for it.
-
-    Ranks that disagree: an engine-side cause on any rank is the verdict (one rank's crash takes
-    the others down with it). ``observing``: the window for the agent's word is still open.
-    """
-    ordered = sorted(exits, key=lambda item: item.recipe_code is None)
-    if ordered:
-        exited = ordered[0]
-        # ``classify`` names the new code itself; the one the failure had stays as failure_code.
-        evidence: Mapping[str, Any] = {
-            **{k: v for k, v in failure.evidence.items() if k != "code"},
-            "failure_class": failure.klass,
-            "failure_code": failure.code,
+def exit_failure(
+    phase: str,
+    code: str,
+    detail: str,
+    facts: WorkloadExitFacts | None,
+    evidence: Mapping[str, Any],
+) -> Failure:
+    """A failure whose workload exited: the recipe's or the platform's, by the exit's cause."""
+    recipe = recipe_code(facts)
+    if facts is not None:
+        evidence = {
+            **evidence,
+            "exit_cause": str(facts.exit_cause),
+            "exit_trigger": str(facts.trigger) if facts.trigger else None,
         }
-        if exited.facts is not None:
-            evidence = {
-                **evidence,
-                "exit_cause": str(exited.facts.exit_cause),
-                "exit_trigger": str(exited.facts.trigger)
-                if exited.facts.trigger
-                else None,
-            }
-        code = exited.recipe_code
-        state = ExitVerdict.RECIPE_EXIT if code else ExitVerdict.PLATFORM_EXIT
-        outcome = classify(
-            failure.phase,
-            code or failure.code,
-            failure.detail,
-            klass="" if code else SweepFailureClass.PLATFORM_EXIT,
-            evidence=evidence,
-        )
-    elif observing and failure.klass in SMOKE_TRANSPORT_CLASSES:
-        state, outcome = ExitVerdict.OBSERVING, failure
-    else:
-        state, outcome = ExitVerdict.AS_SEEN, failure
-    assert state in EXIT_EDGES[ExitVerdict.OBSERVING]
-    return state, outcome
+    return classify(
+        phase,
+        recipe or code,
+        detail,
+        klass="" if recipe else SweepFailureClass.PLATFORM_EXIT,
+        evidence=evidence,
+    )
+
+
+def smoke_exit_failure(failure: Failure, exits: Iterable[RunExit]) -> Failure | None:
+    """A smoke request that got no answer, given its run's reported rank exits.
+
+    None when the request got an answer or no rank's exit is known: the failure keeps its class.
+    Ranks that disagree: an exit killed from outside decided the run (the Controller's
+    ``decisive_first``), then an engine-side cause on any rank (one rank's crash takes the
+    others down with it).
+    """
+    ordered = sorted(
+        exits,
+        key=lambda item: (
+            not item.killed_from_outside,
+            recipe_code(item.facts) is None,
+        ),
+    )
+    if failure.klass not in SMOKE_TRANSPORT_CLASSES or not ordered:
+        return None
+    # ``classify`` names the new code itself; the one the failure had stays as failure_code.
+    evidence = {
+        **{k: v for k, v in failure.evidence.items() if k != "code"},
+        "failure_class": failure.klass,
+        "failure_code": failure.code,
+    }
+    return exit_failure(
+        failure.phase, failure.code, failure.detail, ordered[0].facts, evidence
+    )
+
+
+def _reason_facts(found: list[tuple[str, str]]) -> WorkloadExitFacts | None:
+    try:
+        if len({name for name, _ in found}) != len(found):
+            raise ValueError("ambiguous exit facts")
+        return WorkloadExitFacts.model_validate(dict(found))
+    except (ValidationError, ValueError):
+        return None
 
 
 def classify_application_failure(
@@ -176,11 +126,20 @@ def classify_application_failure(
 ) -> Failure:
     """A failed application: its exit facts are read only at the workload start boundary.
 
-    Assignment reasons carry the helper's token summary, not a recipe code. Explicit
+    Assignment reasons carry the helper's token summary, not a recipe code; exception text
+    after it can itself contain ``exit_cause=...`` and is never a fact. Explicit
     infrastructure codes and installation/admission failures stay platform-owned.
     """
-    failure = classify(phase, code, detail, evidence=evidence)
     if phase not in {"start", "readiness"} or code not in WorkloadFailureCode:
-        return failure
-    exited = exit_from_reason(detail)
-    return exit_verdict(failure, [exited] if exited else [], observing=False)[1]
+        return classify(phase, code, detail, evidence=evidence)
+    facts_text = detail.split(" exception=", 1)[0]
+    found = _FACT.findall(facts_text)
+    if not found and WorkloadFailureCode.RUNTIME_PROCESS_EXITED not in facts_text:
+        return classify(phase, code, detail, evidence=evidence)
+    return exit_failure(
+        phase,
+        code,
+        detail,
+        _reason_facts(found),
+        {**(evidence or {}), "controller_code": code},
+    )

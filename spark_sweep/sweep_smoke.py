@@ -5,8 +5,6 @@ from __future__ import annotations
 import threading
 from collections.abc import Mapping
 from dataclasses import replace
-from datetime import UTC, datetime
-from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from recipe_tooling.qualification.identity import execution_key
@@ -19,7 +17,6 @@ from .catalog import (
 )
 from .chat_probe import ChatFacts, chat_facts
 from .definitions import CaseRenderError
-from .fanout import gather
 from .identity import (
     AcceptedRequest,
     ControllerWaitHold,
@@ -227,8 +224,6 @@ class SweepSmoke:
             self.documents[request] = reply.document
 
     def _submit_smoke(self: Sweep, key: str, slot: dict[str, Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        # A new smoke, a new window for the agent's word on the workload.
-        slot.pop("exit_watch_since", None)
         self._read_launch_document(slot)
         accepted = AcceptedRequest.read(slot)
         if accepted is None:
@@ -393,9 +388,9 @@ class SweepSmoke:
             self._record_pass(key, slot, result)
             return
         assert result.failure is not None
-        state, failure = self._workload_verdict(slot, result.failure)
-        if state is workload_exit.ExitVerdict.OBSERVING:
-            # The answer stands; the agent's word on the workload may still follow.
+        failure = self._after_exit_report(slot, result.failure)
+        if failure is None:
+            # The answer stands; the agent's word on its workload may still follow.
             self.futures[key] = future
             return
         if failure.klass == SmokeAuthClass.REFUSAL:
@@ -405,60 +400,39 @@ class SweepSmoke:
             return
         self._record_failure(key, failure, slot.get("operation_id"))
 
-    def _workload_verdict(
+    def _after_exit_report(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         slot: dict[str, Any],
         failure: policy.Failure,
-    ) -> tuple[workload_exit.ExitVerdict, policy.Failure]:
-        """Re-observe the workload behind a smoke request that got no answer.
+    ) -> policy.Failure | None:
+        """A smoke failure once the agent's word on its workload is in; None while it may follow.
 
-        The agent reports a workload's exit within its 10 s observation, after the request that
-        met the dead engine failed: each rank's runtime log is read until
-        ``SweepConfig.exit_report_seconds`` have passed (``workload_exit.exit_verdict``). The run
-        id pins the run this lane loaded; the log is read from the lane's start, so the Spark's
-        clock never hides an exit early in the smoke. A busy answer (a wait) reads once and goes
-        on to its retry. An unreadable log is no exit.
+        The agent reports a workload's exit in its next observation (every 10 s), after the
+        request that met the dead engine failed. The fleet view read every tick carries it
+        (``run_exits``): a request that got no answer waits up to
+        ``SweepConfig.exit_report_seconds`` for it, then keeps its class. The only writer of the
+        slot's ``exit_watch``: set while that window is open, cleared once the failure is decided.
         """
-        if failure.klass not in workload_exit.SMOKE_TRANSPORT_CLASSES:
-            return workload_exit.exit_verdict(failure, (), observing=False)
-        now = self.clock.now()
-        since = datetime.fromtimestamp(float(slot["started_at"]), UTC).isoformat()
-        replies = gather(
-            {
-                node: partial(
-                    self.vk.run,
-                    "fleet",
-                    "loginfo",
-                    node,
-                    "--source",
-                    "runtime",
-                    "--since",
-                    since,
-                    "--lines",
-                    "1000",
-                    timeout=30,
-                )
-                for node in slot["node_ids"]
-            },
-            self.read_executor,
-        )
-        exits = [
-            exited
-            for outcome in replies.values()
-            if outcome.error is None
-            and outcome.value.ok
-            and (
-                exited := workload_exit.exit_from_log(
-                    outcome.value.document, slot["run_id"]
-                )
+        exits = [item for item in self.fleet.exits if item.run_id == slot["run_id"]]
+        exited = workload_exit.smoke_exit_failure(failure, exits)
+        if (
+            exited is None
+            and failure.klass in workload_exit.SMOKE_TRANSPORT_CLASSES
+            and verdict.disposition(failure) is not Disposition.WAIT
+        ):
+            wait = SweepWait(
+                reason=SweepWaitReason.WORKLOAD_EXIT_REPORT, detail=failure.describe()
             )
-        ]
-        if verdict.disposition(failure) is Disposition.WAIT:
-            return workload_exit.exit_verdict(failure, exits, observing=False)
-        watched = float(slot.setdefault("exit_watch_since", now))
-        return workload_exit.exit_verdict(
-            failure, exits, observing=now - watched < self.cfg.exit_report_seconds
-        )
+            progress = verdict.bounded_wait(
+                wait,
+                slot.setdefault("exit_watch", {}),
+                window=self.cfg.exit_report_seconds,
+                now=self.clock.now(),
+            )
+            if progress is Progress.WAITING:
+                return None
+        slot.pop("exit_watch", None)
+        return exited or failure
 
     def _smoke_crashed(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]

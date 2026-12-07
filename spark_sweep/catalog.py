@@ -11,6 +11,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from pydantic import ValidationError
+
 from recipe_tooling.qualification.tolerant import (
     InputDiagnostic,
     InputReason,
@@ -18,6 +20,7 @@ from recipe_tooling.qualification.tolerant import (
 )
 
 from .catalog_contract import ModelRow, RecipeRow, RuntimeImageIdentity
+from .sweep_contract import RunExit
 from .vonkctl import Reply, Vonkctl
 
 if TYPE_CHECKING:
@@ -354,6 +357,8 @@ class Presence:
 class Fleet:
     sparks: tuple[Spark, ...]
     presences: tuple[Presence, ...]
+    # Each rank's last workload exit the Controller reports (``nodes[].run_exits``).
+    exits: tuple[RunExit, ...] = ()
     # The document it was read from: a soak samples its host telemetry.
     document: Any = field(default=None, compare=False)
 
@@ -364,6 +369,7 @@ class Fleet:
 def parse_fleet(document: Any, default_memory: int) -> Fleet:
     sparks: list[Spark] = []
     presences: list[Presence] = []
+    exits: list[RunExit] = []
     if not isinstance(document, dict):
         return Fleet((), ())
     for node in document.get("nodes", []):
@@ -415,7 +421,12 @@ def parse_fleet(document: Any, default_memory: int) -> Fleet:
             for item in dig(node, "loaded", default=[])
             if isinstance(item, dict)
         )
-    return Fleet(tuple(sparks), tuple(presences), document)
+        for item in node.get("run_exits") or []:
+            try:
+                exits.append(RunExit.model_validate(item))
+            except ValidationError:
+                continue  # a cause this sweep does not know is no fact
+    return Fleet(tuple(sparks), tuple(presences), tuple(exits), document)
 
 
 def serving_run(

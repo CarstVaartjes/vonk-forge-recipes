@@ -38,17 +38,25 @@ class WorkloadExitFacts(BaseModel):
     trigger: WorkloadMemoryTrigger | None = None
 
 
-class RuntimeLogEntry(BaseModel):
-    """One ``vonkctl fleet loginfo`` entry (the Controller's ``FleetLogEntry``) as the sweep reads it."""
+class RunExit(BaseModel):
+    """One rank's last workload exit: vonk-forge ``FleetNode.run_exits`` in ``vonkctl fleet``.
 
-    evidence_id: str
-    message: str
+    Only typed facts. A cause this sweep does not know (or none) does not validate: that rank's
+    exit is then not a fact here.
+    """
 
+    model_config = ConfigDict(frozen=True)
 
-class RuntimeLog(BaseModel):
-    """``vonkctl fleet loginfo --source runtime``: a rank's workload exit is narrated under its run id."""
+    run_id: str
+    rank: int
+    cause: WorkloadExitCause
+    trigger: WorkloadMemoryTrigger | None = None
+    #: The Controller's ``FailureDiagnostics.killed_from_outside``: this exit decided the run.
+    killed_from_outside: bool
 
-    entries: list[RuntimeLogEntry]
+    @property
+    def facts(self) -> WorkloadExitFacts:
+        return WorkloadExitFacts(exit_cause=self.cause, trigger=self.trigger)
 
 
 class WorkloadFailureCode(StrEnum):
@@ -273,6 +281,7 @@ class SweepWaitReason(StrEnum):
     CLIENT_KEY = "client key renewal"
     SMOKE_BUSY = "smoke busy"
     SMOKE_RESPONSE = "smoke response"
+    WORKLOAD_EXIT_REPORT = "workload exit report"
     CATALOG_SOURCE = "catalog source"
     PLATFORM_CONTRADICTION = "platform contradiction"
 

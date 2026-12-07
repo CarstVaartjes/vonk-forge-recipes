@@ -10,10 +10,19 @@ import pytest
 from repo_root import FIXTURES
 from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
 
+from spark_sweep.catalog import parse_fleet
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.smoke import HttpConfig
+from spark_sweep.sweep_contract import WorkloadExitCause
 from spark_sweep.vonkctl import VonkctlTimeout
 from vonk_forge_contracts import QualificationCauseCode
+
+# Vendored verbatim from vonk-forge, whose control/tests/test_fleet_run_exits.py produces it.
+RUN_EXITS_SOURCE = (
+    "https://github.com/CarstVaartjes/vonk-forge/blob/e852bb566c106ad3eff16cccfc0d2933ac0effb3/"
+    "schemas/vonkctl/vectors/fleet-run-exits-v1.json"
+)
+RUN_EXITS = FIXTURES / "fleet-run-exits-v1.json"
 
 pytest_plugins = ["sweep_bounds"]
 pytestmark = pytest.mark.usefixtures("bounded_clock")
@@ -363,25 +372,29 @@ def test_generic_platform_fault_never_blames_recipe_or_siblings(
 def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
     tmp_path: Path, gateway: Gateway
 ) -> None:
-    """The engine dies of its own exception mid-smoke: the gateway answers 500, the run leaves
-    the fleet and the agent's exit account arrives after the failed request (sweep 6e6e2ebc)."""
+    """The engine dies of its own exception mid-smoke (sweep 6e6e2ebc): the gateway answers 500,
+    and the agent's exit report reaches the fleet view only after that failure was judged."""
     gateway.broken.add("crash")
     sweep, fleet, clock = make_sweep(
         tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
     )
-    account = json.loads(
-        (FIXTURES / "sweep-verdicts/fleet-loginfo-workload-exited.json").read_text()
+    vector = json.loads(RUN_EXITS.read_text())
+    crashed = next(
+        item
+        for item in vector["nodes"][0]["run_exits"]
+        if item["cause"] == "python_exception"
     )
+    first_request: list[float] = []
 
-    def engine_dies(_now: float) -> None:
-        if gateway.requests and not fleet.exited_runs:
+    def agent_reports(now: float) -> None:
+        if gateway.requests and not first_request:
+            first_request.append(now)
+        if first_request and now >= first_request[0] + 30 and not fleet.run_exits:
             for run in fleet.runs:
-                fleet.exited_runs[run["run_id"]] = [
-                    {**entry, "evidence_id": run["run_id"]}
-                    for entry in account["entries"]
-                ]
+                for node in run["node_ids"]:
+                    fleet.run_exits[node] = [{**crashed, "run_id": run["run_id"]}]
 
-    clock.hooks.append(engine_dies)
+    clock.hooks.append(agent_reports)
     sweep.run()
     entry = _entry(sweep, "crash")
     assert (entry["status"], entry["code"]) == (
@@ -389,8 +402,15 @@ def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
         QualificationCauseCode.RUNTIME_EXIT,
     )
     assert entry["evidence"]["exit_cause"] == "python_exception"
-    assert entry["evidence"]["code"] == QualificationCauseCode.RUNTIME_EXIT
     assert entry["evidence"]["failure_class"] == "smoke-request"
+
+
+def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:
+    fleet = parse_fleet(json.loads(RUN_EXITS.read_text()), 0)
+    assert [(item.cause, item.killed_from_outside) for item in fleet.exits] == [
+        (WorkloadExitCause.PYTHON_EXCEPTION, False),
+        (WorkloadExitCause.HOST_MEMORY_EXHAUSTED, True),
+    ]
 
 
 def test_a_failed_attempt_row_carries_no_timings_from_an_earlier_pass(
