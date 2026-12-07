@@ -17,9 +17,10 @@ from spark_sweep.sweep_contract import WorkloadExitCause
 from spark_sweep.vonkctl import VonkctlTimeout
 from vonk_forge_contracts import QualificationCauseCode
 
-# Vendored verbatim from vonk-forge, whose control/tests/test_fleet_run_exits.py produces it.
+# Vendored verbatim from vonk-forge: control/tests/test_vonkctl_json_contract.py produces it from
+# what `vonkctl --json fleet` prints.
 RUN_EXITS_SOURCE = (
-    "https://github.com/CarstVaartjes/vonk-forge/blob/e852bb566c106ad3eff16cccfc0d2933ac0effb3/"
+    "https://github.com/CarstVaartjes/vonk-forge/blob/b298019f0c2d7b1a3b072a03993cc14ec062cc1c/"
     "schemas/vonkctl/vectors/fleet-run-exits-v1.json"
 )
 RUN_EXITS = FIXTURES / "fleet-run-exits-v1.json"
@@ -369,6 +370,11 @@ def test_generic_platform_fault_never_blames_recipe_or_siblings(
     ]
 
 
+def _vector_exit(cause: str) -> dict[str, Any]:
+    vector = json.loads(RUN_EXITS.read_text())
+    return next(i for i in vector["nodes"][0]["run_exits"] if i.get("cause") == cause)
+
+
 def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
     tmp_path: Path, gateway: Gateway
 ) -> None:
@@ -378,12 +384,7 @@ def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
     sweep, fleet, clock = make_sweep(
         tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
     )
-    vector = json.loads(RUN_EXITS.read_text())
-    crashed = next(
-        item
-        for item in vector["nodes"][0]["run_exits"]
-        if item["cause"] == "python_exception"
-    )
+    crashed = _vector_exit("python_exception")
     first_request: list[float] = []
 
     def agent_reports(now: float) -> None:
@@ -403,6 +404,28 @@ def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
     )
     assert entry["evidence"]["exit_cause"] == "python_exception"
     assert entry["evidence"]["failure_class"] == "smoke-request"
+
+
+def test_an_exit_the_run_recovered_from_before_serving_is_not_its_smokes(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    """A rank crashed during the load and was recovered under the same run id: a later 5xx
+    from the live workload keeps its class."""
+    gateway.broken.add("crash")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
+    )
+    crashed = _vector_exit("python_exception")
+
+    def crashed_during_load(_now: float) -> None:
+        for run in fleet.runs:
+            for node in run["node_ids"]:
+                fleet.run_exits.setdefault(node, [{**crashed, "run_id": run["run_id"]}])
+
+    clock.hooks.append(crashed_during_load)
+    sweep.run()
+    entry = _entry(sweep, "crash")
+    assert (entry["status"], entry["failure_class"]) == ("deferred", "smoke-request")
 
 
 def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:

@@ -49,6 +49,9 @@ class RunExit(BaseModel):
 
     run_id: str
     rank: int
+    #: When the agent collected the exit's account: the Controller's clock, compared only with
+    #: other exits it reported.
+    observed_at: AwareDatetime
     cause: WorkloadExitCause
     trigger: WorkloadMemoryTrigger | None = None
     #: The Controller's ``FailureDiagnostics.killed_from_outside``: this exit decided the run.

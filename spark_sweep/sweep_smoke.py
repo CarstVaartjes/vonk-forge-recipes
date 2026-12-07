@@ -5,6 +5,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Mapping
 from dataclasses import replace
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from recipe_tooling.qualification.identity import execution_key
@@ -409,11 +410,18 @@ class SweepSmoke:
 
         The agent reports a workload's exit in its next observation (every 10 s), after the
         request that met the dead engine failed. The fleet view read every tick carries it
-        (``run_exits``): a request that got no answer waits up to
+        (``run_exits``; an exit the run had already reported when it became ready is a
+        recovered one, not this smoke's): a request that got no answer waits up to
         ``SweepConfig.exit_report_seconds`` for it, then keeps its class. The only writer of the
         slot's ``exit_watch``: set while that window is open, cleared once the failure is decided.
         """
-        exits = [item for item in self.fleet.exits if item.run_id == slot["run_id"]]
+        before = slot.get("exits_before_ready")
+        exits = [
+            item
+            for item in self.fleet.exits
+            if item.run_id == slot["run_id"]
+            and (before is None or item.observed_at > datetime.fromisoformat(before))
+        ]
         exited = workload_exit.smoke_exit_failure(failure, exits)
         if (
             exited is None

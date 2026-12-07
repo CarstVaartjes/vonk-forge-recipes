@@ -886,8 +886,10 @@ the lane keeps the finished smoke and waits up to `SweepConfig.exit_report_secon
 the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. With no
 known exit (none reported, a cause this sweep does not know, or a Controller without the field
 before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
-Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`, vector
-`tests/fixtures/fleet-run-exits-v1.json`, produced by vonk-forge `control/tests/test_fleet_run_exits.py`).
+An exit the run had already reported when it became ready (a rank recovered during the load) is not
+the smoke's. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
+`tests/fixtures/fleet-run-exits-v1.json`, which vonk-forge `control/tests/test_vonkctl_json_contract.py`
+produces from what `vonkctl --json fleet` prints).
 
 A POST smoke case answered with an HTTP error that is no wait and no key refusal, after the
 engine passed an earlier POST of the run (the stream probe or a POST case; the gateway answers

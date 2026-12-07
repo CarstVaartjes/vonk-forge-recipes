@@ -482,6 +482,10 @@ class SweepLoading:
             slot.pop("waiting_on", None)
             move_slot(slot, SweepSlotPhase.SMOKING)
             slot.update(run_id=run_id, ready_at=now, smoke_started_at=now)
+            # A rank that exited during the load and was recovered: not this smoke's exit.
+            earlier = [e.observed_at for e in self.fleet.exits if e.run_id == run_id]
+            if earlier:
+                slot["exits_before_ready"] = max(earlier).isoformat()
             self.clear_infra("load-stall")
             policy.learn(
                 self.state.data["learned"],
