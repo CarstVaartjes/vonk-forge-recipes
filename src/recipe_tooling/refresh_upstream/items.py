@@ -20,7 +20,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_drift import inventory as drift_inventory
-from recipe_tooling.upstream_http import UpstreamBusy
+from recipe_tooling.upstream_http import UpstreamUnanswered
 
 
 def kit_declared_models(
@@ -74,7 +74,7 @@ def check_kit_dependencies(
             refresh_catalog_view.adapter_manifest(directory)
         )
         pins = kit_resolve.derive(kit[0], kit_head, wanted, kit_source)
-    except UpstreamBusy as error:
+    except UpstreamUnanswered as error:
         result.unreachable.append(f"kit dependencies: {str(error)[:200]}")
         return
     except kit_model.KitError as error:
@@ -94,7 +94,8 @@ def check_kit_dependencies(
         locked = lock.get("dependencies", {}).get(pin.name) or {}
         try:
             newest = kit_resolve.newest_information(kit_source, pin)
-        except UpstreamBusy:  # information only: a busy provider is not a failure
+        # information only: a provider that does not answer is not a failure
+        except UpstreamUnanswered:
             info = f"{pin.repo}: release information unavailable (provider busy)"
         else:
             info = (
@@ -420,13 +421,14 @@ def _commit_target(repo: str, commit: str, built: str) -> refresh_model.Target:
 def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | None:
     """Whether GitHub serves the commit; ``None`` when it cannot be told (404/422: no).
 
-    A busy provider raises ``UpstreamBusy``: the item is not checked this run.
+    A provider that does not answer raises ``UpstreamUnanswered``: the item is not
+    checked this run.
     """
     try:
         http.github(f"repos/{repo}/commits/{commit}")
     except refresh_http.NotFound:
         return False
-    except UpstreamBusy:
+    except UpstreamUnanswered:
         raise
     except RuntimeError as error:
         return False if str(error).startswith("HTTP 422") else None
@@ -543,7 +545,8 @@ def collect_items(
     ) -> None:
         try:
             _consider(kind, provider, repo, current, slug, line)
-        except UpstreamBusy as error:  # not checked this run, asked again next run
+        # not checked this run, asked again next run
+        except UpstreamUnanswered as error:
             result.unreachable.append(f"{provider}:{repo}: {str(error)[:200]}")
 
     def _consider(
@@ -712,7 +715,7 @@ def collect_items(
                 ),
                 "source" if is_source else "adapter",
             )
-        except UpstreamBusy as error:
+        except UpstreamUnanswered as error:
             result.unreachable.append(f"github:{followed.source}: {str(error)[:200]}")
     if source is not None and not (
         followed is not None
@@ -837,7 +840,7 @@ def pin_is_newer_by_date(
             http.github(f"repos/{repo}/commits/{sha}")["commit"]["committer"]["date"]
             for sha in (pin, release)
         ]
-    except UpstreamBusy:
+    except UpstreamUnanswered:
         raise  # not checked this run: the item is unreachable, not a decision
     except (RuntimeError, KeyError, TypeError, AttributeError):
         return False

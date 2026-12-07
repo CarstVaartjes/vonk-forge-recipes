@@ -43,7 +43,7 @@ from recipe_tooling.refresh_upstream import publish as refresh_publish
 from recipe_tooling.upstream_drift import embedded as drift_embedded
 from recipe_tooling.upstream_drift import heads as drift_heads
 from recipe_tooling.upstream_drift import inventory as drift_inventory
-from recipe_tooling.upstream_http import UpstreamBusy
+from recipe_tooling.upstream_http import UpstreamUnanswered
 
 
 class AnonymousHeadClient:
@@ -115,9 +115,8 @@ def command_run(arguments: argparse.Namespace) -> int:
         def assess_one(recipe_id: str) -> refresh_model.Assessment:
             try:
                 return assessor.assess(recipe_id)
-            except (
-                UpstreamBusy
-            ) as error:  # not checked this run; the next run asks again
+            # not checked this run; the next run asks again
+            except UpstreamUnanswered as error:
                 return refresh_model.Assessment(
                     recipe_id, unreachable=[str(error)[:200]]
                 )

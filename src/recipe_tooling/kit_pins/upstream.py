@@ -24,7 +24,7 @@ from recipe_tooling.kit_pins.model import (
     KitError,
 )
 from recipe_tooling.paths import REPO_ROOT
-from recipe_tooling.upstream_http import UpstreamBusy
+from recipe_tooling.upstream_http import UpstreamUnanswered
 from recipe_tooling.upstream_http import fetch as fetch_url
 
 ROOT = REPO_ROOT
@@ -43,7 +43,7 @@ class GitHub:
     def read(self, repo: str, commit: str, path: str) -> str:
         try:
             document = self.api(f"repos/{repo}/contents/{path}?ref={commit}")
-        except UpstreamBusy:
+        except UpstreamUnanswered:
             raise
         except (RuntimeError, KeyError) as error:
             raise KitError(
@@ -57,7 +57,7 @@ class GitHub:
         """``(commit, date)`` of a tag, branch or commit (annotated tags dereferenced)."""
         try:
             document = self.api(f"repos/{repo}/commits/{ref}")
-        except UpstreamBusy:
+        except UpstreamUnanswered:
             raise
         except (RuntimeError, KeyError) as error:
             raise KitError(f"cannot resolve {repo}@{ref}: {error}") from error
@@ -77,7 +77,7 @@ class GitHub:
             return "commit"
         try:
             self.api(f"repos/{repo}/git/ref/heads/{ref}")
-        except UpstreamBusy:
+        except UpstreamUnanswered:
             raise
         except (RuntimeError, KeyError):
             return "tag"
@@ -111,7 +111,7 @@ class HuggingFace:
             document = self.api(
                 f"models/{repo}/revision/{urllib.parse.quote(ref, safe='')}"
             )
-        except UpstreamBusy:
+        except UpstreamUnanswered:
             raise
         except (RuntimeError, KeyError) as error:
             raise KitError(f"cannot resolve {repo}@{ref}: {error}") from error
@@ -125,7 +125,7 @@ class HuggingFace:
             return "commit"
         try:
             refs = self.api(f"models/{repo}/refs")
-        except UpstreamBusy:
+        except UpstreamUnanswered:
             raise
         except (RuntimeError, KeyError):
             return "tag"
@@ -135,7 +135,7 @@ class HuggingFace:
     def head(self, repo: str) -> str | None:
         try:
             document = self.api(f"models/{repo}")
-        except UpstreamBusy:
+        except UpstreamUnanswered:
             raise
         except (RuntimeError, KeyError):
             return None

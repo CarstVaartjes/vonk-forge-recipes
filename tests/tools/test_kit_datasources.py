@@ -37,7 +37,7 @@ from test_kit_pins import (
 )
 from upstream_fakes import patched_open
 
-from recipe_tooling import catalog_hf_model, vendored_upstream
+from recipe_tooling import catalog_hf_model, upstream_http, vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.kit_pins import archive as kit_archive
 from recipe_tooling.kit_pins import check as kit_check
@@ -1388,20 +1388,20 @@ class ImageAssessmentTests(unittest.TestCase):
         ):
             return assessor.assess("trt")
 
-    def test_a_rate_limited_kit_read_leaves_the_recipe_unreachable_not_in_review(
-        self,
-    ) -> None:
+    def assess_kit_read_answered(self, code: int, headers: dict[str, str]) -> Any:
+        """Assess with every kit file read answered ``code`` through the real HTTP client."""
 
-        class RateLimited(_ReadmeApi):
-            """Kit reads go through the real HTTP client, which GitHub answers with 429."""
-
+        class Answered(_ReadmeApi):
             def __call__(self, path: str) -> Any:
                 if path.split("?", maxsplit=1)[0].split("/")[3:4] != ["contents"]:
                     return super().__call__(path)
 
-                def limited(request: Any, timeout: float) -> Any:
+                def answer(request: Any, timeout: float) -> Any:
+                    message = Message()
+                    for name, value in headers.items():
+                        message[name] = value
                     error = urllib.error.HTTPError(
-                        request.full_url, 429, "limited", Message(), None
+                        request.full_url, code, "answer", message, None
                     )
                     error.close()
                     raise error
@@ -1410,16 +1410,32 @@ class ImageAssessmentTests(unittest.TestCase):
                     github_token=None, hf_token=None, cache_path=None
                 )
                 with (
-                    patched_open(limited),
+                    patched_open(answer),
                     patch("recipe_tooling.upstream_http.time.sleep"),
                 ):
                     return http.github(path)
 
-        result = self.assess(
-            KIT_RC13, KIT_RC12, registry_for(), api=RateLimited(README)
-        )
-        assert result.reasons == []
-        assert result.unreachable
+        return self.assess(KIT_RC13, KIT_RC12, registry_for(), api=Answered(README))
+
+    def test_a_kit_read_without_an_answer_leaves_the_recipe_unreachable_not_in_review(
+        self,
+    ) -> None:
+        for code, headers in (
+            (429, {}),
+            (403, {"x-ratelimit-remaining": "0", "x-ratelimit-reset": "9999999999"}),
+            (403, {"Retry-After": "60"}),
+            (502, {}),
+        ):
+            with self.subTest(code=code, headers=headers):
+                upstream_http.forget_busy()
+                result = self.assess_kit_read_answered(code, headers)
+                assert result.reasons == []
+                assert result.unreachable
+
+    def test_a_refused_kit_read_still_needs_review(self) -> None:
+        result = self.assess_kit_read_answered(403, {})
+        assert result.reasons
+        assert not result.unreachable
 
     def test_a_current_image_declaration_is_not_drift(self) -> None:
         result = self.assess(KIT_RC13, KIT_RC13, registry_for())
