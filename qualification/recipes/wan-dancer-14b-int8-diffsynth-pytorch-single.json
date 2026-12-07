@@ -1,5 +1,5 @@
 {
-  "id": "vonk-forge/wan-dancer-14b-disk-offload-pytorch-single",
+  "id": "vonk-forge/wan-dancer-14b-int8-diffsynth-pytorch-single",
   "recipes": {
     "interface": "video-job",
     "parameters": {

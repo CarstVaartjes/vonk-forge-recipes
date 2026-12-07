@@ -1,9 +1,9 @@
 {
   "alignment": "unspecified",
-  "description": "Single-DGX Spark DiffSynth disk-offload variant of Wan-Dancer's global-planning and local-refinement pipeline. Pinned DiffSynth-Studio disk-maps each safetensors expert, uses a 64 GiB device-residency threshold, and runs the two stages in separate processes. Generation is bounded to 921,600 pixels. The declared 126 GB memory envelope fits Controller admission; prefer the original recipe unless the larger canvas is needed.",
+  "description": "Single-DGX Spark run of DiffSynth-Studio's Wan-Dancer low-VRAM configuration: the creator's CPU offload with entropack INT8 weights (entropack_lossy_quant_int8_raw, music_projection and self_attn.out_proj kept in BF16) and a device-residency limit of total GPU memory minus 2 GiB, for the global-planning and local-refinement stages in separate processes. Generation is bounded to 921,600 pixels. Memory is an estimate until the hardware try: one stage holds half of its 34,490,546,744-byte BF16 DiT as INT8 plus the T5, CLIP and VAE files at full size (33,887,162,717 bytes), about 40 GB of activation and decoding workspace at 1280x720 (at most 40 latent frames of 3,600 tokens; 16 live BF16 5,120-wide vectors, two FP32 13,824-wide FFN buffers, 0.5 GB decode slack) and 8 GB runtime overhead: peak 81,905,370,717 bytes with 8 GB separate reserve. Loading holds the full BF16 DiT beside its INT8 copy (about 52 GB), below that peak. Prefer the original recipe unless the larger canvas is needed.",
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "wan-dancer-14b-disk-offload-pytorch-single"
+    "slug": "wan-dancer-14b-int8-diffsynth-pytorch-single"
   },
   "kind": "recipe-display",
   "knobs": {
@@ -39,9 +39,7 @@
   "tags": [
     "executable",
     "experimental",
-    "disk-offload",
-    "memory-tight",
-    "physical-oom-gated",
+    "int8",
     "not-default",
     "video",
     "music-to-dance",
@@ -53,5 +51,5 @@
     "offline",
     "source-bundled"
   ],
-  "title": "Wan-Dancer 14B DiffSynth disk-offload single Spark"
+  "title": "Wan-Dancer 14B DiffSynth INT8 single Spark"
 }

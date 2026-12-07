@@ -1,4 +1,4 @@
-"""One-stage Wan-Dancer generation with pinned DiffSynth disk offload."""
+"""One-stage Wan-Dancer generation with the pinned DiffSynth low-VRAM config."""
 
 from __future__ import annotations
 
@@ -14,7 +14,6 @@ FRAME_COUNT = 149
 # at window frame 4k.
 VAE_TEMPORAL_STRIDE = 4
 GLOBAL_KEYFRAMES = (FRAME_COUNT - 1) // VAE_TEMPORAL_STRIDE + 1
-VRAM_LIMIT_GIB = 64.0
 NEGATIVE_PROMPT = (
     "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，"
     "整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，"
@@ -68,17 +67,6 @@ REQUIRED_MODEL_FILES = (
     "google/umt5-xxl/tokenizer_config.json",
     "google/umt5-xxl/spiece.model",
 )
-# Disk offload builds every parameter on meta and loads back only what a
-# DiffSynth wrapper (or root materialization) covers. A meta parameter outside
-# that set is one this pipeline must never read; each one is listed here with
-# the reviewed reason, and any other one fails the job before inference.
-UNREAD_META_PARAMETERS = {
-    "image_encoder.model.log_scale": (
-        "CLIP contrastive logit scale: WanImageEncoder.encode_image reads only "
-        "model.image_size, transforms and model.visual, and the pipeline only "
-        "onloads image_encoder, never moves it with .to()"
-    ),
-}
 
 
 def _arguments() -> argparse.Namespace:
@@ -124,86 +112,50 @@ def _pipeline(stage: str):
         raise SystemExit("offline DiffSynth model loading is not enforced")
 
     import torch
+    from diffsynth.core.quant import QuantizeConfig
     from diffsynth.pipelines.wan_video import ModelConfig, WanVideoPipeline
 
-    disk = {
-        "offload_dtype": "disk",
-        "offload_device": "disk",
+    # The creator's low-VRAM config (examples/wanvideo/model_inference_low_vram/
+    # Wan-Dancer-14B-{global,local}.py): CPU offload with entropack INT8 weights.
+    vram_config = {
+        "offload_dtype": torch.bfloat16,
+        "offload_device": "cpu",
         "onload_dtype": torch.bfloat16,
         "onload_device": "cpu",
         "preparing_dtype": torch.bfloat16,
         "preparing_device": "cuda",
         "computation_dtype": torch.bfloat16,
         "computation_device": "cuda",
+        "quantize": QuantizeConfig(
+            method="entropack_lossy_quant_int8_raw",
+            exclude_modules=["music_projection", "self_attn.out_proj"],
+        ),
     }
     expert = (
         "global_model.safetensors" if stage == "global" else "local_model.safetensors"
     )
     model_configs = [
-        ModelConfig(path=str(MODEL_ROOT / expert), **disk),
-        ModelConfig(path=str(MODEL_ROOT / "models_t5_umt5-xxl-enc-bf16.pth"), **disk),
-        ModelConfig(path=str(MODEL_ROOT / "Wan2.1_VAE.pth"), **disk),
+        ModelConfig(path=str(MODEL_ROOT / expert), **vram_config),
+        ModelConfig(
+            path=str(MODEL_ROOT / "models_t5_umt5-xxl-enc-bf16.pth"), **vram_config
+        ),
+        ModelConfig(path=str(MODEL_ROOT / "Wan2.1_VAE.pth"), **vram_config),
         ModelConfig(
             path=str(
                 MODEL_ROOT / "models_clip_open-clip-xlm-roberta-large-vit-huge-14.pth"
             ),
-            **disk,
+            **vram_config,
         ),
     ]
-    pipe = WanVideoPipeline.from_pretrained(
+    return WanVideoPipeline.from_pretrained(
         torch_dtype=torch.bfloat16,
         device="cuda",
         model_configs=model_configs,
         tokenizer_config=ModelConfig(path=str(MODEL_ROOT / "google/umt5-xxl")),
         redirect_common_files=False,
         use_usp=False,
-        vram_limit=VRAM_LIMIT_GIB,
+        vram_limit=torch.cuda.mem_get_info("cuda")[1] / (1024**3) - 2,
     )
-    _require_disk_loadable(pipe)
-    return pipe
-
-
-def _disk_loaded_parameters(model) -> set[str]:
-    """Parameter names a DiffSynth 2.1.5 disk wrapper inside ``model`` loads back."""
-    from diffsynth.core.vram.layers import AutoTorchModule
-
-    covered = set()
-    for path, module in model.named_modules():
-        if not isinstance(module, AutoTorchModule):
-            continue
-        state = vars(module)
-        if not state.get("disk_offload"):
-            continue
-        prefix = f"{path}." if path else ""
-        required = state.get("required_params")
-        if required is None:
-            # AutoWrappedLinear loads its own weight/bias and
-            # AutoWrappedQuantizedModule every disk key under its name.
-            covered.update(prefix + name for name, _ in module.named_parameters())
-        else:
-            # AutoWrappedModule / AutoWrappedNonRecurseModule load
-            # required_params into the wrapped ``module``.
-            covered.update(f"{prefix}module.{name}" for name in required)
-    return covered
-
-
-def _require_disk_loadable(pipe) -> None:
-    uncovered = []
-    for model_name, model in pipe.named_children():
-        covered = _disk_loaded_parameters(model)
-        for name, parameter in model.named_parameters():
-            qualified = f"{model_name}.{name}"
-            if (
-                parameter.is_meta
-                and name not in covered
-                and qualified not in UNREAD_META_PARAMETERS
-            ):
-                uncovered.append(qualified)
-    if uncovered:
-        raise SystemExit(
-            "disk offload leaves parameters on meta that no wrapper loads back: "
-            f"{sorted(uncovered)}"
-        )
 
 
 def _global_keyframes(reference, height: int, width: int):
