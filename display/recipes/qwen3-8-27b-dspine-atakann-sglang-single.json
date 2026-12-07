@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "draft"
+  ],
+  "description": "atakann's Qwen3.8-27B DSpine tier on one Spark: Qwen's BF16 weights with Tencent's DSpine draft (5 layers, 16 tokens per block) on the kit's images/dspine: SGLang 0.5.22 (cu130) pinned by digest with Tencent's DSpine plugin at the commit the kit pins (0cc92d85) and the kit's gb10.patch, since DSpine's plugin needs FA3, which the GB10 lacks (Triton draft attention, ragged verify graphs skipped, and SGLang's Triton softmax in the sampled verify step, where flashinfer's returned NaN rows on the GB10). Tencent's Qwen3.8-27B command with Triton attention and linear attention, float32 Mamba state with the extra-buffer radix cache (64 Mamba slots), static memory fraction 0.70, 131,072-token context, 8 running requests, decode CUDA graphs up to batch 8, the PyTorch sampling backend, the qwen3 reasoning and qwen3_coder tool-call parsers, metrics, and DSpine with 16 draft tokens. Text input only, as the kit serves it. Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports 26.7 to 29.6 tok/s on code, JSON and rewrites for one user at temperature 0.7 (4.5 without a draft). Memory: the declared peak is the creator's lowest free memory (21.1 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights Apache-2.0 (Qwen and Tencent), plugin Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-27b-dspine-atakann-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "bf16",
+    "dspine",
+    "qwen3.8",
+    "reasoning",
+    "sglang",
+    "single",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Qwen3.8 27B BF16 DSpine SGLang single Spark (atakann)"
+}

@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import json
-import urllib.error
-import urllib.request
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling import github_facts
 from recipe_tooling.kit_pins import upstream as kit_providers
 from recipe_tooling.upstream_clients import (
     ProviderDecodeError,
     ProviderHttpError,
     ProviderJson,
+    huggingface_commit,
 )
 
 # ---------------------------------------------------------------------------
@@ -28,12 +28,12 @@ class NotFound(RuntimeError):
         self.message = message
 
 
-def _error_message(error: urllib.error.HTTPError) -> str:
+def _error_message(error: ProviderHttpError) -> str:
     """The ``message`` of a provider's JSON error body ('' when there is none)."""
     try:
-        body = json.loads(error.read())
+        body = json.loads(error.body)
         return str(body.get("message", "")) if isinstance(body, dict) else ""
-    except (OSError, ValueError):
+    except ValueError:
         return ""
 
 
@@ -42,7 +42,11 @@ class AccessRestricted(RuntimeError):
 
 
 class Http:
-    """GET JSON with an ETag cache: a 304 answer costs no API quota."""
+    """GET JSON through one ``ProviderJson`` whose cache persists between runs.
+
+    Answers of commit-addressed URLs are kept forever, others by ETag; ``save`` keeps
+    only what a complete run used (``ProviderJson.kept_cache``).
+    """
 
     def __init__(
         self,
@@ -62,41 +66,50 @@ class Http:
             user_agent="vonk-forge-refresh-upstream/1",
             timeout=30,
             tokens={"github": github_token, "huggingface": hf_token},
-            etag_cache=self.cache,
+            cache=self.cache,
         )
         self.kit_source: Any = None  # kit_upstream: one per run
+        # What each GitHub repository is now (release, tags, head, archived): one
+        # GraphQL batch per BATCH repositories, prefetched by the run.
+        self.facts = github_facts.GitHubFacts(github_token)
 
-    @property
-    def requests(self) -> int:
-        return self.client.requests
-
-    @property
-    def not_modified(self) -> int:
-        return self.client.not_modified
-
-    def save(self) -> None:
+    def save(self, *, complete: bool) -> None:
+        """Persist the cache; ``complete``: every recipe was assessed this run."""
         if self.cache_path is None:
             return
+        kept = self.client.kept_cache(complete=complete)
         self.cache_path.parent.mkdir(parents=True, exist_ok=True)
-        with self.client.lock:
-            self.cache_path.write_text(json.dumps(self.cache), encoding="utf-8")
+        self.cache_path.write_text(json.dumps(kept), encoding="utf-8")
 
-    def json(self, url: str, provider: str, *, anonymous: bool = False) -> Any:
+    def json(
+        self, url: str, provider: str, *, anonymous: bool = False, stored: bool = True
+    ) -> Any:
         try:
-            return self.client.get(url, provider, anonymous=anonymous)
+            return self.client.get(url, provider, anonymous=anonymous, stored=stored)
         except ProviderHttpError as error:
             if anonymous and error.code in {401, 403}:
                 raise AccessRestricted(
                     f"anonymous provider request returned HTTP {error.code}"
                 ) from error.error
             if error.code == 404:
-                raise NotFound(url, _error_message(error.error)) from error.error
+                raise NotFound(url, _error_message(error)) from error.error
             raise RuntimeError(f"HTTP {error.code} for {url}") from error.error
         except ProviderDecodeError as error:
             raise RuntimeError(f"request failed for {url}: {error}") from error
 
-    def github(self, path: str) -> Any:
-        return self.json(f"https://api.github.com/{path}", "github")
+    def huggingface_commit(self, repo: str) -> str | None:
+        """A public model's default-branch commit from the resolver; None: ask the API."""
+        return huggingface_commit(repo)
+
+    def repo_facts(self, repo: str) -> github_facts.RepoFacts:
+        """The run's facts of ``repo``; a repository GitHub does not know is ``NotFound``."""
+        try:
+            return self.facts.get(repo)
+        except github_facts.RepositoryMissing as error:
+            raise NotFound(f"https://github.com/{repo}") from error
+
+    def github(self, path: str, *, stored: bool = True) -> Any:
+        return self.json(f"https://api.github.com/{path}", "github", stored=stored)
 
 
 def kit_upstream(http: Http) -> Any:

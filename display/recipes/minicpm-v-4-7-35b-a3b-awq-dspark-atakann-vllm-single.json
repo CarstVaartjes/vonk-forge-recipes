@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "atakann's minicpm-v-4.7-35b-a3b-awq-dspark-vllm tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): OpenBMB's own 4-bit AWQ build of MiniCPM-V 4.7 35B-A3B (W4A16, group 128, compressed-tensors, 22.7 GB; the vision tower is not quantized) with OpenBMB's DSpark draft (5 draft tokens), on a vLLM nightly (0.34.0rc1, f2f9edcac; arm64 digest pinned, only the Vonk launcher added). Same command as the creator's FP8 tier with the AWQ weights: OpenBMB's DSpark command for one Spark with gpu-memory-utilization 0.60, a 65,536-token window, four sequences, prefix caching, 4x image downsampling, per-request multimodal kwargs, the minicpmv reasoning parser and the qwen3_coder tool parser. Thinking is off by default as on the card; a request turns it on with chat template kwargs. Image input; neither repository carries Python code. The creator reports about 43 GiB free while serving and 54 to 120 tok/s for one user (5 draft tokens); those are the creator's figures. Licences (information only): models Apache-2.0; vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minicpm-v-4-7-35b-a3b-awq-dspark-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "awq",
+    "dspark",
+    "image-input",
+    "minicpm",
+    "multimodal",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "MiniCPM-V 4.7 35B-A3B AWQ DSpark vLLM single Spark (atakann)"
+}

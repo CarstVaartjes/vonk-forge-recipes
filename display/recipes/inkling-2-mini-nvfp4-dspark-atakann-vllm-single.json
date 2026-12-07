@@ -1,0 +1,22 @@
+{
+  "alignment": "standard",
+  "description": "atakann's inkling-2-mini-nvfp4-vllm tier from atakann/dgx-spark-recipes at 01bddf15 (MIT): Thinking Machines' official NVFP4/MXFP8 Inkling 2 Mini weights on vLLM's published inkling-2-mini image (built from vLLM PR #69028, arm64 digest pinned) with DSpark speculative decoding (7 draft tokens, probabilistic draft sampling, the draft head ships in the checkpoint). It is the dgx_spark_gb10 command of vLLM's Inkling-2-Mini recipe as the creator runs it, with the inkling reasoning and tool-call parsers, a 262,144-token window and gpu-memory-utilization 0.5 (the creator's choice: vLLM's default 0.9 would take most of the Spark's unified memory). It differs from the tonyd2wild and amarjeet tiers on the same image only in that smaller memory budget. The kit names model revision 6e7c8248, which the model repository does not have; the recipe runs ed40e7da, the repository's newest non-metadata content (the upload plus a top-level dtype key in config.json), which the creator's 2026-11-21 measurement almost certainly ran. The creator reports 55 GiB free, a first start in 8.9 minutes with the image pull and 33 to 66 tok/s for one user with thinking off; those are the creator's figures. Licences (information only): model Apache-2.0; vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-nvfp4-dspark-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "dspark",
+    "inkling",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Inkling 2 Mini NVFP4 DSpark vLLM single Spark (atakann)"
+}

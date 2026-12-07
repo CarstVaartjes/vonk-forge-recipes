@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import threading
 from collections import Counter
 from collections.abc import Callable
 from contextlib import AbstractContextManager
@@ -9,11 +10,13 @@ from dataclasses import asdict
 from typing import Any, Protocol
 from urllib.parse import quote
 
+from recipe_tooling.github_facts import GitHubFacts, RepoFacts, RepositoryMissing
 from recipe_tooling.upstream_clients import (
     ProviderDecodeError,
     ProviderHttpError,
     ProviderJson,
     ProviderTooLarge,
+    huggingface_commit,
 )
 from recipe_tooling.upstream_drift.model import (
     MAX_RESPONSE_BYTES,
@@ -23,7 +26,7 @@ from recipe_tooling.upstream_drift.model import (
     RemoteNotFound,
     Watch,
 )
-from recipe_tooling.upstream_http import UpstreamBusy, open_once
+from recipe_tooling.upstream_http import UpstreamBusy
 
 
 class JsonClient(Protocol):
@@ -38,26 +41,50 @@ class ProviderClient:
         *,
         github_token: str | None = None,
         huggingface_token: str | None = None,
-        opener: Callable[..., AbstractContextManager[Any]] = open_once,
+        opener: Callable[..., AbstractContextManager[Any]] | None = None,
         sleep: Callable[[float], None] | None = None,
+        cache: dict[str, dict[str, Any]] | None = None,
     ) -> None:
         self.github_token = github_token
         self.huggingface_token = huggingface_token
-        self.opener = opener
+        self.opener = opener  # None: the default opens (no redirect for the resolver)
+        self.lock = threading.Lock()
+        # The Hugging Face resolver's answers, per run.
+        self.resolved: dict[tuple[str, str], str | None] = {}
+        self.sleep = sleep
         self.client = ProviderJson(
             user_agent="vonk-forge-upstream-drift/1",
             timeout=20,
             tokens={"github": github_token, "huggingface": huggingface_token},
             max_bytes=MAX_RESPONSE_BYTES,
+            cache=cache,
             github_api_version="2022-11-28",
             opener=opener,
             sleep=sleep,
         )
+        # What each watched GitHub repository is now: one GraphQL batch per many.
+        self.facts = GitHubFacts(github_token, opener=opener, sleep=sleep)
 
-    def json(self, url: str, provider: str) -> object:
+    def huggingface_commit(self, repository: str, revision: str) -> str | None:
+        """A public model's commit from the resolver; None: ask the API.
+
+        Asked once per run for each (repository, revision): many watches share one.
+        """
+        key = (repository, revision)
+        with self.lock:
+            if key in self.resolved:
+                return self.resolved[key]
+        found = huggingface_commit(
+            repository, revision, opener=self.opener, sleep=self.sleep
+        )
+        with self.lock:
+            self.resolved[key] = found
+        return found
+
+    def json(self, url: str, provider: str, *, stored: bool = True) -> object:
         token = self.github_token if provider == "github" else self.huggingface_token
         try:
-            return self.client.get(url, provider)
+            return self.client.get(url, provider, stored=stored)
         except ProviderHttpError as error:
             # Hugging Face answers an anonymous request for a deleted or
             # private repository with 401, not 404 (gated ones still list).
@@ -79,12 +106,22 @@ def _required_string(document: object, key: str, context: str) -> str:
     return value
 
 
+def repo_facts(client: ProviderClient, repository: str) -> RepoFacts:
+    """The audit's facts of ``repository``; one GitHub does not know is ``RemoteNotFound``."""
+    try:
+        return client.facts.get(repository)
+    except RepositoryMissing as error:
+        raise RemoteNotFound(f"https://github.com/{repository}") from error
+
+
 def _github_commit(
-    client: JsonClient, repository: str, ref: str
+    client: ProviderClient, repository: str, ref: str, *, stored: bool = True
 ) -> tuple[str, str | None, str]:
     encoded = quote(ref, safe="")
     document = client.json(
-        f"https://api.github.com/repos/{repository}/commits/{encoded}", "github"
+        f"https://api.github.com/repos/{repository}/commits/{encoded}",
+        "github",
+        stored=stored,
     )
     revision = _required_string(document, "sha", "commit")
     url = _required_string(document, "html_url", "commit")
@@ -95,11 +132,14 @@ def _github_commit(
 
 
 def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
+    """Whether the pin still exists; asked every run, never from the kept cache (a
+    force-pushed commit, a deleted release or asset vanishes although its URL is fixed)."""
     try:
         if watch.release_source is not None:
             release = client.json(
                 f"https://api.github.com/repos/{watch.repository}/releases/{watch.release_source.release_id}",
                 "github",
+                stored=False,
             )
             assets = release.get("assets") if isinstance(release, dict) else None
             if not isinstance(assets, list):
@@ -109,12 +149,15 @@ def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
                 asset.asset_id in asset_ids for asset in watch.release_source.assets
             )
         if watch.provider == "github":
-            _github_commit(client, watch.repository, watch.pinned_revision)
+            _github_commit(
+                client, watch.repository, watch.pinned_revision, stored=False
+            )
         elif watch.provider == "huggingface":
             repository = quote(watch.repository, safe="/")
             client.json(
                 f"https://huggingface.co/api/models/{repository}/revision/{watch.pinned_revision}",
                 "huggingface",
+                stored=False,
             )
         else:
             return True
@@ -149,57 +192,55 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
         if watch.release_source is not None:
             if not _pinned_exists(client, watch):
                 raise RemoteNotFound("pinned release or selected assets are missing")
-            release = client.json(
-                f"https://api.github.com/repos/{watch.repository}/releases/latest",
-                "github",
-            )
-            if not isinstance(release, dict):
-                raise RuntimeError("provider response is not a release object")
-            release_id = release.get("id")
-            if type(release_id) is not int or release_id <= 0:
+            latest = repo_facts(client, watch.repository).latest_release
+            if latest is None:
+                raise RemoteNotFound("the repository has no latest release")
+            if latest.id <= 0:
                 raise RuntimeError("provider response is missing release.id")
-            revision = str(release_id)
-            observed_version = _required_string(release, "tag_name", "release")
-            upstream_url = _required_string(release, "html_url", "release")
-            observed_at_value = release.get("published_at")
-            observed_at = (
-                observed_at_value if isinstance(observed_at_value, str) else None
-            )
+            revision = str(latest.id)
+            observed_version = latest.tag
+            upstream_url = latest.url
+            observed_at = latest.published_at
         elif watch.provider == "github":
+            facts = repo_facts(client, watch.repository)
             if watch.policy == "latest-release":
-                release = client.json(
-                    f"https://api.github.com/repos/{watch.repository}/releases/latest",
-                    "github",
+                latest = facts.latest_release
+                if latest is None or latest.commit is None:
+                    raise RemoteNotFound("the repository has no latest release")
+                observed_version = latest.tag
+                revision, observed_at = latest.commit.oid, latest.commit.committed_at
+                upstream_url = (
+                    f"https://github.com/{watch.repository}/commit/{revision}"
                 )
-                ref = _required_string(release, "tag_name", "release")
-                observed_version = ref
-                revision, observed_at, upstream_url = _github_commit(
-                    client, watch.repository, ref
+            elif watch.ref is None:
+                if facts.head is None:
+                    raise RuntimeError("the repository has no default-branch head")
+                revision, observed_at = facts.head.oid, facts.head.committed_at
+                upstream_url = (
+                    f"https://github.com/{watch.repository}/commit/{revision}"
                 )
             else:
-                ref = watch.ref
-                if ref is None:
-                    repository = client.json(
-                        f"https://api.github.com/repos/{watch.repository}", "github"
-                    )
-                    ref = _required_string(repository, "default_branch", "repository")
                 revision, observed_at, upstream_url = _github_commit(
-                    client, watch.repository, ref
+                    client, watch.repository, watch.ref
                 )
         else:
-            repository = quote(watch.repository, safe="/")
-            suffix = f"/revision/{quote(watch.ref, safe='')}" if watch.ref else ""
-            document = client.json(
-                f"https://huggingface.co/api/models/{repository}{suffix}",
-                "huggingface",
-            )
-            revision = _required_string(document, "sha", "model")
-            observed_at_value = (
-                document.get("lastModified") if isinstance(document, dict) else None
-            )
-            observed_at = (
-                observed_at_value if isinstance(observed_at_value, str) else None
-            )
+            # The resolver first (not the API's quota); the API only when it does not
+            # say (gated, private, missing) or the model moved (its date).
+            resolved = client.huggingface_commit(watch.repository, watch.ref or "main")
+            if resolved is not None and resolved == watch.pinned_revision:
+                revision, observed_at = resolved, None
+            else:
+                repository = quote(watch.repository, safe="/")
+                suffix = f"/revision/{quote(watch.ref, safe='')}" if watch.ref else ""
+                document = client.json(
+                    f"https://huggingface.co/api/models/{repository}{suffix}",
+                    "huggingface",
+                )
+                revision = _required_string(document, "sha", "model")
+                modified = (
+                    document.get("lastModified") if isinstance(document, dict) else None
+                )
+                observed_at = modified if isinstance(modified, str) else None
             upstream_url = f"https://huggingface.co/{watch.repository}/tree/{revision}"
         if watch.release_source is None and not SHA.fullmatch(revision):
             raise RuntimeError("provider returned a non-Git revision")

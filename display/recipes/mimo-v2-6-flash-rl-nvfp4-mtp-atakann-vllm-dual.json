@@ -1,0 +1,20 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's MiMo V2.6 Flash tier on two Sparks: NVIDIA's ModelOpt NVFP4 build of Xiaomi MiMo-V2.6-Flash-RL (309B MoE, 15B active; 183 GB as catalogued, the unused DFlash drafter directory left out) with vLLM tensor parallel 2, on the kit's images/vllm-mimo-nvfp4: the vLLM nightly f2f9edcac pinned by digest plus the two model files of vllm-project/vllm#70196 (without them the checkpoint stops at load or answers NaN). The kit's command: ModelOpt quantization, the model's MTP draft with 3 tokens, BF16 KV cache (FP8 KV crashes the Triton DiffKV kernel on this GPU, vllm#61927), GPU memory utilization 0.75, prefix caching, 131,072-token context, 4 sequences, the mimo reasoning and tool-call parsers, and text only (image, video and audio limited to 0: the encoders' profile at 128K takes free memory under 12 GiB). Thinking is on by default; turn it off with enable_thinking false in chat_template_kwargs. The creator reports 37.6 to 44.0 tok/s on code, JSON and rewrites for one user (31.5 without MTP). Memory: the declared per-Spark peak is the creator's lowest free memory (19 GiB of 130,663,231,488 bytes) less the 2 GiB OS floor. Weights MIT, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mimo-v2-6-flash-rl-nvfp4-mtp-atakann-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual",
+    "mimo",
+    "mtp",
+    "nvfp4",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "MiMo V2.6 Flash RL NVFP4 MTP vLLM two Sparks (atakann)"
+}

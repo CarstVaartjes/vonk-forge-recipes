@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Qwen's official BF16 release of Qwen4-35B-A3B, a multimodal hybrid linear/sparse-attention mixture-of-experts model (256 experts, 8 routed plus 1 shared) with a 20B-parameter n-gram (Engram/PLE) embedding table, an MTP layer and a native 1,048,576-token context.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "qwen",
+    "slug": "qwen4-35b-a3b-e45bb952"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/LICENSE"
+  },
+  "lineage": {
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image",
+    "text",
+    "video"
+  ],
+  "model_title": "Qwen4 35B-A3B",
+  "tags": [
+    "qwen",
+    "qwen4"
+  ]
+}

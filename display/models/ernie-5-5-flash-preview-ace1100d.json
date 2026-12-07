@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "speculative-decoding",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Baidu's ERNIE 5.5 Flash Preview, the first post-trained checkpoint of ERNIE 5.5 Flash Base: a 280B MoE (14B active, 512 routed experts top-10 plus one shared) with 1M-token context, blockwise FP8 weights, routed experts in MXFP4 and a DSpark draft head for speculative decoding. Text in, text out; thinking on by default with low, medium and high effort.",
+  "family_title": "ERNIE",
+  "identity": {
+    "publisher": "baidu",
+    "slug": "ernie-5-5-flash-preview-ace1100d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Baidu"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview/blob/ace1100dcde7bf4eb06add6ae11ce4f43a11ddfe/README.md"
+  },
+  "lineage": {
+    "base_model": "baidu/ERNIE-5.5-Flash-Base",
+    "family": "ernie",
+    "generation": "ERNIE 5.5",
+    "line": "ernie-flash",
+    "model": "ernie-5-5-flash-preview",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "ERNIE 5.5 Flash Preview",
+  "tags": [
+    "baidu",
+    "ernie"
+  ]
+}

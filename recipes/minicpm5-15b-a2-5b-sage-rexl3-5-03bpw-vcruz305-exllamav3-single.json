@@ -274,6 +274,32 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream default (DRAFT=4.12bpw).",
+          "label": "DSpark draft",
+          "value": "draft"
+        },
+        {
+          "args": [
+            {
+              "name": "draft",
+              "value": "off"
+            }
+          ],
+          "help": "Upstream DRAFT=off: target only.",
+          "label": "No drafting",
+          "value": "off"
+        }
+      ],
+      "help": "Whether the companion DSpark drafter speeds up generation. It stands down with two or more active streams. Speed statements are upstream claims until measured on Vonk hardware; draft on is not guaranteed token-identical to draft off.",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    }
+  ],
   "provenance": {
     "attribution": [
       "vcruz305",
@@ -284,7 +310,7 @@
   },
   "release": {
     "released_at": "2026-12-04",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -426,7 +452,7 @@
             "working_bytes": 8000000000
           },
           "memory": {
-            "peak_bytes": 24000000000,
+            "peak_bytes": 24008974336,
             "reserve_bytes": 10000000000
           }
         }

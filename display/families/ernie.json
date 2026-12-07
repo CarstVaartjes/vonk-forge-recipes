@@ -1,0 +1,17 @@
+{
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "ernie-5-5-flash-preview",
+          "title": "ERNIE 5.5 Flash Preview"
+        }
+      ],
+      "slug": "ernie-flash",
+      "title": "ERNIE Flash"
+    }
+  ],
+  "slug": "ernie",
+  "title": "ERNIE"
+}
