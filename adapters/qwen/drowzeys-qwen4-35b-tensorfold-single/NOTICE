@@ -6,5 +6,21 @@ Copyright 2026 TensorFold contributors) at commit c05d9ff3. The release binary i
 patches applied. TensorFold's own NOTICE is reproduced in NOTICE-TensorFold and its third-party notices in
 THIRD_PARTY_NOTICES.md; the release bundle also carries TensorFold's LICENSES/ directory.
 
+The optional looped mode (patches 0008 and 0009, --loop) implements the recurrent-depth bridges of
+Looped-Qwen4-35B-A3B by Jason Titus: the workspace entry, the cross-pass mixers and the pass order as written in
+loopedqwen-next (https://github.com/jasontitus/loopedqwen-next, MIT, Copyright (c) 2026 Jason Titus), files
+src/looped_qwen_next/mlx_sidecar.py and vllm_looped_qwen4_exp/modeling_looped_qwen4_exp.py, with
+docs/QWEN4_ENGINE_OPTIMIZATIONS.md of loopedqwen (https://github.com/jasontitus/loopedqwen, MIT). No code of those
+repositories is included; the implementation here is written in Zig and CUDA for TensorFold. The adapter weights
+(https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B, MIT) are downloaded by oneshot.sh --loop and are not
+distributed here.
+
+The task benchmark reported in the README follows loopedqwen's scripts/vllm_eval_v4_six_arm.py and
+scripts/eval_public_coding.py (problem selection, prompts, sampling settings and grading rules) on the public
+datasets livecodebench/code_generation_lite (LiveCodeBench v6), HuggingFaceH4/aime_2024 and yentinglin/aime_2025.
+The loss table uses GSM8K questions (OpenAI grade-school-math) with replies from loopedqwen's
+runs/gate4/verified_base_xhigh_n45/gsm8k_cot.jsonl and the head of CPython's heapq.py. No dataset text, problem
+statement, test case or model reply is distributed here; results/loop-taskbench/ holds per-problem outcomes only.
+
 This repository is an independent recipe and is not affiliated with or endorsed by the TensorFold project,
-the Qwen team, RadixArk or NVIDIA. No model weights are distributed here.
+the Qwen team, RadixArk, NVIDIA or the authors of Looped-Qwen4 and of the datasets named above. No model weights are distributed here.
