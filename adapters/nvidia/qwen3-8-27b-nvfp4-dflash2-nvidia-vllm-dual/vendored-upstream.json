@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/qwen/qwen3.8-27b/dgx-spark-2gpu/linux/vllm/128gb/nvfp4/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/vllm/vllm-openai"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "models/qwen/qwen3.8-27b/dgx-spark-2gpu/linux/vllm/128gb/nvfp4/performance.yaml",
+        "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "nvidia/Qwen3.8-27B-NVFP4"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "peer_watch.py",
+    "vllm-wrapper"
+  ]
+}

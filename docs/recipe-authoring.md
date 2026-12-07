@@ -1055,9 +1055,14 @@ and the Dockerfile header, and declares the Model from the file that holds its p
 A kit that is one directory of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-qw38-*`) cites a blob URL of its
 `compose.yaml` and keeps `"whole": true`, so a creator edit to `CAP` or `SESS` still raises a review. Its options that
 only add a word to `EXTRA_ENV` are wrapper variables the wrapper appends and unsets (`VISION`, `NO_MTP`, `DFL`); options
-that move `--sess` with them are one option, because two options may not change one argument. A kit that pins an older
-revision of a Model whose newer revision holds the same files plus a file the recipe does not select binds the one
-catalogued Model through the dependency's `override`.
+that move `--sess` with them are one option, because two options may not change one argument.
+
+A kit that pins a Model revision other than the catalogued one binds the one catalogued Model through the dependency's
+`override` when the two differ only in files the recipe does not select, or only in metadata files (README, model card
+images, eval results), even when the recipe mounts them; the reason records the file-level evidence. A code or
+configuration difference is never metadata: the recipe then binds the kit's revision, unless the reason shows the changed
+field never reaches the engine (the launch sets it, or the engine does not read it). A kit revision the hub no longer
+serves binds the catalogued Model the same way, with the comparison against the served head as its reason.
 
 The embedding kits of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-embed-*`, `settings.kind: embedding`) are the same shape with a
 shorter wrapper: it takes only `--host` and `--port`, because an embedding recipe has no `context_tokens`, so the creator's `MAX_MODEL_LEN`

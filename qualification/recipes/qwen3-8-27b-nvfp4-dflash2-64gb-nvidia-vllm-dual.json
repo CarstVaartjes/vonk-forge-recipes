@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/qwen3-8-27b-nvfp4-dflash2-64gb-nvidia-vllm-dual",
+  "service_recipes": {
+    "alias": "qwen3.8-27b-nvfp4",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start and offline warm-cache restart with exact model alias"
+      ],
+      "stress": [
+        "Context and concurrency boundary canaries on the declared topology"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ]
+  }
+}

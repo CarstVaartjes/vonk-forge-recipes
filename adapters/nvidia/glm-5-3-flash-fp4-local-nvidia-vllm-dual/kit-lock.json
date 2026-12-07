@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:03a956544e9f9b4b7ba91690469fbe7848bdbef29a7d2e0f5788368467bb3595",
+      "kind": "digest",
+      "ref": "sha256:03a956544e9f9b4b7ba91690469fbe7848bdbef29a7d2e0f5788368467bb3595",
+      "repo": "docker.io/eugr/spark-vllm-b12x"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "overridden": "The kit measured f5a0baba30120da613e27973ee3535a725d4ece3; the repository's next three commits (to 76348ddb, the catalogued Model every other GLM-5.3-Flash FP4-Local recipe runs) change README.md only: every other file's blob is identical (Hugging Face file listings compared 2026-12-07).",
+      "ref": "76348ddb2be2e35e39ecfc00e75dc07703f4f3d5",
+      "repo": "nvidia/GLM-5.3-Flash-FP4-Local",
+      "revision": "76348ddb2be2e35e39ecfc00e75dc07703f4f3d5"
+    }
+  },
+  "kit": {
+    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "repo": "NVIDIA/local-ai-inference-recipes"
+  }
+}

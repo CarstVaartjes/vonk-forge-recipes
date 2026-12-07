@@ -1,0 +1,30 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "models/z-ai/glm-5.3-flash/dgx-spark-2gpu/linux/vllm/fp4-local/performance.yaml",
+        "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/eugr/spark-vllm-b12x"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "models/z-ai/glm-5.3-flash/dgx-spark-2gpu/linux/vllm/fp4-local/performance.yaml",
+        "override": {
+          "reason": "The kit measured f5a0baba30120da613e27973ee3535a725d4ece3; the repository's next three commits (to 76348ddb, the catalogued Model every other GLM-5.3-Flash FP4-Local recipe runs) change README.md only: every other file's blob is identical (Hugging Face file listings compared 2026-12-07).",
+          "ref": "76348ddb2be2e35e39ecfc00e75dc07703f4f3d5",
+          "revision": "76348ddb2be2e35e39ecfc00e75dc07703f4f3d5"
+        },
+        "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "nvidia/GLM-5.3-Flash-FP4-Local"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "LICENSE",
+    "peer_watch.py",
+    "vllm-wrapper"
+  ]
+}
