@@ -32,6 +32,9 @@ RUN test "$(uname -m)" = aarch64 \
     && rm /tmp/pico.tar.gz \
     && test -f /opt/pico/start.sh \
     && test -f /opt/pico/cfmlp_wave12.bin \
+    && test -f /opt/pico/ds41f-4xgx10-switchless/tools/stack4/cfmlp_cml.bin \
+    && test -f /opt/pico/ds41f-4xgx10-switchless/engine/server/tools/evict_cache.py \
+    && test -f /opt/pico/ds41f-4xgx10-switchless/engine/engram/py/make_hashmap_stdlib.py \
     && test -f /opt/pico/ds41f-4xgx10-switchless/frontend/Cargo.lock \
     && test -f /opt/pico/ds41f-4xgx10-switchless/engine/CMakeLists.txt
 
