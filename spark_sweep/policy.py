@@ -996,6 +996,22 @@ def lineage_id(document: Mapping[str, Any]) -> str | None:
     return dig(document, "progress", "intended_profile", "reviewed_application_id")
 
 
+def start_window_open(document: Mapping[str, Any] | None, now: float) -> bool:
+    """Whether the engine is starting inside the Controller's own readiness deadline.
+
+    The Controller ends a start past ``start_deadline`` itself; until then its stall alarm
+    is no verdict, because a start raises no forward mark.
+    """
+    if not engine_starting(document):
+        return False
+    stamp = dig(document, "progress", "child_progress", "start_deadline")
+    try:
+        deadline = datetime.fromisoformat(str(stamp)).timestamp()
+    except ValueError:
+        return False
+    return now < deadline
+
+
 def engine_starting(document: Mapping[str, Any] | None) -> bool:
     """Whether the load's child is starting the engine, which no forward counter shows."""
     return (

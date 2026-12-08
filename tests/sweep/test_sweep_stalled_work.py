@@ -7,6 +7,7 @@ row. Independent lanes continue. The field is additive: absent means no stall.
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -235,3 +236,39 @@ def test_stalled_detail_reads_the_alarm_and_never_waits_on_it() -> None:
     assert verdict.application_signal(document).waiting_on is None
     assert verdict.stalled_detail({"state": "running", "blockers": []}) is None
     assert verdict.stalled_detail({"state": "running"}) is None
+
+
+def test_a_stalled_engine_start_waits_for_the_controllers_deadline(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Inside the start deadline the alarm is no verdict; past it the failure is the recipe's."""
+    sweep, fleet, clock, held = _sweep(tmp_path, gateway)
+    _drive(sweep, clock, lambda: _loading(sweep, held.key))
+    app = _followed(sweep, fleet)
+    app["blockers"] = [*app.get("blockers", []), ALARM]
+    deadline = clock.now() + 1200
+    shown = fleet._app_doc
+
+    def starting(item: dict[str, Any]) -> dict[str, Any]:
+        document = shown(item)
+        child = document["progress"]["child_progress"]
+        child["phase"] = "start"
+        child["start_deadline"] = datetime.fromtimestamp(deadline, UTC).isoformat()
+        return document
+
+    monkeypatch.setattr(fleet, "_app_doc", starting)
+    while clock.now() < deadline - 120:
+        sweep.tick()
+        clock.sleep(sweep.cfg.poll_seconds)
+        assert held.key in sweep.state.slots
+        assert not (tmp_path / "results.jsonl").exists()
+    clock.sleep(240)
+    app["state"] = "failed"
+    app["reason"] = "workload did not become ready before its deadline"
+    _drive(sweep, clock, lambda: held.key not in sweep.state.slots)
+    entry = sweep.state.entry(held.key)
+    row = _rows(tmp_path)[-1]
+    assert (row["disposition"], row["failure_class"]) == ("fail", "start")
+    assert row["code"] == "application.failed"
+    assert entry["attempts"] == 1
+    assert "did not become ready" in entry["error"]
