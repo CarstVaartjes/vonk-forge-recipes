@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-27b-dspine-atakann-sglang-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "17517f5d516e29d3bf4e160a445748b1ab65666e49c3a1a70845d4bfb517f771",
+        "source_bundle_sha256": "aad830ddb99aaee42694f0c490d74cbefd634ac90c121b2eeda8c6ab6c0c92db",
+        "runtime_image": {
+          "build_key": "a4f218d451dd3053f7a72999b7afa41886af3f2dd24cf9cb256f5225bf0ab339",
+          "image_digest": "sha256:282d0e9a33c914360554ec6d6748fd15f23a81e90500069a16025ce6b0a36b96"
+        },
+        "model_digests": [
+          "28541bf4c12955e6c1224b761ab1c5c288781724a9bee703e88a54f1ec4aa052",
+          "c18fd10792963e1b67060ecb9b05af7a488a80e1d21336c493649f4dedc2f13d"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "cea2e390022da50383be8b0cc642fb0074d51de3d9beb5610ad00c7e3b927c36"
+      ],
+      "tested_at": "2026-12-07T22:58:59.391540Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "17517f5d516e29d3bf4e160a445748b1ab65666e49c3a1a70845d4bfb517f771",
+      "role": "entrypoint",
+      "steady_bytes": 107944722432
+    }
+  ]
+}

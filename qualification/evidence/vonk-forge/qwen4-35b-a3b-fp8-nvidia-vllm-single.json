@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-fp8-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "44dcf97730c1a547889640109c0c527c29e1406f9b42dc8f4de72e300fe2565a",
+        "source_bundle_sha256": "b6a4628863471f2672d4489988b6c1866fb44d7f9af537c5d58a842bba775f88",
+        "runtime_image": {
+          "build_key": "1e59f52f0a045ad1f640ea1e3adbc866c092b7e0abcddce8742b349d64f3b0b5",
+          "image_digest": "sha256:e29273064238b444c132d850119f80e1b2e441b6658dd857c74ac0a68ad6a2bf"
+        },
+        "model_digests": [
+          "7cfd7eb6650f55e6c5d5898e2b6c2b93e585267c7e5c68ed6df9b942b687e7b3"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "397ce3614e0a06d9fbf9b0188696f5643e93ec18237b31314100abebd25ab6a2"
+      ],
+      "tested_at": "2026-12-07T22:27:20.127438Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "44dcf97730c1a547889640109c0c527c29e1406f9b42dc8f4de72e300fe2565a",
+      "role": "entrypoint",
+      "steady_bytes": 112643076096,
+      "budget_bytes": 104530585191
+    }
+  ]
+}

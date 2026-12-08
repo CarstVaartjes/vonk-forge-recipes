@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ernie-5-5-flash-preview-dspark-atakann-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "33a4568d52b93b6fa3ba95bbc11be5807765600cf451134a2d108dd9004719c3",
+        "source_bundle_sha256": "026a7ee9b6c2e9b524bf2d98f488034242171493f5d6f9f38fccf59301bdc495",
+        "runtime_image": {
+          "build_key": "07073fbb5a7d6449b5609ee8a765f864fd96b4e2c98b843d05ef5fb861caa3be",
+          "image_digest": "sha256:b26ef31591446dd118eafa6698185146a04ffb89e17a7139b050aee96f2ff16c"
+        },
+        "model_digests": [
+          "c7e83230e1a91284f5ef57f31098de9746bcd662017e62cf9320adaa56d57c63"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "c7f2d1daf56e33d7a1c192001ab588479707f8c5ee1957b809d91a17dc6928a9"
+      ],
+      "tested_at": "2026-12-08T00:45:03.516213Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ]
+}

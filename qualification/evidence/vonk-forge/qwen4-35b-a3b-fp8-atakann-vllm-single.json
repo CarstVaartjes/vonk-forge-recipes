@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-fp8-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "2e6a410d0ac3c29cc7223c98b3a40eb8779f9d5370a56b0cdc3a67fd66013273",
+        "source_bundle_sha256": "86712da14dbecda2d73dbac8714e937db33bb571274f80cdc8cf1d89ca15b87a",
+        "runtime_image": {
+          "build_key": "179cd198a9b0f431b4306bc57953a19ebc90f270c3e2362cfd7de4c085cf1b1d",
+          "image_digest": "sha256:6926f7ccda3742514a1e07211c43c8e9524811b28e9d89801aa054b49dd1a2ff"
+        },
+        "model_digests": [
+          "7cfd7eb6650f55e6c5d5898e2b6c2b93e585267c7e5c68ed6df9b942b687e7b3"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "f8ffc580cf7f810cddb32a4fedc91f0b49f88dc3b56b1806c963aea6ac9d6c97"
+      ],
+      "tested_at": "2026-12-07T22:21:15.071765Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "2e6a410d0ac3c29cc7223c98b3a40eb8779f9d5370a56b0cdc3a67fd66013273",
+      "role": "entrypoint",
+      "steady_bytes": 88618840064,
+      "budget_bytes": 81011203523
+    }
+  ]
+}

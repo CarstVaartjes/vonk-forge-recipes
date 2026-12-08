@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ming-image-0-2-design-atakann-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "06c508c4e6b5379de2cf9319a706867584b27bb7c067a526af43b657c8a1756d",
+        "source_bundle_sha256": "de0dd3cc7653795cb36b3cb1a908cfdc9d2082b2dd52801110185994772235c7",
+        "runtime_image": {
+          "build_key": "84d3920971597ed518c2b3114ecb539690b67bf09f4c1e9a1477b27237faf810",
+          "image_digest": "sha256:a32be689cb7211cc9a0123f62f83d7d539ca256680de57f4247646df5e0f7e9d"
+        },
+        "model_digests": [
+          "da5d3deb2120053adc80f8bdca21b4610d3e543660be4a7b726c03fe68a7c2dd"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "d7985041085d3704684029d9f286c618621b9a2d24e242ede372f5ad64ee7b1d"
+      ],
+      "tested_at": "2026-12-07T22:10:57.660049Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
