@@ -152,6 +152,12 @@ binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing sh
 library fails the image build, not the hardware start. `tools/check-final-stage-ldd`
 checks only added or changed Dockerfiles (`tests/tools/test_check_final_stage_ldd.py`).
 
+An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
+script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
+only when a shell starts, and a Python launcher runs on the older host driver (`cudaErrorUnsupportedPtxVersion`).
+`tools/check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint
+whose launcher or Dockerfile the diff adds or changes, so a base-image switch is judged too.
+
 Use a task-local writable uv cache when the default is unavailable. From the
 repository root, reproduce the producer environment in
 [validate.yml](.github/workflows/validate.yml):
