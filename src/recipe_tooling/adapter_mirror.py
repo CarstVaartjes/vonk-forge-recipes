@@ -2,8 +2,10 @@
 
 ``add`` is the author-side ingress: it hashes each local file once, uploads it as
 asset ``<sha256>`` when the mirror lacks it, and only then writes the manifest
-entry, so no entry ever points at a missing asset. Assets are never replaced or
-deleted. ``reconcile`` (run on main) re-uploads any declared blob the mirror lost
+entry. A blob with an ``origin`` may also be declared before the mirror holds it
+(the refresh moving a pristine GitHub archive, see ``declared``): every download
+falls back to the origin, so builds work at once. Assets are never replaced or
+deleted. ``reconcile`` (run on main) uploads any declared blob the mirror lacks
 from its ``origin``, verified at ingress like every download; it only reports
 what it cannot heal, so it never blocks a publication.
 """
@@ -136,17 +138,16 @@ def _ignore_line(path: str) -> str:
     return "/" + re.sub(r"([\\\[\]*?!# ])", r"\\\1", path)
 
 
-def _write(root: Path, sources: AdapterSources) -> None:
-    """Write the manifest and the ignore block that keeps its paths out of commits."""
+def documents(sources: AdapterSources, ignore: str) -> tuple[str, str]:
+    """The manifest text, and ``ignore`` (a ``.gitignore``) with the generated block
+    that keeps every declared path out of commits."""
     document = sources.model_dump(mode="json", exclude_none=True)
     document["sources"] = dict(sorted(document["sources"].items()))
     document["shared"] = {
         shared: sorted(targets) for shared, targets in sorted(sources.shared.items())
     }
-    (root / MANIFEST).write_text(json.dumps(document, indent=2) + "\n")
     paths = sources.placed_paths()
-    ignore = root / ".gitignore"
-    text = ignore.read_text() if ignore.is_file() else ""
+    text = ignore
     begin = text.find(IGNORE_BEGIN)
     end = text.find(IGNORE_END)
     if begin != -1 and end > begin:
@@ -155,12 +156,20 @@ def _write(root: Path, sources: AdapterSources) -> None:
     if paths:
         block = "\n".join([IGNORE_BEGIN, *map(_ignore_line, paths), IGNORE_END])
         text = f"{text}\n\n{block}" if text else block
-    ignore.write_text(text + "\n" if text else "")
+    return json.dumps(document, indent=2) + "\n", text + "\n" if text else ""
 
 
-def undeclare(paths: list[str], *, root: Path = ROOT) -> None:
-    """Drop paths from the manifest (a superseded file); the mirror keeps the blob."""
-    sources = load(root)
+def _write(root: Path, sources: AdapterSources) -> None:
+    ignore = root / ".gitignore"
+    manifest, ignored = documents(
+        sources, ignore.read_text() if ignore.is_file() else ""
+    )
+    (root / MANIFEST).write_text(manifest)
+    ignore.write_text(ignored)
+
+
+def without(sources: AdapterSources, paths: list[str]) -> AdapterSources:
+    """``sources`` no longer placing ``paths``; the mirror keeps every blob."""
     gone = set(paths)
     kept = {}
     for key, source in sources.sources.items():
@@ -172,8 +181,46 @@ def undeclare(paths: list[str], *, root: Path = ROOT) -> None:
         for name, targets in sources.shared.items()
         if (remaining := tuple(p for p in targets if p not in gone))
     }
-    if kept != sources.sources or shared != sources.shared:
-        _write(root, AdapterSources(mirror=sources.mirror, sources=kept, shared=shared))
+    return AdapterSources(mirror=sources.mirror, sources=kept, shared=shared)
+
+
+def declared(
+    sources: AdapterSources,
+    blobs: dict[str, tuple[int, list[str]]],
+    origin: str | None = None,
+) -> AdapterSources:
+    """``sources`` placing each blob (digest -> size, paths) at its paths.
+
+    A path moves to the newest digest declared for it; ``origin`` names where
+    upstream publishes the bytes (one blob).
+    """
+    entries = {key: value.model_dump() for key, value in sources.sources.items()}
+    for _, held in blobs.values():
+        for entry in entries.values():
+            entry["paths"] = tuple(p for p in entry["paths"] if p not in held)
+    for sha256, (size, held) in blobs.items():
+        entry = entries.setdefault(
+            sha256, {"size_bytes": size, "origin": None, "paths": ()}
+        )
+        entry["origin"] = origin or entry["origin"]
+        entry["paths"] = tuple(sorted({*entry["paths"], *held}))
+    return AdapterSources(
+        mirror=sources.mirror,
+        sources={
+            key: AdapterSource.model_validate(entry)
+            for key, entry in entries.items()
+            if entry["paths"]
+        },
+        shared=sources.shared,
+    )
+
+
+def undeclare(paths: list[str], *, root: Path = ROOT) -> None:
+    """Drop paths from the manifest (a superseded file); the mirror keeps the blob."""
+    sources = load(root)
+    kept = without(sources, paths)
+    if kept != sources:
+        _write(root, kept)
 
 
 def share(shared: str, targets: list[str], *, root: Path = ROOT) -> None:
@@ -250,26 +297,8 @@ def add(
             if failure := _upload(sources, gh, sha256, cache / sha256):
                 raise AdapterSourceError(failure)
             uploaded.append(sha256)
-    # Every asset exists now, so the entries may be written. A path moves to the
-    # newest digest declared for it.
-    declared = {key: value.model_dump() for key, value in sources.sources.items()}
-    for sha256, (size, held) in found.items():
-        for entry in declared.values():
-            entry["paths"] = tuple(p for p in entry["paths"] if p not in held)
-        entry = declared.setdefault(
-            sha256, {"size_bytes": size, "origin": None, "paths": []}
-        )
-        entry["origin"] = origin or entry["origin"]
-        entry["paths"] = tuple(sorted({*entry["paths"], *held}))
-    merged = {
-        key: AdapterSource.model_validate(entry)
-        for key, entry in declared.items()
-        if entry["paths"]
-    }
-    _write(
-        root,
-        AdapterSources(mirror=sources.mirror, sources=merged, shared=sources.shared),
-    )
+    # Every asset exists now, so the entries may be written.
+    _write(root, declared(sources, found, origin))
     return uploaded
 
 

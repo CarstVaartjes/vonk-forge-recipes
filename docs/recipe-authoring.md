@@ -1967,10 +1967,22 @@ file at its path in the context and run
 `tools/adapter-sources add <path>... [--origin <https URL>]` (needs `gh` signed in with
 write access). It hashes each file once, uploads it to the `adapter-sources` release as
 asset `<sha256>` unless it is already there, and only then writes or merges the manifest
-entry, so no entry points at a missing asset. Files with identical bytes become one entry
+entry. Files with identical bytes become one entry
 with several paths; `--origin` (one distinct blob only) names where upstream publishes the
-bytes, which lets `publish.yml` re-upload the blob if the mirror ever loses it. A blob with
-no origin stays visibly missing until someone with the bytes runs `add` again. Assets are
+bytes: every download falls back to it, and `publish.yml` uploads the blob whenever the
+mirror lacks it. A blob with
+no origin stays visibly missing until someone with the bytes runs `add` again.
+
+Vendor an upstream GitHub source as its pristine codeload archive
+(`https://codeload.github.com/<repo>/tar.gz/<commit>`, unmodified), named after the commit
+(`vendor/<name>-<commit>.tar.gz`) and declared with that URL as `--origin`; then
+`tools/refresh-upstream` moves it with the pin, with no hand step. It declares the new
+commit's archive with its codeload URL, undeclares the old path and moves every Dockerfile
+statement of the old digest (the `sha256sum` line, an archive label). It uploads nothing: the
+build falls back to the origin and the main publish run mirrors the blob. A trimmed or
+re-packed archive, one declared without an origin, or one over the package's 12 MiB
+source-file limit (which must be split into parts) is moved by hand: re-vendor it, run
+`add`, and `unshare` the old path. Assets are
 never replaced or deleted; a mirror asset whose digest differs from its name is reported
 and refused.
 

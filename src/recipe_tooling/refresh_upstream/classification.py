@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import functools
 import hashlib
 import re
 import urllib.error
@@ -29,11 +30,22 @@ ARCHIVE_DIGEST = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 MAX_ARCHIVE_BYTES = 400_000_000
 
 
+def archive_url(repo: str, commit: str) -> str:
+    """GitHub's source archive of one commit."""
+    return f"https://codeload.github.com/{repo}/tar.gz/{commit}"
+
+
 def archive_sha256(repo: str, commit: str) -> str:
     """SHA-256 of GitHub's source archive of one commit (verified at ingress only)."""
+    return archive_digest(repo, commit)[0]
+
+
+@functools.cache  # one download per archive and run: a shared adapter's recipes ask alike
+def archive_digest(repo: str, commit: str) -> tuple[str, int]:
+    """SHA-256 and size of GitHub's source archive of one commit."""
     digest = hashlib.sha256()
     total = 0
-    url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
+    url = archive_url(repo, commit)
     request = urllib.request.Request(url, headers={"User-Agent": "vonk-forge-recipes"})
 
     def hash_stream(response: Any) -> None:
@@ -48,7 +60,7 @@ def archive_sha256(repo: str, commit: str) -> str:
         fetch(request, hash_stream, timeout=120)
     except (urllib.error.HTTPError, urllib.error.URLError) as error:
         raise RuntimeError(f"cannot fetch {url}: {error}") from error
-    return digest.hexdigest()
+    return digest.hexdigest(), total
 
 
 def fetches_archive(dockerfile: str, item: refresh_model.Item) -> bool:

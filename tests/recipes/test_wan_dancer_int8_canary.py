@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import ast
-import hashlib
 import io
 import json
+import re
 import subprocess
 import sys
 import tarfile
@@ -22,6 +22,7 @@ from generated_catalog import GENERATED
 from PIL import Image
 from repo_root import ROOT
 
+from recipe_tooling.adapter_sources import load as load_adapter_sources
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     document_sha256,
@@ -30,11 +31,15 @@ from vonk_forge_contracts import (
 ADAPTER = ROOT / "adapters/video/wan-dancer-diffsynth-int8"
 RECIPE = ROOT / "recipes/wan-dancer-14b-int8-diffsynth-pytorch-single.json"
 MODEL = ROOT / "models/wan-dancer-14b.json"
-ARCHIVE = (
-    ADAPTER / "vendor/diffsynth-studio-040ba98b3769726bb0df9f6ad253b901b9362af8.tar.gz"
-)
-ARCHIVE_SHA256 = "84e8cee54463222e0d77a5b9e3a0fa7b4abceb5836cee9c752087dd46bde0da6"
-DIFFSYNTH_REVISION = "040ba98b3769726bb0df9f6ad253b901b9362af8"
+# The pin moves with every upstream refresh: read it, never restate it.
+DIFFSYNTH_REVISION = re.search(
+    r'org\.opencontainers\.image\.revision="([0-9a-f]{40})"',
+    (ADAPTER / "Dockerfile").read_text(encoding="utf-8"),
+)[1]  # pyright: ignore[reportOptionalSubscript]
+ARCHIVE = ADAPTER / f"vendor/diffsynth-studio-{DIFFSYNTH_REVISION}.tar.gz"
+ARCHIVE_SHA256 = load_adapter_sources(ROOT).declarations()[
+    ARCHIVE.relative_to(ROOT).as_posix()
+]
 PACKAGE = GENERATED / "packages/wan-dancer-14b-int8-diffsynth-pytorch-single.tar.gz"
 BASE_IMAGE = {
     "repository": "nvcr.io/nvidia/cuda",
@@ -94,22 +99,14 @@ class WanDancerInt8AuthorityTests(unittest.TestCase):
         ]
         assert build["network"] == {"hosts": BUILD_NETWORK_HOSTS}
         dockerfile = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
-        assert (
-            'org.opencontainers.image.revision="040ba98b3769726bb0df9f6ad253b901b9362af8"'
-            in dockerfile
-        )
-        assert (
-            "diffsynth-studio-040ba98b3769726bb0df9f6ad253b901b9362af8.tar.gz"
-            in dockerfile
-        )
+        assert f"diffsynth-studio-{DIFFSYNTH_REVISION}.tar.gz" in dockerfile
         assert (
             json.loads(MODEL.read_text())["source"]["revision"]
             == "85ce88dd8d025459dcf0fe93982d6da8b9002957"
         )
         assert (
             recipe["provenance"]["source_reference"]
-            == "https://github.com/modelscope/DiffSynth-Studio/tree/"
-            "040ba98b3769726bb0df9f6ad253b901b9362af8"
+            == f"https://github.com/modelscope/DiffSynth-Studio/tree/{DIFFSYNTH_REVISION}"
         )
         assert {
             "experimental",
@@ -170,9 +167,9 @@ class WanDancerInt8AuthorityTests(unittest.TestCase):
                     assert payload == repository_bytes(path)
 
     def test_vendored_diffsynth_source_is_exact_and_offline_patch_applies(self) -> None:
-        assert hashlib.sha256(ARCHIVE.read_bytes()).hexdigest() == ARCHIVE_SHA256
+        # The build verifies the archive against the digest it is declared and placed by.
         dockerfile = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
-        assert f'org.opencontainers.image.revision="{DIFFSYNTH_REVISION}"' in dockerfile
+        assert ARCHIVE_SHA256 in dockerfile
         assert f"diffsynth-studio-{DIFFSYNTH_REVISION}.tar.gz" in dockerfile
 
         with tempfile.TemporaryDirectory() as value:
