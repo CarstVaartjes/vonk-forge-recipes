@@ -5,11 +5,13 @@
 #   arguments  --host H --port P (kimi-serve's HTTP bind on rank 0; the Controller binds the port to the host endpoint),
 #              --served-model-name ALIAS (kimi-serve's --model-id, else the model directory's name: the one name
 #              /v1/models reports), --max-model-len N (the per-request cap), --kv-cache-tokens N (the exact
-#              sharded BF16 KV pool), --max-concurrency N (KIMI_FAST_MAX_CONCURRENCY, which the engine reads; kimi-serve
+#              sharded BF16 KV pool), --max-batch-rows N (the prefill chunk) and --spec-len N (the speculative draft
+#              length), which the creator's v1.2.0 launch passes (docs/running.md; the CLI defaults are 1536 and 4),
+#              --max-concurrency N (KIMI_FAST_MAX_CONCURRENCY, which the engine reads; kimi-serve
 #              has no flag for it). Anything else refuses.
 #   prepare    kimi_pack_v6 packs this rank's TP6 shard of the read-only checkpoint (/models/target) and the DSpark
 #              drafter (/models/draft) into $XDG_CACHE_HOME/kimi-fast/r<rank>/rank<rank>.kimi, the creator's
-#              pre-packed O_DIRECT boot (docs/running.md, "Pre-Pack pack_v6"), which its v1.1.0 measurements use. It
+#              pre-packed O_DIRECT boot (docs/running.md, "Pre-Pack pack_v6"), which its v1.2.0 measurements use. It
 #              writes a staging directory renamed into place once complete, so a run killed mid-way packs again and a
 #              complete pack is reused (the cache belongs to this installation, whose engine and checkpoint never
 #              change). A stop (TERM) during it ends it at once. libkimi_fast.so finds the pack through
@@ -38,7 +40,7 @@ fail() {
   exit 2
 }
 
-host= port= name= max_len= kv= conc=
+host= port= name= max_len= kv= rows= spec= conc=
 while [ $# -gt 0 ]; do
   case "$1" in
     --host) host=$2; shift 2 ;;
@@ -46,12 +48,15 @@ while [ $# -gt 0 ]; do
     --served-model-name) name=$2; shift 2 ;;
     --max-model-len) max_len=$2; shift 2 ;;
     --kv-cache-tokens) kv=$2; shift 2 ;;
+    --max-batch-rows) rows=$2; shift 2 ;;
+    --spec-len) spec=$2; shift 2 ;;
     --max-concurrency) conc=$2; shift 2 ;;
     *) fail "unknown argument $1" ;;
   esac
 done
-[ -n "$host" ] && [ -n "$port" ] && [ -n "$name" ] && [ -n "$max_len" ] && [ -n "$kv" ] && [ -n "$conc" ] ||
-  fail "--host, --port, --served-model-name, --max-model-len, --kv-cache-tokens and --max-concurrency are required"
+[ -n "$host" ] && [ -n "$port" ] && [ -n "$name" ] && [ -n "$max_len" ] && [ -n "$kv" ] && [ -n "$rows" ] &&
+  [ -n "$spec" ] && [ -n "$conc" ] ||
+  fail "--host, --port, --served-model-name, --max-model-len, --kv-cache-tokens, --max-batch-rows, --spec-len and --max-concurrency are required"
 
 # --- placement --------------------------------------------------------------------------------------------------------
 [ "${VONK_WORLD_SIZE:-}" = 6 ] || fail "kimi-fast runs on six Sparks (TP6), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
@@ -106,4 +111,4 @@ python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
 export KIMI_FAST_PACK_DIR=$pack KIMI_FAST_MAX_CONCURRENCY=$conc
 exec "$KF/kimi-serve" --model "$CKPT" --draft "$DRAFT" --lib "$KF/libkimi_fast.so" --model-id "$name" \
   --host "$host" --port "$port" --rank "$rank" --peers "$peers" --verbs "$verbs" \
-  --max-model-len "$max_len" --kv-cache-tokens "$kv"
+  --max-model-len "$max_len" --kv-cache-tokens "$kv" --max-batch-rows "$rows" --spec-len "$spec"
