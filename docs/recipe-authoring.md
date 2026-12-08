@@ -2023,7 +2023,9 @@ load (`modelopt-*`, or `quantization` `modelopt`, `modelopt_fp8` or
 architecture's Transformers fallback is not checked and fails at load.
 Engine plugins outside that graph belong to the engine's build/import checks.
 For every vLLM image, with or without remote code, the installed vLLM also
-parses the served Model's pinned `config.json` with `get_config`. The served
+parses the served Model's pinned `config.json` with `get_config`, staged with the
+Model's other selected top-level JSON configuration files up to 1 MiB (a config
+class may read them: Cohere ASR v2 refuses a directory without `processor_config.json`). The served
 path is the one after `serve` or the `model` argument; an argv `/models` is the
 endpoint role's first mount, as the Controller rewrites it, and a launcher's own
 `vllm serve /models` stays `/models`. It is parsed with each `trust-remote-code`
