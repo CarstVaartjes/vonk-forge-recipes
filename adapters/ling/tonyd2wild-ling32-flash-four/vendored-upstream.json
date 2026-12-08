@@ -1,0 +1,24 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "launch-tp4.sh",
+        "pattern": "^IMAGE=\"\\$\\{IMAGE:\\-(?P<repo>vllm/vllm\\-openai):(?P<version>[A-Za-z0-9_][\\w.-]*)\\}\"\\s*$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "README.md",
+        "pattern": "^\\| Weights \\| `Tech2wild/Ling\\-3\\.2\\-flash\\-NVFP4` revision `(?P<version>[0-9a-f]{40})`",
+        "repo": "Tech2wild/Ling-3.2-flash-NVFP4"
+      }
+    }
+  },
+  "ours": [
+    "apply-patches.py",
+    "peer_watch.py",
+    "verify-runtime.py",
+    "vllm-wrapper"
+  ]
+}
