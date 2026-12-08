@@ -1100,8 +1100,9 @@ repository (a drafter, given as a one-line inline table `extra = { draft = "owne
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
-and `extra` pins. What the API claims follows the serving path: speculative
-decoding (`mtp`) and a launch without `--guided` refuse `response_format`, so `structured_output` is false; a forced
+and `extra` pins. What the API claims follows the serving path: speculation over ranks,
+batched drafter speculation (`--draft`/DFly with slots > 1) and a launch without `--guided` refuse `response_format`, so
+`structured_output` is false there (single-rank native MTP with `--guided` serves it); a forced
 `tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
 A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-single`) gets its own adapter context
 with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf-revision`); its Dockerfile copies that
