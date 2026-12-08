@@ -71,8 +71,8 @@
     "source_reference": "https://huggingface.co/Bizuayeu/Sage-S2.1-Flash-Mixed-NVFP4/tree/6da84f04dd9d17d625aa150bef1c524cb68f7ef8"
   },
   "release": {
-    "released_at": "2026-12-07",
-    "version": "1.4.0"
+    "released_at": "2026-12-08",
+    "version": "1.4.1"
   },
   "runtime": {
     "arguments": [
