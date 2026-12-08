@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from typing import Any
 
 from recipe_tooling.kit_pins.declarations import read_declared
-from recipe_tooling.kit_pins.model import IMAGE_DIGEST, SHA, Declaration, Pin
+from recipe_tooling.kit_pins.model import (
+    IMAGE_DIGEST,
+    IMMUTABLE_KEYS,
+    SHA,
+    Declaration,
+    KitError,
+    Pin,
+    not_served,
+)
 from recipe_tooling.kit_pins.upstream import GitHub, Upstream
 from recipe_tooling.upstream_http import UpstreamUnanswered
 
@@ -41,12 +50,28 @@ def derive(
     kit_commit: str,
     wanted: Iterable[Declaration],
     source: Upstream,
+    locked: Mapping[str, Any] | None = None,
 ) -> list[Pin]:
-    """Resolve what the kit declares at ``kit_commit`` to immutable values."""
+    """Resolve what the kit declares at ``kit_commit`` to immutable values.
+
+    ``locked`` is the current lock's ``dependencies``. A declared ref the provider no
+    longer serves (a removed nightly tag, a deleted branch) whose repository and ref the
+    lock already holds keeps the locked immutable value: that value is the identity, and
+    the ref only named it. Any other unresolvable ref still fails.
+    """
     pins: list[Pin] = []
     for declaration in wanted:
         repo, ref, reason = read_declared(source, kit_repo, kit_commit, declaration)
-        immutable, date, kind = resolve(source, declaration, repo, ref)
+        try:
+            immutable, date, kind = resolve(source, declaration, repo, ref)
+            gone = False
+        except KitError as error:
+            entry = (locked or {}).get(declaration.name) or {}
+            kept = entry.get(IMMUTABLE_KEYS[declaration.datasource])
+            same = (entry.get("repo"), entry.get("ref")) == (repo, ref)
+            if not (kept and same and not_served(error)):
+                raise
+            immutable, date, kind, gone = kept, "", entry.get("kind", ""), True
         pins.append(
             Pin(
                 declaration.name,
@@ -57,6 +82,7 @@ def derive(
                 kind,
                 reason,
                 declaration.datasource,
+                gone,
             )
         )
     return pins

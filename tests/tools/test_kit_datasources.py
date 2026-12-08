@@ -1507,6 +1507,17 @@ class ImageAssessmentTests(unittest.TestCase):
         lock = json.loads(result.edits["adapters/trt/kit-lock.json"])
         assert lock["dependencies"]["image"]["digest"] == moved
 
+    def test_a_removed_tag_keeps_the_digest_the_lock_pins_from_it(self) -> None:
+        registry = registry_for()
+        del registry.manifests["1.3.0rc13"], registry.manifests["1.3.0rc12"]
+        result = self.assess(KIT_RC13, KIT_RC13, registry)
+        assert not result.drifted, result.reasons
+        assert not result.unreachable
+        # a removed tag the lock never held is still a review
+        result = self.assess(KIT_RC13, KIT_RC12, registry)
+        assert result.reasons
+        assert not result.mechanical
+
     def test_another_image_repository_is_a_review(self) -> None:
         registry = registry_for()
         moved = "sha256:" + "dd" * 32

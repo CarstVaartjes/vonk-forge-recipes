@@ -20,8 +20,10 @@ from recipe_tooling.kit_pins.model import (
     ABBREVIATED_SHA,
     IMAGE_DIGEST,
     MAX_METADATA_LAYER,
+    NOT_SERVED,
     SHA,
     KitError,
+    NotServed,
 )
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_http import UpstreamUnanswered
@@ -204,6 +206,8 @@ class Registry:
     def resolve(self, repo: str, ref: str) -> str:
         """The ``linux/arm64`` manifest digest of ``repo:ref`` (or ``repo@digest``)."""
         status, answer, body = self._get(repo, "manifests", ref)
+        if status in NOT_SERVED:
+            raise NotServed(f"cannot resolve {repo}:{ref}: HTTP {status}")
         if status != 200:
             raise KitError(f"cannot resolve {repo}:{ref}: HTTP {status}")
         try:
