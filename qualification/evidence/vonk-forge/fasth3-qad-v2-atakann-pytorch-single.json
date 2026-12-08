@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/fasth3-qad-v2-atakann-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "9b2e3ccf258775e6de6de07f7508de17b965c260413bb73c5d6996bf78e245c4",
+        "source_bundle_sha256": "249068eac2f51eec2514afdcadb01a5ba95d4130765a871d5b4665719f352600",
+        "runtime_image": {
+          "build_key": "31ca5779720843eebea43576176d275f3d2390ff8af248b7153ef9d265fefcc7",
+          "image_digest": "sha256:d56ec1f1a8bc04efac072909f4b7d3fe8f62973491c36bec76dd2833fbb077de"
+        },
+        "model_digests": [
+          "8bdd46c758b777149710531d2573da3122f96fc80d5346a4a492ec5672b37979"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.job_failure",
+      "cause_summary": "Artifact job failed; needs fix",
+      "evidence_refs": [
+        "cc3b6cc4f9615729b0c3876b555f4305df56fb3056a14d60253d50a0313e0ba7"
+      ],
+      "tested_at": "2026-12-08T05:18:26.227951Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "9b2e3ccf258775e6de6de07f7508de17b965c260413bb73c5d6996bf78e245c4",
+        "source_bundle_sha256": "b2c6da3b93947c1e57ee225d767df2a1067f26e7bb6ca04b968cea9868782ca6",
+        "runtime_image": {
+          "build_key": "92dcdb3916bf1e8364930052dbbe1d7728e88840aa6163db4a2fb995ed92e7e5",
+          "image_digest": "sha256:4e5ba72b587641feefb74942852bfba8fb2867bb8fc842f74d84efd4e02a3dbb"
+        },
+        "model_digests": [
+          "8bdd46c758b777149710531d2573da3122f96fc80d5346a4a492ec5672b37979"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "d64d2a149b380935edef1d7ae3a1f82d691b634e78f1e9944f928e502970d0d9"
+      ],
+      "tested_at": "2026-12-08T07:17:11.562608Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

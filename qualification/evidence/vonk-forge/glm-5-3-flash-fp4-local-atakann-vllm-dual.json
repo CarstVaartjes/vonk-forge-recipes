@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-fp4-local-atakann-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "599c93aa1fb2408f73d900075867e3241c3b04548e7ddca1725ffbbb8ce5c029",
+        "source_bundle_sha256": "53ccb8833c38cc0c58da9541c7b08b28e7ea60e7423ea0f470f37911bc97bc0e",
+        "runtime_image": {
+          "build_key": "36d2e027507f3075bc0f29425f6df8b2e9626f09d77ace94f4a763c788c8603f",
+          "image_digest": "sha256:b2859336af0b8c30ae75c25db7cc481ac8c125e005fa7b0bee60f13845912937"
+        },
+        "model_digests": [
+          "3fd1ba37b0a1b42f199d9416b3525d664bb4c4a0756bc25ac7fdd48f00b403bc"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "0903302ca841d41db95cae8afe39505b20ea213aba6a55566657370464f3709e"
+      ],
+      "tested_at": "2026-12-08T04:34:11.746444Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": [
+        "Model output differed from the expected answer"
+      ]
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "599c93aa1fb2408f73d900075867e3241c3b04548e7ddca1725ffbbb8ce5c029",
+      "role": "entrypoint",
+      "steady_bytes": 108269359104
+    },
+    {
+      "content_sha256": "599c93aa1fb2408f73d900075867e3241c3b04548e7ddca1725ffbbb8ce5c029",
+      "role": "worker",
+      "steady_bytes": 107450707968
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-flash-next-fp4-local-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "303782b165a3251d8ee7b1b9ffe6091217ddb0b8745594cfe0b4e4ab13248361",
+        "source_bundle_sha256": "ca35e504fcc1da83c459d7214ace8c092fb8fc6ac8d1b7795b53975b21fc1137",
+        "runtime_image": {
+          "build_key": "3a3bd2788df76c89dd8c05d20d25390e2d69491acadf022c5cf30d6d055e14bc",
+          "image_digest": "sha256:fa1c95cd451f74dca068fe07efef44ad9bd8bde3ee7bde5fe828c15c7af953f2"
+        },
+        "model_digests": [
+          "931762538fa420f9bdbb400dd4a99b2373a2dacf40067b05f207a4dcce4278c9"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "70d3abfa7da75114f9c7dcadaa2de9b05afa97ee0dacc523a9af6febd04a4217"
+      ],
+      "tested_at": "2026-12-08T06:56:06.611443Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "303782b165a3251d8ee7b1b9ffe6091217ddb0b8745594cfe0b4e4ab13248361",
+      "role": "entrypoint",
+      "steady_bytes": 111859884032,
+      "budget_bytes": 104530585191
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-fp4-local-nvidia-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "1be7ba19c33879ebae3cc52305d93410695d53b90b5b1cd31206b1e5168fc2fb",
+        "source_bundle_sha256": "ed7cd14f11e4b215811c1f1fb82e65b0bcdf7b529f6c94cb065513276f185320",
+        "runtime_image": {
+          "build_key": "17154cab6cd00d2a6756b5a2944120c450f2c03ece20c71b4cb7ddbb19d3c0eb",
+          "image_digest": "sha256:d2036abf76eae1019f28a201aa798f3e443faebe91deb1a6fb0634ed252601e1"
+        },
+        "model_digests": [
+          "3fd1ba37b0a1b42f199d9416b3525d664bb4c4a0756bc25ac7fdd48f00b403bc"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "e961f1d230173132c8c9518e2964c6fc636d4a9930be6d9070f53f31a0888c0a"
+      ],
+      "tested_at": "2026-12-08T04:49:59.584245Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": [
+        "Model output differed from the expected answer"
+      ]
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "1be7ba19c33879ebae3cc52305d93410695d53b90b5b1cd31206b1e5168fc2fb",
+      "role": "entrypoint",
+      "steady_bytes": 124228001792,
+      "budget_bytes": 113677011395
+    },
+    {
+      "content_sha256": "1be7ba19c33879ebae3cc52305d93410695d53b90b5b1cd31206b1e5168fc2fb",
+      "role": "worker",
+      "steady_bytes": 122901921792,
+      "budget_bytes": 113677011395
+    }
+  ]
+}

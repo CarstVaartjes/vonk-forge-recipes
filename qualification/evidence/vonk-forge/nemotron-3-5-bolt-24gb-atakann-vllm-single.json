@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-bolt-24gb-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "66fd082152b86d2c43a78660d3ed528426ae1e44085647e437edf5294153e6ff",
+        "source_bundle_sha256": "ed8b65bc252838944fb66c432a0e547b2600589c7a5747c03fcf07a4379e486f",
+        "runtime_image": {
+          "build_key": "28c5946e3bb915f4efec587f56b467474ff98ae674368574444069a4f951d2cf",
+          "image_digest": "sha256:622672d4a68b7a643cbd6ddd97ab088ceff50d29a62769bc367a661189c202d4"
+        },
+        "model_digests": [
+          "487c27ede6ea79eb6d020116090e953877709c1a2fd9a8d1b1798023286f6bc9"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "413fd3d1dc5c0eb97e1d5ea860bb2a34b4725df5acd6ebb92a1c41b8a340fefb"
+      ],
+      "tested_at": "2026-12-08T03:45:22.554479Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "66fd082152b86d2c43a78660d3ed528426ae1e44085647e437edf5294153e6ff",
+      "role": "entrypoint",
+      "steady_bytes": 84999335936,
+      "budget_bytes": 78397938893
+    }
+  ]
+}

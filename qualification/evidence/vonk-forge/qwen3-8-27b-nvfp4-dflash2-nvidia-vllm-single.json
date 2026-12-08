@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "7052a93c2e7682a666eeb4f8ee8a9004001169ef88b139cc556b6a0162234027",
+        "source_bundle_sha256": "7cea54600a6836f7c1bcea9ee16e9992d636dee98c256ad5441cc208a042f88e",
+        "runtime_image": {
+          "build_key": "c0e3fe7723734b009050a08b110be68bcb6dced7bf29a10f0611895b0a0f7bea",
+          "image_digest": "sha256:a816ac33ee7252a2f7f8f73ee4190b9ec5ae7cb428a9dc25d6034d2f23ff4659"
+        },
+        "model_digests": [
+          "1f758a945a7c7b70f0c60dd8f9da97c124c0fa33f8db6b4b0bd8990034f94eca",
+          "ca0d8cd8fdbe09e7c7a092c29f20a6a375cc4f4a518f32258e0bf564a8caa7f5"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "911ea663381a213fa1311efcff60971f101cd19152f0fc2daee302c2fb3b3f24"
+      ],
+      "tested_at": "2026-12-08T04:02:23.054902Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "7052a93c2e7682a666eeb4f8ee8a9004001169ef88b139cc556b6a0162234027",
+        "source_bundle_sha256": "85efe2b2150c128192b744aff2f435959923e8e8dd69e592ef51349b57022b27",
+        "runtime_image": {
+          "build_key": "f904783ec4557ab980c3ab7d14e1812dc6a5ca6be0f0e912c543dc5574546358",
+          "image_digest": "sha256:ae41aa97d8f97bfb06139d1382208bb655eab0a062385bc35d05a3cf30074f76"
+        },
+        "model_digests": [
+          "1f758a945a7c7b70f0c60dd8f9da97c124c0fa33f8db6b4b0bd8990034f94eca",
+          "ca0d8cd8fdbe09e7c7a092c29f20a6a375cc4f4a518f32258e0bf564a8caa7f5"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "20b6b7cc32744921690527dd787534f5aa0c376cb6e0de450c85b0af1a64b5c4"
+      ],
+      "tested_at": "2026-12-08T06:17:01.925613Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "7052a93c2e7682a666eeb4f8ee8a9004001169ef88b139cc556b6a0162234027",
+      "role": "entrypoint",
+      "steady_bytes": 85959815168,
+      "budget_bytes": 78397938893
+    }
+  ]
+}
