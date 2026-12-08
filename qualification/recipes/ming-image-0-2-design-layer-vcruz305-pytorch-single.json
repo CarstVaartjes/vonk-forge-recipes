@@ -1,0 +1,58 @@
+{
+  "id": "vonk-forge/ming-image-0-2-design-layer-vcruz305-pytorch-single",
+  "recipes": {
+    "assertions": [
+      {
+        "exact": 2,
+        "kind": "file-count"
+      },
+      {
+        "exact": [
+          "layer_01.png",
+          "layer_02.png"
+        ],
+        "kind": "file-names"
+      },
+      {
+        "allowed": [
+          "image/png"
+        ],
+        "kind": "media-type"
+      },
+      {
+        "kind": "minimum-bytes",
+        "value": 1
+      },
+      {
+        "format": "png",
+        "kind": "format"
+      },
+      {
+        "bit_depth": 8,
+        "color_type": 6,
+        "kind": "image-metadata",
+        "media_type": "image/png"
+      }
+    ],
+    "inputs": [
+      {
+        "fixture": "generic-image-png",
+        "slot": "image"
+      }
+    ],
+    "interface": "image-job",
+    "output_limits": {
+      "allowed_media_types": [
+        "image/png"
+      ],
+      "max_file_bytes": 33554432,
+      "max_files": 11,
+      "max_total_bytes": 268435456
+    },
+    "parameters": {
+      "bucket": 512,
+      "layers": 2
+    },
+    "timeout_seconds": 3600
+  }
+}

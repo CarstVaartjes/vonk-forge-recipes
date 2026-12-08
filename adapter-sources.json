@@ -369,6 +369,7 @@
         "adapters/image/marigold-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/atakann-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/ming/vcruz305-layer-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/flux-3-image-klein-pytorch-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/anytop/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -688,6 +689,7 @@
       "adapters/image/atakann-minimax-h3-image-sglang/launcher",
       "adapters/image/atakann-qwen-image-diffusers/launcher",
       "adapters/ming/atakann-image-job-single/launcher",
+      "adapters/ming/vcruz305-layer-image-job-single/launcher",
       "adapters/october-2026/flux-3-image-klein-pytorch-single/launcher",
       "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/launcher",
       "adapters/video/atakann-fasth3-fastvideo/launcher"
@@ -704,6 +706,7 @@
       "adapters/llm/atakann-vllm-77154ca-single/LICENSE",
       "adapters/mimo/atakann-nvfp4-vllm-dual/LICENSE",
       "adapters/ming/atakann-image-job-single/LICENSE",
+      "adapters/ming/vcruz305-layer-image-job-single/LICENSE",
       "adapters/nemotron/atakann-bolt-vllm-single/LICENSE",
       "adapters/ornith/atakann-llamacpp-v0-7-0-single/LICENSE",
       "adapters/qwen/atakann-dspine-sglang-single/LICENSE",

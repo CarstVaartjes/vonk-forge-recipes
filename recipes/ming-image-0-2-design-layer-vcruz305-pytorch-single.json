@@ -1,0 +1,252 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "6ff5ff0ddf3658d2c2d677dac5ca2d4726ce0156b4371166d918181b210bd4bc",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/ming/vcruz305-layer-image-job-single"
+      },
+      "dockerfile": "adapters/ming/vcruz305-layer-image-job-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "pypi.org",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ming-image-0-2-design-layer-vcruz305-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "image-job",
+      "input": {
+        "max_bytes": 16793600,
+        "media_types": [
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "text/plain"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "The flattened image to decompose into layers (PNG, JPEG or WebP, up to 16 MiB and 4096 pixels a side).",
+            "extensions": [
+              ".jpg",
+              ".jpeg",
+              ".png",
+              ".webp"
+            ],
+            "id": "image",
+            "label": "Image",
+            "max_file_bytes": 16777216,
+            "max_files": 1,
+            "max_total_bytes": 16777216,
+            "media_types": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "min_files": 1
+          },
+          {
+            "description": "Optional UTF-8 text added to the layer prompt after the count line (for example bounding boxes or a layer description); with none the model gets only the layer count.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "prompt",
+            "label": "Layer prompt",
+            "max_file_bytes": 16384,
+            "max_files": 1,
+            "max_total_bytes": 16384,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 0
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 268435456,
+        "slots": [
+          {
+            "description": "The RGBA layer PNGs, layer_01.png (front-most) to layer_NN.png (background), one per requested layer; the reconstructed composite is not returned.",
+            "extensions": [
+              ".png"
+            ],
+            "id": "layers",
+            "label": "Layers",
+            "max_file_bytes": 33554432,
+            "max_files": 11,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "image/png"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "4207e1aa7a9dc884c5881b2373aa159d8644407db5540c4fb0a515a7f1883d21",
+        "kind": "model",
+        "publisher": "inclusionai",
+        "slug": "ming-image-0-2-design-layer-8cee63bf"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "inclusionAI",
+      "vcruz305"
+    ],
+    "source_reference": "https://github.com/vcruz305/ming-layer-studio/tree/6019d918ed798672d9967df6635d80dbdf6e9ace"
+  },
+  "release": {
+    "released_at": "2026-12-09",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "pipeline",
+        "setting": null,
+        "value": "layer-decompose"
+      },
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "image/png"
+      },
+      {
+        "name": "bucket",
+        "setting": "bucket",
+        "value": null
+      },
+      {
+        "name": "layers",
+        "setting": "layers",
+        "value": null
+      },
+      {
+        "name": "seed",
+        "setting": null,
+        "value": 42
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {
+      "bucket": {
+        "allowed_values": [
+          512,
+          1024
+        ],
+        "change_effect": "none",
+        "value": 1024
+      },
+      "layers": {
+        "change_effect": "none",
+        "maximum": 11,
+        "minimum": 1,
+        "value": 5
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 65191304494,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 96636764160,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "image-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/tiny.png",
+            "input_slots": {
+              "image": "qualification/fixtures/tiny.png"
+            },
+            "output_slot": "layers",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "image-job"
+    }
+  }
+}

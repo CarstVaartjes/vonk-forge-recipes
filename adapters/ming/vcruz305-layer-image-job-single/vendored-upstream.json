@@ -1,0 +1,19 @@
+{
+  "kit": {
+    "dependencies": {},
+    "whole": false
+  },
+  "ours": [
+    "Dockerfile",
+    "job.py",
+    "launcher",
+    "requirements.in",
+    "requirements.lock",
+    "vonk_agent_protocol-4.1.0-py3-none-any.whl"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "6019d918ed798672d9967df6635d80dbdf6e9ace",
+    "repo": "vcruz305/ming-layer-studio"
+  }
+}

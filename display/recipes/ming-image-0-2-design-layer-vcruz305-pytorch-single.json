@@ -1,0 +1,31 @@
+{
+  "alignment": "unspecified",
+  "description": "vcruz305's Ming Layer Studio decomposition on one Spark: inclusionAI's Ming-Image-0.2-Design-Layer (a 6B diffusion transformer driven by a BailingMM2 language model, BF16, 65 GB) splits one flattened image into ordered transparent RGBA layers, front-most first and the background last. It runs the creator's path, Ming-Image's own unchanged infer.py (load_model_and_processor and run_generation, BF16, eager attention, task layer-decompose, the checkpoint family's 12 steps and CFG 2.0, seed 42) at the commit atakann's kit pins (d5615110), on vLLM 0.32.0's arm64 image used only for its torch with sm_121 kernels. One image in, plus an optional text added after the layer-count line; layer_01.png to layer_NN.png out (the composite the model also returns is dropped). Layers set the count (1 to 11, default 5) and bucket the working resolution (512 or 1024, default 1024). On the creator's GB10 bucket 1024 with 6 layers peaked at 74.0 GiB allocated, 85.6 GiB reserved and 29.9 GiB MinAvailable, and 11 layers at 1024 ran out of memory, so the job refuses more than 6 layers at bucket 1024; bucket 512 with 11 layers took 59.1 GiB allocated. Load takes 196 to 225 s; the creator measured 91 s for 5 layers at 512 and 670 to 764 s for 6 layers at 1024. The declared peak is the creator's reserved figure plus process overhead; the sweep measures it. Layers can carry low-level alpha residue. Weights MIT, creator code MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ming-image-0-2-design-layer-vcruz305-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "bucket": {
+      "description": "Working resolution bucket of the decomposition: 512 (fast, light) or 1024 (the model's default). The image is scaled so its longer side fits the bucket.",
+      "label": "Resolution bucket",
+      "unit": "px"
+    },
+    "layers": {
+      "description": "Number of layers to decompose the image into (1 to 11; the creator's runs used 5, 6 and 11). At bucket 1024 at most 6 layers fit in memory; the job refuses more before loading the model.",
+      "label": "Layers"
+    }
+  },
+  "tags": [
+    "decomposition",
+    "executable",
+    "image",
+    "layers",
+    "ming",
+    "pytorch-pipeline",
+    "rgba",
+    "spark"
+  ],
+  "title": "Ming-Image 0.2 Design Layer single Spark (vcruz305)"
+}
