@@ -213,6 +213,8 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
     for name in extras:
         (tmp_path / "mounts" / name).mkdir(parents=True)
         (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
+        (tmp_path / "mounts" / name / "dense").mkdir()
+        (tmp_path / "mounts" / name / "dense" / "x.safetensors").write_text(name)
     name = pinned["name"]
     done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file))
     assert done.returncode == 0, done.stderr
@@ -224,6 +226,7 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
     for extra, spec in extras.items():
         linked = hub / spec.replace("@", "/") / "model.safetensors"
         assert linked.read_text() == extra
+        assert (linked.parent / "dense" / "x.safetensors").read_text() == extra
 
 
 def test_an_extra_that_is_not_mounted_stops_before_tesserax(run, tmp_path):
@@ -275,3 +278,21 @@ def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
         assert re.fullmatch(r"[0-9a-f]{40}", revision)
         assert str(source.repository) == f"https://huggingface.co/{repo}"
         assert source.revision == revision
+
+
+@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+def test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe(document):
+    # The wrapper forwards --profile NAME unchanged; tesserax exits `unknown profile` unless
+    # the vendored recipe.toml has a [profile.NAME] table.
+    passed = {a.value for a in document.runtime.arguments if a.name == "profile"}
+    passed |= {
+        a.value
+        for option in document.options
+        for choice in option.choices
+        for a in choice.args
+        if a.name == "profile"
+    }
+    tables = tomllib.loads(kit_recipe(document).read_text()).get("profile", {})
+    assert passed <= tables.keys(), (
+        f"{sorted(passed - tables.keys())} not in {sorted(tables)}"
+    )

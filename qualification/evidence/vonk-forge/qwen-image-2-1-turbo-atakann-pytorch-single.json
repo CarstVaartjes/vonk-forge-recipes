@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen-image-2-1-turbo-atakann-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "df5fc14e610cdf112fb72621054a33465b6568823d218f0f327a5b5b13aac5d9",
+        "source_bundle_sha256": "60d422e45166ea1750de43690d45836221bd0c932ce7c3662402bef3d39330e2",
+        "runtime_image": {
+          "build_key": "86a2d113675ce58a5773da91bdc8f6f1702fc63c36291e03472a1e61504648ae",
+          "image_digest": "sha256:cebe58fb07008a517d9e55974514123bf4c692d7fc8954b659ca563ee4b6f3bf"
+        },
+        "model_digests": [
+          "012e08aad45de3c5add55a32e735d8e67508563ccd32d444e42b65a371bb02e1"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "ef1056db2f5ee59de89b6f255e207760cc6b67069344e41f0bfd23eaae045d8d"
+      ],
+      "tested_at": "2026-12-08T04:58:35.258300Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

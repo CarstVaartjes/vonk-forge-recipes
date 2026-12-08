@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-6-27b-nvfp4-mtp-nvidia-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "b4617c9af6eb7c1c682e8de1715a695efb99718c9455e4ca22a4b082b395cd11",
+        "source_bundle_sha256": "24f804084247d0eb21e4704257e86892417d0c4fe564c57882964968054870a1",
+        "runtime_image": {
+          "build_key": "3b967c0c7881746380706f9539d85c8b95c7e3e2c4fffef1871a4fef6ff19f76",
+          "image_digest": "sha256:22fc910e89eb01bf4151401b10b0a0edb0012651dd3847a5beb4be673a2cf6ec"
+        },
+        "model_digests": [
+          "d1946027a4b9e259f86600f5703bb702c74906ec95e84fa1ddce41db94fc72c3"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "d28ca583311a477696d4a068d9ce490ef32d139dccd59e9bf166516964bd6fd7"
+      ],
+      "tested_at": "2026-12-08T07:45:17.917384Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "b4617c9af6eb7c1c682e8de1715a695efb99718c9455e4ca22a4b082b395cd11",
+      "role": "entrypoint",
+      "steady_bytes": 78419525632,
+      "budget_bytes": 65331615744
+    },
+    {
+      "content_sha256": "b4617c9af6eb7c1c682e8de1715a695efb99718c9455e4ca22a4b082b395cd11",
+      "role": "worker",
+      "steady_bytes": 74521948160,
+      "budget_bytes": 65331615744
+    }
+  ]
+}

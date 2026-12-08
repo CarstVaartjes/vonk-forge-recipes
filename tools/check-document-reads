@@ -36,6 +36,7 @@ EXEMPT_PREFIXES = (
     "contracts/src/vonk_forge_contracts/",
     "adapters/",
     "src/recipe_tooling/qualification/documents.py",
+    "src/recipe_tooling/qualification/recipe_source.py",
     "tests/documents.py",
     "tools/check-document-reads",
     "tests/tools/test_check_document_reads.py",

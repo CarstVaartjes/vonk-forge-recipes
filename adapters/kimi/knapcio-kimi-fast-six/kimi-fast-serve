@@ -1,0 +1,6 @@
+#!/bin/sh
+# Entrypoint of the knapcio kimi-fast recipe: the launcher (kimi-fast-launch) runs under the peer watchdog. Rank 0 ends
+# kimi-serve and exits 1 when another rank is lost (the platform restarts the group); ranks 1-5 hold the beacons rank 0
+# watches.
+set -eu
+exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/kimi-fast-launch "$@"

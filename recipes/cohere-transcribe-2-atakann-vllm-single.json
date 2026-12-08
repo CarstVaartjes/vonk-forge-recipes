@@ -1,0 +1,220 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "de007a0f4871340058533c97cc9a8b5bfcf1d654c9a36287676930d826a4a326",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/cohere/atakann-transcribe-2-single"
+      },
+      "dockerfile": "adapters/cohere/atakann-transcribe-2-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "cohere-transcribe-2-atakann-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "cohere-transcribe-2"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "ffb5284363f2a5067f522c1f753c3f56f097c1e40eb191e8149db36e125ff217",
+        "kind": "model",
+        "publisher": "cohere",
+        "slug": "cohere-transcribe-2-faabecdb"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Cohere (Cohere Transcribe 2 weights, Apache-2.0)",
+      "atakann (recipe, MIT)",
+      "vLLM contributors (vllm/vllm-openai:cohere-asr-v2 image, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/674a128625b5d781486bac38889412adf378e84c"
+  },
+  "release": {
+    "released_at": "2026-12-08",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "cohere-transcribe-2"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.25"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_USE_V2_MODEL_RUNNER",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_MAX_AUDIO_PREPROCESS_WORKERS",
+        "value": "3"
+      },
+      {
+        "name": "VLLM_MAX_AUDIO_DECODE_DURATION_S",
+        "value": "4000"
+      },
+      {
+        "name": "VLLM_MAX_AUDIO_CLIP_FILESIZE_MB",
+        "value": "700"
+      },
+      {
+        "name": "VLLM_MAX_AUDIO_DECODE_BYTES",
+        "value": "536870912"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 64
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 512
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 16384
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 4296658557,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 2148329278
+          },
+          "memory": {
+            "peak_bytes": 38865807872,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "transcription.nonempty"
+          ],
+          "kind": "openai.transcription",
+          "name": "transcribe",
+          "request": {
+            "fields": {
+              "language": "en",
+              "model": "cohere-transcribe-2",
+              "response_format": "json"
+            },
+            "file": {
+              "field": "file",
+              "fixture": "qualification/fixtures/jfk-inaugural-10s.wav",
+              "media_type": "audio/wav"
+            },
+            "method": "POST",
+            "path": "/v1/audio/transcriptions",
+            "transport": "http-multipart"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

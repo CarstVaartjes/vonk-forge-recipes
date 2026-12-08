@@ -32,138 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-d1a8f4a1d2e3-618cd5b83d",
-          "id": "primary-metadata-d1a8f4a1d2e3-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "readme-aaee74ddaaf2-b335630551",
-          "id": "primary-readme-aaee74ddaaf2-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-e84f32a23fdd-00824420d1",
-          "id": "primary-chat-template-e84f32a23fdd-00824420d1",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-e6c219608089-587cb980af",
-          "id": "primary-config-e6c219608089-587cb980af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "evidence-report-ee1fbb918fd2-14da8e7ae9",
-          "id": "primary-evidence-report-ee1fbb918fd2-14da8e7ae9",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-e4e0f2b3fd23-97dd3d578b",
-          "id": "primary-generation-config-e4e0f2b3fd23-97dd3d578b",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "hf-quant-config-935304ef078f-a481ad90fa",
-          "id": "primary-hf-quant-config-935304ef078f-a481ad90fa",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00003-ac93d31957be-5ad6951325",
-          "id": "primary-model-00001-of-00003-ac93d31957be-5ad6951325",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00003-d9400875d66a-b421ec05d0",
-          "id": "primary-model-00002-of-00003-d9400875d66a-b421ec05d0",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00003-of-00003-e59ac89d8c50-c5bdb3d6ec",
-          "id": "primary-model-00003-of-00003-e59ac89d8c50-c5bdb3d6ec",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-7698e2d92c73-0a05be8238",
-          "id": "primary-model-safetensors-index-7698e2d92c73-0a05be8238",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-06b9509352d2-224931eb13",
-          "id": "primary-tokenizer-06b9509352d2-224931eb13",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-8c2c6b1d95cb-94d5c6ba8f",
-          "id": "primary-tokenizer-config-8c2c6b1d95cb-94d5c6ba8f",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "2129b3eb0ec469e3f843e192ea7f6cfd836529edbee3cdc1ca66e27845cadda8",

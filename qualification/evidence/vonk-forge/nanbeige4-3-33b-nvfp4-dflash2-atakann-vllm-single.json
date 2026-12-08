@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nanbeige4-3-33b-nvfp4-dflash2-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "c7004288cf1a726cfe29b216df5d496ca0171192b2dbc027a6d9c3d513a064e6",
+        "source_bundle_sha256": "02b129f99d90a17ab617d73b35e64af0dd5bc16c262684b26b178836dea1b197",
+        "runtime_image": {
+          "build_key": "60571782df5b49805bddb1f42a77fcb0e46be601397f71169a14001d92c138c4",
+          "image_digest": "sha256:db54f85d80b684711c6f7c3ffc83a07160eee9411f81432df57d76a0f7e22be8"
+        },
+        "model_digests": [
+          "aa176ec43e6ff88a1e2a1e9d610f8392a0766fbd06083b93eab6899c8cdf2047",
+          "c4abd5d925225e8fe0f86dc5907670da9f969f98a0d5a6e597572f26c79f5f0b"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "626cd72faed1e02f9af9990c3299d187452d9f8280f01222105c2a65fa691cf5"
+      ],
+      "tested_at": "2026-12-08T03:40:10.033435Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": [
+        "Model output differed from the expected answer"
+      ]
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "c7004288cf1a726cfe29b216df5d496ca0171192b2dbc027a6d9c3d513a064e6",
+      "role": "entrypoint",
+      "steady_bytes": 97699299328
+    }
+  ]
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import runpy
 import shutil
 from pathlib import Path
@@ -10,6 +11,7 @@ from typing import Any
 from repo_root import ROOT
 
 from recipe_tooling.qualification.documents import has_recipe_api, recipe, recipe_api
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import CapabilityName, CapabilityRole, ChatApi, DecisionApi
 from vonk_forge_contracts.api import ApiReasoningNone, ApiToolsNone
 from vonk_forge_contracts.shown import CAPABILITY_ROLES
@@ -185,7 +187,8 @@ def test_only_the_served_model_of_a_recipe_with_an_api_document_is_required(
     (tmp_path / "api/recipes").mkdir(parents=True)
     (tmp_path / "recipes").mkdir()
     for slug in (multi, without):
-        shutil.copy(ROOT / "recipes" / f"{slug}.json", tmp_path / "recipes")
+        published = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
+        (tmp_path / "recipes" / f"{slug}.json").write_text(json.dumps(published))
     shutil.copy(ROOT / "api/recipes" / f"{multi}.json", tmp_path / "api/recipes")
 
     document = recipe(multi, ROOT)

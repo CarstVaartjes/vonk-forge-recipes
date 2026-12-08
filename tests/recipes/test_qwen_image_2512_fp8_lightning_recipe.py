@@ -7,6 +7,7 @@ from typing import Any
 
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import document_sha256
 
 
@@ -21,20 +22,21 @@ def digest(value: dict[str, object]) -> str:
 class QwenImage2512FP8LightningRecipeTests(unittest.TestCase):
     def test_lightning_recipe_selects_exact_base_and_lora_models(self) -> None:
         path = ROOT / "recipes/qwen-image-2512-lightning-diffusers-single.json"
-        recipe = read(path)
-        assert recipe["runtime"]["engine"] == "diffusers"  # pyright: ignore[reportIndexIssue]
-        assert recipe["interfaces"][0]["adapter"] == "image-job"  # pyright: ignore[reportIndexIssue]
-        assert len(recipe["models"]) == 2  # pyright: ignore[reportArgumentType]
-        for selection in recipe["models"]:  # pyright: ignore[reportGeneralTypeIssues]
+        recipe = read_recipe_document(path)
+        assert recipe["runtime"]["engine"] == "diffusers"
+        assert recipe["interfaces"][0]["adapter"] == "image-job"
+        assert len(recipe["models"]) == 2
+        for selection in recipe["models"]:
             model = read(ROOT / "models" / f"{selection['model']['slug']}.json")
             assert selection["model"]["content_sha256"] == digest(model)
             assert selection["files"]
 
     def test_four_step_1328_image_request_and_offline_build(self) -> None:
-        recipe = read(ROOT / "recipes/qwen-image-2512-lightning-diffusers-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/qwen-image-2512-lightning-diffusers-single.json"
+        )
         args = {
-            item["name"]: item.get("value")
-            for item in recipe["runtime"]["arguments"]  # pyright: ignore[reportIndexIssue]
+            item["name"]: item.get("value") for item in recipe["runtime"]["arguments"]
         }
         assert args["num-inference-steps"] == 4
         assert args["width"] == 1328

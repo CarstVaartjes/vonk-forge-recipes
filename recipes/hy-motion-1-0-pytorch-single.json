@@ -81,38 +81,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "config-ed90095c0d6a-6b6255387b",
-          "id": "primary-config-ed90095c0d6a-6b6255387b",
-          "mount": {
-            "target": "/models/hy-motion"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/hy-motion"
         },
-        {
-          "file_id": "latest-4fa91c6085f3-a134064a8f",
-          "id": "primary-latest-4fa91c6085f3-a134064a8f",
-          "mount": {
-            "target": "/models/hy-motion"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "license-03e846e8bcaa-d0ed4cc3fb",
-          "id": "primary-license-03e846e8bcaa-d0ed4cc3fb",
-          "mount": {
-            "target": "/models/hy-motion"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "3655a82af68fb614986a186e73031b4bfdb3c178a9584439a0bbb9d4f013ec43",
@@ -122,88 +100,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "faces-777b0806d284-a6cfd592c7",
-          "id": "assets-faces-777b0806d284-a6cfd592c7",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "assets-",
+        "include": "*",
+        "mount": {
+          "target": "/models/hy-motion-assets"
         },
-        {
-          "file_id": "j-template-4f488cc9d0b6-d90726b93e",
-          "id": "assets-j-template-4f488cc9d0b6-d90726b93e",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "kintree-98a20fa3b531-4a3d3d22e6",
-          "id": "assets-kintree-98a20fa3b531-4a3d3d22e6",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "skinindice-846794fb90ea-6abea36e2c",
-          "id": "assets-skinindice-846794fb90ea-6abea36e2c",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "skinweights-343eac290262-bbef22d704",
-          "id": "assets-skinweights-343eac290262-bbef22d704",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "v-template-b9fbe1f34bfe-42e1a0b5c8",
-          "id": "assets-v-template-b9fbe1f34bfe-42e1a0b5c8",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mean-a4bbe5f68881-e00aa83eca",
-          "id": "assets-mean-a4bbe5f68881-e00aa83eca",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "std-6cc86d1ca4b4-3294ba535d",
-          "id": "assets-std-6cc86d1ca4b4-3294ba535d",
-          "mount": {
-            "target": "/models/hy-motion-assets"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "assets",
       "model": {
         "content_sha256": "e6624a3c92978628d8b53f8bb0e3883bb89e72dc1b787f841a0a38ae3998ff9e",
@@ -213,138 +119,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "license-832dd9e00a68-c693279643",
-          "id": "qwen3-8b-license-832dd9e00a68-c693279643",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "qwen3-8b-",
+        "include": "*",
+        "mount": {
+          "target": "/models/Qwen3-8B"
         },
-        {
-          "file_id": "config-f7c4eadfbbf5-587cb980af",
-          "id": "qwen3-8b-config-f7c4eadfbbf5-587cb980af",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-2325da0f15bb-97dd3d578b",
-          "id": "qwen3-8b-generation-config-2325da0f15bb-97dd3d578b",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "merges-8831e4f1a044-b0d6dcfed4",
-          "id": "qwen3-8b-merges-8831e4f1a044-b0d6dcfed4",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00005-31d6a825ae35-8453f51e85",
-          "id": "qwen3-8b-model-00001-of-00005-31d6a825ae35-8453f51e85",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00005-5991236cea6f-516421cb37",
-          "id": "qwen3-8b-model-00002-of-00005-5991236cea6f-516421cb37",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00003-of-00005-c5185c4794be-05880bd763",
-          "id": "qwen3-8b-model-00003-of-00005-c5185c4794be-05880bd763",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00004-of-00005-b5ee7de71fbf-c340da1f8a",
-          "id": "qwen3-8b-model-00004-of-00005-b5ee7de71fbf-c340da1f8a",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00005-of-00005-20c2d6366ab8-2bd52bf6f8",
-          "id": "qwen3-8b-model-00005-of-00005-20c2d6366ab8-2bd52bf6f8",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-f9fdbcb91c23-0a05be8238",
-          "id": "qwen3-8b-model-safetensors-index-f9fdbcb91c23-0a05be8238",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-aeb13307a71a-224931eb13",
-          "id": "qwen3-8b-tokenizer-aeb13307a71a-224931eb13",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-d5d09f07b48c-94d5c6ba8f",
-          "id": "qwen3-8b-tokenizer-config-d5d09f07b48c-94d5c6ba8f",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vocab-ca10d7e9fb3e-ba05d8e2e4",
-          "id": "qwen3-8b-vocab-ca10d7e9fb3e-ba05d8e2e4",
-          "mount": {
-            "target": "/models/Qwen3-8B"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "qwen3-8b",
       "model": {
         "content_sha256": "6d3538c58d7711e75e3d883dc023a8d3c99f0313dd22f918fb4a35056691efef",
@@ -354,68 +138,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "config-8a09b467700c-587cb980af",
-          "id": "clip-l-config-8a09b467700c-587cb980af",
-          "mount": {
-            "target": "/models/clip-vit-large-patch14"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "clip-l-",
+        "include": "*",
+        "mount": {
+          "target": "/models/clip-vit-large-patch14"
         },
-        {
-          "file_id": "merges-9fd691f7c803-b0d6dcfed4",
-          "id": "clip-l-merges-9fd691f7c803-b0d6dcfed4",
-          "mount": {
-            "target": "/models/clip-vit-large-patch14"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-a2bf730a0c7d-9d75c1098f",
-          "id": "clip-l-model-a2bf730a0c7d-9d75c1098f",
-          "mount": {
-            "target": "/models/clip-vit-large-patch14"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "special-tokens-map-f8c0d6c39aee-c07a9be597",
-          "id": "clip-l-special-tokens-map-f8c0d6c39aee-c07a9be597",
-          "mount": {
-            "target": "/models/clip-vit-large-patch14"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-deef455e52fa-94d5c6ba8f",
-          "id": "clip-l-tokenizer-config-deef455e52fa-94d5c6ba8f",
-          "mount": {
-            "target": "/models/clip-vit-large-patch14"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vocab-3f0c4f7d2086-ba05d8e2e4",
-          "id": "clip-l-vocab-3f0c4f7d2086-ba05d8e2e4",
-          "mount": {
-            "target": "/models/clip-vit-large-patch14"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "clip-l",
       "model": {
         "content_sha256": "f28cb8c72775d93badb856429f2e9e6667ca2b939c3931753fe5a2d48470c6ab",

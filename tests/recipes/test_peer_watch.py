@@ -54,7 +54,7 @@ def _copy(slug: str) -> Path:
     )
 
 
-REFERENCE = _copy(MP_VLLM[0])
+REFERENCE = ROOT / "adapters/_shared/peer_watch.py"  # placed in each adapter
 _spec = importlib.util.spec_from_file_location("peer_watch", REFERENCE)
 assert _spec is not None
 assert _spec.loader is not None

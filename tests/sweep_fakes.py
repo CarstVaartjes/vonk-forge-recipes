@@ -501,6 +501,8 @@ class FakeFleet:
         self.worker_observation_age = 0.0
         self.worker_issue: str | None = None
         self.offline_nodes: set[str] = set()
+        # node id -> the rank exits the Controller reports for it (``nodes[].run_exits``).
+        self.run_exits: dict[str, list[dict[str, Any]]] = {}
         # The Controller's connection facts of an offline node (offline_reason, last_seen_at).
         self.offline_facts: dict[str, dict[str, Any]] = {}
         self.cleanup_stop_seconds: dict[str, float] = {}
@@ -1363,6 +1365,7 @@ class FakeFleet:
                         ),
                     },
                     "loaded": loaded,
+                    "run_exits": self.run_exits.get(node_id, []),
                     "telemetry": {
                         "sample": {
                             "memory_total_bytes": SPARK_MEMORY,

@@ -132,7 +132,7 @@ def findings(
             value_path = PurePosixPath(value)
             if (
                 where in added
-                and STATE_NAME.search(name)
+                and (STATE_NAME.search(name) or value_path.is_relative_to("/state"))
                 and name not in platform
                 and name not in READ_ONLY
                 and "$" not in value

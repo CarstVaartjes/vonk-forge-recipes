@@ -1,0 +1,48 @@
+# Kimi-K3.1-Pro EXLR8 k1p5 (MXFP8 dense, INT4 head, BF16 compute, 4x 112K INT4 KV, DSpark drafter) across 6x NVIDIA DGX Spark / GB10 (TP=6, 768 GB).
+name = "kimi-k31-pro-exlr8-gb10x6"
+about = "Kimi-K3.1-Pro EXLR8 k1p5 (MXFP8 dense, INT4 head, BF16 compute) for 6x DGX Spark TP=6 over 200GbE ARX RoCEv2 with 4x 112K pooled INT4 KV, DSpark speculative drafter, and prefix reuse"
+
+[weights]
+hf = "kindlingai/Kimi-K3.1-Pro-exlr8-k1p5@84b2e312cd722750104c1730ec89d468ef56760b"
+extra = { draft = "Inferact/Kimi-K3.1-Pro-DSpark@50f5a10c9385fb9a225c534dda8f7a1f5ae87110" }
+
+[lower]
+compute = "bf16"
+# 9 merged Tessera v0.6.3 runtime/lowering knobs calibrated for 6x DGX Spark (GB10 sm_121) TP=6 + DSpark.
+shape = [
+  ["ranks:own_rows", 0],
+  ["picked_trellis:pre_min_rows", 2048],
+  ["picked_trellis_decode:fc1_split_k", 4],
+  ["arx_sum:direct_stage", 1],
+  ["trellis_turned:target_small", 96],
+  ["trellis_turned:target_mid", 96],
+  ["spec:ttt_lr", 200],
+  ["spec:ttt_every", 4],
+  ["spec:suffix_min", 2],
+]
+
+[serve]
+task = "generate"
+served_model_name = "kimi-k3.1-pro"
+manifest = "k1p5"
+weight_dtype = "mxfp8"
+head_dtype = "int4_g32"
+dtype = ":operand=bf16"
+kv_dtype = "int4"
+max_model_len = 114688
+slots = 4
+max_batch_rows = 512
+reuse_prefix = true
+moe = "tp"
+sums = "arx"
+sum_wire = "fp8"
+attic = true
+reads = "direct"
+read_threads = 2
+sampling_defaults = "model"
+
+[config."generation_config.json"]
+temperature = 0.6
+top_p = 0.95
+top_k = 20
+min_p = 0.05

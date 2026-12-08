@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/mimo-v2-6-flash-rl-nvfp4-mtp-atakann-vllm-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "6b3d1172f3bd30151a6030c3c8634a953d962dd470e17e113f1e6e1248fab7cd",
+        "source_bundle_sha256": "c25702ebb54397a9740d93ceaced3d75b96c9fe224e0aeabec39fb89bc3418b0",
+        "runtime_image": {
+          "build_key": "0f5727657657e507eb5205984fb034c118428d66f080e219a29daa2317707b5d",
+          "image_digest": "sha256:8621f6f1ed74b8b22dc10005c48d6e03329adee589bf4eeb17d93f736955bc2c"
+        },
+        "model_digests": [
+          "b8e25d42a2f611de197cb4e5c98c8c8ee1389854621b0496ba8c0b5aae066262"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "5d7f133c03b548ca6b1270ec5d4f96bf47dd52e5f229e9b81ce839e1cc295930"
+      ],
+      "tested_at": "2026-12-07T23:55:08.713262Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "6b3d1172f3bd30151a6030c3c8634a953d962dd470e17e113f1e6e1248fab7cd",
+      "role": "entrypoint",
+      "steady_bytes": 109927874560,
+      "budget_bytes": 97997423616
+    },
+    {
+      "content_sha256": "6b3d1172f3bd30151a6030c3c8634a953d962dd470e17e113f1e6e1248fab7cd",
+      "role": "worker",
+      "steady_bytes": 108567343104,
+      "budget_bytes": 97997423616
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "audio-understanding",
+    "speech-recognition"
+  ],
+  "description": "Cohere Transcribe 2 Nano (450M, BF16) in the layout vLLM reads, the same weights as CohereLabs/cohere-transcribe-2.0-nano: speech recognition for 14 languages with word-level timestamps, spoken-language detection, verbatim or clean transcripts, and forced alignment.",
+  "family_title": "Cohere Transcribe",
+  "identity": {
+    "publisher": "cohere",
+    "slug": "cohere-transcribe-2-nano-afd6933f"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Cohere"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano-vllm/blob/afd6933fb4202af436a027b70aa3f8cab490769c/README.md"
+  },
+  "lineage": {
+    "base_model": "CohereLabs/cohere-transcribe-2.0-nano",
+    "family": "cohere-transcribe",
+    "generation": "Cohere Transcribe 2",
+    "line": "cohere-transcribe-nano",
+    "model": "cohere-transcribe-2-nano",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "audio",
+    "text"
+  ],
+  "model_title": "Cohere Transcribe 2 Nano",
+  "tags": [
+    "cohere",
+    "cohere-transcribe"
+  ]
+}

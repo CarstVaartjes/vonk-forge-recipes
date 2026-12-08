@@ -32,18 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "target",
-          "id": "primary-target",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "3bd4305bc0999a52dc254d5d527d211d124e9f8db0621f93d78981d6fa06bd98",
@@ -84,11 +82,11 @@
       "Z.ai",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e"
+    "source_reference": "https://github.com/antirez/ds4/tree/807d81acad0eef16bf07fd2b15bc2c502b68e5e3"
   },
   "release": {
-    "released_at": "2026-12-07",
-    "version": "1.0.2"
+    "released_at": "2026-12-08",
+    "version": "1.0.3"
   },
   "runtime": {
     "arguments": [

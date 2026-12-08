@@ -10,6 +10,7 @@ from typing import Any
 from generated_catalog import GENERATED
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     document_sha256,
 )
@@ -27,7 +28,7 @@ def _document(path: Path) -> dict[str, object]:
 
 def _model_path() -> Path:
     """The Model the recipe selects: the kit declares its revision, so no slug is pinned here."""
-    recipe: Any = _document(RECIPE_PATH)
+    recipe: Any = read_recipe_document(RECIPE_PATH)
     return ROOT / "models" / f"{recipe['models'][0]['model']['slug']}.json"
 
 
@@ -46,11 +47,10 @@ def _catalog_entry(slug: str) -> dict[str, object]:
 
 class SparkInferSingleRecipeTests(unittest.TestCase):
     def test_complete_immutable_authority_closure(self) -> None:
-        recipe = _document(RECIPE_PATH)
+        recipe = read_recipe_document(RECIPE_PATH)
         model = _document(_model_path())
-        assert (
-            recipe["models"][0]["model"]["content_sha256"]  # pyright: ignore[reportIndexIssue]
-            == _canonical_digest(_model_path())
+        assert recipe["models"][0]["model"]["content_sha256"] == _canonical_digest(
+            _model_path()
         )
         # the wrapper keeps its state under the payload revision: the Model is that revision
         assert model["source"]["revision"] == EXECUTABLE_PAYLOAD_REVISION  # pyright: ignore[reportIndexIssue]
@@ -110,11 +110,11 @@ class SparkInferSingleRecipeTests(unittest.TestCase):
         )
 
     def test_catalog_package_digests_match_the_recipe(self) -> None:
-        recipe = _document(RECIPE_PATH)
-        context = recipe["execution"]["build"]["context"]  # pyright: ignore[reportIndexIssue]
+        recipe = read_recipe_document(RECIPE_PATH)
+        context = recipe["execution"]["build"]["context"]
         assert context["path"] == "adapters/deepseek/sparkinfer-single"
-        recipe_digest = _canonical_digest(RECIPE_PATH)
-        entry = _catalog_entry(recipe["identity"]["slug"])  # pyright: ignore[reportIndexIssue]
+        recipe_digest = document_sha256(recipe)
+        entry = _catalog_entry(recipe["identity"]["slug"])
         assert entry["content_sha256"] == recipe_digest
         package = entry["package"]
         assert package["recipe_content_sha256"] == recipe_digest  # pyright: ignore[reportIndexIssue]

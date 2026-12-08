@@ -22,7 +22,7 @@ from spark_sweep.sweep_contract import SweepFailureClass, SweepWaitCode
 from spark_sweep.sweep_support import IDENTICAL_EXIT_LIMIT
 from spark_sweep.verdict import Blame, Disposition
 
-SOURCES = (*RUN_FILES, "smoke.py", "smoke_job.py", "prefetch.py")
+SOURCES = (*RUN_FILES, "smoke.py", "smoke_job.py", "prefetch.py", "workload_exit.py")
 CALLS = {"classify", "classify_application_failure"}
 UNNAMED = "a-class-nobody-named"
 

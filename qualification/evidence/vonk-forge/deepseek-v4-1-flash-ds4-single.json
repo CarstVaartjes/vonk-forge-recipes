@@ -34,14 +34,14 @@
     },
     {
       "identity": {
-        "content_sha256": "ac4300172654fa54e7e8162e6d311b8366a2823321ce421464787f87945d9839",
-        "source_bundle_sha256": "ec0e23ddf820ef4a6783f13ed5950a2bcc443105ab2fbf66627292143f131738",
+        "content_sha256": "2eeddbb967e40cc4e86b7cd6dc0c84ae9a754ec457b68e9ba35901fef6578c95",
+        "source_bundle_sha256": "1b0083550399bf57c0f3b1a034d192ff79c38f91daec8175292f95282d883c40",
         "runtime_image": {
-          "build_key": "2645f4a456b8418424db528eb53f285c35f99fc4a26c248a38691e783e5af588",
-          "image_digest": "sha256:da0ec42da80c74f377825527a425c94edf43173fc3f66127c62c86f89d744877"
+          "build_key": "ff483de01494ebb803b0f71cb54c655e1024ed675213e963d8b47323be109309",
+          "image_digest": "sha256:7d43e128333e596b1e4a330036851e4e7d7145a2363fc7d29e2fc280540f9c4c"
         },
         "model_digests": [
-          "5d5afc7318e72007f30502a8c50d44a06de7544f6cac2f8fd72a0e413f68581f"
+          "4a0a7938cf5806781ae24757c7181b00209b35be0f226b1ce0dfd9350aef39c1"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -50,18 +50,23 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "969ca5182265e810379919071cb30b4fc869393d90d0dbe7f6b82cb85f107b58"
+        "2cfedcfe27bf4ece75400e1d10acea457d46d20b621cf8832a9084bd51c985e4"
       ],
-      "tested_at": "2026-11-04T18:14:06.255211Z",
+      "tested_at": "2026-12-08T17:10:59.741397Z",
       "platform": {
-        "controller_source_sha": "e07971e4c35f3e58cc967301787a367ead9dfd54",
+        "controller_source_sha": "8c1c72420d20255e6ac7c1ecbe24ecbecb46f771",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
       },
-      "quality_notes": [
-        "Carried from the identical execution document before the Model facts split"
-      ]
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "2eeddbb967e40cc4e86b7cd6dc0c84ae9a754ec457b68e9ba35901fef6578c95",
+      "role": "entrypoint",
+      "steady_bytes": 119096373248
     }
   ]
 }

@@ -30,6 +30,13 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
   deterministic errors fail with evidence. Fail closed at security and effect
   ownership edges. Decide by content identity and observed behaviour. Fix the
   class with a guard and fault-injection or behaviour regression tests.
+- `recipes/<slug>.json` is the authored form: a Model selection that mounts every file
+  of its Model alike is a `file_selection` rule, expanded against `models/<slug>.json`
+  into the explicit `files` of the published Recipe (`recipe_tooling.qualification.recipe_source`).
+  The published document is the content identity; read a recipe through
+  `read_recipe_document` / `qualification/documents.py` and write it through
+  `authored_recipe`; `tools/compact-recipe-files --check` fails a rule-shaped list
+  ([authoring guide](docs/recipe-authoring.md#recipe-a-complete-way-to-run-those-files)).
 - A Recipe or Model document holds execution data only; its titles, description,
   tags and alignment, and a Model's modalities, capabilities, license and place in
   the catalog hierarchy (`lineage`: Family → Line → Model, with the Family titles
@@ -45,10 +52,10 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
 - A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level,
   because spawned workers re-run the launcher's main file (Inkling atakann SGLang, 2026-12-07);
   `tests/recipes/test_creator_intake_launchers.py::test_no_python_launcher_runs_an_engine_at_module_level` guards it.
-- A multi-node vLLM launcher not on Ray execs the engine through its adapter's byte-identical `peer_watch.py`
-  (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring guide, distributed launchers);
-  `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and `tests/recipes/test_peer_watch.py`
-  keeps the copies identical.
+- A multi-node vLLM launcher not on Ray execs the engine through its adapter's `peer_watch.py`, placed from
+  `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
+  guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
+  `tests/recipes/test_peer_watch.py` fails a launcher with no copy of the shared one beside it.
 - A multi-host TensorFold launcher at release 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank);
   `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py::test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key` guards it.
 - Use contract models and enums for structures, states, reasons and codes we
@@ -143,6 +150,8 @@ local adapter copies; platform parity is a separate source comparison when
 changing them, not evidence supplied by that local test.
 Every tessera adapter carries `adapters/llm/kindlingai-tessera/tessera-serve` byte for byte;
 `tests/recipes/test_tessera_serve_wrapper.py::test_every_tessera_adapter_ships_the_same_wrapper` fails a copy that differs.
+A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
+`test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.
 io_uring is allowed in workload containers: recipes follow the creator's I/O
 transport (load format, PLE/Engram placement, liburing install) unchanged
 ([Sandbox constraints](docs/recipe-authoring.md#sandbox-constraints)).
@@ -151,6 +160,12 @@ A new or changed Dockerfile whose final stage is a plain CUDA runtime/base image
 binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing shared
 library fails the image build, not the hardware start. `tools/check-final-stage-ldd`
 checks only added or changed Dockerfiles (`tests/tools/test_check_final_stage_ldd.py`).
+
+An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
+script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
+only when a shell starts, and a Python launcher runs on the older host driver (`cudaErrorUnsupportedPtxVersion`).
+`tools/check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint
+whose launcher or Dockerfile the diff adds or changes, so a base-image switch is judged too.
 
 Use a task-local writable uv cache when the default is unavailable. From the
 repository root, reproduce the producer environment in
@@ -263,9 +278,29 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   committing: `tools/kit-pins lock` (and `tools/refresh-upstream`, which moves kits through
   it) mirrors a newly fetched base archive with its codeload URL as `origin`, and
   `tools/materialize-protocol-wheel` declares the one protocol wheel for every consumer
-  path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit.
-  Every file under `adapters/` that is binary and over 64 KiB, or any file over 1 MiB, is
-  declared, not committed, and so is the synthetic canary's package
+  path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit. Each
+  consumer's committed Dockerfile (and a manifest naming the wheel) is the source, with no
+  template: after `tools/protocol-wheel/selection.json` changes, the tool rewrites only the
+  wheel filename and the values its `io.vonk.agent-protocol.*` labels pin, and `--check`
+  fails a consumer that names anything else.
+- The `shared` map in `adapter-sources.json` names a committed file under `adapters/_shared/`
+  and every adapter path that holds the same bytes and mode (a `peer_watch.py`, a
+  `scan-sm121.py`, a creator `LICENSE`, an engine launcher): the file is committed once and
+  `adapter_sources.materialize()` places it at each path, offline and before the mirror
+  blobs, with its executable bit, re-placing a path whose bytes or mode differ. A changed
+  shared file touches every path it is placed at (`AdapterSources.touched`, used by
+  `vendored_upstream.changed_paths`), and so does a path declared from other content than
+  at the merge base (a manifest-only change); a placed path that holds the base commit's bytes and
+  mode only moved out of Git and is no change (`vendored_upstream.placed_unchanged`). The placed paths are in the same generated `.gitignore`
+  block, so edit the `adapters/_shared/` file, never a placed copy (a placed copy is
+  overwritten on the next placement and never committed). Share a new identical copy with
+  `tools/adapter-sources share adapters/_shared/<file> <path>...` (it refuses a path whose
+  bytes or mode differ); to let one adapter diverge, run `tools/adapter-sources unshare <path>` and commit
+  the file there. The packages, every `content_sha256` and the image build plan are the same
+  as with the copies committed. Tests: `tests/tools/test_adapter_sources.py`.
+  Every file under `adapters/` that is binary and over 64 KiB, any creator copy of 200 KiB
+  or more (a vendored kernel, patch or vocabulary; our own `requirements.lock` files stay
+  committed), or any file over 1 MiB, is declared, not committed, and so is the synthetic canary's package
   (`tests/fixtures/canonical-synthetic-canary/package/`; after regenerating it, run
   `tools/adapter-sources add` on it) and the canary's five offline wheels
   (`.../context/wheels/`, declared with their PyPI `origin`; the `requirements.txt` hashes
@@ -274,7 +309,8 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   waiver; files already in the tree are not re-flagged (`tests/tools/test_check_added_file_size.py`).
   Each tool that reads those paths places them itself
   first, from the cache or the mirror (network): `tools/build-catalog-index`,
-  `tools/check-build-context-sources`, `tools/check-vendored-upstream`,
+  `tools/check-build-context-sources`, `tools/check-vendored-upstream`, `tools/check-recipe-api`
+  (it reads launch flags from adapter files), `tools/check-upstream-licences`,
   `tools/kit-pins lock|check`, `tools/refresh-upstream` and `tools/materialize-protocol-wheel`.
   Placing needs the contracts dependencies, so validate.yml runs them with the test
   environment's Python (`tools/check-image-provenance` runs with `uv run --frozen`); a tool that
@@ -875,10 +911,24 @@ content (the accepted request or catalog differs from the source file) blames no
 `deferred` until the next sweep restart re-reads the source, or a content change
 (`Sweep._skewed`, `tests/sweep/test_sweep_release.py`).
 
-A smoke request that gets no answer (`smoke-request`, `smoke-busy`, `smoke-timeout`) while the
-run's workload has exited (`run_state: failed`) is the recipe's `runtime_exit`, like a start-time exit
-(`verdict.smoke_workload_exit`, `tests/sweep/test_sweep_failures.py`); while the run still runs it keeps
-its class.
+Start and smoke failures whose workload exited are decided by one rule
+(`spark_sweep/workload_exit.py` `exit_failure`), from the Controller's typed exit facts only: an
+engine-side cause (`python_exception`, `bad_arguments`, `missing_file`, `unsupported_gpu_arch`,
+`image_arch_mismatch`) is the recipe's `runtime_exit`, an OOM kill (or the memory guard's NVIDIA
+allocation-failure trigger) its `runtime_oom`, any other known cause the platform's
+`platform-exit` (three identical ones end it, see above). A start failure reads the facts from its
+assignment reason. A smoke request that gets no answer (`smoke-request`, `smoke-busy`,
+`smoke-timeout`) reads them from the fleet document the sweep reads every tick: vonk-forge
+`nodes[].run_exits` for the lane's run id (`smoke_exit_failure`; a rank killed from outside decides
+a multi-rank run). The agent reports the exit after the failed request (it observes every 10 s), so
+the lane keeps the finished smoke and waits up to `SweepConfig.exit_report_seconds` (60 s), shown as
+the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. With no
+known exit (none reported, a cause this sweep does not know, or a Controller without the field
+before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
+An exit the run had already reported when it became ready (a rank recovered during the load) is not
+the smoke's; exits are told apart by identity (run, rank, collected time), never by comparing clocks. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
+`tests/fixtures/fleet-run-exits-v1.json`, which vonk-forge `control/tests/test_vonkctl_json_contract.py`
+produces from what `vonkctl --json fleet` prints).
 
 A POST smoke case answered with an HTTP error that is no wait and no key refusal, after the
 engine passed an earlier POST of the run (the stream probe or a POST case; the gateway answers

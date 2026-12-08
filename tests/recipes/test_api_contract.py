@@ -28,6 +28,7 @@ from recipe_tooling.qualification.api_checks import (
     endpoint_capabilities,
     served_capabilities,
 )
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     CapabilityName,
     RecipeApi,
@@ -192,7 +193,7 @@ def _library(tmp_path: Path, *slugs: str) -> Path:
         shutil.copy(ROOT / f"display/recipes/{slug}.json", tmp_path / "display/recipes")
         # The launch scripts of the recipe's adapter are where an image's own
         # parser flags live (serving_capabilities reads them).
-        execution = _json(ROOT / f"recipes/{slug}.json")["execution"]
+        execution = read_recipe_document(ROOT / f"recipes/{slug}.json")["execution"]
         context = execution.get("build", {}).get("context", {}).get("path")
         if context and (ROOT / context).is_dir():
             shutil.copytree(ROOT / context, tmp_path / context, dirs_exist_ok=True)
@@ -272,7 +273,7 @@ def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:
 
 def _json_digest(source_path: str) -> str:
 
-    return document_sha256(_json(ROOT / source_path))
+    return document_sha256(read_recipe_document(ROOT / source_path))
 
 
 def _chat_api(slug: str, **changes: Any) -> RecipeApi:
@@ -523,6 +524,31 @@ def test_vllm_audio_limits_are_checked_only_where_the_recipe_sets_them() -> None
         update={"runtime": document.runtime.model_copy(update={"environment": []})}
     )
     check_recipe_api(unset, longer)
+
+
+def test_an_engine_upload_limit_above_the_edge_bound_states_the_edge_bound() -> None:
+    document, api = _audio_example("transcription")
+    assert isinstance(api.api, AudioTranscriptionApi)
+    larger = document.model_copy(
+        update={
+            "runtime": document.runtime.model_copy(
+                update={
+                    "environment": [
+                        item.model_copy(update={"value": "700"})
+                        if item.name == "VLLM_MAX_AUDIO_CLIP_FILESIZE_MB"
+                        else item
+                        for item in document.runtime.environment
+                    ]
+                }
+            )
+        }
+    )
+    edge = api.model_copy(
+        update={"api": api.api.model_copy(update={"max_file_bytes": 268_435_456})}
+    )
+    check_recipe_api(larger, edge)
+    with pytest.raises(RecipeApiError, match="max_file_bytes must be 268435456"):
+        check_recipe_api(larger, api)
 
 
 def test_a_decision_recipe_cannot_serve_an_audio_block() -> None:

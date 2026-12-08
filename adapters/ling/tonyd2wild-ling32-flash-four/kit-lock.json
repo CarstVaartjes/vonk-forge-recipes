@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:970ed99c193651b8507e4caa21baa1af6ef5fa05e74eaaa52ececfa263d9d53e",
+      "kind": "tag",
+      "ref": "nightly-eff4de9be3c901c6ad12cb651de64e4b10ced219",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cbea2ab5feb82efd3488f2e0b3045929c5ad2ab8",
+      "repo": "Tech2wild/Ling-3.2-flash-NVFP4",
+      "revision": "cbea2ab5feb82efd3488f2e0b3045929c5ad2ab8"
+    }
+  },
+  "kit": {
+    "commit": "c61526ef7de3b311770968befc9b29a4e17a69bb",
+    "repo": "tonyd2wild/Ling-3.2-flash-NVFP4-4x-DGX-Spark"
+  }
+}

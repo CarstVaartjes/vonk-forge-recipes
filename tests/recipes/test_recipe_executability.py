@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import shlex
 import unittest
 from pathlib import Path, PurePosixPath
 
@@ -9,8 +8,9 @@ from catalog_documents import catalog_models
 from documents import recipe_display
 from repo_root import ROOT
 
+from recipe_tooling.build_context import copied_context_sources
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
-from vonk_forge_contracts.recipe import RecipeBuildDefinition
 from vonk_forge_contracts.resolver import (
     validate_recipe_models,
     validate_recipe_package_paths,
@@ -29,7 +29,7 @@ FORBIDDEN_TAGS = frozenset(
 
 def recipe_documents() -> list[tuple[Path, dict[str, object]]]:
     paths = sorted(RECIPES.glob("*.json"))
-    return [(path, json.loads(path.read_text(encoding="utf-8"))) for path in paths]
+    return [(path, read_recipe_document(path)) for path in paths]
 
 
 class RecipeExecutabilityTests(unittest.TestCase):
@@ -110,9 +110,7 @@ class RecipeExecutabilityTests(unittest.TestCase):
             and item.suffix != ".pyc"
         }
         for path in sorted(RECIPES.glob("*.json")):
-            recipe = RecipeDefinition.model_validate(
-                json.loads(path.read_text(encoding="utf-8"))
-            )
+            recipe = RecipeDefinition.model_validate(read_recipe_document(path))
             validate_recipe_models(recipe, by_digest)
             validate_recipe_package_paths(recipe, package_paths)
 
@@ -169,39 +167,19 @@ class RecipeExecutabilityTests(unittest.TestCase):
         # Entry points written by RUN or copied from a build stage are out of
         # static reach and are left to the build.
         for path in sorted(RECIPES.glob("*.json")):
-            recipe = RecipeDefinition.model_validate(
-                json.loads(path.read_text(encoding="utf-8"))
-            )
+            recipe = RecipeDefinition.model_validate(read_recipe_document(path))
             executable = recipe.runtime.entrypoint[0]
-            for source in copied_context_sources(recipe.execution.build, executable):
+            for source in copied_context_sources(
+                recipe.execution.build.context.path,
+                recipe.execution.build.dockerfile,
+                executable,
+            ):
                 with self.subTest(recipe=path.name, source=source):
                     head = (ROOT / source).read_bytes()[:4]
                     assert head.startswith(b"#!") or head == b"\x7fELF", (
                         f"{path.name}: {source} is installed as the entrypoint "
                         f"{executable} but has no #! line"
                     )
-
-
-def copied_context_sources(build: RecipeBuildDefinition, destination: str) -> list[str]:
-    """Build-context files a Dockerfile COPY/ADD installs at ``destination``."""
-    context = PurePosixPath(build.context.path)
-    text = (ROOT / build.dockerfile).read_text(encoding="utf-8")
-    sources: list[str] = []
-    for line in text.replace("\\\n", " ").splitlines():
-        instruction = line.split(maxsplit=1)
-        if not instruction or instruction[0].upper() not in ("COPY", "ADD"):
-            continue
-        words = shlex.split(line, comments=True)
-        if any(word.startswith("--from") for word in words[1:]):
-            continue
-        *items, target = [word for word in words[1:] if not word.startswith("--")]
-        for item in items:
-            installed = PurePosixPath(target)
-            if target.endswith("/"):
-                installed /= PurePosixPath(item).name
-            if installed == PurePosixPath(destination):
-                sources.append((context / item).as_posix())
-    return sources
 
 
 if __name__ == "__main__":

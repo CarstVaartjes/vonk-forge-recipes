@@ -84,48 +84,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "birefnet-config-e7b8c2a74f6c-4bc9953e92",
-          "id": "primary-birefnet-config-e7b8c2a74f6c-4bc9953e92",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "birefnet-2a45b4e0ece7-03db3bd572",
-          "id": "primary-birefnet-2a45b4e0ece7-03db3bd572",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-d0b779ee9a76-587cb980af",
-          "id": "primary-config-d0b779ee9a76-587cb980af",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-a5a4de698739-9d75c1098f",
-          "id": "primary-model-a5a4de698739-9d75c1098f",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "2a4a9168ab3821e0800df4d8dc8a2fea44fa75c6d547169947c50d9f87b0e7a4",

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from recipe_tooling.qualification.identity import execution_key
 
-from . import memory, policy, verdict
+from . import memory, policy, verdict, workload_exit
 from .auth_contract import SmokeAuthClass
 from .catalog import (
     Recipe,
@@ -388,16 +388,57 @@ class SweepSmoke:
             self._record_pass(key, slot, result)
             return
         assert result.failure is not None
-        failure = verdict.smoke_workload_exit(
-            result.failure,
-            [p.run_state for p in self.fleet.presences if p.run_id == slot["run_id"]],
-        )
+        failure = self._after_exit_report(slot, result.failure)
+        if failure is None:
+            # The answer stands; the agent's word on its workload may still follow.
+            self.futures[key] = future
+            return
         if failure.klass == SmokeAuthClass.REFUSAL:
             self.clear_infra("client-key")
         if verdict.disposition(failure) is Disposition.WAIT:
             self._smoke_wait(key, slot, failure)
             return
         self._record_failure(key, failure, slot.get("operation_id"))
+
+    def _after_exit_report(
+        self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
+        slot: dict[str, Any],
+        failure: policy.Failure,
+    ) -> policy.Failure | None:
+        """A smoke failure once the agent's word on its workload is in; None while it may follow.
+
+        The agent reports a workload's exit in its next observation (every 10 s), after the
+        request that met the dead engine failed. The fleet view read every tick carries it
+        (``run_exits``; an exit the run had already reported when it became ready is a
+        recovered one, not this smoke's): a request that got no answer waits up to
+        ``SweepConfig.exit_report_seconds`` for it, then keeps its class. The only writer of the
+        slot's ``exit_watch``: set while that window is open, cleared once the failure is decided.
+        """
+        before: set[str] = set(slot.get("exits_before_ready") or [])
+        exits = [
+            item
+            for item in self.fleet.exits
+            if item.run_id == slot["run_id"] and item.identity not in before
+        ]
+        exited = workload_exit.smoke_exit_failure(failure, exits)
+        if (
+            exited is None
+            and failure.klass in workload_exit.SMOKE_TRANSPORT_CLASSES
+            and verdict.disposition(failure) is not Disposition.WAIT
+        ):
+            wait = SweepWait(
+                reason=SweepWaitReason.WORKLOAD_EXIT_REPORT, detail=failure.describe()
+            )
+            progress = verdict.bounded_wait(
+                wait,
+                slot.setdefault("exit_watch", {}),
+                window=self.cfg.exit_report_seconds,
+                now=self.clock.now(),
+            )
+            if progress is Progress.WAITING:
+                return None
+        slot.pop("exit_watch", None)
+        return exited or failure
 
     def _smoke_crashed(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]

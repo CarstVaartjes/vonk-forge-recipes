@@ -32,140 +32,17 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-34448b82c17d-618cd5b83d",
-          "id": "primary-metadata-34448b82c17d-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "readme-e05c625c998f-b335630551",
-          "id": "primary-readme-e05c625c998f-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "chat-template-d63ad536c3c8-00824420d1",
-          "id": "primary-chat-template-d63ad536c3c8-00824420d1",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "config-079f8fcd477b-587cb980af",
-          "id": "primary-config-079f8fcd477b-587cb980af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "generation-config-3b8cc4bc6db8-97dd3d578b",
-          "id": "primary-generation-config-3b8cc4bc6db8-97dd3d578b",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00004-2d6793b5b0d8-1913267ec8",
-          "id": "primary-model-00001-of-00004-2d6793b5b0d8-1913267ec8",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00004-6e7608d38359-60f6088da9",
-          "id": "primary-model-00002-of-00004-6e7608d38359-60f6088da9",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "model-00003-of-00004-8401718639c8-fc35f2c4d5",
-          "id": "primary-model-00003-of-00004-8401718639c8-fc35f2c4d5",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "model-00004-of-00004-49fa98927312-5078e75d62",
-          "id": "primary-model-00004-of-00004-49fa98927312-5078e75d62",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-b9c53433e94f-0a05be8238",
-          "id": "primary-model-safetensors-index-b9c53433e94f-0a05be8238",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "tokenizer-353a3ff93723-224931eb13",
-          "id": "primary-tokenizer-353a3ff93723-224931eb13",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-b6b807f7bfaf-94d5c6ba8f",
-          "id": "primary-tokenizer-config-b6b807f7bfaf-94d5c6ba8f",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "d7428826e9d2a91b58f65e551206b00e518defd7f69e67fa7b1562d5d6f30e29",

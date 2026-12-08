@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-nvfp4-dspark-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "b25491ca2abb249079e351d86a80618ddf86f3c47b5b597f7f2fccc483bcab43",
+        "source_bundle_sha256": "cd660e11e90da2baa94d8e94dfb079c77c15029e13a6f2ddf6961fb7c675dd00",
+        "runtime_image": {
+          "build_key": "0d49608f99885132e4e0628e353679553f7ecc52f7b0e8d2f8a46ae7e21cdeb8",
+          "image_digest": "sha256:653c613f80f81674a8500ed947876c0c6bd9a6f57e7a12093b36d916ce6402b3"
+        },
+        "model_digests": [
+          "934198ab0eb2772a27a7dc881d0cb138a352b6797737f3065caad8a16ea5ebde"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "a5accd8c1a8a1278871a01458514f9275f09267eece52bb50060f6cbc04b940b"
+      ],
+      "tested_at": "2026-12-07T17:54:06.462645Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "b25491ca2abb249079e351d86a80618ddf86f3c47b5b597f7f2fccc483bcab43",
+      "role": "entrypoint",
+      "steady_bytes": 110816415744,
+      "budget_bytes": 104530585191
+    }
+  ]
+}

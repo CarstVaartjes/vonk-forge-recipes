@@ -37,148 +37,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-34448b82c17d-618cd5b83d",
-          "id": "primary-metadata-34448b82c17d-618cd5b83d",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "license-d7c8a9e5d189-c693279643",
-          "id": "primary-license-d7c8a9e5d189-c693279643",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-ce0891251a86-b335630551",
-          "id": "primary-readme-ce0891251a86-b335630551",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-58933db77d30-00824420d1",
-          "id": "primary-chat-template-58933db77d30-00824420d1",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-2d4bdc543efd-587cb980af",
-          "id": "primary-config-2d4bdc543efd-587cb980af",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-0ed94823ae73-97dd3d578b",
-          "id": "primary-generation-config-0ed94823ae73-97dd3d578b",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00004-7cc60a26a467-1913267ec8",
-          "id": "primary-model-00001-of-00004-7cc60a26a467-1913267ec8",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00004-ed6020dad4cd-60f6088da9",
-          "id": "primary-model-00002-of-00004-ed6020dad4cd-60f6088da9",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00003-of-00004-fcc12aa6d00f-fc35f2c4d5",
-          "id": "primary-model-00003-of-00004-fcc12aa6d00f-fc35f2c4d5",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00004-of-00004-6fcd77b94087-5078e75d62",
-          "id": "primary-model-00004-of-00004-6fcd77b94087-5078e75d62",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-4c12ae327464-0a05be8238",
-          "id": "primary-model-safetensors-index-4c12ae327464-0a05be8238",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mtp-4bit-4953d2323861-fe52f099e1",
-          "id": "primary-mtp-4bit-4953d2323861-fe52f099e1",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-623c34567aeb-224931eb13",
-          "id": "primary-tokenizer-623c34567aeb-224931eb13",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-ec380f0a6c0c-94d5c6ba8f",
-          "id": "primary-tokenizer-config-ec380f0a6c0c-94d5c6ba8f",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "ca8e571e5c15aa65433c39aea069dd685715b1059c0e426110a2b4fe0af5f284",

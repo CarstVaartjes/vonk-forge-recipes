@@ -9,6 +9,7 @@ import pytest
 from documents import recipe_display
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition, RecipeOptionError, document_sha256
 
 HY3 = ROOT / "recipes/hy3-295b-nvfp4-mtp-tonyd2wild-vllm-dual.json"
@@ -23,7 +24,7 @@ class RecipeRefreshRepairTests(unittest.TestCase):
     def test_hy3_removed_choices_reject_stale_values_and_keep_visible_default(
         self,
     ) -> None:
-        raw = load(HY3)
+        raw = read_recipe_document(HY3)
         recipe = RecipeDefinition.model_validate(raw)
 
         assert recipe.options == []
@@ -45,7 +46,7 @@ class RecipeRefreshRepairTests(unittest.TestCase):
         assert arguments["enforce-eager"] is True
 
     def test_laguna_pair_follows_its_kit_and_matches_asset_envelope(self) -> None:
-        recipe = load(LAGUNA)
+        recipe = read_recipe_document(LAGUNA)
         lock = load(ROOT / "adapters/llm/r0b0tlab-laguna-s-vllm-single/kit-lock.json")[
             "dependencies"
         ]

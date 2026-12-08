@@ -21,6 +21,7 @@ from repo_root import ROOT
 
 from recipe_tooling import remote_code_smoke
 from recipe_tooling.qualification.documents import model as model_document
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts.model import ModelSource
 from vonk_forge_contracts.recipe import RecipeDefinition
 
@@ -80,7 +81,7 @@ def test_moss_smoke_covers_pinned_model_and_processor_imports(tmp_path: Path) ->
     program = (tmp_path / KEY / "remote-code-smoke.py").read_text()
     # Obtain the data without performing network I/O or importing transformers.
     files = TOOL["model_files"](
-        RecipeDefinition.model_validate_json((ROOT / source).read_bytes()), ROOT
+        RecipeDefinition.model_validate(read_recipe_document(ROOT / source)), ROOT
     )
     assert {Path(item[3]).name for item in files if item[3].endswith(".py")} == {
         "configuration_moss_vl.py",
@@ -425,6 +426,22 @@ def test_every_vllm_recipe_plans_its_served_config_parse(
     assert f"{served}/config.json" in [name for *_, name in files]
 
 
+def test_the_served_config_parse_stages_its_json_siblings(tmp_path: Path) -> None:
+    """vLLM's Cohere ASR v2 config class refuses a directory without processor_config.json."""
+    source = "recipes/cohere-transcribe-2-atakann-vllm-single.json"
+    plan = TOOL["Plan"].model_validate(
+        {"images": [{"build_key": KEY, "recipes": [{"source_path": source}]}]}
+    )
+    TOOL["prepare"](plan, tmp_path)
+    program = (tmp_path / KEY / "remote-code-smoke.py").read_text()
+    files = emitted(program, "FILES")
+    assert isinstance(files, list)
+    names = {name for *_, name in files}
+    served = served_slug(source)
+    assert {f"{served}/config.json", f"{served}/processor_config.json"} <= names
+    assert f"{served}/model.safetensors" not in names
+
+
 def test_a_trust_remote_code_choice_also_parses_with_remote_code() -> None:
     source = "recipes/deepseek-v4-1-flash-exl3-mia-dual.json"
     assert TOOL["trust_remote_code"](recipe(source)) == (False,)
@@ -710,7 +727,7 @@ def test_native_engine_still_checks_auto_config(tmp_path: Path) -> None:
 
 
 def recipe(source: str) -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json((ROOT / source).read_bytes())
+    return RecipeDefinition.model_validate(read_recipe_document(ROOT / source))
 
 
 @pytest.mark.parametrize(

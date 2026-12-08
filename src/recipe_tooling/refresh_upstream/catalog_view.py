@@ -13,6 +13,10 @@ from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
 from recipe_tooling.kit_pins import model as kit_model
+from recipe_tooling.qualification.recipe_source import (
+    models_by_slug,
+    read_recipe_document,
+)
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_drift import model as drift_model
@@ -28,12 +32,10 @@ class Catalog:
     @classmethod
     def load(cls, root: Path) -> Catalog:
         catalog_ = cls(root)
+        catalog_.models = models_by_slug(root / "models")
         for path in sorted((root / "recipes").glob("*.json")):
-            document = json.loads(path.read_text(encoding="utf-8"))
+            document = read_recipe_document(path, catalog_.models.get)
             catalog_.recipes[document["identity"]["slug"]] = document
-        for path in sorted((root / "models").glob("*.json")):
-            document = json.loads(path.read_text(encoding="utf-8"))
-            catalog_.models[document["identity"]["slug"]] = document
         return catalog_
 
     def recipe_path(self, recipe_id: str) -> Path:
@@ -391,6 +393,8 @@ def github_repositories(catalog_: Catalog) -> set[str]:
 WEAK_WHOLE_REPO = (
     r"git\s+(fetch|checkout)\b"  # names no repository: a mention elsewhere
 )
+# A comment line cites; it fetches nothing.
+COMMENT_LINE = re.compile(r"^[ \t]*#.*$", re.MULTILINE)
 
 
 def whole_repo_patterns(escaped: str) -> tuple[str, ...]:
@@ -416,7 +420,10 @@ def adapter_usage(
     Vendored files are verified byte for byte by ``check-vendored-upstream``; this adds
     the files an adapter fetches by explicit ``raw.githubusercontent.com`` /
     ``github.com/.../blob|raw/`` URL. An adapter that clones the repository, installs an
-    archive of it, or carries a file named after the pinned commit uses all of it.
+    archive of it, or carries a file named after the pinned commit uses all of it. The
+    OCI ``image.source`` label and comment lines only cite the repository, so they are
+    no mention: a git fetch/checkout of another repository beside them uses nothing of
+    this one. (A file a comment names by URL is still a named file.)
     """
     if directory is None or not directory.is_dir():
         return set(), False
@@ -427,6 +434,10 @@ def adapter_usage(
         re.IGNORECASE,
     )
     mentions = re.compile(rf"github\.com/{escaped}", re.IGNORECASE)
+    label = re.compile(
+        rf"org\.opencontainers\.image\.source=\"?https://github\.com/{escaped}\b",
+        re.IGNORECASE,
+    )
     paths: set[str] = set()
     whole = weak = False
     for path in sorted(directory.rglob("*")):
@@ -436,8 +447,9 @@ def adapter_usage(
             whole = True
         if path.stat().st_size > 1_000_000 or path.suffix in {".gz", ".zip", ".tar"}:
             continue
-        text = path.read_text(encoding="utf-8", errors="replace")
+        text = label.sub("", path.read_text(encoding="utf-8", errors="replace"))
         paths.update(match for match in urls.findall(text))
+        text = COMMENT_LINE.sub("", text)
         if mentions.search(text):
             if any(
                 re.search(pattern, text, re.IGNORECASE)

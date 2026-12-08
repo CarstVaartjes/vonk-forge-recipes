@@ -96,38 +96,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "license-d61bf11f12aa-c693279643",
-          "id": "primary-license-d61bf11f12aa-c693279643",
-          "mount": {
-            "target": "/models/anytop"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/anytop"
         },
-        {
-          "file_id": "args-d30efa1d8e36-9686866d83",
-          "id": "primary-args-d30efa1d8e36-9686866d83",
-          "mount": {
-            "target": "/models/anytop"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model000459999-7d137ac1d3ce-c5d4e9daeb",
-          "id": "primary-model000459999-7d137ac1d3ce-c5d4e9daeb",
-          "mount": {
-            "target": "/models/anytop"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "ebfcc58897c2f357e3dd0af32dfd3ee727ba18ba49537009ba1ba53555f49791",
@@ -137,58 +115,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "config-46dd7cb62d29-587cb980af",
-          "id": "t5-base-config-46dd7cb62d29-587cb980af",
-          "mount": {
-            "target": "/models/t5-base"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "t5-base-",
+        "include": "*",
+        "mount": {
+          "target": "/models/t5-base"
         },
-        {
-          "file_id": "generation-config-f5a1c7e2be80-97dd3d578b",
-          "id": "t5-base-generation-config-f5a1c7e2be80-97dd3d578b",
-          "mount": {
-            "target": "/models/t5-base"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-a90903540cc0-9d75c1098f",
-          "id": "t5-base-model-a90903540cc0-9d75c1098f",
-          "mount": {
-            "target": "/models/t5-base"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "spiece-d60acb128cf7-3009ca8c22",
-          "id": "t5-base-spiece-d60acb128cf7-3009ca8c22",
-          "mount": {
-            "target": "/models/t5-base"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-d2acde0d8d71-224931eb13",
-          "id": "t5-base-tokenizer-d2acde0d8d71-224931eb13",
-          "mount": {
-            "target": "/models/t5-base"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "t5-base",
       "model": {
         "content_sha256": "2dbf9a5d23431f51ce20b3fcb6e55fcbe45b5b2b141ffcb76ca66866e48bfd35",

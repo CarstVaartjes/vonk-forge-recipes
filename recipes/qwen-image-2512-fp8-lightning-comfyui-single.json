@@ -81,18 +81,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "qwen-image-2512-lightning-4steps-v1-0-fp32",
-          "id": "primary-qwen-image-2512-lightning-4steps-v1-0-fp32",
-          "mount": {
-            "target": "/models/lightning-lora"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/lightning-lora"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "c60111ca04e9df799845cd83fb1853fc359b1841031d1a793f70b8f9597d27b7",
@@ -102,18 +100,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "qwen-image-2512-fp8-transformer",
-          "id": "dependency-qwen-image-2512-comfyui-fp8-1f12b17b-qwen-image-2512-",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "dependency-qwen-image-2512-comfyui-fp8-1f12b17b-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "dependency-qwen-image-2512-comfyui-fp8-1f12b17b",
       "model": {
         "content_sha256": "91e13fec45fb1f461c4ca365f4375c85470ff3e46f079adf5d11c351b04542f5",

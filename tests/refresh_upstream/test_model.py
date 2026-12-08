@@ -534,6 +534,7 @@ class ModelReExportTests(unittest.TestCase):
             },
         )
         assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+        self.assessor = assessor
         item = refresh_model.Item(
             "model",
             "huggingface",
@@ -574,6 +575,10 @@ class ModelReExportTests(unittest.TestCase):
         assert "model-00036-of-00036.safetensors" not in paths
         mounted = {s["file_id"] for s in new_recipe["models"][0]["files"]}
         assert mounted == {f["id"] for f in moved["files"]}
+        # the added HYBRID.json is not last in the Model: the refreshed list follows the
+        # Model's order, so the written recipe keeps it as a rule
+        written_recipe = json_document(self.assessor.written_recipe(new_recipe, edits))
+        assert "file_selection" in written_recipe["models"][0]
 
     def test_a_sibling_checkpoint_beside_identical_files_is_not_a_move(self) -> None:
         # #2749: Comfy-Org/Wan_2.2_ComfyUI_Repackaged; the Model catalogues the fp8
@@ -934,7 +939,7 @@ class KitScopeTests(unittest.TestCase):
 
     def test_a_mapped_subset_does_not_use_the_whole_repository(self) -> None:
         # A bare git checkout beside a mention of the repository is not a clone of it.
-        text = "# https://github.com/example/recipes\ngit checkout abc\n"
+        text = "ARG RECIPES=https://github.com/example/recipes\ngit checkout abc\n"
         assert self.used({"Dockerfile": text}, self.MAPPED) == []
         unmapped = {"source": self.MAPPED["source"]}
         assert self.used({"Dockerfile": text}, unmapped) is None

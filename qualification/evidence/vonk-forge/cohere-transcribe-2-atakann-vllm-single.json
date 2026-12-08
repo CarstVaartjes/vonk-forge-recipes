@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/cohere-transcribe-2-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "b0b36d6d6060b531a838f70e531721fe5d332c1701654b6094ee0bf447f719d0",
+        "source_bundle_sha256": "2867a84fcce653ce0ae66bfd0360cc33063905c09294935f476f74f48489cff4",
+        "runtime_image": {
+          "build_key": "5437239e2a2bc98638bdccd6eb8bfd42c26c7c9da01275ca910790e24b8f124b",
+          "image_digest": "sha256:1dc2ae6166e254822bff3cac3ab62d4b4e476d2a78abb3feb3502fd61a032863"
+        },
+        "model_digests": [
+          "ffb5284363f2a5067f522c1f753c3f56f097c1e40eb191e8149db36e125ff217"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "b40b9583beeb25f669a7410f80cc667893357d39456d4d2fd5c838813821efe2"
+      ],
+      "tested_at": "2026-12-08T14:57:41.052311Z",
+      "platform": {
+        "controller_source_sha": "8c1c72420d20255e6ac7c1ecbe24ecbecb46f771",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "edc46878b0256a1b6035ff17b8d85b35f9478df3ae087832275f3370b5eada7b",
+        "source_bundle_sha256": "2867a84fcce653ce0ae66bfd0360cc33063905c09294935f476f74f48489cff4",
+        "runtime_image": {
+          "build_key": "5437239e2a2bc98638bdccd6eb8bfd42c26c7c9da01275ca910790e24b8f124b",
+          "image_digest": "sha256:1dc2ae6166e254822bff3cac3ab62d4b4e476d2a78abb3feb3502fd61a032863"
+        },
+        "model_digests": [
+          "ffb5284363f2a5067f522c1f753c3f56f097c1e40eb191e8149db36e125ff217"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "8b7e96646f976cc18dbc9c4575a300dff4150bc354e9d913fa36e0ffa843052c"
+      ],
+      "tested_at": "2026-12-08T16:38:53.867123Z",
+      "platform": {
+        "controller_source_sha": "8c1c72420d20255e6ac7c1ecbe24ecbecb46f771",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "edc46878b0256a1b6035ff17b8d85b35f9478df3ae087832275f3370b5eada7b",
+      "role": "entrypoint",
+      "steady_bytes": 34925342720,
+      "budget_bytes": 32665807872
+    }
+  ]
+}

@@ -1,16 +1,18 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for one DGX Spark (kindlingai/recipes at commit d8f9f7f4, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/d8f9f7f44e6b2d075df930a475418c1fe8281746/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
-# runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its k4 manifest. The kit needs tesserax 0.6.0 or newer (its pull requests #1658, #1667, #2110, #2111, #2120, #1968 and #2180).
-# This pins tessera's published release image ghcr.io/kindlingai/tessera:v0.6.0 (its OCI revision label is 3b476721, the
-# v0.6.0 tag), which the published-image follow moves. The kit names no image (its README installs tessera with
-# install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte,
-# at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
-# launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
-# Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.0, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:669a324664153a6b7e7c7170f8b2fc761de4963911f0cbba575eab8c48f04018
+# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for one DGX Spark (kindlingai/recipes at commit 77223fa4, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/77223fa43aa03a6d60366ae92deb835330440516/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
+# runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
+# k4 manifest and KindlingAI's EXLR8 k4 DFlash2 drafter. The kit needs tesserax 0.6.5 or newer.
+# This pins tessera's published release image ghcr.io/kindlingai/tessera:v0.6.5 (its OCI revision label is 77396b67, the
+# v0.6.5 tag, the commit the creator verified this recipe on), which the published-image follow moves. The kit names no
+# image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
+# for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
+# platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
+# non-root user.
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.5, by digest.
+FROM ghcr.io/kindlingai/tessera@sha256:d691435da4bcdda39d1e25fe380fd0a5e343f4e7a49ae602a2cc004e336a899a
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="d8f9f7f44e6b2d075df930a475418c1fe8281746" \
+      org.opencontainers.image.revision="77223fa43aa03a6d60366ae92deb835330440516" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -24,7 +26,8 @@ RUN test -x /usr/local/bin/tesserax \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 
 # tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
-# /outputs/cache, the platform's writable state. The model is used in place from the read-only /models mounts.
+# /outputs/cache, the platform's writable state. The model and the drafter are used in place from the read-only /models
+# mounts (the wrapper links the drafter into tessera's recipes cache, so nothing is fetched).
 ENV HOME=/outputs/cache/home \
     XDG_CACHE_HOME=/outputs/cache \
     TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels

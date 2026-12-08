@@ -17,6 +17,7 @@ from recipe_tooling.adapter_mirror import (
     _ignore_line,
     add,
     reconcile,
+    share,
     undeclare,
 )
 from recipe_tooling.adapter_sources import AdapterSourceError, load
@@ -302,6 +303,27 @@ def test_undeclare_drops_a_superseded_path_and_its_empty_entry(tmp_path: Path) -
     assert ".tar.gz" not in (root / ".gitignore").read_text()
 
 
+def test_share_declares_only_identical_files_and_ignores_them(tmp_path: Path) -> None:
+    root = repo(tmp_path)
+    (root / "adapters/_shared").mkdir()
+    (root / "adapters/_shared/one.tar.gz").write_bytes(BLOB)
+    (root / "adapters/a/other").write_bytes(b"different")
+
+    with pytest.raises(AdapterSourceError, match="adapters/a/other"):
+        share("adapters/_shared/one.tar.gz", ["adapters/a/other"], root=root)
+    (root / "adapters/a/two.tar.gz").chmod(0o755)
+    with pytest.raises(AdapterSourceError, match="adapters/a/two.tar.gz"):
+        share("adapters/_shared/one.tar.gz", ["adapters/a/two.tar.gz"], root=root)
+    share("adapters/_shared/one.tar.gz", ["adapters/a/one.tar.gz"], root=root)
+
+    assert load(root).shared == {
+        "adapters/_shared/one.tar.gz": ("adapters/a/one.tar.gz",)
+    }
+    assert "/adapters/a/one.tar.gz\n" in (root / ".gitignore").read_text()
+    undeclare(["adapters/a/one.tar.gz"], root=root)
+    assert load(root).shared == {}
+
+
 def test_the_repository_ignore_block_is_exactly_the_declared_paths() -> None:
     root = ROOT
     text = (root / ".gitignore").read_text()
@@ -310,5 +332,4 @@ def test_the_repository_ignore_block_is_exactly_the_declared_paths() -> None:
         if IGNORE_BEGIN in text
         else []
     )
-    declared = sorted(p for s in load(root).sources.values() for p in s.paths)
-    assert block == [_ignore_line(path) for path in declared]
+    assert block == [_ignore_line(path) for path in load(root).placed_paths()]

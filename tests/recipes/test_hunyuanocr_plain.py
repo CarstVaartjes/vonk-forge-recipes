@@ -3,12 +3,13 @@
 from catalog_documents import catalog_models
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 
 def test_plain_hunyuanocr_resolves_only_target_files() -> None:
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/hunyuanocr-1-5-vllm-single.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes/hunyuanocr-1-5-vllm-single.json")
     )
     assert recipe.topology.node_count == 1
     assert len(recipe.models) == 1
@@ -24,8 +25,8 @@ def test_plain_hunyuanocr_resolves_only_target_files() -> None:
 
 
 def test_plain_hunyuanocr_exercises_image_input() -> None:
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/hunyuanocr-1-5-vllm-single.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes/hunyuanocr-1-5-vllm-single.json")
     )
     # Use the authored serving request: a health-only addition cannot pass.
     checks = recipe.validation.serving.checks

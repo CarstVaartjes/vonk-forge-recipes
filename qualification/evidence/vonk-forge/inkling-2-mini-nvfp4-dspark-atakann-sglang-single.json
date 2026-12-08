@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-nvfp4-dspark-atakann-sglang-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "dd1482aaa8c4bf8778d6dd86bbc2e1102b82a0725032eb103054aea97758a076",
+        "source_bundle_sha256": "4c5460a9fed3b60e1d8d55d75e7c3085b4e723234ae76b52a0d2f08a679d541a",
+        "runtime_image": {
+          "build_key": "70cb420e497eb2ab0a76379e71f1abc0fec65a8d6662a5e876cd7647f09fbf10",
+          "image_digest": "sha256:6edc4989ecd5acbe4b536dad63e3953b5797567d6d92e14b1dc21f3573e916d7"
+        },
+        "model_digests": [
+          "934198ab0eb2772a27a7dc881d0cb138a352b6797737f3065caad8a16ea5ebde"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "05d22a78699ec67aa9415d3f5d9b94830e699d940d35ec945dbbc16bf2fec75e"
+      ],
+      "tested_at": "2026-12-07T18:04:09.318073Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "dd1482aaa8c4bf8778d6dd86bbc2e1102b82a0725032eb103054aea97758a076",
+        "source_bundle_sha256": "2bc92b6cd872b378140c45b56a9e5396c5e9ac4b52bf15382591f6814a402511",
+        "runtime_image": {
+          "build_key": "d1d93ce6d3bc6c2ce64f607729aa49259f8df97740c27cda9003a3cc13aa907c",
+          "image_digest": "sha256:525231f8926e8132d9f79b23df8e00c67e8a7eb3b253b611f4cc56b5cdb7e1aa"
+        },
+        "model_digests": [
+          "934198ab0eb2772a27a7dc881d0cb138a352b6797737f3065caad8a16ea5ebde"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "32af4a5b00314beb9cef7235d7402c593b49ed279f8c1e30e104cd8dbcf0b64b"
+      ],
+      "tested_at": "2026-12-08T00:16:53.697710Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "dd1482aaa8c4bf8778d6dd86bbc2e1102b82a0725032eb103054aea97758a076",
+      "role": "entrypoint",
+      "steady_bytes": 68849385472
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "kimi-k3-1-pro",
+          "title": "Kimi K3.1 Pro"
+        }
+      ],
+      "slug": "kimi-k3",
+      "title": "Kimi K3"
+    }
+  ],
+  "slug": "kimi",
+  "title": "Kimi"
+}

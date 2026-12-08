@@ -9,6 +9,8 @@ from documents import recipe_display
 from generated_catalog import GENERATED
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
+
 
 def load(relative: str) -> dict[str, Any]:
     return json.loads((ROOT / relative).read_text(encoding="utf-8"))
@@ -35,7 +37,9 @@ def catalog_digest(recipe: dict[str, Any]) -> str:
 class Flux2NVFP4RecipeTests(unittest.TestCase):
     def test_official_nvfp4_model_and_recipe_are_exactly_bound(self) -> None:
         model = load("models/flux-2-klein-4b-nvfp4-1db2b2f7.json")
-        recipe = load("recipes/flux-2-klein-4b-nvfp4-comfyui-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/flux-2-klein-4b-nvfp4-comfyui-single.json"
+        )
         assert model["source"]["revision"] == "1db2b2f776c24b76f1122e5f69ab1949fc620068"
         assert model["format"]["quantization"] == "nvfp4"
         assert recipe["models"][0]["model"]["content_sha256"] == digest(model)
@@ -44,7 +48,9 @@ class Flux2NVFP4RecipeTests(unittest.TestCase):
         )
 
     def test_comfy_workflow_and_interface_remain_hash_locked(self) -> None:
-        recipe = load("recipes/flux-2-klein-4b-nvfp4-comfyui-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/flux-2-klein-4b-nvfp4-comfyui-single.json"
+        )
         arguments = {
             item["name"]: item["value"] for item in recipe["runtime"]["arguments"]
         }
@@ -60,7 +66,9 @@ class Flux2NVFP4RecipeTests(unittest.TestCase):
         assert recipe["topology"]["node_count"] == 1
 
     def test_catalog_package_binds_current_recipe(self) -> None:
-        recipe = load("recipes/flux-2-klein-4b-nvfp4-comfyui-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/flux-2-klein-4b-nvfp4-comfyui-single.json"
+        )
         assert catalog_digest(recipe) == digest(recipe)
 
 

@@ -10,6 +10,7 @@ from documents import json_document
 from generated_catalog import GENERATED
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import read_recipe
 
 
@@ -27,7 +28,9 @@ def digest(document: dict[str, Any]) -> str:
 
 class MuseGlimmerRecipeTests(unittest.TestCase):
     def test_offline_single_spark_multimodal_contract(self) -> None:
-        recipe = load(ROOT / "recipes/muse-glimmer-30b-bf16-vllm-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/muse-glimmer-30b-bf16-vllm-single.json"
+        )
         arguments = {
             item["name"]: item["value"] for item in recipe["runtime"]["arguments"]
         }
@@ -44,7 +47,9 @@ class MuseGlimmerRecipeTests(unittest.TestCase):
         dockerfile = (ROOT / "adapters/llm/muse-glimmer-vllm/Dockerfile").read_text()
         assert "@sha256:" in dockerfile
         assert "huggingface.co" not in dockerfile
-        recipe = load(ROOT / "recipes/muse-glimmer-30b-bf16-vllm-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/muse-glimmer-30b-bf16-vllm-single.json"
+        )
         index = load(GENERATED / "catalog-index.json")
         entry = next(
             item
@@ -56,7 +61,9 @@ class MuseGlimmerRecipeTests(unittest.TestCase):
     def test_nvfp4_dflash_option_compiles_vllm_none_sentinel(self) -> None:
 
         recipe = read_recipe(
-            load(ROOT / "recipes/muse-glimmer-30b-nvfp4-vllm-mia-single.json")
+            read_recipe_document(
+                ROOT / "recipes/muse-glimmer-30b-nvfp4-vllm-mia-single.json"
+            )
         )
         default = recipe.with_option_choices({})
         default_value = next(

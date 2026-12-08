@@ -18,14 +18,15 @@ from recipe_tooling.qualification.memory_need.evidence import (
 )
 from recipe_tooling.qualification.memory_need.need import calculate_need
 from recipe_tooling.qualification.memory_need.warnings import memory_estimate_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.memory_admission import evaluate_memory_admission
 from vonk_forge_contracts.recipe import RecipeRuntimeArgument
 
 
 def test_full_context_need_and_absolute_pool_replace_the_failed_fraction():
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/gpt-oss-120b-nvidia-vllm-single.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes/gpt-oss-120b-nvidia-vllm-single.json")
     )
     inputs = load_inputs()
     need = calculate_need(recipe, catalog_models(), inputs)
@@ -74,8 +75,8 @@ def test_full_context_need_and_absolute_pool_replace_the_failed_fraction():
 
 
 def test_resident_expansion_rejects_graph_and_image_drift():
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/gpt-oss-120b-nvidia-vllm-single.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes/gpt-oss-120b-nvidia-vllm-single.json")
     )
     inputs = load_inputs()
     eager = next(

@@ -14,13 +14,15 @@ from pathlib import Path, PurePosixPath
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 # The only paths a job may write: every job runs with a read-only root, a tmpfs
 # /tmp and the /outputs mount (its cache/ included). The rest of the image is
 # read-only and root-owned, while the job runs as an unprivileged user.
 _WRITABLE = (PurePosixPath("/tmp"), PurePosixPath("/outputs"))
-_MUTABLE = re.compile(r"cache|lock|temp|tmp", re.IGNORECASE)
+# workspace: FlashInfer's JIT workspace (FLASHINFER_WORKSPACE_BASE) is a cache by another name.
+_MUTABLE = re.compile(r"cache|lock|temp|tmp|workspace", re.IGNORECASE)
 
 
 def _bad_path(name: str, value: str) -> bool:
@@ -74,7 +76,7 @@ def _violations(path: Path) -> list[str]:
 def test_job_adapters_use_only_writable_cache_lock_and_temp_paths() -> None:
     paths: set[Path] = set()
     for recipe_path in (ROOT / "recipes").glob("*.json"):
-        recipe = RecipeDefinition.model_validate_json(recipe_path.read_text())
+        recipe = RecipeDefinition.model_validate(read_recipe_document(recipe_path))
         if not recipe.validation.serving.interface.endswith("-job"):
             continue
         build = recipe.execution.build
@@ -106,6 +108,15 @@ def test_guard_rejects_image_paths(tmp_path: Path, root: str, kind: str) -> None
     path = tmp_path / ("Dockerfile" if kind == "docker" else "job.py")
     path.write_text(snippets[kind])
     assert _violations(path)
+
+
+def test_guard_rejects_image_workspace_base(tmp_path: Path) -> None:
+    # FastH3's job died on makedirs('/state/flashinfer'): Errno 30, read-only file system.
+    path = tmp_path / "Dockerfile"
+    path.write_text("ENV FLASHINFER_WORKSPACE_BASE=/state/flashinfer\n")
+    assert _violations(path)
+    path.write_text("ENV FLASHINFER_WORKSPACE_BASE=/outputs/cache/flashinfer\n")
+    assert not _violations(path)
 
 
 @pytest.mark.parametrize("root", ["/tmp", "/outputs"])

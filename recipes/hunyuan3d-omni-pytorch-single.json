@@ -116,118 +116,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "file-7fb473f14fa7",
-          "id": "primary-file-7fb473f14fa7",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "file-ca940bab7168",
-          "id": "primary-file-ca940bab7168",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-70cd5123c386",
-          "id": "primary-file-70cd5123c386",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-9acfcd5fddca",
-          "id": "primary-file-9acfcd5fddca",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-587cb980af76",
-          "id": "primary-file-587cb980af76",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-fae5f923423e",
-          "id": "primary-file-fae5f923423e",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-f399b5c67982",
-          "id": "primary-file-f399b5c67982",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-e276db0b98e4",
-          "id": "primary-file-e276db0b98e4",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-e65182345640",
-          "id": "primary-file-e65182345640",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-101abd63dac6",
-          "id": "primary-file-101abd63dac6",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-ebe6bb69b509",
-          "id": "primary-file-ebe6bb69b509",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "1a17246b014fbfe35c7fe5bc748d295aa37c9cd096477ef2ba272c114d4516c8",
@@ -237,38 +135,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "file-587cb980af76",
-          "id": "dinov2-large-file-587cb980af76",
-          "mount": {
-            "target": "/models/dinov2-large"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "dinov2-large-",
+        "include": "*",
+        "mount": {
+          "target": "/models/dinov2-large"
         },
-        {
-          "file_id": "file-9d75c1098fc5",
-          "id": "dinov2-large-file-9d75c1098fc5",
-          "mount": {
-            "target": "/models/dinov2-large"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "file-36afccab5d8d",
-          "id": "dinov2-large-file-36afccab5d8d",
-          "mount": {
-            "target": "/models/dinov2-large"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "dinov2-large",
       "model": {
         "content_sha256": "a621243366dda70625d3bab0592840ea30fe94475f0b12231742dd6bf86c073a",

@@ -32,6 +32,7 @@ from recipe_tooling.qualification.memory_need.vllm import (
     absolute_kv_warnings,
 )
 from recipe_tooling.qualification.memory_need.warnings import memory_estimate_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition, document_sha256
 from vonk_forge_contracts.memory_admission import evaluate_memory_admission
 from vonk_forge_contracts.recipe import RecipeRuntimeArgument
@@ -44,8 +45,8 @@ GLM_DFLASH2 = "glm-5-3-flash-nvidia-nvfp4-dflash2-vllm-dual"
 
 
 def recipe_for(slug: str = VISION) -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json(
-        (ROOT / "recipes" / f"{slug}.json").read_text()
+    return RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes" / f"{slug}.json")
     )
 
 

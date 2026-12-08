@@ -195,7 +195,7 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
             limit = float(slot.get("hold_limit_s", limit))
         # The current phase's own wait; the load's last wait ended with the load.
         watch = (
-            (slot.get("smoke_watch") or {})
+            (slot.get("exit_watch") or slot.get("smoke_watch") or {})
             if smoking
             else max(
                 (slot.get("watch") or {}, slot.get("ready_watch") or {}),

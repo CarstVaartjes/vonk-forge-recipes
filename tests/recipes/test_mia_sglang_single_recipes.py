@@ -12,6 +12,8 @@ from typing import Any
 from documents import recipe_display
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
+
 
 def load(path: str) -> dict[str, Any]:
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
@@ -35,7 +37,9 @@ class MiaSglangSingleRecipeTests(unittest.TestCase):
             return json.loads(capture.read_text())
 
     def test_ling_profile_binds_two_model_slots_and_wrapper_mounts(self) -> None:
-        recipe = load("recipes/ling-3-0-flash-dspark-sglang-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/ling-3-0-flash-dspark-sglang-single.json"
+        )
         assert len(recipe["models"]) == 2
         mounts = {
             item["mount"]["target"]
@@ -70,7 +74,9 @@ class MiaSglangSingleRecipeTests(unittest.TestCase):
         assert "DSPARK" in captured
 
     def test_ling_profile_has_the_declared_admission_envelope(self) -> None:
-        recipe = load("recipes/ling-3-0-flash-dspark-sglang-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/ling-3-0-flash-dspark-sglang-single.json"
+        )
         assert recipe["settings"]["context_tokens"]["value"] == 262144
         memory = recipe["topology"]["roles"][0]["resources"]["memory"]
         assert memory["peak_bytes"] == 119000000000
@@ -79,7 +85,9 @@ class MiaSglangSingleRecipeTests(unittest.TestCase):
         )
 
     def test_qwen27_profile_binds_external_dspark_draft(self) -> None:
-        recipe = load("recipes/qwen3-8-27b-nvfp4-dspark-sglang-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/qwen3-8-27b-nvfp4-dspark-sglang-single.json"
+        )
         assert recipe["topology"]["node_count"] == 1
         assert len(recipe["models"]) == 2
         captured = self._capture(

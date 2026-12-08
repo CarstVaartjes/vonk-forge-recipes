@@ -15,6 +15,7 @@ from documents import json_document, recipe_api, recipe_display
 from repo_root import ROOT
 
 from recipe_tooling import catalog_index
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.resolver import validate_recipe_models
 
@@ -49,9 +50,9 @@ class NemotronExecutableRecipeTests(unittest.TestCase):
     def test_each_profile_resolves_exact_model_snapshots(self) -> None:
         for name, path in RECIPES.items():
             with self.subTest(profile=name):
-                recipe = RecipeDefinition.model_validate(read(path))
+                recipe = RecipeDefinition.model_validate(read_recipe_document(path))
                 validate_recipe_models(recipe, catalog_models())
-                model = recipe_model(read(path))
+                model = recipe_model(read_recipe_document(path))
                 assert model["source"]["revision"] == REVISIONS[name]
                 assert recipe.runtime.engine == "vllm"
                 assert recipe.topology.node_count == 1
@@ -63,7 +64,7 @@ class NemotronExecutableRecipeTests(unittest.TestCase):
         }
         for name, filename in expected.items():
             with self.subTest(profile=name):
-                recipe: dict[str, Any] = read(RECIPES[name])
+                recipe: dict[str, Any] = read_recipe_document(RECIPES[name])
                 args = arguments(recipe)
                 assert args["reasoning-parser-plugin"].split("/")[-1] == filename
                 model = recipe_model(recipe)
@@ -75,7 +76,7 @@ class NemotronExecutableRecipeTests(unittest.TestCase):
                 assert "runtime" in manifest["roles"]
 
     def test_super_uses_fp4_mamba_and_mtp_contract(self) -> None:
-        recipe = read(RECIPES["super"])
+        recipe = read_recipe_document(RECIPES["super"])
         args = arguments(recipe)
         assert args["quantization"] == "modelopt_fp4"
         assert args["moe-backend"] == "marlin"
@@ -92,7 +93,7 @@ class NemotronExecutableRecipeTests(unittest.TestCase):
         assert drafter["mount"]["target"] == "/models/drafter"
 
     def test_omni_is_explicitly_text_only(self) -> None:
-        recipe = read(RECIPES["omni"])
+        recipe = read_recipe_document(RECIPES["omni"])
         assert arguments(recipe)["language-model-only"]
         assert {"text", "text-only"} <= set(
             recipe_display(recipe["identity"]["slug"]).tags
@@ -107,7 +108,7 @@ class NemotronExecutableRecipeTests(unittest.TestCase):
     def test_source_builds_are_offline_and_digest_pinned(self) -> None:
         tool = vars(catalog_index)
         for path in RECIPES.values():
-            recipe = read(path)
+            recipe = read_recipe_document(path)
             build = recipe["execution"]["build"]
             context = ROOT / build["context"]["path"]
             _archive, _, digest = tool["source_bundle"](context)

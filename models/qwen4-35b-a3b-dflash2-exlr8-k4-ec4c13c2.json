@@ -1,0 +1,204 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-233865af62bb-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "233865af62bb52d7674c43c1478f1744c9022aee9561085296fdfbc7d1b384ea",
+      "size_bytes": 11539
+    },
+    {
+      "id": "readme-6c5eb90319a2-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6c5eb90319a2f6ae014acd846b00cfc4c07e80e566bbb8079306fddc7ca7b9ea",
+      "size_bytes": 2508
+    },
+    {
+      "id": "sha256sums-a5bb8f871dcc-e6351d3766",
+      "path": "SHA256SUMS",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a5bb8f871dcca30bc1b19ae38d0f04bdf8257c44d7a2e3ade260321ea2e21004",
+      "size_bytes": 1738
+    },
+    {
+      "id": "config-9b8f95b2b911-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "9b8f95b2b9113dce1d0accad80447cda40b3c056b971787b17888ff37fb73b0e",
+      "size_bytes": 2114
+    },
+    {
+      "id": "exlr8-dense-000-6d8f289881d9-51947aaf0d",
+      "path": "dense/exlr8-dense-000.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "6d8f289881d98eddd6c5770d58c346538484443bcee18afbddce77ffe33253fc",
+      "size_bytes": 27909312
+    },
+    {
+      "id": "exlr8-dense-001-d4c321dc3c9a-8cc362a719",
+      "path": "dense/exlr8-dense-001.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d4c321dc3c9aa572ab5e6e6110c036e5a2e86fdcada6419ef13ad75a6947a906",
+      "size_bytes": 27909312
+    },
+    {
+      "id": "exlr8-dense-002-434323453d65-74cbf10e66",
+      "path": "dense/exlr8-dense-002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "434323453d650ae6b707e5475cea03c77ed3b0d67f4c8a0f526dfe10a025a82d",
+      "size_bytes": 27909312
+    },
+    {
+      "id": "exlr8-dense-003-864ea5a6efa0-a44f1ac729",
+      "path": "dense/exlr8-dense-003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "864ea5a6efa01d6ce3e40116f747cee2bddc35bead426f127250b4df90d36407",
+      "size_bytes": 27909312
+    },
+    {
+      "id": "exlr8-dense-004-2a05b3ec3826-272d98fea0",
+      "path": "dense/exlr8-dense-004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2a05b3ec3826412ab20dbcefc36d7169c2f72b4a39be1a33c5f537f455326110",
+      "size_bytes": 27909312
+    },
+    {
+      "id": "exlr8-vocab-f51d2bf25577-979774f613",
+      "path": "dense/exlr8-vocab.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f51d2bf2557747ed7feb01b6eee4f31030dbc63a27eb271abee179f1ec9b7417",
+      "size_bytes": 265848544
+    },
+    {
+      "id": "license-04abb63123f1-92f63b7441",
+      "path": "hashes/LICENSE.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "04abb63123f12b88d4e31df663d4e8c7bb9747bdeb7b8df1c787dd7d29c2baf4",
+      "size_bytes": 74
+    },
+    {
+      "id": "readme-md-c5b631132b98-ef29f13b85",
+      "path": "hashes/README.md.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c5b631132b988f1667ac6445f9af68b2145799bd8d27badc5d9af87f73086787",
+      "size_bytes": 76
+    },
+    {
+      "id": "config-json-13625a2f8296-39d8633b1e",
+      "path": "hashes/config.json.sha256",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "13625a2f8296f663087a3958ec7a3312c3a762ed40d0f6e5bbb07e5130c2a8e6",
+      "size_bytes": 78
+    },
+    {
+      "id": "exlr8-dense-000-safetensors-6a8b1d1fe8ce-cb161f0010",
+      "path": "hashes/exlr8-dense-000.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6a8b1d1fe8ce7f078542df66ae6458e79eddc9a14953f2c53dc205756df40f07",
+      "size_bytes": 100
+    },
+    {
+      "id": "exlr8-dense-001-safetensors-ee347c0b0ead-18a72eac3e",
+      "path": "hashes/exlr8-dense-001.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ee347c0b0eadaca1248b46ee095e9088c33d5ff0b92b23d6ca60da48984ba7a6",
+      "size_bytes": 100
+    },
+    {
+      "id": "exlr8-dense-002-safetensors-4c09f328cc2e-96b8af23e0",
+      "path": "hashes/exlr8-dense-002.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4c09f328cc2ecaec2eac26aca1f44708dee758a68c6fbb006c10d4dfff3d71e4",
+      "size_bytes": 100
+    },
+    {
+      "id": "exlr8-dense-003-safetensors-857feec30ea3-dc28b36656",
+      "path": "hashes/exlr8-dense-003.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "857feec30ea3aa5175b6a0f3ec53178b2939a9d04670841864cbba226f9346c6",
+      "size_bytes": 100
+    },
+    {
+      "id": "exlr8-dense-004-safetensors-61df206a6a6b-8b3909b16f",
+      "path": "hashes/exlr8-dense-004.safetensors.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "61df206a6a6b43c24cb33d06982729b9fffeeede60f56d0384b418f4dce0da5e",
+      "size_bytes": 100
+    },
+    {
+      "id": "exlr8-vocab-safetensors-7bd6e8c6a575-0838fb5865",
+      "path": "hashes/exlr8-vocab.safetensors.sha256",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "7bd6e8c6a57527c15f2e15305a362aceada9a567f1d48b5259668788429a292a",
+      "size_bytes": 96
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "exlr8-k4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "radixark",
+      "slug": "qwen4-35b-a3b-dflash2"
+    },
+    "publisher": "kindlingai",
+    "slug": "qwen4-35b-a3b-dflash2-exlr8-k4-ec4c13c2",
+    "variant": "Qwen4 35B-A3B DFlash2 EXLR8 K4 ec4c13c2",
+    "version": "Qwen4 35B-A3B DFlash2 EXLR8 K4 ec4c13c2"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4",
+    "revision": "ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+  }
+}

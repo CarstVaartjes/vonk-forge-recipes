@@ -19,6 +19,7 @@ from repo_root import ROOT
 
 from recipe_tooling import catalog_index
 from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from spark_sweep.job_media import video_metadata
 from spark_sweep.smoke import AssertionFailed
 
@@ -42,7 +43,7 @@ def _digest(path: Path) -> str:
 
 
 def _canonical_digest(path: Path) -> str:
-    document = json.loads(path.read_text(encoding="utf-8"))
+    document = read_recipe_document(path)
     return hashlib.sha256(
         json.dumps(
             document,
@@ -97,7 +98,7 @@ class MossRealtimeJobTests(unittest.TestCase):
         )
 
     def test_recipe_declares_truthful_typed_slots(self) -> None:
-        recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
+        recipe = read_recipe_document(RECIPE_PATH)
         interface = recipe["interfaces"][0]
         assert interface["adapter"] == "artifact-job"
         contract = interface["input"]
@@ -114,7 +115,7 @@ class MossRealtimeJobTests(unittest.TestCase):
         assert outputs["transcript"]["media_types"] == ["application/x-ndjson"]
 
     def test_transcript_and_notice_follow_current_model_sources(self) -> None:
-        recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
+        recipe = read_recipe_document(RECIPE_PATH)
         model_slug = recipe["models"][0]["model"]["slug"]
         model = json.loads(
             (ROOT / "models" / f"{model_slug}.json").read_text(encoding="utf-8")
@@ -195,9 +196,7 @@ class MossRealtimeJobTests(unittest.TestCase):
     def test_signed_source_bundle_matches_recipe_package(self) -> None:
         source_bundle = vars(catalog_index)["source_bundle"]
         archive, _, digest = source_bundle(ADAPTER_ROOT)
-        context = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))["execution"][
-            "build"
-        ]["context"]
+        context = read_recipe_document(RECIPE_PATH)["execution"]["build"]["context"]
         assert context["path"] == "adapters/video/moss-vl-realtime"
         assert digest
         assert archive

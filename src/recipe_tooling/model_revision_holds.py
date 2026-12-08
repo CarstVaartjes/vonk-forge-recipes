@@ -24,6 +24,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, RootModel, ValidationError
 
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 
 ROOT = REPO_ROOT
 HOLDS = "policy/model-revision-holds.json"
@@ -85,7 +86,7 @@ def problems(root: Path) -> list[str]:
         if not path.is_file():
             found.append(f"{where}: no recipe {path.name}; remove the hold")
             continue
-        recipe = json.loads(path.read_text(encoding="utf-8"))
+        recipe = read_recipe_document(path)
         pinned: list[str] = []
         for reference in recipe["models"]:
             model_path = root / "models" / f"{reference['model']['slug']}.json"

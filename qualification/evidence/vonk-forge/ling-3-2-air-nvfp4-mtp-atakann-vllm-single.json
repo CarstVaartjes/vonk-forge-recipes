@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ling-3-2-air-nvfp4-mtp-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "d1b3a5e7539a84d363f2bdccb0d4146c8581d5e0fe208b9764c579a3aa67e2f9",
+        "source_bundle_sha256": "1c817b532ab96b18bf79efb821404c833b32be2a293ee1f51b642f9997cf5c30",
+        "runtime_image": {
+          "build_key": "deba368ac64d5d44eb44bc0263d50e20bee65313d87a23ec39cec5ad210aa726",
+          "image_digest": "sha256:40869563e75ecbfffe5a04ed2819c9dafb942800ee9e25e2a29240a85ad677c3"
+        },
+        "model_digests": [
+          "ed3a4f02baaea60e95254590be1813a78b0ba0c4c5dba8a56ad87840f2d95598"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "3586907915439e2d118f9857b287a0a469ad6b45ccc1f24372234d1f140d93b3"
+      ],
+      "tested_at": "2026-12-07T22:12:56.333426Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "d1b3a5e7539a84d363f2bdccb0d4146c8581d5e0fe208b9764c579a3aa67e2f9",
+      "role": "entrypoint",
+      "steady_bytes": 93025751040,
+      "budget_bytes": 88850997412
+    }
+  ]
+}

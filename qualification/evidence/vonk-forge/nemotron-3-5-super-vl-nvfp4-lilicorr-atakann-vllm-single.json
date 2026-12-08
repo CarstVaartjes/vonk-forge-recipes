@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-super-vl-nvfp4-lilicorr-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "48e98602c64a1c5b8bccb9afd8c6ca3eb35f25d54a190e637e6a430ac9bfedb7",
+        "source_bundle_sha256": "7c929ca67581751cdb42f2638181d30f43db506fe34a1b193fa2169cc50eab92",
+        "runtime_image": {
+          "build_key": "1b3136fcbe7c61333a2f67bb0c938aa1d397cea3f0472b0664801d34f8cdac1b",
+          "image_digest": "sha256:5a16fc2072499ef7f637d2c08f8d2c1980a047b309985ba29c70fb0575ef0a67"
+        },
+        "model_digests": [
+          "be5b781c72d356e8be827c3abb378f8d68849efc17aea847803325a8cf0da1e6",
+          "caa7c7180f61b1450abb6f5eae3aeb374b76514c955091b40c0a98d346fcf1c5"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "b9d5eed32938b5e21ab9ff4cd365c2518116d61341b6a458db8f8ca181da7f5f"
+      ],
+      "tested_at": "2026-12-08T06:05:13.994150Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "48e98602c64a1c5b8bccb9afd8c6ca3eb35f25d54a190e637e6a430ac9bfedb7",
+      "role": "entrypoint",
+      "steady_bytes": 101783040000,
+      "budget_bytes": 91464262042
+    }
+  ]
+}

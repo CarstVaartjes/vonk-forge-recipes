@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "vcruz305's SAGE mixed-precision REXL3 (ExLlamaV3 trellis) quantization of Qwen/Qwen4-35B-A3B at 4.65 bits per weight: a multimodal hybrid-attention mixture of experts (35B total, 3B active) with its MTP layer, the vision tower and the unquantized BF16 n-gram embedding table (ngram_embedding.safetensors, 38.15 GiB) in the pack. Requires vcruz305's ExLlamaV3 fork: stock exllamav3 does not know the Qwen4MoeForConditionalGeneration architecture.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "qwen4-35b-a3b-sage-rexl3-4-65bpw-e9463fb9"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-4.65bpw/blob/439827025e0040aeba4bdab40dc3c1bb4892e5e2/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Qwen4 35B-A3B SAGE REXL3 4.65bpw",
+  "tags": [
+    "qwen",
+    "qwen4"
+  ]
+}

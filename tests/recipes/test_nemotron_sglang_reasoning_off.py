@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 # Exact source from SGLang commit 6a4216edb6d25f669ea81de146f86c01eab31128,
@@ -109,7 +110,7 @@ def test_unknown_source_fails_without_writing(tmp_path: Path) -> None:
 def test_every_recipe_using_the_affected_image_builds_the_patch() -> None:
     covered: set[Path] = set()
     for path in (ROOT / "recipes").glob("*.json"):
-        recipe = RecipeDefinition.model_validate_json(path.read_text())
+        recipe = RecipeDefinition.model_validate(read_recipe_document(path))
         build = recipe.execution.build
         if (
             recipe.runtime.engine != "sglang"

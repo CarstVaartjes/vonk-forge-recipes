@@ -24,6 +24,7 @@ from repo_root import ROOT
 
 from recipe_tooling import family_aware_coverage
 from recipe_tooling.qualification.coverage_identity import execution_stack_identity
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
 
 TOOL = "tools/build-family-aware-coverage"
@@ -89,7 +90,7 @@ def _rows() -> dict[str, dict[str, Any]]:
 def _catalog() -> dict[str, RecipeDefinition]:
     recipes: dict[str, RecipeDefinition] = {}
     for path in sorted((ROOT / "recipes").glob("*.json")):
-        recipe = RecipeDefinition.model_validate_json(path.read_text(encoding="utf-8"))
+        recipe = RecipeDefinition.model_validate(read_recipe_document(path))
         recipes[f"{recipe.identity.publisher}/{recipe.identity.slug}"] = recipe
     return recipes
 

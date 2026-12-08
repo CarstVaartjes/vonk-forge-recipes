@@ -32,148 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-11ad7efa2497-618cd5b83d",
-          "id": "metadata-11ad7efa2497-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "readme-ecf1c198eec7-b335630551",
-          "id": "readme-ecf1c198eec7-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-5a4c7c0b12bd-00824420d1",
-          "id": "chat-template-5a4c7c0b12bd-00824420d1",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-2e421f37eb3b-587cb980af",
-          "id": "config-2e421f37eb3b-587cb980af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-02d746350171-97dd3d578b",
-          "id": "generation-config-02d746350171-97dd3d578b",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "hf-quant-config-85255d705c28-a481ad90fa",
-          "id": "hf-quant-config-85255d705c28-a481ad90fa",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "merges-b6fe424e3349-b0d6dcfed4",
-          "id": "merges-b6fe424e3349-b0d6dcfed4",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00002-6444088b579e-27a6880801",
-          "id": "model-00001-of-00002-6444088b579e-27a6880801",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00002-a047d7499db8-2cca3b5a88",
-          "id": "model-00002-of-00002-a047d7499db8-2cca3b5a88",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-0a3f252f804f-0a05be8238",
-          "id": "model-safetensors-index-0a3f252f804f-0a05be8238",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "special-tokens-map-49fb71eef3a9-c07a9be597",
-          "id": "special-tokens-map-49fb71eef3a9-c07a9be597",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-b28a32dcbbb2-224931eb13",
-          "id": "tokenizer-b28a32dcbbb2-224931eb13",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-782463377c3a-94d5c6ba8f",
-          "id": "tokenizer-config-782463377c3a-94d5c6ba8f",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vocab-23b80b3c4932-ba05d8e2e4",
-          "id": "vocab-23b80b3c4932-ba05d8e2e4",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "396c5a08fe0e661c5261cffb5c57b5a8c8aeb922935218eedd1b7a4abcc1bc0f",

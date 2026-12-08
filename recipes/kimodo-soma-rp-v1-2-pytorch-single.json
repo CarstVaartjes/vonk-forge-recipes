@@ -80,98 +80,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "license-11ccdcb47db8-c693279643",
-          "id": "primary-license-11ccdcb47db8-c693279643",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
         },
-        {
-          "file_id": "config-82f1e9f44d0d-d8d0422389",
-          "id": "primary-config-82f1e9f44d0d-d8d0422389",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-fdcef624140a-9d75c1098f",
-          "id": "primary-model-fdcef624140a-9d75c1098f",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mean-d42f35f8bb7e-d57c9b1a5b",
-          "id": "primary-mean-d42f35f8bb7e-d57c9b1a5b",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "std-965bbad49772-749e44d42d",
-          "id": "primary-std-965bbad49772-749e44d42d",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mean-6c110980f9a0-99e379e9e8",
-          "id": "primary-mean-6c110980f9a0-99e379e9e8",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "std-fb15aeed7143-26f1c90b09",
-          "id": "primary-std-fb15aeed7143-26f1c90b09",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mean-4c36e8e33d6d-63db87775b",
-          "id": "primary-mean-4c36e8e33d6d-63db87775b",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "std-5f57b41f51ce-7737440463",
-          "id": "primary-std-5f57b41f51ce-7737440463",
-          "mount": {
-            "target": "/models/checkpoints/Kimodo-SOMA-RP-v1.2"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "5bb23d4651966e0011c8dfa03efd5c039ae9b9bc1fea4e2c3b728cfe658d57ad",
@@ -181,88 +99,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "license-475211637354-c693279643",
-          "id": "llama-base-license-475211637354-c693279643",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "llama-base-",
+        "include": "*",
+        "mount": {
+          "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
         },
-        {
-          "file_id": "config-61f3de03a16c-587cb980af",
-          "id": "llama-base-config-61f3de03a16c-587cb980af",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-d1af74d8ba49-97dd3d578b",
-          "id": "llama-base-generation-config-d1af74d8ba49-97dd3d578b",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00004-d8cf9c4d0dd9-1913267ec8",
-          "id": "llama-base-model-00001-of-00004-d8cf9c4d0dd9-1913267ec8",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00004-8d4782b4a69e-60f6088da9",
-          "id": "llama-base-model-00002-of-00004-8d4782b4a69e-60f6088da9",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00003-of-00004-3acdd690e65c-fc35f2c4d5",
-          "id": "llama-base-model-00003-of-00004-3acdd690e65c-fc35f2c4d5",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00004-of-00004-67e9ad31c8c3-5078e75d62",
-          "id": "llama-base-model-00004-of-00004-67e9ad31c8c3-5078e75d62",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-146776fce3f6-0a05be8238",
-          "id": "llama-base-model-safetensors-index-146776fce3f6-0a05be8238",
-          "mount": {
-            "target": "/models/meta-llama/Meta-Llama-3-8B-Instruct"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "llama-base",
       "model": {
         "content_sha256": "103b619297043650ea32a3a6c0d996a4bf15f4592b1291f177efc501f316a163",
@@ -272,68 +118,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "adapter-config-1d3bbf141428-f9ad40812f",
-          "id": "text-encoder-mntp-adapter-config-1d3bbf141428-f9ad40812f",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "text-encoder-mntp-",
+        "include": "*",
+        "mount": {
+          "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
         },
-        {
-          "file_id": "adapter-model-de9c8736618a-6bdb0cb708",
-          "id": "text-encoder-mntp-adapter-model-de9c8736618a-6bdb0cb708",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-416c57027648-587cb980af",
-          "id": "text-encoder-mntp-config-416c57027648-587cb980af",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "special-tokens-map-849070cae53b-c07a9be597",
-          "id": "text-encoder-mntp-special-tokens-map-849070cae53b-c07a9be597",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-52b583ee1699-224931eb13",
-          "id": "text-encoder-mntp-tokenizer-52b583ee1699-224931eb13",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-0655c52e8741-94d5c6ba8f",
-          "id": "text-encoder-mntp-tokenizer-config-0655c52e8741-94d5c6ba8f",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "text-encoder-mntp",
       "model": {
         "content_sha256": "ff58d1da3e31766fd325bfe1efcf28305746afb392cab33569339dfc1fab24c3",
@@ -343,28 +137,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "adapter-config-2a1265e4a782-f9ad40812f",
-          "id": "text-encoder-supervised-adapter-config-2a1265e4a782-f9ad40812f",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "text-encoder-supervised-",
+        "include": "*",
+        "mount": {
+          "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised"
         },
-        {
-          "file_id": "adapter-model-53f8f94ebdf3-6bdb0cb708",
-          "id": "text-encoder-supervised-adapter-model-53f8f94ebdf3-6bdb0cb708",
-          "mount": {
-            "target": "/models/text-encoders/McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "text-encoder-supervised",
       "model": {
         "content_sha256": "b3c9d1b056c19572ffb837d8a9c375592525ae033814f4040bd009663435da02",

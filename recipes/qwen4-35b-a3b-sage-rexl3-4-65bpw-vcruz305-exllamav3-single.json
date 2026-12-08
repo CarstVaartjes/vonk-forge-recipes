@@ -42,339 +42,35 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-0aba30b1f053-618cd5b83d",
-          "id": "primary-metadata-0aba30b1f053-618cd5b83d",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "license-bbedc3fda330-c693279643",
-          "id": "primary-license-bbedc3fda330-c693279643",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-17c34a16e6c8-b335630551",
-          "id": "primary-readme-17c34a16e6c8-b335630551",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-33d8fe1cbc49-00824420d1",
-          "id": "primary-chat-template-33d8fe1cbc49-00824420d1",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-32bfff6f7d57-587cb980af",
-          "id": "primary-config-32bfff6f7d57-587cb980af",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "configuration-8fa209ef18ac-761e16ca02",
-          "id": "primary-configuration-8fa209ef18ac-761e16ca02",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "encoding-qwen4-65b904c11960-1d3307b39a",
-          "id": "primary-encoding-qwen4-65b904c11960-1d3307b39a",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-fd7aeda4b1c5-97dd3d578b",
-          "id": "primary-generation-config-fd7aeda4b1c5-97dd3d578b",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00003-043909e5cc68-5ad6951325",
-          "id": "primary-model-00001-of-00003-043909e5cc68-5ad6951325",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00003-71b8fad23642-b421ec05d0",
-          "id": "primary-model-00002-of-00003-71b8fad23642-b421ec05d0",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00003-of-00003-a9793e9fe858-c5bdb3d6ec",
-          "id": "primary-model-00003-of-00003-a9793e9fe858-c5bdb3d6ec",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-91a17c365a3b-0a05be8238",
-          "id": "primary-model-safetensors-index-91a17c365a3b-0a05be8238",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mtp-hyper-connection-mixer-patch-011ab2ea038d-9bbe8001cd",
-          "id": "primary-mtp-hyper-connection-mixer-patch-011ab2ea038d-9bbe8001cd",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "ngram-embedding-24945a3bafb8-651a5f9db3",
-          "id": "primary-ngram-embedding-24945a3bafb8-651a5f9db3",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "preprocessor-config-87f21cf5bc2c-36afccab5d",
-          "id": "primary-preprocessor-config-87f21cf5bc2c-36afccab5d",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "processing-qwen4-8dc71255f89c-a4defd559c",
-          "id": "primary-processing-qwen4-8dc71255f89c-a4defd559c",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "processor-config-7d9a7834fe6f-27f0cb76af",
-          "id": "primary-processor-config-7d9a7834fe6f-27f0cb76af",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "qwen4-detector-c2d6667ed074-585a4d2316",
-          "id": "primary-qwen4-detector-c2d6667ed074-585a4d2316",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tiktoken-0962a705e31b-da7e85ec11",
-          "id": "primary-tiktoken-0962a705e31b-da7e85ec11",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenization-qwen4-ce4252e2cbc7-0bb626c16c",
-          "id": "primary-tokenization-qwen4-ce4252e2cbc7-0bb626c16c",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-33d8fe1cbc49-8da702dab3",
-          "id": "primary-chat-template-33d8fe1cbc49-8da702dab3",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "merges-c816d8f77053-2b6212a607",
-          "id": "primary-merges-c816d8f77053-2b6212a607",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-acfb8b5f1aef-11f31ab1e1",
-          "id": "primary-tokenizer-acfb8b5f1aef-11f31ab1e1",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-316eca8075be-c69e88ac6b",
-          "id": "primary-tokenizer-config-316eca8075be-c69e88ac6b",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vocab-af00aa80af1c-3ca59d063c",
-          "id": "primary-vocab-af00aa80af1c-3ca59d063c",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-acfb8b5f1aef-224931eb13",
-          "id": "primary-tokenizer-acfb8b5f1aef-224931eb13",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-905ca410d792-94d5c6ba8f",
-          "id": "primary-tokenizer-config-905ca410d792-94d5c6ba8f",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "video-preprocessor-config-c84e9c5e79d3-35d01a7325",
-          "id": "primary-video-preprocessor-config-c84e9c5e79d3-35d01a7325",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
-        "content_sha256": "ca28e0c6e6d85bb9aeaac9bd05cf0ad08fa6e113b349307be64bfba0ef0d5bff",
+        "content_sha256": "0ebe16369c17e7219abc84f43e518fe88a789c323583c58cb8176907021176c1",
         "kind": "model",
         "publisher": "vcruz305",
-        "slug": "qwen4-35b-a3b-sage-rexl3-4-65bpw-43982702"
+        "slug": "qwen4-35b-a3b-sage-rexl3-4-65bpw-e9463fb9"
       }
     },
     {
-      "files": [
-        {
-          "file_id": "metadata-11ad7efa2497-618cd5b83d",
-          "id": "drafter-metadata-11ad7efa2497-618cd5b83d",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
         },
-        {
-          "file_id": "readme-dce531bc72d2-b335630551",
-          "id": "drafter-readme-dce531bc72d2-b335630551",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-62812584d0cb-587cb980af",
-          "id": "drafter-config-62812584d0cb-587cb980af",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-50dd263ecee4-9d75c1098f",
-          "id": "drafter-model-50dd263ecee4-9d75c1098f",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "drafter",
       "model": {
         "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
@@ -525,8 +221,8 @@
     "source_reference": "https://github.com/vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe/tree/fe2bc98a6a0ae5635aeb6ac86e812a893b605f19/dgx-spark"
   },
   "release": {
-    "released_at": "2026-12-05",
-    "version": "1.1.0"
+    "released_at": "2026-12-08",
+    "version": "1.1.1"
   },
   "runtime": {
     "arguments": [
@@ -635,7 +331,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 65243992522,
+            "artifact_bytes": 65243992593,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 15000000000,
             "working_bytes": 8000000000
