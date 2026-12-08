@@ -54,10 +54,10 @@ def derive(
 ) -> list[Pin]:
     """Resolve what the kit declares at ``kit_commit`` to immutable values.
 
-    ``locked`` is the current lock's ``dependencies``. A declared ref the provider no
-    longer serves (a removed nightly tag, a deleted branch) whose repository and ref the
-    lock already holds keeps the locked immutable value: that value is the identity, and
-    the ref only named it. Any other unresolvable ref still fails.
+    ``locked`` is the current lock's ``dependencies``. A declared tag or branch the
+    provider no longer serves (a removed nightly tag, a deleted branch) whose repository
+    and ref the lock already holds keeps the locked immutable value: that value is the
+    identity, and the ref only named it. Any other unresolvable ref still fails.
     """
     pins: list[Pin] = []
     for declaration in wanted:
@@ -69,7 +69,10 @@ def derive(
             entry = (locked or {}).get(declaration.name) or {}
             kept = entry.get(IMMUTABLE_KEYS[declaration.datasource])
             same = (entry.get("repo"), entry.get("ref")) == (repo, ref)
-            if not (kept and same and not_served(error)):
+            # only a name can vanish while its content stays; a gone digest or commit
+            # is the content itself
+            named = entry.get("kind") in ("tag", "branch")
+            if not (kept and same and named and not_served(error)):
                 raise
             immutable, date, kind, gone = kept, "", entry.get("kind", ""), True
         pins.append(
