@@ -15,6 +15,7 @@ from urllib.parse import quote
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import write as kit_write
+from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
 from recipe_tooling.refresh_upstream import http as refresh_http
@@ -28,11 +29,6 @@ ARCHIVE_ARG = re.compile(
 )
 ARCHIVE_DIGEST = re.compile(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])")
 MAX_ARCHIVE_BYTES = 400_000_000
-
-
-def archive_url(repo: str, commit: str) -> str:
-    """GitHub's source archive of one commit."""
-    return f"https://codeload.github.com/{repo}/tar.gz/{commit}"
 
 
 def archive_sha256(repo: str, commit: str) -> str:

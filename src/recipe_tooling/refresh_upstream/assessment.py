@@ -21,6 +21,7 @@ from recipe_tooling.adapter_sources import AdapterSources
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import lock as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
+from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
     models_with_edits,
@@ -630,7 +631,7 @@ class Assessor:
         root = self.catalog.root
         if not (root / ADAPTER_SOURCES).is_file():  # a tree that declares nothing
             return dockerfile, False
-        old_origin = refresh_classification.archive_url(item.repo, item.current)
+        old_origin = archive_url(item.repo, item.current)
         sources = AdapterSources.model_validate_json(
             self._pending(root / ADAPTER_SOURCES, edits)
         )
@@ -652,7 +653,7 @@ class Assessor:
             sources = adapter_mirror.declared(
                 adapter_mirror.without(sources, [path]),
                 {new_sha256: (size, [moved])},
-                refresh_classification.archive_url(item.repo, item.target.sha),
+                archive_url(item.repo, item.target.sha),
             )
             edits[path] = None  # placed, never committed: drop the superseded bytes
             dockerfile = dockerfile.replace(old_sha256, new_sha256)

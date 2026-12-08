@@ -17,6 +17,7 @@ from repo_root import ROOT
 
 from recipe_tooling.adapter_mirror import documents
 from recipe_tooling.adapter_sources import AdapterSources, materialize
+from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -45,7 +46,7 @@ def digest(commit: str) -> str:
 def codeload(url: str):
     """GitHub serves every commit's archive; the mirror has never seen the new one."""
     for commit, data in ARCHIVES.items():
-        if url == refresh_classification.archive_url(REPO, commit):
+        if url == archive_url(REPO, commit):
             yield io.BytesIO(data)
             return
     raise OSError(f"404 {url}")
@@ -72,7 +73,7 @@ def test_a_moved_codeload_archive_is_declared_and_the_tree_builds(
                 "sources": {
                     digest(OLD): {
                         "size_bytes": len(ARCHIVES[OLD]),
-                        "origin": refresh_classification.archive_url(REPO, OLD),
+                        "origin": archive_url(REPO, OLD),
                         "paths": [old_path],
                     }
                 },
@@ -87,9 +88,8 @@ def test_a_moved_codeload_archive_is_declared_and_the_tree_builds(
     build = {"context": {"path": "adapters/x"}, "dockerfile": "adapters/x/Dockerfile"}
     (root / "recipes").mkdir()
     (root / "recipes/r.json").write_text(json.dumps({"execution": {"build": build}}))
-    assessor = refresh_assessment.Assessor(
-        refresh_catalog_view.Catalog(root), None, None, {}
-    )
+    catalog = refresh_catalog_view.Catalog(root)
+    assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
     target = refresh_model.Target("github", REPO, NEW, "2026-12-08", None, None, "u")
     item = refresh_model.Item("source", "github", REPO, OLD, target)
     result = refresh_model.Assessment("r")

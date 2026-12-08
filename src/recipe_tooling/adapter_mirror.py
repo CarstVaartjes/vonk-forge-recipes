@@ -318,7 +318,8 @@ def reconcile(
     except (AdapterSourceError, ValueError, KeyError) as error:
         return [f"mirror listing unavailable: {error}"]
     problems = _tampered(assets, list(sources.sources))
-    # sequential: healing is rare (only blobs the mirror lost) and each step is one upload
+    # sequential: few blobs are missing (lost, or declared by a refresh) and each step
+    # is one upload
     for sha256, source in sources.sources.items():
         if _present(assets, sha256):
             continue
