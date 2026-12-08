@@ -831,6 +831,9 @@ and ends as the platform's `deferred` outcome with the expiry (its blockers) and
 `Sweep._bound_identical_exit`); a changed identity or a Controller release
 change retries, and a long wait that still moves is waited for. A lane of a shared
 load the blockers clear is not counted.
+An engine start under that alarm is no wait: the Controller owns its ending until its
+`start_deadline` plus `policy.START_VERDICT_GRACE_SECONDS` (its ruling lands after the
+deadline), and the failure it records there is the recipe's verdict.
 The Controller document's typed `wait` names its dependency and caps the budget
 with `dependency_deadline`; a child label alone never proves copying. An expired
 declared wait observes its original receipt before placing identical content.
