@@ -32,118 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "license",
-          "id": "primary-license",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "metadata-readme",
-          "id": "primary-metadata-readme",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template",
-          "id": "primary-chat-template",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-config",
-          "id": "primary-model-config",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config",
-          "id": "primary-generation-config",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-weights",
-          "id": "primary-model-weights",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "preprocessor-config",
-          "id": "primary-preprocessor-config",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "special-tokens",
-          "id": "primary-special-tokens",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer",
-          "id": "primary-tokenizer",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config",
-          "id": "primary-tokenizer-config",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "video-preprocessor-config",
-          "id": "primary-video-preprocessor-config",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "fe4665dae43850223293d4d0ff1e670904ffc8d2fd4b298579e34203eec7a3e1",

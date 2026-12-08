@@ -35,88 +35,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-a1533fad1fb4-618cd5b83d",
-          "id": "metadata-a1533fad1fb4-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "readme-a5f8e9f596b6-b335630551",
-          "id": "readme-a5f8e9f596b6-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-96582f5809ad-587cb980af",
-          "id": "config-96582f5809ad-587cb980af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "consolidated-263f178fe752-e2816af0af",
-          "id": "consolidated-263f178fe752-e2816af0af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-1fabdbadf2e0-97dd3d578b",
-          "id": "generation-config-1fabdbadf2e0-97dd3d578b",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "params-2ace010ebf7f-7b631c57f5",
-          "id": "params-2ace010ebf7f-7b631c57f5",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "processor-config-5fbc4247e0b3-27f0cb76af",
-          "id": "processor-config-5fbc4247e0b3-27f0cb76af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tekken-8434af1d39eb-1750e96afb",
-          "id": "tekken-8434af1d39eb-1750e96afb",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "71dff636e8f333c66003d354f050b35d5a0294e2f1d7876ac0c22b819786683e",

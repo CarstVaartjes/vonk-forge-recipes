@@ -19,6 +19,7 @@ from ltx_protocol import assert_streaming_quantization_supported, manifest_bytes
 from repo_root import ROOT
 
 from recipe_tooling import catalog_index
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 
 ADAPTER_ROOT = ROOT / "adapters/video/ltx2-pytorch"
 ADAPTER_PATH = ADAPTER_ROOT / "pipelines/run.py"
@@ -32,7 +33,10 @@ def _document(path: Path) -> dict[str, Any]:
 def _digest(path: Path) -> str:
     return hashlib.sha256(
         json.dumps(
-            _document(path), sort_keys=True, separators=(",", ":"), ensure_ascii=False
+            read_recipe_document(path),
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
         ).encode("utf-8")
     ).hexdigest()
 
@@ -279,7 +283,7 @@ class LtxFp4PromptContractTests(unittest.TestCase):
         assert "        ffmpeg \\\n" in dockerfile
 
     def test_recipe_package_binds_prompt_slot_and_source_bundle(self) -> None:
-        recipe = _document(RECIPE)
+        recipe = read_recipe_document(RECIPE)
         prompt_input = recipe["interfaces"][0]["input"]
         assert prompt_input["required"]
         assert prompt_input["media_types"] == ["text/plain"]

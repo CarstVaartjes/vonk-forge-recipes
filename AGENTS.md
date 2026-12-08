@@ -30,6 +30,13 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
   deterministic errors fail with evidence. Fail closed at security and effect
   ownership edges. Decide by content identity and observed behaviour. Fix the
   class with a guard and fault-injection or behaviour regression tests.
+- `recipes/<slug>.json` is the authored form: a Model selection that mounts every file
+  of its Model alike is a `file_selection` rule, expanded against `models/<slug>.json`
+  into the explicit `files` of the published Recipe (`recipe_tooling.qualification.recipe_source`).
+  The published document is the content identity; read a recipe through
+  `read_recipe_document` / `qualification/documents.py` and write it through
+  `authored_recipe`; `tools/compact-recipe-files --check` fails a rule-shaped list
+  ([authoring guide](docs/recipe-authoring.md#recipe-a-complete-way-to-run-those-files)).
 - A Recipe or Model document holds execution data only; its titles, description,
   tags and alignment, and a Model's modalities, capabilities, license and place in
   the catalog hierarchy (`lineage`: Family → Line → Model, with the Family titles

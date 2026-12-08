@@ -107,7 +107,6 @@ the author's to review.
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 from typing import Any
@@ -121,6 +120,7 @@ from recipe_tooling.kit_pins.sources import cli_source
 from recipe_tooling.kit_pins.upstream import Upstream
 from recipe_tooling.kit_pins.write import apply_lock
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 
 ROOT = REPO_ROOT
 
@@ -130,12 +130,11 @@ ROOT = REPO_ROOT
 
 
 def load_recipes(root: Path) -> dict[str, dict[str, Any]]:
-    return {
-        json.loads(p.read_text(encoding="utf-8"))["identity"]["slug"]: json.loads(
-            p.read_text(encoding="utf-8")
-        )
-        for p in sorted((root / "recipes").glob("*.json"))
-    }
+    """Every published recipe by slug (``file_selection`` rules expanded)."""
+    documents = (
+        read_recipe_document(p) for p in sorted((root / "recipes").glob("*.json"))
+    )
+    return {document["identity"]["slug"]: document for document in documents}
 
 
 def kit_recipes(root: Path, recipes: dict[str, dict[str, Any]]) -> list[str]:

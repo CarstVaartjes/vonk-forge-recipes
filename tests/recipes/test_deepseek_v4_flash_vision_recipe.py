@@ -10,6 +10,7 @@ from documents import recipe_display
 from generated_catalog import GENERATED
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import read_recipe
 
 MODEL = ROOT / "models/deepseek-v4-flash-vision-exp-6821d6ad.json"
@@ -19,11 +20,6 @@ ADAPTER = ROOT / "adapters/deepseek/mia-vllm-vision"
 
 def load(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def digest(path: Path) -> str:
-    body = json.dumps(load(path), sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(body.encode()).hexdigest()
 
 
 def digest_dict(document: dict[str, Any]) -> str:
@@ -36,7 +32,7 @@ def digest_dict(document: dict[str, Any]) -> str:
 
 class DeepSeekV4FlashVisionRecipeTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.model, self.recipe = map(load, (MODEL, RECIPE))
+        self.model, self.recipe = load(MODEL), read_recipe_document(RECIPE)
 
     def test_official_checkpoint_closure_is_exact(self) -> None:
         assert (
@@ -78,7 +74,7 @@ class DeepSeekV4FlashVisionRecipeTests(unittest.TestCase):
 
     def test_options_default_to_the_upstream_defaults(self) -> None:
 
-        recipe = read_recipe(load(RECIPE))
+        recipe = read_recipe(read_recipe_document(RECIPE))
         assert recipe.resolve_options() == {
             "prefill_lanes": "one",
             "draft_sampling": "probabilistic",
@@ -102,7 +98,7 @@ class DeepSeekV4FlashVisionRecipeTests(unittest.TestCase):
 
     def test_non_default_choices_change_only_their_binding(self) -> None:
 
-        recipe = read_recipe(load(RECIPE))
+        recipe = read_recipe(read_recipe_document(RECIPE))
         chosen = recipe.with_option_choices(
             {
                 "async_scheduling": "off",
@@ -124,7 +120,9 @@ class DeepSeekV4FlashVisionRecipeTests(unittest.TestCase):
             for item in index["recipes"]
             if item["source_path"] == f"recipes/{RECIPE.name}"
         )
-        assert entry["package"]["recipe_content_sha256"] == digest(RECIPE)
+        assert entry["package"]["recipe_content_sha256"] == digest_dict(
+            read_recipe_document(RECIPE)
+        )
 
 
 if __name__ == "__main__":

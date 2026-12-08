@@ -24,6 +24,7 @@ from recipe_tooling.qualification.memory_need.warnings import (
     envelope_exceptions,
     memory_estimate_warnings,
 )
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     QualificationBlame,
     QualificationCauseCode,
@@ -165,10 +166,8 @@ def test_existing_content_needs_no_git(tmp_path, monkeypatch, use_snapshot) -> N
 
 def test_new_recipe_without_git_still_requires_memory_inputs(tmp_path, monkeypatch):
 
-    document = json.loads(
-        (
-            ROOT / "recipes/llama-3-1-8b-instruct-nvfp4-nvidia-vllm-single.json"
-        ).read_text()
+    document = read_recipe_document(
+        ROOT / "recipes/llama-3-1-8b-instruct-nvfp4-nvidia-vllm-single.json"
     )
     document["identity"]["slug"] = "new-memory-need-recipe"
     recipe = RecipeDefinition.model_validate(document)
@@ -199,8 +198,8 @@ def test_catalog_report_warns_without_a_nonfit_verdict(monkeypatch, capsys) -> N
 
 
 def test_mosaic_failure_has_honest_demand_without_retuning_siblings() -> None:
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes" / f"{MOSAIC}.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes" / f"{MOSAIC}.json")
     )
     declare_peak(recipe)
     need = calculate_need(recipe, catalog_models(), load_inputs())
@@ -222,7 +221,7 @@ def test_mosaic_failure_has_honest_demand_without_retuning_siblings() -> None:
 def test_qualification_evidence_is_the_only_pass_source(tmp_path, monkeypatch) -> None:
 
     slug = "gpt-oss-20b-nvidia-vllm-single"
-    document = json.loads((ROOT / "recipes" / f"{slug}.json").read_text())
+    document = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
     recipe = RecipeDefinition.model_validate(document)
     path = tmp_path / "qualification/evidence/vonk-forge" / f"{slug}.json"
     path.parent.mkdir(parents=True)

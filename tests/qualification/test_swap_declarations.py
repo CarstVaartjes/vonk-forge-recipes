@@ -20,6 +20,7 @@ from recipe_tooling.qualification.memory_need.swap import (
     usable_swap_bytes,
 )
 from recipe_tooling.qualification.memory_need.warnings import memory_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.recipe import RecipeMemoryResources
 
@@ -32,8 +33,7 @@ PEAK = 100_000_000_000
 
 
 def document() -> dict[str, Any]:
-    path = ROOT / "recipes" / f"{SLUG}.json"
-    return json.loads(path.read_text())
+    return read_recipe_document(ROOT / "recipes" / f"{SLUG}.json")
 
 
 def recipe_with(**memory: int) -> RecipeDefinition:

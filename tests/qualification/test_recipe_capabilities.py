@@ -29,6 +29,7 @@ from recipe_tooling.qualification.capabilities import (
 )
 from recipe_tooling.qualification.case_assertions import invalid_case_assertions
 from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     RecipeDefinition,
     RecipeDisplay,
@@ -52,7 +53,7 @@ MODEL_DISPLAYS = {
 
 
 def _recipe(slug: str) -> dict[str, Any]:
-    return json.loads((ROOT / "recipes" / f"{slug}.json").read_text(encoding="utf-8"))
+    return read_recipe_document(ROOT / "recipes" / f"{slug}.json")
 
 
 SERVICE_SLUGS = sorted(key.split("/", 1)[1] for key in DEFINITIONS["service_recipes"])

@@ -17,6 +17,7 @@ from catalog_documents import model_digest
 from repo_root import ROOT
 
 from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from spark_sweep.job_assertions import Output, evaluate
 from spark_sweep.smoke import AssertionFailed
 from vonk_forge_contracts import RecipeDefinition
@@ -84,7 +85,7 @@ class HunyuanSingleRecipeAuthorityTests(unittest.TestCase):
         }
         for slug in RECIPE_SLUGS:
             with self.subTest(slug=slug):
-                recipe = load(ROOT / "recipes" / f"{slug}.json")
+                recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
                 RecipeDefinition.model_validate(recipe)
                 assert len(recipe["models"]) == expected_model_counts.get(slug, 1)
                 assert recipe["topology"]["node_count"] == 1

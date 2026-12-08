@@ -4,7 +4,6 @@ from __future__ import annotations
 import ast
 import contextlib
 import importlib
-import json
 import sys
 import tempfile
 import types
@@ -18,6 +17,7 @@ from catalog_documents import catalog_models, model_digest
 from documents import model_display, recipe_document
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts.model import ModelDefinition
 from vonk_forge_contracts.recipe import RecipeDefinition
 from vonk_forge_contracts.resolver import (
@@ -477,9 +477,7 @@ class LabelEncoder:
         for recipe_name, primary_slug, subfolder, expected_mounts in cases:
             with self.subTest(recipe=recipe_name):
                 recipe = RecipeDefinition.model_validate(
-                    json.loads(
-                        (ROOT / "recipes" / recipe_name).read_text(encoding="utf-8")
-                    )
+                    read_recipe_document(ROOT / "recipes" / recipe_name)
                 )
                 selections = {selection.id: selection for selection in recipe.models}
                 assert set(selections) == set(expected_mounts)

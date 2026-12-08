@@ -32,158 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "olmocrbench-3141a24de395-e025ac9af5",
-          "id": "primary-olmocrbench-3141a24de395-e025ac9af5",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "parsebench-25e4902aa6ba-54eafe22b0",
-          "id": "primary-parsebench-25e4902aa6ba-54eafe22b0",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "metadata-09cc0ca3448f-618cd5b83d",
-          "id": "primary-metadata-09cc0ca3448f-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-0df44eab7827-b335630551",
-          "id": "primary-readme-0df44eab7827-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-273d8e0e683b-00824420d1",
-          "id": "primary-chat-template-273d8e0e683b-00824420d1",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-842fafd8f068-587cb980af",
-          "id": "primary-config-842fafd8f068-587cb980af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-b1cfebea5837-97dd3d578b",
-          "id": "primary-generation-config-b1cfebea5837-97dd3d578b",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "lightonocr3-logo-768eee79d378-b09cdd515e",
-          "id": "primary-lightonocr3-logo-768eee79d378-b09cdd515e",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "merges-a9d356d7bdf1-b0d6dcfed4",
-          "id": "primary-merges-a9d356d7bdf1-b0d6dcfed4",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-ae46aa6fd713-9d75c1098f",
-          "id": "primary-model-ae46aa6fd713-9d75c1098f",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "preprocessor-config-27225450ac9c-36afccab5d",
-          "id": "primary-preprocessor-config-27225450ac9c-36afccab5d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "processor-config-d89ef49ce9cd-27f0cb76af",
-          "id": "primary-processor-config-d89ef49ce9cd-27f0cb76af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-06b9509352d2-224931eb13",
-          "id": "primary-tokenizer-06b9509352d2-224931eb13",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-c908cd42c5e6-94d5c6ba8f",
-          "id": "primary-tokenizer-config-c908cd42c5e6-94d5c6ba8f",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vocab-ce99b4cb2983-ba05d8e2e4",
-          "id": "primary-vocab-ce99b4cb2983-ba05d8e2e4",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "ac4e35aa3e04e296e4f9c08f07495d1d109f205e8fbef631b3f1a2e79a43dba8",

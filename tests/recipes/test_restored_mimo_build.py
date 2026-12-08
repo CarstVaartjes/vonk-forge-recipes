@@ -11,6 +11,7 @@ from unittest.mock import patch
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
@@ -109,8 +110,8 @@ def test_declared_alias_reaches_the_creator_launcher(
 
 
 def test_checkpoint_follows_the_creator_declared_revision() -> None:
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/mimo-v2-6-flash-rl-sglang-mia-dual.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes/mimo-v2-6-flash-rl-sglang-mia-dual.json")
     )
     model = ModelDefinition.model_validate_json(
         (ROOT / "models" / f"{recipe.models[0].model.slug}.json").read_text()
@@ -135,8 +136,8 @@ def test_image_model_path_overrides_the_vendored_fallback(
     assert declaration is not None
     monkeypatch.setenv("MODEL_PATH", declaration.group(1))
     launcher = runpy.run_path(str(adapter / "boot.py"))
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/mimo-v2-6-flash-rl-sglang-mia-dual.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes/mimo-v2-6-flash-rl-sglang-mia-dual.json")
     )
     assert {
         selected.mount.target for model in recipe.models for selected in model.files

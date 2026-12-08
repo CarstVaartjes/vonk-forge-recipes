@@ -26,6 +26,11 @@ ALLOWED = {
         "tools/check-recipe-topology",
         "base_recipes",
     ): "base Spark count of edited recipes",
+    # Whether a change is an authoring-only rewrite: the edited recipe's base text.
+    (
+        "tools/check-image-provenance",
+        "published_changes",
+    ): "base published document of edited recipes",
     # The evidence publisher reads the records of the PR branch it is refusing: the
     # content of the change under review, never a fact about an old revision.
     (

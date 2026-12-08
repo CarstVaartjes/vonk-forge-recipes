@@ -32,198 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-34448b82c17d-618cd5b83d",
-          "id": "primary-metadata-34448b82c17d-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "file--quant-summary-0f8818b69fa4-e17ab81a0d",
-          "id": "primary-file--quant-summary-0f8818b69fa4-e17ab81a0d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "license-bbedc3fda330-c693279643",
-          "id": "primary-license-bbedc3fda330-c693279643",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-2dc5368ce2dd-b335630551",
-          "id": "primary-readme-2dc5368ce2dd-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-c3cf9e34abf4-00824420d1",
-          "id": "primary-chat-template-c3cf9e34abf4-00824420d1",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-71fa01bb64de-587cb980af",
-          "id": "primary-config-71fa01bb64de-587cb980af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-8a3a817a9d33-97dd3d578b",
-          "id": "primary-generation-config-8a3a817a9d33-97dd3d578b",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "hf-quant-config-5f4aaa9e462d-a481ad90fa",
-          "id": "primary-hf-quant-config-5f4aaa9e462d-a481ad90fa",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "merges-a9d356d7bdf1-b0d6dcfed4",
-          "id": "primary-merges-a9d356d7bdf1-b0d6dcfed4",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00003-7d0fd1551189-5ad6951325",
-          "id": "primary-model-00001-of-00003-7d0fd1551189-5ad6951325",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00002-of-00003-98a7e9486baa-b421ec05d0",
-          "id": "primary-model-00002-of-00003-98a7e9486baa-b421ec05d0",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00003-of-00003-0506ad35dc21-c5bdb3d6ec",
-          "id": "primary-model-00003-of-00003-0506ad35dc21-c5bdb3d6ec",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-7aa103a2582b-0a05be8238",
-          "id": "primary-model-safetensors-index-7aa103a2582b-0a05be8238",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "preprocessor-config-27225450ac9c-36afccab5d",
-          "id": "primary-preprocessor-config-27225450ac9c-36afccab5d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "processor-config-d89ef49ce9cd-27f0cb76af",
-          "id": "primary-processor-config-d89ef49ce9cd-27f0cb76af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-0997f410c57a-224931eb13",
-          "id": "primary-tokenizer-0997f410c57a-224931eb13",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-e5d078b00e6c-94d5c6ba8f",
-          "id": "primary-tokenizer-config-e5d078b00e6c-94d5c6ba8f",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "video-preprocessor-config-7768af27c1fa-35d01a7325",
-          "id": "primary-video-preprocessor-config-7768af27c1fa-35d01a7325",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vocab-ce99b4cb2983-ba05d8e2e4",
-          "id": "primary-vocab-ce99b4cb2983-ba05d8e2e4",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "ca0d8cd8fdbe09e7c7a092c29f20a6a375cc4f4a518f32258e0bf564a8caa7f5",
@@ -233,58 +51,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "metadata-8e63f02a5caa-618cd5b83d",
-          "id": "drafter-metadata-8e63f02a5caa-618cd5b83d",
-          "mount": {
-            "target": "/models/drafter"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
         },
-        {
-          "file_id": "readme-0c06405ffff8-b335630551",
-          "id": "drafter-readme-0c06405ffff8-b335630551",
-          "mount": {
-            "target": "/models/drafter"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "dflash2-figure-6d8dcc9a9472-e520c8f797",
-          "id": "drafter-dflash2-figure-6d8dcc9a9472-e520c8f797",
-          "mount": {
-            "target": "/models/drafter"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-873e3556509b-587cb980af",
-          "id": "drafter-config-873e3556509b-587cb980af",
-          "mount": {
-            "target": "/models/drafter"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-67fc76d68dc5-9d75c1098f",
-          "id": "drafter-model-67fc76d68dc5-9d75c1098f",
-          "mount": {
-            "target": "/models/drafter"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "drafter",
       "model": {
         "content_sha256": "1f758a945a7c7b70f0c60dd8f9da97c124c0fa33f8db6b4b0bd8990034f94eca",

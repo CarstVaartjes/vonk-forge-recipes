@@ -6,6 +6,7 @@ from typing import Any
 
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import document_sha256, read_recipe
 
 
@@ -21,7 +22,9 @@ class GlmModelInventoryTests(unittest.TestCase):
     def test_mia_catalog_does_not_offer_an_unused_readme_only_model_revision(
         self,
     ) -> None:
-        recipe = load("recipes/glm-5-3-flash-exl3-dflash2-vllm-mia-triple.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/glm-5-3-flash-exl3-dflash2-vllm-mia-triple.json"
+        )
         primary = next(
             selection["model"]
             for selection in recipe["models"]
@@ -83,7 +86,9 @@ class GlmModelInventoryTests(unittest.TestCase):
 
     def test_current_inventory_and_recipe_select_the_calibrated_snapshot(self) -> None:
         model = load("models/glm-5-3-flash-nvfp4-caca4e6a.json")
-        recipe = load("recipes/glm-5-3-flash-nvfp4-vllm-dual.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/glm-5-3-flash-nvfp4-vllm-dual.json"
+        )
         assert model["source"]["revision"] == "caca4e6a4ebbd66f159d3d2fc256683fd6e27177"
         assert recipe["models"][0]["model"]["content_sha256"] == digest(model)
         assert recipe["topology"]["parallelism"]["backend"] == "ray"
@@ -95,7 +100,7 @@ class GlmModelInventoryTests(unittest.TestCase):
     def test_native_mtp_choice_reaches_the_mia_triple_runtime(self) -> None:
 
         for slug in ("glm-5-3-flash-exl3-dflash2-vllm-mia-triple",):
-            recipe = read_recipe(load(f"recipes/{slug}.json"))
+            recipe = read_recipe(read_recipe_document(ROOT / f"recipes/{slug}.json"))
             assert recipe.resolve_options()["speculation"] == "dflash2"
             arguments = recipe.with_option_choices(
                 {"speculation": "native-mtp-k2"}

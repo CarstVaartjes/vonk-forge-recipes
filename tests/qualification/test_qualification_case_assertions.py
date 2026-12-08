@@ -15,6 +15,7 @@ from recipe_tooling.qualification.case_assertions import (
     require_valid_case_assertions,
 )
 from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.qualification.status import (
     published_status,
 )
@@ -395,9 +396,9 @@ def test_every_media_smoke_has_minimal_controls_or_reviewed_identity_boundary():
             ] == [{"tts-text", "tts-reference-audio", "tts-reference-text"}]
         elif slug in SHARED_PROVEN_MEDIA:
             assert SHARED_PROVEN_MEDIA[slug] in PROVEN_FIXED_MEDIA
-            recipe = json.loads((ROOT / "recipes" / path.name).read_text())
-            proven = json.loads(
-                (ROOT / "recipes" / f"{SHARED_PROVEN_MEDIA[slug]}.json").read_text()
+            recipe = read_recipe_document(ROOT / "recipes" / path.name)
+            proven = read_recipe_document(
+                ROOT / "recipes" / f"{SHARED_PROVEN_MEDIA[slug]}.json"
             )
             assert recipe["execution"]["build"] == proven["execution"]["build"]
             assert not spec.get("parameters")
@@ -435,10 +436,8 @@ def test_qualification_parameters_do_not_enter_recipe_content_identity(built_cat
             | SHARED_PROVEN_MEDIA.keys()
             | PROVEN_FIXED_MEDIA
         ):
-            document = json.loads(
-                (
-                    ROOT / "recipes" / f"{entry['document']['identity']['slug']}.json"
-                ).read_text()
+            document = read_recipe_document(
+                ROOT / "recipes" / f"{entry['document']['identity']['slug']}.json"
             )
             assert entry["content_sha256"] == document_sha256(document)
 

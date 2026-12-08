@@ -43,6 +43,7 @@ from recipe_tooling.qualification.memory_need.sglang import (
     sglang_static_need,
 )
 from recipe_tooling.qualification.memory_need.warnings import memory_estimate_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 from vonk_forge_contracts.memory_admission import evaluate_memory_admission
 from vonk_forge_contracts.recipe import RecipeRuntimeArgument
@@ -52,17 +53,15 @@ INPUTS = load_inputs()
 
 
 def llama() -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json(
-        (ROOT / "recipes" / f"{LLAMA}.json").read_text()
+    return RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes" / f"{LLAMA}.json")
     )
 
 
 def checked(recipe: RecipeDefinition) -> list[str]:
     # Identity belongs to the authored JSON, not defaults added by parsing it.
     # The guard separately verifies that this parsed recipe still matches it.
-    document = json.loads(
-        (ROOT / "recipes" / f"{recipe.identity.slug}.json").read_text()
-    )
+    document = read_recipe_document(ROOT / "recipes" / f"{recipe.identity.slug}.json")
     return memory_estimate_warnings(
         recipe,
         catalog_models(),
@@ -89,8 +88,8 @@ def test_limit_subtracts_idle_use_and_guard_exactly_once() -> None:
 
 @pytest.mark.live_evidence
 def test_hardware_pass_status_comes_from_qualification_evidence() -> None:
-    document = json.loads(
-        (ROOT / "recipes/gpt-oss-20b-nvidia-vllm-single.json").read_text()
+    document = read_recipe_document(
+        ROOT / "recipes/gpt-oss-20b-nvidia-vllm-single.json"
     )
     recipe = RecipeDefinition.model_validate(document)
     assert hardware_proven(recipe, document_sha256(document))
@@ -430,8 +429,10 @@ def test_a_drafter_is_charged_inside_the_vllm_budget() -> None:
     # vLLM loads the drafter after its free-memory snapshot and profiles it
     # inside gpu-memory-utilization (vllm_memory_fit.py): its weights must fit
     # the budget, and nothing is added beside it.
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/qwen3-8-27b-nvfp4-dflash2-eugr-vllm-single.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(
+            ROOT / "recipes/qwen3-8-27b-nvfp4-dflash2-eugr-vllm-single.json"
+        )
     )
     declare_peak(recipe)
     models = catalog_models()
@@ -480,7 +481,7 @@ def test_a_drafter_is_charged_inside_the_vllm_budget() -> None:
 def test_multispark_delegates_every_role_even_for_historical_identity(
     slug: str,
 ) -> None:
-    document = json.loads((ROOT / "recipes" / f"{slug}.json").read_text())
+    document = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
     recipe = RecipeDefinition.model_validate(document)
     digest = document_sha256(document)
     worker = recipe.topology.roles[-1]
@@ -495,10 +496,10 @@ def test_multispark_delegates_every_role_even_for_historical_identity(
 
 def test_glm_hybrid_cache_profiles_without_autosizing_the_physical_pools() -> None:
 
-    recipe = RecipeDefinition.model_validate_json(
-        (
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(
             ROOT / "recipes/glm-5-3-flash-exl3-a0-2-05bpw-0xsero-sglang-single.json"
-        ).read_text()
+        )
     )
     declare_peak(recipe)
     args = {item.name: item.value for item in recipe.runtime.arguments}
@@ -595,10 +596,10 @@ GLM_A0_PEAK = 108_629_500_270
 
 
 def glm_a0() -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json(
-        (
+    return RecipeDefinition.model_validate(
+        read_recipe_document(
             ROOT / "recipes/glm-5-3-flash-exl3-a0-2-05bpw-0xsero-sglang-single.json"
-        ).read_text()
+        )
     )
 
 
@@ -675,10 +676,10 @@ def test_hybrid_without_mamba_cap_stays_on_the_fraction_model() -> None:
     """nemotron-3-5-lightning is a proven 0.85 launch with no max-mamba-cache-size:
     the Mamba pool grows with the fraction, so it is not capped and 119.06e9
     (0.85 x total + 8e9) is the demand; 0.95 is refused whatever the peak."""
-    recipe = RecipeDefinition.model_validate_json(
-        (
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(
             ROOT / "recipes/nemotron-3-5-lightning-r0b0tlab-sglang-eagle-single.json"
-        ).read_text()
+        )
     )
     declare_peak(recipe, 100_000_000_000)
     assert argument_value(recipe, "max-total-tokens") is not None
@@ -707,10 +708,10 @@ def test_hybrid_without_mamba_cap_stays_on_the_fraction_model() -> None:
 @pytest.mark.parametrize("defect", ["graphs", "image", "state-cap"])
 def test_hybrid_estimate_rejects_uncalibrated_runtime(defect: str) -> None:
     # The informative full-workload estimate refuses geometry it cannot apply.
-    recipe = RecipeDefinition.model_validate_json(
-        (
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(
             ROOT / "recipes/glm-5-3-flash-exl3-a0-2-05bpw-0xsero-sglang-single.json"
-        ).read_text()
+        )
     )
     if defect == "graphs":
         next(

@@ -22,6 +22,8 @@ from pathlib import Path, PurePosixPath
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
+
 ADAPTER = ROOT / "adapters/three-d/motionbricks"
 FIXTURE = ROOT / "qualification/fixtures/motionbricks-command.json"
 RECIPE = ROOT / "recipes/motionbricks-g1-pytorch-single.json"
@@ -246,7 +248,7 @@ def test_every_path_the_vendored_configs_name_is_in_the_merged_tree(
 
 
 def test_the_recipe_mounts_the_checkpoints_where_the_adapter_reads_them() -> None:
-    recipe = json.loads(RECIPE.read_text())
+    recipe = read_recipe_document(RECIPE)
     model = json.loads(MODEL.read_text())
     paths = {file["id"]: file["path"] for file in model["files"]}
     (selection,) = recipe["models"]

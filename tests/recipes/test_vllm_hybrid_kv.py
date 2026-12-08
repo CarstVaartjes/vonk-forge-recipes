@@ -26,6 +26,7 @@ from recipe_tooling.qualification.memory_need.vllm import (
     cache_need_for_context,
     recurrent_layer_bytes,
 )
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 from vonk_forge_contracts.recipe import RecipeRuntimeArgument, RuntimeArgumentValue
 
@@ -36,7 +37,7 @@ DTYPE_BYTES = {"float32": 4, "float16": 2, "bfloat16": 2}
 def recipes() -> list[tuple[RecipeDefinition, str]]:
     found = []
     for path in sorted((ROOT / "recipes").glob("*.json")):
-        document = json.loads(path.read_text())
+        document = read_recipe_document(path)
         found.append(
             (RecipeDefinition.model_validate(document), document_sha256(document))
         )

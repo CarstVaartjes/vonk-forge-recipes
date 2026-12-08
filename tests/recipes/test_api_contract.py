@@ -28,6 +28,7 @@ from recipe_tooling.qualification.api_checks import (
     endpoint_capabilities,
     served_capabilities,
 )
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     CapabilityName,
     RecipeApi,
@@ -192,7 +193,7 @@ def _library(tmp_path: Path, *slugs: str) -> Path:
         shutil.copy(ROOT / f"display/recipes/{slug}.json", tmp_path / "display/recipes")
         # The launch scripts of the recipe's adapter are where an image's own
         # parser flags live (serving_capabilities reads them).
-        execution = _json(ROOT / f"recipes/{slug}.json")["execution"]
+        execution = read_recipe_document(ROOT / f"recipes/{slug}.json")["execution"]
         context = execution.get("build", {}).get("context", {}).get("path")
         if context and (ROOT / context).is_dir():
             shutil.copytree(ROOT / context, tmp_path / context, dirs_exist_ok=True)
@@ -272,7 +273,7 @@ def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:
 
 def _json_digest(source_path: str) -> str:
 
-    return document_sha256(_json(ROOT / source_path))
+    return document_sha256(read_recipe_document(ROOT / source_path))
 
 
 def _chat_api(slug: str, **changes: Any) -> RecipeApi:
