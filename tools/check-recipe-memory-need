@@ -35,6 +35,7 @@ from recipe_tooling.qualification.memory_need.warnings import (
     memory_estimate_findings,
     memory_notes,
 )
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     ModelDefinition,
     QualificationOutcome,
@@ -106,7 +107,7 @@ def main() -> int:
         else sorted((ROOT / "recipes").glob("*.json"))
     )
     for path in paths:
-        document = json.loads(path.read_text())
+        document = read_recipe_document(path)
         recipe = RecipeDefinition.model_validate(document)
         key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
         digest = document_sha256(document)

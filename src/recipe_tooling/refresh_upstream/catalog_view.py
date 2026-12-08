@@ -13,6 +13,7 @@ from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
 from recipe_tooling.kit_pins import model as kit_model
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_drift import model as drift_model
@@ -29,7 +30,7 @@ class Catalog:
     def load(cls, root: Path) -> Catalog:
         catalog_ = cls(root)
         for path in sorted((root / "recipes").glob("*.json")):
-            document = json.loads(path.read_text(encoding="utf-8"))
+            document = read_recipe_document(path)
             catalog_.recipes[document["identity"]["slug"]] = document
         for path in sorted((root / "models").glob("*.json")):
             document = json.loads(path.read_text(encoding="utf-8"))

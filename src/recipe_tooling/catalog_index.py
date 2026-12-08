@@ -45,6 +45,7 @@ from recipe_tooling.qualification.memory_need.evidence import (
     published_measured_peaks,
 )
 from recipe_tooling.qualification.memory_need.warnings import memory_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.qualification.service_aliases import require_valid_service_aliases
 from recipe_tooling.qualification.status import (
     published_status,
@@ -734,7 +735,7 @@ def build(
     memory_inputs = load_inputs()
     recipes: list[dict[str, Any]] = []
     for path in recipe_paths:
-        document = json.loads(path.read_text(encoding="utf-8"))
+        document = read_recipe_document(path)
 
         try:
             recipe = RecipeDefinition.model_validate(document)

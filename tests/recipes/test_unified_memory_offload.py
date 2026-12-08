@@ -7,6 +7,7 @@ from catalog_documents import catalog_models
 from repo_root import ROOT
 
 from recipe_tooling.qualification.memory_need.records import MemoryNeed
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 
@@ -28,8 +29,8 @@ from vonk_forge_contracts import RecipeDefinition
 def test_resident_smoke_includes_companions_loading_and_activations(
     slug: str, activation_bytes: int, loading_bytes: int
 ) -> None:
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes" / f"{slug}.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes" / f"{slug}.json")
     )
     models = catalog_models()
     weights = 0

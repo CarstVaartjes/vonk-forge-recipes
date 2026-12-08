@@ -16,6 +16,7 @@ from recipe_tooling.qualification.documents import ROOT
 from recipe_tooling.qualification.evidence_store import merge_evidence, read_evidence
 from recipe_tooling.qualification.memory_need.constants import TOTAL_BYTES
 from recipe_tooling.qualification.memory_need.evidence import vllm_budget_bytes
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from spark_sweep import memory
 from spark_sweep.qualification import backfill, history_evidence
 from vonk_forge_contracts import (
@@ -296,7 +297,8 @@ def test_a_job_pass_row_replayed_through_backfill_adds_no_measured_rows(
         "ltx-2-19b-distilled-diffusers-single",
         "agents-a1-nvfp4-r0b0tlab-vllm-single",
     ):
-        shutil.copy(ROOT / "recipes" / f"{slug}.json", tmp_path / "recipes")
+        published = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
+        (tmp_path / "recipes" / f"{slug}.json").write_text(json.dumps(published))
     log = tmp_path / "results.jsonl"
     keys = {
         "job": "vonk-forge/ltx-2-19b-distilled-diffusers-single",

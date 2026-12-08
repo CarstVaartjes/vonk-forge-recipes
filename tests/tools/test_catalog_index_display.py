@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
+from documents import model_document, recipe_document
 from generated_catalog import GENERATED
-from repo_root import ROOT
 
 from vonk_forge_contracts import (
     ModelDefinition,
@@ -45,12 +46,17 @@ def test_every_catalog_entity_carries_its_display() -> None:
 
 
 def test_every_entry_embeds_its_document_as_authored() -> None:
-    """The index carries each file's document unchanged, hashed as written."""
+    """The index carries each document as published (a recipe's rules expanded), hashed so."""
 
     entries = _index()["recipes"] + _index()["catalog_entities"]
     assert entries
     for entry in entries:
-        original = json.loads((ROOT / entry["source_path"]).read_text(encoding="utf-8"))
+        source = Path(entry["source_path"])
+        original = (
+            recipe_document(source.stem)
+            if source.parent.name == "recipes"
+            else model_document(source.stem)
+        )
         assert entry["document"] == original, entry["source_path"]
         assert entry["content_sha256"] == document_sha256(original), entry[
             "source_path"

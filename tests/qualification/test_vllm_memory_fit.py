@@ -22,15 +22,16 @@ from recipe_tooling.qualification.memory_need.evidence import load_inputs
 from recipe_tooling.qualification.memory_need.need import calculate_need
 from recipe_tooling.qualification.memory_need.vllm import absolute_kv_need
 from recipe_tooling.qualification.memory_need.warnings import memory_estimate_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.qualification.vllm_memory_fit import assert_memory_fit
 from vonk_forge_contracts import RecipeDefinition
 
 
 def test_incident_recipe_keeps_one_million_context_with_headroom() -> None:
-    recipe = RecipeDefinition.model_validate_json(
-        (
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(
             ROOT / "recipes/qwen3-8-27b-aday777-abliterated-drowzeys-vllm-single.json"
-        ).read_text()
+        )
     )
     declare_peak(recipe)
     assert recipe.settings.kind == "generation"
@@ -75,8 +76,10 @@ def test_incident_recipe_keeps_one_million_context_with_headroom() -> None:
 
 @pytest.mark.parametrize("defect", ["torch-only", "os-floor", "worker", "implicit"])
 def test_guard_rejects_unsafe_envelopes(defect: str) -> None:
-    recipe = RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/deepseek-v4-flash-vision-exp-eugr-vllm-dual.json").read_text()
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(
+            ROOT / "recipes/deepseek-v4-flash-vision-exp-eugr-vllm-dual.json"
+        )
     )
     # Exercise this guard's utilization-sized allocation, rather than the
     # recipe's now-absolute KV pool and independent startup-only budget.
@@ -112,8 +115,10 @@ def test_guard_rejects_unsafe_envelopes(defect: str) -> None:
 
 
 def _incident_recipe() -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json(
-        (ROOT / "recipes/qwen3-8-27b-nvfp4-dflash2-eugr-vllm-single.json").read_text()
+    return RecipeDefinition.model_validate(
+        read_recipe_document(
+            ROOT / "recipes/qwen3-8-27b-nvfp4-dflash2-eugr-vllm-single.json"
+        )
     )
 
 

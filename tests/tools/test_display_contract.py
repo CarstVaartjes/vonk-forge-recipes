@@ -11,6 +11,7 @@ from documents import model_display, recipe_display
 from pydantic import ValidationError
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     ModelDefinition,
     ModelDisplay,
@@ -40,7 +41,7 @@ def test_the_library_is_not_empty() -> None:
 
 def test_every_committed_document_round_trips_through_its_contract() -> None:
     for path in RECIPES:
-        document = _json(path)
+        document = read_recipe_document(path)
         assert published_json(RecipeDefinition.model_validate(document)) == document, (
             path.name
         )

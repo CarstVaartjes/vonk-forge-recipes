@@ -5,6 +5,7 @@ import unittest
 
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import read_recipe
 
 RECIPE = ROOT / "recipes/mimo-v2-5-omni-nvfp4-tonyd2wild-vllm-dual.json"
@@ -12,7 +13,7 @@ RECIPE = ROOT / "recipes/mimo-v2-5-omni-nvfp4-tonyd2wild-vllm-dual.json"
 
 class MimoV25TonyD2WildDualOptionTests(unittest.TestCase):
     def test_speculative_choices_resolve_to_one_launch_each(self) -> None:
-        recipe = read_recipe(json.loads(RECIPE.read_text(encoding="utf-8")))
+        recipe = read_recipe(read_recipe_document(RECIPE))
         expected = {
             # The default start loads no drafter (no second checkpoint pass).
             None: (None, "0"),

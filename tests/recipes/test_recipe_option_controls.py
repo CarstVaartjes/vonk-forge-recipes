@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import runpy
 import sys
 from pathlib import Path
@@ -10,12 +9,12 @@ import pytest
 from repo_root import ROOT
 from test_hunyuan_single_recipes import video_module
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition, read_recipe
 
 
 def _recipe(slug: str) -> RecipeDefinition:
-    path = ROOT / "recipes" / f"{slug}.json"
-    return read_recipe(json.loads(path.read_text(encoding="utf-8")))
+    return read_recipe(read_recipe_document(ROOT / "recipes" / f"{slug}.json"))
 
 
 def _arguments(recipe: RecipeDefinition) -> dict[str, object]:

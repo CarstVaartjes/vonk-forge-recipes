@@ -6,18 +6,18 @@ does). That alone does not make the checkpoint trained for conversation.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
 from catalog_documents import catalog_model_displays, catalog_models
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import ModelDisplay, RecipeDefinition, read_recipe
 from vonk_forge_contracts.recipe import RecipeRuntimeArgument
 
 RECIPES = [
-    read_recipe(json.loads(path.read_text(encoding="utf-8")))
+    read_recipe(read_recipe_document(path))
     for path in sorted((ROOT / "recipes").glob("*.json"))
 ]
 CHAT_RECIPES = [

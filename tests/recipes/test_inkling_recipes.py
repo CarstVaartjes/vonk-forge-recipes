@@ -37,6 +37,7 @@ from recipe_tooling.qualification.memory_need.warnings import (
     memory_estimate_warnings,
     memory_warnings,
 )
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition, document_sha256, read_recipe
 
 
@@ -48,7 +49,7 @@ class InklingSmallRecipeTests(unittest.TestCase):
     def test_complete_model_inventory_and_two_spark_profile(self) -> None:
         model, recipe = (
             load("models/inkling-small-nvfp4.json"),
-            load("recipes/inkling-small-nvfp4-sglang-dual.json"),
+            read_recipe_document(ROOT / "recipes/inkling-small-nvfp4-sglang-dual.json"),
         )
         assert model["source"]["revision"] == "b6a99534467840620d411e4cd4ad5819b2610d9c"
         assert len({item["id"] for item in model["files"]}) == len(model["files"])
@@ -57,7 +58,9 @@ class InklingSmallRecipeTests(unittest.TestCase):
         assert recipe["topology"]["parallelism"]["backend"] == "native"
 
     def test_runtime_is_offline_and_multimodal_api_is_named(self) -> None:
-        recipe = load("recipes/inkling-small-nvfp4-sglang-dual.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/inkling-small-nvfp4-sglang-dual.json"
+        )
         interface = recipe["interfaces"][0]
         assert interface["adapter"] == "openai"
         assert interface["model_aliases"] == ["inkling-small"]
@@ -180,7 +183,7 @@ def test_pinned_sglang_sizing_rejects_failed_fraction_and_holds_the_caps() -> No
     """
 
     gib = 1 << 30
-    recipe = load(DUAL)
+    recipe = read_recipe_document(ROOT / DUAL)
     arguments = {item["name"]: item["value"] for item in recipe["runtime"]["arguments"]}
     settings = recipe["settings"]
     geometry = load_inputs().geometries["inkling-small-nvfp4"]
@@ -261,7 +264,7 @@ def _static_demand(document: dict[str, Any]) -> Decimal | None:
 def _rank_budget_error(path: str = DUAL, **changes: object) -> str | None:
     """The changed-document estimate warnings; the empty digest skips the waiver."""
 
-    document = load(path)
+    document = read_recipe_document(ROOT / path)
     arguments = document["runtime"]["arguments"]
     for role in document["topology"]["roles"]:
         role["resources"]["memory"]["peak_bytes"] = 124_000_000_000
@@ -288,7 +291,7 @@ def _rank_budget_error(path: str = DUAL, **changes: object) -> str | None:
 
 def test_rank_budget_guard_accepts_the_new_settings() -> None:
     assert _rank_budget_error() is None
-    assert _static_demand(load(DUAL)) is not None
+    assert _static_demand(read_recipe_document(ROOT / DUAL)) is not None
 
 
 def test_rank_budget_guard_rejects_the_failed_settings() -> None:
@@ -330,7 +333,8 @@ def _dspark_sizer(fraction: float, available_gib: float) -> Any:
     """sglang b7252cc6's sizing methods around the kvquant image's TP2 start."""
 
     arguments = {
-        item["name"]: item["value"] for item in load(KV_1M)["runtime"]["arguments"]
+        item["name"]: item["value"]
+        for item in read_recipe_document(ROOT / KV_1M)["runtime"]["arguments"]
     }
     schedule = SimpleNamespace(
         mem_fraction_static=fraction,
@@ -405,7 +409,9 @@ def test_dspark_sizing_replay_matches_the_10_28_failure_and_the_fix() -> None:
 
 def test_uncapped_startup_room_refuses_the_10_28_fraction_and_accepts_the_fix() -> None:
 
-    margin = budget_margin_bytes(RecipeDefinition.model_validate(load(KV_1M)))
+    margin = budget_margin_bytes(
+        RecipeDefinition.model_validate(read_recipe_document(ROOT / KV_1M))
+    )
 
     def peak(fraction: str) -> int:
         return int(Decimal(fraction) * TOTAL_BYTES + margin) + 1
@@ -435,7 +441,7 @@ def test_fp4_mx_block16_costs_what_nvfp4_costs() -> None:
         for key, item in inputs.geometries.items()
         if key.startswith("inkling-small-nvfp4@")
     )
-    document = load(KV_1M)
+    document = read_recipe_document(ROOT / KV_1M)
     results = []
     for dtype in ("fp4_mx_block16", "nvfp4"):
         for item in document["runtime"]["arguments"]:
@@ -454,7 +460,9 @@ def test_fp4_mx_block16_costs_what_nvfp4_costs() -> None:
 
 def test_unproven_unchanged_document_reports_its_startup_room() -> None:
 
-    document = load("recipes/inkling-small-nvfp4-sglang-mia-dual.json")
+    document = read_recipe_document(
+        ROOT / "recipes/inkling-small-nvfp4-sglang-mia-dual.json"
+    )
     warnings = memory_warnings(
         RecipeDefinition.model_validate(document),
         catalog_models(),
@@ -488,7 +496,9 @@ def test_kv_1m_keeps_the_creators_fraction_that_leaves_pool_room() -> None:
     total_rest_memory=0.12 GB (mamba_cache_per_req=2.46 MB), then refused to
     start. Each 0.01 of fraction adds 0.01 x pre-load free memory to the rest.
     """
-    recipe = load("recipes/inkling-small-nvfp4-kv-1m-drowzeys-sglang-dual.json")
+    recipe = read_recipe_document(
+        ROOT / "recipes/inkling-small-nvfp4-kv-1m-drowzeys-sglang-dual.json"
+    )
     fraction = _fraction(recipe)
     assert fraction == _creator_default(
         "adapters/inkling/drowzeys-kvquant-dual/scripts/nvfp4-kv-boot.sh",
@@ -500,7 +510,9 @@ def test_kv_1m_keeps_the_creators_fraction_that_leaves_pool_room() -> None:
 
 
 def test_mia_dual_keeps_the_creators_fraction() -> None:
-    recipe = load("recipes/inkling-small-nvfp4-sglang-mia-dual.json")
+    recipe = read_recipe_document(
+        ROOT / "recipes/inkling-small-nvfp4-sglang-mia-dual.json"
+    )
     fraction = _fraction(recipe)
     assert fraction == _creator_default(
         "adapters/inkling/mia-dual/start_sglang.sh",
@@ -511,7 +523,9 @@ def test_mia_dual_keeps_the_creators_fraction() -> None:
 def test_975b_eight_keeps_its_authored_fraction() -> None:
     """No creator launch script exists for the eight-Spark recipe; 0.80 is the
     fraction it was added with (a9c33133), before #1647 lowered it to 0.634."""
-    recipe = load("recipes/inkling-975b-a41b-nvfp4-sglang-eight.json")
+    recipe = read_recipe_document(
+        ROOT / "recipes/inkling-975b-a41b-nvfp4-sglang-eight.json"
+    )
     fraction = _fraction(recipe)
     assert fraction == Decimal("0.80")
 
@@ -549,7 +563,7 @@ def test_startup_room_boundary_is_the_replays_fifth_slot() -> None:
     def error(fraction: float) -> bool:
         """Whether the base launch (block size 7, the replay's) is refused."""
 
-        document = load(KV_1M)
+        document = read_recipe_document(ROOT / KV_1M)
         for item in document["runtime"]["arguments"]:
             if item["name"] == "mem-fraction-static":
                 item["value"] = f"{Decimal(fraction):.12f}"
@@ -614,7 +628,7 @@ class InklingTonyd2wildLauncherEnvironmentTests(unittest.TestCase):
 
         for path in self.RECIPES:
             with self.subTest(recipe=path):
-                recipe = read_recipe(load(path))
+                recipe = read_recipe(read_recipe_document(ROOT / path))
                 env = [(e.name, e.value) for e in recipe.runtime.environment]
                 for entry in self.LAUNCHER_LINES_10_11:
                     assert env.count(entry) == 1, entry

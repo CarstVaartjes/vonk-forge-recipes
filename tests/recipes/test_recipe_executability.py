@@ -9,6 +9,7 @@ from documents import recipe_display
 from repo_root import ROOT
 
 from recipe_tooling.build_context import copied_context_sources
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
 from vonk_forge_contracts.resolver import (
     validate_recipe_models,
@@ -28,7 +29,7 @@ FORBIDDEN_TAGS = frozenset(
 
 def recipe_documents() -> list[tuple[Path, dict[str, object]]]:
     paths = sorted(RECIPES.glob("*.json"))
-    return [(path, json.loads(path.read_text(encoding="utf-8"))) for path in paths]
+    return [(path, read_recipe_document(path)) for path in paths]
 
 
 class RecipeExecutabilityTests(unittest.TestCase):
@@ -109,9 +110,7 @@ class RecipeExecutabilityTests(unittest.TestCase):
             and item.suffix != ".pyc"
         }
         for path in sorted(RECIPES.glob("*.json")):
-            recipe = RecipeDefinition.model_validate(
-                json.loads(path.read_text(encoding="utf-8"))
-            )
+            recipe = RecipeDefinition.model_validate(read_recipe_document(path))
             validate_recipe_models(recipe, by_digest)
             validate_recipe_package_paths(recipe, package_paths)
 
@@ -168,9 +167,7 @@ class RecipeExecutabilityTests(unittest.TestCase):
         # Entry points written by RUN or copied from a build stage are out of
         # static reach and are left to the build.
         for path in sorted(RECIPES.glob("*.json")):
-            recipe = RecipeDefinition.model_validate(
-                json.loads(path.read_text(encoding="utf-8"))
-            )
+            recipe = RecipeDefinition.model_validate(read_recipe_document(path))
             executable = recipe.runtime.entrypoint[0]
             for source in copied_context_sources(
                 recipe.execution.build.context.path,

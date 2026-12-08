@@ -10,6 +10,8 @@ from documents import recipe_display
 from generated_catalog import GENERATED
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
+
 RECIPES = {
     "glm-5-2-quanttrio-vllm-four": 4,
     "glm-5-3-flash-nvfp4-vllm-four": 4,
@@ -32,7 +34,7 @@ def digest(document: dict[str, Any]) -> str:
 class DistributedRecipeAvailabilityTests(unittest.TestCase):
     def test_larger_topologies_and_candidate_metadata_are_explicit(self) -> None:
         for slug, nodes in RECIPES.items():
-            recipe = load(ROOT / "recipes" / f"{slug}.json")
+            recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
             assert recipe["topology"]["node_count"] == nodes
             assert {"executable"} <= set(
                 recipe_display(recipe["identity"]["slug"]).tags
@@ -41,14 +43,16 @@ class DistributedRecipeAvailabilityTests(unittest.TestCase):
 
     def test_per_node_disk_envelopes_are_bounded(self) -> None:
         for slug in RECIPES:
-            disk = load(ROOT / "recipes" / f"{slug}.json")["topology"]["roles"][0][
-                "resources"
-            ]["disk"]
+            disk = read_recipe_document(ROOT / "recipes" / f"{slug}.json")["topology"][
+                "roles"
+            ][0]["resources"]["disk"]
             assert disk["artifact_bytes"] > 0
             assert disk["working_bytes"] > 0
 
     def test_glm_tp4_tracks_current_public_source_profile(self) -> None:
-        recipe = load(ROOT / "recipes/glm-5-3-flash-nvfp4-vllm-four.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/glm-5-3-flash-nvfp4-vllm-four.json"
+        )
         adapter = ROOT / "adapters/glm/tonyd2wild-glm53-tp4-current"
         dockerfile = (adapter / "Dockerfile").read_text()
         arguments = {
@@ -119,7 +123,7 @@ class DistributedRecipeAvailabilityTests(unittest.TestCase):
         for slug in RECIPES:
             if slug == "glm-5-3-flash-nvfp4-vllm-four":
                 continue
-            recipe = load(ROOT / "recipes" / f"{slug}.json")
+            recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
             assert entries[slug]["package"]["recipe_content_sha256"] == digest(recipe)
 
 

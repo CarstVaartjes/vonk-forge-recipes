@@ -507,8 +507,28 @@ Reference exact validated Model documents by the `document_sha256` of their
 published JSON (written as `models[].model.content_sha256`), and their file IDs
 (`file_id`); do not duplicate their manifests. Mount the selected files for the
 required topology roles: a selector's `roles` are `topology.roles[].name`
-values, not the Model file's roles. Model mounts are always read-only. Every
-recipe builds its image from a digest-pinned ARM64 base image
+values, not the Model file's roles. Model mounts are always read-only.
+
+A selection that mounts every file of its Model, in the Model's order, with one
+mount and one `roles` list, is authored as a rule instead of a list:
+
+```json
+"file_selection": {"include": "*", "id_prefix": "primary-",
+                   "mount": {"target": "/models"}, "roles": ["entrypoint"]}
+```
+
+Each file's `id` is `id_prefix` + its Model file id, cut to 64 characters. The rule
+is authoring shorthand only: the build expands it against `models/<slug>.json`
+(`recipe_tooling.qualification.recipe_source`), and the expanded document, with its explicit
+`files`, is the published Recipe whose digest is the `content_sha256`. Tools read a
+recipe through `read_recipe_document` (or `qualification/documents.py`), never raw,
+when they hash it, validate it or read `models[].files`; writers pass the result
+through `authored_recipe`. A subset, a different order, or per-file mounts or
+roles stay an explicit `files` list. `tools/compact-recipe-files --check` fails a
+rule-shaped list; run `tools/compact-recipe-files` to rewrite it (the published
+document cannot change).
+
+Every recipe builds its image from a digest-pinned ARM64 base image
 (`base_image.digest` is the bare 64-hex digest, without `sha256:`) and a
 recipe-owned build context, Dockerfile and patches. The build reaches
 only the hosts in `execution.build.network.hosts`; an empty list builds
@@ -1562,7 +1582,7 @@ image's repository (`provenance.source_reference`, the `org.opencontainers.image
 label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer
 the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
-tag such as `main`, so recipes follow releases. `tools/check-image-provenance --base origin/main` checks changed recipes.
+tag such as `main`, so recipes follow releases. `tools/check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
 An unavailable recorded commit needs the explicit unverified provenance mark
 and review; do not claim a byte comparison that could not run. An unreadable
 provider (registry, GitHub; `check-image-provenance`, `kit-pins check`,
@@ -1825,6 +1845,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | --- | --- |
 | `tests/tools/test_contracts.py`, `tests/tools/test_contract_examples.py` | Strict root/field/relationship validation, bounded paths/argv, source/file identities. Correct data to the current definitions; regenerate examples/schemas after a contract change. |
 | `tools/check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
+| `tools/compact-recipe-files --check`, `tests/tools/test_recipe_source.py` | A Model file list that a `file_selection` rule reproduces exactly is authored as the rule; expansion is the published document. Run `tools/compact-recipe-files`. |
 | `tests/recipes/test_gr8_manifest_widths.py`, `tests/fixtures/gr8-manifest-widths.json`, `tools/derive-gr8-manifest-widths` | An exlr8 gr8 recipe lists every `experts/exlr8-layer-N.kW.safetensors` its manifest reads, in every manifest it mounts (a Model whose expert files are all mounted is skipped); the shared expert counts at its own width (bit225 holds it at 4 on layers 3-77). Where the Model ships `index-slices/tp<TP>/`, it also lists `index-slices/tp<TP>/k<W>/rank<r>.safetensors` for every width W of such a manifest and every rank (gr8's trellis planner refuses a width without its slice). The manifest bytes are not in the repo, so the table (manifest sha256 to layers per width) is the offline source: run the tool on the published manifest and add the row. Every recipe whose `runtime.engine` is `gr8` also sets `NOHASH=1` (no load-time re-hash: digests are verified once, at ingress). |
 | `tools/check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
 | `tools/check-recipe-topology --base origin/main`, `tests/recipes/test_recipe_topology_check.py` | Existing id keeps Spark count. Create a distinct topology id. |
@@ -1867,7 +1888,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tools/check-display-licences`, `tests/tools/test_check_display_licences.py` | An added `"spdx"` line in `display/models/*.json` that is not an SPDX licence list id or expression in its canonical spelling (`MIT`, `Apache-2.0`, `A AND B`), `LicenseRef-<Name>` with `[A-Za-z0-9.-]` only, or `NOASSERTION`. Write a licence the list lacks as `LicenseRef-<Name>`, one spelling per licence, and keep its url. The list is the one `packaging.licenses` ships (pinned in `uv.lock`): an id newer than that list is a `LicenseRef-` or a `packaging` bump. It checks the id's shape only; a licence never gates a download or run. It also rejects a sentence in added `display/**/*.json` text with a speed figure (tok/s, tokens per second, it/s, TTFT in ms, "Nx faster") that names no creator or upstream (a rate is the creator's claim, never ours), and a Hugging Face `license.url` at the Model's own repository and revision that names neither `README.md` nor a file of the Model document. Only added lines count. |
 | `src/recipe_tooling/added_lines.py`, `tests/tools/test_added_lines.py` | The one parser of the diff the added-line guards read (the `check-*` guards above, `check-model-construction-device`, `check-writable-state-env`). A block the same diff deletes unchanged (a verbatim move or split; one uniform indentation shift allowed; Python launchers and `.py` count as one file type) is not an addition, so moving code does not re-surface old findings. Each guard passes its own `judged` predicate, and a deletion pays only when it judges both the file the block left and the file it entered: a block leaving an exempt owner or an out-of-scope file is still new work where it lands. A deleted block pays for one copy only; an edited or copied line stays added. A guard whose verdict depends on context (`check-serial-reads` reads the loop line, `check-estimate-gates` the test function) judges again when that context gained a line. |
 | `tests/tools/test_guard_paths_exist.py` | Every repository path a guard names matches at least one path in the tree: slash literals, `ROOT / "a" / "b"` chains and bare top-level names (`RECIPES = "recipes"`) in the `tools/check-*` scripts and `src/recipe_tooling/added_lines.py`; the same kinds of scope in four test-side scans (`test_admissible_memory_declarations`, `test_admission_maximum_cap`, `test_own_pulls`, `test_qualification_evidence_publisher`); both `single-source-values.json` files; and each `LAYERS` directory must also own a file the import-direction walker reads (`.py` or a shebang launcher). It catches a scope whose directory disappeared. It does NOT protect a prefix scope on a directory that survives the move (`tools/` after code leaves it still exists): a review of a move must re-point those by hand. The first segment is a listed name or a current top-level directory, so a new directory such as `src/` is covered. Write scopes as plain literals or `/` chains. No allowlist. |
-| `tools/check-document-reads`, `src/recipe_tooling/added_lines.py`, `tests/tools/test_check_document_reads.py` | An added line reads a Recipe, Model or display JSON by hand (`json.loads` then `doc["runtime"]`). Read it through `vonk_forge_contracts` (`read_recipe`, `read_model`, `read_recipe_display`, `read_model_display`, `read_recipe_api`) or `src/recipe_tooling/qualification/documents.py`; only added lines are checked. |
+| `tools/check-document-reads`, `src/recipe_tooling/added_lines.py`, `tests/tools/test_check_document_reads.py` | An added line reads a Recipe, Model or display JSON by hand (`json.loads` then `doc["runtime"]`). Read it through `vonk_forge_contracts` (`read_recipe`, `read_model`, `read_recipe_display`, `read_model_display`, `read_recipe_api`) or `src/recipe_tooling/qualification/documents.py` (`src/recipe_tooling/qualification/recipe_source.py` owns the authored `recipes/<slug>.json` read and its expansion); only added lines are checked. |
 | `tools/check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding) or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
 | `tools/nightly-checks` (`.github/workflows/nightly-checks.yml`), `tests/tools/test_nightly_checks.py` | A whole-tree check fails on main: the one `nightly-checks` issue names each failing check and its output (the recipes, Models or files it judges). Fix what it names with that check's row in this table; the issue closes on the next green run. A new `tools/check-*` goes into `recipe_tooling.nightly_checks.whole_tree`, or into `NOT_NIGHTLY` with its reason when it judges only added lines or a base comparison. |
 | `tools/check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |

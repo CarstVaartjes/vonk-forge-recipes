@@ -49,6 +49,11 @@ from recipe_tooling.kit_pins.resolve import derive
 from recipe_tooling.kit_pins.upstream import Upstream
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import model_display
+from recipe_tooling.qualification.recipe_source import (
+    authored_recipe,
+    models_in,
+    read_recipe_document,
+)
 from vonk_forge_contracts import ModelDefinition, document_sha256, published_json
 
 ROOT = REPO_ROOT
@@ -109,7 +114,8 @@ def apply_lock(
             changed.extend(moved)
     if current != recipe:
         (root / "recipes" / f"{recipe_id}.json").write_text(
-            recipe_text(current), encoding="utf-8"
+            recipe_text(authored_recipe(current, models_in(root / "models"))),
+            encoding="utf-8",
         )
         changed.append(f"recipes/{recipe_id}.json")
     return changed
@@ -389,7 +395,7 @@ def _rebind_model(
     if slug != new["identity"]["slug"] and not any(
         m["model"]["slug"] == slug
         for path in sorted((root / "recipes").glob("*.json"))
-        for other in [json.loads(path.read_text(encoding="utf-8"))]
+        for other in [read_recipe_document(path)]
         if other["identity"]["slug"] != recipe["identity"]["slug"]
         for m in other["models"]
     ):

@@ -14,6 +14,7 @@ from pathlib import Path, PurePosixPath
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 # The only paths a job may write: every job runs with a read-only root, a tmpfs
@@ -75,7 +76,7 @@ def _violations(path: Path) -> list[str]:
 def test_job_adapters_use_only_writable_cache_lock_and_temp_paths() -> None:
     paths: set[Path] = set()
     for recipe_path in (ROOT / "recipes").glob("*.json"):
-        recipe = RecipeDefinition.model_validate_json(recipe_path.read_text())
+        recipe = RecipeDefinition.model_validate(read_recipe_document(recipe_path))
         if not recipe.validation.serving.interface.endswith("-job"):
             continue
         build = recipe.execution.build

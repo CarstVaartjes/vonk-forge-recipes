@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from recipe_tooling.qualification.documents import model_display
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.upstream_drift.model import (
     ENTITY_DIRECTORIES,
     POLICIES,
@@ -275,7 +276,7 @@ def discover_watches(
                 )
             )
     for path in sorted((root / "recipes").glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
+        document = read_recipe_document(path)
         try:
             validated_recipe = RecipeDefinition.model_validate(document)
             document = validated_recipe.model_dump(mode="json")

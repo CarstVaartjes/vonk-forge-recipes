@@ -28,6 +28,7 @@ from recipe_tooling.qualification.evidence_store import (
     read_evidence,
     write_evidence,
 )
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from spark_sweep import evidence_publisher as publisher
 from spark_sweep import sweep_failure as run_module
 from spark_sweep.qualification import (
@@ -60,7 +61,7 @@ def pr_list(*numbers):
 
 def seed_catalog(root):
     source = ROOT / "recipes/qwen3-5-9b-vllm-single.json"
-    document = json.loads(source.read_text())
+    document = read_recipe_document(source)
     document["identity"]["slug"] = "example"
     (root / "recipes").mkdir(exist_ok=True)
     (root / "recipes/example.json").write_text(json.dumps(document))

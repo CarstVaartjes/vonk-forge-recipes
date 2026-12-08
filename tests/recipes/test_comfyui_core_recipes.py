@@ -17,6 +17,8 @@ from urllib.error import HTTPError
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
+
 COMFY_RECIPES = (
     "flux-2-klein-4b-comfyui-single",
     "flux-2-klein-4b-nvfp4-comfyui-single",
@@ -75,7 +77,7 @@ def load(path: Path) -> dict[str, Any]:
 class ComfyUICoreRecipeTests(unittest.TestCase):
     def test_all_comfy_recipes_use_hash_locked_core_workflows(self) -> None:
         for slug in COMFY_RECIPES:
-            recipe = load(ROOT / "recipes" / f"{slug}.json")
+            recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
             assert recipe["interfaces"][0]["adapter"] in {"image-job", "video-job"}, (
                 slug
             )
@@ -125,7 +127,7 @@ class ComfyUICoreRecipeTests(unittest.TestCase):
 
     def test_recipe_execution_and_model_closure_are_explicit(self) -> None:
         for slug in COMFY_RECIPES:
-            recipe = load(ROOT / "recipes" / f"{slug}.json")
+            recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
             assert recipe["models"]
             build = recipe["execution"]["build"]
             dockerfile = (ROOT / build["dockerfile"]).read_text(encoding="utf-8")
@@ -139,7 +141,9 @@ class ComfyUICoreRecipeTests(unittest.TestCase):
         # /models/<artifact_id> and fails when that mount is absent.
         recipes = [
             recipe
-            for recipe in map(load, sorted((ROOT / "recipes").glob("*.json")))
+            for recipe in map(
+                read_recipe_document, sorted((ROOT / "recipes").glob("*.json"))
+            )
             if recipe["runtime"]["engine"] == "comfyui"
         ]
         assert len(recipes) >= len(COMFY_RECIPES)
@@ -169,7 +173,9 @@ class ComfyUICoreRecipeTests(unittest.TestCase):
                         assert Path(mounted[target]).name == item["filename"], target
 
     def test_qwen_2512_quality_defaults_remain_bounded(self) -> None:
-        recipe = load(ROOT / "recipes/qwen-image-2512-comfyui-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/qwen-image-2512-comfyui-single.json"
+        )
         arguments = {
             item["name"]: item["value"] for item in recipe["runtime"]["arguments"]
         }
@@ -177,7 +183,9 @@ class ComfyUICoreRecipeTests(unittest.TestCase):
         assert recipe["interfaces"][0]["adapter"] == "image-job"
 
     def test_core_source_is_pinned_without_custom_node_supply_chain(self) -> None:
-        recipe = load(ROOT / "recipes/qwen-image-2512-comfyui-single.json")
+        recipe = read_recipe_document(
+            ROOT / "recipes/qwen-image-2512-comfyui-single.json"
+        )
         build = recipe["execution"].get("build")
         if build:
             dockerfile = ROOT / build["dockerfile"]
@@ -375,7 +383,7 @@ def _controlled_adapter():
 def _default_job(slug: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """The recipe's workflow and the argument values a job with no parameters passes."""
 
-    recipe = load(ROOT / "recipes" / f"{slug}.json")
+    recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
     knobs = recipe["settings"]["knobs"]
     arguments = {
         item["name"]: knobs[item["setting"]]["value"]

@@ -36,6 +36,7 @@ from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.catalog_source import current_catalog_package_tree
 from recipe_tooling.qualification.coverage_identity import execution_stack_identity
 from recipe_tooling.qualification.documents import model_display
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     GitHubLfsSource,
     GitHubReleaseSource,
@@ -151,7 +152,7 @@ def _indexed_recipes(catalog_root: Path) -> dict[str, dict[str, Any]]:
             raise ValueError(f"catalog content digest is not canonical: {key}")
         package = _require_object(document.get("package"), f"package: {key}")
         tree_path = RECIPE_DIRECTORY / f"{recipe.identity.slug}.json"
-        if document_sha256(_json_document(tree_path)) != digest:
+        if document_sha256(read_recipe_document(tree_path)) != digest:
             raise ValueError(
                 f"authored recipe document disagrees with catalog index: {key}"
             )

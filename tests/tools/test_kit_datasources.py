@@ -24,7 +24,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
-from documents import json_document, model_display
+from documents import json_document, model_display, repository_bytes
 from documents import model_document as authored_model
 from documents import recipe_document as authored_recipe
 from repo_root import ROOT
@@ -626,6 +626,9 @@ class HfCheckAndLockTests(unittest.TestCase):
                 f["id"] for f in new["files"]
             ]
             assert all(f["id"].startswith("primary-") for f in primary["files"])
+            # the written file keeps the whole-Model selection as a rule, not a list
+            written = json_document(repository_bytes("recipes/mia.json", world.root))
+            assert "file_selection" in written["models"][0]
             # the disk envelope follows the size of what is selected (4 files -> 3 files)
             assert [
                 r["resources"]["disk"]["artifact_bytes"]
@@ -971,10 +974,10 @@ class KitModelAssessmentTests(unittest.TestCase):
         assert f"models/{new_slug}.json" in result.edits
         assert result.edits[f"models/{old_slug}.json"] is None
         recipe = json_document(result.edits["recipes/mia.json"])
-        assert (
-            next(m for m in recipe["models"] if m["id"] == "primary")["model"]["slug"]
-            == new_slug
-        )
+        primary = next(m for m in recipe["models"] if m["id"] == "primary")
+        assert primary["model"]["slug"] == new_slug
+        # the refreshed whole-Model selection is written as a rule against the new Model
+        assert "file_selection" in primary
         lock = json.loads(result.edits["adapters/mia/kit-lock.json"])
         assert lock["dependencies"]["model"]["revision"] == NEW_REV2
         assert lock["dependencies"]["model"]["datasource"] == "hf-revision"
