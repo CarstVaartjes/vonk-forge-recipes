@@ -20,7 +20,7 @@ from vonk_forge_contracts import QualificationCauseCode
 # Vendored verbatim from vonk-forge: control/tests/test_vonkctl_json_contract.py produces it from
 # what `vonkctl --json fleet` prints.
 RUN_EXITS_SOURCE = (
-    "https://github.com/CarstVaartjes/vonk-forge/blob/b298019f0c2d7b1a3b072a03993cc14ec062cc1c/"
+    "https://github.com/CarstVaartjes/vonk-forge/blob/78f63f039a58636a14967b64c9703b1e74964fac/"
     "schemas/vonkctl/vectors/fleet-run-exits-v1.json"
 )
 RUN_EXITS = FIXTURES / "fleet-run-exits-v1.json"
