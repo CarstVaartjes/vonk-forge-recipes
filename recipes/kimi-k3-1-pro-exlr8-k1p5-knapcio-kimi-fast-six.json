@@ -4336,11 +4336,11 @@
       "Moonshot AI",
       "knapcio"
     ],
-    "source_reference": "https://github.com/knapcio/kimi-fast/blob/7d231b3af0824e9a3949d538ed5cb9bec5b9413b/docs/running.md"
+    "source_reference": "https://github.com/knapcio/kimi-fast/blob/9d1970e645b1dae749d9502a40acda9c65ebf4eb/docs/running.md"
   },
   "release": {
-    "released_at": "2026-12-07",
-    "version": "1.0.0"
+    "released_at": "2026-12-08",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -4419,7 +4419,7 @@
             "working_bytes": 110000000000
           },
           "memory": {
-            "peak_bytes": 120462684160,
+            "peak_bytes": 122288045261,
             "reserve_bytes": 8000000000
           }
         }
@@ -4436,7 +4436,7 @@
             "working_bytes": 110000000000
           },
           "memory": {
-            "peak_bytes": 120462684160,
+            "peak_bytes": 122288045261,
             "reserve_bytes": 8000000000
           }
         }
