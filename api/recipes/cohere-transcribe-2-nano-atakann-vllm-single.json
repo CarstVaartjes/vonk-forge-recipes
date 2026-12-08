@@ -1,0 +1,49 @@
+{
+  "api": {
+    "input_formats": [
+      "flac",
+      "m4a",
+      "mp3",
+      "mp4",
+      "mpeg",
+      "mpga",
+      "ogg",
+      "wav",
+      "webm"
+    ],
+    "languages": [
+      "ar",
+      "de",
+      "el",
+      "en",
+      "es",
+      "fr",
+      "it",
+      "ja",
+      "ko",
+      "nl",
+      "pl",
+      "pt",
+      "vi",
+      "zh"
+    ],
+    "max_audio_seconds": 4000,
+    "max_file_bytes": 268435456,
+    "mode": "audio_transcription",
+    "prompt": false,
+    "response_formats": [
+      "json",
+      "verbose_json"
+    ],
+    "temperature": true,
+    "timestamp_granularities": [
+      "word"
+    ]
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "cohere-transcribe-2-nano-atakann-vllm-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

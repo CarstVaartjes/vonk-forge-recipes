@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's speech/cohere-transcribe-2-nano tier from atakann/dgx-spark-recipes at 674a1286 (MIT): Cohere Transcribe 2 Nano (450M, BF16), Cohere's speech recognition model for 14 languages in the layout vLLM reads, on vLLM's cohere-asr-v2 image (the official arm64 build by digest; only the Vonk launcher is added). As the creator runs it: the model card's command sized for a Spark, gpu-memory-utilization 0.25 (about 30 GiB) and 64 sequences instead of 0.9 and 1,024, a 16,384-token step budget, the V2 model runner, three audio preprocessing workers and raised audio limits so one request can carry a 20-minute call. It answers the OpenAI transcription route, POST /v1/audio/transcriptions, with the language named in the request. The creator reports, on three Earnings-22 calls (61 min of audio, one call at a time, warm), WER 10.66 and the 61 minutes transcribed in 3 s (1,229x real time), ready about 105 s after the start. The weights repository has no Python files, so --trust-remote-code loads no code. Memory is declared from the vLLM budget plus the platform margin until our own hardware run measures it. Licences (information only): model Apache-2.0; vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "cohere-transcribe-2-nano-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "asr",
+    "atakann",
+    "audio",
+    "cohere-transcribe",
+    "openai",
+    "single",
+    "spark",
+    "speech-to-text",
+    "transcription",
+    "vllm"
+  ],
+  "title": "Cohere Transcribe 2 Nano vLLM single Spark (atakann)"
+}
