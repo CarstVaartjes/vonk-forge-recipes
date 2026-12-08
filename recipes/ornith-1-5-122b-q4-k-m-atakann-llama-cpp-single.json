@@ -37,18 +37,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "ornith-1-5-122b-q4-k-m-729fe18c2491-f81d0f0346",
-          "id": "primary-ornith-1-5-122b-q4-k-m-729fe18c2491-f81d0f0346",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "1e9745ceec25e498b99881912eaaff2a8774a127539db221f7f6cc83b72e93ff",

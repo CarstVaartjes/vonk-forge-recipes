@@ -104,18 +104,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "target",
-          "id": "primary-target",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "ba6747dabc9ff965166d0bdb6e66979f8c1277ad16a77a728c93cd51f1ea8a3d",

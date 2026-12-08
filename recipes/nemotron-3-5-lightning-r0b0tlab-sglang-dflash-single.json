@@ -733,68 +733,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "metadata-11ad7efa2497-618cd5b83d",
-          "id": "draft-metadata-11ad7efa2497-618cd5b83d",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "draft-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
         },
-        {
-          "file_id": "license-8a0c5e232551-c693279643",
-          "id": "draft-license-8a0c5e232551-c693279643",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-c42ec87a3ae7-b335630551",
-          "id": "draft-readme-c42ec87a3ae7-b335630551",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-562047b6c1a1-587cb980af",
-          "id": "draft-config-562047b6c1a1-587cb980af",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "hf-quant-config-fdb229960f90-a481ad90fa",
-          "id": "draft-hf-quant-config-fdb229960f90-a481ad90fa",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-8759166652c4-9d75c1098f",
-          "id": "draft-model-8759166652c4-9d75c1098f",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "draft",
       "model": {
         "content_sha256": "617fdeaf864fe43d2441d356e6d81519ed23a8f11aae61098c89fc72ef036e20",

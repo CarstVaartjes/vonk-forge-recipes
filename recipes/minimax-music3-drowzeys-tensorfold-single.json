@@ -91,48 +91,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "readme-7b53c8f12b53-b335630551",
-          "id": "readme-7b53c8f12b53-b335630551",
-          "mount": {
-            "target": "/models/music3"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/music3"
         },
-        {
-          "file_id": "minimax-music3-dit-fp16-45494a2b6b69-d758bf1f61",
-          "id": "minimax-music3-dit-fp16-45494a2b6b69-d758bf1f61",
-          "mount": {
-            "target": "/models/music3"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "minimax-music3-text-encoder-pruned-bf16-e81e469c92af-c0528e79a0",
-          "id": "minimax-music3-text-encoder-pruned-bf16-e81e469c92af-c0528e79a0",
-          "mount": {
-            "target": "/models/music3"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "minimax-music3-dav-2a32155b769b-649ac540e9",
-          "id": "minimax-music3-dav-2a32155b769b-649ac540e9",
-          "mount": {
-            "target": "/models/music3"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "049460f7a16b6f3ed0e4cef05dbd0df3641357e10cd8c25b3b162f01a1ca7535",

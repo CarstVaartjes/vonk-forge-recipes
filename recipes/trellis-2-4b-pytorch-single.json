@@ -352,68 +352,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "gitattributes",
-          "id": "dino-gitattributes",
-          "mount": {
-            "target": "/models/dino"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "dino-",
+        "include": "*",
+        "mount": {
+          "target": "/models/dino"
         },
-        {
-          "file_id": "license",
-          "id": "dino-license",
-          "mount": {
-            "target": "/models/dino"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme",
-          "id": "dino-readme",
-          "mount": {
-            "target": "/models/dino"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config",
-          "id": "dino-config",
-          "mount": {
-            "target": "/models/dino"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "weights",
-          "id": "dino-weights",
-          "mount": {
-            "target": "/models/dino"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "preprocessor",
-          "id": "dino-preprocessor",
-          "mount": {
-            "target": "/models/dino"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "dino",
       "model": {
         "content_sha256": "c5d43dc514adf8c2f8e730159349936434224fa96808e0b06ad1ebefd62656d3",

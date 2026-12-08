@@ -319,38 +319,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "config-15d2e68b7096-587cb980af",
-          "id": "dinov2-giant-config-15d2e68b7096-587cb980af",
-          "mount": {
-            "target": "/models/dinov2-giant"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "dinov2-giant-",
+        "include": "*",
+        "mount": {
+          "target": "/models/dinov2-giant"
         },
-        {
-          "file_id": "model-917d3c470db9-9d75c1098f",
-          "id": "dinov2-giant-model-917d3c470db9-9d75c1098f",
-          "mount": {
-            "target": "/models/dinov2-giant"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "preprocessor-config-14e780d86fa1-36afccab5d",
-          "id": "dinov2-giant-preprocessor-config-14e780d86fa1-36afccab5d",
-          "mount": {
-            "target": "/models/dinov2-giant"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "dinov2-giant",
       "model": {
         "content_sha256": "d3d393d40a6efd9e02e3fe1a70ee44ef10bb40702e803a797e33d6a17769a288",
@@ -360,18 +338,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "realesrgan-x4plus-weights",
-          "id": "realesrgan-realesrgan-x4plus-weights",
-          "mount": {
-            "target": "/models/realesrgan"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "realesrgan-",
+        "include": "*",
+        "mount": {
+          "target": "/models/realesrgan"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "realesrgan",
       "model": {
         "content_sha256": "aa25624cf2ac64dcbe1bf4b8912f2e85a5b29ddc0df2c6da11242dfbf8f03ac3",

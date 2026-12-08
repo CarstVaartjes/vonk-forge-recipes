@@ -191,18 +191,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "yolox-x-weights",
-          "id": "detector-yolox-x-weights",
-          "mount": {
-            "target": "/models/yolox"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "detector-",
+        "include": "*",
+        "mount": {
+          "target": "/models/yolox"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "detector",
       "model": {
         "content_sha256": "7253e19f79af8b2c63f3a25ac233e1e3f4d3fa6eefa8934489398d85816a43d5",

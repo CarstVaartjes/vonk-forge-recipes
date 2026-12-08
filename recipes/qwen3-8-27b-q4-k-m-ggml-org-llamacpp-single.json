@@ -32,48 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-44650377d0c3-618cd5b83d",
-          "id": "metadata-44650377d0c3-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "qwen3-8-27b-q4-k-m-53c76c79094c-2fd523f171",
-          "id": "qwen3-8-27b-q4-k-m-53c76c79094c-2fd523f171",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-0dddae726785-b335630551",
-          "id": "readme-0dddae726785-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mmproj-qwen3-8-27b-q8-0-2e968a6af97c-266eaebc83",
-          "id": "mmproj-qwen3-8-27b-q8-0-2e968a6af97c-266eaebc83",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "0a02c17830ff611006106a5e99a73285cb565501572d067c9a4d0be276c714b2",

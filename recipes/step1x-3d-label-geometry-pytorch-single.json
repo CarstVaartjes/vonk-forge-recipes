@@ -90,118 +90,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "label-encoder-config",
-          "id": "primary-label-encoder-config",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "label-encoder-weights",
-          "id": "primary-label-encoder-weights",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-index",
-          "id": "primary-model-index",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "scheduler-config",
-          "id": "primary-scheduler-config",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "transformer-config",
-          "id": "primary-transformer-config",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "transformer-weights",
-          "id": "primary-transformer-weights",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vae-config",
-          "id": "primary-vae-config",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "vae-weights",
-          "id": "primary-vae-weights",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "visual-processor",
-          "id": "primary-visual-processor",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "visual-encoder-config",
-          "id": "primary-visual-encoder-config",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "visual-encoder-weights",
-          "id": "primary-visual-encoder-weights",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "2211925a35f9fcd04bd3646bddc5f1bf9afe8de846b8d658caa87028ed56ca11",
@@ -211,28 +109,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "config",
-          "id": "dinov2-config",
-          "mount": {
-            "target": "/models/dinov2-registers"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "dinov2-",
+        "include": "*",
+        "mount": {
+          "target": "/models/dinov2-registers"
         },
-        {
-          "file_id": "image-processor",
-          "id": "dinov2-image-processor",
-          "mount": {
-            "target": "/models/dinov2-registers"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "dinov2-registers",
       "model": {
         "content_sha256": "c5cabc05ac9fa609ecf5b5bc3f43d87a7e6d36999b13d4173f4a61cd1ae4fa71",
@@ -242,18 +128,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "config",
-          "id": "clip-config",
-          "mount": {
-            "target": "/models/clip"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "clip-",
+        "include": "*",
+        "mount": {
+          "target": "/models/clip"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "clip",
       "model": {
         "content_sha256": "45ef625d0b9e79137fc2e4e4eb56db3b29dd286f4d6cbb30f4874425ece837df",
