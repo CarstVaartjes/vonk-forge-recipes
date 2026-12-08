@@ -1,0 +1,242 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/deepseek/ds4"
+      },
+      "dockerfile": "adapters/deepseek/ds4/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-ds4-q4k-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8080
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "target",
+          "id": "primary-target",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "3da4c38004e3bea9a104b2cae3dff22b7645692120603be66aeb39c70f4e3839",
+        "kind": "model",
+        "publisher": "antirez",
+        "slug": "qwen4-35b-a3b-ds4-q4k-d649f575"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Ordinary decoding (upstream default).",
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "args": [
+            {
+              "name": "mtp",
+              "value": true
+            }
+          ],
+          "help": "Pass --mtp: speculative decoding with the MTP layer in the GGUF. Exact sampling is automatic at non-zero temperature.",
+          "label": "MTP",
+          "value": "mtp"
+        }
+      ],
+      "help": "Whether ds4 drafts tokens with the checkpoint's MTP layer. Upstream leaves it opt-in: the gain depends on the text.",
+      "label": "Speculation",
+      "name": "speculation"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Read the n-gram rows a prompt needs from the GGUF on disk (upstream default); the OS page cache keeps frequent rows.",
+          "label": "Disk",
+          "value": "disk"
+        },
+        {
+          "args": [
+            {
+              "name": "ngrams-in-ram",
+              "value": true
+            }
+          ],
+          "help": "Pass --ngrams-in-ram: read the whole 38.15 GiB BF16 n-gram table into host memory at startup. Startup takes longer and the recipe needs about 41 GB more memory.",
+          "label": "In RAM",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 78000000000,
+              "reserve_bytes": 8000000000
+            }
+          },
+          "value": "ram"
+        }
+      ],
+      "help": "Where ds4 keeps the BF16 n-gram table. Upstream reads rows from disk by default; --ngrams-in-ram preloads the table and gives bit-identical logits.",
+      "label": "N-gram table",
+      "name": "ngrams"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Qwen",
+      "Salvatore Sanfilippo (antirez)"
+    ],
+    "source_reference": "https://github.com/antirez/ds4/tree/9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e"
+  },
+  "release": {
+    "released_at": "2026-12-07",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/Qwen4-35B-A3B-Q4_K-Routed-BF16.gguf"
+      },
+      {
+        "name": "ctx",
+        "setting": "context_tokens",
+        "value": null
+      }
+    ],
+    "engine": "ds4",
+    "entrypoint": [
+      "/opt/vonk/bin/ds4-serve"
+    ],
+    "environment": [
+      {
+        "name": "DS4_LOG_LEVEL",
+        "value": "INFO"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 32768
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 65350757656,
+            "image_bytes": 10000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 18000000000
+          },
+          "memory": {
+            "peak_bytes": 37000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

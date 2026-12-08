@@ -1,0 +1,42 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "license-bbedc3fda330",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "size_bytes": 11544
+    },
+    {
+      "id": "target",
+      "path": "Qwen4-35B-A3B-Q4_K-Routed-BF16.gguf",
+      "roles": [
+        "target"
+      ],
+      "sha256": "53075caab1fd45822600dddcfe3ffcf9ba4de7b10ebcafacf9b69a1e47bb64b3",
+      "size_bytes": 65350746112
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "ds4-q4k"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen4-35b-a3b"
+    },
+    "publisher": "antirez",
+    "slug": "qwen4-35b-a3b-ds4-q4k-d649f575",
+    "variant": "Qwen4 35B-A3B DS4 Q4_K routed",
+    "version": "ds4-q4k-d649f575"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/antirez/qwen4-35b-a3b-gguf",
+    "revision": "d649f5753495c960d7407b17e041e50f51779aef"
+  }
+}

@@ -7,11 +7,11 @@ RUN apt-get update \
 
 WORKDIR /opt/src
 # Upstream commit archive with gguf-tools/imatrix, gguf-tools/quality-testing/data and speed-bench removed (unused by make cuda-spark; keeps the bundle small).
-COPY vendor/ds4-83356ca91afd6d09422bc23af601ceb203cdd4d9.tar.gz /tmp/ds4.tar.gz
+COPY vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz /tmp/ds4.tar.gz
 RUN test "$(uname -m)" = aarch64 \
-    && echo "8b2dce6c8c86d6a43bda0ea00c71e389b3342d017332ff1969a1c22cab05cad2  /tmp/ds4.tar.gz" | sha256sum -c - \
+    && echo "78fdd4db5f47e7e91b9e4d3c9ca959b76bac52baf8524fb48b997efc44fb2832  /tmp/ds4.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/ds4.tar.gz \
-    && mv "ds4-83356ca91afd6d09422bc23af601ceb203cdd4d9" ds4 \
+    && mv "ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e" ds4 \
     && make -C ds4 cuda-spark \
     && test -x ds4/ds4-server \
     && test -x ds4/ds4
@@ -19,9 +19,9 @@ RUN test "$(uname -m)" = aarch64 \
 FROM nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962
 
 LABEL org.opencontainers.image.source="https://github.com/antirez/ds4" \
-      org.opencontainers.image.revision="83356ca91afd6d09422bc23af601ceb203cdd4d9" \
+      org.opencontainers.image.revision="9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e" \
       org.opencontainers.image.licenses="MIT" \
-      io.vonk.source-archive-sha256="8b2dce6c8c86d6a43bda0ea00c71e389b3342d017332ff1969a1c22cab05cad2"
+      io.vonk.source-archive-sha256="78fdd4db5f47e7e91b9e4d3c9ca959b76bac52baf8524fb48b997efc44fb2832"
 
 # ds4 loads libibverbs.so.1 at run time (dlopen); ibverbs-providers carries the ConnectX-7 (mlx5) provider.
 RUN apt-get update \
