@@ -138,13 +138,6 @@
         "adapters/deepseek/r0b0tlab-sglang-v41-four/references/root-model-index.json"
       ]
     },
-    "78fdd4db5f47e7e91b9e4d3c9ca959b76bac52baf8524fb48b997efc44fb2832": {
-      "size_bytes": 9756489,
-      "paths": [
-        "adapters/deepseek/ds4-tp2/vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz",
-        "adapters/deepseek/ds4/vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz"
-      ]
-    },
     "8233f2947cf85404441fd7e0085f53b10c93e0ee78611099b5c7237e36aacbf7": {
       "size_bytes": 1975742,
       "origin": "https://files.pythonhosted.org/packages/8e/bc/f47d1ff9cbb1620e1b5b697eef06010035735f07820180e74178226b27b3/pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
@@ -229,6 +222,13 @@
       "size_bytes": 8388608,
       "paths": [
         "adapters/audio/hunyuan-video-foley-native/vendor/transformers-a957b7911a758d54597914b4479fe6e81424d64f.tar.gz.part-000"
+      ]
+    },
+    "bddc2017d684d765579a93966e68a4651c659f48023c8e11ffc8b1f3a5182672": {
+      "size_bytes": 9756433,
+      "paths": [
+        "adapters/deepseek/ds4-tp2/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz",
+        "adapters/deepseek/ds4/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz"
       ]
     },
     "cae05fdb1e077c83c6bb3f05ec9d40ba73ff1f381874705ce2a72fbc2a638324": {
