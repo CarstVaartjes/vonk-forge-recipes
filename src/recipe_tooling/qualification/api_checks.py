@@ -62,6 +62,7 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "tessera": ("max-model-len",),
     "qwengb10": ("max-seq",),
     "dsgb10": ("max-ctx",),
+    "kimi-fast": ("max-model-len",),
 }
 # The capability a Model declares for each non-text input modality it accepts: the
 # one table the API check and the Model modality guard share.
