@@ -573,7 +573,12 @@ class SweepLoading:
             return
         load = self.state.data["loads"].get(slot["request_key"]) or {}
         if load.get("stalled"):
-            self._controller_stalled(key, slot, load)
+            # An engine start inside the Controller's own deadline keeps waiting: past it the
+            # Controller fails the start, and the application-failed path above records it.
+            if not policy.start_window_open(
+                self.documents.get(slot["request_key"]), now
+            ):
+                self._controller_stalled(key, slot, load)
             return
         load.pop("stall_released", None)
         slot.pop("waiting_on", None)

@@ -33,7 +33,8 @@ from .sweep_contract import (
 from .vonkctl import OWNER_PROFILES, Vonkctl, VonkctlError
 
 OWNER_OBSERVATION_SECONDS = 120.0
-OWNER_READ_SECONDS = 5.0
+#: The bound the sweep gives the platform: parallel reads on a loaded laptop take seconds each.
+OWNER_READ_SECONDS = 30.0
 
 LINEAGE_HOPS = 16  # how far back a continuation chain is followed to an own load
 
