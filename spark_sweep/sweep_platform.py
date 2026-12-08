@@ -56,14 +56,14 @@ class SweepPlatform:
                     if isinstance(watch, dict) and "progressed_at" in watch:
                         watch["progressed_at"] = float(watch["progressed_at"]) + gap
                 if slot["phase"] == SweepSlotPhase.SMOKING:
-                    for watch in (
-                        slot.get(n) or {} for n in ("smoke_watch", "exit_watch")
-                    ):
-                        for name in ("wait_started_at", "wait_deadline"):
-                            if name in watch:
-                                watch[name] = float(watch[name]) + gap
+                    watch = slot.get("smoke_watch") or {}
+                    for name in ("wait_started_at", "wait_deadline"):
+                        if name in watch:
+                            watch[name] = float(watch[name]) + gap
                     if "smoke_started_at" in slot:
                         slot["smoke_started_at"] = float(slot["smoke_started_at"]) + gap
+            # The window for a smoke's exit report ended with that smoke's future.
+            slot.pop("exit_watch", None)
             slot["last_tick"] = now
             adopted.append(key)
         if adopted:

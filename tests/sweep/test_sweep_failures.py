@@ -10,17 +10,18 @@ import pytest
 from repo_root import FIXTURES
 from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
 
+from spark_sweep import policy, workload_exit
 from spark_sweep.catalog import parse_fleet
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.smoke import HttpConfig
-from spark_sweep.sweep_contract import WorkloadExitCause
+from spark_sweep.sweep_contract import RunExit, SweepFailureClass, WorkloadExitCause
 from spark_sweep.vonkctl import VonkctlTimeout
 from vonk_forge_contracts import QualificationCauseCode
 
 # Vendored verbatim from vonk-forge: control/tests/test_vonkctl_json_contract.py produces it from
 # what `vonkctl --json fleet` prints.
 RUN_EXITS_SOURCE = (
-    "https://github.com/CarstVaartjes/vonk-forge/blob/78f63f039a58636a14967b64c9703b1e74964fac/"
+    "https://github.com/CarstVaartjes/vonk-forge/blob/7e3fd2729369965a889d8df8a1b5d6d2135958f9/"
     "schemas/vonkctl/vectors/fleet-run-exits-v1.json"
 )
 RUN_EXITS = FIXTURES / "fleet-run-exits-v1.json"
@@ -426,6 +427,17 @@ def test_an_exit_the_run_recovered_from_before_serving_is_not_its_smokes(
     sweep.run()
     entry = _entry(sweep, "crash")
     assert (entry["status"], entry["failure_class"]) == ("deferred", "smoke-request")
+
+
+def test_a_rank_killed_from_outside_decides_over_another_ranks_engine_exit() -> None:
+    """The memory guard killed one rank; the other then died of its own exception."""
+    guard = RunExit.model_validate(_vector_exit("host_memory_exhausted"))
+    engine = RunExit.model_validate(_vector_exit("python_exception"))
+    assert guard.trigger == "swap_nearly_full_and_filling" and guard.killed_from_outside
+    request = policy.classify("smoke", "", "HTTP 500", "smoke-request")
+    failure = workload_exit.smoke_exit_failure(request, [engine, guard])
+    assert failure is not None
+    assert failure.klass == SweepFailureClass.PLATFORM_EXIT
 
 
 def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:

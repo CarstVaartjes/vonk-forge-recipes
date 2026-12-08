@@ -887,7 +887,7 @@ the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens 
 known exit (none reported, a cause this sweep does not know, or a Controller without the field
 before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
 An exit the run had already reported when it became ready (a rank recovered during the load) is not
-the smoke's. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
+the smoke's; exits are told apart by identity (run, rank, collected time), never by comparing clocks. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
 `tests/fixtures/fleet-run-exits-v1.json`, which vonk-forge `control/tests/test_vonkctl_json_contract.py`
 produces from what `vonkctl --json fleet` prints).
 

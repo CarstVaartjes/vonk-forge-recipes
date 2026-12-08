@@ -5,7 +5,6 @@ from __future__ import annotations
 import threading
 from collections.abc import Mapping
 from dataclasses import replace
-from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from recipe_tooling.qualification.identity import execution_key
@@ -415,12 +414,11 @@ class SweepSmoke:
         ``SweepConfig.exit_report_seconds`` for it, then keeps its class. The only writer of the
         slot's ``exit_watch``: set while that window is open, cleared once the failure is decided.
         """
-        before = slot.get("exits_before_ready")
+        before = set(slot.get("exits_before_ready") or ())
         exits = [
             item
             for item in self.fleet.exits
-            if item.run_id == slot["run_id"]
-            and (before is None or item.observed_at > datetime.fromisoformat(before))
+            if item.run_id == slot["run_id"] and item.identity not in before
         ]
         exited = workload_exit.smoke_exit_failure(failure, exits)
         if (

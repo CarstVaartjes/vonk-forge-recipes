@@ -49,13 +49,17 @@ class RunExit(BaseModel):
 
     run_id: str
     rank: int
-    #: When the agent collected the exit's account: the Controller's clock, compared only with
-    #: other exits it reported.
+    #: When the agent collected the exit's account, on that Spark's clock: part of the exit's
+    #: identity, never compared with another clock or ordered.
     observed_at: AwareDatetime
     cause: WorkloadExitCause
     trigger: WorkloadMemoryTrigger | None = None
     #: The Controller's ``FailureDiagnostics.killed_from_outside``: this exit decided the run.
     killed_from_outside: bool
+
+    @property
+    def identity(self) -> str:
+        return f"{self.run_id}/{self.rank}/{self.observed_at.isoformat()}"
 
     @property
     def facts(self) -> WorkloadExitFacts:
