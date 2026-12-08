@@ -628,6 +628,8 @@ class Assessor:
         run's ``adapter-sources reconcile`` mirrors the blob.
         """
         root = self.catalog.root
+        if not (root / ADAPTER_SOURCES).is_file():  # a tree that declares nothing
+            return dockerfile, False
         old_origin = refresh_classification.archive_url(item.repo, item.current)
         sources = AdapterSources.model_validate_json(
             self._pending(root / ADAPTER_SOURCES, edits)
