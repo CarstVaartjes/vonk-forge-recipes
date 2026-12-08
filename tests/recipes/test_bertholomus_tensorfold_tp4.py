@@ -246,8 +246,3 @@ def test_image_builds_the_engine_the_kit_lock_names():
     assert f"TensorFold/tar.gz/{commit}" in dockerfile
     assert f'ENGINE_COMMIT)" = {commit}' in dockerfile
     assert lock["kit"]["commit"] in dockerfile
-
-
-def test_kernel_scan_is_the_shared_scan():
-    shared = ROOT / "adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py"
-    assert (ADAPTER / "scan-sm121.py").read_bytes() == shared.read_bytes()

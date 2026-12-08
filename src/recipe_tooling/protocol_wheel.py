@@ -81,15 +81,36 @@ def verified_payload(root: Path, selected: ProtocolSelection) -> tuple[bytes, st
     return payload, version
 
 
+_WHEEL_NAME = re.compile(r"vonk_agent_protocol-[^\s/\"']+?-py3-none-any\.whl")
+# The label each pinned value is read from; the value is replaced wherever it occurs.
+_LABELS = {
+    "artifact_sha256": re.compile(
+        r'io\.vonk\.agent-protocol\.wheel-sha256="([0-9a-f]{64})"'
+    ),
+    "platform_source_commit": re.compile(
+        r'io\.vonk\.agent-protocol\.source-commit="([0-9a-f]{40})"'
+    ),
+}
+
+
+def _retarget(text: str, selected: ProtocolSelection) -> str:
+    """``text`` naming the selected wheel: its filename and every labelled value."""
+    text = _WHEEL_NAME.sub(Path(selected.artifact).name, text)
+    for field, label in _LABELS.items():
+        if found := label.search(text):
+            text = text.replace(found[1], getattr(selected, field))
+    return text
+
+
 def projections(root: Path = ROOT) -> dict[str, bytes]:
+    """Each consumer's wheel, receipt, and Dockerfile and manifest naming the selection.
+
+    The committed Dockerfile (and a manifest that names the wheel) is the source: a
+    new selection rewrites only the wheel filename and the values its labels pin.
+    """
     selected = selection(root)
     payload, version = verified_payload(root, selected)
     name = Path(selected.artifact).name
-    substitutions = {
-        "@protocol.wheel@": name,
-        "@protocol.sha256@": selected.artifact_sha256,
-        "@protocol.source_commit@": selected.platform_source_commit,
-    }
     receipt = {
         "artifact": name,
         "artifact_sha256": selected.artifact_sha256,
@@ -101,17 +122,15 @@ def projections(root: Path = ROOT) -> dict[str, bytes]:
     for consumer in selected.consumers:
         context = Path(consumer.context)
         outputs[str(context / consumer.wheel_directory / name)] = payload
-        templates = root / "tools/protocol-wheel"
         for target in ("Dockerfile", "vendored-upstream.json"):
-            template = templates / f"{context.name}.{target}.in"
-            if not template.exists() and target == "vendored-upstream.json":
-                continue
-            text = template.read_text()
-            for token, value in substitutions.items():
-                text = text.replace(token, value)
-            if "@protocol." in text:
-                raise ValueError(f"unknown protocol template token: {template}")
-            outputs[str(context / target)] = text.encode()
+            path = root / context / target
+            text = path.read_bytes().decode() if path.is_file() else ""
+            if target == "Dockerfile" and name not in _retarget(text, selected):
+                raise ValueError(
+                    f"{path.relative_to(root)}: installs no protocol wheel"
+                )
+            if _WHEEL_NAME.search(text):
+                outputs[str(context / target)] = _retarget(text, selected).encode()
         if consumer.wheel_directory:
             outputs[str(context / consumer.wheel_directory / "provenance.json")] = (
                 json.dumps(receipt, indent=2) + "\n"
@@ -121,41 +140,10 @@ def projections(root: Path = ROOT) -> dict[str, bytes]:
     return outputs
 
 
-def template_edits(root: Path, edits: dict[str, bytes | None]) -> dict[str, bytes]:
-    """The ``.in`` source edits for edits to generated consumer files.
-
-    A generated Dockerfile or manifest is rendered from ``tools/protocol-wheel``; an
-    edit to the copy alone fails ``materialize --check``. The same text, with the
-    selection's values turned back into their tokens, is the source's edit.
-    """
-    if not (root / SELECTION).is_file():
-        return {}
-    selected = selection(root)
-    name = Path(selected.artifact).name
-    tokens = {
-        name: "@protocol.wheel@",
-        selected.artifact_sha256: "@protocol.sha256@",
-        selected.platform_source_commit: "@protocol.source_commit@",
-    }
-    found: dict[str, bytes] = {}
-    for consumer in selected.consumers:
-        context = Path(consumer.context)
-        for target in ("Dockerfile", "vendored-upstream.json"):
-            edited = edits.get(str(context / target))
-            source = f"tools/protocol-wheel/{context.name}.{target}.in"
-            if edited is None or not (root / source).exists():
-                continue
-            text = edited.decode()
-            for value, token in tokens.items():
-                text = text.replace(value, token)
-            found[source] = text.encode()
-    return found
-
-
 def materialize(
     root: Path = ROOT, *, check: bool = False, gh: Gh | None = None
 ) -> None:
-    """Write the text projections and declare the one wheel for every consumer path.
+    """Retarget the consumers to the selection and declare its wheel for every path.
 
     The wheel is one blob in ``adapter-sources.json`` (uploaded to the mirror, never
     copied into each context for commit). ``check`` proves the text projections and

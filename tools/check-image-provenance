@@ -39,6 +39,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling import vendored_upstream as vendored
+from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import lock as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
@@ -220,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--base", default="origin/main")
     arguments = parser.parse_args(argv)
+    materialize_or_exit(arguments.root)  # changed_paths compares placed files with base
     try:
         changed = published_changes(
             arguments.root,
