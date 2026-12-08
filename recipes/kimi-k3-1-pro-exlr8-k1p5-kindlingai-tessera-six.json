@@ -4443,7 +4443,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 125348209459,
+            "peak_bytes": 124452516352,
             "reserve_bytes": 8000000000
           }
         }
@@ -4460,7 +4460,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 125348209459,
+            "peak_bytes": 124452516352,
             "reserve_bytes": 8000000000
           }
         }
