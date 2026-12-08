@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "50f5a10c9385fb9a225c534dda8f7a1f5ae87110",
+      "repo": "Inferact/Kimi-K3.1-Pro-DSpark",
+      "revision": "50f5a10c9385fb9a225c534dda8f7a1f5ae87110"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "84b2e312cd722750104c1730ec89d468ef56760b",
+      "repo": "kindlingai/Kimi-K3.1-Pro-exlr8-k1p5",
+      "revision": "84b2e312cd722750104c1730ec89d468ef56760b"
+    }
+  },
+  "kit": {
+    "commit": "1a2d67da9abdd75e4a905cee48ad326ef50ef150",
+    "repo": "kindlingai/recipes"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Inferact's DSpark speculative drafter for Kimi K3.1 Pro (five BF16 decoder layers, 2.5B parameters, sliding-window attention, seven draft tokens a step), made with Red Hat AI's Speculators.",
+  "family_title": "Kimi",
+  "identity": {
+    "publisher": "inferact",
+    "slug": "kimi-k3-1-pro-dspark-50f5a10c"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Inferact",
+      "Moonshot AI"
+    ],
+    "spdx": "LicenseRef-Kimi-K3.1-Pro",
+    "url": "https://huggingface.co/Inferact/Kimi-K3.1-Pro-DSpark/blob/50f5a10c9385fb9a225c534dda8f7a1f5ae87110/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Kimi K3.1 Pro DSpark",
+  "tags": [
+    "moonshotai",
+    "kimi-k3-1-pro"
+  ]
+}
