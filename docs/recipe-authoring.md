@@ -1037,16 +1037,17 @@ nothing advertises the LAN address; `tests/recipes/test_adapter_rendezvous.py` r
 faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
 
 A multi-node vLLM recipe that is not on Ray runs vLLM's `mp` executor, which hangs while a peer is alive but
-unreachable (a fabric partition, a lost host): rank 0 keeps answering `/health`. Its adapter copies `peer_watch.py`
-byte-identical next to the launcher (`COPY peer_watch.py /opt/vonk/bin/peer_watch.py`, listed under `ours` in
-`vendored-upstream.json`), and the launcher execs the engine through `peer_watch.exec_engine(path, argv)` in place of
+unreachable (a fabric partition, a lost host): rank 0 keeps answering `/health`. Its adapter carries `peer_watch.py`
+next to the launcher (`COPY peer_watch.py /opt/vonk/bin/peer_watch.py`, listed under `ours` in
+`vendored-upstream.json`), placed from `adapters/_shared/peer_watch.py` (declare it with
+`tools/adapter-sources share adapters/_shared/peer_watch.py <adapter>/peer_watch.py`), and the launcher execs the engine through `peer_watch.exec_engine(path, argv)` in place of
 `os.execv` (a shell launcher: `exec python3 "$(dirname "$0")/peer_watch.py" vllm ...`). From the platform's
 `VONK_PEER_ADDRS` a worker binds a never-accepted beacon on `(VONK_LOCAL_ADDR, VONK_MASTER_PORT)` and execs; rank 0 runs
 the engine as a child, holds one keepalive connection (`TCP_USER_TIMEOUT` 9 s) to each peer's beacon and, when one
 closes or times out, ends the engine and exits 1, so the platform restarts the group. Without `VONK_PEER_ADDRS` (one
 Spark, or a run started before the platform provided it) it is a plain `os.execv`. Engine arguments are unchanged. A
 wedged but live peer is not detected. `tests/recipes/test_adapter_rendezvous.py` runs each such launcher and fails one
-that bypasses `peer_watch`; `tests/recipes/test_peer_watch.py` keeps the copies identical and tests the behaviour. Ray
+that bypasses `peer_watch`; `tests/recipes/test_peer_watch.py` fails a launcher without the shared copy and tests the behaviour. Ray
 recipes need none: Ray's own health check ends rank 0.
 
 An engine whose wrapper takes its placement from the platform (`gr8`, `ds4`) reads `VONK_RANK`,
@@ -1565,10 +1566,9 @@ with that reason, so the issue does not keep an old one.
 The vendored-file check the refresher runs at the new commit names that commit in its
 messages (`check_adapter(..., at=)`), not the manifest's old pin.
 A changed `pyproject.toml` whose diff is only `version = ...` lines is no launch or
-configuration change. An adapter whose Dockerfile or manifest is generated from
-`tools/protocol-wheel/<name>.<file>.in` has the refresher's edit written to that source too
-(`protocol_wheel.template_edits`), so `tools/materialize-protocol-wheel --check` still
-passes; never run it without `--check`.
+configuration change. A protocol-wheel consumer's Dockerfile and manifest are authored files:
+the refresher edits them like any other, and `tools/materialize-protocol-wheel --check` judges
+only the wheel filename and the values its labels pin.
 Every refresh PR body carries a `## Principles` section that states only what the
 move did: pins moved (and any held), proven bytes followed when the fixture changed,
 peaks raised when they were, and the sweep re-check only when a recipe document changed.
@@ -1975,14 +1975,20 @@ never replaced or deleted; a mirror asset whose digest differs from its name is 
 and refused.
 
 Producers declare instead of committing: `tools/kit-pins lock` mirrors the archive it
-downloads, and `tools/materialize-protocol-wheel` writes the Dockerfile templates and
-declares the reviewed protocol wheel once, with a path per consumer (`--check` accepts a
-path that holds the selected bytes or is declared for them). `add` also writes the
-`.gitignore` block that keeps declared paths out of commits.
+downloads, and `tools/materialize-protocol-wheel` declares the reviewed protocol wheel once,
+with a path per consumer (`--check` accepts a path that holds the selected bytes or is
+declared for them). It has no templates: each consumer's committed Dockerfile (and a
+manifest that names the wheel) is the source. After a new wheel is selected in
+`tools/protocol-wheel/selection.json`, the tool rewrites only the wheel filename and the
+values the `io.vonk.agent-protocol.wheel-sha256` and `.source-commit` labels pin, wherever
+they occur in the file; `--check` fails a consumer that names another wheel or value.
+`add` also writes the `.gitignore` block that keeps declared paths out of commits.
 
-What is declared: every file under `adapters/` that is binary and over 64 KiB, or any
-file over 1 MiB (vendored source tarballs and their split parts, tiktoken vocabularies,
-large reference JSON, the protocol wheel, model assets), plus the synthetic canary's
+What is declared: every file under `adapters/` that is binary and over 64 KiB, every
+creator copy of 200 KiB or more (vendored kernels, patches, draft vocabularies; our own
+`requirements.lock` files stay committed so their diffs stay reviewable), or any file over
+1 MiB (vendored source tarballs and their split parts, tiktoken vocabularies, large
+reference JSON, the protocol wheel, model assets), plus the synthetic canary's
 package `tests/fixtures/canonical-synthetic-canary/package/canonical-synthetic-canary.tar.gz`
 and its five third-party wheels in `.../context/wheels/` (declared with their PyPI `origin`).
 The canary package changes with every contract major: rebuild it, then run
@@ -1994,10 +2000,28 @@ tree are not re-flagged. From a fork, a maintainer runs `add`
 clone lacks it, and a pull of the commit that stopped tracking a file deletes your copy.
 The tools that read those paths place them again first, from the local cache or the
 mirror (network): `tools/build-catalog-index`, `tools/check-build-context-sources`,
-`tools/check-vendored-upstream`, `tools/kit-pins lock|check`, `tools/refresh-upstream`
-and `tools/materialize-protocol-wheel`. Tests read the placed tree, so before running a
+`tools/check-vendored-upstream`, `tools/check-recipe-api`, `tools/check-upstream-licences`,
+`tools/kit-pins lock|check`, `tools/refresh-upstream` and `tools/materialize-protocol-wheel`. Tests read the placed tree, so before running a
 single test file in such a checkout, place them with the contracts dependencies:
 `uv run --python 3.14 --no-project --with-editable contracts python tools/fetch-adapter-sources`.
+
+### Files several adapters share
+
+A file several adapters carry byte for byte (a `peer_watch.py`, a `scan-sm121.py`, a creator
+`LICENSE`, an engine launcher) is committed once under `adapters/_shared/` and listed in the
+`shared` map of `adapter-sources.json` with every adapter path that holds it. The same
+placement step writes each path from that copy, offline, with its executable bit, so the
+build context, the package and the recipe identity are the same as with the copies
+committed; `tools/check-vendored-upstream` still compares each placed creator copy with its
+upstream. A placed path is ignored by Git like a mirrored one: edit the `adapters/_shared/`
+file, never a placed copy, which the next placement overwrites. To share a new identical
+copy, run `tools/adapter-sources share adapters/_shared/<file> <path>...`; it refuses a path
+whose bytes or mode differ, so different creator files are never merged. To let one adapter
+diverge, run `tools/adapter-sources unshare <path>...` (it drops the path from the map and the
+`.gitignore` block and leaves the file in place) and commit the file there.
+A changed shared file counts as a change to every adapter it is placed in, and so does a path
+whose declaration names other content than at the merge base; a path that only
+moved out of Git (placed with the same bytes and mode) counts as no change.
 
 ### Dependency locks and build-time smokes
 

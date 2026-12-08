@@ -265,5 +265,3 @@ def test_the_entrypoint_runs_the_launcher_under_the_one_peer_watch() -> None:
         "exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/qwengb10-launch"
         in entry
     )
-    reference = ROOT / "adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py"
-    assert (ADAPTER / "peer_watch.py").read_bytes() == reference.read_bytes()

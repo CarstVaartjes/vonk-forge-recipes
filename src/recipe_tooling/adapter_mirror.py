@@ -29,6 +29,7 @@ from recipe_tooling.adapter_sources import (
     AdapterSourceError,
     AdapterSources,
     Opener,
+    _file_mode,
     _holds,
     default_cache,
     fetch,
@@ -139,8 +140,11 @@ def _write(root: Path, sources: AdapterSources) -> None:
     """Write the manifest and the ignore block that keeps its paths out of commits."""
     document = sources.model_dump(mode="json", exclude_none=True)
     document["sources"] = dict(sorted(document["sources"].items()))
+    document["shared"] = {
+        shared: sorted(targets) for shared, targets in sorted(sources.shared.items())
+    }
     (root / MANIFEST).write_text(json.dumps(document, indent=2) + "\n")
-    paths = sorted(p for source in sources.sources.values() for p in source.paths)
+    paths = sources.placed_paths()
     ignore = root / ".gitignore"
     text = ignore.read_text() if ignore.is_file() else ""
     begin = text.find(IGNORE_BEGIN)
@@ -163,8 +167,38 @@ def undeclare(paths: list[str], *, root: Path = ROOT) -> None:
         remaining = tuple(p for p in source.paths if p not in gone)
         if remaining:
             kept[key] = source.model_copy(update={"paths": remaining})
-    if kept != sources.sources:
-        _write(root, AdapterSources(mirror=sources.mirror, sources=kept))
+    shared = {
+        name: remaining
+        for name, targets in sources.shared.items()
+        if (remaining := tuple(p for p in targets if p not in gone))
+    }
+    if kept != sources.sources or shared != sources.shared:
+        _write(root, AdapterSources(mirror=sources.mirror, sources=kept, shared=shared))
+
+
+def share(shared: str, targets: list[str], *, root: Path = ROOT) -> None:
+    """Declare adapter files that equal ``shared`` (bytes and executable bit).
+
+    The files stay on disk and leave Git: ``materialize`` places them from the one
+    committed copy. A file that differs in any byte or in its mode is refused, so
+    only true duplicates are shared.
+    """
+    sources = load(root)
+    source = root / shared
+    payload, mode = source.read_bytes(), _file_mode(source)
+    differ = [
+        target
+        for target in targets
+        if (root / target).read_bytes() != payload or _file_mode(root / target) != mode
+    ]
+    if differ:
+        raise AdapterSourceError(f"not identical to {shared}: {', '.join(differ)}")
+    declared = {**sources.shared}
+    declared[shared] = tuple(sorted({*declared.get(shared, ()), *targets}))
+    _write(
+        root,
+        AdapterSources(mirror=sources.mirror, sources=sources.sources, shared=declared),
+    )
 
 
 def add(
@@ -232,7 +266,10 @@ def add(
         for key, entry in declared.items()
         if entry["paths"]
     }
-    _write(root, AdapterSources(mirror=sources.mirror, sources=merged))
+    _write(
+        root,
+        AdapterSources(mirror=sources.mirror, sources=merged, shared=sources.shared),
+    )
     return uploaded
 
 
