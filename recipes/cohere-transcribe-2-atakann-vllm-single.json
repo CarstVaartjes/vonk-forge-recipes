@@ -76,11 +76,6 @@
         "value": true
       },
       {
-        "name": "max-model-len",
-        "setting": "context_tokens",
-        "value": null
-      },
-      {
         "name": "max-num-seqs",
         "setting": "concurrency",
         "value": null
@@ -139,7 +134,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 4096
+      "value": 512
     },
     "kind": "generation",
     "knobs": {},
