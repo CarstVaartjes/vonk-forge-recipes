@@ -15,6 +15,7 @@ from pydantic import ValidationError
 from recipe_tooling.adapter_sources import (
     AdapterSourceError,
     AdapterSources,
+    load,
     materialize,
 )
 
@@ -23,6 +24,8 @@ ORIGIN = "https://origin.test/archive.tar.gz"
 BLOB = b"creator source archive"
 DIGEST = hashlib.sha256(BLOB).hexdigest()
 PATHS = ["adapters/a/vendor/kit.tar.gz", "adapters/b/vendor/kit.tar.gz"]
+OTHER = hashlib.sha256(b"other").hexdigest()
+SHARED = "adapters/_shared/launcher"
 
 
 def no_sleep(_: float) -> None:
@@ -144,17 +147,55 @@ def test_one_failing_blob_leaves_the_others_cached(tmp_path: Path) -> None:
     assert (tmp_path / PATHS[1]).read_bytes() == other
 
 
-def test_a_path_has_one_content() -> None:
-    other = hashlib.sha256(b"other").hexdigest()
-    with pytest.raises(ValidationError):
-        AdapterSources.model_validate_json(
-            json.dumps(
-                {
-                    "mirror": MIRROR,
-                    "sources": {
-                        DIGEST: {"size_bytes": 1, "paths": PATHS[:1]},
-                        other: {"size_bytes": 1, "paths": PATHS[:1]},
-                    },
-                }
-            )
+def test_shared_file_is_placed_with_its_mode_and_follows_its_edits(
+    tmp_path: Path,
+) -> None:
+    shared = tmp_path / "adapters/_shared/launcher"
+    shared.parent.mkdir(parents=True)
+    shared.write_bytes(b"#!/bin/sh\nexec serve\n")
+    shared.chmod(0o755)
+    targets = ["adapters/a/launcher", "adapters/b/bin/launcher"]
+    (tmp_path / "adapter-sources.json").write_text(
+        json.dumps({"mirror": MIRROR, "sources": {}, "shared": {SHARED: targets}})
+    )
+    offline = FakeWeb({})
+
+    def place() -> int:
+        return materialize(
+            tmp_path, cache=tmp_path / "c", opener=offline, sleep=no_sleep
         )
+
+    assert place() == 2
+    assert place() == 0
+    shared.write_bytes(b"#!/bin/sh\nexec other\n")  # same size, new bytes
+    assert place() == 2
+
+    assert [(tmp_path / t).read_bytes() for t in targets] == [shared.read_bytes()] * 2
+    assert [(tmp_path / t).stat().st_mode & 0o777 for t in targets] == [0o755] * 2
+    assert offline.requests == []
+    # An edit to the shared copy changes every adapter that holds it.
+    assert load(tmp_path).touched({SHARED, "recipes/r.json"}) == {
+        SHARED,
+        "recipes/r.json",
+        *targets,
+    }
+
+
+@pytest.mark.parametrize(
+    "declared",
+    [
+        {"sources": {OTHER: {"size_bytes": 1, "paths": PATHS[:1]}}},
+        {"shared": {SHARED: PATHS[:1]}},
+        {"shared": {"adapters/a/launcher": PATHS[1:]}},
+        {"shared": {SHARED: ["adapters/_shared/copy"]}},
+    ],
+)
+def test_a_path_has_one_content(declared: dict[str, object]) -> None:
+    document = {
+        "mirror": MIRROR,
+        "sources": {DIGEST: {"size_bytes": 1, "paths": PATHS[:1]}},
+    }
+    for key, value in declared.items():
+        document[key] = {**document.get(key, {}), **value}  # type: ignore[dict-item]
+    with pytest.raises(ValidationError):
+        AdapterSources.model_validate_json(json.dumps(document))

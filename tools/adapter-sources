@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from recipe_tooling.adapter_mirror import add, reconcile
+from recipe_tooling.adapter_mirror import add, reconcile, share
 from recipe_tooling.adapter_sources import AdapterSourceError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,9 +18,20 @@ commands = parser.add_subparsers(dest="command", required=True)
 adding = commands.add_parser("add", help="mirror files, then declare them")
 adding.add_argument("paths", nargs="+", help="files inside the repository")
 adding.add_argument("--origin", help="https URL where upstream publishes these bytes")
+sharing = commands.add_parser(
+    "share", help="place identical adapter files from one adapters/_shared/ copy"
+)
+sharing.add_argument("shared", help="the committed file under adapters/_shared/")
+sharing.add_argument("paths", nargs="+", help="adapter files with the same bytes")
 commands.add_parser("reconcile", help="re-upload declared blobs the mirror lost")
 arguments = parser.parse_args()
-if arguments.command == "add":
+if arguments.command == "share":
+    try:
+        share(arguments.shared, arguments.paths)
+    except (AdapterSourceError, OSError, ValueError) as error:
+        sys.exit(f"adapter sources: {error}")
+    print(f"shared {arguments.shared} at {len(arguments.paths)} paths")
+elif arguments.command == "add":
     try:
         uploaded = add(arguments.paths, origin=arguments.origin)
     except (AdapterSourceError, OSError, ValueError) as error:

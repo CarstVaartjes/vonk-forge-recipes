@@ -64,9 +64,8 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
-from recipe_tooling.adapter_sources import (
-    materialize_or_exit,
-)
+from recipe_tooling.adapter_sources import load as load_adapter_sources
+from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.image_labels import label_source
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_http import UpstreamBusy, fetch
@@ -304,14 +303,17 @@ def vendored_files(adapter: Path, manifest: VendoredManifest) -> dict[str, list[
 
 
 def changed_paths(root: Path, base: str) -> set[str]:
-    """Paths this change touches against ``base`` (``base...HEAD``)."""
+    """Paths this change touches against ``base`` (``base...HEAD``).
+
+    A changed file under ``adapters/_shared/`` touches every path it is placed at.
+    """
     completed = subprocess.run(
         ["git", "-C", str(root), "diff", "--name-only", f"{base}...HEAD"],
         capture_output=True,
         text=True,
         check=True,
     )
-    return set(completed.stdout.split())
+    return load_adapter_sources(root).touched(set(completed.stdout.split()))
 
 
 def check_adapter(
