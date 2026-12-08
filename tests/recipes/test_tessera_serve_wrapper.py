@@ -213,6 +213,8 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
     for name in extras:
         (tmp_path / "mounts" / name).mkdir(parents=True)
         (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
+        (tmp_path / "mounts" / name / "dense").mkdir()
+        (tmp_path / "mounts" / name / "dense" / "x.safetensors").write_text(name)
     name = pinned["name"]
     done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file))
     assert done.returncode == 0, done.stderr
@@ -224,6 +226,7 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
     for extra, spec in extras.items():
         linked = hub / spec.replace("@", "/") / "model.safetensors"
         assert linked.read_text() == extra
+        assert (linked.parent / "dense" / "x.safetensors").read_text() == extra
 
 
 def test_an_extra_that_is_not_mounted_stops_before_tesserax(run, tmp_path):
