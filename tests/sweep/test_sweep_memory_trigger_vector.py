@@ -9,7 +9,7 @@ import re
 import pytest
 from repo_root import FIXTURES
 
-from spark_sweep import policy
+from spark_sweep import policy, workload_exit
 from spark_sweep.sweep_contract import (
     SweepFailureClass,
     WorkloadExitFacts,
@@ -55,7 +55,7 @@ def test_every_helper_kill_summary_parses_and_is_not_a_recipe_failure(
         dict(re.findall(r"(?:^|\s)(exit_cause|trigger)=([a-z_]+)(?=\s|$)", summary))
     )
     assert facts.trigger == word
-    failure = policy.classify_application_failure(
+    failure = workload_exit.classify_application_failure(
         "start", "application.failed", summary
     )
     if word == WorkloadMemoryTrigger.NVIDIA_ALLOCATION_FAILURE:

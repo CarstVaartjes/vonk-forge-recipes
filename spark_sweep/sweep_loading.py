@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from recipe_tooling.qualification.identity import execution_key
 
-from . import policy, verdict
+from . import policy, verdict, workload_exit
 from .catalog import (
     dig,
     fetch_fleet,
@@ -482,6 +482,10 @@ class SweepLoading:
             slot.pop("waiting_on", None)
             move_slot(slot, SweepSlotPhase.SMOKING)
             slot.update(run_id=run_id, ready_at=now, smoke_started_at=now)
+            # A rank that exited during the load and was recovered: not this smoke's exit.
+            slot["exits_before_ready"] = sorted(
+                e.identity for e in self.fleet.exits if e.run_id == run_id
+            )
             self.clear_infra("load-stall")
             policy.learn(
                 self.state.data["learned"],
@@ -555,7 +559,7 @@ class SweepLoading:
                     ),
                     None,
                 )
-                failure = policy.classify_application_failure(
+                failure = workload_exit.classify_application_failure(
                     phase,
                     WorkloadFailureCode.APPLICATION_FAILED,
                     own_failure.reason or detail if own_failure else detail,

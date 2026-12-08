@@ -9,7 +9,7 @@ import pytest
 from repo_root import FIXTURES
 from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
 
-from spark_sweep import policy
+from spark_sweep import policy, workload_exit
 from spark_sweep.lifecycle import RecipeStatus
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.qualification import from_history
@@ -290,7 +290,7 @@ def test_controller_exit_summary_blames_only_its_recipe(
 def test_exit_facts_do_not_blame_platform_failures_on_recipes(
     phase, code, summary
 ) -> None:
-    failure = policy.classify_application_failure(phase, code, summary)
+    failure = workload_exit.classify_application_failure(phase, code, summary)
     assert failure.code not in policy.RECIPE_FAILURE_CODES
     if code == "application.failed" and phase == "start":
         assert disposition(failure) == Disposition.OBSERVE
