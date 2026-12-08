@@ -143,6 +143,8 @@ local adapter copies; platform parity is a separate source comparison when
 changing them, not evidence supplied by that local test.
 Every tessera adapter carries `adapters/llm/kindlingai-tessera/tessera-serve` byte for byte;
 `tests/recipes/test_tessera_serve_wrapper.py::test_every_tessera_adapter_ships_the_same_wrapper` fails a copy that differs.
+A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
+`test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.
 io_uring is allowed in workload containers: recipes follow the creator's I/O
 transport (load format, PLE/Engram placement, liburing install) unchanged
 ([Sandbox constraints](docs/recipe-authoring.md#sandbox-constraints)).

@@ -275,3 +275,21 @@ def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
         assert re.fullmatch(r"[0-9a-f]{40}", revision)
         assert str(source.repository) == f"https://huggingface.co/{repo}"
         assert source.revision == revision
+
+
+@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+def test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe(document):
+    # The wrapper forwards --profile NAME unchanged; tesserax exits `unknown profile` unless
+    # the vendored recipe.toml has a [profile.NAME] table.
+    passed = {a.value for a in document.runtime.arguments if a.name == "profile"}
+    passed |= {
+        a.value
+        for option in document.options
+        for choice in option.choices
+        for a in choice.args
+        if a.name == "profile"
+    }
+    tables = tomllib.loads(kit_recipe(document).read_text()).get("profile", {})
+    assert passed <= tables.keys(), (
+        f"{sorted(passed - tables.keys())} not in {sorted(tables)}"
+    )

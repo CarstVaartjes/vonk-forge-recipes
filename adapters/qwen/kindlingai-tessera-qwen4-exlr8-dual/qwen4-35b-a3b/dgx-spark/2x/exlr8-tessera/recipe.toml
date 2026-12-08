@@ -1,0 +1,42 @@
+# Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head, FP8 KV, native MTP-3, prefix reuse, Vision) across 2x DGX Spark / GB10 (TP=2, 256 GB, 200G RoCEv2).
+name = "qwen4-35b-a3b-exlr8-gb10x2"
+about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head) across 2x DGX Spark TP=2 (256 GB, 200G RoCEv2) with native MTP-3 speculative decoding, FP8 KV, sm_121-scoped launch knobs, model sampling defaults, and prefix reuse"
+
+[weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@35101689b2f1690ab8e05f55fdf99abe02a21687"
+
+[lower]
+compute = "bf16"
+# Verified sm_121 GB10 TP=2 launch knob (0 spills in offline sm_121 single-rank check-kernels --max-spills 0).
+# Single-run isolation comparison (C1) vs two stock v0.6.4 + MTP-3 baselines (A1/A2) following 4-knob ABBA:
+# +14.4% C=8 code (523.6 vs 461.1/454.7), +11.3% C=8 prose (440.6 vs 413.1/378.9), -2.0% C=1 code (210.2 vs 214.2/214.7).
+shape = [
+  ["cuda_delta_rows:wy_min_rows,rows=17..64,chip=sm_121", 65],
+]
+
+[serve]
+task = "generate"
+served_model_name = "qwen4-35b-a3b"
+manifest = "k4"
+weight_dtype = "mxfp8"
+head_dtype = "int4_g32"
+dtype = ":operand=bf16"
+kv_dtype = "fp8"
+max_model_len = 1048576
+kv_cache_tokens = 4194304
+slots = 8
+max_batch_rows = 1024
+reuse_prefix = true
+mtp = 3
+moe = "tp"
+sums = "arx"
+sum_wire = "fp8"
+sampling_defaults = "model"
+
+# Cross-recipe recipes#83 phase-aware profile (verified by locked TP=2 zero-override battery across thinking ON + OFF).
+[config."generation_config.json"]
+temperature = 0.7
+think_temperature = 1.0
+top_p = 0.95
+top_k = 20
+min_p = 0.05

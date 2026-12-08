@@ -1089,7 +1089,7 @@ in `vendored-upstream.json`: the directories name no image, so there is no kit l
 both). Each recipe names its directory with a `recipe` argument; a `recipe.toml` with named `[profile.<name>]` tables
 is resolved by tesserax's own hardware filter (GPU count from `--peers`), and a creator profile that is a user's choice
 (KindlingAI's `--profile fast`) is an option whose choice passes a `profile` argument, which the wrapper hands on as
-`--profile`; the wrapper runs
+`--profile`, so every `profile` value must name a `[profile.<name>]` table of that adapter's vendored `recipe.toml` (a missing one makes every rank exit `unknown profile`; `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` fails it); the wrapper runs
 `tesserax --recipe <dir> --model /models/target serve` (the release in place: nothing is fetched) and adds `--max-model-len` (`CONTEXT_ARGUMENTS`), `--slots` (concurrency) and `--served-model-name`, the
 alias, because tesserax answers 404 to any other request `model` (`tests/recipes/test_served_model_name.py`). On several
 Sparks it adds `--rank`, `--peers` (each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`) and `--verbs`, the devices of the
