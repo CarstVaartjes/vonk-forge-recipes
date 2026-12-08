@@ -4322,38 +4322,6 @@
       }
     }
   ],
-  "options": [
-    {
-      "choices": [
-        {
-          "default": true,
-          "help": "The creator's default: the bit248-opt manifest (2.48 bits a routed weight, 5,700 KL-sensitive routed experts at K3, shared experts at K4) with a 1,310,720-token INT4 KV pool; the creator's tesserax size is 115.22 GB.",
-          "label": "bit248-opt (default)",
-          "value": "default"
-        },
-        {
-          "args": [
-            {
-              "name": "profile",
-              "value": "fast"
-            }
-          ],
-          "help": "The creator's --profile fast: the bit201-k4sh manifest (2.01 bits a routed weight) with a 2,097,152-token FP8 KV pool; faster decode, prefill and batched throughput at a higher KL against BF16 (0.2823 against 0.2053, the creator's figures); the creator's tesserax size is 105.46 GB.",
-          "label": "fast (bit201-k4sh)",
-          "memory": {
-            "entrypoint": {
-              "peak_bytes": 105460000000,
-              "reserve_bytes": 8000000000
-            }
-          },
-          "value": "fast"
-        }
-      ],
-      "help": "Which of the creator's recipe.toml presets tesserax runs (its --profile): the bit248-opt default or the faster bit201-k4sh profile fast. Both serve 1,048,576-token requests on eight slots with DFlash2.",
-      "label": "Creator preset",
-      "name": "preset"
-    }
-  ],
   "provenance": {
     "attribution": [
       "Inferact",
