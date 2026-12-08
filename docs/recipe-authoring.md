@@ -2018,7 +2018,8 @@ file, never a placed copy, which the next placement overwrites. To share a new i
 copy, run `tools/adapter-sources share adapters/_shared/<file> <path>...`; it refuses a path
 whose bytes or mode differ, so different creator files are never merged. To let one adapter
 diverge, remove its path from the map (and its `.gitignore` line) and commit the file there.
-A changed shared file counts as a change to every adapter it is placed in.
+A changed shared file counts as a change to every adapter it is placed in; a path that only
+moved out of Git (placed with the same bytes and mode) counts as no change.
 
 ### Dependency locks and build-time smokes
 
