@@ -168,6 +168,11 @@
         "value": true
       },
       {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
         "name": "max-num-seqs",
         "setting": "concurrency",
         "value": null
@@ -192,10 +197,6 @@
     "environment": [
       {
         "name": "HF_HUB_OFFLINE",
-        "value": "1"
-      },
-      {
-        "name": "TRANSFORMERS_OFFLINE",
         "value": "1"
       },
       {

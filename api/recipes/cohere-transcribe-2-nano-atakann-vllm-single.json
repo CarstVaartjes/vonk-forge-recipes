@@ -33,6 +33,7 @@
     "prompt": false,
     "response_formats": [
       "json",
+      "text",
       "verbose_json"
     ],
     "temperature": true,
