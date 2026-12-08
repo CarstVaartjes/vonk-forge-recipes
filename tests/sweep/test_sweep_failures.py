@@ -433,7 +433,8 @@ def test_a_rank_killed_from_outside_decides_over_another_ranks_engine_exit() -> 
     """The memory guard killed one rank; the other then died of its own exception."""
     guard = RunExit.model_validate(_vector_exit("host_memory_exhausted"))
     engine = RunExit.model_validate(_vector_exit("python_exception"))
-    assert guard.trigger == "swap_nearly_full_and_filling" and guard.killed_from_outside
+    assert guard.trigger == "swap_nearly_full_and_filling"
+    assert guard.killed_from_outside
     request = policy.classify("smoke", "", "HTTP 500", "smoke-request")
     failure = workload_exit.smoke_exit_failure(request, [engine, guard])
     assert failure is not None

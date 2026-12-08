@@ -414,7 +414,7 @@ class SweepSmoke:
         ``SweepConfig.exit_report_seconds`` for it, then keeps its class. The only writer of the
         slot's ``exit_watch``: set while that window is open, cleared once the failure is decided.
         """
-        before = set(slot.get("exits_before_ready") or ())
+        before: set[str] = set(slot.get("exits_before_ready") or [])
         exits = [
             item
             for item in self.fleet.exits
