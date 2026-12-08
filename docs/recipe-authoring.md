@@ -1830,7 +1830,7 @@ The sweep process and verdict meanings live in
   recipe's failure; otherwise the error stays the platform's (`smoke-request`).
   Declare only the requests the engine serves. Generic chat
   cases switch thinking off per request, while markup rules still apply. Keep
-  the two assertion classes separate (`tests/sweep/test_sweep_quality.py`,
+  the two assertion classes separate (`tests/sweep/test_sweep_smoke.py`,
   `tests/qualification/test_qualification_chat_cases.py`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
 - **Artifact job:** create/upload/submit one job against the
   held run, follow its receipt, download outputs and evaluate output count,
@@ -1839,15 +1839,15 @@ The sweep process and verdict meanings live in
   `spark_sweep/job_assertions.py` are the executors. Host-unobservable assertions
   are recorded as `not_evaluated` with a reason, never silently passed. Video
   inspection needs ffprobe; inspect any missing observation before claiming
-  coverage (`tests/sweep/test_sweep_job_smoke.py`, `tests/sweep/test_sweep_job_media.py`,
-  `tests/recipes/test_image_output_contracts.py`, `tests/sweep/test_sweep_job_recipes.py`).
+  coverage (`tests/sweep/test_sweep_jobs.py`,
+  `tests/recipes/test_image_output_contracts.py`).
 - **Other non-OpenAI services:** `readiness-only` proves health/routing only;
   never call it successful generation (`spark_sweep/smoke.py`).
 
 The sweep records telemetry as total minus available memory per node, including
 the OS. A run observed alone above its declared bytes plus
 `spark_sweep.memory.OS_ALLOWANCE_BYTES` gets a quality note, not a failure
-(`tests/sweep/test_sweep_quality.py`). These observations and upstream performance
+(`tests/sweep/test_sweep_smoke.py`). These observations and upstream performance
 are not measurements of every topology/configuration. Test the selected runtime,
 not merely a Model capability. Full qualification also needs restart/cache reuse
 and relevant fault recovery; structural checks and hosted builds cannot prove

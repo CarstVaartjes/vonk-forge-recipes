@@ -1,33 +1,280 @@
-"""Failure handling: classes, retry, timeouts, evidence, clusters, model-level causes."""
+"""Failures and blame: one blame rule, the blamed recipe of a shared load, failure evidence."""
 
 from __future__ import annotations
 
+import ast
+import contextlib
+import io
 import json
+import threading
+import urllib
+import urllib.error
+from dataclasses import replace
+from email.message import Message
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
 import pytest
 from repo_root import FIXTURES
-from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
-
-from spark_sweep import policy, workload_exit
-from spark_sweep.catalog import parse_fleet
-from spark_sweep.policy import TimeoutPolicy
-from spark_sweep.smoke import HttpConfig
-from spark_sweep.sweep_contract import RunExit, SweepFailureClass, WorkloadExitCause
-from spark_sweep.vonkctl import VonkctlTimeout
-from vonk_forge_contracts import QualificationCauseCode
-
-# Vendored verbatim from vonk-forge: control/tests/test_vonkctl_json_contract.py produces it from
-# what `vonkctl --json fleet` prints.
-RUN_EXITS_SOURCE = (
-    "https://github.com/CarstVaartjes/vonk-forge/blob/7e3fd2729369965a889d8df8a1b5d6d2135958f9/"
-    "schemas/vonkctl/vectors/fleet-run-exits-v1.json"
+from sweep_fakes import (
+    FakeModel,
+    FakeRecipe,
+    Gateway,
+    make_sweep,
+    record_swallowed_pass_errors,
 )
-RUN_EXITS = FIXTURES / "fleet-run-exits-v1.json"
+from sweep_sources import RUN_FILES
+from test_qualification_status import Blame as PublishedBlame
+from test_qualification_status import Outcome, historical
+from test_sweep_vonkctl_smoke import _recipe
 
-pytest_plugins = ["sweep_bounds"]
-pytestmark = pytest.mark.usefixtures("bounded_clock")
+from spark_sweep import policy, verdict, workload_exit
+from spark_sweep.auth_contract import SmokeAuthClass
+from spark_sweep.catalog import parse_fleet
+from spark_sweep.definitions import Definitions
+from spark_sweep.lifecycle import RecipeStatus
+from spark_sweep.policy import TimeoutPolicy, classify, redact
+from spark_sweep.qualification import from_history
+from spark_sweep.smoke import (
+    AssertionFailed,
+    HttpConfig,
+    _assertion_failure,
+    _transport_failure,
+    smoke_service,
+)
+from spark_sweep.smoke_job import _tail
+from spark_sweep.sweep_contract import (
+    RunExit,
+    SweepFailureClass,
+    SweepWaitCode,
+    WorkloadExitCause,
+)
+from spark_sweep.sweep_support import IDENTICAL_EXIT_LIMIT
+from spark_sweep.verdict import Blame, Disposition, disposition, reply_disposition
+from spark_sweep.vonkctl import Vonkctl, VonkctlTimeout
+from vonk_forge_contracts import QualificationBlame, QualificationCauseCode
+from vonk_forge_contracts import QualificationCauseCode as Code
+
+# ----------------------------------------------------------------------------
+# One blame rule, proved from the producers: every class a producer can emit is declared,
+# and the row the sweep writes for it reads back with the same blame in the published status.
+
+
+SOURCES = (*RUN_FILES, "smoke.py", "smoke_job.py", "prefetch.py", "workload_exit.py")
+
+
+CALLS = {"classify", "classify_application_failure"}
+
+
+UNNAMED = "a-class-nobody-named"
+
+
+def _values(expr: ast.expr, scope: dict[str, Any], name: str) -> set[str]:
+    """The string classes an expression can evaluate to (both arms of a conditional)."""
+    if isinstance(expr, ast.IfExp):
+        return _values(expr.body, scope, name) | _values(expr.orelse, scope, name)
+    value = None
+    # A name that cannot be resolved here (a variable, an attribute of a runtime value) is
+    # skipped; the scan only counts classes it can read from the source.
+    with contextlib.suppress(Exception):
+        value = eval(compile(ast.Expression(expr), name, "eval"), scope)  # noqa: S307 - evaluates an expression taken from the repository's own sweep source
+    return {str(value)} if isinstance(value, str) and value else set()
+
+
+def _call_site_classes(texts: dict[str, str] | None = None) -> set[str]:
+    """Every class a classify call or a local ``klass`` in the producers can name (AST scan).
+
+    A call without ``klass`` takes the class ``policy.classify`` gives its literal phase.
+    """
+    root = Path(policy.__file__).parent
+    texts = texts or {name: (root / name).read_text() for name in SOURCES}
+    scope = {**vars(policy), **vars(verdict), "SmokeAuthClass": SmokeAuthClass}
+    found: set[str] = set()
+    for name, text in texts.items():
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "klass" for t in node.targets
+            ):
+                found |= _values(node.value, scope, name)
+            if not isinstance(node, ast.Call):
+                continue
+            func = node.func
+            called = getattr(func, "attr", None) or getattr(func, "id", None)
+            if called not in CALLS:
+                continue
+            args = [kw.value for kw in node.keywords if kw.arg == "klass"]
+            if not args and called == "classify" and len(node.args) >= 4:
+                args = [node.args[3]]
+            for arg in args:
+                found |= _values(arg, scope, name)
+            if not args and node.args:
+                for phase in _values(node.args[0], scope, name):
+                    found.add(policy.classify(phase, "", "").klass)
+    return found
+
+
+def _producer_pairs() -> set[tuple[str, str]]:
+    """Every (class, code) a producer can emit."""
+    pairs = {(klass, code) for code, klass in policy._CODE_CLASSES.items()}
+    classes = (
+        set(policy._FIXED_CLASS.values())
+        | set(policy._CHILD_PHASE.values())
+        | {
+            str(member)
+            for enum in (SmokeAuthClass, SweepFailureClass)
+            for member in enum
+        }
+        | {str(member) for member in SweepWaitCode}
+        | _call_site_classes()
+    )
+    return pairs | {(klass, "") for klass in classes}
+
+
+def _unnamed() -> list[tuple[str, str]]:
+    return sorted(
+        (klass, code)
+        for klass, code in _producer_pairs()
+        if klass not in verdict.DECLARED_CLASSES
+        and code not in policy.RECIPE_FAILURE_CODES
+    )
+
+
+def test_the_producer_scan_finds_the_known_call_sites():
+    found = _call_site_classes()
+    assert {"smoke-assertion", "recipe-data", "smoke-timeout"} <= found
+
+
+def test_every_class_a_producer_emits_is_declared():
+    assert _unnamed() == []
+
+
+def test_the_guard_fails_for_a_new_classify_call_site():
+    source = {"new.py": "policy.classify('warmup', '', detail)"}
+    assert "warmup" in _call_site_classes(source) - verdict.DECLARED_CLASSES
+
+
+def test_the_scan_reads_the_local_klass_variable_and_the_phase_fallback():
+    found = _call_site_classes()
+    assert {"smoke-request", "smoke-refused", "download", "readiness"} <= found
+
+
+def test_the_guard_fails_for_a_new_phase_nobody_declared(monkeypatch):
+    monkeypatch.setitem(policy._CHILD_PHASE, "warm-up", "warmup")
+    assert ("warmup", "") in _unnamed()
+
+
+@pytest.mark.parametrize(
+    ("klass", "code", "expected"),
+    [
+        *[(k, "", Blame.RECIPE) for k in sorted(verdict.FAIL_CLASSES)],
+        *[
+            (k, "", Blame.PLATFORM)
+            for k in sorted(
+                verdict.WAIT_CLASSES
+                | verdict.OBSERVE_CLASSES
+                | verdict.RECORDED_CLASSES
+                | verdict.SKIP_CLASSES
+            )
+        ],
+        (UNNAMED, min(policy.RECIPE_FAILURE_CODES), Blame.RECIPE),
+        (verdict.UNATTRIBUTED, min(policy.RECIPE_FAILURE_CODES), Blame.PLATFORM),
+        ("review", min(policy.REVIEW_FINAL_CODES), Blame.PLATFORM),
+    ],
+)
+def test_each_class_has_its_blame(klass, code, expected):
+    assert verdict.blame(klass, code) is expected
+
+
+def test_an_unnamed_class_is_observed_never_failed():
+    failure = policy.classify("start", "", "x", klass=UNNAMED)
+    assert verdict.disposition(failure) is Disposition.OBSERVE
+
+
+def test_the_controllers_final_word_is_recorded_but_is_the_platforms():
+    failure = policy.classify("review", min(policy.REVIEW_FINAL_CODES), "x")
+    assert verdict.blame(failure.klass, failure.code) is Blame.PLATFORM
+    assert verdict.disposition(failure) is Disposition.FAIL
+
+
+# -- the boundary: the row _record_failure writes, read back by the published status ------
+def _record(tmp_path: Path, failure: policy.Failure):
+    recipe = FakeRecipe("a", ("1" * 64,), content="a" * 64)
+    sweep, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("1" * 64)])
+    sweep.refresh_catalog()
+    key = next(iter(sweep.recipes))
+    sweep._record_failure(key, failure, None)
+    return sweep, key
+
+
+def _verdict_rows(sweep, key):
+    return [
+        r
+        for r in sweep.log.entries()
+        if r.get("recipe") == key and r.get("status") in ("failed", "deferred")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("klass", "code"), sorted(_producer_pairs() - {("", "")}), ids=str
+)
+def test_the_sweep_status_and_the_published_blame_agree(tmp_path, klass, code):
+    failure = policy.classify("smoke", code, "detail", klass=klass)
+    sweep, key = _record(tmp_path, failure)
+    rows = _verdict_rows(sweep, key)
+    if verdict.disposition(failure) is not Disposition.FAIL:
+        assert rows == []  # a wait, a retry or a skip is not a verdict row
+        return
+    (row,) = rows
+    imported = from_history({**historical(), **row, "recipe": historical()["recipe"]})
+    assert imported is not None
+    recipe_failed = row["status"] == "failed"
+    assert recipe_failed == (verdict.blame(failure.klass, failure.code) is Blame.RECIPE)
+    assert imported.blame == (
+        PublishedBlame.RECIPE if recipe_failed else PublishedBlame.PLATFORM
+    )
+    assert imported.outcome == Outcome.FAILED
+
+
+def test_an_unnamed_class_on_one_identity_ends_after_three_identical_outcomes(tmp_path):
+
+    recipe = FakeRecipe("a", ("1" * 64,), content="a" * 64)
+    sweep, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("1" * 64)])
+    sweep.refresh_catalog()
+    key = next(iter(sweep.recipes))
+    failure = policy.classify("start", "x.code", "boom", klass=UNNAMED)
+    for _ in range(IDENTICAL_EXIT_LIMIT - 1):
+        sweep._record_failure(key, failure, None)
+        assert _verdict_rows(sweep, key) == []
+    sweep._record_failure(key, failure, None)
+    (row,) = _verdict_rows(sweep, key)
+    assert row["evidence"]["identical_exits"] == IDENTICAL_EXIT_LIMIT
+    assert row["failure_class"] == UNNAMED
+    assert row["code"] == "x.code"
+    assert row["status"] == "deferred"  # the platform's, reopened by a release change
+    imported = from_history({**historical(), **row, "recipe": historical()["recipe"]})
+    assert imported is not None
+    assert imported.blame == PublishedBlame.PLATFORM
+
+
+def test_a_different_unnamed_class_restarts_the_count(tmp_path):
+
+    recipe = FakeRecipe("a", ("1" * 64,), content="a" * 64)
+    sweep, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("1" * 64)])
+    sweep.refresh_catalog()
+    key = next(iter(sweep.recipes))
+    for i in range(IDENTICAL_EXIT_LIMIT * 2):
+        sweep._record_failure(
+            key, policy.classify("start", "", "boom", klass=f"{UNNAMED}-{i % 2}"), None
+        )
+    assert _verdict_rows(sweep, key) == []
+
+
+# ----------------------------------------------------------------------------
+# A load that carries several recipes waits or fails for one of them: only that one is blamed.
+
+
+PREP = "profile.preparation_unavailable"
 
 
 @pytest.fixture
@@ -35,6 +282,743 @@ def gateway():
     gateway = Gateway()
     yield gateway
     gateway.stop()
+
+
+def _timeouts(seconds: float = 600.0) -> TimeoutPolicy:
+    return TimeoutPolicy(
+        first_start_seconds=seconds, floor_seconds=seconds, cap_seconds=seconds
+    )
+
+
+# A held admission's wait is the Controller's: its expiry records the content identity.
+DIGEST = "1" * 64
+
+
+def _trio(**held):
+    return [
+        FakeRecipe("bad", (DIGEST,), content="b" * 64, local="cached", **held),
+        FakeRecipe("good1", (DIGEST,), content="c" * 64, local="cached"),
+        FakeRecipe("good2", (DIGEST,), content="d" * 64, local="cached"),
+    ]
+
+
+def _make(tmp_path, gateway, recipes, **overrides):
+    return make_sweep(
+        tmp_path,
+        recipes,
+        [FakeModel("m1", local="cached")],
+        gateway=gateway,
+        timeouts=_timeouts(),
+        **overrides,
+    )
+
+
+def _status(sweep, slug):
+    return sweep.state.recipes[f"vonk-forge/{slug}"]
+
+
+def _results(sweep):
+    return [e["status"] for e in sweep.state.recipes.values()]
+
+
+def _events(sweep):
+    return " | ".join(str(e) for e in sweep.state.data.get("events", []))
+
+
+def test_blockers_carry_the_identifiers_they_name() -> None:
+    document = {
+        "progress": {
+            "blockers": [
+                {
+                    "code": PREP,
+                    "detail": "x",
+                    "severity": "error",
+                    "assignment": {"alias": "dg", "node_id": "spk_1"},
+                    "recipes": ["vonk-forge/dg-single"],
+                }
+            ]
+        }
+    }
+    (blocker,) = policy.admission_blockers(document)
+    assert {"dg", "spk_1", "vonk-forge/dg-single"} <= set(blocker["refs"])
+
+
+def test_blamed_prefers_the_recipe_over_its_spark() -> None:
+    lanes = {
+        "vonk-forge/a": {
+            "names": ["alias-a", "vonk-forge/a", "a"],
+            "places": ["spk_1"],
+        },
+        "vonk-forge/b": {
+            "names": ["alias-b", "vonk-forge/b", "b"],
+            "places": ["spk_1"],
+        },
+    }
+    by_alias = {"refs": ["alias-b", "spk_1"], "detail": ""}
+    assert policy.blamed([by_alias], lanes) == {"vonk-forge/b"}
+    by_node = {"refs": ["spk_1"], "detail": ""}
+    assert policy.blamed([by_node], lanes) == {"vonk-forge/a", "vonk-forge/b"}
+    in_text = {"refs": [], "detail": "image for vonk-forge/a is missing"}
+    assert policy.blamed([in_text], lanes) == {"vonk-forge/a"}
+    assert policy.blamed([{"refs": [], "detail": "nothing here"}], lanes) == set()
+
+
+def _make_held(tmp_path, gateway, release, **held):
+    return make_sweep(
+        tmp_path,
+        _trio(blocked=True, blocker_code=PREP, **held),
+        [FakeModel(DIGEST, local="cached")],
+        gateway=gateway,
+        timeouts=_timeouts(),
+        blocked_release_seconds=release,
+    )
+
+
+def test_a_hold_is_waited_for_and_every_recipe_then_passes(tmp_path, gateway) -> None:
+    sweep, _, _ = _make_held(tmp_path, gateway, release=10**9, blocked_for=3000)
+    sweep.run()
+    assert _results(sweep) == ["passed", "passed", "passed"]
+    assert not any(e.get("failure_class") for e in sweep.state.recipes.values())
+
+
+def test_the_ready_recipes_are_released_early_and_pass(tmp_path, gateway) -> None:
+    sweep, _, _ = _make_held(tmp_path, gateway, release=60, blocked_for=3000)
+    sweep.run()
+    # Independent applications let the healthy recipes finish before preparation
+    # ends; the held recipe keeps its own attempt and later passes.
+    assert _status(sweep, "good1")["status"] == "passed"
+    assert _status(sweep, "good2")["status"] == "passed"
+    bad = _status(sweep, "bad")
+    assert bad["status"] == "passed"
+    assert bad["attempts"] == 1
+    assert all(
+        _status(sweep, key)["finished_at"] < bad["finished_at"]
+        for key in ("good1", "good2")
+    )
+
+
+def test_an_unnamed_hold_blames_nobody_and_everyone_waits(tmp_path, gateway) -> None:
+    sweep, _, _ = _make_held(
+        tmp_path, gateway, release=10**9, blocker_unnamed=True, blocked_for=3000
+    )
+    sweep.run()
+    assert _results(sweep) == ["passed", "passed", "passed"]
+
+
+def test_the_controllers_own_end_of_a_hold_names_the_recipe(tmp_path, gateway) -> None:
+    sweep, _, _ = _make_held(
+        tmp_path,
+        gateway,
+        release=10**9,
+        blocked_for=3000,
+        blocked_then="admission refused: does not fit",
+    )
+    sweep.run()
+    assert _status(sweep, "bad")["status"] == "deferred"
+    assert "admission refused" in _status(sweep, "bad")["error"]
+    assert _status(sweep, "good1")["status"] == "passed"
+    assert _status(sweep, "good2")["status"] == "passed"
+
+
+def test_an_application_failure_names_the_failing_assignment(tmp_path, gateway) -> None:
+    sweep, _, _ = _make(
+        tmp_path,
+        gateway,
+        [
+            FakeRecipe("bad", ("m1",), fail_load="boom", fail_phase="runtime-install"),
+            FakeRecipe("good1", ("m1",), local="cached"),
+            FakeRecipe("good2", ("m1",), local="cached"),
+        ],
+    )
+    sweep.run()
+    assert _status(sweep, "bad")["status"] == "deferred"
+    assert _status(sweep, "good1")["status"] == "passed"
+    assert _status(sweep, "good2")["status"] == "passed"
+
+
+@pytest.mark.parametrize(
+    ("summary", "expected_code"),
+    [
+        ("exit_code=2 oom_killed=false exit_cause=bad_arguments", Code.RUNTIME_EXIT),
+        (
+            (
+                "exit_code=1 oom_killed=false exit_cause=python_exception "
+                'exception="RuntimeError: engine adapter initialization failed"'
+            ),
+            Code.RUNTIME_EXIT,
+        ),
+        ("exit_code=127 exit_cause=missing_file", Code.RUNTIME_EXIT),
+        ("exit_code=1 exit_cause=unsupported_gpu_arch", Code.RUNTIME_EXIT),
+        ("exit_code=1 exit_cause=image_arch_mismatch", Code.RUNTIME_EXIT),
+        ("exit_code=137 oom_killed=true exit_cause=oom_killed", Code.RUNTIME_OOM),
+        (
+            (
+                "reason=workload.host_memory_exhausted exit_cause=host_memory_exhausted "
+                "mem_available_bytes=1 memory_full_avg10=99 "
+                "trigger=nvidia_allocation_failure sustained_ms=3000"
+            ),
+            Code.RUNTIME_OOM,
+        ),
+    ],
+)
+def test_controller_exit_summary_blames_only_its_recipe(
+    tmp_path, gateway, summary, expected_code
+) -> None:
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [
+            FakeRecipe(
+                "bad",
+                ("a" * 64,),
+                content="c" * 64,
+                fail_load=f"runtime_process_exited: {summary}",
+                fail_phase="start",
+            ),
+            FakeRecipe("good1", ("a" * 64,), content="d" * 64, local="cached"),
+        ],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    original = fleet._app_doc
+
+    def controller_reply(app):
+        document = original(app)
+        # The real switch adapter carries a reason, not a recipe failure code.
+        for failure in document["progress"]["switch_adapter"]["assignment_failures"]:
+            failure.pop("code", None)
+        return document
+
+    fleet._app_doc = controller_reply
+    sweep.run()
+    failed = _status(sweep, "bad")
+    assert failed["status"] == RecipeStatus.FAILED
+    assert failed["code"] == expected_code
+    assert failed["attempts"] == 1
+    assert summary in failed["error"]
+    assert _status(sweep, "good1")["status"] == RecipeStatus.PASSED
+    row = next(
+        row for row in sweep.log.entries() if row.get("status") == RecipeStatus.FAILED
+    )
+    record = from_history(row)
+    assert record is not None
+    assert record.blame == QualificationBlame.RECIPE
+    assert record.cause_code == expected_code
+
+
+@pytest.mark.parametrize(
+    ("phase", "code", "summary"),
+    [
+        ("start", "application.failed", "exit_code=1 exit_cause=unclassified"),
+        ("start", "application.failed", "runtime_process_exited: exit_code=1"),
+        ("start", "application.failed", "exit_code=1 exit_cause=future_unknown_cause"),
+        ("start", "application.failed", "exit_code=139 exit_cause=crashed_by_signal"),
+        ("start", "application.failed", "exit_code=1 exit_cause=start_refused"),
+        (
+            "start",
+            "application.failed",
+            "exit_cause=host_memory_exhausted trigger=sustained_full_psi",
+        ),
+        (
+            "start",
+            "application.failed",
+            "exit_cause=host_memory_exhausted trigger=memavailable_exhausted",
+        ),
+        (
+            "start",
+            "application.failed",
+            'exit_cause=unclassified exception="exit_cause=bad_arguments"',
+        ),
+        (
+            "start",
+            "application.failed",
+            "exit_cause=unclassified exit_cause=bad_arguments",
+        ),
+        ("install", "application.failed", "exit_cause=python_exception"),
+        ("review", "application.failed", "exit_cause=bad_arguments"),
+        ("start", "controller.transport_timeout", "exit_cause=python_exception"),
+        ("start", "storage.insufficient_capacity", "exit_cause=python_exception"),
+        ("start", "runtime_unavailable", "exit_cause=python_exception"),
+    ],
+)
+def test_exit_facts_do_not_blame_platform_failures_on_recipes(
+    phase, code, summary
+) -> None:
+    failure = workload_exit.classify_application_failure(phase, code, summary)
+    assert failure.code not in policy.RECIPE_FAILURE_CODES
+    if code == "application.failed" and phase == "start":
+        assert disposition(failure) == Disposition.OBSERVE
+
+
+# The Controller's real reason shape (copied from a live sweep result): about 110 characters
+# of prefix before the exit facts, longer than the text the signature normaliser keeps.
+REAL_PREFIX = (
+    "1 assignment(s) need reconciliation: run-switch phase operation failed: "
+    "failed: the workload process exited: exit_code=1 oom_killed=false exit_cause="
+)
+
+
+def _exit(cause: str) -> str:
+    return REAL_PREFIX + cause
+
+
+UNCLASSIFIED = _exit("unclassified")
+
+
+def _exit_sweep(tmp_path, gateway, fail_load=UNCLASSIFIED):
+    recipe = FakeRecipe(
+        "bad",
+        ("a" * 64,),
+        content="c" * 64,
+        fail_load=fail_load,
+        fail_phase="start",
+    )
+    sweep, fleet, clock = make_sweep(
+        tmp_path,
+        [recipe],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    return recipe, sweep, fleet, clock
+
+
+def _observed(sweep):
+    return [
+        row
+        for row in sweep.log.entries()
+        if row.get("disposition") == Disposition.OBSERVE
+    ]
+
+
+def test_identical_unclassified_exit_recovers_without_verdict(
+    tmp_path, gateway
+) -> None:
+    recipe, sweep, fleet, clock = _exit_sweep(tmp_path, gateway)
+
+    def recover(_now):
+        if _status(sweep, "bad").get("attempts", 0) >= 1:
+            fleet.recipes[recipe.key].fail_load = None
+
+    clock.hooks.append(recover)
+    sweep.run()
+    assert _status(sweep, "bad")["status"] == RecipeStatus.PASSED
+    rows = _observed(sweep)
+    assert len(rows) == 1
+    assert all(row["code"] not in policy.RECIPE_FAILURE_CODES for row in rows)
+    # Retry observations are not recipe verdicts or public hardware failures.
+    assert all(from_history(row) is None for row in rows)
+
+
+def test_three_identical_unclassified_exits_fail_with_evidence(
+    tmp_path, gateway
+) -> None:
+    _, sweep, _, _ = _exit_sweep(tmp_path, gateway)
+    sweep.run()
+    failed = _status(sweep, "bad")
+    assert failed["status"] == RecipeStatus.FAILED
+    assert failed["attempts"] == 3
+    assert failed["code"] == Code.RUNTIME_EXIT
+    assert failed["evidence"]["identical_exits"] == 3
+    assert "exit_cause=unclassified" in failed["evidence"]["detail"]
+    assert len(_observed(sweep)) == 2
+
+
+def test_different_exit_summary_restarts_the_count(tmp_path, gateway) -> None:
+    recipe, sweep, fleet, clock = _exit_sweep(tmp_path, gateway)
+    other = _exit("start_refused")
+
+    def vary(_now):
+        attempts = _status(sweep, "bad").get("attempts", 0)
+        fleet.recipes[recipe.key].fail_load = {0: UNCLASSIFIED, 1: UNCLASSIFIED}.get(
+            attempts, other if attempts == 2 else None
+        )
+
+    clock.hooks.append(vary)
+    sweep.run()
+    # Two identical exits, then a different one, then a pass: never three alike.
+    assert _status(sweep, "bad")["status"] == RecipeStatus.PASSED
+    assert _status(sweep, "bad")["exit_repeat"] is None
+
+
+def test_three_different_exit_causes_behind_the_real_prefix_do_not_fail(
+    tmp_path, gateway
+) -> None:
+    recipe, sweep, fleet, clock = _exit_sweep(tmp_path, gateway)
+    causes = ("unclassified", "start_refused", "crashed_by_signal")
+
+    def vary(_now):
+        attempts = _status(sweep, "bad").get("attempts", 0)
+        fleet.recipes[recipe.key].fail_load = (
+            None if attempts >= 3 else _exit(causes[attempts])
+        )
+
+    clock.hooks.append(vary)
+    sweep.run()
+    assert _status(sweep, "bad")["status"] == RecipeStatus.PASSED
+
+
+def test_retry_failed_after_the_verdict_gets_three_attempts_again(
+    tmp_path, gateway
+) -> None:
+    recipe, sweep, _, _ = _exit_sweep(tmp_path, gateway)
+    sweep.run()
+    assert _status(sweep, "bad")["status"] == RecipeStatus.FAILED
+    assert "exit_repeat" not in _status(sweep, "bad")
+    sweep._requeue_failed(recipe.key, "operator: --retry-failed")
+    assert _status(sweep, "bad")["attempts"] == 0
+    sweep.run()
+    again = _status(sweep, "bad")
+    assert again["status"] == RecipeStatus.FAILED
+    assert again["attempts"] == 3
+
+
+def test_the_count_survives_a_sweep_restart(tmp_path, gateway) -> None:
+    _, sweep, _, clock = _exit_sweep(tmp_path, gateway)
+    reloaded = []
+
+    def restart(_now):
+        if _status(sweep, "bad").get("attempts", 0) == 2 and not reloaded:
+            reloaded.append(True)
+            sweep.state.save()
+            sweep.state = type(sweep.state).load(sweep.state.path, clock.now)
+
+    clock.hooks.append(restart)
+    sweep.run()
+    assert reloaded
+    assert _status(sweep, "bad")["status"] == RecipeStatus.FAILED
+    assert _status(sweep, "bad")["attempts"] == 3
+
+
+def test_identity_change_restarts_the_count(tmp_path, gateway) -> None:
+    recipe, sweep, fleet, clock = _exit_sweep(tmp_path, gateway)
+    changed = []
+
+    def edit(_now):
+        attempts = _status(sweep, "bad").get("attempts", 0)
+        if attempts == 2 and not changed:
+            changed.append(True)  # the recipe is edited while it still exits alike
+            fleet.recipes[recipe.key].content = "d" * 64
+        if attempts >= 4:
+            fleet.recipes[recipe.key].fail_load = None
+
+    clock.hooks.append(edit)
+    sweep.run()
+    # Two exits before the edit and two after it: never three alike on one identity.
+    assert _status(sweep, "bad")["status"] == RecipeStatus.PASSED
+
+
+@pytest.mark.parametrize(
+    ("summary", "expected_code"),
+    [
+        ("exit_code=2 exit_cause=bad_arguments", Code.RUNTIME_EXIT),
+        ("exit_code=1 exit_cause=python_exception", Code.RUNTIME_EXIT),
+        (
+            "exit_cause=host_memory_exhausted trigger=nvidia_allocation_failure",
+            Code.RUNTIME_OOM,
+        ),
+    ],
+)
+def test_real_assignment_failure_shape_uses_its_exit_reason(
+    tmp_path, gateway, summary, expected_code
+) -> None:
+    recipe = FakeRecipe(
+        "bad",
+        ("a" * 64,),
+        content="c" * 64,
+        fail_load=f"the workload process exited: runtime_process_exited: {summary}",
+        fail_phase="start",
+    )
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [recipe],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    original = fleet._app_doc
+
+    def controller_reply(app):
+        document = original(app)
+        failures = document["progress"]["switch_adapter"]["assignment_failures"]
+        # FleetProfileAssignmentFailure's exact projection: no code or alias.
+        for failure in failures:
+            reason = failure["reason"]
+            failure.clear()
+            failure.update(
+                queue_index=0,
+                assignment_id="00000000-0000-4000-8000-000000000001",
+                operation_id="00000000-0000-4000-8000-000000000002",
+                reason=reason,
+                terminal=True,
+            )
+        return document
+
+    fleet._app_doc = controller_reply
+    sweep.run()
+    failed = _status(sweep, "bad")
+    assert failed["status"] == RecipeStatus.FAILED
+    assert failed["code"] == expected_code
+    assert failed["attempts"] == 1
+    row = next(
+        row for row in sweep.log.entries() if row.get("status") == RecipeStatus.FAILED
+    )
+    record = from_history(row)
+    assert record is not None
+    assert record.blame == QualificationBlame.RECIPE
+
+
+# The Controller's FleetProfileAssignmentFailure, field for field
+# (control/src/vonk_control/fleet_profile_contract/switch_state.py).
+ASSIGNMENT_FAILURE_FIELDS = {
+    "queue_index",
+    "assignment_id",
+    "operation_id",
+    "reason",
+    "terminal",
+}
+
+
+# FleetProfileApplicationView (fleet_profile_contract/review.py), field for field.
+APPLICATION_VIEW_FIELDS = {
+    "id",
+    "request_key",
+    "profile_id",
+    "profile_digest",
+    "plan_digest",
+    "attempt",
+    "retry_of_application_id",
+    "superseded_by",
+    "reason_code",
+    "state",
+    "current_step",
+    "total_steps",
+    "current_operation_id",
+    "status_reason",
+    "progress",
+    "cancellation",
+    "result",
+    "projection_issue",
+    "blockers",
+    "wait",
+    "next_attempt_at",
+    "created_at",
+    "updated_at",
+}
+
+
+# A real runtime exit: the Controller's reason carries the helper's exit facts and, like the
+# real one, names no recipe or alias.
+EXIT = "runtime_process_exited: exit_code=2 exit_cause=bad_arguments exception={}"
+
+
+def _shared(tmp_path, gateway, bad, other):
+    """Two lanes in one application: the whole-profile load adopted the first lane's load."""
+    sweep, fleet, clock = make_sweep(
+        tmp_path,
+        [bad, other],
+        [FakeModel("m1", local="cached"), FakeModel("m2", local="cached")],
+        gateway=gateway,
+        only=("bad",),
+    )
+    sweep.preflight()
+    sweep.refresh_catalog()
+    sweep._tick()
+    clock.sleep(20)
+    sweep._tick()
+    sweep.cfg = replace(sweep.cfg, only=())
+    sweep.refresh_catalog()
+    clock.sleep(20)
+    sweep._tick()
+    keys = [bad.key, other.key]
+    request = sweep.state.slots[keys[1]]["request_key"]
+    assert sweep.state.data["loads"][request]["adopted_requests"]
+    # What polling the whole-profile application does for every adopted lane.
+    sweep._carry_loading_slots(request)
+    assert len({sweep.state.slots[k]["request_key"] for k in keys}) == 1
+    return sweep, fleet, clock
+
+
+def _settle(sweep, clock):
+    for _ in range(400):
+        clock.sleep(20)
+        sweep._tick()
+        if all(
+            e["status"] in (RecipeStatus.FAILED, RecipeStatus.PASSED)
+            for e in sweep.state.recipes.values()
+        ):
+            return
+
+
+def _recipes(first, second=None):
+    """Two lanes; the second fails with its own reason, or runs on and passes."""
+    return tuple(
+        FakeRecipe(
+            slug,
+            (model,),
+            local="cached",
+            load_seconds=300,
+            **({"fail_load": reason, "fail_phase": "start"} if reason else {}),
+        )
+        for slug, model, reason in (("bad", "m1", first), ("good", "m2", second))
+    )
+
+
+FIXTURE = FIXTURES / "sweep-verdicts"
+
+
+def test_the_real_failed_application_resolves_each_failure_to_its_lane() -> None:
+    """Application 11a29362 (2026-10-28): one assignment failure, one adopted lane's run effect."""
+    document = json.loads((FIXTURE / "failed-adopted-lane.json").read_text())
+    own, adopted = policy.assignment_failures(document)
+    assert (own.alias, own.from_effect) == ("glm-5.3-flash-d3490", False)
+    assert "exit_cause=oom_killed" in own.reason
+    assert own.node_ids == ("spk_9a86fdbab116442ab6707bf4181a3c1c",)
+    assert (adopted.alias, adopted.from_effect) == ("glm-5.3-flash", True)
+    assert adopted.failure_code == "workload.host_memory_exhausted"
+    assert "host_memory_exhausted" in adopted.reason
+    assert adopted.node_ids == ("spk_2818d189042b4c77aefa7796f4befd23",)
+    lanes = {
+        "own": {"names": [own.alias], "places": list(own.node_ids)},
+        "adopted": {"names": [adopted.alias], "places": list(adopted.node_ids)},
+    }
+    assert policy.blamed([f.as_state() for f in (own, adopted)], lanes) == {
+        "own",
+        "adopted",
+    }
+    assert policy.blamed([own.as_state()], lanes) == {"own"}
+
+
+def test_the_fake_matches_the_real_documents_shape(tmp_path, gateway) -> None:
+    real = json.loads((FIXTURE / "failed-adopted-lane.json").read_text())["progress"]
+    sweep, fleet, clock = _shared(tmp_path, gateway, *_recipes(EXIT.format("fault1")))
+    _settle(sweep, clock)
+    app = next(a for a in fleet.apps.values() if a.get("failures"))
+    application = fleet._app_doc(app)
+    assert set(application) <= APPLICATION_VIEW_FIELDS
+    fake = application["progress"]
+    (real_failure,) = real["switch_adapter"]["assignment_failures"]
+    failures = fake["switch_adapter"]["assignment_failures"]
+    assert failures
+    for failure in failures:
+        assert set(failure) == set(real_failure) == ASSIGNMENT_FAILURE_FIELDS
+    (real_owner, _) = real["intended_profile"]["assignments"]
+    for owner in fake["intended_profile"]["assignments"]:
+        assert set(owner) <= set(real_owner)
+        assert set(owner["nodes"][0]) <= set(real_owner["nodes"][0])
+    # Both directions: what the sweep reads from the real document exists in the fake's.
+    for failure in policy.assignment_failures({"progress": fake}):
+        assert failure.alias
+        assert failure.node_ids
+
+
+def test_each_failing_lane_of_a_shared_application_gets_its_own_verdict(
+    tmp_path, gateway
+) -> None:
+    sweep, _, clock = _shared(
+        tmp_path, gateway, *_recipes(EXIT.format("fault1"), EXIT.format("fault2"))
+    )
+    _settle(sweep, clock)
+    for slug, fault in (("bad", "fault1"), ("good", "fault2")):
+        entry = _status(sweep, slug)
+        assert entry["status"] == RecipeStatus.FAILED
+        assert entry["attempts"] == 1
+        assert entry["code"] == Code.RUNTIME_EXIT
+        assert f"exception={fault}" in entry["error"]
+
+
+def test_an_adopted_lanes_own_failed_run_effect_is_its_own_result(
+    tmp_path, gateway
+) -> None:
+    sweep, fleet, clock = _shared(
+        tmp_path, gateway, *_recipes(EXIT.format("fault1"), EXIT.format("fault2"))
+    )
+    original = fleet._app_doc
+
+    def controller_reply(app):
+        document = original(app)
+        progress = document["progress"]
+        owners = {a["id"]: a for a in progress["intended_profile"]["assignments"]}
+        failures = progress["switch_adapter"]["assignment_failures"]
+        # The adopted lane failed under an earlier application: only its run effect says so.
+        for failure in [f for f in failures if "fault2" in f["reason"]]:
+            failures.remove(failure)
+            owner = owners[failure["assignment_id"]]
+            progress["effects"] = [
+                {
+                    "effect_id": "e1",
+                    "application_id": "00000000-0000-4000-8000-0000000000aa",
+                    "kind": "run",
+                    "target_id": failure["assignment_id"],
+                    "node_ids": [n["node_id"] for n in owner["nodes"]],
+                    "state": "failed",
+                    "progress": {"members": [{"error": failure["reason"]}]},
+                    "result": {
+                        "run_switch": {"failure_code": "workload.host_memory_exhausted"}
+                    },
+                }
+            ]
+        return document
+
+    fleet._app_doc = controller_reply
+    _settle(sweep, clock)
+    entry = _status(sweep, "good")
+    assert entry["status"] == RecipeStatus.FAILED
+    assert entry["attempts"] == 1
+    assert "exception=fault2" in entry["error"]
+    assert _status(sweep, "bad")["attempts"] == 1
+
+
+@pytest.mark.parametrize(
+    ("cause", "expected_code"),
+    [
+        (WorkloadExitCause.BAD_ARGUMENTS, Code.RUNTIME_EXIT),
+        (WorkloadExitCause.OOM_KILLED, Code.RUNTIME_OOM),
+    ],
+)
+def test_assignment_reason_alone_supplies_the_lane_code(
+    tmp_path, gateway, cause, expected_code
+) -> None:
+    bad, good = _recipes(f"runtime_process_exited: exit_cause={cause}")
+    sweep, fleet, clock = _shared(tmp_path, gateway, bad, good)
+    original = fleet._app_doc
+
+    def controller_reply(app):
+        # No aggregate cause: the only failure facts belong to the assignment.
+        document = {
+            key: value
+            for key, value in original(app).items()
+            if key in APPLICATION_VIEW_FIELDS
+        }
+        document["status_reason"] = None
+        return document
+
+    fleet._app_doc = controller_reply
+    observed = []
+    fail_slot = sweep._fail_slot
+
+    def record_failure(key, failure, app):
+        observed.append(dict(app))
+        return fail_slot(key, failure, app)
+
+    sweep._fail_slot = record_failure
+    _settle(sweep, clock)
+    assert observed
+    assert _status(sweep, "bad")["code"] == expected_code
+    assert _status(sweep, "good")["status"] == RecipeStatus.PASSED
+    assert all("failure_code" not in app for app in observed)
+
+
+# ----------------------------------------------------------------------------
+# Failure handling: classes, retry, timeouts, evidence, clusters, model-level causes.
+
+
+# Vendored verbatim from vonk-forge: control/tests/test_vonkctl_json_contract.py produces it from
+# what `vonkctl --json fleet` prints.
+RUN_EXITS_SOURCE = (
+    "https://github.com/CarstVaartjes/vonk-forge/blob/7e3fd2729369965a889d8df8a1b5d6d2135958f9/"
+    "schemas/vonkctl/vectors/fleet-run-exits-v1.json"
+)
+
+
+RUN_EXITS = FIXTURES / "fleet-run-exits-v1.json"
 
 
 def _entry(sweep, slug: str) -> dict[str, Any]:
@@ -468,3 +1452,253 @@ def test_a_failed_attempt_row_carries_no_timings_from_an_earlier_pass(
     ]
     assert failed
     assert all("timings" not in row for row in failed)
+
+
+# ----------------------------------------------------------------------------
+# Every recorded failure carries its evidence; the sweep survives its tool vanishing.
+
+
+class _Bad:
+    def __init__(self, status: int, body: bytes) -> None:
+        outer = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, format: str, *args: object) -> None:
+                return
+
+            def _go(self) -> None:
+                length = int(self.headers.get("Content-Length", "0"))
+                self.rfile.read(length)
+                self.send_response(outer.status)
+                self.send_header("Content-Length", str(len(outer.body)))
+                self.end_headers()
+                self.wfile.write(outer.body)
+
+            do_GET = do_POST = _go  # noqa: N815 - http.server dispatches on the do_<METHOD> names
+
+        self.status, self.body = status, body
+        self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    @property
+    def base(self) -> str:
+        return f"http://127.0.0.1:{self.server.server_address[1]}/x"
+
+
+def test_http_400_keeps_case_status_and_a_redacted_bounded_body(tmp_path: Path) -> None:
+    key = tmp_path / "key"
+    key.write_text("s3cr3t-key-value\n")
+    body = (
+        b'{"error":"bad request, Authorization: Bearer abc.def-123 key s3cr3t-key-value "}'
+        + b" " * 5000
+    )
+    server = _Bad(400, body)
+    try:
+        result = smoke_service(
+            _recipe(),
+            Definitions.load(),
+            server.base,
+            "x",
+            HttpConfig(key_file=key),
+        )
+    finally:
+        server.server.shutdown()
+    failure = result.failure
+    assert failure is not None
+    assert failure.evidence["case"] == "stream"
+    assert failure.evidence["http_status"] == 400
+    text = failure.evidence["body"]
+    assert "bad request" in text
+    assert len(text) <= 2048
+    assert "abc.def-123" not in text
+    assert "s3cr3t-key-value" not in text
+    assert "HTTP 400" in failure.describe()
+    assert "case=stream" in failure.describe()
+
+
+def test_assertion_failure_keeps_the_offending_value() -> None:
+    failure = _assertion_failure(
+        AssertionFailed("path.equals failed", "wrong", "path.equals"), "A391"
+    )
+    assert failure.evidence["case"] == "A391"
+    assert failure.evidence["value"] == "wrong"
+
+
+def test_redaction() -> None:
+    assert "tok" not in redact(
+        '{"api_key": "tok123", "x": 1} Bearer tok456 sk-abcdefgh12'
+    )
+    assert "keep" in redact("keep", ["", "zzz"])
+
+
+def test_every_classified_failure_has_evidence() -> None:
+    failures = [
+        classify("download", "", ""),
+        classify("review", "review.blocked", "not allowed"),
+        classify("start", "application.failed", "container exited"),
+        classify("readiness", "endpoint", "x"),
+        classify("smoke", "smoke.crash", "ValueError()"),
+        classify("timeout"),
+        classify("install", "copy.stalled", "no progress", "copy-stalled"),
+        _transport_failure(OSError("refused"), "M0"),
+        _transport_failure(
+            urllib.error.HTTPError(
+                "http://x", 503, "unavailable", Message(), io.BytesIO(b"busy")
+            ),
+            "M0",
+        ),
+        _assertion_failure(AssertionFailed("nope"), "T_REPORT"),
+    ]
+    for failure in failures:
+        assert failure.evidence, failure
+        assert {"phase", "code", "detail"} <= set(failure.evidence)
+
+
+def test_failed_load_row_carries_operation_and_reason(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    bad = FakeRecipe(
+        "bad",
+        ("m2",),
+        fail_load="runtime_process_exited: exit_cause=bad_arguments exception=container exited with code 1",
+        fail_phase="start",
+    )
+    sweep, _, _ = make_sweep(tmp_path, [bad], [FakeModel("m2")], gateway=gateway)
+    sweep.run()
+    row = sweep.state.recipes["vonk-forge/bad"]
+    proof = policy.evidence_of(row)
+    assert row["status"] == "failed"
+    assert proof["operation_id"]
+    assert "fleet evidence" in proof["evidence_command"]
+    assert "container exited" in json.dumps(proof)
+    status = (tmp_path / "status.md").read_text()
+    assert "evidence:" in status
+    assert "operation_id=" in status
+
+
+def test_a_failed_smoke_row_and_status_carry_the_evidence(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    r = FakeRecipe("r")
+    sweep, _, _ = make_sweep(tmp_path, [r], [FakeModel("m1")], gateway=gateway)
+    gateway.broken.add(r.alias or "")
+    sweep.run()
+    row = sweep.state.recipes["vonk-forge/r"]
+    if row["status"] == "failed":
+        assert policy.evidence_of(row).get("case")
+
+
+# -- the tool binary vanishing -----------------------------------------------------------------
+def test_a_missing_vonkctl_is_infrastructure_not_a_crash() -> None:
+    def missing(argv, timeout):
+        raise FileNotFoundError(2, "No such file or directory", "vonkctl")
+
+    reply = Vonkctl("vonkctl", runner=missing).run("fleet", "show")
+    assert reply.document is None
+    assert "FileNotFoundError" in reply.error_text
+
+    assert reply_disposition(reply) is Disposition.WAIT
+
+
+def test_the_sweep_waits_out_a_missing_binary_at_start_and_mid_run(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    sweep, fleet, _ = make_sweep(
+        tmp_path, [FakeRecipe("good")], [FakeModel("m1")], gateway=gateway
+    )
+    real = fleet.runner
+    state = {"calls": 0}
+
+    def flaky(argv, timeout):
+        state["calls"] += 1
+        # gone for the first calls (startup), and again around call 60 (mid-run)
+        if state["calls"] <= 6 or 60 <= state["calls"] < 80:
+            raise FileNotFoundError(2, "No such file or directory: 'vonkctl'")
+        return real(argv, timeout)
+
+    sweep.vk.runner = flaky
+    assert sweep.run() == 0
+    assert sweep.state.recipes["vonk-forge/good"]["status"] == "passed"
+    assert state["calls"] > 80
+
+
+@pytest.mark.swallowed_pass_error
+def test_an_unexpected_exception_in_a_pass_is_an_infra_event_and_the_loop_continues(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    swallowed = record_swallowed_pass_errors(monkeypatch)
+    sweep, _, _ = make_sweep(
+        tmp_path, [FakeRecipe("good")], [FakeModel("m1")], gateway=gateway
+    )
+    real = sweep._tick
+    boom = {"n": 0}
+
+    def tick() -> None:
+        boom["n"] += 1
+        if boom["n"] <= 2:
+            raise KeyError("surprise")
+        real()
+
+    sweep._tick = tick
+    assert sweep.run() == 0
+    assert sweep.state.recipes["vonk-forge/good"]["status"] == "passed"
+    # The harness sees both swallowed errors (and fails any unmarked test on them).
+    assert [type(error) for error in swallowed] == [KeyError, KeyError]
+
+
+@pytest.mark.swallowed_pass_error
+def test_an_unexpected_exception_outside_the_pass_does_not_end_the_loop(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    swallowed = record_swallowed_pass_errors(monkeypatch)
+    sweep, _, _ = make_sweep(
+        tmp_path, [FakeRecipe("good")], [FakeModel("m1")], gateway=gateway
+    )
+    real = sweep.done
+    boom = {"n": 0}
+
+    def done() -> bool:
+        boom["n"] += 1
+        if boom["n"] <= 2:
+            raise RuntimeError("surprise")
+        return real()
+
+    sweep.done = done
+    assert sweep.run() == 0
+    assert sweep.state.recipes["vonk-forge/good"]["status"] == "passed"
+    assert [type(error) for error in swallowed] == [RuntimeError, RuntimeError]
+
+
+def test_an_interrupt_still_ends_the_loop(tmp_path: Path, gateway: Gateway) -> None:
+    sweep, _, _ = make_sweep(
+        tmp_path, [FakeRecipe("good")], [FakeModel("m1")], gateway=gateway
+    )
+
+    def tick() -> None:
+        raise KeyboardInterrupt
+
+    sweep._tick = tick
+    assert sweep.run() == 130
+
+
+# ----------------------------------------------------------------------------
+# Progress redraws must not hide the exception in durable job evidence.
+
+
+def test_error_before_thousands_of_tqdm_redraws_is_retained() -> None:
+    error = "TRELLIS.2 produced an invalid GLB artifact: bad embedded image"
+    progress = "\r\x1b[AGathering results from xatlas: 100%|████| 75649/75649 [00:00<00:00, 126434it/s]"
+    assert _tail(error + "\n" + progress * 1000) == error
+
+
+def test_error_after_concatenated_progress_keeps_only_diagnostics() -> None:
+    progress = "Gathering results from xatlas: 100%|████| 75649/75649 [00:00<00:00, 126434it/s]"
+    assert _tail(progress * 5 + "\nValueError: bad image") == "ValueError: bad image"
+
+
+def test_non_progress_percentages_and_utf8_limit_are_preserved() -> None:
+    assert _tail("ValueError: 100% of model inputs are invalid") == (
+        "ValueError: 100% of model inputs are invalid"
+    )
+    assert len(_tail("é" * 2000, limit=31).encode("utf-8")) <= 31
+    assert _tail("\rdecode: 100%|████| 2/2 [00:00<00:00, 10it/s]")

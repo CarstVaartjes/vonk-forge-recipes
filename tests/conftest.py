@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 from generated_catalog import GENERATED
+from sweep_fakes import record_swallowed_pass_errors
 
 from recipe_tooling.protocol_wheel import selection
 from recipe_tooling.qualification.evidence_store import read_evidence
@@ -14,7 +15,6 @@ from recipe_tooling.qualification.memory_need import constants as mn_constants
 from recipe_tooling.qualification.memory_need import evidence as mn_evidence
 from recipe_tooling.upstream_http import forget_busy
 from spark_sweep.evidence_publisher import EvidencePublisher
-from sweep_fakes import record_swallowed_pass_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 # The test import path is `[tool.pytest.ini_options] pythonpath` (the repository, the
