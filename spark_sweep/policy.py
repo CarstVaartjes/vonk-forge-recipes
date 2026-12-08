@@ -996,11 +996,19 @@ def lineage_id(document: Mapping[str, Any]) -> str | None:
     return dig(document, "progress", "intended_profile", "reviewed_application_id")
 
 
-def start_window_open(document: Mapping[str, Any] | None, now: float) -> bool:
-    """Whether the engine is starting inside the Controller's own readiness deadline.
+#: How long past ``start_deadline`` a start that is still running waits for the Controller's
+#: ruling. The deadline is the one the Controller accepted; the agent's own readiness clock
+#: starts later and the Controller extends the deadline by reported progress, so the
+#: failure lands after it (55 s for Ling on 2026-12-08). Past this the start is stalled.
+START_VERDICT_GRACE_SECONDS = 600.0
 
-    The Controller ends a start past ``start_deadline`` itself; until then its stall alarm
-    is no verdict, because a start raises no forward mark.
+
+def start_window_open(document: Mapping[str, Any] | None, now: float) -> bool:
+    """Whether the engine is starting and the Controller still owns its ending.
+
+    Edges: not starting → closed; before ``start_deadline`` → open; within
+    ``START_VERDICT_GRACE_SECONDS`` after it → open, the Controller's ruling is due; later →
+    closed. While open its stall alarm is no verdict, because a start raises no forward mark.
     """
     if not engine_starting(document):
         return False
@@ -1009,7 +1017,7 @@ def start_window_open(document: Mapping[str, Any] | None, now: float) -> bool:
         deadline = datetime.fromisoformat(str(stamp)).timestamp()
     except ValueError:
         return False
-    return now < deadline
+    return now < deadline + START_VERDICT_GRACE_SECONDS
 
 
 def engine_starting(document: Mapping[str, Any] | None) -> bool:

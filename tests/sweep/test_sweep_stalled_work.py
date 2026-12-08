@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from sweep_fakes import FakeFleet, FakeModel, FakeRecipe, Gateway, make_sweep
 
-from spark_sweep import verdict
+from spark_sweep import policy, verdict
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.sweep_contract import SweepWaitReason
 
@@ -34,12 +34,16 @@ def gateway():
     gateway.stop()
 
 
-def _sweep(tmp_path: Path, gateway: Gateway) -> tuple[Any, FakeFleet, Any, FakeRecipe]:
-    held = FakeRecipe("big", blocked=True, blocked_for=2 * HOUR)
+def _sweep(
+    tmp_path: Path, gateway: Gateway, digest: str = "m1", content: str = "c1"
+) -> tuple[Any, FakeFleet, Any, FakeRecipe]:
+    held = FakeRecipe(
+        "big", (digest,), content=content, blocked=True, blocked_for=2 * HOUR
+    )
     sweep, fleet, clock = make_sweep(
         tmp_path,
         [held],
-        [FakeModel("m1")],
+        [FakeModel(digest)],
         gateway=gateway,
         timeouts=TimeoutPolicy(
             first_start_seconds=600, floor_seconds=600, cap_seconds=600
@@ -242,7 +246,8 @@ def test_a_stalled_engine_start_waits_for_the_controllers_deadline(
     tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Inside the start deadline the alarm is no verdict; past it the failure is the recipe's."""
-    sweep, fleet, clock, held = _sweep(tmp_path, gateway)
+    # A real content identity: a wait that ends records it (a fake one crashed the tick).
+    sweep, fleet, clock, held = _sweep(tmp_path, gateway, "1" * 64, "a" * 64)
     _drive(sweep, clock, lambda: _loading(sweep, held.key))
     app = _followed(sweep, fleet)
     app["blockers"] = [*app.get("blockers", []), ALARM]
@@ -262,7 +267,13 @@ def test_a_stalled_engine_start_waits_for_the_controllers_deadline(
         clock.sleep(sweep.cfg.poll_seconds)
         assert held.key in sweep.state.slots
         assert not (tmp_path / "results.jsonl").exists()
-    clock.sleep(240)
+    # The Controller rules after the deadline, not on it: Ling's start (2026-12-08) was
+    # still running at the sweep's tick 21 s past it and failed 55 s past it.
+    clock.sleep(deadline + 21 - clock.now())
+    sweep.tick()
+    assert held.key in sweep.state.slots
+    assert not (tmp_path / "results.jsonl").exists()
+    clock.sleep(34)
     app["state"] = "failed"
     app["reason"] = "workload did not become ready before its deadline"
     _drive(sweep, clock, lambda: held.key not in sweep.state.slots)
@@ -272,3 +283,41 @@ def test_a_stalled_engine_start_waits_for_the_controllers_deadline(
     assert row["code"] == "application.failed"
     assert entry["attempts"] == 1
     assert "did not become ready" in entry["error"]
+
+
+#: Ling's application as the sweep recorded it at 2026-12-08T19:56:23.696060Z (trimmed): still
+#: running 21 s past its start deadline, under the Controller's stall alarm. It failed at
+#: 19:56:57 with "workload did not become ready before its deadline".
+LING_START = {
+    "state": "running",
+    "blockers": [
+        {"code": "receipt-missing", "severity": "info"},
+        {
+            "code": verdict.STALLED_CODE,
+            "severity": "error",
+            "detail": "No progress since 2026-12-08T18:56:08.258725+00:00",
+        },
+    ],
+    "progress": {
+        "child_progress": {
+            "phase": "start",
+            "start_deadline": "2026-12-08T19:56:02.337712Z",
+            "startup_budget_seconds": 3600,
+            "operation": {
+                "activity": "waiting",
+                "last_progress_at": "2026-12-08T18:56:54.065509+00:00",
+                "phase": "preparing",
+            },
+        },
+    },
+}
+
+
+def test_a_stalled_start_past_its_deadline_waits_for_the_controllers_ruling() -> None:
+    deadline = datetime.fromisoformat("2026-12-08T19:56:02.337712Z").timestamp()
+    ticked = datetime.fromisoformat("2026-12-08T19:56:23.696060Z").timestamp()
+    assert verdict.stalled_detail(LING_START)
+    assert policy.engine_starting(LING_START)
+    assert policy.start_window_open(LING_START, ticked)
+    late = deadline + policy.START_VERDICT_GRACE_SECONDS + 1
+    assert not policy.start_window_open(LING_START, late)
