@@ -939,7 +939,7 @@ class KitScopeTests(unittest.TestCase):
 
     def test_a_mapped_subset_does_not_use_the_whole_repository(self) -> None:
         # A bare git checkout beside a mention of the repository is not a clone of it.
-        text = "# https://github.com/example/recipes\ngit checkout abc\n"
+        text = "ARG RECIPES=https://github.com/example/recipes\ngit checkout abc\n"
         assert self.used({"Dockerfile": text}, self.MAPPED) == []
         unmapped = {"source": self.MAPPED["source"]}
         assert self.used({"Dockerfile": text}, unmapped) is None

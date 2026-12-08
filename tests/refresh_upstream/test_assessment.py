@@ -285,7 +285,10 @@ class ImageLabelClaimTests(unittest.TestCase):
     def test_pin_the_build_uses_is_still_followed(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            used = self.DOCKERFILE + f"RUN git checkout {OLD}\n"
+            used = (
+                self.DOCKERFILE
+                + f"RUN git fetch https://github.com/ggml-org/llama.cpp {OLD}\n"
+            )
             for name, dockerfile, manifest in (
                 ("commit used by the build", used, False),
                 ("manifest declares the pin", self.DOCKERFILE, True),

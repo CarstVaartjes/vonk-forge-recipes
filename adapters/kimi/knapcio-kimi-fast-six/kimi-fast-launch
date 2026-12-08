@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for knapcio/kimi-fast (docs/running.md): pack_v6 pre-packing of this rank's shard,
+# then the creator's six-rank kimi-serve launch, one rank per Spark.
+#
+#   arguments  --host H --port P (kimi-serve's HTTP bind on rank 0; the Controller binds the port to the host endpoint),
+#              --served-model-name ALIAS (kimi-serve's --model-id, else the model directory's name: the one name
+#              /v1/models reports), --max-model-len N (the per-request cap), --kv-cache-tokens N (the exact
+#              sharded BF16 KV pool), --max-concurrency N (KIMI_FAST_MAX_CONCURRENCY, which the engine reads; kimi-serve
+#              has no flag for it). Anything else refuses.
+#   prepare    kimi_pack_v6 packs this rank's TP6 shard of the read-only checkpoint (/models/target) and the DSpark
+#              drafter (/models/draft) into $XDG_CACHE_HOME/kimi-fast/r<rank>/rank<rank>.kimi, the creator's
+#              pre-packed O_DIRECT boot (docs/running.md, "Pre-Pack pack_v6"), which its v1.1.0 measurements use. It
+#              writes a staging directory renamed into place once complete, so a run killed mid-way packs again and a
+#              complete pack is reused (the cache belongs to this installation, whose engine and checkpoint never
+#              change). A stop (TERM) during it ends it at once. libkimi_fast.so finds the pack through
+#              KIMI_FAST_PACK_DIR and falls back to the checkpoint's safetensors by itself when a pack does not
+#              validate.
+#   placement  six Sparks, the rank from VONK_RANK. --peers is every VONK_PEER_ADDRS entry (rank order) at
+#              VONK_MASTER_PORT: rank 0 listens there on its own fabric address (no beacon holds that port on rank 0)
+#              and checks that each peer connects from its listed address, so a rank's entry must be VONK_LOCAL_ADDR.
+#              --verbs is the platform's RDMA devices and GID index (read, never set): the first two NCCL_IB_HCA entries
+#              (the two devices of the fabric port; the first again when it names one), each without the "=" prefix
+#              and ":port" suffix, as dev0:NCCL_IB_GID_INDEX,dev1. The engine reads the GID index from the first entry
+#              only and ignores the whole list unless it holds a comma.
+#   start gate before kimi-serve, every rank waits until every rank's pack is complete (start_gate.py, the dsgb10
+#              recipes' gate byte for byte, at VONK_MASTER_PORT + 1): each rank loads its weights before its TCP
+#              bootstrap, which waits 30 s for the others (comm_v5/comm_proxy_v5.cpp), so a rank still packing would
+#              time every other rank out.
+set -euo pipefail
+
+CKPT=/models/target
+DRAFT=/models/draft
+KF=/opt/kimi-fast
+GATE=/opt/vonk/bin/start_gate.py
+
+fail() {
+  echo "kimi-fast-launch: $*" >&2
+  exit 2
+}
+
+host= port= name= max_len= kv= conc=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host=$2; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --served-model-name) name=$2; shift 2 ;;
+    --max-model-len) max_len=$2; shift 2 ;;
+    --kv-cache-tokens) kv=$2; shift 2 ;;
+    --max-concurrency) conc=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$host" ] && [ -n "$port" ] && [ -n "$name" ] && [ -n "$max_len" ] && [ -n "$kv" ] && [ -n "$conc" ] ||
+  fail "--host, --port, --served-model-name, --max-model-len, --kv-cache-tokens and --max-concurrency are required"
+
+# --- placement --------------------------------------------------------------------------------------------------------
+[ "${VONK_WORLD_SIZE:-}" = 6 ] || fail "kimi-fast runs on six Sparks (TP6), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+rank=${VONK_RANK:?kimi-fast-launch: VONK_RANK is not set}
+case "$rank" in 0 | 1 | 2 | 3 | 4 | 5) ;; *) fail "VONK_RANK must be 0-5" ;; esac
+local_addr=${VONK_LOCAL_ADDR:?kimi-fast-launch: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?kimi-fast-launch: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?kimi-fast-launch: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = 6 ] || fail "VONK_PEER_ADDRS must name six ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+peers=
+for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$master_port; done
+hca=${NCCL_IB_HCA:?kimi-fast-launch: NCCL_IB_HCA is not set; the RoCE mesh needs its RDMA devices}
+hca=${hca#=}
+devices=()
+IFS=, read -r -a entries <<< "$hca"
+for entry in "${entries[@]}"; do
+  [ -z "$entry" ] || devices+=("${entry%%:*}")
+done
+[ "${#devices[@]}" -ge 1 ] && [ -n "${devices[0]}" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+gid=${NCCL_IB_GID_INDEX:?kimi-fast-launch: NCCL_IB_GID_INDEX is not set}
+verbs=${devices[0]}:$gid,${devices[1]:-${devices[0]}}
+
+# --- prepare: this rank's pack ----------------------------------------------------------------------------------------
+[ -f "$CKPT/tokenizer.json" ] || fail "no checkpoint at $CKPT"
+[ -f "$DRAFT/model.safetensors" ] || fail "no DSpark drafter at $DRAFT"
+root=${XDG_CACHE_HOME:-/outputs/cache}/kimi-fast
+pack=$root/r$rank
+mkdir -p "$root"
+if [ ! -s "$pack/rank$rank.kimi" ]; then
+  staging=$pack.partial
+  rm -rf "$staging" "$pack"
+  mkdir -p "$staging"
+  echo "kimi-fast-launch: packing rank $rank's shard of $CKPT into $pack (first start of this checkpoint and rank)" >&2
+  child=
+  trap 'kill "$child" 2>/dev/null; exit 143' TERM
+  trap 'kill "$child" 2>/dev/null; exit 130' INT
+  "$KF/kimi_pack_v6" --model "$CKPT" --dspark "$DRAFT" --out "$staging/rank$rank.kimi" --rank "$rank" &
+  child=$!
+  wait "$child"
+  trap - TERM INT
+  [ -s "$staging/rank$rank.kimi" ] || fail "kimi_pack_v6 wrote no $staging/rank$rank.kimi"
+  sync "$staging/rank$rank.kimi"
+  mv "$staging" "$pack"
+fi
+
+# --- start gate: every rank packed -------------------------------------------------------------------------------------
+python3 "$GATE" open "$local_addr" "$((master_port + 1))" &
+python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
+
+# --- kimi-serve -------------------------------------------------------------------------------------------------------
+export KIMI_FAST_PACK_DIR=$pack KIMI_FAST_MAX_CONCURRENCY=$conc
+exec "$KF/kimi-serve" --model "$CKPT" --draft "$DRAFT" --lib "$KF/libkimi_fast.so" --model-id "$name" \
+  --host "$host" --port "$port" --rank "$rank" --peers "$peers" --verbs "$verbs" \
+  --max-model-len "$max_len" --kv-cache-tokens "$kv"

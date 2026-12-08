@@ -1,0 +1,18 @@
+{
+  "id": "vonk-forge/cohere-transcribe-2-nano-atakann-vllm-single",
+  "service_recipes": {
+    "alias": "cohere-transcribe-2-nano",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start, exact alias, and offline warm-cache restart"
+      ],
+      "stress": [
+        "One 20-minute recording near the raised decode limits"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "ASR_TRANSCRIPTION_JFK"
+    ]
+  }
+}

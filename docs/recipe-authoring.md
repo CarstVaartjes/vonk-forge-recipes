@@ -253,7 +253,7 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
     `supports_transcription`, so check the engine first): `input_formats` (of
     flac, m4a, mp3, mp4, mpeg, mpga, ogg, wav, webm), `max_file_bytes` (the
     engine's upload limit, at most `MAX_AUDIO_FILE_BYTES` = 256 MiB, the bound the
-    gateway's edge admits), `max_audio_seconds` (the engine's decode limit, or
+    gateway's edge admits; an engine set higher states 256 MiB), `max_audio_seconds` (the engine's decode limit, or
     `null`), `languages` (two-letter ISO 639-1 values of `language`),
     `response_formats` (of json, text, srt, verbose_json, vtt, diarized_json),
     `prompt` and `temperature` (the engine honours that OpenAI parameter) and
@@ -1166,6 +1166,20 @@ ranks it waits for changes, so a stuck peer stops its output and the platform's 
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
 
+knapcio's kimi-fast recipe (`runtime.engine: kimi-fast`, `adapters/kimi/knapcio-kimi-fast-six`,
+`tests/recipes/test_kimi_fast_launcher.py`) builds the creator's engine (`libkimi_fast.so` and its `kimi_pack_v6`
+packer, with make and CUDA 13.0, nvcc 13.0.88) and its `kimi-serve` front end (cargo from its lock) from the commit and
+archive digest the Dockerfile pins. kimi-serve loads every weight before its TCP bootstrap, which waits only 30 s for
+the other five ranks, so `kimi-fast-launch` first packs its own rank's shard into `$XDG_CACHE_HOME/kimi-fast/r<rank>`
+(the creator's `pack_v6` boot, staging directory renamed into place), waits at the dsgb10 recipes' `start_gate.py`
+(`VONK_MASTER_PORT + 1`) until every rank is packed, and execs kimi-serve with `KIMI_FAST_PACK_DIR`, under the
+adapter's `peer_watch.py`. `--peers` is each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT` (rank 0 listens there and
+accepts each rank only from its own entry); `--verbs` is `dev0:NCCL_IB_GID_INDEX,dev1` from the first two
+`NCCL_IB_HCA` devices (the first twice when it names one), because the engine reads the list only when it holds a
+comma. The alias is kimi-serve's `--model-id` (else the model directory's name), and the recipe's concurrency is
+`KIMI_FAST_MAX_CONCURRENCY`, which the engine reads; kimi-serve has no flag for it. It enforces neither `tool_choice`
+nor `response_format`, so the API lists `auto` only and no structured output.
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a
@@ -2030,7 +2044,9 @@ load (`modelopt-*`, or `quantization` `modelopt`, `modelopt_fp8` or
 architecture's Transformers fallback is not checked and fails at load.
 Engine plugins outside that graph belong to the engine's build/import checks.
 For every vLLM image, with or without remote code, the installed vLLM also
-parses the served Model's pinned `config.json` with `get_config`. The served
+parses the served Model's pinned `config.json` with `get_config`, staged with the
+Model's other selected top-level JSON configuration files up to 1 MiB (a config
+class may read them: Cohere ASR v2 refuses a directory without `processor_config.json`). The served
 path is the one after `serve` or the `model` argument; an argv `/models` is the
 endpoint role's first mount, as the Controller rewrites it, and a launcher's own
 `vllm serve /models` stays `/models`. It is parsed with each `trust-remote-code`

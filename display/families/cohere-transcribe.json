@@ -1,0 +1,27 @@
+{
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "cohere-transcribe-2",
+          "title": "Cohere Transcribe 2"
+        }
+      ],
+      "slug": "cohere-transcribe-2b",
+      "title": "Cohere Transcribe 2B"
+    },
+    {
+      "models": [
+        {
+          "slug": "cohere-transcribe-2-nano",
+          "title": "Cohere Transcribe 2 Nano"
+        }
+      ],
+      "slug": "cohere-transcribe-nano",
+      "title": "Cohere Transcribe Nano"
+    }
+  ],
+  "slug": "cohere-transcribe",
+  "title": "Cohere Transcribe"
+}

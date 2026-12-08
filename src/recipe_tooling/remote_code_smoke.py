@@ -7,8 +7,9 @@ weights; all bytes must match the selected Model's manifest. Check auto_map
 modules and their relative imports, including processors, but not engine plugins.
 AutoModel* modules are checked only where the recipe's engine imports them.
 Every vLLM recipe also has its served Model's pinned config.json parsed by the
-installed vLLM, remote code or not, so a config the engine rejects fails the
-build instead of the start.
+installed vLLM, remote code or not, with the Model's other small top-level JSON
+configuration files beside it, so a config the engine rejects fails the build
+instead of the start.
 """
 
 from __future__ import annotations
@@ -103,10 +104,16 @@ LAUNCHER = re.compile(
 INTERPRETER = re.compile(r"[\"'](/[\w./-]+/bin/python[0-9.]*)[\"']")
 
 
-class ServedConfig(NamedTuple):
-    """The served Model's config.json and how vLLM parses it."""
+# The served Model's top-level JSON configuration files up to this size are staged
+# beside config.json: a model type's config class may read its siblings (Cohere ASR
+# v2 needs processor_config.json). Weight indexes are large and never needed.
+SERVED_JSON_MAX_BYTES = 1 << 20
 
-    file: tuple[str, str, int, str]
+
+class ServedConfig(NamedTuple):
+    """The served Model's config.json, its JSON siblings and how vLLM parses it."""
+
+    files: tuple[tuple[str, str, int, str], ...]
     directory: str
     trust_remote_code: tuple[bool, ...]
     interpreters: tuple[str, ...]
@@ -209,8 +216,18 @@ def served_config(recipe: RecipeDefinition, root: Path) -> ServedConfig | str:
         return "the served Model selects no config.json"
     if not _from_hugging_face(model):
         return f"the served Model's source is not Hugging Face: {model.source}"
+    siblings = (
+        file
+        for file in model.files
+        if file.id in selected
+        and file is not config
+        and "/" not in file.path
+        and file.path.endswith(".json")
+        and "configuration" in file.roles
+        and file.size_bytes <= SERVED_JSON_MAX_BYTES
+    )
     return ServedConfig(
-        _pinned(selection, model, config),
+        tuple(_pinned(selection, model, file) for file in (config, *siblings)),
         selection.model.slug,
         trust_remote_code(recipe),
         engine_interpreters(recipe, root),
@@ -298,6 +315,8 @@ if FILES:
             if path.suffix != ".json":
                 continue
             config = json.loads(download(path))
+            if not isinstance(config, dict):
+                continue  # A JSON list (a module list) names no auto_map.
             model_code = path.parent.relative_to(temporary).as_posix() in MODEL_CODE
             for key, reference in config.get("auto_map", {{}}).items():
                 for target in reference if isinstance(reference, list) else [reference]:
@@ -488,7 +507,7 @@ def prepare(plan: Plan, output: Path, root: Path = ROOT) -> None:
                     flush=True,
                 )
                 continue
-            files.add(served.file)
+            files.update(served.files)
             vllm_configs.update(
                 (served.directory, trust) for trust in served.trust_remote_code
             )
