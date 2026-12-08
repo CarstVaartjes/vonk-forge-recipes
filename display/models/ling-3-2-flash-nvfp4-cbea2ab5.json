@@ -1,0 +1,48 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Tech2wild NVFP4 build of inclusionAI/Ling-3.2-flash (560B total, 25B active hybrid KDA + gated MLA MoE with a vision encoder and a built-in MTP layer) at revision cbea2ab5feb82efd3488f2e0b3045929c5ad2ab8, built from the official FP8 release at revision 2c2bc8b2: all 512 routed experts of layers 4 to 71 and of the MTP layer 72 are NVFP4 weights with BF16 activations (W4A16, an 8-candidate per-block scale search); attention, the dense layers, the shared expert, router, embeddings, LM head and the vision encoder stay byte for byte the release's 128x128 block FP8 or BF16. config.json keeps the release's FP8 quantization_config with store_dtype nvfp4a16 (loaded through a patched vLLM fp8.py) and enables the MTP layer (num_nextn_predict_layers 1). 54 safetensors shards plus the model's remote code, 331.5 GB.",
+  "family_title": "Ling",
+  "identity": {
+    "publisher": "tech2wild",
+    "slug": "ling-3-2-flash-nvfp4-cbea2ab5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "inclusionAI",
+      "Tech2wild"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/inclusionAI/Ling-3.2-flash/blob/2c2bc8b2842ac6668912601b190fd2e3416519e8/README.md"
+  },
+  "lineage": {
+    "base_model": "inclusionAI/Ling-3.2-flash",
+    "family": "ling",
+    "generation": "Ling 3.2",
+    "line": "ling-flash-560b",
+    "model": "ling-3-2-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Ling 3.2 Flash",
+  "tags": [
+    "tech2wild",
+    "ling",
+    "multimodal",
+    "nvfp4",
+    "reasoning",
+    "tool-use",
+    "vision"
+  ]
+}

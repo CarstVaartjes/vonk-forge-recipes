@@ -754,6 +754,12 @@
         "licenses/tonyd2wild/Ling-3.2-air-NVFP4-DGX-Spark/LICENSE"
       ]
     },
+    "tonyd2wild/Ling-3.2-flash-NVFP4-4x-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "licenses/tonyd2wild/Ling-3.2-flash-NVFP4-4x-DGX-Spark/LICENSE"
+      ]
+    },
     "tonyd2wild/MiMo-V2.5-TP2-1M-NVFP4-KV-2xDGX-Spark": {
       "license": "NOASSERTION",
       "texts": [
