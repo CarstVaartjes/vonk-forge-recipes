@@ -11,13 +11,17 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
+from recipe_tooling import adapter_mirror
 from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import catalog_hf_model as catalog
 from recipe_tooling import model_revision_holds as model_holds
 from recipe_tooling import vendored_upstream as vendored
+from recipe_tooling.adapter_sources import MANIFEST as ADAPTER_SOURCES
+from recipe_tooling.adapter_sources import AdapterSources
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import lock as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
+from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
     models_with_edits,
@@ -578,9 +582,11 @@ class Assessor:
                 text = text.replace(item.current, item.target.sha)
             if name == "Dockerfile":
                 try:
-                    text, relabelled = refresh_classification.retarget_archive_labels(
-                        text, item
-                    )
+                    text, relabelled = self._retarget_archives(pin, item, text, edits)
+                    if not relabelled:
+                        text, relabelled = (
+                            refresh_classification.retarget_archive_labels(text, item)
+                        )
                 except UpstreamUnanswered:
                     raise
                 except (RuntimeError, OSError) as error:
@@ -605,6 +611,58 @@ class Assessor:
                 edits[path.relative_to(root).as_posix()] = text.encode()
         if item.unverified is None:
             self._set_mark(pin.directory, None, edits)
+
+    def _retarget_archives(
+        self,
+        pin: refresh_catalog_view.AdapterPin,
+        item: refresh_model.Item,
+        dockerfile: str,
+        edits: dict[str, bytes | None],
+    ) -> tuple[str, bool]:
+        """Declare GitHub's archive of the new commit where the adapter vendors the old one.
+
+        A path of this adapter declared in adapter-sources.json with the old commit's
+        codeload URL as ``origin`` is GitHub's pristine archive. Its path (named after
+        the commit) moves to the new commit's archive, declared with its codeload URL;
+        the old path is undeclared and every Dockerfile statement of the old digest
+        moves. Nothing is uploaded: a build fetches from the origin until the main
+        run's ``adapter-sources reconcile`` mirrors the blob.
+        """
+        root = self.catalog.root
+        if not (root / ADAPTER_SOURCES).is_file():  # a tree that declares nothing
+            return dockerfile, False
+        old_origin = archive_url(item.repo, item.current)
+        sources = AdapterSources.model_validate_json(
+            self._pending(root / ADAPTER_SOURCES, edits)
+        )
+        prefix = pin.directory.relative_to(root).as_posix() + "/"
+        moving = [
+            (sha256, path)
+            for sha256, source in sources.sources.items()
+            if (source.origin or "").lower() == old_origin.lower()
+            for path in source.paths
+            if path.startswith(prefix)
+        ]
+        if not moving:
+            return dockerfile, False
+        new_sha256, size = refresh_classification.archive_digest(
+            item.repo, item.target.sha
+        )
+        for old_sha256, path in moving:
+            moved = path.replace(item.current, item.target.sha)
+            sources = adapter_mirror.declared(
+                adapter_mirror.without(sources, [path]),
+                {new_sha256: (size, [moved])},
+                archive_url(item.repo, item.target.sha),
+            )
+            edits[path] = None  # placed, never committed: drop the superseded bytes
+            dockerfile = dockerfile.replace(old_sha256, new_sha256)
+        manifest, ignore = adapter_mirror.documents(
+            sources, self._pending(root / ".gitignore", edits)
+        )
+        edits[ADAPTER_SOURCES] = manifest.encode()
+        edits[".gitignore"] = ignore.encode()
+        return dockerfile, True
 
     def _retarget_kit(
         self, directory: Path, item: refresh_model.Item, edits: dict[str, bytes | None]
