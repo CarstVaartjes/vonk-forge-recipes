@@ -1,5 +1,5 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit 1a2d67da, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/1a2d67da9abdd75e4a905cee48ad326ef50ef150/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera)
+# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit 77223fa4, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/77223fa43aa03a6d60366ae92deb835330440516/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
 # k4 manifest, tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire fp8). The kit needs tesserax 0.6.4 or newer.
 # This pins tessera's published release image ghcr.io/kindlingai/tessera:v0.6.4 (its OCI revision label is 2c2d9771, the
@@ -12,7 +12,7 @@
 FROM ghcr.io/kindlingai/tessera@sha256:9ae1e71a771b6e2087b96db6f884ca7706e626d7614131ee90d3184db01c9f77
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="1a2d67da9abdd75e4a905cee48ad326ef50ef150" \
+      org.opencontainers.image.revision="77223fa43aa03a6d60366ae92deb835330440516" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
