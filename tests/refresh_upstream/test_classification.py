@@ -489,6 +489,8 @@ class AdapterUsageTests(unittest.TestCase):
             'LABEL org.opencontainers.image.source="https://github.com/o/Repo"\n'
         )
         assert self.usage({"Dockerfile": dockerfile}) == (set(), False)
+        cited = "# https://github.com/o/Repo at its pinned commit\n" + dockerfile
+        assert self.usage({"Dockerfile": cited}) == (set(), False)
         fetched = (
             "ARG KIT=https://github.com/o/Repo\n"
             'RUN git remote add origin "$KIT" && git fetch origin "$REV"\n'

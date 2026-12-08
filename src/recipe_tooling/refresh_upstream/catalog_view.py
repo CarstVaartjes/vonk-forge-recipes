@@ -391,6 +391,8 @@ def github_repositories(catalog_: Catalog) -> set[str]:
 WEAK_WHOLE_REPO = (
     r"git\s+(fetch|checkout)\b"  # names no repository: a mention elsewhere
 )
+# A comment line cites; it fetches nothing.
+COMMENT_LINE = re.compile(r"^[ \t]*#.*$", re.MULTILINE)
 
 
 def whole_repo_patterns(escaped: str) -> tuple[str, ...]:
@@ -417,9 +419,9 @@ def adapter_usage(
     the files an adapter fetches by explicit ``raw.githubusercontent.com`` /
     ``github.com/.../blob|raw/`` URL. An adapter that clones the repository, installs an
     archive of it, or carries a file named after the pinned commit uses all of it. The
-    OCI ``image.source`` label only cites the repository, so it is no mention: a git
-    fetch/checkout of another repository beside it uses nothing of this one, while a
-    fetch/checkout of the pinned commit does.
+    OCI ``image.source`` label and comment lines only cite the repository, so they are
+    no mention: a git fetch/checkout of another repository beside them uses nothing of
+    this one. (A file a comment names by URL is still a named file.)
     """
     if directory is None or not directory.is_dir():
         return set(), False
@@ -434,7 +436,6 @@ def adapter_usage(
         rf"org\.opencontainers\.image\.source=\"?https://github\.com/{escaped}\b",
         re.IGNORECASE,
     )
-    checks_out_pin = rf"git\s+(?:fetch|checkout)\b[^\n]*{re.escape(commit[:12])}"
     paths: set[str] = set()
     whole = weak = False
     for path in sorted(directory.rglob("*")):
@@ -446,6 +447,7 @@ def adapter_usage(
             continue
         text = label.sub("", path.read_text(encoding="utf-8", errors="replace"))
         paths.update(match for match in urls.findall(text))
+        text = COMMENT_LINE.sub("", text)
         if mentions.search(text):
             if any(
                 re.search(pattern, text, re.IGNORECASE)
@@ -453,8 +455,6 @@ def adapter_usage(
             ):
                 whole = True
             weak = weak or re.search(WEAK_WHOLE_REPO, text) is not None
-        # A fetch or checkout of the pinned commit itself names this repository.
-        weak = weak or re.search(checks_out_pin, text) is not None
     # A bare git fetch/checkout beside a mention of the repository does not make the
     # rest of a mapped subset used; a clone, archive or download of it does.
     return paths, whole or (weak and not maps_subset(directory))
