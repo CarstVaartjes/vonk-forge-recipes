@@ -27,8 +27,8 @@ secrets/
 /adapters/audio/stable-audio-3-small-sfx/vendor/stable-audio-3-790793b89ddceea612be9ce42ff6830d18f6fa57.tar.gz
 /adapters/audio/tangoflux-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/deepseek/drowzeys-ds4-dspark-port-single/vendor/ds4-80ebbc396aee40eedc1d829222f3362d10fa4c6c.tar.gz
-/adapters/deepseek/ds4-tp2/vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz
-/adapters/deepseek/ds4/vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz
+/adapters/deepseek/ds4-tp2/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz
+/adapters/deepseek/ds4/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz
 /adapters/deepseek/r0b0tlab-sglang-v41-four/references/root-model-index.json
 /adapters/deepseek/sfxnz-v41-tensorfold-dual/vendor/tensorfold-19f5478ba778531ffb9a1ebb9c1ca7e06b8ceacb.tar.gz
 /adapters/glm/tonyd2wild-flash-tensorfold/vendor/creator-1758bc2dab8ae56bf9592b74b312b398577850cc.tar.gz
