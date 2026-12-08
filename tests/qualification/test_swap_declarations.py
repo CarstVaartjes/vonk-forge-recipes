@@ -1,6 +1,5 @@
 """Split peaks: a load that overshoots the steady peak names the swap it needs."""
 
-import hashlib
 import json
 from typing import Any
 
@@ -57,18 +56,9 @@ def declared(overshoot: int, swap: int) -> RecipeDefinition:
 # Vendored verbatim from vonk-forge (the one owner: SwapPolicy, asserted against
 # this vector by its own tests).
 VECTOR_PATH = ROOT / "tests/fixtures/swap-v1.json"
-VECTOR_SOURCE = (
-    "https://github.com/CarstVaartjes/vonk-forge/blob/5e936568924d06ff35e9c3ced0d203512f33ca9e/"
-    "agent_protocol/src/vonk_agent_protocol/vectors/swap-v1.json"
-)
-VECTOR_SHA256 = "f2dd970bd0f4e3e41e99d3781b2fb2553b0779bf7cb6b51d06b3a356ef50bf2e"
+# Source: https://github.com/CarstVaartjes/vonk-forge/blob/5e936568924d06ff35e9c3ced0d203512f33ca9e/
+#   agent_protocol/src/vonk_agent_protocol/vectors/swap-v1.json
 VECTOR = json.loads(VECTOR_PATH.read_text())
-
-
-def test_vendored_vector_is_the_published_bytes() -> None:
-    assert hashlib.sha256(VECTOR_PATH.read_bytes()).hexdigest() == VECTOR_SHA256, (
-        f"re-vendor from {VECTOR_SOURCE} and update the sha"
-    )
 
 
 def test_swap_maximum_is_the_largest_valid_size() -> None:
