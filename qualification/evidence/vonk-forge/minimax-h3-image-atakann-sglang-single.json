@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/minimax-h3-image-atakann-sglang-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "9818f04524f9cd93125fc26bae9492850f1c7da6242d1c5973ce32c2d935100f",
+        "source_bundle_sha256": "30ff456810eab335147bfe9b746c85a4c6ca21c7e96ee948dfb66653a8cff096",
+        "runtime_image": {
+          "build_key": "a2f219c92bb92a2361d98a02aa4b085649a3d95bcddd5b566bc3d960aac66746",
+          "image_digest": "sha256:0062f39b593ddb4968044bd6be33c5bea7cf2093f9a6f54d448c0e436dfb6ff0"
+        },
+        "model_digests": [
+          "1146c3edf23f8953f69eb0f2355e3393c33bca940ea25ef24c0155b6d064d571",
+          "15cc4cf89d531bce70ad2f28a96373c2fc49aa01ad2126c5dc8e8f73f99676a7"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "cd59fb7f0d7f083d140f1c387abce30f4ffc354401e99b6793c7675d30c8a6d5"
+      ],
+      "tested_at": "2026-12-08T11:17:42.916441Z",
+      "platform": {
+        "controller_source_sha": "bba3727423b62ee259e395c03adf38d364f58514",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
