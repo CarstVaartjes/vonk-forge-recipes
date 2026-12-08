@@ -559,11 +559,11 @@
       "minimax",
       "atakann"
     ],
-    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/01bddf1598726a643d8c211c0c75883372fd5214"
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/674a128625b5d781486bac38889412adf378e84c"
   },
   "release": {
     "released_at": "2026-10-24",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [

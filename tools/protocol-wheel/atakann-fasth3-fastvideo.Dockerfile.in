@@ -3,7 +3,7 @@ FROM ghcr.io/astral-sh/uv@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8
 FROM docker.io/nvidia/cuda:13.0.3-devel-ubuntu24.04@sha256:2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240
 
 LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-recipes" \
-      org.opencontainers.image.revision="01bddf1598726a643d8c211c0c75883372fd5214" \
+      org.opencontainers.image.revision="674a128625b5d781486bac38889412adf378e84c" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 # atakann's images/fastvideo: FastVideo at the commit the kit pins, following its DGX Spark install guide

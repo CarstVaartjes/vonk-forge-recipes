@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "commit": "674a128625b5d781486bac38889412adf378e84c",
     "repo": "atakann/dgx-spark-recipes"
   }
 }
