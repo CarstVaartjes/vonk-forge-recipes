@@ -3,7 +3,7 @@ name = "qwen4-35b-a3b-exlr8-gb10x2"
 about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head) across 2x DGX Spark TP=2 (256 GB, 200G RoCEv2) with native MTP-3 speculative decoding, FP8 KV, sm_121-scoped launch knobs, model sampling defaults, and prefix reuse"
 
 [weights]
-hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@35101689b2f1690ab8e05f55fdf99abe02a21687"
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
 
 [lower]
 compute = "bf16"
