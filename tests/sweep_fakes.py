@@ -15,6 +15,7 @@ import base64
 import hashlib
 import json
 import re
+import sys
 import threading
 from collections.abc import Callable, Sequence
 from concurrent.futures import Future
@@ -45,6 +46,29 @@ GB = 10**9
 
 
 CONTRACT_MISMATCH_FIXTURE = FIXTURES / "sweep-verdicts/cli-contract-mismatch.json"
+
+#: ``note_infra`` sources of the catch-all handlers: ``Sweep.tick`` and the ``run`` loop.
+SWALLOWING_SOURCES = frozenset({"tick", "loop"})
+
+
+def record_swallowed_pass_errors(monkeypatch: Any) -> list[BaseException]:
+    """The exceptions the sweep's catch-all handlers swallow, recorded when they swallow them.
+
+    ``tick()`` and the run loop keep an unattended sweep alive through any exception;
+    in a test that hides the bug (a fake identity failing validation "passes"). Read at
+    swallow time: the next clean pass clears the infra entry.
+    """
+    swallowed: list[BaseException] = []
+    original = Sweep.note_infra
+
+    def note_infra(self: Sweep, source: str, message: str, **kwargs: Any) -> None:
+        error = sys.exc_info()[1]
+        if source in SWALLOWING_SOURCES and error is not None:
+            swallowed.append(error)
+        original(self, source, message, **kwargs)
+
+    monkeypatch.setattr(Sweep, "note_infra", note_infra)
+    return swallowed
 
 
 class FakeClock:

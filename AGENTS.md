@@ -534,6 +534,11 @@ qualification status), `tests/refresh_upstream/` and `tests/recipes/` (per recip
 their helpers and each other by bare module name; `[tool.pytest.ini_options] pythonpath` and pyright's `extraPaths`
 list every folder, so a new folder is added to both. Module names stay unique across folders.
 
+A `Sweep` swallows any exception in a pass (`tick()`, the `run` loop) so an unattended sweep survives one bad
+pass; in a test that would hide the bug. `tests/conftest.py` (`fail_on_swallowed_pass_error`) fails every test
+whose sweep swallowed one; only a test whose subject is that survival carries `@pytest.mark.swallowed_pass_error`.
+Fake identities that the sweep validates (content, model digests) are 64 lowercase hex characters.
+
 ## Python layers
 
 Python code in this repository forms one directed layering, checked over the whole

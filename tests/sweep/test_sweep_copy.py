@@ -160,11 +160,14 @@ def test_an_application_the_controller_holds_back_is_waited_for_not_a_load_timeo
     tmp_path: Path, gateway: Gateway
 ) -> None:
     # Held for five load windows: a wait on the Controller never ages into a verdict.
-    held = FakeRecipe("big", blocked=True, blocked_for=3000)
+    digest = "1" * 64
+    held = FakeRecipe(
+        "big", (digest,), content="a" * 64, blocked=True, blocked_for=3000
+    )
     sweep, _, _ = make_sweep(
         tmp_path,
         [held],
-        [FakeModel("m1")],
+        [FakeModel(digest)],
         gateway=gateway,
         timeouts=_timeouts(600),
     )

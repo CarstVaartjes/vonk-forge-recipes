@@ -690,8 +690,9 @@ def test_elapsed_time_never_retries_a_failure_with_platform_blame(
     tmp_path, monkeypatch
 ):
 
-    fake = FakeRecipe("example")
-    sweep, _, clock = make_sweep(tmp_path, [fake], [FakeModel("m1")], watch_seconds=60)
+    digest = "1" * 64
+    fake = FakeRecipe("example", (digest,), content="a" * 64)
+    sweep, _, clock = make_sweep(tmp_path, [fake], [FakeModel(digest)], watch_seconds=60)
     sweep.refresh_catalog()
     recipe = sweep.recipes[KEY]
     sweep.state.entry(KEY).update(

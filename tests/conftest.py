@@ -14,6 +14,7 @@ from recipe_tooling.qualification.memory_need import constants as mn_constants
 from recipe_tooling.qualification.memory_need import evidence as mn_evidence
 from recipe_tooling.upstream_http import forget_busy
 from spark_sweep.evidence_publisher import EvidencePublisher
+from sweep_fakes import record_swallowed_pass_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 # The test import path is `[tool.pytest.ini_options] pythonpath` (the repository, the
@@ -48,6 +49,28 @@ def pytest_configure(config):
         "markers",
         "live_evidence: read the committed qualification evidence in memory checks",
     )
+    config.addinivalue_line(
+        "markers",
+        "swallowed_pass_error: the test's subject is a pass error the sweep survives",
+    )
+    config.addinivalue_line(
+        "markers",
+        "unbounded_clock: a long fake sweep scenario that needs more than 1000 sleeps",
+    )
+
+
+@pytest.fixture(autouse=True)
+def fail_on_swallowed_pass_error(request, monkeypatch):
+    """A sweep pass that raised fails the test, although ``tick()`` survives it."""
+    if request.node.get_closest_marker("swallowed_pass_error"):
+        yield
+        return
+    swallowed = record_swallowed_pass_errors(monkeypatch)
+    yield
+    if swallowed:
+        raise AssertionError(
+            f"the sweep swallowed {len(swallowed)} pass error(s); first: {swallowed[0]!r}"
+        ) from swallowed[0]
 
 
 @pytest.fixture(autouse=True)

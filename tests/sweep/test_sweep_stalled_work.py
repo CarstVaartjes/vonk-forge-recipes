@@ -35,7 +35,7 @@ def gateway():
 
 
 def _sweep(
-    tmp_path: Path, gateway: Gateway, digest: str = "m1", content: str = "c1"
+    tmp_path: Path, gateway: Gateway, digest: str = "1" * 64, content: str = "a" * 64
 ) -> tuple[Any, FakeFleet, Any, FakeRecipe]:
     held = FakeRecipe(
         "big", (digest,), content=content, blocked=True, blocked_for=2 * HOUR
@@ -124,9 +124,11 @@ def test_a_stalled_application_releases_only_its_lane_at_budget(
     _drive(sweep, clock, lambda: held.key not in sweep.state.slots)
     assert not sweep.paused
     assert sweep.state.entry(held.key).get("attempts", 0) == 0
+    # The held application declares its own Controller wait: the lane is released on that
+    # wait (``_controller_stalled`` prefers it), not on a synthesized stall wait.
     assert (
         sweep.state.entry(held.key)["wait_deferral"]["wait"]["reason"]
-        == SweepWaitReason.CONTROLLER_STALLED
+        == SweepWaitReason.CONTROLLER_WAIT
     )
     assert _calls(fleet, "profile", "cancel") == cancels
 
@@ -247,7 +249,7 @@ def test_a_stalled_engine_start_waits_for_the_controllers_deadline(
 ) -> None:
     """Inside the start deadline the alarm is no verdict; past it the failure is the recipe's."""
     # A real content identity: a wait that ends records it (a fake one crashed the tick).
-    sweep, fleet, clock, held = _sweep(tmp_path, gateway, "1" * 64, "a" * 64)
+    sweep, fleet, clock, held = _sweep(tmp_path, gateway)
     _drive(sweep, clock, lambda: _loading(sweep, held.key))
     app = _followed(sweep, fleet)
     app["blockers"] = [*app.get("blockers", []), ALARM]

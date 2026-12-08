@@ -11,7 +11,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
+from sweep_fakes import (
+    FakeModel,
+    FakeRecipe,
+    Gateway,
+    make_sweep,
+    record_swallowed_pass_errors,
+)
 from test_sweep_vonkctl_smoke import _recipe
 
 from spark_sweep import policy
@@ -201,9 +207,11 @@ def test_the_sweep_waits_out_a_missing_binary_at_start_and_mid_run(
     assert state["calls"] > 80
 
 
+@pytest.mark.swallowed_pass_error
 def test_an_unexpected_exception_in_a_pass_is_an_infra_event_and_the_loop_continues(
-    tmp_path: Path, gateway: Gateway
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    swallowed = record_swallowed_pass_errors(monkeypatch)
     sweep, _, _ = make_sweep(
         tmp_path, [FakeRecipe("good")], [FakeModel("m1")], gateway=gateway
     )
@@ -219,12 +227,15 @@ def test_an_unexpected_exception_in_a_pass_is_an_infra_event_and_the_loop_contin
     sweep._tick = tick
     assert sweep.run() == 0
     assert sweep.state.recipes["vonk-forge/good"]["status"] == "passed"
-    assert any("unexpected error" in str(e) for e in sweep.state.data.get("events", []))
+    # The harness sees both swallowed errors (and fails any unmarked test on them).
+    assert [type(error) for error in swallowed] == [KeyError, KeyError]
 
 
+@pytest.mark.swallowed_pass_error
 def test_an_unexpected_exception_outside_the_pass_does_not_end_the_loop(
-    tmp_path: Path, gateway: Gateway
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    swallowed = record_swallowed_pass_errors(monkeypatch)
     sweep, _, _ = make_sweep(
         tmp_path, [FakeRecipe("good")], [FakeModel("m1")], gateway=gateway
     )
@@ -240,6 +251,7 @@ def test_an_unexpected_exception_outside_the_pass_does_not_end_the_loop(
     sweep.done = done
     assert sweep.run() == 0
     assert sweep.state.recipes["vonk-forge/good"]["status"] == "passed"
+    assert [type(error) for error in swallowed] == [RuntimeError, RuntimeError]
 
 
 def test_an_interrupt_still_ends_the_loop(tmp_path: Path, gateway: Gateway) -> None:
