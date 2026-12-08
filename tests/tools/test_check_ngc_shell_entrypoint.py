@@ -11,6 +11,8 @@ from pathlib import Path
 from added_diff import added_diff
 from repo_root import ROOT
 
+from recipe_tooling.qualification.documents import recipe
+
 LOADER = importlib.machinery.SourceFileLoader(
     "check_ngc_shell_entrypoint", str(ROOT / "tools/check-ngc-shell-entrypoint")
 )
@@ -34,12 +36,12 @@ def _root(tmp_path: Path, base: str, launcher: str) -> Path:
     (tmp_path / CONTEXT / "Dockerfile").write_text(
         f"FROM {base}\nCOPY --chmod=0755 launcher /opt/vonk/bin/run\n"
     )
-    document = json.loads((ROOT / "recipes" / f"{MODEL}.json").read_text())
-    document["execution"]["build"].update(
+    payload = recipe(MODEL).model_dump(mode="json", exclude_none=True)
+    payload["execution"]["build"].update(
         context={"path": CONTEXT}, dockerfile=f"{CONTEXT}/Dockerfile"
     )
-    document["runtime"]["entrypoint"][0] = "/opt/vonk/bin/run"
-    (tmp_path / "recipes" / f"{MODEL}.json").write_text(json.dumps(document))
+    payload["runtime"]["entrypoint"][0] = "/opt/vonk/bin/run"
+    (tmp_path / "recipes" / f"{MODEL}.json").write_text(json.dumps(payload))
     return tmp_path
 
 

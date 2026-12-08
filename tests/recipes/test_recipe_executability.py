@@ -6,9 +6,9 @@ from pathlib import Path, PurePosixPath
 
 from catalog_documents import catalog_models
 from documents import recipe_display
-from recipe_tooling.build_context import copied_context_sources
 from repo_root import ROOT
 
+from recipe_tooling.build_context import copied_context_sources
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
 from vonk_forge_contracts.resolver import (
     validate_recipe_models,

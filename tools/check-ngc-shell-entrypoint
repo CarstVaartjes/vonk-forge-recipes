@@ -42,8 +42,9 @@ def judged(name: str) -> bool:
     return name.startswith("adapters/")
 
 
-def is_shell(source: str) -> bool:
-    first = source.split("\n", 1)[0].split()
+def is_shell(launcher: Path) -> bool:
+    with launcher.open(encoding="utf-8", errors="replace") as handle:
+        first = handle.readline().split()
     return bool(first) and first[0] in SHELLS
 
 
@@ -56,16 +57,17 @@ def check(root: Path, diff: str) -> list[str]:
         bases = FROM.findall((root / build.dockerfile).read_text(encoding="utf-8"))
         if not bases or not NGC.match(bases[-1]):
             continue
-        for source in copied_context_sources(
+        sources = copied_context_sources(
             build.context.path,
             build.dockerfile,
             definition.runtime.entrypoint[0],
             root,
-        ):
-            if source in changed and not is_shell(
-                (root / source).read_text(encoding="utf-8")
-            ):
-                problems.append(f"{source}: {path.name}: {ADVICE}")
+        )
+        problems.extend(
+            f"{source}: {path.name}: {ADVICE}"
+            for source in sources
+            if source in changed and not is_shell(root / source)
+        )
     return problems
 
 
