@@ -7,13 +7,24 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from repo_root import FIXTURES
 from sweep_fakes import FakeModel, FakeRecipe, Gateway, make_sweep
 
-from spark_sweep import policy, verdict
+from spark_sweep import policy, workload_exit
+from spark_sweep.catalog import parse_fleet
 from spark_sweep.policy import TimeoutPolicy
 from spark_sweep.smoke import HttpConfig
+from spark_sweep.sweep_contract import RunExit, SweepFailureClass, WorkloadExitCause
 from spark_sweep.vonkctl import VonkctlTimeout
 from vonk_forge_contracts import QualificationCauseCode
+
+# Vendored verbatim from vonk-forge: control/tests/test_vonkctl_json_contract.py produces it from
+# what `vonkctl --json fleet` prints.
+RUN_EXITS_SOURCE = (
+    "https://github.com/CarstVaartjes/vonk-forge/blob/7e3fd2729369965a889d8df8a1b5d6d2135958f9/"
+    "schemas/vonkctl/vectors/fleet-run-exits-v1.json"
+)
+RUN_EXITS = FIXTURES / "fleet-run-exits-v1.json"
 
 pytest_plugins = ["sweep_bounds"]
 pytestmark = pytest.mark.usefixtures("bounded_clock")
@@ -360,21 +371,82 @@ def test_generic_platform_fault_never_blames_recipe_or_siblings(
     ]
 
 
-def test_smoke_transport_failure_with_exited_workload_is_runtime_exit() -> None:
+def _vector_exit(cause: str) -> dict[str, Any]:
+    vector = json.loads(RUN_EXITS.read_text())
+    return next(i for i in vector["nodes"][0]["run_exits"] if i.get("cause") == cause)
 
-    request = policy.classify(
-        "smoke", "", "HTTP 500", "smoke-request", {"case": "stream", "http_status": 500}
+
+def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    """The engine dies of its own exception mid-smoke (sweep 6e6e2ebc): the gateway answers 500,
+    and the agent's exit report reaches the fleet view only after that failure was judged."""
+    gateway.broken.add("crash")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
     )
-    assert verdict.blame(request.klass, request.code) is verdict.Blame.PLATFORM
+    crashed = _vector_exit("python_exception")
+    first_request: list[float] = []
 
-    exited = verdict.smoke_workload_exit(request, ["failed"])
-    assert verdict.blame(exited.klass, exited.code) is verdict.Blame.RECIPE
-    assert verdict.disposition(exited) is verdict.Disposition.FAIL
-    assert exited.code == QualificationCauseCode.RUNTIME_EXIT
-    assert exited.evidence["smoke_failure_class"] == "smoke-request"
+    def agent_reports(now: float) -> None:
+        if gateway.requests and not first_request:
+            first_request.append(now)
+        if first_request and now >= first_request[0] + 30 and not fleet.run_exits:
+            for run in fleet.runs:
+                for node in run["node_ids"]:
+                    fleet.run_exits[node] = [{**crashed, "run_id": run["run_id"]}]
 
-    # The workload still runs: a true transport failure keeps its class.
-    assert verdict.smoke_workload_exit(request, ["running"]) is request
+    clock.hooks.append(agent_reports)
+    sweep.run()
+    entry = _entry(sweep, "crash")
+    assert (entry["status"], entry["code"]) == (
+        "failed",
+        QualificationCauseCode.RUNTIME_EXIT,
+    )
+    assert entry["evidence"]["exit_cause"] == "python_exception"
+    assert entry["evidence"]["failure_class"] == "smoke-request"
+
+
+def test_an_exit_the_run_recovered_from_before_serving_is_not_its_smokes(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    """A rank crashed during the load and was recovered under the same run id: a later 5xx
+    from the live workload keeps its class."""
+    gateway.broken.add("crash")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
+    )
+    crashed = _vector_exit("python_exception")
+
+    def crashed_during_load(_now: float) -> None:
+        for run in fleet.runs:
+            for node in run["node_ids"]:
+                fleet.run_exits.setdefault(node, [{**crashed, "run_id": run["run_id"]}])
+
+    clock.hooks.append(crashed_during_load)
+    sweep.run()
+    entry = _entry(sweep, "crash")
+    assert (entry["status"], entry["failure_class"]) == ("deferred", "smoke-request")
+
+
+def test_a_rank_killed_from_outside_decides_over_another_ranks_engine_exit() -> None:
+    """The memory guard killed one rank; the other then died of its own exception."""
+    guard = RunExit.model_validate(_vector_exit("host_memory_exhausted"))
+    engine = RunExit.model_validate(_vector_exit("python_exception"))
+    assert guard.trigger == "swap_nearly_full_and_filling"
+    assert guard.killed_from_outside
+    request = policy.classify("smoke", "", "HTTP 500", "smoke-request")
+    failure = workload_exit.smoke_exit_failure(request, [engine, guard])
+    assert failure is not None
+    assert failure.klass == SweepFailureClass.PLATFORM_EXIT
+
+
+def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:
+    fleet = parse_fleet(json.loads(RUN_EXITS.read_text()), 0)
+    assert [(item.cause, item.killed_from_outside) for item in fleet.exits] == [
+        (WorkloadExitCause.PYTHON_EXCEPTION, False),
+        (WorkloadExitCause.HOST_MEMORY_EXHAUSTED, True),
+    ]
 
 
 def test_a_failed_attempt_row_carries_no_timings_from_an_earlier_pass(

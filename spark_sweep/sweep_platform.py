@@ -62,6 +62,8 @@ class SweepPlatform:
                             watch[name] = float(watch[name]) + gap
                     if "smoke_started_at" in slot:
                         slot["smoke_started_at"] = float(slot["smoke_started_at"]) + gap
+            # The window for a smoke's exit report ended with that smoke's future.
+            slot.pop("exit_watch", None)
             slot["last_tick"] = now
             adopted.append(key)
         if adopted:

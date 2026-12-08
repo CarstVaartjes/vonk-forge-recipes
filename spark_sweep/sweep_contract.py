@@ -38,6 +38,34 @@ class WorkloadExitFacts(BaseModel):
     trigger: WorkloadMemoryTrigger | None = None
 
 
+class RunExit(BaseModel):
+    """One rank's last workload exit: vonk-forge ``FleetNode.run_exits`` in ``vonkctl fleet``.
+
+    Only typed facts. A cause this sweep does not know (or none) does not validate: that rank's
+    exit is then not a fact here.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    run_id: str
+    rank: int
+    #: When the agent collected the exit's account, on that Spark's clock: part of the exit's
+    #: identity, never compared with another clock or ordered.
+    observed_at: AwareDatetime
+    cause: WorkloadExitCause
+    trigger: WorkloadMemoryTrigger | None = None
+    #: The Controller's ``FailureDiagnostics.killed_from_outside``: this exit decided the run.
+    killed_from_outside: bool
+
+    @property
+    def identity(self) -> str:
+        return f"{self.run_id}/{self.rank}/{self.observed_at.isoformat()}"
+
+    @property
+    def facts(self) -> WorkloadExitFacts:
+        return WorkloadExitFacts(exit_cause=self.cause, trigger=self.trigger)
+
+
 class WorkloadFailureCode(StrEnum):
     APPLICATION_FAILED = "application.failed"
     RECIPE_START_FAILED = "recipe_start_failed"
@@ -260,6 +288,7 @@ class SweepWaitReason(StrEnum):
     CLIENT_KEY = "client key renewal"
     SMOKE_BUSY = "smoke busy"
     SMOKE_RESPONSE = "smoke response"
+    WORKLOAD_EXIT_REPORT = "workload exit report"
     CATALOG_SOURCE = "catalog source"
     PLATFORM_CONTRADICTION = "platform contradiction"
 

@@ -875,10 +875,24 @@ content (the accepted request or catalog differs from the source file) blames no
 `deferred` until the next sweep restart re-reads the source, or a content change
 (`Sweep._skewed`, `tests/sweep/test_sweep_release.py`).
 
-A smoke request that gets no answer (`smoke-request`, `smoke-busy`, `smoke-timeout`) while the
-run's workload has exited (`run_state: failed`) is the recipe's `runtime_exit`, like a start-time exit
-(`verdict.smoke_workload_exit`, `tests/sweep/test_sweep_failures.py`); while the run still runs it keeps
-its class.
+Start and smoke failures whose workload exited are decided by one rule
+(`spark_sweep/workload_exit.py` `exit_failure`), from the Controller's typed exit facts only: an
+engine-side cause (`python_exception`, `bad_arguments`, `missing_file`, `unsupported_gpu_arch`,
+`image_arch_mismatch`) is the recipe's `runtime_exit`, an OOM kill (or the memory guard's NVIDIA
+allocation-failure trigger) its `runtime_oom`, any other known cause the platform's
+`platform-exit` (three identical ones end it, see above). A start failure reads the facts from its
+assignment reason. A smoke request that gets no answer (`smoke-request`, `smoke-busy`,
+`smoke-timeout`) reads them from the fleet document the sweep reads every tick: vonk-forge
+`nodes[].run_exits` for the lane's run id (`smoke_exit_failure`; a rank killed from outside decides
+a multi-rank run). The agent reports the exit after the failed request (it observes every 10 s), so
+the lane keeps the finished smoke and waits up to `SweepConfig.exit_report_seconds` (60 s), shown as
+the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. With no
+known exit (none reported, a cause this sweep does not know, or a Controller without the field
+before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
+An exit the run had already reported when it became ready (a rank recovered during the load) is not
+the smoke's; exits are told apart by identity (run, rank, collected time), never by comparing clocks. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
+`tests/fixtures/fleet-run-exits-v1.json`, which vonk-forge `control/tests/test_vonkctl_json_contract.py`
+produces from what `vonkctl --json fleet` prints).
 
 A POST smoke case answered with an HTTP error that is no wait and no key refusal, after the
 engine passed an earlier POST of the run (the stream probe or a POST case; the gateway answers
