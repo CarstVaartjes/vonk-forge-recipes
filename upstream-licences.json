@@ -207,6 +207,13 @@
         "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/third_party/pico/LICENSE"
       ]
     },
+    "knapcio/kimi-fast": {
+      "license": "MIT",
+      "texts": [
+        "licenses/knapcio/kimi-fast/LICENSE",
+        "licenses/knapcio/kimi-fast/NOTICE"
+      ]
+    },
     "knapcio/MiniMax-H3-2x-DGX-Spark-TP2": {
       "license": "MIT",
       "texts": [
