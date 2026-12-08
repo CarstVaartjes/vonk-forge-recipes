@@ -364,6 +364,8 @@ def fetch(url: str, headers: dict[str, str]) -> tuple[int, dict[str, str], bytes
 
 def _hub_api(path: str) -> Any:
     status, _, body = fetch(f"https://huggingface.co/api/{path}", {})
+    if status in NOT_SERVED:
+        raise NotServed(f"HTTP {status} for {path}")
     if status != 200:
         raise RuntimeError(f"HTTP {status} for {path}")
     return json.loads(body)
