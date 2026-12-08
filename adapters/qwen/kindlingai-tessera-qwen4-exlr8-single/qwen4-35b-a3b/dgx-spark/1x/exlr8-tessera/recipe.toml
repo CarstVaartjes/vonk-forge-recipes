@@ -1,15 +1,15 @@
-# Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head, 2M FP8 KV, prefix reuse, MTP-3, Vision) for 1x DGX Spark / GB10 (128 GB).
+# Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head, 2M FP8 KV, prefix reuse, native MTP, Vision) for 1x DGX Spark / GB10 (128 GB).
 name = "qwen4-35b-a3b-exlr8-gb10x1"
-about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head) for 1x DGX Spark (128 GB) with 2M pooled FP8 KV (8 slots), sm_121-scoped GB10 launch knobs, native MTP-3, model sampling defaults, and prefix reuse"
+about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head) for 1x DGX Spark (128 GB) with 2M pooled FP8 KV (8 slots), sm_121-scoped GB10 launch knobs, native 1207 MTP speculative decoding, phase-aware model sampling defaults, and prefix reuse"
 
 [weights]
-hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@96d0fd418bbcb9b3a84a22d8645e3d5c99da18f6"
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@35101689b2f1690ab8e05f55fdf99abe02a21687"
 
 [lower]
 compute = "bf16"
-# 21 chip- and row-scoped GB10 (sm_121) launch knobs from Arm D calibration (rows=1..1 decode, rows=17..1024 prefill).
+# 23 chip- and row-scoped GB10 (sm_121) launch knobs (rows=1..1 decode, rows=2..16 MTP verify, rows=17..1024 prefill).
 # Scoped with ,chip=sm_121 so other 96+ GB CUDA GPUs (e.g. RTX PRO 6000 sm_120) picking kindling:qwen4-35b-a3b do not inherit GB10 overrides.
-# Requires tesserax >=0.6.0 (includes #1658/#1667/#2110/#2111/#2120 Qwen4 kernels, #1968 --sampling-defaults, and #2180).
+# Requires tesserax >=0.6.4 (includes CUDA split-K output-gate fusion, batched MTP guided/min_tokens fix, think_temperature GPU Pick::Draw, and Qwen4 kernels).
 shape = [
   ["cuda_mxfp8_decode:nar4_min_blocks,rows=1..1,chip=sm_121", 6],
   ["cuda_mxfp8_decode:nar8_min_blocks,rows=1..1,chip=sm_121", 1],
@@ -32,6 +32,8 @@ shape = [
   ["picked_trellis_decode:fc1_k3_min_blocks,rows=1..1,chip=sm_121", 14],
   ["fast_qsa_dense_attend:min_rows,rows=17..1024,chip=sm_121", 125],
   ["trellis_pre_sk:splits,rows=17..1024,chip=sm_121", 7],
+  ["cuda_delta_tree_wy:min_rows,rows=2..16,chip=sm_121", 17],
+  ["conv_silu_rms_cuda:walk_rows,rows=2..16,chip=sm_121", 4],
 ]
 
 [serve]
@@ -47,11 +49,15 @@ slots = 8
 max_batch_rows = 1024
 reuse_prefix = true
 mtp = 3
+guided = true
 sampling_defaults = "model"
 
-# Applied automatically when requests omit sampling parameters via sampling_defaults = "model" (tesserax >=0.6.0).
+# Applied automatically when requests omit sampling parameters via sampling_defaults = "model".
+# think_temperature = 1.0 (tesserax >=0.6.3) keeps thinking at T=1.0 on GPU Pick::Draw with zero overhead while answers stay at T=0.7;
+# min_p = 0.05 prevents long-context thinking loops.
 [config."generation_config.json"]
-temperature = 1.0
+temperature = 0.7
+think_temperature = 1.0
 top_p = 0.95
 top_k = 20
-min_p = 0.0
+min_p = 0.05
