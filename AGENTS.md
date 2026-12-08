@@ -290,7 +290,7 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   blobs, with its executable bit, re-placing a path whose bytes or mode differ. A changed
   shared file touches every path it is placed at (`AdapterSources.touched`, used by
   `vendored_upstream.changed_paths`); a placed path that holds the base commit's bytes and
-  mode only moved out of Git and is no change (`vendored_upstream.moved_out_of_git`). The placed paths are in the same generated `.gitignore`
+  mode only moved out of Git and is no change (`vendored_upstream.placed_unchanged`). The placed paths are in the same generated `.gitignore`
   block, so edit the `adapters/_shared/` file, never a placed copy (a placed copy is
   overwritten on the next placement and never committed). Share a new identical copy with
   `tools/adapter-sources share adapters/_shared/<file> <path>...` (it refuses a path whose

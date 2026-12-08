@@ -302,7 +302,7 @@ def vendored_files(adapter: Path, manifest: VendoredManifest) -> dict[str, list[
     return found
 
 
-def moved_out_of_git(root: Path, base_entries: dict[str, tuple[str, str]]) -> set[str]:
+def placed_unchanged(root: Path, base_entries: dict[str, tuple[str, str]]) -> set[str]:
     """Placed paths that hold ``base``'s bytes and mode: storage moved, nothing changed.
 
     ``base_entries`` maps a path to its ``(git mode, blob sha)`` at the base commit.
@@ -348,7 +348,7 @@ def changed_paths(root: Path, base: str) -> set[str]:
             meta, name = record.split("\t", 1)
             mode, _, blob = meta.split()
             entries[name] = (mode, blob)
-    return names - moved_out_of_git(root, entries)
+    return names - placed_unchanged(root, entries)
 
 
 def check_adapter(

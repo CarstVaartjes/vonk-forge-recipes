@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import tempfile
 import unittest
@@ -221,13 +220,13 @@ def test_a_placed_copy_of_the_base_file_is_no_change(tmp_path: Path) -> None:
     placed = tmp_path / "adapters/a/LICENSE"
     placed.parent.mkdir(parents=True)
     placed.write_bytes(b"licence")
-    blob = hashlib.sha1(b"blob 7\0licence").hexdigest()  # Git's blob id
+    blob = sha(b"licence")
     entries = {
         "adapters/a/LICENSE": ("100644", blob),
         "adapters/a/edited": ("100644", blob),  # placed with other bytes below
         "adapters/a/missing": ("100644", blob),  # not placed: judged as changed
     }
     (tmp_path / "adapters/a/edited").write_bytes(b"licence, edited")
-    assert checker.moved_out_of_git(tmp_path, entries) == {"adapters/a/LICENSE"}
+    assert checker.placed_unchanged(tmp_path, entries) == {"adapters/a/LICENSE"}
     placed.chmod(0o755)  # a mode change is a change
-    assert checker.moved_out_of_git(tmp_path, entries) == set()
+    assert checker.placed_unchanged(tmp_path, entries) == set()
