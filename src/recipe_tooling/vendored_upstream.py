@@ -302,18 +302,53 @@ def vendored_files(adapter: Path, manifest: VendoredManifest) -> dict[str, list[
     return found
 
 
-def changed_paths(root: Path, base: str) -> set[str]:
-    """Paths this change touches against ``base`` (``base...HEAD``).
+def moved_out_of_git(root: Path, base_entries: dict[str, tuple[str, str]]) -> set[str]:
+    """Placed paths that hold ``base``'s bytes and mode: storage moved, nothing changed.
 
-    A changed file under ``adapters/_shared/`` touches every path it is placed at.
+    ``base_entries`` maps a path to its ``(git mode, blob sha)`` at the base commit.
     """
-    completed = subprocess.run(
-        ["git", "-C", str(root), "diff", "--name-only", f"{base}...HEAD"],
+    unchanged = set()
+    for name, (mode, blob) in base_entries.items():
+        path = root / name
+        if not path.is_file():
+            continue
+        executable = "100755" if path.stat().st_mode & 0o100 else "100644"
+        if executable == mode and git_blob_sha(path.read_bytes()) == blob:
+            unchanged.add(name)
+    return unchanged
+
+
+def _git(root: Path, *arguments: str) -> str:
+    return subprocess.run(
+        ["git", "-C", str(root), *arguments],
         capture_output=True,
         text=True,
         check=True,
+    ).stdout
+
+
+def changed_paths(root: Path, base: str) -> set[str]:
+    """Paths this change touches against ``base`` (``base...HEAD``).
+
+    A changed file under ``adapters/_shared/`` touches every path it is placed at. A
+    placed path (``adapter-sources.json``) that holds the base commit's bytes and mode
+    is untouched: it only moved out of Git. Judging that reads the placed tree.
+    """
+    sources = load_adapter_sources(root)
+    names = sources.touched(
+        set(_git(root, "diff", "--name-only", f"{base}...HEAD").split())
     )
-    return load_adapter_sources(root).touched(set(completed.stdout.split()))
+    placed = sorted(names.intersection(sources.placed_paths()))
+    if not placed:
+        return names
+    merge_base = _git(root, "merge-base", base, "HEAD").strip()
+    entries = {}
+    for record in _git(root, "ls-tree", "-z", merge_base, "--", *placed).split("\0"):
+        if record:
+            meta, name = record.split("\t", 1)
+            mode, _, blob = meta.split()
+            entries[name] = (mode, blob)
+    return names - moved_out_of_git(root, entries)
 
 
 def check_adapter(
