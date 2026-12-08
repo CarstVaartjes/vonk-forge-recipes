@@ -20,6 +20,7 @@ from recipe_tooling.qualification.memory_need.need import (
     per_rank_need,
 )
 from recipe_tooling.qualification.memory_need.warnings import memory_estimate_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.recipe import RecipeRuntimeEnvironment
 
@@ -28,8 +29,8 @@ POOLED = RECIPES
 
 
 def recipe_for(slug: str) -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json(
-        (ROOT / "recipes" / f"{slug}.json").read_text()
+    return RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes" / f"{slug}.json")
     )
 
 
@@ -146,7 +147,7 @@ def test_every_selected_engram_file_is_excluded_from_per_rank_need() -> None:
     }
     checked = 0
     for path in sorted((ROOT / "recipes").glob("*.json")):
-        recipe = RecipeDefinition.model_validate_json(path.read_text())
+        recipe = RecipeDefinition.model_validate(read_recipe_document(path))
         if recipe.runtime.engine not in {"vllm", "sglang"} or not any(
             item.sha256 in inputs.engram_files
             for selection in recipe.models

@@ -45,6 +45,7 @@ from recipe_tooling.qualification.memory_need.evidence import (
     published_measured_peaks,
 )
 from recipe_tooling.qualification.memory_need.warnings import memory_warnings
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.qualification.service_aliases import require_valid_service_aliases
 from recipe_tooling.qualification.status import (
     published_status,
@@ -733,8 +734,11 @@ def build(
         raise SystemExit(f"display or API validation failed: {error}") from error
     memory_inputs = load_inputs()
     recipes: list[dict[str, Any]] = []
+    models_by_slug = {
+        document["identity"]["slug"]: document for document in entities.values()
+    }
     for path in recipe_paths:
-        document = json.loads(path.read_text(encoding="utf-8"))
+        document = read_recipe_document(path, models_by_slug.get)
 
         try:
             recipe = RecipeDefinition.model_validate(document)

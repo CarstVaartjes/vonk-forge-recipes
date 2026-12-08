@@ -7,6 +7,7 @@ from typing import Any
 
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import document_sha256
 
 
@@ -23,7 +24,7 @@ class QwenImageEditFP8MixedRecipeTests(unittest.TestCase):
     path = ROOT / "recipes/qwen-image-edit-2511-fp8mixed-comfyui-single.json"
 
     def test_exact_fp8mixed_model_and_selected_file(self) -> None:
-        recipe = read(self.path)
+        recipe = read_recipe_document(self.path)
         model = model_for(recipe)
         assert (
             model["source"]["revision"]  # pyright: ignore[reportIndexIssue]
@@ -33,14 +34,13 @@ class QwenImageEditFP8MixedRecipeTests(unittest.TestCase):
         models: Any = recipe["models"]
         assert models[0]["id"] == "primary"
         assert len(models[0]["files"]) == 1
-        assert recipe["interfaces"][0]["adapter"] == "image-job"  # pyright: ignore[reportIndexIssue]
-        assert recipe["runtime"]["engine"] == "comfyui"  # pyright: ignore[reportIndexIssue]
+        assert recipe["interfaces"][0]["adapter"] == "image-job"
+        assert recipe["runtime"]["engine"] == "comfyui"
 
     def test_comfy_workflow_is_pinned_and_offline(self) -> None:
-        recipe = read(self.path)
+        recipe = read_recipe_document(self.path)
         args = {
-            item["name"]: item.get("value")
-            for item in recipe["runtime"]["arguments"]  # pyright: ignore[reportIndexIssue]
+            item["name"]: item.get("value") for item in recipe["runtime"]["arguments"]
         }
         assert args["workflow"].endswith("qwen-image-edit-2511-fp8mixed.json")
         assert len(args["workflow-sha256"]) == 64
@@ -48,9 +48,9 @@ class QwenImageEditFP8MixedRecipeTests(unittest.TestCase):
     def test_shared_comfyui_recipes_have_self_contained_model_selections(self) -> None:
         for path in sorted((ROOT / "recipes").glob("*-comfyui-single.json")):
             with self.subTest(recipe=path.name):
-                recipe = read(path)
-                assert recipe["runtime"]["engine"] == "comfyui"  # pyright: ignore[reportIndexIssue]
-                for selection in recipe["models"]:  # pyright: ignore[reportGeneralTypeIssues]
+                recipe = read_recipe_document(path)
+                assert recipe["runtime"]["engine"] == "comfyui"
+                for selection in recipe["models"]:
                     model = read(ROOT / "models" / f"{selection['model']['slug']}.json")
                     canonical = document_sha256(model)
                     assert selection["model"]["content_sha256"] == canonical

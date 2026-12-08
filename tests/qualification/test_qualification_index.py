@@ -13,6 +13,7 @@ from repo_root import ROOT
 
 from recipe_tooling import qualification_authority
 from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
 QUALIFICATION_ROOT = ROOT / "qualification"
@@ -48,7 +49,7 @@ def test_recipe_digests_are_generated_locally_and_cover_supported_topologies() -
     assert all("content_sha256" not in value for value in source_bindings.values())
     expected: dict[str, str] = {}
     for path in sorted((ROOT / "recipes").glob("*.json")):
-        document = json.loads(path.read_bytes())
+        document = read_recipe_document(path)
         recipe = RecipeDefinition.model_validate(document)
         if recipe.topology.node_count <= 2:
             key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
@@ -132,7 +133,7 @@ def test_authority_is_derived_from_the_catalog_and_covers_every_recipe() -> None
     excluded = set(authority["scope"]["excluded_topology_recipe_keys"])
     on_disk = set()
     for path in (ROOT / "recipes").glob("*.json"):
-        identity = json.loads(path.read_bytes())["identity"]
+        identity = read_recipe_document(path)["identity"]
         on_disk.add(f"{identity['publisher']}/{identity['slug']}")
     assert in_scope == scheduled
     assert not in_scope & excluded

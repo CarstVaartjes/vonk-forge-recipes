@@ -8,6 +8,7 @@ from catalog_documents import model_digest
 from documents import model_display
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts.model import ModelDefinition, ModelSource
 from vonk_forge_contracts.recipe import RecipeDefinition
 
@@ -38,8 +39,8 @@ class ExactModelFileClosureTests(unittest.TestCase):
     def test_primary_selection_matches_variant_specific_manifest(self) -> None:
         for recipe_slug, model_slug in PRIMARY_MODELS.items():
             with self.subTest(recipe=recipe_slug):
-                recipe = RecipeDefinition.model_validate_json(
-                    (ROOT / "recipes" / f"{recipe_slug}.json").read_text()
+                recipe = RecipeDefinition.model_validate(
+                    read_recipe_document(ROOT / "recipes" / f"{recipe_slug}.json")
                 )
                 primary = next(
                     selection
@@ -121,8 +122,8 @@ class ExactModelFileClosureTests(unittest.TestCase):
 
         for recipe_slug, aux_ids in expected_auxiliary.items():
             with self.subTest(recipe=recipe_slug):
-                recipe = RecipeDefinition.model_validate_json(
-                    (ROOT / "recipes" / f"{recipe_slug}.json").read_text()
+                recipe = RecipeDefinition.model_validate(
+                    read_recipe_document(ROOT / "recipes" / f"{recipe_slug}.json")
                 )
                 selections = {item.id: item for item in recipe.models}
                 primary_slug = PRIMARY_MODELS[recipe_slug]

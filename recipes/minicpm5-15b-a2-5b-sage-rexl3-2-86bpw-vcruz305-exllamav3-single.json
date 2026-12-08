@@ -42,108 +42,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-11ad7efa2497-618cd5b83d",
-          "id": "primary-metadata-11ad7efa2497-618cd5b83d",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "readme-b394860f0848-b335630551",
-          "id": "primary-readme-b394860f0848-b335630551",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-f921403fdf57-00824420d1",
-          "id": "primary-chat-template-f921403fdf57-00824420d1",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-2290a7cb911e-587cb980af",
-          "id": "primary-config-2290a7cb911e-587cb980af",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-9ac4f32e5f32-97dd3d578b",
-          "id": "primary-generation-config-9ac4f32e5f32-97dd3d578b",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00001-29513ee2964b-914d077e93",
-          "id": "primary-model-00001-of-00001-29513ee2964b-914d077e93",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-3e6a4b2daef3-0a05be8238",
-          "id": "primary-model-safetensors-index-3e6a4b2daef3-0a05be8238",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "special-tokens-map-82d96d7a9e6c-c07a9be597",
-          "id": "primary-special-tokens-map-82d96d7a9e6c-c07a9be597",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-3e065a558a03-224931eb13",
-          "id": "primary-tokenizer-3e065a558a03-224931eb13",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-daab558a8748-94d5c6ba8f",
-          "id": "primary-tokenizer-config-daab558a8748-94d5c6ba8f",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "f8e518389f3b46f66363e8634e6b2be0ee3759e802470c0a317f3067553f7288",
@@ -153,108 +61,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "metadata-11ad7efa2497-618cd5b83d",
-          "id": "drafter-metadata-11ad7efa2497-618cd5b83d",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
         },
-        {
-          "file_id": "chat-template-f921403fdf57-22f2d1bf36",
-          "id": "drafter-chat-template-f921403fdf57-22f2d1bf36",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-1a56062aad60-9a4cd0832e",
-          "id": "drafter-config-1a56062aad60-9a4cd0832e",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-9ac4f32e5f32-3265c20ece",
-          "id": "drafter-generation-config-9ac4f32e5f32-3265c20ece",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-652906a9e90e-5971dff9f7",
-          "id": "drafter-model-652906a9e90e-5971dff9f7",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-a4903ef8036d-f6bc08d522",
-          "id": "drafter-model-safetensors-index-a4903ef8036d-f6bc08d522",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "special-tokens-map-82d96d7a9e6c-fb99ae9133",
-          "id": "drafter-special-tokens-map-82d96d7a9e6c-fb99ae9133",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-3e065a558a03-21c09b4687",
-          "id": "drafter-tokenizer-3e065a558a03-21c09b4687",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-daab558a8748-7aa35554cc",
-          "id": "drafter-tokenizer-config-daab558a8748-7aa35554cc",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-c6c9b52a3801-b335630551",
-          "id": "drafter-readme-c6c9b52a3801-b335630551",
-          "mount": {
-            "target": "/models/draft"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "drafter",
       "model": {
         "content_sha256": "b07b79d112d272078bfa8fdbdced71f48f72f8dbe9c804f2ee5e526849740398",

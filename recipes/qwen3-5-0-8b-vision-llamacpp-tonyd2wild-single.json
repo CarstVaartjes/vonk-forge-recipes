@@ -34,38 +34,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "qwen3-5-0-8b-ud-q8-k-xl-167183aecc07-5eac7cdcea",
-          "id": "primary-qwen3-5-0-8b-ud-q8-k-xl-167183aecc07-5eac7cdcea",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "readme-962978aa8e3c-b335630551",
-          "id": "primary-readme-962978aa8e3c-b335630551",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mmproj-f16-56e4c6cfe73b-d8219ba087",
-          "id": "primary-mmproj-f16-56e4c6cfe73b-d8219ba087",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "7cac3193a6e2ab853c28a31a1a028a3f0dfd999ef74b4c05878e44b7fc3aad4c",

@@ -13,6 +13,7 @@ import pytest
 from repo_root import ROOT
 
 from recipe_tooling.qualification.definitions_loader import load_definitions
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from spark_sweep.job_assertions import Output, evaluate
 from vonk_forge_contracts.recipe import RecipeDefinition
 
@@ -22,7 +23,7 @@ RECIPES = [
     (path, recipe)
     for path in sorted((ROOT / "recipes").glob("*.json"))
     if (
-        recipe := RecipeDefinition.model_validate_json(path.read_bytes())
+        recipe := RecipeDefinition.model_validate(read_recipe_document(path))
     ).execution.build.context.path.startswith("adapters/image/")
     # This test mocks diffusers pipelines and reads the `pipeline` argument.
     and recipe.runtime.engine == "diffusers"
@@ -102,7 +103,7 @@ COMFY_RECIPES = [
     (path, recipe)
     for path in sorted((ROOT / "recipes").glob("*.json"))
     if (
-        recipe := RecipeDefinition.model_validate_json(path.read_bytes())
+        recipe := RecipeDefinition.model_validate(read_recipe_document(path))
     ).runtime.engine
     == "comfyui"
     and recipe.validation.serving.interface == "image-job"

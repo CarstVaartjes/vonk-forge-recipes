@@ -26,6 +26,7 @@ from generated_catalog import GENERATED
 from repo_root import ROOT
 
 from recipe_tooling import catalog_index
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 
 CATALOG = catalog_index
 
@@ -74,7 +75,7 @@ SLOTTED_RECIPES = (
 
 
 def read_recipe(slug: str) -> dict[str, object]:
-    return json.loads((ROOT / f"recipes/{slug}.json").read_text())
+    return read_recipe_document(ROOT / f"recipes/{slug}.json")
 
 
 def read_package(slug: str) -> tuple[dict[str, object], dict[str, bytes]]:

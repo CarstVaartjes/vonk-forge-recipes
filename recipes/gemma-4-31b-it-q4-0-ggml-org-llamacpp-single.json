@@ -32,48 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-9f9bb74d6656-618cd5b83d",
-          "id": "metadata-9f9bb74d6656-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "readme-fcea79b725e0-b335630551",
-          "id": "readme-fcea79b725e0-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "gemma-4-31b-it-q4-0-031dc1c5fa9c-8410300e52",
-          "id": "gemma-4-31b-it-q4-0-031dc1c5fa9c-8410300e52",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mmproj-gemma-4-31b-it-q8-0-8872f1dd7ba6-e93ebbf176",
-          "id": "mmproj-gemma-4-31b-it-q8-0-8872f1dd7ba6-e93ebbf176",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "e0fddb92b2e705f8f7e26e2651aad6a08529ce8305e7c53246e65ab47a634e70",

@@ -32,28 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "shard-1-of-2-471abcec6df7",
-          "id": "primary-shard-1-of-2-471abcec6df7",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "shard-2-of-2-46eea04ce07a",
-          "id": "primary-shard-2-of-2-46eea04ce07a",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "03daa91ffff7abd29406b50972cdf11930dd99506f8bd33830c6cc8f0c290542",

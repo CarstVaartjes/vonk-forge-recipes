@@ -22,6 +22,7 @@ from generated_catalog import GENERATED
 from PIL import Image
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     document_sha256,
 )
@@ -80,7 +81,7 @@ def load_module(filename: str, name: str):
 
 class WanDancerInt8AuthorityTests(unittest.TestCase):
     def test_canary_resolves_pinned_model_runtime_and_bounded_memory(self) -> None:
-        recipe = json.loads(RECIPE.read_text(encoding="utf-8"))
+        recipe = read_recipe_document(RECIPE)
         assert recipe["models"][0]["model"]["content_sha256"] == canonical_digest(MODEL)
         build = recipe["execution"]["build"]
         assert build["base_image"] == BASE_IMAGE

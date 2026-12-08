@@ -10,11 +10,12 @@ every recipe document:
 
 from __future__ import annotations
 
-import json
 import unittest
 from pathlib import PurePosixPath
 
 from repo_root import ROOT
+
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 
 RECIPES = ROOT / "recipes"
 MODEL_ROOT = PurePosixPath("/models")
@@ -22,7 +23,7 @@ MODEL_ROOT = PurePosixPath("/models")
 
 def _recipes() -> list[tuple[str, dict[str, object]]]:
     return [
-        (path.name, json.loads(path.read_text(encoding="utf-8")))
+        (path.name, read_recipe_document(path))
         for path in sorted(RECIPES.glob("*.json"))
     ]
 

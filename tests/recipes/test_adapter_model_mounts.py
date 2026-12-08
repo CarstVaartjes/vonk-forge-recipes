@@ -16,6 +16,7 @@ from pathlib import Path
 
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 MODEL_PATH = re.compile(r"(?<![\w/}~])(/models/[A-Za-z0-9][A-Za-z0-9_./-]*)")
@@ -139,7 +140,7 @@ class MissingMount:
 def missing_mounts(root: Path) -> list[MissingMount]:
     missing: list[MissingMount] = []
     for path in sorted((root / "recipes").glob("*.json")):
-        recipe = RecipeDefinition.model_validate_json(path.read_text())
+        recipe = RecipeDefinition.model_validate(read_recipe_document(path))
         context = root / recipe.execution.build.context.path
         mounts = {
             file.mount.target.rstrip("/")
@@ -197,7 +198,7 @@ def test_scan_covers_python_shell_patches_and_exact_path_boundaries(
     tmp_path: Path,
 ) -> None:
 
-    recipe = json.loads((ROOT / "recipes/trellis-2-4b-pytorch-single.json").read_text())
+    recipe = read_recipe_document(ROOT / "recipes/trellis-2-4b-pytorch-single.json")
     recipe["models"] = [recipe["models"][0]]
     recipes = tmp_path / "recipes"
     recipes.mkdir()
@@ -245,8 +246,8 @@ def test_removing_each_declared_companion_breaks_the_guard(tmp_path: Path) -> No
     for name, selection_id, expected in cases:
         slug = f"{name}-pytorch-single"
         root = tmp_path / f"{slug}-{selection_id}"
-        recipe = RecipeDefinition.model_validate_json(
-            (ROOT / "recipes" / f"{slug}.json").read_text()
+        recipe = RecipeDefinition.model_validate(
+            read_recipe_document(ROOT / "recipes" / f"{slug}.json")
         )
         assert selection_id in {selection.id for selection in recipe.models}
         recipe = recipe.model_copy(

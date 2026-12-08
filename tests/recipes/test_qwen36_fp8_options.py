@@ -7,6 +7,7 @@ from typing import Any
 from documents import json_document
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import read_recipe
 
 RECIPE_NAMES = (
@@ -30,7 +31,7 @@ class Qwen36Fp8OptionTests(unittest.TestCase):
         self,
     ) -> None:
         for name in RECIPE_NAMES:
-            raw = read(ROOT / "recipes" / f"{name}.json")
+            raw = read_recipe_document(ROOT / "recipes" / f"{name}.json")
             recipe = read_recipe(raw)
             is_dflash = "-dflash-" in name
             baseline = recipe.runtime

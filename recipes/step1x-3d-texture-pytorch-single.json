@@ -106,18 +106,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "ig2v-weights",
-          "id": "primary-ig2v-weights",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "a52d894e62d929bc3171e5bf1f23575a07692a5b27ea7ae803768b1fb45221ae",
@@ -127,168 +125,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "model-index",
-          "id": "sdxl-model-index",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "sdxl-",
+        "include": "*",
+        "mount": {
+          "target": "/models/sdxl"
         },
-        {
-          "file_id": "scheduler-config",
-          "id": "sdxl-scheduler-config",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "text-encoder-config",
-          "id": "sdxl-text-encoder-config",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "text-encoder-weights",
-          "id": "sdxl-text-encoder-weights",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "text-encoder-2-config",
-          "id": "sdxl-text-encoder-2-config",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "text-encoder-2-weights",
-          "id": "sdxl-text-encoder-2-weights",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-merges",
-          "id": "sdxl-tokenizer-merges",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-special-tokens",
-          "id": "sdxl-tokenizer-special-tokens",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config",
-          "id": "sdxl-tokenizer-config",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-vocab",
-          "id": "sdxl-tokenizer-vocab",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-2-merges",
-          "id": "sdxl-tokenizer-2-merges",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-2-special-tokens",
-          "id": "sdxl-tokenizer-2-special-tokens",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-2-config",
-          "id": "sdxl-tokenizer-2-config",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-2-vocab",
-          "id": "sdxl-tokenizer-2-vocab",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "unet-config",
-          "id": "sdxl-unet-config",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "unet-weights",
-          "id": "sdxl-unet-weights",
-          "mount": {
-            "target": "/models/sdxl"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "sdxl",
       "model": {
         "content_sha256": "fab2889c895c048e5174b6daf78db8412ff50c3417c4fbd740ea0110e098538d",
@@ -298,28 +144,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "vae-config",
-          "id": "sdxl-vae-config",
-          "mount": {
-            "target": "/models/sdxl-vae"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "sdxl-",
+        "include": "*",
+        "mount": {
+          "target": "/models/sdxl-vae"
         },
-        {
-          "file_id": "vae-weights",
-          "id": "sdxl-vae-weights",
-          "mount": {
-            "target": "/models/sdxl-vae"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "sdxl-vae",
       "model": {
         "content_sha256": "ce8163041a009dc890895e8cc0261e104847cdf5cb97244933a08322b721d48a",

@@ -15,6 +15,7 @@ from documents import recipe_display
 from repo_root import ROOT
 
 from recipe_tooling import catalog_index
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 
 LTX23_SLUG = "ltx-2-3-22b-distilled-1-1-diffusers-single"
 FP4_SLUG = "ltx-2-19b-dev-fp4-pytorch-single"
@@ -260,7 +261,7 @@ class LtxSparkFitTests(unittest.TestCase):
 
         assert command[command.index("--offload") + 1] == "disk"
         assert command[2] == "ltx_pipelines.ti2vid_two_stages"
-        recipe = load(ROOT / f"recipes/{BF16_SLUG}.json")
+        recipe = read_recipe_document(ROOT / f"recipes/{BF16_SLUG}.json")
         assert (
             recipe["execution"]["build"]["context"]["path"]
             == "adapters/video/ltx23-sync-native-disk"
@@ -269,14 +270,16 @@ class LtxSparkFitTests(unittest.TestCase):
         memory = recipe["topology"]["roles"][0]["resources"]["memory"]
         assert memory["peak_bytes"] == 89000000000
 
-        distilled = load(ROOT / "recipes/ltx-2-19b-distilled-diffusers-single.json")
+        distilled = read_recipe_document(
+            ROOT / "recipes/ltx-2-19b-distilled-diffusers-single.json"
+        )
         assert (
             distilled["execution"]["build"]["context"]["path"]
             == "adapters/video/ltx2-sync-native"
         )
 
     def test_ltx23_disk_offload_recipe_is_admissible(self) -> None:
-        recipe = load(ROOT / f"recipes/{LTX23_SLUG}.json")
+        recipe = read_recipe_document(ROOT / f"recipes/{LTX23_SLUG}.json")
         tags = set(recipe_display(recipe["identity"]["slug"]).tags)
         assert {"executable", "disk-offload"} <= tags
         assert "accepted" not in tags
@@ -327,7 +330,7 @@ class LtxSparkFitTests(unittest.TestCase):
             == "ltx-2.3-spatial-upscaler-x2-1.1.safetensors"
         )
 
-        recipe = load(ROOT / f"recipes/{LTX23_SLUG}.json")
+        recipe = read_recipe_document(ROOT / f"recipes/{LTX23_SLUG}.json")
         source_bundle = vars(catalog_index)["source_bundle"]
         archive, _, digest = source_bundle(adapter_root)
         assert (
@@ -338,7 +341,7 @@ class LtxSparkFitTests(unittest.TestCase):
         assert archive
 
     def test_fp4_snapshot_selects_exactly_the_runtime_inventory(self) -> None:
-        recipe = load(ROOT / f"recipes/{FP4_SLUG}.json")
+        recipe = read_recipe_document(ROOT / f"recipes/{FP4_SLUG}.json")
         model = load(ROOT / "models/ltx-2-19b-dev-fp4-dfcc2108.json")
         selected = recipe["models"][0]["files"]
         runtime_files = [

@@ -26,6 +26,7 @@ from documents import repository_bytes
 from generated_catalog import GENERATED
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     document_sha256,
 )
@@ -81,7 +82,7 @@ def load_runner():
 
 class WanDancerAuthorityTests(unittest.TestCase):
     def test_recipe_resolves_complete_immutable_authorities(self) -> None:
-        recipe = json.loads(RECIPE.read_text(encoding="utf-8"))
+        recipe = read_recipe_document(RECIPE)
         assert recipe["models"][0]["model"]["content_sha256"] == canonical_digest(MODEL)
         build = recipe["execution"]["build"]
         assert build["base_image"] == BASE_IMAGE
@@ -661,7 +662,7 @@ class WanDancerSmokeMusicTests(unittest.TestCase):
         fixtures = json.loads(
             (ROOT / "qualification/shared.json").read_text(encoding="utf-8")
         )["fixtures"]
-        recipe = json.loads(RECIPE.read_text(encoding="utf-8"))
+        recipe = read_recipe_document(RECIPE)
         validation = recipe["validation"]["serving"]["checks"][0]["request"]
         sources = [
             base64.b64decode(

@@ -32,48 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-a1c30820b1ac-618cd5b83d",
-          "id": "metadata-a1c30820b1ac-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "readme-9dbd5e423137-b335630551",
-          "id": "readme-9dbd5e423137-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "gemma-4-e2b-it-q8-0-c36d5e6be0d9-ef5b4b1ca4",
-          "id": "gemma-4-e2b-it-q8-0-c36d5e6be0d9-ef5b4b1ca4",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mmproj-gemma-4-e2b-it-q8-0-042cc2561806-3412a371d8",
-          "id": "mmproj-gemma-4-e2b-it-q8-0-042cc2561806-3412a371d8",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "a5b1fceeac038e93c7def4df0dfa7d60668839356d44c0bac8cdc20486558637",

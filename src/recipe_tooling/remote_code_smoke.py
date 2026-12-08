@@ -23,6 +23,7 @@ from urllib.parse import quote
 from pydantic import BaseModel, Field
 
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts.model import ModelDefinition, ModelFile, ModelSource
 from vonk_forge_contracts.recipe import RecipeDefinition, RecipeModelSelection
 
@@ -489,8 +490,8 @@ def prepare(plan: Plan, output: Path, root: Path = ROOT) -> None:
         vllm_configs: set[tuple[str, bool]] = set()
         engine_pythons: dict[str, None] = {}
         for planned in image.recipes:
-            recipe = RecipeDefinition.model_validate_json(
-                (root / planned.source_path).read_bytes()
+            recipe = RecipeDefinition.model_validate(
+                read_recipe_document(root / planned.source_path)
             )
             if recipe.runtime.engine in NO_MODEL_PYTHON_ENGINES:
                 continue

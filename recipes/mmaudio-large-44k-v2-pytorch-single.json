@@ -122,38 +122,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "synchformer-state-dict-8aff082f2df5-b42cca7959",
-          "id": "primary-synchformer-state-dict-8aff082f2df5-b42cca7959",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
         },
-        {
-          "file_id": "v1-44-ab6cc15dc319-eb1c92e880",
-          "id": "primary-v1-44-ab6cc15dc319-eb1c92e880",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mmaudio-large-44k-v2-a6bf693424fb-c074d65c27",
-          "id": "primary-mmaudio-large-44k-v2-a6bf693424fb-c074d65c27",
-          "mount": {
-            "target": "/models/target"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "dcdca39b3eae50d0296dda53bcc16645d76fc34630d42b089f24abe4b79ff733",
@@ -163,28 +141,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "open-clip-config-e043bd1129b9-7b17bc6599",
-          "id": "dfn5b-clip-open-clip-config-e043bd1129b9-7b17bc6599",
-          "mount": {
-            "target": "/models/dfn5b-clip"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "dfn5b-clip-",
+        "include": "*",
+        "mount": {
+          "target": "/models/dfn5b-clip"
         },
-        {
-          "file_id": "open-clip-pytorch-model-c07a17b547d4-1f1baece2a",
-          "id": "dfn5b-clip-open-clip-pytorch-model-c07a17b547d4-1f1baece2a",
-          "mount": {
-            "target": "/models/dfn5b-clip"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "dfn5b-clip",
       "model": {
         "content_sha256": "5fd931eda491d2a03ef6a6637aca68f0cc857cd2868013928be1dc6c2df21184",
@@ -194,28 +160,16 @@
       }
     },
     {
-      "files": [
-        {
-          "file_id": "bigvgan-generator-d9fe7ec6bd0b-1b454570b5",
-          "id": "bigvgan-bigvgan-generator-d9fe7ec6bd0b-1b454570b5",
-          "mount": {
-            "target": "/models/bigvgan"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "bigvgan-",
+        "include": "*",
+        "mount": {
+          "target": "/models/bigvgan"
         },
-        {
-          "file_id": "config-65b7f487bfaf-587cb980af",
-          "id": "bigvgan-config-65b7f487bfaf-587cb980af",
-          "mount": {
-            "target": "/models/bigvgan"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "bigvgan",
       "model": {
         "content_sha256": "13b9bc27eecede516579688613fa6e7dcf48459234103802287c6859f5799958",

@@ -7,6 +7,7 @@ from typing import Any
 
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import document_sha256
 
 
@@ -20,10 +21,10 @@ class QwenImageEditVariantMatrixTests(unittest.TestCase):
         assert len(paths) >= 5
         for path in paths:
             with self.subTest(recipe=path.name):
-                recipe = read(path)
-                assert recipe["interfaces"][0]["adapter"] == "image-job"  # pyright: ignore[reportIndexIssue]
-                assert recipe["topology"]["node_count"] == 1  # pyright: ignore[reportIndexIssue]
-                for selection in recipe["models"]:  # pyright: ignore[reportGeneralTypeIssues]
+                recipe = read_recipe_document(path)
+                assert recipe["interfaces"][0]["adapter"] == "image-job"
+                assert recipe["topology"]["node_count"] == 1
+                for selection in recipe["models"]:
                     model = read(ROOT / "models" / f"{selection['model']['slug']}.json")
                     canonical = document_sha256(model)
                     assert selection["model"]["content_sha256"] == canonical
@@ -33,7 +34,7 @@ class QwenImageEditVariantMatrixTests(unittest.TestCase):
         self,
     ) -> None:
         for path in sorted((ROOT / "recipes").glob("qwen-image-edit-2511-*.json")):
-            recipe = read(path)
+            recipe = read_recipe_document(path)
             with self.subTest(recipe=path.name):
                 validation: Any = recipe["validation"]
                 checks = validation["serving"]["checks"]

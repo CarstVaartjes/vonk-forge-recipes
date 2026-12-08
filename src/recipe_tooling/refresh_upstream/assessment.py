@@ -19,6 +19,10 @@ from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import lock as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
+from recipe_tooling.qualification.recipe_source import (
+    authored_recipe,
+    models_with_edits,
+)
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
@@ -190,12 +194,20 @@ class Assessor:
                     result.reasons.append(
                         f"memory carry: peaks could not be raised: {str(error)[:300]}"
                     )
-                edits[f"recipes/{recipe_id}.json"] = refresh_pinning.canonical(
-                    new_recipe
+                edits[f"recipes/{recipe_id}.json"] = self.written_recipe(
+                    new_recipe, edits
                 )
             edits.update(protocol_wheel.template_edits(self.catalog.root, edits))
             result.edits = edits
         return result
+
+    def written_recipe(
+        self, new_recipe: dict[str, Any], edits: dict[str, bytes | None]
+    ) -> bytes:
+        """The recipe file text: the refreshed Recipe authored against its new Models."""
+        return refresh_pinning.canonical(
+            authored_recipe(new_recipe, models_with_edits(self.catalog.models, edits))
+        )
 
     def _mark(
         self,
@@ -997,6 +1009,12 @@ class Assessor:
                     reference["id"], selected, replacement["id"]
                 )
                 selected["file_id"] = replacement["id"]
+            if everything:
+                # Every file in the Model's order: the list a file_selection expands to.
+                order = {
+                    entry["id"]: index for index, entry in enumerate(fresh["files"])
+                }
+                reference["files"].sort(key=lambda selected: order[selected["file_id"]])
             if len({s["id"] for s in reference["files"]}) != len(reference["files"]):
                 result.reasons.append(
                     f"selected file ids of Model '{reference['id']}' collide once cut "

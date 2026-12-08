@@ -32,38 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-3c5be90f7d96-618cd5b83d",
-          "id": "metadata-3c5be90f7d96-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "nvidia-nemotron-3-nano-30b-a3b-q4-k-m-0f111a0d4977-c0268468c2",
-          "id": "nvidia-nemotron-3-nano-30b-a3b-q4-k-m-0f111a0d4977-c0268468c2",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "readme-ccbb285de440-b335630551",
-          "id": "readme-ccbb285de440-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "2b2f358c5d76e6cc79e19a9951591d10236639a472b0689d28468dc85ae42f3f",

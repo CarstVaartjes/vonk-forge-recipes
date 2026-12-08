@@ -32,148 +32,16 @@
   "kind": "recipe",
   "models": [
     {
-      "files": [
-        {
-          "file_id": "metadata-34448b82c17d-618cd5b83d",
-          "id": "primary-metadata-34448b82c17d-618cd5b83d",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
         },
-        {
-          "file_id": "readme-02f4cd9085ae-b335630551",
-          "id": "primary-readme-02f4cd9085ae-b335630551",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "chat-template-53a9035f3255-00824420d1",
-          "id": "primary-chat-template-53a9035f3255-00824420d1",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "config-a7a349601f09-587cb980af",
-          "id": "primary-config-a7a349601f09-587cb980af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "generation-config-a08737c07a65-97dd3d578b",
-          "id": "primary-generation-config-a08737c07a65-97dd3d578b",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "hf-quant-config-7c656207d3ce-a481ad90fa",
-          "id": "primary-hf-quant-config-7c656207d3ce-a481ad90fa",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-00001-of-00001-65e60f51aa12-914d077e93",
-          "id": "primary-model-00001-of-00001-65e60f51aa12-914d077e93",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-safetensors-index-c1631065b7b0-0a05be8238",
-          "id": "primary-model-safetensors-index-c1631065b7b0-0a05be8238",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "mtp-7c3b651317f0-265929bffe",
-          "id": "primary-mtp-7c3b651317f0-265929bffe",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "processor-config-d7350adce18c-27f0cb76af",
-          "id": "primary-processor-config-d7350adce18c-27f0cb76af",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "special-tokens-map-c16f44b35945-c07a9be597",
-          "id": "primary-special-tokens-map-c16f44b35945-c07a9be597",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-f170372dd655-86f223d688",
-          "id": "primary-tokenizer-f170372dd655-86f223d688",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-7f332727f9a3-224931eb13",
-          "id": "primary-tokenizer-7f332727f9a3-224931eb13",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "tokenizer-config-bf09342d2851-94d5c6ba8f",
-          "id": "primary-tokenizer-config-bf09342d2851-94d5c6ba8f",
-          "mount": {
-            "target": "/models"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
+        "roles": [
+          "entrypoint"
+        ]
+      },
       "id": "primary",
       "model": {
         "content_sha256": "934198ab0eb2772a27a7dc881d0cb138a352b6797737f3065caad8a16ea5ebde",

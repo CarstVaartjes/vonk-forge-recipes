@@ -10,6 +10,7 @@ import sys
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 RECIPES = (
@@ -25,8 +26,8 @@ RECIPES = (
 
 
 def recipe(slug: str) -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json(
-        (ROOT / "recipes" / f"{slug}.json").read_text()
+    return RecipeDefinition.model_validate(
+        read_recipe_document(ROOT / "recipes" / f"{slug}.json")
     )
 
 

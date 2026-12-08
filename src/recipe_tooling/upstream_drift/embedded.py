@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.upstream_drift.inventory import _identity
 from recipe_tooling.upstream_drift.model import SHA, DriftInputError, Watch
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
@@ -53,7 +54,7 @@ def embedded_inventory(root: Path, watches: list[Watch]) -> dict[str, object]:
     for path in sorted((root / "recipes").glob("*.json")):
         try:
             document = RecipeDefinition.model_validate(
-                json.loads(path.read_text(encoding="utf-8"))
+                read_recipe_document(path)
             ).model_dump(mode="json")
         except Exception as error:
             raise DriftInputError(

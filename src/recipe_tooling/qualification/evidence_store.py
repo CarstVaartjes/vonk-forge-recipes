@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import json
 import os
 import tempfile
 from pathlib import Path
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     QualificationMeasuredRoleMemory,
     RecipeDefinition,
@@ -99,7 +99,7 @@ def catalog_recipes(root: Path) -> dict[str, tuple[RecipeDefinition, str]]:
         raise ValueError("evidence retention requires the authored recipe catalog")
     recipes = {}
     for path in directory.glob("*.json"):
-        document = json.loads(path.read_text())
+        document = read_recipe_document(path)
         recipe = read_recipe(document)
         key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
         recipes[key] = (recipe, document_sha256(document))

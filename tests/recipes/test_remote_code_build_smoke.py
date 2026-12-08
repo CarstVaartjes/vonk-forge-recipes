@@ -21,6 +21,7 @@ from repo_root import ROOT
 
 from recipe_tooling import remote_code_smoke
 from recipe_tooling.qualification.documents import model as model_document
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts.model import ModelSource
 from vonk_forge_contracts.recipe import RecipeDefinition
 
@@ -80,7 +81,7 @@ def test_moss_smoke_covers_pinned_model_and_processor_imports(tmp_path: Path) ->
     program = (tmp_path / KEY / "remote-code-smoke.py").read_text()
     # Obtain the data without performing network I/O or importing transformers.
     files = TOOL["model_files"](
-        RecipeDefinition.model_validate_json((ROOT / source).read_bytes()), ROOT
+        RecipeDefinition.model_validate(read_recipe_document(ROOT / source)), ROOT
     )
     assert {Path(item[3]).name for item in files if item[3].endswith(".py")} == {
         "configuration_moss_vl.py",
@@ -726,7 +727,7 @@ def test_native_engine_still_checks_auto_config(tmp_path: Path) -> None:
 
 
 def recipe(source: str) -> RecipeDefinition:
-    return RecipeDefinition.model_validate_json((ROOT / source).read_bytes())
+    return RecipeDefinition.model_validate(read_recipe_document(ROOT / source))
 
 
 @pytest.mark.parametrize(

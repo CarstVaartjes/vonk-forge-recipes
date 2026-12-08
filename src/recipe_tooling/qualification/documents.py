@@ -1,6 +1,8 @@
 """The one place tools and tests get a Recipe, a Model and their display.
 
-Documents are execution data (``recipes/<slug>.json``, ``models/<slug>.json``).
+Documents are execution data (``recipes/<slug>.json``, ``models/<slug>.json``); a
+Recipe is always returned published, its ``file_selection`` rules expanded
+(``recipe_tooling.qualification.recipe_source``).
 Display is what a person reads about them (``display/recipes/<slug>.json``,
 ``display/models/<slug>.json``, and the catalog hierarchy in
 ``display/families/<slug>.json``); a display edit never changes a document digest.
@@ -15,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     FamilyDisplay,
     ModelDefinition,
@@ -29,20 +32,18 @@ ROOT = REPO_ROOT
 
 
 def recipe(slug: str, root: Path = ROOT) -> RecipeDefinition:
-    path = root / "recipes" / f"{slug}.json"
-    return RecipeDefinition.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    return RecipeDefinition.model_validate(recipe_document(slug, root))
 
 
 def recipe_digest(slug: str, root: Path = ROOT) -> str:
-    """The digest of the authored document, as qualification evidence records it."""
-    path = root / "recipes" / f"{slug}.json"
-    return document_sha256(json.loads(path.read_text(encoding="utf-8")))
+    """The digest of the published document, as qualification evidence records it."""
+    return document_sha256(recipe_document(slug, root))
 
 
 def recipe_document(slug: str, root: Path = ROOT) -> dict[str, Any]:
-    """The authored recipe document as written, for callers that bind a digest to it."""
-    path = root / "recipes" / f"{slug}.json"
-    return json.loads(path.read_text(encoding="utf-8"))
+    """The published recipe document (``file_selection`` rules expanded), for callers
+    that bind a digest to it."""
+    return read_recipe_document(root / "recipes" / f"{slug}.json")
 
 
 def recipe_key_digest(slug: str, root: Path = ROOT) -> tuple[str, str]:
@@ -51,8 +52,7 @@ def recipe_key_digest(slug: str, root: Path = ROOT) -> tuple[str, str]:
     Not validated: the sweep only compares this digest with the one the catalog
     serves, and the library publish validated the same document.
     """
-    path = root / "recipes" / f"{slug}.json"
-    document = json.loads(path.read_text(encoding="utf-8"))
+    document = recipe_document(slug, root)
     identity = document["identity"]
     return f"{identity['publisher']}/{identity['slug']}", document_sha256(document)
 

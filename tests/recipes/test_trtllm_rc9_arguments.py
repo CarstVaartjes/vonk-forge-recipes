@@ -7,11 +7,12 @@ from pathlib import Path
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import RecipeDefinition
 
 RC9_IMAGE = "3f293455e9450298f548c5c3268186f80703dfc490926f398aec9a746422e840"
 RC9_RECIPES = [
-    RecipeDefinition.model_validate_json(path.read_text())
+    RecipeDefinition.model_validate(read_recipe_document(path))
     for path in sorted((ROOT / "recipes").glob("*.json"))
     if RC9_IMAGE in path.read_text()
 ]
