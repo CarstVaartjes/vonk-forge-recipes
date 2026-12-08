@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -220,7 +221,7 @@ def test_a_placed_copy_of_the_base_file_is_no_change(tmp_path: Path) -> None:
     placed = tmp_path / "adapters/a/LICENSE"
     placed.parent.mkdir(parents=True)
     placed.write_bytes(b"licence")
-    blob = checker.git_blob_sha(b"licence")
+    blob = hashlib.sha1(b"blob 7\0licence").hexdigest()  # Git's blob id
     entries = {
         "adapters/a/LICENSE": ("100644", blob),
         "adapters/a/edited": ("100644", blob),  # placed with other bytes below
