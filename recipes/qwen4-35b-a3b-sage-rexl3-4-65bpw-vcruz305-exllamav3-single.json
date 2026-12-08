@@ -54,10 +54,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "ca28e0c6e6d85bb9aeaac9bd05cf0ad08fa6e113b349307be64bfba0ef0d5bff",
+        "content_sha256": "0ebe16369c17e7219abc84f43e518fe88a789c323583c58cb8176907021176c1",
         "kind": "model",
         "publisher": "vcruz305",
-        "slug": "qwen4-35b-a3b-sage-rexl3-4-65bpw-43982702"
+        "slug": "qwen4-35b-a3b-sage-rexl3-4-65bpw-e9463fb9"
       }
     },
     {
@@ -221,8 +221,8 @@
     "source_reference": "https://github.com/vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe/tree/fe2bc98a6a0ae5635aeb6ac86e812a893b605f19/dgx-spark"
   },
   "release": {
-    "released_at": "2026-12-05",
-    "version": "1.1.0"
+    "released_at": "2026-12-08",
+    "version": "1.1.1"
   },
   "runtime": {
     "arguments": [
@@ -331,7 +331,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 65243992522,
+            "artifact_bytes": 65243992593,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 15000000000,
             "working_bytes": 8000000000

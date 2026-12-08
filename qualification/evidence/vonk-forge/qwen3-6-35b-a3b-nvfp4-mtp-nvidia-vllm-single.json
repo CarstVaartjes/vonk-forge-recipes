@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-6-35b-a3b-nvfp4-mtp-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "d5677025cac0de8581bc8fe6232c73b7660cbf122ff4b62f3793ccf021eb5016",
+        "source_bundle_sha256": "596a90e6000e5d6a3aa74cf596b0886a291b87709ff1591c1242805e1cf09951",
+        "runtime_image": {
+          "build_key": "93f4a3dcc3b7705a48d41795ad7e5145752b790519d8d53a36bc3b311a73b968",
+          "image_digest": "sha256:86f3627020124bfb7b4823038f2442e14a909f1e03cdd47ea2e619c3ac72c8fd"
+        },
+        "model_digests": [
+          "3c682958bfe88f165e70e9d178bbfb81631b606d6820c06379a8a3ea2c3e665e"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "85f3b819c74ce3212bbf2db6b974d45964f9066629fe1f2d5c25604542953893"
+      ],
+      "tested_at": "2026-12-08T03:32:09.052531Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "d5677025cac0de8581bc8fe6232c73b7660cbf122ff4b62f3793ccf021eb5016",
+        "source_bundle_sha256": "15478ab24de814ed9aab017a980a06941824caba848affd65ad2dda5779cbc64",
+        "runtime_image": {
+          "build_key": "bbe6e447794be1c2de27aef44f744572dbf46daf47c9d9664288befb01fa8740",
+          "image_digest": "sha256:281d34b9c334fe38d443d0c0a830c396db730523ccddd5653fab17ad9725fe22"
+        },
+        "model_digests": [
+          "3c682958bfe88f165e70e9d178bbfb81631b606d6820c06379a8a3ea2c3e665e"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "a850d3c2ed45d0bd189aae5bc70dfd29a0fd48f3ffb0f8603ebe8901538d9398"
+      ],
+      "tested_at": "2026-12-08T06:14:22.873052Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "d5677025cac0de8581bc8fe6232c73b7660cbf122ff4b62f3793ccf021eb5016",
+      "role": "entrypoint",
+      "steady_bytes": 115421761536,
+      "budget_bytes": 104530585191
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-27b-nvfp4-bf16head-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "37189c8f01566b16582263879809768a6c2323977be71a5531c4f3856f5ed007",
+        "source_bundle_sha256": "3a9d0aba263fc70ff098057b1e4861c3aedebcb005b0b03c3d971dd0552c5392",
+        "runtime_image": {
+          "build_key": "a5532d2475998e56acfe49ccc69b3699c18f159863782766fda4fa0dcad9ccfd",
+          "image_digest": "sha256:ef0d3924320967c6eddfbae0d38f33a8493ee28c81cd94e491e2f882c4342af7"
+        },
+        "model_digests": [
+          "22cc80e46e777662fcbe89ea0d3d9a524b1d2cb2788bae579a21204c1a7b4c61"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "9e9f6c7efe10e9eb337a32e05ef7e0b7d4db29c42f25804057f125e1f1d4beb8"
+      ],
+      "tested_at": "2026-12-08T03:10:11.631265Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "37189c8f01566b16582263879809768a6c2323977be71a5531c4f3856f5ed007",
+      "role": "entrypoint",
+      "steady_bytes": 87530471424,
+      "budget_bytes": 78397938893
+    }
+  ]
+}

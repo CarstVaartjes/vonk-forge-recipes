@@ -1121,8 +1121,9 @@ mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
 and `extra` pins. What the API claims follows the serving path: speculation over ranks,
-batched drafter speculation (`--draft`/DFly with slots > 1) and a launch without `--guided` refuse `response_format`, so
-`structured_output` is false there (single-rank native MTP with `--guided` serves it); a forced
+batched DFly or MTP-plus-DFlash speculation (`--mtp` with slots > 1, `frontend/serve/src/task/mtp.rs`) and a launch without
+`--guided` refuse `response_format`, so `structured_output` is false there (single-rank native MTP or `--draft` DFlash,
+batched too since tessera #2376, with `--guided` serves it); a forced
 `tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
 A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-single`) gets its own adapter context
 with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf-revision`); its Dockerfile copies that
@@ -1619,7 +1620,13 @@ repository's newest revision or an image repository's newest tag.
   Face revision, an image digest), recorded with what it named (`"kind"`: `tag`, `branch`,
   `commit` or `digest`). A declared full commit id is recorded as it is, with no provider
   read, so a repository the provider no longer serves cannot block it; tags, branches and
-  short ids are resolved. `kit-lock.json` is generated output and is never edited by hand.
+  short ids are resolved. A declared tag or branch the provider answers is gone (HTTP 404,
+  410 or 422: a removed nightly image tag, a deleted GitHub tag or branch, a deleted Hugging
+  Face branch) keeps the image digest, commit or revision the lock already holds for that
+  same repository and ref, locked as `tag` or `branch`: that value is the identity, so
+  `lock` and the refresh keep the pin and raise nothing (the refresh notes it as evidence).
+  A gone digest or commit is the content itself and still fails, as does a gone ref the
+  lock does not hold. `kit-lock.json` is generated output and is never edited by hand.
   Builds read only the lock and never resolve a tag. `lock` also moves what follows it: the
   vendored base archive (mirrored and declared in `adapter-sources.json` with its codeload
   URL as `origin`, never committed; a failed mirror upload names the

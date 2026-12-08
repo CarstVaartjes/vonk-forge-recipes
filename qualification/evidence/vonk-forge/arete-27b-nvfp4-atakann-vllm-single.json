@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/arete-27b-nvfp4-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "2809c1a695e1ff461c8c3afc05da8cb0bb338140cd75cb9a2bad1d75cc272e0d",
+        "source_bundle_sha256": "3fc49b0af5c472ff96a88ba15dc221ff514f193c055b996deeb1ae7b426c654e",
+        "runtime_image": {
+          "build_key": "eb04167166d52a937d315f13d7869d9ba5d284ab965137329ace352fa63836da",
+          "image_digest": "sha256:95b9002853076713d8e1d687ec3072a52fef4a290cd98406f652f05a5dd8e7eb"
+        },
+        "model_digests": [
+          "7557b9874c09cc51d1be478cdf1e571d329893c5e0384121e071416b4ae038e2"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "077a5958cd4ec9273aaf7676fdd44c8dc141b123f1a1856c5a8986f09e846d0a"
+      ],
+      "tested_at": "2026-12-08T03:21:52.929545Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "2809c1a695e1ff461c8c3afc05da8cb0bb338140cd75cb9a2bad1d75cc272e0d",
+      "role": "entrypoint",
+      "steady_bytes": 59528110080
+    }
+  ]
+}

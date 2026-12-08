@@ -1,0 +1,29 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "KindlingAI's EXLR8 K4 (pmcgx trellis) release of RadixArk's DFlash2 speculative drafter for Qwen4 35B-A3B (RadixArk/Qwen4-35B-A3B-Dflash2 at 162f0a55; DFlash2DraftModel, 5 sliding-window GQA layers, block 8), 405.4 MB, the drafter KindlingAI's one-Spark EXLR8 k4 tessera recipe pins. A helper: it drafts tokens the target verifies and borrows the target's embedding and tokenizer; it is not served on its own.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "qwen4-35b-a3b-dflash2-exlr8-k4-ec4c13c2"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4/blob/ec4c13c2345b646b92a2dcff0f6715f6da517fb8/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B DFlash2 draft EXLR8 K4",
+  "tags": [
+    "radixark",
+    "qwen4"
+  ]
+}

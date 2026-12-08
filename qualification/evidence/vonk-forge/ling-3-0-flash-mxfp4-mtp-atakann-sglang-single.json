@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ling-3-0-flash-mxfp4-mtp-atakann-sglang-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "7e4f8b7c76240be881918fd4e12a69a15025e81cb15de6400531c7d679fa522d",
+        "source_bundle_sha256": "32db4e326e28f578483b0b1259a4da310bcd69e9e08b2a045221e4c6c1a5f500",
+        "runtime_image": {
+          "build_key": "ac137f5c2a0cd7fc78bb91f5bccc61b85ec6b4acaea2220d1096ea0f9e796875",
+          "image_digest": "sha256:b06a534938bba9cc44a0e880b50e846b4fc66dff1286c1f2b0321f806d1c253f"
+        },
+        "model_digests": [
+          "487070715f5af5c510e6df12f9671ec241d6afabb5a6ddbc7aa333ec8b198600"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "8359fe890a1b7ac920c8e0c3a059a7c3254d26898cbf53d8462adb4833f3289a"
+      ],
+      "tested_at": "2026-12-08T06:04:20.257398Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "7e4f8b7c76240be881918fd4e12a69a15025e81cb15de6400531c7d679fa522d",
+      "role": "entrypoint",
+      "steady_bytes": 92836335616
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ripple-65b-preview-nvfp4-dflash2-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "fc0041ee1d6f66faedb993ba27644eb77e4374e864bfd96069a831cd249290f0",
+        "source_bundle_sha256": "78add3068e1d293fad781441166104dc7d226564fe9fe1f7b882c490154a748a",
+        "runtime_image": {
+          "build_key": "acd5f602ff0c4657bfa3ca9379d6557142cb5ed87c6d0dfa2a7f5e4da02fc82b",
+          "image_digest": "sha256:aa44b32b982bcd601f2dec966e903904e61e503006e42ca9c75cd86a53ecb4f4"
+        },
+        "model_digests": [
+          "377fd44de4df1775c98c4672820e8ba029b3cac27ac3cf384f850400d862edfc",
+          "a7a757209c5dda71982792f7b47c4001f7daae81d5aeca04fe70365143ee8fb1"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "df989355682204c51320b7b6920435a76e6ff3549c59f1c35dd35e3b76c46a77"
+      ],
+      "tested_at": "2026-12-08T05:28:12.672733Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "fc0041ee1d6f66faedb993ba27644eb77e4374e864bfd96069a831cd249290f0",
+      "role": "entrypoint",
+      "steady_bytes": 102953123840
+    }
+  ]
+}

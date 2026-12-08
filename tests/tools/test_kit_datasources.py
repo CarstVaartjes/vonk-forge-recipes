@@ -1200,6 +1200,7 @@ class ImageWorld:
         *,
         locked: str | None,
         locked_repo: str = IMAGE,
+        locked_kind: str = "tag",
     ) -> None:
         self.root = root
         self.directory = root / "adapters/trt"
@@ -1221,7 +1222,7 @@ class ImageWorld:
                                 "datasource": "oci-image",
                                 "repo": locked_repo,
                                 "ref": locked,
-                                "kind": "tag",
+                                "kind": locked_kind,
                                 "digest": digest,
                             }
                         },
@@ -1404,12 +1405,18 @@ class ImageAssessmentTests(unittest.TestCase):
         registry: FakeRegistry,
         locked_repo: str = IMAGE,
         api: _ReadmeApi | None = None,
+        locked: tuple[str, str] = ("1.3.0rc13", "tag"),
     ) -> Any:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         root = Path(tmp.name)
         world = ImageWorld(
-            root, kit_pinned, ARM_RC13, locked="1.3.0rc13", locked_repo=locked_repo
+            root,
+            kit_pinned,
+            ARM_RC13,
+            locked=locked[0],
+            locked_repo=locked_repo,
+            locked_kind=locked[1],
         )
         catalog = refresh_catalog_view.Catalog(root, recipes={"trt": world.recipe})
         api = api or _ReadmeApi(README)
@@ -1509,6 +1516,25 @@ class ImageAssessmentTests(unittest.TestCase):
         assert moved in result.edits["adapters/trt/Dockerfile"].decode()
         lock = json.loads(result.edits["adapters/trt/kit-lock.json"])
         assert lock["dependencies"]["image"]["digest"] == moved
+
+    def test_a_removed_tag_keeps_the_digest_the_lock_pins_from_it(self) -> None:
+        registry = registry_for()
+        del registry.manifests["1.3.0rc13"], registry.manifests["1.3.0rc12"]
+        result = self.assess(KIT_RC13, KIT_RC13, registry)
+        assert not result.drifted, result.reasons
+        assert not result.unreachable
+        # a removed tag the lock never held is still a review
+        result = self.assess(KIT_RC13, KIT_RC12, registry)
+        assert result.reasons
+        assert not result.mechanical
+        # a removed digest is the content itself: still a review
+        del registry.manifests[ARM_RC13]
+        declared = _ReadmeApi({KIT_RC13: f'export DOCKER_IMAGE="{IMAGE}:{ARM_RC13}"\n'})
+        result = self.assess(
+            KIT_RC13, KIT_RC13, registry, api=declared, locked=(ARM_RC13, "digest")
+        )
+        assert result.reasons
+        assert not result.mechanical
 
     def test_another_image_repository_is_a_review(self) -> None:
         registry = registry_for()

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/diffusiongemma-26b-a4b-it-nvfp4-canvas256-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "7cfc6d7f63665d7ed163272faef197a3ade5d5be36ac503baf00c3a48a0b39d3",
+        "source_bundle_sha256": "74ba6abb11d305488bbbf902b18b1ac2d2ec10483816d796982ae6bded378e7e",
+        "runtime_image": {
+          "build_key": "2f97b5e122fc89476e8cfef61d46e60c4c1947e4947af8c1242d1bb520fbe0dd",
+          "image_digest": "sha256:17fcf7bbfdf772b40ac2df2ba31a663458d4eba1046e07756d3393302d731d2a"
+        },
+        "model_digests": [
+          "58ce79576f40a2dbee7868d1c149fe709df4d110a380717e6b4cdb5832019405"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "0edd2c9195f6d63ef8f51df5206f819b2f6027a8c2e5f52718257789dabe0016"
+      ],
+      "tested_at": "2026-12-08T02:27:03.765230Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "7cfc6d7f63665d7ed163272faef197a3ade5d5be36ac503baf00c3a48a0b39d3",
+      "role": "entrypoint",
+      "steady_bytes": 113629638656,
+      "budget_bytes": 104530585191
+    }
+  ]
+}

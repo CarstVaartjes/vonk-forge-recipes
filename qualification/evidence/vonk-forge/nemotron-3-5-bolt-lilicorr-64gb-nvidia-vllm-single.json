@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-bolt-lilicorr-64gb-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "8173da1dcd3da4bb5aaf164f3050817dcb575c7e62452e63756ecd3caadfd25e",
+        "source_bundle_sha256": "c5a620a35ca756b75d1b8ba5b7e754cd1aec18e7bc66e66405ac3e5361f167c5",
+        "runtime_image": {
+          "build_key": "6892abc0a55081085e2b72f39ddfc8a46c47bfee2738502b69ec1888b00e09a7",
+          "image_digest": "sha256:fbfa1c4d9875e1ae28d0a1ad831b7c0964391f6336e98accfba16aac9a7be660"
+        },
+        "model_digests": [
+          "09a885b3e4ca97bb96027369464e127f4d2f33e8c35ef480080665979d411afc",
+          "5d20f09565810af3abf8a09d63572ad0d68bf6ca8268c96050dfac5f6dab60ec"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "22b7d6d819d5f86c5804f0f0b5339c5d2c156c71dbd6b999d527fcb9c342a8fa"
+      ],
+      "tested_at": "2026-12-08T02:21:48.506393Z",
+      "platform": {
+        "controller_source_sha": "83254b06d272f92f79fe9317c6ff1ab4a03c5a34",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "8173da1dcd3da4bb5aaf164f3050817dcb575c7e62452e63756ecd3caadfd25e",
+      "role": "entrypoint",
+      "steady_bytes": 55419699200,
+      "budget_bytes": 52265292596
+    }
+  ]
+}
