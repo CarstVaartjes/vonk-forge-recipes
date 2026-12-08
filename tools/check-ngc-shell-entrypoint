@@ -18,7 +18,6 @@ judged. There is no count and no allowlist.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
@@ -26,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added, read_diff
 from recipe_tooling.build_context import copied_context_sources
+from recipe_tooling.qualification.documents import recipe
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,15 +51,15 @@ def check(root: Path, diff: str) -> list[str]:
     changed = parse_added(diff, judged)
     problems: list[str] = []
     for path in sorted((root / "recipes").glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
-        build = document["execution"]["build"]
-        bases = FROM.findall((root / build["dockerfile"]).read_text(encoding="utf-8"))
+        definition = recipe(path.stem, root)
+        build = definition.execution.build
+        bases = FROM.findall((root / build.dockerfile).read_text(encoding="utf-8"))
         if not bases or not NGC.match(bases[-1]):
             continue
         for source in copied_context_sources(
-            build["context"]["path"],
-            build["dockerfile"],
-            document["runtime"]["entrypoint"][0],
+            build.context.path,
+            build.dockerfile,
+            definition.runtime.entrypoint[0],
             root,
         ):
             if source in changed and not is_shell(

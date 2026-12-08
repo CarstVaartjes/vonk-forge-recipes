@@ -410,7 +410,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 tools/check-ngc-shell-entrypoint --diff "$RUNNER_TEMP/added.diff"
+          uv run --frozen python tools/check-ngc-shell-entrypoint --diff "$RUNNER_TEMP/added.diff"
 
       # The contracts wheel holds wire only: an added public function must be named in
       # SHARED_FUNCTIONS, and no added line walks the filesystem. Checks only added lines.

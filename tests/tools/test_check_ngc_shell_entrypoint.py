@@ -22,6 +22,7 @@ LOADER.exec_module(guard)
 
 CONTEXT = "adapters/x/y"
 LAUNCHER = f"{CONTEXT}/launcher"
+MODEL = "qwen3-6-35b-a3b-nvfp4-mtp-nvidia-vllm-single"
 PYTHON = "#!/usr/bin/env python3\nprint()\n"
 SHELL = "#!/bin/sh\nexec python3 -m x\n"
 
@@ -33,19 +34,12 @@ def _root(tmp_path: Path, base: str, launcher: str) -> Path:
     (tmp_path / CONTEXT / "Dockerfile").write_text(
         f"FROM {base}\nCOPY --chmod=0755 launcher /opt/vonk/bin/run\n"
     )
-    (tmp_path / "recipes/r.json").write_text(
-        json.dumps(
-            {
-                "execution": {
-                    "build": {
-                        "context": {"path": CONTEXT},
-                        "dockerfile": f"{CONTEXT}/Dockerfile",
-                    }
-                },
-                "runtime": {"entrypoint": ["/opt/vonk/bin/run", "serve"]},
-            }
-        )
+    document = json.loads((ROOT / "recipes" / f"{MODEL}.json").read_text())
+    document["execution"]["build"].update(
+        context={"path": CONTEXT}, dockerfile=f"{CONTEXT}/Dockerfile"
     )
+    document["runtime"]["entrypoint"][0] = "/opt/vonk/bin/run"
+    (tmp_path / "recipes" / f"{MODEL}.json").write_text(json.dumps(document))
     return tmp_path
 
 
