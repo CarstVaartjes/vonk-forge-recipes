@@ -64,8 +64,8 @@
           ]
         },
         {
-          "file_id": "readme-1c7313ecc9fa-b335630551",
-          "id": "primary-readme-1c7313ecc9fa-b335630551",
+          "file_id": "readme-6fc78d619704-b335630551",
+          "id": "primary-readme-6fc78d619704-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -134,8 +134,8 @@
           ]
         },
         {
-          "file_id": "model-00002-of-00003-6029eb26f152-b421ec05d0",
-          "id": "primary-model-00002-of-00003-6029eb26f152-b421ec05d0",
+          "file_id": "model-00002-of-00003-bf81303a442b-b421ec05d0",
+          "id": "primary-model-00002-of-00003-bf81303a442b-b421ec05d0",
           "mount": {
             "target": "/models/target"
           },
@@ -164,8 +164,8 @@
           ]
         },
         {
-          "file_id": "mtp-hyper-connection-mixer-patch-011ab2ea038d-9bbe8001cd",
-          "id": "primary-mtp-hyper-connection-mixer-patch-011ab2ea038d-9bbe8001cd",
+          "file_id": "mtp-hyper-connection-mixer-patch-bb30f56e4972-9bbe8001cd",
+          "id": "primary-mtp-hyper-connection-mixer-patch-bb30f56e4972-9bbe8001cd",
           "mount": {
             "target": "/models/target"
           },
@@ -326,10 +326,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "2dceae129ba50cf04d89a1d9f0384299c89efaa8b5ad42b3ae69c6789b3640ee",
+        "content_sha256": "ee90a8b5f0dfce49e1c0c2674c2d5112f716271bb6c663a80c8c3ca2f59b0bbb",
         "kind": "model",
         "publisher": "vcruz305",
-        "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-634a808a"
+        "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-69569500"
       }
     },
     {
@@ -525,8 +525,8 @@
     "source_reference": "https://github.com/vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe/tree/fe2bc98a6a0ae5635aeb6ac86e812a893b605f19/dgx-spark"
   },
   "release": {
-    "released_at": "2026-12-05",
-    "version": "1.1.0"
+    "released_at": "2026-12-08",
+    "version": "1.1.1"
   },
   "runtime": {
     "arguments": [
@@ -635,7 +635,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 59180543301,
+            "artifact_bytes": 59180543372,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 15000000000,
             "working_bytes": 8000000000

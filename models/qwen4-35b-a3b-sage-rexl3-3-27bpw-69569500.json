@@ -20,13 +20,13 @@
       "size_bytes": 11544
     },
     {
-      "id": "readme-1c7313ecc9fa-b335630551",
+      "id": "readme-6fc78d619704-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "1c7313ecc9fa1c9ef4f81efcb3b69dddac5275ece0896eff6895a392e788d83c",
-      "size_bytes": 20731
+      "sha256": "6fc78d619704181334c8229f7bf61e480cb20edf8a817feac232808b5f38e191",
+      "size_bytes": 20802
     },
     {
       "id": "chat-template-33d8fe1cbc49-00824420d1",
@@ -83,12 +83,12 @@
       "size_bytes": 8597766496
     },
     {
-      "id": "model-00002-of-00003-6029eb26f152-b421ec05d0",
+      "id": "model-00002-of-00003-bf81303a442b-b421ec05d0",
       "path": "model-00002-of-00003.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "6029eb26f152c955b898d6e526db1af0c8b41844b4851e140aaaa3c3f3e219c4",
+      "sha256": "bf81303a442b6dc086e5f8fa3dd8d7c2e99326901a66f4db266c2b9ff7ed68f9",
       "size_bytes": 8596112220
     },
     {
@@ -110,12 +110,12 @@
       "size_bytes": 13240698
     },
     {
-      "id": "mtp-hyper-connection-mixer-patch-011ab2ea038d-9bbe8001cd",
+      "id": "mtp-hyper-connection-mixer-patch-bb30f56e4972-9bbe8001cd",
       "path": "mtp_hyper_connection_mixer_patch.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "011ab2ea038d0896dbf09adadca99204270bc8952293d3afbb771269e3ebff4a",
+      "sha256": "bb30f56e49723c45c4a527c06cef1a634f2e887c973e11534b60f7029f94d5f1",
       "size_bytes": 8405440
     },
     {
@@ -264,13 +264,13 @@
       "slug": "qwen4-35b-a3b"
     },
     "publisher": "vcruz305",
-    "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-634a808a",
-    "variant": "Qwen4 35B-A3B SAGE REXL3 3.27bpw 634a808a",
-    "version": "Qwen4 35B-A3B SAGE REXL3 3.27bpw 634a808a"
+    "slug": "qwen4-35b-a3b-sage-rexl3-3-27bpw-69569500",
+    "variant": "Qwen4 35B-A3B SAGE REXL3 3.27bpw 69569500",
+    "version": "Qwen4 35B-A3B SAGE REXL3 3.27bpw 69569500"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/vcruz305/Qwen4-35B-A3B-SAGE-REXL3-3.27bpw",
-    "revision": "634a808a77c81b984a513bc2d8d42b07b37dfb76"
+    "revision": "695695005a8561249ef194c5cd2df61461b4530f"
   }
 }
