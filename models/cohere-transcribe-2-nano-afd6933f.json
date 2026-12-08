@@ -1,0 +1,114 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-f6468a46eff8-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f6468a46eff83446709775f3e37e92cfa52a4e8cc07e180eaa8ee81f3d681af6",
+      "size_bytes": 3633
+    },
+    {
+      "id": "readme-c18acb886d23-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c18acb886d23e797d18b7a1a0ca0200ba284c88db7fec9d6bd84cf03a9c05275",
+      "size_bytes": 2610
+    },
+    {
+      "id": "chat-template-1a43eaa0182c-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "1a43eaa0182c057e1bc44f14a8a1dbd88fbdd0eaba5fd612b1e9a7896224d598",
+      "size_bytes": 462
+    },
+    {
+      "id": "config-d5d16b976c62-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d5d16b976c628bf85342c4d9d12e74c32aacf63b75cbb1126f60b40250eb0a84",
+      "size_bytes": 1874
+    },
+    {
+      "id": "generation-config-66f1c7bee7c1-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "66f1c7bee7c16a0ec29b660a9c178693aa3aebc527b5b49491eae5485f947bf4",
+      "size_bytes": 250
+    },
+    {
+      "id": "model-4b59b6cec716-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4b59b6cec716eb988ac7e2e519293d42c5ddd6c615f58914849508f6d2bedc14",
+      "size_bytes": 912147414
+    },
+    {
+      "id": "processor-config-c6b8badb39b4-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "c6b8badb39b4621af0348edf9c2fca088ff178d8b6e664933c5023ced493b773",
+      "size_bytes": 1187
+    },
+    {
+      "id": "special-tokens-map-d385b32b1390-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "d385b32b139031cd70ae6d5010b6ad47803e4e5e672418a8e2a10353eddb09bf",
+      "size_bytes": 4086
+    },
+    {
+      "id": "tokenizer-e1d0e811976d-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e1d0e811976d86979b8d4320d26b52c626b45588b1d9bb39846613bdb054fee5",
+      "size_bytes": 1816684
+    },
+    {
+      "id": "tokenizer-config-9acb489676f6-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "9acb489676f6933e83f121cb0974d1f055b283dca5b7bf7c99cc647c7942abc3",
+      "size_bytes": 4238
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "cohere",
+      "slug": "cohere-transcribe-2-nano"
+    },
+    "publisher": "cohere",
+    "slug": "cohere-transcribe-2-nano-afd6933f",
+    "variant": "BF16 afd6933f",
+    "version": "BF16 afd6933f"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano-vllm",
+    "revision": "afd6933fb4202af436a027b70aa3f8cab490769c"
+  }
+}

@@ -425,6 +425,22 @@ def test_every_vllm_recipe_plans_its_served_config_parse(
     assert f"{served}/config.json" in [name for *_, name in files]
 
 
+def test_the_served_config_parse_stages_its_json_siblings(tmp_path: Path) -> None:
+    """vLLM's Cohere ASR v2 config class refuses a directory without processor_config.json."""
+    source = "recipes/cohere-transcribe-2-atakann-vllm-single.json"
+    plan = TOOL["Plan"].model_validate(
+        {"images": [{"build_key": KEY, "recipes": [{"source_path": source}]}]}
+    )
+    TOOL["prepare"](plan, tmp_path)
+    program = (tmp_path / KEY / "remote-code-smoke.py").read_text()
+    files = emitted(program, "FILES")
+    assert isinstance(files, list)
+    names = {name for *_, name in files}
+    served = served_slug(source)
+    assert {f"{served}/config.json", f"{served}/processor_config.json"} <= names
+    assert f"{served}/model.safetensors" not in names
+
+
 def test_a_trust_remote_code_choice_also_parses_with_remote_code() -> None:
     source = "recipes/deepseek-v4-1-flash-exl3-mia-dual.json"
     assert TOOL["trust_remote_code"](recipe(source)) == (False,)

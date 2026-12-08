@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:de007a0f4871340058533c97cc9a8b5bfcf1d654c9a36287676930d826a4a326",
+      "kind": "digest",
+      "ref": "sha256:de007a0f4871340058533c97cc9a8b5bfcf1d654c9a36287676930d826a4a326",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "afd6933fb4202af436a027b70aa3f8cab490769c",
+      "repo": "CohereLabs/cohere-transcribe-2.0-nano-vllm",
+      "revision": "afd6933fb4202af436a027b70aa3f8cab490769c"
+    }
+  },
+  "kit": {
+    "commit": "674a128625b5d781486bac38889412adf378e84c",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

@@ -525,6 +525,31 @@ def test_vllm_audio_limits_are_checked_only_where_the_recipe_sets_them() -> None
     check_recipe_api(unset, longer)
 
 
+def test_an_engine_upload_limit_above_the_edge_bound_states_the_edge_bound() -> None:
+    document, api = _audio_example("transcription")
+    assert isinstance(api.api, AudioTranscriptionApi)
+    larger = document.model_copy(
+        update={
+            "runtime": document.runtime.model_copy(
+                update={
+                    "environment": [
+                        item.model_copy(update={"value": "700"})
+                        if item.name == "VLLM_MAX_AUDIO_CLIP_FILESIZE_MB"
+                        else item
+                        for item in document.runtime.environment
+                    ]
+                }
+            )
+        }
+    )
+    edge = api.model_copy(
+        update={"api": api.api.model_copy(update={"max_file_bytes": 268_435_456})}
+    )
+    check_recipe_api(larger, edge)
+    with pytest.raises(RecipeApiError, match="max_file_bytes must be 268435456"):
+        check_recipe_api(larger, api)
+
+
 def test_a_decision_recipe_cannot_serve_an_audio_block() -> None:
     decision = RecipeDefinition.model_validate(_json(EXAMPLES / "recipe-decision.json"))
     for name in ("transcription", "speech"):
