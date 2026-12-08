@@ -1659,7 +1659,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.75"
+        "value": "0.76"
       },
       {
         "name": "reasoning-parser",
@@ -1745,7 +1745,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 108397423616,
+            "peak_bytes": 109704055931,
             "reserve_bytes": 5000000000
           }
         }
@@ -1762,7 +1762,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 108397423616,
+            "peak_bytes": 109704055931,
             "reserve_bytes": 5000000000
           }
         }
