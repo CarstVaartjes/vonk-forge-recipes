@@ -30,7 +30,6 @@ MAX_ARCHIVE_BYTES = 400_000_000
 # Everything a download can raise, including mid-stream resets, timeouts and short reads.
 FETCH_ERRORS = (OSError, http.client.HTTPException)
 MAX_METADATA_LAYER = 1_000_000  # a layer that only adds a build-metadata file
-MAX_SELECTION_ID = 64  # the contract bounds a selected file's id
 OVERRIDE_VALUES = ("ref", "commit", "revision", "digest")
 
 

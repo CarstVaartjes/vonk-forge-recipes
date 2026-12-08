@@ -40,7 +40,6 @@ from recipe_tooling.kit_pins.lock import (
 from recipe_tooling.kit_pins.model import (
     LOCK,
     MANIFEST,
-    MAX_SELECTION_ID,
     Declaration,
     KitError,
     Pin,
@@ -51,8 +50,10 @@ from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import model_display
 from recipe_tooling.qualification.recipe_source import (
     authored_recipe,
+    id_prefix_of,
     models_in,
-    read_recipe_document,
+    read_authored_document,
+    selected_id,
 )
 from vonk_forge_contracts import ModelDefinition, document_sha256, published_json
 
@@ -262,12 +263,8 @@ def selection_id(model_id: str, example: dict[str, Any], file_id: str) -> str:
     A selected file's id is its file id behind a prefix (often the model's role), cut to
     the contract's bound; the example selected file shows the prefix.
     """
-    old = example["file_id"]
-    for length in range(len(old), 0, -1):
-        if example["id"].endswith(old[:length]):
-            prefix = example["id"][: len(example["id"]) - length]
-            return (prefix + file_id)[:MAX_SELECTION_ID]
-    return f"{model_id}-{file_id}"[:MAX_SELECTION_ID]
+    prefix = id_prefix_of(example)
+    return selected_id(f"{model_id}-" if prefix is None else prefix, file_id)
 
 
 def rebind(
@@ -395,7 +392,7 @@ def _rebind_model(
     if slug != new["identity"]["slug"] and not any(
         m["model"]["slug"] == slug
         for path in sorted((root / "recipes").glob("*.json"))
-        for other in [read_recipe_document(path)]
+        for other in [read_authored_document(path)]
         if other["identity"]["slug"] != recipe["identity"]["slug"]
         for m in other["models"]
     ):

@@ -23,7 +23,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"
 from recipe_tooling.library_checks import validate_library
 from recipe_tooling.qualification.recipe_source import (
     expand_recipe,
-    models_in,
     read_recipe_document,
 )
 from vonk_forge_contracts import (
@@ -85,6 +84,7 @@ def check(root: Path) -> list[str]:
     """Return one message per broken model reference in the library."""
     models: dict[tuple[str, str, str], set[str]] = {}
     slugs: dict[tuple[str, str], list[str]] = {}
+    by_slug: dict[str, dict[str, object]] = {}
     for path in sorted((root / "models").glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
         identity = document.get("identity", {})
@@ -94,6 +94,7 @@ def check(root: Path) -> list[str]:
             str(entry.get("id")) for entry in document.get("files", [])
         }
         slugs.setdefault((str(publisher), str(slug)), []).append(digest)
+        by_slug[str(slug)] = document
     problems: list[str] = []
     for path in sorted((root / "recipes").glob("*.json")):
         document = json.loads(path.read_text(encoding="utf-8"))
@@ -118,7 +119,7 @@ def check(root: Path) -> list[str]:
             else:
                 problems.append(f"{path.name}: model {name} has no document in models/")
         try:
-            published = expand_recipe(document, models_in(root / "models"))
+            published = expand_recipe(document, by_slug.get)
         except ValueError as error:
             problems.append(f"{path.name}: {error}")
             continue

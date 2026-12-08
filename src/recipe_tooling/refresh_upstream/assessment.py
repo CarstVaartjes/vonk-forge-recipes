@@ -194,14 +194,20 @@ class Assessor:
                     result.reasons.append(
                         f"memory carry: peaks could not be raised: {str(error)[:300]}"
                     )
-                edits[f"recipes/{recipe_id}.json"] = refresh_pinning.canonical(
-                    authored_recipe(
-                        new_recipe, models_with_edits(self.catalog.models, edits)
-                    )
+                edits[f"recipes/{recipe_id}.json"] = self.written_recipe(
+                    new_recipe, edits
                 )
             edits.update(protocol_wheel.template_edits(self.catalog.root, edits))
             result.edits = edits
         return result
+
+    def written_recipe(
+        self, new_recipe: dict[str, Any], edits: dict[str, bytes | None]
+    ) -> bytes:
+        """The recipe file text: the refreshed Recipe authored against its new Models."""
+        return refresh_pinning.canonical(
+            authored_recipe(new_recipe, models_with_edits(self.catalog.models, edits))
+        )
 
     def _mark(
         self,

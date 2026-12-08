@@ -734,8 +734,11 @@ def build(
         raise SystemExit(f"display or API validation failed: {error}") from error
     memory_inputs = load_inputs()
     recipes: list[dict[str, Any]] = []
+    models_by_slug = {
+        document["identity"]["slug"]: document for document in entities.values()
+    }
     for path in recipe_paths:
-        document = read_recipe_document(path)
+        document = read_recipe_document(path, models_by_slug.get)
 
         try:
             recipe = RecipeDefinition.model_validate(document)

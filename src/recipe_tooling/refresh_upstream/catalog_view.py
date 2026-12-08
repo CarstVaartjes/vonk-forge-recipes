@@ -29,12 +29,12 @@ class Catalog:
     @classmethod
     def load(cls, root: Path) -> Catalog:
         catalog_ = cls(root)
-        for path in sorted((root / "recipes").glob("*.json")):
-            document = read_recipe_document(path)
-            catalog_.recipes[document["identity"]["slug"]] = document
         for path in sorted((root / "models").glob("*.json")):
             document = json.loads(path.read_text(encoding="utf-8"))
             catalog_.models[document["identity"]["slug"]] = document
+        for path in sorted((root / "recipes").glob("*.json")):
+            document = read_recipe_document(path, catalog_.models.get)
+            catalog_.recipes[document["identity"]["slug"]] = document
         return catalog_
 
     def recipe_path(self, recipe_id: str) -> Path:

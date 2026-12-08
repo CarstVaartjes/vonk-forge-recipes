@@ -46,6 +46,22 @@ class FileSelection(BaseModel):
 ModelLookup = Callable[[str], Mapping[str, Any] | None]
 
 
+def selected_id(prefix: str, file_id: str) -> str:
+    """A selected file's id: its Model file id behind ``prefix``, cut to the bound."""
+
+    return (prefix + file_id)[:MAX_SELECTION_ID]
+
+
+def id_prefix_of(selected: Mapping[str, Any]) -> str | None:
+    """The prefix a selected file's ``id`` puts before (a cut of) its ``file_id``."""
+
+    file_id, spelled = str(selected["file_id"]), str(selected["id"])
+    for length in range(len(file_id), 0, -1):
+        if spelled.endswith(file_id[:length]):
+            return spelled[: len(spelled) - length]
+    return None
+
+
 def expanded_files(
     rule: Mapping[str, Any], model: Mapping[str, Any]
 ) -> list[dict[str, Any]]:
@@ -56,7 +72,7 @@ def expanded_files(
     files = [
         {
             "file_id": entry["id"],
-            "id": (prefix + entry["id"])[:MAX_SELECTION_ID],
+            "id": selected_id(prefix, entry["id"]),
             "mount": copy.deepcopy(rule["mount"]),
             "roles": list(rule["roles"]),
         }
@@ -119,14 +135,25 @@ def models_with_edits(
     return model_of
 
 
-def read_recipe_document(path: Path) -> dict[str, Any]:
+def read_authored_document(path: Path) -> dict[str, Any]:
+    """``recipes/<slug>.json`` as authored: rules left unexpanded."""
+
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def read_recipe_document(
+    path: Path, model_of: ModelLookup | None = None
+) -> dict[str, Any]:
     """The published Recipe of ``recipes/<slug>.json``, rules expanded.
 
-    Models are read from the ``models`` directory beside ``recipes``.
+    Models come from ``model_of`` (a reader that holds them all passes its own), else
+    from the ``models`` directory beside ``recipes``.
     """
 
-    document = json.loads(path.read_text(encoding="utf-8"))
-    return expand_recipe(document, models_in(path.parent.parent / "models"))
+    return expand_recipe(
+        read_authored_document(path),
+        model_of or models_in(path.parent.parent / "models"),
+    )
 
 
 def authored_recipe(
@@ -199,14 +226,8 @@ def file_selection_of(
         for entry in files
     ):
         return None
-    candidates: set[str] = set()
-    for entry in files:
-        file_id, selected = entry["file_id"], entry["id"]
-        for length in range(len(file_id), 0, -1):
-            if selected.endswith(file_id[:length]):
-                candidates.add(selected[: len(selected) - length])
-                break
-    for prefix in sorted(candidates):
+    candidates = {id_prefix_of(entry) for entry in files} - {None}
+    for prefix in sorted(prefix for prefix in candidates if prefix is not None):
         rule = {
             "include": "*",
             "id_prefix": prefix,
