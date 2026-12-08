@@ -52,10 +52,10 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
 - A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level,
   because spawned workers re-run the launcher's main file (Inkling atakann SGLang, 2026-12-07);
   `tests/recipes/test_creator_intake_launchers.py::test_no_python_launcher_runs_an_engine_at_module_level` guards it.
-- A multi-node vLLM launcher not on Ray execs the engine through its adapter's byte-identical `peer_watch.py`
-  (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring guide, distributed launchers);
-  `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and `tests/recipes/test_peer_watch.py`
-  keeps the copies identical.
+- A multi-node vLLM launcher not on Ray execs the engine through its adapter's `peer_watch.py`, placed from
+  `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
+  guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
+  `tests/recipes/test_peer_watch.py` fails a launcher with no copy of the shared one beside it.
 - A multi-host TensorFold launcher at release 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank);
   `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py::test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key` guards it.
 - Use contract models and enums for structures, states, reasons and codes we
@@ -278,9 +278,27 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   committing: `tools/kit-pins lock` (and `tools/refresh-upstream`, which moves kits through
   it) mirrors a newly fetched base archive with its codeload URL as `origin`, and
   `tools/materialize-protocol-wheel` declares the one protocol wheel for every consumer
-  path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit.
-  Every file under `adapters/` that is binary and over 64 KiB, or any file over 1 MiB, is
-  declared, not committed, and so is the synthetic canary's package
+  path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit. Each
+  consumer's committed Dockerfile (and a manifest naming the wheel) is the source, with no
+  template: after `tools/protocol-wheel/selection.json` changes, the tool rewrites only the
+  wheel filename and the values its `io.vonk.agent-protocol.*` labels pin, and `--check`
+  fails a consumer that names anything else.
+- The `shared` map in `adapter-sources.json` names a committed file under `adapters/_shared/`
+  and every adapter path that holds the same bytes and mode (a `peer_watch.py`, a
+  `scan-sm121.py`, a creator `LICENSE`, an engine launcher): the file is committed once and
+  `adapter_sources.materialize()` places it at each path, offline and before the mirror
+  blobs, with its executable bit, re-placing a path whose bytes or mode differ. A changed
+  shared file touches every path it is placed at (`AdapterSources.touched`, used by
+  `vendored_upstream.changed_paths`). The placed paths are in the same generated `.gitignore`
+  block, so edit the `adapters/_shared/` file, never a placed copy (a placed copy is
+  overwritten on the next placement and never committed). Share a new identical copy with
+  `tools/adapter-sources share adapters/_shared/<file> <path>...` (it refuses a path whose
+  bytes or mode differ); to let one adapter diverge, drop its path from the map and commit
+  the file there. The packages, every `content_sha256` and the image build plan are the same
+  as with the copies committed. Tests: `tests/tools/test_adapter_sources.py`.
+  Every file under `adapters/` that is binary and over 64 KiB, any creator copy of 200 KiB
+  or more (a vendored kernel, patch or vocabulary; our own `requirements.lock` files stay
+  committed), or any file over 1 MiB, is declared, not committed, and so is the synthetic canary's package
   (`tests/fixtures/canonical-synthetic-canary/package/`; after regenerating it, run
   `tools/adapter-sources add` on it) and the canary's five offline wheels
   (`.../context/wheels/`, declared with their PyPI `origin`; the `requirements.txt` hashes
@@ -289,7 +307,8 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   waiver; files already in the tree are not re-flagged (`tests/tools/test_check_added_file_size.py`).
   Each tool that reads those paths places them itself
   first, from the cache or the mirror (network): `tools/build-catalog-index`,
-  `tools/check-build-context-sources`, `tools/check-vendored-upstream`,
+  `tools/check-build-context-sources`, `tools/check-vendored-upstream`, `tools/check-recipe-api`
+  (it reads launch flags from adapter files), `tools/check-upstream-licences`,
   `tools/kit-pins lock|check`, `tools/refresh-upstream` and `tools/materialize-protocol-wheel`.
   Placing needs the contracts dependencies, so validate.yml runs them with the test
   environment's Python (`tools/check-image-provenance` runs with `uv run --frozen`); a tool that
