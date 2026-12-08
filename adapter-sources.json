@@ -1,10 +1,22 @@
 {
   "mirror": "https://github.com/CarstVaartjes/vonk-forge-recipes/releases/download/adapter-sources/",
   "sources": {
+    "01a87c3e0e19ba3c7e4482a7dab318300493d3ee3dcd14bf87460e3ef149b46f": {
+      "size_bytes": 477817,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/_shared/kernels/dynamic.py"
+      ]
+    },
     "0504a1411ce41470194b8c96f0a0d7b2e7b27b2fe1f2e490b8d1dbee2e3af057": {
       "size_bytes": 8000000,
       "paths": [
         "adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-002"
+      ]
+    },
+    "098a286bac4f67579c6ef62c73d0682ac545bb74e8607cae143f72c7e9ebc94a": {
+      "size_bytes": 359538,
+      "paths": [
+        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0019-dsv41-spill-kv-shard.patch"
       ]
     },
     "0aa0cc7a62b187799a35216360726022645bccb4192ba7f5fbe6140f13835dde": {
@@ -23,6 +35,31 @@
       "size_bytes": 9273304,
       "paths": [
         "adapters/glm/tonyd2wild-flash-tensorfold/vendor/creator-1758bc2dab8ae56bf9592b74b312b398577850cc.tar.gz"
+      ]
+    },
+    "17432713400bcda550063bd11939a625d290d5d28e53ef05fd1360166749acd5": {
+      "size_bytes": 436663,
+      "paths": [
+        "adapters/deepseek/r0b0tlab-vllm-v026-dual/recipe/patches/vllm-v0.26.0-dspark-sm121.patch"
+      ]
+    },
+    "17a6e397a1017d76115850a3e23b5ac647ec578c5a688e171a310747d030e5e6": {
+      "size_bytes": 340957,
+      "paths": [
+        "adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/moe/fused/dynamic.py"
+      ]
+    },
+    "207c965b33bb2c62baa3ed40a8abf208dce7363b3b2455cf35e845a05ccb1ee6": {
+      "size_bytes": 391022,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft-vocab/draft_vocab_fr_en_code_65k.txt",
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_fr_en_code_65k.txt"
+      ]
+    },
+    "20e36b6e8eae2598019298959a578ef8adc2948bbed7189e43a8da9b9d84a0b1": {
+      "size_bytes": 274530,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft_vocab_en_code_47k.txt"
       ]
     },
     "20fa613369cdeb9d4e0292fe48ba6218170fd4445c95a8051d5e0803b1746203": {
@@ -61,11 +98,37 @@
         "adapters/minicpm/vcruz305-exl3-single/vendor/exllamav3.tar.gz"
       ]
     },
+    "32bbb9a854451827e7633b19d0bb534e697fbd6c8ee6e76dae412d2dda464a4d": {
+      "size_bytes": 731493,
+      "paths": [
+        "adapters/inkling/knapcio-single/overlay/inkling_draftbytes/hotvocab/inkling2-mini-hot-r2.json",
+        "adapters/inkling/knapcio-tp4/overlay/inkling_draftbytes/hotvocab/inkling2-mini-hot-r2.json"
+      ]
+    },
+    "39258543e9df0dbe98250f5b30a82b13865101c550aaf902d58d77c34846eac8": {
+      "size_bytes": 250415,
+      "paths": [
+        "adapters/qwen/drowzeys-aday777-single/recipe/build/a4q_overlay/cuda/include/flashinfer/attention/prefill.cuh"
+      ]
+    },
+    "3cb85dc1d03d4a97b273aee5f8d78f1340f94288db8dc6ffaa2d863ba96fd99a": {
+      "size_bytes": 400131,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft-vocab/draft_vocab_ru_en_code_65k.txt",
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_ru_en_code_65k.txt"
+      ]
+    },
     "3d73f08395628a12f640895885cbfe1a5dbe6db93057ce2306ac09217f4db84d": {
       "size_bytes": 9273234,
       "origin": "https://codeload.github.com/ashhart/TensorFold/tar.gz/19f5478ba778531ffb9a1ebb9c1ca7e06b8ceacb",
       "paths": [
         "adapters/deepseek/sfxnz-v41-tensorfold-dual/vendor/tensorfold-19f5478ba778531ffb9a1ebb9c1ca7e06b8ceacb.tar.gz"
+      ]
+    },
+    "3f7878b8362ec79e93d1544fab940f67d45d6b7fbc61960f9aacaa6dce284b80": {
+      "size_bytes": 381349,
+      "paths": [
+        "adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/attention/paged/forward_paged.py"
       ]
     },
     "42965a9a47094622eca8ace8fbf75a0767889430c84ca4c6c24ada14d5f2f43b": {
@@ -92,11 +155,23 @@
         "tests/fixtures/canonical-synthetic-canary/context/wheels/pydantic-2.13.4-py3-none-any.whl"
       ]
     },
+    "474bc49d45036ec023be18529bdc10ef3570227791fc6c050a7bca2acae8fa1f": {
+      "size_bytes": 244859,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/_lib/intrinsics.py"
+      ]
+    },
     "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8": {
       "size_bytes": 45571,
       "origin": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
       "paths": [
         "tests/fixtures/canonical-synthetic-canary/context/wheels/typing_extensions-4.16.0-py3-none-any.whl"
+      ]
+    },
+    "4a6592555e638d433e9c40fc5eebfc8593bd64eda46a6b3f8da83c6f11f52ebe": {
+      "size_bytes": 786956,
+      "paths": [
+        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0065-dsml-value-holds-closer.patch"
       ]
     },
     "4af92f148fc0b1768ea3f3582fa001c52aab560edf5f56a433c087ca893b0ba5": {
@@ -105,11 +180,35 @@
         "adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-000"
       ]
     },
+    "4df9df5e434e9f014094452333621e1943162845d610ebfe61f288ca30d85c09": {
+      "size_bytes": 488202,
+      "paths": [
+        "adapters/llm/mia-ornith-b12x-single/patches/kernel.py.b12x"
+      ]
+    },
     "4ed1cacbdc298c220f1bd249ed5287caa16f34d44ef4e9c3d0cbad5b521545e7": {
       "size_bytes": 14611,
       "origin": "https://files.pythonhosted.org/packages/dc/9b/47798a6c91d8bdb567fe2698fe81e0c6b7cb7ef4d13da4114b41d239f65d/typing_inspection-0.4.2-py3-none-any.whl",
       "paths": [
         "tests/fixtures/canonical-synthetic-canary/context/wheels/typing_inspection-0.4.2-py3-none-any.whl"
+      ]
+    },
+    "51b872d08f92790acce08b9c2c8de1b9cbc4398eea36002e9b039e3993a2b564": {
+      "size_bytes": 339703,
+      "paths": [
+        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0015-dsv41-kv-shard-attn.patch"
+      ]
+    },
+    "535a797b89585aa31554f995f5bbbec25b849687a22431b07e1da212efdaf706": {
+      "size_bytes": 248586,
+      "paths": [
+        "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/b12x/_lib/intrinsics.py"
+      ]
+    },
+    "536ade16c2521271c9313746fbbe59dd4cccd6b24fe19e29fb2b03570a747c69": {
+      "size_bytes": 290419,
+      "paths": [
+        "adapters/glm/mia-derisked-tensorfold/patches/engine/0114-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on-one-rank.patch"
       ]
     },
     "575ad3745d4a92ef097f43c5796a78ec16a1fafb789265bf14301b12dfb2bd42": {
@@ -126,10 +225,35 @@
         "tests/fixtures/canonical-synthetic-canary/package/canonical-synthetic-canary.tar.gz"
       ]
     },
+    "5da38af2279e9e8468ef5908aee9a3cee9091d48dc3e1539966c8281c9d19a96": {
+      "size_bytes": 392580,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft-vocab/draft_vocab_de_en_code_65k.txt",
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_de_en_code_65k.txt"
+      ]
+    },
+    "5fd9594debd6fc67d9920f56151137f7b1065f11e9733bd623650b5d339f6fb5": {
+      "size_bytes": 334413,
+      "paths": [
+        "adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/integration/tp_moe.py"
+      ]
+    },
     "6787714a5deeff0233a2502d881ff1bd743a10c5c0f728122b3a2b20c12c1d2e": {
       "size_bytes": 8388608,
       "paths": [
         "adapters/audio/hunyuan-video-foley-native/vendor/transformers-a957b7911a758d54597914b4479fe6e81424d64f.tar.gz.part-001"
+      ]
+    },
+    "6aac14c74b09ce4dc590c35a25a24d44d6510662af568f89fbc828e6e7e02e59": {
+      "size_bytes": 370957,
+      "paths": [
+        "adapters/deepseek/r0b0tlab-vllm-v026-dual/recipe/knownfix-overlay/vllm/v1/worker/gpu_model_runner.py"
+      ]
+    },
+    "7095a53dc5cd2daded3f9248b1a55874d1799c1901e977e8d0d6c927f2aa6036": {
+      "size_bytes": 278619,
+      "paths": [
+        "adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/attention/paged/forward_extend_generic.py"
       ]
     },
     "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8": {
@@ -145,11 +269,36 @@
         "adapters/deepseek/ds4/vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz"
       ]
     },
+    "79207277245bf1da7b92c8b4b04e7f943873574d1d42910e6c3db79bc2c4db1b": {
+      "size_bytes": 392346,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft-vocab/draft_vocab_pt_en_code_65k.txt",
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_pt_en_code_65k.txt"
+      ]
+    },
+    "7b7ffdf17201b3bd2c957302e7406a7180567a0ef6be1ae21964637a72e3f95b": {
+      "size_bytes": 297150,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/attention/paged/forward_extend_generic.py"
+      ]
+    },
+    "7e43ba98d1c3bf4ae76ee1a524095bfa0598d9e670d43ff59dceaed40f4cb70d": {
+      "size_bytes": 477411,
+      "paths": [
+        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0016-dsv41-spill-blocks.patch"
+      ]
+    },
     "8233f2947cf85404441fd7e0085f53b10c93e0ee78611099b5c7237e36aacbf7": {
       "size_bytes": 1975742,
       "origin": "https://files.pythonhosted.org/packages/8e/bc/f47d1ff9cbb1620e1b5b697eef06010035735f07820180e74178226b27b3/pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
       "paths": [
         "tests/fixtures/canonical-synthetic-canary/context/wheels/pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl"
+      ]
+    },
+    "853cee7440f7b08267430d5b3366b6dbc23af29483e14648bbf62815474a4e6e": {
+      "size_bytes": 312679,
+      "paths": [
+        "adapters/inkling/sfxnz-tensorfold-single/engine-patches/0004-inkling2-enable-DFlash2-DSpark-drafters-CUDA-vision-.patch"
       ]
     },
     "85d83013e319e49ffb97608ba3fff0d93b8357139b6f893a8e73023f49eaf74e": {
@@ -171,6 +320,18 @@
         "adapters/glm/vcruz-full-tensorfold-four/vendor/b12x.tar.gz"
       ]
     },
+    "8f3ac0daf5585eee31f1b6a1582b31b1c7aa6be5a1047f6eebf1413aa124f76c": {
+      "size_bytes": 237793,
+      "paths": [
+        "adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/moe/fused/w4a16/kernel.py"
+      ]
+    },
+    "8f7569d94caecb6b7fb78a40b6f022808194713c18a80b6bfe23e9a9cd1d3324": {
+      "size_bytes": 283961,
+      "paths": [
+        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0013-core-spill-store.patch"
+      ]
+    },
     "90ee2cdf50f168382a7dd7e9c88b118298aba0aca4b72022080c89c4bab0ceb2": {
       "size_bytes": 531434,
       "paths": [
@@ -181,6 +342,19 @@
       "size_bytes": 136794,
       "paths": [
         "adapters/audio/hunyuan-video-foley-native/vendor/audiotools-348ebf2034ce24e2a91a553e3171cb00c0c71678.tar.gz"
+      ]
+    },
+    "9c517a30b2e0d5bb9f6919e73a381e7835cdf1607bc6d45c5c2f04786f5f0358": {
+      "size_bytes": 508332,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/_shared/kernels/w4a16/kernel.py"
+      ]
+    },
+    "9db44500f4015700d2cbafcdb26018cd2e9696243471092a60b2bc0c4f8a5d1f": {
+      "size_bytes": 397769,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft-vocab/draft_vocab_ja_en_code_65k.txt",
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_ja_en_code_65k.txt"
       ]
     },
     "9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625": {
@@ -213,6 +387,30 @@
         "adapters/video/ltx23-sync-native-disk/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl"
       ]
     },
+    "a5bf579c38fe3ab300a6781ec246c85340e4fb968b2808a7a5b22828422d5e02": {
+      "size_bytes": 222768,
+      "paths": [
+        "adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch"
+      ]
+    },
+    "accd7050d4661945eeb1f6d7955446c239fb4c7a88796ae3c6d2fd516ef1c504": {
+      "size_bytes": 392447,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_es_en_code_65k.txt"
+      ]
+    },
+    "af7f644d8988eda92607a511d9afd1b8a58dba018e9ba9b533bed3c86cabfb18": {
+      "size_bytes": 241427,
+      "paths": [
+        "adapters/qwen/drowzeys-aday777-single/recipe/build/a4q_overlay/py/prefill.py"
+      ]
+    },
+    "b19d793e1a72b63b1b1eb22f60901dd9c075a6dcea9c2abdc30a5cc48724d1cd": {
+      "size_bytes": 358721,
+      "paths": [
+        "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/b12x/_lib/dense_gemm.py"
+      ]
+    },
     "b2ba24077400d8b310d6638d3a5a8ccd132d3af4004b86a18c78d0f5ee8d96a8": {
       "size_bytes": 8629638,
       "paths": [
@@ -231,10 +429,59 @@
         "adapters/audio/hunyuan-video-foley-native/vendor/transformers-a957b7911a758d54597914b4479fe6e81424d64f.tar.gz.part-000"
       ]
     },
+    "bc08e69ba855307000608d57eb64dc066c73330e797b4083195b2f4241da1309": {
+      "size_bytes": 434146,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/fused_moe/_impl.py"
+      ]
+    },
+    "bc9bbb4b3415e75b1b40a701490d744bcdb3d1e314e5e8b708916dcb1d5e6773": {
+      "size_bytes": 476251,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/attention/paged/forward_paged.py"
+      ]
+    },
+    "c455d86e5ef5abeb9efde991d6b44854c72e86c72d8e1f98966e0cc4f46106be": {
+      "size_bytes": 277721,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/_shared/kernels/micro.py"
+      ]
+    },
+    "c7c0437bc5337021578d5842b656cef436ada6c5f95635ad68382bd34a4486fa": {
+      "size_bytes": 488184,
+      "paths": [
+        "adapters/llm/mia-ornith-b12x-single/patches/kernel.py"
+      ]
+    },
     "cae05fdb1e077c83c6bb3f05ec9d40ba73ff1f381874705ce2a72fbc2a638324": {
       "size_bytes": 8000000,
       "paths": [
         "adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-001"
+      ]
+    },
+    "d7de3129a6d76ad7b345626644c7b4dae339b285f0091453f7135ddd1d546417": {
+      "size_bytes": 410521,
+      "paths": [
+        "adapters/deepseek/mia-sparkinfer-single/overlays/sparkinfer/moe/fused_moe/_impl.py"
+      ]
+    },
+    "decba110f9e817d2f5016f7255a01d4349381a435380eba559f3a50490954859": {
+      "size_bytes": 220649,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py"
+      ]
+    },
+    "ee819d2560b52ba1351acdd1c4a0244b77bb60694a7660c6363097a482b0afb5": {
+      "size_bytes": 274622,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_en_code_47k.txt"
+      ]
+    },
+    "efdf7c2efbaeb23b9ad7271397b2559d016b90656285bbdfdb65d3c9a6ec016b": {
+      "size_bytes": 398876,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft-vocab/draft_vocab_zh_en_code_65k.txt",
+        "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_zh_en_code_65k.txt"
       ]
     },
     "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0": {
@@ -244,6 +491,18 @@
         "tests/fixtures/canonical-synthetic-canary/context/wheels/annotated_types-0.8.0-py3-none-any.whl"
       ]
     },
+    "f2ee3ea1e9df850376f1f9e70329901824c9e9d49771a6857de98567c305a26e": {
+      "size_bytes": 324559,
+      "paths": [
+        "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/_lib/dense_gemm.py"
+      ]
+    },
+    "f5f4517ea57100778ffe8fa96220b32865b0464ec951cf762bbecaed6fa49b90": {
+      "size_bytes": 392446,
+      "paths": [
+        "adapters/qwen/flash-next-vllm-dual/draft-vocab/draft_vocab_es_en_code_65k.txt"
+      ]
+    },
     "f754c0a726786d29aa4562138e36e365cfea4a172f29a2a88aaf8a92c8bceb22": {
       "size_bytes": 4247466,
       "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/bb3e31dacd0175bd4fe00d2e76b8d28b3e52d593",
@@ -251,11 +510,778 @@
         "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-bb3e31dacd0175bd4fe00d2e76b8d28b3e52d593.tar.gz"
       ]
     },
+    "fd9a7281880840fc1104960765bb7a8cf388f7220c7e3caf5c22e506a4465059": {
+      "size_bytes": 514040,
+      "paths": [
+        "adapters/deepseek/mia-1017-tensorfold-four/zig/patches/0001-dsv41-native-fp8-mxfp4-and-ring-tp4.patch"
+      ]
+    },
     "feb85fa05c617045e9eef1124db90d1e1337b994522da315dbcb9bc0ca3f97f8": {
       "size_bytes": 1833058,
       "paths": [
         "adapters/deepseek/drowzeys-ds4-dspark-port-single/vendor/ds4-80ebbc396aee40eedc1d829222f3362d10fa4c6c.tar.gz"
       ]
+    },
+    "ff86e1ab85595a66851b389b070235248f5897ab52172534a7937b284bc3c298": {
+      "size_bytes": 340894,
+      "paths": [
+        "adapters/deepseek/tonyd2wild-dspark-dual/recipe/overlay/vllm/v1/worker/gpu_model_runner.py"
+      ]
     }
+  },
+  "shared": {
+    "adapters/_shared/0b4c0989-LICENSE": [
+      "adapters/deepseek/vcruz305-1017-exl3-sage-single/LICENSE",
+      "adapters/inkling/vcruz305-exl3-tabby-single/LICENSE",
+      "adapters/llm/mia-ornith-b12x-single/LICENSE",
+      "adapters/minicpm/vcruz305-exl3-single/licenses/LICENSE",
+      "adapters/minimax/vcruz-m31-flash-exl3-single/LICENSE",
+      "adapters/qwen/vcruz-fp4-local-vllm-single/LICENSE.upstream"
+    ],
+    "adapters/_shared/0d96a4ff-LICENSE.upstream": [
+      "adapters/deepseek/mia-1017-sglang/LICENSE",
+      "adapters/mimo/mia-sglang-dual/LICENSE.upstream",
+      "adapters/qwen/flash-next-vllm-dual/LICENSE.upstream",
+      "adapters/qwen/flash-next-vllm-single/LICENSE.upstream"
+    ],
+    "adapters/_shared/0f03672a-gr8-serve": [
+      "adapters/glm/kindlingai-gr8-glm53-four/gr8-serve",
+      "adapters/glm/kindlingai-gr8-glm53-k4-four/gr8-serve"
+    ],
+    "adapters/_shared/1126322e-LICENSE": [
+      "adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/LICENSE",
+      "adapters/nemotron/sfxnz-super-vl-single/LICENSE",
+      "adapters/qwen/flash-next-sfxnz-vllm-dual/LICENSE",
+      "adapters/stepfun/mia-vllm-dual/LICENSE"
+    ],
+    "adapters/_shared/149acec1-LICENSE": [
+      "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE",
+      "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/licenses/LICENSE"
+    ],
+    "adapters/_shared/14de7b3b-tensorfold-serve": [
+      "adapters/qwen/amarjeet-flash-next-fp4-zig-single/tensorfold-serve",
+      "adapters/qwen/flash-next-tensorfold-single/tensorfold-serve"
+    ],
+    "adapters/_shared/179ea1b0-tensorfold-serve": [
+      "adapters/deepseek/bertholomus-1017-tensorfold-tp4/tensorfold-serve",
+      "adapters/deepseek/blackfold-1017-tensorfold-tp2/tensorfold-serve",
+      "adapters/deepseek/mia-1017-tensorfold-dual/tensorfold-serve",
+      "adapters/deepseek/mia-1017-tensorfold-four/tensorfold-serve",
+      "adapters/deepseek/tonyd2wild-1017-tensorfold-tp2/tensorfold-serve",
+      "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/tensorfold-serve"
+    ],
+    "adapters/_shared/1a87a7af-LICENSE.upstream": [
+      "adapters/inkling/knapcio-single/LICENSE.upstream",
+      "adapters/inkling/knapcio-tp4/LICENSE.upstream",
+      "adapters/video/minimax-h3-vllm-omni-dual/LICENSE"
+    ],
+    "adapters/_shared/21ebed7a-tensorfold-serve": [
+      "adapters/qwen/flash-next-exl3-tensorfold-single/tensorfold-serve",
+      "adapters/qwen/flash-next-nvfp4-tensorfold-single/tensorfold-serve"
+    ],
+    "adapters/_shared/22377e98-sglang-serve": [
+      "adapters/nvidia/r0b0tlab-lightning-sglang-eagle-single/sglang-serve",
+      "adapters/nvidia/r0b0tlab-qwen36-redhat-sglang-single/sglang-serve",
+      "adapters/nvidia/r0b0tlab-super120-sglang-single/sglang-serve"
+    ],
+    "adapters/_shared/233aa79d-vllm-wrapper": [
+      "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/deepseek-v4-flash-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/glm-5-3-flash-fp4-local-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/minimax-m2-7-nvfp4-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/qwen3-6-27b-nvfp4-mtp-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-64gb-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-dual/vllm-wrapper",
+      "adapters/nvidia/qwen3-8-flash-next-fp4-local-64gb-nvidia-vllm-dual/vllm-wrapper"
+    ],
+    "adapters/_shared/256381d5-tensorfold-serve": [
+      "adapters/inkling/mia-tensorfold-single/tensorfold-serve",
+      "adapters/inkling/sfxnz-tensorfold-single/tensorfold-serve"
+    ],
+    "adapters/_shared/2a1eabd1-_hook.py": [
+      "adapters/inkling/knapcio-single/overlay/inkling_rsfix/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_rsfix/_hook.py"
+    ],
+    "adapters/_shared/2b6d4224-LICENSE": [
+      "adapters/glm/vcruz-full-tensorfold-four/licenses/LICENSE",
+      "adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single/LICENSE",
+      "adapters/qwen/vcruz305-flash-next-exl3-tabby-single/LICENSE",
+      "adapters/qwen/vcruz305-qwen4-exl3-tabby-single/LICENSE",
+      "adapters/ripple/vcruz-ripple-sglang-single/LICENSE"
+    ],
+    "adapters/_shared/2bbd5f7f-LICENSE": [
+      "adapters/eugr/deepseek-v4-1-flash-four/LICENSE",
+      "adapters/eugr/deepseek-v4-1-flash-triple/LICENSE",
+      "adapters/eugr/deepseek-v4-flash-0731/LICENSE",
+      "adapters/eugr/deepseek-v4-flash-vision-exp/LICENSE",
+      "adapters/eugr/deepseek-v4-flash/LICENSE",
+      "adapters/eugr/diffusion-gemma-bf16/LICENSE",
+      "adapters/eugr/diffusion-gemma-nvfp4/LICENSE",
+      "adapters/eugr/gemma4-26b-a4b-nvfp4/LICENSE",
+      "adapters/eugr/gemma4-26b-a4b/LICENSE",
+      "adapters/eugr/glm-4.7-flash-awq/LICENSE",
+      "adapters/eugr/glm-5.3-flash/LICENSE",
+      "adapters/eugr/minimax-m2-awq/LICENSE",
+      "adapters/eugr/minimax-m2.5-awq/LICENSE",
+      "adapters/eugr/minimax-m2.7-awq/LICENSE",
+      "adapters/eugr/nemotron-3-nano-nvfp4/LICENSE",
+      "adapters/eugr/nemotron-3-super-nvfp4/LICENSE",
+      "adapters/eugr/nemotron-3-ultra-nvfp4/LICENSE",
+      "adapters/eugr/nemotron-3.5-lightning/LICENSE",
+      "adapters/eugr/qwen3-5-122b-fp8/LICENSE",
+      "adapters/eugr/qwen3-5-122b-int4-autoround/LICENSE",
+      "adapters/eugr/qwen3-5-35b-a3b-fp8/LICENSE",
+      "adapters/eugr/qwen3-6-35b-a3b-fp8-dflash/LICENSE",
+      "adapters/eugr/qwen3-6-35b-a3b-fp8/LICENSE",
+      "adapters/eugr/qwen3-6-35b-a3b-nvfp4/LICENSE",
+      "adapters/eugr/qwen3-8-27b-nvfp4-dflash2/LICENSE",
+      "adapters/eugr/qwen3-8-flash-next-nvfp4/LICENSE",
+      "adapters/eugr/qwen3-coder-next-fp8/LICENSE",
+      "adapters/eugr/qwen3-coder-next-int4-autoround/LICENSE",
+      "adapters/eugr/step-3.7-flash-nvfp4/LICENSE",
+      "adapters/inkling/tonyd2wild-dspark-dual/LICENSE.upstream",
+      "adapters/inkling/tonyd2wild-mtp-dual/LICENSE.upstream",
+      "adapters/minimax/a3refaat-m3-b12x-dual/LICENSE.upstream"
+    ],
+    "adapters/_shared/2d2eb207-launcher": [
+      "adapters/qwen/amarjeet-pi-lora-bf16-single/launcher",
+      "adapters/qwen/amarjeet-pi-lora-nvfp4-single/launcher"
+    ],
+    "adapters/_shared/3c6ba814-tensorfold-serve": [
+      "adapters/nemotron/mia-bolt-tensorfold-single/tensorfold-serve",
+      "adapters/qwen/mia-flash-next-tensorfold-dual-int4-autoround/tensorfold-serve",
+      "adapters/qwen/mia-flash-next-tensorfold-dual-nvfp4/tensorfold-serve"
+    ],
+    "adapters/_shared/45f44df3-vllm-wrapper": [
+      "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/vllm-wrapper",
+      "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-four/vllm-wrapper",
+      "adapters/nvidia/deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-four/vllm-wrapper",
+      "adapters/nvidia/minimax-m3-1-flash-nvidia-vllm-four/vllm-wrapper",
+      "adapters/nvidia/minimax-m3-nvfp4-eagle3-nvidia-vllm-four/vllm-wrapper"
+    ],
+    "adapters/_shared/50e7de47-LICENSE": [
+      "adapters/hunyuan/drowzeys-hy3-a4q-dual/LICENSE",
+      "adapters/nvidia/drowzeys-puzzle-75b-single/LICENSE"
+    ],
+    "adapters/_shared/68831c21-gr8-serve": [
+      "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/gr8-serve",
+      "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/gr8-serve"
+    ],
+    "adapters/_shared/808957bc-LICENSE.upstream": [
+      "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",
+      "adapters/mimo/tonyd2wild-vllm-dual/LICENSE.upstream",
+      "adapters/minimax/tonyd2wild-m31-flash-tp4/LICENSE"
+    ],
+    "adapters/_shared/873e4827-vllm-wrapper.py": [
+      "adapters/eugr/diffusion-gemma-bf16/vllm-wrapper.py",
+      "adapters/eugr/diffusion-gemma-nvfp4/vllm-wrapper.py",
+      "adapters/eugr/gemma4-26b-a4b-nvfp4/vllm-wrapper.py",
+      "adapters/eugr/nemotron-3-nano-nvfp4/vllm-wrapper.py",
+      "adapters/eugr/qwen3-coder-next-int4-autoround/vllm-wrapper.py"
+    ],
+    "adapters/_shared/88e4c9ef-exec-launcher": [
+      "adapters/audio/drowzeys-music3-tensorfold/launcher",
+      "adapters/image/minimax-h3-image-sglang/launcher"
+    ],
+    "adapters/_shared/88e4c9ef-launcher": [
+      "adapters/image/atakann-minimax-h3-image-sglang/launcher",
+      "adapters/image/atakann-qwen-image-diffusers/launcher",
+      "adapters/ming/atakann-image-job-single/launcher",
+      "adapters/october-2026/flux-3-image-klein-pytorch-single/launcher",
+      "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/launcher",
+      "adapters/video/atakann-fasth3-fastvideo/launcher"
+    ],
+    "adapters/_shared/89f39b03-LICENSE": [
+      "adapters/ernie/atakann-vllm-dual/LICENSE",
+      "adapters/flint/atakann-llamacpp-single/LICENSE",
+      "adapters/glm/atakann-fp4-vllm-dual/LICENSE",
+      "adapters/glm/atakann-tensorfold-1-1-9-dual/LICENSE",
+      "adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE",
+      "adapters/kolibri/atakann-llamacpp-single/LICENSE",
+      "adapters/ling/atakann-ling3-flash-sglang/LICENSE",
+      "adapters/ling/atakann-nvfp4-vllm-single/LICENSE",
+      "adapters/llm/atakann-vllm-77154ca-single/LICENSE",
+      "adapters/mimo/atakann-nvfp4-vllm-dual/LICENSE",
+      "adapters/ming/atakann-image-job-single/LICENSE",
+      "adapters/nemotron/atakann-bolt-vllm-single/LICENSE",
+      "adapters/ornith/atakann-llamacpp-v0-7-0-single/LICENSE",
+      "adapters/qwen/atakann-dspine-sglang-single/LICENSE",
+      "adapters/qwen/atakann-flash-next-vllm/LICENSE"
+    ],
+    "adapters/_shared/8c9ccb96-LICENSE": [
+      "adapters/inkling/tonyd2wild-dspark-dual/mods/inkling-sm12-paged-kv/vendor/inkling_sm120_fa4/LICENSE",
+      "adapters/inkling/tonyd2wild-mtp-dual/mods/inkling-sm12-paged-kv/vendor/inkling_sm120_fa4/LICENSE"
+    ],
+    "adapters/_shared/97219741-exec-vllm": [
+      "adapters/inkling/amarjeet-inkling2-mini-single/vllm",
+      "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/vllm",
+      "adapters/inkling/tonyd2wild-inkling2-mini-single/vllm",
+      "adapters/ling/atakann-nvfp4-vllm-single/vllm",
+      "adapters/ling/tonyd2wild-ling32-air-single/vllm",
+      "adapters/mistral/voxtral-mini-4b-realtime-vllm-single/vllm",
+      "adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/nemotron-3-nano-omni-30b-a3b-bf16-nvidia-vllm-single/vllm",
+      "adapters/nvidia/nemotron-3-nano-omni-30b-a3b-fp8-nvidia-vllm-single/vllm",
+      "adapters/qwen/qwen3-asr-1-7b-vllm-single/vllm"
+    ],
+    "adapters/_shared/97219741-vllm": [
+      "adapters/nvidia/diffusiongemma-26b-a4b-it-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/diffusiongemma-26b-a4b-it-nvidia-vllm-single/vllm",
+      "adapters/nvidia/gemma-4-31b-it-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/gemma-4-31b-it-nvidia-vllm-single/vllm",
+      "adapters/nvidia/gemma-4-e2b-it-nvidia-vllm-single/vllm",
+      "adapters/nvidia/gemma-4-e4b-it-nvidia-vllm-single/vllm",
+      "adapters/nvidia/gpt-oss-120b-nvidia-vllm-single/vllm",
+      "adapters/nvidia/gpt-oss-20b-nvidia-vllm-single/vllm",
+      "adapters/nvidia/llama-3-1-8b-instruct-fp8-nvidia-vllm-single/vllm",
+      "adapters/nvidia/llama-3-1-8b-instruct-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/llama-3-3-70b-instruct-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/nemotron-3-nano-30b-a3b-bf16-nvidia-vllm-single/vllm",
+      "adapters/nvidia/nemotron-3-nano-30b-a3b-fp8-nvidia-vllm-single/vllm",
+      "adapters/nvidia/phi-4-multimodal-instruct-fp8-nvidia-vllm-single/vllm",
+      "adapters/nvidia/phi-4-multimodal-instruct-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/phi-4-reasoning-plus-fp8-nvidia-vllm-single/vllm",
+      "adapters/nvidia/phi-4-reasoning-plus-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/qwen2-5-vl-7b-instruct-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/qwen3-14b-fp8-nvidia-vllm-single/vllm",
+      "adapters/nvidia/qwen3-14b-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/qwen3-32b-nvfp4-nvidia-vllm-single/vllm",
+      "adapters/nvidia/qwen3-8b-fp8-nvidia-vllm-single/vllm",
+      "adapters/nvidia/qwen3-8b-nvfp4-nvidia-vllm-single/vllm"
+    ],
+    "adapters/_shared/97e24ef2-gr8-serve": [
+      "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single/gr8-serve",
+      "adapters/inkling/kindlingai-gr8-ink2-single/gr8-serve"
+    ],
+    "adapters/_shared/9f60507b-gr8-serve": [
+      "adapters/glm/kindlingai-gr8-glm53-five/gr8-serve",
+      "adapters/glm/kindlingai-gr8-glm53-six/gr8-serve"
+    ],
+    "adapters/_shared/LICENSE.creator": [
+      "adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator",
+      "adapters/fishaudio/kindlingai-gr8-drama3-single/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-flash-dual/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-flash-single/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-dual/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-five/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-four/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-k4-four/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-six/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-gr8-glm53-triple/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.recipes",
+      "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.recipes",
+      "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.recipes",
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.recipes",
+      "adapters/qwen/kindlingai-gr8-embed-2b/licenses/LICENSE.creator",
+      "adapters/qwen/kindlingai-gr8-embed-8b/licenses/LICENSE.creator",
+      "adapters/qwen/kindlingai-gr8-qw38-dual/licenses/LICENSE.creator",
+      "adapters/qwen/kindlingai-gr8-qw38-single/licenses/LICENSE.creator",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/licenses/LICENSE.recipes",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/licenses/LICENSE.recipes",
+      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes"
+    ],
+    "adapters/_shared/LICENSE.mia-tensorfold-recipe": [
+      "adapters/llm/mia-ornith-122b-tensorfold-single/licenses/LICENSE",
+      "adapters/qwen/flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe",
+      "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe"
+    ],
+    "adapters/_shared/LICENSE.taussoe-recipes": [
+      "adapters/qwen/flash-next-taussoe-tensorfold-single/licenses/LICENSE.taussoe-recipes",
+      "adapters/qwen/qwen3-8-27b-taussoe-tensorfold-single/licenses/LICENSE.taussoe-recipes"
+    ],
+    "adapters/_shared/LICENSE.tensorfold-mit-before-0.6.0": [
+      "adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold-mit-before-0.6.0",
+      "adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.tensorfold-mit-before-0.6.0",
+      "adapters/qwen/flash-next-exl3-tensorfold-single/licenses/LICENSE.tensorfold-mit-before-0.6.0",
+      "adapters/qwen/flash-next-nvfp4-tensorfold-single/licenses/LICENSE.tensorfold-mit-before-0.6.0",
+      "adapters/qwen/flash-next-taussoe-tensorfold-single/licenses/LICENSE.tensorfold",
+      "adapters/qwen/flash-next-tensorfold-single/licenses/LICENSE.tensorfold-mit-before-0.6.0",
+      "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.tensorfold-mit-before-0.6.0",
+      "adapters/qwen/qwen3-8-27b-taussoe-tensorfold-single/licenses/LICENSE.tensorfold",
+      "adapters/qwen/sfxnz-flash-next-tensorfold-dual/licenses/LICENSE.tensorfold-mit-before-0.6.0"
+    ],
+    "adapters/_shared/LICENSE.tessera": [
+      "adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.tessera",
+      "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.tessera",
+      "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.tessera",
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.tessera",
+      "adapters/llm/kindlingai-tessera/licenses/LICENSE.creator",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/licenses/LICENSE.tessera",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/licenses/LICENSE.tessera",
+      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera"
+    ],
+    "adapters/_shared/a0539c89-sglang-serve": [
+      "adapters/nvidia/deepseek-v2-lite-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/gpt-oss-120b-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/gpt-oss-20b-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/llama-3-1-8b-instruct-fp8-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/llama-3-1-8b-instruct-nvfp4-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/llama-3-3-70b-instruct-nvfp4-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/nemotron-3-nano-30b-a3b-nvfp4-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/nemotron-3-nano-omni-30b-a3b-bf16-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/phi-4-multimodal-instruct-fp8-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/phi-4-multimodal-instruct-nvfp4-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/phi-4-reasoning-plus-fp8-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/phi-4-reasoning-plus-nvfp4-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/qwen3-14b-fp8-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/qwen3-14b-nvfp4-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/qwen3-32b-nvfp4-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/qwen3-8b-fp8-nvidia-sglang-single/sglang-serve",
+      "adapters/nvidia/qwen3-8b-nvfp4-nvidia-sglang-single/sglang-serve"
+    ],
+    "adapters/_shared/a6557ec2-LICENSE.upstream": [
+      "adapters/deepseek/r0b0tlab-sglang-v41-four/LICENSE",
+      "adapters/deepseek/r0b0tlab-vllm-v026-dual/LICENSE",
+      "adapters/glm/r0b0tlab-nvfp4-dflash2-dual/LICENSE.upstream",
+      "adapters/llm/r0b0tlab-laguna-s-vllm-single/LICENSE",
+      "adapters/llm/r0b0tlab-muse-nvfp4-vllm-single/LICENSE.upstream",
+      "adapters/llm/r0b0tlab-xyz-aquila-mini-vllm-single/LICENSE",
+      "adapters/mimo/r0b0tlab-sglang-nvfp4-dual/LICENSE",
+      "adapters/minicpm/r0b0tlab-exl3-single/licenses/LICENSE",
+      "adapters/nvidia/r0b0tlab-lightning-sglang-dflash-single/LICENSE.upstream",
+      "adapters/nvidia/r0b0tlab-lightning-sglang-eagle-single/LICENSE.upstream",
+      "adapters/nvidia/r0b0tlab-lightning-vllm-mtp-single/LICENSE.upstream",
+      "adapters/nvidia/r0b0tlab-ornith-sglang-single/LICENSE.upstream",
+      "adapters/nvidia/r0b0tlab-qwen36-27b-vllm-single/LICENSE.upstream",
+      "adapters/nvidia/r0b0tlab-qwen36-35b-vllm-single/LICENSE.upstream",
+      "adapters/nvidia/r0b0tlab-qwen36-fast-vllm-single/LICENSE.upstream",
+      "adapters/qwen/r0b0tlab-27b-sglang-single/LICENSE.upstream",
+      "adapters/qwen/r0b0tlab-27b-vllm-single/LICENSE.upstream",
+      "adapters/qwen/r0b0tlab-flash-next-w4a16-sglang-dual/LICENSE.upstream"
+    ],
+    "adapters/_shared/a705482f-launcher": [
+      "adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher",
+      "adapters/october-2026/nemotron-3-5-super-vl-nvfp4-lilicorr-vllm-single/launcher"
+    ],
+    "adapters/_shared/ab12eae0-_hook.py": [
+      "adapters/inkling/knapcio-single/overlay/inkling_attn/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_dfaccept/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_dfbytes/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_dftail/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_kv12/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_noexp/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_padx/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_pcopy/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_pfuse/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_phoist/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_prefill/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_prologue/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_ptouch/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_vattn/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_attn/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_dfaccept/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_dfbytes/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_dftail/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_kv12/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_noexp/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_padx/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_pfuse/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_phoist/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_prefill/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_prologue/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_ptouch/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_vattn/_hook.py"
+    ],
+    "adapters/_shared/abac9d71-tensorfold-serve": [
+      "adapters/deepseek/sfxnz-v41-tensorfold-dual/tensorfold-serve",
+      "adapters/glm/mia-full-tensorfold-triple/tensorfold-serve",
+      "adapters/glm/mia-tensorfold-dflash2-dual/tensorfold-serve",
+      "adapters/glm/tonyd2wild-flash-tensorfold/tensorfold-serve",
+      "adapters/qwen/mia-qwen3-8-27b-tensorfold-single/tensorfold-serve",
+      "adapters/qwen/sfxnz-flash-next-tensorfold-dual/tensorfold-serve"
+    ],
+    "adapters/_shared/ac224b32-sglang-serve": [
+      "adapters/glm/0xsero-nvfp4-sglang-dual/sglang-serve",
+      "adapters/inkling/small-dual/sglang-serve"
+    ],
+    "adapters/_shared/ad6dc6d1-LICENSE": [
+      "adapters/glm/glm53-sm121/LICENSE",
+      "adapters/qwen/mia-27b-vllm-single/LICENSE.upstream"
+    ],
+    "adapters/_shared/b4bed33e-gr8-serve": [
+      "adapters/glm/kindlingai-gr8-flash-dual/gr8-serve",
+      "adapters/glm/kindlingai-gr8-flash-single/gr8-serve"
+    ],
+    "adapters/_shared/b4c3781a-vllm-wrapper.py": [
+      "adapters/eugr/deepseek-v4-1-flash-four/vllm-wrapper.py",
+      "adapters/eugr/nemotron-3-ultra-nvfp4/vllm-wrapper.py"
+    ],
+    "adapters/_shared/b5fe7d58-vllm-wrapper.py": [
+      "adapters/eugr/deepseek-v4-flash-0731/vllm-wrapper.py",
+      "adapters/eugr/deepseek-v4-flash-vision-exp/vllm-wrapper.py",
+      "adapters/eugr/deepseek-v4-flash/vllm-wrapper.py",
+      "adapters/eugr/gemma4-26b-a4b/vllm-wrapper.py",
+      "adapters/eugr/glm-4.7-flash-awq/vllm-wrapper.py",
+      "adapters/eugr/glm-5.3-flash/vllm-wrapper.py",
+      "adapters/eugr/minimax-m2-awq/vllm-wrapper.py",
+      "adapters/eugr/minimax-m2.5-awq/vllm-wrapper.py",
+      "adapters/eugr/minimax-m2.7-awq/vllm-wrapper.py",
+      "adapters/eugr/nemotron-3-super-nvfp4/vllm-wrapper.py",
+      "adapters/eugr/nemotron-3.5-lightning/vllm-wrapper.py",
+      "adapters/eugr/qwen3-5-122b-fp8/vllm-wrapper.py",
+      "adapters/eugr/qwen3-5-122b-int4-autoround/vllm-wrapper.py",
+      "adapters/eugr/qwen3-5-35b-a3b-fp8/vllm-wrapper.py",
+      "adapters/eugr/qwen3-6-35b-a3b-fp8-dflash/vllm-wrapper.py",
+      "adapters/eugr/qwen3-6-35b-a3b-fp8/vllm-wrapper.py",
+      "adapters/eugr/qwen3-6-35b-a3b-nvfp4/vllm-wrapper.py",
+      "adapters/eugr/qwen3-8-27b-nvfp4-dflash2/vllm-wrapper.py",
+      "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
+      "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
+      "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
+      "adapters/glm/reederey87-fp4-b12x-dual/vllm-wrapper.py"
+    ],
+    "adapters/_shared/c71d239d-LICENSE": [
+      "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",
+      "adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE",
+      "adapters/glm/reederey87-flare-dual/LICENSE",
+      "adapters/glm/reederey87-fp4-b12x-dual/LICENSE",
+      "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/LICENSE",
+      "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/dflash2/LICENSE",
+      "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38"
+    ],
+    "adapters/_shared/c95bae1d-LICENSE": [
+      "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE",
+      "adapters/inkling/mia-tensorfold-single/licenses/LICENSE",
+      "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/LICENSE"
+    ],
+    "adapters/_shared/cafea160-LICENSE": [
+      "adapters/deepseek/0xsero-exl3-vllm-dual/LICENSE",
+      "adapters/glm/0xsero-exl3-plain-sglang-single/LICENSE"
+    ],
+    "adapters/_shared/cdb9b49e-vllm-wrapper.py": [
+      "adapters/glm/eugr-four/vllm-wrapper.py",
+      "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/vllm-wrapper.py",
+      "adapters/glm/tonyd2wild-glm52-quanttrio-four/vllm-wrapper.py"
+    ],
+    "adapters/_shared/cfc7749b-LICENSE": [
+      "adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE",
+      "adapters/deepseek/sfxnz-v41-tensorfold-dual/licenses/LICENSE.tensorfold",
+      "adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE",
+      "adapters/glm/bizuayeu-sage-tensorfold-dual/licenses/LICENSE.tensorfold",
+      "adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE",
+      "adapters/glm/mia-derisked-tensorfold/licenses/LICENSE",
+      "adapters/glm/mia-full-tensorfold-triple/licenses/LICENSE",
+      "adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.mia-tensorfold-recipe",
+      "adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold",
+      "adapters/glm/reederey87-exl3-dflash2-dual/LICENSE",
+      "adapters/glm/sfxnz-tensorfold-native-dual/licenses/LICENSE.tensorfold",
+      "adapters/glm/tonyd2wild-flash-tensorfold/licenses/LICENSE",
+      "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/LICENSE",
+      "adapters/glm/tonyd2wild-glm52-quanttrio-four/LICENSE",
+      "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/LICENSE.upstream",
+      "adapters/glm/vcruz-sage-sglang-single/LICENSE",
+      "adapters/hy4/zacksample-fp8-vllm-dual/LICENSE",
+      "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/tensorfold/LICENSE",
+      "adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.Apache-2.0",
+      "adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.tensorfold",
+      "adapters/qwen/drowzeys-qwen4-35b-tensorfold-single/LICENSE",
+      "adapters/qwen/flash-next-exl3-tensorfold-single/licenses/LICENSE.tensorfold",
+      "adapters/qwen/flash-next-nvfp4-tensorfold-single/licenses/LICENSE.tensorfold",
+      "adapters/qwen/flash-next-tensorfold-single/licenses/LICENSE.tensorfold",
+      "adapters/qwen/flash-next-tonyd2wild-vllm/LICENSE.upstream",
+      "adapters/qwen/mia-flash-next-tensorfold-dual-int4-autoround/licenses/LICENSE",
+      "adapters/qwen/mia-flash-next-tensorfold-dual-nvfp4/licenses/LICENSE",
+      "adapters/qwen/mia-qwen3-8-27b-tensorfold-single/licenses/LICENSE",
+      "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.tensorfold",
+      "adapters/qwen/sfxnz-flash-next-tensorfold-dual/licenses/LICENSE.tensorfold"
+    ],
+    "adapters/_shared/d1a7d615-LICENSE": [
+      "adapters/three-d/gem-x-motion/LICENSE",
+      "adapters/three-d/kimodo/LICENSE"
+    ],
+    "adapters/_shared/d7fcc500-vllm-wrapper": [
+      "adapters/nvidia/qwen3-6-35b-a3b-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-single/vllm-wrapper"
+    ],
+    "adapters/_shared/d8873f19-gr8-serve": [
+      "adapters/qwen/kindlingai-gr8-embed-2b/gr8-serve",
+      "adapters/qwen/kindlingai-gr8-embed-8b/gr8-serve"
+    ],
+    "adapters/_shared/d8977370-vllm-wrapper": [
+      "adapters/nemotron/sfxnz-super-vl-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-3-5-bolt-lilicorr-64gb-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-3-5-bolt-lilicorr-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single/vllm-wrapper"
+    ],
+    "adapters/_shared/de77f5ac-launcher": [
+      "adapters/october-2026/hy-memory-30b-a3b-vllm-single/launcher",
+      "adapters/october-2026/lfm2-5-24b-a2b-bf16-vllm-single/launcher",
+      "adapters/october-2026/lightonocr-3-0-8b-vllm-single/launcher",
+      "adapters/october-2026/lightonocr-3-1b-vllm-single/launcher",
+      "adapters/october-2026/lightonocr-3-4b-vllm-single/launcher",
+      "adapters/october-2026/mellum2-1-12b-thinking-vllm-single/launcher"
+    ],
+    "adapters/_shared/e29fd5fe-_hook.py": [
+      "adapters/inkling/knapcio-single/overlay/inkling_moe2/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_moe2/_hook.py"
+    ],
+    "adapters/_shared/e356adfe-LICENSE": [
+      "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/LICENSE",
+      "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-four/LICENSE",
+      "adapters/nvidia/deepseek-v4-flash-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-four/LICENSE",
+      "adapters/nvidia/diffusiongemma-26b-a4b-it-nvfp4-canvas256-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/gemma-4-26b-a4b-it-nvfp4-mtp-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/gemma-4-31b-it-nvfp4-mtp-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/glm-5-3-flash-fp4-local-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/inkling-2-mini-nvfp4-dspark-nvidia-sglang-single/LICENSE",
+      "adapters/nvidia/inkling-2-mini-nvfp4-dspark-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/minimax-m2-7-nvfp4-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/minimax-m3-1-flash-nvidia-vllm-four/LICENSE",
+      "adapters/nvidia/minimax-m3-nvfp4-eagle3-nvidia-vllm-four/LICENSE",
+      "adapters/nvidia/nemotron-3-5-bolt-lilicorr-64gb-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/nemotron-3-5-bolt-lilicorr-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/nemotron-3-super-120b-a12b-nvfp4-mtp-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/nemotron-labs-3-puzzle-75b-a9b-nvfp4-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/qwen3-6-27b-nvfp4-mtp-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/qwen3-6-27b-nvfp4-mtp-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/qwen3-6-35b-a3b-nvfp4-mtp-64gb-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/qwen3-6-35b-a3b-nvfp4-mtp-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-64gb-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-64gb-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/qwen3-8-flash-next-fp4-local-64gb-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/qwen3-8-flash-next-fp4-local-nvidia-vllm-dual/LICENSE",
+      "adapters/nvidia/qwen3-8-flash-next-fp4-local-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/qwen4-35b-a3b-fp8-nvidia-vllm-single/LICENSE"
+    ],
+    "adapters/_shared/e45e9daf-LICENSE": [
+      "adapters/deepseek/r0b0tlab-vllm-025-dual/LICENSE",
+      "adapters/deepseek/tonyd2wild-dspark-dual/LICENSE.upstream"
+    ],
+    "adapters/_shared/e67cb190-vllm-wrapper": [
+      "adapters/nvidia/diffusiongemma-26b-a4b-it-nvfp4-canvas256-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/gemma-4-26b-a4b-it-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/gemma-4-31b-it-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/inkling-2-mini-nvfp4-dspark-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-3-super-120b-a12b-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-labs-3-puzzle-75b-a9b-nvfp4-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/qwen3-6-27b-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/qwen3-6-35b-a3b-nvfp4-mtp-64gb-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-64gb-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/qwen3-8-flash-next-fp4-local-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/qwen4-35b-a3b-fp8-nvidia-vllm-single/vllm-wrapper"
+    ],
+    "adapters/_shared/ee0ef2cc-_hook.py": [
+      "adapters/inkling/knapcio-single/overlay/inkling_cert/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_kernels/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_pico12/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_scodes/_hook.py",
+      "adapters/inkling/knapcio-single/overlay/inkling_wide/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_cert/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_kernels/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_scodes/_hook.py",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_wide/_hook.py"
+    ],
+    "adapters/_shared/ef541819-gr8-serve": [
+      "adapters/qwen/kindlingai-gr8-qw38-dual/gr8-serve",
+      "adapters/qwen/kindlingai-gr8-qw38-single/gr8-serve"
+    ],
+    "adapters/_shared/fb9c7ece-LICENSE": [
+      "adapters/inkling/knapcio-single/overlay/inkling_pico12/third_party/pico/LICENSE",
+      "adapters/inkling/knapcio-single/overlay/inkling_wide/third_party/pico/LICENSE",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/third_party/pico/LICENSE",
+      "adapters/inkling/knapcio-tp4/overlay/inkling_wide/third_party/pico/LICENSE"
+    ],
+    "adapters/_shared/launch.sh": [
+      "adapters/glm/tonyd2wild-glm52-quanttrio-four/launch.sh",
+      "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/launch.sh"
+    ],
+    "adapters/_shared/llama-server": [
+      "adapters/ling/amarjeet-fin-gguf-single/llama-server",
+      "adapters/nvidia/gemma-4-26b-a4b-it-q8-0-ggml-org-llamacpp-single/llama-server",
+      "adapters/nvidia/gemma-4-31b-it-q4-0-ggml-org-llamacpp-single/llama-server",
+      "adapters/nvidia/gemma-4-e2b-it-q8-0-ggml-org-llamacpp-single/llama-server",
+      "adapters/nvidia/gemma-4-e4b-it-q8-0-ggml-org-llamacpp-single/llama-server",
+      "adapters/nvidia/nemotron-3-5-lightning-30b-a3b-q4-0-nvidia-llamacpp-single/llama-server",
+      "adapters/nvidia/nemotron-3-nano-30b-a3b-q4-k-m-ggml-org-llamacpp-single/llama-server",
+      "adapters/nvidia/qwen3-6-35b-a3b-mtp-q4-k-xl-nvidia-llamacpp-single/llama-server",
+      "adapters/nvidia/qwen3-8-27b-q4-k-m-ggml-org-llamacpp-single/llama-server"
+    ],
+    "adapters/_shared/peer_watch.py": [
+      "adapters/deepseek/0xsero-exl3-vllm-dual/peer_watch.py",
+      "adapters/deepseek/bonellisystems-pico-four/peer_watch.py",
+      "adapters/deepseek/christopherowen-ds41f-1107-triple/peer_watch.py",
+      "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/peer_watch.py",
+      "adapters/deepseek/drowzeys-tr3-hybrid-four/peer_watch.py",
+      "adapters/deepseek/mia-exl3-v41-dual/peer_watch.py",
+      "adapters/deepseek/mia-vllm-vision/peer_watch.py",
+      "adapters/deepseek/r0b0tlab-vllm-025-dual/peer_watch.py",
+      "adapters/deepseek/r0b0tlab-vllm-fp8-dual/peer_watch.py",
+      "adapters/deepseek/r0b0tlab-vllm-v026-dual/peer_watch.py",
+      "adapters/deepseek/r0b0tlab-vllm-vision-dual/peer_watch.py",
+      "adapters/deepseek/reederey87-reap256e-vllm-dual/peer_watch.py",
+      "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/peer_watch.py",
+      "adapters/deepseek/sfxnz-vllm-vision-dual/peer_watch.py",
+      "adapters/deepseek/tonyd2wild-ds4-mtp-dual/peer_watch.py",
+      "adapters/deepseek/tonyd2wild-ds4-mtp-four/peer_watch.py",
+      "adapters/deepseek/tonyd2wild-dspark-dual/peer_watch.py",
+      "adapters/deepseek/tonyd2wild-jasl-dual/peer_watch.py",
+      "adapters/ernie/atakann-vllm-dual/peer_watch.py",
+      "adapters/eugr/deepseek-v4-1-flash-four/peer_watch.py",
+      "adapters/eugr/deepseek-v4-1-flash-triple/peer_watch.py",
+      "adapters/eugr/deepseek-v4-flash-0731/peer_watch.py",
+      "adapters/eugr/deepseek-v4-flash-vision-exp/peer_watch.py",
+      "adapters/eugr/deepseek-v4-flash/peer_watch.py",
+      "adapters/eugr/gemma4-26b-a4b/peer_watch.py",
+      "adapters/eugr/glm-4.7-flash-awq/peer_watch.py",
+      "adapters/eugr/glm-5.3-flash/peer_watch.py",
+      "adapters/eugr/minimax-m2-awq/peer_watch.py",
+      "adapters/eugr/minimax-m2.5-awq/peer_watch.py",
+      "adapters/eugr/minimax-m2.7-awq/peer_watch.py",
+      "adapters/eugr/nemotron-3-super-nvfp4/peer_watch.py",
+      "adapters/eugr/nemotron-3-ultra-nvfp4/peer_watch.py",
+      "adapters/eugr/nemotron-3.5-lightning/peer_watch.py",
+      "adapters/eugr/qwen3-5-122b-fp8/peer_watch.py",
+      "adapters/eugr/qwen3-5-122b-int4-autoround/peer_watch.py",
+      "adapters/eugr/qwen3-5-35b-a3b-fp8/peer_watch.py",
+      "adapters/eugr/qwen3-6-35b-a3b-fp8-dflash/peer_watch.py",
+      "adapters/eugr/qwen3-6-35b-a3b-fp8/peer_watch.py",
+      "adapters/eugr/qwen3-6-35b-a3b-nvfp4/peer_watch.py",
+      "adapters/eugr/qwen3-8-27b-nvfp4-dflash2/peer_watch.py",
+      "adapters/eugr/qwen3-8-flash-next-nvfp4/peer_watch.py",
+      "adapters/eugr/qwen3-coder-next-fp8/peer_watch.py",
+      "adapters/eugr/step-3.7-flash-nvfp4/peer_watch.py",
+      "adapters/glm/atakann-fp4-vllm-dual/peer_watch.py",
+      "adapters/glm/eugr-four/peer_watch.py",
+      "adapters/glm/mia-exl3-dflash2-triple/peer_watch.py",
+      "adapters/glm/r0b0tlab-nvfp4-dflash2-dual/peer_watch.py",
+      "adapters/glm/reederey87-exl3-dflash2-dual/peer_watch.py",
+      "adapters/glm/reederey87-fp4-b12x-dual/peer_watch.py",
+      "adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/peer_watch.py",
+      "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/peer_watch.py",
+      "adapters/glm/tonyd2wild-glm52-quanttrio-four/peer_watch.py",
+      "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/peer_watch.py",
+      "adapters/glm/tonyd2wild-glm53-tp4-current/peer_watch.py",
+      "adapters/glm/tonyd2wild-knapcio-tp2-dual/peer_watch.py",
+      "adapters/hunyuan/drowzeys-hy3-a4q-dual/peer_watch.py",
+      "adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py",
+      "adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py",
+      "adapters/hy4/zacksample-fp8-vllm-dual/peer_watch.py",
+      "adapters/inkling/tonyd2wild-dspark-dual/peer_watch.py",
+      "adapters/inkling/tonyd2wild-mtp-dual/peer_watch.py",
+      "adapters/kimi/knapcio-kimi-fast-six/peer_watch.py",
+      "adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py",
+      "adapters/mimo/atakann-nvfp4-vllm-dual/peer_watch.py",
+      "adapters/mimo/drowzeys-pro-arvq-four/peer_watch.py",
+      "adapters/mimo/tonyd2wild-vllm-dual/peer_watch.py",
+      "adapters/minimax/a3refaat-m3-b12x-dual/peer_watch.py",
+      "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/peer_watch.py",
+      "adapters/minimax/tonyd2wild-m31-flash-tp4/peer_watch.py",
+      "adapters/nemotron/kindlingai-vllm-super-vl/peer_watch.py",
+      "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/peer_watch.py",
+      "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-four/peer_watch.py",
+      "adapters/nvidia/deepseek-v4-flash-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-four/peer_watch.py",
+      "adapters/nvidia/glm-5-3-flash-fp4-local-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/llama-3-1-405b-instruct-awq-int4-nvidia-vllm-four/peer_watch.py",
+      "adapters/nvidia/minimax-m2-7-nvfp4-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/minimax-m3-1-flash-nvidia-vllm-four/peer_watch.py",
+      "adapters/nvidia/minimax-m3-nvfp4-eagle3-nvidia-vllm-four/peer_watch.py",
+      "adapters/nvidia/qwen3-6-27b-nvfp4-mtp-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-64gb-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/qwen3-8-flash-next-fp4-local-64gb-nvidia-vllm-dual/peer_watch.py",
+      "adapters/nvidia/qwen3-8-flash-next-fp4-local-nvidia-vllm-dual/peer_watch.py",
+      "adapters/october-2026/muse-spark-open-nvfp4-vllm-eight/peer_watch.py",
+      "adapters/october-2026/step-5-preview-exl3-vllm-four/peer_watch.py",
+      "adapters/qwen/atakann-flash-next-vllm/peer_watch.py",
+      "adapters/qwen/blaesus-qwengb10/peer_watch.py",
+      "adapters/qwen/flash-next-sfxnz-vllm-dual/peer_watch.py",
+      "adapters/qwen/flash-next-tonyd2wild-vllm/peer_watch.py",
+      "adapters/qwen/flash-next-vllm-dual/peer_watch.py",
+      "adapters/stepfun/kindlingai-vllm-four/peer_watch.py",
+      "adapters/stepfun/mia-vllm-dual/peer_watch.py"
+    ],
+    "adapters/_shared/scan-sm121.py": [
+      "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
+      "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
+      "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
+      "adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py",
+      "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
+      "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
+      "adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py",
+      "adapters/flint/atakann-llamacpp-single/scan-sm121.py",
+      "adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py",
+      "adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py",
+      "adapters/glm/mia-derisked-tensorfold/scan-sm121.py",
+      "adapters/glm/sfxnz-tensorfold-native-dual/scan-sm121.py",
+      "adapters/glm/vcruz-sage-rexl3-vllm-single/scan-sm121.py",
+      "adapters/glm/vcruz-sage-sglang-single/scan-sm121.py",
+      "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/scan-sm121.py",
+      "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/scan-sm121.py",
+      "adapters/inkling/mia-small-tensorfold/scan-sm121.py",
+      "adapters/inkling/mia-tensorfold-single/scan-sm121.py",
+      "adapters/inkling/sfxnz-tensorfold-single/scan-sm121.py",
+      "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/scan-sm121.py",
+      "adapters/kimi/knapcio-kimi-fast-six/scan-sm121.py",
+      "adapters/kolibri/atakann-llamacpp-single/scan-sm121.py",
+      "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/scan-sm121.py",
+      "adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py",
+      "adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py",
+      "adapters/nvidia/atakann-nemotron-transcribe/scan-sm121.py",
+      "adapters/ornith/atakann-llamacpp-v0-7-0-single/scan-sm121.py",
+      "adapters/qwen/amarjeet-flash-next-fp4-zig-single/scan-sm121.py",
+      "adapters/qwen/blaesus-qwengb10/scan-sm121.py",
+      "adapters/qwen/flash-next-tensorfold-single/scan-sm121.py",
+      "adapters/qwen/mia-flash-next-tensorfold-dual-int4-autoround/scan-sm121.py",
+      "adapters/qwen/mia-flash-next-tensorfold-dual-nvfp4/scan-sm121.py",
+      "adapters/qwen/picom-flash-next-tensorfold-single/scan-sm121.py",
+      "adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py",
+      "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
+      "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
+    ],
+    "adapters/_shared/serve.sh": [
+      "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single/serve.sh",
+      "adapters/inkling/kindlingai-gr8-ink2-single/serve.sh"
+    ],
+    "adapters/_shared/tessera-serve": [
+      "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
+      "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
+      "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/tessera-serve",
+      "adapters/llm/kindlingai-tessera/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve"
+    ],
+    "adapters/_shared/trtllm-serve": [
+      "adapters/nvidia/gpt-oss-120b-eagle3-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/gpt-oss-120b-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/gpt-oss-20b-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/llama-3-1-8b-instruct-fp8-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/llama-3-1-8b-instruct-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/llama-3-3-70b-instruct-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/nemotron-3-nano-30b-a3b-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/nemotron-3-nano-omni-30b-a3b-bf16-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/nemotron-3-nano-omni-30b-a3b-fp8-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/nemotron-3-nano-omni-30b-a3b-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/nemotron-3-super-120b-a12b-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/phi-4-reasoning-plus-fp8-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/phi-4-reasoning-plus-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/qwen3-14b-fp8-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/qwen3-14b-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/qwen3-30b-a3b-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/qwen3-32b-nvfp4-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/qwen3-8b-fp8-nvidia-trtllm-single/trtllm-serve",
+      "adapters/nvidia/qwen3-8b-nvfp4-nvidia-trtllm-single/trtllm-serve"
+    ],
+    "adapters/_shared/vllm-api": [
+      "adapters/nvidia/r0b0tlab-qwen36-35b-vllm-single/vllm-api",
+      "adapters/nvidia/r0b0tlab-qwen36-fast-vllm-single/vllm-api"
+    ]
   }
 }

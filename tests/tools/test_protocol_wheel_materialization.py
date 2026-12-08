@@ -1,4 +1,4 @@
-"""Exact generated projections bind the reviewed wheel's bytes, not its filename."""
+"""Consumers name the reviewed wheel's bytes; a new selection retargets them in place."""
 
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ from recipe_tooling.protocol_wheel import (
     materialize,
     projections,
     selection,
-    template_edits,
 )
 from recipe_tooling.single_source_values import check
 
@@ -58,8 +57,14 @@ def fixture_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     registrations[0]["adversarial_fixtures"] = []
     registry.write_text(json.dumps(registrations))
     selected = selection(tmp_path)
+    for consumer in selected.consumers:
+        for name in ("Dockerfile", "vendored-upstream.json"):
+            source = ROOT / consumer.context / name
+            if source.is_file():
+                (tmp_path / consumer.context).mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, tmp_path / consumer.context / name)
     target = tmp_path / selected.artifact
-    target.parent.mkdir(parents=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes((ROOT / selected.artifact).read_bytes())
     materialize(tmp_path, gh=FakeGh())
     return tmp_path
@@ -88,14 +93,17 @@ def test_every_protocol_consumer_is_reproduced_byte_for_byte() -> None:
     )
 
 
-def test_guard_rejects_hand_edited_generated_consumer(
+def test_guard_rejects_a_consumer_naming_another_wheel(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = fixture_root(tmp_path, monkeypatch)
     assert not check(root, files(root))
     selected = selection(root)
     target = root / selected.consumers[0].context / "Dockerfile"
-    target.write_text(target.read_text() + "\nRUN echo drift\n")
+    target.write_text(target.read_text() + "\nRUN echo authored\n")
+    assert not check(root, files(root))  # the Dockerfile is authored, not rendered
+    old = Path(selected.artifact).name
+    target.write_text(target.read_text().replace(old, old.replace("-py3", ".1-py3")))
     issues = check(root, files(root))
     assert any(
         issue.observed == "stale generated projection"
@@ -138,6 +146,11 @@ def test_new_reviewed_artifact_drives_filename_hash_and_metadata(
 ) -> None:
     root = fixture_root(tmp_path, monkeypatch)
     selected = selection(root)
+    labelled = {
+        c.context
+        for c in selected.consumers
+        if selected.artifact_sha256 in (root / c.context / "Dockerfile").read_text()
+    }
     old = root / selected.artifact
     version = "92.3.1"
     name = f"vonk_agent_protocol-{version}-py3-none-any.whl"
@@ -162,7 +175,11 @@ def test_new_reviewed_artifact_drives_filename_hash_and_metadata(
     for consumer in updated.consumers:
         context = Path(consumer.context)
         assert projected[str(context / consumer.wheel_directory / name)] == payload
-        assert name.encode() in projected[str(context / "Dockerfile")]
+        dockerfile = projected[str(context / "Dockerfile")]
+        assert name.encode() in dockerfile
+        assert selected.artifact_sha256.encode() not in dockerfile
+        if consumer.context in labelled:
+            assert updated.artifact_sha256.encode() in dockerfile
         if consumer.wheel_directory:
             receipt = json.loads(
                 projected[str(context / consumer.wheel_directory / "provenance.json")]
@@ -195,13 +212,3 @@ def test_check_needs_a_materialized_tree(
         materialize(root, check=True)
     place(root)
     materialize(root, check=True)
-
-
-def test_an_edit_to_a_generated_dockerfile_becomes_an_edit_of_its_template() -> None:
-    generated = "adapters/video/ltx2-pytorch/Dockerfile"
-    template = "tools/protocol-wheel/ltx2-pytorch.Dockerfile.in"
-    edited = (ROOT / generated).read_bytes() + b"# moved\n"
-    assert template_edits(ROOT, {generated: edited}) == {
-        template: (ROOT / template).read_bytes() + b"# moved\n"
-    }
-    assert template_edits(ROOT, {"recipes/x.json": b"{}"}) == {}

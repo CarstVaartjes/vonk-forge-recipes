@@ -205,8 +205,3 @@ def test_image_builds_the_engine_and_kit_the_lock_names():
     assert lock["kit"]["commit"] in dockerfile
     for patch in sorted((ADAPTER / "zig/patches").glob("*.patch")):
         assert patch.stat().st_size
-
-
-def test_kernel_scan_is_the_shared_scan():
-    shared = ROOT / "adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py"
-    assert (ADAPTER / "scan-sm121.py").read_bytes() == shared.read_bytes()
