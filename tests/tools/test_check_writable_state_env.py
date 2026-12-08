@@ -64,6 +64,15 @@ def test_flags_added_image_state_path(tmp_path: Path) -> None:
     assert "STATE_PATH=/state" in found[0]
 
 
+def test_flags_any_unowned_name_under_state(tmp_path: Path) -> None:
+    found = _change(
+        _repo(tmp_path),
+        BUILT,
+        EXISTING + "ENV FLASHINFER_WORKSPACE_BASE=/state/flashinfer\n",
+    )
+    assert len(found) == 1
+
+
 def test_flags_the_mimo_dockerfile_lines_as_added(tmp_path: Path) -> None:
     # The MiMo adapter's Dockerfile before it moved state under /outputs/cache.
     mimo = (

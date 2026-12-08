@@ -1193,6 +1193,7 @@ generation, validation or rename. Retries may retain all those entries.
 newly added output-root scratch or image working directories, and exercises
 atomic publication, killed jobs, failures and retries with retained entries.
 `tests/recipes/test_job_writable_paths.py` catches cache/lock/temp/workspace writes into image paths.
+For every adapter, `tools/check-writable-state-env` refuses an added Dockerfile `ENV` that points under `/state` (the image's read-only HOME) unless the platform owns that name; put writable state under `/outputs/cache` or `/tmp`.
 
 A delivery-only retry observes a durable exit receipt and retained outputs; it
 cannot launch a second process. Missing local evidence does not authorize a
