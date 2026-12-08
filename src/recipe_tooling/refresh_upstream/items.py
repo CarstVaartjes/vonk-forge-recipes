@@ -69,11 +69,14 @@ def check_kit_dependencies(
     if kit is None:
         return
     slug = recipe["identity"]["slug"]
+    lock = kit_lock.read_lock(directory)
     try:
         wanted = kit_declarations.declarations(
             refresh_catalog_view.adapter_manifest(directory)
         )
-        pins = kit_resolve.derive(kit[0], kit_head, wanted, kit_source)
+        pins = kit_resolve.derive(
+            kit[0], kit_head, wanted, kit_source, (lock or {}).get("dependencies")
+        )
     except UpstreamUnanswered as error:
         result.unreachable.append(f"kit dependencies: {str(error)[:200]}")
         return
@@ -83,7 +86,6 @@ def check_kit_dependencies(
             f"{str(error)[:300]}"
         )
         return
-    lock = kit_lock.read_lock(directory)
     if lock is None:
         result.reasons.append(
             f"{vendored.KIT_LOCK} is missing; run `tools/kit-pins lock {slug}`"
@@ -110,9 +112,14 @@ def check_kit_dependencies(
             )
             continue
         if locked.get(pin.key) == pin.immutable:
+            state = (
+                "no longer served upstream; the locked value stays the pin"
+                if pin.gone
+                else "as locked"
+            )
             result.evidence.append(
                 f"### Kit dependency `{pin.name}`\n\n- the kit declares {pin.repo} "
-                f"`{pin.ref}` (`{pin.immutable[:12]}`), as locked\n- {info}\n"
+                f"`{pin.ref}` (`{pin.immutable[:12]}`), {state}\n- {info}\n"
             )
             continue
         if pin.datasource == "hf-revision":

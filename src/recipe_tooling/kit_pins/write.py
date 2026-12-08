@@ -36,6 +36,7 @@ from recipe_tooling.kit_pins.lock import (
     lock_text,
     locked_base,
     manifest_of,
+    read_lock,
 )
 from recipe_tooling.kit_pins.model import (
     LOCK,
@@ -71,7 +72,9 @@ def apply_lock(
     wanted = declarations(manifest)
     if not wanted:
         raise KitError(f"{recipe_id}: {MANIFEST} declares no kit dependencies")
-    pins = derive(kit[0], kit[1], wanted, source)
+    pins = derive(
+        kit[0], kit[1], wanted, source, (read_lock(adapter) or {}).get("dependencies")
+    )
     changed: list[str] = []
     previous = locked_base(adapter) or (
         (manifest["source"]["repo"], manifest["source"]["commit"])
