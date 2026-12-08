@@ -123,6 +123,16 @@ def models_in(models_dir: Path) -> ModelLookup:
     return model_of
 
 
+def models_by_slug(models_dir: Path) -> dict[str, dict[str, Any]]:
+    """Every Model document in ``models_dir``, parsed once, by slug."""
+
+    return {
+        document["identity"]["slug"]: document
+        for path in sorted(models_dir.glob("*.json"))
+        for document in [json.loads(path.read_text(encoding="utf-8"))]
+    }
+
+
 def models_with_edits(
     models: Mapping[str, Mapping[str, Any]], edits: Mapping[str, bytes | None]
 ) -> ModelLookup:

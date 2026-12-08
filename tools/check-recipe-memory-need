@@ -35,7 +35,10 @@ from recipe_tooling.qualification.memory_need.warnings import (
     memory_estimate_findings,
     memory_notes,
 )
-from recipe_tooling.qualification.recipe_source import read_recipe_document
+from recipe_tooling.qualification.recipe_source import (
+    models_by_slug,
+    read_recipe_document,
+)
 from vonk_forge_contracts import (
     ModelDefinition,
     QualificationOutcome,
@@ -91,11 +94,10 @@ def main() -> int:
     )
     args = parser.parse_args()
     models: dict[str, ModelDefinition] = {}
-    by_slug: dict[str, dict[str, object]] = {}
+    by_slug = models_by_slug(ROOT / "models")
     for path in sorted((ROOT / "models").glob("*.json")):
         document = json.loads(path.read_text())
         models[document_sha256(document)] = ModelDefinition.model_validate(document)
-        by_slug[document["identity"]["slug"]] = document
     inputs = load_inputs()
     flagged = proven_count = applicable = 0
     mismatches: list[str] = []
