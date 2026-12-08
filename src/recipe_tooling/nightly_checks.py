@@ -70,6 +70,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-identity-compare": "judges added lines only",
     "check-model-construction-device": "judges added lines only",
     "check-nccl-ib-hca": "judges added lines only",
+    "check-ngc-shell-entrypoint": "judges added lines only",
     "check-pickle-loads": "judges added lines only",
     "check-serial-reads": "judges added lines only",
     "check-test-git": "judges added lines only",

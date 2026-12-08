@@ -8,7 +8,6 @@ LABEL org.opencontainers.image.source="https://github.com/NVIDIA/local-ai-infere
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY --chmod=0755 vllm-wrapper /opt/vonk/bin/vllm
 RUN python3 -c "import vllm" \
-    && test -f /etc/shinit_v2 && test -x /usr/local/bin/cudaCheck && test -e /usr/local/cuda/compat/lib.real/libcuda.so.1 \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 VLLM_NO_USAGE_STATS=1

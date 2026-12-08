@@ -404,6 +404,14 @@ jobs:
           set -euo pipefail
           python3 tools/check-nccl-ib-hca --diff "$RUNNER_TEMP/added.diff"
 
+      # An NGC image (nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}) selects its CUDA compat driver through
+      # BASH_ENV, so an added or changed entrypoint launcher must be a shell script. Checks only added lines.
+      - name: Reject non-shell entrypoints on NGC images
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/check-ngc-shell-entrypoint --diff "$RUNNER_TEMP/added.diff"
+
       # The contracts wheel holds wire only: an added public function must be named in
       # SHARED_FUNCTIONS, and no added line walks the filesystem. Checks only added lines.
       - name: Reject new producer-side code in the contracts wheel
