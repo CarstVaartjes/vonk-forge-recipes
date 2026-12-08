@@ -253,7 +253,7 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
     `supports_transcription`, so check the engine first): `input_formats` (of
     flac, m4a, mp3, mp4, mpeg, mpga, ogg, wav, webm), `max_file_bytes` (the
     engine's upload limit, at most `MAX_AUDIO_FILE_BYTES` = 256 MiB, the bound the
-    gateway's edge admits), `max_audio_seconds` (the engine's decode limit, or
+    gateway's edge admits; an engine set higher states 256 MiB), `max_audio_seconds` (the engine's decode limit, or
     `null`), `languages` (two-letter ISO 639-1 values of `language`),
     `response_formats` (of json, text, srt, verbose_json, vtt, diarized_json),
     `prompt` and `temperature` (the engine honours that OpenAI parameter) and

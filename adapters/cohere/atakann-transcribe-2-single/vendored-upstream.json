@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/speech/cohere-transcribe-2.yaml",
+        "pattern": "^image: (?P<repo>[^@:\\s]+)@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/speech/cohere-transcribe-2.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [],
+  "renamed": {},
+  "source": {
+    "commit": "674a128625b5d781486bac38889412adf378e84c",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

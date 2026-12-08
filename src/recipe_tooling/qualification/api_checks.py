@@ -20,6 +20,7 @@ import json
 from collections.abc import Iterable, Mapping
 
 from vonk_forge_contracts.api import (
+    MAX_AUDIO_FILE_BYTES,
     ApiBlock,
     ApiInputModalities,
     ApiTokenArgument,
@@ -133,7 +134,9 @@ KIND_MODES: dict[str, frozenset[str]] = {
     "embedding": frozenset({"embedding"}),
 }
 # vLLM's own transcription upload and decode limits (environment variables,
-# in MiB and seconds). A recipe that sets one states the same limit in its block.
+# in MiB and seconds). A recipe that sets one states the same limit in its block;
+# an upload limit above the gateway's edge bound states that bound, which is what
+# a client can send.
 VLLM_AUDIO_LIMITS: dict[str, tuple[str, int]] = {
     "VLLM_MAX_AUDIO_CLIP_FILESIZE_MB": ("max_file_bytes", 1 << 20),
     "VLLM_MAX_AUDIO_DECODE_DURATION_S": ("max_audio_seconds", 1),
@@ -334,6 +337,8 @@ def _audio_limit_problems(
         except ValueError:
             found.append(f"{item.name} is not an integer")
             continue
+        if field == "max_file_bytes":
+            limit = min(limit, MAX_AUDIO_FILE_BYTES)
         if getattr(block, field) != limit:
             found.append(f"{field} must be {limit}, as {item.name} sets")
     return found
