@@ -276,7 +276,15 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   (`src/recipe_tooling/adapter_mirror.py`): it uploads the blob first and writes the manifest entry after,
   plus a generated block in `.gitignore` for every declared path. Producers declare instead of
   committing: `tools/kit-pins lock` (and `tools/refresh-upstream`, which moves kits through
-  it) mirrors a newly fetched base archive with its codeload URL as `origin`, and
+  it) mirrors a newly fetched base archive with its codeload URL as `origin`;
+  `tools/refresh-upstream` moves an adapter's vendored GitHub archive (a path declared with the
+  old commit's codeload URL as `origin`) to the new commit's archive, declared with its codeload
+  URL, undeclares the old path and moves the Dockerfile's digest, all as refresh edits through
+  `adapter_mirror.declared`/`documents` (one writer). It uploads nothing (the refresh token is
+  read-only): every download falls back to the `origin`, and the `adapter-source-mirror` job
+  mirrors the blob on main (`tests/refresh_upstream/test_vendor_archive_move.py`). An archive
+  declared without an origin, or over the 12 MiB package source-file limit
+  (`catalog_index.MAX_SOURCE_FILE_BYTES`, so split or trimmed), stays a hand move; and
   `tools/materialize-protocol-wheel` declares the one protocol wheel for every consumer
   path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit. Each
   consumer's committed Dockerfile (and a manifest naming the wheel) is the source, with no
@@ -318,8 +326,8 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   the repository root (`/.adapter-source-*`, ignored), so a concurrent reader never sees a
   partial file and no build context lists the staging copy.
   `tests/tools/test_adapter_mirror.py` keeps the `.gitignore` block equal to the manifest paths.
-  `publish.yml`'s `adapter-source-mirror` job re-uploads declared blobs the mirror lost from
-  their `origin` (verified at ingress) and only warns about what it cannot heal; it never
+  `publish.yml`'s `adapter-source-mirror` job uploads declared blobs the mirror lacks (lost, or
+  declared by the refresh) from their `origin` (verified at ingress) and only warns about what it cannot heal; it never
   blocks publication (timeout, `continue-on-error`). Only validate.yml's catalog job and the
   publish job save `~/.cache/vonk-forge-recipes/adapter-sources` (keyed on the manifest);
   every other job that places files restores it only: the mirror job, validate.yml's
