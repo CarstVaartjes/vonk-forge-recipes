@@ -1,4 +1,4 @@
-# TensorFold v1.4.0 (Apache-2.0): Ash Hart's native Zig engine as released, the linux-aarch64 archive
+# TensorFold v1.4.1 (Apache-2.0): Ash Hart's native Zig engine as released, the linux-aarch64 archive
 # installed as the creator's Linux instructions install it (README "Linux with an NVIDIA GPU": download, sha256sum -c,
 # unpack, keep its directories together). CUDA fatbins (sm_80, sm_86, sm_120, sm_121) are embedded in the binary, so
 # nothing is compiled at start; lib/ holds libtfgrammar for structured output and required tool calls. The NVIDIA
@@ -11,16 +11,16 @@
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 
 LABEL org.opencontainers.image.source="https://github.com/ashhart/TensorFold" \
-      org.opencontainers.image.revision="ebc4d296e48cc8fc89abda3df97d72a888771317" \
+      org.opencontainers.image.revision="2ff9f5c33d372bcbb832299352b75dc28153b6ff" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
-RUN curl -fsSL -o /tmp/tensorfold.tar.gz https://github.com/ashhart/TensorFold/releases/download/v1.4.0/tensorfold-1.4.0-linux-aarch64.tar.gz \
-    && echo "66e37cec32bf0968ab400b068d61e4126a6875e958faffeb46d52319f3f8fb52  /tmp/tensorfold.tar.gz" | sha256sum -c - \
+RUN curl -fsSL -o /tmp/tensorfold.tar.gz https://github.com/ashhart/TensorFold/releases/download/v1.4.1/tensorfold-1.4.1-linux-aarch64.tar.gz \
+    && echo "46091eb93e9744cc8ea764b7e556247ded62ff4b8501d65dd3e1d817b02c445f  /tmp/tensorfold.tar.gz" | sha256sum -c - \
     && mkdir /opt/tensorfold \
     && tar -xzf /tmp/tensorfold.tar.gz -C /opt/tensorfold --strip-components=1 \
     && rm /tmp/tensorfold.tar.gz \
-    && test "$(cat /opt/tensorfold/VERSION)" = 1.4.0 \
+    && test "$(cat /opt/tensorfold/VERSION)" = 1.4.1 \
     && /opt/tensorfold/bin/tensorfold-native --version
 
 RUN curl -fsSL -o /tmp/jpeg.tar.gz https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.4.1/libjpeg-turbo-3.1.4.1.tar.gz \

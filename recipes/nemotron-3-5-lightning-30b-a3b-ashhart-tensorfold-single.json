@@ -121,11 +121,11 @@
       "Vontra",
       "NVIDIA Corporation"
     ],
-    "source_reference": "https://github.com/ashhart/TensorFold/tree/ebc4d296e48cc8fc89abda3df97d72a888771317"
+    "source_reference": "https://github.com/ashhart/TensorFold/tree/2ff9f5c33d372bcbb832299352b75dc28153b6ff"
   },
   "release": {
-    "released_at": "2026-12-07",
-    "version": "1.4.0"
+    "released_at": "2026-12-08",
+    "version": "1.4.1"
   },
   "runtime": {
     "arguments": [
