@@ -262,13 +262,6 @@
         "adapters/deepseek/r0b0tlab-sglang-v41-four/references/root-model-index.json"
       ]
     },
-    "78fdd4db5f47e7e91b9e4d3c9ca959b76bac52baf8524fb48b997efc44fb2832": {
-      "size_bytes": 9756489,
-      "paths": [
-        "adapters/deepseek/ds4-tp2/vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz",
-        "adapters/deepseek/ds4/vendor/ds4-9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e.tar.gz"
-      ]
-    },
     "79207277245bf1da7b92c8b4b04e7f943873574d1d42910e6c3db79bc2c4db1b": {
       "size_bytes": 392346,
       "paths": [
@@ -439,6 +432,13 @@
       "size_bytes": 476251,
       "paths": [
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/attention/paged/forward_paged.py"
+      ]
+    },
+    "bddc2017d684d765579a93966e68a4651c659f48023c8e11ffc8b1f3a5182672": {
+      "size_bytes": 9756433,
+      "paths": [
+        "adapters/deepseek/ds4-tp2/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz",
+        "adapters/deepseek/ds4/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz"
       ]
     },
     "c455d86e5ef5abeb9efde991d6b44854c72e86c72d8e1f98966e0cc4f46106be": {

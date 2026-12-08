@@ -108,11 +108,11 @@
       "DeepSeek AI",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/9004a48bf9a0a1ef18ebb60b0ac5bd709d89341e"
+    "source_reference": "https://github.com/antirez/ds4/tree/807d81acad0eef16bf07fd2b15bc2c502b68e5e3"
   },
   "release": {
-    "released_at": "2026-12-07",
-    "version": "2.2.5"
+    "released_at": "2026-12-08",
+    "version": "2.2.6"
   },
   "runtime": {
     "arguments": [
@@ -185,7 +185,7 @@
             "working_bytes": 18000000000
           },
           "memory": {
-            "peak_bytes": 118881644544,
+            "peak_bytes": 118951874560,
             "reserve_bytes": 8000000000
           }
         }
