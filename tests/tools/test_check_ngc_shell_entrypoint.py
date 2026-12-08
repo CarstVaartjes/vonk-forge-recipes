@@ -48,17 +48,19 @@ def _root(tmp_path: Path, base: str, launcher: str) -> Path:
 def test_a_python_launcher_on_an_ngc_image_fails_and_a_shell_one_passes(
     tmp_path: Path,
 ) -> None:
-    ngc = "nvcr.io/nvidia/pytorch@sha256:a"
+    ngc = "nvcr.io/nvidia/tensorrt-llm/release@sha256:a"
     bad = _root(tmp_path / "bad", ngc, PYTHON)
     good = _root(tmp_path / "good", ngc, SHELL)
     assert len(guard.check(bad, added_diff({LAUNCHER: PYTHON}))) == 1
     assert guard.check(good, added_diff({LAUNCHER: SHELL})) == []
 
 
-def test_an_untouched_launcher_or_another_base_image_is_not_judged(
+def test_a_base_image_switch_is_judged_and_untouched_adapters_are_not(
     tmp_path: Path,
 ) -> None:
+    dockerfile = f"{CONTEXT}/Dockerfile"
     ngc = _root(tmp_path / "ngc", "nvcr.io/nvidia/vllm:26.10-py3", PYTHON)
     other = _root(tmp_path / "other", "ghcr.io/x/vllm@sha256:a", PYTHON)
-    assert guard.check(ngc, added_diff({f"{CONTEXT}/Dockerfile": "FROM x\n"})) == []
-    assert guard.check(other, added_diff({LAUNCHER: PYTHON})) == []
+    assert len(guard.check(ngc, added_diff({dockerfile: "FROM x\n"}))) == 1
+    assert guard.check(ngc, added_diff({"adapters/z/Dockerfile": "FROM x\n"})) == []
+    assert guard.check(other, added_diff({LAUNCHER: PYTHON, dockerfile: "x\n"})) == []

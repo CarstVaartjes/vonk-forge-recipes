@@ -11,8 +11,8 @@ it and runs on the host's older driver, where the image's newer PTX fails with
 
 For every recipe whose Dockerfile's final stage is such an image, the file installed as
 ``runtime.entrypoint[0]`` is judged when the diff given with ``--diff FILE|-`` adds or
-changes it (a new adapter adds it). Recipes whose launcher the diff leaves alone are not
-judged. There is no count and no allowlist.
+changes it or its Dockerfile (a new adapter adds both; a base-image switch changes the
+Dockerfile). Recipes whose launcher and Dockerfile the diff leaves alone are not judged. There is no count and no allowlist.
 """
 
 from __future__ import annotations
@@ -30,7 +30,9 @@ from recipe_tooling.qualification.documents import recipe
 ROOT = Path(__file__).resolve().parents[1]
 
 FROM = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)", re.MULTILINE)
-NGC = re.compile(r"^(?:nvcr\.io/nvidia/(?:vllm|pytorch|tensorrt-llm))(?:[:@]|$)")
+NGC = re.compile(
+    r"^nvcr\.io/nvidia/(?:vllm|pytorch|tensorrt-llm)(?:/[\w.-]+)*(?:[:@]|$)"
+)
 SHELLS = ("#!/bin/sh", "#!/bin/bash")
 ADVICE = (
     "an NGC image's entrypoint must be a shell script (#!/bin/sh or #!/bin/bash) so "
@@ -50,6 +52,8 @@ def is_shell(launcher: Path) -> bool:
 
 def check(root: Path, diff: str) -> list[str]:
     changed = parse_added(diff, judged)
+    if not changed:
+        return []
     problems: list[str] = []
     for path in sorted((root / "recipes").glob("*.json")):
         definition = recipe(path.stem, root)
@@ -66,7 +70,8 @@ def check(root: Path, diff: str) -> list[str]:
         problems.extend(
             f"{source}: {path.name}: {ADVICE}"
             for source in sources
-            if source in changed and not is_shell(root / source)
+            if (source in changed or build.dockerfile in changed)
+            and not is_shell(root / source)
         )
     return problems
 

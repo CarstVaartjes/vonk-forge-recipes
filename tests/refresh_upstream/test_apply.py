@@ -546,7 +546,6 @@ class SelfHealingTests(unittest.TestCase):
             "tools/check-final-stage-ldd",
             "tools/check-serial-reads",
             "tools/check-nccl-ib-hca",
-            "tools/check-ngc-shell-entrypoint",
             "tools/check-wire-only",
             "tools/check-closed-sets",  # structural pass over contracts/src, not refresh data
             "tools/check-identity-compare",
