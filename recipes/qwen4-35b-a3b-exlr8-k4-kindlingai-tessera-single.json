@@ -54,8 +54,8 @@
           ]
         },
         {
-          "file_id": "sha256sums-c0de06aee6ee-e6351d3766",
-          "id": "primary-sha256sums-c0de06aee6ee-e6351d3766",
+          "file_id": "sha256sums-f77cf48947f5-e6351d3766",
+          "id": "primary-sha256sums-f77cf48947f5-e6351d3766",
           "mount": {
             "target": "/models/target"
           },
@@ -94,8 +94,8 @@
           ]
         },
         {
-          "file_id": "exlr8-mtp-24bf8c91d78b-a7d4168af2",
-          "id": "primary-exlr8-mtp-24bf8c91d78b-a7d4168af2",
+          "file_id": "exlr8-mtp-a2e932c173a5-a7d4168af2",
+          "id": "primary-exlr8-mtp-a2e932c173a5-a7d4168af2",
           "mount": {
             "target": "/models/target"
           },
@@ -1076,10 +1076,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "0b9c4178b7582597cd0a3bf9d4a73229e791d9964693783f36a5550241d7ea5f",
+        "content_sha256": "1afcf97dbe418b5893a4002e761b49ce72636efd9a0d17cbae14a2898ba509ab",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-96d0fd41"
+        "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-35101689"
       }
     }
   ],
@@ -1088,11 +1088,11 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/cefd0117ff2c21d4f4bfd01c1100ea0b193b0f5e/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/1a2d67da9abdd75e4a905cee48ad326ef50ef150/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-07",
-    "version": "0.6.1"
+    "version": "0.6.4"
   },
   "runtime": {
     "arguments": [
