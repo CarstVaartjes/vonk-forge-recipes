@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/kolibri-1-1-q8-0-atakann-llama-cpp-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "d147b79476996e7b31d1efc4a9857d4e739f3368a7a9cf0c43574cda326fd828",
+        "source_bundle_sha256": "194921ec44f85bebe7d18fd218dcc5b57da0a788f15f03fcc3bb9e6347a977e3",
+        "runtime_image": {
+          "build_key": "dc7379fd74fd67d3d2726e273b1be9e7ed23d71cbd9aacce9f371629127eff48",
+          "image_digest": "sha256:3750a4bcff84214a790542f3e09c68ad1bf75b94acfd59191cd880b225cf044e"
+        },
+        "model_digests": [
+          "6c6056f2cc9a452a56337598c93befe070fa6f4ca4ab0e9d64283ce7a01806a3"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "2cf0bb52eacf69cd9429f76da5dd5e71adf678e6991cd54c4be2cc6e2a1f0bd7"
+      ],
+      "tested_at": "2026-12-07T23:07:05.802007Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "d147b79476996e7b31d1efc4a9857d4e739f3368a7a9cf0c43574cda326fd828",
+      "role": "entrypoint",
+      "steady_bytes": 88177524736
+    }
+  ]
+}

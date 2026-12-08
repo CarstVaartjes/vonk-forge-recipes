@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/minicpm-v-4-7-35b-a3b-fp8-dspark-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "d2d6b49004694a3c4a2517efd5c764fba188a5c2a6881e0554905c8ac43d1c8e",
+        "source_bundle_sha256": "7840e5a66d5ce53845037da42702094c48e83a95c9daa8f2f08e88e88e966032",
+        "runtime_image": {
+          "build_key": "1ba93470f9f420c7e9dac92f34d22acc84fd235c5be9a9c809f6ff638d2af33f",
+          "image_digest": "sha256:225a72dd0aa7edf4d30588949d78370458dab945123ce6ce8dd364b76f3b82ca"
+        },
+        "model_digests": [
+          "814cc314d87962aa3112641d30ec4f2cb932f5af112ae9a378888694ae101b69",
+          "e20320d3f00c7d0aa4ac42675e4fdd590598e96937343fcdfffc2815ae2cdfac"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "422ea209aca15a58fe151e7d22f5aefed84a2a464dda397ff357c3953a422975"
+      ],
+      "tested_at": "2026-12-07T18:45:05.483550Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "d2d6b49004694a3c4a2517efd5c764fba188a5c2a6881e0554905c8ac43d1c8e",
+      "role": "entrypoint",
+      "steady_bytes": 83942223872,
+      "budget_bytes": 78397938893
+    }
+  ]
+}

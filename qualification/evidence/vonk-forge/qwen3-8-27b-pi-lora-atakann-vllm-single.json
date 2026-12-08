@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-27b-pi-lora-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "850898e4766422ab5627332828c6f646b99ecbaf25b6889d3691ad693f5ab616",
+        "source_bundle_sha256": "ecba81ab8f602f4168e7b8b3d59fb3c4586e5e994de2af56f8beb24797d8a461",
+        "runtime_image": {
+          "build_key": "628198473b30a4d2d432049e975ef8d8cfc20f8c80b8bd22286c183ff0260b30",
+          "image_digest": "sha256:8043afcf1a5c6a9bbc59e95c4ca8e02b0f3e5bf16f0d9ca5b8fb2f1ec77efadb"
+        },
+        "model_digests": [
+          "28541bf4c12955e6c1224b761ab1c5c288781724a9bee703e88a54f1ec4aa052",
+          "f19e8419393d07e7b3ed0e98171aa8b5c1a733beddffa466c50e3ecde962ae44"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "94f84096d03344c72b2a0a7df688aaa55c42119f93799ed7a8ccd9f44f29f4a8"
+      ],
+      "tested_at": "2026-12-07T22:03:51.371876Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "850898e4766422ab5627332828c6f646b99ecbaf25b6889d3691ad693f5ab616",
+      "role": "entrypoint",
+      "steady_bytes": 84699852800,
+      "budget_bytes": 78397938893
+    }
+  ]
+}

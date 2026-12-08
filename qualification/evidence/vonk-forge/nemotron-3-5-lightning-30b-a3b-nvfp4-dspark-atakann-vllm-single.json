@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "a79e65d79c60cb6dff3506b13ab7bb36bb429228798e7b4ab330722ca4c8c3ec",
+        "source_bundle_sha256": "f4df07d36c40c7669edea66111d978f13b219f27607b02188b6a1050c5ba392b",
+        "runtime_image": {
+          "build_key": "997d0092a9c77482f1890e2d3737f40855d3a7169324ac8aaf9944ec1ca133ac",
+          "image_digest": "sha256:c12fc0a0ed0df73a0a016f017785563e47d24cc88ffc5c284572950a14bdbd3f"
+        },
+        "model_digests": [
+          "4993648a516e63d5644245577823e79be58eb193be3b284ccf43c163f0d6e24e",
+          "8dcbf2944120bde1260d078712dadc8898a8d130d6e2d810de2a3d0ec21114b0"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "e3c067f2fc4a8151db81e12c4b96897242a1aa2025be85b336ae6f9771d7caed"
+      ],
+      "tested_at": "2026-12-07T18:25:55.691342Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": [
+        "Model output differed from the expected answer"
+      ]
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "a79e65d79c60cb6dff3506b13ab7bb36bb429228798e7b4ab330722ca4c8c3ec",
+      "role": "entrypoint",
+      "steady_bytes": 86660759552,
+      "budget_bytes": 78397938893
+    }
+  ]
+}

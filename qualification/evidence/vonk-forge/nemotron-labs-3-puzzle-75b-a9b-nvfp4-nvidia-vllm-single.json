@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-labs-3-puzzle-75b-a9b-nvfp4-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "32f5684f8a2e7359c92a9b1b392a03e7cf07b8072d16de021c485039344ab1c9",
+        "source_bundle_sha256": "23d6594afe40f7da6d4eee3cb5cf2d885a7fd01b1e32973f56a94781f6bb7462",
+        "runtime_image": {
+          "build_key": "b444242846c84b4555e22a98f0f40cb4e8dcf6d3e2c6a7f527bc24b4dddba1d8",
+          "image_digest": "sha256:6bbe58b3af78e2c233243a51961912ce3e82ba5082cdc91b208a26b728e8bb86"
+        },
+        "model_digests": [
+          "3401c694a37a4257d309d07c4307dea4447b8e7824e645076f4988723c02bd82"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "48de5a80839c92a5a2cb430de658bb76638de5e19c0030772117e823912301c9"
+      ],
+      "tested_at": "2026-12-07T22:36:03.493739Z",
+      "platform": {
+        "controller_source_sha": "0b1f1727e275d4586626022aaf8e504d029bcf44",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "32f5684f8a2e7359c92a9b1b392a03e7cf07b8072d16de021c485039344ab1c9",
+      "role": "entrypoint",
+      "steady_bytes": 113936162816,
+      "budget_bytes": 104530585191
+    }
+  ]
+}
