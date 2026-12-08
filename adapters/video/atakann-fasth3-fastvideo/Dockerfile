@@ -53,7 +53,7 @@ RUN uv pip install --no-deps /opt/vonk/vonk_agent_protocol-4.1.0-py3-none-any.wh
     && install --directory --mode=0770 --owner=10001 --group=10001 /state /outputs
 COPY job.py /opt/vonk/job.py
 COPY --chmod=0755 launcher /opt/vonk/bin/pytorch-pipeline
-ENV HOME=/state FLASHINFER_WORKSPACE_BASE=/state/flashinfer
+ENV HOME=/state FLASHINFER_WORKSPACE_BASE=/outputs/cache/flashinfer
 WORKDIR /state
 USER 10001:10001
 ENTRYPOINT []

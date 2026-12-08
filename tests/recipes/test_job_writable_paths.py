@@ -20,7 +20,8 @@ from vonk_forge_contracts import RecipeDefinition
 # /tmp and the /outputs mount (its cache/ included). The rest of the image is
 # read-only and root-owned, while the job runs as an unprivileged user.
 _WRITABLE = (PurePosixPath("/tmp"), PurePosixPath("/outputs"))
-_MUTABLE = re.compile(r"cache|lock|temp|tmp", re.IGNORECASE)
+# workspace: FlashInfer's JIT workspace (FLASHINFER_WORKSPACE_BASE) is a cache by another name.
+_MUTABLE = re.compile(r"cache|lock|temp|tmp|workspace", re.IGNORECASE)
 
 
 def _bad_path(name: str, value: str) -> bool:
@@ -106,6 +107,15 @@ def test_guard_rejects_image_paths(tmp_path: Path, root: str, kind: str) -> None
     path = tmp_path / ("Dockerfile" if kind == "docker" else "job.py")
     path.write_text(snippets[kind])
     assert _violations(path)
+
+
+def test_guard_rejects_image_workspace_base(tmp_path: Path) -> None:
+    # FastH3's job died on makedirs('/state/flashinfer'): Errno 30, read-only file system.
+    path = tmp_path / "Dockerfile"
+    path.write_text("ENV FLASHINFER_WORKSPACE_BASE=/state/flashinfer\n")
+    assert _violations(path)
+    path.write_text("ENV FLASHINFER_WORKSPACE_BASE=/outputs/cache/flashinfer\n")
+    assert not _violations(path)
 
 
 @pytest.mark.parametrize("root", ["/tmp", "/outputs"])
