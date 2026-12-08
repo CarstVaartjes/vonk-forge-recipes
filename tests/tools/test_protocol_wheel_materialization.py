@@ -127,6 +127,12 @@ def test_changed_owner_invalidates_stale_consumers(
         issue.observed == "stale generated projection"
         for issue in check(root, files(root))
     )
+    projected = projections(root)  # the labelled commit is retargeted in place
+    labelled = [p for p, data in projected.items() if b"source-commit=" in data]
+    assert labelled
+    for path in labelled:
+        assert b"f" * 40 in projected[path]
+        assert selected.platform_source_commit.encode() not in projected[path]
 
 
 def test_same_filename_with_different_content_fails_closed(

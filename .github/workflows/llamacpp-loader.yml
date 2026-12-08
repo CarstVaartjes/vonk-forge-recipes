@@ -8,6 +8,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/llamacpp-loader.yml
+      - adapters/_shared/llama-server
       - adapters/ling/amarjeet-fin-gguf-single/**
       - adapters/nvidia/gemma-4-26b-a4b-it-q8-0-ggml-org-llamacpp-single/**
       - adapters/nvidia/gemma-4-31b-it-q4-0-ggml-org-llamacpp-single/**

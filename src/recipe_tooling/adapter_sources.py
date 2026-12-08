@@ -83,9 +83,26 @@ class AdapterSources(_Manifest):
             + [path for targets in self.shared.values() for path in targets]
         )
 
-    def touched(self, changed: set[str]) -> set[str]:
-        """``changed`` plus every path a changed shared file is placed at."""
-        return changed.union(*(self.shared[n] for n in changed if n in self.shared))
+    def declarations(self) -> dict[str, str]:
+        """Each placed path and what it is placed from: a blob digest or a shared file."""
+        found = {p: sha for sha, source in self.sources.items() for p in source.paths}
+        found.update({p: f for f, targets in self.shared.items() for p in targets})
+        return found
+
+    def touched(
+        self, changed: set[str], base: AdapterSources | None = None
+    ) -> set[str]:
+        """``changed``, every path a changed shared file is placed at, and every path
+        declared from other content than in ``base``."""
+        before = base.declarations() if base is not None else {}
+        redeclared = {
+            path
+            for path, source in self.declarations().items()
+            if base is not None and before.get(path) != source
+        }
+        return redeclared.union(
+            changed, *(self.shared[n] for n in changed if n in self.shared)
+        )
 
     @model_validator(mode="after")
     def one_content_per_path(self) -> AdapterSources:

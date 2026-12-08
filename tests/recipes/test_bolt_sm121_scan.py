@@ -73,6 +73,13 @@ def test_cuobjdump_errors_are_failures_but_missing_device_code_is_not() -> None:
     assert "exited 1" in error
 
 
+def test_every_adapter_copy_of_the_scan_is_this_one() -> None:
+    copies = sorted((ROOT / "adapters").glob("*/*/scan-sm121.py"))
+    assert copies
+    for copy in copies:
+        assert copy.read_bytes() == SCRIPT.read_bytes(), copy
+
+
 def test_the_two_mia_tensorfold_dual_adapters_are_byte_identical() -> None:
     root = ROOT / "adapters/qwen"
     first = root / "mia-flash-next-tensorfold-dual-int4-autoround"

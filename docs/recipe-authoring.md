@@ -2017,8 +2017,10 @@ upstream. A placed path is ignored by Git like a mirrored one: edit the `adapter
 file, never a placed copy, which the next placement overwrites. To share a new identical
 copy, run `tools/adapter-sources share adapters/_shared/<file> <path>...`; it refuses a path
 whose bytes or mode differ, so different creator files are never merged. To let one adapter
-diverge, remove its path from the map (and its `.gitignore` line) and commit the file there.
-A changed shared file counts as a change to every adapter it is placed in; a path that only
+diverge, run `tools/adapter-sources unshare <path>...` (it drops the path from the map and the
+`.gitignore` block and leaves the file in place) and commit the file there.
+A changed shared file counts as a change to every adapter it is placed in, and so does a path
+whose declaration names other content than at the merge base; a path that only
 moved out of Git (placed with the same bytes and mode) counts as no change.
 
 ### Dependency locks and build-time smokes

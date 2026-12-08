@@ -173,7 +173,10 @@ def test_shared_file_is_placed_with_its_mode_and_follows_its_edits(
     assert [(tmp_path / t).read_bytes() for t in targets] == [shared.read_bytes()] * 2
     assert [(tmp_path / t).stat().st_mode & 0o777 for t in targets] == [0o755] * 2
     assert offline.requests == []
-    # An edit to the shared copy changes every adapter that holds it.
+    # An edit to the shared copy changes every adapter that holds it; so does a path
+    # declared from other content than at the base, with no file edit at all.
+    base = load(tmp_path).model_copy(update={"shared": {SHARED: (targets[0],)}})
+    assert load(tmp_path).touched(set(), base) == {targets[1]}
     assert load(tmp_path).touched({SHARED, "recipes/r.json"}) == {
         SHARED,
         "recipes/r.json",

@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from recipe_tooling.adapter_mirror import add, reconcile, share
+from recipe_tooling.adapter_mirror import add, reconcile, share, undeclare
 from recipe_tooling.adapter_sources import AdapterSourceError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +23,10 @@ sharing = commands.add_parser(
 )
 sharing.add_argument("shared", help="the committed file under adapters/_shared/")
 sharing.add_argument("paths", nargs="+", help="adapter files with the same bytes")
+unsharing = commands.add_parser(
+    "unshare", help="stop placing paths, so each adapter commits its own copy"
+)
+unsharing.add_argument("paths", nargs="+", help="declared adapter paths")
 commands.add_parser("reconcile", help="re-upload declared blobs the mirror lost")
 arguments = parser.parse_args()
 if arguments.command == "share":
@@ -31,6 +35,12 @@ if arguments.command == "share":
     except (AdapterSourceError, OSError, ValueError) as error:
         sys.exit(f"adapter sources: {error}")
     print(f"shared {arguments.shared} at {len(arguments.paths)} paths")
+elif arguments.command == "unshare":
+    try:
+        undeclare(arguments.paths)
+    except (OSError, ValueError) as error:
+        sys.exit(f"adapter sources: {error}")
+    print(f"{len(arguments.paths)} paths are no longer placed; commit them")
 elif arguments.command == "add":
     try:
         uploaded = add(arguments.paths, origin=arguments.origin)
