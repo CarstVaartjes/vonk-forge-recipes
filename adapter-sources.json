@@ -902,7 +902,7 @@
       "adapters/qwen/mia-qwen3-8-27b-tensorfold-single/tensorfold-serve",
       "adapters/qwen/sfxnz-flash-next-tensorfold-dual/tensorfold-serve"
     ],
-    "adapters/_shared/ac224b32-sglang-serve": [
+    "adapters/_shared/41676b9e-sglang-serve": [
       "adapters/glm/0xsero-nvfp4-sglang-dual/sglang-serve",
       "adapters/inkling/small-dual/sglang-serve"
     ],

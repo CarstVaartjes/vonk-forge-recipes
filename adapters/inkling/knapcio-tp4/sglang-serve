@@ -91,4 +91,7 @@ if os.environ.get("INKLING_TP4_ROCE", "").strip().lower() not in OFF:
         raise SystemExit("the image's RoCEnante RDMA proxy is missing")
     os.environ["B12X_ROCE_CACHE_DIR"] = str(PROXY_IMAGE)
 
+# SGLang's cross-node message queue otherwise binds the default-route LAN address, where the
+# Spark firewall drops a workload's replies.
+os.environ["SGLANG_HOST_IP"] = local_address
 os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))

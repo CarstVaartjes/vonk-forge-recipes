@@ -236,9 +236,12 @@ class _Stop(BaseException):
 
 
 def _advertised_host(
-    slug: str, home: Path, watched: list[str] | None = None
+    slug: str,
+    home: Path,
+    watched: list[str] | None = None,
+    names: tuple[str, ...] = ("VLLM_HOST_IP",),
 ) -> list[str | None]:
-    """VLLM_HOST_IP each process spawn of the rank-1 launcher would carry.
+    """The host address (first of ``names`` set) each spawn of the rank-1 launcher would carry.
 
     The launcher's ``import peer_watch`` gets a stand-in that records the engine
     path it is handed in ``watched`` and execs like ``os.execv``.
@@ -252,7 +255,8 @@ def _advertised_host(
         env = kwargs.get("env")
         if env is None and args and isinstance(args[-1], dict):
             env = args[-1]
-        seen.append((env if isinstance(env, dict) else os.environ).get("VLLM_HOST_IP"))
+        carried = env if isinstance(env, dict) else os.environ
+        seen.append(next((carried[name] for name in names if name in carried), None))
         if len(seen) > 50:
             raise _Stop
 
@@ -282,15 +286,19 @@ def _advertised_host(
         if f"--{name}" not in argv:
             argv.extend((f"--{name}", *value))
 
-    add("tensor-parallel-size", str(parallelism["tensor"]))
-    add("pipeline-parallel-size", str(parallelism["pipeline"]))
-    if parallelism["backend"] in {"mp", "ray"}:
-        add("distributed-executor-backend", parallelism["backend"])
+    if document["runtime"]["engine"] == "sglang":
+        add("dist-init-addr", "VONK_MASTER_ADDR:VONK_MASTER_PORT")
+    else:
+        add("tensor-parallel-size", str(parallelism["tensor"]))
+        add("pipeline-parallel-size", str(parallelism["pipeline"]))
+        if parallelism["backend"] in {"mp", "ray"}:
+            add("distributed-executor-backend", parallelism["backend"])
     add("nnodes", str(document["topology"]["node_count"]))
     add("node-rank", "1")
-    if "--headless" not in argv:
+    if document["runtime"]["engine"] != "sglang" and "--headless" not in argv:
         argv.append("--headless")
-    environment = {k: v for k, v in os.environ.items() if k != "VLLM_HOST_IP"}
+    stale = {"VLLM_HOST_IP", "SGLANG_HOST_IP", "HOST_IP"}
+    environment = {k: v for k, v in os.environ.items() if k not in stale}
     ok = subprocess.CompletedProcess(
         [], 0, "VONK_ALIVE=9\nResources: 0.0/9.0 GPU\n", ""
     )
@@ -318,7 +326,8 @@ def _advertised_host(
         mock.patch("io.open", read_only_open),
         mock.patch("pathlib.Path.read_text", read_text),
         mock.patch.object(sys, "argv", argv),
-        mock.patch.object(sys, "path", list(sys.path)),
+        # Like ``python launcher``: the script's own directory is importable.
+        mock.patch.object(sys, "path", [str(launcher.parent), *sys.path]),
         mock.patch.dict(
             sys.modules, {"peer_watch": SimpleNamespace(exec_engine=exec_engine)}
         ),
@@ -410,6 +419,28 @@ def test_distributed_vllm_launcher_advertises_the_fabric_address(
     assert seen, "launcher never reached an exec"
     assert seen[-1] == FABRIC  # the exec itself, not an earlier probe
     assert set(seen) <= {FABRIC, None}
+
+
+def _distributed_sglang_slugs() -> list[str]:
+    return [
+        path.stem
+        for path in sorted((ROOT / "recipes").glob("*.json"))
+        if recipe(path.stem).topology.node_count >= 2
+        and recipe(path.stem).runtime.engine == "sglang"
+    ]
+
+
+@pytest.mark.parametrize("slug", _distributed_sglang_slugs())
+def test_distributed_sglang_launcher_advertises_the_fabric_address(
+    slug: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    # SGLang's cross-node message queue binds SGLANG_HOST_IP (or HOST_IP), else the
+    # default-route address, which is the LAN: the Spark firewall drops a workload's
+    # replies there and both ranks hang after "CustomAllreduce is disabled".
+    seen = _advertised_host(slug, tmp_path, names=("SGLANG_HOST_IP", "HOST_IP"))
+    assert seen, "launcher never reached an exec"
+    assert seen[-1] == FABRIC  # the exec itself, not an earlier probe
 
 
 @pytest.mark.parametrize(
