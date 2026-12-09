@@ -301,7 +301,7 @@ def test_optional_boundary_never_swallows_interrupts() -> None:
 def test_scheduled_publication_recovery_owner_remains_wired() -> None:
     workflow = (ROOT / ".github/workflows/refresh-upstream.yml").read_text()
     assert 'cron: "23 * * * *"' in workflow
-    assert "tools/refresh-upstream" in workflow
+    assert "tools/recipes-cli refresh-upstream" in workflow
 
 
 def bypassed_optional_reads(source: str, fields: set[str]) -> list[int]:

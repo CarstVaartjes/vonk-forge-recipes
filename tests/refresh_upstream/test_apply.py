@@ -17,6 +17,7 @@ from unittest.mock import patch
 from refresh_helpers import OWN, failing
 from repo_root import ROOT
 
+from recipe_tooling import cli
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import github as refresh
 from recipe_tooling.refresh_upstream import model as refresh_model
@@ -533,32 +534,34 @@ class SelfHealingTests(unittest.TestCase):
         )
 
     def test_verify_runs_every_data_check_of_validate_yml(self) -> None:
-        workflow = (ROOT / ".github/workflows/validate.yml").read_text()
-        ci = set(re.findall(r"python3 (tools/[\w-]+)", workflow))
-        # run elsewhere or needing a base ref / a built index, not data the refresh edits
+        ci = {check.command for check in cli.PHASE}
+        # needing a base ref or judging a PR diff, not data the refresh edits
         skipped = {
-            "tools/build-catalog-index",
-            "tools/build-family-aware-coverage",
-            "tools/check-recipe-topology",
-            "tools/check-image-provenance",
-            "tools/added-lines",
-            "tools/check-test-git",
-            "tools/check-final-stage-ldd",
-            "tools/check-serial-reads",
-            "tools/check-nccl-ib-hca",
-            "tools/check-wire-only",
-            "tools/check-closed-sets",  # structural pass over contracts/src, not refresh data
-            "tools/check-identity-compare",
-            "tools/generate-contract-examples",
-            "tools/generate-contract-schemas",
-            "tools/build-release-bundle",
-            "tools/prebuilt-images",  # reads the platform pin, not refresh data
-            "tools/check-added-file-size",  # checks a PR diff, not refresh data
-            "tools/check-pickle-loads",  # checks a PR diff, not refresh data
-            "tools/contract-version",  # publication stamps its version, no refresh data
+            "check-recipe-topology",
+            "check-image-provenance",
+            "check-recipe-memory-need",  # warnings only; the refresh raises peaks itself
+            "check-upstream-licences",  # informative; fails only for an added adapter
+            "check-evidence-retention",  # judges changed evidence files, not refresh data
+            "check-test-git",
+            "check-final-stage-ldd",
+            "check-serial-reads",
+            "check-nccl-ib-hca",
+            "check-ngc-shell-entrypoint",
+            "check-wire-only",
+            "check-closed-sets",  # structural pass over contracts/src, not refresh data
+            "check-identity-compare",
+            "check-display-licences",
+            "check-added-file-size",  # checks a PR diff, not refresh data
+            "check-pickle-loads",  # checks a PR diff, not refresh data
+            # whole-library checks the refresh has never run (its full-suite step runs
+            # their tests); before the phase moved into one command these ran outside
+            # the bare-python3 steps this test read
+            "check-recipe-api",
+            "check-model-modalities",
+            "compact-recipe-files",
         }
         covered = {part for _, cmd in refresh_apply.verify_steps() for part in cmd}
-        assert sorted(t for t in ci - skipped if t not in covered) == []
+        assert sorted(ci - skipped - covered) == []
         assert "check" in dict(refresh_apply.verify_steps())["kit-declared pins"]
 
     def republish(

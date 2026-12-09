@@ -2,23 +2,12 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import pytest
-from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_pickle_loads", str(ROOT / "tools/check-pickle-loads")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import pickle_loads as guard
 
 
 @pytest.mark.parametrize(

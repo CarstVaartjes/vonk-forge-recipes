@@ -2,22 +2,11 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
-import sys
 from pathlib import Path
 
 import pytest
-from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_nccl_ib_hca", str(ROOT / "tools/check-nccl-ib-hca")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import nccl_ib_hca as guard
 
 
 @pytest.mark.parametrize(

@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import ast
-import importlib.machinery
-import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -13,14 +11,7 @@ import pytest
 from added_diff import added_diff
 from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_wire_only", str(ROOT / "tools/check-wire-only")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import wire_only as guard
 
 PACKAGE = "contracts/src/vonk_forge_contracts"
 INIT = 'SHARED_FUNCTIONS: Final = ("read_model",)\n'
@@ -41,7 +32,8 @@ def run(root: Path, diff: str, tmp_path: Path) -> subprocess.CompletedProcess[st
     return subprocess.run(
         [
             sys.executable,
-            str(ROOT / "tools/check-wire-only"),
+            str(ROOT / "tools/recipes-cli"),
+            "check-wire-only",
             "--root",
             str(root),
             "--diff",

@@ -575,7 +575,7 @@ class HfCheckAndLockTests(unittest.TestCase):
         assert "'primary'" in problems[0]
         assert f"{TR3}@{TR3_REV[:12]}" in problems[0]
         assert f"{NEW}@{NEW_REV[:12]}" in problems[0]
-        assert "tools/catalog-hf-model" in problems[0]
+        assert "tools/recipes-cli catalog-hf-model" in problems[0]
 
     def test_a_hand_pinned_revision_of_the_same_repository_is_a_problem(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

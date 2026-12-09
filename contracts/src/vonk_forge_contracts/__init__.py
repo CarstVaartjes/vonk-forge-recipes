@@ -149,7 +149,7 @@ from vonk_forge_contracts.vocabulary import (
 CONTRACT_VERSION = __version__
 
 # The one owner list of the public top-level functions the wheel keeps: what a
-# consumer imports, plus the JSON Schema writers. ``tools/check-wire-only`` rejects an
+# consumer imports, plus the JSON Schema writers. ``tools/recipes-cli check-wire-only`` rejects an
 # added public function that is not named here; a producer-side check lives in
 # ``recipe_tooling``, not in this package.
 SHARED_FUNCTIONS: Final = (

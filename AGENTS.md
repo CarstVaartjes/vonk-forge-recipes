@@ -7,7 +7,7 @@ Keep repository process here and authoring rules there; package READMEs document
 the installable contracts. Do not add separate guidance files (adapters excepted).
 Recipe memory policy lives in the authoring guide's memory section. A content change keeps the
 hardware-measured peak of the content it replaces (`carried_peaks`): refresh-upstream raises to
-it for every engine, and `tools/check-recipe-memory-need --base` fails a lower declared peak
+it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fails a lower declared peak
 (whole-catalog runs only warn, permanently); nothing carries across a model-digest change.
 
 ## Work and evidence
@@ -35,7 +35,7 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
   into the explicit `files` of the published Recipe (`recipe_tooling.qualification.recipe_source`).
   The published document is the content identity; read a recipe through
   `read_recipe_document` / `qualification/documents.py` and write it through
-  `authored_recipe`; `tools/compact-recipe-files --check` fails a rule-shaped list
+  `authored_recipe`; `tools/recipes-cli compact-recipe-files --check` fails a rule-shaped list
   ([authoring guide](docs/recipe-authoring.md#recipe-a-complete-way-to-run-those-files)).
 - A Recipe or Model document holds execution data only; its titles, description,
   tags and alignment, and a Model's modalities, capabilities, license and place in
@@ -43,7 +43,7 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
   and Line order in `display/families/<slug>.json`), live in
   `display/recipes/<slug>.json` / `display/models/<slug>.json`. A display edit
   never changes a digest, evidence or a proven status. A Model's licence id is an
-  SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/check-display-licences`,
+  SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/recipes-cli check-display-licences`,
   added lines); it informs, never gates. The same tool rejects a Hugging Face licence link at the Model's own revision that names neither `README.md` nor a file the Model downloads (link the model card), and an unattributed speed figure
   in display text: a rate is always the creator's claim, never ours, never a ranking. Add or remove a display together with its document.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`),
@@ -99,7 +99,7 @@ withdrawn recipe keeps nothing. `retain_evidence(root)` is the one writer of tha
 and runs last in the publisher batch (backfill, then refused records out, then
 retain), never inside `write_evidence`, so a refused newer record cannot have
 displaced the pass it replaced; `tools/backfill-qualification-evidence` calls it too.
-`tools/check-evidence-retention` (validate.yml) checks each changed evidence file
+`tools/recipes-cli check-evidence-retention` (validate.yml) checks each changed evidence file
 structurally (R1 every record is the newest of a class for its identity, R2 at most
 five contents, R3 rows only for contents with records), independent of recipe digests.
 The first publisher batch after it lands compacts every file in one evidence commit.
@@ -158,13 +158,13 @@ transport (load format, PLE/Engram placement, liburing install) unchanged
 
 A new or changed Dockerfile whose final stage is a plain CUDA runtime/base image that copies a compiled
 binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing shared
-library fails the image build, not the hardware start. `tools/check-final-stage-ldd`
+library fails the image build, not the hardware start. `tools/recipes-cli check-final-stage-ldd`
 checks only added or changed Dockerfiles (`tests/tools/test_check_final_stage_ldd.py`).
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
 only when a shell starts, and a Python launcher runs on the older host driver (`cudaErrorUnsupportedPtxVersion`).
-`tools/check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint
+`tools/recipes-cli check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint
 whose launcher or Dockerfile the diff adds or changes, so a base-image switch is judged too.
 
 Use a task-local writable uv cache when the default is unavailable. From the
@@ -228,7 +228,7 @@ validate.yml and publish.yml; its fan-in job keeps the required check name
   earlier run verified (the Actions cache, keyed by digest). A missing stable pointer (404)
   skips the stable leg; it is the only skip.
 - The leg runs the bundle's entry point `scripts/recipes/validate-recipe-checkout`, then
-  `tools/check-platform-contracts --platform-features` on its `platform-features.json`.
+  `tools/recipes-cli check-platform-contracts --platform-features` on its `platform-features.json`.
   Only the dev leg gates on both; the stable leg reports (see below) and fails only on a
   contracts major.
 
@@ -275,9 +275,9 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   deleted). Authors add a vendor file with `tools/adapter-sources add <path>... [--origin URL]`
   (`src/recipe_tooling/adapter_mirror.py`): it uploads the blob first and writes the manifest entry after,
   plus a generated block in `.gitignore` for every declared path. Producers declare instead of
-  committing: `tools/kit-pins lock` (and `tools/refresh-upstream`, which moves kits through
+  committing: `tools/recipes-cli kit-pins lock` (and `tools/recipes-cli refresh-upstream`, which moves kits through
   it) mirrors a newly fetched base archive with its codeload URL as `origin`;
-  `tools/refresh-upstream` moves an adapter's vendored GitHub archive (a path declared with the
+  `tools/recipes-cli refresh-upstream` moves an adapter's vendored GitHub archive (a path declared with the
   old commit's codeload URL as `origin`) to the new commit's archive, declared with its codeload
   URL, undeclares the old path and moves the Dockerfile's digest, all as refresh edits through
   `adapter_mirror.declared`/`documents` (one writer). It uploads nothing (the refresh token is
@@ -285,7 +285,7 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   mirrors the blob on main (`tests/refresh_upstream/test_vendor_archive_move.py`). An archive
   declared without an origin, or over the 12 MiB package source-file limit
   (`catalog_index.MAX_SOURCE_FILE_BYTES`, so split or trimmed), stays a hand move; and
-  `tools/materialize-protocol-wheel` declares the one protocol wheel for every consumer
+  `tools/recipes-cli materialize-protocol-wheel` declares the one protocol wheel for every consumer
   path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit. Each
   consumer's committed Dockerfile (and a manifest naming the wheel) is the source, with no
   template: after `tools/protocol-wheel/selection.json` changes, the tool rewrites only the
@@ -312,16 +312,16 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   (`tests/fixtures/canonical-synthetic-canary/package/`; after regenerating it, run
   `tools/adapter-sources add` on it) and the canary's five offline wheels
   (`.../context/wheels/`, declared with their PyPI `origin`; the `requirements.txt` hashes
-  are the same digests). `tools/check-added-file-size` (validate.yml and the
+  are the same digests). `tools/recipes-cli check-added-file-size` (validate.yml and the
   pre-commit hook) refuses any added or changed file over 1 MiB, repository-wide, with no
   waiver; files already in the tree are not re-flagged (`tests/tools/test_check_added_file_size.py`).
   Each tool that reads those paths places them itself
   first, from the cache or the mirror (network): `tools/build-catalog-index`,
-  `tools/check-build-context-sources`, `tools/check-vendored-upstream`, `tools/check-recipe-api`
-  (it reads launch flags from adapter files), `tools/check-upstream-licences`,
-  `tools/kit-pins lock|check`, `tools/refresh-upstream` and `tools/materialize-protocol-wheel`.
+  `tools/recipes-cli check-build-context-sources`, `tools/recipes-cli check-vendored-upstream`, `tools/recipes-cli check-recipe-api`
+  (it reads launch flags from adapter files), `tools/recipes-cli check-upstream-licences`,
+  `tools/recipes-cli kit-pins lock|check`, `tools/recipes-cli refresh-upstream` and `tools/recipes-cli materialize-protocol-wheel`.
   Placing needs the contracts dependencies, so validate.yml runs them with the test
-  environment's Python (`tools/check-image-provenance` runs with `uv run --frozen`); a tool that
+  environment's Python, as every `tools/recipes-cli` command; a tool that
   runs on the runner's bare python3 imports only the standard library at module level. A file is placed by rename from a staging copy at
   the repository root (`/.adapter-source-*`, ignored), so a concurrent reader never sees a
   partial file and no build context lists the staging copy.
@@ -336,16 +336,16 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   `tools/fetch-adapter-sources` first. Tests: `tests/tools/test_adapter_mirror.py`.
 
 [nightly-checks.yml](.github/workflows/nightly-checks.yml) runs every night (and on
-manual dispatch) `tools/nightly-checks`: each whole-tree check over the whole library,
+manual dispatch) `tools/recipes-cli nightly-checks`: each whole-tree check over the whole library,
 also on days without a pull request. Pull requests judge the whole library too
 (`check-recipe-api` and `check-model-modalities` take no changed-file list: a change
 that breaks an untouched recipe fails where it is made). The network-reading checks
 (`check-vendored-upstream`, `kit-pins check`) re-read only what the restored upstream
 cache lacks, as on pull requests. The failing checks become the body of one issue
-labelled `nightly-checks` (`tools/refresh-upstream --nightly-checks-issue`, the same
+labelled `nightly-checks` (`tools/recipes-cli refresh-upstream --nightly-checks-issue`, the same
 report-issue mechanism as the memory-estimate issue; only `main` syncs it): opened,
 refreshed or reopened while a check fails, closed on the first green run. A check that
-hangs is stopped after 20 minutes and reported as failed. Every `tools/check-*` is either
+hangs is stopped after 20 minutes and reported as failed. Every `check-*` command of `tools/recipes-cli` is either
 in `recipe_tooling.nightly_checks.whole_tree` or in `NOT_NIGHTLY` with its reason
 (added-lines guards, base comparisons), so a new check is classified when it is added
 (`tests/tools/test_nightly_checks.py`).
@@ -361,7 +361,7 @@ The final publish job unconditionally repeats lint, format and types. The setup
 action keys the uv cache on `.github/requirements-*.txt` (only `main` saves it)
 and no job redirects `UV_CACHE_DIR`/`UV_TOOL_DIR`; Python TLS trusts the pinned
 certifi bundle, with no per-job apt certificate refresh.
-`tools/check-platform-contracts` checks only what a platform executes: serving kind,
+`tools/recipes-cli check-platform-contracts` checks only what a platform executes: serving kind,
 interface adapter, API mode, reasoning-effort kind and Model source provider, against a
 channel's `platform-features.json`. A word missing from dev fails the dev leg; land the
 platform support in forge first. Recipes ship continuously, so the stable leg only
@@ -370,7 +370,7 @@ reports such a word (`--report-words`, a warning), and its bundle validator runs
 until it upgrades. Shown words are never gated. A new capability is one recipes PR (the
 procedure is in the authoring guide's contract version policy); nothing waits. A new API
 mode (such as `embedding`) is an executed word: forge ships it first, then recipes use it.
-`tools/check-recipe-api` requires an API document for every generation, decision or embedding recipe,
+`tools/recipes-cli check-recipe-api` requires an API document for every generation, decision or embedding recipe,
 and every non-chat mode needs a smoke case on its endpoint (`MODE_ENDPOINTS`).
 A contracts **major** bump is deployed consumer-first: the same tool refuses, on every
 channel, a `CONTRACT_MAJOR` newer than the channel's `contract_major`. Pin the recipes commit in
@@ -410,7 +410,7 @@ the run when the published release is unreadable (the live release stays; the ne
 run reads it again): without it they cannot tell a legacy image from a missing one. Status and
 evidence judge an image by its digest: identities are compared only in
 `recipe_tooling.qualification.identity`, in `src/`, `tools/` and the sweep alike
-(guard `tools/check-identity-compare`).
+(guard `tools/recipes-cli check-identity-compare`).
 To prove the bare-image path for a recipe, dispatch
 `recipe-images.yml -f slugs="<ids>" -f rebuild_adopted=true -f republish=true`: it
 rebuilds only the named recipes whose tag holds an adopted image (never `all`,
@@ -427,7 +427,7 @@ execution data is malformed, and refuses the index only for a wrong envelope or 
 a digest mismatch; each recipe entry's `served_capabilities` is derived at build time by the
 `recipe_tooling.qualification.api_checks.served_capabilities` from its endpoint Models only (never authored; a binding its
 recipe display lists in `component_bindings` is a component whose capabilities never count,
-here, in `multimodal` or in `tools/check-recipe-api`; mark every component binding whatever
+here, in `multimodal` or in `tools/recipes-cli check-recipe-api`; mark every component binding whatever
 its capabilities, and `recipe_tooling.library_checks.validate_library` refuses an unknown id); `read_catalog_index` is
 the strict whole-index form for producers and tests. The envelope and package
 schema versions live only there; change the shape in the model and run
@@ -473,7 +473,7 @@ existing model breaking); retiring one is stop reading, make it optional, deploy
 consumers, stop writing, let documents shed it by attrition, and delete it only at zero.
 `ModelDefinition.requires_token` is the worked example: optional and ignored, no writer writes it (the
 catalog writers omit it, and a refresh or kit-lock rewrite sheds it), and the existing Models keep it
-until one is rewritten for another reason. `tools/check-document-reads` keeps it as a document key until
+until one is rewritten for another reason. `tools/recipes-cli check-document-reads` keeps it as a document key until
 the field is deleted at zero.
 `vonk_forge_contracts` holds only wire: the documents, and the functions over
 them, that more than one process reads (Controller, vonkctl, publication, recipe
@@ -485,9 +485,9 @@ reader's report enums) or `shown.py` (the sets a reader keeps unknown words of w
 `CapabilityName`, `CapabilityRole`, `CapabilityCategory`, modalities, alignments, the qualification
 enums and the API's shown words). A new capability is a `CapabilityName` member in `shown.py`, its entry in one of the role
 tuples (`_UNDERSTANDING`, `_GENERATORS`, `_OTHER`) and a `CAPABILITY_TEXT` row; the defining modules import their sets from there and keep resolving
-`vonk_forge_contracts.api.AudioInputFormat` and the like. `tools/check-closed-sets` (validate.yml,
+`vonk_forge_contracts.api.AudioInputFormat` and the like. `tools/recipes-cli check-closed-sets` (validate.yml,
 structural) fails a set defined elsewhere, an inline multi-value `Literal` on a field, and a shown
-set used without `Annotated[X | UnrecognisedWord, KeepUnrecognised]`. `tools/check-wire-only` (validate.yml) rejects an added public
+set used without `Annotated[X | UnrecognisedWord, KeepUnrecognised]`. `tools/recipes-cli check-wire-only` (validate.yml) rejects an added public
 function outside it and any added filesystem traversal (`glob`, `iterdir`, `os.walk`, `open(`, `.read_text(`, `.read_bytes(`, a
 `library_root` or `root: Path` parameter). Library checks, status derivation and the
 sweep-only enums live in `recipe_tooling` (`library_checks`, `qualification/status`,
@@ -537,7 +537,7 @@ published bundle/source identities. Never rerun or cancel CI for this track.
 
 `tests/` holds the shared helpers (`repo_root.py` owns `ROOT`, `TESTS` and `FIXTURES`; no other test reads `__file__`),
 `conftest.py` and the fixtures. The tests sit in folders by what they check: `tests/sweep/` (the hardware sweep),
-`tests/tools/` (the `tools/` scripts, guards and the catalog build), `tests/qualification/` (evidence, memory and
+`tests/tools/` (the `tools/` scripts, `tools/recipes-cli` and its checks, and the catalog build), `tests/qualification/` (evidence, memory and
 qualification status), `tests/refresh_upstream/` and `tests/recipes/` (per recipe and per adapter). Test modules import
 their helpers and each other by bare module name; `[tool.pytest.ini_options] pythonpath` and pyright's `extraPaths`
 list every folder, so a new folder is added to both. Module names stay unique across folders.
@@ -559,15 +559,40 @@ tree by `tests/tools/test_package_import_direction.py` (no counts, no exceptions
 | `contracts` | `contracts/src/vonk_forge_contracts/**` | `contracts` |
 | `qualification` | `src/recipe_tooling/qualification/*.py`: documents, memory need, evidence store and retention, optional-input reading, image evidence, PR ownership | `contracts`, `qualification` (and `recipe_tooling.paths`) |
 | `spark_sweep` | `spark_sweep/*.py`: the hardware sweep application | `contracts`, `qualification`, `spark_sweep` |
-| `tooling` | `src/recipe_tooling/*.py`: the helpers the `tools/` scripts share (added lines, upstream HTTP, adapter sources, protocol wheel, ...) | `contracts`, `qualification`, `tooling` |
+| `tooling` | `src/recipe_tooling/**`: the commands of `tools/recipes-cli` (`cli.py`), the checks (`checks/`), and the helpers they share (added lines, upstream HTTP, adapter sources, protocol wheel, ...) | `contracts`, `qualification`, `tooling` |
 | `tools` | the Python scripts in `tools/`: thin launchers over `recipe_tooling` plus the older single-file tools | `contracts`, `qualification`, `tooling`, `tools`; `spark_sweep` only from `tools/sweep-recipes`, `tools/sync-qualification-evidence` and `tools/backfill-qualification-evidence` |
 
-`tools/kit-pins`, `tools/check-upstream-drift` and `tools/refresh-upstream` are launchers over the packages
-`recipe_tooling.kit_pins`, `recipe_tooling.upstream_drift` and `recipe_tooling.refresh_upstream` (modules by topic;
-cross-module calls go through the module, `refresh_<module>.name`, so a test patches the defining module).
-`tools/build-catalog-index`, `tools/build-family-aware-coverage`, `tools/build-qualification-authority`,
-`tools/build-plan`, `tools/contract-version`, `tools/generate-contract-examples`, `tools/prebuilt-images` and `tools/prepare-remote-code-smoke` are launchers over
-modules of the same names in `src/recipe_tooling/` (underscores); tests import the module, never load the script.
+### Tooling entry points
+
+`tools/recipes-cli <command> [args]` is the one entry point of the repository's tooling
+(`src/recipe_tooling/cli.py`; `tools/recipes-cli` alone lists the commands). Each command takes
+the arguments its former `tools/<command>` script took: `tools/recipes-cli check-pickle-loads --diff -`,
+`tools/recipes-cli added-lines --base origin/main`, `tools/recipes-cli kit-pins lock <recipe>`.
+It runs in the locked environment: its shebang is `uv run --frozen python`, and CI calls it with the
+synced venv's Python. The checks live in `src/recipe_tooling/checks/` (one module per check, its
+rule in the module docstring); `kit-pins`, `check-upstream-drift` and `refresh-upstream` are the
+packages `recipe_tooling.kit_pins`, `recipe_tooling.upstream_drift` and `recipe_tooling.refresh_upstream`
+(modules by topic; cross-module calls go through the module, `refresh_<module>.name`, so a test
+patches the defining module). Tests import the module, never load a script.
+
+`tools/recipes-cli check` runs validate.yml's check phase in one process (`recipe_tooling.cli.PHASE`,
+in order; one failing check never stops the others). `--base REV` (default `origin/main`) takes the
+added-lines diff and the changed paths of `REV...HEAD` once and hands them to the checks that judge
+only the change; the checks that compare with a base revision get REV. `--cached` judges the staged
+change with the checks that judge only the change (the pre-commit hook); `--diff FILE` and
+`--paths-from FILE` take those inputs as given; names restrict the run (`tools/recipes-cli check
+check-test-git check-pickle-loads`). A new check is a module in `checks/`, a `COMMANDS` entry, and
+a `PHASE` entry when validate.yml runs it.
+
+These launchers stay in `tools/` because their callers run them by path outside this repository's
+locked environment: `tools/build-catalog-index` (forge's recipe-tools bundle and the image workflow's
+base checkout), `tools/fetch-adapter-sources` (forge's dev scripts, the llama.cpp loader job),
+`tools/recipe-tools` (platform-validate.yml, before any environment), `tools/build-plan`,
+`tools/prepare-remote-code-smoke`, `tools/prebuilt-images` (recipe-images.yml, contracts-only
+environment), `tools/contract-version` (bare python3 in validate.yml, publish.yml and
+`.github/scripts/contract-version`) and `tools/sweep-recipes` (its own environment; the owner's
+scripts find it by path). Each is a launcher over the module of the same name in
+`src/recipe_tooling/` (underscores) or `spark_sweep`.
 
 The drift audit's creator findings (supersession, new repository, kit moved) and its
 triggers are described in [the recipe authoring guide](docs/recipe-authoring.md#2-check-the-actual-upstreams); an
@@ -778,7 +803,7 @@ order on the main thread; worker threads never write `state.data` (only the
 contract-mismatch flags, under `_contract_lock`). A `vk.run`/
 `vk.call` that must stay serial (it writes, or depends on the previous reply)
 carries `# sequential: <reason>` on the call or the line above it.
-`tools/check-serial-reads` enforces this on added lines: a call is new work when
+`tools/recipes-cli check-serial-reads` enforces this on added lines: a call is new work when
 its own line or the line of the loop around it is added, so wrapping old calls in a
 new loop is flagged, while a block moved verbatim between sweep modules is not
 (`tests/sweep/test_sweep_run_loop.py`, `tests/tools/test_check_serial_reads.py`).
