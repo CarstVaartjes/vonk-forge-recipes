@@ -1,0 +1,47 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Exact public MiaAI-Lab GLM 5.3 Flash EXL3 v2 checkpoint at about 2.5 bpw (mul1 codebook: routed experts at 2.5 bpw, native 5/6-bit EXL3 dense, attention and lm_head; 94.76 GiB, no MTP layer, BF16 vision tower), revision f286c77a. Pinned by MiaAI-Lab's GLM-5.3-Flash-Single-DGX-Spark kit. MIT, as Z.AI's base model. Information only.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "mia-ai-lab",
+    "slug": "glm-5-3-flash-exl3-2-5bpw-f286c77a"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "MiaAI-Lab",
+      "Z.AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Mia-AiLab/GLM-5.3-Flash-EXL3-2.5bpw/blob/f286c77acef9b5bfe7db601b137a4c496afd6bd8/LICENSE"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.3-Flash",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm-flash-321b",
+    "model": "glm-5-3-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "GLM 5.3 Flash EXL3 2.5bpw",
+  "tags": [
+    "mia-ai-lab",
+    "glm-5-3-mia",
+    "text",
+    "image",
+    "video"
+  ]
+}

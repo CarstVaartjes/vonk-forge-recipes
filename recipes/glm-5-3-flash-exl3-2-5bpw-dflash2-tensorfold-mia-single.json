@@ -1,0 +1,493 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/glm/mia-single-tensorfold"
+      },
+      "dockerfile": "adapters/glm/mia-single-tensorfold/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "ffmpeg.org",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com",
+          "storage.googleapis.com",
+          "ziglang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-exl3-2-5bpw-dflash2-tensorfold-mia-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "GLM-5.3-Flash"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "b91eed9516ee1fa625e91eccdf8618c248dbc0bd40a77c34456d7104fb875429",
+        "kind": "model",
+        "publisher": "mia-ai-lab",
+        "slug": "glm-5-3-flash-exl3-2-5bpw-f286c77a"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "3cec875511c18e494f6fdcebb40f9c8bdc76127acb1d913b85f265675e2624b0",
+        "kind": "model",
+        "publisher": "incoai",
+        "slug": "glm-5-3-flash-dflash2-bf582e4e"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "IncoAI's DFlash2 drafter at 4 bits (the kit's DRAFTER=dflash2, DRAFTER_BITS=4).",
+          "label": "DFlash2",
+          "value": "dflash2"
+        },
+        {
+          "args": [
+            {
+              "name": "drafter",
+              "value": false
+            },
+            {
+              "name": "drafter-bits",
+              "value": false
+            },
+            {
+              "name": "no-drafts",
+              "value": true
+            }
+          ],
+          "help": "No speculative drafts (the kit's DRAFTER=none, --no-drafts). The DFlash2 files are still downloaded as part of the recipe's model closure but unused.",
+          "label": "No drafter",
+          "value": "none"
+        }
+      ],
+      "help": "Which draft source speeds up decoding. The DFlash2 drafter is IncoAI's (CC BY-NC-ND 4.0, non-commercial: licence information only, nothing here enforces it); the kit names DRAFTER=none for commercial use. This checkpoint has no MTP layer, so the kit's DRAFTER=mtp does not apply. Replies are verified against the model's own samples either way (upstream claim).",
+      "label": "Speculative drafter",
+      "name": "drafter"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Vision tower loaded; data URLs, up to 50 images a request, and video_url parts through the image's libtfvideo (the kit's VISION=1, VISION_MAX_IMAGES=50, WITH_VIDEO=1).",
+          "label": "Images and video",
+          "value": "vision"
+        },
+        {
+          "args": [
+            {
+              "name": "vision",
+              "value": false
+            },
+            {
+              "name": "vision-max-images",
+              "value": false
+            }
+          ],
+          "help": "No vision tower (the kit's VISION=0).",
+          "label": "Text only",
+          "value": "text-only"
+        }
+      ],
+      "help": "Serve image_url and video_url parts with GLM's own vision tower, or text only. Text only leaves that memory to the KV pool (the kit's VISION=0).",
+      "label": "Image and video input",
+      "name": "images_video"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream behaviour: a tool-call envelope naming a tool the request did not offer stays in the reply when the model writes one (the kit's TF_TOOL_CALL_GUARD default).",
+          "label": "Upstream behaviour",
+          "value": "off"
+        },
+        {
+          "env": {
+            "TF_TOOL_CALL_GUARD": "1"
+          },
+          "help": "The engine's guard (the kit's patches 0010 and 0011, TF_TOOL_CALL_GUARD=1): an envelope for a tool the request did not offer is dropped and its rejection logged with the reason, instead of surfacing in the reply.",
+          "label": "Guard unoffered calls",
+          "value": "on"
+        }
+      ],
+      "help": "How the server treats a model-written tool call for a tool the request did not offer (the kit's engine patches 0010 and 0011).",
+      "label": "Tool-call guard",
+      "name": "tool_call_guard"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's default: <|assistant|> also ends a reply, so a model that closes with it does not write a second turn of its own (the kit's TF_EXTRA_EOS=<|assistant|>).",
+          "label": "End at assistant",
+          "value": "assistant"
+        },
+        {
+          "env": {
+            "TF_EXTRA_EOS": ""
+          },
+          "help": "Only the checkpoint's generation_config EOS ends a reply; <|assistant|> reaches the reply as text. The engine reads an empty TF_EXTRA_EOS as the checkpoint's list (the kit's EXTRA_EOS=none leaves the variable out; the platform's runtime sets it, so this choice empties it).",
+          "label": "Checkpoint's list only",
+          "value": "checkpoint"
+        }
+      ],
+      "help": "Which tokens end a reply beside the checkpoint's own list (the kit's engine patch 0009, TF_EXTRA_EOS).",
+      "label": "Reply end tokens",
+      "name": "extra_eos"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "MiaAI Lab",
+      "Ash Hart (TensorFold)",
+      "Adam Hillson",
+      "ajensenwaud",
+      "Bizuayeu",
+      "Cameron Basham",
+      "IncoAI",
+      "Robert Wojciechowski",
+      "Z.AI",
+      "wagzee"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark/tree/0c19ce5744a411ffb3675faca1b16037d1e09a9d"
+  },
+  "release": {
+    "released_at": "2026-12-09",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "name",
+        "setting": null,
+        "value": "GLM-5.3-Flash"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-tokens",
+        "setting": null,
+        "value": 32768
+      },
+      {
+        "name": "kv-cache",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "no-update-check",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "no-thinking",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "reasoning-effort",
+        "setting": null,
+        "value": "xhigh"
+      },
+      {
+        "name": "vision",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "vision-max-images",
+        "setting": null,
+        "value": 50
+      },
+      {
+        "name": "drafter",
+        "setting": null,
+        "value": "/models/drafter"
+      },
+      {
+        "name": "drafter-bits",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "prompt-cache-gib",
+        "setting": null,
+        "value": 1
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_LIVE",
+        "value": "1"
+      },
+      {
+        "name": "CUDA_DEVICE_ORDER",
+        "value": "PCI_BUS_ID"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "4.5"
+      },
+      {
+        "name": "TF_GLM_DENSE_BITS",
+        "value": "8"
+      },
+      {
+        "name": "TF_GLM_HEAD_BITS",
+        "value": "8"
+      },
+      {
+        "name": "TF_GLM_CLEAR_THINKING",
+        "value": "1"
+      },
+      {
+        "name": "TF_KV_PAGES",
+        "value": "on"
+      },
+      {
+        "name": "TF_GLM_CE_EXCHANGE",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_ABSORB_MMA",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_W8A8",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_HOST_CACHE_GIB",
+        "value": "0"
+      },
+      {
+        "name": "TENSORFOLD_PREFILL_SHARE",
+        "value": "0.68"
+      },
+      {
+        "name": "TF_ROCE",
+        "value": "0"
+      },
+      {
+        "name": "TF_EXTRA_EOS",
+        "value": "<|assistant|>"
+      },
+      {
+        "name": "TF_PROMPT_CACHE_FIRST",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_L2PF",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_L2PF_SITES",
+        "value": "f"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 786432
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 106313798804,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 121768161792,
+            "reserve_bytes": 4831838208
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "GLM-5.3-Flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "GLM-5.3-Flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

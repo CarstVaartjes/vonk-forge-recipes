@@ -1,4 +1,5 @@
-"""The Mia 1104 GLM wrapper (two and four Sparks) turns the Controller's placement into the kit's per-rank environment, or refuses."""
+"""The Mia GLM-5.3-Flash wrappers: kit 1104 (two and four Sparks) turns the Controller's placement into the kit's per-rank
+environment, or refuses; the single-Spark kit runs one rank. Both serve the effort-line template."""
 
 import os
 import subprocess
@@ -9,6 +10,7 @@ import pytest
 from repo_root import ROOT
 
 WRAPPER = ROOT / "adapters/glm/mia-1104-tensorfold-dual/tensorfold-serve"
+SINGLE_WRAPPER = ROOT / "adapters/glm/mia-single-tensorfold/tensorfold-serve"
 VENDORED_TEMPLATE = WRAPPER.parent / "chat_template.jinja"
 # The two template paths the wrapper reads inside the container.
 IMAGE_TEMPLATE_PATH = "/opt/vonk/templates/chat_template.jinja"
@@ -55,7 +57,9 @@ def seen(stdout: str) -> tuple[list[str], dict[str, str]]:
     return argv, env
 
 
-def wrapper_for(tmp_path: Path, checkpoint_template: str | None = None) -> Path:
+def wrapper_for(
+    tmp_path: Path, checkpoint_template: str | None = None, wrapper: Path = WRAPPER
+) -> Path:
     """The wrapper with its two template paths pointed under tmp_path (the container's /models and /opt are not here)."""
     vendored = tmp_path / "opt" / "chat_template.jinja"
     checkpoint = tmp_path / "ckpt" / "chat_template.jinja"
@@ -68,7 +72,7 @@ def wrapper_for(tmp_path: Path, checkpoint_template: str | None = None) -> Path:
         else VENDORED_TEMPLATE.read_text(encoding="utf-8"),
         encoding="utf-8",
     )
-    text = WRAPPER.read_text(encoding="utf-8")
+    text = wrapper.read_text(encoding="utf-8")
     for old, new in (
         (IMAGE_TEMPLATE_PATH, vendored),
         (CHECKPOINT_TEMPLATE_PATH, checkpoint),
@@ -84,6 +88,7 @@ def run(
     tmp_path: Path,
     args: list[str],
     checkpoint_template: str | None = None,
+    wrapper: Path = WRAPPER,
     **env: str,
 ):
     stub = tmp_path / "bin" / "tensorfold-native"
@@ -101,7 +106,7 @@ def run(
         TMPDIR=str(tmp_path / "tmp"),
     )
     return subprocess.run(
-        ["bash", str(wrapper_for(tmp_path, checkpoint_template)), *args],
+        ["bash", str(wrapper_for(tmp_path, checkpoint_template, wrapper)), *args],
         env={**base, **env},
         text=True,
         capture_output=True,
@@ -259,5 +264,44 @@ def test_a_rank_outside_the_world_is_refused(
 
 def test_other_topologies_are_refused(tmp_path: Path) -> None:
     result = run(tmp_path, ["--tp", "3", *PLACEMENT[2:]], **FABRIC)
+    assert result.returncode != 0
+    assert result.stdout == ""
+
+
+def test_the_single_spark_wrapper_runs_one_rank_with_the_effort_line_template(
+    tmp_path: Path,
+) -> None:
+    """The single-Spark kit's start.sh: TF_GLM_RANK=0, TF_GLM_WORLD=1, no NCCL rendezvous."""
+    result = run(tmp_path, ["--port", "8888", "--vision"], wrapper=SINGLE_WRAPPER)
+    assert result.returncode == 0, result.stderr
+    argv, env = seen(result.stdout)
+    served = tmp_path / "tmp/vonk-template/chat_template.jinja"
+    assert argv == [
+        "serve",
+        "/models/target",
+        "--port",
+        "8888",
+        "--vision",
+        "--chat-template",
+        str(served),
+    ]
+    assert (env["TF_GLM_RANK"], env["TF_GLM_WORLD"], env["TF_CUDA_DEVICE"]) == (
+        "0",
+        "1",
+        "0",
+    )
+    assert "NCCL_COMM_ID" not in env
+    original = VENDORED_TEMPLATE.read_text(encoding="utf-8")
+    assert served.read_text(encoding="utf-8") == original.replace(
+        EFFORT_BASE, EFFORT_LINE
+    )
+
+
+def test_the_single_spark_wrapper_refuses_a_template_it_does_not_know(
+    tmp_path: Path,
+) -> None:
+    result = run(
+        tmp_path, [], checkpoint_template="{{ messages }}", wrapper=SINGLE_WRAPPER
+    )
     assert result.returncode != 0
     assert result.stdout == ""

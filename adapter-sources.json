@@ -398,7 +398,8 @@
     "a5bf579c38fe3ab300a6781ec246c85340e4fb968b2808a7a5b22828422d5e02": {
       "size_bytes": 222768,
       "paths": [
-        "adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch"
+        "adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch",
+        "adapters/glm/mia-single-tensorfold/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch"
       ]
     },
     "accd7050d4661945eeb1f6d7955446c239fb4c7a88796ae3c6d2fd516ef1c504": {
@@ -973,6 +974,7 @@
       "adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE",
       "adapters/glm/mia-derisked-tensorfold/licenses/LICENSE",
       "adapters/glm/mia-full-tensorfold-triple/licenses/LICENSE",
+      "adapters/glm/mia-single-tensorfold/licenses/LICENSE",
       "adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.mia-tensorfold-recipe",
       "adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold",
       "adapters/glm/reederey87-exl3-dflash2-dual/LICENSE",
@@ -1227,6 +1229,7 @@
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py",
       "adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py",
       "adapters/glm/mia-derisked-tensorfold/scan-sm121.py",
+      "adapters/glm/mia-single-tensorfold/scan-sm121.py",
       "adapters/glm/sfxnz-tensorfold-native-dual/scan-sm121.py",
       "adapters/glm/vcruz-sage-rexl3-vllm-single/scan-sm121.py",
       "adapters/glm/vcruz-sage-sglang-single/scan-sm121.py",
