@@ -1,0 +1,69 @@
+#!/bin/bash
+# Entrypoint for one rank of neko-legends' Nemotron 3.5 Super VL TP-4 lane (tensorfold-4x-sparks c93c01ca,
+# engine/zig-nemotron/tools/nemotron/swap/nemotron-window.sh).
+#
+# The creator's nemotron-window.sh gives every rank the same `tensorfold-native serve <checkpoint> ...` arguments and places the
+# rank by environment: TF_TP_WORLD=4, TF_TP_RANK, TF_TP_MASTER (rank 0's RoCE link address), TF_TP_PORT, TF_TP_ROCE_HCA (the RDMA
+# device of its cabled port), NCCL_IB_HCA and NCCL_SOCKET_IFNAME, plus TF_NEMOTRON_DISK (the prompt cache's disk tier). The platform
+# appends `--tp N --rank R --master VONK_MASTER_ADDR --master-port VONK_MASTER_PORT` and puts the fabric in NCCL_*; this wrapper turns
+# those into the creator's placement and fails closed when one is missing or malformed. The serving flags and the creator's other
+# switches are in the recipe's arguments and environment. The checkpoint is mounted at /models/target.
+set -euo pipefail
+
+fail() { echo "tensorfold-serve: $*" >&2; exit 1; }
+
+tp= rank= master= master_port=
+serve=()
+while (($#)); do
+    case "$1" in
+        --tp|--rank|--master|--master-port)
+            (($# >= 2)) || fail "$1 needs a value"
+            case "$1" in
+                --tp) tp=$2 ;;
+                --rank) rank=$2 ;;
+                --master) master=$2 ;;
+                --master-port) master_port=$2 ;;
+            esac
+            shift 2 ;;
+        *) serve+=("$1"); shift ;;
+    esac
+done
+
+[[ $tp == 4 ]] || fail "this lane runs four ranks, not --tp '$tp'"
+[[ $rank =~ ^[0-3]$ ]] || fail "--rank must be 0..3, not '$rank'"
+[[ $master == VONK_MASTER_ADDR ]] && master=${VONK_MASTER_ADDR:-}
+[[ $master_port == VONK_MASTER_PORT ]] && master_port=${VONK_MASTER_PORT:-}
+octet='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
+[[ $master =~ ^$octet\.$octet\.$octet\.$octet$ ]] || fail "distributed TensorFold needs a valid IPv4 VONK_MASTER_ADDR"
+# The engine's rendezvous listens on TF_TP_PORT and its plan link on TF_TP_PORT + 7 (zig/src/fabric/tp/config.zig).
+[[ $master_port =~ ^[0-9]{4,5}$ ]] && ((master_port >= 1024 && master_port + 8 < 65535)) \
+    || fail "distributed TensorFold needs a valid VONK_MASTER_PORT (the ranks also use the port + 7)"
+
+# The Controller authorises the rails as NCCL_IB_HCA ("=mlx5_0:1,mlx5_1:1"); the engine's RoCE all-gather takes each device name with
+# the RoCE GID index (TF_TP_ROCE_HCA, "<device>[:<gid>],..."). The creator names the one RDMA device of its cabled port.
+rails=${NCCL_IB_HCA:-}
+rails=${rails#=}
+hca=()
+IFS=, read -r -a selectors <<< "$rails"
+for selector in "${selectors[@]}"; do
+    [[ $selector =~ ^([A-Za-z0-9_.-]+)(:1)?$ ]] || fail "NCCL_IB_HCA must name port-1 RDMA devices"
+    for seen in "${hca[@]}"; do [[ $seen != "${BASH_REMATCH[1]}" ]] || fail "NCCL_IB_HCA repeats ${BASH_REMATCH[1]}"; done
+    hca+=("${BASH_REMATCH[1]}")
+done
+((${#hca[@]} >= 1 && ${#hca[@]} <= 2)) || fail "the engine takes one or two RDMA devices, not '$rails'"
+[[ ${NCCL_IB_GID_INDEX:-} =~ ^[0-9]{1,3}$ ]] || fail "the Controller's RoCE GID index is absent or invalid"
+[[ -n ${NCCL_SOCKET_IFNAME:-} ]] || fail "the Controller's fabric netdev (NCCL_SOCKET_IFNAME) is absent"
+devices=
+for device in "${hca[@]}"; do devices+="${devices:+,}$device:$NCCL_IB_GID_INDEX"; done
+
+for name in HOME TMPDIR XDG_CACHE_HOME; do
+    [[ -n ${!name:-} ]] || fail "$name is not set"
+done
+# The platform binds /outputs/cache; the engine's cache, its temporary files and the prompt cache's disk tier (the creator's
+# $HOME/nemotron-tf/prompt-disk) live below it (nothing else is writable).
+disk=$XDG_CACHE_HOME/tensorfold/nemotron-prompt-disk
+mkdir -p "$HOME" "$TMPDIR" "$disk"
+
+export TF_TP_WORLD=$tp TF_TP_RANK=$rank TF_TP_MASTER="$master" TF_TP_PORT=$master_port \
+    TF_TP_ROCE_HCA="$devices" TF_NEMOTRON_DISK="$disk"
+exec tensorfold-native serve /models/target "${serve[@]}"

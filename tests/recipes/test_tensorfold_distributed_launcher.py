@@ -258,3 +258,77 @@ def test_mia_small_without_a_two_or_four_rank_placement_never_executes_engine(
     )
     assert result.returncode != 0
     assert ran is None
+
+
+NEKO_NEMOTRON = (
+    ROOT / "adapters/nemotron/neko-legends-super-vl-tensorfold-four/tensorfold-serve"
+)
+NEKO_FABRIC = {
+    "VONK_MASTER_ADDR": "192.0.2.10",
+    "VONK_MASTER_PORT": "29650",
+    "NCCL_IB_HCA": "=roceP2p1s0f1:1",
+    "NCCL_IB_GID_INDEX": "3",
+    "NCCL_SOCKET_IFNAME": "enP2p1s0f1np1",
+}
+
+
+def _neko_nemotron(tmp_path: Path, args: list[str], **fabric: str):
+    marker = tmp_path / "engine.json"
+    executable = tmp_path / "tensorfold-native"
+    executable.write_text(
+        f"#!{sys.executable}\nimport json, os, sys\n"
+        f"open({str(marker)!r}, 'w').write(json.dumps([sys.argv[1:], "
+        "{k: v for k, v in os.environ.items() if k.startswith('TF_')}]))\n"
+    )
+    executable.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in NEKO_FABRIC}
+    env.update(PATH=f"{tmp_path}:{os.environ['PATH']}", **fabric)
+    for name in ("HOME", "TMPDIR", "XDG_CACHE_HOME"):
+        env[name] = str(tmp_path / name)
+    result = subprocess.run(
+        ["bash", str(NEKO_NEMOTRON), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ran = json.loads(marker.read_text()) if marker.exists() else None
+    return result, ran
+
+
+def test_neko_nemotron_moves_the_platform_placement_into_the_creators_environment(
+    tmp_path: Path,
+) -> None:
+    serve = ["--name", "model with spaces", "--context", "307200"]
+    result, ran = _neko_nemotron(
+        tmp_path, serve + _placement("4", "VONK_MASTER_PORT"), **NEKO_FABRIC
+    )
+    assert result.returncode == 0, result.stderr
+    disk = str(tmp_path / "XDG_CACHE_HOME/tensorfold/nemotron-prompt-disk")
+    assert ran == [
+        ["serve", "/models/target", *serve],
+        {
+            "TF_TP_WORLD": "4",
+            "TF_TP_RANK": "1",
+            "TF_TP_MASTER": "192.0.2.10",
+            "TF_TP_PORT": "29650",
+            "TF_TP_ROCE_HCA": "roceP2p1s0f1:3",
+            "TF_NEMOTRON_DISK": disk,
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    ("args", "bad"),
+    [
+        (_placement("2", "VONK_MASTER_PORT"), {}),
+        (_placement("4", "VONK_MASTER_PORT"), {"VONK_MASTER_ADDR": "fe80::1"}),
+        (_placement("4", "VONK_MASTER_PORT"), {"NCCL_IB_GID_INDEX": ""}),
+    ],
+)
+def test_neko_nemotron_without_a_four_rank_fabric_placement_never_executes_engine(
+    tmp_path: Path, args: list[str], bad: dict[str, str]
+) -> None:
+    result, ran = _neko_nemotron(tmp_path, args, **{**NEKO_FABRIC, **bad})
+    assert result.returncode != 0
+    assert ran is None
