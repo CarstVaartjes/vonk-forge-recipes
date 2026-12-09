@@ -63,4 +63,7 @@ if "--cuda-graph-bs" in arguments:
     if graph_index + 1 >= len(arguments):
         raise SystemExit("--cuda-graph-bs requires a value")
     arguments[graph_index + 1 : graph_index + 2] = arguments[graph_index + 1].split()
+# SGLang's cross-node message queue otherwise binds the default-route LAN address, where the
+# Spark firewall drops a workload's replies.
+os.environ["SGLANG_HOST_IP"] = local_address
 os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))

@@ -71,4 +71,7 @@ for flag in ("--cuda-graph-bs-decode", "--cuda-graph-bs-prefill"):
             raise SystemExit(f"{flag} requires a value")
         arguments[index + 1 : index + 2] = arguments[index + 1].split(",")
 
+# SGLang's cross-node message queue otherwise binds the default-route LAN address, where the
+# Spark firewall drops a workload's replies.
+os.environ["SGLANG_HOST_IP"] = local_address
 os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))

@@ -54,4 +54,7 @@ except ValueError:
     ) from None
 
 arguments[init_index + 1] = f"{master_address}:{master_port}"
+# SGLang's cross-node message queue otherwise binds the default-route LAN address, where the
+# Spark firewall drops a workload's replies.
+os.environ["SGLANG_HOST_IP"] = local_address
 os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))
