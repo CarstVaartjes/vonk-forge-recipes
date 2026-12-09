@@ -297,7 +297,7 @@ def _advertised_host(
     add("node-rank", "1")
     if document["runtime"]["engine"] != "sglang" and "--headless" not in argv:
         argv.append("--headless")
-    stale = {"VLLM_HOST_IP", "SGLANG_HOST_IP", "HOST_IP"}
+    stale = {"VLLM_HOST_IP", "SGLANG_HOST_IP"}
     environment = {k: v for k, v in os.environ.items() if k not in stale}
     ok = subprocess.CompletedProcess(
         [], 0, "VONK_ALIVE=9\nResources: 0.0/9.0 GPU\n", ""
@@ -435,10 +435,10 @@ def test_distributed_sglang_launcher_advertises_the_fabric_address(
     slug: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.chdir(tmp_path)
-    # SGLang's cross-node message queue binds SGLANG_HOST_IP (or HOST_IP), else the
+    # SGLang's cross-node message queue binds SGLANG_HOST_IP, else the
     # default-route address, which is the LAN: the Spark firewall drops a workload's
     # replies there and both ranks hang after "CustomAllreduce is disabled".
-    seen = _advertised_host(slug, tmp_path, names=("SGLANG_HOST_IP", "HOST_IP"))
+    seen = _advertised_host(slug, tmp_path, names=("SGLANG_HOST_IP",))
     assert seen, "launcher never reached an exec"
     assert seen[-1] == FABRIC  # the exec itself, not an earlier probe
 
