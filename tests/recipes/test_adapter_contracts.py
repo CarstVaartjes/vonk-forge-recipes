@@ -12,9 +12,10 @@ from functools import cache
 from pathlib import Path
 
 import pytest
+from documents import shipped_recipes
 from repo_root import ROOT
 
-from recipe_tooling.qualification.documents import model, recipe
+from recipe_tooling.qualification.documents import model
 from vonk_forge_contracts import RecipeDefinition
 
 # Build-time steps an image must run: source patches, appliers and image checks.
@@ -27,8 +28,7 @@ PAYLOAD_REVISION = re.compile(r"executable_payload_revision=([0-9a-f]{40})")
 @cache
 def _contexts() -> dict[str, list[RecipeDefinition]]:
     contexts: dict[str, list[RecipeDefinition]] = defaultdict(list)
-    for path in sorted((ROOT / "recipes").glob("*.json")):
-        definition = recipe(path.stem)
+    for definition in shipped_recipes().values():
         contexts[definition.execution.build.context.path].append(definition)
     return dict(contexts)
 

@@ -546,6 +546,8 @@ A `Sweep` swallows any exception in a pass (`tick()`, the `run` loop) so an unat
 pass; in a test that would hide the bug. `tests/conftest.py` (`fail_on_swallowed_pass_error`) fails every test
 whose sweep swallowed one; only a test whose subject is that survival carries `@pytest.mark.swallowed_pass_error`.
 Fake identities that the sweep validates (content, model digests) are 64 lowercase hex characters.
+Every sweep test runs under `bounded_clock` (`tests/sweep/conftest.py`): a fake scenario past 1000 sleeps fails;
+only a scenario that is long by design carries `@pytest.mark.unbounded_clock`.
 
 ## Python layers
 

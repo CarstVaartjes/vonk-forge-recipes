@@ -10,23 +10,21 @@ import hashlib
 import itertools
 import re
 from collections import Counter
-from functools import cache
 from pathlib import Path
 from typing import Any
 
 import pytest
+from documents import shipped_recipes
 from repo_root import ROOT
 
-from recipe_tooling.qualification.documents import recipe
 from vonk_forge_contracts import RecipeDefinition
 
 SLUGS = sorted(path.stem for path in (ROOT / "recipes").glob("*.json"))
 MODEL_PATH = re.compile(r"/models/[^\s\"',;:=}\]]+")
 
 
-@cache
 def _recipe(slug: str) -> RecipeDefinition:
-    return recipe(slug)
+    return shipped_recipes()[slug]
 
 
 def _with_options() -> list[str]:

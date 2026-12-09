@@ -12,9 +12,9 @@ from functools import cache
 from pathlib import Path
 
 import pytest
+from documents import shipped_recipes
 from repo_root import ROOT
 
-from recipe_tooling.qualification.documents import recipe
 from vonk_forge_contracts.recipe import RecipeBuildDefinition
 
 URL_HOST = re.compile(r"https?://([A-Za-z0-9.-]+)")
@@ -25,8 +25,8 @@ INSTALL = re.compile(r"\b(?:pip3?|-m pip|uv pip)\s+install\b")
 def _builds() -> dict[str, list[RecipeBuildDefinition]]:
     """Each recipe Dockerfile and the builds (one per recipe) that use it."""
     builds: dict[str, list[RecipeBuildDefinition]] = defaultdict(list)
-    for path in sorted((ROOT / "recipes").glob("*.json")):
-        build = recipe(path.stem).execution.build
+    for definition in shipped_recipes().values():
+        build = definition.execution.build
         builds[build.dockerfile].append(build)
     return dict(builds)
 
