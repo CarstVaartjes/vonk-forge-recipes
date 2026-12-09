@@ -2,22 +2,11 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
-import sys
 from pathlib import Path
 
 from added_diff import added_diff
-from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_final_stage_ldd", str(ROOT / "tools/check-final-stage-ldd")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import final_stage_ldd as guard
 
 NAME = "adapters/x/y/Dockerfile"
 DOCKERFILE = (

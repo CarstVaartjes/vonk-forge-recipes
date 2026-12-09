@@ -32,7 +32,7 @@ the cache never needs invalidation.
 
 For a recipe built from a creator's kit the base is not authored here: the manifest's
 ``kit`` block says where the kit declares it and ``kit-lock.json`` (derived by
-``tools/kit-pins``) holds the resolved commit that is compared below. A ``kit`` block
+``tools/recipes-cli kit-pins``) holds the resolved commit that is compared below. A ``kit`` block
 that declares no base (only a model, a drafter or an image) leaves the adapter's own
 ``source`` (or labels) as its source, and a manifest that holds only a ``kit`` block
 claims no vendored files.
@@ -75,7 +75,7 @@ from recipe_tooling.vendored_manifest import VendoredManifest
 ROOT = REPO_ROOT
 
 MANIFEST = "vendored-upstream.json"
-KIT_LOCK = "kit-lock.json"  # derived by tools/kit-pins from the kit the recipe pins
+KIT_LOCK = "kit-lock.json"  # derived by tools/recipes-cli kit-pins from the kit the recipe pins
 # Basenames too generic to identify a renamed upstream file.
 GENERIC_BASENAMES = frozenset(
     {
@@ -171,7 +171,7 @@ def unverified_mark(repo: str, commit: str) -> str:
     A recipe that runs a published image follows the image's digest; when the build
     commit the image records is not on GitHub, ``vendored-upstream.json`` states the
     commit with ``"unverified": unverified_mark(repo, commit)`` beside it, so the claim
-    is explicit rather than silent (tools/check-image-provenance, tools/refresh-upstream).
+    is explicit rather than silent (tools/recipes-cli check-image-provenance, tools/recipes-cli refresh-upstream).
     """
     return f"commit {commit} not on github.com/{repo}"
 
@@ -220,7 +220,7 @@ def fetch_tree(repo: str, commit: str) -> Tree:
 
 def _source(adapter: Path, manifest: VendoredManifest) -> tuple[str, str] | None:
     if manifest.kit is not None and "base" in manifest.kit.dependencies:
-        # The base is what the kit declares, locked by tools/kit-pins; a hand-authored
+        # The base is what the kit declares, locked by tools/recipes-cli kit-pins; a hand-authored
         # ``source`` beside a declaration is a duplicate pin and is rejected there. (A kit
         # that declares only a model or an image has no base: ``source`` is the kit's own.)
         lock = adapter / KIT_LOCK
@@ -254,12 +254,12 @@ def candidates(
 
 
 def _local_files(adapter: Path) -> list[str]:
-    nested = [p.parent for p in adapter.rglob("Dockerfile") if p.parent != adapter]
+    nested = {p.parent for p in adapter.rglob("Dockerfile") if p.parent != adapter}
     files: list[str] = []
     for path in sorted(adapter.rglob("*")):
         if not path.is_file() or path.is_symlink():
             continue
-        if any(parent in path.parents for parent in nested):
+        if not nested.isdisjoint(path.parents):
             continue
         rel = path.relative_to(adapter).as_posix()
         if "__pycache__" in path.parts or rel in {"Dockerfile", MANIFEST, KIT_LOCK}:
@@ -440,11 +440,18 @@ def check_adapter(
             report.problems.append(
                 f"{label}: {MANIFEST} names '{entry}', which is not in the adapter"
             )
+    # The upstream tree by blob and by file name, built only when a file is in
+    # neither place it may be copied from (most adapters never need it).
     by_sha: dict[str, list[str]] = defaultdict(list)
     by_name: dict[str, list[str]] = defaultdict(list)
-    for path, sha in tree.blobs.items():
-        by_sha[sha].append(path)
-        by_name[PurePosixPath(path).name].append(path)
+
+    def indexed() -> None:
+        if by_sha or not tree.blobs:
+            return
+        for path, sha in tree.blobs.items():
+            by_sha[sha].append(path)
+            by_name[PurePosixPath(path).name].append(path)
+
     # A manifest that only says where the kit declares its dependencies claims no files.
     vendored = bool(manifest.model_fields_set - {"kit"})
     unclassified: list[str] = []
@@ -481,6 +488,8 @@ def check_adapter(
                 (weak_problems if weak else report.problems).append(message)
                 report.stale.append((message, rel, present[0]))
             continue
+        if tree.complete:
+            indexed()
         if tree.complete and local_sha in by_sha:
             vendored = True
             report.problems.append(
@@ -513,7 +522,8 @@ def check_adapter(
 def adapter_dirs(root: Path) -> list[Path]:
     found = sorted(p.parent for p in (root / "adapters").rglob("Dockerfile"))
     # A nested Dockerfile belongs to the enclosing adapter's context.
-    return [p for p in found if not any(q != p and q in p.parents for q in found)]
+    known = set(found)
+    return [p for p in found if known.isdisjoint(p.parents)]
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -106,7 +106,7 @@ support absent from the newest generic engine. Keep such a pin with a concrete
 reason, or port its required behavior before replacing it. Do not use mutable
 `latest` references in the resulting execution contract.
 
-`tools/check-upstream-drift` can help inventory watched sources, but verify its
+`tools/recipes-cli check-upstream-drift` can help inventory watched sources, but verify its
 coverage before relying on it. A clean report for watched sources does not
 prove that every embedded source, container, or dependency is current.
 
@@ -190,7 +190,7 @@ component in this recipe, whatever its display capabilities are today;
 co-served Models (a TTS voice-design and base pair) and a base the recipe's
 LoRA or distilled weights run on stay endpoints. `library_checks.validate_library` refuses an id
 the recipe does not bind and a display that lists every binding. The served
-capabilities, the qualification vision check (`multimodal`) and `tools/check-recipe-api`
+capabilities, the qualification vision check (`multimodal`) and `tools/recipes-cli check-recipe-api`
 read endpoint Models only, through `RecipeDisplay.is_endpoint`.
 Display text and tags never state verification status; the status badge owns it.
 A description does not say a recipe is a "Candidate", pending, untested or awaiting
@@ -236,7 +236,7 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   no effort). List only the names a client picks; an engine's numeric scale
   behind them, or a boolean prompt flag, is not an effort. A `text` effort needs
   a platform that executes it (`effort_kinds` in its `platform-features.json`,
-  checked by `tools/check-platform-contracts`). State what
+  checked by `tools/recipes-cli check-platform-contracts`). State what
   this route's engine and template do, not what the model family does.
 - `tools` is `{"kind": "none"}` or `{"kind": "supported", "tool_choice": [...],
   "parallel_calls": bool}`; an empty `tool_choice` means the field is only a
@@ -322,7 +322,7 @@ a `--limit-mm-per-prompt` of 0 for it; an adapter wrapper's environment switch
 counts only as a named `WRAPPER_LANGUAGE_MODEL_ONLY` exemption),
 because vLLM loads every input its resolved model class supports; other engines
 need a flag or projector per modality and stay case by case. Whether the launch really enables a tool-call
-or reasoning parser is not re-derived: `tools/check-recipe-api` asks
+or reasoning parser is not re-derived: `tools/recipes-cli check-recipe-api` asks
 `recipe_tooling.qualification.capabilities.serving_capabilities` (runtime arguments, adapter
 scripts, kit flags) for every variant. The guard runs all three on every recipe,
 on pull requests and nightly; there is no allowlist of gaps.
@@ -378,7 +378,7 @@ model is breaking.
   `CAPABILITY_TEXT` row in `vocabulary.py` (the catalog build fails without it), and use it in
   the same PR: publication computes the minor, the platform's readers keep a capability word
   they do not know, and forge's lock follows at its next routine refresh. Nothing waits, and
-  `tools/check-platform-contracts` does not gate capabilities. Authoring refuses a name
+  `tools/recipes-cli check-platform-contracts` does not gate capabilities. Authoring refuses a name
   it does not list. A consumer
   reading the index with `read_catalog` (4.9.0 and later) keeps the entry and the
   word as an `UnrecognisedWord`, and so it does with a modality, an alignment, an
@@ -393,7 +393,7 @@ model is breaking.
   consumer compatibility evidence if producers will stop emitting it: ignoring
   unknown fields does not let an old reader accept a missing required field.
   Deploy it consumer-first: pin this recipes commit in vonk-forge and release
-  it, then merge here (`tools/check-platform-contracts` refuses a major newer
+  it, then merge here (`tools/recipes-cli check-platform-contracts` refuses a major newer
   than the channel's `contract_major`). Controllers on the previous major keep
   following the previous major's release until then.
 
@@ -420,9 +420,9 @@ first; a branded tune of another vendor's model is its
 own Family, and a vision, omni, thinking or task checkpoint is its own Model in
 its own Line. Reuse an existing Family, Line and Model
 (`rg -l '"line": "glm-flash"' display/models/`); add a Line or Model to the
-Family file when the release is new. `tools/catalog-hf-model` and
+Family file when the release is new. `tools/recipes-cli catalog-hf-model` and
 `tools/catalog-github-lfs-model` write it with `--lineage`. A helper (an
-encoder, a drafter, a weight part) has no lineage. `tools/check-model-families`
+encoder, a drafter, a weight part) has no lineage. `tools/recipes-cli check-model-families`
 fails a lineage outside `display/families`, a listed Model release no Model
 names, a served Model without lineage, and a Family or Line that names a weight
 format. Regrouping a Model is a display edit: no
@@ -445,7 +445,7 @@ paths, IDs, hashes, sizes, and purposes. Preserve legitimate
 empty supporting files with their real empty-content digest. Do not invent
 hashes, sizes, capabilities, context limits, or memory measurements.
 
-For a Hugging Face model, `tools/catalog-hf-model` drafts that record. It pins
+For a Hugging Face model, `tools/recipes-cli catalog-hf-model` drafts that record. It pins
 `--revision` (or the current head), lists every file in the snapshot with its
 LFS SHA-256 and size (downloading and hashing small non-LFS files, and refusing
 non-LFS files over 16 MiB), and writes a validated
@@ -494,7 +494,7 @@ engine recipe can serve images.
 
 Preserve upstream license terms, territorial notices, and their source links
 as information for the user (the display `license.spdx` is an SPDX list id,
-`LicenseRef-<Name>` or `NOASSERTION`: `tools/check-display-licences`); a republisher's permissive card metadata does not
+`LicenseRef-<Name>` or `NOASSERTION`: `tools/recipes-cli check-display-licences`); a republisher's permissive card metadata does not
 replace the original weight licence. License compliance decisions belong to the user;
 do not add location setup, territorial admission gates, or tests requiring
 Vonk Forge to deny downloads or runs based on geography. A provider may still
@@ -524,8 +524,8 @@ is authoring shorthand only: the build expands it against `models/<slug>.json`
 recipe through `read_recipe_document` (or `qualification/documents.py`), never raw,
 when they hash it, validate it or read `models[].files`; writers pass the result
 through `authored_recipe`. A subset, a different order, or per-file mounts or
-roles stay an explicit `files` list. `tools/compact-recipe-files --check` fails a
-rule-shaped list; run `tools/compact-recipe-files` to rewrite it (the published
+roles stay an explicit `files` list. `tools/recipes-cli compact-recipe-files --check` fails a
+rule-shaped list; run `tools/recipes-cli compact-recipe-files` to rewrite it (the published
 document cannot change).
 
 Every recipe builds its image from a digest-pinned ARM64 base image
@@ -556,13 +556,13 @@ A new or changed Dockerfile whose final stage is a plain CUDA runtime/base image
 binary into `bin/` must run `ldd <binary>` and fail on `not found` (ignoring
 `libcuda`/`libnvidia`, which the host driver supplies), so a library only the devel stage
 had (libgomp for OpenMP) fails the image build, not the hardware start; install the library
-with apt rather than disabling creator build options. `tools/check-final-stage-ldd`
+with apt rather than disabling creator build options. `tools/recipes-cli check-final-stage-ldd`
 checks only Dockerfiles the diff adds or changes; untouched images
 are never flagged.
 
 An entrypoint on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell script
 (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver only when a shell
-starts. `tools/check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint whose
+starts. `tools/recipes-cli check-ngc-shell-entrypoint` (TensorRT-LLM `release` images included) checks an entrypoint whose
 launcher or Dockerfile the diff adds or changes, so a base-image switch is judged too.
 
 Include all required local build inputs, patches, entrypoints,
@@ -697,8 +697,8 @@ where hardware evidence shows a role using more, its peak is that measured use
 (entrypoint and worker may differ). A content change carries it: the declared
 peak is never below the hardware-measured peak (same OS-floor conversion) of the newest
 still-Working content it replaces, read from the evidence rows and never from git
-(`carried_peaks`); `tools/refresh-upstream` raises to it for every engine, and
-`tools/check-recipe-memory-need --base` fails a touched recipe declaring less (the
+(`carried_peaks`); `tools/recipes-cli refresh-upstream` raises to it for every engine, and
+`tools/recipes-cli check-recipe-memory-need --base` fails a touched recipe declaring less (the
 message names the value to raise to) unless its own content has a measured row. A
 role measured above the admission maximum, a row measured under a larger vLLM budget than
 the new recipe's, and content that ran other model digests (a weight switch) carry nothing.
@@ -750,7 +750,7 @@ graphs or speculation rest on the 8 GB overhead. A hybrid Model without
 An uncapped pool keeps the calibrated fraction × total plus the SGLang margin (8.5 GB on one Spark, 8 GB on several). SGLang derives an omitted fraction at launch, so none is required. Before its
 first run, a pool-less vLLM declaration's peak, on one Spark or several, covers
 its utilization budget plus the margin, since the Controller reserves the
-declared peak (`tools/refresh-upstream` raises a moved document's peaks to that
+declared peak (`tools/recipes-cli refresh-upstream` raises a moved document's peaks to that
 envelope); once it has run, the measured peak wins over this formula. A
 hardware pass records each role's steady use and the launch's vLLM budget in
 the evidence's `measured_memory` table, keyed (content, role); it measures the
@@ -853,7 +853,7 @@ refs. Changed content and new ids are checked by the estimate rules (warnings); 
 digest cannot exempt modified recipe bytes or a modified parsed launch. Memory
 estimates (the envelope, loading floor, KV pool, startup budget, admissibility and
 swap rules) produce **WARNING** lines in `tools/build-catalog-index` and
-`tools/check-recipe-memory-need`, and in the PR step summary; on `main` the one
+`tools/recipes-cli check-recipe-memory-need`, and in the PR step summary; on `main` the one
 “Memory estimate mismatches” issue lists only estimates that cannot be computed
 (missing sourced inputs), never disagreements. The one failing memory check is the carried
 measured peak (rule B), judged on touched recipes only (`--base`; the whole catalog
@@ -872,7 +872,7 @@ absolute pool or an admissible engine fraction), with the failure cited.
 hardware passes, and leave unknown or oversized needs unresolved.
 
 Proven recipes are the calibration set. Run
-`tools/check-recipe-memory-need --calibrate` without exemptions before changing
+`tools/recipes-cli check-recipe-memory-need --calibrate` without exemptions before changing
 an estimator. The catalog loading floor should flag no proven recipe; engines
 outside its vLLM/SGLang scope are reported explicitly. A loading floor does not
 prove full-context capacity, graph peaks, or runtime fit. Missing full-workload
@@ -904,7 +904,7 @@ concurrency 1 and 20 serve concurrency 4. With speculation the budget also
 charges (min(`max-running-requests`, slots // 5) + 1) ×
 `speculative-num-draft-tokens` intermediate state slots. Geometry that names a
 `runtime_image_digest` applies only to that image. The estimate likewise warns unless a touched multi-Spark vLLM recipe bounds KV
-(`tools/check-recipe-memory-need --base origin/main`): an absolute
+(`tools/recipes-cli check-recipe-memory-need --base origin/main`): an absolute
 `kv-cache-memory-bytes` pool that holds one full-context request per rank, or a
 `gpu-memory-utilization` whose share of physical memory plus the margin
 (10.4 GB) is admissible on an idle Spark, as for a single Spark; its declared peak
@@ -994,12 +994,12 @@ pool as a required full-context allocation.
 A different number of Sparks is always a different recipe id, never a new
 revision of the same recipe: name recipes per topology (`-single`, `-dual`,
 `-triple`, `-four`, `-eight` as applicable).
-`tools/check-recipe-topology` fails validation when a change alters the
+`tools/recipes-cli check-recipe-topology` fails validation when a change alters the
 `node_count` of an existing recipe compared with `origin/main`, and the
 Controller's catalog sync skips such a revision (`recipe.topology_changed`).
 
 Every Model a recipe selects must exist in `models/` at the pinned content
-digest, with every selected file present. `tools/check-recipe-model-references`
+digest, with every selected file present. `tools/recipes-cli check-recipe-model-references`
 checks this over the whole library on every pull request and names the recipe
 and the missing Model.
 
@@ -1235,7 +1235,7 @@ generation, validation or rename. Retries may retain all those entries.
 newly added output-root scratch or image working directories, and exercises
 atomic publication, killed jobs, failures and retries with retained entries.
 `tests/recipes/test_job_writable_paths.py` catches cache/lock/temp/workspace writes into image paths.
-For every adapter, `tools/check-writable-state-env` refuses an added Dockerfile `ENV` that points under `/state` (the image's read-only HOME) unless the platform owns that name; put writable state under `/outputs/cache` or `/tmp`.
+For every adapter, `tools/recipes-cli check-writable-state-env` refuses an added Dockerfile `ENV` that points under `/state` (the image's read-only HOME) unless the platform owns that name; put writable state under `/outputs/cache` or `/tmp`.
 
 A delivery-only retry observes a durable exit receipt and retained outputs; it
 cannot launch a second process. Missing local evidence does not authorize a
@@ -1413,7 +1413,7 @@ supporting release, comparison, commit, or diff. Label performance claims as
 upstream claims: display text always attributes a speed figure to its creator
 ("the creator reports ..."), never presents it as ours, and never ranks or
 compares recipes; Vonk Forge does not benchmark them
-(`tools/check-display-licences` rejects an unattributed figure). Do not infer a speedup or quality gain
+(`tools/recipes-cli check-display-licences` rejects an unattributed figure). Do not infer a speedup or quality gain
 from a commit title. Missing or incomplete upstream notes do not prevent a
 usable recipe from publishing.
 
@@ -1434,7 +1434,7 @@ runtime chat template, a selected template file, or a served Model declaring
 `chat`; a drafter's capability and an embedded tokenizer template alone cannot
 make base weights chat-trained (`tests/recipes/test_chat_configuration.py`).
 
-The hourly `.github/workflows/refresh-upstream.yml` and `tools/refresh-upstream`
+The hourly `.github/workflows/refresh-upstream.yml` and `tools/recipes-cli refresh-upstream`
 implement automatic selection (`tests/tools/test_check_upstream_drift.py`,
 `tests/refresh_upstream/`): newest release/tag or head, preserving inferred
 non-default branches and declared release lines. Never downgrade an ahead pin: a pin
@@ -1567,7 +1567,7 @@ The vendored-file check the refresher runs at the new commit names that commit i
 messages (`check_adapter(..., at=)`), not the manifest's old pin.
 A changed `pyproject.toml` whose diff is only `version = ...` lines is no launch or
 configuration change. A protocol-wheel consumer's Dockerfile and manifest are authored files:
-the refresher edits them like any other, and `tools/materialize-protocol-wheel --check` judges
+the refresher edits them like any other, and `tools/recipes-cli materialize-protocol-wheel --check` judges
 only the wheel filename and the values its labels pin.
 Every refresh PR body carries a `## Principles` section that states only what the
 move did: pins moved (and any held), proven bytes followed when the fixture changed,
@@ -1575,12 +1575,12 @@ peaks raised when they were, and the sweep re-check only when a recipe document 
 
 Respect `policy/base-image-holds.json`: a held base and Dockerfile must agree until the
 hold is updated/removed with working evidence; an optional `source` (`<owner>/<repo>`) also
-declines that GitHub repository's newer releases (`tools/check-base-image-holds`,
+declines that GitHub repository's newer releases (`tools/recipes-cli check-base-image-holds`,
 `tests/tools/test_base_image_holds.py`); each hold is a typed contract (`BaseImageHold`), and its
 `source` must be a GitHub repository the held recipe follows (its source reference or adapter pin).
 `policy/model-revision-holds.json` declines one Model
 revision that cannot run on the recipe's Sparks, with its reason; a newer
-upstream revision is assessed again (`tools/check-model-revision-holds`,
+upstream revision is assessed again (`tools/recipes-cli check-model-revision-holds`,
 `tests/tools/test_model_revision_holds.py`). A recipe that mounts every file of its Model follows the files
 its Model takes (see curation above); a sibling checkpoint added beside the Model's unchanged files does not
 move the recipe (#2749). Recipes in `policy/published-images.json` follow the
@@ -1592,12 +1592,12 @@ the image records about the repository that publishes it (a source or adapter pi
 else the pinned image's own record, is what the tag is compared with); the kit or creator
 repository moves on its own. An image the adapter's kit declares (`kit.dependencies`) stays
 with the kit lock, and `policy/base-image-holds.json` keeps a creator's deliberate pin (tonyd2wild's
-eugr digest). `tools/check-image-provenance` holds only the claims about the
+eugr digest). `tools/recipes-cli check-image-provenance` holds only the claims about the
 image's repository (`provenance.source_reference`, the `org.opencontainers.image.revision`
 label when `image.source` names it, a `vendored-upstream.json` `source.commit` of it). A tag whose image records an older commit than the pin (a promoted release
 behind a pin from a newer main image) moves nothing until it passes the pin; prefer
 the creator's promoted tag (`latest` moved by a release promotion) over a per-commit
-tag such as `main`, so recipes follow releases. `tools/check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
+tag such as `main`, so recipes follow releases. `tools/recipes-cli check-image-provenance --base origin/main` checks changed recipes (a recipe whose published document is unchanged, such as a list rewritten as a `file_selection` rule, is not changed).
 An unavailable recorded commit needs the explicit unverified provenance mark
 and review; do not claim a byte comparison that could not run. An unreadable
 provider (registry, GitHub; `check-image-provenance`, `kit-pins check`,
@@ -1629,7 +1629,7 @@ repository's newest revision or an image repository's newest tag.
     drafter. `binds` names the recipe model (`models[].id`) it pins.
   - `oci-image`: a tag (or digest) of a container image repository, locked as the digest of
     its `linux/arm64` manifest.
-- **Lock.** `tools/kit-pins lock <recipe>` derives `kit-lock.json` from the kit commit the
+- **Lock.** `tools/recipes-cli kit-pins lock <recipe>` derives `kit-lock.json` from the kit commit the
   recipe pins: each declared value resolved once to an immutable one (a Git commit, a Hugging
   Face revision, an image digest), recorded with what it named (`"kind"`: `tag`, `branch`,
   `commit` or `digest`). A declared full commit id is recorded as it is, with no provider
@@ -1647,7 +1647,7 @@ repository's newest revision or an image repository's newest tag.
   `tools/adapter-sources add` command to rerun) and the Dockerfile's commit, archive file name and digest for a
   `git-ref` base; the recipe's Model binding (and the disk envelope, and removal of the old
   Model once no recipe uses it) for an `hf-revision`, which must be catalogued first with
-  `tools/catalog-hf-model`; the Dockerfile's `FROM` digest and `base_image` for an
+  `tools/recipes-cli catalog-hf-model`; the Dockerfile's `FROM` digest and `base_image` for an
   `oci-image`. The Dockerfile header comment and licence labels are the author's to review.
 - **Declared repository.** A kit that also declares *which* repository (a creator's fork,
   e.g. `ARG TF_REPO=`; a model id; an image name) gives `repo_pattern` (group `repo`),
@@ -1659,7 +1659,7 @@ repository's newest revision or an image repository's newest tag.
   `"kind": "branch"`, as a Nix flake locks a branch input; the build and `check` use only the
   locked value, so a moving branch changes nothing by itself. The scanner resolves the head
   again: a moved head is a change of the kit's dependency, so a review.
-- **Check.** `tools/kit-pins check` (CI) is the "lock is up to date" gate and enforces, per
+- **Check.** `tools/recipes-cli kit-pins check` (CI) is the "lock is up to date" gate and enforces, per
   datasource, that the recipe carries no hand-authored pin for a declared dependency: it
   re-reads the declaring file at the pinned kit commit and fails when the committed lock
   differs, when the manifest keeps a hand-authored `source` pin beside a `git-ref`
@@ -1680,10 +1680,10 @@ repository's newest revision or an image repository's newest tag.
   repository stays readable, so the refresh judges it by what changed since the pin, like
   any other kit. Changes that touch nothing the recipe uses (a README pointer) are
   informational and open no issue; changes to used files are reviewed as usual.
-  `tools/check-upstream-drift` still lists the archived status as report evidence.
+  `tools/recipes-cli check-upstream-drift` still lists the archived status as report evidence.
 - **Refresh.** The scanner watches the kit and what it declares, never the dependency's own
   channel. A kit move that changes a declared value is a review (the patches were rebased,
-  the image is another build; run `tools/kit-pins lock`), except one case: a kit that moves a
+  the image is another build; run `tools/recipes-cli kit-pins lock`), except one case: a kit that moves a
   declared model to another revision of the same Hugging Face repository whose files, apart
   from metadata, are the catalogued bytes (weights, configuration and tokenizer) moves the
   recipe's Model, its lock and the kit commit together. A different repository, different
@@ -1704,14 +1704,14 @@ repository's newest revision or an image repository's newest tag.
   image. A kit that publishes no image of its own but takes its engine binaries unchanged from
   the engine's published image of the commit it pins (gr8's `ENGINE_SRC=image`) builds nothing:
   the adapter is `FROM` that engine image (an `oci-image` dependency on the kit's declaration)
-  plus the kit's runtime files vendored at the kit's paths. `tools/kit-pins check` scans every cited kit at its pinned commit for the container
+  plus the kit's runtime files vendored at the kit's paths. `tools/recipes-cli kit-pins check` scans every cited kit at its pinned commit for the container
   images it runs or pulls (Dockerfile `FROM`/`ARG` image defaults, `IMG=`/`IMAGE=`
   assignments, `docker run|pull|create`, compose `image:`; docs, tests and CI files are not
   scanned; engine and base images such as `vllm/vllm-openai`, `lmsysorg/sglang`, `nvcr.io/*`
   are not creator images) and fails when the recipe builds `FROM` none of them. A recipe that
   must not run the kit's image records why in `policy/kit-image-exceptions.json`
   (`{"<recipe id>": "reason"}`); the check names an entry the recipe no longer needs (it runs
-  a kit image, or the kit references none) so it is removed. `tools/kit-pins images [<recipe>...]` shows what
+  a kit image, or the kit references none) so it is removed. `tools/recipes-cli kit-pins images [<recipe>...]` shows what
   the scan finds.
 - **Judging kit changes.** An adapter built from a whole kit (declared, or one whose files
   cite `github.com/<kit>/tree/<commit>`) is judged by every changed kit file, not only by
@@ -1856,6 +1856,10 @@ CUDA inference or fabric behaviour (`tests/qualification/test_family_aware_cover
 
 ### Catalog guard repair map
 
+`tools/recipes-cli check` runs every check of validate.yml's check phase in one process
+(`--cached` judges the staged change, as the pre-commit hook does; names restrict the run);
+each `check-*` command also runs alone with its own arguments
+([tooling entry points](../AGENTS.md#tooling-entry-points)).
 Run the full suite; the named guards below are not a substitute for it. Each
 failure should identify the recipe/input and be repaired at its source, never
 by deleting coverage or weakening an assertion. Source-backed version notes,
@@ -1865,26 +1869,26 @@ review policies; no static guard can prove upstream completeness or honesty.
 | Guard/test | Required invariant and repair |
 | --- | --- |
 | `tests/tools/test_contracts.py`, `tests/tools/test_contract_examples.py` | Strict root/field/relationship validation, bounded paths/argv, source/file identities. Correct data to the current definitions; regenerate examples/schemas after a contract change. |
-| `tools/check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
-| `tools/compact-recipe-files --check`, `tests/tools/test_recipe_source.py` | A Model file list that a `file_selection` rule reproduces exactly is authored as the rule; expansion is the published document. Run `tools/compact-recipe-files`. |
+| `tools/recipes-cli check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
+| `tools/recipes-cli compact-recipe-files --check`, `tests/tools/test_recipe_source.py` | A Model file list that a `file_selection` rule reproduces exactly is authored as the rule; expansion is the published document. Run `tools/recipes-cli compact-recipe-files`. |
 | `tests/recipes/test_gr8_manifest_widths.py`, `tests/fixtures/gr8-manifest-widths.json`, `tools/derive-gr8-manifest-widths` | An exlr8 gr8 recipe lists every `experts/exlr8-layer-N.kW.safetensors` its manifest reads, in every manifest it mounts (a Model whose expert files are all mounted is skipped); the shared expert counts at its own width (bit225 holds it at 4 on layers 3-77). Where the Model ships `index-slices/tp<TP>/`, it also lists `index-slices/tp<TP>/k<W>/rank<r>.safetensors` for every width W of such a manifest and every rank (gr8's trellis planner refuses a width without its slice). The manifest bytes are not in the repo, so the table (manifest sha256 to layers per width) is the offline source: run the tool on the published manifest and add the row. Every recipe whose `runtime.engine` is `gr8` also sets `NOHASH=1` (no load-time re-hash: digests are verified once, at ingress). |
-| `tools/check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
-| `tools/check-recipe-topology --base origin/main`, `tests/recipes/test_recipe_topology_check.py` | Existing id keeps Spark count. Create a distinct topology id. |
+| `tools/recipes-cli check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
+| `tools/recipes-cli check-recipe-topology --base origin/main`, `tests/recipes/test_recipe_topology_check.py` | Existing id keeps Spark count. Create a distinct topology id. |
 | validate.yml "Contract change class", `tests/tools/test_contract_version.py` | `_version.py` holds `CONTRACT_MAJOR` and the placeholder `"<CONTRACT_MAJOR>.0.0"` (never a hand-set version), and a breaking change raises `CONTRACT_MAJOR` by one. Restore the placeholder, make a new field optional, or raise the major for an intended break. |
 | `tests/tools/test_catalog_reader.py` | The consumer reader keeps every readable entry: an unknown word stays as an `UnrecognisedWord`, an unreadable optional block is dropped while its entry stays, an entry with malformed execution data is skipped, and only a wrong envelope or major or a digest mismatch refuses the index. Keep producer validation strict; change the reader's rules in `catalog_reader.py` only. |
 | `tests/recipes/test_recipe_executability.py` | Unique normalized titles, executable metadata/entrypoint, actual shebang/ELF for copied executables. A multi-node recipe that sets `NCCL_NET=IB` (no socket fallback) on an `nvidia/cuda` adapter must install `ibverbs-providers` in the Dockerfile's final stage. Repair the launcher, display or image packages; do not publish placeholder tags. |
 | `tests/recipes/test_creator_intake_launchers.py` | A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level, because spawned workers re-run the launcher's main file (SGLang and vLLM spawn engine children; a module-level launch starts the server again inside the child, which dies while bootstrapping). The guard fails an adapter file that calls `runpy.run_module`/`run_path` at module level; in-process launchers under a `__main__` guard stay valid. |
 | `tests/recipes/test_ray_poll_interpreter.py` | A launcher that starts a Ray head polls the cluster with `sys.executable`: the image's `python3`, the interpreter a build-time `import ray` check runs under. Never name an interpreter path the image may lack. |
 | `tests/recipes/test_recipe_model_mounts.py`, `tests/recipes/test_adapter_model_mounts.py` | Model mounts and adapter paths agree and all ranks receive files. Repair targets/roles and local loader paths. |
-| `tools/check-build-context-sources`, `tests/tools/test_check_build_context_sources.py` | Every COPY source is shipped. Add the actual local file or fix the context-relative reference. |
+| `tools/recipes-cli check-build-context-sources`, `tests/tools/test_check_build_context_sources.py` | Every COPY source is shipped. Add the actual local file or fix the context-relative reference. |
 | `tests/recipes/test_recipe_build_inputs.py`, `tests/tools/test_build_network_hosts.py` | All external build stages are immutable and declared once; URL hosts are allowed. Pin every external base and declare real egress. |
-| `tools/check-vendored-upstream`, `tests/tools/test_check_vendored_upstream.py` | Declared vendored files match immutable upstream bytes. Re-vendor them; carry intentional changes as explicit patches/overlays. An adapter that also vendors a directory of a second upstream lists it under `also` (`repo`, `commit`, `files` prefixes). The manifest is the typed contract `recipe_tooling.vendored_manifest.VendoredManifest`: an unknown key or wrong type is a problem, not silently ignored. |
-| `tools/check-upstream-licences --base origin/main`, `tests/tools/test_check_upstream_licences.py` | Every upstream an adapter vendors files from (`check-vendored-upstream`'s own classification, `vendored_upstream.upstream_files`) has an entry in the root `upstream-licences.json`: its SPDX licence and licence-text paths (under `licenses/<owner>/<repo>/`, or a licence file the adapter already vendors), or `unlicensed-upstream` with the issue asking the creator for a licence. The file and `licenses/` sit outside every build context, so they never change a recipe's identity or image key; licences are informative and never gate a recipe. A missing entry fails only for an adapter directory the change adds; for an existing adapter (a refresh that moves its upstream) it is a note, so a refresh is never blocked. A named licence text that is missing follows the same rule, so removing an adapter that held a shared upstream's text is a note. |
-| `tools/check-model-construction-device --base origin/main`, `tests/tools/test_check_model_construction_device.py` | New adapter runtime code (added lines, code only; vendored archives and verbatim creator copies excluded, by the same `recipe_tooling.verbatim_copies` rule as `check-pickle-loads`) builds no full model as real CPU tensors (`init_weights_on_device(cpu)`, `low_cpu_mem_usage=False`) and puts no CUDA device in a model constructor. Build on meta, assign the checkpoint, fail on any parameter left on meta, then let the loader place the model. Upstream source a patch script rewrites is text to this guard: prove it with the adapter's patched-source behaviour test. |
-| `tools/kit-pins check`, `tests/tools/test_kit_pins.py`, `tests/tools/test_kit_prebuilt_images.py` | Kit declarations, lock, image/base/model consumers agree. Regenerate the lock; use a justified override/image exception only for an intentional deviation. |
-| `tools/check-image-provenance`, `tests/tools/test_published_image_follow.py` | Claimed build commit matches the selected source image. Fix provenance or supply the supported explicit unavailable-commit evidence. |
-| `tools/check-base-image-holds`, `tests/tools/test_base_image_holds.py` | A held digest stays consistent and a hold's `source` is followed by the recipe. Change/remove the hold only with replacement evidence. |
-| `tools/check-model-revision-holds`, `tests/tools/test_model_revision_holds.py` | No recipe uses the Model revision its hold declines. Remove the hold only with evidence that the declined revision runs. |
+| `tools/recipes-cli check-vendored-upstream`, `tests/tools/test_check_vendored_upstream.py` | Declared vendored files match immutable upstream bytes. Re-vendor them; carry intentional changes as explicit patches/overlays. An adapter that also vendors a directory of a second upstream lists it under `also` (`repo`, `commit`, `files` prefixes). The manifest is the typed contract `recipe_tooling.vendored_manifest.VendoredManifest`: an unknown key or wrong type is a problem, not silently ignored. |
+| `tools/recipes-cli check-upstream-licences --base origin/main`, `tests/tools/test_check_upstream_licences.py` | Every upstream an adapter vendors files from (`check-vendored-upstream`'s own classification, `vendored_upstream.upstream_files`) has an entry in the root `upstream-licences.json`: its SPDX licence and licence-text paths (under `licenses/<owner>/<repo>/`, or a licence file the adapter already vendors), or `unlicensed-upstream` with the issue asking the creator for a licence. The file and `licenses/` sit outside every build context, so they never change a recipe's identity or image key; licences are informative and never gate a recipe. A missing entry fails only for an adapter directory the change adds; for an existing adapter (a refresh that moves its upstream) it is a note, so a refresh is never blocked. A named licence text that is missing follows the same rule, so removing an adapter that held a shared upstream's text is a note. |
+| `tools/recipes-cli check-model-construction-device --base origin/main`, `tests/tools/test_check_model_construction_device.py` | New adapter runtime code (added lines, code only; vendored archives and verbatim creator copies excluded, by the same `recipe_tooling.verbatim_copies` rule as `check-pickle-loads`) builds no full model as real CPU tensors (`init_weights_on_device(cpu)`, `low_cpu_mem_usage=False`) and puts no CUDA device in a model constructor. Build on meta, assign the checkpoint, fail on any parameter left on meta, then let the loader place the model. Upstream source a patch script rewrites is text to this guard: prove it with the adapter's patched-source behaviour test. |
+| `tools/recipes-cli kit-pins check`, `tests/tools/test_kit_pins.py`, `tests/tools/test_kit_prebuilt_images.py` | Kit declarations, lock, image/base/model consumers agree. Regenerate the lock; use a justified override/image exception only for an intentional deviation. |
+| `tools/recipes-cli check-image-provenance`, `tests/tools/test_published_image_follow.py` | Claimed build commit matches the selected source image. Fix provenance or supply the supported explicit unavailable-commit evidence. |
+| `tools/recipes-cli check-base-image-holds`, `tests/tools/test_base_image_holds.py` | A held digest stays consistent and a hold's `source` is followed by the recipe. Change/remove the hold only with replacement evidence. |
+| `tools/recipes-cli check-model-revision-holds`, `tests/tools/test_model_revision_holds.py` | No recipe uses the Model revision its hold declines. Remove the hold only with evidence that the declined revision runs. |
 | `tests/qualification/test_memory_envelope.py`, `tests/qualification/test_single_spark_memory_headroom.py` | Memory consistency, component accounting and need checks. Repair the reported launch/envelope inconsistency; follow the memory section above. |
 | `tests/qualification/test_recipe_capabilities.py`, `tests/recipes/test_chat_configuration.py`, `tests/recipes/test_served_model_name.py` | Served Model, parser flags, aliases (a vLLM `--lora-modules` name is a served name), tags and cases agree. A launch that declares tool flags in its runtime arguments is judged by them alone; a vendored start script counts only when the arguments declare none. Enable the real launch support or stop claiming the capability; use chat-trained weights or an explicit supported template. |
 | `tests/recipes/test_recipe_option_controls.py`, `tests/recipes/test_recipe_contracts.py` | Deployment choices and base defaults execute as declared. Bind actual runtime differences, keep request controls per request. |
@@ -1897,23 +1901,23 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tests/qualification/test_family_aware_coverage.py`, `tests/qualification/test_qualification_coverage_identity.py` | Coverage equivalence binds actual runtime/topology/content identities. Rebuild coverage and fix false equivalence. |
 | `tests/recipes/test_prebuilt_images.py`, `tests/tools/test_publish_image_guard.py`, `tests/tools/test_release_bundle.py`, `tests/tools/test_release_assets.py` | Plan/source/build keys, digests, signed index and packaged bytes agree. Rebuild/resolve the correct artifacts before signing. |
 | `tests/sweep/test_sweep_guards.py::test_progress_clocks_are_written_only_by_the_verdict` | Any `spark_sweep/` file (and `tools/sweep-recipes`) other than `verdict.py` (and `adopt_in_flight`'s clock-gap shift in `sweep_platform.py`) that writes a watch's `progressed_at` or `wait_started_at`. A held Controller receipt suspends only the engine window: its wait ends once the forward marks have not risen for `SweepConfig.held_stall_seconds` (1800 s; a wait-free poll never restarts it; an engine start is left to the Controller's own stall alarm), through `_expire_wait`, with a status alert naming the lineage and a `ControllerWaitHold` that keeps the recipe out until its identity or the Controller release changes or the wait resumes. Whole-tree like the other sweep guards, so it also fails an old writer. |
-| `tools/check-test-git`, `tests/tools/test_check_test_git.py` | An added test line runs git (an argv headed `git`, a `git`-named helper, `git ...` in a shell string, a `GIT_*` env key). Tests never use git: the tool under test takes its changed set, commit or epoch as an argument and the CI step or hook supplies it from git; feed it diff text (`tests/added_diff.py`). Only added lines are checked and there is no allowlist. |
+| `tools/recipes-cli check-test-git`, `tests/tools/test_check_test_git.py` | An added test line runs git (an argv headed `git`, a `git`-named helper, `git ...` in a shell string, a `GIT_*` env key). Tests never use git: the tool under test takes its changed set, commit or epoch as an argument and the CI step or hook supplies it from git; feed it diff text (`tests/added_diff.py`). Only added lines are checked and there is no allowlist. |
 | Ruff `TID251` (`[tool.ruff.lint.flake8-tidy-imports.banned-api]` in `pyproject.toml`) | `urllib.request.urlopen`, `build_opener` or `HTTPRedirectHandler` anywhere outside `src/recipe_tooling/upstream_http.py`, in any file, not only added lines. `upstream_http` drops `Authorization` when a redirect leaves the original scheme and host (Docker Hub's presigned blob URLs answer 400 to a Bearer header), so a new redirect policy belongs there. Open provider URLs through `fetch` there (bounded retry, `Retry-After`, per-host busy memory); a persistent 429/503 is `UpstreamBusy`, "not checked this run", never an issue. A caller that must not retry goes through `open_once` in the same module: `src/recipe_tooling/refresh_auth.py` (the App credential exchange: POST, a GET of `/installation` and a DELETE; a security edge, never retried), `src/recipe_tooling/adapter_sources.py` (its own jittered retry with mirror fallback), a local fixture server in a test. `spark_sweep/smoke.py` keeps its own `urlopen` with a reasoned `noqa: TID251`: it opens the served recipe's own endpoint, not a provider, and the sweep layer may not import `recipe_tooling.upstream_http` (`tests/tools/test_package_import_direction.py`). `tools/prepare-remote-code-smoke` runs inside the image and holds the opener only as script text. |
-| `tools/check-pickle-loads`, `tests/tools/test_check_pickle_loads.py` | An added Python line that calls `torch.load` without `weights_only=True`, or `pickle.load`/`loads`/`Unpickler` (`_pickle`, `cPickle` too). Unpickling runs code the file names; a weights-only load reads tensors only. Prefer safetensors for new files. A file is skipped as a verbatim creator copy (so a refresh is never blocked) only when it is under an `also` prefix, or when it is not ours (`ours`, the Dockerfile, the manifest, `kit-lock.json`) and the adapter pins an upstream: a `source` without `unverified`, a locked kit base, or GitHub source and 40-hex revision Dockerfile labels (`recipe_tooling.verbatim_copies`, the pin `check-vendored-upstream` compares against). Every other file is judged. Only added lines count. |
-| `tools/check-nccl-ib-hca`, `tests/tools/test_check_nccl_ib_hca.py` | An added line under `adapters/` (scripts and extensionless launchers too, not `.md`/`.rst`/`.txt`) that assigns `NCCL_IB_HCA` to anything but the inherited platform value (`$NCCL_IB_HCA`, `environ["NCCL_IB_HCA"]`, optionally with a `${NCCL_IB_HCA:-...}` default). Each 200 Gb/s port is two RDMA devices and the helper names both; one device cuts the link to about 112 Gb/s. Read or forward the variable, never set it. Only added lines count. |
-| `tools/check-ngc-shell-entrypoint`, `tests/tools/test_check_ngc_shell_entrypoint.py` | An adapter launcher installed as `runtime.entrypoint[0]` on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`, including `tensorrt-llm/release`) that does not start with `#!/bin/sh` or `#!/bin/bash`. The image sets `BASH_ENV=/etc/bash.bashrc`, which sources `/etc/shinit_v2` and selects the image's CUDA compat driver; a non-shell launcher (Python `execv`, `#!/usr/bin/env python3`) skips it and runs on the host driver (`cudaErrorUnsupportedPtxVersion`). An NGC-image entrypoint must be a shell script. Judged when the diff adds or changes the launcher or its Dockerfile (a base-image switch counts). |
-| `tools/check-wire-only`, `tests/tools/test_check_wire_only.py` | An added line under `contracts/src/` defines a public top-level function not named in `SHARED_FUNCTIONS` (`vonk_forge_contracts/__init__.py`, the one owner list), or walks the filesystem (`glob(`, `rglob(`, `.iterdir(`, `os.walk(`, `open(`, `.read_text(`, `.read_bytes(`, a `library_root` or `root: Path` parameter). The wheel is wire only; a check over the library or a status derivation lives in `src/recipe_tooling` (`library_checks`, `qualification/status`, `qualification/api_checks`). Name a new shared function in the list, or move the code out. Only added lines count. |
-| `tools/check-closed-sets`, `tests/tools/test_check_closed_sets.py` | A closed set is defined outside `contracts/src/vonk_forge_contracts/executed.py` or `shown.py` (a `StrEnum`/`Enum`, a module alias of a multi-value `Literal`, or an inline multi-value `Literal` on a field), or a field uses a `shown.py` set without `Annotated[X \| UnrecognisedWord, KeepUnrecognised]`. Move the set into the module that matches (`executed.py` when the platform executes it, `shown.py` when a reader keeps unknown words of it); a strict producer twin of a `Published<Name>` class keeps the bare set. Single-value tags stay inline. |
-| `tools/check-final-stage-ldd`, `tests/tools/test_check_final_stage_ldd.py` | An added or final-stage-changed adapter Dockerfile on a plain CUDA runtime/base image copies a binary into `bin/` without `RUN ! ldd <binary> \| grep "not found"`. Only added lines count. |
-| `tools/check-identity-compare`, `tests/tools/test_check_identity_compare.py` | An added line in `src/`, `spark_sweep/` or a `tools/` Python script that compares (`==`/`!=`) an operand ending in `.identity`, `.runtime_image` or `.build_key`, a read of one of those keys (`row["build_key"]`, `pin.get("build_key")`) or a call of an `*_identity(...)` function (`current_identity`, `content_identity`); serialises an identity (`.identity.model_dump_json(`); or uses `.identity` as a dict key. A recipe image is its digest: compare through `recipe_tooling.qualification.identity` (`same_execution`, `execution_key`, `image_digest`), the one owner (out of scope by path). Only added lines count. |
-| `tools/check-display-licences`, `tests/tools/test_check_display_licences.py` | An added `"spdx"` line in `display/models/*.json` that is not an SPDX licence list id or expression in its canonical spelling (`MIT`, `Apache-2.0`, `A AND B`), `LicenseRef-<Name>` with `[A-Za-z0-9.-]` only, or `NOASSERTION`. Write a licence the list lacks as `LicenseRef-<Name>`, one spelling per licence, and keep its url. The list is the one `packaging.licenses` ships (pinned in `uv.lock`): an id newer than that list is a `LicenseRef-` or a `packaging` bump. It checks the id's shape only; a licence never gates a download or run. It also rejects a sentence in added `display/**/*.json` text with a speed figure (tok/s, tokens per second, it/s, TTFT in ms, "Nx faster") that names no creator or upstream (a rate is the creator's claim, never ours), and a Hugging Face `license.url` at the Model's own repository and revision that names neither `README.md` nor a file of the Model document. Only added lines count. |
+| `tools/recipes-cli check-pickle-loads`, `tests/tools/test_check_pickle_loads.py` | An added Python line that calls `torch.load` without `weights_only=True`, or `pickle.load`/`loads`/`Unpickler` (`_pickle`, `cPickle` too). Unpickling runs code the file names; a weights-only load reads tensors only. Prefer safetensors for new files. A file is skipped as a verbatim creator copy (so a refresh is never blocked) only when it is under an `also` prefix, or when it is not ours (`ours`, the Dockerfile, the manifest, `kit-lock.json`) and the adapter pins an upstream: a `source` without `unverified`, a locked kit base, or GitHub source and 40-hex revision Dockerfile labels (`recipe_tooling.verbatim_copies`, the pin `check-vendored-upstream` compares against). Every other file is judged. Only added lines count. |
+| `tools/recipes-cli check-nccl-ib-hca`, `tests/tools/test_check_nccl_ib_hca.py` | An added line under `adapters/` (scripts and extensionless launchers too, not `.md`/`.rst`/`.txt`) that assigns `NCCL_IB_HCA` to anything but the inherited platform value (`$NCCL_IB_HCA`, `environ["NCCL_IB_HCA"]`, optionally with a `${NCCL_IB_HCA:-...}` default). Each 200 Gb/s port is two RDMA devices and the helper names both; one device cuts the link to about 112 Gb/s. Read or forward the variable, never set it. Only added lines count. |
+| `tools/recipes-cli check-ngc-shell-entrypoint`, `tests/tools/test_check_ngc_shell_entrypoint.py` | An adapter launcher installed as `runtime.entrypoint[0]` on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`, including `tensorrt-llm/release`) that does not start with `#!/bin/sh` or `#!/bin/bash`. The image sets `BASH_ENV=/etc/bash.bashrc`, which sources `/etc/shinit_v2` and selects the image's CUDA compat driver; a non-shell launcher (Python `execv`, `#!/usr/bin/env python3`) skips it and runs on the host driver (`cudaErrorUnsupportedPtxVersion`). An NGC-image entrypoint must be a shell script. Judged when the diff adds or changes the launcher or its Dockerfile (a base-image switch counts). |
+| `tools/recipes-cli check-wire-only`, `tests/tools/test_check_wire_only.py` | An added line under `contracts/src/` defines a public top-level function not named in `SHARED_FUNCTIONS` (`vonk_forge_contracts/__init__.py`, the one owner list), or walks the filesystem (`glob(`, `rglob(`, `.iterdir(`, `os.walk(`, `open(`, `.read_text(`, `.read_bytes(`, a `library_root` or `root: Path` parameter). The wheel is wire only; a check over the library or a status derivation lives in `src/recipe_tooling` (`library_checks`, `qualification/status`, `qualification/api_checks`). Name a new shared function in the list, or move the code out. Only added lines count. |
+| `tools/recipes-cli check-closed-sets`, `tests/tools/test_check_closed_sets.py` | A closed set is defined outside `contracts/src/vonk_forge_contracts/executed.py` or `shown.py` (a `StrEnum`/`Enum`, a module alias of a multi-value `Literal`, or an inline multi-value `Literal` on a field), or a field uses a `shown.py` set without `Annotated[X \| UnrecognisedWord, KeepUnrecognised]`. Move the set into the module that matches (`executed.py` when the platform executes it, `shown.py` when a reader keeps unknown words of it); a strict producer twin of a `Published<Name>` class keeps the bare set. Single-value tags stay inline. |
+| `tools/recipes-cli check-final-stage-ldd`, `tests/tools/test_check_final_stage_ldd.py` | An added or final-stage-changed adapter Dockerfile on a plain CUDA runtime/base image copies a binary into `bin/` without `RUN ! ldd <binary> \| grep "not found"`. Only added lines count. |
+| `tools/recipes-cli check-identity-compare`, `tests/tools/test_check_identity_compare.py` | An added line in `src/`, `spark_sweep/` or a `tools/` Python script that compares (`==`/`!=`) an operand ending in `.identity`, `.runtime_image` or `.build_key`, a read of one of those keys (`row["build_key"]`, `pin.get("build_key")`) or a call of an `*_identity(...)` function (`current_identity`, `content_identity`); serialises an identity (`.identity.model_dump_json(`); or uses `.identity` as a dict key. A recipe image is its digest: compare through `recipe_tooling.qualification.identity` (`same_execution`, `execution_key`, `image_digest`), the one owner (out of scope by path). Only added lines count. |
+| `tools/recipes-cli check-display-licences`, `tests/tools/test_check_display_licences.py` | An added `"spdx"` line in `display/models/*.json` that is not an SPDX licence list id or expression in its canonical spelling (`MIT`, `Apache-2.0`, `A AND B`), `LicenseRef-<Name>` with `[A-Za-z0-9.-]` only, or `NOASSERTION`. Write a licence the list lacks as `LicenseRef-<Name>`, one spelling per licence, and keep its url. The list is the one `packaging.licenses` ships (pinned in `uv.lock`): an id newer than that list is a `LicenseRef-` or a `packaging` bump. It checks the id's shape only; a licence never gates a download or run. It also rejects a sentence in added `display/**/*.json` text with a speed figure (tok/s, tokens per second, it/s, TTFT in ms, "Nx faster") that names no creator or upstream (a rate is the creator's claim, never ours), and a Hugging Face `license.url` at the Model's own repository and revision that names neither `README.md` nor a file of the Model document. Only added lines count. |
 | `src/recipe_tooling/added_lines.py`, `tests/tools/test_added_lines.py` | The one parser of the diff the added-line guards read (the `check-*` guards above, `check-model-construction-device`, `check-writable-state-env`). A block the same diff deletes unchanged (a verbatim move or split; one uniform indentation shift allowed; Python launchers and `.py` count as one file type) is not an addition, so moving code does not re-surface old findings. Each guard passes its own `judged` predicate, and a deletion pays only when it judges both the file the block left and the file it entered: a block leaving an exempt owner or an out-of-scope file is still new work where it lands. A deleted block pays for one copy only; an edited or copied line stays added. A guard whose verdict depends on context (`check-serial-reads` reads the loop line, `check-estimate-gates` the test function) judges again when that context gained a line. |
-| `tests/tools/test_guard_paths_exist.py` | Every repository path a guard names matches at least one path in the tree: slash literals, `ROOT / "a" / "b"` chains and bare top-level names (`RECIPES = "recipes"`) in the `tools/check-*` scripts and `src/recipe_tooling/added_lines.py`; the same kinds of scope in four test-side scans (`test_admissible_memory_declarations`, `test_admission_maximum_cap`, `test_own_pulls`, `test_qualification_evidence_publisher`); both `single-source-values.json` files; and each `LAYERS` directory must also own a file the import-direction walker reads (`.py` or a shebang launcher). It catches a scope whose directory disappeared. It does NOT protect a prefix scope on a directory that survives the move (`tools/` after code leaves it still exists): a review of a move must re-point those by hand. The first segment is a listed name or a current top-level directory, so a new directory such as `src/` is covered. Write scopes as plain literals or `/` chains. No allowlist. |
-| `tools/check-document-reads`, `src/recipe_tooling/added_lines.py`, `tests/tools/test_check_document_reads.py` | An added line reads a Recipe, Model or display JSON by hand (`json.loads` then `doc["runtime"]`). Read it through `vonk_forge_contracts` (`read_recipe`, `read_model`, `read_recipe_display`, `read_model_display`, `read_recipe_api`) or `src/recipe_tooling/qualification/documents.py` (`src/recipe_tooling/qualification/recipe_source.py` owns the authored `recipes/<slug>.json` read and its expansion); only added lines are checked. |
-| `tools/check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding) or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
-| `tools/nightly-checks` (`.github/workflows/nightly-checks.yml`), `tests/tools/test_nightly_checks.py` | A whole-tree check fails on main: the one `nightly-checks` issue names each failing check and its output (the recipes, Models or files it judges). Fix what it names with that check's row in this table; the issue closes on the next green run. A new `tools/check-*` goes into `recipe_tooling.nightly_checks.whole_tree`, or into `NOT_NIGHTLY` with its reason when it judges only added lines or a base comparison. |
-| `tools/check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |
-| `tools/check-platform-contracts`, `tests/qualification/test_platform_contracts.py` | A recipe uses a serving kind, interface adapter, API mode, reasoning-effort kind or Model source provider that a channel's `platform-features.json` (in its recipe-tools bundle) does not list, so that platform cannot execute it. On dev this fails: land the platform support in forge and let its release publish the bundle; there is no version table here. On stable it is a warning only (`--report-words`): a stable Controller withholds the recipe until it upgrades. Capabilities are never gated. The row also fires on a contracts major newer than the channel's `contract_major`: pin this commit in vonk-forge and release it first. |
+| `tests/tools/test_guard_paths_exist.py` | Every repository path a guard names matches at least one path in the tree: slash literals, `ROOT / "a" / "b"` chains and bare top-level names (`RECIPES = "recipes"`) in the check modules (`src/recipe_tooling/checks/`) and `src/recipe_tooling/added_lines.py`; the same kinds of scope in four test-side scans (`test_admissible_memory_declarations`, `test_admission_maximum_cap`, `test_own_pulls`, `test_qualification_evidence_publisher`); both `single-source-values.json` files; and each `LAYERS` directory must also own a file the import-direction walker reads (`.py` or a shebang launcher). It catches a scope whose directory disappeared. It does NOT protect a prefix scope on a directory that survives the move (`tools/` after code leaves it still exists): a review of a move must re-point those by hand. The first segment is a listed name or a current top-level directory, so a new directory such as `src/` is covered. Write scopes as plain literals or `/` chains. No allowlist. |
+| `tools/recipes-cli check-document-reads`, `src/recipe_tooling/added_lines.py`, `tests/tools/test_check_document_reads.py` | An added line reads a Recipe, Model or display JSON by hand (`json.loads` then `doc["runtime"]`). Read it through `vonk_forge_contracts` (`read_recipe`, `read_model`, `read_recipe_display`, `read_model_display`, `read_recipe_api`) or `src/recipe_tooling/qualification/documents.py` (`src/recipe_tooling/qualification/recipe_source.py` owns the authored `recipes/<slug>.json` read and its expansion); only added lines are checked. |
+| `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding) or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
+| `tools/recipes-cli nightly-checks` (`.github/workflows/nightly-checks.yml`), `tests/tools/test_nightly_checks.py` | A whole-tree check fails on main: the one `nightly-checks` issue names each failing check and its output (the recipes, Models or files it judges). Fix what it names with that check's row in this table; the issue closes on the next green run. A new `tools/recipes-cli check-*` goes into `recipe_tooling.nightly_checks.whole_tree`, or into `NOT_NIGHTLY` with its reason when it judges only added lines or a base comparison. |
+| `tools/recipes-cli check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |
+| `tools/recipes-cli check-platform-contracts`, `tests/qualification/test_platform_contracts.py` | A recipe uses a serving kind, interface adapter, API mode, reasoning-effort kind or Model source provider that a channel's `platform-features.json` (in its recipe-tools bundle) does not list, so that platform cannot execute it. On dev this fails: land the platform support in forge and let its release publish the bundle; there is no version table here. On stable it is a warning only (`--report-words`): a stable Controller withholds the recipe until it upgrades. Capabilities are never gated. The row also fires on a contracts major newer than the channel's `contract_major`: pin this commit in vonk-forge and release it first. |
 | `validate-recipe-library` in `.github/workflows/platform-validate.yml` (one leg per channel) | Platform source/security/launcher/option compilation by the channel's own bundle. Repair the concrete refusal; producer-only success is insufficient. A leg that cannot fetch or verify its bundle (`tools/recipe-tools`, `tests/tools/test_recipe_tools.py`) fails that run only; rerun it once the channel answers. Never pin a forge commit or workflow instead. |
 
 Recipe-specific regressions under `tests/test_<family or adapter>*.py` additionally
@@ -1976,7 +1980,7 @@ no origin stays visibly missing until someone with the bytes runs `add` again.
 Vendor an upstream GitHub source as its pristine codeload archive
 (`https://codeload.github.com/<repo>/tar.gz/<commit>`, unmodified), named after the commit
 (`vendor/<name>-<commit>.tar.gz`) and declared with that URL as `--origin`; then
-`tools/refresh-upstream` moves it with the pin, with no hand step. It declares the new
+`tools/recipes-cli refresh-upstream` moves it with the pin, with no hand step. It declares the new
 commit's archive with its codeload URL, undeclares the old path and moves every Dockerfile
 statement of the old digest (the `sha256sum` line, an archive label). It uploads nothing: the
 build falls back to the origin and the main publish run mirrors the blob. A trimmed or
@@ -1986,8 +1990,8 @@ source-file limit (which must be split into parts) is moved by hand: re-vendor i
 never replaced or deleted; a mirror asset whose digest differs from its name is reported
 and refused.
 
-Producers declare instead of committing: `tools/kit-pins lock` mirrors the archive it
-downloads, and `tools/materialize-protocol-wheel` declares the reviewed protocol wheel once,
+Producers declare instead of committing: `tools/recipes-cli kit-pins lock` mirrors the archive it
+downloads, and `tools/recipes-cli materialize-protocol-wheel` declares the reviewed protocol wheel once,
 with a path per consumer (`--check` accepts a path that holds the selected bytes or is
 declared for them). It has no templates: each consumer's committed Dockerfile (and a
 manifest that names the wheel) is the source. After a new wheel is selected in
@@ -2004,16 +2008,16 @@ reference JSON, the protocol wheel, model assets), plus the synthetic canary's
 package `tests/fixtures/canonical-synthetic-canary/package/canonical-synthetic-canary.tar.gz`
 and its five third-party wheels in `.../context/wheels/` (declared with their PyPI `origin`).
 The canary package changes with every contract major: rebuild it, then run
-`tools/adapter-sources add` on its path. `tools/check-added-file-size` fails validate.yml and
+`tools/adapter-sources add` on its path. `tools/recipes-cli check-added-file-size` fails validate.yml and
 the pre-commit hook on any added or changed file over 1 MiB, anywhere in the repository, and
 its message names `tools/adapter-sources add`; there is no waiver, and files already in the
 tree are not re-flagged. From a fork, a maintainer runs `add`
 ([Pull requests from a fork](#pull-requests-from-a-fork)). A declared path is ignored, not tracked: a fresh
 clone lacks it, and a pull of the commit that stopped tracking a file deletes your copy.
 The tools that read those paths place them again first, from the local cache or the
-mirror (network): `tools/build-catalog-index`, `tools/check-build-context-sources`,
-`tools/check-vendored-upstream`, `tools/check-recipe-api`, `tools/check-upstream-licences`,
-`tools/kit-pins lock|check`, `tools/refresh-upstream` and `tools/materialize-protocol-wheel`. Tests read the placed tree, so before running a
+mirror (network): `tools/build-catalog-index`, `tools/recipes-cli check-build-context-sources`,
+`tools/recipes-cli check-vendored-upstream`, `tools/recipes-cli check-recipe-api`, `tools/recipes-cli check-upstream-licences`,
+`tools/recipes-cli kit-pins lock|check`, `tools/recipes-cli refresh-upstream` and `tools/recipes-cli materialize-protocol-wheel`. Tests read the placed tree, so before running a
 single test file in such a checkout, place them with the contracts dependencies:
 `uv run --python 3.14 --no-project --with-editable contracts python tools/fetch-adapter-sources`.
 
@@ -2024,7 +2028,7 @@ A file several adapters carry byte for byte (a `peer_watch.py`, a `scan-sm121.py
 `shared` map of `adapter-sources.json` with every adapter path that holds it. The same
 placement step writes each path from that copy, offline, with its executable bit, so the
 build context, the package and the recipe identity are the same as with the copies
-committed; `tools/check-vendored-upstream` still compares each placed creator copy with its
+committed; `tools/recipes-cli check-vendored-upstream` still compares each placed creator copy with its
 upstream. A placed path is ignored by Git like a mirrored one: edit the `adapters/_shared/`
 file, never a placed copy, which the next placement overwrites. To share a new identical
 copy, run `tools/adapter-sources share adapters/_shared/<file> <path>...`; it refuses a path
@@ -2147,7 +2151,7 @@ uv run --python 3.14 --no-project --with-editable contracts tools/build-catalog-
 
 It writes them in place, recording the given commit as `source_commit` and its
 commit time as `updated_at`; the tool itself never runs Git.
-`tools/build-family-aware-coverage` then derives the coverage matrix and report
+`tools/recipes-cli build-family-aware-coverage` then derives the coverage matrix and report
 into `qualification/coverage/`. The test suite builds its own copy once per
 session in a temporary directory and never reads outputs from the checkout.
 
@@ -2251,7 +2255,7 @@ identity. Verify the new library syncs on the running Controller before its
 upgrade. Keep one current contract; this deploy order needs no alternate reader.
 
 The qualification authority is derived, never committed. Coverage builds it in
-memory from the generated catalog; `tools/build-qualification-authority` can
+memory from the generated catalog; `tools/recipes-cli build-qualification-authority` can
 write it with `--output-dir`. Author its inputs as specified in section 5.
 
 Use [the repository gates](../AGENTS.md#setup-and-producer-gates), then push and

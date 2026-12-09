@@ -61,19 +61,32 @@ def run(
 def verify_steps() -> list[tuple[str, list[str]]]:
     """The data checks of ``validate.yml`` (tests assert none is missing here)."""
     return [
-        ("model references", [sys.executable, "tools/check-recipe-model-references"]),
-        ("model families", [sys.executable, "tools/check-model-families"]),
+        (
+            "model references",
+            [sys.executable, "tools/recipes-cli", "check-recipe-model-references"],
+        ),
+        (
+            "model families",
+            [sys.executable, "tools/recipes-cli", "check-model-families"],
+        ),
         (
             "build context sources",
-            [sys.executable, "tools/check-build-context-sources"],
+            [sys.executable, "tools/recipes-cli", "check-build-context-sources"],
         ),
-        ("vendored upstream files", [sys.executable, "tools/check-vendored-upstream"]),
-        ("kit-declared pins", [sys.executable, "tools/kit-pins", "check"]),
+        (
+            "vendored upstream files",
+            [sys.executable, "tools/recipes-cli", "check-vendored-upstream"],
+        ),
+        (
+            "kit-declared pins",
+            [sys.executable, "tools/recipes-cli", "kit-pins", "check"],
+        ),
         (
             "model construction",
             [
                 sys.executable,
-                "tools/check-model-construction-device",
+                "tools/recipes-cli",
+                "check-model-construction-device",
                 "--base",
                 "origin/main",
             ],
@@ -82,7 +95,8 @@ def verify_steps() -> list[tuple[str, list[str]]]:
             "writable state paths",
             [
                 sys.executable,
-                "tools/check-writable-state-env",
+                "tools/recipes-cli",
+                "check-writable-state-env",
                 "--base",
                 "origin/main",
             ],
@@ -91,7 +105,8 @@ def verify_steps() -> list[tuple[str, list[str]]]:
             "document reads",
             [
                 sys.executable,
-                "tools/check-document-reads",
+                "tools/recipes-cli",
+                "check-document-reads",
                 "--base",
                 "origin/main",
             ],
@@ -100,7 +115,8 @@ def verify_steps() -> list[tuple[str, list[str]]]:
             "estimate gates",
             [
                 sys.executable,
-                "tools/check-estimate-gates",
+                "tools/recipes-cli",
+                "check-estimate-gates",
                 "--base",
                 "origin/main",
             ],

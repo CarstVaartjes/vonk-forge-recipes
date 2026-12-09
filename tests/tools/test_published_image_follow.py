@@ -5,19 +5,16 @@ Dockerfile kept building FROM the same eugr/spark-vllm digest: a new build and a
 a revision the image does not contain. The refresher now moves such a recipe only when
 the published tag names another digest, to the build commit that image records; a pin
 move that changes no file the recipe uses is never a refresh on its own; and
-``tools/check-image-provenance`` holds a changed recipe to its image's recorded commit.
+``tools/recipes-cli check-image-provenance`` holds a changed recipe to its image's recorded commit.
 """
 
 from __future__ import annotations
 
 import gzip
 import hashlib
-import importlib.machinery
-import importlib.util
 import io
 import json
 import os
-import sys
 import tarfile
 import tempfile
 import unittest
@@ -26,9 +23,9 @@ from typing import Any
 from unittest.mock import patch
 
 from documents import json_document
-from repo_root import ROOT
 
 from recipe_tooling import vendored_upstream
+from recipe_tooling.checks import image_provenance
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
@@ -42,18 +39,7 @@ from recipe_tooling.refresh_upstream import publish as refresh_publish
 from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import UpstreamBusy
 
-
-def load(name: str, module: str) -> Any:
-    loader = importlib.machinery.SourceFileLoader(module, str(ROOT / "tools" / name))
-    spec = importlib.util.spec_from_loader(loader.name, loader)
-    assert spec is not None
-    loaded = importlib.util.module_from_spec(spec)
-    sys.modules[loader.name] = loaded
-    loader.exec_module(loaded)
-    return loaded
-
-
-guard = load("check-image-provenance", "check_image_provenance_under_test")
+guard: Any = image_provenance
 
 SOURCE = "eugr/spark-vllm-docker"
 IMAGE = "docker.io/eugr/spark-vllm"
@@ -826,7 +812,7 @@ class StaleRunTests(unittest.TestCase):
             refresh.git("init", "-q", "--initial-branch=main", str(remote), cwd=root)
             (remote / "recipe.json").write_text("old pin\n")
             (remote / "tools").mkdir()
-            (remote / "tools/refresh-upstream").write_text("rules v1\n")
+            (remote / "tools/recipes-cli").write_text("rules v1\n")
             refresh.git("add", "-A", cwd=remote)
             refresh.git("commit", "-qm", "Base", cwd=remote)
             refresh.git("clone", "-q", str(remote), str(work), cwd=root)
@@ -840,7 +826,7 @@ class StaleRunTests(unittest.TestCase):
                 calls.append(arguments)
                 return "[]"
 
-            for changed in ("tools/refresh-upstream", "recipe.json"):
+            for changed in ("tools/recipes-cli", "recipe.json"):
                 (remote / changed).write_text(f"changed on main: {changed}\n")
                 refresh.git("commit", "-qam", f"Change {changed}", cwd=remote)
                 summary = refresh_publish.Summary(started=started)

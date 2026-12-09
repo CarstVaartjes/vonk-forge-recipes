@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import subprocess
 import sys
 import textwrap
@@ -13,14 +11,7 @@ import pytest
 from added_diff import added_diff
 from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_test_git", str(ROOT / "tools/check-test-git")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import git_in_tests as guard
 
 HITS = {
     "argv list": 'subprocess.run(["git", "init"], cwd=root)',
@@ -92,7 +83,8 @@ def test_cli_reads_the_diff_from_stdin_and_exits_one_on_a_hit(tmp_path: Path) ->
     run = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "tools/check-test-git"),
+            str(ROOT / "tools/recipes-cli"),
+            "check-test-git",
             "--diff",
             "-",
             "--root",

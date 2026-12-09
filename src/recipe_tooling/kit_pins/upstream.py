@@ -105,7 +105,7 @@ class HuggingFace:
         self._commit = commit
 
     def inventory(self, repo: str, revision: str) -> list[dict[str, Any]]:
-        """The files of a snapshot (``tools/catalog-hf-model``'s artifact records)."""
+        """The files of a snapshot (``tools/recipes-cli catalog-hf-model``'s artifact records)."""
         if self._inventory is None:
             raise KitError("no Hugging Face file listing is configured")
         return self._inventory(repo, revision)
@@ -372,7 +372,7 @@ def _hub_api(path: str) -> Any:
 
 
 def _hub_inventory(repo: str, revision: str) -> list[dict[str, Any]]:
-    """The files of a snapshot, listed and digested as ``tools/catalog-hf-model`` does."""
+    """The files of a snapshot, listed and digested as ``tools/recipes-cli catalog-hf-model`` does."""
     base = f"https://huggingface.co/api/models/{urllib.parse.quote(repo, safe='/')}"
     tree = catalog_hf_model._get_tree(
         f"{base}/tree/{revision}?recursive=true&expand=true&limit=100"

@@ -1,5 +1,5 @@
 {
-  "_comment": "Images a GitHub repository publishes, and the tag it publishes as current (upstream's own statement). A recipe whose adapter builds FROM one of these images by digest follows the tag's digest, whatever the recipe's own source repository is (a creator or kit repository); the commit it follows is the one the image records about the repository named here. An image the adapter's kit declares (kit.dependencies) is the kit lock's, and a base-image-holds entry keeps a deliberate pin. See tools/refresh-upstream and tools/check-image-provenance.",
+  "_comment": "Images a GitHub repository publishes, and the tag it publishes as current (upstream's own statement). A recipe whose adapter builds FROM one of these images by digest follows the tag's digest, whatever the recipe's own source repository is (a creator or kit repository); the commit it follows is the one the image records about the repository named here. An image the adapter's kit declares (kit.dependencies) is the kit lock's, and a base-image-holds entry keeps a deliberate pin. See tools/recipes-cli refresh-upstream and tools/recipes-cli check-image-provenance.",
   "images": {
     "docker.io/eugr/spark-vllm": {
       "evidence": "https://github.com/eugr/spark-vllm-docker/blob/main/build-and-copy.sh: PREBUILT_RUNNER_IMAGE=\"eugr/spark-vllm:latest\"",

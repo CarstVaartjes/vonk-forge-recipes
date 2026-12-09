@@ -27,8 +27,8 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import publish as refresh_publish
 from recipe_tooling.upstream_drift import embedded as drift_embedded
-from recipe_tooling.upstream_drift import heads as drift_heads
 from recipe_tooling.upstream_drift import inventory as drift_inventory
+from recipe_tooling.upstream_drift import observe as drift_heads
 from spark_sweep.catalog import parse_recipe, recipe_listing
 from spark_sweep.catalog_contract import RecipeProjection
 from spark_sweep.evidence_contract import ResultEvidence
@@ -301,7 +301,7 @@ def test_optional_boundary_never_swallows_interrupts() -> None:
 def test_scheduled_publication_recovery_owner_remains_wired() -> None:
     workflow = (ROOT / ".github/workflows/refresh-upstream.yml").read_text()
     assert 'cron: "23 * * * *"' in workflow
-    assert "tools/refresh-upstream" in workflow
+    assert "tools/recipes-cli refresh-upstream" in workflow
 
 
 def bypassed_optional_reads(source: str, fields: set[str]) -> list[int]:

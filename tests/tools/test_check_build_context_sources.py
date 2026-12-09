@@ -1,24 +1,13 @@
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from repo_root import ROOT
 
-SCRIPT = ROOT / "tools/check-build-context-sources"
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_build_context_sources", str(SCRIPT)
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-checker = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = checker
-LOADER.exec_module(checker)
+from recipe_tooling.checks import build_context_sources as checker
 
 
 class BuildContextSourcesTest(unittest.TestCase):

@@ -2,24 +2,15 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import subprocess
 import sys
 import textwrap
 from pathlib import Path
 
-from added_diff import added_diff
+from added_diff import added_diff, moved_diff
 from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_document_reads", str(ROOT / "tools/check-document-reads")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import document_reads as guard
 
 RAW_RECIPE = """
 import json
@@ -129,7 +120,8 @@ def test_cli_reads_the_diff_from_stdin_and_exits_one_on_a_hit(tmp_path: Path) ->
     run = subprocess.run(
         [
             sys.executable,
-            str(ROOT / "tools/check-document-reads"),
+            str(ROOT / "tools/recipes-cli"),
+            "check-document-reads",
             "--diff",
             "-",
             "--root",
@@ -142,3 +134,9 @@ def test_cli_reads_the_diff_from_stdin_and_exits_one_on_a_hit(tmp_path: Path) ->
     )
     assert run.returncode == 1
     assert "tools/new.py:4" in run.stdout
+
+
+def test_a_deleted_launcher_moved_into_a_module_is_no_new_read(tmp_path: Path) -> None:
+    body = textwrap.dedent(RAW_RECIPE)
+    diff = moved_diff(tmp_path, "tools/old-tool", "src/moved.py", body)
+    assert guard.check(tmp_path, diff) == []

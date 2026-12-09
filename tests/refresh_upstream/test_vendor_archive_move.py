@@ -3,35 +3,23 @@
 from __future__ import annotations
 
 import hashlib
-import importlib.machinery
-import importlib.util
 import io
 import json
-import sys
 from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import patch
 
 from refresh_helpers import NEW, OLD
-from repo_root import ROOT
 
 from recipe_tooling.adapter_mirror import documents
 from recipe_tooling.adapter_sources import AdapterSources, materialize
+from recipe_tooling.checks import build_context_sources as checker
 from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
 from recipe_tooling.refresh_upstream import classification as refresh_classification
 from recipe_tooling.refresh_upstream import model as refresh_model
-
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_build_context_sources", str(ROOT / "tools/check-build-context-sources")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-checker = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = checker
-LOADER.exec_module(checker)
 
 REPO = "creator/engine"
 MIRROR = "https://github.com/o/r/releases/download/adapter-sources/"

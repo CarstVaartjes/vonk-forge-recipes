@@ -162,9 +162,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/generate-contract-examples
+          "$RECIPE_TEST_PYTHON" tools/recipes-cli generate-contract-examples
           if ! git diff --quiet -- contracts/src/vonk_forge_contracts/examples; then
-            echo 'Generated contract examples are stale; run tools/generate-contract-examples' >&2
+            echo 'Generated contract examples are stale; run tools/recipes-cli generate-contract-examples' >&2
             git diff -- contracts/src/vonk_forge_contracts/examples
             exit 1
           fi
@@ -193,15 +193,33 @@ jobs:
           set -euo pipefail
           generated="$RUNNER_TEMP/generated"
           "$RECIPE_TEST_PYTHON" tests/generated_catalog.py "$generated"
-          "$RECIPE_TEST_PYTHON" tools/build-family-aware-coverage --catalog-root "$generated"
+          "$RECIPE_TEST_PYTHON" tools/recipes-cli build-family-aware-coverage --catalog-root "$generated"
           echo "VONK_RECIPES_GENERATED_DIR=$generated" >> "$GITHUB_ENV"
 
-      - name: Reject a changed Spark count for an existing recipe
+      # Upstream trees are keyed by immutable commit sha; a changed pin changes
+      # the key, and the restore prefix keeps every other commit's cached tree.
+      - name: Cache upstream trees for the vendored-file check
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/vonk-forge-upstream
+          key: vonk-forge-upstream-${{ hashFiles('adapters/**/Dockerfile', 'adapters/**/vendored-upstream.json') }}
+          restore-keys: vonk-forge-upstream-
+
+      # The check phase: every check, in one process (tools/recipes-cli check; the
+      # list and its order are recipe_tooling.cli.PHASE, each check's rule is its
+      # module docstring in src/recipe_tooling/checks/). Git runs here, at the
+      # edge: the CLI takes the added-lines diff and the changed paths of
+      # origin/main...HEAD once and hands them to the checks that judge only the
+      # change; the checks that compare with a base revision get origin/main. One
+      # failing check never stops the others; the step fails if any fails.
+      - name: Run every check of the check phase
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin main:refs/remotes/origin/main
-          python3 tools/check-recipe-topology --base origin/main
+          "$RECIPE_TEST_PYTHON" tools/recipes-cli check --base origin/main
 
       # The contract version is computed, never hand-set (G3): _version.py keeps
       # CONTRACT_MAJOR and the "<major>.0.0" placeholder, and publication derives
@@ -225,236 +243,6 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
-
-      - name: Require touched multi-Spark vLLM recipes to bound KV by need
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-recipe-memory-need --base origin/main
-
-      - name: Require API facts on every OpenAI-interface recipe
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-recipe-api
-
-      - name: Require every recipe to reference Models this library holds
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-recipe-model-references
-
-      - name: Require every rule-shaped Model file list to be a file_selection
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/compact-recipe-files --check
-
-      - name: Require every Model's capabilities to agree with its modalities and served routes
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-model-modalities
-
-      - name: Check that the catalog hierarchy in the Model displays is one tree
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-model-families
-
-      - name: Require every Dockerfile COPY/ADD source in its build context
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-build-context-sources
-
-      # Upstream trees are keyed by immutable commit sha; a changed pin changes
-      # the key, and the restore prefix keeps every other commit's cached tree.
-      - name: Cache upstream trees for the vendored-file check
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/vonk-forge-upstream
-          key: vonk-forge-upstream-${{ hashFiles('adapters/**/Dockerfile', 'adapters/**/vendored-upstream.json') }}
-          restore-keys: vonk-forge-upstream-
-
-      - name: Require vendored adapter files to match upstream at the pinned commit
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-vendored-upstream
-
-      # Informative licence status, kept outside every build context.
-      - name: Require a licence entry for every vendored upstream
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-upstream-licences
-
-      # A kit-built recipe pins only its kit; the base is what the kit declares
-      # at that commit. Re-reads the declaring file and fails when the committed
-      # kit-lock.json (or what consumes it) differs, so generated pins are never
-      # hand-edited or left behind.
-      - name: Require kit-declared base pins to be locked and current
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/kit-pins check
-
-      # A recipe that runs its source's published image (policy/published-images.json)
-      # must state the build commit that image records; checked for the recipes
-      # this change touches.
-      - name: Require recipes that run their source's image to claim its commit
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          uv run --frozen python tools/check-image-provenance --base origin/main
-
-      # The change's added lines, written once for the "Reject new ..." tools
-      # that judge only added lines. Git runs here, at the edge, through the one
-      # entry point that owns the diff flags and the pathspec; the tools and
-      # their tests take the diff as text.
-      - name: Write the added-lines diff
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/added-lines --base origin/main > "$RUNNER_TEMP/added.diff"
-
-      # A file over 1 MiB is declared with tools/adapter-sources add, never committed.
-      # Only files this PR adds or changes are checked (stat-ed: a text diff has no
-      # binary sizes), repository-wide, with no waiver.
-      - name: Reject added or changed files over 1 MiB
-        shell: bash
-        run: |
-          set -euo pipefail
-          git diff --name-only --diff-filter=AMR origin/main...HEAD > "$RUNNER_TEMP/changed.txt"
-          python3 tools/check-added-file-size --paths-from "$RUNNER_TEMP/changed.txt"
-
-      # A changed evidence file keeps only what the readers consult (newest-only):
-      # R1-R3 of tools/check-evidence-retention, independent of recipe digests.
-      - name: Reject evidence files that carry more than the readers consult
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-evidence-retention --paths-from "$RUNNER_TEMP/changed.txt"
-
-      # GB10 shares one memory pool between CPU and CUDA: new adapter code may
-      # not build a full model as real CPU tensors or pin a model constructor
-      # to CUDA. Checks only lines added against main.
-      - name: Reject new eager or CUDA-pinned model construction in adapters
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-model-construction-device --base origin/main
-
-      # Containers run with a read-only root: image-private state variables
-      # (STATE_PATH and the like) must point under /tmp or /outputs. Checks
-      # only added ENV lines of the Dockerfiles recipes build.
-      - name: Reject new image-private state paths on the read-only image
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-writable-state-env --base origin/main
-
-      # Recipe, Model and display JSON are read through the contract package
-      # (vonk_forge_contracts, src/recipe_tooling/qualification/documents.py). Checks only lines
-      # added against main.
-      - name: Reject new raw reads of recipe, Model or display documents
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-document-reads --diff "$RUNNER_TEMP/added.diff"
-
-      # A new or changed adapter image whose final stage is a plain CUDA runtime base and
-      # copies a compiled binary runs `ldd` on it, so a missing library fails the build.
-      - name: Reject new runtime images that do not check copied binaries with ldd
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-final-stage-ldd --diff "$RUNNER_TEMP/added.diff"
-
-      # Tests never use git: a tool takes its changed set, commit or epoch as an
-      # argument, and git runs only here, at the CI edge. Checks only added lines.
-      - name: Reject new tests that run git
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-test-git --diff "$RUNNER_TEMP/added.diff"
-
-      # Independent sweep reads fan out through spark_sweep.fanout.gather; a Controller
-      # call in a loop says '# sequential: <reason>'. Checks only added lines.
-      - name: Reject new serial Controller calls in sweep loops
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-serial-reads --diff "$RUNNER_TEMP/added.diff"
-
-      # Unpickling runs code: an added torch.load passes weights_only=True and new code
-      # never calls pickle. Creator copies are not judged. Checks only added lines.
-      - name: Reject new pickle loads
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-pickle-loads --diff "$RUNNER_TEMP/added.diff"
-
-      # An adapter never sets its own NCCL_IB_HCA: the platform names both RDMA devices of a
-      # 200 Gb/s port, and a single device halves the link. Checks only added lines.
-      - name: Reject adapter lines that narrow NCCL_IB_HCA
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-nccl-ib-hca --diff "$RUNNER_TEMP/added.diff"
-
-      # An NGC image (nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}) selects its CUDA compat driver through
-      # BASH_ENV, so an added or changed entrypoint launcher must be a shell script. Checks only added lines.
-      - name: Reject non-shell entrypoints on NGC images
-        shell: bash
-        run: |
-          set -euo pipefail
-          uv run --frozen python tools/check-ngc-shell-entrypoint --diff "$RUNNER_TEMP/added.diff"
-
-      # The contracts wheel holds wire only: an added public function must be named in
-      # SHARED_FUNCTIONS, and no added line walks the filesystem. Checks only added lines.
-      - name: Reject new producer-side code in the contracts wheel
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-wire-only --diff "$RUNNER_TEMP/added.diff"
-
-      # Every closed set lives in executed.py or shown.py; a shown set is read as a kept word.
-      - name: Require the contracts wheel's closed sets in two modules
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-closed-sets
-
-      # A recipe image is its digest: qualification identities are compared only in
-      # recipe_tooling.qualification.identity, never by build key. Checks only added lines.
-      - name: Reject new identity comparisons outside the identity module
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-identity-compare --diff "$RUNNER_TEMP/added.diff"
-
-      # A Model's licence is shown verbatim, never a gate: an added display id is an
-      # SPDX list id, LicenseRef-<Name> or NOASSERTION, its link names README.md or a file the Model downloads,
-      # and a speed figure names its creator. Checks only added lines.
-      - name: Reject new display licence ids, licence links outside README or the Model's files and unattributed speed figures
-        shell: bash
-        run: |
-          set -euo pipefail
-          "$RECIPE_TEST_PYTHON" tools/check-display-licences --diff "$RUNNER_TEMP/added.diff"
-
-      - name: Reject new tests that gate on a real recipe's declared memory
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 tools/check-estimate-gates --diff "$RUNNER_TEMP/added.diff"
 
       # Every pull request, push and manual run executes the whole suite and
       # every static gate below; nothing is selected by path.

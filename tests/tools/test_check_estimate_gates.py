@@ -1,18 +1,10 @@
 """The guard that keeps tests from gating on a real recipe's declared memory."""
 
-import importlib.machinery
-import importlib.util
 from pathlib import Path
 
 from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_estimate_gates", str(ROOT / "tools/check-estimate-gates")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-gates = importlib.util.module_from_spec(SPEC)
-LOADER.exec_module(gates)
+from recipe_tooling.checks import estimate_gates as gates
 
 LOADS = """
 def load():

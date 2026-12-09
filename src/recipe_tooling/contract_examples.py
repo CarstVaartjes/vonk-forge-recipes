@@ -9,6 +9,7 @@ each with its display.
 
 from __future__ import annotations
 
+import argparse
 import copy
 import json
 from typing import Any
@@ -723,7 +724,8 @@ def _audio_serving_example(build: dict[str, Any]) -> None:
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    argparse.ArgumentParser(description=__doc__).parse_args(argv)
     model = _read("model-definition.json")
     ModelDefinition.model_validate(model)
     lfs = _lfs_model(model)

@@ -111,8 +111,8 @@ jobs:
         run: |
           set -euo pipefail
           uv sync --frozen
-          .venv/bin/python tools/check-recipe-memory-need --report "$RUNNER_TEMP/memory-estimates.md"
-          .venv/bin/python tools/refresh-upstream --memory-estimate-issue "$RUNNER_TEMP/memory-estimates.md"
+          .venv/bin/python tools/recipes-cli check-recipe-memory-need --report "$RUNNER_TEMP/memory-estimates.md"
+          .venv/bin/python tools/recipes-cli refresh-upstream --memory-estimate-issue "$RUNNER_TEMP/memory-estimates.md"
 
   # Promote PR-proven content digests; build only keys without a candidate
   # through the same planner, build and smoke path.
@@ -246,6 +246,9 @@ jobs:
           uv venv --python 3.14 "$test_venv"
           uv pip install --python "$test_venv/bin/python" -e contracts
           echo "RELEASE_TEST_PYTHON=$test_venv/bin/python" >> "$GITHUB_ENV"
+          # tools/recipes-cli runs in the locked project environment.
+          uv sync --frozen
+          echo "RECIPE_CLI_PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
 
       - name: Resolve the release version and update time
         id: release
@@ -299,7 +302,7 @@ jobs:
           test -s "$RUNNER_TEMP/prebuilt/prebuilt-images.json"
           # Coverage is derived offline from the byte-verified catalog build of
           # this commit (the authority is derived from it, not committed).
-          "$RELEASE_TEST_PYTHON" tools/build-family-aware-coverage \
+          "$RECIPE_CLI_PYTHON" tools/recipes-cli build-family-aware-coverage \
             --catalog-root "$RUNNER_TEMP/catalog-build"
           "$RELEASE_TEST_PYTHON" tools/build-catalog-index \
             --release-dir "$RUNNER_TEMP/release" \
@@ -308,7 +311,7 @@ jobs:
             --include qualification/coverage/family-aware-coverage-2026-09-24.md \
             --prebuilt-images "$RUNNER_TEMP/prebuilt/prebuilt-images.json" \
             --include "$RUNNER_TEMP/plan/plan.json"
-          "$RELEASE_TEST_PYTHON" tools/check-published-images \
+          "$RECIPE_CLI_PYTHON" tools/recipes-cli check-published-images \
             --plan "$RUNNER_TEMP/plan/plan.json" \
             --images "$RUNNER_TEMP/prebuilt/prebuilt-images.json" \
             --index "$RUNNER_TEMP/release/catalog-index.json" \

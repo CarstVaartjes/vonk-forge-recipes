@@ -5,7 +5,7 @@ actions), whose shell runs with GITHUB_TOKEN. GitHub refuses a ref that
 GITHUB_TOKEN points at a commit whose workflow files differ from main's, so a
 publish that lags a newer workflow change would fail. Releases are addressed
 by tag name and carry their commit in the signed bundle; undrafting a release
-creates a new contract version's tag. ``tools/refresh-upstream`` pushes its PR
+creates a new contract version's tag. ``tools/recipes-cli refresh-upstream`` pushes its PR
 branches with the refresh GitHub App's token, a different authority, and is
 outside this guard.
 """

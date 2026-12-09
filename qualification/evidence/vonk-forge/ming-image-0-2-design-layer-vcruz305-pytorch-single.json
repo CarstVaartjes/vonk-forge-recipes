@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ming-image-0-2-design-layer-vcruz305-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "b59484508342348d41946edaa655bf527e6c50d4ef6a7645ba6aa39f6fecd7d3",
+        "source_bundle_sha256": "e7aff150fa1519cba3f9e918b32bf178f743eb34d97760a6949b93fc8fca0b3a",
+        "runtime_image": {
+          "build_key": "dde7eccfd7d663da74f25647d5a91e3c36d9b21f42222455bd70ef9414ac8c4b",
+          "image_digest": "sha256:674595cef49f29839a0b625ba6690e37f2cb18a638c855c8d09e43f51e68d40e"
+        },
+        "model_digests": [
+          "4207e1aa7a9dc884c5881b2373aa159d8644407db5540c4fb0a515a7f1883d21"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "964a25a45221ba276bcf0474960931532b52c76cee5eb4ab97ed71ed1445e942"
+      ],
+      "tested_at": "2026-12-09T03:44:35.829351Z",
+      "platform": {
+        "controller_source_sha": "4e5d87674edc9c6552a369e1a42288a33f8d4c9d",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
