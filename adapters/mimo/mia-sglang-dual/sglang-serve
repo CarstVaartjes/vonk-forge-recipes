@@ -74,7 +74,7 @@ def main() -> None:
         NNODES="2",
         NODE_RANK=values["--node-rank"],
         DIST_INIT_ADDR=f"{master_address}:{master_port}",
-        HOST_IP=local_address,
+        SGLANG_HOST_IP=local_address,
     )
     for flag, variable in MAPPED.items():
         if flag in values:
