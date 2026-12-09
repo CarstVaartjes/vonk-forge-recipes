@@ -134,3 +134,25 @@ def test_cli_reads_the_diff_from_stdin_and_exits_one_on_a_hit(tmp_path: Path) ->
     )
     assert run.returncode == 1
     assert "tools/new.py:4" in run.stdout
+
+
+def test_a_deleted_launcher_moved_into_a_module_is_no_new_read(tmp_path: Path) -> None:
+    body = textwrap.dedent(RAW_RECIPE).splitlines()
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/moved.py").write_text("\n".join(body) + "\n")
+    removed = ["#!/usr/bin/env python3", *body]
+    diff = "\n".join(
+        [
+            "diff --git a/tools/old-tool b/tools/old-tool",
+            "--- a/tools/old-tool",
+            "+++ /dev/null",
+            f"@@ -1,{len(removed)} +0,0 @@",
+            *(f"-{line}" for line in removed),
+            "diff --git a/src/moved.py b/src/moved.py",
+            "--- /dev/null",
+            "+++ b/src/moved.py",
+            f"@@ -0,0 +1,{len(body)} @@",
+            *(f"+{line}" for line in body),
+        ]
+    )
+    assert guard.check(tmp_path, diff + "\n") == []

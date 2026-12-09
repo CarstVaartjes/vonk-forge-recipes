@@ -244,8 +244,12 @@ def check(root: Path, diff: str) -> list[str]:
     def judged(name: str) -> bool:
         try:
             return not name.startswith(EXEMPT_PREFIXES) and names_python(root, name)
-        except OSError:  # a deleted file: judged only by its name
-            return name.endswith(".py")
+        except (
+            OSError
+        ):  # a deleted file: judged only by its name (a launcher is Python)
+            return name.endswith(".py") or (
+                name.startswith("tools/") and "." not in Path(name).name
+            )
 
     problems: list[str] = []
     for name, lines in sorted(parse_added(diff, judged).items()):
