@@ -110,7 +110,7 @@
           "value": "none"
         }
       ],
-      "help": "Which draft source speeds up decoding. The DFlash2 drafter is IncoAI's (CC BY-NC-ND 4.0, non-commercial: licence information only, nothing here enforces it); the kit names DRAFTER=none for commercial use. This checkpoint has no MTP layer, so the kit's DRAFTER=mtp does not apply. Replies are verified against the model's own samples either way (upstream claim).",
+      "help": "Which draft source speeds up decoding. The DFlash2 drafter is IncoAI's (CC BY-NC-ND 4.0, non-commercial: licence information only, nothing here enforces it); the kit names DRAFTER=none for commercial use. Replies are verified against the model's own samples either way (upstream claim).",
       "label": "Speculative drafter",
       "name": "drafter"
     },

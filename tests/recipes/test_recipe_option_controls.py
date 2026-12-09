@@ -101,7 +101,9 @@ def test_qwen_image_option_arguments_reach_the_native_pipeline(
         "glm-5-3-flash-exl3-2-5bpw-dflash2-tensorfold-mia-single",
     ],
 )
-def test_glm_mia_1104_engine_options_bind_to_the_engines_values(slug: str) -> None:
+def test_glm_mia_tensorfold_engine_options_bind_to_the_engines_values(
+    slug: str,
+) -> None:
     """tool_call_guard and extra_eos reach the engine as patches 0010 and 0009 read them.
 
     Patch 0009 looks each TF_EXTRA_EOS name up in the tokenizer, so "none" would be a token and end

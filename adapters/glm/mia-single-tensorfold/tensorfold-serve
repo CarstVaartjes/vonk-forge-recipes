@@ -33,5 +33,34 @@ without=${src//"$effort_base"/}
 mkdir -p "$TMPDIR/vonk-template"
 printf '%s' "${src/"$effort_base"/$effort_line}" > "$TMPDIR/vonk-template/chat_template.jinja"
 
+# The kit's CONFIG_OVERLAY=auto (scripts/prepare.sh): a checkpoint whose EXL3 quantization_config names no "bits" (a
+# mixed-width quant naming avg_bits) is served with a config.json that adds "bits": 4, the rest unchanged. The kit mounts
+# that copy over /model/config.json; /models/target is read-only here, so the served directory is a view at a stable path:
+# a link to every checkpoint entry and the edited config.json, rewritten only when its bytes change (the engine's
+# digest cache keys on the file).
+model=/models/target
+if ! grep -q '"bits"' "$model/config.json"; then
+    quant_line='^[[:space:]]*"quant_method": "exl3",$'
+    [[ $(grep -c "$quant_line" "$model/config.json") == 1 ]] \
+        || fail "$model/config.json names no bits and has no single EXL3 quant_method line this recipe knows"
+    view=$TMPDIR/vonk-model
+    mkdir -p "$view"
+    for link in "$view"/* "$view"/.[!.]*; do
+        if [[ -L $link && ! -e $link ]]; then rm -f "$link"; fi
+    done
+    for entry in "$model"/* "$model"/.[!.]*; do
+        [[ -e $entry && ${entry##*/} != config.json ]] || continue
+        ln -sfn "$entry" "$view/${entry##*/}"
+    done
+    config=$(awk -v line="$quant_line" '{ print } $0 ~ line { match($0, /^[[:space:]]*/); print substr($0, 1, RLENGTH) "\"bits\": 4," }' \
+        "$model/config.json"; printf x)
+    current=$(cat "$view/config.json" 2>/dev/null; printf x)
+    if [[ $config != "$current" ]]; then
+        printf '%s' "${config%x}" > "$view/config.json.tmp"
+        mv -f "$view/config.json.tmp" "$view/config.json"
+    fi
+    model=$view
+fi
+
 export TF_GLM_RANK=0 TF_GLM_WORLD=1 TF_CUDA_DEVICE=0
-exec tensorfold-native serve /models/target "$@" --chat-template "$TMPDIR/vonk-template/chat_template.jinja"
+exec tensorfold-native serve "$model" "$@" --chat-template "$TMPDIR/vonk-template/chat_template.jinja"
