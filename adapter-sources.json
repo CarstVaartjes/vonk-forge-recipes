@@ -118,6 +118,13 @@
         "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_ru_en_code_65k.txt"
       ]
     },
+    "3d341ebafe8b884747fd7fff7dea345684ae3303649e986ef5ecfd3c7615df38": {
+      "size_bytes": 1103,
+      "origin": "https://raw.githubusercontent.com/vcruz305/ming-layer-studio/6019d918ed798672d9967df6635d80dbdf6e9ace/LICENSE",
+      "paths": [
+        "adapters/ming/vcruz305-layer-image-job-single/LICENSE"
+      ]
+    },
     "3d73f08395628a12f640895885cbfe1a5dbe6db93057ce2306ac09217f4db84d": {
       "size_bytes": 9273234,
       "origin": "https://codeload.github.com/sfxnz/TensorFold/tar.gz/19f5478ba778531ffb9a1ebb9c1ca7e06b8ceacb",
@@ -706,7 +713,6 @@
       "adapters/llm/atakann-vllm-77154ca-single/LICENSE",
       "adapters/mimo/atakann-nvfp4-vllm-dual/LICENSE",
       "adapters/ming/atakann-image-job-single/LICENSE",
-      "adapters/ming/vcruz305-layer-image-job-single/LICENSE",
       "adapters/nemotron/atakann-bolt-vllm-single/LICENSE",
       "adapters/ornith/atakann-llamacpp-v0-7-0-single/LICENSE",
       "adapters/qwen/atakann-dspine-sglang-single/LICENSE",

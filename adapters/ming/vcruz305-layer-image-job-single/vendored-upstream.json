@@ -4,7 +4,6 @@
     "whole": false
   },
   "ours": [
-    "Dockerfile",
     "job.py",
     "launcher",
     "requirements.in",

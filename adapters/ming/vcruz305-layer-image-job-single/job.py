@@ -3,7 +3,7 @@
 vcruz305's ming-layer-studio bridge (``bridge/ming_bridge.py --model layer``) imports Ming-Image's own
 ``infer.py`` unchanged and calls ``load_model_and_processor`` and ``run_generation`` with BF16 and eager
 attention for ``task="layer-decompose"``; this does the same at the pinned commit. The job's one image
-is the reference, the optional text slot adds to the layer prompt, and ``--layers`` and ``--bucket``
+is the reference, the optional text slot is the layer prompt (the count line stands in when there is none), and ``--layers`` and ``--bucket``
 come from the recipe's knobs. Steps and CFG are the checkpoint family's own defaults (12, 2.0). The
 model returns the reconstructed composite first, then the layers front-most first and the background
 last; the composite is dropped (infer.py's own ``_save_outputs`` does the same) and each layer is
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -39,11 +40,6 @@ IMAGE_FORMATS = {
     ".webp": ("WEBP", "image/webp"),
 }
 BUCKETS = (512, 1024)
-# At bucket 1024 the creator's GB10 ran 6 layers (74.0 GiB allocated) and ran out of memory at 11;
-# at bucket 512, 11 layers ran (59.1 GiB). The knob holds the creator's working range; this is the
-# cross-bucket rule a scalar cannot state.
-MAX_LAYERS = 11
-MAX_LAYERS_AT_1024 = 6
 
 
 def _read_inputs() -> tuple[Path, str]:
@@ -102,6 +98,21 @@ def _read_prompt(item) -> str:
     return text
 
 
+def _named_layer_count(text: str) -> int | None:
+    """The layer count the prompt writes, by infer.parse_num_layers' rule, or None (the bridge's parse_layer_count)."""
+    found = re.search(r"decompose this image into\s+(\d+)\s+layers?", text.lower())
+    if found:
+        return int(found.group(1))
+    for line in text.splitlines():
+        stripped = line.strip().lower()
+        if stripped.startswith("number of layers:"):
+            try:
+                return int(stripped.split(":", 1)[1].strip())
+            except ValueError:
+                pass
+    return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pipeline", choices=["layer-decompose"], required=True)
@@ -111,20 +122,18 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    if not 1 <= args.layers <= MAX_LAYERS:
-        raise SystemExit(f"layers must be 1 to {MAX_LAYERS}")
-    if args.bucket == 1024 and args.layers > MAX_LAYERS_AT_1024:
-        raise SystemExit(
-            f"bucket 1024 runs at most {MAX_LAYERS_AT_1024} layers (more ran out of memory on the "
-            "creator's GB10); use bucket 512 or fewer layers"
-        )
     image_path, text = _read_inputs()
-    # The count line comes first, so Ming's parse_num_layers reads the knob, not text the user wrote.
-    prompt = f"Decompose this image into {args.layers} layers." + (f"\n{text}" if text else "")
+    # The bridge's rule (ming_bridge.py, layer branch): the text is the prompt as written, the count line
+    # only stands in when there is none, and a count the text names must agree with the layers knob.
+    named = _named_layer_count(text)
+    if named is not None and named != args.layers:
+        raise SystemExit(f"layers ({args.layers}) disagrees with the layer count in the prompt ({named})")
+    prompt = text or f"Decompose this image into {args.layers} layers."
 
-    # Ming's loader takes its CLI namespace; build it with the CLI's own defaults, as the bridge does.
+    # Ming's loader takes its CLI namespace: the CLI's defaults, with the device map "none" the creator's
+    # bridge and serve_layer.py load with (ming_bridge.py, serve_layer.py).
     sys.argv = ["infer.py", "--model", str(MODEL_DIR), "--local-files-only", "--task", "layer-decompose",
-                "--input-image", str(image_path), "--output-dir", str(args.output_dir)]
+                "--input-image", str(image_path), "--device-map", "none", "--output-dir", str(args.output_dir)]
     ming_args = infer.parse_args()
     profile = load_checkpoint_capabilities(MODEL_DIR)
     sampling = profile.resolve_sampling_parameters(steps=ming_args.steps, cfg=ming_args.cfg)

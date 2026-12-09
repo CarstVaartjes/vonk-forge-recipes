@@ -46,7 +46,7 @@
         "image/png"
       ],
       "max_file_bytes": 33554432,
-      "max_files": 11,
+      "max_files": 10,
       "max_total_bytes": 268435456
     },
     "parameters": {

@@ -84,7 +84,7 @@
             "id": "layers",
             "label": "Layers",
             "max_file_bytes": 33554432,
-            "max_files": 11,
+            "max_files": 10,
             "max_total_bytes": 268435456,
             "media_types": [
               "image/png"
@@ -188,7 +188,7 @@
       },
       "layers": {
         "change_effect": "none",
-        "maximum": 11,
+        "maximum": 10,
         "minimum": 1,
         "value": 5
       }
