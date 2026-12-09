@@ -99,6 +99,7 @@ def test_qwen_image_option_arguments_reach_the_native_pipeline(
         "glm-5-3-flash-exl3-dflash2-tensorfold-mia-dual",
         "glm-5-3-flash-exl3-dflash2-tensorfold-mia-four",
         "glm-5-3-flash-exl3-2-5bpw-dflash2-tensorfold-mia-single",
+        "glm-5-3-flash-exl3-2-5bpw-dflash2-tensorfold-mia-dual",
     ],
 )
 def test_glm_mia_tensorfold_engine_options_bind_to_the_engines_values(

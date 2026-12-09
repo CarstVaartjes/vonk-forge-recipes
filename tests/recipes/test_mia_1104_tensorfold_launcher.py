@@ -1,5 +1,5 @@
 """The Mia GLM-5.3-Flash wrappers: kit 1104 (two and four Sparks) turns the Controller's placement into the kit's per-rank
-environment, or refuses; the single-Spark kit runs one rank. Both serve the effort-line template."""
+environment, or refuses; the single-Spark kit runs one rank, or the pair in its TP=2 mode. Both serve the effort-line template."""
 
 import json
 import os
@@ -355,3 +355,39 @@ def test_the_single_spark_wrapper_serves_the_kits_config_overlay_when_bits_is_mi
     refused = run(tmp_path, ["--vision"], SINGLE_WRAPPER)
     assert refused.returncode != 0
     assert refused.stdout == ""
+
+
+@pytest.mark.parametrize("rank", ["0", "1"])
+def test_the_single_spark_kits_tp2_mode_gets_the_kits_pair_placement(
+    tmp_path: Path, rank: str
+) -> None:
+    """The kit's TP=2: both ranks share the serve arguments; the placement is the pair's environment."""
+    result = run(
+        tmp_path, ["--port", "8888", *placed("2", rank)], SINGLE_WRAPPER, **FABRIC
+    )
+    assert result.returncode == 0, result.stderr
+    argv, env = seen(result.stdout)
+    assert argv[:4] == ["serve", str(tmp_path / "ckpt"), "--port", "8888"]
+    assert (env["TF_GLM_RANK"], env["TF_GLM_WORLD"]) == (rank, "2")
+    assert env["NCCL_COMM_ID"] == "192.0.2.10:29500"
+    assert env["TF_ROCE_HCA"] == "rocep1s0f0,roceP2p1s0f0"
+    assert env["NCCL_SOCKET_IFNAME"] == FABRIC["NCCL_SOCKET_IFNAME"]
+
+
+@pytest.mark.parametrize(
+    ("args", "drop"),
+    [
+        (placed("4", "0"), ""),
+        (placed("2", "2"), ""),
+        (placed("2", "1"), "NCCL_SOCKET_IFNAME"),
+        (placed("2", "0"), "NCCL_IB_GID_INDEX"),
+        (placed("2", "0"), "VONK_MASTER_ADDR"),
+    ],
+)
+def test_the_single_spark_kits_tp2_mode_refuses_another_placement(
+    tmp_path: Path, args: list[str], drop: str
+) -> None:
+    fabric = {k: v for k, v in FABRIC.items() if k != drop}
+    result = run(tmp_path, args, SINGLE_WRAPPER, **fabric)
+    assert result.returncode != 0
+    assert result.stdout == ""
