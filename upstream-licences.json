@@ -906,6 +906,12 @@
       "texts": [
         "adapters/inkling/mia-small-tensorfold/licenses/LICENSE"
       ]
+    },
+    "neko-legends/spark-bench": {
+      "license": "MIT",
+      "texts": [
+        "adapters/deepseek/neko-legends-ds41f-looped-four/LICENSE"
+      ]
     }
   }
 }

@@ -1,0 +1,12 @@
+{
+  "ours": [
+    "build/",
+    "peer_watch.py",
+    "scan-sm121.py",
+    "vllm-wrapper.py"
+  ],
+  "source": {
+    "commit": "be885be2002f66767bd9a996070bbe36a3d3f863",
+    "repo": "neko-legends/spark-bench"
+  }
+}

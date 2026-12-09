@@ -67,6 +67,8 @@ secrets/
 /adapters/deepseek/mia-exl3-v41-dual/peer_watch.py
 /adapters/deepseek/mia-sparkinfer-single/overlays/sparkinfer/moe/fused_moe/_impl.py
 /adapters/deepseek/mia-vllm-vision/peer_watch.py
+/adapters/deepseek/neko-legends-ds41f-looped-four/peer_watch.py
+/adapters/deepseek/neko-legends-ds41f-looped-four/scan-sm121.py
 /adapters/deepseek/r0b0tlab-sglang-v41-four/LICENSE
 /adapters/deepseek/r0b0tlab-sglang-v41-four/references/root-model-index.json
 /adapters/deepseek/r0b0tlab-vllm-025-dual/LICENSE
@@ -230,6 +232,8 @@ secrets/
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold-mit-before-0.6.0
 /adapters/glm/mia-tensorfold-dflash2-dual/tensorfold-serve
+/adapters/glm/neko-legends-glm53-fp4-four/peer_watch.py
+/adapters/glm/neko-legends-glm53-fp4-four/vllm-wrapper
 /adapters/glm/r0b0tlab-nvfp4-dflash2-dual/LICENSE.upstream
 /adapters/glm/r0b0tlab-nvfp4-dflash2-dual/peer_watch.py
 /adapters/glm/reederey87-exl3-dflash2-dual/LICENSE

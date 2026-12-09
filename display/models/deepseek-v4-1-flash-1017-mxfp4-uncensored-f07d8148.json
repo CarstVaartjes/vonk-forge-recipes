@@ -1,0 +1,47 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Infatoshi's uncensored DeepSeek-V4.1-Flash-1017: DeepSeek's official checkpoint (revision 1bae0e10) with pqhaz's heretic edit (DeepSeek-V4.1-Flash-1017-heretic, revision 12d58ad0) applied, kept in the official mixed MXFP4 layout (FP4 experts, FP8 dense, ue8m0 32x32 blocks). Configuration, tokenizer and ten of the 48 weight shards are byte-identical to the official revision; the other 38 differ. The checkpoint carries the vision tower, the Engram tables and the DSpark draft stages. MIT, as the base.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "infatoshi",
+    "slug": "deepseek-v4-1-flash-1017-mxfp4-uncensored-f07d8148"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "DeepSeek AI",
+      "pqhaz (heretic edit)",
+      "Infatoshi"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Infatoshi/DeepSeek-V4.1-Flash-1017-MXFP4-uncensored/blob/f07d8148c7432ba5b713af890892fac0d4ae4379/LICENSE"
+  },
+  "lineage": {
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1017",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1017 MXFP4 Uncensored",
+  "tags": [
+    "1017",
+    "deepseek",
+    "deepseek-v4-1",
+    "infatoshi",
+    "mxfp4",
+    "uncensored"
+  ]
+}

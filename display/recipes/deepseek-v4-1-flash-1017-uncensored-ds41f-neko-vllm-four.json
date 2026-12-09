@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "Recipe for neko-legends' spark-bench live lane (be885be2, 2026-12-08, MIT): Infatoshi's uncensored DeepSeek-V4.1-Flash-1017 (DeepSeek-V4.1-Flash-1017-MXFP4-uncensored, revision f07d8148, MIT; DeepSeek's official 1017 checkpoint with pqhaz's heretic edit, in the official mixed MXFP4 layout) served with vLLM on four Sparks with tensor parallelism 4, on christopherowen's spark-ds41f release spark-ds41f-1126 (890f8654, Apache-2.0) with the creator's recurrent-depth loop overlay (patches/dsv41-loop) in its stock T=1 mode. The overlay patches four vLLM files and installs loop_support.py; every loop path is gated behind DSV41_LOOP_ADAPTER_DIR, which stays unset, so the engine runs as stock spark-ds41f 1126 (the creator's statement). The launch is spark-ds41f's tp4-switched shape, the one the creator serves: 1,048,576-token window, up to 32 sequences, 16,384 batched tokens, a 17,716,740,096-byte KV pool, 8,192-token prefix-cache retention interval, CUDA graphs up to 192 rows (32 streams x 6), long-prefill threshold 16,192, DSpark with 5 greedy draft tokens, block rejection and adaptive verification on the release's TP4 row cost 0.035, L2 prefetch band 17-32=10, the embedding and head outside the display carve-out (SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS=0), and the release's one-shot switched RoCE settings (sparknet's oneshot-switched transport with traffic class 106). The creator's host profile for this shape is the 64 KiB-page kernel with the UVM Memory Saver; a recipe cannot choose a kernel, so the shape is mirrored unchanged and the hardware try decides. The platform sets the NCCL interface and GID names, so the creator's are dropped. Everything else is the release's launch: FULL_AND_PIECEWISE CUDA graphs, TileLang attention, linear and MoE backends, a disk Engram table, direct checkpoint loading, yielding a long prompt's chunk to short requests, 8 renderer workers, the deepseek_v41 parsers, images (up to 67 per prompt) and the release's default sampling (temperature 1.0, top_p 1.0). The release's GLP-steered second served name is omitted. Engine: no image is published (spark-ds41f:1126 and :1126-looped are local tags), so the image is built from source exactly as the christopherowen spark-ds41f recipe builds release 1126 (spark-ds41f's own preparation against its lock: vLLM with 742 patches, NCCL 2.30.7 patched for sm_121, CUDA 13.5.37, TileLang, TileKernels, sparknet 0.6.0, CUTLASS 4.7.1, on the digest-pinned vllm/vllm-openai base, with a build-time sm_121 kernel scan), then the creator's two overlay commands. Memory is an estimate until tried here: the non-Engram weights are about 307 GB, 77 GB per Spark, plus the 17.7 GB pool and the engine's overhead; the declared peak is the creator's published reading on this shape (15.6 to 16.0 GiB MemAvailable across the four Sparks, of a Spark's 121.69 GiB), taken at its low end and rounded up to 114 GB for every role. It needs four Sparks on a switch. Licences are information only: weights MIT, spark-bench MIT (its two loop files carry Apache-2.0 SPDX headers), spark-ds41f and sparknet Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1017-uncensored-ds41f-neko-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "deepseek-v4-1",
+    "dspark",
+    "engram",
+    "executable",
+    "four",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "uncensored",
+    "vision",
+    "vllm"
+  ],
+  "title": "DeepSeek V4.1 Flash 1017 Uncensored spark-ds41f vLLM four Sparks (neko-legends)"
+}
