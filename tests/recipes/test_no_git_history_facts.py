@@ -23,14 +23,19 @@ HISTORY_LINE = re.compile(rf"""\bgit\b[^#\n]*?["'\s(,](?:{VERBS})["'\s,)]""")
 ALLOWED = {
     # A change must not re-topologize a recipe: a rule on the change under review.
     (
-        "tools/check-recipe-topology",
-        "base_recipes",
+        "src/recipe_tooling/checks/recipe_topology.py",
+        "_blobs",
     ): "base Spark count of edited recipes",
     # Whether a change is an authoring-only rewrite: the edited recipe's base text.
     (
-        "tools/check-image-provenance",
+        "src/recipe_tooling/checks/image_provenance.py",
         "published_changes",
     ): "base published document of edited recipes",
+    # Which adapter paths a change touches: the base manifest of the change under review.
+    (
+        "src/recipe_tooling/vendored_upstream.py",
+        "changed_paths",
+    ): "base adapter-sources.json of the change under review",
     # The evidence publisher reads the records of the PR branch it is refusing: the
     # content of the change under review, never a fact about an old revision.
     (
@@ -97,7 +102,7 @@ def history_reads(source: str) -> list[tuple[int, str]]:
 
 def python_sources() -> list[Path]:
     paths: list[Path] = []
-    for folder in ("qualification", "spark_sweep", "tools", "scripts"):
+    for folder in ("src", "spark_sweep", "tools", "scripts"):
         for path in (ROOT / folder).rglob("*"):
             if not path.is_file() or "__pycache__" in path.parts:
                 continue

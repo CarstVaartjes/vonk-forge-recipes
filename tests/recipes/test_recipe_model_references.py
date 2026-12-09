@@ -2,27 +2,15 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import json
 import shutil
-import sys
 from pathlib import Path
 
 from documents import model
 from repo_root import ROOT
 
+from recipe_tooling.checks import recipe_model_references as references
 from vonk_forge_contracts import document_sha256, published_json
-
-SCRIPT = ROOT / "tools/check-recipe-model-references"
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_recipe_model_references", str(SCRIPT)
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-references = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = references
-LOADER.exec_module(references)
 
 MODEL = "deepseek-v4-1-flash-dba1be0a"
 RECIPE = "deepseek-v4-1-flash-exl3-mia-dual"

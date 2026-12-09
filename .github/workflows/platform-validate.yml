@@ -5,7 +5,7 @@ name: Validate with each channel's platform
 # bundle (tools/recipe-tools: pointer, sha256 and keyless attestation by forge's
 # release workflow, checked once at ingress), runs the bundle's own entry point,
 # then refuses a recipe whose executed discriminators the platform lacks
-# (tools/check-platform-contracts on the bundle's platform-features.json).
+# (tools/recipes-cli check-platform-contracts on the bundle's platform-features.json).
 # Newest wins; a forge outage falls back only to the newest bundle an earlier
 # run verified (cached by digest). A stable channel without a pointer (404)
 # skips. Called by validate.yml (pull requests) and publish.yml (main).
@@ -86,7 +86,7 @@ jobs:
           set -euo pipefail
           report=()
           if [[ "${{ matrix.channel }}" == stable ]]; then report=(--report-words); fi
-          tools/check-platform-contracts --platform-features .vonk-forge/platform-features.json "${report[@]}"
+          uv run --frozen python tools/recipes-cli check-platform-contracts --platform-features .vonk-forge/platform-features.json "${report[@]}"
 
   # The required check: one name that fans in on every channel leg.
   validate:

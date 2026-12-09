@@ -47,7 +47,7 @@ from recipe_tooling.refresh_upstream import http as refresh_http
 from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.upstream_clients import ProviderHttpError
-from recipe_tooling.upstream_drift import heads as drift_heads
+from recipe_tooling.upstream_drift import observe as drift_heads
 from vonk_forge_contracts import RecipeDefinition
 
 

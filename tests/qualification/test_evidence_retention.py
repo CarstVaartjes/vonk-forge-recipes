@@ -2,18 +2,14 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
-import sys
 import tempfile
 from pathlib import Path
-from typing import Any
 
-from repo_root import ROOT
 from test_qualification_evidence_publisher import seed_catalog
 from test_qualification_status import KEY, A, evidence, record
 from test_qualification_status import NOW as T0
 
+from recipe_tooling.checks import evidence_retention as guard
 from recipe_tooling.qualification.evidence_retention import retain_evidence, retained
 from recipe_tooling.qualification.evidence_store import (
     catalog_recipes,
@@ -35,15 +31,6 @@ from vonk_forge_contracts import (
 from vonk_forge_contracts import (
     QualificationOutcome as Outcome,
 )
-
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_evidence_retention", str(ROOT / "tools/check-evidence-retention")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard: Any = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
 
 CATALOG = tempfile.TemporaryDirectory()
 CATALOG_ROOT = Path(CATALOG.name)

@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          "$UPSTREAM_AUDIT_PYTHON" tools/check-upstream-drift \
+          "$UPSTREAM_AUDIT_PYTHON" tools/recipes-cli check-upstream-drift \
             --cache-dir "$RUNNER_TEMP/drift-cache" \
             --output upstream-drift.json \
             > upstream-drift.txt
@@ -202,7 +202,7 @@ jobs:
           set -euo pipefail
           [ -s upstream-drift.json ] || exit 0
           jq '.creator_signals.findings // []' upstream-drift.json > upstream-findings.json
-          "$UPSTREAM_AUDIT_PYTHON" tools/check-upstream-drift --file-issues upstream-drift.json
+          "$UPSTREAM_AUDIT_PYTHON" tools/recipes-cli check-upstream-drift --file-issues upstream-drift.json
 
       - name: Upload drift report
         if: always()

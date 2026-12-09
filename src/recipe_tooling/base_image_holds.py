@@ -12,7 +12,7 @@ for, so refresh declines those too.
 
 The recipe's ``execution.build.base_image`` and every ``FROM`` of that repository in its
 Dockerfile must carry the held digest. Moving a held recipe therefore means updating or
-removing its hold in the same change. ``tools/refresh-upstream`` never moves a held image.
+removing its hold in the same change. ``tools/recipes-cli refresh-upstream`` never moves a held image.
 """
 
 from __future__ import annotations

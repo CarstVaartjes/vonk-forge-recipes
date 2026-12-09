@@ -11,7 +11,7 @@ from typing import Any
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
-from recipe_tooling.kit_pins import lock as kit_lock
+from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import resolve as kit_resolve
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -26,7 +26,7 @@ from recipe_tooling.upstream_http import UpstreamUnanswered
 def kit_declared_models(
     recipe: dict[str, Any], directory: Path | None
 ) -> dict[str, Any]:
-    """Slug of each Model a kit declaration pins -> that declaration (``tools/kit-pins``)."""
+    """Slug of each Model a kit declaration pins -> that declaration (``tools/recipes-cli kit-pins``)."""
     if directory is None:
         return {}
     try:
@@ -59,10 +59,10 @@ def check_kit_dependencies(
 
     A kit-built recipe pins only the kit; everything the kit declares (its base engine
     ref, its model revision, its image) is whatever the kit says at that commit
-    (``tools/kit-pins``). The dependency's own newest release, revision or tag is
+    (``tools/recipes-cli kit-pins``). The dependency's own newest release, revision or tag is
     information, never the proposed pin. A declaration that differs from the lock means
     the kit moved it: a review, except a revision of the same Hugging Face repository
-    whose files are the catalogued ones (see ``Assessor._model``). ``tools/kit-pins lock``
+    whose files are the catalogued ones (see ``Assessor._model``). ``tools/recipes-cli kit-pins lock``
     then derives the new pin.
     """
     kit = kit_lock.kit_of(recipe)
@@ -88,7 +88,7 @@ def check_kit_dependencies(
         return
     if lock is None:
         result.reasons.append(
-            f"{vendored.KIT_LOCK} is missing; run `tools/kit-pins lock {slug}`"
+            f"{vendored.KIT_LOCK} is missing; run `tools/recipes-cli kit-pins lock {slug}`"
         )
         return
     declared = {d.name: d for d in wanted}
@@ -136,7 +136,7 @@ def check_kit_dependencies(
                 f"the branch `{pin.ref}` of {pin.repo} that the kit declares moved from "
                 f"`{str(locked.get('commit', '?'))[:12]}` to `{pin.immutable[:12]}` "
                 f"({pin.date}): a kit dependency changed; review the branch's new "
-                f"commits, then run `tools/kit-pins lock {slug}`"
+                f"commits, then run `tools/recipes-cli kit-pins lock {slug}`"
             )
             result.evidence.append(
                 f"### Kit dependency `{pin.name}` (branch `{pin.ref}`) moved\n\n"
@@ -152,7 +152,7 @@ def check_kit_dependencies(
             f"`{locked.get('ref', '?')}` "
             f"(`{str(locked.get('commit', '?'))[:12]}`): the kit moved its base, so its "
             f"patches were rebased; review them, then run "
-            f"`tools/kit-pins lock {slug}`"
+            f"`tools/recipes-cli kit-pins lock {slug}`"
         )
         result.evidence.append(
             f"### Kit dependency `{pin.name}` moved\n\n- locked: `{locked.get('ref', '?')}`"
@@ -184,7 +184,7 @@ def kit_image_moved(
     if str(locked.get("repo", "")).lower() != pin.repo.lower():
         result.reasons.append(
             f"the kit now runs the image {pin.repo} instead of {locked.get('repo', '?')}: "
-            f"another image repository is a review, then run `tools/kit-pins lock {slug}`"
+            f"another image repository is a review, then run `tools/recipes-cli kit-pins lock {slug}`"
         )
         return
     result.items.append(
@@ -233,7 +233,7 @@ def kit_model_moved(
         result.reasons.append(
             f"the kit now declares the model {pin.repo}@{pin.immutable[:12]} instead of "
             f"{was}: another model repository is a review; catalogue it with "
-            f"`tools/catalog-hf-model`, then run `tools/kit-pins lock {slug}`"
+            f"`tools/recipes-cli catalog-hf-model`, then run `tools/recipes-cli kit-pins lock {slug}`"
         )
         return
     found = kit_consumers.bound_model(catalog_.root, recipe, declaration.binds)

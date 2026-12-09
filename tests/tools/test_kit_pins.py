@@ -1,4 +1,4 @@
-"""Kit-declared base pins (tools/kit-pins) and how the refresh tool uses them.
+"""Kit-declared base pins (tools/recipes-cli kit-pins) and how the refresh tool uses them.
 
 The fixture is the case that exposed the flaw: MiaAI-Lab's GLM kit declared TensorFold
 v0.5.0 at ``ed026ef9`` and declares v0.6.0 from ``v1.3`` on, while TensorFold's own newest
@@ -9,11 +9,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
-import importlib.machinery
-import importlib.util
 import json
 import re
-import sys
 import tempfile
 import unittest
 from email.message import Message
@@ -32,7 +29,7 @@ from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import cli as kit_cli
 from recipe_tooling.kit_pins import declarations as kit_declarations
-from recipe_tooling.kit_pins import lock as kit_lock
+from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import resolve as kit_resolve
 from recipe_tooling.kit_pins import upstream as kit_upstream
@@ -45,17 +42,6 @@ from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_http import UpstreamBusy
 from recipe_tooling.vendored_manifest import VendoredManifest
-
-
-def load(name: str, module: str):
-    loader = importlib.machinery.SourceFileLoader(module, str(ROOT / "tools" / name))
-    spec = importlib.util.spec_from_loader(loader.name, loader)
-    assert spec is not None
-    loaded = importlib.util.module_from_spec(spec)
-    sys.modules[loader.name] = loaded
-    loader.exec_module(loaded)
-    return loaded
-
 
 vendored = vendored_upstream
 
@@ -410,7 +396,7 @@ class LockCheckTests(unittest.TestCase):
             )
             problems = self.check(Path(tmp), KIT_NEW)
         assert any("kit-lock.json is stale" in p for p in problems), problems
-        assert any("tools/kit-pins lock mia" in p for p in problems)
+        assert any("tools/recipes-cli kit-pins lock mia" in p for p in problems)
 
     def test_a_hand_authored_pin_beside_the_declaration_is_rejected(self) -> None:
         manifest = dict(MANIFEST, source={"repo": BASE, "commit": BASE_050})
@@ -720,7 +706,7 @@ class ApplyLockTests(unittest.TestCase):
             with patch.object(adapter_mirror, "add", add):
                 with pytest.raises(
                     kit_model.KitError,
-                    match=r"upload failed.*rerun `tools/kit-pins lock",
+                    match=r"upload failed.*rerun `tools/recipes-cli kit-pins lock",
                 ):
                     lock()
                 assert not (directory / "vendor" / name).exists()

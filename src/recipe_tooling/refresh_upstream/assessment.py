@@ -19,7 +19,7 @@ from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import MANIFEST as ADAPTER_SOURCES
 from recipe_tooling.adapter_sources import AdapterSources
 from recipe_tooling.kit_pins import consumers as kit_consumers
-from recipe_tooling.kit_pins import lock as kit_lock
+from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
 from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.qualification.recipe_source import (

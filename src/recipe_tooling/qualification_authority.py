@@ -563,7 +563,7 @@ def build(catalog_root: Path = ROOT) -> dict[str, bytes]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--catalog-root",
@@ -579,7 +579,7 @@ def main() -> int:
         required=True,
         help="directory to write authorities/ and campaigns/ into",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         outputs = build(args.catalog_root)
         for relative, content in outputs.items():

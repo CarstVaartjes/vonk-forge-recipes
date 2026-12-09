@@ -381,7 +381,7 @@ def raise_peaks_to_envelope(
 ) -> RecipeDefinition | None:
     """The recipe with role peaks raised to its vLLM budget envelope, None if none is.
 
-    A document that moves (``tools/refresh-upstream``) is new content and meets the
+    A document that moves (``tools/recipes-cli refresh-upstream``) is new content and meets the
     current margins; raising here keeps a refresh from blocking. Peaks are never
     lowered, and a declared load peak keeps its rise above the peak. The envelope
     is capped at the admission maximum. A launch variant whose peaks hardware

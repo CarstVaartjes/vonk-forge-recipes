@@ -2,21 +2,10 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import subprocess
-import sys
 from pathlib import Path
 
-from repo_root import ROOT
-
-SCRIPT = ROOT / "tools/check-model-construction-device"
-LOADER = importlib.machinery.SourceFileLoader("check_model_construction", str(SCRIPT))
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import model_construction_device as guard
 
 EXISTING = "pipe = load(low_cpu_mem_usage=False)\n"
 CPU_BUILD = 'with init_weights_on_device(device=torch.device("cpu")):\n'

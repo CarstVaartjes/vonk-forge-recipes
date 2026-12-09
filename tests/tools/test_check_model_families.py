@@ -1,22 +1,12 @@
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
 from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_model_families", str(ROOT / "tools/check-model-families")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-families = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = families
-LOADER.exec_module(families)
+from recipe_tooling.checks import model_families as families
 
 EXAMPLES = ROOT / "contracts/src/vonk_forge_contracts/examples"
 
