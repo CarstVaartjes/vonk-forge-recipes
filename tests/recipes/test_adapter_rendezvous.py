@@ -528,7 +528,9 @@ def test_llama_405b_wrapper_refuses_to_launch_without_placement(
 
 
 def test_ds41f_wrapper_runs_one_spark_without_rendezvous() -> None:
-    wrapper = ROOT / "adapters/deepseek/christopherowen-ds41f-1107-triple/vllm-wrapper.py"
+    wrapper = (
+        ROOT / "adapters/deepseek/christopherowen-ds41f-1107-triple/vllm-wrapper.py"
+    )
     argv = ["serve", "/models", "--distributed-executor-backend", "uni"]
     execed: list[tuple[str, tuple[str, ...], dict[str, str]]] = []
 
