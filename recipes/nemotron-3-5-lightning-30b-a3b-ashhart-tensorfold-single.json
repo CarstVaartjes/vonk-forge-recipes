@@ -145,6 +145,11 @@
         "value": "nemotron-3-5-lightning"
       },
       {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
         "name": "context",
         "setting": "context_tokens",
         "value": null
@@ -165,6 +170,10 @@
     }
   },
   "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 32
+    },
     "context_tokens": {
       "change_effect": "restart",
       "value": 16384
