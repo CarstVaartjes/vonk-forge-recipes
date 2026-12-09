@@ -189,14 +189,10 @@
     "attribution": [
       "MiaAI Lab",
       "Ash Hart (TensorFold)",
-      "Adam Hillson",
-      "ajensenwaud",
-      "Bizuayeu",
-      "Cameron Basham",
       "IncoAI",
-      "Robert Wojciechowski",
-      "Z.AI",
-      "wagzee"
+      "SvangenStudios",
+      "turboderp (ExLlamaV3)",
+      "Z.AI"
     ],
     "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark/tree/0c19ce5744a411ffb3675faca1b16037d1e09a9d"
   },
