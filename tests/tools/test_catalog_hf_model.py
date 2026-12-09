@@ -14,7 +14,7 @@ from repo_root import ROOT
 
 from recipe_tooling import catalog_hf_model
 
-TOOL = ROOT / "tools/catalog-hf-model"
+TOOL = ROOT / "tools/recipes-cli"
 
 
 def load(path: Path) -> dict[str, Any]:

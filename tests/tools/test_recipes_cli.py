@@ -1,0 +1,49 @@
+"""The check phase runs every check, reports every failure, and never passes a check unrun."""
+
+from __future__ import annotations
+
+import pytest
+
+from recipe_tooling import cli
+
+
+def test_every_check_runs_and_each_failure_fails_the_phase(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ran: list[str] = []
+
+    def command(name: str, verdict: int | Exception):
+        def main(argv: list[str]) -> int:
+            ran.append(name)
+            if isinstance(verdict, Exception):
+                raise verdict
+            return verdict
+
+        return main
+
+    verdicts: dict[str, int | Exception] = {
+        "first": 0,
+        "raises": RuntimeError("broken check"),
+        "middle": 0,
+        "fails": 1,
+        "last": 0,
+    }
+    monkeypatch.setattr(cli, "PHASE", tuple(cli.PhaseCheck(name) for name in verdicts))
+    monkeypatch.setattr(
+        cli, "COMMANDS", {name: command(name, v) for name, v in verdicts.items()}
+    )
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+
+    assert cli.phase([]) == 1
+    assert ran == list(verdicts)
+    outcomes = cli.run_phase(cli.PHASE, {}, actions=False)
+    assert [name for name, code in outcomes if code != 0] == ["raises", "fails"]
+
+
+@pytest.mark.parametrize(
+    "argv", [["--cached", "check-recipe-topology"], ["no-such-check"]]
+)
+def test_a_named_check_that_would_not_run_is_refused(argv: list[str]) -> None:
+    with pytest.raises(SystemExit) as stop:
+        cli.phase(argv)
+    assert stop.value.code not in (0, None)

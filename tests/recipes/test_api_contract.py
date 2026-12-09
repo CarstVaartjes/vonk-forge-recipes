@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import runpy
 import shutil
 from pathlib import Path
 from typing import Any
@@ -15,6 +14,7 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 from repo_root import ROOT
 
+from recipe_tooling.checks import recipe_api as recipe_api_guard
 from recipe_tooling.library_checks import (
     validate_recipe_apis,
 )
@@ -52,7 +52,7 @@ from vonk_forge_contracts.unrecognised import read_context
 EXAMPLES = ROOT / "contracts/src/vonk_forge_contracts/examples"
 INVALID = EXAMPLES / "invalid"
 APIS = sorted((ROOT / "api/recipes").glob("*.json"))
-GUARD = runpy.run_path(str(ROOT / "tools/check-recipe-api"))
+GUARD = vars(recipe_api_guard)
 
 
 def _json(path: Path) -> Any:

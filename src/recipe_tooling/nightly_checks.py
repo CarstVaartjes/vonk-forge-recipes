@@ -5,10 +5,10 @@ nobody edits is not checked again), so breakage in untouched files, or a pin an
 upstream moved away from, stays hidden. The nightly workflow
 (``.github/workflows/nightly-checks.yml``) runs each check in ``whole_tree`` over
 the whole library, writes the failing ones as an issue body, and
-``tools/refresh-upstream --nightly-checks-issue`` keeps one issue current from it:
+``tools/recipes-cli refresh-upstream --nightly-checks-issue`` keeps one issue current from it:
 opened or refreshed while a check fails, closed when all pass.
 
-Every ``tools/check-*`` is in ``whole_tree`` or ``NOT_NIGHTLY`` (with the reason),
+Every ``check-*`` command of ``tools/recipes-cli`` is in ``whole_tree`` or ``NOT_NIGHTLY`` (with the reason),
 so a new check is classified when it is added (``tests/tools/test_nightly_checks.py``).
 The checks run in parallel; one failing never stops the others. This module runs
 no git: each check reads the checkout as it is.
@@ -43,21 +43,39 @@ def whole_tree(root: Path) -> dict[str, list[str]]:
         path.relative_to(root).as_posix() for path in (root / EVIDENCE).rglob("*.json")
     )
     return {
-        "check-recipe-api": ["tools/check-recipe-api"],
-        "check-model-modalities": ["tools/check-model-modalities"],
-        "check-recipe-model-references": ["tools/check-recipe-model-references"],
-        "check-model-families": ["tools/check-model-families"],
-        "check-build-context-sources": ["tools/check-build-context-sources"],
-        "check-closed-sets": ["tools/check-closed-sets"],
-        "check-base-image-holds": ["tools/check-base-image-holds"],
-        "check-model-revision-holds": ["tools/check-model-revision-holds"],
-        "check-vendored-upstream": ["tools/check-vendored-upstream", "--base", "HEAD"],
-        "kit-pins check": ["tools/kit-pins", "check"],
-        "check-estimate-gates": ["tools/check-estimate-gates", "--all"],
-        "check-evidence-retention": ["tools/check-evidence-retention", *evidence],
+        "check-recipe-api": ["tools/recipes-cli", "check-recipe-api"],
+        "check-model-modalities": ["tools/recipes-cli", "check-model-modalities"],
+        "check-recipe-model-references": [
+            "tools/recipes-cli",
+            "check-recipe-model-references",
+        ],
+        "check-model-families": ["tools/recipes-cli", "check-model-families"],
+        "check-build-context-sources": [
+            "tools/recipes-cli",
+            "check-build-context-sources",
+        ],
+        "check-closed-sets": ["tools/recipes-cli", "check-closed-sets"],
+        "check-base-image-holds": ["tools/recipes-cli", "check-base-image-holds"],
+        "check-model-revision-holds": [
+            "tools/recipes-cli",
+            "check-model-revision-holds",
+        ],
+        "check-vendored-upstream": [
+            "tools/recipes-cli",
+            "check-vendored-upstream",
+            "--base",
+            "HEAD",
+        ],
+        "kit-pins check": ["tools/recipes-cli", "kit-pins", "check"],
+        "check-estimate-gates": ["tools/recipes-cli", "check-estimate-gates", "--all"],
+        "check-evidence-retention": [
+            "tools/recipes-cli",
+            "check-evidence-retention",
+            *evidence,
+        ],
         # Warnings only (the try decides); it fails only when it cannot run. Its
         # missing-input findings have their own issue (publish.yml).
-        "check-recipe-memory-need": ["tools/check-recipe-memory-need"],
+        "check-recipe-memory-need": ["tools/recipes-cli", "check-recipe-memory-need"],
     }
 
 

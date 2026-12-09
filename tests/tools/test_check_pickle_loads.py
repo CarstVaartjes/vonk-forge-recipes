@@ -2,23 +2,13 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import pytest
-from repo_root import ROOT
+from added_diff import moved_diff
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_pickle_loads", str(ROOT / "tools/check-pickle-loads")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import pickle_loads as guard
 
 
 @pytest.mark.parametrize(
@@ -107,4 +97,10 @@ def test_a_dockerfile_label_pin_marks_creator_copies(tmp_path: Path) -> None:
     (adapter / "vendored-upstream.json").write_text(json.dumps({"ours": ["ours.py"]}))
     (adapter / "creator.py").write_text("x = torch.load(a)\n")
     diff = "+++ b/adapters/a/b/creator.py\n@@ -0,0 +1 @@\n+x = torch.load(a)\n"
+    assert guard.check(tmp_path, diff) == []
+
+
+def test_a_deleted_launcher_moved_into_a_module_is_no_new_load(tmp_path: Path) -> None:
+    body = "import pickle\n\n\ndef f(blob):\n    return pickle.loads(blob)\n"
+    diff = moved_diff(tmp_path, "tools/old-tool", "src/moved.py", body)
     assert guard.check(tmp_path, diff) == []

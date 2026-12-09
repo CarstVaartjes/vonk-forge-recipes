@@ -20,7 +20,7 @@ def run(root: Path, files: dict[str, str]) -> subprocess.CompletedProcess[str]:
     diff = root / "added.diff"
     diff.write_text(added_diff(files))
     return subprocess.run(
-        [sys.executable, str(ROOT / "tools/check-identity-compare"),
+        [sys.executable, str(ROOT / "tools/recipes-cli"), "check-identity-compare",
          "--root", str(root), "--diff", str(diff)],
         capture_output=True, text=True, check=False,
     )  # fmt: skip

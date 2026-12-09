@@ -122,7 +122,8 @@ def _check(
     return subprocess.run(
         [
             sys.executable,
-            str(ROOT / "tools/check-published-images"),
+            str(ROOT / "tools/recipes-cli"),
+            "check-published-images",
             "--plan",
             "plan.json",
             "--index",
@@ -196,6 +197,6 @@ def test_publication_requires_image_proof_and_verified_artifacts() -> None:
         "- name:"
     )[0]
     assert "continue-on-error" not in artifact
-    assert "tools/check-published-images" in publish
+    assert "tools/recipes-cli check-published-images" in publish
     assert '--include "$RUNNER_TEMP/plan/plan.json"' in publish
     assert 'tee -a "$GITHUB_STEP_SUMMARY"' in publish

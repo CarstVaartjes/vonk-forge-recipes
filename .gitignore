@@ -8,7 +8,7 @@ secrets/
 *.key
 *.token
 # Catalog build outputs: tools/build-catalog-index and
-# tools/build-family-aware-coverage generate them; signed releases publish them.
+# tools/recipes-cli build-family-aware-coverage generate them; signed releases publish them.
 /catalog-index.json
 /packages/
 /qualification/qualification-index.json

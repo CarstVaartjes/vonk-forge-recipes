@@ -771,7 +771,7 @@ def sync_issue(
 
 def command_report_issue(report: Path, issue: refresh_model.ReportIssue) -> int:
     """Keep ``issue`` current from a report file (``check-recipe-memory-need --report``,
-    ``tools/nightly-checks --report``).
+    ``tools/recipes-cli nightly-checks --report``).
 
     A body with findings opens, refreshes or reopens the one issue; an empty report
     closes it.

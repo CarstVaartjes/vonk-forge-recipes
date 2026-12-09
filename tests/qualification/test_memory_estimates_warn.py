@@ -2,7 +2,6 @@
 
 import ast
 import json
-import runpy
 from pathlib import Path
 
 import pytest
@@ -11,6 +10,7 @@ from pydantic import ValidationError
 from repo_root import ROOT
 
 from recipe_tooling import catalog_index
+from recipe_tooling.checks import recipe_memory_need as check_recipe_memory_need
 from recipe_tooling.qualification.memory_need.evidence import load_inputs
 from recipe_tooling.qualification.memory_need.geometry import MemoryInputs
 from recipe_tooling.qualification.memory_need.records import EstimateFindingKind
@@ -101,7 +101,7 @@ def test_high_but_valid_declaration_warns_and_fails_nothing(
             source_date_epoch=0,
         )
     assert "not admissible on an idle Spark" in capsys.readouterr().err
-    main = runpy.run_path(str(ROOT / "tools/check-recipe-memory-need"))["main"]
+    main = vars(check_recipe_memory_need)["main"]
     monkeypatch.setitem(main.__globals__, "ROOT", root)
     monkeypatch.setattr(
         "sys.argv", ["check-recipe-memory-need", "synthetic-memory-mismatch"]
@@ -114,7 +114,7 @@ def test_estimate_mismatch_does_not_fail_check_recipe_memory_need(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    main = runpy.run_path(str(ROOT / "tools/check-recipe-memory-need"))["main"]
+    main = vars(check_recipe_memory_need)["main"]
     monkeypatch.setitem(main.__globals__, "ROOT", mismatching_root(tmp_path))
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
@@ -131,7 +131,7 @@ def run_report(
     monkeypatch: pytest.MonkeyPatch,
     inputs: MemoryInputs | None = None,
 ) -> str:
-    main = runpy.run_path(str(ROOT / "tools/check-recipe-memory-need"))["main"]
+    main = vars(check_recipe_memory_need)["main"]
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
     monkeypatch.setitem(main.__globals__, "ROOT", mismatching_root(tmp_path))
     if inputs is not None:
@@ -220,6 +220,6 @@ def test_no_estimate_rule_can_raise_or_gate() -> None:
         assert not [n for n in ast.walk(rule) if isinstance(n, ast.Raise)], rule.name
     for tool in (
         Path(catalog_index.__file__),
-        ROOT / "tools" / "check-recipe-memory-need",
+        Path(check_recipe_memory_need.__file__),
     ):
         assert "require_memory_need" not in tool.read_text()

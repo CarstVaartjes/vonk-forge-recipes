@@ -64,7 +64,7 @@ def test_proven_recipe_documents_remain_byte_identical() -> None:
     """Proven bytes change only with their entry here; an upstream refresh writes both.
 
     Owner (2026-10-26): proven recipes move to the newest upstream version and the sweep
-    re-checks them (``tools/refresh-upstream`` ``follow_proven_bytes``). Any other edit
+    re-checks them (``tools/recipes-cli refresh-upstream`` ``follow_proven_bytes``). Any other edit
     of a proven document must update this fixture deliberately.
     """
     assert PROVEN

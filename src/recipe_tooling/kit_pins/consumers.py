@@ -117,8 +117,8 @@ def model_consumers(
             f"the recipe's Model '{declaration.binds}' ({reference['model']['slug']}) is "
             f"{was}@{str(source.get('revision', '?'))[:12]}, but the kit locks "
             f"{pin.repo}@{pin.immutable[:12]}; catalogue that revision "
-            f"(tools/catalog-hf-model --repository {pin.repo} --revision {pin.immutable}) "
-            "and run tools/kit-pins lock"
+            f"(tools/recipes-cli catalog-hf-model --repository {pin.repo} --revision {pin.immutable}) "
+            "and run tools/recipes-cli kit-pins lock"
         )
     ]
 
@@ -162,7 +162,7 @@ def followed_image(root: Path, adapter: Path) -> FollowedImage | None:
     recipe repository, a kit repository): the image is the pin, and the source commit is
     the one the image records (``Registry.provenance``) about the repository that
     publishes it (``FollowedImage.source``). An image the adapter's kit declares as a
-    dependency is the kit's to pin (``tools/kit-pins``), not followed by its tag
+    dependency is the kit's to pin (``tools/recipes-cli kit-pins``), not followed by its tag
     (``kit_declares_image``); callers leave those to the kit.
     """
     path = root / PUBLISHED_IMAGES

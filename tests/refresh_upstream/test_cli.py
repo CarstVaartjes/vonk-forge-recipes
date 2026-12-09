@@ -25,8 +25,8 @@ from recipe_tooling.refresh_upstream import github as refresh_github
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import publish as refresh_publish
 from recipe_tooling.upstream_drift import embedded as drift_embedded
-from recipe_tooling.upstream_drift import heads as drift_heads
 from recipe_tooling.upstream_drift import inventory as drift_inventory
+from recipe_tooling.upstream_drift import observe as drift_heads
 from recipe_tooling.upstream_http import UpstreamBusy
 
 
