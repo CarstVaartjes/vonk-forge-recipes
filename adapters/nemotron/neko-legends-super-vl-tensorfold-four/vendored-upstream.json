@@ -1,0 +1,10 @@
+{
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "source": {
+    "commit": "c93c01ca8c8716428004a80648b6329d15ddfb8c",
+    "repo": "neko-legends/tensorfold-4x-sparks"
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/nemotron/neko-legends-super-vl-tensorfold-four"
+      },
+      "dockerfile": "adapters/nemotron/neko-legends-super-vl-tensorfold-four/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "ziglang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-super-vl-nvfp4-neko-tensorfold-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4"
+      ],
+      "port": 8100
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "cfb894c16913ace9f2c4993efbb51b9215aefdf381f0106f235c7d59f8bb2f4c",
+        "kind": "model",
+        "publisher": "nvidia",
+        "slug": "nemotron-3-5-super-vl-120b-a12b-nvfp4-ae136832"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Neko Legends",
+      "Ash Hart (TensorFold)",
+      "Jay Leaton",
+      "NVIDIA"
+    ],
+    "source_reference": "https://github.com/neko-legends/tensorfold-4x-sparks/blob/c93c01ca8c8716428004a80648b6329d15ddfb8c/engine/zig-nemotron/tools/nemotron/swap/nemotron-window.sh"
+  },
+  "release": {
+    "released_at": "2026-12-09",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "name",
+        "value": "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4"
+      },
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8100
+      },
+      {
+        "name": "no-update-check",
+        "value": true
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "segments",
+        "value": 4
+      },
+      {
+        "name": "prompt-cache-gib",
+        "value": 40
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "TF_COMM_BACKEND",
+        "value": "roce"
+      },
+      {
+        "name": "GLM53_TF_ROCE_FAST",
+        "value": "1"
+      },
+      {
+        "name": "TF_TP_ROCE_FALLBACK",
+        "value": "nccl"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "2"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 307200
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 75063309364,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 50000000000
+          },
+          "memory": {
+            "peak_bytes": 104045233766,
+            "reserve_bytes": 4294967296
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 75063309364,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 50000000000
+          },
+          "memory": {
+            "peak_bytes": 104045233766,
+            "reserve_bytes": 4294967296
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

@@ -430,6 +430,8 @@ secrets/
 /adapters/nemotron/kindlingai-vllm-super-vl/peer_watch.py
 /adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py
 /adapters/nemotron/mia-bolt-tensorfold-single/tensorfold-serve
+/adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE
+/adapters/nemotron/neko-legends-super-vl-tensorfold-four/scan-sm121.py
 /adapters/nemotron/sfxnz-super-vl-single/LICENSE
 /adapters/nemotron/sfxnz-super-vl-single/vllm-wrapper
 /adapters/nvidia/atakann-nemotron-transcribe/scan-sm121.py
