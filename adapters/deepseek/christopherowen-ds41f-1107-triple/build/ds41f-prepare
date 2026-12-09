@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """ds41f-prepare --check-pins | --only PART | --all | --directory | --smoke | --versions | --export SRC DEST
 
-Drives spark-ds41f's own build preparation (spark_ds41f.build, release 1126) against its own lock. It substitutes only
+Drives spark-ds41f's own build preparation (spark_ds41f.build, release 1209) against its own lock. It substitutes only
 the configuration: the site node map is not needed, the lock is the repository's upstreams.lock.json, and the cluster is
-the release's shape tp3-triangle-4k, so the release's own label and note checks run in `--all`.
+the release's shape tp3-triangle-4k, so the release's own label and note checks run in `--all`. Every shape of the
+release runs the one image, so the shape named here does not change what is built.
 """
 import argparse
 import json
@@ -34,10 +35,11 @@ def check_pins() -> None:
         problems.append(f"runtime stage: spark-ds41f ends on {stage!r}, this Dockerfile builds runtime-tilelang-sparknet")
     if list(spark.build_projects(lock["sources"])) != ["vllm", "nccl", "tilelang", "tile_kernels", "sparknet"]:
         problems.append(f"projects: {list(spark.build_projects(lock['sources']))}")
-    if spark.tilelang_base_stage(inputs) != "runtime-core-cuda-13-5":
-        problems.append(f"CUDA stages: spark-ds41f builds on {spark.cuda_stages(inputs)!r}, this Dockerfile on cuda-13-5")
-    if spark.nccl_version_code(inputs) != 23007:
-        problems.append(f"NCCL version code: spark-ds41f expects {spark.nccl_version_code(inputs)}, the Dockerfile 23007")
+    if spark.tilelang_base_stage(inputs) != "runtime-core-canonical":
+        problems.append(f"core stage: spark-ds41f builds on {spark.tilelang_base_stage(inputs)!r}, this Dockerfile on "
+                        "runtime-core-canonical")
+    if spark.nccl_version_code(inputs) != 23203:
+        problems.append(f"NCCL version code: spark-ds41f expects {spark.nccl_version_code(inputs)}, the Dockerfile 23203")
     if problems:
         raise SystemExit("pins disagree with spark-ds41f:\n  " + "\n  ".join(problems))
     print("pins agree with upstreams.lock.json and", lock["source_manifest"])
@@ -55,7 +57,12 @@ elif command == ["--smoke"]:
     sys.stdout.write(spark.smoke_script(lock))
 elif command == ["--versions"]:
     sources = lock["sources"]
-    for name, key in (("TILELANG_VERSION", "tilelang"), ("TILE_KERNELS_VERSION", "tile_kernels"), ("SPARKNET_VERSION", "sparknet")):
+    for name, key in (
+        ("TILELANG_VERSION", "tilelang"),
+        ("TILE_KERNELS_VERSION", "tile_kernels"),
+        ("SPARKNET_VERSION", "sparknet"),
+        ("SPARK_DS41_VERSION", "spark_ds41"),
+    ):
         print(f"{name}='{sources[key]['version']}'")
 elif command[:1] == ["--export"] and len(command) == 3:
     spark.export_source(Path(command[1]), Path(command[2]))

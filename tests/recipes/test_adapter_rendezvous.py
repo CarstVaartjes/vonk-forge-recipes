@@ -525,3 +525,29 @@ def test_llama_405b_wrapper_refuses_to_launch_without_placement(
     assert result.returncode != 0
     assert "Controller rendezvous required" in result.stderr
     assert result.stdout == ""
+
+
+def test_ds41f_wrapper_runs_one_spark_without_rendezvous() -> None:
+    wrapper = (
+        ROOT / "adapters/deepseek/christopherowen-ds41f-1107-triple/vllm-wrapper.py"
+    )
+    argv = ["serve", "/models", "--distributed-executor-backend", "uni"]
+    execed: list[tuple[str, tuple[str, ...], dict[str, str]]] = []
+
+    def exec_engine(path: str, engine_argv: tuple[str, ...]) -> None:
+        execed.append((path, engine_argv, dict(os.environ)))
+
+    with (
+        mock.patch.object(sys, "argv", [str(wrapper), *argv]),
+        mock.patch.dict(
+            sys.modules, {"peer_watch": SimpleNamespace(exec_engine=exec_engine)}
+        ),
+        mock.patch.dict(os.environ, {"PATH": "/usr/bin:/bin"}, clear=True),
+        mock.patch("shutil.which", return_value="/image/bin/vllm"),
+    ):
+        runpy.run_path(str(wrapper), run_name="__main__")
+
+    [(path, engine_argv, environment)] = execed
+    assert path == "/image/bin/vllm"
+    assert engine_argv == (path, *argv)
+    assert not {"VLLM_HOST_IP", "MASTER_ADDR", "MASTER_PORT"} & environment.keys()

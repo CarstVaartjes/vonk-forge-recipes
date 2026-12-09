@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+        "digest": "9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d",
         "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
@@ -66,11 +66,11 @@
       "DeepSeek AI",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/christopherowen/spark-ds41f/tree/890f8654bb484cb4b5006f7e9c26d50cb60c3610"
+    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/dd8841721b1d2f1eab130fed662d130ac3878d9c/config/cluster.json"
   },
   "release": {
-    "released_at": "2026-11-26",
-    "version": "spark-ds41f-1126"
+    "released_at": "2026-12-09",
+    "version": "spark-ds41f-1209"
   },
   "runtime": {
     "arguments": [
@@ -192,7 +192,7 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":3,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.049,\"adaptive_verification_high_row_cost_scale\":0.75,\"adaptive_verification_single_req_row_cost_scale\":1.55,\"adaptive_verification_wide_row_cost_knee\":24,\"adaptive_verification_wide_row_cost_scale\":0.78}"
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":3,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.049,\"adaptive_verification_single_req_row_cost_scale\":1.55,\"adaptive_verification_high_row_cost_scale\":0.75,\"adaptive_verification_wide_row_cost_knee\":24,\"adaptive_verification_wide_row_cost_scale\":0.78}"
       },
       {
         "name": "jit-monitor-mode",
@@ -302,16 +302,120 @@
         "value": "2"
       },
       {
+        "name": "NCCL_BUFFSIZE",
+        "value": "2097152"
+      },
+      {
+        "name": "NCCL_COLLNET_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "NCCL_DEBUG_SUBSYS",
+        "value": "INIT"
+      },
+      {
+        "name": "NCCL_GIN_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "8"
+      },
+      {
+        "name": "NCCL_MNNVL_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_NET_PLUGIN",
+        "value": "none"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_PAT_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_PROTO",
+        "value": "^LL128"
+      },
+      {
+        "name": "NCCL_PROXY_CPUSET",
+        "value": "0-4"
+      },
+      {
+        "name": "NCCL_RMA_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_RUNTIME_CONNECT",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
         "name": "OMP_NUM_THREADS",
         "value": "8"
       },
       {
         "name": "PYTORCH_CUDA_ALLOC_CONF",
-        "value": "expandable_segments:True,garbage_collection_threshold:0.6"
+        "value": "garbage_collection_threshold:0.6"
       },
       {
         "name": "SAFETENSORS_FAST_GPU",
         "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",
+        "value": "4194304"
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
@@ -322,8 +426,20 @@
         "value": "2097152"
       },
       {
+        "name": "SPARKNET_ROCE_HOST_WAKE",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_IDLE_SPIN_MS",
+        "value": "25"
+      },
+      {
         "name": "SPARKNET_ROCE_MAX_COLLECTIVE_BYTES",
         "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_PREFILL_POLL_BUSY",
+        "value": "1"
       },
       {
         "name": "SPARKNET_ROCE_PROXY_CPU",
@@ -334,8 +450,8 @@
         "value": "10000"
       },
       {
-        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
-        "value": "106"
+        "name": "SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS",
+        "value": "1"
       },
       {
         "name": "SPARK_DS41F_DSPARK_DEAD_ROWS_TAU",
@@ -402,6 +518,14 @@
         "value": "900"
       },
       {
+        "name": "VLLM_IDLE_BURST_COALESCE_MS",
+        "value": "20"
+      },
+      {
+        "name": "VLLM_IDLE_BURST_QUIET_MS",
+        "value": "0.4"
+      },
+      {
         "name": "VLLM_L2_PREFETCH_GRID",
         "value": "2"
       },
@@ -422,6 +546,10 @@
         "value": ""
       },
       {
+        "name": "VLLM_SHARE_PYNCCL_COMMS",
+        "value": "1"
+      },
+      {
         "name": "VLLM_USE_BREAKABLE_CUDAGRAPH",
         "value": "0"
       },
@@ -430,92 +558,12 @@
         "value": "1"
       },
       {
-        "name": "NCCL_BUFFSIZE",
-        "value": "1048576"
-      },
-      {
-        "name": "NCCL_CROSS_NIC",
-        "value": "1"
-      },
-      {
-        "name": "NCCL_CUMEM_ENABLE",
-        "value": "0"
-      },
-      {
-        "name": "NCCL_DEBUG",
-        "value": "WARN"
-      },
-      {
-        "name": "NCCL_DEBUG_SUBSYS",
-        "value": "INIT"
-      },
-      {
-        "name": "NCCL_IB_ADDR_FAMILY",
-        "value": "AF_INET"
-      },
-      {
-        "name": "NCCL_IB_DISABLE",
-        "value": "0"
-      },
-      {
-        "name": "NCCL_IB_MERGE_NICS",
-        "value": "1"
-      },
-      {
-        "name": "NCCL_IB_ROCE_VERSION_NUM",
-        "value": "2"
-      },
-      {
         "name": "NCCL_IB_TC",
         "value": "106"
       },
       {
-        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
-        "value": "1"
-      },
-      {
-        "name": "NCCL_IGNORE_CPU_AFFINITY",
-        "value": "1"
-      },
-      {
-        "name": "NCCL_LL128_BUFFSIZE",
-        "value": "262144"
-      },
-      {
-        "name": "NCCL_MAX_NCHANNELS",
-        "value": "8"
-      },
-      {
-        "name": "NCCL_NET",
-        "value": "IB"
-      },
-      {
-        "name": "NCCL_NET_PLUGIN",
-        "value": "none"
-      },
-      {
-        "name": "NCCL_NVLS_ENABLE",
-        "value": "0"
-      },
-      {
-        "name": "NCCL_P2P_DISABLE",
-        "value": "1"
-      },
-      {
-        "name": "NCCL_PROTO",
-        "value": "^LL128"
-      },
-      {
-        "name": "NCCL_SHM_DISABLE",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS",
-        "value": "1"
-      },
-      {
-        "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",
-        "value": "4194304"
+        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
+        "value": "106"
       },
       {
         "name": "SPARKNET_ROCE_CACHE_DIR",
@@ -564,7 +612,7 @@
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 119000000000,
+            "peak_bytes": 122000000000,
             "reserve_bytes": 6000000000
           }
         }
@@ -581,7 +629,7 @@
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 117000000000,
+            "peak_bytes": 121000000000,
             "reserve_bytes": 6000000000
           }
         }
