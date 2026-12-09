@@ -196,11 +196,11 @@
       "turboderp (ExLlamaV3)",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark/tree/3ef9e22842732e67da92c099f2d40080d2b13301"
+    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark/tree/0c19ce5744a411ffb3675faca1b16037d1e09a9d"
   },
   "release": {
     "released_at": "2026-12-09",
-    "version": "1.0.1"
+    "version": "1.0.0"
   },
   "runtime": {
     "arguments": [
