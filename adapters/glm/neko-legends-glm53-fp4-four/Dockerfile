@@ -1,4 +1,4 @@
-FROM docker.io/eugr/spark-vllm-b12x@sha256:03a956544e9f9b4b7ba91690469fbe7848bdbef29a7d2e0f5788368467bb3595
+FROM docker.io/eugr/spark-vllm-b12x@sha256:19ab778dd57f019c44caf5df91a671cf688923d1ca9fa8ce92be0c9acb46d215
 
 # neko-legends/spark-bench (be885be2002f66767bd9a996070bbe36a3d3f863) lane "GLM-5.3-Flash FP4 · vLLM" on four DGX Sparks, TP-4.
 # https://github.com/neko-legends/spark-bench/blob/be885be2002f66767bd9a996070bbe36a3d3f863/results/glm53-fp4-vllm-20261017/serve/launch-glm53-fp4-tp4.sh
