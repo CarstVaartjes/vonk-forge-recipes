@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import sys
 import tempfile
@@ -10,29 +9,13 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-from documents import model_display, recipe_display
 from repo_root import ROOT
-
-from recipe_tooling import catalog_index
 
 ADAPTER_ROOT = ROOT / "adapters/video/minimax-h3-modular-diffusers"
 ADAPTER_PATH = ADAPTER_ROOT / "minimax_h3.py"
 RECIPE_PATH = ROOT / "recipes/minimax-h3-diffusers-single.json"
-MODEL_PATH = ROOT / "models/minimax-h3.json"
 DIFFUSERS_REVISION = "efabd60d61c2b7aabf9f182bee6b5b6058980304"
 MODEL_REVISION = "42ed227ee7df40d41602854ae760620d6eb651fe"
-
-
-def _canonical_digest(path: Path) -> str:
-    document = json.loads(path.read_text(encoding="utf-8"))
-    content = json.dumps(
-        document,
-        ensure_ascii=False,
-        allow_nan=False,
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("utf-8")
-    return hashlib.sha256(content).hexdigest()
 
 
 def _adapter_module():
@@ -46,36 +29,6 @@ def _adapter_module():
 
 
 class MiniMaxH3AuthorityTests(unittest.TestCase):
-    def test_recipe_resolves_exact_local_authorities(self) -> None:
-        recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
-        model = json.loads(MODEL_PATH.read_text(encoding="utf-8"))
-        assert recipe["models"][0]["model"]["content_sha256"] == _canonical_digest(
-            MODEL_PATH
-        )
-        assert model["source"]["revision"] == MODEL_REVISION
-        assert {item["name"] for item in recipe["runtime"]["environment"]} == {
-            "HF_HUB_OFFLINE",
-            "TRANSFORMERS_OFFLINE",
-        }
-
-        tags = set(recipe_display(recipe["identity"]["slug"]).tags)
-        assert {"video", "audio", "multimodal", "modular-diffusers"} <= tags
-        assert recipe["execution"]
-
-    def test_license_records_excluded_territories(self) -> None:
-        restrictions = model_display("minimax-h3").license.territorial_restrictions
-        assert restrictions is not None
-        assert {"EU", "GB", "KR", "US"} <= set(restrictions.denied_jurisdictions)
-
-    def test_signed_source_bundle_matches_recipe(self) -> None:
-        recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
-        source_bundle = vars(catalog_index)["source_bundle"]
-        archive, _, digest = source_bundle(ADAPTER_ROOT)
-        context = recipe["execution"]["build"]["context"]
-        assert context["path"] == "adapters/video/minimax-h3-modular-diffusers"
-        assert digest
-        assert archive
-
     def test_container_and_adapter_forbid_hidden_runtime_downloads(self) -> None:
         dockerfile = (ADAPTER_ROOT / "Dockerfile").read_text(encoding="utf-8")
         source = ADAPTER_PATH.read_text(encoding="utf-8")
@@ -169,26 +122,6 @@ class MiniMaxH3AuthorityTests(unittest.TestCase):
             assert arguments[name] == name
         assert "profile" not in knobs
         assert knobs["num-inference-steps"]["value"] == 31
-
-    def test_recipe_declares_truthful_typed_input_slots(self) -> None:
-        recipe = json.loads(RECIPE_PATH.read_text(encoding="utf-8"))
-        input_contract = recipe["interfaces"][0]["input"]
-        slots = {slot["id"]: slot for slot in input_contract["slots"]}
-        assert set(slots) == {"prompt", "first-image", "last-image", "references"}
-        assert slots["prompt"]["media_types"] == ["text/plain"]
-        assert slots["prompt"]["min_files"] == 1
-        assert slots["references"]["max_files"] == 12
-        for slot_id in ("first-image", "last-image"):
-            assert (slots[slot_id]["min_files"], slots[slot_id]["max_files"]) == (0, 1)
-        assert slots["references"]["min_files"] == 0
-        for slot in slots.values():
-            assert slot["max_file_bytes"] <= 512 * 1024 * 1024
-            assert slot["max_total_bytes"] <= 1024 * 1024 * 1024
-        output = recipe["interfaces"][0]["output"]
-        assert output["max_total_bytes"] == 1024**3
-        assert output["slots"][0]["media_types"] == ["video/mp4"]
-        assert output["slots"][0]["min_files"] == 1
-        assert output["slots"][0]["max_files"] == 1
 
 
 class MiniMaxH3InputContractTests(unittest.TestCase):

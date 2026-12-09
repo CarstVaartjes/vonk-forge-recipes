@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 from generated_catalog import GENERATED
+from sweep_fakes import record_swallowed_pass_errors
 
 from recipe_tooling.protocol_wheel import selection
 from recipe_tooling.qualification.evidence_store import read_evidence
@@ -48,6 +49,28 @@ def pytest_configure(config):
         "markers",
         "live_evidence: read the committed qualification evidence in memory checks",
     )
+    config.addinivalue_line(
+        "markers",
+        "swallowed_pass_error: the test's subject is a pass error the sweep survives",
+    )
+    config.addinivalue_line(
+        "markers",
+        "unbounded_clock: a long fake sweep scenario that needs more than 1000 sleeps",
+    )
+
+
+@pytest.fixture(autouse=True)
+def fail_on_swallowed_pass_error(request, monkeypatch):
+    """A sweep pass that raised fails the test, although ``tick()`` survives it."""
+    if request.node.get_closest_marker("swallowed_pass_error"):
+        yield
+        return
+    swallowed = record_swallowed_pass_errors(monkeypatch)
+    yield
+    if swallowed:
+        raise AssertionError(
+            f"the sweep swallowed {len(swallowed)} pass error(s); first: {swallowed[0]!r}"
+        ) from swallowed[0]
 
 
 @pytest.fixture(autouse=True)

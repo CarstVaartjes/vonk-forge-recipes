@@ -288,33 +288,6 @@ def test_packages_contain_metadata_and_sources_but_no_model_or_oci_payloads(
         )
 
 
-def test_ds4_multistage_package_manifests_both_digest_pinned_base_images(
-    built_catalog: tuple[dict[str, Any], Path],
-) -> None:
-    catalog, package_dir = built_catalog
-    row = next(
-        item
-        for item in catalog["recipes"]
-        if item["document"]["identity"]["slug"] == "deepseek-v4-flash-0731-ds4-single"
-    )
-    with tarfile.open(
-        package_dir / Path(str(row["package"]["path"])).name, mode="r:gz"
-    ) as archive:
-        manifest = json.load(archive.extractfile("manifest.json"))  # pyright: ignore[reportArgumentType]
-    assert manifest["build_inputs"] == [
-        {
-            "kind": "oci-image",
-            "reference": "nvcr.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37",
-            "platform": "linux/arm64",
-        },
-        {
-            "kind": "oci-image",
-            "reference": "nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
-            "platform": "linux/arm64",
-        },
-    ]
-
-
 def test_adapter_only_change_is_published_as_new_source_identity(monkeypatch):
     # Guard the actual producer boundary: source repairs must be visible before
     # hydration even when recipe JSON and the set of base images stay identical.

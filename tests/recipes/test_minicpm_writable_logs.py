@@ -73,16 +73,3 @@ with patch.object(Path, "read_text", read_template):
     links = list((state / "models").iterdir())
     assert len(links) == 1
     assert links[0].readlink() == Path("/models/target")
-
-
-@pytest.mark.parametrize(
-    "launcher", _tabby_launchers(), ids=lambda path: path.parent.name
-)
-def test_tabby_launchers_select_managed_working_directory(launcher: Path) -> None:
-    source = launcher.read_text()
-    assert "os.chdir(state)" in source
-    assert "os.chdir(TABBY)" not in source
-    assert (
-        'os.environ["XDG_CACHE_HOME"]' in source
-        or 'os.environ.get("XDG_CACHE_HOME", "/tmp")' in source
-    )

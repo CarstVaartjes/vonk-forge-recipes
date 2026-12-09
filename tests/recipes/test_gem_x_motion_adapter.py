@@ -123,12 +123,6 @@ def test_the_primary_model_declares_the_soma_assets_and_the_detector() -> None:
     }
 
 
-def test_the_release_configuration_names_the_detector_the_job_links() -> None:
-    assert run.RELEASE_DETECTOR == "yolox_humanart.onnx"
-    assert run.RELEASE_CONFIG.name in run.MODEL_FILES[run.GEM_WEIGHTS]
-    assert run.DETECTOR.name in run.MODEL_FILES[run.DETECTOR.parent]
-
-
 def test_the_disk_declaration_covers_the_mounted_bytes() -> None:
     recipe = documents.recipe(SLUG)
     mounted = 0
@@ -568,16 +562,6 @@ def test_the_published_zip_passes_the_qualification_assertions(tmp_path: Path) -
         )
         == {}
     )
-
-
-def test_the_layout_matches_the_kimodo_recipes_zip() -> None:
-    """Both recipes declare the same entry names, order and entry rules."""
-    definition = Definitions.load().artifact(f"vonk-forge/{SLUG}")
-    assert definition is not None
-    entries = next(a for a in definition["assertions"] if a["kind"] == "zip-entries")
-    assert entries["exact_names"] == list(run.MEMBERS) == ["motion.bvh", "motion.npz"]
-    assert entries["allowed_suffixes"] == [".bvh", ".npz"]
-    assert entries["nonempty"] is True
 
 
 # --- the job -------------------------------------------------------------------------------

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,7 @@ from recipe_tooling.qualification.documents import (
     recipe_display,
     recipe_document,
 )
+from vonk_forge_contracts import RecipeDefinition
 
 __all__ = [
     "has_recipe_api",
@@ -29,6 +31,7 @@ __all__ = [
     "recipe_display",
     "recipe_document",
     "repository_bytes",
+    "shipped_recipes",
 ]
 
 
@@ -45,3 +48,12 @@ def model_document(slug: str, root: Path = ROOT) -> dict[str, Any]:
 def repository_bytes(path: str | Path, root: Path = ROOT) -> bytes:
     """The bytes of one repository file, for comparing with what a package carries."""
     return (root / path).read_bytes()
+
+
+@cache
+def shipped_recipes() -> dict[str, RecipeDefinition]:
+    """Every recipe in the repository by slug, parsed once per test process."""
+    return {
+        path.stem: recipe(path.stem)
+        for path in sorted((ROOT / "recipes").glob("*.json"))
+    }

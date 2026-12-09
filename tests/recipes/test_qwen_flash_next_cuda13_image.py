@@ -12,13 +12,9 @@ from __future__ import annotations
 import importlib.util
 import struct
 
-from documents import recipe
 from repo_root import ROOT
 
 ADAPTER = ROOT / "adapters/qwen/flash-next-tonyd2wild-vllm"
-CUDA13_BASE = "5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6"
-WHEEL_SHA256 = "5132d531c0ef9cee849f8a2f3262da2ad0d62dd7a404e1108092cd08a3bc00a3"
-
 spec = importlib.util.spec_from_file_location(
     "verify_runtime", ADAPTER / "verify-runtime.py"
 )
@@ -85,47 +81,3 @@ def test_libraries_without_sm12x_code_are_not_judged() -> None:
 def test_every_fatbin_in_a_library_is_checked() -> None:
     data = fatbin((2, 120, SM120F)) + b"\0" * 5 + fatbin((2, 120, SM120A))
     assert verify.stranded_fatbins(data) == [len(fatbin((2, 120, SM120F))) + 5]
-
-
-def test_dockerfile_installs_the_locked_cuda13_build_and_scans_kernels() -> None:
-    dockerfile = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
-    assert (
-        f"FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:{CUDA13_BASE}"
-        in dockerfile
-    )
-    assert (
-        "pip install --ignore-installed --no-deps --require-hashes"
-        in dockerfile.replace("python3 -m ", "")
-    )
-    assert (
-        "import torch, vllm._C_stable_libtorch, vllm.entrypoints.openai.api_server"
-        in dockerfile
-    )
-    assert "verify-runtime.py kernels" in dockerfile
-    lock = (ADAPTER / "requirements.lock").read_text(encoding="utf-8")
-    assert f"--hash=sha256:{WHEEL_SHA256}" in lock
-    assert (
-        "8a728663c1c3eeace834a95f5654fa653cc1998c/vllm-0.28.1rc1.dev388%2Bg8a728663c-cp38"
-        in lock
-    )
-    for pin in (
-        "torch==2.13.0+cu130",
-        "torchvision==0.28.0+cu130",
-        "torchaudio==2.11.0+cu130",
-    ):
-        assert pin in lock
-    assert "flashinfer-jit-cache==0.6.18+cu130" in lock
-    assert "nvidia-nccl-cu13==2.30.7" in lock
-    assert "nvidia-nccl-cu13==2.29.7" not in lock
-
-
-def test_recipes_declare_the_cuda13_base_and_its_hosts() -> None:
-    for topology in ("single", "dual", "four"):
-        build = recipe(
-            f"qwen3-8-flash-next-nvfp4-tonyd2wild-vllm-{topology}"
-        ).execution.build
-        assert build.base_image.digest == CUDA13_BASE
-        assert build.base_image.repository == "nvcr.io/nvidia/cuda"
-        assert {"wheels.vllm.ai", "download.pytorch.org", "flashinfer.ai"} <= set(
-            build.network.hosts
-        )

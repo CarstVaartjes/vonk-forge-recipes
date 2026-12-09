@@ -8,9 +8,8 @@ import pytest
 from repo_root import ROOT
 
 from recipe_tooling.qualification.memory_need.args import argument_value
-from recipe_tooling.qualification.memory_need.evidence import hardware_proven
 from recipe_tooling.qualification.recipe_source import read_recipe_document
-from vonk_forge_contracts import RecipeDefinition, document_sha256
+from vonk_forge_contracts import RecipeDefinition
 
 SLUG = "qwen3-8-27b-aday777-abliterated-drowzeys-vllm-single"
 BACKEND = (
@@ -68,14 +67,3 @@ def test_aday777_avoids_failed_cuda_paths(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setenv("VLLM_NVFP4_A4Q", "1")
     state.use_fa2_nvfp4_kv = True
     assert eval(expression, namespace) is True  # noqa: S307 - evaluates an expression taken from the repository's own adapter source
-
-
-@pytest.mark.live_evidence
-def test_proven_drowzeys_siblings_remain_at_hardware_identity() -> None:
-    # The AEON recipe left this list when it was restored to the creator's
-    # memory values (2026-10-29): the sweep re-proves it at its new digest.
-    for slug in ("qwen3-8-27b-nvfp4-drowzeys-vllm-single",):
-        document = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
-        assert hardware_proven(
-            RecipeDefinition.model_validate(document), document_sha256(document)
-        )

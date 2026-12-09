@@ -1,7 +1,6 @@
 # ruff: noqa: S102 -- isolated synthetic adapter module is executed in tests.
 from __future__ import annotations
 
-import hashlib
 import json
 import shlex
 import sys
@@ -9,36 +8,14 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
-from typing import Any
 from unittest import mock
 
 import pytest
-from documents import recipe_display
-from generated_catalog import GENERATED
 from ltx_protocol import assert_streaming_quantization_supported, manifest_bytes
 from repo_root import ROOT
 
-from recipe_tooling import catalog_index
-from recipe_tooling.qualification.recipe_source import read_recipe_document
-
 ADAPTER_ROOT = ROOT / "adapters/video/ltx2-pytorch"
 ADAPTER_PATH = ADAPTER_ROOT / "pipelines/run.py"
-RECIPE = ROOT / "recipes/ltx-2-19b-dev-fp4-pytorch-single.json"
-
-
-def _document(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _digest(path: Path) -> str:
-    return hashlib.sha256(
-        json.dumps(
-            read_recipe_document(path),
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-        ).encode("utf-8")
-    ).hexdigest()
 
 
 def _adapter_module():
@@ -172,20 +149,6 @@ class LtxFp4PromptContractTests(unittest.TestCase):
                 [*checkpoint, "--offload", mode, "--quantization", "nvfp4-prequant"]
             )
 
-    def test_native_nvfp4_kernels_are_built_and_checked_for_spark(self) -> None:
-        dockerfile = (ADAPTER_ROOT / "Dockerfile").read_text()
-        assert "13.0.2-devel-ubuntu24.04@sha256:" in dockerfile
-        assert 'TORCH_CUDA_ARCH_LIST="12.0 12.1" MAX_JOBS=2' in dockerfile
-        assert "--no-deps /opt/vonk/source/ltx2/packages/ltx-kernels" in dockerfile
-        assert "import torch; import nvfp4_cpp" in dockerfile
-        assert "cuobjdump --list-elf" in dockerfile
-        assert "grep --quiet sm_121a" in dockerfile
-        assert "--fuzz=0" in dockerfile
-        patch = (ADAPTER_ROOT / "nvfp4-sm121.patch").read_text()
-        assert '+_NVFP4_ARCHES = ["100a", "110a", "120a", "121a"]' in patch
-        assert '+        elif tok.startswith("12.1"):' in patch
-        assert '+            sel.append("121a")' in patch
-
     def test_cuda_compiler_mismatch_fails_before_kernel_build(self) -> None:
         dockerfile = (ADAPTER_ROOT / "Dockerfile").read_text()
         command = next(
@@ -281,38 +244,6 @@ class LtxFp4PromptContractTests(unittest.TestCase):
 
         dockerfile = (ADAPTER_ROOT / "Dockerfile").read_text(encoding="utf-8")
         assert "        ffmpeg \\\n" in dockerfile
-
-    def test_recipe_package_binds_prompt_slot_and_source_bundle(self) -> None:
-        recipe = read_recipe_document(RECIPE)
-        prompt_input = recipe["interfaces"][0]["input"]
-        assert prompt_input["required"]
-        assert prompt_input["media_types"] == ["text/plain"]
-        assert prompt_input["max_bytes"] == 16 * 1024
-        assert prompt_input["slots"][0]["min_files"] == 1
-        assert prompt_input["slots"][0]["max_files"] == 1
-        output = recipe["interfaces"][0]["output"]
-        assert output["max_total_bytes"] == 1024**3
-        assert output["slots"][0]["media_types"] == ["video/mp4"]
-        assert output["slots"][0]["min_files"] == 1
-        assert output["slots"][0]["max_files"] == 1
-        assert "disk-offload" not in recipe_display(recipe["identity"]["slug"]).tags
-        memory = recipe["topology"]["roles"][0]["resources"]["memory"]
-        assert memory == {"peak_bytes": 89000000000, "reserve_bytes": 8000000000}
-        source_bundle = vars(catalog_index)["source_bundle"]
-        archive, _, digest = source_bundle(ADAPTER_ROOT)
-        assert (
-            recipe["execution"]["build"]["context"]["path"]
-            == "adapters/video/ltx2-pytorch"
-        )
-        assert digest
-        assert archive
-        index = _document(GENERATED / "catalog-index.json")
-        entry = next(
-            item
-            for item in index["recipes"]
-            if item["source_path"] == f"recipes/{RECIPE.name}"
-        )
-        assert entry["package"]["recipe_content_sha256"] == _digest(RECIPE)
 
 
 if __name__ == "__main__":

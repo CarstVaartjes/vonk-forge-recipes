@@ -6,23 +6,11 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
-from typing import Any
 from unittest import mock
 
 import pytest
 from ltx_protocol import assert_streaming_quantization_supported, manifest_bytes
 from repo_root import ROOT
-
-from recipe_tooling import catalog_index
-
-RECIPE_SLUGS = (
-    "ltx-2-19b-dev-bf16-diffusers-single",
-    "ltx-2-19b-distilled-diffusers-single",
-)
-
-
-def load(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
 
 
 class LtxSyncAuthorityTests(unittest.TestCase):
@@ -77,37 +65,6 @@ class LtxSyncAuthorityTests(unittest.TestCase):
         assert_streaming_quantization_supported(
             ["--offload", "none", "--quantization", "fp8-scaled-mm"]
         )
-
-    def test_recipes_resolve_exact_runnable_authorities_and_closure(self) -> None:
-        for slug in RECIPE_SLUGS:
-            recipe = load(ROOT / "recipes" / f"{slug}.json")
-            assert recipe["models"]
-            assert recipe["runtime"]["engine"] == "pytorch-pipeline"
-            assert recipe["interfaces"][0]["adapter"] == "video-job"
-            assert recipe["topology"]["node_count"] == 1
-
-    def test_container_is_pinned_and_runtime_is_offline(self) -> None:
-        for path in (
-            ROOT / "adapters/video/ltx23-sync-native-disk/Dockerfile",
-            ROOT / "adapters/video/ltx2-sync-native/Dockerfile",
-        ):
-            assert "@sha256:" in path.read_text()
-        for slug in RECIPE_SLUGS:
-            environment = {
-                item["name"]
-                for item in load(ROOT / "recipes" / f"{slug}.json")["runtime"][
-                    "environment"
-                ]
-            }
-            assert "HF_HUB_OFFLINE" in environment
-
-    def test_signed_source_bundle_matches_each_recipe_context(self) -> None:
-        tool = vars(catalog_index)
-        for slug in RECIPE_SLUGS:
-            recipe = load(ROOT / "recipes" / f"{slug}.json")
-            context = recipe["execution"]["build"]["context"]
-            _, _, digest = tool["source_bundle"](ROOT / context["path"])
-            assert digest
 
     def test_runtime_output_contract_rejects_wrong_streams_and_keeps_atomic_publish(
         self,

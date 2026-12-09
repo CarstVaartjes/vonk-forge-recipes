@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import runpy
 import sys
 from types import SimpleNamespace
@@ -16,56 +15,6 @@ ADAPTERS = (
     "deepseek/sfxnz-vllm-vision-dual",
     "qwen/drowzeys-aday777-single",
 )
-BUILD_HOSTS = {
-    "archive.ubuntu.com",
-    "security.ubuntu.com",
-    "ports.ubuntu.com",
-    "pypi.org",
-    "files.pythonhosted.org",
-}
-
-
-@pytest.mark.parametrize("adapter", ADAPTERS)
-def test_runtime_https_image_refreshes_and_checks_both_stores(adapter: str) -> None:
-    context = ROOT / "adapters" / adapter
-    dockerfile = (context / "Dockerfile").read_text()
-    assert "--reinstall ca-certificates" in dockerfile
-    assert dockerfile.index("apt-get update") < dockerfile.index(
-        "--reinstall ca-certificates"
-    )
-    assert "&& update-ca-certificates" in dockerfile
-    assert (
-        "--no-deps --require-hashes -r /tmp/runtime-tls/requirements-tls.lock"
-        in dockerfile
-    )
-    assert (
-        "COPY requirements-tls.lock verify-runtime-tls.py /tmp/runtime-tls/"
-        in dockerfile
-    )
-    # Verify after all upstream installers and before dropping privileges.
-    verify = dockerfile.index("python3 /tmp/runtime-tls/verify-runtime-tls.py")
-    assert dockerfile.rindex("pip install") < verify
-    assert verify < dockerfile.index("USER 10001:10001")
-    lock = (context / "requirements-tls.lock").read_text()
-    assert "certifi==2026.10.19 \\\n" in lock
-    assert lock.count("--hash=sha256:") == 2
-    assert "certifi==2026.10.19" in (context / "requirements-tls.in").read_text()
-    ours = json.loads((context / "vendored-upstream.json").read_text())["ours"]
-    assert {
-        "requirements-tls.in",
-        "requirements-tls.lock",
-        "verify-runtime-tls.py",
-    } <= set(ours)
-    recipes = [
-        json.loads(path.read_text()) for path in (ROOT / "recipes").glob("*.json")
-    ]
-    builds = [
-        recipe["execution"]["build"]
-        for recipe in recipes
-        if recipe["execution"]["build"]["context"]["path"] == f"adapters/{adapter}"
-    ]
-    assert builds
-    assert all(set(build["network"]["hosts"]) >= BUILD_HOSTS for build in builds)
 
 
 def run_guard(

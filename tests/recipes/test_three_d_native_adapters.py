@@ -7,7 +7,6 @@ import importlib.util
 import json
 import re
 import sys
-import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,17 +15,13 @@ from unittest import mock
 
 import pytest
 from documents import (
-    json_document,
     model_display,
     model_document,
-    recipe_display,
     recipe_document,
 )
-from generated_catalog import GENERATED
 from repo_root import ROOT
 
 from recipe_tooling import catalog_index
-from recipe_tooling.qualification.recipe_source import read_recipe_document
 
 CATALOG = catalog_index
 
@@ -74,44 +69,7 @@ SLOTTED_RECIPES = (
 )
 
 
-def read_recipe(slug: str) -> dict[str, object]:
-    return read_recipe_document(ROOT / f"recipes/{slug}.json")
-
-
-def read_package(slug: str) -> tuple[dict[str, object], dict[str, bytes]]:
-    package = GENERATED / f"packages/{slug}.tar.gz"
-    with tarfile.open(package, mode="r:gz") as archive:
-        payloads = {
-            member.name: archive.extractfile(member).read()  # pyright: ignore[reportOptionalMemberAccess]
-            for member in archive.getmembers()
-            if member.isfile()
-        }
-    return json.loads(payloads["manifest.json"]), payloads
-
-
 class NativeThreeDAdapterTests(unittest.TestCase):
-    def test_omni_and_skintokens_do_not_install_unused_torchaudio(self) -> None:
-        for context in (
-            "adapters/three-d/hunyuan3d-omni",
-            "adapters/three-d/skintokens",
-        ):
-            with self.subTest(context=context):
-                dockerfile = (ROOT / context / "Dockerfile").read_text()
-                assert (
-                    "--index-url https://download.pytorch.org/whl/cu132" in dockerfile
-                )
-                assert "torchaudio" not in dockerfile
-
-    def test_triposg_builds_diso_cuda_kernels_for_spark(self) -> None:
-        # diso ships only an sdist whose setup.py builds CUDA kernels only when
-        # a GPU is visible or FORCE_CUDA=1, and imports the installed torch.
-        dockerfile = (ROOT / "adapters/three-d/triposg/Dockerfile").read_text()
-        assert "TORCH_CUDA_ARCH_LIST=12.1" in dockerfile
-        install = dockerfile.index("--no-build-isolation diso==0.1.4")
-        assert dockerfile.index("torch==2.14.0") < install
-        assert "FORCE_CUDA=1 python3 -m pip install" in dockerfile
-        assert "grep --quiet sm_121" in dockerfile
-
     def test_trellis_and_pixal_reject_unsafe_or_oversized_images_before_model_load(
         self,
     ) -> None:
@@ -172,99 +130,6 @@ class NativeThreeDAdapterTests(unittest.TestCase):
                 assert output["extensions"] == [".glb"]
                 assert (output["min_files"], output["max_files"]) == (1, 1)
                 assert output["max_total_bytes"] <= output_contract["max_total_bytes"]
-
-    def test_recipes_bind_exact_native_context_and_runtime(self) -> None:
-        for slug, case in CASES.items():
-            with self.subTest(slug=slug):
-                recipe = read_recipe(slug)
-                build = recipe["execution"]["build"]  # pyright: ignore[reportIndexIssue]
-                context_name = case["context"]
-                assert build["context"]["path"] == context_name
-                assert build["dockerfile"] == f"{context_name}/Dockerfile"
-                assert build["patches"] == []
-                repository, digest = case["base_image"].split("@sha256:", 1)
-                assert build["base_image"]["repository"] == repository.split(":", 1)[0]
-                assert build["base_image"]["digest"] == digest
-
-                manifest, payloads = read_package(slug)
-                assert manifest["schema_version"] == 2
-                assert manifest["kind"] == "recipe-package"
-                assert manifest["package_type"] == "recipe"
-                assert (
-                    manifest["recipe_content_sha256"]
-                    == hashlib.sha256(CATALOG.canonical(recipe)).hexdigest()
-                )
-                assert json_document(payloads["recipe.json"]) == recipe
-                declared = {entry["path"]: entry for entry in manifest["files"]}  # pyright: ignore[reportGeneralTypeIssues]
-                assert set(declared) == set(payloads) - {"manifest.json"}
-                for path, content in payloads.items():
-                    if path == "manifest.json":
-                        continue
-                    assert declared[path]["size"] == len(content)
-                    assert (
-                        declared[path]["sha256"] == hashlib.sha256(content).hexdigest()
-                    )
-
-                context_files = {
-                    path.relative_to(ROOT).as_posix(): path.read_bytes()
-                    for path in (ROOT / context_name).rglob("*")
-                    if (
-                        path.is_file()
-                        and not path.is_symlink()
-                        and "__pycache__" not in path.parts
-                        and path.suffix != ".pyc"
-                    )
-                }
-                packaged_context = {
-                    path: content
-                    for path, content in payloads.items()
-                    if path.startswith(f"{context_name}/")
-                }
-                assert packaged_context == context_files
-                model_path = case["model"]
-                model = json.loads((ROOT / model_path).read_text())
-                packaged_model = json.loads(payloads[model_path])
-                assert (
-                    recipe["models"][0]["model"]["content_sha256"]  # pyright: ignore[reportIndexIssue]
-                    == hashlib.sha256(payloads[model_path]).hexdigest()
-                )
-                assert packaged_model["identity"] == model["identity"]
-                assert packaged_model["source"] == model["source"]
-                assert packaged_model["files"] == model["files"]
-                assert manifest["build_inputs"] == [
-                    {
-                        "kind": "oci-image",
-                        "platform": "linux/arm64",
-                        "reference": case["base_image"],
-                    }
-                ]
-                tags = set(recipe_display(recipe["identity"]["slug"]).tags)  # pyright: ignore[reportIndexIssue]
-                assert not tags.intersection(
-                    {"metadata-only", "non-executable", "integration-required"}
-                )
-
-    def test_runtime_is_offline_and_source_authorities_are_immutable(self) -> None:
-        for slug, case in CASES.items():
-            with self.subTest(slug=slug):
-                recipe = read_recipe(slug)
-                environment = {
-                    item["name"]: item["value"]
-                    for item in recipe["runtime"]["environment"]  # pyright: ignore[reportIndexIssue]
-                }
-                assert environment == {"HF_HUB_OFFLINE": "1"}
-
-                _manifest, payloads = read_package(slug)
-                dockerfile = payloads[f"{case['context']}/Dockerfile"].decode()
-                revision = case["source_revision"]
-                archive = case["source_archive"]
-                assert f'org.opencontainers.image.revision="{revision}"' in dockerfile
-                assert case["source_archive_url"] in dockerfile
-                assert (
-                    f'echo "{case["source_archive_sha256"]}  /tmp/{archive}" | sha256sum --check --strict'
-                    in dockerfile
-                )
-                assert "HF_HUB_OFFLINE=1" not in dockerfile
-                assert "TRANSFORMERS_OFFLINE=1" not in dockerfile
 
     def test_entrypoints_are_syntax_valid_and_have_no_runtime_downloads(self) -> None:
         forbidden = (

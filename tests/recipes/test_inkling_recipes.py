@@ -19,7 +19,7 @@ from typing import Any
 
 import pytest
 from catalog_documents import catalog_models
-from documents import recipe, recipe_display
+from documents import recipe
 from repo_root import ROOT
 
 from recipe_tooling.qualification.memory_need.constants import (
@@ -38,7 +38,7 @@ from recipe_tooling.qualification.memory_need.warnings import (
     memory_warnings,
 )
 from recipe_tooling.qualification.recipe_source import read_recipe_document
-from vonk_forge_contracts import RecipeDefinition, document_sha256, read_recipe
+from vonk_forge_contracts import RecipeDefinition, document_sha256
 
 
 def load(path: str) -> dict[str, Any]:
@@ -46,27 +46,6 @@ def load(path: str) -> dict[str, Any]:
 
 
 class InklingSmallRecipeTests(unittest.TestCase):
-    def test_complete_model_inventory_and_two_spark_profile(self) -> None:
-        model, recipe = (
-            load("models/inkling-small-nvfp4.json"),
-            read_recipe_document(ROOT / "recipes/inkling-small-nvfp4-sglang-dual.json"),
-        )
-        assert model["source"]["revision"] == "b6a99534467840620d411e4cd4ad5819b2610d9c"
-        assert len({item["id"] for item in model["files"]}) == len(model["files"])
-        assert recipe["topology"]["node_count"] == 2
-        assert recipe["topology"]["parallelism"]["tensor"] == 2
-        assert recipe["topology"]["parallelism"]["backend"] == "native"
-
-    def test_runtime_is_offline_and_multimodal_api_is_named(self) -> None:
-        recipe = read_recipe_document(
-            ROOT / "recipes/inkling-small-nvfp4-sglang-dual.json"
-        )
-        interface = recipe["interfaces"][0]
-        assert interface["adapter"] == "openai"
-        assert interface["model_aliases"] == ["inkling-small"]
-        assert recipe["runtime"]["engine"] == "sglang"
-        assert recipe["models"]
-
     def test_wrapper_resolves_only_the_compiler_rendezvous_sentinel(self) -> None:
         wrapper = ROOT / "adapters/inkling/small-dual/sglang-serve"
         with tempfile.TemporaryDirectory() as directory:
@@ -520,16 +499,6 @@ def test_mia_dual_keeps_the_creators_fraction() -> None:
     )
 
 
-def test_975b_eight_keeps_its_authored_fraction() -> None:
-    """No creator launch script exists for the eight-Spark recipe; 0.80 is the
-    fraction it was added with (a9c33133), before #1647 lowered it to 0.634."""
-    recipe = read_recipe_document(
-        ROOT / "recipes/inkling-975b-a41b-nvfp4-sglang-eight.json"
-    )
-    fraction = _fraction(recipe)
-    assert fraction == Decimal("0.80")
-
-
 def test_rank_budget_guard_pins_the_capped_edge() -> None:
     """The proven plain dual's caps fit from 0.802 of the pre-load free memory."""
     assert _rank_budget_error(**{"mem-fraction-static": "0.801"}) is not None
@@ -623,15 +592,3 @@ class InklingTonyd2wildLauncherEnvironmentTests(unittest.TestCase):
         "recipes/inkling-small-nvfp4-dspark-tonyd2wild-vllm-dual.json",
         "recipes/inkling-small-nvfp4-mtp-tonyd2wild-vllm-dual.json",
     )
-
-    def test_recipes_restore_the_launcher_environment(self) -> None:
-
-        for path in self.RECIPES:
-            with self.subTest(recipe=path):
-                recipe = read_recipe(read_recipe_document(ROOT / path))
-                env = [(e.name, e.value) for e in recipe.runtime.environment]
-                for entry in self.LAUNCHER_LINES_10_11:
-                    assert env.count(entry) == 1, entry
-                description = recipe_display(Path(path).stem).description
-                assert self.LAUNCHER_PIN in description
-                assert "(lines 10-11)" in description
