@@ -5,11 +5,12 @@
 # v1.0.11 plus the creator's Super VL and TP-4 port, NEMOTRON-PORT-LOG.md) on a Spark with Zig 0.17.0 and its CUDA nvcc
 # (`zig build native -Dnvcc=/usr/local/cuda/bin/nvcc -Dtarget=aarch64-linux-gnu`: the default optimize `fast`, the default -Dsm 121,
 # the CUDA kernels embedded in the binary) and starts one `tensorfold-native serve` a Spark with nemotron-window.sh's environment.
-# This file is that build, from the fork's archive at the pinned commit, in a CUDA 13.3.1 devel stage (the CUDA build of
-# adapters/glm/mia-derisked-tensorfold, the other four-Spark TensorFold Zig RoCE engine): the build adds the `fatbins` step of the
-# same build only for the build-time sm_121 kernel scan. The final stage is the CUDA runtime with libnccl.so.2 (the engine's
-# TF_NCCL_LIB default; the creator points it at a host copy) and the rdma-core verbs providers the RoCE all-gather dlopens, plus
-# the Controller placement wrapper, the licence texts and the non-root user.
+# This file is that build, from the fork's archive at the pinned commit. The creator's host CUDA version is not stated (WINDOW.md:
+# built on spark4), so the CUDA 13.3.1 devel stage is the one of adapters/glm/mia-derisked-tensorfold, the other four-Spark
+# TensorFold Zig RoCE engine; the `fatbins` step of the same build is added only for the build-time sm_121 kernel scan. The final
+# stage is the CUDA runtime with libnccl.so.2 (the engine's TF_NCCL_LIB default; the creator points it at a copy taken out of its
+# DeepSeek image) and the rdma-core verbs providers the RoCE all-gather dlopens, plus the Controller placement wrapper, the
+# licence texts (the fork's LICENSE and NOTICE; the engine's own in /opt/tensorfold/LICENSES) and the non-root user.
 FROM nvcr.io/nvidia/cuda:13.3.1-devel-ubuntu24.04@sha256:afc92f9727f96346f2912934f11e5a43aa0581aca4a826bd5c8fd4ab6b152bcc AS build
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 RUN apt-get update \
@@ -47,7 +48,7 @@ FROM nvcr.io/nvidia/cuda:13.3.1-runtime-ubuntu24.04@sha256:585155539dd4ff2ab653e
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 LABEL org.opencontainers.image.source="https://github.com/neko-legends/tensorfold-4x-sparks" \
       org.opencontainers.image.revision="c93c01ca8c8716428004a80648b6329d15ddfb8c" \
-      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.licenses="Apache-2.0 AND MIT" \
       ai.vonkforge.runtime-interface="v1"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libibverbs1 ibverbs-providers rdma-core \
@@ -59,7 +60,7 @@ RUN test -n "$(find /usr/lib /lib -name 'libnccl.so.2*' | head -1)" \
  && tensorfold-native --version \
  && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
  && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
-COPY LICENSE /opt/vonk/licenses/LICENSE
+COPY LICENSE NOTICE /opt/vonk/licenses/
 COPY --chmod=0755 tensorfold-serve /opt/vonk/bin/tensorfold-serve
 ENV HF_HUB_OFFLINE=1 HOME=/outputs/cache/home XDG_CACHE_HOME=/outputs/cache CUDA_CACHE_PATH=/outputs/cache/cuda TMPDIR=/outputs/cache/tmp
 WORKDIR /opt/vonk
