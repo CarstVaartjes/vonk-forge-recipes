@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "neko-legends/spark-bench lane \"GLM-5.3-Flash FP4 · vLLM\" (2026-10-17, archived by the creator) on four DGX Sparks: NVIDIA's GLM-5.3-Flash FP4-Local checkpoint on eugr's spark-vllm-b12x image at the digest the creator ran (sha256:03a95654...3595, the model card's required container), tensor parallel 4 with one rank per Spark. The creator's launcher keeps the model card's flags verbatim except the topology: align-mode Mamba cache, prefix caching, chunked prefill, bfloat16 with an FP8 KV cache, modelopt_mixed quantization, B12X attention with block size 256, b12x MoE, linear and loading, FlashInfer autotuning off, a 500,000-token window, four sequences, 4,096 batched tokens, MTP speculative decoding at 5 tokens with the humming MoE and B12X attention backends for the draft, the glm45 reasoning parser and glm47 tool parser, gpu-memory-utilization 0.87, RoCE all-reduce (PCIe all-reduce off) and the b12x FP4 switches. The creator's thinking-switch chat template is served: the stock template plus one condition, so a request that sends enable_thinking or thinking false gets an empty think block; requests that send neither get the stock template, which always reasons, and a request picks a reasoning_effort. The creator's RoCE all-reduce fix (a per-Spark RoCEv2 GID index) is the platform's own per-Spark NCCL_IB_GID_INDEX, which b12x reads. The creator reports 57 GiB of KV per rank (7.7M tokens). Image and video input are served (vLLM loads every input the model takes). Memory is a per-Spark estimate (the utilization budget plus the multi-Spark vLLM margin) until the hardware try. Licences (information only): spark-bench MIT; model NVIDIA Open Model Agreement (the base model's MIT licence applies as well); vLLM Apache-2.0; b12x and eugr's image MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-fp4-local-neko-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "b12x",
+    "four",
+    "fp4",
+    "glm",
+    "mtp",
+    "multimodal",
+    "neko-legends",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "GLM-5.3-Flash FP4-Local vLLM four Sparks (neko-legends)"
+}

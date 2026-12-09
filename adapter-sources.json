@@ -667,6 +667,7 @@
       "adapters/inkling/small-dual/sglang-serve"
     ],
     "adapters/_shared/45f44df3-vllm-wrapper": [
+      "adapters/glm/neko-legends-glm53-fp4-four/vllm-wrapper",
       "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/vllm-wrapper",
       "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-four/vllm-wrapper",
       "adapters/nvidia/deepseek-v4-flash-vision-exp-b12x-nvidia-vllm-four/vllm-wrapper",
@@ -1168,6 +1169,7 @@
       "adapters/glm/atakann-fp4-vllm-dual/peer_watch.py",
       "adapters/glm/eugr-four/peer_watch.py",
       "adapters/glm/mia-exl3-dflash2-triple/peer_watch.py",
+      "adapters/glm/neko-legends-glm53-fp4-four/peer_watch.py",
       "adapters/glm/r0b0tlab-nvfp4-dflash2-dual/peer_watch.py",
       "adapters/glm/reederey87-exl3-dflash2-dual/peer_watch.py",
       "adapters/glm/reederey87-fp4-b12x-dual/peer_watch.py",
