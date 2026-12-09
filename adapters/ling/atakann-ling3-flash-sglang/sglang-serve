@@ -3,7 +3,9 @@
 
 One Spark: run ``sglang.launch_server`` with the Recipe's arguments as given. Two Sparks: the Controller
 appends SGLang's native ``--nnodes 2 --node-rank N --dist-init-addr VONK_MASTER_ADDR:VONK_MASTER_PORT``
-(the kit's own launch); this launcher checks the rendezvous and fabric and fills in the real address.
+(the kit's own launch); this launcher checks the rendezvous and fabric, fills in the real address and
+advertises this Spark's fabric address (``SGLANG_HOST_IP``): SGLang's cross-node message queue otherwise
+binds the default-route LAN address, where the Spark firewall drops a workload's replies.
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ if "--nnodes" in arguments:
     _, node_count = _option(arguments, "--nnodes")
     _, node_rank = _option(arguments, "--node-rank")
     init_index, init_address = _option(arguments, "--dist-init-addr")
+    local_address = os.environ.get("VONK_LOCAL_ADDR")
     master_address = os.environ.get("VONK_MASTER_ADDR")
     master_port = os.environ.get("VONK_MASTER_PORT")
     fabric_names = ("NCCL_SOCKET_IFNAME", "NCCL_IB_HCA", "GLOO_SOCKET_IFNAME")
@@ -40,6 +43,7 @@ if "--nnodes" in arguments:
             node_count != "2"
             or node_rank not in {"0", "1"}
             or init_address != "VONK_MASTER_ADDR:VONK_MASTER_PORT"
+            or not local_address
             or not master_address
             or not master_port
             or any(not os.environ.get(name) for name in fabric_names)
@@ -48,8 +52,10 @@ if "--nnodes" in arguments:
             or not 1024 <= int(master_port) <= 65535
         ):
             raise ValueError
+        ip_address(local_address)
         ip_address(master_address)
     except ValueError:
         raise SystemExit("distributed SGLang requires complete two-node rendezvous and fabric") from None
     arguments[init_index + 1] = f"{master_address}:{master_port}"
+    os.environ["SGLANG_HOST_IP"] = local_address
 os.execv(sys.executable, (sys.executable, "-m", "sglang.launch_server", *arguments))
