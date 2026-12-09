@@ -23,7 +23,7 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
 - A job input slot that accepts `application/json` must be in the named payload set
   in `tests/recipes/test_media_types.py` ("JSON input slots are payloads"); job options are
   typed knobs, never JSON.
-- Maintain one supported first-release contract and execution path. Delete dead
+- Maintain one supported contract and execution path. Delete dead
   readers, formats and defaults instead of adding compatibility shims. Do not
   reset, stash or overwrite other tasks' work to make a check pass.
 - Self-heal by re-planning conflicts. Give waits visible, durable deadlines;
@@ -699,7 +699,7 @@ row with a new inference measurement (`tests/sweep/test_sweep_failures.py`,
 
 ### Owner windows: soak and fault trials
 
-Only the owner starts a window (owner 2026-11-30); no schedule, cron or sweep starts
+Only the owner starts a window; no schedule, cron or sweep starts
 one. A window takes the Sparks, and the owner's coder, for its whole length, ends on its
 own and then loads owner profile 1 (a newer owner load supersedes that, as for `run`).
 It uses the sweep's state directory and `run.lock`, so it never runs beside a sweep:
@@ -739,7 +739,7 @@ tools/sweep-recipes fault --recipe MP_DUAL_SLUG --recipe RAY_DUAL_SLUG \
   `unmeasured`, with `end`) carries the measured rows (§Sweep evidence workflow) and its
   notes. A recipe whose build context declares a cache in spare RAM (gr8
   `kind: spare_ram`) is soaked for its curve only: memory an engine gives back under
-  pressure is not steady use (owner 2026-11-30), and total less `MemAvailable` cannot
+  pressure is not steady use, and total less `MemAvailable` cannot
   tell it apart, so its row has no measured rows and a `memory-reclaimable-cache` note.
 - **Fault trials.** Per run, in order: `partition-links` (both fabric links down on one
   Spark; multi-Spark runs only) and `pause` (`docker pause` of one rank's container),
@@ -924,10 +924,12 @@ false and no recovery action is a bounded outcome: the third identical one on th
 same content ends `deferred` (`tests/sweep/test_sweep_verdicts.py`). A
 supersession cancel (it carries `download_again`) still retries.
 `spark_sweep/receipt.py` is the one receipt reader; a guard stops other modules
-reading a receipt's `failure` (`tests/sweep/test_sweep_receipts.py`). At load, a
-download record with `request_intent` and no `accepted_content` is dropped and
-requested again
-(`tests/sweep/test_sweep_downloads.py::test_a_legacy_download_record_without_accepted_content_is_requested_again`).
+reading a receipt's `failure` (`tests/sweep/test_sweep_receipts.py`). Every download
+record writer stores `accepted_content`
+(`tests/sweep/test_sweep_guards.py::test_every_download_record_writer_sets_accepted_content`). A saved
+lane without it is never bound to what the catalog serves now: nothing passes for it and the
+recipe goes back to pending with `IdentityReason.UNBOUND`
+(`tests/sweep/test_sweep_identity.py::test_saved_lane_fixture_never_certifies_the_catalog_at_restart`).
 
 A job recipe's `timeout_seconds` is at most the Controller's job maximum (3600,
 `MAX_JOB_TIMEOUT_SECONDS` in `contracts/src/vonk_forge_contracts/recipe.py`; `load_definitions`
