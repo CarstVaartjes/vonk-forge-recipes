@@ -1702,3 +1702,17 @@ def test_non_progress_percentages_and_utf8_limit_are_preserved() -> None:
     )
     assert len(_tail("é" * 2000, limit=31).encode("utf-8")) <= 31
     assert _tail("\rdecode: 100%|████| 2/2 [00:00<00:00, 10it/s]")
+
+
+def test_a_stale_evidence_diagnostic_does_not_reach_a_later_attempts_row(
+    tmp_path: Path,
+) -> None:
+    recipe = FakeRecipe("a", ("1" * 64,), content="a" * 64)
+    sweep, _, _ = make_sweep(tmp_path, [recipe], [FakeModel("1" * 64)])
+    sweep.refresh_catalog()
+    key = next(iter(sweep.recipes))
+    sweep.state.recipes[key]["diagnostics"] = [{"code": "sweep.evidence_unavailable"}]
+    failure = policy.classify("start", "x.code", "boom")
+    sweep._record_failure(key, failure, None)
+    (row,) = _verdict_rows(sweep, key)
+    assert "diagnostics" not in row
