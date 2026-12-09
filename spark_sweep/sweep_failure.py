@@ -428,6 +428,7 @@ class SweepFailure:
             self.state.event(f"retry {key}: {failure.klass} ({failure.phase})")
             return
         entry["evidence_seq"] = int(entry.get("evidence_seq", 0)) + 1
+        entry.pop("diagnostics", None)  # only this attempt's read may leave one
         bundle = (
             read_optional(
                 f"evidence/{key}",
