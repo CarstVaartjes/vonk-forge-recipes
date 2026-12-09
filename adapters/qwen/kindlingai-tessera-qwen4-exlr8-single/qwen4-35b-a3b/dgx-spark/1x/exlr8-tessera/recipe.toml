@@ -1,6 +1,6 @@
-# Qwen4-35B-A3B EXLR8 k4 + DFlash2 (MXFP8 dense, BF16 compute, INT4 head, 2M FP8 KV, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
+# Qwen4-35B-A3B EXLR8 k4 + DFlash2 (MXFP8 dense+head, BF16 compute, 2M FP8 KV, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
 name = "qwen4-35b-a3b-exlr8-gb10x1"
-about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense, BF16 compute, INT4 head) for 1x DGX Spark (128 GB) with DFlash2 speculative decoding, 2M pooled FP8 KV (8 slots), sm_121-scoped GB10 launch knobs, phase-aware model sampling defaults, and prefix reuse"
+about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense and MXFP8 head, BF16 compute) for 1x DGX Spark (128 GB) with DFlash2 speculative decoding, 2M pooled FP8 KV (8 slots), sm_121-scoped GB10 launch knobs, phase-aware model sampling defaults, and prefix reuse"
 
 [weights]
 hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
@@ -8,10 +8,6 @@ extra = { draft = "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a
 
 [lower]
 compute = "bf16"
-# 23 chip- and row-scoped GB10 (sm_121) launch knobs (rows=1..1 decode, rows=2..16 verify, rows=17..1024 prefill),
-# carried from the 1x Spark MTP-3 calibration and verified live with DFlash2 on tesserax v0.6.5 (212/212 kernels OK, 0 spilling).
-# Scoped with ,chip=sm_121 so other 96+ GB CUDA GPUs (e.g. RTX PRO 6000 sm_120) picking kindling:qwen4-35b-a3b do not inherit GB10 overrides.
-# Requires tesserax >=0.6.5 (verified on stock v0.6.5 77396b67d with the pinned DFlash2 drafter).
 shape = [
   ["cuda_mxfp8_decode:nar4_min_blocks,rows=1..1,chip=sm_121", 6],
   ["cuda_mxfp8_decode:nar8_min_blocks,rows=1..1,chip=sm_121", 1],
@@ -43,7 +39,7 @@ task = "generate"
 served_model_name = "qwen4-35b-a3b"
 manifest = "k4"
 weight_dtype = "mxfp8"
-head_dtype = "int4_g32"
+head_dtype = "mxfp8"
 kv_dtype = "fp8"
 max_model_len = 1048576
 kv_cache_tokens = 2097152
@@ -53,12 +49,14 @@ reuse_prefix = true
 guided = true
 sampling_defaults = "model"
 
-# Applied automatically when requests omit sampling parameters via sampling_defaults = "model".
-# think_temperature = 1.0 (tesserax >=0.6.3) keeps thinking at T=1.0 on GPU Pick::Draw with zero overhead while answers stay at T=0.7;
-# min_p = 0.05 prevents long-context thinking loops.
 [config."generation_config.json"]
 temperature = 0.7
 think_temperature = 1.0
 top_p = 0.95
 top_k = 20
 min_p = 0.05
+
+[profile.small]
+about = "Low host-RAM option (10.56 GB nf4_row PLE instead of 40.96 GB BF16 PLE)"
+[profile.small.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7"

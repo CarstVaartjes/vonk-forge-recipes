@@ -1,16 +1,17 @@
-# KindlingAI's Qwen4-35B-A3B BF16 recipe for one DGX Spark (kindlingai/recipes at commit e9ae9371, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/77223fa43aa03a6d60366ae92deb835330440516/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera)
-# runs tesserax, tessera's Rust server, with the creator's recipe.toml on Qwen's BF16 release. The recipe needs tessera main c084bbbd or newer (README "Engine pin"; its [lower] barred and shape tables).
-# This pins tessera's published release image ghcr.io/kindlingai/tessera:v0.6.0 (its OCI revision label is 3b476721, the
-# v0.6.0 tag), which the published-image follow moves. The kit names no image (its README installs tessera with
+# KindlingAI's Qwen4-35B-A3B BF16 recipe for one DGX Spark (kindlingai/recipes at commit ce3e796c, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/ce3e796ce49501493b4c2332cabfb29b80897414/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera)
+# runs tesserax, tessera's Rust server, with the creator's recipe.toml on Qwen's BF16 release (MXFP8 repacked at load, INT4
+# head, native MTP-3). The kit needs tesserax 0.6.4 or newer (its chip-scoped [lower] shape knobs and sampling defaults).
+# This pins tessera's published release image ghcr.io/kindlingai/tessera:v0.6.7 (its OCI revision label is 31368c40, the
+# v0.6.7 tag), which the published-image follow moves. The kit names no image (its README installs tessera with
 # install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
-# Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.0, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:51769942472a6d9d34ccf3a1f9ebb2efddfdc1d8c37e5f4a92dfafa6b143d4c8
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.7, by digest.
+FROM ghcr.io/kindlingai/tessera@sha256:6dc3c4569e58767bcce85b9151d40941fa7bbb8ebcc8c6f0bd2be2886c323736
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="77223fa43aa03a6d60366ae92deb835330440516" \
+      org.opencontainers.image.revision="ce3e796ce49501493b4c2332cabfb29b80897414" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
