@@ -50,7 +50,7 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
   with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check); the same test runs each multi-node SGLang launcher as rank 1 and asserts that the environment it execs with carries `SGLANG_HOST_IP` (or `HOST_IP`) equal to `VONK_LOCAL_ADDR`, checked at exec time (SGLang otherwise binds the default-route LAN address, where the Spark firewall drops a workload's replies and both ranks hang).
 - A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level,
-  because spawned workers re-run the launcher's main file (Inkling atakann SGLang, 2026-12-07);
+  because spawned workers re-run the launcher's main file;
   `tests/recipes/test_creator_intake_launchers.py::test_no_python_launcher_runs_an_engine_at_module_level` guards it.
 - A multi-node vLLM launcher not on Ray execs the engine through its adapter's `peer_watch.py`, placed from
   `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
@@ -102,7 +102,6 @@ displaced the pass it replaced; `tools/backfill-qualification-evidence` calls it
 `tools/recipes-cli check-evidence-retention` (validate.yml) checks each changed evidence file
 structurally (R1 every record is the newest of a class for its identity, R2 at most
 five contents, R3 rows only for contents with records), independent of recipe digests.
-The first publisher batch after it lands compacts every file in one evidence commit.
 
 A history row with step `soak` (`spark_sweep/soak.py`) carries measured memory rows only,
 never a record: it can raise a measured peak (the merge keeps the larger use) and never
@@ -183,8 +182,7 @@ git diff --check
 
 Keep this disposable environment outside the source tree, as CI does; catalog
 closure checks walk source paths. Run only one heavy test command at a time. A user-requested deselection applies
-to the local run; report it. `control/`, `scripts/repository-guards`,
-`scripts/check-added-lines` and `scripts/build-control-wheel` belong to the
+to the local run; report it. `control/` and `scripts/build-control-wheel` belong to the
 platform repository and are not gates available in this repository.
 
 Ruff and pyright versions live only in `uv.lock` (`dev` dependency group); the
