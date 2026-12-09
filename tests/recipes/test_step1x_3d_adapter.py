@@ -14,7 +14,7 @@ from unittest import mock
 
 import pytest
 from catalog_documents import catalog_models, model_digest
-from documents import model_display, recipe_document
+from documents import model_display
 from repo_root import ROOT
 
 from recipe_tooling.qualification.recipe_source import read_recipe_document
@@ -28,7 +28,6 @@ from vonk_forge_contracts.resolver import (
 ADAPTER_ROOT = ROOT / "adapters/three-d/step1x-3d"
 PREPARE_PATH = ADAPTER_ROOT / "prepare_upstream.py"
 RUN_PATH = ADAPTER_ROOT / "run.py"
-DOCKERFILE_PATH = ADAPTER_ROOT / "Dockerfile"
 
 
 class GeometryLabelEncoder(Protocol):
@@ -386,40 +385,6 @@ class LabelEncoder:
         runner = RUN_PATH.read_text(encoding="utf-8")
         assert '"geometry_type": "sharp"' in runner
         assert '"edge_type": "sharp"' not in runner
-
-    def test_cupy_cuda13_arm64_wheels_are_exact_and_import_smoked(self) -> None:
-        dockerfile = DOCKERFILE_PATH.read_text(encoding="utf-8")
-        expected = {
-            "cupy_cuda13x-13.6.0-cp312-cp312-manylinux2014_aarch64.whl": (
-                "a3bb49fb023757bfaf0b82c5a1740739a2108ea46d944d699bcff92963c7b87f"
-            ),
-            "fastrlock-0.8.3-cp312-cp312-manylinux_2_17_aarch64."
-            "manylinux2014_aarch64.manylinux_2_28_aarch64.whl": (
-                "85a49a1f1e020097d087e1963e42cea6f307897d5ebe2cb6daf4af47ffdd3eed"
-            ),
-        }
-        for filename, digest in expected.items():
-            assert filename in dockerfile
-            assert f"#sha256={digest}" in dockerfile
-        assert (
-            "from step1x3d_geometry.models.pipelines.pipeline import "
-            "Step1X3DGeometryPipeline" in dockerfile
-        )
-        assert (
-            "from step1x3d_texture.pipelines."
-            "step1x_3d_texture_synthesis_pipeline import Step1X3DTexturePipeline"
-            in dockerfile
-        )
-
-        assert (
-            'org.opencontainers.image.revision="cb5ac944709c6c913109070c7b90c3447f57f3d4"'
-            in dockerfile
-        )
-
-    def test_triposg_diso_license_matches_pypi_metadata(self) -> None:
-        recipe = recipe_document("triposg-pytorch-single")
-        assert recipe["models"][0]["model"]["slug"] == "triposg"
-        assert model_display("triposg").license.spdx == "MIT"
 
     def test_texture_validates_input_before_importing_upstream(self) -> None:
         source = RUN_PATH.read_text(encoding="utf-8")

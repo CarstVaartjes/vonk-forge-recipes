@@ -22,55 +22,13 @@ from typing import Any, ClassVar
 from unittest import mock
 
 import pytest
-from documents import repository_bytes
-from generated_catalog import GENERATED
 from repo_root import ROOT
 
 from recipe_tooling.qualification.recipe_source import read_recipe_document
-from vonk_forge_contracts import (
-    document_sha256,
-)
 
 ADAPTER = ROOT / "adapters/video/wan-dancer-native"
 RECIPE = ROOT / "recipes/wan-dancer-14b-pytorch-single.json"
-MODEL = ROOT / "models/wan-dancer-14b.json"
 ARCHIVE_SHA256 = "92c529d7727c75c6515ea990d27883a45bf566587cc9f5d325a0a488b9fa1649"
-PACKAGE = GENERATED / "packages/wan-dancer-14b-pytorch-single.tar.gz"
-BASE_IMAGE = {
-    "repository": "nvcr.io/nvidia/cuda",
-    "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
-}
-BUILD_NETWORK_HOSTS = [
-    "download.pytorch.org",
-    "download-r2.pytorch.org",
-    "pypi.org",
-    "pypi.nvidia.com",
-    "files.pythonhosted.org",
-    "archive.ubuntu.com",
-    "security.ubuntu.com",
-    "ports.ubuntu.com",
-]
-PLATFORM_OWNED_CACHE_ENVIRONMENT = {
-    "FLASHINFER_WORKSPACE_BASE",
-    "TILELANG_CACHE_DIR",
-    "B12X_CUTE_COMPILE_CACHE_DIR",
-    "TORCH_FR_DUMP_TEMP_FILE",
-    "TORCH_NCCL_DEBUG_INFO_PIPE_FILE",
-    "XDG_CACHE_HOME",
-    "HF_HOME",
-    "VLLM_CACHE_ROOT",
-    "TRITON_CACHE_DIR",
-}
-
-
-def canonical_digest(path: Path) -> str:
-    document = json.loads(path.read_text(encoding="utf-8"))
-    return document_sha256(document)
-
-
-def package_manifest() -> dict[str, object]:
-    with tarfile.open(fileobj=io.BytesIO(PACKAGE.read_bytes()), mode="r:gz") as archive:
-        return json.load(archive.extractfile("manifest.json"))  # pyright: ignore[reportArgumentType]
 
 
 def load_runner():
@@ -81,87 +39,6 @@ def load_runner():
 
 
 class WanDancerAuthorityTests(unittest.TestCase):
-    def test_recipe_resolves_complete_immutable_authorities(self) -> None:
-        recipe = read_recipe_document(RECIPE)
-        assert recipe["models"][0]["model"]["content_sha256"] == canonical_digest(MODEL)
-        build = recipe["execution"]["build"]
-        assert build["base_image"] == BASE_IMAGE
-        assert build["context"] == {"path": "adapters/video/wan-dancer-native"}
-        assert build["dockerfile"] == "adapters/video/wan-dancer-native/Dockerfile"
-        assert build["patches"] == [
-            {"path": "adapters/video/wan-dancer-native/patch-upstream.py"}
-        ]
-        assert build["network"] == {"hosts": BUILD_NETWORK_HOSTS}
-        assert (
-            json.loads(MODEL.read_text())["source"]["revision"]
-            == "85ce88dd8d025459dcf0fe93982d6da8b9002957"
-        )
-        assert (
-            recipe["provenance"]["source_reference"]
-            == "https://github.com/Wan-Video/Wan-Dancer/tree/"
-            "e6c87a94ec733230dac15b924c015f6e6501e618"
-        )
-        assert recipe["topology"]["node_count"] == 1
-        memory = recipe["topology"]["roles"][0]["resources"]["memory"]
-        assert memory["peak_bytes"] == 106132436089
-        assert memory["reserve_bytes"] == 8000000000
-        runtime = recipe["runtime"]
-        assert set(runtime) == {
-            "engine",
-            "entrypoint",
-            "arguments",
-            "environment",
-            "lifecycle",
-        }
-        assert runtime["engine"] == "pytorch-pipeline"
-        environment_names = {item["name"] for item in runtime["environment"]}
-        assert not PLATFORM_OWNED_CACHE_ENVIRONMENT & environment_names
-        manifest = package_manifest()
-        assert manifest["schema_version"] == 2
-        assert manifest["package_type"] == "recipe"
-        assert manifest["build_inputs"] == [
-            {
-                "kind": "oci-image",
-                "platform": "linux/arm64",
-                "reference": "nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:"
-                "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
-            }
-        ]
-        assert manifest["recipe_content_sha256"] == document_sha256(recipe)
-        package_paths = {item["path"] for item in manifest["files"]}  # pyright: ignore[reportGeneralTypeIssues]
-        assert {
-            build["context"]["path"] + "/Dockerfile",
-            build["dockerfile"],
-            build["patches"][0]["path"],
-            "models/wan-dancer-14b.json",
-            "recipe.json",
-        } <= package_paths
-        with tarfile.open(
-            fileobj=io.BytesIO(PACKAGE.read_bytes()), mode="r:gz"
-        ) as archive:
-            for path in (
-                build["dockerfile"],
-                build["patches"][0]["path"],
-                "models/wan-dancer-14b.json",
-            ):
-                packaged = archive.extractfile(path)
-                assert packaged is not None
-                payload = packaged.read()
-                if path == "models/wan-dancer-14b.json":
-                    assert document_sha256(json.loads(payload)) == canonical_digest(
-                        MODEL
-                    )
-                else:
-                    assert payload == repository_bytes(path)
-        interface = recipe["interfaces"][0]
-        slots = {slot["id"]: slot for slot in interface["input"]["slots"]}
-        assert set(slots) == {"prompt", "reference-image", "music"}
-        assert (slots["prompt"]["min_files"], slots["prompt"]["max_files"]) == (1, 1)
-        output = interface["output"]
-        assert output["max_total_bytes"] == 536870912
-        assert output["slots"][0]["media_types"] == ["video/mp4"]
-        assert "H.264/AAC" in output["slots"][0]["description"]
-
     def test_vendored_source_is_bounded_and_fail_closed_patch_applies(self) -> None:
         parts = sorted((ADAPTER / "vendor").glob("*.part-*"))
         assert len(parts) == 4

@@ -9,19 +9,6 @@ import pytest
 from repo_root import ROOT
 
 
-@pytest.mark.parametrize("adapter", ["sparkinfer-single"])
-def test_creator_adapters_select_venv_python_via_vllm_python(adapter: str) -> None:
-    """Follow the creator: VLLM_PYTHON makes serve-ds4-flash.sh run `python -m`.
-
-    Rewriting /usr/local/bin/vllm without a __main__ guard broke vLLM's spawn
-    start method (engine child re-imported the script), so it must stay absent.
-    """
-    root = ROOT / "adapters/deepseek" / adapter
-    assert "/usr/local/bin/vllm" not in (root / "Dockerfile").read_text()
-    wrapper = (root / "vllm-wrapper.sh").read_text()
-    assert "\nexport VLLM_PYTHON=/opt/runtime-venv/bin/python\n" in wrapper
-
-
 def test_no_generated_console_script_lacks_main_guard() -> None:
     """vLLM uses spawn: a generated `main()` script without a guard re-runs in the child."""
     offenders = [

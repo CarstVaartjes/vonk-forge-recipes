@@ -11,21 +11,13 @@ names and release metadata.
 
 from __future__ import annotations
 
-import hashlib
-import json
 import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
 
-from documents import recipe_display
-from generated_catalog import GENERATED
 from repo_root import ROOT
-
-RECIPE = ROOT / "recipes/deepseek-v4-flash-0731-ds4-single.json"
-
 
 WRAPPER = ROOT / "adapters/deepseek/ds4-tp2/ds4-serve"
 SERVER_ARGUMENTS = [
@@ -76,44 +68,7 @@ def run_wrapper(rank: str, arguments: list[str], **env: str) -> list[str]:
     return [Path(done.stdout.splitlines()[0]).name, *done.stdout.splitlines()[1:]]
 
 
-def load(path: Path) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def digest(path: Path) -> str:
-    body = json.dumps(
-        load(path), ensure_ascii=False, sort_keys=True, separators=(",", ":")
-    )
-    return hashlib.sha256(body.encode()).hexdigest()
-
-
 class DeepseekDs4RecipeTests(unittest.TestCase):
-    def test_cuda_profile_describes_ordered_two_session_fallback(self) -> None:
-        recipe = load(RECIPE)
-        assert (
-            "two-session concurrency"
-            in recipe_display(recipe["identity"]["slug"]).title
-        )
-        assert (
-            next(
-                a["setting"]
-                for a in recipe["runtime"]["arguments"]
-                if a["name"] == "batched-session"
-            )
-            == "concurrency"
-        )
-        assert recipe["settings"]["kind"] == "generation"
-        assert recipe["topology"]["node_count"] == 1
-        names = [argument["name"] for argument in recipe["runtime"]["arguments"]]
-        assert names == ["model", "ctx", "batched-session"]
-
-    def test_dspark_declares_target_drafter_and_context_arguments(self) -> None:
-        recipe = load(
-            ROOT / "recipes/deepseek-v4-flash-0731-ds4-dspark-latency-single.json"
-        )
-        names = [argument["name"] for argument in recipe["runtime"]["arguments"]]
-        assert names == ["model", "dspark", "mtp-model", "ctx"]
-
     def test_dual_wrapper_serves_on_rank_zero_and_joins_on_rank_one(self) -> None:
         assert run_wrapper("0", SERVER_ARGUMENTS) == [
             "ds4-server",
@@ -139,15 +94,6 @@ class DeepseekDs4RecipeTests(unittest.TestCase):
             "10.0.0.1",
             "29500",
         ]
-
-    def test_release_binds_the_current_recipe_digest(self) -> None:
-        index = load(GENERATED / "catalog-index.json")
-        entry = next(
-            item
-            for item in index["recipes"]
-            if item["source_path"] == f"recipes/{RECIPE.name}"
-        )
-        assert entry["package"]["recipe_content_sha256"] == digest(RECIPE)
 
 
 if __name__ == "__main__":

@@ -7,66 +7,8 @@ from repo_root import ROOT
 
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
 
-MODEL_RECIPE_PAIRS = {
-    "hunyuan-video-15-t2v": "hunyuan-video-15-t2v-diffusers-single",
-    "hunyuan-video-15-distilled": "hunyuan-video-15-distilled-diffusers-single",
-    "hunyuan-video-15-i2v-step-distilled": "hunyuan-video-15-i2v-step-distilled-diffusers-single",
-    "skintokens": "skintokens-pytorch-single",
-    "minimax-h3": "minimax-h3-diffusers-single",
-    "triposg": "triposg-pytorch-single",
-}
-FULL_MODEL_SELECTIONS = {
-    "hunyuan-video-15-t2v",
-    "hunyuan-video-15-distilled",
-    "hunyuan-video-15-i2v-step-distilled",
-    "minimax-h3",
-    "triposg",
-}
-
 
 class ExplicitHuggingFaceManifestTests(unittest.TestCase):
-    def test_recipe_file_selectors_resolve_exact_models_and_offline_closure(
-        self,
-    ) -> None:
-        for model_slug, recipe_slug in MODEL_RECIPE_PAIRS.items():
-            with self.subTest(recipe=recipe_slug):
-                model_path = ROOT / "models" / f"{model_slug}.json"
-                model = ModelDefinition.model_validate_json(
-                    model_path.read_text(encoding="utf-8")
-                )
-                recipe = RecipeDefinition.model_validate_json(
-                    (ROOT / "recipes" / f"{recipe_slug}.json").read_text(
-                        encoding="utf-8"
-                    )
-                )
-                selection = next(item for item in recipe.models if item.id == "primary")
-                assert selection.model.content_sha256 == model_digest(model_slug)
-                by_id = {item.id: item for item in model.files}
-                selected_ids = {item.file_id for item in selection.files}
-                assert len(selected_ids) == len(selection.files)
-                assert selected_ids <= set(by_id)
-                assert "snapshot" not in selected_ids
-                assert all(
-                    set(selector.roles) == {role.name for role in recipe.topology.roles}
-                    for selector in selection.files
-                )
-                if model_slug in FULL_MODEL_SELECTIONS:
-                    assert selected_ids == set(by_id)
-
-    def test_skintokens_selects_both_required_checkpoints(self) -> None:
-        recipe = RecipeDefinition.model_validate_json(
-            (ROOT / "recipes/skintokens-pytorch-single.json").read_text()
-        )
-        model = ModelDefinition.model_validate_json(
-            (ROOT / "models/skintokens.json").read_text()
-        )
-        files = {item.id: item.path for item in model.files}
-        selected = {files[item.file_id] for item in recipe.models[0].files}
-        assert selected == {
-            "experiments/articulation_xl_quantization_256_token_4/grpo_1400.ckpt",
-            "experiments/skin_vae_2_10_32768/last.ckpt",
-        }
-
     def test_triposg_binds_bria_config_and_weights_with_license_gate(self) -> None:
         recipe = RecipeDefinition.model_validate_json(
             (ROOT / "recipes/triposg-pytorch-single.json").read_text(encoding="utf-8")

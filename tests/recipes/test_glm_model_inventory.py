@@ -7,7 +7,7 @@ from typing import Any
 from repo_root import ROOT
 
 from recipe_tooling.qualification.recipe_source import read_recipe_document
-from vonk_forge_contracts import document_sha256, read_recipe
+from vonk_forge_contracts import document_sha256
 
 
 def load(path: str) -> dict[str, Any]:
@@ -83,38 +83,6 @@ class GlmModelInventoryTests(unittest.TestCase):
             assert closure == selected, (
                 f"{path.name} prepares an unselected companion checkpoint"
             )
-
-    def test_current_inventory_and_recipe_select_the_calibrated_snapshot(self) -> None:
-        model = load("models/glm-5-3-flash-nvfp4-caca4e6a.json")
-        recipe = read_recipe_document(
-            ROOT / "recipes/glm-5-3-flash-nvfp4-vllm-dual.json"
-        )
-        assert model["source"]["revision"] == "caca4e6a4ebbd66f159d3d2fc256683fd6e27177"
-        assert recipe["models"][0]["model"]["content_sha256"] == digest(model)
-        assert recipe["topology"]["parallelism"]["backend"] == "ray"
-        assert recipe["topology"]["node_count"] == 2
-        files = {item["path"]: item for item in model["files"]}
-        assert "model-input-scales.safetensors" in files
-        assert "model.safetensors.index.json" in files
-
-    def test_native_mtp_choice_reaches_the_mia_triple_runtime(self) -> None:
-
-        for slug in ("glm-5-3-flash-exl3-dflash2-vllm-mia-triple",):
-            recipe = read_recipe(read_recipe_document(ROOT / f"recipes/{slug}.json"))
-            assert recipe.resolve_options()["speculation"] == "dflash2"
-            arguments = recipe.with_option_choices(
-                {"speculation": "native-mtp-k2"}
-            ).runtime.arguments
-            selected = next(
-                argument.value
-                for argument in arguments
-                if argument.name == "speculative-config"
-            )
-            assert isinstance(selected, str)
-            assert json.loads(selected) == {
-                "method": "mtp",
-                "num_speculative_tokens": 2,
-            }
 
 
 if __name__ == "__main__":

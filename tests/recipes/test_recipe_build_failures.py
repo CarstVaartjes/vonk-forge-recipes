@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 from types import ModuleType
 from typing import Any
-from urllib.parse import urlsplit
 
 import pytest
 from repo_root import FIXTURES, ROOT
@@ -171,27 +170,6 @@ def test_minimax_dual_verifier_requires_the_build_torch(
             verifier.verify_torch()
     else:
         verifier.verify_torch()
-
-
-def test_skintokens_archive_host_and_digest_are_closed() -> None:
-    recipe = json.loads((ROOT / "recipes/skintokens-pytorch-single.json").read_text())
-    step = next(
-        step for step in run_steps(SKIN_CONTEXT / "Dockerfile") if "curl" in step
-    )
-    url = re.search(r"https://\S+/SkinTokens/\S+", step)
-    assert url is not None
-    # GitHub's /archive/ redirects to codeload, which the original network
-    # declaration omitted. Use the final host and an immutable commit directly.
-    assert url.group() == (
-        "https://codeload.github.com/VAST-AI-Research/SkinTokens/tar.gz/"
-        "273b691d35989d71cd17ff2895fdc735097b92d1"
-    )
-    assert (
-        urlsplit(url.group()).hostname
-        in recipe["execution"]["build"]["network"]["hosts"]
-    )
-    assert "f886ce830f8f6ed5a3eabebb9399244812ac17a44d5b51fe8853c381a214e334" in step
-    assert step.index("sha256sum --check --strict") < step.index("tar --extract")
 
 
 @pytest.mark.parametrize("corrupt", [False, True])

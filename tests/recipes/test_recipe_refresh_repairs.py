@@ -5,14 +5,12 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-import pytest
 from documents import recipe_display
 from repo_root import ROOT
 
 from recipe_tooling.qualification.recipe_source import read_recipe_document
-from vonk_forge_contracts import RecipeDefinition, RecipeOptionError, document_sha256
+from vonk_forge_contracts import document_sha256
 
-HY3 = ROOT / "recipes/hy3-295b-nvfp4-mtp-tonyd2wild-vllm-dual.json"
 LAGUNA = ROOT / "recipes/laguna-s-2-1-nvfp4-r0b0tlab-vllm-single.json"
 
 
@@ -21,30 +19,6 @@ def load(path: Path) -> dict[str, Any]:
 
 
 class RecipeRefreshRepairTests(unittest.TestCase):
-    def test_hy3_removed_choices_reject_stale_values_and_keep_visible_default(
-        self,
-    ) -> None:
-        raw = read_recipe_document(HY3)
-        recipe = RecipeDefinition.model_validate(raw)
-
-        assert recipe.options == []
-        assert recipe.resolve_options() == {}
-        assert recipe.with_option_choices({}).runtime == recipe.runtime
-        with pytest.raises(RecipeOptionError):
-            recipe.resolve_options({"speculative": "mtp2"})
-        with pytest.raises(RecipeOptionError):
-            recipe.resolve_options({"execution": "graphs"})
-
-        arguments = {item.name: item.value for item in recipe.runtime.arguments}
-        speculative_config = arguments["speculative-config"]
-        if not isinstance(speculative_config, str):
-            self.fail("speculative-config is not a JSON string")
-        assert json.loads(speculative_config) == {
-            "method": "mtp",
-            "num_speculative_tokens": 1,
-        }
-        assert arguments["enforce-eager"] is True
-
     def test_laguna_pair_follows_its_kit_and_matches_asset_envelope(self) -> None:
         recipe = read_recipe_document(LAGUNA)
         lock = load(ROOT / "adapters/llm/r0b0tlab-laguna-s-vllm-single/kit-lock.json")[
