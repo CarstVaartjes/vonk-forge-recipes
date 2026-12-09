@@ -840,6 +840,12 @@
         "adapters/inkling/vcruz305-exl3-tabby-single/LICENSE"
       ]
     },
+    "vcruz305/ming-layer-studio": {
+      "license": "MIT",
+      "texts": [
+        "adapters/ming/vcruz305-layer-image-job-single/LICENSE"
+      ]
+    },
     "vcruz305/MiniCPM-V-4.7-35B-A3B-EXL3-DGX-Spark-recipe": {
       "license": "MIT",
       "texts": [
