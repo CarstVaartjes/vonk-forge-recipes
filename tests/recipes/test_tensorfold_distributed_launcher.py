@@ -263,6 +263,14 @@ def test_mia_small_without_a_two_or_four_rank_placement_never_executes_engine(
 NEKO_NEMOTRON = (
     ROOT / "adapters/nemotron/neko-legends-super-vl-tensorfold-four/tensorfold-serve"
 )
+NEKO_KEYS = (
+    "TF_TP_WORLD",
+    "TF_TP_RANK",
+    "TF_TP_MASTER",
+    "TF_TP_PORT",
+    "TF_TP_ROCE_HCA",
+    "TF_NEMOTRON_DISK",
+)
 NEKO_FABRIC = {
     "VONK_MASTER_ADDR": "192.0.2.10",
     "VONK_MASTER_PORT": "29650",
@@ -278,11 +286,11 @@ def _neko_nemotron(tmp_path: Path, args: list[str], **fabric: str):
     executable.write_text(
         f"#!{sys.executable}\nimport json, os, sys\n"
         f"open({str(marker)!r}, 'w').write(json.dumps([sys.argv[1:], "
-        "{k: v for k, v in os.environ.items() if k.startswith('TF_')}]))\n"
+        f"{{k: os.environ.get(k) for k in {NEKO_KEYS!r}}}]))\n"
     )
     executable.chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if k not in NEKO_FABRIC}
-    env.update(PATH=f"{tmp_path}:{os.environ['PATH']}", **fabric)
+    # Only what the test sets: a host's own TF_*/NCCL_*/XDG_* variables never reach the wrapper.
+    env = {"PATH": f"{tmp_path}:{os.environ['PATH']}", **fabric}
     for name in ("HOME", "TMPDIR", "XDG_CACHE_HOME"):
         env[name] = str(tmp_path / name)
     result = subprocess.run(
