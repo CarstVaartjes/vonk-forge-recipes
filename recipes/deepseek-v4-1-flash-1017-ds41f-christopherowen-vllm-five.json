@@ -466,6 +466,10 @@
         "value": "1"
       },
       {
+        "name": "SPARK_DS41F_ENGRAM_PACKED_DIR",
+        "value": "/outputs/cache/spark-ds41f/engram-264-v1"
+      },
+      {
         "name": "TORCH_NCCL_ASYNC_ERROR_HANDLING",
         "value": "1"
       },
@@ -609,7 +613,7 @@
             "artifact_bytes": 510311045295,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
-            "working_bytes": 30000000000
+            "working_bytes": 74000000000
           },
           "memory": {
             "peak_bytes": 119000000000,
@@ -626,7 +630,7 @@
             "artifact_bytes": 510311045295,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
-            "working_bytes": 30000000000
+            "working_bytes": 74000000000
           },
           "memory": {
             "peak_bytes": 118000000000,
