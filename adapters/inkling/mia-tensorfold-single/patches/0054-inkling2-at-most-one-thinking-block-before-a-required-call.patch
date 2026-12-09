@@ -1,0 +1,64 @@
+From 08ff6b0ca66391832f3d3eeb5517e79d9fd583ad Mon Sep 17 00:00:00 2001
+From: thegallier <thegallier@gmail.com>
+Date: Mon, 30 Nov 2026 19:41:45 -0500
+Subject: [PATCH] inkling2: at most one thinking block before a required tool
+ call
+
+---
+ zig/src/server/inkling_structure.zig | 23 ++++++++++++++++-------
+ 1 file changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/zig/src/server/inkling_structure.zig b/zig/src/server/inkling_structure.zig
+index 0ba93e3..d3e94c5 100644
+--- a/zig/src/server/inkling_structure.zig
++++ b/zig/src/server/inkling_structure.zig
+@@ -114,14 +114,18 @@ fn schemaNode(a: Allocator, schema: Value) Allocator.Error!Value {
+     return node(a, "json_schema", &.{ .{ "json_schema", schema }, .{ "style", .{ .string = "json" } }, .{ "max_whitespace_cnt", try json.intValue(a, value_blanks) } });
+ }
+ 
+-/// Zero or more thinking blocks: `<|message_model|><|content_thinking|>` free text `<|end_message|>`.
+-fn thinking(srv: *Server, cx: *Cx) errors.Refused!Value {
++/// One thinking block: `<|message_model|><|content_thinking|>` free text `<|end_message|>`.
++fn thinkingBlock(srv: *Server, cx: *Cx) errors.Refused!Value {
+     const a = cx.a;
+     var excludes: std.ArrayList(Value) = .empty;
+     for (control) |c| if (srv.text.tokenId(c) != null) try excludes.append(a, .{ .string = c });
+     const text = try node(a, "any_text", &.{.{ "excludes", .{ .array = excludes.items } }});
+-    const block = try node(a, "sequence", &.{.{ "elements", .{ .array = try a.dupe(Value, &.{ try token(srv, cx, markers.model), try token(srv, cx, markers.thinking), text, try token(srv, cx, markers.end) }) } }});
+-    return node(a, "star", &.{.{ "content", block }});
++    return node(a, "sequence", &.{.{ "elements", .{ .array = try a.dupe(Value, &.{ try token(srv, cx, markers.model), try token(srv, cx, markers.thinking), text, try token(srv, cx, markers.end) }) } }});
++}
++
++/// Zero or more thinking blocks.
++fn thinking(srv: *Server, cx: *Cx) errors.Refused!Value {
++    return node(cx.a, "star", &.{.{ "content", try thinkingBlock(srv, cx) }});
+ }
+ 
+ fn tag(a: Allocator, format: Value) Allocator.Error![]const u8 {
+@@ -181,15 +185,20 @@ fn callBlock(srv: *Server, cx: *Cx, tool: Value, all: bool) errors.Refused!Value
+     return node(a, "sequence", &.{.{ "elements", .{ .array = elements } }});
+ }
+ 
+-/// The structural tag for a reply that must call one of `tools` (a named choice offers one): thinking blocks, then
+-/// one call, or (`parallel`) one or more, then the end of sampling.
++/// The structural tag for a reply that must call one of `tools` (a named choice offers one): at most one thinking
++/// block, then one call, or (`parallel`) one or more, then the end of sampling. Any number of thinking blocks let a
++/// model that wants to answer in text (text blocks are not allowed here) open block after block until max_tokens:
++/// asked for a required call after a tool result ("What is 7 times 8?", calculator -> 56), it thought for 4,096
++/// tokens and returned nothing. After one block the call is the only way on.
+ pub fn calls(srv: *Server, cx: *Cx, tools: []const Value, parallel: bool, all: bool) errors.Refused![]const u8 {
+     const a = cx.a;
+     const blocks = try a.alloc(Value, tools.len);
+     for (tools, blocks) |tool, *b| b.* = try callBlock(srv, cx, tool, all);
+     const one = if (blocks.len == 1) blocks[0] else try node(a, "or", &.{.{ "elements", .{ .array = blocks } }});
+     const body = if (parallel) try node(a, "plus", &.{.{ "content", one }}) else one;
+-    return tag(a, try node(a, "sequence", &.{.{ "elements", .{ .array = try a.dupe(Value, &.{ try thinking(srv, cx), body }) } }}));
++    // the bare call first: tool_required_witness follows an or's first element and cannot render any_text
++    const thought = try node(a, "sequence", &.{.{ "elements", .{ .array = try a.dupe(Value, &.{ try thinkingBlock(srv, cx), body }) } }});
++    return tag(a, try node(a, "or", &.{.{ "elements", .{ .array = try a.dupe(Value, &.{ body, thought }) } }}));
+ }
+ 
+ const testing = std.testing;
+-- 
+2.43.0
+

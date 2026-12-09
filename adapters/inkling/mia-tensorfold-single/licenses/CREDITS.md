@@ -6,6 +6,8 @@ License, Version 2.0 ([`LICENSE`](LICENSE)). The image `scripts/prepare.sh` buil
 ## Contributed in v3.5
 
 - Patch `0050` (stray-call rescue): designed and built by **professorpalmer** ([kintsugi-method](https://github.com/professorpalmer/kintsugi-method/)). Tested and added to the recipe by **[MiaAI-Lab](https://github.com/MiaAI-Lab)**; see [`docs/patch-0050-stray-call-rescue.md`](docs/patch-0050-stray-call-rescue.md).
+- Patch `0054` (at most one thinking block before a required tool call): contributed by **[thegallier](https://github.com/thegallier)** ([PR #12](https://github.com/MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold/pull/12)).
+- WSL2 / RTX Spark N1X defaults and documentation (`scripts/config.sh`, `start.sh`, `README.md`): contributed by **[tazmon95](https://github.com/tazmon95)** ([PR #11](https://github.com/MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold/pull/11)).
 
 ## Original in v3
 

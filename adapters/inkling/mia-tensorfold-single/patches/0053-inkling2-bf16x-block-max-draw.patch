@@ -1,0 +1,893 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: bbopen <1772563+bbopen@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 23:12:07 -0800
+Subject: [PATCH] inkling2: draw greedy and small top-k rows from bf16x block
+ maxima
+
+---
+ zig/kernels/cuda/inkling2/bf16x.cuh        |  16 +-
+ zig/kernels/cuda/inkling2/block_max.cuh    | 400 +++++++++++++++++++++
+ zig/kernels/cuda/inkling2/ops.cu           |   2 +
+ zig/src/families/inkling2/mini_backend.zig |  87 ++++-
+ zig/src/families/inkling2/mini_model.zig   |  57 ++-
+ zig/src/families/inkling2/mini_visit.zig   |   1 +
+ zig/src/families/inkling2/ops.zig          |  71 ++++
+ 7 files changed, 596 insertions(+), 38 deletions(-)
+ create mode 100644 zig/kernels/cuda/inkling2/block_max.cuh
+
+diff --git a/zig/kernels/cuda/inkling2/bf16x.cuh b/zig/kernels/cuda/inkling2/bf16x.cuh
+index b4f3d7b..c3d4d2a 100644
+--- a/zig/kernels/cuda/inkling2/bf16x.cuh
++++ b/zig/kernels/cuda/inkling2/bf16x.cuh
+@@ -121,9 +121,8 @@ struct Head {
+ };
+ 
+ template <int MT, int NT, int TC>
+-__device__ __forceinline__ void head(const uint16_t* __restrict__ x, int ldx, int M, const uint8_t* __restrict__ w,
+-                                     long long T, int KT, int N8, int N, float* __restrict__ out, float cap, int mode,
+-                                     __nv_bfloat16* __restrict__ out16) {
++__device__ __forceinline__ void accumulate(const uint16_t* __restrict__ x, int ldx, int M, const uint8_t* __restrict__ w,
++                                     long long T, int KT, int N8, float (&acc)[MT][NT][4]) {
+     using H = Head<MT, NT, TC>;
+     extern __shared__ __align__(128) unsigned char sm[];
+     const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
+@@ -164,7 +163,6 @@ __device__ __forceinline__ void head(const uint16_t* __restrict__ x, int ldx, in
+                               wexp + i * 128 + lane * 4);
+             }
+     };
+-    float acc[MT][NT][4];
+ #pragma unroll
+     for (int i = 0; i < MT; ++i)
+ #pragma unroll
+@@ -219,6 +217,16 @@ __device__ __forceinline__ void head(const uint16_t* __restrict__ x, int ldx, in
+                 for (int t = 0; t < TC; ++t) cur[j][t] = nxt[j][t];
+         }
+     }
++}
++
++template <int MT, int NT, int TC>
++__device__ __forceinline__ void head(const uint16_t* __restrict__ x, int ldx, int M, const uint8_t* __restrict__ w,
++                                     long long T, int KT, int N8, int N, float* __restrict__ out, float cap, int mode,
++                                     __nv_bfloat16* __restrict__ out16) {
++    const int lane = threadIdx.x & 31, warp = threadIdx.x >> 5;
++    const int nb0 = (blockIdx.x * Head<MT, NT, TC>::WARPS + warp) * NT;
++    float acc[MT][NT][4];
++    accumulate<MT, NT, TC>(x, ldx, M, w, T, KT, N8, acc);
+ #pragma unroll
+     for (int j = 0; j < NT; ++j) {
+         if (nb0 + j >= N8) continue;
+diff --git a/zig/kernels/cuda/inkling2/block_max.cuh b/zig/kernels/cuda/inkling2/block_max.cuh
+new file mode 100644
+index 0000000..63c6bbd
+--- /dev/null
++++ b/zig/kernels/cuda/inkling2/block_max.cuh
+@@ -0,0 +1,400 @@
++// Exact draws from the lossless bf16x head. Each CTA reports the maximum over 128 contiguous tokens.
++// The tile reader and head follow TensorFold's bf16x.cuh (pico format, Andy Shu, MIT; LICENSES/pico-MIT.txt).
++#pragma once
++
++#include <cuda_bf16.h>
++#include <math.h>
++#include <stdint.h>
++
++#include "common/qmm_frag.cuh"
++#include "inkling2/bf16x.cuh"
++
++namespace ink2c {
++
++constexpr int kCands = 1024;
++constexpr unsigned kLawK = 64u;
++constexpr unsigned kLawWords = 2u + 2u * kLawK;  // 130
++struct BlockMaxRow {
++    unsigned long long seed;
++    float inv_t, top_p, min_log;
++    unsigned pos, top_k, mode, want_law, pad;
++};
++static_assert(sizeof(BlockMaxRow) == 40, "BlockMaxRow size");
++// Sample.cu compatible helpers (matching zig/kernels/cuda/sample.cu bit-for-bit).
++__device__ __forceinline__ unsigned s_key(float v) {
++    const unsigned b = __float_as_uint(v);
++    return (b & 0x80000000u) ? ~b : (b | 0x80000000u);
++}
++__device__ __forceinline__ float s_val(unsigned k) {
++    return __uint_as_float((k & 0x80000000u) ? (k & 0x7FFFFFFFu) : ~k);
++}
++__device__ __forceinline__ unsigned long long s_mix(unsigned long long x) {
++    x ^= x >> 30;
++    x *= 0xBF58476D1CE4E5B9ull;
++    x ^= x >> 27;
++    x *= 0x94D049BB133111EBull;
++    return x ^ (x >> 31);
++}
++__device__ __forceinline__ float s_uniform(unsigned long long seed, unsigned pos, unsigned id) {
++    unsigned long long x = s_mix(seed + 0x9E3779B97F4A7C15ull);
++    x = s_mix(x ^ (static_cast<unsigned long long>(pos) * 0xD1B54A32D192ED03ull));
++    x = s_mix(x ^ static_cast<unsigned long long>(id));
++    return (static_cast<float>(static_cast<unsigned>(x >> 40)) + 0.5f) * (1.0f / 16777216.0f);
++}
++struct FinishShared {
++    float fsh[32], fsh2[32];
++    unsigned ush[32], ush2[32];
++    unsigned st[4];
++    unsigned ck[kCands], ci[kCands];
++};
++__device__ __forceinline__ void finishMode2(const BlockMaxRow& in, unsigned keep_cap, int V, FinishShared& s,
++                                            unsigned* __restrict__ tok_out, unsigned* __restrict__ law_out, unsigned m) {
++    const unsigned t = threadIdx.x, lane = t & 31u, sg = t >> 5;
++    if (t == 0) {
++        const float row_m = keep_cap > 0u ? s_val(s.ck[0]) : 0.0f;
++        float norm = 0.0f;
++        for (unsigned j = 0u; j < keep_cap; ++j) norm += expf(s_val(s.ck[j]) - row_m);
++        unsigned keep = keep_cap;
++        if (in.top_p > 0.0f && in.top_p < 1.0f) {
++            float cum = 0.0f;
++            for (unsigned j = 0u; j < keep_cap; ++j) {
++                cum += expf(s_val(s.ck[j]) - row_m) / norm;
++                if (cum >= in.top_p) {
++                    keep = j + 1u;
++                    break;
++                }
++            }
++        }
++        if (in.min_log > -INFINITY) {
++            const float floor_p = row_m + in.min_log;
++            unsigned j = 0u;
++            while (j < keep && s_val(s.ck[j]) >= floor_p) ++j;
++            keep = j;
++        }
++        s.st[0] = keep;
++        s.fsh2[0] = row_m;
++    }
++    __syncthreads();
++
++    const unsigned keep = s.st[0];
++    if (in.want_law != 0u && law_out != nullptr) {
++        unsigned* lo_ptr = law_out + static_cast<size_t>(m) * kLawWords;
++        const unsigned lk = min(keep, kLawK);
++        if (t == 0) {
++            lo_ptr[0] = lk;
++            lo_ptr[1] = __float_as_uint(s.fsh2[0]);
++        }
++        if (t < lk) {
++            lo_ptr[2u + t] = s.ci[t];
++            lo_ptr[2u + kLawK + t] = __float_as_uint(s_val(s.ck[t]));
++        }
++    }
++
++    float score = -INFINITY;
++    unsigned best = 0xFFFFFFFFu;
++    if (t < keep) {
++        const unsigned id = s.ci[t];
++        score = s_val(s.ck[t]) - logf(-logf(s_uniform(in.seed, in.pos, id)));
++        best = t;
++    }
++    for (int o = 16; o > 0; o >>= 1) {
++        const float os = __shfl_xor_sync(0xffffffffu, score, o);
++        const unsigned ob = __shfl_xor_sync(0xffffffffu, best, o);
++        if (os > score || (os == score && ob < best)) {
++            score = os;
++            best = ob;
++        }
++    }
++    if (lane == 0) {
++        s.fsh[sg] = score;
++        s.ush[sg] = best;
++    }
++    __syncthreads();
++    if (t == 0) {
++        float bs = -INFINITY;
++        unsigned bj = 0xFFFFFFFFu;
++        for (unsigned g = 0u; g < 32u; ++g) {
++            if (s.fsh[g] > bs || (s.fsh[g] == bs && s.ush[g] < bj)) {
++                bs = s.fsh[g];
++                bj = s.ush[g];
++            }
++        }
++        const unsigned tok = (bj < keep) ? s.ci[bj] : (keep_cap > 0u ? s.ci[0] : 0u);
++        tok_out[m] = min(tok, static_cast<unsigned>(V - 1));
++    }
++}
++
++
++template <int MT>
++__device__ void bf16xBmaxBody(const uint16_t* __restrict__ x, int ldx, int M, const uint8_t* __restrict__ w, long long T,
++                               int KT, int N8, int N, const BlockMaxRow* __restrict__ info, float cap,
++                               __nv_bfloat16* __restrict__ y16, unsigned* __restrict__ bmax_k,
++                               unsigned* __restrict__ bmax_i) {
++    constexpr int NT = 2;
++    constexpr int TC = 4;
++    using H = ink2x::Head<MT, NT, TC>;
++    extern __shared__ __align__(128) unsigned char sm[];
++    const int tid = threadIdx.x, lane = tid & 31, warp = tid >> 5;
++    const int nb0 = (blockIdx.x * H::WARPS + warp) * NT;
++    const int B = gridDim.x;
++    float acc[MT][NT][4];
++    ink2x::accumulate<MT, NT, TC>(x, ldx, M, w, T, KT, N8, acc);
++
++    // Reuse `sm` (>= 8192 B) for 8-warp block-max reduction (<= 4096 B at MT=4).
++    unsigned* sm_k = reinterpret_cast<unsigned*>(sm);
++    unsigned* sm_i = sm_k + H::ROWS * 8;
++    const int g = lane >> 2, t = lane & 3;
++
++#pragma unroll
++    for (int i = 0; i < MT; ++i) {
++#pragma unroll
++        for (int h = 0; h < 2; ++h) {
++            const int row = i * 16 + g + h * 8;
++            unsigned bk = 0u;
++            unsigned bi = 0xFFFFFFFFu;
++            if (row < M) {
++                const BlockMaxRow in = info[row];
++                const bool mode0 = (in.mode == 0u);
++                auto upd = [&](unsigned k, unsigned id) {
++                    if (bi == 0xFFFFFFFFu || k > bk || (k == bk && id < bi)) {
++                        bk = k;
++                        bi = id;
++                    }
++                };
++#pragma unroll
++                for (int j = 0; j < NT; ++j) {
++                    if (nb0 + j >= N8) continue;
++                    const int col0 = (nb0 + j) * 8 + 2 * t;
++                    const float y0 = acc[i][j][h * 2 + 0];
++                    const float y1 = acc[i][j][h * 2 + 1];
++                    if (col0 + 1 < N) {
++                        const float tc0 = tanhf(y0 / cap) * cap;
++                        const float tc1 = tanhf(y1 / cap) * cap;
++                        if (mode0) {
++                            const float s0 = (tc0 == 0.0f) ? 0.0f : tc0;
++                            const float s1 = (tc1 == 0.0f) ? 0.0f : tc1;
++                            if (!isnan(s0)) upd(s_key(s0), static_cast<unsigned>(col0));
++                            if (!isnan(s1)) upd(s_key(s1), static_cast<unsigned>(col0 + 1));
++                        } else {
++                            const __nv_bfloat16 b0 = __float2bfloat16_rn(tc0);
++                            const __nv_bfloat16 b1 = __float2bfloat16_rn(tc1);
++                            const size_t at = static_cast<size_t>(row) * N + col0;
++                            if ((at & 1u) == 0u) {
++                                const uint32_t packed = static_cast<uint32_t>(__bfloat16_as_ushort(b0)) |
++                                                        (static_cast<uint32_t>(__bfloat16_as_ushort(b1)) << 16);
++                                *reinterpret_cast<uint32_t*>(y16 + at) = packed;
++                            } else {
++                                y16[at] = b0;
++                                y16[at + 1] = b1;
++                            }
++                            const float v0 = __bfloat162float(b0) * in.inv_t;
++                            const float v1 = __bfloat162float(b1) * in.inv_t;
++                            upd(s_key(v0), static_cast<unsigned>(col0));
++                            upd(s_key(v1), static_cast<unsigned>(col0 + 1));
++                        }
++                    } else if (col0 < N) {
++                        const float tc0 = tanhf(y0 / cap) * cap;
++                        if (mode0) {
++                            const float s0 = (tc0 == 0.0f) ? 0.0f : tc0;
++                            if (!isnan(s0)) upd(s_key(s0), static_cast<unsigned>(col0));
++                        } else {
++                            const __nv_bfloat16 b0 = __float2bfloat16_rn(tc0);
++                            y16[static_cast<size_t>(row) * N + col0] = b0;
++                            upd(s_key(__bfloat162float(b0) * in.inv_t), static_cast<unsigned>(col0));
++                        }
++                    }
++                }
++            }
++            for (int o = 1; o <= 2; o <<= 1) {
++                const unsigned ok = __shfl_xor_sync(0xffffffffu, bk, o);
++                const unsigned oi = __shfl_xor_sync(0xffffffffu, bi, o);
++                if (oi != 0xFFFFFFFFu && (bi == 0xFFFFFFFFu || ok > bk || (ok == bk && oi < bi))) {
++                    bk = ok;
++                    bi = oi;
++                }
++            }
++            if (row < M && t == 0) {
++                sm_k[row * 8 + warp] = bk;
++                sm_i[row * 8 + warp] = bi;
++            }
++        }
++    }
++    __syncthreads();
++    if (tid < M) {
++        unsigned bk = sm_k[tid * 8];
++        unsigned bi = sm_i[tid * 8];
++#pragma unroll
++        for (int w = 1; w < 8; ++w) {
++            const unsigned ok = sm_k[tid * 8 + w];
++            const unsigned oi = sm_i[tid * 8 + w];
++            if (oi != 0xFFFFFFFFu && (bi == 0xFFFFFFFFu || ok > bk || (ok == bk && oi < bi))) {
++                bk = ok;
++                bi = oi;
++            }
++        }
++        const size_t at = static_cast<size_t>(tid) * B + blockIdx.x;
++        bmax_k[at] = bk;
++        bmax_i[at] = bi;
++    }
++}
++
++}  // namespace ink2c
++
++#define TF_INK2_BF16X_BMAX(MT)                                                                                           \
++    extern "C" __global__ void __launch_bounds__(256) tf_ink2_bf16x_bmax_##MT(                                          \
++        const uint16_t* __restrict__ x, int ldx, int M, const uint8_t* __restrict__ w, long long T, int KT, int N8,     \
++        int N, const ink2c::BlockMaxRow* __restrict__ info, float cap, __nv_bfloat16* __restrict__ y16,                     \
++        unsigned* __restrict__ bmax_k, unsigned* __restrict__ bmax_i) {                                                 \
++        ink2c::bf16xBmaxBody<MT>(x, ldx, M, w, T, KT, N8, N, info, cap, y16, bmax_k, bmax_i);                          \
++    }
++TF_INK2_BF16X_BMAX(1)
++TF_INK2_BF16X_BMAX(2)
++TF_INK2_BF16X_BMAX(3)
++TF_INK2_BF16X_BMAX(4)
++#undef TF_INK2_BF16X_BMAX
++
++// Final exact merge over B contiguous block maxima (mode 0) or top-kc blocks' y16 entries (mode 2) + optional BV law export.
++// Grid: M, Block: 1024.
++extern "C" __global__ void __launch_bounds__(1024) tf_ink2_bf16x_bmax_finish(
++    const unsigned* __restrict__ bmax_k, const unsigned* __restrict__ bmax_i, const __nv_bfloat16* __restrict__ y16,
++    int B_in, int V, const ink2c::BlockMaxRow* __restrict__ info, unsigned* __restrict__ tok_out,
++    unsigned* __restrict__ law_out) {
++    __shared__ ink2c::FinishShared s;
++    __shared__ unsigned sel_blk[ink2c::kLawK];
++    const unsigned m = blockIdx.x, t = threadIdx.x, lane = t & 31u, sg = t >> 5;
++    const unsigned B = static_cast<unsigned>(B_in);
++    const ink2c::BlockMaxRow in = info[m];
++    const size_t m_off = static_cast<size_t>(m) * B;
++
++    if (in.mode == 0u) {
++        unsigned bk = 0u, bi = 0xFFFFFFFFu;
++        for (unsigned b = t; b < B; b += 1024u) {
++            const unsigned ok = bmax_k[m_off + b];
++            const unsigned oi = bmax_i[m_off + b];
++            if (oi != 0xFFFFFFFFu && (bi == 0xFFFFFFFFu || ok > bk || (ok == bk && oi < bi))) {
++                bk = ok;
++                bi = oi;
++            }
++        }
++        for (int o = 16; o > 0; o >>= 1) {
++            const unsigned ok = __shfl_xor_sync(0xffffffffu, bk, o);
++            const unsigned oi = __shfl_xor_sync(0xffffffffu, bi, o);
++            if (oi != 0xFFFFFFFFu && (bi == 0xFFFFFFFFu || ok > bk || (ok == bk && oi < bi))) {
++                bk = ok;
++                bi = oi;
++            }
++        }
++        if (lane == 0) {
++            s.ush[sg] = bk;
++            s.ush2[sg] = bi;
++        }
++        __syncthreads();
++        if (sg == 0) {
++            bk = s.ush[lane];
++            bi = s.ush2[lane];
++            for (int o = 16; o > 0; o >>= 1) {
++                const unsigned ok = __shfl_xor_sync(0xffffffffu, bk, o);
++                const unsigned oi = __shfl_xor_sync(0xffffffffu, bi, o);
++                if (oi != 0xFFFFFFFFu && (bi == 0xFFFFFFFFu || ok > bk || (ok == bk && oi < bi))) {
++                    bk = ok;
++                    bi = oi;
++                }
++            }
++            if (lane == 0) tok_out[m] = (bi < static_cast<unsigned>(V)) ? bi : 0u;
++        }
++        return;
++    }
++
++    // A token in the global top k lies in one of the k blocks with the best maxima.
++    // On equal maxima, the earlier contiguous block owns the smaller token ID.
++    const unsigned kc = min(in.top_k, ink2c::kLawK);
++    const unsigned step_b = max(1u, 1024u - kc);
++    unsigned cur_n = 0u;
++
++    for (unsigned b0 = 0u; b0 < B; b0 += step_b) {
++        const unsigned chunk = min(step_b, B - b0);
++        if (t >= cur_n) {
++            s.ck[t] = 0u;
++            s.ci[t] = 0xFFFFFFFFu;
++        }
++        __syncthreads();
++        if (t < chunk) {
++            s.ck[cur_n + t] = bmax_k[m_off + b0 + t];
++            s.ci[cur_n + t] = b0 + t;
++        }
++        __syncthreads();
++        const unsigned total_n = cur_n + chunk;
++        unsigned sort_n = 32u;
++        while (sort_n < total_n && sort_n < 1024u) sort_n <<= 1;
++        for (unsigned k = 2u; k <= sort_n; k <<= 1) {
++            for (unsigned jj = k >> 1; jj > 0u; jj >>= 1) {
++                const unsigned q = t ^ jj;
++                if (q > t && q < sort_n) {
++                    const unsigned ka = s.ck[t], kb = s.ck[q], ia = s.ci[t], ib = s.ci[q];
++                    const bool a_first =
++                        (ia == 0xFFFFFFFFu) ? false : ((ib == 0xFFFFFFFFu) ? true : (ka > kb || (ka == kb && ia < ib)));
++                    if (a_first != ((t & k) == 0u)) {
++                        s.ck[t] = kb;
++                        s.ck[q] = ka;
++                        s.ci[t] = ib;
++                        s.ci[q] = ia;
++                    }
++                }
++                __syncthreads();
++            }
++        }
++        cur_n = min(total_n, kc);
++        __syncthreads();
++    }
++
++    const unsigned n_blks = cur_n;
++    if (t < n_blks) sel_blk[t] = s.ci[t];
++    __syncthreads();
++
++    const unsigned total_cols = n_blks * 128u;
++    const unsigned step_c = max(1u, 1024u - kc);
++    unsigned cur_c = 0u;
++    const __nv_bfloat16* y16_row = y16 + static_cast<size_t>(m) * V;
++
++    for (unsigned c0 = 0u; c0 < total_cols; c0 += step_c) {
++        const unsigned chunk = min(step_c, total_cols - c0);
++        if (t >= cur_c) {
++            s.ck[t] = 0u;
++            s.ci[t] = 0xFFFFFFFFu;
++        }
++        __syncthreads();
++        if (t < chunk) {
++            const unsigned idx = c0 + t;
++            const unsigned col = sel_blk[idx >> 7] * 128u + (idx & 127u);
++            if (col < static_cast<unsigned>(V)) {
++                s.ck[cur_c + t] = ink2c::s_key(__bfloat162float(y16_row[col]) * in.inv_t);
++                s.ci[cur_c + t] = col;
++            }
++        }
++        __syncthreads();
++        const unsigned total_n = cur_c + chunk;
++        unsigned sort_n = 32u;
++        while (sort_n < total_n && sort_n < 1024u) sort_n <<= 1;
++        for (unsigned k = 2u; k <= sort_n; k <<= 1) {
++            for (unsigned jj = k >> 1; jj > 0u; jj >>= 1) {
++                const unsigned q = t ^ jj;
++                if (q > t && q < sort_n) {
++                    const unsigned ka = s.ck[t], kb = s.ck[q], ia = s.ci[t], ib = s.ci[q];
++                    const bool a_first =
++                        (ia == 0xFFFFFFFFu) ? false : ((ib == 0xFFFFFFFFu) ? true : (ka > kb || (ka == kb && ia < ib)));
++                    if (a_first != ((t & k) == 0u)) {
++                        s.ck[t] = kb;
++                        s.ck[q] = ka;
++                        s.ci[t] = ib;
++                        s.ci[q] = ia;
++                    }
++                }
++                __syncthreads();
++            }
++        }
++        cur_c = min(total_n, kc);
++        __syncthreads();
++    }
++
++    ink2c::finishMode2(in, min(cur_c, static_cast<unsigned>(V)), V, s, tok_out, law_out, m);
++}
+diff --git a/zig/kernels/cuda/inkling2/ops.cu b/zig/kernels/cuda/inkling2/ops.cu
+index 0c9ff09..f10a139 100644
+--- a/zig/kernels/cuda/inkling2/ops.cu
++++ b/zig/kernels/cuda/inkling2/ops.cu
+@@ -1244,3 +1244,5 @@ extern "C" __global__ void __launch_bounds__(128) tf_ink2_lazy_full_x(const uint
+         }
+     }
+ }
++
++#include "inkling2/block_max.cuh"
+diff --git a/zig/src/families/inkling2/mini_backend.zig b/zig/src/families/inkling2/mini_backend.zig
+index 868b148..8293ad4 100644
+--- a/zig/src/families/inkling2/mini_backend.zig
++++ b/zig/src/families/inkling2/mini_backend.zig
+@@ -481,11 +481,11 @@ pub const Mini = struct {
+ 
+     /// The window's row tokens by block verification: `picks` holds the keyed race's on entry (kept if a row's law
+     /// did not export), the walk's tokens on return.
+-    fn blockVerify(x: *Mini, w: be.Window, l: *Lane, laws: dflash.Drafter.Laws, at: usize, picks: []u32) !void {
++    fn blockVerify(x: *Mini, w: be.Window, l: *Lane, laws: dflash.Drafter.Laws, at: usize, picks: []u32, law_base: u64) !void {
+         const n = picks.len;
+         const g = n - 1;
+         var words: [verify_rows * bv.law_words]u32 = undefined;
+-        try x.law.?.download(at * bv.law_words * 4, std.mem.sliceAsBytes(words[0 .. n * bv.law_words]));
++        try cuda.memory.download(x.d, law_base + at * bv.law_words * 4, std.mem.sliceAsBytes(words[0 .. n * bv.law_words]));
+         var pp: [verify_rows][bv.law_k]f64 = undefined;
+         var qp: [verify_rows][bv.top]f64 = undefined;
+         var fid: [verify_rows][bv.top + 1]u32 = undefined;
+@@ -738,17 +738,41 @@ pub const Mini = struct {
+         const l = x.lanes.getPtr(s) orelse return error.UnknownStream;
+         const t = try x.value(feed);
+         if (position != l.len + 1) return error.PositionMismatch;
+-        x.m.lazy_ok = lazyRow(x, l, position, 0);
++        x.m.block_max_ok = x.m.block_max != null and blockMaxRow(x, l, position, 0, false);
++        defer x.m.block_max_ok = false;
++        x.m.lazy_ok = !x.m.block_max_ok and lazyRow(x, l, position, 0);
+         defer x.m.lazy_ok = false;
++        const block_max_ran = x.m.blockMaxFor(1);
+         try x.m.forward(x.k, x.s, &.{.{ .slot = l.slot, .p0 = l.len, .tokens = &.{t} }}, false, 0, 1);
+         if (x.m.taps_on) try x.holdRows(l, 0, l.len, 1);
+         l.cut_gen = null;
+         l.len += 1;
+         const h = x.next;
++        if (block_max_ran) {
++            const dst = x.handle();
++            try x.d.check(x.d.api.cuMemcpyDtoDAsync_v2(x.tok.ptr + dst * 4, x.m.block_max.?.tok, 4, x.s.handle), "cuMemcpyDtoDAsync");
++            return h;
++        }
+         try x.drawRows(l, x.m.s.logits, 0, 1, position, x.handle(), 0, &.{}, 0);
+         return h;
+     }
+ 
++    /// Head row `at`'s draw for the block-max head (greedy or top-k with an optional law).
++    fn blockMaxRow(x: *Mini, l: *const Lane, position: u64, at: usize, want_law: bool) bool {
++        if (at >= ops.BlockMax.max_rows) return false;
++        if (!l.sampled) {
++            x.m.block_max_rows[at] = .{ .mode = 0 };
++            return true;
++        }
++        const r = l.rule_host;
++        if (!(r.inv_t > 0) or !std.math.isFinite(r.inv_t)) return false;
++        if (r.top_k >= 1 and r.top_k <= bv.law_k) {
++            x.m.block_max_rows[at] = .{ .seed = r.seed, .inv_t = r.inv_t, .top_p = r.top_p, .min_log = r.min_log, .pos = @intCast(position), .top_k = r.top_k, .mode = 2, .want_law = @intFromBool(want_law) };
++            return true;
++        }
++        return false;
++    }
++
+     /// Head row `at`'s draw for the lazy head (the draw's position): false when its rule needs every logit.
+     fn lazyRow(x: *Mini, l: *const Lane, position: u64, at: usize) bool {
+         if (at >= ops.Lazy.max_rows) return false;
+@@ -805,9 +829,25 @@ pub const Mini = struct {
+         x.m.hist_on = wide;
+         defer x.m.hist_on = false;
+         const v2 = tailV2On() and !masked and x.x.draws.draw_rows_fn != null and x.x.draws.law_rows_at_fn != null;
++        var blocks: [round_rows]?dflash.Drafter.Laws = @splat(null);
++        const all_block_max_ok = if (x.m.block_max != null and !masked and total <= ops.BlockMax.max_rows) blk: {
++            for (windows, 0..) |w, i| {
++                const l = x.lanes.getPtr(w.stream).?;
++                blocks[i] = x.bvLaws(w, l, v2);
++                if (blocks[i] != null and !bv.eligible(l.rule_host)) break :blk false;
++                const want_law = blocks[i] != null;
++                for (0..l.rows.items.len) |r| {
++                    if (!blockMaxRow(x, l, w.positions[0] + r, l.row0 + r, want_law)) break :blk false;
++                }
++            }
++            break :blk true;
++        } else false;
++        x.m.block_max_ok = all_block_max_ok;
++        defer x.m.block_max_ok = false;
++        const block_max_ran = x.m.blockMaxFor(total);
+         // a grammar's rows need every logit: its mask may refuse every candidate the lazy head keeps; so does a
+         // full-vocabulary block-verified window (its rows' whole log-normalizer)
+-        x.m.lazy_ok = !masked and total <= ops.Lazy.max_rows and for (windows) |w| {
++        x.m.lazy_ok = !block_max_ran and !masked and total <= ops.Lazy.max_rows and for (windows) |w| {
+             const l = x.lanes.getPtr(w.stream).?;
+             if (v2 and l.sampled and !bv.eligible(l.rule_host) and x.bvLaws(w, l, true) != null) break false;
+             var ok = true;
+@@ -819,7 +859,7 @@ pub const Mini = struct {
+         const all_sampled = for (windows) |w| {
+             if (!x.lanes.getPtr(w.stream).?.sampled) break false;
+         } else true;
+-        x.m.head16 = if (v2 and all_sampled) x.logits16.ptr else 0;
++        x.m.head16 = if (v2 and all_sampled and !block_max_ran) x.logits16.ptr else 0;
+         defer x.m.head16 = 0;
+         try x.m.forward(x.k, x.s, chains, false, 0, total);
+         for (windows) |w| {
+@@ -828,28 +868,39 @@ pub const Mini = struct {
+             if (x.m.taps_on) try x.holdRows(l, l.row0, l.base, l.rows.items.len);
+         }
+         var at: usize = 0;
+-        var blocks: [round_rows]?dflash.Drafter.Laws = @splat(null);
+-        if (v2) try x.drawRound(windows, total, &blocks);
+-        if (!v2) for (windows, 0..) |w, i| {
+-            const l = x.lanes.getPtr(w.stream).?;
+-            try x.drawRows(l, x.m.s.logits, at, l.rows.items.len, w.positions[0], ring + at, i, w.masks, at);
+-            if (x.bvLaws(w, l, false)) |laws| {
+-                // the rows' kept target laws, from the bf16 logits drawRows just wrote
+-                try x.x.draws.lawRows(x.s, x.logits16.ptr, x.vocab(), l.rule, x.law.?.ptr + at * bv.law_words * 4, l.rows.items.len);
+-                blocks[i] = laws;
++        if (!block_max_ran) {
++            if (v2) {
++                blocks = @splat(null);
++                try x.drawRound(windows, total, &blocks);
++            } else {
++                blocks = @splat(null);
++                for (windows, 0..) |w, i| {
++                    const l = x.lanes.getPtr(w.stream).?;
++                    try x.drawRows(l, x.m.s.logits, at, l.rows.items.len, w.positions[0], ring + at, i, w.masks, at);
++                    if (x.bvLaws(w, l, false)) |laws| {
++                        // the rows' kept target laws, from the bf16 logits drawRows just wrote
++                        try x.x.draws.lawRows(x.s, x.logits16.ptr, x.vocab(), l.rule, x.law.?.ptr + at * bv.law_words * 4, l.rows.items.len);
++                        blocks[i] = laws;
++                    }
++                    at += l.rows.items.len;
++                }
+             }
+-            at += l.rows.items.len;
+-        };
++        }
+         var got: [round_rows]u32 = undefined;
+         try x.s.synchronize();
+         if (verifyTrace()) std.log.info("verify rows={d} streams={d} wide={} ms={d:.3}", .{ total, windows.len, wide, @as(f64, @floatFromInt(clockNs() - t0)) / 1e6 });
+-        try x.tok.download(ring * 4, std.mem.sliceAsBytes(got[0..total]));
++        if (block_max_ran) {
++            try cuda.memory.download(x.d, x.m.block_max.?.tok, std.mem.sliceAsBytes(got[0..total]));
++        } else {
++            try x.tok.download(ring * 4, std.mem.sliceAsBytes(got[0..total]));
++        }
+         if (masked) for (got[0..total]) |t| if (t >= x.vocab()) return error.NoAllowedToken; // a grammar row with no usable score
+         at = 0;
++        const law_base: u64 = if (block_max_ran) x.m.block_max.?.law else if (x.law) |lb| lb.ptr else 0;
+         for (windows, out, 0..) |w, o, i| {
+             const l = x.lanes.getPtr(w.stream).?;
+             const n = l.rows.items.len;
+-            if (blocks[i]) |laws| try x.blockVerify(w, l, laws, at, got[at..][0..n]);
++            if (blocks[i]) |laws| try x.blockVerify(w, l, laws, at, got[at..][0..n], law_base);
+             @memcpy(o.sampled[0..n], got[at..][0..n]);
+             @memcpy(o.drafts[0 .. n - 1], l.rows.items[1..]);
+             l.len = l.base + n;
+diff --git a/zig/src/families/inkling2/mini_model.zig b/zig/src/families/inkling2/mini_model.zig
+index 5e00bdc..4ac2d80 100644
+--- a/zig/src/families/inkling2/mini_model.zig
++++ b/zig/src/families/inkling2/mini_model.zig
+@@ -22,9 +22,11 @@ const WideGraphKey = struct {
+     n_tiles: u16,
+     hist_on: bool,
+     lazy: bool,
++    block_max: bool,
+     taps_on: bool,
+     head16: bool,
+ };
++
+ const WideGraph = struct {
+     key: WideGraphKey,
+     exec: cuda.graph.Exec,
+@@ -206,6 +208,8 @@ pub const Model = struct {
+     graphs: [round_rows + 1]?cuda.graph.Exec = @splat(null),
+     /// The same forwards with the certified lazy head (`lazy_ok` set by the caller: every row greedy).
+     graphs_lazy: [round_rows + 1]?cuda.graph.Exec = @splat(null),
++    /// Decode graphs with the block-max head.
++    graphs_block_max: [round_rows + 1]?cuda.graph.Exec = @splat(null),
+     /// The same forwards whose head writes bf16 logits to `head16` alone.
+     graphs16: [round_rows + 1]?cuda.graph.Exec = @splat(null),
+     /// Set by the caller around a forward whose head rows are all sampled (TF_INKLING2_SAMPLED_TAIL_V2): their capped
+@@ -217,10 +221,14 @@ pub const Model = struct {
+     graphed: bool = true,
+     /// TF_INKLING2_LAZY_HEAD=1: an FP8 proxy of the head with per-row error bounds; exact logits for the candidates.
+     lazy: ?ops.Lazy = null,
++    /// TF_INKLING2_CERT_HEAD=fuse: scratch for bf16x block maxima, draws and laws.
++    block_max: ?ops.BlockMax = null,
+     /// TF_INKLING2_ATTN_FP8=1 (Track D, lossy, opt-in): each layer's attention projections as per-tensor FP8 copies.
+     attn8: ?[]wts.Attn = null,
+     lazy_ok: bool = false,
+     lazy_rows: [ops.Lazy.max_rows]ops.Lazy.Row = @splat(.{}), // the head rows' draws, uploaded with the forward
++    block_max_ok: bool = false,
++    block_max_rows: [ops.BlockMax.max_rows]ops.BlockMax.Row = @splat(.{}),
+     /// Each conv site's inputs a row, fp32 [round_rows][C] by (visit, site), when `hist_on` (a verify of wide windows).
+     hist: [config.max_visits][4]u64 = undefined,
+     hist_base: u64 = 0,
+@@ -313,14 +321,7 @@ pub const Model = struct {
+ 
+     pub fn deinit(m: *Model) void {
+         if (m.attn8) |a| m.gpa.free(a);
+-        for ([_]*[round_rows + 1]?cuda.graph.Exec{ &m.graphs, &m.graphs_lazy, &m.graphs16 }) |set| for (set) |*g| if (g.*) |*e| {
+-            e.deinit();
+-            g.* = null;
+-        };
+-        for (&m.wide_graphs) |*wg| if (wg.*) |*e| {
+-            e.exec.deinit();
+-            wg.* = null;
+-        };
++        m.dropGraphs();
+         for (m.buffers.items) |*b| b.free();
+         m.buffers.deinit(m.gpa);
+     }
+@@ -362,7 +363,10 @@ pub const Model = struct {
+         };
+         if (m.planned == null) try m.upload(s, m.sites, std.mem.sliceAsBytes(table[0..m.n_sites]));
+         try m.scratch(k);
+-        if (lazyOn()) try m.buildLazy(s, k);
++        if (std.c.getenv("TF_INKLING2_CERT_HEAD")) |mode| {
++            if (std.mem.eql(u8, std.mem.span(mode), "fuse") and m.w.unembed_x != null) try m.buildBlockMax();
++        }
++        if (m.block_max == null and lazyOn()) try m.buildLazy(s, k);
+         if (attnFp8On()) try m.buildAttn8(s, k);
+         if (wts.checkX() and m.planned == null and m.w.unembed_x != null and m.w.unembed.codes != 0) try m.checkHeadX(s, k);
+     }
+@@ -533,6 +537,18 @@ pub const Model = struct {
+         return v[0] != '0';
+     }
+ 
++    fn buildBlockMax(m: *Model) !void {
++        const R = ops.BlockMax.max_rows;
++        const block_bytes = R * ops.BlockMax.bmaxBlocks(m.w.unembed_x.?.n) * @sizeOf(u32);
++        m.block_max = .{
++            .info = try m.alloc(R * @sizeOf(ops.BlockMax.Row)),
++            .tok = try m.alloc(R * @sizeOf(u32)),
++            .law = try m.alloc(R * ops.BlockMax.law_words * @sizeOf(u32)),
++            .bmax_k = try m.alloc(block_bytes),
++            .bmax_i = try m.alloc(block_bytes),
++        };
++    }
++
+     /// The lazy head's FP8 proxy (per-tensor e4m3 at amax / 448, mtp.cu's repack) and each row's error bound.
+     fn buildLazy(m: *Model, s: cuda.Stream, k: *const Kernels) !void {
+         var u = m.w.unembed;
+@@ -614,6 +630,10 @@ pub const Model = struct {
+             e.deinit();
+             g.* = null;
+         };
++        for (&m.graphs_block_max) |*g| if (g.*) |*e| {
++            e.deinit();
++            g.* = null;
++        };
+         for (&m.wide_graphs) |*wg| if (wg.*) |*e| {
+             e.exec.deinit();
+             wg.* = null;
+@@ -736,15 +756,15 @@ pub const Model = struct {
+         for (chains) |ch| if (ch.p0 == 0) try m.clear(s, ch.slot);
+         m.gen += 1;
+         var r = try visit.Rows.stage(m, s, chains, rows, prompt);
+-        if (m.lazyFor(heads)) try m.upload(s, m.lazy.?.info, std.mem.sliceAsBytes(m.lazy_rows[0..heads]));
+-        // Decode forwards with every row's logits: launches depend only on (rows, streams, n_tiles, hist_on, lazy, taps_on).
++        if (m.blockMaxFor(heads)) try m.upload(s, m.block_max.?.info, std.mem.sliceAsBytes(m.block_max_rows[0..heads])) else if (m.lazyFor(heads)) try m.upload(s, m.lazy.?.info, std.mem.sliceAsBytes(m.lazy_rows[0..heads]));
++        // Decode forwards with every row's logits: launches depend only on (rows, streams, n_tiles, hist_on, lazy, cert, taps_on).
+         if (prompt or !m.graphed or head0 != 0 or heads != rows) {
+             try visit.run(m, k, s, &r, head0, heads);
+             if (m.lazyFor(heads)) try m.lazyTrace(s, heads);
+             return;
+         }
+         if (!m.hist_on and r.streams == rows and r.n_tiles == rows) {
+-            const g = if (m.lazyFor(heads)) &m.graphs_lazy[rows] else if (m.head16 != 0) &m.graphs16[rows] else &m.graphs[rows];
++            const g = if (m.blockMaxFor(heads)) &m.graphs_block_max[rows] else if (m.lazyFor(heads)) &m.graphs_lazy[rows] else if (m.head16 != 0) &m.graphs16[rows] else &m.graphs[rows];
+             if (g.* == null) g.* = try m.capture(k, s, &r);
+             try g.*.?.launchOn(s);
+             if (m.lazyFor(heads)) try m.lazyTrace(s, heads);
+@@ -757,8 +777,9 @@ pub const Model = struct {
+                 .n_tiles = @intCast(r.n_tiles),
+                 .hist_on = m.hist_on,
+                 .lazy = m.lazyFor(heads),
++                .block_max = m.blockMaxFor(heads),
+                 .taps_on = m.taps_on,
+-                .head16 = m.head16 != 0 and !m.lazyFor(heads),
++                .head16 = m.head16 != 0 and !m.lazyFor(heads) and !m.blockMaxFor(heads),
+             };
+             for (&m.wide_graphs) |*wg| {
+                 if (wg.*) |*e| {
+@@ -784,7 +805,7 @@ pub const Model = struct {
+ 
+     /// The last forward of `heads` head rows wrote them as bf16 to `head16` (not the fp32 capped rows).
+     pub fn wroteHead16(m: *const Model, heads: usize) bool {
+-        return m.head16 != 0 and heads > 0 and !m.lazyFor(heads);
++        return m.head16 != 0 and heads > 0 and !m.lazyFor(heads) and !m.blockMaxFor(heads);
+     }
+ 
+     /// TF_INKLING2_WIDE_GRAPHS=0: disable CUDA graphs on drafted/multi-row verify rounds.
+@@ -829,10 +850,14 @@ pub const Model = struct {
+ 
+     /// Whether this forward's head is the lazy one: built, asked for, and few enough rows.
+     pub fn lazyFor(m: *const Model, heads: usize) bool {
+-        return m.lazy != null and m.lazy_ok and heads > 0 and heads <= lazyRows();
++        return m.lazy != null and m.lazy_ok and !m.blockMaxFor(heads) and heads > 0 and heads <= lazyRows();
++    }
++
++    /// Whether this forward uses the bf16x block-max head.
++    pub fn blockMaxFor(m: *const Model, heads: usize) bool {
++        return m.block_max != null and m.block_max_ok and heads > 0 and heads <= ops.BlockMax.max_rows;
+     }
+ 
+-    /// A decode forward of `r.n` one-row windows, captured as a graph.
+     fn capture(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const visit.Rows) !cuda.graph.Exec {
+         try s.synchronize();
+         try cuda.graph.beginCapture(s, .thread_local);
+diff --git a/zig/src/families/inkling2/mini_visit.zig b/zig/src/families/inkling2/mini_visit.zig
+index c8a581e..d939f56 100644
+--- a/zig/src/families/inkling2/mini_visit.zig
++++ b/zig/src/families/inkling2/mini_visit.zig
+@@ -126,6 +126,7 @@ pub fn run(m: *Model, k: *const Kernels, s: cuda.Stream, r: *const Rows, head0:
+     if (m.taps_on) try m.tap(k, s, m.s.xf, r.n, mm.tap_visits.len);
+     if (heads == 0) return;
+     const v: usize = t.unpadded_vocab;
++    if (m.blockMaxFor(heads)) return ops.blockMaxHead(&k.ops, s, m.block_max.?, m.w.unembed_x.?, m.s.xf + head0 * h * 2, h, heads, m.s.logits, t.logit_cap);
+     if (m.lazyFor(heads)) return ops.lazyHead(&k.ops, k.lane, s, m.lazy.?, m.w.unembed, m.w.unembed_x, m.s.xf + head0 * h * 2, h, heads, m.s.logits, m.s.lane_part, t.logit_cap);
+     // TF_INKLING2_HEAD_BF16X: the coded head, the softcap in its epilogue (the BF16 head's sums and caps, bit for bit)
+     if (m.w.unembed_x) |ux| {
+diff --git a/zig/src/families/inkling2/ops.zig b/zig/src/families/inkling2/ops.zig
+index e1b8424..3466378 100644
+--- a/zig/src/families/inkling2/ops.zig
++++ b/zig/src/families/inkling2/ops.zig
+@@ -83,6 +83,8 @@ pub const Kernels = struct {
+     race1: cuda.Function,
+     lazy: [8]cuda.Function, // the certified lazy head: delta, prep, low, pick, fill, exact, full, low2
+     lazy_x: [2]cuda.Function, // its exact and full passes on the coded head (TF_INKLING2_HEAD_BF16X)
++    bf16x_bmax: [4]cuda.Function, // MT=1..4
++    bf16x_bmax_finish: cuda.Function,
+     headx: bf16x.Fns, // the head on the coded weights
+     bf16x_unpack: cuda.Function,
+     split_cols: cuda.Function,
+@@ -101,6 +103,12 @@ pub const Kernels = struct {
+         errdefer mod.unload();
+         var rows_mod = try cuda.Module.load(d, cuda.kernels.inkling2_rows);
+         errdefer rows_mod.unload();
++        var bmax_fns: [4]cuda.Function = undefined;
++        inline for (1..5) |mt| {
++            const fun = try mod.function(std.fmt.comptimePrint("tf_ink2_bf16x_bmax_{d}", .{mt}));
++            try fun.allowDynamicShared(bf16x.sharedBytes(mt, 4));
++            bmax_fns[mt - 1] = fun;
++        }
+         return .{
+             .mod = mod,
+             .rows_mod = rows_mod,
+@@ -139,6 +147,8 @@ pub const Kernels = struct {
+                 try mod.function("tf_ink2_lazy_full"),  try mod.function("tf_ink2_lazy_low2"),
+             },
+             .lazy_x = .{ try mod.function("tf_ink2_lazy_exact_x"), try mod.function("tf_ink2_lazy_full_x") },
++            .bf16x_bmax = bmax_fns,
++            .bf16x_bmax_finish = try mod.function("tf_ink2_bf16x_bmax_finish"),
+             .headx = try bf16x.load(mod),
+             .bf16x_unpack = try mod.function("tf_ink2_bf16x_unpack"),
+         };
+@@ -506,6 +516,67 @@ pub fn lazyHead(k: *const Kernels, lane: cuda.qmmf.Lane, s: cuda.Stream, z: Lazy
+     }
+ }
+ 
++pub const BlockMax = struct {
++    info: u64,
++    tok: u64,
++    law: u64,
++    bmax_k: u64,
++    bmax_i: u64,
++
++    pub const Row = extern struct {
++        seed: u64 = 0,
++        inv_t: f32 = 1,
++        top_p: f32 = 1,
++        min_log: f32 = -std.math.inf(f32),
++        pos: u32 = 0,
++        top_k: u32 = 0,
++        mode: u32 = 0,
++        want_law: u32 = 0,
++        pad: u32 = 0,
++    };
++    pub const max_rows = 64;
++    pub const law_words = 130;
++
++    pub fn bmaxBlocks(n: usize) usize {
++        const n8 = (n + 7) / 8;
++        return (n8 + 15) / 16;
++    }
++};
++
++pub fn blockMaxHead(k: *const Kernels, s: cuda.Stream, c: BlockMax, cx: bf16x.Bf16x, x: u64, h: usize, rows: usize, logits: u64, cap: f32) !void {
++    if (rows == 0 or rows > BlockMax.max_rows) return error.TooManyRows;
++    const mt_idx: usize = (rows - 1) / 16;
++    const b_blks: usize = (cx.n8 + 15) / 16;
++    const bmax_smem: u32 = bf16x.sharedBytes(@intCast(mt_idx + 1), 4);
++    {
++        var a: cuda.Args = .{};
++        a.add(x);
++        a.add(int(h));
++        a.add(int(rows));
++        a.add(cx.ptr);
++        a.add(@as(i64, @intCast(cx.tiles)));
++        a.add(int(cx.k / 32));
++        a.add(int(cx.n8));
++        a.add(int(cx.n));
++        a.add(c.info);
++        a.add(cap);
++        a.add(logits);
++        a.add(c.bmax_k);
++        a.add(c.bmax_i);
++        try cuda.launch.launch(k.bf16x_bmax[mt_idx], .{ .grid = .{ .x = @intCast(b_blks) }, .block = .{ .x = 256 }, .shared = bmax_smem }, s, &a);
++    }
++    {
++        var a: cuda.Args = .{};
++        a.add(c.bmax_k);
++        a.add(c.bmax_i);
++        a.add(logits);
++        a.add(int(b_blks));
++        a.add(int(cx.n));
++        for ([_]u64{ c.info, c.tok, c.law }) |p| a.add(p);
++        try go(k.bf16x_bmax_finish, s, .{ .x = @intCast(rows) }, 1024, &a);
++    }
++}
++
+ /// Structured output, greedy: each of `rows` fp32 rows' first maximum among the tokens `bits` allows (`words` u32
+ /// a row), into `out` (u32 a row; 0xFFFFFFFF when no allowed token has a usable score).
+ pub fn maskedArgmax(k: *const Kernels, s: cuda.Stream, logits: u64, vocab: usize, bits: u64, words: usize, rows: usize, out: u64) !void {
