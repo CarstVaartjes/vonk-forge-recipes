@@ -6,7 +6,7 @@ it, so a newer minor may add a member. A new capability is a member of
 :class:`CapabilityName`, its entry in one of the role tuples (``_UNDERSTANDING``,
 ``_GENERATORS``, ``_OTHER``) and a ``CAPABILITY_TEXT`` row. The
 sets the platform executes live in :mod:`vonk_forge_contracts.executed`.
-``tools/recipes-cli check-closed-sets`` keeps every closed set in one of the two modules.
+``tools/check-closed-sets`` keeps every closed set in one of the two modules.
 """
 
 from __future__ import annotations

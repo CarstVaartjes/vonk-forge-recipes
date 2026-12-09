@@ -3,7 +3,7 @@
 A word outside these sets is refused or skipped, never kept: the platform acts on
 each member, so a reader cannot pass an unknown one along. The sets a reader keeps
 unknown words of live in :mod:`vonk_forge_contracts.shown`.
-``tools/recipes-cli check-closed-sets`` keeps every closed set in one of the two modules.
+``tools/check-closed-sets`` keeps every closed set in one of the two modules.
 """
 
 from __future__ import annotations
