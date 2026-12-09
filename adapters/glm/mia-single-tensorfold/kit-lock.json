@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "0c19ce5744a411ffb3675faca1b16037d1e09a9d",
+    "commit": "3ef9e22842732e67da92c099f2d40080d2b13301",
     "repo": "MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark"
   }
 }

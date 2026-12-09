@@ -96,11 +96,11 @@
       "Jürgen Schmied (Inkling 2 Mini CUDA engine)",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold/tree/e4e31939777b30932965d431aed82795ec1ae08e"
+    "source_reference": "https://github.com/MiaAI-Lab/Inkling-2-Mini-DGX-Spark-TensorFold/tree/fa47a7e065de169688586a31c24e97284dd3bedd"
   },
   "release": {
-    "released_at": "2026-12-07",
-    "version": "1.2.0"
+    "released_at": "2026-12-09",
+    "version": "1.3.0"
   },
   "runtime": {
     "arguments": [
