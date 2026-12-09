@@ -223,6 +223,9 @@ secrets/
 /adapters/glm/mia-exl3-dflash2-triple/peer_watch.py
 /adapters/glm/mia-full-tensorfold-triple/licenses/LICENSE
 /adapters/glm/mia-full-tensorfold-triple/tensorfold-serve
+/adapters/glm/mia-single-tensorfold/licenses/LICENSE
+/adapters/glm/mia-single-tensorfold/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
+/adapters/glm/mia-single-tensorfold/scan-sm121.py
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.mia-tensorfold-recipe
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold-mit-before-0.6.0

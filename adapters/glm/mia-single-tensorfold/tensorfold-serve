@@ -1,0 +1,66 @@
+#!/bin/bash
+# Entrypoint for the single-Spark TensorFold GLM-5.3-Flash recipe (MiaAI-Lab's GLM-5.3-Flash-Single-DGX-Spark kit, TP=1).
+#
+# The kit's start.sh runs one rank, `env TF_GLM_RANK=0 TF_GLM_WORLD=1 TF_CUDA_DEVICE=0 tensorfold-native serve /model ...`,
+# with no NCCL link. The recipe passes only named `tensorfold-native serve` options; the checkpoint is always mounted at
+# /models/target and the DFlash2 drafter at /models/drafter.
+set -euo pipefail
+
+fail() { echo "tensorfold-serve: $*" >&2; exit 1; }
+
+vision=0
+for arg in "$@"; do [[ $arg != --vision ]] || vision=1; done
+
+for name in HOME TMPDIR; do
+    [[ -n ${!name:-} ]] || fail "$name is not set"
+done
+# The platform binds /outputs/cache; the per-file checkpoint digest cache lives under HOME (nothing else is writable).
+mkdir -p "$HOME" "$TMPDIR"
+
+# The kit's CHAT_TEMPLATE=auto with EFFORT_LINE=thinking: the served template is the chosen one (with --vision the vendored
+# templates/glm-5.3-flash-vision.jinja, otherwise the checkpoint's own) with its effort line set from reasoning_effort, which
+# the engine passes with thinking on only (null with thinking off), so a thinking-off prompt does not carry
+# `<|system|>Reasoning Effort: Max`. The copy is written at every start; the base line must be the one the checkpoint ships,
+# else the start stops rather than serve a template it did not understand (the kit's own rule).
+if ((vision)); then base_template=/opt/vonk/templates/chat_template.jinja; else base_template=/models/target/chat_template.jinja; fi
+effort_base="{%- set effective_reasoning_effort = reasoning_effort if reasoning_effort is defined and reasoning_effort in ['low', 'high'] else 'max' -%}"
+effort_line="{%- set effective_reasoning_effort = (reasoning_effort if reasoning_effort in ['low', 'high'] else 'max') if (reasoning_effort is defined and reasoning_effort is not none) else none -%}"
+[[ -f $base_template ]] || fail "chat template not found: $base_template"
+src=$(cat "$base_template"; printf x)
+src=${src%x}
+without=${src//"$effort_base"/}
+(((${#src} - ${#without}) == ${#effort_base})) || fail "$base_template has no effort line this recipe knows (EFFORT_LINE=thinking rewrites it)"
+mkdir -p "$TMPDIR/vonk-template"
+printf '%s' "${src/"$effort_base"/$effort_line}" > "$TMPDIR/vonk-template/chat_template.jinja"
+
+# The kit's CONFIG_OVERLAY=auto (scripts/prepare.sh): a checkpoint whose EXL3 quantization_config names no "bits" (a
+# mixed-width quant naming avg_bits) is served with a config.json that adds "bits": 4, the rest unchanged. The kit mounts
+# that copy over /model/config.json; /models/target is read-only here, so the served directory is a view at a stable path:
+# a link to every checkpoint entry and the edited config.json, rewritten only when its bytes change (the engine's
+# digest cache keys on the file).
+model=/models/target
+if ! grep -q '"bits"' "$model/config.json"; then
+    quant_line='^[[:space:]]*"quant_method": "exl3",$'
+    [[ $(grep -c "$quant_line" "$model/config.json") == 1 ]] \
+        || fail "$model/config.json names no bits and has no single EXL3 quant_method line this recipe knows"
+    view=$TMPDIR/vonk-model
+    mkdir -p "$view"
+    for link in "$view"/* "$view"/.[!.]*; do
+        if [[ -L $link && ! -e $link ]]; then rm -f "$link"; fi
+    done
+    for entry in "$model"/* "$model"/.[!.]*; do
+        [[ -e $entry && ${entry##*/} != config.json ]] || continue
+        ln -sfn "$entry" "$view/${entry##*/}"
+    done
+    config=$(awk -v line="$quant_line" '{ print } $0 ~ line { match($0, /^[[:space:]]*/); print substr($0, 1, RLENGTH) "\"bits\": 4," }' \
+        "$model/config.json"; printf x)
+    current=$(cat "$view/config.json" 2>/dev/null; printf x)
+    if [[ $config != "$current" ]]; then
+        printf '%s' "${config%x}" > "$view/config.json.tmp"
+        mv -f "$view/config.json.tmp" "$view/config.json"
+    fi
+    model=$view
+fi
+
+export TF_GLM_RANK=0 TF_GLM_WORLD=1 TF_CUDA_DEVICE=0
+exec tensorfold-native serve "$model" "$@" --chat-template "$TMPDIR/vonk-template/chat_template.jinja"
