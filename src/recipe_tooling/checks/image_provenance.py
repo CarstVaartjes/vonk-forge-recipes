@@ -38,7 +38,7 @@ from typing import Any
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.kit_pins import consumers as kit_consumers
-from recipe_tooling.kit_pins import lock as kit_lock
+from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.paths import REPO_ROOT

@@ -19,9 +19,9 @@ from upstream_fakes import patched_open
 
 from recipe_tooling.kit_pins import archive as kit_archive
 from recipe_tooling.kit_pins import check as kit_check
+from recipe_tooling.kit_pins import check as kit_sources
 from recipe_tooling.kit_pins import image_scan as kit_image_scan
 from recipe_tooling.kit_pins import model as kit_model
-from recipe_tooling.kit_pins import sources as kit_sources
 from recipe_tooling.kit_pins import upstream as kit_upstream
 
 COMMIT = "a" * 40

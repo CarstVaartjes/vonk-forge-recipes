@@ -23,9 +23,9 @@ from repo_root import ROOT
 
 from recipe_tooling import github_facts
 from recipe_tooling.upstream_clients import ProviderTooLarge
+from recipe_tooling.upstream_drift import cli as drift_issues
 from recipe_tooling.upstream_drift import embedded as drift_embedded
 from recipe_tooling.upstream_drift import inventory as drift_inventory
-from recipe_tooling.upstream_drift import issues as drift_issues
 from recipe_tooling.upstream_drift import kit_moves as drift_kit_moves
 from recipe_tooling.upstream_drift import model as drift_model
 from recipe_tooling.upstream_drift import observe as drift_observe

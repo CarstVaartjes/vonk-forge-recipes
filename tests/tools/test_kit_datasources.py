@@ -43,7 +43,7 @@ from recipe_tooling.kit_pins import archive as kit_archive
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
-from recipe_tooling.kit_pins import lock as kit_lock
+from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import resolve as kit_resolve
 from recipe_tooling.kit_pins import upstream as kit_upstream

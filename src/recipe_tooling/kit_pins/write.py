@@ -29,7 +29,12 @@ from recipe_tooling.kit_pins.consumers import (
     split_image,
 )
 from recipe_tooling.kit_pins.declarations import declarations
-from recipe_tooling.kit_pins.lock import (
+from recipe_tooling.kit_pins.model import (
+    LOCK,
+    MANIFEST,
+    Declaration,
+    KitError,
+    Pin,
     adapter_of,
     kit_of,
     lock_document,
@@ -37,13 +42,6 @@ from recipe_tooling.kit_pins.lock import (
     locked_base,
     manifest_of,
     read_lock,
-)
-from recipe_tooling.kit_pins.model import (
-    LOCK,
-    MANIFEST,
-    Declaration,
-    KitError,
-    Pin,
 )
 from recipe_tooling.kit_pins.resolve import derive
 from recipe_tooling.kit_pins.upstream import Upstream

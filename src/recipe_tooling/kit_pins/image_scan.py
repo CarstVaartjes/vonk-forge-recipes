@@ -15,8 +15,7 @@ from typing import Any, cast
 
 from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.kit_pins.consumers import FROM_LINE, split_image
-from recipe_tooling.kit_pins.lock import adapter_of
-from recipe_tooling.kit_pins.model import FETCH_ERRORS, MANIFEST, KitError
+from recipe_tooling.kit_pins.model import FETCH_ERRORS, MANIFEST, KitError, adapter_of
 from recipe_tooling.kit_pins.upstream import Upstream
 from recipe_tooling.upstream_http import fetch as fetch_url
 

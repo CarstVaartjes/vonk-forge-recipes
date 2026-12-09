@@ -112,11 +112,16 @@ from pathlib import Path
 from typing import Any
 
 from recipe_tooling.adapter_sources import materialize_or_exit
-from recipe_tooling.kit_pins.check import check_images, check_recipe
+from recipe_tooling.kit_pins.check import check_images, check_recipe, cli_source
 from recipe_tooling.kit_pins.image_scan import dockerfile_images, kit_images, kit_scope
-from recipe_tooling.kit_pins.lock import adapter_of, kit_of, manifest_of
-from recipe_tooling.kit_pins.model import MANIFEST, KitError, is_outage
-from recipe_tooling.kit_pins.sources import cli_source
+from recipe_tooling.kit_pins.model import (
+    MANIFEST,
+    KitError,
+    adapter_of,
+    is_outage,
+    kit_of,
+    manifest_of,
+)
 from recipe_tooling.kit_pins.upstream import Upstream
 from recipe_tooling.kit_pins.write import apply_lock
 from recipe_tooling.paths import REPO_ROOT
