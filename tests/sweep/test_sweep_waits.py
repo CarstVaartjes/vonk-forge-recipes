@@ -1473,6 +1473,23 @@ def test_a_stalled_application_releases_only_its_lane_at_budget(
     assert _calls(fleet, "profile", "cancel", app["id"]) == 0
 
 
+def test_a_stall_without_a_controller_wait_releases_on_the_synthesized_stall(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    # A running application the Controller alarms on declares no wait of its own.
+    sweep, fleet, clock, held = _sweep(tmp_path, gateway)
+    _drive(sweep, clock, lambda: _loading(sweep, held.key))
+    app = _followed(sweep, fleet)
+    app["admission_pending"] = False
+    app["state"] = "running"
+    app["blockers"] = [*app.get("blockers", []), ALARM]
+    _drive(sweep, clock, lambda: held.key not in sweep.state.slots)
+    assert (
+        sweep.state.entry(held.key)["wait_deferral"]["wait"]["reason"]
+        == SweepWaitReason.CONTROLLER_STALLED
+    )
+
+
 def test_repeated_stalls_never_spend_an_attempt(
     tmp_path: Path, gateway: Gateway
 ) -> None:

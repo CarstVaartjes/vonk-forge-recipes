@@ -19,6 +19,18 @@ from vonk_forge_contracts.recipe import RecipeBuildDefinition
 
 URL_HOST = re.compile(r"https?://([A-Za-z0-9.-]+)")
 INSTALL = re.compile(r"\b(?:pip3?|-m pip|uv pip)\s+install\b")
+# A write whose target is vLLM's console script: a redirect, tee, or a cp/mv/install/ln/COPY
+# whose last argument it is.
+VLLM_SCRIPT_WRITE = re.compile(
+    r"(?:>>?|\btee(?:\s+-a)?)\s*/usr/local/bin/vllm\b"
+    r"|\b(?:cp|mv|install|ln|COPY)\b[^&|;]*\s/usr/local/bin/vllm\s*(?:$|&&|;|\|\|)"
+)
+# Observed failures: these builds once shipped a CUDA extension without a Spark kernel (diso
+# built CPU-only without FORCE_CUDA; flash-attn for another arch). Each build proves its kernel.
+SPARK_KERNEL_PROOFS = {
+    "adapters/three-d/triposg/Dockerfile": "diso",
+    "adapters/three-d/skintokens/Dockerfile": "flash_attn_2_cuda",
+}
 
 
 @cache
@@ -113,3 +125,28 @@ def test_a_hash_locked_download_host_is_a_declared_build_host(
 ) -> None:
     for build in _builds()[dockerfile]:
         assert _url_hosts(lock) <= set(build.network.hosts)
+
+
+def test_no_image_rewrites_the_vllm_console_script() -> None:
+    """vLLM starts its engine with spawn; a rewritten script without a __main__ guard re-runs
+    in the child (sparkinfer, observed). Creator wrappers choose the venv via VLLM_PYTHON."""
+    offenders = [
+        f"{dockerfile}: {line.strip()[:120]}"
+        for dockerfile in sorted(_builds())
+        for line in _instructions(dockerfile)
+        if VLLM_SCRIPT_WRITE.search(line)
+    ]
+    assert not offenders
+
+
+@pytest.mark.parametrize("dockerfile", sorted(SPARK_KERNEL_PROOFS))
+def test_a_cuda_extension_build_proves_its_spark_kernel(dockerfile: str) -> None:
+    extension = SPARK_KERNEL_PROOFS[dockerfile]
+    assert dockerfile in _builds()  # still a shipped image
+    assert any(
+        line.lstrip().startswith("RUN")
+        and "cuobjdump --list-elf" in line
+        and extension in line
+        and re.search(r"sm_12(?:1|\[01\])", line)
+        for line in _instructions(dockerfile)
+    )
