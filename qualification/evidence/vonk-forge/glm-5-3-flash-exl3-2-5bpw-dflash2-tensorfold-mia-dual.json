@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-exl3-2-5bpw-dflash2-tensorfold-mia-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "91045bfa54c8f7eb354b123b2eb3a1063bd3c07a59278effd6a64b627971231c",
+        "source_bundle_sha256": "dd5ace4bd8b806135590abd7a563e50d90f0ac8c51224eab3464340d4a147b18",
+        "runtime_image": {
+          "build_key": "66ad4e5a7346c41ea2b020e4e5cfc1bfdc0425e384c0c13886e27964d345dfe1",
+          "image_digest": "sha256:599efd76c0b3f25d737bb7675869fb41268b1f2b9c77f608590fc310a55b9685"
+        },
+        "model_digests": [
+          "3cec875511c18e494f6fdcebb40f9c8bdc76127acb1d913b85f265675e2624b0",
+          "b91eed9516ee1fa625e91eccdf8618c248dbc0bd40a77c34456d7104fb875429"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "a14e1ff71a22025f557dcda564d4ffa5ea4879ba4447ca3ebed1bfd4344f98ba"
+      ],
+      "tested_at": "2026-12-09T08:39:34.401084Z",
+      "platform": {
+        "controller_source_sha": "873959d94a82c123ddaf754fa2e55fabe8c5202e",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "91045bfa54c8f7eb354b123b2eb3a1063bd3c07a59278effd6a64b627971231c",
+      "role": "entrypoint",
+      "steady_bytes": 102985236480
+    },
+    {
+      "content_sha256": "91045bfa54c8f7eb354b123b2eb3a1063bd3c07a59278effd6a64b627971231c",
+      "role": "worker",
+      "steady_bytes": 101172969472
+    }
+  ]
+}
