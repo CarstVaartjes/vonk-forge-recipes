@@ -226,27 +226,29 @@ def _phase_arguments(argv: Sequence[str]) -> argparse.Namespace:
     parser.add_argument(
         "--paths-from", help="the changed paths, one per line (a file); default: git"
     )
-    parser.add_argument("--root", type=Path, default=REPO_ROOT)
     return parser.parse_args(argv)
 
 
 def selected(names: Sequence[str], *, cached: bool) -> list[PhaseCheck]:
-    known = {check.command for check in PHASE}
-    unknown = sorted(set(names) - known)
-    if unknown:
-        raise SystemExit(f"recipes-cli check: not phase checks: {', '.join(unknown)}")
-    return [
-        check
-        for check in PHASE
-        if (not names or check.command in names)
-        and (not cached or check.scope is Scope.CHANGE)
-    ]
+    eligible = [c for c in PHASE if not cached or c.scope is Scope.CHANGE]
+    # A named check that would not run is refused: it must never pass unrun.
+    refused = sorted(set(names) - {c.command for c in eligible})
+    if refused:
+        scope = (
+            "phase checks that judge the staged change" if cached else "phase checks"
+        )
+        raise SystemExit(f"recipes-cli check: not {scope}: {', '.join(refused)}")
+    return [c for c in eligible if not names or c.command in names]
 
 
 def run_phase(
     checks: Sequence[PhaseCheck], inputs: dict[str, str], *, actions: bool
 ) -> list[tuple[str, int]]:
-    """Each check's command and exit code, run in order."""
+    """Each check's command and exit code, run in order.
+
+    Serially on purpose: the checks share this process's stdout and stderr, and each
+    one's output must stay inside its own ``::group::``.
+    """
     verdicts: list[tuple[str, int]] = []
     for check in checks:
         print(f"::group::{check.command}" if actions else f"== {check.command}")
@@ -264,17 +266,18 @@ def run_phase(
 def phase(argv: Sequence[str]) -> int:
     arguments = _phase_arguments(argv)
     checks = selected(arguments.names, cached=arguments.cached)
-    root = arguments.root
     base = None if arguments.cached else arguments.base
     with tempfile.TemporaryDirectory(prefix="recipes-cli-check-") as scratch:
         diff, paths = arguments.diff, arguments.paths_from
         if diff is None and any(c.scope is Scope.CHANGE for c in checks):
             diff = str(Path(scratch) / "added.diff")
-            Path(diff).write_text(added_lines.git_diff(root, base), encoding="utf-8")
+            Path(diff).write_text(
+                added_lines.git_diff(REPO_ROOT, base), encoding="utf-8"
+            )
         if paths is None and any(c.scope is Scope.CHANGE for c in checks):
             paths = str(Path(scratch) / "changed.txt")
             Path(paths).write_text(
-                added_lines.changed_paths(root, base), encoding="utf-8"
+                added_lines.changed_paths(REPO_ROOT, base), encoding="utf-8"
             )
         inputs = {"base": base or "", "diff": diff or "", "paths": paths or ""}
         verdicts = run_phase(
