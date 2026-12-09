@@ -29,7 +29,7 @@ class ManifestAlso(_Manifest):
 
 
 class ManifestDependency(_Manifest):
-    """Where the kit declares one dependency (``tools/kit-pins``)."""
+    """Where the kit declares one dependency (``tools/recipes-cli kit-pins``)."""
 
     datasource: StrictStr
     file: StrictStr

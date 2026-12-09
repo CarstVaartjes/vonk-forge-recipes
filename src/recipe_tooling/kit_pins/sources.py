@@ -29,7 +29,7 @@ ROOT = REPO_ROOT
 def withdrawn(root: Path, recipe: dict[str, Any]) -> bool:
     """GitHub no longer serves the recipe's kit commit, and the adapter says so.
 
-    The manifest's ``source.unverified`` (tools/check-vendored-upstream) names the kit
+    The manifest's ``source.unverified`` (tools/recipes-cli check-vendored-upstream) names the kit
     commit: its declaring files cannot be re-read, so the committed lock stands as the
     record instead of failing every check on a creator's deleted repository.
     """

@@ -1,4 +1,3 @@
-#!/usr/bin/env -S uv run --no-project --python 3.14 --with-editable contracts python
 """Report where declared memory disagrees with the estimate (advisory), and fail on a lowered measured peak.
 
 The recipes are estimates until the hardware try measures them. Findings go to
@@ -16,11 +15,9 @@ import argparse
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.evidence_store import read_evidence
 from recipe_tooling.qualification.memory_need.args import memory_variants
 from recipe_tooling.qualification.memory_need.evidence import (
@@ -46,7 +43,7 @@ from vonk_forge_contracts import (
     document_sha256,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 
 def touched_recipes(root: Path, base: str) -> list[Path]:
@@ -77,7 +74,7 @@ def report_markdown(unavailable: list[str]) -> str:
     )
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("recipes", nargs="*", help="recipe slugs; default: catalog")
     parser.add_argument(
@@ -92,7 +89,7 @@ def main() -> int:
         type=Path,
         help="write the estimates that cannot be computed as a markdown issue body to this file",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     models: dict[str, ModelDefinition] = {}
     by_slug = models_by_slug(ROOT / "models")
     for path in sorted((ROOT / "models").glob("*.json")):
@@ -180,7 +177,3 @@ def main() -> int:
     for failure in failures:
         print(f"FAIL {failure}")
     return 1 if failures else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

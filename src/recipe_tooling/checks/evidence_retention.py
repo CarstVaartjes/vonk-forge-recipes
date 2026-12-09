@@ -1,10 +1,9 @@
-#!/usr/bin/env python3
 """Refuse a changed evidence file that carries more than the readers consult.
 
 Structural and independent of the tree's current recipe digests, so a recipe edit
 that does not touch evidence never fails it. For each changed
 `qualification/evidence/**/*.json` (the changed paths come in as arguments or
-`--paths-from FILE|-`, as for `tools/check-added-file-size`), with the class
+`--paths-from FILE|-`, as for `tools/recipes-cli check-added-file-size`), with the class
 predicates of `recipe_tooling.qualification.evidence_retention.EVIDENCE_CLASSES`:
 
 - R1 every record is, within its own identity, the newest of at least one class;
@@ -20,16 +19,14 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts/src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from typing import Any
 
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.evidence_retention import EVIDENCE_CLASSES
 from recipe_tooling.qualification.identity import execution_key
 from vonk_forge_contracts import RecipeQualificationEvidence
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 PREFIX = "qualification/evidence/"
 MAX_CONTENTS = 5
@@ -80,11 +77,11 @@ def check(paths: list[str], root: Path = ROOT) -> list[str]:
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", help="changed paths")
     parser.add_argument("--paths-from", metavar="FILE|-", help="one path per line")
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     paths = list(arguments.paths)
     if arguments.paths_from:
         text = (
@@ -102,7 +99,3 @@ def main() -> int:
             file=sys.stderr,
         )
     return 1 if errors else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

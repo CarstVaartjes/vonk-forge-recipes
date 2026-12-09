@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject new eager or device-pinned model construction in adapter runtime code.
 
 On GB10, CPU and CUDA share one physical memory pool. Building a full model as
@@ -28,11 +27,11 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.verbatim_copies import verbatim_copy
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 ADAPTERS = "adapters"
 CPU_BUILD = "CPU model construction"
@@ -202,7 +201,3 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print(f"No new eager or CUDA-pinned model construction against {arguments.base}.")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

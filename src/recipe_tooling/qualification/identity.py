@@ -4,7 +4,7 @@ The one owner of comparing qualification identities. A recipe image is
 identified by its digest; ``runtime_image.build_key`` is only the recipes CI's
 handle for finding a build, so no comparison reads it (an adopted image keeps its
 digest under a new key, and its evidence still applies).
-``tools/check-identity-compare`` rejects an added comparison anywhere else.
+``tools/recipes-cli check-identity-compare`` rejects an added comparison anywhere else.
 """
 
 from __future__ import annotations

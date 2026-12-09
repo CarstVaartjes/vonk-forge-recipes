@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write every rule-shaped Model file list of ``recipes/*.json`` as a ``file_selection``.
 
 A selection whose ``files`` mount every file of its Model, in the Model's order, the
@@ -14,20 +13,19 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.recipe_source import authored_text
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument(
         "--check", action="store_true", help="write nothing; fail on drift"
     )
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     stale: list[str] = []
     for path in sorted((arguments.root / "recipes").glob("*.json")):
         try:
@@ -41,13 +39,9 @@ def main() -> int:
     if arguments.check:
         for name in stale:
             print(
-                f"{name}: a Model file list is rule-shaped; run tools/compact-recipe-files",
+                f"{name}: a Model file list is rule-shaped; run tools/recipes-cli compact-recipe-files",
                 file=sys.stderr,
             )
         return 1 if stale else 0
     print(f"rewrote {len(stale)} recipe(s)")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

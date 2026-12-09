@@ -65,7 +65,7 @@ def _get_bytes(url: str) -> bytes:
     return _read(url, 120, lambda response: response.read())
 
 
-def _arguments() -> argparse.Namespace:
+def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     add_model_arguments(parser)
     parser.add_argument("--repository", required=True)
@@ -83,7 +83,7 @@ def _arguments() -> argparse.Namespace:
             "when it lists the file"
         ),
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def _assembled_digests(values: list[str]) -> dict[str, str]:
@@ -321,8 +321,8 @@ def _artifact(
     return artifact
 
 
-def main() -> int:
-    args = _arguments()
+def main(argv: list[str] | None = None) -> int:
+    args = _arguments(argv)
     api_base = f"https://huggingface.co/api/models/{quote(args.repository, safe='/')}"
     model_api = _get_json(api_base)
     if not isinstance(model_api, dict):

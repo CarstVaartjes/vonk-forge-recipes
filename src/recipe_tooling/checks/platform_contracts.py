@@ -1,4 +1,3 @@
-#!/usr/bin/env -S uv run --no-project --python 3.14 --with-editable contracts python
 """Refuse a recipe the platform of a channel cannot execute.
 
 Each channel's recipe-tools bundle carries ``platform-features.json``: the
@@ -25,12 +24,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import (
     has_recipe_api,
     model,
@@ -41,7 +38,7 @@ from vonk_forge_contracts import CONTRACT_MAJOR, ChatApi, RecipeApi, RecipeDefin
 from vonk_forge_contracts.api import ApiReasoningNone
 from vonk_forge_contracts.model import GitHubLfsSource, GitHubReleaseSource
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 # The features-file key of each discriminator, and how a message names it.
 SETS = {
@@ -167,7 +164,3 @@ def main(argv: list[str] | None = None) -> int:
 def _annotate(level: str, items: list[str]) -> None:
     for item in items:
         print(f"::{level}::{item}" if "GITHUB_ACTIONS" in os.environ else item)
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

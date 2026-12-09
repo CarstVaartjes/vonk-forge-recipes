@@ -1,4 +1,3 @@
-#!/usr/bin/env -S uv run --no-project --python 3.14 --with-editable contracts python
 """Require and check the API facts of every recipe a change adds or edits.
 
 An OpenAI-interface generation, decision or embedding recipe needs ``api/recipes/<slug>.json``
@@ -15,7 +14,7 @@ variant. The context-argument table is the one in ``recipe_tooling.qualification
 shared with the memory estimator.
 
 The named slugs, or the whole library, are checked: pull requests and the nightly
-run (``tools/nightly-checks``) judge every recipe, so a change that breaks an
+run (``tools/recipes-cli nightly-checks``) judge every recipe, so a change that breaks an
 untouched one (a Model display edit, say) fails where it is made. There is no count
 and no allowlist of recipes that lack a document.
 """
@@ -24,12 +23,10 @@ from __future__ import annotations
 
 import argparse
 import os
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
 from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import (
     KIND_MODES,
     RecipeApiError,
@@ -53,7 +50,7 @@ from vonk_forge_contracts import (
 )
 from vonk_forge_contracts.api import ApiReasoningNone, ApiToolsNone
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 SERVING_KINDS = frozenset(KIND_MODES)
 
@@ -139,10 +136,10 @@ def problems(root: Path, slugs: list[str]) -> list[str]:
     return found
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slugs", nargs="*", help="recipe slugs; default: catalog")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     materialize_or_exit(ROOT)  # the launch flags are read from the adapter files
     slugs = args.slugs or sorted(p.stem for p in (ROOT / "recipes").glob("*.json"))
     found = problems(ROOT, slugs)
@@ -150,7 +147,3 @@ def main() -> int:
         print(f"::error::{item}" if "GITHUB_ACTIONS" in os.environ else item)
     print(f"Checked {len(slugs)} recipe(s); {len(found)} with API problems.")
     return 1 if found else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

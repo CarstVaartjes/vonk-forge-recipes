@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when a Model's capabilities disagree with its modalities or its routes.
 
 For a Model that is not a generator, ``image-understanding`` holds exactly when
@@ -13,12 +12,12 @@ route needs ``text-generation``, and ``chat`` unless it serves only the plain
 completions endpoint (chat completions, responses and messages are chat APIs);
 reasoning other than ``none`` needs ``reasoning``, and tools other than ``none``
 need ``tool-use``. The API document is typed evidence
-``tools/check-recipe-api`` already checks against the launch. The other direction is not
+``tools/recipes-cli check-recipe-api`` already checks against the launch. The other direction is not
 implied: a checkpoint may reason or call tools while a recipe leaves the parser off.
 
 The facts are Model display facts (display/models) and API documents
 (api/recipes). The named slugs, or the whole library, are checked: pull requests
-and the nightly run (``tools/nightly-checks``) judge every Model, so a change that
+and the nightly run (``tools/recipes-cli nightly-checks``) judge every Model, so a change that
 breaks an untouched one fails where it is made. There is no count and no list of
 exempt Models.
 """
@@ -26,14 +25,12 @@ exempt Models.
 from __future__ import annotations
 
 import argparse
-import sys
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import get_args
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import (
     INPUT_MODALITY_CAPABILITIES,
     api_variants,
@@ -53,7 +50,7 @@ from vonk_forge_contracts import (
 )
 from vonk_forge_contracts.api import ApiReasoningNone, ApiToolsNone, Endpoint
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 
 def is_generator(capabilities: set[str]) -> bool:
@@ -142,10 +139,10 @@ def missing(
     ]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("slugs", nargs="*", help="Model slugs; default: library")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     slugs = args.slugs or sorted(
         p.stem for p in (ROOT / "display" / "models").glob("*.json")
     )
@@ -163,7 +160,3 @@ def main() -> int:
             print(f"{slug}: {message}")
     print(f"Checked {len(slugs)} Model(s); {failed} disagreement(s).")
     return 1 if failed else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

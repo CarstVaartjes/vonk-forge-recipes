@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when a recipe's Dockerfile COPY/ADD names a source missing from its build context.
 
 For every recipe with an ``execution.build`` block, each local source of every
@@ -14,6 +13,7 @@ context's ``.dockerignore`` (simple path/glob patterns) are reported missing.
 
 from __future__ import annotations
 
+import argparse
 import fnmatch
 import glob
 import json
@@ -22,11 +22,10 @@ import shlex
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 _URL = re.compile(r"^[a-z][a-z0-9+.-]*://|^git@", re.IGNORECASE)
 
 
@@ -123,9 +122,8 @@ def check_recipe(path: Path, root: Path = ROOT) -> list[str]:
     return problems
 
 
-def main() -> int:
-    sys.path[:0] = [str(ROOT / "contracts" / "src"), str(ROOT / "src")]
-
+def main(argv: list[str] | None = None) -> int:
+    argparse.ArgumentParser(description=__doc__).parse_args(argv)
     materialize_or_exit(ROOT)
     problems: list[str] = []
     for recipe in sorted((ROOT / "recipes").glob("*.json")):
@@ -137,7 +135,3 @@ def main() -> int:
         return 1
     print("All Dockerfile COPY/ADD sources exist in their build contexts")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

@@ -10,7 +10,7 @@ owns:
 * ``recipes/*.json`` and ``models/*.json`` - the authored contract documents;
 * ``packages/*.tar.gz`` - the current generated packages and their build closures;
 * the qualification authority, derived in memory from the same catalog by
-  ``tools/build-qualification-authority`` (never committed): the paired
+  ``tools/recipes-cli build-qualification-authority`` (never committed): the paired
   schedule, per-row gates and smoke/fixture references.
 
 Stack identities are hashed from the current packages only; nothing is
@@ -811,7 +811,7 @@ def _render_report(matrix: dict[str, Any]) -> str:
     lines = [
         "# Family-aware qualification coverage matrix — 2026-09-24",
         "",
-        "Derived from exact catalog identities by `tools/build-family-aware-coverage`.",
+        "Derived from exact catalog identities by `tools/recipes-cli build-family-aware-coverage`.",
         "",
         (
             "This artifact records catalog structure, byte-bound execution stacks, "
@@ -1071,7 +1071,7 @@ def _render_report(matrix: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--catalog-root",
@@ -1087,7 +1087,7 @@ def main() -> int:
         help="write the coverage matrix and report here "
         "(default: qualification/coverage, ignored by Git)",
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         outputs = _build(args.catalog_root)
         args.output_dir.mkdir(parents=True, exist_ok=True)

@@ -366,7 +366,7 @@ def scan_source(
 
 
 def upstream_files(root: Path, files: list[str]) -> set[str]:
-    """Adapter files that are upstream bytes (tools/check-vendored-upstream).
+    """Adapter files that are upstream bytes (tools/recipes-cli check-vendored-upstream).
 
     They are the creator's code, byte-identical at a pinned commit, and are never
     our memory policy: a power of two in a kernel is not a platform floor.
@@ -454,7 +454,7 @@ def check(root: Path, files: list[str] | None = None) -> list[Violation]:
                             line=1,
                             observed="stale generated projection",
                             owner=registration.owner,
-                            derivation="run tools/materialize-protocol-wheel",
+                            derivation="run tools/recipes-cli materialize-protocol-wheel",
                         )
                     )
                 continue
@@ -474,7 +474,7 @@ def check(root: Path, files: list[str] | None = None) -> list[Violation]:
                     line=1,
                     observed="missing generated projection",
                     owner=registration.owner,
-                    derivation="run tools/materialize-protocol-wheel",
+                    derivation="run tools/recipes-cli materialize-protocol-wheel",
                 )
             )
     return issues

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Keep every closed set of the contracts wheel in ``executed.py`` or ``shown.py`` (G1).
 
 ``executed.py`` holds the sets the platform executes (a word outside them is
@@ -21,10 +20,11 @@ from __future__ import annotations
 
 import argparse
 import ast
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from recipe_tooling.paths import REPO_ROOT
+
+ROOT = REPO_ROOT
 PACKAGE = "contracts/src/vonk_forge_contracts"
 EXECUTED = f"{PACKAGE}/executed.py"
 SHOWN = f"{PACKAGE}/shown.py"
@@ -174,14 +174,10 @@ def check(root: Path) -> list[str]:
     ]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--root", type=Path, default=ROOT)
-    problems = check(parser.parse_args().root)
+    problems = check(parser.parse_args(argv).root)
     if problems:
         print("\n".join(problems))
     return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

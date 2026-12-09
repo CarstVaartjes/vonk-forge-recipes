@@ -32,7 +32,7 @@ from recipe_tooling.upstream_http import ledger_report
 ROOT = REPO_ROOT
 
 
-def _arguments() -> argparse.Namespace:
+def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--manifest", type=Path)
@@ -56,7 +56,7 @@ def _arguments() -> argparse.Namespace:
         metavar="REPORT",
         help="file one issue per creator finding of a saved report, then exit",
     )
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 CACHE_FILE = "provider-cache.json"
@@ -105,8 +105,8 @@ def write_ledger(summary_path: str | None) -> None:
             )
 
 
-def main() -> int:
-    arguments = _arguments()
+def main(argv: list[str] | None = None) -> int:
+    arguments = _arguments(argv)
     if arguments.file_issues:
         document = json.loads(arguments.file_issues.read_text(encoding="utf-8"))
         signals = CreatorSignals.model_validate(document["creator_signals"])
@@ -183,7 +183,3 @@ def main() -> int:
     ):
         return 2
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

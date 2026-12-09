@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject an added pickle load: ``torch.load`` without ``weights_only=True``, or ``pickle``.
 
 Unpickling runs code the file names. ``torch.load(..., weights_only=True)`` reads only
@@ -18,14 +17,13 @@ from __future__ import annotations
 
 import argparse
 import ast
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.verbatim_copies import verbatim_copy
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 PICKLE_MODULES = frozenset({"pickle", "_pickle", "cPickle"})
 PICKLE_CALLS = frozenset({"load", "loads", "Unpickler"})
@@ -101,7 +99,7 @@ def check(root: Path, diff: str) -> list[str]:
     return problems
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
         "--diff",
@@ -109,11 +107,7 @@ def main() -> int:
         help="unified -U0 diff to judge: a file, or - for stdin",
     )
     parser.add_argument("--root", type=Path, default=ROOT)
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     problems = check(arguments.root, read_diff(arguments.diff))
     print("\n".join(problems))
     return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

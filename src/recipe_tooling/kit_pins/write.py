@@ -370,7 +370,7 @@ def _rebind_model(
         if old_repo.lower() != f"https://huggingface.co/{pin.repo}".lower():
             raise KitError(
                 f"the kit locks {pin.repo}@{pin.immutable}, another repository than the "
-                f"recipe's Model: run tools/catalog-hf-model --repository {pin.repo} "
+                f"recipe's Model: run tools/recipes-cli catalog-hf-model --repository {pin.repo} "
                 f"--revision {pin.immutable} (with its identity, licence and capability "
                 "flags), then lock again"
             )

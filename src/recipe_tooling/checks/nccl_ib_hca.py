@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject an added adapter line that sets NCCL_IB_HCA to anything but the platform's value.
 
 On DGX Spark each 200 Gb/s port shows up as two RDMA devices, and the helper launches
@@ -19,13 +18,12 @@ from __future__ import annotations
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 PROSE = (".md", ".rst", ".txt")
 # NCCL_IB_HCA as the assigned name (not "${NCCL_IB_HCA:-x}", "$NCCL_IB_HCA" or "== "), then the value.
@@ -77,7 +75,7 @@ def check(root: Path, diff: str) -> list[str]:
     return problems
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
         "--diff",
@@ -85,11 +83,7 @@ def main() -> int:
         help="unified -U0 diff to judge: a file, or - for stdin",
     )
     parser.add_argument("--root", type=Path, default=ROOT)
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     problems = check(arguments.root, read_diff(arguments.diff))
     print("\n".join(problems))
     return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

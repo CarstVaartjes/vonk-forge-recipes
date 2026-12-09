@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when a recipe references a Model document this library does not hold.
 
 Every Model a recipe selects (targets, drafts, companion and Engram models,
@@ -18,9 +17,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
 from recipe_tooling.library_checks import validate_library
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.recipe_source import (
     expand_recipe,
     read_recipe_document,
@@ -32,7 +30,7 @@ from vonk_forge_contracts import (
     RecipeDisplay,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 
 def document_sha256(document: object) -> str:
@@ -171,7 +169,3 @@ def main(argv: list[str] | None = None) -> int:
     for problem in problems:
         print(problem, file=sys.stderr)
     return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

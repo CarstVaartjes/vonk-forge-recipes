@@ -160,7 +160,10 @@ def check_recipe(
         )
     lock = read_lock(adapter)
     if lock is None:
-        return [*problems, f"{label}: no {LOCK}; run tools/kit-pins lock {recipe_id}"]
+        return [
+            *problems,
+            f"{label}: no {LOCK}; run tools/recipes-cli kit-pins lock {recipe_id}",
+        ]
     # A withdrawn kit (GitHub no longer serves its commit) is not re-read: the lock's own
     # declaration stands, and everything below still checks it against the recipe.
     gone = withdrawn(root, recipe)
@@ -202,7 +205,7 @@ def check_recipe(
     if lock != expected:
         problems.append(
             f"{label}: {LOCK} is stale: the recipe pins kit {kit[0]}@{kit[1][:12]}, "
-            f"{lock_difference(lock, expected)}; run tools/kit-pins lock {recipe_id}"
+            f"{lock_difference(lock, expected)}; run tools/recipes-cli kit-pins lock {recipe_id}"
         )
     by_name = {d.name: d for d in wanted}
     for pin in pins:

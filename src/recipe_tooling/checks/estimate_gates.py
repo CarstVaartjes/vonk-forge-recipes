@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject a new test that gates on a REAL recipe's declared memory.
 
 The recipes are estimates until the hardware try measures them. A test that loads
@@ -17,13 +16,12 @@ from __future__ import annotations
 
 import argparse
 import ast
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import git_diff, parse_added, read_diff
+from recipe_tooling.paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 PEAK = "peak_bytes"
 PEAK_SETTERS = frozenset({"declare_peak"})
@@ -235,7 +233,7 @@ def added_targets(diff: str) -> dict[str, set[int] | None]:
     }
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument(
@@ -245,7 +243,7 @@ def main() -> int:
         "--base", help="developer shortcut: diff HEAD against this revision"
     )
     group.add_argument("--all", action="store_true", help="audit whole test files")
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     if arguments.all:
         targets: dict[str, set[int] | None] = {
             p.relative_to(ROOT).as_posix(): None
@@ -261,7 +259,3 @@ def main() -> int:
     problems = check(ROOT, targets)
     print("\n".join(problems))
     return int(bool(problems))
-
-
-if __name__ == "__main__":
-    sys.exit(main())

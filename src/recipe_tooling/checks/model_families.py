@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when the catalog hierarchy in the Model displays is not one consistent tree.
 
 The hierarchy is display only (never digested): a Model display's ``lineage``
@@ -19,13 +18,12 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
 from recipe_tooling.library_checks import validate_families
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import families, model_display, recipe
 from vonk_forge_contracts.resolver import ContractResolutionError
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 # Weight formats, quantizers and packaging words that belong to a version or
 # variant, never to a Family or Line.
@@ -112,7 +110,3 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     print("check-model-families: the catalog hierarchy is one consistent tree")
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

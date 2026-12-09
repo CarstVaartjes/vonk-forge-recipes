@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject a new or changed adapter image whose copied binary is not checked for libraries.
 
 A final stage on a plain ``nvidia/cuda`` runtime/base image has only the CUDA
@@ -15,13 +14,12 @@ from __future__ import annotations
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 FROM = re.compile(r"^FROM\s+(?:--\S+\s+)*(\S+)", re.MULTILINE)
 PLAIN_CUDA = re.compile(r"nvidia/cuda:[^@\s]*-(?:runtime|base)-")
@@ -75,16 +73,12 @@ def violations(diff: str, root: Path) -> list[str]:
     return found
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--diff", required=True, help="added-lines diff file, or -")
     parser.add_argument("--root", type=Path, default=ROOT)
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     found = violations(read_diff(arguments.diff), arguments.root)
     for message in found:
         print(message)
     return 1 if found else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Require a recipe that runs a published image to claim the commit the image records.
 
 A recipe whose adapter builds ``FROM`` an image a repository publishes
@@ -36,17 +35,16 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "contracts" / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import lock as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import upstream as kit_upstream
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.recipe_source import published_unchanged
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 LABEL_REVISION = re.compile(r'org\.opencontainers\.image\.revision="([^"]+)"')
 LABEL_SOURCE = re.compile(
@@ -245,7 +243,3 @@ def main(argv: list[str] | None = None) -> int:
         "Every changed recipe that runs a published image claims the commit the image records."
     )
     return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

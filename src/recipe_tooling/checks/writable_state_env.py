@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject new image-private state variables that point at the read-only image.
 
 Containers run with a read-only root, a tmpfs /tmp and the /outputs bind (its
@@ -26,10 +25,10 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added
+from recipe_tooling.paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 FIXTURE = "tests/fixtures/compiled_workload_v2.json"
 WRITABLE = (PurePosixPath("/tmp"), PurePosixPath("/outputs"))
@@ -152,10 +151,10 @@ def violations(root: Path, base: str) -> list[str]:
     return found
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main")
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     try:
         found = violations(ROOT, arguments.base)
     except DiffError as error:
@@ -164,7 +163,3 @@ def main() -> int:
     for message in found:
         print(message, file=sys.stderr)
     return 1 if found else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

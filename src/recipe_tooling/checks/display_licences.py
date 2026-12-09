@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject added display licence ids, licence links outside README or the Model's files and unattributed speed figures.
 
 A Model's licence (``"spdx"`` in ``display/models/*.json``) is shown verbatim on the
@@ -27,17 +26,16 @@ from __future__ import annotations
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
 from packaging.licenses import InvalidLicenseExpression, canonicalize_license_expression
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import model
 from vonk_forge_contracts.model import ModelDefinition, ModelSource
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 SPDX_LINE = re.compile(r'^\s*"spdx"\s*:\s*"(?P<value>[^"]*)"')
 SPEED = re.compile(
     r"\d[\d,.]*\s*(?:k\s*)?(?:tok(?:en)?s?|t)\s*/\s*s\b"
@@ -152,7 +150,7 @@ def check(root: Path, diff: str) -> list[str]:
     return problems
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
         "--diff",
@@ -160,11 +158,7 @@ def main() -> int:
         help="unified -U0 diff to judge: a file, or - for stdin",
     )
     parser.add_argument("--root", type=Path, default=ROOT)
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     problems = check(arguments.root, read_diff(arguments.diff))
     print("\n".join(problems))
     return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

@@ -316,7 +316,7 @@ def command_run(arguments: argparse.Namespace) -> int:
     return 1 if summary.failures else 0
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--cache-dir", type=Path, help="persist ETags and upstream trees here"
@@ -354,7 +354,7 @@ def main() -> int:
     parser.add_argument("--event", default="schedule")
     parser.add_argument("--run-id", type=int, default=0)
     parser.add_argument("--upstream-conclusion", default="success")
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     if arguments.guard:
         return refresh_publish.command_guard(arguments)
     if arguments.memory_estimate_issue:

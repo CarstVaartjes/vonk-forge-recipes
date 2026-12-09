@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Refuse an added or changed file over 1 MiB (owner rule, 2026-11-20).
 
 Large files do not belong in git: declare them with ``tools/adapter-sources add
@@ -17,7 +16,9 @@ import argparse
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from recipe_tooling.paths import REPO_ROOT
+
+ROOT = REPO_ROOT
 LIMIT = 1024 * 1024
 
 
@@ -34,13 +35,13 @@ def oversized(paths: list[str], root: Path = ROOT) -> list[str]:
     return errors
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="*", help="changed paths")
     parser.add_argument(
         "--paths-from", metavar="FILE|-", help="one changed path per line"
     )
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     paths = list(arguments.paths)
     if arguments.paths_from:
         text = (
@@ -53,7 +54,3 @@ def main() -> int:
     for error in errors:
         print(error, file=sys.stderr)
     return 1 if errors else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

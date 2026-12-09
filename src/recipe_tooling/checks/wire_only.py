@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject an added line in the contracts wheel that is not wire (G2).
 
 The wheel (``contracts/src/**.py``) holds what a consumer imports or reaches through
@@ -19,13 +18,12 @@ from __future__ import annotations
 import argparse
 import ast
 import re
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 WHEEL = "contracts/src/"
 OWNER_LIST = "contracts/src/vonk_forge_contracts/__init__.py"
@@ -93,7 +91,7 @@ def check(root: Path, diff: str) -> list[str]:
     ]
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument(
         "--diff",
@@ -101,11 +99,7 @@ def main() -> int:
         help="unified -U0 diff to judge: a file, or - for stdin",
     )
     parser.add_argument("--root", type=Path, default=ROOT)
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     problems = check(arguments.root, read_diff(arguments.diff))
     print("\n".join(problems))
     return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

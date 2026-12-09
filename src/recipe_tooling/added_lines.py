@@ -2,9 +2,9 @@
 
 The tools judge only lines a change adds. They take that change as diff text
 (``--diff FILE|-``), so a test feeds them text and needs no repository. Git runs
-once, at the edge that calls the tool: ``python3 tools/added-lines --base REV``
-(or ``--cached`` for the staged change) writes the diff, and the validate.yml step
-and the pre-commit hook call it. This module is the one owner of the diff flags and
+once, at the edge that calls the tool: ``tools/recipes-cli check`` (``--base REV``,
+or ``--cached`` for the staged change) takes the diff once for every check, and
+``tools/recipes-cli added-lines`` writes it for a single check. This module is the one owner of the diff flags and
 the pathspec. ``git_diff`` also backs the developer shortcut ``--base`` of the
 tools that still take it; tests never call it.
 """
@@ -213,12 +213,35 @@ def git_diff(root: Path, base: str | None = None) -> str:
     return completed.stdout
 
 
-def main() -> int:
+def changed_paths(root: Path, base: str | None = None) -> str:
+    """The added, modified and renamed paths of ``base...HEAD`` (or the staged change),
+    one per line: the input of the checks that stat or read whole changed files."""
+    range_arguments = [f"{base}...HEAD"] if base else ["--cached"]
+    completed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "diff",
+            "--name-only",
+            "--diff-filter=AMR",
+            *range_arguments,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        sys.exit(f"git diff {' '.join(range_arguments)}: {completed.stderr.strip()}")
+    return completed.stdout
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the added-lines diff.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--base", help="diff HEAD against the merge base with REV")
     source.add_argument("--cached", action="store_true", help="the staged change")
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     sys.stdout.write(git_diff(arguments.root, arguments.base))
     return 0

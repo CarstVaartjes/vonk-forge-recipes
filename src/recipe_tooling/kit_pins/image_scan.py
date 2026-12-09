@@ -237,7 +237,7 @@ def image_problems(
         (
             f"{recipe_id}: the kit provides prebuilt image(s) {listed}{more}, but the "
             f"recipe does not build FROM one: run it by digest (declare it as an "
-            f"oci-image dependency in {MANIFEST}, then tools/kit-pins lock {recipe_id}), "
+            f"oci-image dependency in {MANIFEST}, then tools/recipes-cli kit-pins lock {recipe_id}), "
             f"or record why not in {EXCEPTIONS}"
         )
     ]

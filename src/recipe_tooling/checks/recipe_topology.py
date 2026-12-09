@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Fail when a change gives an existing recipe a different Spark count.
 
 A different number of Sparks is always a different recipe (id), never a new
@@ -16,7 +15,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+from recipe_tooling.paths import REPO_ROOT
+
+ROOT = REPO_ROOT
 RECIPES = "recipes"
 
 
@@ -33,6 +34,30 @@ def _git(root: Path, *args: str) -> str:
             f"git {' '.join(args)} failed: {completed.stderr.strip()}"
         )
     return completed.stdout
+
+
+def _blobs(root: Path, base: str, paths: list[str]) -> list[bytes]:
+    """The bytes of each path at ``base``, read by one ``git cat-file --batch``."""
+    completed = subprocess.run(
+        ["git", "-C", str(root), "cat-file", "--batch"],
+        input="".join(f"{base}:{path}\n" for path in paths).encode(),
+        capture_output=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise TopologyCheckError(
+            f"git cat-file --batch failed: {completed.stderr.decode().strip()}"
+        )
+    output, start, blobs = completed.stdout, 0, []
+    for path in paths:
+        end = output.index(b"\n", start)
+        header = output[start:end].split()
+        if len(header) != 3 or header[1] != b"blob":
+            raise TopologyCheckError(f"git cat-file {base}:{path}: not a blob")
+        start = end + 1 + int(header[2])
+        blobs.append(output[end + 1 : start])
+        start += 1  # the newline after each object
+    return blobs
 
 
 def spark_count(document: object) -> int | None:
@@ -55,10 +80,9 @@ def base_recipes(root: Path, base: str) -> dict[tuple[str, str], tuple[str, int]
     """Recipe identity -> (path, Spark count) at the base revision."""
     result: dict[tuple[str, str], tuple[str, int]] = {}
     paths = _git(root, "ls-tree", "-r", "--name-only", base, f"{RECIPES}/").split()
-    for path in paths:
-        if not path.endswith(".json"):
-            continue
-        document = json.loads(_git(root, "show", f"{base}:{path}"))
+    paths = [path for path in paths if path.endswith(".json")]
+    for path, blob in zip(paths, _blobs(root, base, paths), strict=True):
+        document = json.loads(blob)
         key, count = identity(document), spark_count(document)
         if key is not None and count is not None:
             result[key] = (path, count)
@@ -108,7 +132,3 @@ def main(argv: list[str] | None = None) -> int:
 
 def _in_actions() -> bool:
     return os.environ.get("GITHUB_ACTIONS") == "true"
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

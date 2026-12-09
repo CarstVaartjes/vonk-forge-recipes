@@ -1,16 +1,13 @@
-#!/usr/bin/env python3
 """Verify resolved image pins and report pending builds before signing."""
 
 from __future__ import annotations
 
 import argparse
-import sys
 from enum import StrEnum
 from pathlib import Path
 
 from pydantic import BaseModel, TypeAdapter
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.qualification.image_evidence import Digest, PrebuiltImage
 
 
@@ -91,13 +88,13 @@ def verify(
                 )
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plan", type=Path, required=True)
     parser.add_argument("--images", type=Path, required=True)
     parser.add_argument("--index", type=Path, required=True)
     parser.add_argument("--source-commit", required=True)
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     verify(
         ImagePlan.model_validate_json(args.plan.read_bytes()),
         PublishedIndex.model_validate_json(args.index.read_bytes()),
@@ -105,7 +102,3 @@ def main() -> None:
         args.source_commit,
     )
     print("Release image pins verified; unresolved images remain pending")
-
-
-if __name__ == "__main__":
-    main()

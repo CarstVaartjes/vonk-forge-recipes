@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Reject new raw reads of Recipe, Model or display JSON outside the contract package.
 
 A Recipe, a Model and their display documents each have one typed contract
@@ -23,14 +22,13 @@ from __future__ import annotations
 
 import argparse
 import ast
-import sys
 from collections.abc import Iterator
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from recipe_tooling.added_lines import git_diff, parse_added, read_diff
+from recipe_tooling.paths import REPO_ROOT
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT
 
 EXEMPT_PREFIXES = (
     "contracts/src/vonk_forge_contracts/",
@@ -38,7 +36,7 @@ EXEMPT_PREFIXES = (
     "src/recipe_tooling/qualification/documents.py",
     "src/recipe_tooling/qualification/recipe_source.py",
     "tests/documents.py",
-    "tools/check-document-reads",
+    "src/recipe_tooling/checks/document_reads.py",
     "tests/tools/test_check_document_reads.py",
 )
 KEYS = frozenset(
@@ -261,7 +259,7 @@ def check(root: Path, diff: str) -> list[str]:
     return problems
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
@@ -271,7 +269,7 @@ def main() -> int:
         "--base", help="developer shortcut: diff HEAD against this revision"
     )
     parser.add_argument("--root", type=Path, default=ROOT)
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     diff = (
         read_diff(arguments.diff)
         if arguments.diff is not None
@@ -280,7 +278,3 @@ def main() -> int:
     problems = check(arguments.root, diff)
     print("\n".join(problems))
     return 1 if problems else 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
