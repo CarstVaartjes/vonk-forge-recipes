@@ -1,8 +1,4 @@
 {
-  "kit": {
-    "dependencies": {},
-    "whole": false
-  },
   "ours": [
     "job.py",
     "launcher",
