@@ -41,6 +41,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/ming/vcruz305-layer-image-job-single",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/october-2026/flux-3-image-klein-pytorch-single",
       "wheel_directory": ""
     },

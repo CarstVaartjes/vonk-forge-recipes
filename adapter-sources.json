@@ -118,6 +118,13 @@
         "adapters/qwen/flash-next-vllm-single/draft-vocab/draft_vocab_ru_en_code_65k.txt"
       ]
     },
+    "3d341ebafe8b884747fd7fff7dea345684ae3303649e986ef5ecfd3c7615df38": {
+      "size_bytes": 1103,
+      "origin": "https://raw.githubusercontent.com/vcruz305/ming-layer-studio/6019d918ed798672d9967df6635d80dbdf6e9ace/LICENSE",
+      "paths": [
+        "adapters/ming/vcruz305-layer-image-job-single/LICENSE"
+      ]
+    },
     "3d73f08395628a12f640895885cbfe1a5dbe6db93057ce2306ac09217f4db84d": {
       "size_bytes": 9273234,
       "origin": "https://codeload.github.com/sfxnz/TensorFold/tar.gz/19f5478ba778531ffb9a1ebb9c1ca7e06b8ceacb",
@@ -369,6 +376,7 @@
         "adapters/image/marigold-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/ming/atakann-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/ming/vcruz305-layer-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/flux-3-image-klein-pytorch-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/anytop/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -688,6 +696,7 @@
       "adapters/image/atakann-minimax-h3-image-sglang/launcher",
       "adapters/image/atakann-qwen-image-diffusers/launcher",
       "adapters/ming/atakann-image-job-single/launcher",
+      "adapters/ming/vcruz305-layer-image-job-single/launcher",
       "adapters/october-2026/flux-3-image-klein-pytorch-single/launcher",
       "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/launcher",
       "adapters/video/atakann-fasth3-fastvideo/launcher"

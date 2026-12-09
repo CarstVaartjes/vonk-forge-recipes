@@ -1,0 +1,35 @@
+{
+  "capabilities": [
+    "image-generation"
+  ],
+  "description": "inclusionAI's Ming-Image 0.2 Design Layer: a 6B diffusion transformer driven by a BailingMM2 language model that decomposes a flattened design image into ordered transparent RGBA layers (front-most first, background last). BF16.",
+  "family_title": "Ming",
+  "identity": {
+    "publisher": "inclusionai",
+    "slug": "ming-image-0-2-design-layer-8cee63bf"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "inclusionAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer/blob/8cee63bf56703672f8a3a3b0a92fb34b9424d1ec/LICENSE"
+  },
+  "lineage": {
+    "family": "ming",
+    "generation": "Ming-Image 0.2",
+    "line": "ming-image-6b",
+    "model": "ming-image-0-2-design-layer",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "Ming-Image 0.2 Design Layer",
+  "tags": [
+    "inclusionai",
+    "ming-image-0-2-design-layer"
+  ]
+}
