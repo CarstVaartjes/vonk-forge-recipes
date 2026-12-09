@@ -29,7 +29,12 @@ from recipe_tooling.kit_pins.consumers import (
     split_image,
 )
 from recipe_tooling.kit_pins.declarations import declarations
-from recipe_tooling.kit_pins.lock import (
+from recipe_tooling.kit_pins.model import (
+    LOCK,
+    MANIFEST,
+    Declaration,
+    KitError,
+    Pin,
     adapter_of,
     kit_of,
     lock_document,
@@ -37,13 +42,6 @@ from recipe_tooling.kit_pins.lock import (
     locked_base,
     manifest_of,
     read_lock,
-)
-from recipe_tooling.kit_pins.model import (
-    LOCK,
-    MANIFEST,
-    Declaration,
-    KitError,
-    Pin,
 )
 from recipe_tooling.kit_pins.resolve import derive
 from recipe_tooling.kit_pins.upstream import Upstream
@@ -370,7 +368,7 @@ def _rebind_model(
         if old_repo.lower() != f"https://huggingface.co/{pin.repo}".lower():
             raise KitError(
                 f"the kit locks {pin.repo}@{pin.immutable}, another repository than the "
-                f"recipe's Model: run tools/catalog-hf-model --repository {pin.repo} "
+                f"recipe's Model: run tools/recipes-cli catalog-hf-model --repository {pin.repo} "
                 f"--revision {pin.immutable} (with its identity, licence and capability "
                 "flags), then lock again"
             )

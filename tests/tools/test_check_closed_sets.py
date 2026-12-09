@@ -27,7 +27,8 @@ def run(tmp_path: Path, **modules: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
             sys.executable,
-            str(ROOT / "tools/check-closed-sets"),
+            str(ROOT / "tools/recipes-cli"),
+            "check-closed-sets",
             "--root",
             str(tmp_path),
         ],
@@ -39,7 +40,7 @@ def run(tmp_path: Path, **modules: str) -> subprocess.CompletedProcess[str]:
 
 def test_the_repository_keeps_its_sets_in_the_two_modules() -> None:
     done = subprocess.run(
-        [sys.executable, str(ROOT / "tools/check-closed-sets")],
+        [sys.executable, str(ROOT / "tools/recipes-cli"), "check-closed-sets"],
         capture_output=True,
         text=True,
         check=False,

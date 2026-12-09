@@ -3,20 +3,20 @@
 from __future__ import annotations
 
 import json
-import runpy
 import shutil
 from pathlib import Path
 from typing import Any
 
 from repo_root import ROOT
 
+from recipe_tooling.checks import model_modalities as check_model_modalities
 from recipe_tooling.qualification.documents import has_recipe_api, recipe, recipe_api
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import CapabilityName, CapabilityRole, ChatApi, DecisionApi
 from vonk_forge_contracts.api import ApiReasoningNone, ApiToolsNone
 from vonk_forge_contracts.shown import CAPABILITY_ROLES
 
-GUARD = runpy.run_path(str(ROOT / "tools/check-model-modalities"))
+GUARD = vars(check_model_modalities)
 
 
 def test_understanding_capabilities_and_input_modalities_agree() -> None:

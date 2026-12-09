@@ -49,7 +49,7 @@ def declare_archive(root: Path, archive: Path, origin: str) -> str:
         archive.unlink(missing_ok=True)
         raise KitError(
             f"cannot mirror {archive.name}: {error}; "
-            "rerun `tools/kit-pins lock <recipe>`"
+            "rerun `tools/recipes-cli kit-pins lock <recipe>`"
         ) from error
 
 

@@ -15,8 +15,7 @@ from typing import Any, cast
 
 from recipe_tooling.kit_pins.archive import archive_url
 from recipe_tooling.kit_pins.consumers import FROM_LINE, split_image
-from recipe_tooling.kit_pins.lock import adapter_of
-from recipe_tooling.kit_pins.model import FETCH_ERRORS, MANIFEST, KitError
+from recipe_tooling.kit_pins.model import FETCH_ERRORS, MANIFEST, KitError, adapter_of
 from recipe_tooling.kit_pins.upstream import Upstream
 from recipe_tooling.upstream_http import fetch as fetch_url
 
@@ -237,7 +236,7 @@ def image_problems(
         (
             f"{recipe_id}: the kit provides prebuilt image(s) {listed}{more}, but the "
             f"recipe does not build FROM one: run it by digest (declare it as an "
-            f"oci-image dependency in {MANIFEST}, then tools/kit-pins lock {recipe_id}), "
+            f"oci-image dependency in {MANIFEST}, then tools/recipes-cli kit-pins lock {recipe_id}), "
             f"or record why not in {EXCEPTIONS}"
         )
     ]

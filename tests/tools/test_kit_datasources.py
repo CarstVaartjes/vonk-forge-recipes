@@ -1,4 +1,4 @@
-"""Kit-declared Hugging Face revisions and container images (tools/kit-pins datasources).
+"""Kit-declared Hugging Face revisions and container images (tools/recipes-cli kit-pins datasources).
 
 ``git-ref`` is covered by ``test_kit_pins.py``. A kit may also declare the model it serves
 (``hf-revision``: repository and revision) and the image it runs on (``oci-image``: a tag
@@ -43,7 +43,7 @@ from recipe_tooling.kit_pins import archive as kit_archive
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
-from recipe_tooling.kit_pins import lock as kit_lock
+from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
 from recipe_tooling.kit_pins import resolve as kit_resolve
 from recipe_tooling.kit_pins import upstream as kit_upstream
@@ -575,7 +575,7 @@ class HfCheckAndLockTests(unittest.TestCase):
         assert "'primary'" in problems[0]
         assert f"{TR3}@{TR3_REV[:12]}" in problems[0]
         assert f"{NEW}@{NEW_REV[:12]}" in problems[0]
-        assert "tools/catalog-hf-model" in problems[0]
+        assert "tools/recipes-cli catalog-hf-model" in problems[0]
 
     def test_a_hand_pinned_revision_of_the_same_repository_is_a_problem(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

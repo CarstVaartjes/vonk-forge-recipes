@@ -38,7 +38,7 @@ dev = [
     "pytest>=9.2.0",
     "pydantic>=2.14.4",
     "Pillow>=13.0.0",
-    # tools/check-display-licences reads the SPDX licence list packaging.licenses ships.
+    # tools/recipes-cli check-display-licences reads the SPDX licence list packaging.licenses ships.
     "packaging>=26.4",
     # tests/recipes/test_flare_serve_launcher.py runs the Flare launcher, which derives its Ed25519 key with it.
     "cryptography>=50.0.2",

@@ -2,22 +2,11 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import json
 import subprocess
-import sys
 from pathlib import Path
 
-from repo_root import ROOT
-
-SCRIPT = ROOT / "tools/check-recipe-topology"
-LOADER = importlib.machinery.SourceFileLoader("check_recipe_topology", str(SCRIPT))
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-topology = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = topology
-LOADER.exec_module(topology)
+from recipe_tooling.checks import recipe_topology as topology
 
 
 def _recipe(slug: str, nodes: int) -> str:

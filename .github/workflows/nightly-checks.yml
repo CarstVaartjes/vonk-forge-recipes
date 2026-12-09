@@ -1,7 +1,7 @@
 name: Nightly whole-repository checks
 
 # Every night, also without a pull request, this runs each whole-tree check over
-# the whole library (tools/nightly-checks owns the list) and keeps one issue,
+# the whole library (tools/recipes-cli nightly-checks owns the list) and keeps one issue,
 # labelled nightly-checks, current: opened or refreshed while a check fails,
 # closed on the first green run.
 
@@ -59,7 +59,7 @@ jobs:
           set -euo pipefail
           uv sync --frozen
           status=0
-          .venv/bin/python tools/nightly-checks --report "$RUNNER_TEMP/nightly-checks.md" \
+          .venv/bin/python tools/recipes-cli nightly-checks --report "$RUNNER_TEMP/nightly-checks.md" \
             --run-url "$RUN_URL" || status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
 
@@ -72,7 +72,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          .venv/bin/python tools/refresh-upstream --nightly-checks-issue "$RUNNER_TEMP/nightly-checks.md"
+          .venv/bin/python tools/recipes-cli refresh-upstream --nightly-checks-issue "$RUNNER_TEMP/nightly-checks.md"
 
       - name: Fail the run when a check fails
         if: steps.checks.outputs.status != '0'

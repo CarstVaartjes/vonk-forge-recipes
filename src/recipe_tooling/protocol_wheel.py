@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import json
 import re
+import sys
 from collections.abc import Callable
 from email.parser import BytesParser
 from pathlib import Path, PurePosixPath
@@ -14,7 +16,8 @@ from zipfile import ZipFile
 from pydantic import BaseModel, ConfigDict, Field
 
 from recipe_tooling.adapter_mirror import add, run_gh, undeclare
-from recipe_tooling.adapter_sources import load
+from recipe_tooling.adapter_sources import AdapterSourceError, load
+from recipe_tooling.adapter_sources import materialize as place_declared
 from recipe_tooling.paths import REPO_ROOT
 
 Gh = Callable[[list[str]], str]
@@ -180,14 +183,14 @@ def materialize(
             target = root / path
             if not target.is_file() or target.read_bytes() != expected:
                 raise ValueError(
-                    f"{path}: stale protocol projection; run tools/materialize-protocol-wheel"
+                    f"{path}: stale protocol projection; run tools/recipes-cli materialize-protocol-wheel"
                 )
         for path in wheels:  # a materialized tree holds every declared path
             target = root / path
             if not target.is_file() or target.read_bytes() != outputs[path]:
                 raise ValueError(
                     f"{path}: missing or stale protocol wheel; run "
-                    "tools/fetch-adapter-sources, or tools/materialize-protocol-wheel"
+                    "tools/fetch-adapter-sources, or tools/recipes-cli materialize-protocol-wheel"
                 )
         return
     for path in stale:
@@ -203,3 +206,20 @@ def materialize(
         also=tuple(path for path in wheels if path != selected.artifact),
         gh=gh or run_gh,
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Render or verify the reviewed protocol-wheel adapter inputs.
+
+    Rendering writes the Dockerfile templates and declares the one wheel for every
+    consumer path in adapter-sources.json (uploading it to the mirror; needs `gh`).
+    """
+    parser = argparse.ArgumentParser(description=main.__doc__)
+    parser.add_argument("--check", action="store_true")
+    arguments = parser.parse_args(argv)
+    try:
+        place_declared()  # the selected wheel is a declared path
+        materialize(check=arguments.check)
+    except (AdapterSourceError, ValueError, OSError) as error:
+        sys.exit(f"protocol wheel: {error}")
+    return 0

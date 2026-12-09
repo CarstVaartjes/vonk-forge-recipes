@@ -2,26 +2,15 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
 from repo_root import ROOT
 
+from recipe_tooling.checks import display_licences as guard
 from recipe_tooling.qualification.documents import model
 from vonk_forge_contracts.model import ModelSource
-
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_display_licences", str(ROOT / "tools/check-display-licences")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
 
 
 @pytest.mark.parametrize(

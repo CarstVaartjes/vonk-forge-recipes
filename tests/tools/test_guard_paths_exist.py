@@ -3,7 +3,7 @@
 A path-scoped guard goes blind when the code it scopes moves and its path literal does
 not: it checks nothing and passes. So each path scope must match at least one path in the
 tree (a directory prefix, a file, or a glob). Sources: slash literals, ``ROOT / "a" / "b"``
-chains and bare top-level names in the ``tools/check-*`` scripts and ``src/recipe_tooling/added_lines.py``;
+chains and bare top-level names in the check modules (``src/recipe_tooling/checks/``) and ``src/recipe_tooling/added_lines.py``;
 the composed paths and bare names of four test-side scans; the two
 ``single-source-values.json`` files; and the ``LAYERS`` directories of the import-direction
 test, each of which must also own a file that test's walker reads (``.py`` or a shebang
@@ -145,9 +145,10 @@ def shell_strings(source: str) -> list[str]:
     return re.split(r"[\s\"'=:;()]+", source)
 
 
-def source_strings(source: str) -> list[str]:
+def source_strings(source: str, name: str = "") -> list[str]:
     first = source.splitlines()[0] if source else ""
-    return python_strings(source) if "python" in first else shell_strings(source)
+    python = name.endswith(".py") or "python" in first
+    return python_strings(source) if python else shell_strings(source)
 
 
 def json_strings(value) -> list[str]:
@@ -187,7 +188,7 @@ def dangling(literals, paths) -> list[str]:
 
 def guard_sources() -> dict[str, str]:
     files = [
-        *sorted((ROOT / "tools").glob("check-*")),
+        *sorted((ROOT / "src/recipe_tooling/checks").glob("*.py")),
         ROOT / "src/recipe_tooling/added_lines.py",
     ]
     return {path.relative_to(ROOT).as_posix(): path.read_text() for path in files}
@@ -206,7 +207,7 @@ def test_every_path_a_guard_names_exists():
     paths = tree_paths(ROOT)
     named: dict[str, set[str]] = {}
     for name, source in guard_sources().items():
-        named[name] = path_literals(source_strings(source))
+        named[name] = path_literals(source_strings(source, name))
     for name in TEST_SIDE_SCOPES:
         named[name] = path_literals(scope_strings((ROOT / name).read_text()))
     for name in JSON_FILES:
@@ -230,7 +231,7 @@ def test_the_scan_sees_the_guards_it_protects():
     # A scan that finds nothing would pass forever; pin that it reads the known owners.
     sources = guard_sources()
     assert "src/recipe_tooling/qualification/documents.py" in path_literals(
-        python_strings(sources["tools/check-document-reads"])
+        python_strings(sources["src/recipe_tooling/checks/document_reads.py"])
     )
     assert LAYERS
     assert path_literals(json_strings(json.loads((ROOT / JSON_FILES[0]).read_text())))

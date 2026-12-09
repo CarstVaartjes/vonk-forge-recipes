@@ -27,7 +27,7 @@ from recipe_tooling.qualification.coverage_identity import execution_stack_ident
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import ModelDefinition, RecipeDefinition
 
-TOOL = "tools/build-family-aware-coverage"
+TOOL = ("tools/recipes-cli", "build-family-aware-coverage")
 
 # The stock upstream image per engine. Any other image is a declared fork.
 STOCK_IMAGES = {
@@ -56,7 +56,7 @@ def _coverage() -> Path:
     result = subprocess.run(
         [
             sys.executable,
-            TOOL,
+            *TOOL,
             "--catalog-root",
             str(GENERATED),
             "--output-dir",

@@ -2,9 +2,9 @@
 
 The tools judge only lines a change adds. They take that change as diff text
 (``--diff FILE|-``), so a test feeds them text and needs no repository. Git runs
-once, at the edge that calls the tool: ``python3 tools/added-lines --base REV``
-(or ``--cached`` for the staged change) writes the diff, and the validate.yml step
-and the pre-commit hook call it. This module is the one owner of the diff flags and
+once, at the edge that calls the tool: ``tools/recipes-cli check`` (``--base REV``,
+or ``--cached`` for the staged change) takes the diff once for every check, and
+``tools/recipes-cli added-lines`` writes it for a single check. This module is the one owner of the diff flags and
 the pathspec. ``git_diff`` also backs the developer shortcut ``--base`` of the
 tools that still take it; tests never call it.
 """
@@ -57,6 +57,23 @@ def _kind(path: str) -> str:
     if "Dockerfile" in name:
         return "Dockerfile"
     return ".py" if Path(path).suffix in ("", ".py") else Path(path).suffix
+
+
+def names_python(root: Path, name: str) -> bool:
+    """A ``.py`` file, or a file whose shebang runs Python.
+
+    A deleted file has no shebang to read, so it is judged by its name, as ``_kind``
+    judges it: an extensionless file is a launcher. Its removed lines can then pay for
+    the identical lines it moved into a module (``parse_added``).
+    """
+    if name.endswith(".py"):
+        return True
+    try:
+        with (root / name).open("rb") as handle:
+            first = handle.readline()
+    except OSError:
+        return not Path(name).suffix
+    return first.startswith(b"#!") and b"python" in first
 
 
 def parse_added(diff: str, judged: Callable[[str], bool]) -> dict[str, set[int]]:
@@ -213,12 +230,35 @@ def git_diff(root: Path, base: str | None = None) -> str:
     return completed.stdout
 
 
-def main() -> int:
+def changed_paths(root: Path, base: str | None = None) -> str:
+    """The added, modified and renamed paths of ``base...HEAD`` (or the staged change),
+    one per line: the input of the checks that stat or read whole changed files."""
+    range_arguments = [f"{base}...HEAD"] if base else ["--cached"]
+    completed = subprocess.run(
+        [
+            "git",
+            "-C",
+            str(root),
+            "diff",
+            "--name-only",
+            "--diff-filter=AMR",
+            *range_arguments,
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if completed.returncode != 0:
+        sys.exit(f"git diff {' '.join(range_arguments)}: {completed.stderr.strip()}")
+    return completed.stdout
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the added-lines diff.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--base", help="diff HEAD against the merge base with REV")
     source.add_argument("--cached", action="store_true", help="the staged change")
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    arguments = parser.parse_args()
+    arguments = parser.parse_args(argv)
     sys.stdout.write(git_diff(arguments.root, arguments.base))
     return 0

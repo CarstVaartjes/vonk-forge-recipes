@@ -2,25 +2,13 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 from added_diff import added_diff
-from repo_root import ROOT
 
+from recipe_tooling.checks import ngc_shell_entrypoint as guard
 from recipe_tooling.qualification.documents import recipe
-
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_ngc_shell_entrypoint", str(ROOT / "tools/check-ngc-shell-entrypoint")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
 
 CONTEXT = "adapters/x/y"
 LAUNCHER = f"{CONTEXT}/launcher"

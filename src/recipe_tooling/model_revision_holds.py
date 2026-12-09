@@ -8,7 +8,7 @@ upstream link::
                      "declined": "<40 hex>", "reason": "why", "upstream": "https://..."}}
 
 The recipe must use a Model from that Hugging Face repository, at any revision but the
-declined one. ``tools/refresh-upstream`` does not propose the declined revision; a newer
+declined one. ``tools/recipes-cli refresh-upstream`` does not propose the declined revision; a newer
 one is assessed as usual (and may move the recipe), so a hold never outlives the
 upstream state it was written for. Moving to the declined revision means removing the
 hold in the same change.

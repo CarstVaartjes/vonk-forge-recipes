@@ -3,17 +3,17 @@
 from __future__ import annotations
 
 import json
-import runpy
 import shutil
 from pathlib import Path
 from typing import Any
 
 from repo_root import ROOT
 
+from recipe_tooling.checks import platform_contracts as check_platform_contracts
 from vonk_forge_contracts import CONTRACT_MAJOR, RecipeApi, read_recipe
 
 EXAMPLES = ROOT / "contracts/src/vonk_forge_contracts/examples"
-GUARD = runpy.run_path(str(ROOT / "tools/check-platform-contracts"))
+GUARD = vars(check_platform_contracts)
 
 
 def _features(tmp_path: Path, **override: Any) -> Path:

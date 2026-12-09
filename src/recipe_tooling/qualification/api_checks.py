@@ -10,7 +10,7 @@ a choice's limits are checked against the window that choice launches
 display that declares them, and a speech route needs one that produces audio.
 Whether a route really serves tools or a reasoning parser
 is owned by ``qualification.capabilities.serving_capabilities`` (it reads
-adapter wrappers and kit flags this package cannot see); ``tools/check-recipe-api``
+adapter wrappers and kit flags this package cannot see); ``tools/recipes-cli check-recipe-api``
 applies it to every variant from ``api_variants``.
 """
 

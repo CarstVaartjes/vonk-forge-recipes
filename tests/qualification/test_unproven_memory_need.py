@@ -1,7 +1,6 @@
 """Estimates cannot remove untested catalog recipes from hardware qualification."""
 
 import json
-import runpy
 import subprocess
 from pathlib import Path
 
@@ -12,6 +11,7 @@ from documents import recipe_display
 from repo_root import ROOT
 from warning_asserts import assert_not_warns, assert_warns, declare_peak
 
+from recipe_tooling.checks import recipe_memory_need as check_recipe_memory_need
 from recipe_tooling.qualification.memory_need import constants as mn_constants
 from recipe_tooling.qualification.memory_need import evidence as mn_evidence
 from recipe_tooling.qualification.memory_need.constants import SPARK_MEMORY_BYTES
@@ -188,7 +188,7 @@ def test_new_recipe_without_git_still_requires_memory_inputs(tmp_path, monkeypat
 
 
 def test_catalog_report_warns_without_a_nonfit_verdict(monkeypatch, capsys) -> None:
-    main = runpy.run_path(str(ROOT / "tools/check-recipe-memory-need"))["main"]
+    main = vars(check_recipe_memory_need)["main"]
     monkeypatch.setattr("sys.argv", ["check-recipe-memory-need", "d3-edge-vllm-single"])
     assert main() == 0
     output = capsys.readouterr().out

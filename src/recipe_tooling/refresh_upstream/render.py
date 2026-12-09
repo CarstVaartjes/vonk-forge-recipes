@@ -89,7 +89,7 @@ def pr_body(assessment: refresh_model.Assessment) -> str:
             "entrypoint the recipe references still in it (its diff is below); no launch script, "
             "configuration or patch target the recipe uses changed otherwise; every Model file "
             "the recipe mounts by name is still there; the full test suite and "
-            "`tools/check-vendored-upstream` passed."
+            "`tools/recipes-cli check-vendored-upstream` passed."
             + (
                 " The sweep proves the recipe runs."
                 if changes_recipe(assessment)

@@ -6,18 +6,19 @@ from pathlib import Path
 
 from repo_root import ROOT
 
-from recipe_tooling import nightly_checks
+from recipe_tooling import cli, nightly_checks
 
 
 def test_every_check_tool_is_run_nightly_or_says_why_not() -> None:
-    tools = {path.name for path in (ROOT / "tools").glob("check-*")}
+    tools = {name for name in cli.COMMANDS if name.startswith("check-")}
     nightly = {
         name for name in nightly_checks.whole_tree(ROOT) if name.startswith("check-")
     }
     assert nightly.isdisjoint(nightly_checks.NOT_NIGHTLY)
     assert nightly | set(nightly_checks.NOT_NIGHTLY) == tools
     for argv in nightly_checks.whole_tree(ROOT).values():
-        assert (ROOT / argv[0]).is_file()
+        assert argv[0] == "tools/recipes-cli"
+        assert argv[1] in cli.COMMANDS
 
 
 def test_one_failing_check_is_reported_and_the_others_still_run(tmp_path: Path) -> None:

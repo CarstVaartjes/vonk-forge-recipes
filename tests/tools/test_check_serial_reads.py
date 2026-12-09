@@ -2,22 +2,11 @@
 
 from __future__ import annotations
 
-import importlib.machinery
-import importlib.util
-import sys
 from pathlib import Path
 
 from added_diff import added_diff
-from repo_root import ROOT
 
-LOADER = importlib.machinery.SourceFileLoader(
-    "check_serial_reads", str(ROOT / "tools/check-serial-reads")
-)
-SPEC = importlib.util.spec_from_loader(LOADER.name, LOADER)
-assert SPEC is not None
-guard = importlib.util.module_from_spec(SPEC)
-sys.modules[LOADER.name] = guard
-LOADER.exec_module(guard)
+from recipe_tooling.checks import serial_reads as guard
 
 SERIAL = "for load in loads:\n    self.vk.run('profile', 'progress')\n"
 EXPLAINED = (
