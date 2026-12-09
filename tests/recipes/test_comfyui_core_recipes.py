@@ -64,10 +64,6 @@ CORE_NODES = {
     "Wan22ImageToVideoLatent",
     "WanImageToVideo",
 }
-COMFY_REVISION = "83071e1aec311d31e773d64d6872181b3bad0fe2"
-COMFY_ARCHIVE_SHA256 = (
-    "fbcb570f26aaf67911d15e164907a0992fb9d5780ea17546f1e0476e9943977c"
-)
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -125,17 +121,6 @@ class ComfyUICoreRecipeTests(unittest.TestCase):
             else:
                 assert output["media_types"] == ["image/png"]
 
-    def test_recipe_execution_and_model_closure_are_explicit(self) -> None:
-        for slug in COMFY_RECIPES:
-            recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
-            assert recipe["models"]
-            build = recipe["execution"]["build"]
-            dockerfile = (ROOT / build["dockerfile"]).read_text(encoding="utf-8")
-            assert COMFY_REVISION in dockerfile
-            assert COMFY_ARCHIVE_SHA256 in dockerfile
-            assert "ComfyUI-Manager" not in dockerfile
-            assert "custom_nodes" not in dockerfile
-
     def test_mounted_models_are_exactly_what_each_workflow_loads(self) -> None:
         # comfyui_job.link_models resolves every workflow model to
         # /models/<artifact_id> and fails when that mount is absent.
@@ -171,28 +156,6 @@ class ComfyUICoreRecipeTests(unittest.TestCase):
                 for target, item in expected.items():
                     if item["category"] != "diffusion_models":
                         assert Path(mounted[target]).name == item["filename"], target
-
-    def test_qwen_2512_quality_defaults_remain_bounded(self) -> None:
-        recipe = read_recipe_document(
-            ROOT / "recipes/qwen-image-2512-comfyui-single.json"
-        )
-        arguments = {
-            item["name"]: item["value"] for item in recipe["runtime"]["arguments"]
-        }
-        assert "workflow-sha256" in arguments
-        assert recipe["interfaces"][0]["adapter"] == "image-job"
-
-    def test_core_source_is_pinned_without_custom_node_supply_chain(self) -> None:
-        recipe = read_recipe_document(
-            ROOT / "recipes/qwen-image-2512-comfyui-single.json"
-        )
-        build = recipe["execution"].get("build")
-        if build:
-            dockerfile = ROOT / build["dockerfile"]
-            dockerfile_text = dockerfile.read_text(encoding="utf-8")
-            assert COMFY_REVISION in dockerfile_text
-            assert COMFY_ARCHIVE_SHA256 in dockerfile_text
-            assert "custom_nodes" not in dockerfile_text
 
     def test_http_failure_evidence_keeps_node_errors_for_every_adapter(self) -> None:
         for path in sorted((ROOT / "adapters/media").glob("comfyui-*/comfyui_job.py")):

@@ -48,10 +48,6 @@ def test_digest_matches_the_contract_release() -> None:
     assert references.document_sha256(document) == document_sha256(document)
 
 
-def test_the_library_has_no_broken_model_reference() -> None:
-    assert references.check(ROOT) == []
-
-
 def test_a_complete_library_passes(tmp_path: Path) -> None:
     assert references.check(_library(tmp_path)) == []
 

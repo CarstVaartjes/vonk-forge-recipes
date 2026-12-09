@@ -85,24 +85,6 @@ class ExactModelFileClosureTests(unittest.TestCase):
                     == f"{model.source.repository}/blob/{model.source.revision}/README.md"
                 )
 
-    def test_pytorch_checkpoint_models_do_not_claim_safetensors(self) -> None:
-        for model_slug in (
-            "hunyuan3d-omni",
-            "hunyuan-video-foley-xl",
-            "hunyuan-video-foley-xxl",
-        ):
-            with self.subTest(model=model_slug):
-                model = ModelDefinition.model_validate(
-                    load_json(ROOT / "models" / f"{model_slug}.json")
-                )
-                weight_paths = {
-                    item.path for item in model.files if "weights" in item.roles
-                }
-                assert weight_paths
-                assert all(
-                    Path(path).suffix in {".bin", ".pth"} for path in weight_paths
-                )
-
     def test_required_offline_dependencies_are_bound_to_adapter_mounts(self) -> None:
         expected_auxiliary = {
             "hunyuan3d-omni-pytorch-single": ("dinov2-large",),

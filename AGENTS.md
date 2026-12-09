@@ -542,6 +542,13 @@ qualification status), `tests/refresh_upstream/` and `tests/recipes/` (per recip
 their helpers and each other by bare module name; `[tool.pytest.ini_options] pythonpath` and pyright's `extraPaths`
 list every folder, so a new folder is added to both. Module names stay unique across folders.
 
+A `Sweep` swallows any exception in a pass (`tick()`, the `run` loop) so an unattended sweep survives one bad
+pass; in a test that would hide the bug. `tests/conftest.py` (`fail_on_swallowed_pass_error`) fails every test
+whose sweep swallowed one; only a test whose subject is that survival carries `@pytest.mark.swallowed_pass_error`.
+Fake identities that the sweep validates (content, model digests) are 64 lowercase hex characters.
+Every sweep test runs under `bounded_clock` (`tests/sweep/conftest.py`): a fake scenario past 1000 sleeps fails;
+only a scenario that is long by design carries `@pytest.mark.unbounded_clock`.
+
 ## Python layers
 
 Python code in this repository forms one directed layering, checked over the whole
@@ -664,8 +671,8 @@ Default `--state-dir` is `~/.vonk-sweep`:
 Definitions contain no results and the loader does not read hardware evidence.
 Every write to `qualification/evidence/` goes through `spark_sweep.qualification.backfill`: the
 sweep's publisher (in `run` and `publish-evidence`) and `tools/backfill-qualification-evidence`. Do not confuse a replayed log
-row with a new inference measurement (`tests/sweep/test_sweep_evidence.py`,
-`tests/sweep/test_sweep_quality.py`, `tests/qualification/test_qualification_index.py`).
+row with a new inference measurement (`tests/sweep/test_sweep_failures.py`,
+`tests/sweep/test_sweep_smoke.py`, `tests/qualification/test_qualification_index.py`).
 
 ### Owner windows: soak and fault trials
 
@@ -763,8 +770,7 @@ plan, ordinal and node scope). Unanswered/invalid reviews or unaccounted profile
 assignments forbid that submission; locally free capacity never bypasses review.
 Profile edit conflicts remove/defer the affected candidate and re-plan a smaller
 batch in the same tick. Rollback/prune failures retain the consistency boundary.
-See `tests/sweep/test_sweep_noblock.py`, `tests/sweep/test_sweep_affinity.py`,
-`tests/sweep/test_sweep_recovery_guards.py` and `tests/sweep/test_sweep_s3_recovery.py`.
+See `tests/sweep/test_sweep_recovery.py` and `tests/sweep/test_sweep_scheduling.py`.
 
 Independent Controller reads in a sweep pass fan out: collect them with
 `spark_sweep.fanout.gather` (bounded by `READ_LIMIT`), then apply the replies in
@@ -775,7 +781,7 @@ carries `# sequential: <reason>` on the call or the line above it.
 `tools/check-serial-reads` enforces this on added lines: a call is new work when
 its own line or the line of the loop around it is added, so wrapping old calls in a
 new loop is flagged, while a block moved verbatim between sweep modules is not
-(`tests/sweep/test_sweep_tick_fanout.py`, `tests/tools/test_check_serial_reads.py`).
+(`tests/sweep/test_sweep_run_loop.py`, `tests/tools/test_check_serial_reads.py`).
 
 The sweep cannot edit the owner profile range in `policy/sweep.json` (1–50); sweep/pin profile numbers cannot use
 these slots. Owner loads take priority with a visible persisted hold. Owner
@@ -783,8 +789,7 @@ progress is re-read every tick, including while paused; unreadable progress has
 a two-minute durable observation budget and five-second reads. Fresh success
 clears that incident immediately. A sweep-owned restore receipt is recognized
 as its own load, not a new owner preemption. Unknown/foreign sweep-profile
-ownership remains a security boundary (`tests/sweep/test_sweep_owner_pause.py`,
-`tests/sweep/test_sweep_own_loads.py`, `tests/sweep/test_sweep_own_names.py`).
+ownership remains a security boundary (`tests/sweep/test_sweep_ownership.py`).
 
 Place singles on online free nodes, preferring exact model/cache affinity;
 gangs need their complete topology. More nodes than enrolled means skipped;
@@ -794,8 +799,7 @@ advises: a ready recipe may go to any free Spark without a live disk wait, and t
 Controller's review decides fit. Sharing a Spark is still bounded by
 `_overfull_sparks` (declared peaks plus the 8 GB reserve). Typed disk refusals hold only their node
 scope until reconsideration, without spending recipe attempts
-(`tests/sweep/test_sweep_online_sparks.py`, `tests/sweep/test_sweep_offline_lane.py`,
-`tests/sweep/test_sweep_big_alone.py`, `tests/sweep/test_sweep_no_idle.py`).
+(`tests/sweep/test_sweep_scheduling.py`, `tests/sweep/test_sweep_infra.py`).
 
 Prefetch groups exact Model digests and ranks cached sets, then recipes unlocked
 per new byte; shared bytes count once. Defaults allow three model downloads and
@@ -813,8 +817,8 @@ Model-removal intents need complete catalog/owner observations, protect every
 saved owner profile and nonterminal consumer, and persist keys before submission.
 Uncertain receipts reconnect to the same request; terminal failures re-review.
 Removal retries use capped backoff and do not reserve lanes or delay completion
-(`tests/sweep/test_sweep_prefetch.py`, `tests/sweep/test_sweep_paging.py`,
-`tests/sweep/test_sweep_model_removal.py`, `tests/sweep/test_sweep_fresh_keys.py`).
+(`tests/sweep/test_sweep_downloads.py`, `tests/sweep/test_sweep_infra.py`,
+`tests/sweep/test_sweep_removal.py`, `tests/sweep/test_sweep_receipts.py`).
 
 Cleanup keeps the original accepted effect graph and exact online stop scopes;
 gangs remain atomic. Missing receipts or a wait expiry cannot assert successful
@@ -822,8 +826,7 @@ stops. Fresh typed fleet observations can prove exact targets absent; unknown
 observations cannot. Ended records keep history but do not claim future effects.
 Keep aggregate observers alive while adopted effects need them. Independent
 lanes may proceed only through fresh canonical review, including cleanup adoption
-(`tests/sweep/test_sweep_gone_cleanup.py`, `tests/sweep/test_sweep_ended_requests.py`,
-`tests/sweep/test_sweep_terminal_cleanup.py`, `tests/sweep/test_sweep_effect_cleanup.py`).
+(`tests/sweep/test_sweep_cleanup.py`, `tests/sweep/test_sweep_receipts.py`).
 
 ### Waits, verdicts and identity
 
@@ -855,8 +858,8 @@ smokes and typed client-key renewal are bounded waits. Infrastructure delays,
 application stall alarms, failed status/log writes, unavailable provenance and
 one request's unreadable progress cannot lend a global deadline to unrelated
 work. Fresh fleet/ownership facts and security review still govern new loads.
-See `tests/sweep/test_sweep_wait_budget.py`, `tests/sweep/test_sweep_copy.py`,
-`tests/sweep/test_sweep_stalled_work.py`, `tests/sweep/test_sweep_noblock.py`.
+See `tests/sweep/test_sweep_waits.py`, `tests/sweep/test_sweep_loading.py` and
+`tests/sweep/test_sweep_recovery.py`.
 
 A Controller on another control contract is the typed `client.contract_mismatch`
 (never message matching; vector `tests/fixtures/sweep-verdicts/cli-contract-mismatch.json`).
@@ -865,7 +868,7 @@ runs the one `check_client` path (signed update, `--allow-version-skew` honoured
 most once per 30 s and the failed operation retries on its next pass. If no update was
 applied, an escalated `policy.CLIENT_CONTRACT` incident is raised; it clears only when
 a Controller command that met the mismatch succeeds, never for `--version`/`update`
-(`tests/sweep/test_sweep_contract_mismatch.py`).
+(`tests/sweep/test_sweep_infra.py`).
 
 A selected recipe whose served digest differs from the sweep's own source
 checkout (the authored document digest) waits for the catalog to serve the source,
@@ -879,7 +882,7 @@ not author (the source is older than the library) is never scheduled or failed: 
 `source-behind` results row says to restart the sweep from an updated source,
 and a status alert names them for the life of the run
 (`spark_sweep/source_serving.py`,
-`tests/sweep/test_sweep_source_serving.py`).
+`tests/sweep/test_sweep_loading.py`).
 
 Use the typed `Disposition` and `RecipeVerdict` contracts; never guess a recipe
 fault from arbitrary error text:
@@ -895,13 +898,13 @@ fault from arbitrary error text:
 
 A cancelled download receipt that carries a non-empty failure code, `retryable`
 false and no recovery action is a bounded outcome: the third identical one on the
-same content ends `deferred` (`tests/sweep/test_sweep_cancel_final_word.py`). A
+same content ends `deferred` (`tests/sweep/test_sweep_verdicts.py`). A
 supersession cancel (it carries `download_again`) still retries.
 `spark_sweep/receipt.py` is the one receipt reader; a guard stops other modules
-reading a receipt's `failure` (`tests/sweep/test_sweep_receipt_reader.py`). At load, a
+reading a receipt's `failure` (`tests/sweep/test_sweep_receipts.py`). At load, a
 download record with `request_intent` and no `accepted_content` is dropped and
 requested again
-(`tests/sweep/test_sweep_download_retests.py::test_a_legacy_download_record_without_accepted_content_is_requested_again`).
+(`tests/sweep/test_sweep_downloads.py::test_a_legacy_download_record_without_accepted_content_is_requested_again`).
 
 A job recipe's `timeout_seconds` is at most the Controller's job maximum (3600,
 `MAX_JOB_TIMEOUT_SECONDS` in `contracts/src/vonk_forge_contracts/recipe.py`; `load_definitions`
@@ -913,14 +916,14 @@ a final failure until the job budget ends.
 
 Gateway 401/403 refusals end the case with evidence; only typed LiteLLM key
 expiry/revocation waits for renewal. Unclassified policy refusal is not evidence
-of an expired key (`tests/sweep/test_sweep_auth_refusal.py`,
-`tests/sweep/test_sweep_verdicts.py`, `tests/sweep/test_sweep_load_blame.py`). What the smoke
+of an expired key (`tests/sweep/test_sweep_recovery.py`,
+`tests/sweep/test_sweep_verdicts.py`, `tests/sweep/test_sweep_failures.py`). What the smoke
 actually executes is specified once in the authoring guide below.
 
 A smoke create/upload (or missing-definition) refusal of content other than the sweep's authored
 content (the accepted request or catalog differs from the source file) blames no recipe: it is
 `deferred` until the next sweep restart re-reads the source, or a content change
-(`Sweep._skewed`, `tests/sweep/test_sweep_release.py`).
+(`Sweep._skewed`, `tests/sweep/test_sweep_identity.py`).
 
 Start and smoke failures whose workload exited are decided by one rule
 (`spark_sweep/workload_exit.py` `exit_failure`), from the Controller's typed exit facts only: an
@@ -957,8 +960,8 @@ Keep prior verdicts visible while retesting. Record deployed API provenance
 separately from signed publication and CLI versions; a publication does not
 prove deployment. Automatic fault recovery requires an exact typed fault and
 changed owner fingerprint; retain attempts, cooldowns and history
-(`tests/sweep/test_sweep_image_identity.py`, `tests/sweep/test_sweep_release.py`,
-`tests/sweep/test_sweep_download_retests.py`, `tests/sweep/test_sweep_transient_causes.py`).
+(`tests/sweep/test_sweep_identity.py`,
+`tests/sweep/test_sweep_downloads.py`, `tests/sweep/test_sweep_verdicts.py`).
 
 Local sweep observation models live in `spark_sweep/sweep_contract.py`, a
 pydantic and stdlib leaf that imports no other sweep module: `CleanupEnd`,

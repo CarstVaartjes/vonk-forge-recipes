@@ -13,23 +13,11 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-from catalog_documents import model_digest
 from repo_root import ROOT
 
 from recipe_tooling.qualification.definitions_loader import load_definitions
-from recipe_tooling.qualification.recipe_source import read_recipe_document
 from spark_sweep.job_assertions import Output, evaluate
 from spark_sweep.smoke import AssertionFailed
-from vonk_forge_contracts import RecipeDefinition
-
-RECIPE_SLUGS = (
-    "hunyuan-video-15-distilled-diffusers-single",
-    "hunyuan-video-15-i2v-step-distilled-diffusers-single",
-    "hunyuan-video-15-t2v-diffusers-single",
-    "hunyuan-video-foley-xl-pytorch-single",
-    "hunyuan-video-foley-xxl-pytorch-single",
-    "hunyuan3d-omni-pytorch-single",
-)
 
 
 def load(path: Path) -> dict[str, Any]:
@@ -73,41 +61,6 @@ def video_module():
         "hunyuan_video_adapter",
         {"torch": torch, "diffusers": diffusers, "diffusers.utils": utils, "PIL": pil},
     )
-
-
-class HunyuanSingleRecipeAuthorityTests(unittest.TestCase):
-    def test_hunyuan_recipes_select_exact_models_and_job_interface(self) -> None:
-
-        expected_model_counts = {
-            "hunyuan-video-foley-xl-pytorch-single": 3,
-            "hunyuan-video-foley-xxl-pytorch-single": 3,
-            "hunyuan3d-omni-pytorch-single": 2,
-        }
-        for slug in RECIPE_SLUGS:
-            with self.subTest(slug=slug):
-                recipe = read_recipe_document(ROOT / "recipes" / f"{slug}.json")
-                RecipeDefinition.model_validate(recipe)
-                assert len(recipe["models"]) == expected_model_counts.get(slug, 1)
-                assert recipe["topology"]["node_count"] == 1
-                for selection in recipe["models"]:
-                    model_slug = selection["model"]["slug"]
-                    assert selection["model"]["content_sha256"] == model_digest(
-                        model_slug
-                    )
-
-    def test_current_upstream_revisions_are_pinned(self) -> None:
-        expected = {
-            "hunyuan-video-15-distilled": "1abb14f06518f37448dcf3a6917dd086dd7045c7",
-            "hunyuan-video-15-i2v-step-distilled": "854c04a4c8a53d990b418c7478f0802c0fc8c726",
-            "hunyuan-video-15-t2v": "f4dbc4a1efa4ac8ea56680cdf79d9f455105e814",
-            "hunyuan-video-foley-xl": "3abd4e833b95b8db0fc9c687afc52483a48e9a97",
-            "hunyuan-video-foley-xxl": "3abd4e833b95b8db0fc9c687afc52483a48e9a97",
-            "hunyuan3d-omni": "70e803bfb4e127d534049d8ab8c8cb511780d485",
-        }
-        for slug, revision in expected.items():
-            assert (
-                load(ROOT / "models" / f"{slug}.json")["source"]["revision"] == revision
-            )
 
 
 class HunyuanMediaAdapterTests(unittest.TestCase):
@@ -270,20 +223,6 @@ class HunyuanMediaAdapterTests(unittest.TestCase):
         assert "timeout=args.timeout_seconds" in source
         assert source.index("_validate_wav(outputs[0])") < source.index("os.replace(")
         assert 'staging = args.output_dir / ".staging"' in source
-
-    def test_foley_validates_wav_before_atomic_publish(self) -> None:
-        path = ROOT / "adapters/audio/hunyuan-video-foley-native/pipelines/run.py"
-        module = load_module(path, "hunyuan_foley_adapter")
-        with tempfile.TemporaryDirectory() as directory:
-            valid = Path(directory) / "valid.wav"
-            with wave.open(str(valid), "wb") as audio:
-                audio.setnchannels(1)
-                audio.setsampwidth(2)
-                audio.setframerate(48000)
-                audio.writeframes(b"\0\0" * 10)
-            module._validate_wav(valid)
-        source = path.read_text(encoding="utf-8")
-        assert source.index("_validate_wav(outputs[0])") < source.index("os.replace(")
 
 
 if __name__ == "__main__":

@@ -1830,7 +1830,7 @@ The sweep process and verdict meanings live in
   recipe's failure; otherwise the error stays the platform's (`smoke-request`).
   Declare only the requests the engine serves. Generic chat
   cases switch thinking off per request, while markup rules still apply. Keep
-  the two assertion classes separate (`tests/sweep/test_sweep_quality.py`,
+  the two assertion classes separate (`tests/sweep/test_sweep_smoke.py`,
   `tests/qualification/test_qualification_chat_cases.py`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
 - **Artifact job:** create/upload/submit one job against the
   held run, follow its receipt, download outputs and evaluate output count,
@@ -1839,15 +1839,15 @@ The sweep process and verdict meanings live in
   `spark_sweep/job_assertions.py` are the executors. Host-unobservable assertions
   are recorded as `not_evaluated` with a reason, never silently passed. Video
   inspection needs ffprobe; inspect any missing observation before claiming
-  coverage (`tests/sweep/test_sweep_job_smoke.py`, `tests/sweep/test_sweep_job_media.py`,
-  `tests/recipes/test_image_output_contracts.py`, `tests/sweep/test_sweep_job_recipes.py`).
+  coverage (`tests/sweep/test_sweep_jobs.py`,
+  `tests/recipes/test_image_output_contracts.py`).
 - **Other non-OpenAI services:** `readiness-only` proves health/routing only;
   never call it successful generation (`spark_sweep/smoke.py`).
 
 The sweep records telemetry as total minus available memory per node, including
 the OS. A run observed alone above its declared bytes plus
 `spark_sweep.memory.OS_ALLOWANCE_BYTES` gets a quality note, not a failure
-(`tests/sweep/test_sweep_quality.py`). These observations and upstream performance
+(`tests/sweep/test_sweep_smoke.py`). These observations and upstream performance
 are not measurements of every topology/configuration. Test the selected runtime,
 not merely a Model capability. Full qualification also needs restart/cache reuse
 and relevant fault recovery; structural checks and hosted builds cannot prove
@@ -1887,7 +1887,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tools/check-model-revision-holds`, `tests/tools/test_model_revision_holds.py` | No recipe uses the Model revision its hold declines. Remove the hold only with evidence that the declined revision runs. |
 | `tests/qualification/test_memory_envelope.py`, `tests/qualification/test_single_spark_memory_headroom.py` | Memory consistency, component accounting and need checks. Repair the reported launch/envelope inconsistency; follow the memory section above. |
 | `tests/qualification/test_recipe_capabilities.py`, `tests/recipes/test_chat_configuration.py`, `tests/recipes/test_served_model_name.py` | Served Model, parser flags, aliases (a vLLM `--lora-modules` name is a served name), tags and cases agree. A launch that declares tool flags in its runtime arguments is judged by them alone; a vendored start script counts only when the arguments declare none. Enable the real launch support or stop claiming the capability; use chat-trained weights or an explicit supported template. |
-| `tests/recipes/test_recipe_option_controls.py`, `tests/recipes/test_qwen36_fp8_options.py` | Deployment choices and base defaults execute as declared. Bind actual runtime differences, keep request controls per request. |
+| `tests/recipes/test_recipe_option_controls.py`, `tests/recipes/test_recipe_contracts.py` | Deployment choices and base defaults execute as declared. Bind actual runtime differences, keep request controls per request. |
 | `tests/recipes/test_recipe_releases.py`, `tests/recipes/test_recipe_refresh_repairs.py` | Current release metadata, valid dates/version shape and bounded source closure. Correct release data or repair the specific refresh regression. |
 | `tests/recipes/test_job_writable_paths.py`, `tests/recipes/test_adapter_output_staging.py`, `tests/recipes/test_local_media_path_exists.py` | Managed writable paths, atomic outputs, existing local media inputs. Fix path handling; do not add root/broad-write workarounds. |
 | `tests/recipes/test_job_runtime_toolchain.py`, `tests/recipes/test_cuda_extension_builds.py`, `tests/recipes/test_torchaudio_torchcodec.py` | Required compilers, ABI-compatible media/native dependencies and build flags exist. Fix the locked image environment and import/build smoke. |

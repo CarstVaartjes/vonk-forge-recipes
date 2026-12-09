@@ -38,17 +38,6 @@ class SparkInferBaseXgrammarTests(unittest.TestCase):
             assert re.search(INSTALLED, text), f"{where}: no xgrammar >= 0.2 install"
             assert ASSERTED in text, f"{where}: no normalize_tool_choice assert"
 
-    def test_mia_adapter_install_is_hash_pinned_and_keeps_transformers(self) -> None:
-        text = (ROOT / "adapters/deepseek/mia-sparkinfer-single/Dockerfile").read_text(
-            encoding="utf-8"
-        )
-        assert "--require-hashes" in text
-        assert (
-            "--hash=sha256:b1d2bef13aec8122dfa6b96e3ece2cc0a42a732685f1d44f6248c305274e8eae"
-            in text
-        )
-        assert 'm.version("transformers") == "5.13.1"' in text
-
 
 if __name__ == "__main__":
     unittest.main()

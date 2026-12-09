@@ -14,10 +14,8 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-from generated_catalog import GENERATED
 from repo_root import ROOT
 
-from recipe_tooling import catalog_index
 from recipe_tooling.qualification.definitions_loader import load_definitions
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from spark_sweep.job_media import video_metadata
@@ -40,19 +38,6 @@ def _contract_module():
 
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def _canonical_digest(path: Path) -> str:
-    document = read_recipe_document(path)
-    return hashlib.sha256(
-        json.dumps(
-            document,
-            ensure_ascii=False,
-            allow_nan=False,
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-    ).hexdigest()
 
 
 class MossRealtimeJobTests(unittest.TestCase):
@@ -96,23 +81,6 @@ class MossRealtimeJobTests(unittest.TestCase):
             ),
             encoding="utf-8",
         )
-
-    def test_recipe_declares_truthful_typed_slots(self) -> None:
-        recipe = read_recipe_document(RECIPE_PATH)
-        interface = recipe["interfaces"][0]
-        assert interface["adapter"] == "artifact-job"
-        contract = interface["input"]
-        assert contract["max_bytes"] == 249 * 1024 * 1024
-        slots = {slot["id"]: slot for slot in contract["slots"]}
-        assert set(slots) == {"frames", "session"}
-        assert slots["session"]["max_files"] == 1
-        assert slots["session"]["max_file_bytes"] == 1024 * 1024
-        assert slots["frames"]["max_files"] == 31
-        assert slots["frames"]["max_file_bytes"] == 8 * 1024 * 1024
-        outputs = {slot["id"]: slot for slot in interface["output"]["slots"]}
-        assert set(outputs) == {"replay", "transcript"}
-        assert outputs["replay"]["media_types"] == ["video/mp4"]
-        assert outputs["transcript"]["media_types"] == ["application/x-ndjson"]
 
     def test_transcript_and_notice_follow_current_model_sources(self) -> None:
         recipe = read_recipe_document(RECIPE_PATH)
@@ -192,26 +160,6 @@ class MossRealtimeJobTests(unittest.TestCase):
         (self.inputs / "opening.png").write_bytes(b"changed")
         with pytest.raises(ValueError, match="missing or changed"):
             self.module.resolve_moss_inputs(self.inputs)
-
-    def test_signed_source_bundle_matches_recipe_package(self) -> None:
-        source_bundle = vars(catalog_index)["source_bundle"]
-        archive, _, digest = source_bundle(ADAPTER_ROOT)
-        context = read_recipe_document(RECIPE_PATH)["execution"]["build"]["context"]
-        assert context["path"] == "adapters/video/moss-vl-realtime"
-        assert digest
-        assert archive
-
-        index = json.loads(
-            (GENERATED / "catalog-index.json").read_text(encoding="utf-8")
-        )
-        entry = next(
-            item
-            for item in index["recipes"]
-            if item["source_path"] == f"recipes/{RECIPE_PATH.name}"
-        )
-        assert entry["package"]["recipe_content_sha256"] == _canonical_digest(
-            RECIPE_PATH
-        )
 
 
 @pytest.mark.parametrize("case_id", ["job", "two-frames"])

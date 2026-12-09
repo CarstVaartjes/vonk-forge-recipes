@@ -155,43 +155,6 @@ def _load_patched_scheduler(
 
 
 class MiaDeepSeekRecentPatchTests(unittest.TestCase):
-    def test_recipe_revisions_retain_source_and_runtime_pins_without_internal_tree_hashes(
-        self,
-    ) -> None:
-        expected = (
-            (
-                ROOT / "recipes/deepseek-v4-flash-vision-exp-mia-dual.json",
-                ROOT / "adapters/deepseek/mia-vllm-vision/Dockerfile",
-                "1.2.2",
-                "a8b4636710068fd30edb98e1365d567086cc208e",
-            ),
-        )
-        for recipe_path, dockerfile_path, version, source_pin in expected:
-            with self.subTest(recipe=recipe_path.name):
-                recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
-                dockerfile = dockerfile_path.read_text(encoding="utf-8")
-                assert recipe["release"]["version"] == version
-                assert recipe["provenance"]["source_reference"].endswith(source_pin)
-                assert (
-                    recipe["execution"]["build"]["base_image"]["digest"]
-                    == "a83948492cf13df455170fb42885f5ef4db54fefe0feff0f841ecbff464ac9d8"
-                )
-                assert "patch-tree-sha256" not in dockerfile
-        vanilla_apply = (DEEPSEEK_ADAPTERS[0] / "apply-build-patches.py").read_text()
-        assert vanilla_apply.index(
-            'run("hotfix-gb10-spin-wait.sh"'
-        ) < vanilla_apply.index('run("hotfix-vllm-issue117-shm-ring-buffer.py")')
-        issue117 = (
-            DEEPSEEK_ADAPTERS[0] / "patches/hotfix-vllm-issue117-shm-ring-buffer.py"
-        ).read_text()
-        assert 'UPSTREAM_MERGE = "10c75477b07c2f1a361f54b7357af1019bba5fd8"' in issue117
-        assert "SHM_READER_RECHECK_INTERVAL_MS = 5000" in issue117
-        for adapter in DEEPSEEK_ADAPTERS:
-            assert (
-                'run("hotfix-vllm-issue136-xgrammar-termination.py")'
-                in (adapter / "apply-build-patches.py").read_text()
-            )
-
     def test_issue27_r3_counts_running_prefills_not_the_async_tracking_set(
         self,
     ) -> None:

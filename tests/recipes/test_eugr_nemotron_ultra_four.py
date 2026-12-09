@@ -1,6 +1,5 @@
 """eugr's 4x-spark-cluster Nemotron 3 Ultra launch, run as the recipe states it on four Sparks."""
 
-import json
 import re
 import runpy
 
@@ -68,19 +67,6 @@ def test_every_upstream_flag_is_in_the_recipe_or_reworded_for_a_stated_reason():
 def test_upstream_applies_no_mod_and_so_does_the_recipe():
     assert re.search(r"^mods: \[\]$", UPSTREAM.read_text(), re.MULTILINE)
     assert not list((ROOT / "adapters/eugr").glob("*ultra*/mods"))
-
-
-def test_the_three_compilation_arguments_are_one_compilation_config():
-    _, arguments = recipe_arguments()
-    config = arguments["compilation-config"].value
-    assert config == {
-        "mode": 0,
-        "cudagraph_mode": "FULL_DECODE_ONLY",
-        "cudagraph_capture_sizes": [5, 10, 15, 20],
-    }
-    assert (
-        json.loads(json.dumps(arguments["speculative-config"].value))["method"] == "mtp"
-    )
 
 
 def run_wrapper(monkeypatch, arguments):

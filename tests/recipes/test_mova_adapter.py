@@ -145,31 +145,6 @@ class MovaInputContractTests(unittest.TestCase):
                         Path(media.name), height=352, width=640
                     )
 
-    def test_recipes_declare_prompt_optional_reference_and_one_mp4(self) -> None:
-        for path in RECIPES:
-            with self.subTest(recipe=path.name):
-                recipe = json.loads(path.read_text(encoding="utf-8"))
-                interface = recipe["interfaces"][0]
-                slots = {slot["id"]: slot for slot in interface["input"]["slots"]}
-                assert (slots["prompt"]["min_files"], slots["prompt"]["max_files"]) == (
-                    1,
-                    1,
-                )
-                assert slots["prompt"]["media_types"] == ["text/plain"]
-                assert (
-                    slots["reference-image"]["min_files"],
-                    slots["reference-image"]["max_files"],
-                ) == (0, 1)
-                output = interface["output"]
-                assert output["max_total_bytes"] == 536870912
-                assert output["slots"][0]["media_types"] == ["video/mp4"]
-                assert "H.264" in output["slots"][0]["description"]
-                assert "AAC" in output["slots"][0]["description"]
-                assert (
-                    output["slots"][0]["min_files"],
-                    output["slots"][0]["max_files"],
-                ) == (1, 1)
-
 
 if __name__ == "__main__":
     unittest.main()

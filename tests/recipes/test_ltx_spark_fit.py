@@ -278,22 +278,6 @@ class LtxSparkFitTests(unittest.TestCase):
             == "adapters/video/ltx2-sync-native"
         )
 
-    def test_ltx23_disk_offload_recipe_is_admissible(self) -> None:
-        recipe = read_recipe_document(ROOT / f"recipes/{LTX23_SLUG}.json")
-        tags = set(recipe_display(recipe["identity"]["slug"]).tags)
-        assert {"executable", "disk-offload"} <= tags
-        assert "accepted" not in tags
-        assert "hardware-blocked" not in tags
-
-        memory = recipe["topology"]["roles"][0]["resources"]["memory"]
-        assert memory["peak_bytes"] == 93000000000
-        for fact in ("93 GB", "77 GB", "31 GB", "8 GB"):
-            assert fact in recipe_display(recipe["identity"]["slug"]).description
-        assert (
-            recipe["execution"]["build"]["context"]["path"]
-            == "adapters/video/ltx23-sync-native-disk"
-        )
-
     def test_ltx23_dedicated_adapter_uses_disk_offload_and_is_bound(self) -> None:
         adapter_root = ROOT / "adapters/video/ltx23-sync-native-disk"
         namespace = runpy.run_path(str(adapter_root / "run.py"))

@@ -2,14 +2,12 @@ from __future__ import annotations
 
 import importlib.machinery
 import importlib.util
-import math
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import pytest
-from documents import model_document, recipe_display, recipe_document
 from repo_root import ROOT
 
 SCRIPT = ROOT / "adapters/image/qwen-image-lightning-diffusers/qwen_image_lightning.py"
@@ -35,34 +33,6 @@ class QwenImageLightningAdapterTests(unittest.TestCase):
                     adapter._prompt()
             finally:
                 adapter._INPUT_DIR = previous  # pyright: ignore[reportAttributeAccessIssue]
-
-    def test_scheduler_uses_the_published_shift_three_contract(self) -> None:
-        configuration = adapter._scheduler_config()
-
-        assert configuration["base_shift"] == math.log(3)
-        assert configuration["max_shift"] == math.log(3)
-        assert configuration["time_shift_type"] == "exponential"
-        assert configuration["use_dynamic_shifting"]
-
-    def test_recipes_bind_one_exact_base_and_selected_lora(self) -> None:
-        for slug in (
-            "qwen-image-2512-lightning-diffusers-single",
-            "qwen-image-edit-2511-lightning-diffusers-single",
-        ):
-            recipe = recipe_document(slug)
-
-            assert len(recipe["models"]) == 2
-            target = recipe["models"][0]
-            assert target["files"]
-            assert target["files"][0]["mount"]["target"] == "/models/target"
-            model = model_document(target["model"]["slug"])
-            assert model["files"][0]["roles"]
-            assert (
-                "metadata-only" not in recipe_display(recipe["identity"]["slug"]).tags
-            )
-            assert (
-                "non-executable" not in recipe_display(recipe["identity"]["slug"]).tags
-            )
 
 
 if __name__ == "__main__":

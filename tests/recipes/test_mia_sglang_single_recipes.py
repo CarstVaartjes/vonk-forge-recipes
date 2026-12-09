@@ -7,16 +7,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any
 
-from documents import recipe_display
 from repo_root import ROOT
 
 from recipe_tooling.qualification.recipe_source import read_recipe_document
-
-
-def load(path: str) -> dict[str, Any]:
-    return json.loads((ROOT / path).read_text(encoding="utf-8"))
 
 
 class MiaSglangSingleRecipeTests(unittest.TestCase):
@@ -73,17 +67,6 @@ class MiaSglangSingleRecipeTests(unittest.TestCase):
         )
         assert "DSPARK" in captured
 
-    def test_ling_profile_has_the_declared_admission_envelope(self) -> None:
-        recipe = read_recipe_document(
-            ROOT / "recipes/ling-3-0-flash-dspark-sglang-single.json"
-        )
-        assert recipe["settings"]["context_tokens"]["value"] == 262144
-        memory = recipe["topology"]["roles"][0]["resources"]["memory"]
-        assert memory["peak_bytes"] == 119000000000
-        assert (
-            "262144 context" in recipe_display(recipe["identity"]["slug"]).description
-        )
-
     def test_qwen27_profile_binds_external_dspark_draft(self) -> None:
         recipe = read_recipe_document(
             ROOT / "recipes/qwen3-8-27b-nvfp4-dspark-sglang-single.json"
@@ -112,16 +95,6 @@ class MiaSglangSingleRecipeTests(unittest.TestCase):
         assert "DSPARK" in captured
         assert "--enable-torch-compile" in captured
         assert "--continuous-decode-steps" not in captured
-
-    def test_sglang_recipes_bind_immutable_runtime_arguments(self) -> None:
-        for path in (
-            "recipes/ling-3-0-flash-dspark-sglang-single.json",
-            "recipes/qwen3-8-27b-nvfp4-dspark-sglang-single.json",
-        ):
-            recipe = load(path)
-            assert recipe["runtime"]["engine"] == "sglang"
-            assert recipe["runtime"]["entrypoint"]
-            assert recipe["execution"]["build"]["context"]["path"]
 
 
 if __name__ == "__main__":

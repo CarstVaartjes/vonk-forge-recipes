@@ -1,12 +1,4 @@
-"""Class guards: published vocabulary, bounded Controller waits, evidence and untyped access.
-
-The sweep follows the Controller's verdicts (``spark_sweep/verdict.py``). These guards are
-AST-based and whole-tree over ``spark_sweep`` (it is small):
-
-* all wait budgets go through one primitive; own-work stalls follow progress;
-* a recipe's attempt counter moves only after ``disposition(...)`` decided the outcome;
-* every lane exit writes a results row, through the one writer ``record_result``.
-"""
+"""Class guards and shared vocabularies with the helper."""
 
 from __future__ import annotations
 
@@ -19,21 +11,37 @@ from typing import Any
 
 import pytest
 from pydantic import ValidationError
-from repo_root import ROOT
+from repo_root import FIXTURES, ROOT
 from sweep_fakes import FakeModel, FakeRecipe, make_sweep
 from sweep_sources import run_source
 
-from spark_sweep import policy, verdict
+from spark_sweep import policy, verdict, workload_exit
 from spark_sweep.evidence_publisher import EvidencePublisher, SweepEvidenceExit
 from spark_sweep.lifecycle import ACTIVE, STATES, TERMINAL, WAITING, RecipeStatus
 from spark_sweep.sweep_contract import (
+    SweepFailureClass,
     SweepStorageCode,
     SweepWait,
     SweepWaitExpiry,
     SweepWaitReason,
+    WorkloadExitCause,
+    WorkloadExitFacts,
+    WorkloadMemoryTrigger,
 )
 from spark_sweep.verdict import Disposition
 from spark_sweep.vonkctl import CLIENT_CONTRACT_MISMATCH
+from vonk_forge_contracts import QualificationCauseCode
+
+# ----------------------------------------------------------------------------
+# Class guards: published vocabulary, bounded Controller waits, evidence and untyped access.
+#
+# The sweep follows the Controller's verdicts (``spark_sweep/verdict.py``). These guards are
+# AST-based and whole-tree over ``spark_sweep`` (it is small):
+#
+# * all wait budgets go through one primitive; own-work stalls follow progress;
+# * a recipe's attempt counter moves only after ``disposition(...)`` decided the outcome;
+# * every lane exit writes a results row, through the one writer ``record_result``.
+
 
 SWEEP = [*sorted((ROOT / "spark_sweep").glob("*.py")), ROOT / "tools/sweep-recipes"]
 
@@ -79,7 +87,6 @@ def _calls(node: ast.AST, names: frozenset[str] | set[str]) -> list[ast.Call]:
 
 
 # -- P1: a wait is not a failure; only a stall ends progressing work ------------------
-
 #: Calls that end a lane's work or put a verdict on it.
 ENDING = frozenset(
     {
@@ -259,7 +266,11 @@ def test_every_sweep_wait_follows_progress_not_a_fixed_cap(path: Path) -> None:
 #: The one function outside ``verdict.py`` that writes a progress clock: the shift that does not
 #: count the time this process was away.
 CLOCK_SHIFT = ("sweep_platform.py", "adopt_in_flight")
+
+
 PROGRESS_CLOCKS = frozenset({"progressed_at", "wait_started_at"})
+
+
 CLOCK_METHODS = frozenset({"setdefault", "pop", "update"})
 
 
@@ -341,7 +352,6 @@ def test_progress_clocks_are_written_only_by_the_verdict(path: Path) -> None:
 
 
 # -- P2: attempts are spent only on OBSERVE outcomes -----------------------------------
-
 #: Counters that decide a recipe's fate.
 FATE_COUNTERS = frozenset(
     {
@@ -352,6 +362,8 @@ FATE_COUNTERS = frozenset(
         "unattributed_requeues",
     }
 )
+
+
 #: Counters of the same name that pace a retry or re-plan and never decide a recipe's fate.
 CADENCE = {
     (
@@ -448,7 +460,6 @@ def test_cadence_exemptions_name_real_functions() -> None:
 
 
 # -- P6: evidence is never lost --------------------------------------------------------
-
 #: The lane exits: each writes its own row.
 LANE_EXITS = frozenset(
     {
@@ -527,8 +538,6 @@ def test_the_lane_exits_exist() -> None:
 
 
 # -- published vocabulary ----------------------------------------------------------------
-
-
 def test_vocabulary_matches_published_controller_contract() -> None:
     published = json.loads((ROOT / "tests/fixtures/sweep-lifecycle.json").read_text())
     assert frozenset(published["LifecycleState"]["enum"]) == STATES
@@ -616,7 +625,6 @@ def test_fake_can_emit_every_lifecycle_word(tmp_path: Path, word: str) -> None:
 
 
 # -- Testable is the enrolled topology, never the momentary online count ------------------
-
 TOPOLOGY = frozenset(
     {
         "enrolled",
@@ -679,8 +687,6 @@ def test_verdict_writers_do_not_select_identity_from_the_live_catalog() -> None:
 
 
 # -- S3: counters may pace retries, never settle uncertain work ----------------------
-
-
 def count_to_terminal(source: str) -> list[tuple[str, int]]:
     counters = FATE_COUNTERS | {"rerequests", "max_attempts", "MAX_REREQUESTS"}
 
@@ -882,16 +888,21 @@ def test_every_evidence_exit_has_its_own_status_message():
 
 
 # -- lifecycle words come from the shared vocabulary ---------------------------------------
-
 _LIFECYCLE_WORDS = frozenset(state.value for state in STATES)
+
+
 #: The legacy spellings the lifecycle vocabulary retired (vonk-forge #2042). Spelled out here, not
 #: read from the fixture's description prose, which no longer lists them.
 _RETIRED_WORDS = frozenset(
     {"waiting", "partial", "cancelling", "expired", "waiting-for-operator"}
 )
+
+
 #: Words only a lifecycle state speaks: ``failed`` is also a recipe status and is judged by
 #: the compare rule, not the collection rule.
 _STATE_ONLY_WORDS = _LIFECYCLE_WORDS - {status.value for status in RecipeStatus}
+
+
 _DRIFT_WORDS = _LIFECYCLE_WORDS | _RETIRED_WORDS
 
 
@@ -1119,3 +1130,89 @@ def test_download_writer_guard_accepts_literals_with_accepted_content(
     source: str,
 ) -> None:
     assert not _download_writers_without_accepted_content(ast.parse(source))
+
+
+# ----------------------------------------------------------------------------
+# The sweep's WorkloadExitCause enum and the helper's ExitCause tokens are one vocabulary.
+
+
+# Vendored verbatim from vonk-forge (the one owner of the exit-cause tokens:
+# its agent_protocol tests prove the vector equals ExitCause::token()).
+VECTOR = FIXTURES / "exit-causes-v1.json"
+
+
+# Source: https://github.com/CarstVaartjes/vonk-forge/blob/02f7a66b4273e1ed803ef03ef6b9fe9215af12dd/
+#   agent_protocol/src/vonk_agent_protocol/vectors/exit-causes-v1.json
+RECIPE_EXIT = {
+    "bad_arguments",
+    "python_exception",
+    "missing_file",
+    "unsupported_gpu_arch",
+    "image_arch_mismatch",
+}
+
+
+def _tokens() -> set[str]:
+    return set(json.loads(VECTOR.read_text(encoding="utf-8"))["tokens"].values())
+
+
+def test_exit_cause_enum_and_helper_vector_hold_the_same_tokens() -> None:
+    assert {c.value for c in WorkloadExitCause} == _tokens()
+
+
+@pytest.mark.parametrize("token", sorted(_tokens()))
+def test_every_helper_exit_cause_is_classified_by_the_sweep(token: str) -> None:
+    failure = workload_exit.classify_application_failure(
+        "start", "runtime_process_exited", f"exit_cause={token}"
+    )
+    assert failure.evidence["exit_cause"] == token  # parsed as a fact, not dropped
+    if token in RECIPE_EXIT:
+        assert failure.code == QualificationCauseCode.RUNTIME_EXIT
+    elif token == "oom_killed":
+        assert failure.code == QualificationCauseCode.RUNTIME_OOM
+    else:
+        assert failure.klass == SweepFailureClass.PLATFORM_EXIT
+        assert failure.code not in policy.RECIPE_FAILURE_CODES
+
+
+# ----------------------------------------------------------------------------
+# The sweep's trigger enum and the helper's host-memory-guard triggers are one vocabulary.
+
+
+# Vendored verbatim from vonk-forge (the one owner of the trigger words: the
+# helper's Trigger::ALL, asserted against this vector by the helper's own tests).
+TRIGGER_VECTOR = FIXTURES / "host-memory-guard-summary-v1.json"
+
+
+# Source: https://github.com/CarstVaartjes/vonk-forge/blob/27d09b02cc0f757b3522c317fa94bffe220bcb9d/
+#   agent_protocol/src/vonk_agent_protocol/vectors/host-memory-guard-summary-v1.json
+def _worst_case() -> dict[str, str]:
+    summaries = json.loads(TRIGGER_VECTOR.read_text(encoding="utf-8"))["worst_case"]
+    return {re.findall(r"trigger=([a-z_]+)", s)[0]: s for s in summaries}
+
+
+def test_trigger_enum_and_helper_vector_hold_the_same_words() -> None:
+    vector = set(_worst_case())
+    assert vector, "the vector lists no trigger"
+    for word in vector:
+        assert WorkloadMemoryTrigger(word)  # a helper word the sweep cannot parse
+    assert {t.value for t in WorkloadMemoryTrigger} == vector
+
+
+@pytest.mark.parametrize("word", sorted(_worst_case()))
+def test_every_helper_kill_summary_parses_and_is_not_a_recipe_failure(
+    word: str,
+) -> None:
+    summary = _worst_case()[word]
+    facts = WorkloadExitFacts.model_validate(
+        dict(re.findall(r"(?:^|\s)(exit_cause|trigger)=([a-z_]+)(?=\s|$)", summary))
+    )
+    assert facts.trigger == word
+    failure = workload_exit.classify_application_failure(
+        "start", "application.failed", summary
+    )
+    if word == WorkloadMemoryTrigger.NVIDIA_ALLOCATION_FAILURE:
+        assert failure.code == QualificationCauseCode.RUNTIME_OOM
+    else:
+        assert failure.klass == SweepFailureClass.PLATFORM_EXIT
+        assert failure.code not in policy.RECIPE_FAILURE_CODES

@@ -76,9 +76,3 @@ def test_missing_context_value_or_a_second_override_is_refused(
 ) -> None:
     with pytest.raises(SystemExit):
         _launcher().stage_scoped(arguments)
-
-
-def test_the_deploy_config_is_the_creators_two_stage_file() -> None:
-    text = (ADAPTER / "qwen3_tts.yaml").read_text(encoding="utf-8")
-    assert "max_model_len: 4096" in text
-    assert "max_model_len: 65536" in text

@@ -8,6 +8,7 @@ import io
 import json
 import stat
 import textwrap
+import urllib
 import urllib.error
 from email.message import Message
 from pathlib import Path
@@ -69,8 +70,6 @@ def runner_returning(code: int, out: str, err: str = ""):
 
 
 # -- vonkctl wrapper ------------------------------------------------------------------
-
-
 def test_every_call_is_json_and_non_interactive_with_an_explicit_profile() -> None:
     run, seen = runner_returning(0, '{"ok": true}')
     assert Vonkctl("vonkctl", runner=run).call("profile", "progress", profile=90) == {
@@ -252,8 +251,6 @@ def test_the_real_subprocess_runner_runs_an_executable(tmp_path: Path) -> None:
 
 
 # -- assertions ------------------------------------------------------------------------
-
-
 def test_the_assertion_kinds_of_the_reviewed_cases() -> None:
     response = {
         "model": "m",
@@ -313,7 +310,11 @@ def test_the_assertion_kinds_of_the_reviewed_cases() -> None:
 
 
 REASONING = "choices.0.message.reasoning_content"
+
+
 NO_REASONING = {"kind": "path.empty", "path": REASONING}
+
+
 SOME_REASONING = {"kind": "path.nonempty", "path": REASONING}
 
 
@@ -411,8 +412,6 @@ def test_a_body_that_is_not_a_json_object_is_checked_raw() -> None:
 
 
 # -- the reviewed definitions ----------------------------------------------------------------
-
-
 @pytest.fixture(scope="module")
 def definitions() -> Definitions:
     return Definitions.load()
@@ -447,8 +446,6 @@ def test_a_vision_case_carries_its_image_as_a_data_uri(
 
 
 # -- smoke against a gateway ----------------------------------------------------------------------
-
-
 def _recipe(adapter: str = "openai") -> Recipe:
     return Recipe(
         key="vonk-forge/x",
@@ -683,9 +680,12 @@ def test_a_timeout_is_a_failed_reply_for_reads_and_an_error_for_calls() -> None:
 
 
 # -- the declared bounded chat follows the recipe's own reasoning facts -------------------------
-
 _BASE = "agents-a1-nvfp4-r0b0tlab-vllm-single"
+
+
 _ARGUMENT = "deepseek-v4-1-flash-1017-mia-tensorfold-dual"  # --max-tokens 32768
+
+
 _OPTION = (
     "deepseek-v4-1-flash-exl3-sfxnz-vllm-dual"  # option vision=text-only has a block
 )
@@ -718,6 +718,8 @@ _SWITCH = ApiReasoningSwitch(
     default="on",
     effort=None,
 )
+
+
 _ALWAYS_ON = ApiReasoningAlwaysOn(kind="always-on", effort=None)
 
 

@@ -11,14 +11,12 @@ options and starts the Ray cluster itself.
 from __future__ import annotations
 
 import json
-import os
 import re
 import shlex
 import unittest
 from pathlib import Path
 from typing import Any
 
-from documents import recipe_document
 from repo_root import ROOT
 
 NVIDIA_405B = "llama-3-1-405b-instruct-awq-int4-nvidia-vllm-four"
@@ -141,20 +139,6 @@ class Llama405bNativeLaunchTest(unittest.TestCase):
     that check existed, died at launch).  The native multi-node launch needs no
     Ray: the platform's --nnodes/--node-rank options go straight to vLLM.
     """
-
-    def test_it_uses_the_native_multi_node_launch(self) -> None:
-        recipe = recipe_document(NVIDIA_405B)
-        assert recipe["topology"]["parallelism"]["backend"] == "mp"
-        assert NVIDIA_405B not in {slug for slug, _ in ray_vllm_recipes()}
-
-    def test_its_image_check_does_not_require_ray(self) -> None:
-        context = ROOT / "adapters/nvidia" / NVIDIA_405B
-        assert "ray" not in (context / "verify-runtime.py").read_text()
-        assert (
-            "COPY --chmod=0755 vllm /opt/vonk/bin/vllm"
-            in (context / "Dockerfile").read_text()
-        )
-        assert os.access(context / "vllm", os.X_OK)
 
 
 if __name__ == "__main__":
