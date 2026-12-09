@@ -1,5 +1,5 @@
 # KindlingAI's GLM-5.3-Flash EXLR8 recipe for one DGX Spark (kindlingai/recipes at commit d8f9f7f4, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/77223fa43aa03a6d60366ae92deb835330440516/glm-5.3-flash/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/ce3e796ce49501493b4c2332cabfb29b80897414/glm-5.3-flash/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of GLM-5.3-Flash
 # (default manifest bit248-opt, profile fast bit201-k4sh) and the GLM-5.3-Flash DFlash2 drafter. The kit needs tesserax
 # 0.6.2 or newer (main ce110c73+, its pull requests #2270, #2274, #2285 and #2202).
@@ -9,10 +9,10 @@
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.2, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:51769942472a6d9d34ccf3a1f9ebb2efddfdc1d8c37e5f4a92dfafa6b143d4c8
+FROM ghcr.io/kindlingai/tessera@sha256:6dc3c4569e58767bcce85b9151d40941fa7bbb8ebcc8c6f0bd2be2886c323736
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="77223fa43aa03a6d60366ae92deb835330440516" \
+      org.opencontainers.image.revision="ce3e796ce49501493b4c2332cabfb29b80897414" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
