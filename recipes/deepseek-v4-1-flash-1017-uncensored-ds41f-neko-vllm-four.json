@@ -69,7 +69,7 @@
       "DeepSeek AI",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/neko-legends/spark-bench/tree/be885be2002f66767bd9a996070bbe36a3d3f863/patches/dsv41-loop"
+    "source_reference": "https://github.com/neko-legends/spark-bench/blob/be885be2002f66767bd9a996070bbe36a3d3f863/patches/dsv41-loop/Dockerfile.1126-looped"
   },
   "release": {
     "released_at": "2026-12-08",

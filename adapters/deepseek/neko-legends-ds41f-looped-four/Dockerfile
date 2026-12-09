@@ -1,4 +1,5 @@
 # neko-legends/spark-bench (be885be2002f66767bd9a996070bbe36a3d3f863) lane "DeepSeek V4.1 Flash 1017 · spark-ds41f 1126-looped" on four DGX Sparks.
+# https://github.com/neko-legends/spark-bench/blob/be885be2002f66767bd9a996070bbe36a3d3f863/patches/dsv41-loop/Dockerfile.1126-looped
 # The creator's image is patches/dsv41-loop/Dockerfile.1126-looped: `FROM spark-ds41f:1126` (a local tag that christopherowen/spark-ds41f's
 # `bin/spark build image` makes from release spark-ds41f-1126, 890f8654bb484cb4b5006f7e9c26d50cb60c3610; no image is published), then
 # apply_vllm_loop_patch.py with loop_support.py over /opt/spark-ds41f/candidate/vllm/vllm, its --check, and the loop-patch label.
