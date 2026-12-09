@@ -1,4 +1,4 @@
-"""Kit-declared base pins (tools/kit-pins) and how the refresh tool uses them.
+"""Kit-declared base pins (tools/recipes-cli kit-pins) and how the refresh tool uses them.
 
 The fixture is the case that exposed the flaw: MiaAI-Lab's GLM kit declared TensorFold
 v0.5.0 at ``ed026ef9`` and declares v0.6.0 from ``v1.3`` on, while TensorFold's own newest

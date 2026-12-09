@@ -1,4 +1,4 @@
-"""Kit-declared Hugging Face revisions and container images (tools/kit-pins datasources).
+"""Kit-declared Hugging Face revisions and container images (tools/recipes-cli kit-pins datasources).
 
 ``git-ref`` is covered by ``test_kit_pins.py``. A kit may also declare the model it serves
 (``hf-revision``: repository and revision) and the image it runs on (``oci-image``: a tag

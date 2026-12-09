@@ -1,4 +1,4 @@
-"""A kit that provides a prebuilt image is run as published (tools/kit-pins images rule)."""
+"""A kit that provides a prebuilt image is run as published (tools/recipes-cli kit-pins images rule)."""
 
 from __future__ import annotations
 
