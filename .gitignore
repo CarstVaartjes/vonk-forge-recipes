@@ -67,6 +67,8 @@ secrets/
 /adapters/deepseek/mia-exl3-v41-dual/peer_watch.py
 /adapters/deepseek/mia-sparkinfer-single/overlays/sparkinfer/moe/fused_moe/_impl.py
 /adapters/deepseek/mia-vllm-vision/peer_watch.py
+/adapters/deepseek/neko-legends-ds41f-looped-four/peer_watch.py
+/adapters/deepseek/neko-legends-ds41f-looped-four/scan-sm121.py
 /adapters/deepseek/r0b0tlab-sglang-v41-four/LICENSE
 /adapters/deepseek/r0b0tlab-sglang-v41-four/references/root-model-index.json
 /adapters/deepseek/r0b0tlab-vllm-025-dual/LICENSE

@@ -662,6 +662,10 @@
       "adapters/qwen/mia-flash-next-tensorfold-dual-int4-autoround/tensorfold-serve",
       "adapters/qwen/mia-flash-next-tensorfold-dual-nvfp4/tensorfold-serve"
     ],
+    "adapters/_shared/41676b9e-sglang-serve": [
+      "adapters/glm/0xsero-nvfp4-sglang-dual/sglang-serve",
+      "adapters/inkling/small-dual/sglang-serve"
+    ],
     "adapters/_shared/45f44df3-vllm-wrapper": [
       "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/vllm-wrapper",
       "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-four/vllm-wrapper",
@@ -903,10 +907,6 @@
       "adapters/qwen/mia-qwen3-8-27b-tensorfold-single/tensorfold-serve",
       "adapters/qwen/sfxnz-flash-next-tensorfold-dual/tensorfold-serve"
     ],
-    "adapters/_shared/41676b9e-sglang-serve": [
-      "adapters/glm/0xsero-nvfp4-sglang-dual/sglang-serve",
-      "adapters/inkling/small-dual/sglang-serve"
-    ],
     "adapters/_shared/ad6dc6d1-LICENSE": [
       "adapters/glm/glm53-sm121/LICENSE",
       "adapters/qwen/mia-27b-vllm-single/LICENSE.upstream"
@@ -1128,6 +1128,7 @@
       "adapters/deepseek/drowzeys-tr3-hybrid-four/peer_watch.py",
       "adapters/deepseek/mia-exl3-v41-dual/peer_watch.py",
       "adapters/deepseek/mia-vllm-vision/peer_watch.py",
+      "adapters/deepseek/neko-legends-ds41f-looped-four/peer_watch.py",
       "adapters/deepseek/r0b0tlab-vllm-025-dual/peer_watch.py",
       "adapters/deepseek/r0b0tlab-vllm-fp8-dual/peer_watch.py",
       "adapters/deepseek/r0b0tlab-vllm-v026-dual/peer_watch.py",
@@ -1222,6 +1223,7 @@
       "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
       "adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py",
+      "adapters/deepseek/neko-legends-ds41f-looped-four/scan-sm121.py",
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py",

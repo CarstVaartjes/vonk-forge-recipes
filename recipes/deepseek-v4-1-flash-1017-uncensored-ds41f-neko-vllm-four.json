@@ -1,0 +1,637 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/deepseek/neko-legends-ds41f-looped-four"
+      },
+      "dockerfile": "adapters/deepseek/neko-legends-ds41f-looped-four/Dockerfile",
+      "network": {
+        "hosts": [
+          "github.com",
+          "codeload.github.com",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "ports.ubuntu.com",
+          "developer.download.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1017-uncensored-ds41f-neko-vllm-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "deepseek-v4.1-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "c9eb10207a0d558ce9616f3cffb2b595f8e1a0e4216d231758a484b99ae520fe",
+        "kind": "model",
+        "publisher": "infatoshi",
+        "slug": "deepseek-v4-1-flash-1017-mxfp4-uncensored-f07d8148"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Neko Legends",
+      "Christopher Owen",
+      "Local Inference Lab",
+      "Infatoshi",
+      "pqhaz",
+      "DeepSeek AI",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/neko-legends/spark-bench/blob/be885be2002f66767bd9a996070bbe36a3d3f863/patches/dsv41-loop/Dockerfile.1126-looped"
+  },
+  "release": {
+    "released_at": "2026-12-08",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "deepseek-v4.1-flash"
+      },
+      {
+        "name": "tokenizer-mode",
+        "setting": null,
+        "value": "deepseek_v41"
+      },
+      {
+        "name": "dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "direct"
+      },
+      {
+        "name": "block-size",
+        "setting": null,
+        "value": 256
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-per-request-metrics",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-chunked-prefill",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-parallel-prefills",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.82"
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "kv-cache-memory-bytes",
+        "setting": null,
+        "value": 17716740096
+      },
+      {
+        "name": "max-cudagraph-capture-size",
+        "setting": null,
+        "value": 192
+      },
+      {
+        "name": "generation-config",
+        "setting": null,
+        "value": "vllm"
+      },
+      {
+        "name": "override-generation-config",
+        "setting": null,
+        "value": "{\"temperature\":1.0,\"top_p\":1.0}"
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"table_memory\":\"disk\",\"disk_resident_scales\":false,\"projection_tp\":true}"
+      },
+      {
+        "name": "attention-backend",
+        "setting": null,
+        "value": "TILELANG"
+      },
+      {
+        "name": "linear-backend",
+        "setting": null,
+        "value": "tilelang"
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "tilelang"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":4,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035}"
+      },
+      {
+        "name": "jit-monitor-mode",
+        "setting": null,
+        "value": "off"
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96,104,112,120,128,136,144,152,160,168,176,184,192]}"
+      },
+      {
+        "name": "prefix-cache-retention-interval",
+        "setting": null,
+        "value": 8192
+      },
+      {
+        "name": "long-prefill-token-threshold",
+        "setting": null,
+        "value": 16192
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "deepseek_v41"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "deepseek_v41"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "no-scheduler-reserve-full-isl",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "no-enable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "limit-mm-per-prompt",
+        "setting": null,
+        "value": "{\"image\":67}"
+      },
+      {
+        "name": "mm-processor-cache-gb",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "prefill-yield",
+        "setting": null,
+        "value": "short"
+      },
+      {
+        "name": "prefill-yield-limit-s",
+        "setting": null,
+        "value": 10
+      },
+      {
+        "name": "renderer-num-workers",
+        "setting": null,
+        "value": 8
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "CUDA_CACHE_MAXSIZE",
+        "value": "4294967296"
+      },
+      {
+        "name": "CUDA_DEVICE_MAX_CONNECTIONS",
+        "value": "32"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "MALLOC_ARENA_MAX",
+        "value": "2"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "1048576"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "2"
+      },
+      {
+        "name": "OMP_NUM_THREADS",
+        "value": "8"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "garbage_collection_threshold:0.6"
+      },
+      {
+        "name": "SAFETENSORS_FAST_GPU",
+        "value": "1"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
+        "value": "2097152"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
+        "value": "2097152"
+      },
+      {
+        "name": "SPARKNET_ROCE_PROXY_CPU",
+        "value": "big"
+      },
+      {
+        "name": "SPARKNET_ROCE_TIMEOUT_MS",
+        "value": "10000"
+      },
+      {
+        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
+        "value": "106"
+      },
+      {
+        "name": "SPARK_DS41F_DSPARK_DEAD_ROWS_TAU",
+        "value": "0.2"
+      },
+      {
+        "name": "SPARK_DS41F_DSPARK_MAIN_PROJ_TP",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_DS41F_DSPARK_VOCAB_PARALLEL",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_NCCL_ASYNC_ERROR_HANDLING",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ALLOW_LONG_MAX_MODEL_LEN",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_DISABLE_PYNCCL",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_DS41_HEAD_DTYPE",
+        "value": "float32"
+      },
+      {
+        "name": "VLLM_DS41_L2_PREFETCH_FFN_MB",
+        "value": "12"
+      },
+      {
+        "name": "VLLM_DS41_L2_PREFETCH_NEXT_MB",
+        "value": "12"
+      },
+      {
+        "name": "VLLM_DS41_L2_PREFETCH_WO_BANDS",
+        "value": "17-32=10"
+      },
+      {
+        "name": "VLLM_DS41_L2_PREFETCH_WO_MB",
+        "value": "15"
+      },
+      {
+        "name": "VLLM_DS41_PACKED_BF16_LM_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENABLE_PCIE_ALLREDUCE",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      },
+      {
+        "name": "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS",
+        "value": "900"
+      },
+      {
+        "name": "VLLM_L2_PREFETCH_GRID",
+        "value": "2"
+      },
+      {
+        "name": "VLLM_L2_PREFETCH_KERNELS",
+        "value": "tilelang"
+      },
+      {
+        "name": "VLLM_LATE_ADMISSION_LAYER",
+        "value": "30"
+      },
+      {
+        "name": "VLLM_MAX_IMAGE_PIXELS",
+        "value": "16777216"
+      },
+      {
+        "name": "VLLM_PLUGINS",
+        "value": ""
+      },
+      {
+        "name": "VLLM_USE_BREAKABLE_CUDAGRAPH",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_USE_V2_MODEL_RUNNER",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_BUFFSIZE",
+        "value": "1048576"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "NCCL_DEBUG_SUBSYS",
+        "value": "INIT"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_TC",
+        "value": "106"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_LL128_BUFFSIZE",
+        "value": "262144"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "8"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_NET_PLUGIN",
+        "value": "none"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_PROTO",
+        "value": "^LL128"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS",
+        "value": "0"
+      },
+      {
+        "name": "SPARKNET_ROCE_ALLGATHER_MAX_BYTES",
+        "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_CACHE_DIR",
+        "value": "/opt/sparknet/roce"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 32
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 16384
+    }
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 510310860862,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 114000000000,
+            "reserve_bytes": 6000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 510310860862,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 114000000000,
+            "reserve_bytes": 6000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "deepseek-v4.1-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
