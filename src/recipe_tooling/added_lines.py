@@ -59,6 +59,23 @@ def _kind(path: str) -> str:
     return ".py" if Path(path).suffix in ("", ".py") else Path(path).suffix
 
 
+def names_python(root: Path, name: str) -> bool:
+    """A ``.py`` file, or a file whose shebang runs Python.
+
+    A deleted file has no shebang to read, so it is judged by its name, as ``_kind``
+    judges it: an extensionless file is a launcher. Its removed lines can then pay for
+    the identical lines it moved into a module (``parse_added``).
+    """
+    if name.endswith(".py"):
+        return True
+    try:
+        with (root / name).open("rb") as handle:
+            first = handle.readline()
+    except OSError:
+        return not Path(name).suffix
+    return first.startswith(b"#!") and b"python" in first
+
+
 def parse_added(diff: str, judged: Callable[[str], bool]) -> dict[str, set[int]]:
     """Map each file of a ``-U0`` diff to the line numbers it adds.
 

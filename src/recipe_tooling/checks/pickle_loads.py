@@ -19,7 +19,7 @@ import argparse
 import ast
 from pathlib import Path
 
-from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.added_lines import names_python, parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.verbatim_copies import verbatim_copy
 
@@ -70,22 +70,14 @@ def scan(source: str, added: set[int]) -> list[int]:
     return sorted(hits)
 
 
-def _python(root: Path, name: str) -> bool:
-    if name.endswith(".py"):
-        return True
-    if Path(name).suffix:
-        return False
-    try:
-        with (root / name).open("rb") as handle:
-            first = handle.readline()
-    except OSError:
-        return False
-    return first.startswith(b"#!") and b"python" in first
-
-
 def check(root: Path, diff: str) -> list[str]:
     def judged(name: str) -> bool:
-        return _python(root, name) and not verbatim_copy(root, name)
+        launcher_or_py = name.endswith(".py") or not Path(name).suffix
+        return (
+            launcher_or_py
+            and names_python(root, name)
+            and not verbatim_copy(root, name)
+        )
 
     problems: list[str] = []
     for name, lines in sorted(parse_added(diff, judged).items()):

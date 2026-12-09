@@ -5,6 +5,8 @@ The tools take a diff as text; a test builds it here and needs no repository.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 
 def added_diff(
     files: dict[str, str], *, old_lines: dict[str, int] | None = None
@@ -24,3 +26,24 @@ def added_diff(
             + "".join(f"+{row}\n" for row in text.splitlines()[start - 1 :])
         )
     return "".join(parts)
+
+
+def moved_diff(root: Path, launcher: str, module: str, body: str) -> str:
+    """A diff deleting the Python ``launcher`` whose ``body`` now lives in ``module``.
+
+    ``module`` is written under ``root``; the launcher is gone, as after a ``git mv``.
+    """
+    lines = body.splitlines()
+    (root / module).parent.mkdir(parents=True, exist_ok=True)
+    (root / module).write_text(body)
+    removed = ["#!/usr/bin/env python3", *lines]
+    return "".join(
+        [
+            f"diff --git a/{launcher} b/{launcher}\n--- a/{launcher}\n+++ /dev/null\n",
+            f"@@ -1,{len(removed)} +0,0 @@\n",
+            *(f"-{line}\n" for line in removed),
+            f"diff --git a/{module} b/{module}\n--- /dev/null\n+++ b/{module}\n",
+            f"@@ -0,0 +1,{len(lines)} @@\n",
+            *(f"+{line}\n" for line in lines),
+        ]
+    )

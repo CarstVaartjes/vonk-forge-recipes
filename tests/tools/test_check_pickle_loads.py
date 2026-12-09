@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 import pytest
+from added_diff import moved_diff
 
 from recipe_tooling.checks import pickle_loads as guard
 
@@ -96,4 +97,10 @@ def test_a_dockerfile_label_pin_marks_creator_copies(tmp_path: Path) -> None:
     (adapter / "vendored-upstream.json").write_text(json.dumps({"ours": ["ours.py"]}))
     (adapter / "creator.py").write_text("x = torch.load(a)\n")
     diff = "+++ b/adapters/a/b/creator.py\n@@ -0,0 +1 @@\n+x = torch.load(a)\n"
+    assert guard.check(tmp_path, diff) == []
+
+
+def test_a_deleted_launcher_moved_into_a_module_is_no_new_load(tmp_path: Path) -> None:
+    body = "import pickle\n\n\ndef f(blob):\n    return pickle.loads(blob)\n"
+    diff = moved_diff(tmp_path, "tools/old-tool", "src/moved.py", body)
     assert guard.check(tmp_path, diff) == []

@@ -26,7 +26,7 @@ import argparse
 import ast
 from pathlib import Path
 
-from recipe_tooling.added_lines import parse_added, read_diff
+from recipe_tooling.added_lines import names_python, parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -116,17 +116,6 @@ def judged(name: str) -> bool:
     if name.startswith(("src/", "spark_sweep/")) and name.endswith(".py"):
         return True
     return name.startswith("tools/") and "." not in Path(name).name
-
-
-def names_python(root: Path, name: str) -> bool:
-    if name.endswith(".py"):
-        return True
-    path = root / name
-    if not path.is_file():
-        return False
-    with path.open("rb") as stream:
-        first = stream.readline()
-    return first.startswith(b"#!") and b"python" in first
 
 
 def check(root: Path, diff: str) -> list[str]:

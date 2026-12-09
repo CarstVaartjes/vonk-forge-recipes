@@ -27,7 +27,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from recipe_tooling.added_lines import parse_added
+from recipe_tooling.added_lines import names_python, parse_added
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.verbatim_copies import verbatim_copy
 
@@ -103,14 +103,7 @@ def _is_adapter_python(root: Path, name: str) -> bool:
         return False
     if verbatim_copy(root, name):
         return False
-    if name.endswith(".py"):
-        return True
-    try:
-        with (root / name).open("rb") as handle:
-            first = handle.readline()
-    except OSError:
-        return False
-    return first.startswith(b"#!") and b"python" in first
+    return names_python(root, name)
 
 
 def _is_device(node: ast.expr, kind: str) -> bool:

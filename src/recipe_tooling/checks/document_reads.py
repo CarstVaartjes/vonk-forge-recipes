@@ -25,7 +25,7 @@ import ast
 from collections.abc import Iterator
 from pathlib import Path
 
-from recipe_tooling.added_lines import git_diff, parse_added, read_diff
+from recipe_tooling.added_lines import git_diff, names_python, parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -83,19 +83,6 @@ ADVICE = (
     "use vonk_forge_contracts (read_recipe/read_model/read_recipe_display/"
     "read_model_display/read_recipe_api) or src/recipe_tooling/qualification/documents.py"
 )
-
-
-def _is_python_shebang(first_line: str) -> bool:
-    return first_line.startswith("#!") and "python" in first_line
-
-
-def names_python(root: Path, name: str) -> bool:
-    if name.endswith(".py"):
-        return True
-    if "." in Path(name).name or not name.startswith("tools/"):
-        return False
-    with (root / name).open(encoding="utf-8", errors="replace") as handle:
-        return _is_python_shebang(handle.readline())
 
 
 def walk_scope(scope: ast.AST) -> Iterator[ast.AST]:
@@ -242,14 +229,10 @@ def document_access(node: ast.AST) -> tuple[int, object, ast.expr] | None:
 
 def check(root: Path, diff: str) -> list[str]:
     def judged(name: str) -> bool:
-        try:
-            return not name.startswith(EXEMPT_PREFIXES) and names_python(root, name)
-        except (
-            OSError
-        ):  # a deleted file: judged only by its name (a launcher is Python)
-            return name.endswith(".py") or (
-                name.startswith("tools/") and "." not in Path(name).name
-            )
+        if name.startswith(EXEMPT_PREFIXES):
+            return False
+        launcher = name.startswith("tools/") and "." not in Path(name).name
+        return (name.endswith(".py") or launcher) and names_python(root, name)
 
     problems: list[str] = []
     for name, lines in sorted(parse_added(diff, judged).items()):
