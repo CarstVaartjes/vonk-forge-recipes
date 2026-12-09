@@ -912,6 +912,13 @@
       "texts": [
         "adapters/deepseek/neko-legends-ds41f-looped-four/LICENSE"
       ]
+    },
+    "neko-legends/tensorfold-4x-sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE",
+        "adapters/nemotron/neko-legends-super-vl-tensorfold-four/NOTICE"
+      ]
     }
   }
 }

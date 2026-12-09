@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1017-ds41f-christopherowen-vllm-single",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-flash",
+    "higher_tiers": {
+      "recovery": [
+        "Controller-only restart and warm-cache reuse; the first boot compiles the TileLang kernels and writes the per-rank routed-expert slot pack"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ]
+  }
+}

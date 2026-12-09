@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Bind Controller placement to christopherowen's spark-ds41f ``vllm serve`` launch on three Sparks.
+"""Bind Controller placement to christopherowen's spark-ds41f ``vllm serve`` launch on one to eight Sparks.
 
-The Controller renders vLLM's native multi-node launch (``--distributed-executor-backend mp``, ``--nnodes 3``, ``--node-rank``,
-``--headless`` on the workers), which is spark-ds41f's own (``bin/spark``'s ``expected_command``). The wrapper checks the Controller
-rendezvous and fabric, pins the node address, makes the engine's cache directories and execs vLLM. Engine options come from the Recipe;
-checkpoint I/O (``--load-format direct``, io_uring) is the creator's.
+On more than one Spark the Controller renders vLLM's native multi-node launch (``--distributed-executor-backend mp``,
+``--nnodes N``, ``--node-rank``, ``--headless`` on the workers), which is spark-ds41f's own (``bin/spark``'s
+``expected_command``); the wrapper checks the Controller rendezvous and fabric and pins the node address. One Spark gets
+no ``--nnodes`` and runs the release's ``tp1`` launch (``--distributed-executor-backend uni`` from the Recipe). Either way
+the wrapper makes the engine's cache directories and execs vLLM. Engine options come from the Recipe; checkpoint I/O
+(``--load-format direct``, io_uring) is the creator's.
 """
 
 from __future__ import annotations
@@ -19,7 +21,8 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))  # peer_watch.py sit
 import peer_watch
 
 VLLM_PATH = "/usr/local/bin:/usr/bin:/opt/spark-ds41f/candidate/vllm"
-NODES = "3"
+# The release's multi-Spark shapes: tp2 to tp8.
+NODES = {"2", "3", "4", "5", "6", "7", "8"}
 CACHE_VARIABLES = (
     "HOME",
     "XDG_CACHE_HOME",
@@ -38,9 +41,11 @@ def _value(arguments: list[str], option: str) -> str | None:
     return arguments[index + 1]
 
 
-def main() -> None:
-    arguments = sys.argv[1:]
+def placement(arguments: list[str]) -> None:
+    """Validate and append the Controller's multi-node rendezvous; one Spark has none."""
     node_count = _value(arguments, "--nnodes")
+    if node_count is None:
+        return
     node_rank = _value(arguments, "--node-rank")
     mechanism = _value(arguments, "--distributed-executor-backend")
     headless = "--headless" in arguments
@@ -57,11 +62,11 @@ def main() -> None:
     try:
         if (
             mechanism != "mp"
-            or node_count != NODES
+            or node_count not in NODES
             or node_rank is None
             or not node_rank.isascii()
             or not node_rank.isdigit()
-            or not 0 <= int(node_rank) < int(NODES)
+            or not 0 <= int(node_rank) < int(node_count)
             or headless != (node_rank != "0")
             or not local_address
             or not master_address
@@ -78,16 +83,21 @@ def main() -> None:
         ip_address(master_address)
     except ValueError:
         raise SystemExit(
-            "the three-Spark launch requires exact Controller rendezvous, ranks, and fabric"
+            "the multi-Spark launch requires exact Controller rendezvous, ranks, and fabric"
         ) from None
-    for name in CACHE_VARIABLES:
-        if os.environ.get(name):
-            Path(os.environ[name]).mkdir(parents=True, exist_ok=True)
     # Placement transport is the only wrapper-owned launch policy.
     os.environ["VLLM_HOST_IP"] = local_address
     os.environ["MASTER_ADDR"] = master_address
     os.environ["MASTER_PORT"] = master_port
     arguments.extend(("--master-addr", master_address, "--master-port", master_port))
+
+
+def main() -> None:
+    arguments = sys.argv[1:]
+    placement(arguments)
+    for name in CACHE_VARIABLES:
+        if os.environ.get(name):
+            Path(os.environ[name]).mkdir(parents=True, exist_ok=True)
     vllm = shutil.which("vllm", path=VLLM_PATH)
     if vllm is None:
         raise SystemExit("the pinned vLLM executable is missing")

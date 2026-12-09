@@ -53,7 +53,7 @@ for name in built:
     for raw in metadata.requires(name) or ():
         check(name, raw)
 
-# TileLang and B12X's CuTe DSL stack share apache-tvm-ffi, and TileKernels
+# TileLang and CuTe DSL share apache-tvm-ffi, and TileKernels
 # needs TileLang: every consumer must accept the installed versions. The
 # serving vLLM is the candidate source, so its requirements/cuda.txt pins
 # apply rather than the base image's vLLM metadata.
