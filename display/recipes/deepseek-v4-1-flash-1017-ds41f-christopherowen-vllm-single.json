@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "Recipe for christopherowen's spark-ds41f release spark-ds41f-1209 (dd884172, 2026-12-09, Apache-2.0) serving DeepSeek's official DeepSeek-V4.1-Flash-1017 (revision 1bae0e10, MIT) with vLLM on one Spark. This is his tp1 shape: the local uni executor with no RoCE, 262,144-token window, up to 4 sequences, 8,192 batched tokens, a 3,221,225,472-byte KV pool, 8,192-token prefix-cache retention interval, the display carve-out off, breakable PIECEWISE CUDA graphs to 24 rows with the DSpark drafter's experts offloaded (96 slots), and routed experts read from disk on demand through his global expert-slot pool (5,120 target slots, LRU-windowed decayed-LFU eviction, router lookahead); his README says one or two Sparks serve a shorter context and decode far slower than three or more. His container memory cap (--memory=118g) and CPU set are not carried: the platform runs workloads without a memory limit and with its own CPU placement. Predicted outcome before the first try: unknown. The platform's static estimate keeps every weight resident (about 318 GB on one Spark), so it does not model his on-demand expert reads; his measured use on the 64 KiB kernel leaves 4 GiB free. The creator runs this shape on the 64 KiB-page kernel 7.0.0-1019-nvidia-64k with his Memory Saver module (his README marks both required for every shape but tp3-triangle-4k); the platform's Sparks run the stock 4 KiB-page kernel and a recipe cannot choose a kernel, so his values are used unchanged and the hardware try decides whether they fit. Everything else is the release's launch: DSpark with 5 greedy draft tokens, block rejection and adaptive verification on his TP1 (row cost 0.25) cost curve, his L2 prefetch windows, breakable PIECEWISE CUDA graphs, TileLang attention, linear and MoE backends, a disk Engram table, direct checkpoint loading, yielding a long prompt's chunk to short requests, 2 renderer workers, the deepseek_v41 parsers, images (up to 67 per prompt) and his default sampling (temperature 1.0, top_p 1.0). His GLP-steered second served name (a steering vector from a separate repository, served beside the stock name) is omitted, and his creator-side cache paths become the platform's. Engine: no image is published (spark-ds41f:1209 is a local tag, one image for all sixteen of his shapes), so the image is built from source and shared by every spark-ds41f recipe: the fetch stage clones the release and runs spark-ds41f's own preparation against its lock (canonical vllm-project/vllm de7cf7f8 with 19 integration patches and the standalone spark_ds41 0.1.0 runtime package, NCCL 2.32.3 patched for sm_121, TileLang 0.1.16, TileKernels, sparknet 0.6.0 with two proxy patches) on the digest-pinned vllm/vllm-openai cu135-nightly base (CUDA 13.5, PyTorch 2.16, Python 3.14) whose prebuilt vLLM extensions the release uses, then the release's Dockerfile stages converted to the static build policy, with a build-time sm_121 kernel scan of the patched NCCL. The direct loader, the Engram row reader and the expert-slot reader read through io_uring as the creator's build does, with the creator's liburing install and link check. Memory is an estimate until tried here: the declared peaks are the creator's tp1 measurement (lowest MemAvailable 4.01 GiB on the head, of a Spark's 121.69 GiB), rounded up: 127 GB. Creator speeds are not claimed. Licences are information only: weights MIT, spark-ds41f and sparknet Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1017-ds41f-christopherowen-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "deepseek-v4-1",
+    "dspark",
+    "engram",
+    "executable",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vision",
+    "vllm"
+  ],
+  "title": "DeepSeek V4.1 Flash 1017 spark-ds41f vLLM one Spark"
+}
