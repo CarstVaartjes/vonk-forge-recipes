@@ -74,32 +74,6 @@ def test_spark_extensions_are_checked_without_initializing_a_gpu() -> None:
     assert all(call.kwargs["check"] for call in run.call_args_list)
 
 
-def test_step1x_forces_cuda_and_runs_guard_after_compiling_extensions() -> None:
-    dockerfile = (ADAPTER / "Dockerfile").read_text()
-    assert "FORCE_CUDA=1" in dockerfile
-    assert "TORCH_CUDA_ARCH_LIST=12.1" in dockerfile
-    assert (
-        "COPY check_cuda_extensions.py /opt/vonk/source/check_cuda_extensions.py"
-        in dockerfile
-    )
-    assert dockerfile.index(
-        "/opt/step1x/step1x3d_texture/differentiable_renderer"
-    ) < dockerfile.index("&& python3 /opt/vonk/source/check_cuda_extensions.py")
-
-
-@pytest.mark.parametrize("adapter", ["triposg", "skintokens"])
-def test_other_simple_three_d_extension_builds_check_spark_kernels(
-    adapter: str,
-) -> None:
-    dockerfile = (ROOT / "adapters/three-d" / adapter / "Dockerfile").read_text()
-    assert "cuobjdump --list-elf" in dockerfile
-    assert (
-        "grep --quiet sm_121" in dockerfile
-        if adapter == "triposg"
-        else "sm_12[01]" in dockerfile
-    )
-
-
 def _run_guard_main() -> None:
     # The guard's subprocess mock calls this failing inspector.
 

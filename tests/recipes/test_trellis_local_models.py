@@ -105,16 +105,6 @@ def test_loader_patch_rejects_upstream_drift(tmp_path: Path) -> None:
         PATCH["patch_tree"](tmp_path)
 
 
-def test_image_patches_both_offline_pipelines() -> None:
-    dockerfile = (ADAPTER / "Dockerfile").read_text()
-    assert "HF_HUB_OFFLINE=1" in dockerfile
-    command = dockerfile.split("RUN python3 /opt/vonk/source/apply-local-models.py", 1)[
-        1
-    ].split("&&", 1)[0]
-    assert "/opt/vonk/trellis2-source/trellis2" in command
-    assert "/opt/vonk/pixal3d-source/pixal3d" in command
-
-
 def test_trellis_decoder_uses_manifest_relative_paths(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

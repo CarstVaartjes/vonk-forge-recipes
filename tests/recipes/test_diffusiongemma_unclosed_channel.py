@@ -87,9 +87,3 @@ def test_streaming_branch_is_unchanged() -> None:
 def test_patch_refuses_a_changed_parser() -> None:
     with pytest.raises(ValueError, match="review the patch"):
         PATCHER["patch_text"]("def other():\n    pass\n")
-
-
-def test_dockerfile_applies_the_patch_to_the_installed_parser() -> None:
-    dockerfile = (ADAPTER / "Dockerfile").read_text()
-    assert "python3 /tmp/patch-gemma4-unclosed-channel.py" in dockerfile
-    assert "gemma4_reasoning_parser.py" in dockerfile

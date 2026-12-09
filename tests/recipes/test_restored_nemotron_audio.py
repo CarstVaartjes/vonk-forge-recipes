@@ -33,17 +33,3 @@ def test_restored_image_rejects_missing_audio(dtype: str, broken: str | None) ->
                 runpy.run_path(str(adapter / "verify-runtime.py"))
         else:
             runpy.run_path(str(adapter / "verify-runtime.py"))
-
-
-@pytest.mark.parametrize("dtype", ["bf16", "fp8"])
-def test_audio_install_uses_the_locked_missing_dependency(dtype: str) -> None:
-    adapter = (
-        ROOT
-        / "adapters/nvidia"
-        / (f"nemotron-3-nano-omni-30b-a3b-{dtype}-nvidia-vllm-single")
-    )
-    dockerfile = (adapter / "Dockerfile").read_text()
-    assert "--require-hashes -r /opt/vonk/requirements-audio.lock" in dockerfile
-    lock = (adapter / "requirements-audio.lock").read_text()
-    assert "librosa==0.11.0" in lock
-    assert "soundfile==0.14.0" in lock

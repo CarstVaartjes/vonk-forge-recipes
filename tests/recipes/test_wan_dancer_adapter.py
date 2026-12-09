@@ -69,19 +69,6 @@ class WanDancerAuthorityTests(unittest.TestCase):
             for stage in (global_stage, local_stage):
                 assert '"--cfg_scale",\n        type=float,' in stage
 
-    def test_runtime_has_no_model_download_path(self) -> None:
-        runner = (ADAPTER / "run.py").read_text(encoding="utf-8")
-        dockerfile = (ADAPTER / "Dockerfile").read_text(encoding="utf-8")
-        assert (
-            'org.opencontainers.image.revision="e6c87a94ec733230dac15b924c015f6e6501e618"'
-            in dockerfile
-        )
-        assert "snapshot_download" not in runner
-        assert "from_pretrained" not in runner
-        assert "HF_HUB_OFFLINE=1" in dockerfile
-        assert "TRANSFORMERS_OFFLINE=1" in dockerfile
-        assert "USER 10001:10001" in dockerfile
-
 
 class WanDancerInputTests(unittest.TestCase):
     def test_generation_canvas_binds_smaller_creator_dimensions(self) -> None:

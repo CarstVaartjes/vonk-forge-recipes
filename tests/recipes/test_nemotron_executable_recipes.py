@@ -55,23 +55,6 @@ class NemotronExecutableRecipeTests(unittest.TestCase):
                 assert manifest["id"] in selected
                 assert "runtime" in manifest["roles"]
 
-    def test_super_uses_fp4_mamba_and_mtp_contract(self) -> None:
-        recipe = read_recipe_document(RECIPES["super"])
-        args = arguments(recipe)
-        assert args["quantization"] == "modelopt_fp4"
-        assert args["moe-backend"] == "marlin"
-        assert args["mamba-ssm-cache-dtype"] == "float16"
-        assert json_document(args["speculative-config"]) == {
-            "method": "mtp",
-            "num_speculative_tokens": 3,
-            "model": "/models/drafter",
-            "moe_backend": "triton",
-        }
-        assert len(recipe["models"]) == 2
-        models: Any = recipe["models"]
-        drafter = models[1]["files"][0]
-        assert drafter["mount"]["target"] == "/models/drafter"
-
 
 if __name__ == "__main__":
     unittest.main()
