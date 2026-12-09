@@ -17,7 +17,8 @@
 #   * compile job counts are lowered for the hosted builder (4 vCPUs, 15 GiB of RAM); architecture flags are unchanged (NCCL compute_121);
 #   * the non-root user, the /opt/vonk/bin/vllm wrapper, ENTRYPOINT [] and the build-time sm_121 kernel scan are ours.
 #   * so is read access for that user to the prebuilt native helpers: the release builds and serves as root, and spark_ds41's
-#     expert_slots build links into a mkstemp file, which leaves its helper 0711 (a non-root dlopen fails with EACCES).
+#     expert_slots build links into a mkstemp file, which leaves its helper 0711 (a non-root dlopen fails with EACCES;
+#     the image build's shared-library read check catches it).
 
 ARG BASE_IMAGE=docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d
 ARG SPARK_DS41F_UPSTREAM=https://github.com/christopherowen/spark-ds41f
@@ -247,6 +248,4 @@ ENV HOME=/outputs/cache/home
 
 WORKDIR /tmp
 USER 10001:10001
-# The runtime user must read every prebuilt native helper; prints and fails on any it cannot.
-RUN ! find /opt/spark-ds41f/native /opt/sparknet/roce ! -readable -print | grep .
 ENTRYPOINT []

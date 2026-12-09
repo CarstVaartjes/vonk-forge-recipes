@@ -1029,8 +1029,9 @@ engine needs an additional invariant, fix the central engine implementation
 and exercise actual writes and cache reuse; do not scatter recipe workarounds.
 A creator that builds and serves as root can leave build-time artifacts that
 only root can read (a helper linked into a `mkstemp` file is 0711); the adapter
-gives the runtime user read access to what it prebuilds and checks that as that
-user in the final stage (`find … ! -readable`).
+gives the runtime user read access to what it prebuilds. The hosted image build
+(`recipe-images.yml`) fails an image in which the runtime user cannot read a
+shared library (`*.so*` outside `/root`); an image without `find` skips it.
 
 Model files are mounted read-only and identical files may be hard links to one
 cached copy; a creator launcher that refuses linked or read-only files gets an

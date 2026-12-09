@@ -379,8 +379,8 @@ After a release that changed, the `dispatch-site` job starts the public site's `
 after and apart from the signing job, with `continue-on-error`: a failed dispatch is a visible
 failed job that never fails or undoes the release (the site's schedule is the backstop).
 PR validation calls the same image workflow at the PR head, compares base/head
-build keys and builds only changed, unpublished keys (including native checks
-and the remote-code smoke); every key builds in CI, within one 360-minute job
+build keys and builds only changed, unpublished keys (including native checks,
+the remote-code smoke and the runtime user's shared-library read check); every key builds in CI, within one 360-minute job
 timeout. Successful builds write `candidate-v2-<key>` tags;
 publication promotes their digests without rebuilding. Keys without a candidate
 use the same build and smoke path at publication; scheduled/manual runs also
