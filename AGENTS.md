@@ -46,9 +46,9 @@ it for every engine, and `tools/check-recipe-memory-need --base` fails a lower d
   SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/check-display-licences`,
   added lines); it informs, never gates. The same tool rejects a Hugging Face licence link at the Model's own revision that names neither `README.md` nor a file the Model downloads (link the model card), and an unattributed speed figure
   in display text: a rate is always the creator's claim, never ours, never a ranking. Add or remove a display together with its document.
-- A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`),
+- A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`; SGLang: `SGLANG_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
-  with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
+  with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check); each multi-node SGLang launcher's source must set `SGLANG_HOST_IP` from `VONK_LOCAL_ADDR` (SGLang otherwise binds the default-route LAN address, where the Spark firewall drops a workload's replies and both ranks hang).
 - A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level,
   because spawned workers re-run the launcher's main file (Inkling atakann SGLang, 2026-12-07);
   `tests/recipes/test_creator_intake_launchers.py::test_no_python_launcher_runs_an_engine_at_module_level` guards it.

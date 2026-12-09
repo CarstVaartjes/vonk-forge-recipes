@@ -1032,9 +1032,9 @@ Model files are mounted read-only and identical files may be hard links to one
 cached copy; a creator launcher that refuses linked or read-only files gets an
 adapter fix, never a per-install copy.
 
-A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`), so
+A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`; SGLang: `SGLANG_HOST_IP`), so
 nothing advertises the LAN address; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher with
-faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check).
+faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check); each multi-node SGLang launcher's source must set `SGLANG_HOST_IP` from `VONK_LOCAL_ADDR` (SGLang otherwise binds the default-route LAN address, where the Spark firewall drops a workload's replies and both ranks hang).
 
 A multi-node vLLM recipe that is not on Ray runs vLLM's `mp` executor, which hangs while a peer is alive but
 unreachable (a fabric partition, a lost host): rank 0 keeps answering `/health`. Its adapter carries `peer_watch.py`

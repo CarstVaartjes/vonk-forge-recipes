@@ -4,4 +4,7 @@ import sys
 from distributed import bind
 
 arguments, environment = bind(sys.argv[1:], os.environ)
+# SGLang's cross-node message queue otherwise binds the default-route LAN address, where the
+# Spark firewall drops a workload's replies.
+environment["SGLANG_HOST_IP"] = environment["VONK_LOCAL_ADDR"]
 os.execvpe(sys.executable, [sys.executable, "-m", "sglang.launch_server", *arguments], environment)

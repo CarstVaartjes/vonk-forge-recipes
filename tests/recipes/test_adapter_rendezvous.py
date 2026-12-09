@@ -412,6 +412,32 @@ def test_distributed_vllm_launcher_advertises_the_fabric_address(
     assert set(seen) <= {FABRIC, None}
 
 
+# SGLang's cross-node message queue binds SGLANG_HOST_IP (or HOST_IP), else the default-route
+# address, which is the LAN: the Spark firewall drops a workload's replies there and both ranks
+# hang after "CustomAllreduce is disabled".
+SGLANG_FROM_FABRIC = re.compile(
+    r"(\w+)\s*=\s*os\.environ(?:\.get\(|\[)\s*[\"']VONK_LOCAL_ADDR[\"'][\s\S]*"
+    r"(?:SGLANG_)?HOST_IP(?:[\"']\]\s*=\s*|=)\1\b"
+    r"|[\"']SGLANG_HOST_IP[\"']\]\s*=\s*[\w.]+\[[\"']VONK_LOCAL_ADDR[\"']\]"
+)
+
+
+def _distributed_sglang_slugs() -> list[str]:
+    return [
+        path.stem
+        for path in sorted((ROOT / "recipes").glob("*.json"))
+        if recipe(path.stem).topology.node_count >= 2
+        and recipe(path.stem).runtime.engine == "sglang"
+    ]
+
+
+@pytest.mark.parametrize("slug", _distributed_sglang_slugs())
+def test_distributed_sglang_launcher_advertises_the_fabric_address(slug: str) -> None:
+    launcher = launcher_source(recipe_document(slug))
+    assert launcher is not None, slug
+    assert SGLANG_FROM_FABRIC.search(launcher.read_text()), slug
+
+
 @pytest.mark.parametrize(
     "slug", [slug for slug in MP_VLLM if slug not in SHELL_LAUNCHERS]
 )
