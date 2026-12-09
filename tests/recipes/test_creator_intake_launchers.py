@@ -278,52 +278,6 @@ def test_atakann_sglang_launcher_execs_the_server(
     ]
 
 
-def test_ling_two_spark_launcher_advertises_the_fabric_address(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # SGLang's cross-node message queue binds SGLANG_HOST_IP, or else the default-route LAN
-    # address, where the Spark firewall drops the workload's replies.
-    (tmp_path / "config.json").touch()
-    launcher = tmp_path / "sglang-serve"
-    launcher.write_text(
-        (ROOT / "adapters/ling/atakann-ling3-flash-sglang/sglang-serve")
-        .read_text()
-        .replace('Path("/models")', f"Path({str(tmp_path)!r})")
-    )
-    for name, value in {
-        "VONK_LOCAL_ADDR": "192.0.2.2",
-        "VONK_MASTER_ADDR": "192.0.2.1",
-        "VONK_MASTER_PORT": "29500",
-        "NCCL_SOCKET_IFNAME": "eth0",
-        "NCCL_IB_HCA": "roce0",
-        "GLOO_SOCKET_IFNAME": "eth0",
-        # A stale value is replaced; teardown restores the real environment.
-        "SGLANG_HOST_IP": "198.51.100.9",
-    }.items():
-        monkeypatch.setenv(name, value)
-    placement = ["--nnodes", "2", "--node-rank", "1", "--dist-init-addr"]
-    monkeypatch.setattr(
-        sys, "argv", [str(launcher), *placement, "VONK_MASTER_ADDR:VONK_MASTER_PORT"]
-    )
-    calls: list[tuple[str, ...]] = []
-    monkeypatch.setattr(
-        os,
-        "execv",
-        lambda path, argv: calls.append((*argv, os.environ["SGLANG_HOST_IP"])),
-    )
-    runpy.run_path(str(launcher), run_name="__main__")
-    assert calls == [
-        (
-            sys.executable,
-            "-m",
-            "sglang.launch_server",
-            *placement,
-            "192.0.2.1:29500",
-            "192.0.2.2",
-        )
-    ]
-
-
 def test_no_python_launcher_runs_an_engine_at_module_level() -> None:
     """A spawned engine child re-runs its parent's main file: a top-level runpy launch starts it again."""
     offenders = []
