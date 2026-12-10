@@ -2,20 +2,20 @@ FROM nvcr.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380
 
 WORKDIR /opt/src
 # Upstream commit archive with gguf-tools/imatrix, gguf-tools/quality-testing/data and speed-bench removed (unused by make cuda-spark; keeps the bundle small).
-COPY vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz /tmp/ds4.tar.gz
+COPY vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz /tmp/ds4.tar.gz
 RUN test "$(uname -m)" = aarch64 \
-    && echo "bddc2017d684d765579a93966e68a4651c659f48023c8e11ffc8b1f3a5182672  /tmp/ds4.tar.gz" | sha256sum -c - \
+    && echo "a08d8a15e8ba57c2e730330303f3b4fe0814991a3c85494639b572a9b1aad63a  /tmp/ds4.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/ds4.tar.gz \
-    && mv "ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3" ds4 \
+    && mv "ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12" ds4 \
     && make -C ds4 cuda-spark \
     && test -x ds4/ds4-server
 
 FROM nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962
 
 LABEL org.opencontainers.image.source="https://github.com/antirez/ds4" \
-      org.opencontainers.image.revision="807d81acad0eef16bf07fd2b15bc2c502b68e5e3" \
+      org.opencontainers.image.revision="68112aaa8e8edefd8657d7f7a648c8f98666ed12" \
       org.opencontainers.image.licenses="MIT" \
-      io.vonk.source-archive-sha256="bddc2017d684d765579a93966e68a4651c659f48023c8e11ffc8b1f3a5182672"
+      io.vonk.source-archive-sha256="a08d8a15e8ba57c2e730330303f3b4fe0814991a3c85494639b572a9b1aad63a"
 
 RUN groupadd --gid 10001 vonk \
     && useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home \

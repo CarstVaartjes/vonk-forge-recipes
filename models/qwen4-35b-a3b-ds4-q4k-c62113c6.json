@@ -16,8 +16,8 @@
       "roles": [
         "target"
       ],
-      "sha256": "53075caab1fd45822600dddcfe3ffcf9ba4de7b10ebcafacf9b69a1e47bb64b3",
-      "size_bytes": 65350746112
+      "sha256": "9f4ec1d7a5d00d838ff14ba914076367dd5fa9e58bcb502d0b958de1673ba956",
+      "size_bytes": 66253568128
     }
   ],
   "format": {
@@ -30,13 +30,13 @@
       "slug": "qwen4-35b-a3b"
     },
     "publisher": "antirez",
-    "slug": "qwen4-35b-a3b-ds4-q4k-d649f575",
+    "slug": "qwen4-35b-a3b-ds4-q4k-c62113c6",
     "variant": "Qwen4 35B-A3B DS4 Q4_K routed",
-    "version": "ds4-q4k-d649f575"
+    "version": "ds4-q4k-c62113c6"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/antirez/qwen4-35b-a3b-gguf",
-    "revision": "d649f5753495c960d7407b17e041e50f51779aef"
+    "revision": "c62113c65a1619373b5da0e950ad2231e1f8192d"
   }
 }

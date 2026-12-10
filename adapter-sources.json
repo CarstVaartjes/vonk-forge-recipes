@@ -395,6 +395,13 @@
         "adapters/video/ltx23-sync-native-disk/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl"
       ]
     },
+    "a08d8a15e8ba57c2e730330303f3b4fe0814991a3c85494639b572a9b1aad63a": {
+      "size_bytes": 9761580,
+      "paths": [
+        "adapters/deepseek/ds4-tp2/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz",
+        "adapters/deepseek/ds4/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz"
+      ]
+    },
     "a5bf579c38fe3ab300a6781ec246c85340e4fb968b2808a7a5b22828422d5e02": {
       "size_bytes": 222768,
       "paths": [
@@ -448,13 +455,6 @@
       "size_bytes": 476251,
       "paths": [
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/attention/paged/forward_paged.py"
-      ]
-    },
-    "bddc2017d684d765579a93966e68a4651c659f48023c8e11ffc8b1f3a5182672": {
-      "size_bytes": 9756433,
-      "paths": [
-        "adapters/deepseek/ds4-tp2/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz",
-        "adapters/deepseek/ds4/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz"
       ]
     },
     "c455d86e5ef5abeb9efde991d6b44854c72e86c72d8e1f98966e0cc4f46106be": {
@@ -774,6 +774,7 @@
       "adapters/glm/kindlingai-gr8-glm53-six/gr8-serve"
     ],
     "adapters/_shared/LICENSE.creator": [
+      "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.recipes",
       "adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator",
       "adapters/fishaudio/kindlingai-gr8-drama3-single/licenses/LICENSE.creator",
       "adapters/glm/kindlingai-gr8-flash-dual/licenses/LICENSE.creator",
@@ -796,6 +797,8 @@
       "adapters/qwen/kindlingai-gr8-qw38-single/licenses/LICENSE.creator",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/licenses/LICENSE.recipes",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.recipes",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes"
     ],
     "adapters/_shared/LICENSE.mia-tensorfold-recipe": [
@@ -819,6 +822,7 @@
       "adapters/qwen/sfxnz-flash-next-tensorfold-dual/licenses/LICENSE.tensorfold-mit-before-0.6.0"
     ],
     "adapters/_shared/LICENSE.tessera": [
+      "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.tessera",
       "adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.tessera",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.tessera",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.tessera",
@@ -826,6 +830,8 @@
       "adapters/llm/kindlingai-tessera/licenses/LICENSE.creator",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/licenses/LICENSE.tessera",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.tessera",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera"
     ],
     "adapters/_shared/a0539c89-sglang-serve": [
@@ -1273,6 +1279,7 @@
       "adapters/llm/fly9i-spark-engine/start_gate.py"
     ],
     "adapters/_shared/tessera-serve": [
+      "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
@@ -1280,6 +1287,8 @@
       "adapters/llm/kindlingai-tessera/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve"
     ],
     "adapters/_shared/trtllm-serve": [

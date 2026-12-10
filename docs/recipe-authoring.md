@@ -114,7 +114,7 @@ The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue pe
 creator finding for the recipe agent, never changing a recipe itself:
 `upstream-superseded` (a pinned repository's README names its successor),
 `upstream-new-repo` (a followed creator's recent repository names a carried family)
-and `upstream-kit-moved`. The refresh judges only the files a recipe uses, so a kit
+and `upstream-kit-moved`. The drift tool never closes these issues: a recipe PR that resolves one writes `Closes #N` for it in its description. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
 `kit-lock.json` is compared by content, file blob by file blob, with its default branch
@@ -1031,7 +1031,18 @@ A creator that builds and serves as root can leave build-time artifacts that
 only root can read (a helper linked into a `mkstemp` file is 0711); the adapter
 gives the runtime user read access to what it prebuilds. The hosted image build
 (`recipe-images.yml`) fails an image in which the runtime user cannot read a
-shared library (`*.so*` outside `/root`); an image without `find` skips it.
+shared library (`*.so*` outside `/root`); an image without `find` skips it. The check is
+one script, `.github/scripts/check-readable-libraries.sh`, which
+[published-images-check.yml](.github/workflows/published-images-check.yml) also runs, by
+manual dispatch, on every distinct image the published release pins (images published
+before the check existed), without rebuilding: each runner pulls one image at a time,
+checks it and removes it. Failing images (by digest, with the recipes using them) become
+the one `published-images` issue (`tools/recipes-cli refresh-upstream
+--published-images-issue`, only `main` syncs it), closed by the first clean full pass;
+a pass that did not finish never closes it. A full pass pulls every distinct image, so run it after the check changes, not nightly.
+The check runs as the platform's `10001:10001` (not the image's own USER, which is root in
+many Dockerfiles); an image without `find` is listed in the run summary as not checked,
+never counted clean.
 
 Model files are mounted read-only and identical files may be hard links to one
 cached copy; a creator launcher that refuses linked or read-only files gets an
@@ -1126,7 +1137,9 @@ repository (a drafter, given as a one-line inline table `extra = { draft = "owne
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
-and `extra` pins. What the API claims follows the serving path: speculation over ranks,
+and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
+weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
+option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: speculation over ranks,
 batched DFly or MTP-plus-DFlash speculation (`--mtp` with slots > 1, `frontend/serve/src/task/mtp.rs`) and a launch without
 `--guided` refuse `response_format`, so `structured_output` is false there (single-rank native MTP or `--draft` DFlash,
 batched too since tessera #2376, with `--guided` serves it); a forced
@@ -1907,6 +1920,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tests/recipes/test_gr8_manifest_widths.py`, `tests/fixtures/gr8-manifest-widths.json`, `tools/derive-gr8-manifest-widths` | An exlr8 gr8 recipe lists every `experts/exlr8-layer-N.kW.safetensors` its manifest reads, in every manifest it mounts (a Model whose expert files are all mounted is skipped); the shared expert counts at its own width (bit225 holds it at 4 on layers 3-77). Where the Model ships `index-slices/tp<TP>/`, it also lists `index-slices/tp<TP>/k<W>/rank<r>.safetensors` for every width W of such a manifest and every rank (gr8's trellis planner refuses a width without its slice). The manifest bytes are not in the repo, so the table (manifest sha256 to layers per width) is the offline source: run the tool on the published manifest and add the row. Every recipe whose `runtime.engine` is `gr8` also sets `NOHASH=1` (no load-time re-hash: digests are verified once, at ingress). |
 | `tools/recipes-cli check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
 | `tools/recipes-cli check-recipe-topology --base origin/main`, `tests/recipes/test_recipe_topology_check.py` | Existing id keeps Spark count. Create a distinct topology id. |
+| `tools/recipes-cli check-concurrency-binding --base origin/main`, `tests/recipes/test_concurrency_binding.py` | A change never leaves a recipe's concurrency argument (`--max-num-seqs`, `--max-running-requests`, `--parallel`, ...; `api_checks.CONCURRENCY_ARGUMENTS`) newly unbound: an added recipe, and each launch variant (base and every option choice) of a modified or renamed one where it was bound or absent at the base, binds it to the `concurrency` setting, which carries the creator's value. Like the context window, a choice may replace the bound argument with its own integer. An unchanged literal is not judged. Bind it. |
 | validate.yml "Contract change class", `tests/tools/test_contract_version.py` | `_version.py` holds `CONTRACT_MAJOR` and the placeholder `"<CONTRACT_MAJOR>.0.0"` (never a hand-set version), and a breaking change raises `CONTRACT_MAJOR` by one. Restore the placeholder, make a new field optional, or raise the major for an intended break. |
 | `tests/tools/test_catalog_reader.py` | The consumer reader keeps every readable entry: an unknown word stays as an `UnrecognisedWord`, an unreadable optional block is dropped while its entry stays, an entry with malformed execution data is skipped, and only a wrong envelope or major or a digest mismatch refuses the index. Keep producer validation strict; change the reader's rules in `catalog_reader.py` only. |
 | `tests/recipes/test_recipe_executability.py` | Unique normalized titles, executable metadata/entrypoint, actual shebang/ELF for copied executables. A multi-node recipe that sets `NCCL_NET=IB` (no socket fallback) on an `nvidia/cuda` adapter must install `ibverbs-providers` in the Dockerfile's final stage. Repair the launcher, display or image packages; do not publish placeholder tags. |
