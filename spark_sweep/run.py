@@ -73,6 +73,7 @@ from .sweep_fleet import SweepFleet
 from .sweep_hold import SweepHold
 from .sweep_loading import SweepLoading
 from .sweep_platform import SweepPlatform
+from .sweep_probe import RunningProbe, SweepProbe
 from .sweep_reconcile import SweepReconcile
 from .sweep_schedule import SweepSchedule
 from .sweep_smoke import SweepSmoke
@@ -95,6 +96,7 @@ class Sweep(
     SweepLoading,
     SweepSmoke,
     SweepHold,
+    SweepProbe,
     SweepSchedule,
     SweepCleanup,
     SweepTakeover,
@@ -149,6 +151,8 @@ class Sweep(
         self.choose_injector = fault.choose_injector
         self.injectors: dict[str, fault.Injector] = {}
         self.smoke_stops: dict[str, threading.Event] = {}
+        # The quick probe of a passed lane in flight, and how to end it early.
+        self.probes: dict[str, RunningProbe] = {}
         self.catalog_executor = DaemonExecutor()
         self.read_executor = DaemonExecutor()
         self.catalog_future: Future[Reply] | None = None

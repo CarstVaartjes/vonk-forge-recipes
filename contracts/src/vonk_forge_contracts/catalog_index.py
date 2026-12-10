@@ -52,6 +52,7 @@ from vonk_forge_contracts.qualification_status import (
     PublishedMeasuredMemory,
     PublishedQualificationStatusView,
 )
+from vonk_forge_contracts.quick_probe import PublishedQuickProbe
 from vonk_forge_contracts.recipe import RecipeDefinition, RecipeRelease
 from vonk_forge_contracts.unrecognised import is_dropping
 from vonk_forge_contracts.vocabulary import CatalogVocabulary
@@ -216,8 +217,24 @@ class CatalogRecipeEntry(_IndexContract):
     qualification: Annotated[PublishedQualificationStatusView | None, *_Droppable]
     prebuilt_image: PrebuiltImage | None = None
     measured_memory: PublishedMeasuredMemory | None = None
+    # The quick probe of exactly this content, at the current suite; information only.
+    # The current suite's probes of exactly this content: the all-defaults one and
+    # the other measured option choice sets (``PublishedQuickProbe``).
+    quick_probe: PublishedQuickProbe | None = None
     # Derived by ``served_capabilities``, never authored: what this launch serves.
     served_capabilities: Annotated[tuple[Capability, ...], _Array] | None = None
+
+    @field_validator("quick_probe")
+    @classmethod
+    def _probe_of_this_content(
+        cls, published: PublishedQuickProbe | None, info: ValidationInfo
+    ) -> PublishedQuickProbe | None:
+        if published is not None and any(
+            probe.content_sha256 != info.data.get("content_sha256")
+            for probe in published.probes
+        ):
+            raise ValueError("a quick probe describes exactly its entry's content")
+        return published
 
     @field_validator("display", "api")
     @classmethod

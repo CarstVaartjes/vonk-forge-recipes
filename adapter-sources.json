@@ -1254,6 +1254,7 @@
       "adapters/october-2026/step-5-preview-exl3-vllm-four/peer_watch.py",
       "adapters/qwen/atakann-flash-next-vllm/peer_watch.py",
       "adapters/qwen/blaesus-qwengb10/peer_watch.py",
+      "adapters/qwen/bonellisystems-qwen4-vllm-four/peer_watch.py",
       "adapters/qwen/flash-next-sfxnz-vllm-dual/peer_watch.py",
       "adapters/qwen/flash-next-tonyd2wild-vllm/peer_watch.py",
       "adapters/qwen/flash-next-vllm-dual/peer_watch.py",

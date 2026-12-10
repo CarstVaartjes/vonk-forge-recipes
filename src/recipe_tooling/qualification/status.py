@@ -33,6 +33,8 @@ class QualificationEvidenceStep(StrEnum):
     SMOKE = "smoke"
     # A long serving run's memory measurement: rows only, never a verdict record.
     SOAK = "soak"
+    # The quick probe after a pass: its result only, never a verdict record.
+    QUICK_PROBE = "quick-probe"
 
 
 class QualificationSourceFailureClass(StrEnum):

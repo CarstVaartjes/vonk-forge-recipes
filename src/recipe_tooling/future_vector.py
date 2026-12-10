@@ -6,6 +6,7 @@ a self-consistent index that a consumer must still read:
 * an unknown word (``zz-future-word``) at every closed-word site outside an entry's
   execution document (an empty or absent list of words gets ``[word]``),
 * an unknown field (``zz_future_field``) on every object the schema closes,
+* one entry with a quick probe on its own content, when no library entry has one yet,
 * the contract's synthetic example pairs (``recipe-<name>.json`` with
   ``recipe-api-<name>.json``, from the ``examples_dir`` the caller names) as extra
   entries, so a word no library recipe uses yet still has a site, and
@@ -30,14 +31,19 @@ import json
 import re
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final
 
 from vonk_forge_contracts import (
+    CURRENT_QUICK_PROBE_SUITE,
     QualificationBlame,
     QualificationCauseCode,
     QualificationOutcome,
+    QuickProbeGap,
+    QuickProbeLane,
+    QuickProbeLaneResult,
+    QuickProbeResult,
     document_sha256,
 )
 from vonk_forge_contracts.catalog_reader import (
@@ -48,6 +54,11 @@ from vonk_forge_contracts.catalog_reader import (
     read_catalog,
 )
 from vonk_forge_contracts.qualification_status import QUALIFICATION_SUMMARIES
+from vonk_forge_contracts.quick_probe import (
+    DecodeMeasure,
+    PublishedQuickProbe,
+    QuickProbeVariant,
+)
 
 WORD: Final = "zz-future-word"
 FIELD: Final = "zz_future_field"
@@ -416,6 +427,46 @@ def _failure_example(index: dict[str, Any]) -> list[dict[str, Any]]:
     return [entry]
 
 
+def _quick_probe_example(index: dict[str, Any]) -> list[dict[str, Any]]:
+    """One entry carrying a quick probe, when no library entry does yet: its lane, gap
+    and suite words need a site (a measured lane and a gap, on the entry's own content)."""
+    if any(entry.get("quick_probe") for entry in index["recipes"]):
+        return []
+    entry = _renamed(index["recipes"][0], "quick-probe-example")
+
+    def probe(choice: str, lanes: tuple[QuickProbeLaneResult, ...]) -> QuickProbeResult:
+        return QuickProbeResult(
+            content_sha256=entry["content_sha256"],
+            suite=CURRENT_QUICK_PROBE_SUITE,
+            option_choices={"context": choice},
+            measured_at=datetime(2026, 12, 10, tzinfo=UTC),
+            cold_first_request_ms=3100.0,
+            lanes=lanes,
+        )
+
+    decode = QuickProbeLaneResult(
+        lane=QuickProbeLane.DECODE_CODE,
+        measure=DecodeMeasure(
+            output_tokens=512,
+            ttft_ms=80.0,
+            tokens_per_second=50.5,
+            last_token_ms=10200.0,
+            temperature=0.0,
+        ),
+    )
+    gap = QuickProbeLaneResult(lane=QuickProbeLane.TOOL_CALL, gap=QuickProbeGap.BUDGET)
+    entry["quick_probe"] = PublishedQuickProbe(
+        standard=probe("default", (decode, gap)),
+        variants=(
+            QuickProbeVariant(
+                non_default_choices={"context": "long"},
+                probe=probe("long", (decode,)),
+            ),
+        ),
+    ).model_dump(mode="json", exclude_none=True)
+    return [entry]
+
+
 def _with_examples(
     index: dict[str, Any], examples_dir: Path
 ) -> tuple[dict[str, Any], set[str]]:
@@ -440,6 +491,7 @@ def _with_examples(
         entry["api"] = json.loads(api_path.read_text(encoding="utf-8"))
         extra.append(_renamed(entry, entry["document"]["identity"]["slug"]))
     extra.extend(_failure_example(index))
+    extra.extend(_quick_probe_example(index))
     slugs = {entry["document"]["identity"]["slug"] for entry in extra}
     return {**index, "recipes": [*index["recipes"], *extra]}, slugs
 

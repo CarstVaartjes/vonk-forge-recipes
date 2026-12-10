@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "bonellisystems' vLLM TP=4 reference tier from the Qwen4-35B-A3B 4x DGX Spark kit (bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark at 17b8c7b0, scripts/start_4x_vllm_tp4_roce.sh): Qwen's official FP8 weights split across four Sparks with tensor parallelism 4 on vLLM's dedicated qwen4 image (arm64 digest pinned; the kit patches nothing), Ray-free native multi-node. As the creator runs it: a 262,144-token window, gpu-memory-utilization 0.80, automatic KV dtype, prefix caching, the qwen4 tool-call and reasoning parsers, built-in MTP with 3 tokens, and the kit's ring NCCL settings (Ring algorithm, four channels, cross-NIC, subnet-aware routing). The kit's per-rank NCCL graph file is not carried: it names RDMA devices 1 and 3 of the kit's own four-device list, while the platform supplies the RDMA device list. The creator publishes this tier as the baseline its Basalt DP=4 tier is measured against (creator figures: 86.2-93.9 tok/s single-stream code decode, 464.3 tok/s at 16 streams). Thinking is on by default; a request turns it off. Image and video input. Memory is declared from the vLLM budget plus the platform's multi-Spark margin until our own hardware run measures it. Licences (information only): model Apache-2.0; vLLM Apache-2.0; the kit declares no licence.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-bonellisystems-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "bonellisystems",
+    "four",
+    "fp8",
+    "mtp",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "tensor-parallel",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B FP8 vLLM TP4 four Sparks (bonellisystems)"
+}
