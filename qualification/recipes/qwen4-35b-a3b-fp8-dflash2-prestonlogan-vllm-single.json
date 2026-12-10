@@ -1,0 +1,12 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-fp8-dflash2-prestonlogan-vllm-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b",
+    "smoke_cases": [
+      "M0",
+      "MIS_A391",
+      "T_PRODUCT",
+      "MIS_V_RED"
+    ]
+  }
+}
