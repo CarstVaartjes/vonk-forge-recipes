@@ -371,7 +371,9 @@ def classify_changes(
     then judged.
     Otherwise it lists the used files that differ between the two commits, and nothing
     else upstream matters: unrelated changes, a truncated comparison and a diverged
-    history (the caller has rejected a pin that is ahead) are not reasons.
+    history (the caller has rejected a pin that is ahead) are not reasons. A kit's
+    comparison arrives scoped (``catalog_view.scoped``): it is truncated only when a
+    scope directory's tree changed and GitHub's 300-file list may have left its files out.
     """
     rewritten = (
         [
