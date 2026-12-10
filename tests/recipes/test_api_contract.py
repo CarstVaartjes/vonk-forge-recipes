@@ -253,6 +253,24 @@ def test_the_guard_checks_an_option_choice_against_its_own_runtime(
     assert "max_input_tokens exceeds" in found[0]
 
 
+def test_llama_cpp_slots_divide_the_context_unless_the_kv_pool_is_unified(
+    tmp_path: Path,
+) -> None:
+    slug = "qwen4-35b-a3b-ud-q6-k-xl-unsloth-llamacpp-single"
+    root = _library(tmp_path, slug)
+    assert GUARD["problems"](root, [slug]) == []  # --parallel 4 with --kv-unified
+    path = root / f"recipes/{slug}.json"
+    document = _json(path)
+    document["runtime"]["arguments"] = [
+        argument
+        for argument in document["runtime"]["arguments"]
+        if argument["name"] != "kv-unified"
+    ]
+    path.write_text(json.dumps(document), encoding="utf-8")
+    found = GUARD["problems"](root, [slug])
+    assert len(found) == 1
+
+
 def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:
 
     entries = _json(GENERATED / "catalog-index.json")["recipes"]

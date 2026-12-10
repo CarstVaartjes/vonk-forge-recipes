@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark LingSante 3.1 Air VL (inclusionAI's healthcare-domain multimodal model on the Ling-3.0-flash-VL architecture; the card calls it a research model and not a medical device) on llama.cpp llama-server: bartowski's imatrix Q4_K_M GGUF (two shards, 78.7 GB) with the F16 vision projector (--mmproj, projector type ling3vl as for Ling-3.2-air), launched as in the card (llama-server on the quant), with --jinja, flash attention and the model's 131,072-token context in one slot. The card lists no speculative decoding for this model. The official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) carries bailingmoe3 and the ling3vl projector. The declared memory is an estimate (shards, projector, KV, runtime overhead) until the hardware try measures it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "lingsante-3-1-air-vl-q4-k-m-bartowski-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "bartowski",
+    "executable",
+    "gguf",
+    "healthcare",
+    "ling",
+    "lingsante",
+    "llama-cpp",
+    "openai",
+    "reasoning",
+    "single",
+    "spark",
+    "vision"
+  ],
+  "title": "LingSante 3.1 Air VL Q4_K_M llama.cpp single Spark (bartowski)"
+}

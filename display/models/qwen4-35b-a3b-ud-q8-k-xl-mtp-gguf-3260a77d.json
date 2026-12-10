@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Unsloth Dynamic UD-Q8_K_XL GGUF of Qwen4-35B-A3B (62.3 GB in two files, the second being the per-layer n-gram table that llama.cpp memory-maps from disk), the F16 vision projector and Unsloth's separate Q8_0 MTP draft head (2.0 GB). Only this quant is cataloged.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "unsloth",
+    "slug": "qwen4-35b-a3b-ud-q8-k-xl-mtp-gguf-3260a77d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Unsloth",
+      "Alibaba Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Qwen4 35B-A3B GGUF",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "qwen4",
+    "unsloth"
+  ]
+}

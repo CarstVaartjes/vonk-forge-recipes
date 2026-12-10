@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "PrismML's Ternary Bonsai 2.5 27B (a ternary model built on Qwen3.8-27B, for agents) as the Q2_0 GGUF with its MTP draft head (7.9 GB, one file; Q2_0 is llama.cpp's own 2-bit type, so stock llama.cpp from b11556 runs it) and the Q8_0 vision projector. Only this variant is cataloged.",
+  "family_title": "Bonsai",
+  "identity": {
+    "publisher": "prism-ml",
+    "slug": "ternary-bonsai-2-5-27b-q2-0-mtp-gguf-28a7093c"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "PrismML",
+      "Alibaba Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/28a7093cc25bc151cc2b284c5570f12ce343fdcf/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-27B",
+    "family": "bonsai",
+    "generation": "Ternary Bonsai 2.5",
+    "line": "ternary-bonsai-27b",
+    "model": "ternary-bonsai-2-5-27b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Ternary Bonsai 2.5 27B GGUF",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "prism-ml",
+    "ternary",
+    "ternary-bonsai"
+  ]
+}

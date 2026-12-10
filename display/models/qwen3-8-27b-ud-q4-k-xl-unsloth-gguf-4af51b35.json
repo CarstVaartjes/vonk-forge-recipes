@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Unsloth Dynamic v3.1 UD-Q4_K_XL GGUF (17.7 GB, one file) of Qwen3.8-27B (qwen35 architecture, dense hybrid Gated DeltaNet and attention, 262,144-token context) with the model's MTP layer built in, plus the F16 vision projector. Only this quant is cataloged.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "unsloth",
+    "slug": "qwen3-8-27b-ud-q4-k-xl-unsloth-gguf-4af51b35"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Unsloth",
+      "Alibaba Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/blob/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-27B",
+    "family": "qwen",
+    "generation": "Qwen3.8",
+    "line": "qwen-27b",
+    "model": "qwen3-8-27b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Qwen3.8 27B GGUF",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "qwen3",
+    "unsloth"
+  ]
+}

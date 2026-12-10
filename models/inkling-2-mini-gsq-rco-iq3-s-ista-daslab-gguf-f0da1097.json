@@ -1,0 +1,52 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "inkling-2-mini-gsq-rco-iq3-s-8a3515374c3c-e05dbe245b",
+      "path": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+      "size_bytes": 11425259648
+    },
+    {
+      "id": "dspark-inkling-2-mini-q8-0-7cca0010feae-02cde9af16",
+      "path": "dspark-Inkling-2-Mini-Q8_0.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7cca0010feae71c25c8530b202e05fd9d1eae09f635ae4f5f31b9f20470e8c48",
+      "size_bytes": 404128576
+    },
+    {
+      "id": "mmproj-inkling-2-mini-bf16-4f8608d079a5-3e7eb27bd0",
+      "path": "mmproj-Inkling-2-Mini-BF16.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba",
+      "size_bytes": 641806176
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gguf-gsq-rco-iq3-s"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ista-daslab",
+      "slug": "inkling-2-mini-gsq-rco-gguf"
+    },
+    "publisher": "ista-daslab",
+    "slug": "inkling-2-mini-gsq-rco-iq3-s-ista-daslab-gguf-f0da1097",
+    "variant": "IQ3_S GSQ-RCO GGUF f0da1097",
+    "version": "IQ3_S GSQ-RCO GGUF f0da1097"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+    "revision": "f0da1097633dd7c2f5733e4077cff861be122245"
+  }
+}

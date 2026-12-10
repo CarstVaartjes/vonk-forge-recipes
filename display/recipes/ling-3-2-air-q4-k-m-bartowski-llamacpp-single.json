@@ -1,0 +1,25 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Ling 3.2 Air (inclusionAI's 128B bailingmoe3 multimodal mixture of experts) on llama.cpp llama-server: bartowski's imatrix Q4_K_M GGUF (three shards, 80.4 GB) with the F16 vision projector, --jinja, flash attention, the model's 262,144-token context in one slot launched plain as in the card; the quant's MTP layers are an opt-in draft choice (--spec-type draft-mtp, as the card describes) that is off by default. The card names llama.cpp b12600 as the quantization build; the official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) is newer and carries bailingmoe3 and draft-mtp. Thinking is on by default and enable_thinking turns it off per request. The declared memory is an estimate (shards, projector, KV, runtime overhead; at about 81 GB of weights it is the tightest recipe of its batch) until the hardware try measures it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-2-air-q4-k-m-bartowski-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "bartowski",
+    "executable",
+    "gguf",
+    "ling",
+    "ling-3-2",
+    "llama-cpp",
+    "mtp",
+    "openai",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "vision"
+  ],
+  "title": "Ling 3.2 Air Q4_K_M llama.cpp single Spark (bartowski)"
+}
