@@ -48,10 +48,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
 # python3.12 + venv (the creator's runtime venv; system python3 also runs the creator's stop scripts, the start gate and
 # the peer watchdog), libibverbs1 + ibverbs-providers (the engine's RDMA collectives, mlx5 provider for ConnectX-7),
 # curl, procps and hostname (the creator's serve scripts call curl, pgrep/pkill and hostname).
+# build-essential and python3-dev: torch's Triton JIT compiles its launcher at run time.
 COPY requirements.lock /tmp/requirements.lock
 RUN apt-get update \
     && apt-get install --no-install-recommends --yes \
-        ca-certificates curl hostname ibverbs-providers libibverbs1 procps python3 python3-venv \
+        build-essential ca-certificates curl hostname ibverbs-providers libibverbs1 procps python3 python3-dev \
+        python3-venv \
     && rm -rf /var/lib/apt/lists/* \
     && python3 -m venv /opt/spark-engine/.venv \
     && /opt/spark-engine/.venv/bin/python -m pip install --no-cache-dir \

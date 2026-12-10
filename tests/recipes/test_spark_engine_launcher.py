@@ -164,10 +164,11 @@ def launch(tmp_path: Path) -> Launch:
         _moved(
             launch_text,
             {
+                # First: the places below are under the system temp directory (/tmp on Linux).
+                "/tmp/": f"{run}/",
                 "/opt/spark-engine": home,
                 "/opt/vonk/bin/start_gate.py": gate,
                 "/models/": f"{mounts}/",
-                "/tmp/": f"{run}/",
             },
         )
     )

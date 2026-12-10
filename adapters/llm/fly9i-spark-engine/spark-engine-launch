@@ -8,8 +8,8 @@
 #              docs/qwen4.md). Anything else refuses. The front ends keep the creator's model names (they answer any request's
 #              "model"), so the recipe's aliases need no flag.
 #   settings   the creator's scripts read spark.env (SPARK_ENV). This writes one into the installation's cache with
-#              spark.env.example's values, the model paths of the read-only mounts (/models/target, /models/drafter,
-#              /models/overlay-6bit, /models/overlay-4bit), the derived files under the cache, the platform's
+#              spark.env.example's values, the model paths of the read-only mounts under /models (target, drafter,
+#              overlay-6bit, overlay-4bit), the derived files under the cache, the platform's
 #              rendezvous port, and nothing of NCCL (the platform's NCCL_* stay as they are). The prefix caches the
 #              creator keeps in $SPARK_HOME/var go to the cache, because the image is read-only. GLM TP2's RDMA
 #              all-reduce opens the creator's port-0 devices unless told, so GLM53_RDMA_AR_DEV/DEV1 are the platform's
@@ -168,13 +168,15 @@ fi
 
 # --- prepare: Qwen4 recipe directory --------------------------------------------------------------------------------------
 if [ "$mode" = qwen4 ] && [ "$qwen4_recipe" != official ]; then
+  six=/models/overlay-6bit # every overlay recipe takes the X6 attention from the 6-bit overlay
   case "$qwen4_recipe" in
-    E6AH-X6) trunk=/models/overlay-6bit/E6AH recipe=/models/overlay-6bit/E6AH-X6 ;;
-    E4AH-X6) trunk=/models/overlay-4bit/E4AH recipe=/models/overlay-4bit/E4AH-X6 ;;
+    E6AH-X6) overlay=$six ;;
+    E4AH-X6) overlay=/models/overlay-4bit ;;
   esac
   rm -rf "$QWEN4_MODEL"
   "$PY" -I -c 'import os, runpy, sys; os.link = os.symlink; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")' \
-    "$SPARK_HOME/scripts/qwen4_assemble_recipe.py" /models/target "$trunk" /models/overlay-6bit/X6 "$recipe" "$QWEN4_MODEL"
+    "$SPARK_HOME/scripts/qwen4_assemble_recipe.py" /models/target "$overlay/${qwen4_recipe%-X6}" \
+    "$six/X6" "$overlay/$qwen4_recipe" "$QWEN4_MODEL"
 fi
 
 # --- start ----------------------------------------------------------------------------------------------------------------
