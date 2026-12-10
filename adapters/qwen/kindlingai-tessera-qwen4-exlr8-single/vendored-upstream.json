@@ -11,7 +11,7 @@
         "binds": "primary",
         "datasource": "hf-revision",
         "file": "qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml",
-        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
     "whole": true
@@ -21,7 +21,7 @@
     "licenses/"
   ],
   "source": {
-    "commit": "77223fa43aa03a6d60366ae92deb835330440516",
+    "commit": "ce3e796ce49501493b4c2332cabfb29b80897414",
     "repo": "kindlingai/recipes"
   }
 }

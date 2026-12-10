@@ -40,3 +40,10 @@ think_temperature = 1.0
 top_p = 0.95
 top_k = 20
 min_p = 0.05
+
+# Optional low-RAM / smaller-disk profile (10.56 GB nf4_row PLE per node instead of 40.96 GB BF16 PLE; requires tesserax >=0.6.6).
+[profile.small]
+about = "Small host PLE (10.56 GB nf4_row, @1466d791) saving 30.40 GB NVMe and RAM per node (requires tesserax >=0.6.6)"
+
+[profile.small.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7"

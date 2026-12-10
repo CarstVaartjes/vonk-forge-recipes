@@ -1,18 +1,18 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit 77223fa4, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/77223fa43aa03a6d60366ae92deb835330440516/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera)
+# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit ce3e796c, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/ce3e796ce49501493b4c2332cabfb29b80897414/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
-# k4 manifest, tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire fp8). The kit needs tesserax 0.6.4 or newer.
-# This pins tessera's published release image ghcr.io/kindlingai/tessera:v0.6.4 (its OCI revision label is 2c2d9771, the
-# v0.6.4 tag, the commit the creator verified this recipe on), which the published-image follow moves. The kit names no
-# image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
-# for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
-# platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
-# non-root user.
-# Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.4, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:51769942472a6d9d34ccf3a1f9ebb2efddfdc1d8c37e5f4a92dfafa6b143d4c8
+# k4 manifest (the Full PLE revision of the kit's [weights]), tensor-parallel over both Sparks (--moe tp --sums arx
+# --sum-wire fp8). The kit needs tesserax 0.6.4 or newer. This pins tessera's published release image
+# ghcr.io/kindlingai/tessera:v0.6.7 (its OCI revision label is 31368c40, the v0.6.7 tag), which the published-image follow
+# moves. The kit names no image (its README installs tessera with install.sh) and patches nothing. This layer adds the
+# creator's recipe.toml, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its
+# name>), the wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve),
+# the licence texts and the non-root user.
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.7, by digest.
+FROM ghcr.io/kindlingai/tessera@sha256:6dc3c4569e58767bcce85b9151d40941fa7bbb8ebcc8c6f0bd2be2886c323736
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="77223fa43aa03a6d60366ae92deb835330440516" \
+      org.opencontainers.image.revision="ce3e796ce49501493b4c2332cabfb29b80897414" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
