@@ -961,6 +961,7 @@
     ],
     "adapters/_shared/c95bae1d-LICENSE": [
       "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE",
+      "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE",
       "adapters/inkling/mia-tensorfold-single/licenses/LICENSE",
       "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/LICENSE"
     ],
@@ -1149,6 +1150,7 @@
       "adapters/deepseek/tonyd2wild-dspark-dual/peer_watch.py",
       "adapters/deepseek/tonyd2wild-jasl-dual/peer_watch.py",
       "adapters/ernie/atakann-vllm-dual/peer_watch.py",
+      "adapters/ernie/lastingchild-spark-ernie55-dual/peer_watch.py",
       "adapters/eugr/deepseek-v4-1-flash-four/peer_watch.py",
       "adapters/eugr/deepseek-v4-1-flash-triple/peer_watch.py",
       "adapters/eugr/deepseek-v4-flash-0731/peer_watch.py",
@@ -1237,6 +1239,7 @@
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py",
+      "adapters/ernie/lastingchild-spark-ernie55-dual/scan-sm121.py",
       "adapters/flint/atakann-llamacpp-single/scan-sm121.py",
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py",
       "adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py",
