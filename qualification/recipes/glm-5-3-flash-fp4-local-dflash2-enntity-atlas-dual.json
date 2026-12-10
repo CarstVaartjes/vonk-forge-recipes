@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/glm-5-3-flash-fp4-local-dflash2-enntity-atlas-dual",
+  "service_recipes": {
+    "alias": "glm-5.3-flash-atlas",
+    "higher_tiers": {
+      "recovery": [
+        "Controller-only rank-loss and warm-cache recovery"
+      ],
+      "stress": [
+        "Long-context canary and four concurrent streams over the RoCE link, with the first-start load recorded separately"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_PRODUCT",
+      "V_RED"
+    ]
+  }
+}
