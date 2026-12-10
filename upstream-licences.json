@@ -467,6 +467,10 @@
         "adapters/three-d/motionbricks/LICENSE"
       ]
     },
+    "prestonlogan/Qwen4-35B-Single-DGX-Spark": {
+      "license": "unlicensed-upstream",
+      "request": "https://github.com/prestonlogan/Qwen4-35B-Single-DGX-Spark/issues/15"
+    },
     "r0b0tlab/agents-a1-nvfp4-sm121-vllm": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/r0b0tlab/deepseek-v4-flash-nvfp4-gb10-benchmark/issues/1"

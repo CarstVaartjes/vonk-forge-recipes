@@ -28,6 +28,8 @@
     {"name": "Nosia AI (dilolabs)", "url": "https://github.com/dilolabs/nosia-qwen4-spark", "aliases": ["nosia-ai", "nosia", "dilolabs"], "focus": "Single-Spark Qwen4-35B-A3B FP8 on TensorFold with DFlash2: four 524,288-token windows from a public prebuilt image."},
     {"name": "WIVEB", "url": "https://github.com/WIVEB", "aliases": ["wiveb"], "focus": "Single-Spark vLLM kit for Qwen4-35B-A3B tuned for agentic load: MTP with a reduced draft vocabulary, optional INT8 Marlin heads."},
     {"name": "Alssndr0", "url": "https://github.com/Alssndr0", "aliases": ["alssndr0"], "focus": "Single-Spark Qwen4-35B-A3B kits on vLLM (RadixArk NVFP4 + DFlash2 with engine patches and custom prefill kernels) and SGLang."},
-    {"name": "runtimenoteslabs", "url": "https://github.com/runtimenoteslabs", "aliases": ["runtimenoteslabs", "runtime notes", "ailab"], "focus": "home-ai-lab: single-Spark vLLM overlays for Qwen4-35B-A3B FP8 (GB10 GEMM plans, pico12 coded GEMVs, DFlash2 capture)."}
+    {"name": "runtimenoteslabs", "url": "https://github.com/runtimenoteslabs", "aliases": ["runtimenoteslabs", "runtime notes", "ailab"], "focus": "home-ai-lab: single-Spark vLLM overlays for Qwen4-35B-A3B FP8 (GB10 GEMM plans, pico12 coded GEMVs, DFlash2 capture)."},
+    {"name": "prestonlogan", "url": "https://github.com/prestonlogan", "aliases": ["prestonlogan", "preston logan"], "focus": "Qwen4-35B-Single-DGX-Spark: one-Spark vLLM recipe for Qwen4-35B-A3B on RadixArk's NVFP4 with a DFlash2 drafter, online quantization and Marlin MoE; opt-in fast mode on the Hibana engine."},
+    {"name": "myllmbox", "url": "https://github.com/myllmbox", "aliases": ["myllmbox"], "focus": "qwen4-35B-A3B-recipe: one-Spark Qwen4-35B-A3B on a prebuilt vLLM image with DFlash2, NVFP4 KV cache and dynamic draft depth; benthecarman's uncensored NVFP4 by default, the original NVFP4 and Qwen FP8 as alternatives."}
   ]
 }

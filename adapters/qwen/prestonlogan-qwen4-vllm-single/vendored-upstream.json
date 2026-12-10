@@ -1,0 +1,34 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": ".env.example",
+        "pattern": "^DFLASH_MODEL_REVISION=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^DFLASH_MODEL_ID=(?P<repo>\\S+)$"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "compose.yaml",
+        "pattern": "^\\s+image: \\$\\{VLLM_IMAGE:-(?P<repo>[^:@\\s}]+):[^@\\s}]+@(?P<version>sha256:[0-9a-f]{64})\\}$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": ".env.example",
+        "pattern": "^MODEL_REVISION=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^MODEL_ID=(?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [],
+  "renamed": {
+    "apply_dflash2_taps.py": "tools/apply_dflash2_taps.py"
+  },
+  "source": {
+    "commit": "19cd9d2997538137d60901b408e5b387dab63521",
+    "repo": "prestonlogan/Qwen4-35B-Single-DGX-Spark"
+  }
+}
