@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "description": "DeepSeek-V4.1-Flash-1017 (DeepSeek's official MXFP4/FP8 checkpoint) on two DGX Sparks at tensor parallel 2 with fly9i's spark-engine v0.3.21 (MIT): a from-scratch Rust inference engine for DGX Spark with its own CUDA kernels, RDMA collectives and Python OpenAI front ends, installed from the creator's prebuilt release archive (aarch64, CUDA 13.0, sm_121; pinned by SHA-256) with the creator's torch 2.13.0 cu130 runtime. Two Sparks cannot hold every routed expert in memory, so this is the creator's TP2 mode: each rank keeps its hot experts in a RAM cache (about two thirds of them) and streams the cold ones from NVMe (O_DIRECT, the creator's 16-thread pread pool, S2 lossless scale compression), keeping 9 GB of headroom for the 1.1M-token KV pool. On first start each rank also packs its experts into the 134.5 GiB experts_mx.bin store and the 128.8 GiB S2 store (the creator's ds41-shard-experts-mx and ds41_experts_s2), about 430 GB of cache a Spark. Before its first start each Spark cuts its own shard of the official checkpoint (read in place from the read-only model mount) into the installation's cache with the creator's ds41-shard steps, and exports the Engram hash constants with the creator's export_engram.py; every rank then waits until all are prepared. The ranks run the creator's ds41-rank.sh byte for byte with its defaults (4 sequences, DSpark-style MTP speculative decoding, batch-invariant decode, NVMe prefix cache up to 100 GiB in the cache, image input) over the engine's own RDMA all-reduce (no NCCL), and rank 0 runs ds41_server.py with start-ds41.sh's command line. Fleet mapping, untried: the creator cables a switchless mesh with one subnet per link, and the engine pairs its RDMA links by shared IPv4 subnet; the platform gives each Spark one address on one switched fabric subnet. Thinking is on by default (effort high); chat_template_kwargs thinking or enable_thinking, the thinking field or a reasoning_effort of none turn it off. Image input; video is not supported by this front end. Licences, for information: engine MIT, weights MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1017-fly9i-spark-engine-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1017",
+    "deepseek",
+    "deepseek-v4-1",
+    "dual",
+    "engine",
+    "engram",
+    "expert-offload",
+    "image-input",
+    "mtp",
+    "reasoning",
+    "roce",
+    "spark",
+    "spark-engine",
+    "tool-use"
+  ],
+  "title": "DeepSeek V4.1 Flash 1017 spark-engine dual Sparks (fly9i)"
+}

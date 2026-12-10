@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/glm-5-3-flash-spx1-v1-1-fly9i-spark-engine-dual",
+  "service_recipes": {
+    "alias": "glm-5.3-flash",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_PRODUCT",
+      "V_RED"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Long-context canary and four concurrent streams over the RoCE link, with the first-start load recorded separately"
+      ],
+      "recovery": [
+        "Controller-only rank-loss and warm-cache recovery"
+      ]
+    }
+  }
+}
