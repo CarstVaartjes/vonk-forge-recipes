@@ -92,11 +92,11 @@
       "incoai",
       "fly9i (zhengfei)"
     ],
-    "source_reference": "https://github.com/fly9i/spark-engine/tree/57b312e4a3633b2146ebf476a149552561cb3561"
+    "source_reference": "https://github.com/fly9i/spark-engine/tree/f825ceceb1ca9ecc1d1f0318ef48b357ef584b62"
   },
   "release": {
     "released_at": "2026-12-10",
-    "version": "0.3.24"
+    "version": "0.3.25"
   },
   "runtime": {
     "arguments": [
