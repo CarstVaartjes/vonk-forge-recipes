@@ -9,7 +9,7 @@
 # name>), the wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve),
 # the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.7, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:6dc3c4569e58767bcce85b9151d40941fa7bbb8ebcc8c6f0bd2be2886c323736
+FROM ghcr.io/kindlingai/tessera@sha256:34c6df96eb3a4783b2a34eb84a2a866c29713e9c8cc8cf6e087634da1dc715ee
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
       org.opencontainers.image.revision="ce3e796ce49501493b4c2332cabfb29b80897414" \
