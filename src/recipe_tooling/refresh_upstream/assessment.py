@@ -405,9 +405,7 @@ class Assessor:
             used_changes = self._used_changes(item, recipe, pin, patched, result)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
-            if refresh_catalog_view.installs_library(
-                context, item.repo, recipe.get("runtime", {})
-            )
+            if refresh_catalog_view.installs_library(context, item.repo, recipe)
             else frozenset()
         )
         reasons = refresh_classification.classify_changes(

@@ -267,15 +267,13 @@ def maps_subset(directory: Path | None) -> bool:
     return bool(manifest.get("renamed") or manifest.get("renamed_dirs"))
 
 
-def installs_library(
-    directory: Path | None, repo: str, runtime: dict[str, Any]
-) -> bool:
+def installs_library(directory: Path | None, repo: str, recipe: dict[str, Any]) -> bool:
     """Whether the adapter pip-installs the repository as a library.
 
     By URL (``pip install git+https://github.com/<repo>`` or its ``/archive/``), or the
     way the authoring guide vendors a source: the Dockerfile downloads the repository's
     archive, extracts it into a directory and pip-installs that directory
-    (``archive_installs``). Not when the adapter or the recipe's ``runtime`` names a
+    (``archive_installs``). Not when the adapter or the recipe names a
     path under ``examples/`` or ``docker/``: those are the directories an installed
     library does not run, so naming one means the adapter runs it from the tree.
     """
@@ -289,7 +287,7 @@ def installs_library(
         re.IGNORECASE | re.MULTILINE,
     )
     installed = False
-    texts = [json.dumps(runtime)]
+    texts = [json.dumps(recipe)]
     for path in sorted(directory.rglob("*")):
         if not path.is_file() or path.is_symlink() or path.stat().st_size > 1_000_000:
             continue

@@ -999,10 +999,10 @@ class KitScopeTests(unittest.TestCase):
         (directory / "Dockerfile").write_text(
             "RUN pip install git+https://github.com/example/recipes\n"
         )
-        runtime = {"entrypoint": ["python3", "/opt/r/examples/serve.py"]}
+        recipe = {"runtime": {"entrypoint": ["python3", "/opt/r/examples/serve.py"]}}
         assert refresh_catalog_view.installs_library(directory, "example/recipes", {})
         assert not refresh_catalog_view.installs_library(
-            directory, "example/recipes", runtime
+            directory, "example/recipes", recipe
         )
 
     def used(self, files: dict[str, str], manifest: dict[str, Any], trees=None):
