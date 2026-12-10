@@ -46,6 +46,13 @@
         "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "Alssndr0/qwen4-35b-a3b-spark-vllm": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/LICENSE",
+        "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/NOTICE"
+      ]
+    },
     "amarjeet/dgx-spark-recipes": {
       "license": "MIT",
       "texts": [

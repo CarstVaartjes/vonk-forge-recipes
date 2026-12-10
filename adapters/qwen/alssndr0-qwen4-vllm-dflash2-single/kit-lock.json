@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+      "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:0ce8fa44f839e35f36d061eac777957f6a6a112efb13aace53304572237e6b34",
+      "kind": "digest",
+      "ref": "sha256:0ce8fa44f839e35f36d061eac777957f6a6a112efb13aace53304572237e6b34",
+      "repo": "myllmbox/qwen4-35b-a3b-vllm"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7"
+    }
+  },
+  "kit": {
+    "commit": "d2967244b4e96e40290ddb3be3e559193bff1e4a",
+    "repo": "Alssndr0/qwen4-35b-a3b-spark-vllm"
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "0ce8fa44f839e35f36d061eac777957f6a6a112efb13aace53304572237e6b34",
+        "repository": "myllmbox/qwen4-35b-a3b-vllm"
+      },
+      "context": {
+        "path": "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single"
+      },
+      "dockerfile": "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-dflash2-alssndr0-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "65cfc0d0751bd14d2a25d115daae900313a723ade2f9256b1218026ff219d08c",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-7d83fac3"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/Qwen4-35B-A3B-Dflash2"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Alssndr0",
+      "Qwen contributors",
+      "vLLM contributors",
+      "RadixArk",
+      "myllmbox"
+    ],
+    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/tree/d2967244b4e96e40290ddb3be3e559193bff1e4a"
+  },
+  "release": {
+    "released_at": "2026-12-09",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.80"
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": {
+          "cpu_offload": false
+        }
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "nvfp4"
+      },
+      {
+        "name": "attention-config",
+        "setting": null,
+        "value": {
+          "indexer_kv_dtype": "fp8"
+        }
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "marlin"
+      },
+      {
+        "name": "mamba-ssm-cache-dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "block-size",
+        "setting": null,
+        "value": 1344
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7,\"rejection_sample_method\":\"block\",\"draft_sample_method\":\"probabilistic\",\"kv_cache_dtype\":\"bfloat16\",\"attention_backend\":\"TRITON_ATTN\"}"
+      },
+      {
+        "name": "use-replayssm",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "scheduler-cls",
+        "setting": null,
+        "value": "mbx_sched.SmoothScheduler"
+      },
+      {
+        "name": "prefix-match-unit",
+        "setting": null,
+        "value": 64
+      },
+      {
+        "name": "enable-scale-out",
+        "setting": null,
+        "value": true
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "MBX_DEPTH_MODE",
+        "value": "dynamic"
+      },
+      {
+        "name": "MBX_DEPTH_MIN",
+        "value": "2"
+      },
+      {
+        "name": "MBX_DEPTH_START",
+        "value": "7"
+      },
+      {
+        "name": "MBX_DEPTH_WINDOW",
+        "value": "48"
+      },
+      {
+        "name": "MBX_DEPTH_PROMOTE",
+        "value": "35,20"
+      },
+      {
+        "name": "MBX_DEPTH_DEMOTE",
+        "value": "8,4"
+      },
+      {
+        "name": "MBX_DEPTH_CEIL",
+        "value": "[4 -> 6, 8 -> 5]"
+      },
+      {
+        "name": "MBX_DEPTH_SYNCFREE",
+        "value": "1"
+      },
+      {
+        "name": "MBX_DFLASH_DRAFT_HEAD",
+        "value": "nvfp4"
+      },
+      {
+        "name": "VLLM_USE_RUST_FRONTEND",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "PYTHONUNBUFFERED",
+        "value": "1"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "expandable_segments:True"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "65536"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "VP_W8_DENSE",
+        "value": "^(?!.*(visual|mtp)).*\\.(linear_attn\\.(in_proj_qkvz|out_proj)|self_attn\\.(qkv_proj|o_proj)|mlp\\.shared_expert\\.(gate_up_proj|down_proj)|ple\\.kv_proj|indexer\\.index_qk_proj)$"
+      },
+      {
+        "name": "VP_W8_LMHEAD",
+        "value": "1"
+      },
+      {
+        "name": "VP_W8_HC",
+        "value": "1"
+      },
+      {
+        "name": "VP_W8_HC_MAXM",
+        "value": "128"
+      },
+      {
+        "name": "VP_DRAFT_HOT",
+        "value": "/draftvocab/hot49152_mix.pt"
+      },
+      {
+        "name": "VP_PFC",
+        "value": "1"
+      },
+      {
+        "name": "MBX_SIDECAR",
+        "value": "1"
+      },
+      {
+        "name": "MBX_SMOOTH_FILE",
+        "value": "/recipe/files/mbx-smooth.json"
+      },
+      {
+        "name": "VP_W8_DRAFT",
+        "value": "\\.(fc|mlp\\.(gate_up_proj|down_proj)|self_attn\\.(qkv_proj|o_proj))$"
+      },
+      {
+        "name": "VP_W8_DRAFT_MAXM",
+        "value": "128"
+      },
+      {
+        "name": "VP_HCMIX",
+        "value": "512,32,256,32,4,3"
+      },
+      {
+        "name": "VP_DA1B",
+        "value": "1:3,16,16,32,4,1;2:3,16,16,32,4,1;4:3,16,8,32,4,1;8:3,64,4,32,4,2;12:2,32,1,64,4,2;64:2,32,1,64,4,2"
+      },
+      {
+        "name": "VP_CV1",
+        "value": "1"
+      },
+      {
+        "name": "VP_HD1",
+        "value": "1"
+      },
+      {
+        "name": "VP_HD1_TABLE",
+        "value": "16:8,256,4,1,32,4;32:8,256,8,1,16,4;64:4,256,8,0,32,4"
+      },
+      {
+        "name": "VP_HD1_MAXM",
+        "value": "64"
+      },
+      {
+        "name": "VP_GV3",
+        "value": "4"
+      },
+      {
+        "name": "VP_W8_MID_EXTRA",
+        "value": "24:256x8192=gemm,16,32,256,4,4|2048x2048=wide,32,512,4,2|2048x6144=wide,32,256,8,3|2560x2048=wide,32,512,8,2;48:256x8192=gemm,16,32,256,4,4|2048x2048=wide,64,256,8,3|2048x6144=wide,64,256,8,3|2560x2048=wide,32,128,8,3"
+      },
+      {
+        "name": "VP_BCFREE",
+        "value": "verify"
+      },
+      {
+        "name": "VP_PF",
+        "value": "det,dpack,gnz,silu,hcf,qsa4,cv,w8pf,hcft,cv4,ske,qsalo,humd,wf,hg2,hg2t"
+      },
+      {
+        "name": "VP_PF_LIVE",
+        "value": ""
+      },
+      {
+        "name": "VP_PF_DOWN",
+        "value": "64,64,4,3"
+      },
+      {
+        "name": "VP_PF_MIX",
+        "value": "32,256,32,4,3"
+      },
+      {
+        "name": "VP_PF_DET_BR",
+        "value": "1"
+      },
+      {
+        "name": "VP_PF_DET_WARPS",
+        "value": "8"
+      },
+      {
+        "name": "VP_PF_SILU_SO",
+        "value": "/pfk/pf-silu/pf_marlin.so"
+      },
+      {
+        "name": "VP_PF_QSA_DIR",
+        "value": "/recipe/files/kernels/pf-qsa"
+      },
+      {
+        "name": "PF_QSA_SO",
+        "value": "/pfk/pf-qsa/libpfqsa.so"
+      },
+      {
+        "name": "PF_QSA_SO_G4",
+        "value": "/pfk/pf-qsa/libpfqsa_g4.so"
+      },
+      {
+        "name": "VP_W8_PF",
+        "value": "1"
+      },
+      {
+        "name": "VP_PF_HCF2_MINM",
+        "value": "512"
+      },
+      {
+        "name": "VP_PF_CV4_T",
+        "value": "2048"
+      },
+      {
+        "name": "VP_PF_SKE_SO",
+        "value": "/pfk/pf-silu2/pf_marlin2.so"
+      },
+      {
+        "name": "VP_PF_HG2",
+        "value": "{\"raster_group_m\": 16}"
+      },
+      {
+        "name": "VP_PF_HG2_MINR",
+        "value": "32768"
+      },
+      {
+        "name": "VP_PF_HG2T",
+        "value": "[[11008, 32000, {\"raster_group_m\": 4, \"num_ctas_per_sm\": 2, \"num_stages\": 2}], [32000, 98304, {\"raster_group_m\": 8, \"num_ctas_per_sm\": 2, \"num_stages\": 2}], [98304, 1073741824, {\"raster_group_m\": 16}]]"
+      },
+      {
+        "name": "VP_PF_QSA_LO",
+        "value": "512"
+      },
+      {
+        "name": "PF_QSA_MIN_ROWS",
+        "value": "512"
+      },
+      {
+        "name": "VP_PMU_DFLASH",
+        "value": "1"
+      },
+      {
+        "name": "VP_PMU_NOSPLIT",
+        "value": "1"
+      },
+      {
+        "name": "VP_RR",
+        "value": "1"
+      },
+      {
+        "name": "VP_RR_MAXLEN",
+        "value": "300000"
+      },
+      {
+        "name": "VP_JX",
+        "value": "1"
+      },
+      {
+        "name": "VP_RR_SPARES",
+        "value": "2"
+      },
+      {
+        "name": "VP_XB",
+        "value": "1"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 300000
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 16384
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 47710850540,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 110730585191,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
