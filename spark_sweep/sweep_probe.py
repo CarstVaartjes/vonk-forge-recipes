@@ -159,11 +159,15 @@ class SweepProbe:
         if future is None:
             # A restarted sweep: the probe is requests only, so it runs again in its time.
             accepted = AcceptedRequest.read(slot)
-            planned = (
-                self._probe_plan(slot, accepted.recipe)
-                if accepted is not None and now < hold.deadline()
-                else None
-            )
+            try:
+                planned = (
+                    self._probe_plan(slot, accepted.recipe)
+                    if accepted is not None and now < hold.deadline()
+                    else None
+                )
+            except Exception as error:  # noqa: BLE001 - a probe never costs the pass
+                self._end_hold(key, slot, HoldEnd.UNREADABLE, type(error).__name__)
+                return
             if planned is None:
                 self._end_hold(key, slot, HoldEnd.DONE)
                 return
