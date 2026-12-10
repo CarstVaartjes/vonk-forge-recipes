@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-exl3-tr3-4bpw-fly9i-spark-engine-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "6c23979a06ddff60f3db1d357948ba6ff7679b7c2601d9ca0c2dc8e388d0a29c",
+        "source_bundle_sha256": "53225feda8a84887306cf9ce9f3f52ea6c53232aee3daf26516feacfab043a84",
+        "runtime_image": {
+          "build_key": "48dc91f0b46f5096ad57b467d8ac10cf07e65f3f67ac3ca3b2d89f5d4c2a8de2",
+          "image_digest": "sha256:390ffe07d59236ab257d0739b6af19ac2b849a15a89d4494067ca58f179f4979"
+        },
+        "model_digests": [
+          "2bbf40c5f766d653920c5f25b09d5298cde2765f85b0b76e17c635d0e43c41ca",
+          "3cec875511c18e494f6fdcebb40f9c8bdc76127acb1d913b85f265675e2624b0"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "ee243e46dea81664ee7cf8cd07a29267fc411c7a94c78b7039bfd265872fe4c8"
+      ],
+      "tested_at": "2026-12-10T05:23:14.900289Z",
+      "platform": {
+        "controller_source_sha": "bdb7ef906c5e6e5dfe06e6d17704e1d0e8a199da",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "6c23979a06ddff60f3db1d357948ba6ff7679b7c2601d9ca0c2dc8e388d0a29c",
+      "role": "entrypoint",
+      "steady_bytes": 116870545408
+    },
+    {
+      "content_sha256": "6c23979a06ddff60f3db1d357948ba6ff7679b7c2601d9ca0c2dc8e388d0a29c",
+      "role": "worker",
+      "steady_bytes": 115539005440
+    }
+  ]
+}

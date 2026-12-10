@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/deepseek-v4-1-flash-1017-fly9i-spark-engine-dual",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "dab6308154ca4d25967ad701d71eace459e767385dd6f5f8416a9a36f581217f",
+        "source_bundle_sha256": "53225feda8a84887306cf9ce9f3f52ea6c53232aee3daf26516feacfab043a84",
+        "runtime_image": {
+          "build_key": "48dc91f0b46f5096ad57b467d8ac10cf07e65f3f67ac3ca3b2d89f5d4c2a8de2",
+          "image_digest": "sha256:390ffe07d59236ab257d0739b6af19ac2b849a15a89d4494067ca58f179f4979"
+        },
+        "model_digests": [
+          "bfdb5330c7109718f73fa358b9fc2f09dddbf71d21acd968a4630312d62c9f6c"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "7811a4efeafc39078ec048a79086fe6eab94c4a6b9bc4a5e9dcc4e88779d11a1"
+      ],
+      "tested_at": "2026-12-10T06:12:28.927034Z",
+      "platform": {
+        "controller_source_sha": "bdb7ef906c5e6e5dfe06e6d17704e1d0e8a199da",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "dab6308154ca4d25967ad701d71eace459e767385dd6f5f8416a9a36f581217f",
+      "role": "entrypoint",
+      "steady_bytes": 123949600768
+    },
+    {
+      "content_sha256": "dab6308154ca4d25967ad701d71eace459e767385dd6f5f8416a9a36f581217f",
+      "role": "worker",
+      "steady_bytes": 122502496256
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-fp8-e4ah-x6-fly9i-spark-engine-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "7523293f85a76c7b2960d61f893203af4d687ecef6afd53a7ab935a88d8c0fe5",
+        "source_bundle_sha256": "53225feda8a84887306cf9ce9f3f52ea6c53232aee3daf26516feacfab043a84",
+        "runtime_image": {
+          "build_key": "48dc91f0b46f5096ad57b467d8ac10cf07e65f3f67ac3ca3b2d89f5d4c2a8de2",
+          "image_digest": "sha256:390ffe07d59236ab257d0739b6af19ac2b849a15a89d4494067ca58f179f4979"
+        },
+        "model_digests": [
+          "aa9fdeb6895f257a93d36e38d2b7bf847a2e904fe915934d33b653bf556bc892",
+          "ac9b48df1dde50458dafb8c60067c0d1a85e8acb5b92096a228b85b5b6a796aa",
+          "ff94cee1ae9c3647be67da263351349ff414e99ed86bbb0b54751f29bc8576ca"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "5a4fc2fddbbdf5609d42a3ee0e0f1726ae67c8e052250244ac02fa0a3f2ed0ff"
+      ],
+      "tested_at": "2026-12-10T05:31:14.529011Z",
+      "platform": {
+        "controller_source_sha": "bdb7ef906c5e6e5dfe06e6d17704e1d0e8a199da",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "7523293f85a76c7b2960d61f893203af4d687ecef6afd53a7ab935a88d8c0fe5",
+      "role": "entrypoint",
+      "steady_bytes": 86567522304
+    }
+  ]
+}
