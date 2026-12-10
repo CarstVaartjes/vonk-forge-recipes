@@ -129,10 +129,6 @@
     }
   },
   "settings": {
-    "concurrency": {
-      "change_effect": "restart",
-      "value": 2
-    },
     "context_tokens": {
       "change_effect": "restart",
       "value": 262144
