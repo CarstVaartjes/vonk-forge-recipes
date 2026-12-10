@@ -50,6 +50,7 @@ from vonk_forge_contracts.qualification_status import (
 from .catalog import Recipe, never_measured
 from .identity import current_identity
 from .lifecycle import RecipeStatus
+from .smoke import STRUCTURED_OUTPUT_CASE
 from .verdict import Blame
 from .verdict import blame as sweep_blame
 
@@ -63,6 +64,8 @@ class HistoricalIdentity(BaseModel):
 
 class HistoricalQualityCheck(BaseModel):
     ok: bool
+    # The sweep's own case id (never model output): it names which note a miss is.
+    case: str
 
 
 class HistoricalSmokeResult(BaseModel):
@@ -91,6 +94,24 @@ class HistoricalResult(BaseModel):
     code: str | None = None
     # What a pass measured, as evidence rows keyed (content_sha256, role).
     measured_memory: tuple[QualificationMeasuredRoleMemory, ...] = ()
+
+
+def quality_notes(
+    checks: Iterable[HistoricalQualityCheck],
+) -> tuple[QualificationQualityNote, ...]:
+    """The published notes for the quality checks a run missed, in the enum's order.
+
+    A structured-output miss says the route's capability fact is wrong; every other
+    miss is the model's answer differing from the expected one.
+    """
+    found = {
+        QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED
+        if check.case == STRUCTURED_OUTPUT_CASE
+        else QualificationQualityNote.ANSWER_VARIANCE
+        for check in checks
+        if not check.ok
+    }
+    return tuple(note for note in QualificationQualityNote if note in found)
 
 
 class HistoricalSoak(BaseModel):
@@ -254,9 +275,7 @@ def from_history(value: Mapping[str, Any]) -> QualificationEvidenceRecord | None
             ),
         ),
         evidence_refs=(reference,),
-        quality_notes=(QualificationQualityNote.ANSWER_VARIANCE,)
-        if any(not check.ok for check in (*row.quality, *row.result.quality))
-        else (),
+        quality_notes=quality_notes((*row.quality, *row.result.quality)),
     )
 
 

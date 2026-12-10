@@ -398,7 +398,9 @@ def historical():
 @pytest.mark.parametrize("ok", [True, False])
 def test_only_missed_quality_checks_become_public_notes(ok):
     row = historical()
-    row["result"] = {"quality": [{"ok": ok, "got": "private model answer"}]}
+    row["result"] = {
+        "quality": [{"case": "chat", "ok": ok, "got": "private model answer"}]
+    }
     imported = from_history(row)
     assert imported is not None
     assert bool(imported.quality_notes) is not ok

@@ -80,7 +80,31 @@ def find_supersession(
 
 
 def _tokens(text: str) -> set[str]:
-    return set(re.split(r"[^a-z0-9]+", text.lower())) - {""}
+    return set(_ordered_tokens(text))
+
+
+def _ordered_tokens(text: str) -> list[str]:
+    return [t for t in re.split(r"[^a-z0-9]+", text.lower()) if t]
+
+
+def _names_slug_token(token: str, slug_token: str) -> bool:
+    """A repo token names a slug token when equal or followed by a digit (qwen4, qwen4spark)."""
+    return token == slug_token or (
+        token.startswith(slug_token) and token[len(slug_token)].isdigit()
+    )
+
+
+def _first_naming(tokens: list[str], family: str) -> int | None:
+    """Index of the first repo token naming the family, None unless every slug token is named."""
+    firsts: list[int] = []
+    for part in _tokens(family):
+        hit = next(
+            (i for i, t in enumerate(tokens) if _names_slug_token(t, part)), None
+        )
+        if hit is None:
+            return None
+        firsts.append(hit)
+    return min(firsts)
 
 
 def match_new_repos(
@@ -92,8 +116,9 @@ def match_new_repos(
 ) -> list[CreatorFinding]:
     """Flag repos created inside the window that name a carried family.
 
-    A family matches when every token of its slug is a whole token of the repo
-    name or description; the longest matching slug wins.
+    A family matches when every token of its slug is a token of the repo name or
+    description, or the start of one that continues with a digit (``qwen4``). The longest
+    matching slug wins; among equals, the family named first (name before description).
     """
     if not isinstance(listing, list):
         raise TypeError("repository listing is not a list")
@@ -110,12 +135,14 @@ def match_new_repos(
         if linked.lower() in pinned:
             continue
         description = item.get("description")
-        tokens = _tokens(
+        tokens = _ordered_tokens(
             f"{name} {description if isinstance(description, str) else ''}"
         )
-        matches = [f for f in families if _tokens(f) <= tokens]
+        matches = {
+            f: i for f in families if (i := _first_naming(tokens, f)) is not None
+        }
         if matches:
-            family = max(matches, key=lambda f: (len(_tokens(f)), f))
+            family = min(matches, key=lambda f: (-len(_tokens(f)), matches[f], f))
             found.append(
                 _finding(
                     "new-repo",

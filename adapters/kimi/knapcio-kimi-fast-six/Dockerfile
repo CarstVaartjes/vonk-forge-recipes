@@ -4,21 +4,22 @@
 #
 # The creator publishes no image and no binaries (source only), so this builds the pinned commit the way docs/running.md
 # does: `make` for build/libkimi_fast.so (the root Makefile, -gencode arch=compute_121a,code=sm_121a; only that target,
-# not the bench and test binaries of `all`), `make -C pack_v6 kimi_pack_v6` for the packer, and `cargo build --release
+# not the other binaries of `all`), `make -C pack_v6 kimi_pack_v6` for the packer, and `cargo build --release
 # --locked` in front/ (here `cargo fetch --locked`, then an offline `--locked` release build). The toolkit is CUDA 13.0.2,
 # whose nvcc is 13.0.88 (NVIDIA's redistrib_13.0.2.json): the CHANGELOG (v1.0.0) names the CUDA 13.0.88 ptxas sm_121a bug
-# the creator works around, and the build checks that nvcc version. The driver library is linked against the toolkit's
-# stub (the devel image's LIBRARY_PATH) and comes from the host at run time.
+# the creator works around, and the build checks that nvcc version. Rust is 1.100.0, the toolchain docs/running.md
+# installs and lists in its reference environment, and the build checks that rustc version. The driver library is linked
+# against the toolkit's stub (the devel image's LIBRARY_PATH) and comes from the host at run time.
 # The commit is pinned by full sha and by the sha256 of its codeload archive; the build fails closed if either differs.
 # The repository names no weights revision (its README downloads each repository's head), so the Models are the
 # catalogued ones; the pins live here and in the recipe.
-# Bases: rust:1.99.1-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
+# Bases: rust:1.100.0-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (kimi-fast-serve, kimi-fast-launch), the start gate, the peer watchdog, the licence texts and the non-root user.
-ARG KIMI_FAST_COMMIT=381f34b7538fc6a85d497c4f7b61bb3d8013edaa
-ARG KIMI_FAST_ARCHIVE_SHA256=d760e094b213d56e2f1cb481c45be7fb8e82fda74aa71688fa1ed84403ffe896
+ARG KIMI_FAST_COMMIT=a1d725d761cd0a84c0b013b58262c5a875d414e7
+ARG KIMI_FAST_ARCHIVE_SHA256=23e3bbb49b56c4f9c7081175e557a600ed41e12155c23b0757916cf7110f3c25
 
-FROM docker.io/library/rust@sha256:e566673f94ee3013baae79d08125b5ca1e66e9be2db8d4e07f2e4f81b5b99807 AS sources
+FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS sources
 ARG KIMI_FAST_COMMIT
 ARG KIMI_FAST_ARCHIVE_SHA256
 RUN test "$(uname -m)" = aarch64 \
@@ -31,10 +32,10 @@ RUN test "$(uname -m)" = aarch64 \
     && test -f /opt/kimi-fast-src/pack_v6/Makefile \
     && test -f /opt/kimi-fast-src/front/Cargo.lock
 
-FROM docker.io/library/rust@sha256:e566673f94ee3013baae79d08125b5ca1e66e9be2db8d4e07f2e4f81b5b99807 AS frontend
+FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS frontend
 COPY --from=sources /opt/kimi-fast-src /opt/kimi-fast-src
 WORKDIR /opt/kimi-fast-src/front
-RUN test "$(rustc --version | cut -d' ' -f2)" = 1.99.1 \
+RUN test "$(rustc --version | cut -d' ' -f2)" = 1.100.0 \
     && cargo fetch --locked \
     && cargo build --release --locked --offline \
     && test -x target/release/kimi-serve

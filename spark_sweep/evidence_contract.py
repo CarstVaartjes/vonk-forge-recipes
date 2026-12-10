@@ -43,6 +43,12 @@ class ResultEvidence(BaseModel):
     timings: Metrics = Field(default_factory=Metrics)
     perf: Metrics = Field(default_factory=Metrics)
     quality: list[QualityNote] = Field(default_factory=list)
+
+    @property
+    def missed(self) -> list[QualityNote]:
+        """The quality notes: every check that did not pass."""
+        return [note for note in self.quality if note.ok is not True]
+
     diagnostics: list[InputDiagnostic] = Field(default_factory=list)
 
 

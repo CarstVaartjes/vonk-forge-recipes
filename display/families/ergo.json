@@ -1,0 +1,17 @@
+{
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "amazon-ergo",
+          "title": "Amazon Ergo"
+        }
+      ],
+      "slug": "ergo",
+      "title": "Ergo"
+    }
+  ],
+  "slug": "ergo",
+  "title": "Amazon Ergo"
+}

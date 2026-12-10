@@ -47,9 +47,10 @@ from spark_sweep import (
 from spark_sweep.definitions import CaseRenderError, Definitions
 from spark_sweep.issues import file_issues
 from spark_sweep.memory import OS_FLOOR_BYTES
-from spark_sweep.qualification import history_evidence
+from spark_sweep.qualification import HistoricalQualityCheck, history_evidence
+from spark_sweep.qualification import quality_notes as published_notes
 from spark_sweep.report import build_report, build_status, quality_notes
-from spark_sweep.smoke import SmokeResult
+from spark_sweep.smoke import STRUCTURED_OUTPUT_CASE, SmokeResult
 from spark_sweep.smoke_job import job_budget_seconds
 from spark_sweep.vonkctl import Reply
 from vonk_forge_contracts.api import ApiTokenValue
@@ -603,7 +604,7 @@ def test_a_tts_recipe_with_voices_passes_the_chat_facts_check(
         return SmokeResult(ok=True, kind="service")
 
     monkeypatch.setattr(sweep_smoke, "smoke_service", stub)
-    _drive(sweep, clock, lambda: smoked)
+    _drive(sweep, clock, lambda: sweep.state.status(recipe.key) == "passed")
 
     assert smoked == [None]  # reviewed cases carry their own request: no fallback facts
     assert "smoke.crash" not in _codes(tmp_path)
@@ -669,7 +670,7 @@ def test_a_chat_recipe_with_reviewed_cases_still_gets_its_facts(
         return SmokeResult(ok=True, kind="service")
 
     monkeypatch.setattr(sweep_smoke, "smoke_service", stub)
-    _drive(sweep, clock, lambda: smoked)
+    _drive(sweep, clock, lambda: sweep.state.status(fake.key) == "passed")
 
     assert smoked[0] is not None
 
@@ -815,7 +816,7 @@ def test_quality_notes_are_reported_apart_from_failures(
     assert report["failure_clusters"] == []
 
 
-def test_quality_notes_file_no_issue(tmp_path: Path, gateway: Gateway) -> None:
+def test_answer_quality_notes_file_no_issue(tmp_path: Path, gateway: Gateway) -> None:
     gateway.messages["a"] = {"content": "305"}
     sweep, _, _ = make_sweep(
         tmp_path, [FakeRecipe("a")], [FakeModel("m1")], gateway=gateway
@@ -829,6 +830,88 @@ def test_quality_notes_file_no_issue(tmp_path: Path, gateway: Gateway) -> None:
 
     assert file_issues(sweep.state.recipes, "o/r", gh) == []
     assert not any(c[:2] == ["issue", "create"] for c in calls)
+
+
+def _structured(content: str, *, ok: bool = False) -> dict[str, Any]:
+    check = {"case": STRUCTURED_OUTPUT_CASE, "expected": "e", "got": "g", "ok": ok}
+    return {"status": "passed", "content_sha256": content, "quality": [check]}
+
+
+class _Issues:
+    """A fake ``gh``: issue numbers in creation order, and the issues it closed."""
+
+    def __init__(self) -> None:
+        self.created: list[str] = []
+        self.closed: list[str] = []
+
+    def __call__(self, argv) -> tuple[int, str]:
+        if list(argv[:2]) == ["issue", "create"]:
+            self.created.append(
+                f"https://github.com/o/r/issues/{len(self.created) + 1}"
+            )
+            return 0, self.created[-1]
+        if list(argv[:2]) == ["issue", "close"]:
+            self.closed.append(argv[2])
+        return 0, "[]"
+
+
+def test_a_structured_output_miss_files_one_issue_per_recipe_identity() -> None:
+    gh = _Issues()
+    recipes = {"r/a": _structured("c" * 64)}
+    file_issues(recipes, "o/r", gh)
+    recipes["r/a"].pop("quality")  # a run whose probe recorded nothing (a wait)
+    file_issues(recipes, "o/r", gh)
+    assert (len(gh.created), gh.closed) == (1, [])
+    recipes["r/a"].update(_structured("e" * 64))  # changed, and missed again
+    file_issues(recipes, "o/r", gh)
+    assert (len(gh.created), gh.closed) == (2, gh.created[:1])
+
+
+def test_a_passing_structured_output_probe_closes_the_issue() -> None:
+    gh = _Issues()
+    recipes = {"r/a": _structured("c" * 64)}
+    file_issues(recipes, "o/r", gh)
+    recipes["r/a"].update(_structured("c" * 64, ok=True))
+    file_issues(recipes, "o/r", gh)
+    assert (gh.closed, "structured_output_issue" in recipes["r/a"]) == (
+        gh.created,
+        False,
+    )
+
+
+def test_a_pass_keeps_the_passing_structured_output_check_without_a_note(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(run.Sweep, "_chat_facts", lambda *_: _facts(reasoning=_SWITCH))
+    sweep, _, _ = make_sweep(
+        tmp_path, [FakeRecipe("a")], [FakeModel("m1")], gateway=gateway
+    )
+    sweep.run()
+    (entry,) = sweep.state.recipes.values()
+    assert entry["status"] == "passed"
+    assert [(c["case"], c["ok"]) for c in entry["quality"]] == [
+        (STRUCTURED_OUTPUT_CASE, True)
+    ]
+    assert quality_notes(sweep.state.recipes) == {}
+    passed = [
+        e["message"] for e in sweep.state.data["events"] if "passed" in e["message"]
+    ]
+    assert passed
+    assert not any("quality note" in message for message in passed)
+
+
+def test_a_structured_output_miss_is_published_as_its_own_note() -> None:
+    structured = HistoricalQualityCheck(ok=False, case=STRUCTURED_OUTPUT_CASE)
+    answer = HistoricalQualityCheck(ok=False, case="chat")
+    assert published_notes([structured]) == (
+        QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
+    )
+    assert published_notes(
+        [structured, answer, HistoricalQualityCheck(ok=True, case="chat")]
+    ) == (
+        QualificationQualityNote.ANSWER_VARIANCE,
+        QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
+    )
 
 
 def test_history_evidence_keeps_the_quality_notes(
@@ -851,6 +934,22 @@ def test_history_evidence_keeps_the_quality_notes(
     ]
     assert records[-1].quality_notes == (QualificationQualityNote.ANSWER_VARIANCE,)
     assert private_answer not in "".join(r.model_dump_json() for r in records)
+    # The same row, its miss a structured-output one: the case id picks the word.
+    row = next(r for r in reversed(sweep.log.entries()) if history_evidence(r))
+
+    def structured(checks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [{**check, "case": STRUCTURED_OUTPUT_CASE} for check in checks]
+
+    row["quality"] = structured(row.get("quality") or [])
+    row["result"] = {
+        **(row.get("result") or {}),
+        "quality": structured((row.get("result") or {}).get("quality") or []),
+    }
+    evidence = history_evidence(row)
+    assert evidence is not None
+    assert evidence.records[0].quality_notes == (
+        QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
+    )
 
 
 def test_a_recipe_that_failed_on_an_answer_under_the_old_rules_is_requeued(
