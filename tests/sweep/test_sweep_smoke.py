@@ -879,6 +879,27 @@ def test_a_passing_structured_output_probe_closes_the_issue() -> None:
     )
 
 
+def test_a_pass_keeps_the_passing_structured_output_check_without_a_note(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(run.Sweep, "_chat_facts", lambda *_: _facts(reasoning=_SWITCH))
+    sweep, _, _ = make_sweep(
+        tmp_path, [FakeRecipe("a")], [FakeModel("m1")], gateway=gateway
+    )
+    sweep.run()
+    (entry,) = sweep.state.recipes.values()
+    assert entry["status"] == "passed"
+    assert [(c["case"], c["ok"]) for c in entry["quality"]] == [
+        (STRUCTURED_OUTPUT_CASE, True)
+    ]
+    assert quality_notes(sweep.state.recipes) == {}
+    passed = [
+        e["message"] for e in sweep.state.data["events"] if "passed" in e["message"]
+    ]
+    assert passed
+    assert not any("quality note" in message for message in passed)
+
+
 def test_a_structured_output_miss_is_published_as_its_own_note() -> None:
     structured = HistoricalQualityCheck(ok=False, case=STRUCTURED_OUTPUT_CASE)
     answer = HistoricalQualityCheck(ok=False, case="chat")

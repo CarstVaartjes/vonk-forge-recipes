@@ -778,7 +778,9 @@ class SweepFailure:
             timings=timings,
             slot=slot,
         )
-        notes = len(quality)
+        notes = sum(
+            not check["ok"] for check in quality
+        )  # the kept passes are no notes
         self.state.event(
             f"passed {key}"
             + (f" ({notes} quality note{'s' if notes != 1 else ''})" if notes else "")
