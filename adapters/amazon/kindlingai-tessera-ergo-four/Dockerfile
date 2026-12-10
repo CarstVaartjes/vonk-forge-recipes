@@ -3,12 +3,11 @@
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Amazon Ergo at its
 # exlr8-2p5 manifest (the k2.5 branch) with the co-located DFlash drafter of the same repository, expert-parallel over
 # four Sparks (--moe ep --sums arx --sum-wire fp8). The kit needs tesserax 0.6.6 or newer (the creator measured on
-# v0.6.6, ea686aa). This pins tessera's published release image ghcr.io/kindlingai/tessera, promoted latest (its OCI revision
-# label is 73a9e276, version label 0.6.9), which the published-image follow moves. The kit names no image (its README installs
+# v0.6.6, ea686aa). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README installs
 # tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte, at the path the
 # placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path
 # (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
-# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, promoted latest (0.6.9), by digest.
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:34c6df96eb3a4783b2a34eb84a2a866c29713e9c8cc8cf6e087634da1dc715ee
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \

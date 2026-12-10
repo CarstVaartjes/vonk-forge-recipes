@@ -3,12 +3,12 @@
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
 # k4 manifest (the small-PLE revision of the kit's [profile.small.weights], run with --profile small; the profile's other weights file is the 10.56 GB nf4_row n-gram table instead of the 40.96 GB BF16 one), tensor-parallel over both Sparks (--moe tp --sums arx
 # --sum-wire fp8). The small profile needs tesserax 0.6.6 or newer. This pins tessera's published release image
-# ghcr.io/kindlingai/tessera, promoted latest (its OCI revision label is 73a9e276, version label 0.6.9), which the published-image follow
+# ghcr.io/kindlingai/tessera, which the published-image follow
 # moves. The kit names no image (its README installs tessera with install.sh) and patches nothing. This layer adds the
 # creator's recipe.toml, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its
 # name>), the wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve),
 # the licence texts and the non-root user.
-# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, promoted latest (0.6.9), by digest.
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:34c6df96eb3a4783b2a34eb84a2a866c29713e9c8cc8cf6e087634da1dc715ee
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
