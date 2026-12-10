@@ -1,6 +1,7 @@
-# MiaAI-Lab's GLM-5.3-Flash Single DGX Spark kit (MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark, commit 0c19ce57, Apache-2.0):
-# TensorFold's native Zig/CUDA server, upstream commit 81de26f6 (1.3.0) plus the kit's 58 engine patches (0001-0058, the mcg stack
-# and the mul1 dual path its 2.5bpw checkpoint needs), built for sm_121 (GB10) on CUDA 13.3.1, one rank (TP=1) or two (TP=2).
+# MiaAI-Lab's GLM-5.3-Flash 1210 DGX Spark kit (MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark, formerly GLM-5.3-Flash-Single-DGX-Spark,
+# commit 9d8e256c, Apache-2.0): TensorFold's native Zig/CUDA server, upstream commit 81de26f6 (1.3.0) plus the kit's 93 engine
+# patches (0001-0093: the mcg stack, the mul1 dual path its EXL3 v2 checkpoints need, the TP=1 mul1 stack 0059-0073 and the
+# TP=2 and 4bpw stack 0074-0093), built for sm_121 (GB10) on CUDA 13.3.1, one rank (TP=1) or two (TP=2).
 # The creator publishes no image of this kit (scripts/config.sh: IMAGE is empty, start.sh builds tensorfold-glm53-spark:<hash>
 # locally), so this is the kit's own docker/Dockerfile, stage for stage, with the Controller's static source policy applied:
 # digest-pinned bases, literal https hosts, no BuildKit cache mount, the FFmpeg release fetched and checked here, and the
@@ -101,8 +102,8 @@ RUN mkdir -p /opt/tensorfold/LICENSES/tensorfold \
 # libibverbs and mlx5 provider the engine's RoCE all-gather dlopens. libcuda.so.1 comes from the host driver.
 FROM nvcr.io/nvidia/cuda:13.3.1-runtime-ubuntu24.04@sha256:585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
-LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark" \
-      org.opencontainers.image.revision="0c19ce5744a411ffb3675faca1b16037d1e09a9d" \
+LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark" \
+      org.opencontainers.image.revision="9d8e256c53dc605ea061dbb14eb131857caf7544" \
       org.opencontainers.image.licenses="Apache-2.0 AND LGPL-2.1-or-later" \
       ai.vonkforge.runtime-interface="v1" \
       tf.engine="zig" \
