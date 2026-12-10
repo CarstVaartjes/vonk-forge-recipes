@@ -757,6 +757,29 @@ class CreatorSignalTests(unittest.TestCase):
                 "x", {"message": "rate limited"}, NOW, set(), set()
             )
 
+    def test_new_repos_match_versioned_family_slugs(self) -> None:
+        families = {"qwen", "hy", "minicpm", "glm"}
+        cases = {
+            "Qwen4-35B-FP8-DGX-Spark": "qwen",
+            "Qwen4-35B-A3B-FP8-vLLM-DGX-Spark": "qwen",
+            "qwen4spark-1dgx": "qwen",
+            "Qwen3.8-35B": "qwen",
+            "hy4-flash": "hy",
+            "minicpm5-8b": "minicpm",
+            "hyper-tuner": None,
+            "qwenify": None,
+            "glm-5-3": "glm",
+        }
+        for name, expected in cases.items():
+            with self.subTest(repo=name):
+                listing = [{"name": name, "created_at": "2026-11-05T00:00:00Z"}]
+                found = drift_signals.match_new_repos(
+                    "o", listing, NOW, families, set()
+                )
+                assert [f.matched_family for f in found] == (
+                    [expected] if expected else []
+                )
+
     def test_listing_pages_until_the_window_is_left(self) -> None:
         recent = [
             {"name": f"r{i}", "created_at": "2026-11-05T00:00:00Z"} for i in range(100)

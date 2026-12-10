@@ -594,7 +594,7 @@ scripts find it by path). Each is a launcher over the module of the same name in
 
 The drift audit's creator findings (supersession, new repository, kit moved) and its
 triggers are described in [the recipe authoring guide](docs/recipe-authoring.md#2-check-the-actual-upstreams); an
-external scheduler dispatches it and the refresh (`workflow_dispatch` runs the full check), their crons are fallbacks.
+external scheduler dispatches it and the refresh (`workflow_dispatch` runs the full check), their crons are fallbacks. The tool never closes a creator-finding issue: the recipe PR that resolves it writes `Closes #N`.
 
 Provider JSON (GitHub, Hugging Face) is read by one client, `recipe_tooling.upstream_clients.ProviderJson`; the
 refresh's `Http` and the drift check's `ProviderClient` pass their own user agent, timeout, size bound and cache (commit-addressed answers kept forever, others by ETag; single-flight per URL within a run). What a GitHub repository is now (latest release, tags, default-branch head, archived) comes from one GraphQL batch per 25 repositories, `recipe_tooling.github_facts`, for both the refresh and the drift audit. A Hugging Face Model's newest commit comes from the resolver (`upstream_clients.huggingface_commit`); the model API only for gated/private/missing or moved Models, and a moved Model's date and branch histories are read by commit (`revision/{sha}`, `commits/{sha}`), so they are kept forever too.

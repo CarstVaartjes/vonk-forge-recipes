@@ -83,6 +83,19 @@ def _tokens(text: str) -> set[str]:
     return set(re.split(r"[^a-z0-9]+", text.lower())) - {""}
 
 
+def _names_slug_token(token: str, slug_token: str) -> bool:
+    """A repo token names a slug token when equal or followed by a digit (qwen4, qwen4spark)."""
+    return token == slug_token or (
+        token.startswith(slug_token) and token[len(slug_token)].isdigit()
+    )
+
+
+def _names_family(tokens: set[str], family: str) -> bool:
+    return all(
+        any(_names_slug_token(t, part) for t in tokens) for part in _tokens(family)
+    )
+
+
 def match_new_repos(
     owner: str,
     listing: object,
@@ -92,8 +105,8 @@ def match_new_repos(
 ) -> list[CreatorFinding]:
     """Flag repos created inside the window that name a carried family.
 
-    A family matches when every token of its slug is a whole token of the repo
-    name or description; the longest matching slug wins.
+    A family matches when every token of its slug is a token of the repo name or
+    description, or the start of one that continues with a digit (``qwen4``); the longest matching slug wins.
     """
     if not isinstance(listing, list):
         raise TypeError("repository listing is not a list")
@@ -113,7 +126,7 @@ def match_new_repos(
         tokens = _tokens(
             f"{name} {description if isinstance(description, str) else ''}"
         )
-        matches = [f for f in families if _tokens(f) <= tokens]
+        matches = [f for f in families if _names_family(tokens, f)]
         if matches:
             family = max(matches, key=lambda f: (len(_tokens(f)), f))
             found.append(
