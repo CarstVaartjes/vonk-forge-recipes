@@ -242,10 +242,6 @@
         "value": "33-64=0"
       },
       {
-        "name": "TILELANG_CACHE_DIR",
-        "value": "/outputs/cache/tilelang"
-      },
-      {
         "name": "NCCL_NET",
         "value": "IB"
       },
