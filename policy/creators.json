@@ -26,6 +26,7 @@
     {"name": "bonellisystems", "url": "https://github.com/bonellisystems", "aliases": ["bonellisystems", "bonelli systems"], "focus": "Four-Spark DeepSeek-V4.1-Flash-1017 on the Pico v2 (dsgb10) engine fork over a switchless ConnectX-7 ring; also a TensorFold fork for Apple M5 Metal."},
     {"name": "neko-legends", "url": "https://github.com/neko-legends", "aliases": ["neko-legends", "neko legends", "neko"], "focus": "spark-bench: four-Spark (TP=4, switched RoCE) lanes with dated benchmarks; live lane DeepSeek-V4.1-Flash-1017 uncensored on christopherowen's spark-ds41f 1126 with its own recurrent-depth loop overlay; archived GLM-5.3-Flash, Qwen3.8 Flash Next, Nemotron 3.5 Super VL and DeepSeek V4 Flash lanes; tensorfold-4x-sparks for TensorFold on four Sparks."},
     {"name": "WIVEB", "url": "https://github.com/WIVEB", "aliases": ["wiveb"], "focus": "Single-Spark vLLM kit for Qwen4-35B-A3B tuned for agentic load: MTP with a reduced draft vocabulary, optional INT8 Marlin heads."},
-    {"name": "Alssndr0", "url": "https://github.com/Alssndr0", "aliases": ["alssndr0"], "focus": "Single-Spark Qwen4-35B-A3B kits on vLLM (RadixArk NVFP4 + DFlash2 with engine patches and custom prefill kernels) and SGLang."}
+    {"name": "Alssndr0", "url": "https://github.com/Alssndr0", "aliases": ["alssndr0"], "focus": "Single-Spark Qwen4-35B-A3B kits on vLLM (RadixArk NVFP4 + DFlash2 with engine patches and custom prefill kernels) and SGLang."},
+    {"name": "runtimenoteslabs", "url": "https://github.com/runtimenoteslabs", "aliases": ["runtimenoteslabs", "runtime notes", "ailab"], "focus": "home-ai-lab: single-Spark vLLM overlays for Qwen4-35B-A3B FP8 (GB10 GEMM plans, pico12 coded GEMVs, DFlash2 capture)."}
   ]
 }

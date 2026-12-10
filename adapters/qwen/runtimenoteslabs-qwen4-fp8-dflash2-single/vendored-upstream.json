@@ -1,0 +1,25 @@
+{
+  "also": [
+    {
+      "commit": "fecdf82be468b331d82d4e6b601ce1d7379d6fe7",
+      "files": [
+        "overlay/inkling_pico12/"
+      ],
+      "repo": "knapcio/Inkling-2-Mini-1x-DGX-Spark"
+    }
+  ],
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "vllm/qwen4-35b-a3b.sh",
+        "pattern": "^IMAGE=\"(?P<repo>[^@\"]+)@(?P<version>sha256:[0-9a-f]{64})\"$"
+      }
+    },
+    "whole": false
+  },
+  "source": {
+    "commit": "37cef23cec188b7febd9c3240bb8312f58a41405",
+    "repo": "runtimenoteslabs/home-ai-lab"
+  }
+}

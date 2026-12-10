@@ -656,6 +656,12 @@
         "adapters/glm/reederey87-flare-dual/NOTICE"
       ]
     },
+    "runtimenoteslabs/home-ai-lab": {
+      "license": "MIT",
+      "texts": [
+        "adapters/qwen/runtimenoteslabs-qwen4-fp8-mtp-single/LICENSE"
+      ]
+    },
     "sfxnz/DeepSeek-V4-Flash-Vision-Exp-vLLM-2x-DGX-Spark": {
       "license": "MIT",
       "texts": [
