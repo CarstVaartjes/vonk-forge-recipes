@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from repo_root import ROOT
 
 from recipe_tooling.checks import recipe_source_reference as guard
+from recipe_tooling.qualification.documents import recipe
 
 SHA = "a" * 40
 SLUG = "agents-a1-nvfp4-r0b0tlab-vllm-single"
@@ -17,10 +17,13 @@ def _library(tmp_path: Path, **references: str) -> list[str]:
     """Copies of one real recipe, each with its own source_reference."""
     (tmp_path / "recipes").mkdir()
     (tmp_path / "models").symlink_to(ROOT / "models")
-    document = json.loads((ROOT / "recipes" / f"{SLUG}.json").read_text())
+    original = recipe(SLUG)
     for name, reference in references.items():
-        document["provenance"]["source_reference"] = reference
-        (tmp_path / "recipes" / f"{name}.json").write_text(json.dumps(document))
+        provenance = original.provenance.model_copy(
+            update={"source_reference": reference}
+        )
+        copy = original.model_copy(update={"provenance": provenance})
+        (tmp_path / "recipes" / f"{name}.json").write_text(copy.model_dump_json())
     return [f"recipes/{name}.json" for name in references]
 
 
