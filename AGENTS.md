@@ -45,7 +45,9 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   never changes a digest, evidence or a proven status. A Model's licence id is an
   SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/recipes-cli check-display-licences`,
   added lines); it informs, never gates. The same tool rejects a Hugging Face licence link at the Model's own revision that names neither `README.md` nor a file the Model downloads (link the model card), and an unattributed speed figure
-  in display text: a rate is always the creator's claim, never ours, never a ranking. Add or remove a display together with its document.
+  in display text: a rate in display text is always the creator's claim, never ours, never a ranking. Our own numbers are
+  only the quick probe's (§Sweep evidence workflow): measured data in the catalog, labelled by its suite, never display text.
+  Add or remove a display together with its document.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`; SGLang: `SGLANG_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
   with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check); the same test runs each multi-node SGLang launcher as rank 1 and asserts that the environment it execs with carries `SGLANG_HOST_IP` equal to `VONK_LOCAL_ADDR`, checked at exec time (SGLang otherwise binds the default-route LAN address, where the Spark firewall drops a workload's replies and both ranks hang).
@@ -102,6 +104,24 @@ displaced the pass it replaced; `tools/backfill-qualification-evidence` calls it
 `tools/recipes-cli check-evidence-retention` (validate.yml) checks each changed evidence file
 structurally (R1 every record is the newest of a class for its identity, R2 at most
 five contents, R3 rows only for contents with records), independent of recipe digests.
+
+A history row with step `quick-probe` (`spark_sweep/sweep_probe.py`) carries one
+`QuickProbeResult` only (`vonk_forge_contracts.quick_probe`): our quick speed and behaviour
+probe of a passed serving lane, never a record, so it never changes a status. A probe that
+measured no lane stays in the results log only (`history_evidence`). The evidence
+keeps it in its own table `quick_probe`, keyed (content, suite, option choice set: every
+declared option's value, defaults included), per key a complete probe over one cut short, then the newest (`merge_evidence`), only
+for a content that keeps a record and only at `CURRENT_QUICK_PROBE_SUITE` (`retained()`; R3
+checks the content). Figures are never written into `recipes/` or `display/`, so a new
+measurement never changes `content_sha256`. The catalog entry carries the current suite's
+probes of exactly its content as the droppable sibling block `quick_probe`
+(`PublishedQuickProbe`, built by `recipe_tooling.catalog_index.published_quick_probe`): `standard` is the all-defaults
+probe, the headline figures and the only ones lists, filters and sorting use; `variants`
+are the other measured choice sets, each labelled by its non-default choices. The release
+vocabulary carries its words (`quick_probe_suites`,
+`quick_probe_lanes`), so the site, the Controller and vonkctl label it as our quick probe,
+apart from creator figures. A new prompt, size or lane is a new `QuickProbeSuite`: numbers
+of different suites are never compared or published together.
 
 A history row with step `soak` (`spark_sweep/soak.py`) carries measured memory rows only,
 never a record: it can raise a measured peak (the merge keeps the larger use) and never

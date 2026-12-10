@@ -11,6 +11,7 @@ import re
 import sys
 import tarfile
 import tempfile
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -53,6 +54,7 @@ from recipe_tooling.qualification.status import (
 from recipe_tooling.qualification.tolerant import InputDiagnostic
 from vonk_forge_contracts import (
     CONTRACT_VERSION,
+    CURRENT_QUICK_PROBE_SUITE,
     INDEX_KIND,
     INDEX_SCHEMA_ASSET,
     INDEX_SCHEMA_VERSION,
@@ -71,6 +73,11 @@ from vonk_forge_contracts import (
     document_sha256,
     published_index_json,
     published_json,
+)
+from vonk_forge_contracts.quick_probe import (
+    PublishedQuickProbe,
+    QuickProbeResult,
+    QuickProbeVariant,
 )
 from vonk_forge_contracts.resolver import (
     validate_model_references,
@@ -831,6 +838,20 @@ def build(
             entry["measured_memory"] = PublishedMeasuredMemory(roles=peaks).model_dump(
                 mode="json"
             )
+        # Information only, a sibling as above: the current suite's probes of exactly
+        # this content, the all-defaults one apart from the other measured choice sets;
+        # another content's or suite's numbers are never shown for it.
+        probes = published_quick_probe(
+            (
+                row
+                for row in evidence.quick_probe
+                if row.key[:2]
+                == (entry["content_sha256"], CURRENT_QUICK_PROBE_SUITE.value)
+            ),
+            recipe_by_slug[slug].resolve_options(),
+        )
+        if probes is not None:
+            entry["quick_probe"] = probes.model_dump(mode="json", exclude_none=True)
 
     catalog_entities = [
         {
@@ -1075,3 +1096,26 @@ def main() -> int:
         f"{len(document['recipes'])} packages under {arguments.output_dir}"
     )
     return 0
+
+
+def published_quick_probe(
+    probes: Iterable[QuickProbeResult], defaults: Mapping[str, str]
+) -> PublishedQuickProbe | None:
+    """The catalog block of ``probes`` (one content, the current suite) for a recipe
+    whose options default to ``defaults``; ``None`` when nothing was probed."""
+    standard: QuickProbeResult | None = None
+    variants: list[QuickProbeVariant] = []
+    for probe in probes:
+        differs = {
+            name: value
+            for name, value in probe.option_choices.items()
+            if defaults.get(name) != value
+        }
+        if differs:
+            variants.append(QuickProbeVariant(non_default_choices=differs, probe=probe))
+        else:
+            standard = probe
+    if standard is None and not variants:
+        return None
+    variants.sort(key=lambda item: tuple(sorted(item.non_default_choices.items())))
+    return PublishedQuickProbe(standard=standard, variants=tuple(variants))

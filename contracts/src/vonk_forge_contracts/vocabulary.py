@@ -1,4 +1,4 @@
-"""The words every consumer shows for capabilities and qualification statuses.
+"""The words every consumer shows for capabilities, qualification statuses and the quick probe.
 
 The contract owns the names (:class:`CapabilityName`, :class:`QualificationStatus`)
 and, here, their user-facing text: a capability's label, description and
@@ -22,6 +22,7 @@ from typing import NamedTuple
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
 from vonk_forge_contracts.qualification_status import QualificationStatus
+from vonk_forge_contracts.quick_probe import QuickProbeLane, QuickProbeSuite
 from vonk_forge_contracts.shown import CapabilityCategory, CapabilityName
 
 CATEGORY_LABEL: Mapping[CapabilityCategory, str] = {
@@ -212,6 +213,74 @@ STATUS_TEXT: Mapping[QualificationStatus, StatusText] = {
 }
 
 
+class ProbeLaneText(NamedTuple):
+    label: str
+    description: str
+
+
+#: What a consumer says about a quick probe suite: ours, quick, and never a benchmark.
+QUICK_PROBE_SUITE_TEXT: Mapping[QuickProbeSuite, str] = {
+    QuickProbeSuite.QUICK_1: (
+        "Vonk Forge's own quick probe on a real DGX Spark: a few requests per lane in"
+        " about three minutes, right after the recipe passed. Not a full benchmark;"
+        " creator figures are the creator's own. Numbers of different probe suites"
+        " are never compared."
+    ),
+}
+
+QUICK_PROBE_LANE_TEXT: Mapping[QuickProbeLane, ProbeLaneText] = {
+    QuickProbeLane.DECODE_CODE: ProbeLaneText(
+        "Decode (code)",
+        "One streamed code answer of up to 512 tokens at temperature 0 after a"
+        " warm-up: time to first token and tokens per second.",
+    ),
+    QuickProbeLane.DECODE_PROSE: ProbeLaneText(
+        "Decode (prose)",
+        "One streamed prose answer of up to 512 tokens at temperature 0 after a"
+        " warm-up: time to first token and tokens per second.",
+    ),
+    QuickProbeLane.PREFILL_8K: ProbeLaneText(
+        "Prefill 8K",
+        "An about 8,000-token prompt read cold, then the same prompt again at once:"
+        " prompt tokens per second and the prefix-cache speedup.",
+    ),
+    QuickProbeLane.PREFILL_32K: ProbeLaneText(
+        "Prefill 32K",
+        "An about 32,000-token prompt read cold, then the same prompt again at once:"
+        " prompt tokens per second and the prefix-cache speedup.",
+    ),
+    QuickProbeLane.NEEDLE_32K: ProbeLaneText(
+        "Needle 32K",
+        "One fact hidden in the 32K prompt, asked back: found or not.",
+    ),
+    QuickProbeLane.BURST_C4: ProbeLaneText(
+        "Burst (up to four)",
+        "Up to four mid-size requests (no more than the recipe serves at once)"
+        " started one second apart: tokens per second together and the longest"
+        " pause within one answer.",
+    ),
+    QuickProbeLane.TOOL_CALL: ProbeLaneText(
+        "Tool call", "One request that should answer with a tool call: made or not."
+    ),
+    QuickProbeLane.VISION: ProbeLaneText(
+        "Image question", "One question about a small image: the whole answer's time."
+    ),
+    QuickProbeLane.EMBEDDING: ProbeLaneText(
+        "Embeddings", "One batch of short texts embedded: texts per second."
+    ),
+    QuickProbeLane.SPEECH: ProbeLaneText(
+        "Speech",
+        "One paragraph spoken: seconds of work per second of audio (below 1 is"
+        " faster than real time).",
+    ),
+    QuickProbeLane.TRANSCRIPTION: ProbeLaneText(
+        "Transcription",
+        "A fixed ten-second clip transcribed: seconds of work per second of audio"
+        " (below 1 is faster than real time).",
+    ),
+}
+
+
 class _VocabularyContract(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -234,12 +303,25 @@ class VocabularyStatus(_VocabularyContract):
     verified: StrictBool
 
 
+class VocabularyProbeSuite(_VocabularyContract):
+    suite: StrictStr
+    meaning: StrictStr
+
+
+class VocabularyProbeLane(_VocabularyContract):
+    lane: StrictStr
+    label: StrictStr
+    description: StrictStr
+
+
 class CatalogVocabulary(_VocabularyContract):
     """The words of one release, as the index publishes them."""
 
     categories: tuple[VocabularyCategory, ...]
     capabilities: tuple[VocabularyCapability, ...]
     statuses: tuple[VocabularyStatus, ...]
+    quick_probe_suites: tuple[VocabularyProbeSuite, ...] = ()
+    quick_probe_lanes: tuple[VocabularyProbeLane, ...] = ()
 
 
 def catalog_vocabulary() -> CatalogVocabulary:
@@ -264,5 +346,15 @@ def catalog_vocabulary() -> CatalogVocabulary:
                 status=status.value, meaning=text.meaning, verified=text.verified
             )
             for status, text in STATUS_TEXT.items()
+        ),
+        quick_probe_suites=tuple(
+            VocabularyProbeSuite(suite=suite.value, meaning=meaning)
+            for suite, meaning in QUICK_PROBE_SUITE_TEXT.items()
+        ),
+        quick_probe_lanes=tuple(
+            VocabularyProbeLane(
+                lane=lane.value, label=text.label, description=text.description
+            )
+            for lane, text in QUICK_PROBE_LANE_TEXT.items()
         ),
     )

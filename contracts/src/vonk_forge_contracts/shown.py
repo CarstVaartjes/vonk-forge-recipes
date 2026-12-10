@@ -264,3 +264,37 @@ PublishedStatus = Literal[
 
 # Which request field a context limit applies to.
 ContextBasis = Literal["context", "slot_context"]
+
+
+class QuickProbeSuite(StrEnum):
+    """The probe's version. A new prompt, size or lane is a new suite."""
+
+    QUICK_1 = "quick-1"
+
+
+class QuickProbeLane(StrEnum):
+    """One measured aspect of a serving recipe."""
+
+    DECODE_CODE = "decode-code"  # a code answer: warm decode rate
+    DECODE_PROSE = "decode-prose"  # a prose answer: warm decode rate
+    PREFILL_8K = "prefill-8k"  # an ~8K-token prompt, then the same bytes again
+    PREFILL_32K = "prefill-32k"  # an ~32K-token prompt, then the same bytes again
+    NEEDLE_32K = "needle-32k"  # one fact hidden in the 32K prompt, asked back
+    BURST_C4 = "burst-c4"  # up to four mid-size requests started one second apart
+    TOOL_CALL = "tool-call"  # one request that should answer with a tool call
+    VISION = "vision"  # one request with a small image
+    EMBEDDING = "embedding"  # one batch of short texts
+    SPEECH = "speech"  # one paragraph spoken
+    TRANSCRIPTION = "transcription"  # one fixed ten-second clip transcribed
+
+
+class QuickProbeGap(StrEnum):
+    """Why a lane has no measure: never the recipe's verdict."""
+
+    BUDGET = "budget"  # the probe's time ran out before the lane finished
+    REFUSED = "refused"  # the route answered with a final HTTP error
+    BUSY = "busy"  # the route answered with a temporary HTTP error
+    NO_ANSWER = "no-answer"  # no answer: a transport error or a timeout
+    NO_OUTPUT = "no-output"  # an answer without the output the lane measures
+    INVALID_REPLY = "invalid-reply"  # a 2xx body that is not the shape asked for
+    ENDED = "ended"  # the run or the lane ended before the lane finished
