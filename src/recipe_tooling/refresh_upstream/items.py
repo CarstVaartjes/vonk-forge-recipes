@@ -286,7 +286,6 @@ def follow_image(
     source: Any,
     marked: str | None = None,
     kind: str = "source",
-    released: str | None = None,
 ) -> None:
     """The pin of a recipe that runs a published image.
 
@@ -306,9 +305,6 @@ def follow_image(
     ``kind`` is ``source`` when ``repo`` is the recipe's own source, else ``adapter``: the
     image's repository is then not the kit the recipe pins, so nothing kit-wide (the kit
     lock's commit, the kit head the declarations are read at) follows the move.
-
-    ``released`` is the recipe's release version: an unchanged image whose upstream version
-    (the tag at its build commit) differs from it is a release-only correction.
 
     ``current`` is the pinned commit of ``repo``; ``None`` when nothing but the image states
     it (a recipe whose source is another repository), then the pinned image's own record is
@@ -343,12 +339,14 @@ def follow_image(
             result.items.append(
                 refresh_model.Item(kind, "github", repo, commit, target, unmark=True)
             )
-        if target.version is not None and target.version != released:
+        if target.version is not None:
             # The image is unchanged but the recipe labels it with another version: the
             # item only carries the version, and is dropped unless something else moves
-            # the recipe (``drop_lone_version``).
+            # the recipe (judged when the assessment drops the no-ops).
             result.items.append(
-                refresh_model.Item(kind, "github", repo, commit, target)
+                refresh_model.Item(
+                    kind, "github", repo, commit, target, version_only=True
+                )
             )
         return
     if found is None:
@@ -445,17 +443,6 @@ def _commit_target(
         version=None if tag is None else tag["name"].removeprefix("v"),
         url=f"https://github.com/{repo}/commit/{commit}",
     )
-
-
-def drop_lone_version(result: refresh_model.Assessment) -> None:
-    """A version-only item never moves a recipe by itself.
-
-    It rides along when anything else moves the recipe (then the image's own version
-    wins over the step) and is dropped otherwise: a changed label costs the recipe its
-    proven status, so a wrong label heals on the recipe's next real move.
-    """
-    if all(i.carries_version or i.unmark for i in result.items):
-        result.items = [i for i in result.items if not i.carries_version]
 
 
 def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | None:
@@ -756,7 +743,6 @@ def collect_items(
                     ).get("unverified")
                 ),
                 "source" if is_source else "adapter",
-                recipe["release"]["version"],
             )
         except (
             RuntimeError
@@ -833,7 +819,6 @@ def collect_items(
                 model_source["revision"],
                 slug,
             )
-    drop_lone_version(result)
     return result
 
 

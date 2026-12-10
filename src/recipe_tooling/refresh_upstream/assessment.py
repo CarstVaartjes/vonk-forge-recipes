@@ -100,6 +100,8 @@ class Assessor:
             return result
         if result.reasons:
             for item in result.items:
+                if item.version_only:
+                    continue
                 result.evidence.append(
                     f"### Held source candidate: {item.label}\n\n"
                     f"- current pin: `{item.current}`\n"
@@ -141,7 +143,7 @@ class Assessor:
                     f"{model_holds.describe(model_hold)}\n"  # pyright: ignore[reportArgumentType]
                 )
                 continue
-            if item.carries_version:
+            if item.version_only:
                 continue  # nothing is retargeted: only the release label below
             try:
                 if item.unverified is not None or item.unmark or item.uncompared:
@@ -169,6 +171,9 @@ class Assessor:
                     f"{item.label}: could not be assessed: {str(error)[:300]}"
                 )
         result.items = [item for item in result.items if not item.noop]
+        if all(i.version_only or i.unmark for i in result.items):
+            # Nothing else moves the recipe: an image's version alone is no move.
+            result.items = [i for i in result.items if not i.version_only]
         if result.prepared:
             moves = [item for item in result.items if not item.unmark]
             if moves:  # dropping a provenance mark alone is no new release

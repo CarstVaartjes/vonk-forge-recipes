@@ -300,61 +300,127 @@ class RefreshTests(unittest.TestCase):
         assert result.items == []
         assert result.unreachable
 
-    def test_an_unchanged_image_version_rides_along_but_never_moves_alone(
+    def test_the_image_version_is_carried_only_when_something_else_moves(
         self,
     ) -> None:
         fake = eugr_registry()
-        with tempfile.TemporaryDirectory() as tmp:
-            write_recipe(Path(tmp), SOURCE, fake.digest, pinned=BUILT)
-            catalog = refresh_catalog_view.Catalog.load(Path(tmp))
-            source = kit_upstream.Upstream(None, None, kit_upstream.Registry(fake))  # pyright: ignore[reportArgumentType]
 
-            def collect(tags: dict[str, str]) -> Any:
-                return refresh_items.collect_items(
-                    catalog,
-                    "recipe",
+        def run(label: str, tags: dict[str, str], other: str | None) -> Any:
+            """Assess an unchanged image at ``label``, with a kit move of kind ``other``."""
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                recipe = write_recipe(root, SOURCE, fake.digest, pinned=BUILT)
+                recipe["release"]["version"] = label
+                (root / "recipes/recipe.json").write_text(json.dumps(recipe))
+                assessor = refresh_assessment.Assessor(
+                    refresh_catalog_view.Catalog.load(root),
                     TaggedFacts(tags),  # pyright: ignore[reportArgumentType]
-                    lambda *_: None,  # pyright: ignore[reportArgumentType]
-                    source,
+                    None,
+                    {"recipes": []},
                 )
+                source = kit_upstream.Upstream(None, None, kit_upstream.Registry(fake))  # pyright: ignore[reportArgumentType]
+                collected = refresh_items.collect_items
 
-            # Alone: no item, however the label and the tag differ (or agree).
-            assert collect({"v0.6.9": BUILT}).items == []
-            assert collect({}).items == []
-            # Equal label: nothing to carry.
-            with patch.dict(catalog.recipes["recipe"]["release"], {"version": "0.6.9"}):
-                assert collect({"v0.6.9": BUILT}).items == []
-            # Something else moves the recipe: the image's version wins over the step.
-            kit_move = refresh_model.Item(
-                "source",
-                "github",
-                "creator/kit",
-                OLD,
-                refresh_model.Target(
-                    "github", "creator/kit", "d" * 40, "2026-10-14", None, None, "u"
-                ),
-            )
-            carried = refresh_model.Assessment("recipe")
-            carried.items = [
-                refresh_model.Item(
-                    "source",
-                    "github",
-                    SOURCE,
-                    BUILT,
-                    refresh_model.Target(
-                        "github", SOURCE, BUILT, "2026-10-12", "v0.6.9", "0.6.9", "u"
+                def with_other(*args: Any) -> Any:
+                    result = collected(*args)
+                    if other is not None:
+                        result.items.append(
+                            refresh_model.Item(
+                                "source",
+                                other,
+                                "creator/kit",
+                                OLD,
+                                refresh_model.Target(
+                                    other,
+                                    "creator/kit",
+                                    "d" * 40,
+                                    "2026-10-14",
+                                    None,
+                                    None,
+                                    "u",
+                                ),
+                            )
+                        )
+                    return result
+
+                with (
+                    patch.object(refresh_http, "kit_upstream", lambda _http: source),
+                    patch.object(refresh_items, "collect_items", with_other),
+                    patch.object(
+                        vendored_upstream,
+                        "fetch_tree",
+                        lambda *_: vendored_upstream.Tree({}, True),
                     ),
+                ):
+                    result = assessor.assess("recipe")
+                released = result.edits.get("recipes/recipe.json")
+                return result, None if released is None else json_document(released)
+
+        tags = {"v0.6.9": BUILT}
+        # Alone, wrong label or equal: nothing moves and nothing is edited.
+        for label in ("0.6.7", "0.6.9"):
+            result, _ = run(label, tags, None)
+            assert not result.drifted
+            assert not result.edits
+        # A move that becomes a no-op leaves the label alone too.
+        result, _ = run("0.6.7", tags, "huggingface")
+        assert not result.edits
+        # Something else moves the recipe: the image's version wins over the step,
+        # whether the label is wrong or equal.
+        carried = refresh_model.Item(
+            "source",
+            "github",
+            SOURCE,
+            BUILT,
+            refresh_model.Target(
+                "github", SOURCE, BUILT, "2026-10-12", "v0.6.9", "0.6.9", "u"
+            ),
+            version_only=True,
+        )
+        kit_move = refresh_model.Item(
+            "source",
+            "github",
+            "creator/kit",
+            OLD,
+            refresh_model.Target(
+                "github", "creator/kit", "d" * 40, "2026-10-14", None, None, "u"
+            ),
+        )
+        for label in ("0.6.7", "0.6.9"):
+            recipe = {"release": {"version": label, "released_at": "2026-10-01"}}
+            assert (
+                refresh_classification.released(recipe, [carried, kit_move])[0]
+                == "0.6.9"
+            )
+
+    def test_a_republished_image_at_the_same_commit_still_moves_the_digest(
+        self,
+    ) -> None:
+        fake = eugr_registry()  # a new digest recording the commit the pin already has
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_recipe(root, SOURCE, pinned=BUILT)
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog.load(root),
+                TaggedFacts({"v0.6.9": BUILT}),  # pyright: ignore[reportArgumentType]
+                None,
+                {"recipes": []},
+            )
+            source = kit_upstream.Upstream(None, None, kit_upstream.Registry(fake))  # pyright: ignore[reportArgumentType]
+            with (
+                patch.object(refresh_http, "kit_upstream", lambda _http: source),
+                patch.object(refresh_items, "compare_commits", self.identical),
+                patch.object(
+                    vendored_upstream,
+                    "fetch_tree",
+                    lambda *_: vendored_upstream.Tree({}, True),
                 ),
-                kit_move,
-            ]
-            refresh_items.drop_lone_version(carried)
-            assert len(carried.items) == 2
-            version = refresh_classification.released(
-                {"release": {"version": "0.6.7", "released_at": "2026-10-01"}},
-                carried.items,
-            )[0]
-            assert version != "0.6.8"
-            assert version == "0.6.9"
+            ):
+                result = assessor.assess("recipe")
+        assert (
+            f"FROM {IMAGE}@{fake.digest}"
+            in (result.edits["adapters/eugr/x/Dockerfile"] or b"").decode()
+        )
 
     def test_an_image_commit_no_release_names_steps_the_recipes_own_version(
         self,
