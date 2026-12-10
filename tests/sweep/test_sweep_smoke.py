@@ -662,11 +662,6 @@ def test_a_chat_recipe_with_reviewed_cases_still_gets_its_facts(
     sweep.defs._recipe_apis[slug] = recipe_api(slug, ROOT)
     assert sweep.defs.has_service_cases(fake.key)
     monkeypatch.setattr(sweep, "_ran_recipe", lambda _recipe: recipe(slug, ROOT))
-    monkeypatch.setattr(
-        sweep_smoke.memory,
-        "intended_assignment",
-        lambda *_: SimpleNamespace(option_choices={}, nodes=()),
-    )
     smoked: list[Any] = []
 
     def stub(*args: Any) -> SmokeResult:
