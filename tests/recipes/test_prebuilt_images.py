@@ -875,22 +875,49 @@ def test_every_ghcr_call_in_the_image_jobs_goes_through_the_retry_helper() -> No
 def test_published_images_are_listed_once_per_digest_and_reported(
     tmp_path: Path,
 ) -> None:
-    shared = _image(_pin("alpha", DIGEST, OWN))
     pins = {
-        "1" * 64: {**shared, "source_bundle_sha256": None},
-        "2" * 64: {
-            **_image(_pin("beta", DIGEST, OWN)),
-            "source_bundle_sha256": None,
-        },
+        "1" * 64: {**_image(_pin("alpha", DIGEST, OWN)), "source_bundle_sha256": None},
+        "2" * 64: {**_image(_pin("beta", DIGEST, OWN)), "source_bundle_sha256": None},
     }
     images = tool.published_images(pins)
-    assert [image["digest"] for image in images] == [DIGEST]
-    assert images[0]["recipes"] == ["alpha", "beta"]
+    assert [(image.digest, image.recipes) for image in images] == [
+        (DIGEST, ["alpha", "beta"])
+    ]
 
-    assert tool.failures_report(tmp_path) == ""
-    (tmp_path / "a.json").write_text(
-        json.dumps({**images[0], "unreadable": ["/usr/lib/libx.so"]})
+    assert tool.failures_report(images, tmp_path)[0] == ""
+    hex_digest = DIGEST.removeprefix("sha256:")
+    (tmp_path / f"{hex_digest}.not-checked").write_text("")
+    body, summary = tool.failures_report(images, tmp_path)
+    assert body.startswith("### Not checked")
+    assert "1 of 1 images have no unreadable library" in summary
+    (tmp_path / f"{hex_digest}.unreadable").write_text("/usr/lib/libx.so\n")
+    body, _ = tool.failures_report(images, tmp_path, "https://run")
+    assert "/usr/lib/libx.so" in body
+    assert "alpha, beta" in body
+
+
+@pytest.mark.parametrize(
+    ("script", "expected"),
+    [
+        ("exit 0", 0),
+        ("echo /lib/libx.so.1; exit 1", 1),
+        ("exit 1", 0),
+        ("exit 125", 125),
+        ("exit 127", 3),
+    ],
+)
+def test_the_library_read_check_maps_probe_exits(
+    tmp_path: Path, script: str, expected: int
+) -> None:
+    stub = tmp_path / "podman"
+    stub.write_text(f"#!/bin/sh\n{script}\n")
+    stub.chmod(0o755)
+    result = subprocess.run(
+        [str(ROOT / ".github/scripts/check-readable-libraries.sh"), "image"],
+        env={**os.environ, "PODMAN": str(stub)},
+        capture_output=True,
+        text=True,
+        check=False,
     )
-    report = tool.failures_report(tmp_path, "https://run")
-    assert "/usr/lib/libx.so" in report
-    assert "alpha, beta" in report
+    assert result.returncode == expected
+    assert ("libx.so" in result.stdout) == (expected == 1)

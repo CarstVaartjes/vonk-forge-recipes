@@ -23,7 +23,8 @@ digest; the Controller runs that digest and never derives a key.
 
 ``published`` lists the distinct images (by digest) the current release pins, for
             published-images-check.yml, which runs the shared-library read check on each.
-``report``  turns the failing images that check found into the one issue's body.
+``report``  turns what the shards left (unreadable paths per digest, images not
+            checked) into the one issue's body and a run summary.
 
 ``resolve`` reports missing images; publication leaves those image pins absent
 and reports them as pending while deferred/scheduled builds reconcile them.
@@ -43,6 +44,8 @@ from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
+from pydantic import BaseModel, ConfigDict
 
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_http import fetch
@@ -506,59 +509,86 @@ def missing_reasons(plan: Mapping[str, Any], missing: list[str]) -> dict[str, st
     return dict(sorted(reasons.items()))
 
 
+class PublishedImage(BaseModel):
+    """One distinct image the current release pins, with every recipe using it."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    digest: str
+    reference: str
+    recipes: list[str]
+
+
 def published_images(
     pins: Mapping[str, Mapping[str, str | None]],
-) -> list[dict[str, Any]]:
-    """The distinct pinned images, one per digest, with every recipe using it."""
+) -> list[PublishedImage]:
+    """The distinct pinned images, one per digest."""
 
-    by_digest: dict[str, dict[str, Any]] = {}
+    by_digest: dict[str, tuple[str, set[str]]] = {}
     for pin in pins.values():
         name, _, digest = str(pin["reference"]).partition("@")
         slug = name.rsplit("/", 1)[-1].removeprefix(PACKAGE_PREFIX)
-        image = by_digest.setdefault(
-            digest, {"digest": digest, "reference": pin["reference"], "recipes": []}
-        )
-        if slug not in image["recipes"]:
-            image["recipes"].append(slug)
-    return sorted(
-        (
-            {**image, "recipes": sorted(image["recipes"])}
-            for image in by_digest.values()
-        ),
-        key=lambda image: str(image["digest"]),
-    )
-
-
-def failures_report(results: Path, run_url: str = "") -> str:
-    """The issue body for the failing images in ``results`` (one JSON file each:
-    reference, recipes, unreadable), or ``""`` when none failed. One entry per image
-    digest, so a rerun refreshes the same lines."""
-
-    failed = [
-        json.loads(path.read_text("utf-8")) for path in sorted(results.glob("*.json"))
+        by_digest.setdefault(digest, (str(pin["reference"]), set()))[1].add(slug)
+    return [
+        PublishedImage(digest=digest, reference=reference, recipes=sorted(slugs))
+        for digest, (reference, slugs) in sorted(by_digest.items())
     ]
-    if not failed:
-        return ""
-    lines = [
-        (
-            "These published images hold shared libraries their runtime user cannot read "
-            "(`.github/scripts/check-readable-libraries.sh`); a workload using one fails "
-            "with EACCES on a Spark. Fix the recipe's build so it "
-            "no longer leaves them unreadable; publication builds the new image. This issue closes when a full pass is clean."
-        ),
-        "",
-    ]
-    if run_url:
-        lines += [f"Run: {run_url}", ""]
-    for image in failed:
-        lines += [
-            f"## `{image['reference']}`",
-            "",
-            f"Recipes: {', '.join(image['recipes'])}",
+
+
+# What a shard leaves per image, named by the digest hex: the unreadable library
+# paths (one per line), or an empty marker.
+UNREADABLE = ".unreadable"
+NOT_CHECKED = ".not-checked"  # the image has no find
+PULL_FAILED = ".pull-failed"
+
+
+def failures_report(
+    images: list[PublishedImage], results: Path, run_url: str = ""
+) -> tuple[str, str]:
+    """The issue body (``""`` unless some image holds unreadable libraries) and the
+    run summary, which also lists images the pass could not check."""
+
+    def found(image: PublishedImage, suffix: str) -> Path:
+        return results / f"{image.digest.removeprefix('sha256:')}{suffix}"
+
+    failed = [image for image in images if found(image, UNREADABLE).exists()]
+    skipped = {
+        "Not checked (no find in the image)": NOT_CHECKED,
+        "Not checked (pull failed)": PULL_FAILED,
+    }
+    summary: list[str] = []
+    for title, suffix in skipped.items():
+        names = [image for image in images if found(image, suffix).exists()]
+        if names:
+            summary += [f"### {title}", ""]
+            summary += [
+                f"- `{image.reference}`: {', '.join(image.recipes)}" for image in names
+            ]
+            summary.append("")
+    body: list[str] = []
+    if failed:
+        body = [
+            (
+                "These published images hold shared libraries their runtime user "
+                "(10001:10001) cannot read (`.github/scripts/check-readable-libraries.sh`); "
+                "a workload using one fails with EACCES on a Spark. Fix the recipe's build "
+                "so it no longer leaves them unreadable; publication builds the new image. "
+                "This issue closes when a full pass, in which every shard finished, finds none."
+            ),
             "",
         ]
-        lines += ["```text", *image["unreadable"][:SHOWN_LIBRARIES], "```", ""]
-    return "\n".join(lines)
+        if run_url:
+            body += [f"Run: {run_url}", ""]
+        for image in failed:
+            paths = found(image, UNREADABLE).read_text("utf-8").splitlines()
+            body += [
+                f"## `{image.reference}`",
+                "",
+                f"Recipes: {', '.join(image.recipes)}",
+                "",
+            ]
+            body += ["```text", *paths[:SHOWN_LIBRARIES], "```", ""]
+    clean = f"{len(images) - len(failed)} of {len(images)} images have no unreadable library."
+    return "\n".join(body + summary), "\n".join([clean, "", *body, *summary])
 
 
 def main() -> int:
@@ -595,19 +625,28 @@ def main() -> int:
     listing.add_argument("--repository", required=True)
     listing.add_argument("--output", type=Path, required=True)
     reporting = commands.add_parser("report")
+    reporting.add_argument("--images", type=Path, required=True)
     reporting.add_argument("--results", type=Path, required=True)
     reporting.add_argument("--output", type=Path, required=True)
+    reporting.add_argument("--summary", type=Path, required=True)
     reporting.add_argument("--run-url", default="")
     arguments = parser.parse_args()
     if arguments.command == "published":
         images = published_images(_published(arguments.repository))
-        arguments.output.write_text(json.dumps(images, indent=2), encoding="utf-8")
+        arguments.output.write_text(
+            json.dumps([image.model_dump() for image in images], indent=2),
+            encoding="utf-8",
+        )
         print(f"{len(images)} distinct published image(s)")
         return 0
     if arguments.command == "report":
-        arguments.output.write_text(
-            failures_report(arguments.results, arguments.run_url), encoding="utf-8"
-        )
+        images = [
+            PublishedImage.model_validate(item)
+            for item in json.loads(arguments.images.read_text(encoding="utf-8"))
+        ]
+        body, summary = failures_report(images, arguments.results, arguments.run_url)
+        arguments.output.write_text(body, encoding="utf-8")
+        arguments.summary.write_text(summary, encoding="utf-8")
         return 0
     plan = json.loads(arguments.plan.read_text(encoding="utf-8"))
     if arguments.command == "select":

@@ -42,7 +42,7 @@ NIGHTLY_CHECKS_ISSUE = ReportIssue(
 PUBLISHED_IMAGES_ISSUE = ReportIssue(
     "Published images with unreadable shared libraries",
     "published-images",
-    "Every published image's shared libraries are readable by its runtime user.",
+    "No checked published image holds a shared library its runtime user cannot read.",
 )
 FAILED_CONCLUSIONS = {"FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ERROR"}
 # Full-suite verification takes minutes per recipe, so a run pushes (prepares) at most

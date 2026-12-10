@@ -1039,9 +1039,10 @@ before the check existed), without rebuilding: each runner pulls one image at a 
 checks it and removes it. Failing images (by digest, with the recipes using them) become
 the one `published-images` issue (`tools/recipes-cli refresh-upstream
 --published-images-issue`, only `main` syncs it), closed by the first clean full pass;
-a pass that did not finish never closes it. A full pass pulls about 4.3 TB compressed
-(427 digests, median 10.5 GB, largest 21.6 GB), so run it after the check changes, not
-nightly.
+a pass that did not finish never closes it. A full pass pulls every distinct image, so run it after the check changes, not nightly.
+The check runs as the platform's `10001:10001` (not the image's own USER, which is root in
+many Dockerfiles); an image without `find` is listed in the run summary as not checked,
+never counted clean.
 
 Model files are mounted read-only and identical files may be hard links to one
 cached copy; a creator launcher that refuses linked or read-only files gets an
