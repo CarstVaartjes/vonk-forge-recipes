@@ -863,7 +863,8 @@ class KitScopeTests(unittest.TestCase):
 
         assert not assess("same").drifted
         changed = assess("other")
-        assert changed.drifted and not changed.mechanical
+        assert changed.drifted
+        assert not changed.mechanical
 
     def test_changes_inside_the_cited_subdirectory_need_review(self) -> None:
         result = self.assess(
