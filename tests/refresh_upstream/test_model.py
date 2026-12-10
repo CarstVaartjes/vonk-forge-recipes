@@ -1001,11 +1001,12 @@ class KitScopeTests(unittest.TestCase):
         assert f"adapters/x/{trimmed}" in " ".join(moved.reasons)
 
     def test_a_declared_archive_moves_only_with_its_codeload_origin(self) -> None:
-        name = f"vendor/engine-{OLD}.tar.gz"  # placed from adapter-sources.json
+        name = f"vendor/engine-{OLD}.tar.gz"  # declared only, not on disk
         archive = f"adapters/x/{name}"
-        dockerfile = (
+        dockerfile = (  # the adapter pins the commit; its clone uses the whole tree
             'LABEL org.opencontainers.image.source="https://github.com/example/recipes"'
             f' org.opencontainers.image.revision="{OLD}"\n'
+            "RUN git clone https://github.com/example/recipes /opt/r\n"
             f"COPY {name} /tmp/engine.tar.gz\n"
         )
         codeload = f"https://codeload.github.com/example/recipes/tar.gz/{OLD}"
@@ -1021,7 +1022,6 @@ class KitScopeTests(unittest.TestCase):
                 result = self.assess(
                     ("engine.c",),
                     dockerfile=dockerfile,
-                    vendored=(name,),
                     adapter_sources=manifest,
                 )
                 assert result.drifted
