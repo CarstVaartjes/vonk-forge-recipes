@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""One rank of drowzeys' (keys) Amazon Ergo kits for four DGX Sparks on TensorFold's tf-ergo-cuda engine.
+
+The kits' scripts/serve.sh starts the four ranks over SSH: each rank runs `tf-ergo-cuda serve RANK_DIR CTL_PORT 0`
+with the kit's ENGINE_ENV (the recipe's environment here) and rank_env's transport settings, and rank 0 starts the
+OpenAI front end (ergo_openai_pc.py) once its engine logs "serving on control port". This wrapper does the same for
+the one rank the platform places here:
+
+  arguments  --host H --port P (the front end's address), --name N (the one model id it serves), --context C
+             (ERGO_CONTEXT), --draft DIR (the DSpark draft's mount: ERGO_SPEC), --exlr8 k2|k25 (the exlr8 kit's CKPT;
+             absent for the TFQ kit). The platform appends --tp 4 --rank R --master ADDR --master-port PORT, with
+             VONK_MASTER_ADDR and VONK_MASTER_PORT resolved from the environment. Anything else refuses.
+  transport  TF_TP_WORLD/TF_TP_RANK/TF_TP_MASTER as rank_env sets them; TF_TP_PORT one above the rendezvous port
+             (the engine uses that port and the seven above it; the start gate holds the rendezvous port);
+             TF_TP_ROCE_HCA the first device of the platform's NCCL_IB_HCA, without "=" and ":port" (the kit names one
+             RoCE device; without NCCL_IB_HCA the engine picks the ports on a /24 the peers share); TF_NCCL_LIB the
+             image's NCCL 2.30.4; TF_RANK_SECRET_FILE a key every rank derives from the rendezvous (a pairing token
+             over the fabric, not a credential), as the kit's install.sh hands every Spark one shared key.
+  model      TFQ: the checkpoint as mounted. The engine reads a rank's rows of each whole moe_LNN.tffp6 (ERGO_SPLIT=1)
+             and does not need the kit's prepare_rank.py sparse rank folders (a folder without ergo_tp_slice is the
+             whole model). exlr8: stage.sh + place_ranks.sh's rank folder under $XDG_CACHE_HOME: this rank's
+             moe_LNN.x8s slices, cut once from the mounted release by the image's own `tf-ergo-cuda x8slice` (one
+             layer at a time, keeping this rank's slice and deleting the other ranks'; a slice is moved into place only
+             once complete, so a stopped start resumes at the next missing layer), links to dense/ and the small
+             files, and ergo_tp_slice "4 R split". k2 reads the shared expert's K4 tensors from fetch_k4shared.py's
+             files, cut once into the cache from the release's whole k4 files (the kit fetches the same bytes by HTTP
+             range request).
+  draft      fetch_draft.py's folder: links to the draft's config.json and model.safetensors and the
+             model.safetensors.index.json it writes, rebuilt in $TMPDIR on every start.
+  start gate every rank waits until every rank has prepared (start_gate.py at the rendezvous port), so the engine's
+             300 s connect timeout never runs out behind a peer's first slicing.
+  rank 0     runs the engine, then the front end once the engine serves, and ends both when either ends.
+Standard library only.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import resource
+import shutil
+import signal
+import struct
+import subprocess
+import sys
+import threading
+import time
+from ipaddress import IPv4Address, ip_address
+
+ENGINE = "/opt/ergo/bin/tf-ergo-cuda"
+FRONT = ("/opt/ergo/venv/bin/python", "/opt/ergo/ergo_openai_pc.py")
+GATE = ("python3", "/opt/vonk/bin/start_gate.py")
+NCCL = "/opt/ergo/lib/libnccl.so.2"
+TARGET = "/models/target"
+CTL_PORT = 8189  # common.sh's ERGO_CTL_PORT; the engine listens on 127.0.0.1 only
+WORLD = 4
+LAYERS = range(1, 64)  # the MoE layers stage.sh slices
+SMALL = (
+    "config.json",
+    "generation_config.json",
+    "chat_template.jinja",
+    "tokenizer.json",
+    "tokenizer.model",
+    "tokenizer_config.json",
+)
+# CKPT -> (the slicer's manifest, whether the shared expert's K4 tensors are cut from the k4 files first)
+EXLR8 = {"k2": ("k2", True), "k25": ("exlr8-2p5", False)}
+OPTIONS = ("--host", "--port", "--name", "--context", "--draft", "--exlr8")
+PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
+SERVING = "serving on control port"
+# fetch_k4shared.py's file: a 64 KiB header, then shared.trellis.up.mul1 and shared.trellis.down.mul1 (32 MiB each)
+K4_HEADER = 65536
+K4_SHARED_TENSOR = 33554432
+K4_SHARED_NAMES = ("shared.trellis.up.mul1", "shared.trellis.down.mul1")
+
+
+def fail(message: str) -> None:
+    raise SystemExit(f"tensorfold-serve: {message}")
+
+
+def parse(argv: list[str]) -> dict[str, str]:
+    values: dict[str, str] = {}
+    index = 0
+    while index < len(argv):
+        name = argv[index]
+        if name not in OPTIONS + PLACEMENT:
+            fail(f"unknown argument {name}")
+        if name in values or index + 1 == len(argv):
+            fail(f"{name} needs exactly one value")
+        values[name] = argv[index + 1]
+        index += 2
+    for name in ("--host", "--port", "--name", "--context", *PLACEMENT):
+        if name not in values:
+            fail(f"{name} is required")
+    if values.get("--exlr8", "k2") not in EXLR8:
+        fail(f"--exlr8 is k2 or k25, not {values['--exlr8']}")
+    return values
+
+
+def resolve(value: str, name: str, environ: dict[str, str]) -> str:
+    return environ.get(name, "") if value == name else value
+
+
+def placement(values: dict[str, str], environ: dict[str, str]) -> tuple[int, str, int]:
+    """(rank, rank 0's address, rendezvous port), failing closed on anything malformed."""
+    if values["--tp"] != str(WORLD) or values["--rank"] not in ("0", "1", "2", "3"):
+        fail(f"the Ergo kits run rank 0-3 of four, not rank {values['--rank']} of {values['--tp']}")
+    master = resolve(values["--master"], "VONK_MASTER_ADDR", environ)
+    port = resolve(values["--master-port"], "VONK_MASTER_PORT", environ)
+    try:
+        if not isinstance(ip_address(master), IPv4Address):
+            raise ValueError(master)
+    except ValueError:
+        fail("the engine needs rank 0's IPv4 rendezvous address")
+    if not (port.isascii() and port.isdigit() and 1024 <= int(port) <= 65535 - 8):
+        fail("the engine needs a rendezvous port with eight free ports above it")
+    return int(values["--rank"]), master, int(port)
+
+
+def roce_device(environ: dict[str, str]) -> str | None:
+    """The first device of NCCL_IB_HCA ("=mlx5_0:1,mlx5_1:1" -> "mlx5_0")."""
+    first = environ.get("NCCL_IB_HCA", "").lstrip("=^").split(",")[0]
+    return first.split(":")[0].strip() or None
+
+
+def write_key(path: str, master: str, port: int) -> None:
+    token = hashlib.sha256(f"vonk-forge tensorfold rank key {master}:{port}".encode()).hexdigest()  # 64 bytes
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    try:
+        os.fchmod(descriptor, 0o600)  # a file left by an earlier start may carry another mode
+        os.write(descriptor, token.encode())
+    finally:
+        os.close(descriptor)
+
+
+def transport(environ: dict[str, str], rank: int, master: str, port: int, context: str) -> dict[str, str]:
+    key = os.path.join(environ["TMPDIR"], "tensorfold-rank.key")
+    write_key(key, master, port)
+    env = dict(
+        environ,
+        TF_TP_WORLD=str(WORLD),
+        TF_TP_RANK=str(rank),
+        TF_TP_MASTER=master,
+        TF_TP_PORT=str(port + 1),
+        TF_NCCL_LIB=NCCL,
+        TF_RANK_SECRET_FILE=key,
+        ERGO_CONTEXT=context,
+    )
+    device = roce_device(environ)
+    if device:
+        env["TF_TP_ROCE_HCA"] = device
+    return env
+
+
+def link(source: str, path: str) -> None:
+    """A symlink at path to source, replacing what is there."""
+    if os.path.islink(path) or os.path.isfile(path):
+        os.unlink(path)
+    os.symlink(source, path)
+
+
+def draft_view(draft: str, tmpdir: str) -> str:
+    """fetch_draft.py's folder for the mounted draft (its index names every tensor of the one file)."""
+    view = os.path.join(tmpdir, "ergo-dspark")
+    shutil.rmtree(view, ignore_errors=True)
+    os.makedirs(view)
+    for name in ("config.json", "model.safetensors"):
+        link(os.path.join(draft, name), os.path.join(view, name))
+    with open(os.path.join(draft, "model.safetensors"), "rb") as file:
+        size = struct.unpack("<Q", file.read(8))[0]
+        names = [name for name in json.loads(file.read(size)) if name != "__metadata__"]
+    with open(os.path.join(view, "model.safetensors.index.json"), "w") as file:
+        json.dump(
+            {
+                "metadata": {"note": "written for tf-ergo-cuda: the draft's single file"},
+                "weight_map": {name: "model.safetensors" for name in sorted(names)},
+            },
+            file,
+            indent=1,
+        )
+    return view
+
+
+def write_whole(path: str, data: bytes) -> None:
+    """path holds data, or what it held before: written aside, synced, then renamed into place."""
+    partial = path + ".partial"
+    with open(partial, "wb") as file:
+        file.write(data)
+        file.flush()
+        os.fsync(file.fileno())
+    os.replace(partial, path)
+
+
+def k4_shared(cache: str) -> str:
+    """fetch_k4shared.py's folder: each layer's two shared-expert K4 tensors in a file of their own (header padded to
+    64 KiB, each tensor's offset in the source file in the metadata, which the slicer reads; no per-tensor sha256,
+    which nothing reads: the slicer checks every half against the index's xxh64), cut from the mounted
+    release's k4 files instead of fetched from them by HTTP range request."""
+    folder = os.path.join(cache, "ergo-exlr8-k2-k4shared")
+    os.makedirs(folder, exist_ok=True)
+    for layer in LAYERS:
+        name = f"exlr8-layer-{layer:03d}.k4.safetensors"
+        path = os.path.join(folder, f"exlr8-layer-{layer:03d}.k4shared.safetensors")
+        if os.path.isfile(path) and os.path.getsize(path) == K4_HEADER + 2 * K4_SHARED_TENSOR:
+            continue
+        with open(os.path.join(TARGET, "experts", name), "rb") as source:
+            size = struct.unpack("<Q", source.read(8))[0]
+            header = json.loads(source.read(size))
+            meta = header.get("__metadata__", {})
+            if "mul1" not in meta.get("codebook", "") or meta.get("k") != "4":
+                fail(f"layer {layer}: unexpected k4 metadata {meta}")
+            metadata = {
+                "source_repo": "kindlingai/amazon-ergo-exlr8-k2-k3-k4",
+                "source_file": "experts/" + name,
+                "source_header_len": str(size),
+                "layer": str(layer),
+                "k": "4",
+                "codebook": meta["codebook"],
+                "note": "shared-expert K4 tensors only, cut from the source file",
+            }
+            entries: dict[str, object] = {}
+            blobs: list[bytes] = []
+            for tensor in K4_SHARED_NAMES:
+                begin, end = header[tensor]["data_offsets"]
+                source.seek(8 + size + begin)
+                data = source.read(end - begin)
+                metadata[f"{tensor}.source_offset"] = str(8 + size + begin)
+                at = sum(len(blob) for blob in blobs)
+                entries[tensor] = {"dtype": "U8", "shape": [len(data)], "data_offsets": [at, at + len(data)]}
+                blobs.append(data)
+        entries["__metadata__"] = metadata
+        text = json.dumps(entries).encode()
+        if 8 + len(text) > K4_HEADER:
+            fail(f"layer {layer}: the shared tensors' header is too large")
+        text += b" " * (K4_HEADER - 8 - len(text))
+        write_whole(path, struct.pack("<Q", len(text)) + text + b"".join(blobs))
+    return folder
+
+
+def rank_folder(ckpt: str, rank: int, cache: str, run=subprocess.run) -> str:
+    """place_ranks.sh's rank folder, slicing the layers this rank does not hold yet."""
+    manifest, from_k4 = EXLR8[ckpt]
+    shared = k4_shared(cache) if from_k4 else TARGET
+    folder = os.path.join(cache, f"ergo-exlr8-{ckpt}-r{rank}")
+    stage = os.path.join(cache, f"ergo-exlr8-{ckpt}-stage")
+    for other in range(WORLD):  # a rank this Spark held before the platform re-mapped the ranks
+        if other != rank:
+            shutil.rmtree(os.path.join(cache, f"ergo-exlr8-{ckpt}-r{other}"), ignore_errors=True)
+    os.makedirs(folder, exist_ok=True)
+    for layer in LAYERS:
+        name = f"moe_L{layer:02d}.x8s"
+        if os.path.isfile(os.path.join(folder, name)):
+            continue
+        shutil.rmtree(stage, ignore_errors=True)  # a slice a stopped start left half written
+        print(f"tensorfold-serve: slicing layer {layer} of {LAYERS[-1]} for rank {rank} into {folder}", flush=True)
+        command = [ENGINE, "x8slice", TARGET, shared, stage, str(WORLD), str(layer), str(layer), manifest]
+        if run(command, check=False).returncode != 0:
+            fail(f"x8slice failed on layer {layer}")
+        with open(os.path.join(stage, f"r{rank}", name), "rb") as file:
+            os.fsync(file.fileno())  # complete on disk before it counts as sliced
+        os.replace(os.path.join(stage, f"r{rank}", name), os.path.join(folder, name))
+    shutil.rmtree(stage, ignore_errors=True)
+    for name in SMALL:
+        link(os.path.join(TARGET, name), os.path.join(folder, name))
+    link(os.path.join(TARGET, "dense"), os.path.join(folder, "dense"))
+    with open(os.path.join(folder, "ergo_tp_slice"), "w") as file:
+        file.write(f"{WORLD} {rank} split\n")
+    return folder
+
+
+def start_gate(environ: dict[str, str], port: int) -> None:
+    local = environ.get("VONK_LOCAL_ADDR", "")
+    peers = [peer for peer in environ.get("VONK_PEER_ADDRS", "").split(",") if peer]
+    if len(peers) != WORLD or local not in peers:
+        fail("the start gate needs VONK_LOCAL_ADDR and the four ranks' VONK_PEER_ADDRS")
+    subprocess.Popen([*GATE, "open", local, str(port)])
+    subprocess.run([*GATE, "wait", str(port), *peers], check=True)
+
+
+def supervise(engine_argv: list[str], front_argv: list[str], env: dict[str, str], cwd: str) -> int:
+    """Rank 0: the engine, then the front end once the engine serves; whichever ends first ends the other."""
+    engine = subprocess.Popen(
+        engine_argv, env=env, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+    )
+    children = [engine]
+
+    def stop(signum, _frame):
+        for child in children:
+            if child.poll() is None:
+                child.terminate()
+        for child in children:
+            child.wait()
+        sys.exit(128 + signum)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    serving = threading.Event()
+
+    def pump() -> None:
+        assert engine.stdout is not None
+        for line in engine.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+            if SERVING in line:
+                serving.set()
+
+    threading.Thread(target=pump, daemon=True).start()
+    while not serving.wait(1):
+        if engine.poll() is not None:
+            return engine.returncode or 1
+    children.append(subprocess.Popen(front_argv, env=env, cwd=cwd))
+    ended: list[subprocess.Popen] = []
+    while not ended:
+        time.sleep(1)
+        ended = [child for child in children if child.poll() is not None]
+    for child in children:
+        if child.poll() is None:
+            child.terminate()
+            child.wait()
+    code = ended[0].returncode
+    return code if code > 0 else 1
+
+
+def main(argv: list[str], environ: dict[str, str]) -> int:
+    values = parse(argv)
+    rank, master, port = placement(values, environ)
+    tmpdir, cache = environ["TMPDIR"], environ["XDG_CACHE_HOME"]
+    os.makedirs(tmpdir, exist_ok=True)
+    os.makedirs(cache, exist_ok=True)
+    env = transport(environ, rank, master, port, values["--context"])
+    if "--draft" in values:
+        env["ERGO_SPEC"] = draft_view(values["--draft"], tmpdir)
+    model = rank_folder(values["--exlr8"], rank, cache) if "--exlr8" in values else TARGET
+    start_gate(environ, port)
+    # serve.sh's `ulimit -l unlimited`: the RoCE transport registers the engine's buffers
+    _, hard = resource.getrlimit(resource.RLIMIT_MEMLOCK)
+    resource.setrlimit(resource.RLIMIT_MEMLOCK, (hard, hard))
+    engine_argv = [ENGINE, "serve", model, str(CTL_PORT), "0"]
+    if rank != 0:
+        os.chdir(tmpdir)
+        os.execve(ENGINE, engine_argv, env)
+    front_argv = [
+        *FRONT,
+        "--model-dir", model,
+        "--ctl", f"127.0.0.1:{CTL_PORT}",
+        "--host", values["--host"],
+        "--port", values["--port"],
+        "--name", values["--name"],
+    ]  # fmt: skip
+    return supervise(engine_argv, front_argv, env, tmpdir)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:], dict(os.environ)))

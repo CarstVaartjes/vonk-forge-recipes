@@ -1225,6 +1225,19 @@ comma. The alias is kimi-serve's `--model-id` (else the model directory's name),
 `KIMI_FAST_MAX_CONCURRENCY`, which the engine reads; kimi-serve has no flag for it. It enforces neither `tool_choice`
 nor `response_format`, so the API lists `auto` only and no structured output.
 
+drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
+`tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
+installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
+kit's `BASE` with the kit's patches (0001-0003 or 0001-0004), one adapter each because each binds its own Model
+revision. One shared wrapper (`adapters/_shared/ergo-tensorfold-serve`) maps the placement onto the kits' `rank_env`
+(`TF_TP_PORT` one above `VONK_MASTER_PORT`, whose port and the seven above it the engine takes; `TF_TP_ROCE_HCA` the
+first `NCCL_IB_HCA` device; the rendezvous-derived rank key), writes `fetch_draft.py`'s draft folder under `$TMPDIR`,
+and for exlr8 cuts this rank's `moe_LNN.x8s` slices once into `$XDG_CACHE_HOME` with the image's own `x8slice`, a layer
+at a time, keeping its own slice (synced, then renamed into place; K2 first cuts `fetch_k4shared.py`'s shared-expert
+files from the mounted K4 files). TFQ needs no preparation: the engine reads a rank's rows of the whole expert files.
+Every rank then waits at `start_gate.py` on `VONK_MASTER_PORT` (the engine's connect timeout is 300 s), and rank 0
+starts the kit's front end once its engine logs that it serves, ending both when either ends.
+
 fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine`,
 `tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release archive (one Rust binary for
 GLM-5.3-Flash, DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next and Qwen4-35B-A3B, plus its serve scripts and Python front
