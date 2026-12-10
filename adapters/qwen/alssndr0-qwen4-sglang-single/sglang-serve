@@ -1,0 +1,3 @@
+#!/bin/sh
+# Alssndr0's run.sh starts the pinned image with python3 -m sglang.launch_server; every engine option comes from the recipe.
+exec python3 -m sglang.launch_server "$@"

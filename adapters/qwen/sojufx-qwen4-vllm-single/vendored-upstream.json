@@ -1,0 +1,18 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "vllm/start-vllm.sh",
+        "pattern": "^IMAGE=\\$\\{IMAGE:-(?P<repo>[^@\\s}]+)@(?P<version>sha256:[0-9a-f]{64})\\}$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [],
+  "renamed": {},
+  "source": {
+    "commit": "2b4040ac2a0350c902c62c04aca0ff794a99e11d",
+    "repo": "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe"
+  }
+}

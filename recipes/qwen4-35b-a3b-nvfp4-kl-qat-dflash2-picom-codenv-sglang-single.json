@@ -1,0 +1,297 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+        "repository": "docker.io/lmsysorg/sglang"
+      },
+      "context": {
+        "path": "adapters/qwen/picom-codenv-qwen4-sglang-single"
+      },
+      "dockerfile": "adapters/qwen/picom-codenv-qwen4-sglang-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-kl-qat-dflash2-picom-codenv-sglang-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Qwen4-35B-A3B-Spark"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "bundle-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "bundle",
+      "model": {
+        "content_sha256": "169b77bf2cb1e9d5e00cc55e0051e22c65d8f597d2a9a93843c178e036251bb8",
+        "kind": "model",
+        "publisher": "piconv",
+        "slug": "qwen4-35b-a3b-nvfp4-kl-qat-dflash2-piconv-2b7de619"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Lossless BF16 KV; the creator's default, a pool of about 1.03M tokens.",
+          "label": "BF16 (1,048,576 tokens)",
+          "value": "bf16"
+        },
+        {
+          "args": [
+            {
+              "name": "kv-cache-dtype",
+              "value": "fp8_e4m3"
+            },
+            {
+              "name": "context-length",
+              "value": 2000000
+            }
+          ],
+          "help": "FP8 E4M3 KV; the creator measured a pool of about 2.04M tokens and a slightly lower single-stream speed.",
+          "label": "FP8 (2,000,000 tokens)",
+          "value": "fp8"
+        },
+        {
+          "args": [
+            {
+              "name": "kv-cache-dtype",
+              "value": "fp4_e4m3_block16"
+            },
+            {
+              "name": "context-length",
+              "value": 3400000
+            }
+          ],
+          "help": "FP4 E4M3 block-16 KV; the creator measured a pool of about 3.45M tokens.",
+          "label": "FP4 (3,400,000 tokens)",
+          "value": "fp4"
+        }
+      ],
+      "help": "How the KV pool stores keys and values. BF16 is lossless; FP8 and FP4 hold two to three times more tokens in the same memory, so the window grows with them (the creator's measured pools).",
+      "label": "KV cache dtype",
+      "name": "kv-cache"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "picom-codenv (recipe, patches, KL-QAT target and DFlash2 drafter)",
+      "RadixArk (NVFP4 checkpoint and DFlash2 base)",
+      "Qwen",
+      "SGLang contributors"
+    ],
+    "source_reference": "https://github.com/picom-codenv/qwen4-35b-dgx-spark-sglang/tree/dc9db1e97b090a755868971b3a73b1986a5faaed"
+  },
+  "release": {
+    "released_at": "2026-12-07",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model-path",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "Qwen4-35B-A3B-Spark"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "no-ple-offload-embedding",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "mem-fraction-static",
+        "setting": null,
+        "value": "0.74"
+      },
+      {
+        "name": "context-length",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "speculative-algorithm",
+        "setting": null,
+        "value": "DFLASH"
+      },
+      {
+        "name": "speculative-draft-model-path",
+        "setting": null,
+        "value": "/models/target/dflash2"
+      },
+      {
+        "name": "speculative-draft-attention-backend",
+        "setting": null,
+        "value": "fa4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      }
+    ],
+    "engine": "sglang",
+    "entrypoint": [
+      "/opt/vonk/bin/sglang-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_ENABLE_DFLASH_DRAFT_KV_RING",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_QWEN4_NVFP4_DRAFT",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_QWEN4_NVFP4_DRAFT_MARLIN",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_ENABLE_NV_MEGA_RUNTIME_OPTIMIZATION",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_QWEN4_DRAFT_SHORTLIST",
+        "value": "/models/target/shortlist/shortlist_65536_lm_head.safetensors"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 44686465166,
+            "image_bytes": 38000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 105190991301,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Qwen4-35B-A3B-Spark"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

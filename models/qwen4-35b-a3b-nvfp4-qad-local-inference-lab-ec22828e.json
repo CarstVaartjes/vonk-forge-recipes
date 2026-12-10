@@ -1,0 +1,312 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-dfc94114fc56-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "dfc94114fc56ea4ef0908cb478a76c44f17085aa10d480dc54bb3b5657e2fdf9",
+      "size_bytes": 1652
+    },
+    {
+      "id": "license-bbedc3fda330-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "size_bytes": 11544
+    },
+    {
+      "id": "readme-tokenizer-2470b1f6cfb5-4e3d6c7b58",
+      "path": "README-tokenizer.md",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "2470b1f6cfb53ba6315270c97cf290e8cd5458a491cc5cd5a47c64709428df75",
+      "size_bytes": 7431
+    },
+    {
+      "id": "readme-6b59ddfd5309-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6b59ddfd530904f1ed9134f45597081e1400d2d599ef7c5fec12833cb7c65541",
+      "size_bytes": 4932
+    },
+    {
+      "id": "config-438375b0546f-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "438375b0546f61f83ce0d93911430ca8102bf757dd1d8d3837a1a12b4e49ec94",
+      "size_bytes": 63922
+    },
+    {
+      "id": "configuration-8fa209ef18ac-761e16ca02",
+      "path": "configuration.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8fa209ef18ac53dea0c47cf8d6f4e92c907565a4971bee413c1772e314a251fa",
+      "size_bytes": 29
+    },
+    {
+      "id": "encoding-qwen4-65b904c11960-1d3307b39a",
+      "path": "encoding_qwen4.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "65b904c1196040fce39387469b9c94a80d005a031eef441fdcdc282f2ee50ad7",
+      "size_bytes": 32745
+    },
+    {
+      "id": "generation-config-fd7aeda4b1c5-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc",
+      "size_bytes": 201
+    },
+    {
+      "id": "hf-quant-config-e95f7a83ab73-a481ad90fa",
+      "path": "hf_quant_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e95f7a83ab7304760408830f64deb800e8f045af561fc796f15d8aba0dbc242d",
+      "size_bytes": 56194
+    },
+    {
+      "id": "model-00001-of-00009-c2b4a1269710-88587b10f1",
+      "path": "model-00001-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c2b4a1269710df2d549b8054122bc2720b9f4ca7aa3f589e8661adaaa4e85e98",
+      "size_bytes": 4080603032
+    },
+    {
+      "id": "model-00002-of-00009-ca20c76ba1c1-197402693c",
+      "path": "model-00002-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ca20c76ba1c175ca6c98ec2ed67d7b1d71ac5d59997dd3b161296264472c3a49",
+      "size_bytes": 4080627608
+    },
+    {
+      "id": "model-00003-of-00009-235335ddd9ad-861ce467d6",
+      "path": "model-00003-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "235335ddd9adeb59cbe774a7341beee272de38bcc4c71afb764275af21c63e98",
+      "size_bytes": 4080630680
+    },
+    {
+      "id": "model-00004-of-00009-0bce6ce97ba3-ef1df50c87",
+      "path": "model-00004-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "0bce6ce97ba3b3425709e8f370aaa703c13529a12ba78ca308faf93605ff0db9",
+      "size_bytes": 4080630680
+    },
+    {
+      "id": "model-00005-of-00009-333dd93ec4d1-6efe792e18",
+      "path": "model-00005-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "333dd93ec4d120070e82a218ec56a5e1ae603e95d138db16fbc420cfb3f08928",
+      "size_bytes": 4243676056
+    },
+    {
+      "id": "model-00006-of-00009-fba851f9286a-6ce9a8a49b",
+      "path": "model-00006-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "fba851f9286a03ceafd362c132231982592b87b985acc2f4e535a2922d01b405",
+      "size_bytes": 4230109856
+    },
+    {
+      "id": "model-00007-of-00009-7e7940ebe868-9bf5db00eb",
+      "path": "model-00007-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7e7940ebe86810420fac9b306a7e91bf0095c21321a8deddaf7d940abad74fad",
+      "size_bytes": 4230109904
+    },
+    {
+      "id": "model-00008-of-00009-b5641a19028b-7a39f1d683",
+      "path": "model-00008-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b5641a19028b3f7eb8aef073ead54b1bfd7dccab105466145f6a0334dd9c2768",
+      "size_bytes": 4288028740
+    },
+    {
+      "id": "model-00009-of-00009-577daa2480b0-f25cdaf348",
+      "path": "model-00009-of-00009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "577daa2480b08ab2b487ddad3d82fe5a0be17c27ab7b87231b29a1581a6edbc6",
+      "size_bytes": 1009172256
+    },
+    {
+      "id": "model-safetensors-index-67cce9ec7ed1-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "67cce9ec7ed123fa4f13f77ef86a0111e0c1af7e77117dacc8c63fc2924970c4",
+      "size_bytes": 13989245
+    },
+    {
+      "id": "preprocessor-config-87f21cf5bc2c-36afccab5d",
+      "path": "preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "87f21cf5bc2c54d3932ae6f9c1a7a7bae4fa08f622a78b92242ff291f1aaad3b",
+      "size_bytes": 476
+    },
+    {
+      "id": "processing-qwen4-8dc71255f89c-a4defd559c",
+      "path": "processing_qwen4.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "8dc71255f89c3011b1b5ff58fc273b924c758a7cc08b80655a319d41b582bef8",
+      "size_bytes": 31336
+    },
+    {
+      "id": "processor-config-7d9a7834fe6f-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7d9a7834fe6f1b1510142f99002d51cef1654761976925642f08997b4dc276af",
+      "size_bytes": 132
+    },
+    {
+      "id": "qwen4-detector-c2d6667ed074-585a4d2316",
+      "path": "qwen4_detector.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "c2d6667ed07497bda43030ad7e5b971d5248dd36a1e95f85fa2d80c8f42c3e05",
+      "size_bytes": 7781
+    },
+    {
+      "id": "tiktoken-0962a705e31b-da7e85ec11",
+      "path": "tiktoken.model",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315",
+      "size_bytes": 4827458
+    },
+    {
+      "id": "tokenization-qwen4-ce4252e2cbc7-0bb626c16c",
+      "path": "tokenization_qwen4.py",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ce4252e2cbc736892abbb28b20270c3aa72246c42699367d926de1128e6eaa18",
+      "size_bytes": 14766
+    },
+    {
+      "id": "chat-template-33d8fe1cbc49-8da702dab3",
+      "path": "tokenizer-compat/chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+      "size_bytes": 11897
+    },
+    {
+      "id": "merges-c816d8f77053-2b6212a607",
+      "path": "tokenizer-compat/merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c816d8f77053cf52c4e3f7eca130460b3f6cc72c1eac31bb0251db38a86a75dd",
+      "size_bytes": 3600846
+    },
+    {
+      "id": "tokenizer-acfb8b5f1aef-11f31ab1e1",
+      "path": "tokenizer-compat/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "size_bytes": 13305274
+    },
+    {
+      "id": "tokenizer-config-316eca8075be-c69e88ac6b",
+      "path": "tokenizer-compat/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9",
+      "size_bytes": 8645
+    },
+    {
+      "id": "vocab-af00aa80af1c-3ca59d063c",
+      "path": "tokenizer-compat/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "af00aa80af1c7596b813f6f4123ffc70791aeafcf903f66dc5506cf8d93b7b42",
+      "size_bytes": 6970804
+    },
+    {
+      "id": "tokenizer-config-905ca410d792-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15",
+      "size_bytes": 7334
+    },
+    {
+      "id": "video-preprocessor-config-c84e9c5e79d3-35d01a7325",
+      "path": "video_preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "c84e9c5e79d3d05b7cdd19362a03d9b41cc1cc1af4c41b7ddabe399c1628a85a",
+      "size_bytes": 471
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen4-35b-a3b-nvfp4"
+    },
+    "publisher": "local-inference-lab",
+    "slug": "qwen4-35b-a3b-nvfp4-qad-local-inference-lab-ec22828e",
+    "variant": "Qwen4 35B-A3B NVFP4 QAD local-inference-lab ec22828e",
+    "version": "Qwen4 35B-A3B NVFP4 QAD local-inference-lab ec22828e"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/local-inference-lab/Qwen4-35B-A3B-NVFP4",
+    "revision": "ec22828e5c35e505b43c195133deb49a97e1c851"
+  }
+}

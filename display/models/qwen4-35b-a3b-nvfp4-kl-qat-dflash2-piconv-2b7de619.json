@@ -1,0 +1,46 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "piconv's Qwen4-35B-A3B-NVFP4-DGX-Spark bundle: an NVFP4 KL-QAT target (RadixArk's NVFP4 checkpoint with the dense, hyper-connection and lm_head layers re-quantized to W4A16 NVFP4 and the active routed experts cut from 8 to 4 by forward-KL distillation against the BF16 teacher), a retrained 5-layer DFlash2 drafter in dflash2/ and a packed 64K draft-vocabulary shortlist in shortlist/. Experimental; the creator tested text, code, math, JSON, reasoning and tool calls, not images.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "piconv",
+    "slug": "qwen4-35b-a3b-nvfp4-kl-qat-dflash2-piconv-2b7de619"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "piconv",
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/piconv/Qwen4-35B-A3B-NVFP4-DGX-Spark/blob/2b7de619e63f2c9d82a1977c6c4f9d762a56898a/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "piconv Qwen4 35B-A3B NVFP4 KL-QAT with DFlash2 bundle",
+  "tags": [
+    "qwen",
+    "qwen4",
+    "piconv",
+    "reasoning",
+    "moe",
+    "nvfp4",
+    "dflash2",
+    "experimental"
+  ]
+}

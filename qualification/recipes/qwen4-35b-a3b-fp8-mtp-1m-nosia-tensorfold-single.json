@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-fp8-mtp-1m-nosia-tensorfold-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-fp8",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start with warm restart"
+      ],
+      "stress": [
+        "Bounded concurrency (--parallel 2) and long-context canaries at the 1,048,576-token window"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT"
+    ]
+  }
+}

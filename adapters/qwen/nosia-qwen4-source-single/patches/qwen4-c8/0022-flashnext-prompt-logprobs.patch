@@ -1,0 +1,849 @@
+diff --git a/zig/build/flashnext_scoring_host.zig b/zig/build/flashnext_scoring_host.zig
+index 3909659..d02621e 100644
+--- a/zig/build/flashnext_scoring_host.zig
++++ b/zig/build/flashnext_scoring_host.zig
+@@ -2,7 +2,7 @@
+ const std = @import("std");
+ pub fn steps(b: *std.Build, cuda: *std.Build.Module, core: *std.Build.Module, lanes: *std.Build.Module, family: *std.Build.Module, parent: *std.Build.Step) void {
+     @import("flashnext_proposal_host.zig").steps(b, cuda, core, lanes, family);
+-    const scoring = b.addRunArtifact(b.addTest(.{ .root_module = family, .filters = &.{ "decision capability:", "the logsumexp" } }));
++    const scoring = b.addRunArtifact(b.addTest(.{ .root_module = family, .filters = &.{ "decision capability:", "the logsumexp", "prompt logprobs:" } }));
+     b.step("test-flashnext-score-host", "Actual one-rank scoring capability and label reference without devices").dependOn(&scoring.step);
+     parent.dependOn(&scoring.step);
+ }
+diff --git a/zig/src/core/lanes/drafted.zig b/zig/src/core/lanes/drafted.zig
+index 23d6fa0..d4ff890 100644
+--- a/zig/src/core/lanes/drafted.zig
++++ b/zig/src/core/lanes/drafted.zig
+@@ -50,12 +50,12 @@ pub const Drafted = struct {
+     }
+ 
+     const legacy_vtable: be.Backend.VTable = .{ .prefill = prefill, .first = first, .first_masked = firstMasked, .queue = queue, .read = read, .verify = verify, .keep = keep, .draft = draft, .held = held, .probabilities = probabilities, .tree = tree, .release = release };
+-    const Hooks = packed struct(u4) { planned: bool, steps: bool, cancels: bool, scores: bool };
++    const Hooks = packed struct(u5) { planned: bool, steps: bool, cancels: bool, scores: bool, prompt_rows: bool };
+ 
+     const tables = blk: {
+-        var variants: [16]be.Backend.VTable = undefined;
++        var variants: [32]be.Backend.VTable = undefined;
+         for (&variants, 0..) |*v, i| {
+-            const hooks: Hooks = @bitCast(@as(u4, @intCast(i)));
++            const hooks: Hooks = @bitCast(@as(u5, @intCast(i)));
+             v.* = legacy_vtable;
+             if (hooks.planned) {
+                 v.proposal_draft = draft;
+@@ -67,6 +67,7 @@ pub const Drafted = struct {
+             }
+             if (hooks.cancels) v.cancel_prefill = cancelPrefill;
+             if (hooks.scores) v.score = score;
++            v.prompt_rows = hooks.prompt_rows;
+         }
+         break :blk variants;
+     };
+@@ -74,8 +75,8 @@ pub const Drafted = struct {
+     pub fn backend(x: *Drafted) be.Backend {
+         const planned = if (x.drafter.proposal_head) |service| service.mode != .legacy and x.drafter.vtable.hold_planned != null and x.drafter.vtable.clear_proposals != null else false;
+         const v = x.target.vtable;
+-        const hooks: Hooks = .{ .planned = planned, .steps = v.prefill_step != null and v.reports_fill and v.features != null, .cancels = v.cancel_prefill != null, .scores = v.score != null };
+-        return .{ .proposal_head = x.drafter.proposal_head, .ptr = x, .round_observer = x.target.round_observer, .first_before_draft = x.target.first_before_draft, .penalties = x.target.penalties, .chunk_invariant = x.target.chunk_invariant, .vtable = &tables[@as(u4, @bitCast(hooks))] };
++        const hooks: Hooks = .{ .planned = planned, .steps = v.prefill_step != null and v.reports_fill and v.features != null, .cancels = v.cancel_prefill != null, .scores = v.score != null, .prompt_rows = v.prompt_rows };
++        return .{ .proposal_head = x.drafter.proposal_head, .ptr = x, .round_observer = x.target.round_observer, .first_before_draft = x.target.first_before_draft, .penalties = x.target.penalties, .chunk_invariant = x.target.chunk_invariant, .vtable = &tables[@as(u5, @bitCast(hooks))] };
+     }
+ 
+     fn score(ptr: *anyopaque, ids: []const u32, labels: []const u32, logits: []f64, mass: bool) anyerror!f64 {
+diff --git a/zig/src/families/flashnext/cuda_batch.zig b/zig/src/families/flashnext/cuda_batch.zig
+index 24685cd..be16fbe 100644
+--- a/zig/src/families/flashnext/cuda_batch.zig
++++ b/zig/src/families/flashnext/cuda_batch.zig
+@@ -598,8 +598,8 @@ pub fn Pass(comptime Tri: type) type {
+         }
+ 
+         /// Column tiles keep their own reduction order; each gathered row restores global vocabulary order.
+-        pub fn projectHead(self: *Self, out: u64, n: usize) !void {
+-            return @import("cuda_batch_head.zig").projectHead(self, out, n);
++        pub fn projectHead(self: *Self, row: usize, out: u64, n: usize) !void {
++            return @import("cuda_batch_head.zig").projectHead(self, row, out, n);
+         }
+ 
+         /// After a layer's experts, when something adds to or keeps its output: the slots' fp32 sum, adds, kept branch.
+diff --git a/zig/src/families/flashnext/cuda_batch_head.zig b/zig/src/families/flashnext/cuda_batch_head.zig
+index 32ca671..85ded83 100644
+--- a/zig/src/families/flashnext/cuda_batch_head.zig
++++ b/zig/src/families/flashnext/cuda_batch_head.zig
+@@ -10,15 +10,22 @@ const streams = wt.streams;
+ const slots = wt.slots;
+ const vocab = wt.vocab;
+ const pss_n = batch.pss_n;
++
++fn writebackPrompt(self: anytype, n: usize) !void {
++    try self.writeback(0, n);
++    try self.copy(self.hooks.streams, self.s.h, n * wide * 2);
++    if (self.hooks.prompt_scores) |scores| try scores.collect(self);
++}
++
+ pub fn head(self: anytype, logits_host: ?[]u8) !void {
+     const s = self.s;
+     const n = self.rows;
+     const mixer_keep: HcKeep = if (self.hooks.keep) |kp| kp.mixer else .{};
++    const all_streams = self.hooks.streams != 0 or self.hooks.prompt_scores != null;
+     switch (self.hooks.logits) {
+         .none => {
+-            if (self.hooks.streams == 0 and mixer_keep.h == 0) return;
+-            try self.writeback(0, n);
+-            try self.copy(self.hooks.streams, s.h, n * wide * 2);
++            if (!all_streams and mixer_keep.h == 0) return;
++            try writebackPrompt(self, n);
+             if (mixer_keep.h != 0) try self.readoutKeep(self.m.mixer, 0, n, mixer_keep);
+             return;
+         },
+@@ -32,7 +39,7 @@ pub fn head(self: anytype, logits_host: ?[]u8) !void {
+             }
+             try self.readoutKeep(self.m.mixer, 0, n, mixer_keep);
+             const out = if (self.hooks.logits_out != 0) self.hooks.logits_out else return error.UnexpectedTensor;
+-            if (if (logits_host == null) fast(self, n) else null) |h2| try h2.project(self, self.m.head.native.?, out, n, self.hooks.head_k) else try self.projectHead(out, n);
++            if (if (logits_host == null) fast(self, n) else null) |h2| try h2.project(self, self.m.head.native.?, out, n, self.hooks.head_k) else try self.projectHead(0, out, n);
+             row0 = 0;
+             for (self.lanes) |l| {
+                 try self.copy(l.logits, out + row0 * vocab * 2, l.rows * vocab * 2);
+@@ -47,10 +54,9 @@ pub fn head(self: anytype, logits_host: ?[]u8) !void {
+         .last => {
+             // the last row's streams, sums, gates and MoE slots moved to row 0, which keeps 16-byte alignment
+             const r = n - 1;
+-            if (self.hooks.streams != 0) {
++            if (all_streams) {
+                 // every row written back and kept, then the last row's streams and sums at row 0
+-                try self.writeback(0, n);
+-                try self.copy(self.hooks.streams, s.h, n * wide * 2);
++                try writebackPrompt(self, n);
+                 if (r > 0) {
+                     try self.copy(s.h, s.h + r * wide * 2, wide * 2);
+                     try self.copy(s.pss, s.pss + r * pss_n * 4, pss_n * 4);
+@@ -59,13 +65,14 @@ pub fn head(self: anytype, logits_host: ?[]u8) !void {
+                 try self.copy(s.h, s.h + r * wide * 2, wide * 2);
+                 try self.copy(s.pss, s.pss + r * pss_n * 4, pss_n * 4);
+                 try self.copy(s.inj, s.inj + r * streams * 2, streams * 2);
+-                try self.copy(s.y, s.y + r * slots * dims * 4, slots * dims * 4);
++                const slot_bytes = slots * dims * @as(usize, if (self.slots_b16) 2 else 4);
++                try self.copy(s.y, s.y + r * slot_bytes, slot_bytes);
+                 try self.copy(s.wts, s.wts + r * slots * 4, slots * 4);
+                 if (self.pending_f32) try self.copy(s.moe_f32, s.moe_f32 + r * dims * 4, dims * 4);
+             }
+-            if (self.hooks.streams == 0) try self.writeback(0, 1);
++            if (!all_streams) try self.writeback(0, 1);
+             try self.readout(self.m.mixer, 0, 1);
+-            try self.projectHead(s.logits, 1);
++            try self.projectHead(0, s.logits, 1);
+             if (logits_host) |lh| {
+                 try self.complete();
+                 const d = self.stream.d;
+@@ -85,14 +92,16 @@ fn fast(self: anytype, n: usize) ?*const @import("cuda_head2.zig").Head2 {
+ }
+ 
+ /// Column tiles keep their own reduction order; each gathered row restores global vocabulary order.
+-pub fn projectHead(self: anytype, out: u64, n: usize) !void {
++pub fn projectHead(self: anytype, row: usize, out: u64, n: usize) !void {
+     const s = self.s;
++    const mixed = s.mixed + row * dims * 2;
++    const xsm = s.xsm + row * (dims / 32) * 4;
+     if (self.m.head.n == vocab) {
+-        _ = try self.lane(s.mixed, s.xsm, self.m.head, out, s.dummy, n, 1);
++        _ = try self.lane(mixed, xsm, self.m.head, out, s.dummy, n, 1);
+         return;
+     }
+     if (self.m.head.n != vocab / 2 or n > s.cap or n > s.head_rows) return error.UnexpectedTensor;
+     const c = self.m.collective orelse return error.TensorParallelUnavailable;
+-    _ = try self.lane(s.mixed, s.xsm, self.m.head, s.head_local, s.dummy, n, 1);
++    _ = try self.lane(mixed, xsm, self.m.head, s.head_local, s.dummy, n, 1);
+     for (0..n) |r| try c.gather(self.stream, s.head_local + r * vocab, out + r * vocab * 2, vocab / 2);
+ }
+diff --git a/zig/src/families/flashnext/cuda_batch_state.zig b/zig/src/families/flashnext/cuda_batch_state.zig
+index 7561f7a..0808f14 100644
+--- a/zig/src/families/flashnext/cuda_batch_state.zig
++++ b/zig/src/families/flashnext/cuda_batch_state.zig
+@@ -152,6 +152,8 @@ pub const Hooks = struct {
+     moe_add: ?MoeAdd = null,
+     /// The rows are prompt tokens (a fill), not a decode or verify window.
+     prompt: bool = false,
++    /// Read each prompt row through the full target head before the scratch passes to a draft or another lane.
++    prompt_scores: ?@import("cuda_prompt_logprobs.zig").Request = null,
+     /// The last row's scores also in seq.logits (a sync, a vocab-row copy); drafted windows' draws read device rows.
+     host_logits: bool = true,
+     /// Prompt cache marks inside this pass (TF_FLASHNEXT_KEEP_INPASS): each one's states go to its kept state's buffer.
+diff --git a/zig/src/families/flashnext/cuda_lanes.zig b/zig/src/families/flashnext/cuda_lanes.zig
+index d4994f6..a7a94d8 100644
+--- a/zig/src/families/flashnext/cuda_lanes.zig
++++ b/zig/src/families/flashnext/cuda_lanes.zig
+@@ -3,6 +3,7 @@ const std = @import("std");
+ const cuda = @import("cuda");
+ const lanes = @import("lanes");
+ const prompt = @import("cuda_prompt.zig");
++const prompt_lp = @import("cuda_prompt_logprobs.zig");
+ const weights = @import("cuda_prompt_wt.zig");
+ const mtp = @import("cuda_mtp.zig");
+ const mtp_ops = @import("cuda_mtp_ops.zig");
+@@ -139,6 +140,7 @@ pub fn Namespace(comptime Tri: type) type {
+         /// A stream's caches; with the head, its cache, a window's buffers and the drafts it holds for the next round.
+         const Lane = struct {
+             seq: prompt.Seq,
++            prompt_scores: ?prompt_lp.Request = null,
+             draft: ?mtp.Draft = null,
+             chain: mtp.Chain = .{},
+             /// The prompt's next row while its pass runs a chunk a call; null once the prompt is in.
+@@ -181,6 +183,7 @@ pub fn Namespace(comptime Tri: type) type {
+             parts: Parts = .{},
+             /// A round's scores, every row [round_streams, vocab] bf16.
+             logits: cuda.DeviceBuffer,
++            prompt_scorer: ?prompt_lp.Workspace = null,
+             drawn: [ring]u32 = undefined,
+             next: u64 = 0,
+             /// --slide: the pocket's layout, from config.json at load.
+@@ -218,6 +221,7 @@ pub fn Namespace(comptime Tri: type) type {
+             pub fn backend(self: *Cuda) be.Backend {
+                 const scoring_table: be.Backend.VTable = .{
+                     .prefill = prefillFn,
++                    .prompt_rows = true,
+                     .prefill_step = prefillStepFn,
+                     .cancel_prefill = cancelPrefillFn,
+                     .first = firstFn,
+@@ -292,6 +296,7 @@ pub fn Namespace(comptime Tri: type) type {
+             pub fn open(self: *Cuda, s: *lanes.Stream) !*Lane {
+                 const ids = s.prompt();
+                 if (ids.len == 0 or ids.len + s.max_new > self.context) return error.PromptTooLong;
++                const prompt_scores = try prompt_lp.begin(self, s);
+                 const gop = try self.lanes.getOrPut(self.gpa, s);
+                 if (gop.found_existing) dropLane(self, gop.value_ptr);
+                 const drafting = self.head != null and s.drafts;
+@@ -310,7 +315,7 @@ pub fn Namespace(comptime Tri: type) type {
+                     if (part_seq) |b| Parts.give(&self.parts.seqs, self.gpa, b);
+                     self.lanes.removeByPtr(gop.key_ptr);
+                     return err;
+-                }, .from = from, .part_seq = part_seq };
++                }, .from = from, .part_seq = part_seq, .prompt_scores = prompt_scores };
+                 self.kv.opened(from);
+                 const l = gop.value_ptr;
+                 l.seq.untaught = s.untaught;
+@@ -334,6 +339,11 @@ pub fn Namespace(comptime Tri: type) type {
+                 }
+ 
+                 s.cached = 0;
++                if (s.prompt_logprobs != null) {
++                    // A snapshot has no logits for its prefix. Score even a direct cache hit from row zero.
++                    s.fill_at.store(0, .monotonic);
++                    return l;
++                }
+                 const saved = s.reuse.saved orelse return l;
+                 const kept: *snap.Snap = @ptrCast(@alignCast(saved));
+                 if (kept.at != s.reuse.at or kept.at == 0 or kept.at >= ids.len) {
+@@ -362,11 +372,17 @@ pub fn Namespace(comptime Tri: type) type {
+                 const last = cut.stop == ids.len;
+                 var ahead = self.engine.ngram.warmAsync(ids, cut.stop, @min(ids.len, cut.stop + rows));
+                 defer ahead.join();
++                const hooks: prompt.batch.Hooks = .{
++                    .logits = if (last) .last else .none,
++                    .prompt = true,
++                    .marks = marks,
++                    .prompt_scores = l.prompt_scores,
++                };
+                 if (l.draft) |*d| {
+-                    try self.ops().prefillChunk(&l.seq, d, ids, at, cut.stop, marks);
++                    try self.ops().prefillChunk(&l.seq, d, ids, at, cut.stop, hooks);
+                 } else if (self.ranks) |r| {
+-                    try r.forward(Tri, self.tri(), &l.seq, ids[at..cut.stop], .{ .logits = if (last) .last else .none, .prompt = true });
+-                } else try self.engine.forward(Tri, self.tri(), &l.seq, ids[at..cut.stop], .{ .logits = if (last) .last else .none, .prompt = true, .marks = marks });
++                    try r.forward(Tri, self.tri(), &l.seq, ids[at..cut.stop], hooks);
++                } else try self.engine.forward(Tri, self.tri(), &l.seq, ids[at..cut.stop], hooks);
+                 l.filled = if (last) null else cut.stop;
+                 if (cut.kept > 0) try snaps.handOver(self, s, l, marks[0..cut.kept]);
+                 if (!last and std.mem.indexOfScalar(u32, s.reuse.marks, @intCast(cut.stop)) != null) if (s.reuse.hook) |k| k.at(k.ptr, s, @intCast(cut.stop));
+@@ -400,6 +416,7 @@ pub fn Namespace(comptime Tri: type) type {
+             own.taps.rings.deinit(own.gpa);
+             own.parts.deinit(own.gpa);
+             own.engine.round_graph.clear();
++            if (own.prompt_scorer) |*w| w.deinit();
+             own.logits.free();
+             if (own.head) |h| h.deinit();
+             if (own.vision) |v| v.deinit();
+diff --git a/zig/src/families/flashnext/cuda_mtp_ops.zig b/zig/src/families/flashnext/cuda_mtp_ops.zig
+index 989a3a4..040a600 100644
+--- a/zig/src/families/flashnext/cuda_mtp_ops.zig
++++ b/zig/src/families/flashnext/cuda_mtp_ops.zig
+@@ -4,7 +4,6 @@ const std = @import("std");
+ const cuda = @import("cuda");
+ const wt = @import("cuda_prompt_wt.zig");
+ const batch = @import("cuda_batch.zig");
+-const parts = @import("cuda_batch_state.zig");
+ const prompt = @import("cuda_prompt.zig");
+ const gdn = @import("cuda_gdn.zig");
+ const mtp = @import("cuda_mtp.zig");
+@@ -100,17 +99,18 @@ pub fn Ops(comptime Tri: type) type {
+             return o.e.stream.*;
+         }
+ 
+-        /// Prompt rows [at, stop): the pass (keeping `marks` on its way) and its streams, then the head over the rows.
+-        pub fn prefillChunk(o: Self, seq: *prompt.Seq, d: *Draft, ids: []const u32, at: usize, stop: usize, marks: [parts.max_marks]parts.Mark) !void {
++        /// Prompt rows [at, stop): the target pass and its streams, then the draft head over those streams.
++        pub fn prefillChunk(o: Self, seq: *prompt.Seq, d: *Draft, ids: []const u32, at: usize, stop: usize, target: batch.Hooks) !void {
+             if (stop > d.cap or stop <= at or stop - at > d.rows_cap) return error.PromptTooLong;
+             if (seq.fed != at or d.len != at or d.drafted != 0 or d.pending != 0) return error.PositionMismatch;
+             d.media = if (seq.media) |*m| m.view() else null;
+             const last = stop == ids.len;
+             const outside = @import("cuda_batch_taps.zig").prepared(o.tri) != null;
+-            // v1.2.7's .last path moves FP32 slots when no streams are requested. For a chunk that can
+-            // have BF16 MoE slots, keep its original writeback before the final target row is selected.
++            // Preserve the external drafter's final chunk writeback for BF16 MoE slots.
+             const keep_streams = !outside or (last and o.e.batch_k.forms.moe_b16 and stop - at >= @import("cuda_prompt_knobs.zig").moe_b16_min_rows);
+-            try o.forwardMain(seq, ids[at..stop], .{ .logits = if (last) .last else .none, .streams = if (keep_streams) d.streams.ptr else 0, .prompt = true, .marks = marks });
++            var hooks = target;
++            hooks.streams = if (keep_streams) d.streams.ptr else 0;
++            try o.forwardMain(seq, ids[at..stop], hooks);
+             const head_to = @min(stop, ids.len - 1);
+             if (outside) {
+                 d.len = head_to; // snapshots and the next chunk track this position; only the target actually ran
+@@ -126,7 +126,7 @@ pub fn Ops(comptime Tri: type) type {
+             var at: usize = 0;
+             while (at < ids.len) {
+                 const stop = @min(ids.len, at + @min(o.e.chunk, d.rows_cap));
+-                try o.prefillChunk(seq, d, ids, at, stop, .{ .{}, .{} });
++                try o.prefillChunk(seq, d, ids, at, stop, .{ .prompt = true, .logits = if (stop == ids.len) .last else .none });
+                 at = stop;
+             }
+         }
+diff --git a/zig/src/families/flashnext/cuda_prompt.zig b/zig/src/families/flashnext/cuda_prompt.zig
+index d5f883a..5fae81d 100644
+--- a/zig/src/families/flashnext/cuda_prompt.zig
++++ b/zig/src/families/flashnext/cuda_prompt.zig
+@@ -403,6 +403,8 @@ pub const Engine = struct {
+     /// The batched pass over `ids` from `seq.fed` in chunks of at most `chunk` rows; a window's hooks take one chunk.
+     pub fn forward(e: *Engine, comptime Tri: type, tri: Tri, seq: *Seq, ids: []const u32, hooks: batch.Hooks) !void {
+         if (ids.len == 0 or seq.fed + ids.len > seq.cap) return error.UnexpectedTensor;
++        if (hooks.prompt_scores != null and (!hooks.prompt or hooks.logits == .all or e.collective != null))
++            return error.UnsupportedPromptLogprobs;
+         if ((hooks.keep != null or hooks.logits == .all) and ids.len > e.chunk) return error.UnexpectedTensor;
+         const s = try e.reserve(@min(ids.len, e.chunk));
+         const scores = try e.reserveScores(seq.cap, s.cap);
+diff --git a/zig/src/families/flashnext/cuda_prompt_logprobs.zig b/zig/src/families/flashnext/cuda_prompt_logprobs.zig
+new file mode 100644
+index 0000000..a0286a9
+--- /dev/null
++++ b/zig/src/families/flashnext/cuda_prompt_logprobs.zig
+@@ -0,0 +1,86 @@
++//! Teacher-forced rows from the main model's prompt pass. Only the head and the logprob reduction are tiled.
++const std = @import("std");
++const cuda = @import("cuda");
++const lanes = @import("lanes");
++const wt = @import("cuda_prompt_wt.zig");
++
++pub const tile_rows = 32;
++const row_words = lanes.logprob.words;
++const picks_at = tile_rows * row_words;
++
++/// One engine-thread workspace. The logits borrow the existing round buffer; only the compact GPU results are mapped.
++pub const Workspace = struct {
++    module: cuda.Module,
++    draws: cuda.sample.Draws,
++    logits: u64,
++    host: cuda.HostBuffer,
++    address: u64,
++
++    fn init(d: *const cuda.Driver, logits: cuda.DeviceBuffer) !Workspace {
++        if (logits.len < tile_rows * wt.vocab * 2) return error.UnexpectedTensor;
++        var module = try cuda.Module.load(d, cuda.kernels.sample);
++        errdefer module.unload();
++        const draws = try cuda.sample.Draws.resolve(module);
++        var host = try cuda.HostBuffer.allocMapped(d, (picks_at + tile_rows) * @sizeOf(u32));
++        errdefer host.free();
++        return .{ .module = module, .draws = draws, .logits = logits.ptr, .host = host, .address = try host.device() };
++    }
++
++    pub fn deinit(w: *Workspace) void {
++        w.host.free();
++        w.module.unload();
++    }
++
++    fn reduce(w: *Workspace, stream: cuda.Stream, next: []const u32, s: *lanes.Stream) !void {
++        const words = w.host.slice(u32);
++        @memcpy(words[picks_at..][0..next.len], next);
++        const k = s.prompt_logprobs.?;
++        try w.draws.logprobRows(stream, w.logits, wt.vocab, w.address + picks_at * 4, k, true, w.address, next.len);
++        try stream.synchronize();
++        for (next, 0..) |token, i| {
++            const row = lanes.LogprobRow.fromWords(words[i * row_words ..][0..row_words], token, k);
++            if (row.rank == 0 or !std.math.isFinite(row.logprob)) return error.NonFiniteScore;
++            for (row.logprobs[0..k]) |lp| if (!std.math.isFinite(lp)) return error.NonFiniteScore;
++            s.prompt_rows.appendAssumeCapacity(row);
++        }
++    }
++};
++
++/// Owned by one filling lane. The next prompt token, even across a chunk boundary, is the pick for this hidden row.
++pub const Request = struct {
++    workspace: *Workspace,
++    stream: *lanes.Stream,
++
++    pub fn collect(r: Request, pass: anytype) !void {
++        const s = r.stream;
++        if (pass.pos0 != s.prompt_rows.items.len or pass.pos0 >= s.prompt_len or pass.rows > s.prompt_len - pass.pos0)
++            return error.PositionMismatch;
++        const next = s.prompt()[pass.pos0 + 1 ..];
++        const scored = @min(pass.rows, next.len);
++        var at: usize = 0;
++        while (at < scored) {
++            if (s.isCancelled()) return error.Cancelled;
++            const n = @min(tile_rows, scored - at);
++            try pass.readout(pass.m.mixer, at, n);
++            try pass.projectHead(at, r.workspace.logits, n);
++            try r.workspace.reduce(pass.stream, next[at..][0..n], s);
++            at += n;
++        }
++    }
++};
++
++/// Reserve the response before the first forward; a restarted prefill cannot append to an earlier attempt's rows.
++pub fn begin(engine: anytype, s: *lanes.Stream) !?Request {
++    const k = s.prompt_logprobs orelse return null;
++    if (engine.ranks != null or k > lanes.logprob.max_top) return error.UnsupportedPromptLogprobs;
++    for (s.prompt()) |id| if (id >= wt.vocab) return error.TokenOutsideVocabulary;
++    s.prompt_rows.clearRetainingCapacity();
++    if (s.prompt_len <= 1) return null;
++    try s.prompt_rows.ensureTotalCapacityPrecise(engine.gpa, s.prompt_len - 1);
++    if (engine.prompt_scorer == null) engine.prompt_scorer = try Workspace.init(engine.engine.driver, engine.logits);
++    return .{ .workspace = &engine.prompt_scorer.?, .stream = s };
++}
++
++test {
++    _ = @import("cuda_prompt_logprobs_test.zig");
++}
+diff --git a/zig/src/families/flashnext/cuda_prompt_logprobs_test.zig b/zig/src/families/flashnext/cuda_prompt_logprobs_test.zig
+new file mode 100644
+index 0000000..2c95aec
+--- /dev/null
++++ b/zig/src/families/flashnext/cuda_prompt_logprobs_test.zig
+@@ -0,0 +1,248 @@
++//! Run the target's actual head with a recording driver. Virtual addresses identify rows; no model or GPU is used.
++const std = @import("std");
++const cuda = @import("cuda");
++const lanes = @import("lanes");
++const flash = @import("cuda_launch.zig");
++const batch = flash.prompt.batch;
++const wt = @import("cuda_prompt_wt.zig");
++const scoring = @import("cuda_prompt_logprobs.zig");
++const fakeDriver = @import("cuda_lanes_restore_test.zig").fakeDriver;
++const expect = std.testing.expect;
++const equal = std.testing.expectEqual;
++const a = std.testing.allocator;
++
++const mixed: u64 = 0x100000;
++const sums: u64 = 0x200000;
++const logits: u64 = 0x300000;
++const final_logits: u64 = 0x400000;
++const draft_streams: u64 = 0x500000;
++const moe_slots: u64 = 0x600000;
++const Kernel = enum(usize) {
++    writeback = 1,
++    down,
++    other,
++    affine,
++    mxfp8,
++    logprobs,
++
++    fn function(k: Kernel, d: *cuda.Driver) cuda.Function {
++        return .{ .d = d, .handle = @ptrFromInt(@backingInt(k)) };
++    }
++};
++
++fn arg(comptime T: type, args: [*]?*anyopaque, i: usize) T {
++    return @as(*const T, @ptrCast(@alignCast(args[i].?))).*;
++}
++
++const Trace = struct {
++    pos: usize = 0,
++    row: usize = 0,
++    width: usize = 0,
++    written: usize = 0,
++    draft_bytes: usize = 0,
++    slot_bytes: usize = 0,
++    slot_source: u64 = 0,
++    finals: usize = 0,
++    pending: bool = false,
++    k: u8,
++
++    fn launch(f: cuda.abi.Function, rows: c_uint, _: c_uint, _: c_uint, _: c_uint, _: c_uint, _: c_uint, _: c_uint, stream: cuda.abi.Stream, args: ?[*]?*anyopaque, _: ?[*]?*anyopaque) callconv(.c) c_int {
++        const t: *Trace = @ptrCast(@alignCast(stream.?));
++        t.record(@fromBackingInt(@intCast(@intFromPtr(f))), rows, args.?) catch return cuda.abi.error_not_ready;
++        return 0;
++    }
++
++    fn sync(stream: cuda.abi.Stream) callconv(.c) c_int {
++        const t: *Trace = @ptrCast(@alignCast(stream.?));
++        t.pending = false;
++        return 0;
++    }
++
++    fn copy(dst: u64, src: u64, bytes: usize, stream: cuda.abi.Stream) callconv(.c) c_int {
++        const t: *Trace = @ptrCast(@alignCast(stream.?));
++        if (dst == draft_streams) t.draft_bytes += bytes;
++        if (dst == moe_slots) {
++            t.slot_bytes = bytes;
++            t.slot_source = src;
++        }
++        return 0;
++    }
++
++    fn record(t: *Trace, kernel: Kernel, rows: usize, args: [*]?*anyopaque) !void {
++        try expect(!t.pending); // the mapped picks/results cannot be reused until this launch finishes
++        switch (kernel) {
++            .writeback => t.written += rows,
++            .other => {},
++            .down => t.row = arg(u64, args, 0) / (wt.wide * 2), // source hidden row in this chunk; h starts at 0
++            .affine, .mxfp8 => {
++                try equal(mixed + t.row * wt.dims * 2, arg(u64, args, 0));
++                if (kernel == .affine) try equal(sums + t.row * (wt.dims / 32) * 4, arg(u64, args, 1));
++                const out = arg(u64, args, if (kernel == .affine) 5 else 4);
++                t.width = arg(u32, args, if (kernel == .affine) 7 else 5);
++                try equal(wt.vocab, arg(u32, args, if (kernel == .affine) 8 else 6));
++                if (out == final_logits) {
++                    try equal(1, t.width);
++                    t.finals += 1;
++                } else try expect(out == logits and t.width <= scoring.tile_rows);
++            },
++            .logprobs => {
++                try equal(t.width, rows);
++                try equal(logits, arg(u64, args, 0));
++                try equal(wt.vocab, arg(u32, args, 1));
++                try equal(t.k, arg(u32, args, 3));
++                try equal(1, arg(u32, args, 4));
++                const picks: [*]const u32 = @ptrFromInt(arg(u64, args, 2));
++                const out: [*]u32 = @ptrFromInt(arg(u64, args, 5));
++                for (picks[0..rows], 0..) |pick, i| {
++                    const w = out[i * lanes.logprob.words ..][0..lanes.logprob.words];
++                    w[0] = @bitCast(@as(f32, 1));
++                    w[1] = @bitCast(-@as(f32, @floatFromInt(t.pos + t.row + i)));
++                    w[w.len - 1] = pick + 1; // identify the pick the kernel actually saw
++                    for (0..t.k) |j| {
++                        w[2 + j] = @intCast(wt.vocab - 1 - j);
++                        w[2 + lanes.logprob.max_top + j] = @bitCast(@as(f32, 0));
++                    }
++                }
++                t.pending = true;
++            },
++        }
++    }
++};
++
++test "prompt logprobs: real head offsets, shifted picks across 32k, bounded tiles and the final generation row" {
++    const ids = try a.alloc(u32, 32770);
++    defer a.free(ids);
++    for (ids, 0..) |*id, i| id.* = @intCast((17 * i + 3) % wt.vocab);
++    for ([_]u8{ 0, lanes.logprob.max_top }) |k| {
++        const tokens = if (k == 0) ids else ids[0..258]; // final singleton chunk: its pick was in the previous one
++        var s = try lanes.Stream.init(a, .{ .id = "scored", .prompt = tokens, .max_new = 1, .prompt_logprobs = k });
++        defer s.deinit(a);
++        var d = fakeDriver();
++        d.api.cuLaunchKernel = Trace.launch;
++        d.api.cuStreamSynchronize = Trace.sync;
++        d.api.cuMemcpyDtoDAsync_v2 = Trace.copy;
++        var trace: Trace = .{ .k = k };
++        const stream = cuda.Stream.borrowed(&d, @ptrCast(&trace));
++        var owner: flash.native.Cuda = undefined;
++        owner.gpa = a;
++        owner.ranks = null;
++        var mapped: [scoring.tile_rows * (lanes.logprob.words + 1)]u32 align(16) = undefined;
++        owner.prompt_scorer = .{ .module = undefined, .draws = undefined, .logits = logits, .address = @intFromPtr(&mapped), .host = .{ .d = &d, .bytes = std.mem.asBytes(&mapped) } };
++        owner.prompt_scorer.?.draws.logprob_rows_fn = Kernel.logprobs.function(&d);
++        const request = (try scoring.begin(&owner, &s)).?;
++        var kernels: batch.Kernels = undefined;
++        kernels.forms.readout_rows = 64;
++        kernels.lane = Kernel.affine.function(&d);
++        if (@hasField(batch.Kernels, "small_nvfp4_out")) kernels.small_nvfp4_out = null;
++        kernels.native_lane.prompt_mx_min = 1;
++        kernels.native_lane.prompt_mx = @splat(@splat(Kernel.mxfp8.function(&d)));
++        var glue: flash.Glue = undefined;
++        glue.f.wb_moe = Kernel.writeback.function(&d);
++        glue.f.wb_moe_b16 = Kernel.writeback.function(&d);
++        glue.f.down = Kernel.down.function(&d);
++        glue.f.reduce_act = Kernel.other.function(&d);
++        glue.f.upmix = Kernel.other.function(&d);
++        const chunk = 257;
++        var scratch: batch.Scratch = .{ .cap = chunk, .mixed = mixed, .xsm = sums, .y = moe_slots, .logits = final_logits, .hc_part_bytes = wt.hc_sk * chunk * wt.low * 4 };
++        const empty = wt.Q4.empty(&d);
++        var head = empty;
++        head.k = wt.dims;
++        head.n = wt.vocab;
++        if (k == 0) head.native = .{ .mode = .mxfp8, .codes = 10, .scales = 11, .n = wt.vocab, .k = wt.dims, .npad = wt.vocab };
++        var pass: batch.Pass(flash.Tri) = .{
++            .gpa = a,
++            .io = std.testing.io,
++            .stream = stream,
++            .tri = .{ .s = stream, .own = &glue },
++            .s = &scratch,
++            .k = &kernels,
++            .m = .{ .head = head, .mixer = .{ .scale = empty.w, .down = empty, .up = empty, .n_down = wt.low, .has_inj = 0 }, .ngram = undefined, .layers = &.{}, .table_w = 0, .table_s = 0, .table_b = 0 },
++            .seq = undefined,
++            .hooks = .{ .prompt = true, .prompt_scores = request, .streams = if (k == 0) 0 else draft_streams },
++        };
++        while (trace.pos < tokens.len) {
++            pass.rows = @min(chunk, tokens.len - trace.pos);
++            pass.pos0 = trace.pos;
++            pass.pending = 0;
++            pass.slots_b16 = k == 0;
++            pass.hooks.logits = if (trace.pos + pass.rows == tokens.len) .last else .none;
++            try pass.head(null);
++            trace.pos += pass.rows;
++        }
++        try equal(tokens.len, trace.written);
++        try equal(if (k == 0) 0 else tokens.len * wt.wide * 2, trace.draft_bytes);
++        try equal(1, trace.finals);
++        try expect(!trace.pending);
++        try equal(tokens.len - 1, s.prompt_rows.items.len);
++        for (s.prompt_rows.items, tokens[1..], 1..) |row, token, i| {
++            try equal(token, row.token);
++            try equal(token + 1, row.rank);
++            try equal(-@as(f32, @floatFromInt(i)), row.logprob);
++            try equal(k, row.count);
++            for (row.ids[0..k], row.logprobs[0..k], 0..) |id, lp, j| {
++                try equal(wt.vocab - 1 - j, id);
++                try equal(@as(f32, -1), lp);
++            }
++        }
++        // Plain .last must select the same last MoE row from the actual slot layout.
++        pass.hooks = .{ .logits = .last, .prompt = true };
++        pass.rows = 3;
++        pass.pending = 0;
++        pass.slots_b16 = k == 0;
++        const bytes = wt.slots * wt.dims * @as(usize, if (pass.slots_b16) 2 else 4);
++        try pass.head(null);
++        try equal(bytes, trace.slot_bytes);
++        try equal(moe_slots + (pass.rows - 1) * bytes, trace.slot_source);
++    }
++}
++
++test "prompt logprobs: reopen from zero despite a saved prefix; one token and unsupported requests" {
++    var d = fakeDriver();
++    var stream = cuda.Stream.borrowed(&d, null);
++    var e: flash.prompt.Engine = undefined;
++    e.gpa = a;
++    e.driver = &d;
++    e.stream = &stream;
++    e.eos = 7;
++    e.heads = .full;
++    e.kv = .bf16;
++    e.round_graph = .{};
++    var owner: flash.native.Cuda = .{ .gpa = a, .context = 64, .engine = &e, .glue = undefined, .stream = stream, .logits = undefined };
++    defer owner.lanes.deinit(a);
++    var kept: flash.snap.Snap = .{
++        .buf = .{ .d = &d, .ptr = 0x10000, .len = flash.snap.bytes(2, false, .full), .borrowed = true },
++        .at = 2,
++        .head = false,
++        .history = .{ 7, 8 },
++    };
++    var s = try lanes.Stream.init(a, .{ .id = "reopen", .prompt = &.{ 7, 8, 9 }, .max_new = 1, .prompt_logprobs = 0, .reuse = .{ .saved = &kept, .at = 2 } });
++    defer s.deinit(a);
++    owner.prompt_scorer = @as(scoring.Workspace, undefined);
++    const first = try owner.open(&s);
++    defer owner.backend().release(&s);
++    first.seq.fed = 2;
++    s.prompt_rows.appendAssumeCapacity(.{ .token = 8, .logprob = -1 });
++    const restarted = try owner.open(&s);
++    try expect(restarted.prompt_scores != null);
++    try equal(0, restarted.seq.fed);
++    try equal(0, restarted.filled.?);
++    try equal(0, s.cached);
++    try equal(0, s.fill_at.load(.monotonic));
++    try equal(0, s.prompt_rows.items.len);
++    s.prompt_len = 1;
++    owner.prompt_scorer = null;
++    try expect((try owner.open(&s)).prompt_scores == null);
++    try expect(owner.prompt_scorer == null);
++    s.prompt_logprobs = 21;
++    try std.testing.expectError(error.UnsupportedPromptLogprobs, owner.open(&s));
++    s.prompt_logprobs = 0;
++    s.context.items[0] = wt.vocab;
++    try std.testing.expectError(error.TokenOutsideVocabulary, owner.open(&s));
++    s.prompt_len = 3;
++    s.context.items[0] = 7;
++    s.prompt_logprobs = null;
++    const plain = try owner.open(&s);
++    try expect(plain.prompt_scores == null);
++    try equal(2, plain.seq.fed);
++    try equal(2, s.cached);
++}
+diff --git a/zig/src/families/flashnext/cuda_rank_engine.zig b/zig/src/families/flashnext/cuda_rank_engine.zig
+index 0da6281..d0efcee 100644
+--- a/zig/src/families/flashnext/cuda_rank_engine.zig
++++ b/zig/src/families/flashnext/cuda_rank_engine.zig
+@@ -200,6 +200,7 @@ pub const Session = struct {
+     pub const setMedia = @import("cuda_rank_media.zig").send;
+ 
+     pub fn forward(s: *Session, comptime Tri: type, tri: Tri, q: *prompt.Seq, ids: []const u32, hooks: prompt.batch.Hooks) !void {
++        if (hooks.prompt_scores != null) return error.UnsupportedRankOperation;
+         if (ids.len == 0 or ids.len > wire.max_payload / 4 or q.fed + ids.len > q.cap or hooks.keep != null or hooks.logits == .all) return error.UnsupportedRankOperation;
+         try tokenIds(ids);
+         const h = try s.command(.{ .kind = .forward, .object = q.rank_id, .bytes = @intCast(ids.len * 4), .flags = @backingInt(hooks.logits) }, std.mem.sliceAsBytes(ids));
+diff --git a/zig/src/families/flashnext/cuda_score.zig b/zig/src/families/flashnext/cuda_score.zig
+index 00043dc..f0b28eb 100644
+--- a/zig/src/families/flashnext/cuda_score.zig
++++ b/zig/src/families/flashnext/cuda_score.zig
+@@ -44,6 +44,31 @@ test "the logsumexp of a bf16 row in f64, and a non-finite row refused" {
+ 
+ pub fn CapabilityCases(comptime Cuda: type) type {
+     return struct {
++        test "prompt logprobs: only the single-rank CUDA backend offers teacher-forced rows" {
++            var self: Cuda = undefined;
++            self.head = null;
++            self.ranks = null;
++            try std.testing.expect(self.backend().vtable.prompt_rows);
++            self.ranks = @ptrFromInt(16);
++            try std.testing.expect(!self.backend().vtable.prompt_rows);
++        }
++
++        test "prompt logprobs: a server with an external drafter exposes exactly its target's prompt scores" {
++            const lanes = @import("lanes");
++            var self: Cuda = undefined;
++            self.head = null;
++            for ([_]usize{ 0, 16 }) |rank| {
++                self.ranks = if (rank == 0) null else @ptrFromInt(rank);
++                var wrapped: lanes.drafted.Drafted = .{
++                    .gpa = std.testing.allocator,
++                    .target = self.backend(),
++                    .drafter = .{ .ptr = &self, .vtable = undefined },
++                };
++                try std.testing.expectEqual(rank == 0, wrapped.backend().vtable.prompt_rows);
++                try std.testing.expect(wrapped.backend().vtable.first_row == null);
++            }
++        }
++
+         test "decision capability: one rank scores and two ranks refuse before a score runs" {
+             var self: Cuda = undefined;
+             self.head = null;
+@@ -97,5 +122,6 @@ pub fn Hook(comptime Cuda: type, comptime Tri: type) type {
+ pub fn withoutScore(comptime scored: @import("lanes").backend.Backend.VTable) @import("lanes").backend.Backend.VTable {
+     var v = scored;
+     v.score = null;
++    v.prompt_rows = false;
+     return v;
+ }
+diff --git a/zig/src/server/logprobs_test.zig b/zig/src/server/logprobs_test.zig
+index ec2ce70..b33b5ed 100644
+--- a/zig/src/server/logprobs_test.zig
++++ b/zig/src/server/logprobs_test.zig
+@@ -198,7 +198,7 @@ fn sendCapabilities(reply: []const u32, thinking: bool, route: Route, body: []co
+     var conn: Conn = .{ .fd = -1, .peer = "", .buf = &.{}, .gpa = a };
+     var got: Got = .{};
+     openai.run(srv, a, got.out(), .{ .conn = &conn }, route != .completions, chat);
+-    if (!logprobs) try std.testing.expectEqual(@as(usize, 0), backend.submits);
++    if (!logprobs and raw.get("logprobs") != null) try std.testing.expectEqual(@as(usize, 0), backend.submits);
+     return got;
+ }
+ 
+@@ -461,3 +461,20 @@ test "logprobs capability: unsupported chat and completions return 400 before su
+         }
+     }
+ }
++
++test "prompt_logprobs zero: each observed prompt token alone, including one outside the top predictions" {
++    var got = try sendCapabilities(&.{'x'}, false, .completions, "{\"prompt\":\"abc\",\"max_tokens\":1,\"temperature\":0,\"prompt_logprobs\":0}", true, false);
++    defer got.deinit();
++    try std.testing.expectEqual(@as(u16, 200), got.status);
++    const parsed = try content(got);
++    defer parsed.deinit();
++    const choice = parsed.value.object.get("choices").?.array.items[0].object;
++    try std.testing.expectEqualStrings("x", choice.get("text").?.string);
++    const rows = choice.get("prompt_logprobs").?.array.items;
++    try std.testing.expectEqual(@as(usize, 3), rows.len);
++    try std.testing.expect(rows[0] == .null);
++    for (rows[1..], [_][]const u8{ "98", "99" }, [_]f64{ -0.125, -0.25 }) |row, key, expected| {
++        try std.testing.expectEqual(@as(usize, 1), row.object.count());
++        try std.testing.expectEqual(expected, row.object.get(key).?.object.get("logprob").?.float);
++    }
++}
+diff --git a/zig/tests/cuda/flashnext_score_tests.zig b/zig/tests/cuda/flashnext_score_tests.zig
+index 1e12c12..87c44d2 100644
+--- a/zig/tests/cuda/flashnext_score_tests.zig
++++ b/zig/tests/cuda/flashnext_score_tests.zig
+@@ -1,9 +1,18 @@
+-//! Decisions' label scores against the prompt's own last row from a plain pass, byte for byte.
++//! Label scores and teacher-forced prompt rows against the loaded target's unpruned BF16 logits.
+ const std = @import("std");
+ const cuda = @import("cuda");
+ const flash = @import("flashnext");
+ const check = @import("check.zig");
+ const prompt = flash.prompt;
++const lanes = @import("lanes");
++
++fn logsumexp(row: []align(1) const u16) f64 {
++    var top: f64 = -std.math.inf(f64);
++    for (row) |b| top = @max(top, @as(f64, flash.mtp.promote(b)));
++    var sum: f64 = 0;
++    for (row) |b| sum += @exp(@as(f64, flash.mtp.promote(b)) - top);
++    return top + @log(sum);
++}
+ 
+ pub fn run(gpu: check.Gpu, dir: []const u8, ids_path: []const u8) !void {
+     const source = try std.Io.Dir.cwd().readFileAlloc(gpu.io, ids_path, gpu.gpa, .limited(1 << 20));
+@@ -32,15 +41,12 @@ pub fn run(gpu: check.Gpu, dir: []const u8, ids_path: []const u8) !void {
+         var got: [wanted.len]f64 = undefined;
+         const lse = try flash.score.labels(flash.Tri, e, tri, n, ids, &wanted, &got, true);
+         const row = std.mem.bytesAsSlice(u16, plain.logits);
+-        var top: f64 = -std.math.inf(f64);
+-        for (row) |b| top = @max(top, @as(f64, flash.mtp.promote(b)));
+-        var sum: f64 = 0;
+-        for (row) |b| sum += @exp(@as(f64, flash.mtp.promote(b)) - top);
+         for (wanted, got) |t, v| {
+             const want: f64 = flash.mtp.promote(row[t]);
+             try check.expect(@as(u64, @bitCast(v)) == @as(u64, @bitCast(want)), "label {d}'s logit is the plain pass's row value ({d} vs {d})", .{ t, v, want });
+         }
+-        try check.expect(lse == top + @log(sum), "the logsumexp is the plain row's ({d} vs {d})", .{ lse, top + @log(sum) });
++        const want_lse = logsumexp(row);
++        try check.expect(lse == want_lse, "the logsumexp is the plain row's ({d} vs {d})", .{ lse, want_lse });
+         var best_label: usize = 0;
+         for (got, 0..) |v, i| if (v > got[best_label]) {
+             best_label = i;
+@@ -48,4 +54,49 @@ pub fn run(gpu: check.Gpu, dir: []const u8, ids_path: []const u8) !void {
+         try check.expect(wanted[best_label] == best, "the best label is the greedy token", .{});
+         check.pass("decision scores at {d} prompt tokens: {d} label logits and the logsumexp equal the plain pass's last row", .{ n, wanted.len });
+     }
++    try promptRows(gpu, e, glue);
++}
++
++/// The real backend, then an independent sequence with identical prefill widths and a full row for each position.
++fn promptRows(gpu: check.Gpu, e: *prompt.Engine, glue: flash.Glue) !void {
++    const chunk = 37; // crosses the head tile inside a chunk, and predicts the first token of the next chunk
++    const saved_chunk = e.chunk;
++    e.chunk = chunk;
++    defer e.chunk = saved_chunk;
++    var ids: [2 * chunk + 3]u32 = undefined;
++    for (&ids, 0..) |*id, i| id.* = @intCast((1103 * i + 593) % prompt.vocabulary);
++    var logits = try cuda.DeviceBuffer.alloc(gpu.d, chunk * prompt.vocabulary * 2);
++    defer logits.free();
++    var target: flash.native.Cuda = .{ .gpa = gpu.gpa, .context = ids.len + 1, .engine = e, .glue = glue, .stream = e.stream.*, .logits = logits };
++    defer target.lanes.deinit(gpu.gpa);
++    defer if (target.prompt_scorer) |*w| w.deinit();
++    var s = try lanes.Stream.init(gpu.gpa, .{ .id = "prompt-rows", .prompt = &ids, .max_new = 1, .drafts = false, .prompt_logprobs = 0 });
++    defer s.deinit(gpu.gpa);
++    const backend = target.backend();
++    defer backend.release(&s);
++    try backend.prefill(&s);
++    try check.expect(s.prompt_rows.items.len == ids.len - 1, "one score per token after the first", .{});
++    var plain = try e.newSeq(ids.len + 1);
++    defer plain.deinit(gpu.gpa);
++    const row = try gpu.gpa.alloc(u16, prompt.vocabulary);
++    defer gpu.gpa.free(row);
++    var at: usize = 0;
++    while (at < ids.len) : (at += chunk) {
++        const stop = @min(at + chunk, ids.len);
++        try e.forward(flash.Tri, target.tri(), &plain, ids[at..stop], .{ .prompt = true, .logits = .all, .logits_out = logits.ptr, .head_k = 0 });
++        for (at..@min(stop, ids.len - 1)) |i| {
++            try logits.download((i - at) * row.len * 2, std.mem.sliceAsBytes(row));
++            const pick = ids[i + 1];
++            const picked = flash.mtp.promote(row[pick]);
++            var rank: u32 = 0;
++            for (row) |b| rank += @intFromBool(flash.mtp.promote(b) >= picked);
++            const want = @as(f64, picked) - logsumexp(row);
++            const got = s.prompt_rows.items[i];
++            try check.expect(got.token == pick and got.rank == rank and got.count == 0, "pick, rank and k at {d}", .{i + 1});
++            // FP32 LSE has ceil(vocab/1024) terms per thread followed by the block reduction and FP32 subtraction.
++            try check.expect(@abs(got.logprob - want) < 3e-5, "token {d} at {d}: {d} vs FP64 {d}", .{ pick, i + 1, got.logprob, want });
++        }
++    }
++    try check.sameBytes("last prompt row retained for generation", (try target.lane(&s)).seq.logits, plain.logits);
++    check.pass("all {d} teacher-forced rows match the target's full raw rows", .{ids.len - 1});
+ }

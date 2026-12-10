@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Blackfrost-AI's DFlash2 speculative drafter for Cyber-Frost-35B (model.safetensors, BF16, 790 MB, with its config). A helper: it drafts tokens the target verifies and borrows the target's embedding, output head and tokenizer; it is not served on its own. The repository's benchmark logs and images are not part of the Model.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "blackfrost-ai",
+    "slug": "cyber-frost-35b-dflash2-25e32e51"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Blackfrost-AI",
+      "RadixArk"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Blackfrost-AI/Cyber-Frost-35B-DFlash2/blob/25e32e51fafed76458fcd12c9581183178f2f0f5/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Cyber-Frost 35B DFlash2 draft",
+  "tags": [
+    "blackfrost-ai",
+    "qwen4"
+  ]
+}

@@ -637,6 +637,9 @@ secrets/
 /adapters/october-2026/step-5-preview-exl3-vllm-four/peer_watch.py
 /adapters/ornith/atakann-llamacpp-v0-7-0-single/LICENSE
 /adapters/ornith/atakann-llamacpp-v0-7-0-single/scan-sm121.py
+/adapters/qwen/alssndr0-qwen4-sglang-single/files/data/hot49152_mix.pt
+/adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/files/data/hot49152_mix.pt
+/adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/files/kernels/pf-qsa/src/pfqsa_g4_kernel.cu
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.Apache-2.0
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.tensorfold
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.tensorfold-mit-before-0.6.0
@@ -723,7 +726,9 @@ secrets/
 /adapters/qwen/mia-flash-next-tensorfold-dual-nvfp4/tensorfold-serve
 /adapters/qwen/mia-qwen3-8-27b-tensorfold-single/licenses/LICENSE
 /adapters/qwen/mia-qwen3-8-27b-tensorfold-single/tensorfold-serve
+/adapters/qwen/mia-qwen4-fp8-tensorfold-single/scan-sm121.py
 /adapters/qwen/mia-unsloth-qwen36-35b-b12x-single/benchmark.png
+/adapters/qwen/nosia-qwen4-source-single/scan-sm121.py
 /adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe
 /adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38
 /adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.tensorfold
@@ -744,6 +749,8 @@ secrets/
 /adapters/qwen/vcruz-fp4-local-vllm-single/LICENSE.upstream
 /adapters/qwen/vcruz305-flash-next-exl3-tabby-single/LICENSE
 /adapters/qwen/vcruz305-qwen4-exl3-tabby-single/LICENSE
+/adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_32k.npy
+/adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_48k.npy
 /adapters/ripple/vcruz-ripple-sglang-single/LICENSE
 /adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py
 /adapters/stepfun/kindlingai-vllm-four/peer_watch.py

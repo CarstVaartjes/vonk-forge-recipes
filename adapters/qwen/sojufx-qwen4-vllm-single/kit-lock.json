@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+      "kind": "digest",
+      "ref": "sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+      "repo": "vllm/vllm-openai"
+    }
+  },
+  "kit": {
+    "commit": "2b4040ac2a0350c902c62c04aca0ff794a99e11d",
+    "repo": "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe"
+  }
+}

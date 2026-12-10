@@ -1,0 +1,3 @@
+#!/bin/sh
+# sojufx's start.sh runs python3 -m sglang.launch_server in the pinned image; every engine option comes from the recipe.
+exec python3 -m sglang.launch_server "$@"

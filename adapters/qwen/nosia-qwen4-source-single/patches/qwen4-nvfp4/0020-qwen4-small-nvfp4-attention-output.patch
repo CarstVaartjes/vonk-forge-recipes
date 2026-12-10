@@ -1,0 +1,133 @@
+diff --git a/zig/kernels/cuda/flashnext_batch.cu b/zig/kernels/cuda/flashnext_batch.cu
+index 0b6ab37..9e0d8eb 100644
+--- a/zig/kernels/cuda/flashnext_batch.cu
++++ b/zig/kernels/cuda/flashnext_batch.cu
+@@ -5,6 +5,9 @@
+ #include <stdint.h>
+ #include "common/reduce.cuh"
+ #include "common/act.cuh"
++#if TF_FN_A3B
++#include "qwen4_out_small.cuh"
++#endif
+ 
+ // out[i] = the sum of the sk slices' part[s][i] in order, rounded once (qmm.cu's reduce_kernel): bf16 if out_bf16.
+ extern "C" __global__ void fn_sum_slices(const float* __restrict__ part, void* __restrict__ out, int out_bf16,
+diff --git a/zig/kernels/cuda/qwen4_out_small.cuh b/zig/kernels/cuda/qwen4_out_small.cuh
+new file mode 100644
+index 0000000..79a302e
+--- /dev/null
++++ b/zig/kernels/cuda/qwen4_out_small.cuh
+@@ -0,0 +1,44 @@
++// Qwen4's NVFP4 4096 -> 2048 attention outputs. One block computes eight
++// output columns for up to eight rows. Its eight warps sum the same eight
++// K slices, in the same order, as qmmf's cluster kernel.
++#include "common/qmm_frag.cuh"
++
++extern "C" __global__ __launch_bounds__(256) void fn_qwen4_out_small(
++        const uint32_t* __restrict__ input, const uint2* __restrict__ words,
++        const uint2* __restrict__ scales, float global_scale,
++        float* __restrict__ output, int rows) {
++    const int slice = threadIdx.x / 32, lane = threadIdx.x % 32;
++    const int row = lane / 4, pair = lane % 4, tile = blockIdx.x;
++    // input holds packed BF16 pairs. A lane outside the live rows reuses
++    // row zero to participate in the MMA; its output is never stored.
++    const uint32_t* x = input + (row < rows ? row * (4096 / 2) : 0) + pair;
++    float sum0 = 0, sum1 = 0;
++    for (int g = slice * 8; g < (slice + 1) * 8; ++g) {
++        const int group = (tile / 8) * (4096 / 64) + g;
++        const uint2 w = __ldg(words + (group * 8 + tile % 8) * 32 + lane);
++        const uint2 s = __ldg(scales + group * 32 + (tile % 8) * 4 + pair);
++#pragma unroll
++        for (int kt = 0; kt < 4; ++kt) {
++            const int pos = 32 * g + 8 * kt;
++            const uint32_t a[4] = {__ldg(x + pos), 0, __ldg(x + pos + 4), 0};
++            const uint32_t word = kt < 2 ? w.x : w.y;
++            const int shift = 8 * (kt % 2);
++            float product[4];
++            qmm_frag::mma0(product, a, qmm_frag::fp4pair(word, shift), qmm_frag::fp4pair(word, shift + 4));
++            sum0 = __fmaf_rn(product[0], tf_common::e4m3f(uint8_t(s.x >> (8 * kt))), sum0);
++            sum1 = __fmaf_rn(product[1], tf_common::e4m3f(uint8_t(s.y >> (8 * kt))), sum1);
++        }
++    }
++    __shared__ float2 parts[8][32];
++    if (slice) parts[slice][lane] = make_float2(sum0, sum1);
++    __syncthreads();
++    if (slice || row >= rows) return;
++#pragma unroll
++    for (int peer = 1; peer < 8; ++peer) {
++        sum0 += parts[peer][lane].x;
++        sum1 += parts[peer][lane].y;
++    }
++    const int col = 8 * tile + 2 * pair;
++    output[row * 2048 + col] = sum0 * global_scale;
++    output[row * 2048 + col + 1] = sum1 * global_scale;
++}
+diff --git a/zig/src/families/flashnext/cuda_batch_kernels.zig b/zig/src/families/flashnext/cuda_batch_kernels.zig
+index c3b2b9d..f6ff24c 100644
+--- a/zig/src/families/flashnext/cuda_batch_kernels.zig
++++ b/zig/src/families/flashnext/cuda_batch_kernels.zig
+@@ -77,6 +77,7 @@ pub const Kernels = struct {
+     tiles: tk.TileKernels,
+     /// qmmf's lane, BF16 projections from qmmf.prompt_rows rows on its 128-row tile (TF_FLASHNEXT_PROMPT_BF16=0: off).
+     native_lane: cuda.qmmf.Lane,
++    small_nvfp4_out: ?cuda.Function = null,
+     nvfp4: cuda.experts.Nvfp4Experts,
+     /// Block-FP8 routed experts (the MTP head of NVIDIA's NVFP4 checkpoint; cuda_moe_native.zig).
+     fp8: cuda.experts.Fp8Experts,
+@@ -120,6 +121,11 @@ pub const Kernels = struct {
+         errdefer k.rows.unload();
+         k.batch = try cuda.Module.load(d, cuda.kernels.flashnext_batch);
+         errdefer k.batch.unload();
++        k.small_nvfp4_out = null;
++        if (cuda.kernels.flashnext_a3b and envOn("TF_FLASHNEXT_NVFP4_SMALL_OUT") and try d.currentCapability() == 121) {
++            k.small_nvfp4_out = try k.batch.function("fn_qwen4_out_small");
++            std.log.info("flashnext: small-row NVFP4 output projection enabled", .{});
++        }
+         k.lane = try k.qmm.function(cubin_qmm);
+         try k.lane.allowDynamicShared(qmm_smem);
+         k.tiles = try tk.TileKernels.load(d);
+@@ -174,6 +180,20 @@ pub const Kernels = struct {
+     /// nativeMatmul, but a prompt pass's (`prompt`) MXFP8 projections of forms.mx_min_n columns or more take the relaxed
+     /// 128 x 128 MXFP8 tile (one fp32 chain over K, no slices: `y` holds the whole sum).
+     pub fn nativeMatmulFor(k: *const Kernels, prompt: bool, s: cuda.Stream, x: u64, ldx: usize, m: usize, w: cuda.qmmf.Weight, y: u64, part: u64, out: cuda.qmmf.Out) !void {
++        if (k.small_nvfp4_out) |f| {
++            if (!prompt and m >= 1 and m <= 8 and w.mode == .fp4 and w.n == 2048 and w.k == 4096 and
++                ldx == w.k and out == .f32 and cuda.qmmf.slices(w) == 8)
++            {
++                var args: cuda.Args = .{};
++                args.add(x);
++                args.add(w.codes);
++                args.add(w.scales);
++                args.add(w.scale);
++                args.add(y);
++                args.add(@as(i32, @intCast(m)));
++                return cuda.launch.launch(f, .{ .grid = .{ .x = 256 }, .block = .{ .x = 256 } }, s, &args);
++            }
++        }
+         if (prompt and k.native_lane.takesPromptMx(w)) return k.native_lane.matmulPromptMx(s, x, ldx, m, w, y, out);
+         return k.nativeMatmul(s, x, ldx, m, w, y, part, out);
+     }
+diff --git a/zig/src/families/flashnext/cuda_split_lane_test.zig b/zig/src/families/flashnext/cuda_split_lane_test.zig
+index bd83147..a376150 100644
+--- a/zig/src/families/flashnext/cuda_split_lane_test.zig
++++ b/zig/src/families/flashnext/cuda_split_lane_test.zig
+@@ -99,6 +99,7 @@ const Rig = struct {
+             }
+         }.of;
+         r.k = undefined;
++        r.k.small_nvfp4_out = null;
+         r.k.copy_cols = f(&r.d, copy_id);
+         r.k.lane = f(&r.d, legacy_id);
+         r.k.tiles.fact = f(&r.d, legacy_id + 1);
+diff --git a/zig/src/families/flashnext/cuda_zero_slice_test.zig b/zig/src/families/flashnext/cuda_zero_slice_test.zig
+index cb6266f..6d77281 100644
+--- a/zig/src/families/flashnext/cuda_zero_slice_test.zig
++++ b/zig/src/families/flashnext/cuda_zero_slice_test.zig
+@@ -85,6 +85,7 @@ const Rig = struct {
+             }
+         }.of;
+         r.k = undefined;
++        r.k.small_nvfp4_out = null;
+         r.k.lane = f(&r.d, legacy_id);
+         @memset(std.mem.asBytes(&r.k.native_lane), 0); // zeroed: no optional tile path (half tiles), only these handles
+         r.k.native_lane.fns = @splat(@splat(f(&r.d, qmmf_id)));

@@ -1,0 +1,33 @@
+{
+  "kit": {
+    "dependencies": {
+      "draft": {
+        "binds": "draft",
+        "datasource": "hf-revision",
+        "file": "run.sh",
+        "pattern": "^DRAFT_REV=(?P<version>[0-9a-f]{40})\\b",
+        "repo_pattern": "^DRAFT_REPO=(?P<repo>\\S+)$"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "run.sh",
+        "pattern": "^IMAGE=lmsysorg/sglang:[^@\\s]+@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/lmsysorg/sglang"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "run.sh",
+        "pattern": "^TARGET_REV=(?P<version>[0-9a-f]{40})\\b",
+        "repo_pattern": "^TARGET_REPO=(?P<repo>\\S+)$"
+      }
+    }
+  },
+  "ours": [
+    "sglang-serve"
+  ],
+  "renamed": {
+    "LICENSE.upstream": "LICENSE",
+    "NOTICE.upstream": "NOTICE"
+  }
+}

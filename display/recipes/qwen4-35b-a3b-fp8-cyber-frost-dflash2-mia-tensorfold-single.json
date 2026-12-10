@@ -1,0 +1,30 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter",
+    "loop",
+    "tokenizer"
+  ],
+  "description": "Cyber-Frost-35B on one DGX Spark: Blackfrost AI's authorized-cybersecurity tune of Qwen4 35B-A3B in its official block-FP8 release (the kit's CYBER=1 lane, Blackfrost-AI/Cyber-Frost-35B-FP8) with Blackfrost AI's own Cyber-Frost-35B-DFlash2 drafter, served by TensorFold's native Zig/CUDA server (engine 1.3.8, the kit's own TensorFold tree) as MiaAI-Lab builds it in Qwen4-35B-FP8-DGX-Spark (Recipe v1.1, 9d5ad0d9, Apache-2.0); the creator publishes no image, so the recipe builds her Dockerfile (CUDA 13.0.2, Zig 0.17.0, sm_121) with a baseline-CPU Zig target because the image is built on a hosted arm64 runner. Mirrors the kit's start.sh defaults for CYBER=1: a 524,288-token window, 16 concurrent streams in an FP8 KV cache (the creator reports a pool of about 3.89M tokens in 55.43 GiB on a 128 GB Spark, sized by the engine from free memory), a 16 GiB prompt cache, a 2 GiB memory reserve, 1x64 FP8G quantization of the dense projections, head, hyper-connections and pooled layers, DFlash2 drafting with decode graphs off (the kit's DFLASH=1), image input (up to 50 images a request; no video library in the kit's image), structured output and required or named tool calls (the kit builds libtfgrammar from xgrammar 0.2.8), thinking on by default (chosen per request through chat template kwargs or reasoning_effort, not a recipe option), temperature 0.6, top-p 0.95, top-k 20 and an 8,192-token default reply budget. Options: the drafter (the kit's DFLASH=0 switch to the built-in MTP head) and the Looped-Qwen4 recurrent depth (the kit's LOOP_PASSES=2 or 3, 2 and 3 using each its own pre-folded bundle of sliderforthewin's Looped-Qwen4-35B-A3B adapter, MIT, about 24 MB, always downloaded and mounted, off by default). The kit gives no memory figure for the loop; the speed cost (a third to a half of decode and prefill) and the absence of a quality gain were measured by drowzeys on NVFP4 weights in his keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark README, not by Mia, whose kit states no gain either way for these weights. A fourth choice adds the kit's LoopCD-Hidden (omega 0.15) to depth 3. Creator figures (one Spark, the kit's FP8 build, DFlash2, 512K window, SparkDash, thinking on, the creator's measurements, not ours): about 79 tokens/s on one prose stream and 86 on one code stream, 233 tokens/s aggregate on 16 prose streams, first token about 93 ms; prefill about 5,800 tokens/s at 8K and 4,650 at 256K. The creator's own quality checks: 7 of 7 executable tasks, 19 of 21 hard tasks, needle recall at 127K. The checkpoint ships no tokenizer.json or chat template (tiktoken only; its tiktoken.model is a different file from Qwen4's), so, as the kit's start.sh does, the recipe takes tokenizer.json and chat_template.jinja from Qwen4's tokenizer-compat/ (mounted from the Qwen4 FP8 Model's files). The creator's figures above are for the stock Qwen4 FP8 weights, not this tune. Weights: Apache-2.0 (Cyber-Frost-35B-FP8 and its DFlash2 drafter, Qwen4-35B-A3B base). Blackfrost AI describes the tune as an authorized-cybersecurity weight modification; its model card sets out its scope and safety disclosure.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-cyber-frost-dflash2-mia-tensorfold-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "cybersecurity",
+    "dflash2",
+    "engine",
+    "image-input",
+    "moe",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "speculative-decoding",
+    "structured-outputs",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Cyber-Frost 35B FP8 DFlash2 TensorFold single Spark (Mia)"
+}

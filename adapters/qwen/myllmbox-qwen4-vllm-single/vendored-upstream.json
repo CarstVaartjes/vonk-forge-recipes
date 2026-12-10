@@ -1,0 +1,18 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipe.yaml",
+        "pattern": "^  image: (?P<repo>[^:@\\s]+):(?P<version>v[0-9][\\w.]*)\\s"
+      }
+    },
+    "whole": false
+  },
+  "ours": [],
+  "renamed": {},
+  "source": {
+    "commit": "4cac689bd50e211fd4ccd1f8a648549e52092d14",
+    "repo": "myllmbox/qwen4-35B-A3B-recipe"
+  }
+}
