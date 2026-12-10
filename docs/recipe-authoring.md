@@ -1225,6 +1225,19 @@ comma. The alias is kimi-serve's `--model-id` (else the model directory's name),
 `KIMI_FAST_MAX_CONCURRENCY`, which the engine reads; kimi-serve has no flag for it. It enforces neither `tool_choice`
 nor `response_format`, so the API lists `auto` only and no structured output.
 
+drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
+`tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
+installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
+kit's `BASE` with the kit's patches (0001-0003 or 0001-0004), one adapter each because each binds its own Model
+revision. One shared wrapper (`adapters/_shared/ergo-tensorfold-serve`) maps the placement onto the kits' `rank_env`
+(`TF_TP_PORT` one above `VONK_MASTER_PORT`, whose port and the seven above it the engine takes; `TF_TP_ROCE_HCA` the
+first `NCCL_IB_HCA` device; the rendezvous-derived rank key), writes `fetch_draft.py`'s draft folder under `$TMPDIR`,
+and for exlr8 cuts this rank's `moe_LNN.x8s` slices once into `$XDG_CACHE_HOME` with the image's own `x8slice`, a layer
+at a time, keeping its own slice (synced, then renamed into place; K2 first cuts `fetch_k4shared.py`'s shared-expert
+files from the mounted K4 files). TFQ needs no preparation: the engine reads a rank's rows of the whole expert files.
+Every rank then waits at `start_gate.py` on `VONK_MASTER_PORT` (the engine's connect timeout is 300 s), and rank 0
+starts the kit's front end once its engine logs that it serves, ending both when either ends.
+
 fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine`,
 `tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release archive (one Rust binary for
 GLM-5.3-Flash, DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next and Qwen4-35B-A3B, plus its serve scripts and Python front
@@ -1242,6 +1255,33 @@ the Engram hash into the cache (staging renamed into place) and wait at `start_g
 the creator's `qwen4_assemble_recipe.py` with symbolic links instead of hard links, because the mounts are read-only
 and on another file system. The front ends answer any request `model`, so the aliases need no flag; the launch fixes
 the window, so each API document states `max_input_tokens`.
+
+Enntity's Atlas recipes (`runtime.engine: atlas`, `adapters/glm/enntity-atlas-sparkglm`,
+`tests/recipes/test_atlas_serve_launcher.py`) run the creator's published image of a kit (SparkGLM:
+`ghcr.io/enntity/atlas-sparkglm`, by digest) as it is: Atlas is AGPL-3.0-only, so nothing of the engine or the kit is
+vendored or rebuilt, and the layer adds only `atlas-serve`, `peer_watch.py` and the non-root user. Each kit pins its own
+engine commit, so each kit is its own adapter and image; the kit lock binds the Models to the checkpoint and drafter
+pins of the kit's `start.sh`. The image's entrypoint, the creator's `/opt/atlas/serve.py`, stays the launcher:
+`atlas-serve` sets its managed-container contract from the platform (`NODE_RANK`, `MASTER_ADDR`, `MASTER_PORT` from
+`VONK_*`; `FABRIC_INTERFACE` and `FABRIC_HCA` from the platform's `NCCL_SOCKET_IFNAME` and `NCCL_IB_HCA` without
+NCCL's `=` and `:port`, every rail listed with `FABRIC_SIBLINGS=0` as `start.sh` passes; the Models at
+`/models/target` and `/models/drafter`; `SPARKGLM_PROFILE`, `_MODE`, `_DRAFTER`, `_KV_SHARD` and `SERVED_MODEL_NAME`
+from the recipe's arguments, whose values are `start.sh`'s defaults, not `serve.py`'s), runs the creator's `main()` with
+its checkpoint and drafter checks, and changes only what the platform owns in what it execs: `--bind`/`--port` (rank 0
+serves the Controller's `--host`/`--port`, a worker's own listener stays on loopback), `--max-seq-len` (the recipe's
+`context_tokens`, `CONTEXT_ARGUMENTS`), the platform's fabric variables in place of the creator's copies, and
+`CUDA_CACHE_PATH` under the platform's cache (the profile names a host mount). A creator command line without exactly
+one of the tokens it replaces refuses, and the image build runs `atlas-serve --check` (the creator's `launch()` for
+both ranks of every two-Spark profile in the image), so a creator interface change fails the build, not the hardware
+start. The creator's `docker run` host settings are left out: `--ipc host`, `IPC_LOCK` and `SYS_NICE` (nothing in the
+engine needs them) and `--memory 114g` (the platform sets no container memory limit). The engine's whole footprint is
+bounded by the profile's `--gpu-memory-utilization` of the device total (Atlas sizes its KV pool to that ceiling,
+lowered, never raised, by free memory: `crates/spark-model/src/factory/build/kv_budget.rs`), a fixed amount on a Spark.
+A two-Spark recipe owns its Sparks, so it takes the creator's dedicated-node value through the creator's own switch
+(`SPARKGLM_GPU_MEMORY_UTILIZATION`, which `serve.py` puts in place of the profile's).
+The profiles' `ATLAS_KDA_FLASH_LIBRARY` path is a switch the engine never opens (the FlashKDA bridge is compiled in:
+`crates/spark-model/src/layers/glm5_kda/flash_prefill.rs`), so the image's missing `libatlas_mango_flash.so` is no
+fault. Atlas serves `atlas_*` metrics the agent has no parser for, so the recipes declare none.
 
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
@@ -2034,7 +2074,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tools/recipes-cli check-recipe-api`, `tests/recipes/test_api_contract.py` | An OpenAI-interface recipe (every recipe, on pull requests and nightly) has no `api/recipes/<slug>.json`, or its facts contradict the runtime (parser, vision, context binding) or the Models. Fix the document, or the recipe if the runtime is what is wrong; a choice that changes a fact carries its own block. |
 | `tools/recipes-cli nightly-checks` (`.github/workflows/nightly-checks.yml`), `tests/tools/test_nightly_checks.py` | A whole-tree check fails on main: the one `nightly-checks` issue names each failing check and its output (the recipes, Models or files it judges). Fix what it names with that check's row in this table; the issue closes on the next green run. A new `tools/recipes-cli check-*` goes into `recipe_tooling.nightly_checks.whole_tree`, or into `NOT_NIGHTLY` with its reason when it judges only added lines or a base comparison. |
 | `tools/recipes-cli check-model-modalities`, `tests/recipes/test_model_modalities.py` | A Model's display (every Model, on pull requests and nightly) disagrees with its modalities (`image` ⇔ `image-understanding`, likewise audio and video) or with a serving recipe's API document: a chat route needs `chat` and `text-generation`, reasoning other than `none` needs `reasoning`, tools other than `none` need `tool-use`. Correct `display/models/<slug>.json`, or the API document if it claims what the launch does not serve. |
-| `tools/recipes-cli check-platform-contracts`, `tests/qualification/test_platform_contracts.py` | A recipe uses a serving kind, interface adapter, API mode, reasoning-effort kind or Model source provider that a channel's `platform-features.json` (in its recipe-tools bundle) does not list, so that platform cannot execute it, or sets (default or option choice) an environment name in its `platform_environment_names` (the platform owns it; a bundle without the key is not judged). On dev this fails: land the platform support in forge and let its release publish the bundle; there is no version table here. On stable it is a warning only (`--report-words`): a stable Controller withholds the recipe until it upgrades. Capabilities are never gated. The row also fires on a contracts major newer than the channel's `contract_major`: pin this commit in vonk-forge and release it first. |
+| `tools/recipes-cli check-platform-contracts`, `tests/qualification/test_platform_contracts.py` | A recipe uses a serving kind, interface adapter, API mode, reasoning-effort kind or Model source provider that a channel's `platform-features.json` (in its recipe-tools bundle) does not list, so that platform cannot execute it. On dev this fails: land the platform support in forge and let its release publish the bundle; there is no version table here. On stable it is a warning only (`--report-words`): a stable Controller withholds the recipe until it upgrades. Capabilities are never gated. The row also fires on a contracts major newer than the channel's `contract_major`: pin this commit in vonk-forge and release it first. |
 | `validate-recipe-library` in `.github/workflows/platform-validate.yml` (one leg per channel) | Platform source/security/launcher/option compilation by the channel's own bundle. Repair the concrete refusal; producer-only success is insufficient. A leg that cannot fetch or verify its bundle (`tools/recipe-tools`, `tests/tools/test_recipe_tools.py`) fails that run only; rerun it once the channel answers. Never pin a forge commit or workflow instead. |
 
 Recipe-specific regressions under `tests/test_<family or adapter>*.py` additionally

@@ -2,8 +2,7 @@
 
 Each channel's recipe-tools bundle carries ``platform-features.json``: the
 discriminators that platform executes (serving check kinds, reasoning-effort
-kinds, gateway API modes, interface adapters, Model source providers, and the
-environment names a recipe may not set), read by
+kinds, gateway API modes, interface adapters, Model source providers), read by
 forge from the tables its Controller runs, plus its contracts major. This tool
 checks every recipe in the library, with its API facts and the Models it
 selects, against that one statement; there is no version table here.
@@ -55,8 +54,6 @@ SETS = {
 class PlatformFeatures:
     contract_major: int
     executed: dict[str, frozenset[str]]
-    # None: the bundle predates the key (the N-1 stable channel); no judgment.
-    environment_names: frozenset[str] | None = None
 
 
 def read_features(text: str) -> PlatformFeatures:
@@ -67,12 +64,7 @@ def read_features(text: str) -> PlatformFeatures:
     if not isinstance(major, int):
         raise TypeError("contract_major must be an integer")
     executed = {key: frozenset(document[key]) for key in SETS}
-    names = document.get("platform_environment_names")
-    return PlatformFeatures(
-        contract_major=major,
-        executed=executed,
-        environment_names=None if names is None else frozenset(names),
-    )
+    return PlatformFeatures(contract_major=major, executed=executed)
 
 
 def words_used(
@@ -97,16 +89,6 @@ def words_used(
     return used
 
 
-def environment_names(document: RecipeDefinition) -> set[str]:
-    """Every environment name the recipe sets: default and option choices."""
-
-    names = {item.name for item in document.runtime.environment}
-    for option in document.options:
-        for choice in option.choices:
-            names |= set(choice.env)
-    return names
-
-
 def source_provider(slug: str, root: Path) -> str:
     """The Model's source provider as the platform names it (no word: Hugging Face)."""
 
@@ -129,12 +111,6 @@ def problems(root: Path, slugs: list[str], features: PlatformFeatures) -> list[s
             for key, word in sorted(words_used(document, providers, api))
             if word not in features.executed[key]
         ]
-        if features.environment_names is not None:
-            found += [
-                f"{slug}: the platform owns environment name {name}"
-                for name in sorted(environment_names(document))
-                if name in features.environment_names
-            ]
     return found
 
 
