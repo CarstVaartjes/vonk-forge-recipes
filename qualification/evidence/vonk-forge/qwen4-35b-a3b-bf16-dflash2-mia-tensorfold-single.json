@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-bf16-dflash2-mia-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "6b39c8f5d451ec1c8c1021f2476c49ea24b3315bcf74c63468decd808c029c3b",
+        "source_bundle_sha256": "d0932cea41a9e2a267ac71b05e0a84bf2a18861c88fcf21b013e0af1a3f71d15",
+        "runtime_image": {
+          "build_key": "4e35e3d0eb6bb800cc14693982d6cbadc802e47b0018644e16b719a47ec35e0d",
+          "image_digest": "sha256:692b5b16dc29866e75725bbae65ef94395f6dbc68459ea6f0a26b81e013750be"
+        },
+        "model_digests": [
+          "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+          "78fe4e19d346f602ff5c750f228b1015410f699ba84576d4d7a01dac163e8162",
+          "9db4bf076b62d549f950828a787823e8bcb5f862e8c807a56eb521512e925536"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "af159109d61de1aab972243cf39e287b807e590e13c12a7dbc9a9b0b925f752b"
+      ],
+      "tested_at": "2026-12-10T17:52:05.269177Z",
+      "platform": {
+        "controller_source_sha": "d6a3ad7b0803565bd2e502179a5d9ac672882f8b",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
