@@ -8,7 +8,7 @@
     "tool-use",
     "video-understanding"
   ],
-  "description": "fly9i's own quantization of GLM-5.3-Flash for spark-engine (SPX1 V1.1): routed experts in EXL3 trellis codes with a per-expert bit width (3-6, 4.0 bpw on average), the other linear layers in the 6-bit SPX1 format (INT6 with Hadamard rotation, GPTQ), built on brandonmusic's tr3 checkpoint.",
+  "description": "fly9i's own quantization of GLM-5.3-Flash for spark-engine (SPX1 V1.1): routed experts in EXL3 trellis codes with a per-expert bit width (3-6, 4.0 bpw on average), the other linear layers in the 6-bit SPX1 format (INT6 with Hadamard rotation, GPTQ); the experts re-quantized from the official FP8 checkpoint, the embeddings, norms, router and vision tower copied from brandonmusic's tr3 checkpoint.",
   "family_title": "GLM",
   "identity": {
     "publisher": "fly9i",
