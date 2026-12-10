@@ -1,0 +1,21 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1017-fly9i-spark-engine-dual",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-flash",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_REPORT",
+      "V_RED"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "A long-context canary and four concurrent streams, with the first-start shard preparation (cut, pack, MX experts) recorded separately from the load"
+      ],
+      "recovery": [
+        "Controller stop/start reusing each rank's prepared shard in the cache",
+        "Interrupted shard preparation redone from the read-only checkpoint"
+      ]
+    }
+  }
+}
