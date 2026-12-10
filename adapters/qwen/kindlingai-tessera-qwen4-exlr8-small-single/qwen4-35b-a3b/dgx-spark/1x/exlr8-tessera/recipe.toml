@@ -1,0 +1,62 @@
+# Qwen4-35B-A3B EXLR8 k4 + DFlash2 (MXFP8 dense+head, BF16 compute, 2M FP8 KV, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
+name = "qwen4-35b-a3b-exlr8-gb10x1"
+about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense and MXFP8 head, BF16 compute) for 1x DGX Spark (128 GB) with DFlash2 speculative decoding, 2M pooled FP8 KV (8 slots), sm_121-scoped GB10 launch knobs, phase-aware model sampling defaults, and prefix reuse"
+
+[weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
+extra = { draft = "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8" }
+
+[lower]
+compute = "bf16"
+shape = [
+  ["cuda_mxfp8_decode:nar4_min_blocks,rows=1..1,chip=sm_121", 6],
+  ["cuda_mxfp8_decode:nar8_min_blocks,rows=1..1,chip=sm_121", 1],
+  ["cuda_mxfp8_decode:narrow_min_k,rows=1..1,chip=sm_121", 512],
+  ["delta:cdl_c64_groups,rows=1..1,chip=sm_121", 5],
+  ["delta:threads,rows=1..1,chip=sm_121", 256],
+  ["fast_gemv_bf16:min_blocks,rows=1..1,chip=sm_121", 16],
+  ["fast_gemv_bf16:warps,rows=1..1,chip=sm_121", 28],
+  ["fast_gemv_mxfp8:narrow_warps,rows=1..1,chip=sm_121", 16],
+  ["fast_gemv_mxfp8:prefetch,rows=1..1,chip=sm_121", 1],
+  ["fast_gemv_mxfp8:unroll,rows=1..1,chip=sm_121", 4],
+  ["lanes:split,rows=1..1,chip=sm_121", 1],
+  ["lanes:split_rows,rows=1..1,chip=sm_121", 22],
+  ["mxfp8_multi:min_blocks,rows=1..1,chip=sm_121", 1],
+  ["mxfp8_multi:unroll,rows=1..1,chip=sm_121", 2],
+  ["mxfp8_multi:warps,rows=1..1,chip=sm_121", 1],
+  ["mxfp8_narrow:load_hint,rows=1..1,chip=sm_121", 1],
+  ["mxfp8_narrow:unroll,rows=1..1,chip=sm_121", 4],
+  ["mxfp8_narrow:warps,rows=1..1,chip=sm_121", 4],
+  ["picked_trellis_decode:fc1_k3_min_blocks,rows=1..1,chip=sm_121", 14],
+  ["fast_qsa_dense_attend:min_rows,rows=17..1024,chip=sm_121", 125],
+  ["trellis_pre_sk:splits,rows=17..1024,chip=sm_121", 7],
+  ["cuda_delta_tree_wy:min_rows,rows=2..16,chip=sm_121", 17],
+  ["conv_silu_rms_cuda:walk_rows,rows=2..16,chip=sm_121", 4],
+]
+
+[serve]
+task = "generate"
+served_model_name = "qwen4-35b-a3b"
+manifest = "k4"
+weight_dtype = "mxfp8"
+head_dtype = "mxfp8"
+kv_dtype = "fp8"
+max_model_len = 1048576
+kv_cache_tokens = 2097152
+slots = 8
+max_batch_rows = 1024
+reuse_prefix = true
+guided = true
+sampling_defaults = "model"
+
+[config."generation_config.json"]
+temperature = 0.7
+think_temperature = 1.0
+top_p = 0.95
+top_k = 20
+min_p = 0.05
+
+[profile.small]
+about = "Low host-RAM option (10.56 GB nf4_row PLE instead of 40.96 GB BF16 PLE)"
+[profile.small.weights]
+hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@1466d79114ed2ba5f14226b1fa79220a3531eaf7"

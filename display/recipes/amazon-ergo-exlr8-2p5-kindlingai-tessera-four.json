@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "Amazon Ergo (Amazon's open-weights 64-layer mixture-of-experts model, 256 routed experts a layer, text only) on four DGX Sparks with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), with expert parallelism over the four Sparks (sums over RDMA on the ConnectX ports the platform names, FP8 on the wire), on KindlingAI's exlr8 release (kindlingai/amazon-ergo-exlr8-k2-k3-k4 at bea34766, its k2.5 branch) read at its exlr8-2p5 manifest (routed experts at 2.5 bits a weight on average) with the creator's recipe.toml for four Sparks byte for byte: MXFP8 dense weights and head with BF16 compute, FP8 KV with a 1,310,720-token pool shared by ten slots of up to 131,072 tokens each, the repository's co-located adaptive DFlash drafter, prefix reuse, and the model's own sampling defaults when a request omits them (temperature 0.6, top_p 0.95, top_k 20, min_p 0.1). Each Spark mounts the whole k2.5 release, about 378.8 GB, drafter included. The recipe runs tessera's promoted release image (ghcr.io/kindlingai/tessera, by digest; the creator verified this recipe on v0.6.6); kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator's tesserax size for this launch is 108.05 GB a Spark and the creator saw as little as 9.28 GiB free on a Spark under load, close to what an idle Spark admits; the recipe declares the admission maximum, as a full-node recipe, an estimate until a hardware try measures it. Text input only. Thinking is on by default and a request turns it off with chat_template_kwargs enable_thinking false; the chat format has no reasoning effort levels. response_format is refused (the launch loads no guided decoding), so structured output is off; tool calls are served with automatic tool choice (the claim stops there: whether tessera's Ergo chat format supports a forced tool choice is not verified, so none is listed). Licences, for information: the weights under the Amazon Ergo Open-Weights License (a separate agreement is required from a Model as a Service business above US$20 million a year in gross revenue, and an acceptable use policy applies), the engine MIT, the kit MIT (its card calls the recipe files Apache-2.0).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "amazon-ergo-exlr8-2p5-kindlingai-tessera-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "amazon",
+    "engine",
+    "ergo",
+    "exlr8",
+    "four-spark",
+    "mxfp8",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "Amazon Ergo EXLR8 2.5 tessera four Sparks (KindlingAI)"
+}

@@ -114,7 +114,7 @@ The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue pe
 creator finding for the recipe agent, never changing a recipe itself:
 `upstream-superseded` (a pinned repository's README names its successor),
 `upstream-new-repo` (a followed creator's recent repository names a carried family)
-and `upstream-kit-moved`. The refresh judges only the files a recipe uses, so a kit
+and `upstream-kit-moved`. The drift tool never closes these issues: a recipe PR that resolves one writes `Closes #N` for it in its description. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a
 `kit-lock.json` is compared by content, file blob by file blob, with its default branch
@@ -1126,7 +1126,9 @@ repository (a drafter, given as a one-line inline table `extra = { draft = "owne
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
-and `extra` pins. What the API claims follows the serving path: speculation over ranks,
+and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
+weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
+option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: speculation over ranks,
 batched DFly or MTP-plus-DFlash speculation (`--mtp` with slots > 1, `frontend/serve/src/task/mtp.rs`) and a launch without
 `--guided` refuse `response_format`, so `structured_output` is false there (single-rank native MTP or `--draft` DFlash,
 batched too since tessera #2376, with `--guided` serves it); a forced
