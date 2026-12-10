@@ -1181,6 +1181,24 @@ comma. The alias is kimi-serve's `--model-id` (else the model directory's name),
 `KIMI_FAST_MAX_CONCURRENCY`, which the engine reads; kimi-serve has no flag for it. It enforces neither `tool_choice`
 nor `response_format`, so the API lists `auto` only and no structured output.
 
+fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine`,
+`tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release archive (one Rust binary for
+GLM-5.3-Flash, DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next and Qwen4-35B-A3B, plus its serve scripts and Python front
+ends) at `/opt/spark-engine`, pinned by the SHA-256 of the release's `.sha256` asset, with the creator's torch cu130
+venv from a hash lock. One adapter serves every model and Spark count, so its pins are the Dockerfile's version and
+digest and the Models (no kit lock). The recipe's `--mode` is the creator's `start.sh` mode. `spark-engine-launch`
+writes the creator's `spark.env` into `$XDG_CACHE_HOME/spark-engine` (model mounts, derived files and the prefix
+caches the creator keeps in the read-only `$SPARK_HOME/var` under the cache, `VONK_MASTER_PORT` as the engine's
+rendezvous port, no `NCCL_*`; GLM's RDMA all-reduce devices are the platform's `NCCL_IB_HCA` devices, single-rail when
+it names one). Workers exec the creator's `ds41-rank.sh` / `glm-rank.sh`; rank 0 runs its rank script and the front
+end with `start-ds41.sh`'s / `start-glm.sh`'s command lines and exits when either ends; one Spark runs `start-qwen.sh`
+byte for byte and watches the processes it leaves running. A stop runs the creator's stop script. DeepSeek ranks first
+cut their shard (`ds41-shard`, `-mtp`, `-pack`, and on two Sparks `ds41-shard-experts-mx` and `ds41_experts_s2`) and
+the Engram hash into the cache (staging renamed into place) and wait at `start_gate.py`. The Qwen4 overlay recipes run
+the creator's `qwen4_assemble_recipe.py` with symbolic links instead of hard links, because the mounts are read-only
+and on another file system. The front ends answer any request `model`, so the aliases need no flag; the launch fixes
+the window, so each API document states `max_input_tokens`.
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a

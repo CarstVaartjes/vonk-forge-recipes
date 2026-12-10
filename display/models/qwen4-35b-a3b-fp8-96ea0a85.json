@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Exact official Qwen FP8 checkpoint of Qwen4-35B-A3B, a multimodal hybrid linear/sparse-attention mixture-of-experts model with a 20.5 GB n-gram (Engram/PLE) embedding table, an MTP layer and a native 1,048,576-token context (revision with Qwen's 2026-12-07 MTP update).",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "qwen",
+    "slug": "qwen4-35b-a3b-fp8-96ea0a85"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/blob/96ea0a8503cae69ab63ba4710bce595e50d2998e/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Qwen4 35B-A3B FP8",
+  "tags": [
+    "qwen",
+    "qwen4"
+  ]
+}

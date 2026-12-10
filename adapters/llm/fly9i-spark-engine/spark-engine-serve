@@ -1,0 +1,6 @@
+#!/bin/sh
+# Entrypoint of the fly9i spark-engine recipes: the launcher (spark-engine-launch) runs under the peer watchdog. On two
+# or three Sparks rank 0 ends its engine and front end and exits 1 when another rank is lost (the platform restarts the
+# group), and the other ranks hold the beacons rank 0 watches; on one Spark the launcher is exec'd as it is.
+set -eu
+exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/spark-engine-launch "$@"

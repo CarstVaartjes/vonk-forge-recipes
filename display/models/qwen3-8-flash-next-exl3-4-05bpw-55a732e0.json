@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Exact public turboderp EXL3 4.05 bits-per-weight pack (branch 4.05bpw_h6_ng6) of Qwen3.8 Flash Next with MTP layer, n-gram embedding table and the vision tower (vision_k6.safetensors).",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "turboderp",
+    "slug": "qwen3-8-flash-next-exl3-4-05bpw-55a732e0"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen",
+      "turboderp"
+    ],
+    "spdx": "LicenseRef-Qwen-Community-1.0",
+    "url": "https://huggingface.co/turboderp/Qwen3.8-Flash-Next-exl3/blob/55a732e0c4c3d4614bc42b68493bb930d9b02c0a/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-Flash-Next",
+    "family": "qwen",
+    "generation": "Qwen3.8",
+    "line": "qwen-flash-next",
+    "model": "qwen3-8-flash-next",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Qwen3.8 Flash Next EXL3 4.05 bpw",
+  "tags": [
+    "turboderp",
+    "qwen3-8-exl3",
+    "multimodal"
+  ]
+}
