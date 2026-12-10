@@ -557,6 +557,7 @@ class SelfHealingTests(unittest.TestCase):
             # judges a change's new engines, source accounts and Families; a refresh
             # moves pins in place and adds none of them
             "check-display-about",
+            "check-recipe-source-reference",  # a refresh moves a pinned sha in place
             # whole-library checks the refresh has never run (its full-suite step runs
             # their tests); before the phase moved into one command these ran outside
             # the bare-python3 steps this test read
