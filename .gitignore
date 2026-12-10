@@ -389,6 +389,7 @@ secrets/
 /adapters/ling/atakann-nvfp4-vllm-single/vllm
 /adapters/ling/tonyd2wild-ling32-air-single/vllm
 /adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py
+/adapters/llama-cpp/ggml-org-b13151-single/llama-server
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
 /adapters/llm/fly9i-spark-engine/peer_watch.py
 /adapters/llm/fly9i-spark-engine/start_gate.py

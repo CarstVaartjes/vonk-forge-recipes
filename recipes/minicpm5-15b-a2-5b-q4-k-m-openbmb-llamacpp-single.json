@@ -1,0 +1,285 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "1455c77ebc28b94478efb32370dbfa15f86d240c081f95c5b364e3145080757d",
+        "repository": "ghcr.io/ggml-org/llama.cpp"
+      },
+      "context": {
+        "path": "adapters/llama-cpp/ggml-org-b13151-single"
+      },
+      "dockerfile": "adapters/llama-cpp/ggml-org-b13151-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "minicpm5-15b-a2-5b-q4-k-m-openbmb-llamacpp-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "minicpm5-15b-a2.5b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "956941c38e95404c1143291b5e3652baeb17b669001d19f403013c9496af3772",
+        "kind": "model",
+        "publisher": "openbmb",
+        "slug": "minicpm5-15b-a2-5b-q4-k-m-gguf-9f0e57b2"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "0d34c16d9973b5c37182630f3f64162e42376275598a183cedd452808b1fba09",
+        "kind": "model",
+        "publisher": "openbmb",
+        "slug": "minicpm5-15b-a2-5b-dspark-gguf-fbb7871f"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "OpenBMB's documented llama.cpp launch: --spec-type draft-dspark --spec-draft-n-max 7 with the DSpark GGUF as the draft model.",
+          "label": "DSpark (7 draft tokens)",
+          "value": "on"
+        },
+        {
+          "args": [
+            {
+              "name": "spec-type",
+              "value": "none"
+            }
+          ],
+          "help": "--spec-type none: plain autoregressive decoding with the same weights.",
+          "label": "Off",
+          "value": "off"
+        }
+      ],
+      "help": "DSpark block drafting with OpenBMB's GGUF draft model (-md, draft-dspark, 7 tokens per block, as in the DSpark GGUF card).",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "OpenBMB",
+      "llama.cpp contributors"
+    ],
+    "source_reference": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF/blob/fbb7871fae0a29ca526185497e6aafe15e024e99/README.md"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/MiniCPM5-15B-A2.5B-Q4_K_M.gguf"
+      },
+      {
+        "name": "model-draft",
+        "setting": null,
+        "value": "/models/draft/MiniCPM5-15B-A2.5B-DSpark.gguf"
+      },
+      {
+        "name": "alias",
+        "setting": null,
+        "value": "minicpm5-15b-a2.5b"
+      },
+      {
+        "name": "ctx-size",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "n-gpu-layers",
+        "setting": null,
+        "value": 99
+      },
+      {
+        "name": "n-gpu-layers-draft",
+        "setting": null,
+        "value": 99
+      },
+      {
+        "name": "flash-attn",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "min-p",
+        "setting": null,
+        "value": 0.0
+      },
+      {
+        "name": "jinja",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "spec-type",
+        "setting": null,
+        "value": "draft-dspark"
+      },
+      {
+        "name": "spec-draft-n-max",
+        "setting": null,
+        "value": 7
+      }
+    ],
+    "engine": "llama-cpp",
+    "entrypoint": [
+      "/opt/vonk/bin/llama-server"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 9978329408,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 16000000000
+          },
+          "memory": {
+            "peak_bytes": 28000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 4096,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "minicpm5-15b-a2.5b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

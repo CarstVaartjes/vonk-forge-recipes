@@ -1,0 +1,34 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "minicpm5-15b-a2-5b-dspark-13841d58795d-64a3584d48",
+      "path": "MiniCPM5-15B-A2.5B-DSpark.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "13841d58795d722acfe260b30f8ef2bcd7dfa83709309287d399bb7ecd46df9e",
+      "size_bytes": 862445472
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "gguf-bf16"
+  },
+  "identity": {
+    "model": {
+      "publisher": "openbmb",
+      "slug": "minicpm5-15b-a2-5b-dspark-gguf"
+    },
+    "publisher": "openbmb",
+    "slug": "minicpm5-15b-a2-5b-dspark-gguf-fbb7871f",
+    "variant": "BF16 GGUF fbb7871f",
+    "version": "BF16 GGUF fbb7871f"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF",
+    "revision": "fbb7871fae0a29ca526185497e6aafe15e024e99"
+  }
+}

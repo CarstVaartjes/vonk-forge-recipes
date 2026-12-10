@@ -1,0 +1,70 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "qwen3-8-flash-next-ud-q2-k-xl-00001-of--297e174dc185-e3781baf2b",
+      "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00001-of-00004.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "297e174dc185f2bf3ab1856461059cb8a05aa741bc27edf42461cde87e5420af",
+      "size_bytes": 10946618
+    },
+    {
+      "id": "qwen3-8-flash-next-ud-q2-k-xl-00002-of--a4782511810b-eb3cbf8fd5",
+      "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00002-of-00004.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a4782511810bb61bd6b3236607a0aad05b1bfa04b90356defd202bb17e7db16d",
+      "size_bytes": 49732486272
+    },
+    {
+      "id": "qwen3-8-flash-next-ud-q2-k-xl-00003-of--4dffc4a1cea7-070ef595d4",
+      "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00003-of-00004.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4dffc4a1cea7ad484f2d5c711b747840e459b040b636cc8ddaa524d01e60662e",
+      "size_bytes": 1037181344
+    },
+    {
+      "id": "qwen3-8-flash-next-ud-q2-k-xl-00004-of--5de8b5dbf894-057ec5a1c5",
+      "path": "UD-Q2_K_XL/Qwen3.8-Flash-Next-UD-Q2_K_XL-00004-of-00004.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36",
+      "size_bytes": 28800138432
+    },
+    {
+      "id": "mmproj-f16-1f7b7f0b984c-d8219ba087",
+      "path": "mmproj-F16.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1f7b7f0b984cf065c604360c29c8098362ed61b290db0ff12c6f360bb1a8a980",
+      "size_bytes": 904004000
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gguf-ud-q2-k-xl"
+  },
+  "identity": {
+    "model": {
+      "publisher": "unsloth",
+      "slug": "qwen3-8-flash-next-unsloth-gguf"
+    },
+    "publisher": "unsloth",
+    "slug": "qwen3-8-flash-next-ud-q2-k-xl-unsloth-gguf-f5d175de",
+    "variant": "UD-Q2_K_XL GGUF f5d175de",
+    "version": "UD-Q2_K_XL GGUF f5d175de"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF",
+    "revision": "f5d175de2cf7f720d45d6064019a81fcf056e986"
+  }
+}

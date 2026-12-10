@@ -1,0 +1,34 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "minicpm5-15b-a2-5b-q4-k-m-658e7b698a9a-0ba5f87fa3",
+      "path": "MiniCPM5-15B-A2.5B-Q4_K_M.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "658e7b698a9ad0a7bd061b9a676a48c5c6acc0cf8bb98e327d6b3c8b306cf523",
+      "size_bytes": 9115883936
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "q4-k-m"
+  },
+  "identity": {
+    "model": {
+      "publisher": "openbmb",
+      "slug": "minicpm5-15b-a2-5b-gguf"
+    },
+    "publisher": "openbmb",
+    "slug": "minicpm5-15b-a2-5b-q4-k-m-gguf-9f0e57b2",
+    "variant": "Q4_K_M GGUF 9f0e57b2",
+    "version": "Q4_K_M GGUF 9f0e57b2"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF",
+    "revision": "9f0e57b2c67d789c4d746ea10090653fa37886c9"
+  }
+}

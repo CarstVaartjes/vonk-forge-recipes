@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Qwen4-35B-A3B on llama.cpp llama-server as MichaelS1011's measured Q8 recipe (MIT): Unsloth's UD-Q8_K_XL GGUF (62.3 GB; the second file is the n-gram table, kept on disk by --lazy-mode on and -ot per_layer_token_embd=CPU) with the F16 vision projector, a 393,216-token unified KV pool across three slots (--kv-unified), batch 4096 and micro-batch 2048, 24 GiB of host prompt cache, 20 threads, metrics, and MTP drafting with five draft tokens and a 0.3 confidence cutoff. One deliberate difference: the creator drafts with its own re-quantized head (the Q8_0 MTP head with only output.weight requantized to Q2_K, 1.6 GB), which it did not publish, so this recipe mounts Unsloth's original Q8_0 head (2.0 GB), the creator's baseline for its tuning; the creator's DFlash2 drafter is not used (its README rejects it as the default drafter). The creator measured about 62 GiB of memory in use on its Spark with this launch, which the declared memory follows. The official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) is newer than the creator's commit 1579b02 and carries the qwen4exp MTP fixes of December 5 to 8.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-ud-q8-k-xl-mtp-michaels1011-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "gguf",
+    "llama-cpp",
+    "michaels1011",
+    "mtp",
+    "openai",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "unsloth",
+    "vision"
+  ],
+  "title": "Qwen4 35B-A3B UD-Q8_K_XL MTP llama.cpp single Spark (MichaelS1011)"
+}

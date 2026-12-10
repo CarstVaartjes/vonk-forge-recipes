@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Qwen3.8-Flash-Next (125B total, 6B active, with a 51B-parameter n-gram table) on llama.cpp llama-server: Unsloth's Dynamic UD-Q2_K_XL GGUF (four shards, 80 GB, the fourth being the n-gram table) with the F16 vision projector, the plain llama-server launch of Unsloth's guide plus --load-mode mmap --lazy-mode on (the creator ISTA-DASLab's setting for this architecture) so the n-gram table stays memory-mapped on disk, thinking-mode sampling from the model card (temperature 1.0, top-p 0.95, top-k 20, min-p 0) and the 262,144-token context in one slot. Unsloth's MTP draft heads for this model are not used: its card says stock ggml-org llama.cpp cannot use them (the pull request that added them, #28243, was closed unmerged), so only the documented plain run is packaged. The official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) carries the qwen4exp architecture. The declared memory counts the first three shards, the projector, KV and runtime overhead, not the memory-mapped n-gram table; it is an estimate until the hardware try measures it. The weights are under the Qwen Community licence (shown for information).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-flash-next-ud-q2-k-xl-unsloth-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "gguf",
+    "llama-cpp",
+    "openai",
+    "qwen",
+    "qwen3",
+    "reasoning",
+    "single",
+    "spark",
+    "unsloth",
+    "vision"
+  ],
+  "title": "Qwen3.8 Flash Next UD-Q2_K_XL llama.cpp single Spark (Unsloth)"
+}

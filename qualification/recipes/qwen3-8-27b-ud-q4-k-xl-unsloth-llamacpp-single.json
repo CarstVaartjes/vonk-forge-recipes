@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/qwen3-8-27b-ud-q4-k-xl-unsloth-llamacpp-single",
+  "service_recipes": {
+    "alias": "qwen3.8-27b",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "V_RED"
+    ]
+  }
+}

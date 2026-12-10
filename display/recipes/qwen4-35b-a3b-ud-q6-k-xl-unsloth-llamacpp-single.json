@@ -1,0 +1,25 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Qwen4-35B-A3B (Qwen's 35B mixture of experts, 3B active, with a 20B n-gram embedding table) on llama.cpp llama-server: Unsloth's Dynamic UD-Q6_K_XL GGUF (53.1 GB in two files, the second being the engram table) with the F16 vision projector, launched as in Unsloth's Qwen4 guide (--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU keep the engram table on disk, --jinja, temperature 1.0, top-p 0.95, top-k 20, min-p 0) and with the MTP layer built into the quant as the draft (--spec-type draft-mtp --spec-draft-n-max 2, from Unsloth's MTP card; the Off choice turns it off). Context is 262,144 tokens in one slot (the model supports 1,048,576). The official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) carries Qwen4 support (llama.cpp #33626, December 3) and the qwen4exp MTP fixes of December 5 to 8, which the v1.1.1 release image (December 4) lacks. The KV cache precision is a deployment choice (F16 by default, Q8_0 selectable). The declared memory counts the resident weights, the projector, KV and runtime overhead, not the memory-mapped engram table; it is an estimate until the hardware try measures it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-ud-q6-k-xl-unsloth-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "openai",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "unsloth",
+    "vision"
+  ],
+  "title": "Qwen4 35B-A3B UD-Q6_K_XL llama.cpp single Spark (Unsloth)"
+}

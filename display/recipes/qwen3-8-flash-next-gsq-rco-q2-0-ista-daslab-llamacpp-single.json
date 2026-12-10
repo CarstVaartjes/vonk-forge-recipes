@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Qwen3.8-Flash-Next (125B total, 6B active) on llama.cpp llama-server: ISTA-DASLab's GSQ-RCO Q2_0 GGUF (the creators' speed pick, 2.40 bits per weight, which avoids lookup-table quant formats), launched as in the card with -lm mmap --lazy-mode on so the second shard, the 28.8 GB n-gram table, stays memory-mapped on disk and only the 37.6 GB first shard is resident, with the BF16 vision projector and the 262,144-token context in one slot. The card documents no speculative decoding for this model. The official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) carries the qwen4exp architecture and the Q2_0 type. The declared memory counts shard 1, the projector, KV and runtime overhead, not the n-gram table; it is an estimate until the hardware try measures it. The weights inherit the Qwen Community licence (shown for information).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-8-flash-next-gsq-rco-q2-0-ista-daslab-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "gguf",
+    "gsq-rco",
+    "ista-daslab",
+    "llama-cpp",
+    "openai",
+    "qwen",
+    "qwen3",
+    "reasoning",
+    "single",
+    "spark",
+    "vision"
+  ],
+  "title": "Qwen3.8 Flash Next GSQ-RCO Q2_0 llama.cpp single Spark (ISTA-DASLab)"
+}

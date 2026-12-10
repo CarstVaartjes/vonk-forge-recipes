@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/minicpm5-15b-a2-5b-q4-k-m-openbmb-llamacpp-single",
+  "service_recipes": {
+    "alias": "minicpm5-15b-a2.5b",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ]
+  }
+}

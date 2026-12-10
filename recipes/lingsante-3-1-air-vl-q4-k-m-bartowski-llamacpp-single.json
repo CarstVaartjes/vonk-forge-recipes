@@ -1,0 +1,216 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "1455c77ebc28b94478efb32370dbfa15f86d240c081f95c5b364e3145080757d",
+        "repository": "ghcr.io/ggml-org/llama.cpp"
+      },
+      "context": {
+        "path": "adapters/llama-cpp/ggml-org-b13151-single"
+      },
+      "dockerfile": "adapters/llama-cpp/ggml-org-b13151-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "lingsante-3-1-air-vl-q4-k-m-bartowski-llamacpp-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "lingsante-3.1-air-vl"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "b7d97e3620e4d4a1c15236cb0885c634383585c90a5914f8986b43d10a82a742",
+        "kind": "model",
+        "publisher": "bartowski",
+        "slug": "lingsante-3-1-air-vl-q4-k-m-bartowski-gguf-9ea93f1f"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "inclusionAI",
+      "bartowski",
+      "llama.cpp contributors"
+    ],
+    "source_reference": "https://huggingface.co/bartowski/LingSante-3.1-air-VL-GGUF/blob/9ea93f1fb3745dc5b771a9c282feb4d3d208582b/README.md"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/LingSante-3.1-air-VL-Q4_K_M/LingSante-3.1-air-VL-Q4_K_M-00001-of-00002.gguf"
+      },
+      {
+        "name": "alias",
+        "setting": null,
+        "value": "lingsante-3.1-air-vl"
+      },
+      {
+        "name": "ctx-size",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "n-gpu-layers",
+        "setting": null,
+        "value": 99
+      },
+      {
+        "name": "flash-attn",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "jinja",
+        "setting": null,
+        "value": true
+      }
+    ],
+    "engine": "llama-cpp",
+    "entrypoint": [
+      "/opt/vonk/bin/llama-server"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 131072
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 78661520576,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 16000000000
+          },
+          "memory": {
+            "peak_bytes": 93000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 4096,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "lingsante-3.1-air-vl"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

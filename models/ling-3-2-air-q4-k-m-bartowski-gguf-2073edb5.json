@@ -1,0 +1,61 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "ling-3-2-air-q4-k-m-00001-of-00003-ff8db6ab125f-9c7a6a3b64",
+      "path": "Ling-3.2-air-Q4_K_M/Ling-3.2-air-Q4_K_M-00001-of-00003.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "ff8db6ab125f99429e8b71b2deea8e7f874665bc0ac1d2f433bae0e26d645106",
+      "size_bytes": 39487785152
+    },
+    {
+      "id": "ling-3-2-air-q4-k-m-00002-of-00003-eb9d2589ed04-0b3f207e66",
+      "path": "Ling-3.2-air-Q4_K_M/Ling-3.2-air-Q4_K_M-00002-of-00003.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "eb9d2589ed048177effddf9e81e8cdd396626f826871c269e610692b094bf1f5",
+      "size_bytes": 39759067840
+    },
+    {
+      "id": "ling-3-2-air-q4-k-m-00003-of-00003-a23be9904fc1-ae0032e1c6",
+      "path": "Ling-3.2-air-Q4_K_M/Ling-3.2-air-Q4_K_M-00003-of-00003.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a23be9904fc1186cd025801a6ac3877e5a478a93b2d743b4b5040308c6b7774f",
+      "size_bytes": 1147331328
+    },
+    {
+      "id": "mmproj-ling-3-2-air-f16-e84f2f9abeec-60957952cd",
+      "path": "mmproj-Ling-3.2-air-f16.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e84f2f9abeec73dd876a5a4ed1e0181224df0f2343e37675aa302ccf2222955b",
+      "size_bytes": 874635264
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "q4-k-m"
+  },
+  "identity": {
+    "model": {
+      "publisher": "bartowski",
+      "slug": "ling-3-2-air-gguf"
+    },
+    "publisher": "bartowski",
+    "slug": "ling-3-2-air-q4-k-m-bartowski-gguf-2073edb5",
+    "variant": "Q4_K_M GGUF 2073edb5",
+    "version": "Q4_K_M GGUF 2073edb5"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/bartowski/Ling-3.2-air-GGUF",
+    "revision": "2073edb5da4296cb37b334584b858aa6141e352f"
+  }
+}

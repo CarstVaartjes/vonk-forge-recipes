@@ -1,0 +1,52 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "qwen4-35b-a3b-gsq-rco-iq3-xxs-00001-of--6c9edd5ee791-ae0b066c41",
+      "path": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033",
+      "size_bytes": 15537914144
+    },
+    {
+      "id": "mmproj-qwen4-35b-a3b-bf16-93d26db1c905-d55dda7226",
+      "path": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+      "size_bytes": 902822048
+    },
+    {
+      "id": "qwen4-35b-a3b-ngram-bf16-7acac59cc1bc-eb5d86eef9",
+      "path": "ngram/Qwen4-35B-A3B-ngram-BF16.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7acac59cc1bc60d702b85cb99bee81f9912a011b91e6051f836af5d45f70ad49",
+      "size_bytes": 40960917696
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gguf-gsq-rco-iq3-xxs"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ista-daslab",
+      "slug": "qwen4-35b-a3b-gsq-rco-gguf"
+    },
+    "publisher": "ista-daslab",
+    "slug": "qwen4-35b-a3b-gsq-rco-iq3-xxs-ista-daslab-gguf-5ad37d06",
+    "variant": "IQ3_XXS GSQ-RCO GGUF 5ad37d06",
+    "version": "IQ3_XXS GSQ-RCO GGUF 5ad37d06"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+    "revision": "5ad37d0645bfce69cab202c1077fad1243e25bed"
+  }
+}

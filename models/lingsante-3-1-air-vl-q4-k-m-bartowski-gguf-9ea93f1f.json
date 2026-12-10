@@ -1,0 +1,43 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "lingsante-3-1-air-vl-q4-k-m-00001-of-00-de982d8c5343-b9658dab14",
+      "path": "LingSante-3.1-air-VL-Q4_K_M/LingSante-3.1-air-VL-Q4_K_M-00001-of-00002.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "de982d8c534307bf07593c42170105917693947a7e854fc4cf089c798547bfd0",
+      "size_bytes": 39487785152
+    },
+    {
+      "id": "lingsante-3-1-air-vl-q4-k-m-00002-of-00-872d47713a4d-47a68ef6ef",
+      "path": "LingSante-3.1-air-VL-Q4_K_M/LingSante-3.1-air-VL-Q4_K_M-00002-of-00002.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "872d47713a4dc03cbcaf880bbc4407057c6adf07403edf3e607455692fd5a88d",
+      "size_bytes": 39173735424
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "q4-k-m"
+  },
+  "identity": {
+    "model": {
+      "publisher": "bartowski",
+      "slug": "lingsante-3-1-air-vl-gguf"
+    },
+    "publisher": "bartowski",
+    "slug": "lingsante-3-1-air-vl-q4-k-m-bartowski-gguf-9ea93f1f",
+    "variant": "Q4_K_M GGUF 9ea93f1f",
+    "version": "Q4_K_M GGUF 9ea93f1f"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/bartowski/LingSante-3.1-air-VL-GGUF",
+    "revision": "9ea93f1fb3745dc5b771a9c282feb4d3d208582b"
+  }
+}
