@@ -8,6 +8,17 @@ from pathlib import Path, PurePosixPath
 from recipe_tooling.paths import REPO_ROOT
 
 
+def adapter_dockerfiles(directory: Path) -> list[Path]:
+    """Every Dockerfile of an adapter directory: ``Dockerfile`` and the named ones.
+
+    A recipe builds from ``execution.build.dockerfile``, which may be a named file
+    (``Dockerfile.fp8-dflash2-c8``); an adapter may hold several. Code that edits or
+    reads an adapter's Dockerfiles takes them from here, never ``directory / "Dockerfile"``
+    (``check-dockerfile-paths``). Empty for a directory that does not exist.
+    """
+    return sorted(path for path in directory.glob("Dockerfile*") if path.is_file())
+
+
 def copied_context_sources(
     context: str, dockerfile: str, destination: str, root: Path = REPO_ROOT
 ) -> list[str]:

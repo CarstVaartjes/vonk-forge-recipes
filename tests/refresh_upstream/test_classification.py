@@ -682,6 +682,47 @@ class ArchiveLabelTests(unittest.TestCase):
             assert NEW in new
             assert not result.reasons
 
+    def test_a_kit_move_edits_every_named_dockerfile_of_the_adapter(self) -> None:
+        # An adapter may build only from named Dockerfiles (one per profile); a move
+        # of its pin must not leave their labels or kit citations on the old commit.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            directory = root / "adapter"
+            directory.mkdir()
+            for profile in ("a", "b"):
+                (directory / f"Dockerfile.{profile}").write_text(
+                    f"# from https://github.com/o/r/tree/{OLD}\n"
+                    f'LABEL org.opencontainers.image.revision="{OLD}"\n'
+                )
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog(root),
+                object(),  # pyright: ignore[reportArgumentType]
+                None,
+                {"recipes": []},
+            )
+            pin = refresh_catalog_view.AdapterPin("o/r", OLD, directory, True)
+            label = f'revision="{NEW}"'
+            citation = f"tree/{NEW}"
+            for retarget, expected in (
+                # the adapter's own pin: every mention, the revision label included
+                (
+                    lambda edits: assessor._retarget_adapter(
+                        pin, self.item(), edits, refresh_model.Assessment("r"), None
+                    ),
+                    (label, citation),
+                ),
+                # a kit the adapter cites: its citation
+                (
+                    lambda edits: assessor._retarget_kit(directory, self.item(), edits),
+                    (citation,),
+                ),
+            ):
+                edits: dict[str, Any] = {}
+                retarget(edits)
+                for profile in ("a", "b"):
+                    moved = edits[f"adapter/Dockerfile.{profile}"].decode()
+                    assert all(text in moved for text in expected), moved
+
 
 class ReleaseAssetTests(unittest.TestCase):
     """An adapter installing a creator's release asset moves its version and sha with the pin.

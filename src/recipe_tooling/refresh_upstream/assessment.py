@@ -18,6 +18,7 @@ from recipe_tooling import model_revision_holds as model_holds
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.adapter_sources import MANIFEST as ADAPTER_SOURCES
 from recipe_tooling.adapter_sources import AdapterSources
+from recipe_tooling.build_context import adapter_dockerfiles
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import write as kit_write
@@ -630,15 +631,19 @@ class Assessor:
         sources: AdapterSources | None,
     ) -> None:
         root = self.catalog.root
-        for name in (vendored.MANIFEST, "Dockerfile", "NOTICE"):
-            path = pin.directory / name
+        dockerfiles = adapter_dockerfiles(pin.directory)
+        for path in (
+            pin.directory / vendored.MANIFEST,
+            *dockerfiles,
+            pin.directory / "NOTICE",
+        ):
             if not path.is_file():
                 continue
             text = self._pending(path, edits)
             changed = item.current in text
             if changed:
                 text = text.replace(item.current, item.target.sha)
-            if name == "Dockerfile":
+            if path in dockerfiles:
                 try:
                     text, relabelled = self._retarget_archives(
                         pin, item, text, edits, sources
@@ -766,8 +771,7 @@ class Assessor:
         self, directory: Path, item: refresh_model.Item, edits: dict[str, bytes | None]
     ) -> None:
         """Move the kit's own commit where the adapter cites it (labels, the lock)."""
-        dockerfile = directory / "Dockerfile"
-        if dockerfile.is_file():
+        for dockerfile in adapter_dockerfiles(directory):
             text = self._pending(dockerfile, edits)
             moved = refresh_catalog_view.kit_citation(item.repo).sub(
                 lambda m: m.group(1) + item.target.sha, text
@@ -863,8 +867,7 @@ class Assessor:
         its header prose replaced by a note that names no version; a header the note
         cannot replace is named in ``result`` for review, as the kit path does.
         """
-        dockerfile = directory / "Dockerfile"
-        if dockerfile.is_file():
+        for dockerfile in adapter_dockerfiles(directory):
             text = self._pending(dockerfile, edits)
 
             def move(match: re.Match[str]) -> str:

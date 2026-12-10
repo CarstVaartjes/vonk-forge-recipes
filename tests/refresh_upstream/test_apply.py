@@ -545,6 +545,7 @@ class SelfHealingTests(unittest.TestCase):
             "check-evidence-retention",  # judges changed evidence files, not refresh data
             "check-test-git",
             "check-final-stage-ldd",
+            "check-dockerfile-paths",  # judges added tooling code, not refresh data
             "check-serial-reads",
             "check-nccl-ib-hca",
             "check-ngc-shell-entrypoint",
