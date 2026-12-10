@@ -4,7 +4,7 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "10394b46d996cefdea5b9eeeebac56180c6515e7d3a4fe118eece2d8d402fb49",
+        "content_sha256": "856fd5590f8977ae6c562fffce12059c91fabf7d12edfe20e5e7fa805fde76d6",
         "source_bundle_sha256": "e2e8e4e08e774f489539fd7838a348331e407e9c4dff676481cdd87f01019f9f",
         "runtime_image": {
           "build_key": "9a44b5af0dec87c4dd80ad8eb6b6b7025a9307375748329d799f0691ab496ec8",
@@ -21,9 +21,9 @@
       "cause_code": "recipe.runtime_exit",
       "cause_summary": "Recipe runtime exited; needs fix",
       "evidence_refs": [
-        "c213e73a10ab5f8f677470ca8943d488e5053fadf22b390e3e183441a53a6a6a"
+        "35787273e6099a8182a7443dd4a3198bd93cfd890824c47d175b2b3f1dcbb7da"
       ],
-      "tested_at": "2026-12-09T21:00:58.617114Z",
+      "tested_at": "2026-12-09T23:42:55.191967Z",
       "platform": {
         "controller_source_sha": "ad479cfd407d58e19e04c3a77057ad3736a57b2b",
         "hardware_class": "GB10",
