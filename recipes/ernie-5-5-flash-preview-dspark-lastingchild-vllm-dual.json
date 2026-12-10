@@ -12,7 +12,6 @@
       "network": {
         "hosts": [
           "github.com",
-          "codeload.github.com",
           "pypi.org",
           "files.pythonhosted.org",
           "ports.ubuntu.com",
@@ -128,7 +127,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.86"
+        "value": "0.911"
       },
       {
         "name": "prefill-yield",
@@ -405,7 +404,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 122770379080,
+            "peak_bytes": 124452516352,
             "reserve_bytes": 5000000000
           }
         }
@@ -422,7 +421,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 122770379080,
+            "peak_bytes": 124452516352,
             "reserve_bytes": 5000000000
           }
         }
