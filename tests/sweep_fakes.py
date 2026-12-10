@@ -360,6 +360,10 @@ class Gateway:
     # ``max_tokens`` ends inside them has no content.
     thinking: dict[str, int] = field(default_factory=dict)
     bodies: list[dict[str, Any]] = field(default_factory=list)
+    # A ``json_schema`` request is answered with the first ``enum`` value of each property,
+    # except for these aliases: they answer it with this HTTP status, or (None) ignore the
+    # schema and answer their usual message.
+    no_schema: dict[str, int | None] = field(default_factory=dict)
     _server: ThreadingHTTPServer | None = None
 
     def start(self) -> str:
@@ -430,6 +434,19 @@ class Gateway:
                     )
                     return
                 message = gateway.messages.get(alias, {"content": "391"})
+                schema = (
+                    (body.get("response_format") or {}).get("json_schema") or {}
+                ).get("schema")
+                refusal = gateway.no_schema.get(alias)
+                if isinstance(schema, dict) and refusal is not None:
+                    self._send(refusal, b'{"error":"response_format is not supported"}')
+                    return
+                if isinstance(schema, dict) and alias not in gateway.no_schema:
+                    answer = {
+                        name: spec["enum"][0]
+                        for name, spec in schema["properties"].items()
+                    }
+                    message = {"content": json.dumps(answer)}
                 finish = "stop"
                 spent = gateway.thinking.get(alias, 0)
                 off = {

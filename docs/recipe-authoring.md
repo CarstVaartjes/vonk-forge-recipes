@@ -1859,6 +1859,10 @@ The sweep process and verdict meanings live in
   cases switch thinking off per request, while markup rules still apply. Keep
   the two assertion classes separate (`tests/sweep/test_sweep_smoke.py`,
   `tests/qualification/test_qualification_chat_cases.py`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
+  When the launch's facts say `structured_output: true`, a passed smoke ends with
+  one `json_schema` request (`structured-output`); a final HTTP error or a reply
+  outside the schema is a quality note that the fact needs a look, never a
+  failure, and a wait or no answer records nothing (`smoke.structured_output_probe`).
 - **Artifact job:** create/upload/submit one job against the
   held run, follow its receipt, download outputs and evaluate output count,
   names, media/format, size, image/audio/video metadata, GLB structure, ZIP entries

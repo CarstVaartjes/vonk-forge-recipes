@@ -26,6 +26,7 @@ from spark_sweep.lifecycle import LifecycleState
 from spark_sweep.smoke import (
     AssertionFailed,
     HttpConfig,
+    SmokeResult,
     check_assertions,
     run_case,
     smoke_readiness,
@@ -741,7 +742,13 @@ def _bounded_chat_smoke(gateway, definitions, facts, max_tokens=64, thinking=200
         {**definitions.document, "service_recipes": {}}, definitions.root
     )
     result = smoke_service(recipe_row, bare, f"{root}/x/v1", "x", HttpConfig(), facts)
-    return result, server.bodies[-1]
+    # The declared check's request: not the stream probe, not the structured-output probe.
+    declared = [
+        body
+        for body in server.bodies
+        if not body.get("stream") and "response_format" not in body
+    ]
+    return result, declared[-1]
 
 
 def test_a_switch_route_is_asked_with_its_declared_off_value(
@@ -855,6 +862,65 @@ def test_without_facts_the_declared_check_runs_as_written_with_its_old_assertion
     assert result.ok, result.failure
     assert "chat_template_kwargs" not in sent
     assert sent["max_tokens"] == 64
+
+
+def _structured_notes(result: SmokeResult) -> list[dict[str, object]]:
+    return [n for n in result.quality if n["case"] == smoke.STRUCTURED_OUTPUT_CASE]
+
+
+def test_a_route_claiming_structured_output_is_probed_with_a_json_schema(
+    gateway, definitions: Definitions
+) -> None:
+    server, _ = gateway
+    result, _ = _bounded_chat_smoke(gateway, definitions, _facts(reasoning=_SWITCH))
+    assert result.ok, result.failure
+    (probe,) = [body for body in server.bodies if "response_format" in body]
+    assert probe["response_format"]["type"] == "json_schema"
+    assert probe["chat_template_kwargs"] == {"enable_thinking": False}
+    assert [n["ok"] for n in _structured_notes(result)] == [True]
+
+
+@pytest.mark.parametrize(
+    ("refusal", "answer"),
+    [
+        (400, "391"),  # the engine refuses response_format
+        (None, "391"),  # it ignores the schema
+        (None, '```json\n{"status": "ok"}\n```'),  # it fences the JSON
+    ],
+)
+def test_a_route_that_misses_the_schema_runs_with_a_quality_note(
+    gateway, definitions: Definitions, refusal: int | None, answer: str
+) -> None:
+    server, _ = gateway
+    server.no_schema["x"] = refusal
+    server.messages["x"] = {"content": answer}
+    result, _ = _bounded_chat_smoke(gateway, definitions, _facts(reasoning=_SWITCH))
+    assert result.ok, result.failure
+    assert result.quality_notes == _structured_notes(result)
+    assert [n["ok"] for n in result.quality_notes] == [False]
+
+
+def test_a_busy_answer_to_the_probe_records_nothing(
+    gateway, definitions: Definitions
+) -> None:
+    server, _ = gateway
+    server.no_schema["x"] = 503
+    result, _ = _bounded_chat_smoke(gateway, definitions, _facts(reasoning=_SWITCH))
+    assert result.ok, result.failure
+    assert _structured_notes(result) == []
+
+
+def test_a_route_without_structured_output_is_not_probed(
+    gateway, definitions: Definitions
+) -> None:
+    server, _ = gateway
+    facts = _facts(reasoning=_SWITCH)
+    facts = ChatFacts(
+        facts.api.model_copy(update={"structured_output": False}), facts.launch
+    )
+    result, _ = _bounded_chat_smoke(gateway, definitions, facts)
+    assert result.ok, result.failure
+    assert not any("response_format" in body for body in server.bodies)
 
 
 def test_with_facts_a_reply_that_is_all_thinking_fails_the_case() -> None:
