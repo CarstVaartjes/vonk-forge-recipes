@@ -111,11 +111,12 @@ def history_evidence(value: Mapping[str, Any]) -> RecipeQualificationEvidence | 
     """One history row as evidence: its verdict record and, for a pass, its measurements.
 
     A soak row adds measurements only and a quick probe row its result only: neither
-    carries a record, so neither can change a status.
+    carries a record, so neither can change a status. A probe that measured no lane
+    stays in the results log only: it never replaces earlier figures of its key.
     """
     if value.get("step") == QualificationEvidenceStep.QUICK_PROBE:
         probe = HistoricalQuickProbe.model_validate(value)
-        if probe.quick_probe is None:
+        if probe.quick_probe is None or not probe.quick_probe.measured:
             return None
         return RecipeQualificationEvidence(
             recipe_key=probe.recipe, quick_probe=(probe.quick_probe,)

@@ -20,13 +20,7 @@ from typing import Any, Protocol
 
 from vonk_forge_contracts import QuickProbeGap
 
-from ..smoke import (
-    SAMPLING_PARAMS,
-    AssertionFailed,
-    HttpConfig,
-    stream_lines,
-    unsupported_sampling,
-)
+from ..smoke import AssertionFailed, HttpConfig, open_sent, sse_chunks
 from ..verdict import http_wait
 
 #: The most bytes a non-streamed answer may carry (an embedding batch, a short WAV).
@@ -56,6 +50,7 @@ class StreamTrace:
     reasoning_tokens: int | None = None
     # The temperature the route accepted; None when it refused sampling fields.
     temperature: float | None = None
+    finish_reason: str | None = None
 
     @property
     def output_tokens(self) -> int:
@@ -135,22 +130,15 @@ class HttpProbeClient:
     def _open_json(
         self, path: str, body: dict[str, Any], timeout: float, accept: str
     ) -> tuple[Any, dict[str, Any]]:
-        """POST a JSON body; a route that refuses sampling fields gets it without them."""
+        """The smoke's own POST: a route that refuses sampling fields gets it without them."""
         headers = {
             **self.config.headers(),
             "Content-Type": "application/json",
             "Accept": accept,
         }
-        try:
-            return self._open(path, json.dumps(body).encode(), headers, timeout), body
-        except urllib.error.HTTPError as error:
-            text = error.read(4096).decode("utf-8", "replace")
-            stripped = {k: v for k, v in body.items() if k not in SAMPLING_PARAMS}
-            if stripped == body or not unsupported_sampling(text):
-                raise
-            return self._open(
-                path, json.dumps(stripped).encode(), headers, timeout
-            ), stripped
+        return open_sent(
+            self.base + path, body, headers, timeout, self.config.context()
+        )
 
     def stream_chat(
         self, body: dict[str, Any], timeout: float, *, first_only: bool = False
@@ -186,24 +174,27 @@ class HttpProbeClient:
         gap = 0.0
         texts: list[str] = []
         usage: dict[str, Any] = {}
+        finish_reason: str | None = None
 
-        # The stall window runs on the wall clock from the request or its last token.
-        progress = [time.monotonic()]
-        for raw in stream_lines(response, lambda: progress[0], timeout):
+        def check() -> None:
             if self.stop is not None and self.stop.is_set():
                 raise ProbeGapError(QuickProbeGap.ENDED, "the lane ended")
-            line = raw.decode("utf-8", "replace").strip()
-            if not line.startswith("data:"):
-                continue
-            payload = line[5:].strip()
-            if payload == "[DONE]":
-                break
-            chunk = json.loads(payload)
-            if not isinstance(chunk, dict):
-                continue
+            if self.clock() - started >= timeout:
+                raise ProbeGapError(
+                    QuickProbeGap.NO_ANSWER, "the answer outran its time"
+                )
+
+        # The stall window runs on the wall clock from the request or its last token;
+        # ``check`` bounds the whole answer by ``timeout`` on the probe's clock.
+        progress = [time.monotonic()]
+        for event in sse_chunks(response, lambda: progress[0], timeout, check):
+            if event.error is not None:
+                raise ProbeGapError(QuickProbeGap.REFUSED, "an engine error event")
+            chunk = event.data
             if isinstance(chunk.get("usage"), dict):
                 usage = chunk["usage"]
             for choice in chunk.get("choices") or []:
+                finish_reason = choice.get("finish_reason") or finish_reason
                 delta = choice.get("delta") or {}
                 text = (
                     delta.get("content")
@@ -232,6 +223,7 @@ class HttpProbeClient:
             pieces=pieces,
             max_gap=gap,
             text="".join(texts),
+            finish_reason=finish_reason,
             completion_tokens=_count(usage.get("completion_tokens")),
             prompt_tokens=_count(usage.get("prompt_tokens")),
             reasoning_tokens=_count(details.get("reasoning_tokens")),

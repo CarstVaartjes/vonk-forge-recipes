@@ -108,17 +108,22 @@ def result(
 _ASK_AGAIN = frozenset({QuickProbeGap.REFUSED, QuickProbeGap.NO_ANSWER})
 
 
-def run_probe(plan: ProbePlan, client: ProbeClient, budget: Budget) -> Lanes:
+def run_probe(
+    plan: ProbePlan, client: ProbeClient, budget: Budget, results: Lanes | None = None
+) -> Lanes:
     """Every planned lane's result: a measure or a gap, never an exception of the route's.
+
+    Each finished lane is appended to ``results`` as it ends (a caller that stops the
+    probe keeps what it already measured), and the same list is returned.
 
     An error answer is the lane's only while the route still serves (the smoke's rule:
     asked again, a short chat still answers). A chat route that no longer serves ended:
     that lane and every lane after it read ``ended`` and the probe stops.
     """
+    results = [] if results is None else results
     chat = isinstance(plan.api, ChatApi)
     if plan.lanes & WARMED:
         warm_up(plan, client, budget)
-    results: Lanes = []
     for step in STEPS:
         wanted = frozenset(step.lanes) & plan.lanes
         if not wanted:
@@ -131,7 +136,8 @@ def run_probe(plan: ProbePlan, client: ProbeClient, budget: Budget) -> Lanes:
             gap = budget.gap(error)
             if chat and gap in _ASK_AGAIN and not warm_up(plan, client, budget):
                 done = {item.lane for item in results}
-                return results + gaps(plan.lanes - done, QuickProbeGap.ENDED)
+                results.extend(gaps(plan.lanes - done, QuickProbeGap.ENDED))
+                return results
             produced = gaps(wanted, gap)
-        results += produced
+        results.extend(produced)
     return results

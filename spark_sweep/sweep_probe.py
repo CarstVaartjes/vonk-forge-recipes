@@ -17,7 +17,7 @@ import secrets
 import threading
 import time
 from concurrent.futures import Future
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
@@ -58,13 +58,30 @@ class ProbeHold(BaseModel):
         return self.started_at + PROBE_SECONDS
 
 
+@dataclass(frozen=True)
+class RunningProbe:
+    """A submitted probe: its worker, its stop, and the lanes it has finished so far.
+
+    The worker appends each finished lane to ``lanes`` as it goes, so a probe that
+    is stopped (an owner load, the backstop) keeps what it already measured.
+    """
+
+    future: Future[Any]
+    stop: threading.Event
+    lanes: list[QuickProbeLaneResult] = field(default_factory=list)
+
+
 def _probe_worker(
-    plan: ProbePlan, base: str, http: HttpConfig, seconds: float
-) -> list[QuickProbeLaneResult]:
+    plan: ProbePlan,
+    base: str,
+    http: HttpConfig,
+    seconds: float,
+    lanes: list[QuickProbeLaneResult],
+) -> None:
     """On an executor thread: the probe on the wall clock, within ``seconds``."""
     client = HttpProbeClient(base, http, stop=http.cancelled)
     budget = Budget(time.monotonic, time.monotonic() + seconds, http.cancelled)
-    return run_probe(plan, client, budget)
+    run_probe(plan, client, budget, lanes)
 
 
 class SweepProbe:
@@ -144,14 +161,16 @@ class SweepProbe:
         planned: tuple[ProbePlan, str],
     ) -> None:
         stop = threading.Event()
-        self.probe_stops[key] = stop
-        self.probes[key] = self.executor.submit(
+        lanes: list[QuickProbeLaneResult] = []
+        future = self.executor.submit(
             _probe_worker,
             planned[0],
             planned[1],
             replace(self.cfg.http, cancelled=stop),
             max(0.0, hold.deadline() - self.clock.now()),
+            lanes,
         )
+        self.probes[key] = RunningProbe(future, stop, lanes)
 
     def _advance_probe(self: Sweep, key: str, slot: dict[str, Any], now: float) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         try:
@@ -159,8 +178,8 @@ class SweepProbe:
         except (KeyError, TypeError, ValueError) as error:
             self._end_hold(key, slot, HoldEnd.UNREADABLE, type(error).__name__)
             return
-        future = self.probes.get(key)
-        if future is None:
+        running = self.probes.get(key)
+        if running is None:
             # A restarted sweep: the probe is requests only, so it runs again in its time.
             accepted = AcceptedRequest.read(slot)
             try:
@@ -177,7 +196,7 @@ class SweepProbe:
                 return
             self._submit_probe(key, hold, planned)
             return
-        if future.done():
+        if running.future.done():
             self._end_hold(key, slot, HoldEnd.DONE)
         elif now >= hold.deadline() + PROBE_GRACE_SECONDS:
             self._end_hold(key, slot, HoldEnd.MAXIMUM)
@@ -190,12 +209,12 @@ class SweepProbe:
         reason: str | None,
     ) -> None:
         """The probe's one results row: what finished, and ``ended`` for the rest."""
+        # Stopped first: an unreadable hold below must not leave the worker running.
+        running = self.probes.pop(key, None)
+        if running is not None:
+            running.stop.set()
         hold = ProbeHold.model_validate(slot["quick_probe"])
-        stop = self.probe_stops.pop(key, None)
-        if stop is not None:
-            stop.set()
-        future = self.probes.pop(key, None)
-        lanes, crash = _finished(future)
+        lanes, crash = _finished(running)
         missing = frozenset(hold.lanes) - {item.lane for item in lanes}
         lanes += gaps(missing, QuickProbeGap.ENDED)
         accepted = AcceptedRequest.read(slot)
@@ -227,12 +246,18 @@ class SweepProbe:
 
 
 def _finished(
-    future: Future[list[QuickProbeLaneResult]] | None,
+    running: RunningProbe | None,
 ) -> tuple[list[QuickProbeLaneResult], str | None]:
-    """A finished worker's lanes; a crash of the probe's own code is named, never raised."""
-    if future is None or not future.done() or future.cancelled():
+    """The lanes the worker finished, stopped or not; a crash of the probe's own code
+    is named, never raised (the lanes before it are kept)."""
+    if running is None:
         return [], None
-    try:
-        return list(future.result()), None
-    except Exception as error:  # noqa: BLE001 - the probe's fault is never the recipe's
-        return [], f"{type(error).__name__}: {str(error)[:200]}"
+    lanes = list(running.lanes)  # a snapshot: a stopped worker may still append
+    future = running.future
+    if not future.done() or future.cancelled():
+        return lanes, None
+    error = future.exception()
+    return (
+        lanes,
+        None if error is None else f"{type(error).__name__}: {str(error)[:200]}",
+    )

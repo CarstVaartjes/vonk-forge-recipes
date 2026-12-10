@@ -27,7 +27,6 @@ from recipe_tooling.qualification.evidence_store import merge_evidence, read_evi
 from vonk_forge_contracts import (
     QualificationIdentity,
     QualificationStatusView,
-    QuickProbeLaneResult,
     RecipeDefinition,
     RecipeQualificationEvidence,
 )
@@ -74,7 +73,7 @@ from .sweep_fleet import SweepFleet
 from .sweep_hold import SweepHold
 from .sweep_loading import SweepLoading
 from .sweep_platform import SweepPlatform
-from .sweep_probe import SweepProbe
+from .sweep_probe import RunningProbe, SweepProbe
 from .sweep_reconcile import SweepReconcile
 from .sweep_schedule import SweepSchedule
 from .sweep_smoke import SweepSmoke
@@ -153,8 +152,7 @@ class Sweep(
         self.injectors: dict[str, fault.Injector] = {}
         self.smoke_stops: dict[str, threading.Event] = {}
         # The quick probe of a passed lane in flight, and how to end it early.
-        self.probes: dict[str, Future[list[QuickProbeLaneResult]]] = {}
-        self.probe_stops: dict[str, threading.Event] = {}
+        self.probes: dict[str, RunningProbe] = {}
         self.catalog_executor = DaemonExecutor()
         self.read_executor = DaemonExecutor()
         self.catalog_future: Future[Reply] | None = None

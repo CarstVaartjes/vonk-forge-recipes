@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from concurrent.futures import Future
 from datetime import UTC, datetime
 from pathlib import Path
@@ -23,11 +24,11 @@ from recipe_tooling.qualification.documents import ROOT, recipe_api
 from recipe_tooling.qualification.evidence_retention import retained
 from recipe_tooling.qualification.evidence_store import merge_evidence
 from spark_sweep.qualification import history_evidence
-from spark_sweep.quick_probe import burst, corpus
-from spark_sweep.quick_probe.budget import Budget
+from spark_sweep.quick_probe import burst, corpus, runner
+from spark_sweep.quick_probe.budget import PROBE_SECONDS, Budget
 from spark_sweep.quick_probe.client import ProbeGapError, Reply, StreamTrace
 from spark_sweep.quick_probe.plan import ProbePlan, plan_for
-from spark_sweep.quick_probe.runner import result, run_probe
+from spark_sweep.quick_probe.runner import ProbeStep, result, run_probe
 from vonk_forge_contracts import (
     QuickProbeGap,
     QuickProbeLane,
@@ -61,6 +62,8 @@ class FakeRoute:
         self.refuse = refuse
         self.streams: list[dict[str, Any]] = []
         self.answer = ""
+        call = {"function": {"name": "get_weather", "arguments": '{"city": "Utrecht"}'}}
+        self.tool_reply: Any = {"choices": [{"message": {"tool_calls": [call]}}]}
 
     def stream_chat(
         self, body: dict[str, Any], timeout: float, *, first_only: bool = False
@@ -92,8 +95,7 @@ class FakeRoute:
     def post_json(self, path: str, body: dict[str, Any], timeout: float) -> Reply:
         started = self.clock.now
         self.clock.now += 0.5
-        call = {"function": {"name": "get_weather", "arguments": '{"city": "Utrecht"}'}}
-        document: Any = {"choices": [{"message": {"tool_calls": [call]}}]}
+        document: Any = self.tool_reply
         if path == "/embeddings":
             document = {"data": [{"embedding": [0.0]}] * len(body["input"])}
         return Reply(started, self.clock.now, document, b"", "application/json")
@@ -111,6 +113,11 @@ def chat_plan(**api_changes: Any) -> ProbePlan:
     plan = plan_for(api.model_copy(update=api_changes), definition, "a", nonce="n0")
     assert plan is not None
     return plan
+
+
+def budget(clock: Clock, deadline: float) -> Budget:
+    """A probe budget on the fake clock that never really sleeps."""
+    return Budget(clock, deadline, sleep=lambda _: None)
 
 
 def lanes_of(results: list[QuickProbeLaneResult]) -> dict[str, Any]:
@@ -166,9 +173,7 @@ def test_the_plan_asks_only_what_the_launch_serves_within_its_window() -> None:
 def test_decode_is_scored_on_a_warm_request_greedy_and_the_stall_stays_out() -> None:
     clock = Clock()
     route = FakeRoute(clock)
-    results = lanes_of(
-        run_probe(chat_plan(), route, Budget(clock, 180.0, sleep=lambda _: None))
-    )
+    results = lanes_of(run_probe(chat_plan(), route, budget(clock, 180.0)))
     # The warm-up took the one-off stall and is not a lane.
     assert route.streams[0]["max_tokens"] == 16
     code = results[QuickProbeLane.DECODE_CODE]
@@ -186,15 +191,25 @@ def test_decode_is_scored_on_a_warm_request_greedy_and_the_stall_stays_out() -> 
 def test_a_refused_lane_is_not_measured_and_the_others_still_run() -> None:
     clock = Clock()
     route = FakeRoute(clock, refuse=frozenset({"inventory service"}))  # the code task
-    results = lanes_of(run_probe(chat_plan(), route, Budget(clock, 180.0)))
+    results = lanes_of(run_probe(chat_plan(), route, budget(clock, 180.0)))
     assert results[QuickProbeLane.DECODE_CODE] is QuickProbeGap.REFUSED
     assert isinstance(results[QuickProbeLane.DECODE_PROSE], DecodeMeasure)
+
+
+def test_a_tool_answer_cut_by_its_token_budget_is_not_measured() -> None:
+    clock = Clock()
+    route = FakeRoute(clock)
+    route.tool_reply = {
+        "choices": [{"message": {"content": "Let me"}, "finish_reason": "length"}]
+    }
+    results = lanes_of(run_probe(chat_plan(), route, budget(clock, 180.0)))
+    assert results[QuickProbeLane.TOOL_CALL] is QuickProbeGap.NO_OUTPUT
 
 
 def test_an_engine_that_died_after_the_smoke_ends_the_probe_as_not_measured() -> None:
     clock = Clock()
     route = FakeRoute(clock, refuse=frozenset({"inventory service", "ready"}))
-    results = lanes_of(run_probe(chat_plan(), route, Budget(clock, 180.0)))
+    results = lanes_of(run_probe(chat_plan(), route, budget(clock, 180.0)))
     # Asked again, the route no longer answers: not the lane's refusal, the run ended.
     assert set(results.values()) == {QuickProbeGap.ENDED}
     assert set(results) == chat_plan().lanes
@@ -204,7 +219,7 @@ def test_lanes_the_deadline_leaves_no_time_for_are_budget_gaps() -> None:
     clock = Clock()
     route = FakeRoute(clock)
     # The warm-up's stall and the first decode use up a 6-second probe.
-    results = lanes_of(run_probe(chat_plan(), route, Budget(clock, 6.0)))
+    results = lanes_of(run_probe(chat_plan(), route, budget(clock, 6.0)))
     assert isinstance(results[QuickProbeLane.DECODE_CODE], DecodeMeasure)
     assert results[QuickProbeLane.DECODE_PROSE] is QuickProbeGap.BUDGET
     assert results[QuickProbeLane.TOOL_CALL] is QuickProbeGap.BUDGET
@@ -226,7 +241,7 @@ def test_the_needle_is_found_in_the_32k_prompt_or_not_measured_without_an_answer
         api=plan.api,
     )
     route.answer = f"The code is {needle.value}."
-    found = lanes_of(run_probe(big, route, Budget(clock, 180.0)))
+    found = lanes_of(run_probe(big, route, budget(clock, 180.0)))
     measure = found[QuickProbeLane.NEEDLE_32K]
     assert isinstance(measure, CheckMeasure)
     assert measure.passed
@@ -236,7 +251,7 @@ def test_the_needle_is_found_in_the_32k_prompt_or_not_measured_without_an_answer
     # The replay repeats the exact prompt bytes.
     assert route.streams[-1]["messages"] == route.streams[-2]["messages"]
     route.answer = ""
-    silent = lanes_of(run_probe(big, route, Budget(clock, clock.now + 180.0)))
+    silent = lanes_of(run_probe(big, route, budget(clock, clock.now + 180.0)))
     assert silent[QuickProbeLane.NEEDLE_32K] is QuickProbeGap.NO_OUTPUT
     assert not isinstance(silent[QuickProbeLane.PREFILL_32K], QuickProbeGap)
 
@@ -306,17 +321,35 @@ def test_the_catalog_shows_the_default_figures_first_and_labels_the_others() -> 
     assert published_quick_probe([], {}) is None
 
 
-def test_a_probe_row_is_evidence_without_a_record() -> None:
-    row = {
+def measured_probe(content: str, day: int) -> QuickProbeResult:
+    decode = DecodeMeasure(
+        output_tokens=512, ttft_ms=80.0, tokens_per_second=50.0, last_token_ms=10300.0
+    )
+    return result(
+        content,
+        {"context": "default"},
+        datetime(2026, 12, day, tzinfo=UTC),
+        [QuickProbeLaneResult(lane=QuickProbeLane.DECODE_CODE, measure=decode)],
+    )
+
+
+def probe_row(quick_probe: QuickProbeResult) -> dict[str, Any]:
+    return {
         "step": "quick-probe",
-        "status": "unmeasured",
+        "status": "measured" if quick_probe.measured else "unmeasured",
         "recipe": KEY,
-        "quick_probe": probe(RAN, 1, QuickProbeGap.BUSY).model_dump(mode="json"),
+        "quick_probe": quick_probe.model_dump(mode="json"),
     }
-    evidence = history_evidence(row)
-    assert evidence is not None
-    assert not evidence.records
-    assert evidence.quick_probe[0].content_sha256 == RAN
+
+
+def test_a_probe_row_is_evidence_without_a_record_and_unmeasured_ones_are_not() -> None:
+    earlier = history_evidence(probe_row(measured_probe(RAN, 1)))
+    assert earlier is not None
+    assert not earlier.records
+    assert earlier.quick_probe[0].content_sha256 == RAN
+    # A later probe that measured nothing stays in the results log only: the earlier
+    # figures of its key are kept.
+    assert history_evidence(probe_row(probe(RAN, 2, QuickProbeGap.BUSY))) is None
 
 
 # ----------------------------------------------------------------------------- the hold
@@ -370,42 +403,142 @@ def test_a_passed_lane_is_probed_through_the_gateway_and_keeps_its_pass(
     assert evidence.quick_probe == (measured,)
 
 
-def test_an_owner_load_during_the_probe_ends_it_with_its_row_and_keeps_the_pass(
-    tmp_path: Path, gateway: Gateway
+class Briefly:
+    """Runs each task on its own thread and waits a moment for it: a quick task is
+    done when ``submit`` returns, a task that blocks keeps running behind the sweep."""
+
+    def submit(self, fn: Any, *args: Any) -> Future[Any]:
+        future: Future[Any] = Future()
+
+        def work() -> None:
+            try:
+                future.set_result(fn(*args))
+            except BaseException as error:  # noqa: BLE001 - delivered through the future
+                future.set_exception(error)
+
+        thread = threading.Thread(target=work, daemon=True)
+        thread.start()
+        thread.join(2.0)
+        return future
+
+    def shutdown(self, **_: Any) -> None:
+        return
+
+
+def blocked_until_stopped(
+    plan: ProbePlan, client: Any, budget: Budget
+) -> list[QuickProbeLaneResult]:
+    """A lane that answers only once the probe is stopped."""
+    assert budget.stop is not None
+    budget.stop.wait(30.0)
+    raise ProbeGapError(QuickProbeGap.ENDED, "the lane ended")
+
+
+@pytest.mark.parametrize(
+    "blocked", [QuickProbeLane.DECODE_CODE, QuickProbeLane.BURST_C4]
+)
+def test_an_owner_load_ends_the_probe_with_what_it_measured_and_is_admitted(
+    tmp_path: Path,
+    gateway: Gateway,
+    monkeypatch: pytest.MonkeyPatch,
+    blocked: QuickProbeLane,
 ) -> None:
+    steps = tuple(
+        ProbeStep(step.lanes, blocked_until_stopped) if blocked in step.lanes else step
+        for step in runner.STEPS
+    )
+    monkeypatch.setattr(runner, "STEPS", steps)
     sweep, fleet, clock = probing_sweep(tmp_path, gateway)
-    sweep.executor = Pending()  # the probe is still in flight when the owner loads
-    loaded = []
+    sweep.executor = Briefly()  # the probe still runs when the owner loads
+    loaded: list[float] = []
+    released: list[float] = []
+    over_owner: list[Any] = []
+    calls_before: list[int] = []
 
     def owner(at: float) -> None:
         slot = sweep.state.slots.get(KEY)
-        if slot and slot["phase"] == "probing" and not loaded:
+        phase = slot["phase"] if slot else None
+        if phase == "probing" and not loaded:
             loaded.append(at)
+            calls_before.append(len(fleet.calls))
             fleet.owner_load(2, 600)
+        elif loaded and phase != "probing" and not released:
+            released.append(at)
+        if loaded and at < loaded[0] + 600:  # the owner's workload is running
+            since = fleet.calls[calls_before[0] :]
+            over_owner[:] = [c for c in since if c[1][:2] == ("profile", "load")]
 
     clock.hooks.append(owner)
     sweep.run()
 
     [row] = rows(tmp_path, "quick-probe")
     assert row["end"] == "preempted"
-    assert row["status"] == "unmeasured"
-    assert {item["gap"] for item in row["quick_probe"]["lanes"]} == {"ended"}
+    lanes = lanes_of(list(QuickProbeResult.model_validate(row["quick_probe"]).lanes))
+    if blocked is QuickProbeLane.BURST_C4:  # decode ran before the owner loaded
+        assert isinstance(lanes[QuickProbeLane.DECODE_CODE], DecodeMeasure)
+        assert row["status"] == "partial"
+    else:  # nothing measured: the earlier figures of this key stay as they were
+        assert row["status"] == "unmeasured"
+        evidence = sweep.qualification_evidence.get(KEY)
+        assert evidence is None or not evidence.quick_probe
+    assert lanes[blocked] is QuickProbeGap.ENDED
     assert not rows(tmp_path, "requeue")
     assert sweep.state.recipes[KEY]["status"] == "passed"
+    # The owner's load is admitted: the probe lets go of the lane at once, and the
+    # sweep loads nothing over the owner's workload while it runs.
+    assert released
+    assert released[0] - loaded[0] < 60
+    assert not over_owner
 
 
-class Pending:
-    """Runs every task at once, except the probe, whose future never finishes."""
+class Unfinished:
+    """Takes every task and runs none: a submitted probe stays in flight."""
 
-    def submit(self, fn: Any, *args: Any, **kwargs: Any) -> Future[Any]:
-        future: Future[Any] = Future()
-        if getattr(fn, "__name__", "") == "_probe_worker":
-            return future
-        try:
-            future.set_result(fn(*args, **kwargs))
-        except Exception as error:  # noqa: BLE001 - delivered through the future
-            future.set_exception(error)
-        return future
+    def __init__(self) -> None:
+        self.submitted: list[tuple[Any, ...]] = []
+
+    def submit(self, fn: Any, *args: Any) -> Future[Any]:
+        self.submitted.append(args)
+        return Future()
 
     def shutdown(self, **_: Any) -> None:
         return
+
+
+def test_a_restarted_sweep_runs_the_probe_again_in_its_time_and_ends_it_after(
+    tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    steps = tuple(
+        ProbeStep(step.lanes, blocked_until_stopped)
+        if QuickProbeLane.DECODE_CODE in step.lanes
+        else step
+        for step in runner.STEPS
+    )
+    monkeypatch.setattr(runner, "STEPS", steps)
+    sweep, _, clock = probing_sweep(tmp_path, gateway)
+    sweep.executor = Briefly()
+    again = Unfinished()
+    checked: list[float] = []
+
+    def restart(at: float) -> None:
+        slot = sweep.state.slots.get(KEY)
+        if not slot or slot["phase"] != "probing" or checked:
+            return
+        checked.append(at)
+        # As a restarted sweep finds it: the lane probing, no worker in this process.
+        sweep.probes.pop(KEY).stop.set()
+        sweep.executor = again
+        sweep._advance_probe(KEY, slot, at + 1)
+        assert len(again.submitted) == 1  # planned again and resubmitted
+        assert KEY in sweep.probes
+        sweep.probes.pop(KEY)  # restarted again, now past the probe's time
+        sweep._advance_probe(KEY, slot, at + PROBE_SECONDS + 1)
+        assert len(again.submitted) == 1  # not resubmitted: the probe ended
+
+    clock.hooks.append(restart)
+    sweep.run()
+
+    assert checked
+    [row] = rows(tmp_path, "quick-probe")
+    assert row["end"] == "done"
+    assert sweep.state.recipes[KEY]["status"] == "passed"

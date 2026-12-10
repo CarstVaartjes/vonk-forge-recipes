@@ -391,20 +391,23 @@ def unsupported_sampling(text: str) -> bool:
     )
 
 
-def open_with_body(
+def open_sent(
     url: str,
     body: dict[str, Any],
     headers: dict[str, str],
     timeout: float,
     context: ssl.SSLContext | None,
-) -> Any:
-    """POST a JSON body; when the server refuses a sampling parameter, send it without them."""
+) -> tuple[Any, dict[str, Any]]:
+    """POST a JSON body; when the server refuses a sampling parameter, send it without them.
+
+    Returns the response and the body that was actually sent (with or without them).
+    """
     for attempt in (0, 1):
         request = urllib.request.Request(
             url, json.dumps(body).encode(), headers, method="POST"
         )
         try:
-            return _open(request, timeout, context)
+            return _open(request, timeout, context), body
         except urllib.error.HTTPError as error:
             text = _http_body(error)
             error.body = text  # type: ignore[attr-defined]  # the body is read once
@@ -413,6 +416,17 @@ def open_with_body(
                 raise
             body = stripped
     raise AssertionError("unreachable")
+
+
+def open_with_body(
+    url: str,
+    body: dict[str, Any],
+    headers: dict[str, str],
+    timeout: float,
+    context: ssl.SSLContext | None,
+) -> Any:
+    """``open_sent``'s response, for a caller that does not need the body sent."""
+    return open_sent(url, body, headers, timeout, context)[0]
 
 
 def _secrets(config: HttpConfig | None) -> list[str]:
@@ -561,6 +575,46 @@ def stream_lines(
             raise AssertionFailed("stream event exceeds its bound")
 
 
+@dataclass(frozen=True)
+class SseChunk:
+    """One parsed ``data:`` event of a chat stream; ``error`` holds an engine error event."""
+
+    data: dict[str, Any]
+    error: Any = None
+
+
+def sse_chunks(
+    response: Any,
+    last_progress: Callable[[], float],
+    window: float,
+    check: Callable[[], None] | None = None,
+) -> Iterator[SseChunk]:
+    """The JSON events of a server-sent chat stream, up to ``[DONE]``.
+
+    ``check`` runs before each line (a caller's stop or deadline raises there). An
+    ``event: error`` frame or a chunk with an ``error`` field comes with ``error`` set.
+    """
+    event_name = ""
+    for raw in stream_lines(response, last_progress, window):
+        if check is not None:
+            check()
+        line = raw.decode("utf-8", "replace").strip()
+        if not line:
+            event_name = ""
+        elif line.startswith("event:"):
+            event_name = line[6:].strip()
+        if not line.startswith("data:"):
+            continue
+        payload = line[5:].strip()
+        if payload == "[DONE]":
+            return
+        chunk = json.loads(payload)
+        if not isinstance(chunk, dict):
+            continue
+        failed = chunk.get("error") is not None or event_name == "error"
+        yield SseChunk(chunk, chunk.get("error", chunk) if failed else None)
+
+
 def stream_probe(
     base: str, alias: str, config: HttpConfig, facts: ChatFacts | None = None
 ) -> dict[str, Any]:
@@ -591,10 +645,13 @@ def stream_probe(
     usage_seen: dict[str, Any] = {}
     finish_reason: str | None = None
     error_event: Any = None
-    event_name = ""
 
     def last_output() -> float:
         return last if last is not None else started
+
+    def cancelled() -> None:
+        if config.cancelled is not None and config.cancelled.is_set():
+            raise TimeoutError("smoke lane observation budget exhausted")
 
     with open_with_body(
         base.rstrip("/") + "/chat/completions",
@@ -603,24 +660,10 @@ def stream_probe(
         config.case_timeout,
         config.context(),
     ) as response:
-        for raw in stream_lines(response, last_output, config.case_timeout):
-            if config.cancelled is not None and config.cancelled.is_set():
-                raise TimeoutError("smoke lane observation budget exhausted")
-            line = raw.decode("utf-8", "replace").strip()
-            if not line:
-                event_name = ""
-            elif line.startswith("event:"):
-                event_name = line[6:].strip()
-            if not line.startswith("data:"):
-                continue
-            payload = line[5:].strip()
-            if payload == "[DONE]":
-                break
-            chunk = json.loads(payload)
-            if not isinstance(chunk, dict):
-                continue
-            if chunk.get("error") is not None or event_name == "error":
-                error_event = chunk.get("error", chunk)
+        for event in sse_chunks(response, last_output, config.case_timeout, cancelled):
+            chunk = event.data
+            if event.error is not None:
+                error_event = event.error
             usage = chunk.get("usage")
             if isinstance(usage, dict) and isinstance(
                 usage.get("completion_tokens"), int

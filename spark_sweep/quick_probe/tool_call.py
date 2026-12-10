@@ -41,6 +41,13 @@ def _called(document: Any) -> bool:
     return call.get("name") == TOOL_NAME and isinstance(arguments, dict)
 
 
+def _finish_reason(document: dict[str, Any]) -> object:
+    try:
+        return document["choices"][0].get("finish_reason")
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return None
+
+
 def tool_call(
     plan: ProbePlan, client: ProbeClient, budget: Budget
 ) -> list[QuickProbeLaneResult]:
@@ -59,5 +66,9 @@ def tool_call(
     reply = client.post_json("/chat/completions", body, budget.timeout(TOOL_SECONDS))
     if not isinstance(reply.document, dict):
         raise ProbeGapError(QuickProbeGap.INVALID_REPLY, "not a chat completion")
-    measure = CheckMeasure(passed=_called(reply.document), latency_ms=ms(reply.seconds))
+    called = _called(reply.document)
+    if not called and _finish_reason(reply.document) == "length":
+        # The answer ran out of tokens before it could call: not measured, not failed.
+        raise ProbeGapError(QuickProbeGap.NO_OUTPUT, "the token budget ended first")
+    measure = CheckMeasure(passed=called, latency_ms=ms(reply.seconds))
     return [QuickProbeLaneResult(lane=QuickProbeLane.TOOL_CALL, measure=measure)]
