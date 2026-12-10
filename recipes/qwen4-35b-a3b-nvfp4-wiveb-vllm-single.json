@@ -49,6 +49,37 @@
         "publisher": "radixark",
         "slug": "qwen4-35b-a3b-nvfp4-radixark-b5e5f103"
       }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-62812584d0cb-587cb980af",
+          "id": "drafter-config-62812584d0cb-587cb980af",
+          "mount": {
+            "target": "/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-50dd263ecee4-9d75c1098f",
+          "id": "drafter-model-50dd263ecee4-9d75c1098f",
+          "mount": {
+            "target": "/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
     }
   ],
   "options": [
@@ -104,10 +135,31 @@
           "help": "The kit measured 3 slower than 2 except on pure code.",
           "label": "3 tokens",
           "value": "mtp3"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "setting": null,
+              "value": "{\"method\":\"dflash\",\"model\":\"/drafter\",\"num_speculative_tokens\":7,\"enable_adaptive_verification\":false}"
+            },
+            {
+              "name": "block-size",
+              "setting": null,
+              "value": 864
+            }
+          ],
+          "env": {
+            "QWEN4_DFLASH_TAP_SHIFT": "1",
+            "VLLM_DFLASH_DRAFT_VOCAB": "/opt/draft_vocab_en_code_32k.npy"
+          },
+          "help": "The kit's DRAFTER=dflash: RadixArk's DFlash2 drafter, one anchor and 7 drafted tokens, block size 864, the reduced 32k vocabulary. The kit measured it best only for strictly sequential use (one request at a time) and behind MTP under concurrency.",
+          "label": "DFlash2 drafter",
+          "value": "dflash2"
         }
       ],
-      "help": "How many tokens the MTP head drafts per step. The kit measured 2 best for the checkpoint's original head.",
-      "label": "MTP draft tokens",
+      "help": "The kit's drafter: the checkpoint's own MTP head drafting 1, 2 (the kit's default) or 3 tokens per step, or RadixArk's DFlash2 drafter (the kit's DRAFTER=dflash; the drafter is always downloaded and mounted). The kit measured 2 best for the checkpoint's original head.",
+      "label": "Speculative drafter",
       "name": "mtp-depth"
     },
     {
@@ -305,7 +357,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 46920520632,
+            "artifact_bytes": 47710849056,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 30000000000

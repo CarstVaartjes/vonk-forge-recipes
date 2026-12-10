@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4 35B-A3B on one DGX Spark: Qwen's official FP8 checkpoint (block-128 FP8 experts, about 56 GiB), served by TensorFold's native CUDA engine as Nosia AI builds it in nosia-qwen4-spark (5e370fc9, MIT; the kit builds on MiaAI-Lab's single-Spark Qwen3.8-Flash-Next recipe): the creator's `nvfp4-1m` profile: the main routed experts and attention projections requantized to NVFP4 in memory at load, MXFP8 dense projections, tuned MTP with a ranked 32,768-id proposal vocabulary (the target still verifies over all ids). The creator publishes no image of this profile (scripts/prepare.sh builds it locally), so the recipe builds the creator's inline Dockerfile, pinned: TensorFold v1.2.7 (93a2e93e) plus the profile's patches, Zig 0.17.0, the image decoders, PDFium, FFmpeg and libtfgrammar, with a build-time sm_121 kernel scan. Mirrors the profile's defaults: 2 streams of 1,048,576 tokens each (both are settings), fp8 KV cache, prompts read in 8,192-row passes when one stream runs and 3,072 otherwise, image input (up to 50 images a request at 16,384 image tokens; PDF and video stay off, as the creator ships them), structured output and required or named tool calls (libtfgrammar is in the image), thinking on, replies of up to 32,768 tokens without max_tokens and sampling defaults of temperature 1.0, top-p 0.95 and top-k 20 (a request's own values win). The creator's launcher lists about 92 GiB of available memory at start (41 GiB weights, 2 windows of 15 GiB, 8 GiB scratch, 2 GiB vision, the engine's 9 GiB reserve and 2 GiB slack), the peak this recipe declares until a hardware run measures it, so nothing large should share the Spark. The creator publishes no benchmark for this profile in its card. The server reads the checkpoint with its tokenizer-compat/ tokenizer and chat template. Weights: Apache-2.0 (Qwen4-35B-A3B and its FP8 checkpoint); the recipe is MIT with the notices of MiaAI-Lab, TensorFold (Apache-2.0, MIT before 0.6.0), PDFium, FFmpeg (LGPL) and the NVIDIA container terms. Thinking is chosen per request (chat template kwargs or reasoning_effort), not as a recipe option.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-mtp-1m-nosia-tensorfold-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "image-input",
+    "moe",
+    "mtp",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 MTP 1M TensorFold single Spark (Nosia AI)"
+}

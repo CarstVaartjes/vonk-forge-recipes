@@ -1,0 +1,282 @@
+diff --git a/zig/kernels/cuda/modelopt_pack.cu b/zig/kernels/cuda/modelopt_pack.cu
+index 000c834..f9a1454 100644
+--- a/zig/kernels/cuda/modelopt_pack.cu
++++ b/zig/kernels/cuda/modelopt_pack.cu
+@@ -1,6 +1,7 @@
+ // ModelOpt tensors as stored into the layouts qmmf, prompt16 and nvfp4_experts read (host twins in zig/src/cuda).
+ 
+ #include <stdint.h>
++#include "qwen4_requant.cuh"
+ 
+ namespace {
+ 
+diff --git a/zig/kernels/cuda/qwen4_requant.cuh b/zig/kernels/cuda/qwen4_requant.cuh
+new file mode 100644
+index 0000000..6a14e8b
+--- /dev/null
++++ b/zig/kernels/cuda/qwen4_requant.cuh
+@@ -0,0 +1,80 @@
++// Load-time conversion for the Qwen4 NVFP4 profile. The packed weights use the
++// existing NVFP4 kernels, with BF16 activations and one E4M3 scale per 16 inputs.
++#include <cuda_bf16.h>
++#include <cuda_fp8.h>
++#include <math_constants.h>
++#include <stdint.h>
++
++namespace qwen4_requant {
++
++__device__ __forceinline__ float e4m3(uint8_t code) {
++    __nv_fp8_e4m3 fp;
++    fp.__x = code;
++    return static_cast<float>(fp);
++}
++
++__device__ __constant__ float magnitudes[8] = {0, 0.5f, 1, 1.5f, 2, 3, 4, 6};
++
++__device__ __forceinline__ unsigned nearest_e2m1(float x) {
++    return (x > 0.25f) + (x > 0.75f) + (x > 1.25f) + (x > 1.75f) +
++           (x > 2.5f) + (x > 3.5f) + (x > 5.0f);
++}
++
++__device__ __forceinline__ void pack_group(const float (&x)[16], int group, uint8_t* codes, uint8_t* scales) {
++    float amax = 0;
++#pragma unroll
++    for (int j = 0; j < 16; ++j) amax = fmaxf(amax, fabsf(x[j]));
++
++    // Fit a representable scale near amax/6 to the actual block. Code 126 is
++    // the largest finite positive E4M3 value; code 127 would be NaN.
++    const int center = __nv_cvt_float_to_fp8(amax / 6.0f, __NV_SATFINITE, __NV_E4M3);
++    uint64_t best_codes = 0;
++    int best_scale = 0;
++    float best_error = CUDART_INF_F;
++    for (int s = max(1, center - 4); s <= min(126, center + 6); ++s) {
++        const float step = e4m3(s), reciprocal = 1.0f / step;
++        uint64_t packed = 0;
++        float error = 0;
++#pragma unroll
++        for (int j = 0; j < 16; ++j) {
++            const float mag = fabsf(x[j]);
++            const unsigned q = nearest_e2m1(mag * reciprocal);
++            const float residual = mag - magnitudes[q] * step;
++            error = fmaf(residual, residual, error);
++            packed |= static_cast<uint64_t>(q | ((x[j] < 0) << 3)) << (4 * j);
++        }
++        if (error < best_error) {
++            best_error = error;
++            best_codes = packed;
++            best_scale = s;
++        }
++    }
++    reinterpret_cast<uint64_t*>(codes)[group] = best_codes;
++    scales[group] = amax == 0 ? 0 : static_cast<uint8_t>(best_scale);
++}
++}  // namespace qwen4_requant
++
++extern "C" __global__ void tf_qwen4_routed_nvfp4(const uint8_t* src, const float* inv, uint8_t* codes,
++                                                  uint8_t* scales, float global, int n, int k) {
++    const int group = blockIdx.x * blockDim.x + threadIdx.x;
++    if (group >= n * (k / 16)) return;
++    const int row = group / (k / 16), col = (group % (k / 16)) * 16;
++    const float relative = inv[(row / 128) * (k / 128) + col / 128] / global;
++    const uint4 raw = reinterpret_cast<const uint4*>(src)[group];
++    const auto* bytes = reinterpret_cast<const uint8_t*>(&raw);
++    float x[16];
++#pragma unroll
++    for (int j = 0; j < 16; ++j) x[j] = qwen4_requant::e4m3(bytes[j]) * relative;
++    qwen4_requant::pack_group(x, group, codes, scales);
++}
++
++extern "C" __global__ void tf_qwen4_dense_nvfp4(const __nv_bfloat16* src, const float* global,
++                                                 uint8_t* codes, uint8_t* scales, int groups) {
++    const int group = blockIdx.x * blockDim.x + threadIdx.x;
++    if (group >= groups) return;
++    const float reciprocal = 1.0f / *global;
++    float x[16];
++#pragma unroll
++    for (int j = 0; j < 16; ++j) x[j] = __bfloat162float(src[group * 16 + j]) * reciprocal;
++    qwen4_requant::pack_group(x, group, codes, scales);
++}
+diff --git a/zig/src/families/flashnext/cuda_fp8_experts_load.zig b/zig/src/families/flashnext/cuda_fp8_experts_load.zig
+index bfea4ca..f181a89 100644
+--- a/zig/src/families/flashnext/cuda_fp8_experts_load.zig
++++ b/zig/src/families/flashnext/cuda_fp8_experts_load.zig
+@@ -32,6 +32,9 @@ pub fn load(a: std.mem.Allocator, d: *const cuda.Driver, store: anytype, prefix:
+     if (world != 1) return error.UnevenExpertSplit;
+     const one = try Shape.of(dims, width);
+     if (count == 0) return error.UnexpectedTensor;
++    // Only the main decoder's routed experts. The MTP layer uses its checkpoint FP8 weights.
++    if (std.mem.startsWith(u8, prefix, "language_model.model.layers."))
++        return loadNvfp4(a, d, store, prefix, dims, width, count);
+     const up_total = std.math.mul(usize, count, one.up * 4) catch return error.UnexpectedTensor;
+     const down_total = std.math.mul(usize, count, one.down * 4) catch return error.UnexpectedTensor;
+     var up = try cuda.DeviceBuffer.alloc(d, up_total);
+@@ -64,6 +67,70 @@ fn drained(d: *const cuda.Driver, e: anyerror) anyerror {
+     return e;
+ }
+ 
++/// Convert each projection from its block-FP8 source into its final expert slice.
++/// The largest temporary holds one projection, independent of the number of experts.
++fn loadNvfp4(a: std.mem.Allocator, d: *const cuda.Driver, store: anytype, prefix: []const u8, dims: usize, width: usize, count: usize) !experts.Owned {
++    const weights = try std.math.mul(usize, dims, width);
++    const one = try experts.packedBytes(dims, width, 1);
++    const down_bytes = try std.math.mul(usize, count, one);
++    var up = try cuda.DeviceBuffer.alloc(d, try std.math.mul(usize, down_bytes, 2));
++    errdefer up.free();
++    var down = try cuda.DeviceBuffer.alloc(d, down_bytes);
++    errdefer down.free();
++    const up_scales = try a.alloc(f32, 2 * count);
++    defer a.free(up_scales);
++    const down_scales = try a.alloc(f32, count);
++    defer a.free(down_scales);
++    const block_scales = try a.alloc(f32, weights / (blk * blk));
++    defer a.free(block_scales);
++
++    var packer = try cuda.modelopt.Packer.load(d);
++    defer packer.unload();
++    const quant = try packer.mod.function("tf_qwen4_routed_nvfp4");
++    const stream = cuda.Stream.borrowed(d, null);
++    const inv_offset = weights + weights / 2 + weights / 16;
++    var scratch = try cuda.DeviceBuffer.alloc(d, inv_offset + block_scales.len * @sizeOf(f32));
++    defer scratch.free();
++    errdefer cuda.completion.drain(d, stream, "converting a Qwen4 expert did not drain");
++    const codes = scratch.ptr + weights;
++    const scales = codes + weights / 2;
++    for (0..count) |e| {
++        for ([_][]const u8{ "gate_proj", "up_proj", "down_proj" }, 0..) |name, j| {
++            defer store.release();
++            const is_down = j == 2;
++            const n = if (is_down) dims else width;
++            const k = if (is_down) width else dims;
++            const src = try part(store, prefix, e, name, n, k, block_scales);
++            var largest: f32 = 0;
++            for (block_scales) |s| largest = @max(largest, @abs(s));
++            // E4M3 tops out at 448 in both the source and the destination
++            // scales; the largest E2M1 magnitude is 6.
++            const global = @max(largest / 6, 1e-30);
++            try scratch.upload(0, src);
++            try scratch.upload(inv_offset, std.mem.sliceAsBytes(block_scales));
++            var args: cuda.Args = .{};
++            for ([_]u64{ scratch.ptr, scratch.ptr + inv_offset, codes, scales }) |ptr| args.add(ptr);
++            args.add(global);
++            args.add(@as(i32, @intCast(n)));
++            args.add(@as(i32, @intCast(k)));
++            const grid: u32 = @intCast((weights / 16 + 255) / 256);
++            try cuda.launch.launch(quant, .{ .grid = .{ .x = grid }, .block = .{ .x = 256 } }, stream, &args);
++            if (is_down) {
++                try packer.fp4Experts(stream, codes, scales, down.ptr + e * one, 1, n, k, 0, k, 1, 0);
++                down_scales[e] = global;
++            } else {
++                try packer.fp4Experts(stream, codes, scales, up.ptr + e * 2 * one, 1, n, k, 0, k, 2, j);
++                up_scales[e * 2 + j] = global;
++            }
++            try stream.synchronize();
++        }
++    }
++    var us = try cuda.DeviceBuffer.fromHost(d, std.mem.sliceAsBytes(up_scales));
++    errdefer us.free();
++    const ds = try cuda.DeviceBuffer.fromHost(d, std.mem.sliceAsBytes(down_scales));
++    return .{ .up = up, .down = down, .up_scale = us, .down_scale = ds, .width = width, .dims = dims, .count = count, .format = .nvfp4 };
++}
++
+ /// Expert `i` checked and packed as Fp8Experts.packGateUp / packOne lay it out, its scales widened to f32.
+ pub fn packExpert(a: std.mem.Allocator, store: anytype, prefix: []const u8, i: usize, dims: usize, width: usize, out: Expert) !void {
+     defer store.release();
+diff --git a/zig/src/families/flashnext/cuda_projection.zig b/zig/src/families/flashnext/cuda_projection.zig
+index 16c7129..c86634a 100644
+--- a/zig/src/families/flashnext/cuda_projection.zig
++++ b/zig/src/families/flashnext/cuda_projection.zig
+@@ -28,6 +28,72 @@ pub fn dense(gpa: std.mem.Allocator, driver: *const cuda.Driver, t: core.safeten
+     return denseAs(gpa, driver, t, .body);
+ }
+ 
++/// Loaders supply the main layer's attention prefix for a stitched input, or
++/// the full projection name for an output. MTP and all other operators keep
++/// the precision chosen for the rest of the model.
++pub fn denseNamed(gpa: std.mem.Allocator, driver: *const cuda.Driver, t: core.safetensors.Tensor, prefix: []const u8) !Projection {
++    const mode = std.mem.span(std.c.getenv("TF_FLASHNEXT_NVFP4_ATTENTION") orelse return dense(gpa, driver, t));
++    if (std.mem.startsWith(u8, prefix, "language_model.model.layers.")) {
++        const input = std.mem.endsWith(u8, prefix, ".linear_attn") or std.mem.endsWith(u8, prefix, ".self_attn");
++        const output = std.mem.endsWith(u8, prefix, ".linear_attn.out_proj") or std.mem.endsWith(u8, prefix, ".self_attn.o_proj");
++        if ((input and std.mem.eql(u8, mode, "input")) or ((input or output) and std.mem.eql(u8, mode, "both")))
++            return denseNvfp4(driver, t);
++    }
++    return dense(gpa, driver, t);
++}
++
++fn denseNvfp4(driver: *const cuda.Driver, t: core.safetensors.Tensor) !Projection {
++    if (t.rank != 2 or t.dtype != .bf16 or t.dim(0) == 0 or t.dim(1) == 0 or t.dim(1) % 64 != 0)
++        return error.UnexpectedTensor;
++    const n = t.dim(0);
++    const k = t.dim(1);
++    const count = try std.math.mul(usize, n, k);
++    if (t.bytes.len != try std.math.mul(usize, count, 2)) return error.UnexpectedTensor;
++    const padded = try std.math.mul(usize, cuda.nvfp4.padded(n), k);
++    const stream = cuda.Stream.borrowed(driver, null);
++    var module = try cuda.Module.load(driver, cuda.kernels.glm_quant);
++    defer module.unload();
++    const amax = try module.function("tf_glm_nvfp4_amax");
++    var packer = try cuda.modelopt.Packer.load(driver);
++    defer packer.unload();
++    const fit = try packer.mod.function("tf_qwen4_dense_nvfp4");
++    var src = try cuda.DeviceBuffer.fromHost(driver, t.bytes);
++    defer src.free();
++    var codes = try cuda.DeviceBuffer.alloc(driver, count / 2);
++    defer codes.free();
++    var scales = try cuda.DeviceBuffer.alloc(driver, count / 16);
++    defer scales.free();
++    var global = try cuda.DeviceBuffer.alloc(driver, @sizeOf(f32));
++    defer global.free();
++    var p = Projection.empty(driver);
++    p.w = try cuda.DeviceBuffer.alloc(driver, padded / 2);
++    errdefer p.w.free();
++    p.s = try cuda.DeviceBuffer.alloc(driver, padded / 16);
++    errdefer p.s.free();
++    errdefer cuda.completion.drain(driver, stream, "converting a Qwen4 attention projection did not drain");
++
++    // The existing BF16 amax kernel computes max(abs(w)) / (448 * 6).
++    var reduce: cuda.Args = .{};
++    reduce.add(src.ptr);
++    reduce.add(@as(c_longlong, @intCast(count)));
++    reduce.add(global.ptr);
++    try cuda.launch.launch(amax, .{ .grid = .{ .x = 1 }, .block = .{ .x = 1024 } }, stream, &reduce);
++    var args: cuda.Args = .{};
++    for ([_]u64{ src.ptr, global.ptr, codes.ptr, scales.ptr }) |ptr| args.add(ptr);
++    args.add(@as(i32, @intCast(count / 16)));
++    const grid: u32 = @intCast((count / 16 + 255) / 256);
++    try cuda.launch.launch(fit, .{ .grid = .{ .x = grid }, .block = .{ .x = 256 } }, stream, &args);
++    try packer.fp4Lane(stream, codes.ptr, scales.ptr, p.w.ptr, p.s.ptr, n, k);
++    try stream.synchronize();
++    var factor: f32 = undefined;
++    try global.download(0, std.mem.asBytes(&factor));
++    if (!std.math.isFinite(factor) or factor <= 0) return error.UnsupportedQuantization;
++    p.n = n;
++    p.k = k;
++    p.native = cuda.nvfp4.weight(p.w.ptr, p.s.ptr, factor, n, k);
++    return p;
++}
++
+ /// Which BF16 projections TF_FLASHNEXT_DENSE_MXFP8 re-quantizes at load: 0 (default) none, 1 every dense projection but the
+ /// lm_head, all every one. Re-quantized weights are E4M3 with one UE8M0 scale per 32 inputs (what NVIDIA's Flash Next
+ /// checkpoint ships), read by the MXFP8 qmmf kernels at a little over half the bytes; the numerics change.
+diff --git a/zig/src/families/flashnext/cuda_projection_load.zig b/zig/src/families/flashnext/cuda_projection_load.zig
+index 90336a2..f81706a 100644
+--- a/zig/src/families/flashnext/cuda_projection_load.zig
++++ b/zig/src/families/flashnext/cuda_projection_load.zig
+@@ -76,7 +76,7 @@ pub fn load(a: std.mem.Allocator, d: *cuda.Driver, store: *wt.Store, prefix: []c
+     switch (t.dtype) {
+         .bf16 => {
+             if (!t.is(.bf16, &.{ n, k })) return error.UnexpectedTensor;
+-            return projection.dense(a, d, t);
++            return projection.denseNamed(a, d, t, prefix);
+         },
+         .f8_e4m3 => {
+             var value = try readMicro(a, store, prefix);
+@@ -118,7 +118,7 @@ pub fn loadStitched(a: std.mem.Allocator, d: *cuda.Driver, store: *wt.Store, pre
+             at += t.bytes.len;
+         }
+         if (at != bytes.len) return error.UnexpectedTensor;
+-        return projection.dense(a, d, .{ .dtype = .bf16, .rank = 2, .shape = .{ n, k, 1, 1, 1 }, .bytes = bytes });
++        return projection.denseNamed(a, d, .{ .dtype = .bf16, .rank = 2, .shape = .{ n, k, 1, 1, 1 }, .bytes = bytes }, prefix);
+     }
+     if (first.dtype != .u32) return error.UnsupportedQuantization;
+     const planes = try wt.stitch(a, store, prefix, names);

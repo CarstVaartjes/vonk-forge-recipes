@@ -629,9 +629,19 @@
           "help": "T=3, 72 effective layers, the mlx/default_t3 bundle (the kit's LOOP_PASSES=3).",
           "label": "Depth 3",
           "value": "depth-3"
+        },
+        {
+          "env": {
+            "TF_FLASHNEXT_LOOP_CD_OMEGA": "0.15",
+            "TF_FLASHNEXT_LOOP_DIR": "/models/loop/mlx/default_t3",
+            "TF_FLASHNEXT_LOOP_PASSES": "3"
+          },
+          "help": "T=3 with LoopCD-Hidden at omega 0.15, the kit's own README example (LOOP_PASSES=3 LOOP_CD_OMEGA=0.15); the kit gives no measurement for it.",
+          "label": "Depth 3 + LoopCD",
+          "value": "depth-3-loopcd"
         }
       ],
-      "help": "Opt-in Looped-Qwen4 recurrent depth (the kit's LOOP_PASSES): the core layers run 2 or 3 times with Jason Titus' ~24 MB adapter, 56 or 72 effective layers instead of 40. The creator's own measurements on other weights show it costs decode and prefill speed and gives no quality gain on NVFP4; the kit gives no figure for this checkpoint. Each depth uses its own pre-folded bundle (a depth-2 run from the depth-3 bundle is another model).",
+      "help": "Opt-in Looped-Qwen4 recurrent depth (the kit's LOOP_PASSES): the core layers run 2 or 3 times with Jason Titus' ~24 MB adapter (56 or 72 effective layers instead of 40). The speed cost (a third to a half of decode and prefill) and the lack of a quality gain are drowzeys' measurements on NVFP4 weights in his keys-TF README, not Mia's; Mia gives no figure for this checkpoint. Each depth has its own pre-folded bundle.",
       "label": "Looped recurrent depth",
       "name": "loop"
     }

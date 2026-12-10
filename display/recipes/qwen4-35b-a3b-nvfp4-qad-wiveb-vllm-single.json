@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with WIVEB's vLLM kit, tuned for agentic workloads, on local-inference-lab's QAD NVFP4 release (local-inference-lab/Qwen4-35B-A3B-NVFP4 at ec22828e, 34.4 GB, MXFP8 lm_head, a work-in-progress step-3375 checkpoint the kit now serves), used byte for byte, with VLLM_QUANTIZED_LM_HEAD=1 as the kit's QUANT_LM_HEAD=1 requires for this release. The creator's grafted-MTP variant of it (a locally produced checkpoint) is not carried. It builds on vLLM's day-0 Qwen4 image (linux/arm64 by digest) with the kit's patches applied at build time and the checkpoint's own MTP head drafting 2 tokens against a reduced draft vocabulary (the kit's public 32k English and code list; the 48k list is an option), the creator's flags: FP8 KV cache, GDN state in bf16, 524,288 context, sixteen sequences, prefill chunks of 8,192 tokens, async scheduling depth 3, prefix caching, qwen4 tool and reasoning parsers, memory utilization 0.70, and the 20.5 GB n-gram (Engram) table read from disk. Options: the 48k draft vocabulary, MTP depth 1 or 3 or the DFlash2 drafter, and the kit's opt-in INT8 Marlin heads. The creator reports about 71 to 75 tok/s single stream and 157 to 165 tok/s at four streams with the 32k vocabulary on the local-inference-lab checkpoint, up to about 254 tok/s at eight streams with the INT8 heads, and about 6,200 tok/s prefill at 100k tokens; the creator ran no recipe-specific accuracy evaluations beyond token-level drift tests. Text, image and video input (vLLM loads every input the model class takes). Thinking is on by default; a request turns it off with reasoning_effort none or chat_template_kwargs enable_thinking false, and picks xhigh, high or low. The creator pins the efficiency-core split with --cpuset-cpus and runs a memory watchdog service on the host; neither runs inside the workload sandbox, where the platform's host memory guard watches the Spark. Host steps the kit lists (chrony, hardware watchdog) are left out. The kit's DFlash2 drafter mode is offered as a drafter choice (RadixArk's 0.75 GiB drafter, always mounted, off by default; the kit's own measurements favour MTP under concurrency and DFlash2 only for strictly sequential use). The kit's grafted MTP head is a locally produced checkpoint and is not carried; its QAD release is the separate QAD recipe. Licences (information only): the kit Apache-2.0; vLLM Apache-2.0; the weights Apache-2.0 (RadixArk's derivative of Qwen's).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-qad-wiveb-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engram",
+    "multimodal",
+    "mtp",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm",
+    "wiveb"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 QAD vLLM MTP one Spark (WIVEB)"
+}

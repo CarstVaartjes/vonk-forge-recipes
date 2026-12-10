@@ -7,7 +7,7 @@
         "Controller stop/start, exact alias, and warm kernel-cache restart"
       ],
       "stress": [
-        "Bounded multi-stream concurrency (--parallel 4) and long-context canaries at the 131,072-token window"
+        "Bounded multi-stream concurrency (--parallel 2) and long-context canaries at the 1,048,576-token window"
       ]
     },
     "smoke_cases": [

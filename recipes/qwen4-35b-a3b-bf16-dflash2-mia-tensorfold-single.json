@@ -1,0 +1,973 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/qwen/mia-qwen4-fp8-tensorfold-single"
+      },
+      "dockerfile": "adapters/qwen/mia-qwen4-fp8-tensorfold-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com",
+          "storage.googleapis.com",
+          "ziglang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-bf16-dflash2-mia-tensorfold-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Qwen4-35B-BF16"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "config-14f1a7430d1a-587cb980af",
+          "id": "target-config-14f1a7430d1a-587cb980af",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "configuration-8fa209ef18ac-761e16ca02",
+          "id": "target-configuration-8fa209ef18ac-761e16ca02",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "generation-config-fd7aeda4b1c5-97dd3d578b",
+          "id": "target-generation-config-fd7aeda4b1c5-97dd3d578b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00001-of-00033-8c92922add67-e0895bf2ca",
+          "id": "target-model-00001-of-00033-8c92922add67-e0895bf2ca",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00002-of-00033-d2a8ff40a2b7-8c5d3c23fd",
+          "id": "target-model-00002-of-00033-d2a8ff40a2b7-8c5d3c23fd",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00003-of-00033-cfd22a6460b6-e4381e6ebc",
+          "id": "target-model-00003-of-00033-cfd22a6460b6-e4381e6ebc",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00004-of-00033-04315039a4bf-1e359e110f",
+          "id": "target-model-00004-of-00033-04315039a4bf-1e359e110f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00005-of-00033-41d12065433d-6968e629a5",
+          "id": "target-model-00005-of-00033-41d12065433d-6968e629a5",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00006-of-00033-d1ed925b6c04-d8e6a739be",
+          "id": "target-model-00006-of-00033-d1ed925b6c04-d8e6a739be",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00007-of-00033-0bd48269eebf-28f3c34a99",
+          "id": "target-model-00007-of-00033-0bd48269eebf-28f3c34a99",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00008-of-00033-c1db7c60efe1-537e0081ee",
+          "id": "target-model-00008-of-00033-c1db7c60efe1-537e0081ee",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00009-of-00033-e46d2f21ee3b-c4024900c2",
+          "id": "target-model-00009-of-00033-e46d2f21ee3b-c4024900c2",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00010-of-00033-5351b09ce9de-2d1853fac3",
+          "id": "target-model-00010-of-00033-5351b09ce9de-2d1853fac3",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00011-of-00033-fffcdb3f48d0-8778b87bc9",
+          "id": "target-model-00011-of-00033-fffcdb3f48d0-8778b87bc9",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00012-of-00033-40d540e2978e-393c6f33d9",
+          "id": "target-model-00012-of-00033-40d540e2978e-393c6f33d9",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00013-of-00033-9f0e53b093e3-32165176ff",
+          "id": "target-model-00013-of-00033-9f0e53b093e3-32165176ff",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00014-of-00033-b90ae5dfa42b-5f98d6f07e",
+          "id": "target-model-00014-of-00033-b90ae5dfa42b-5f98d6f07e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00015-of-00033-c7981bd33247-28dfbbf4aa",
+          "id": "target-model-00015-of-00033-c7981bd33247-28dfbbf4aa",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00016-of-00033-d16bc0f0645b-2eecb9a653",
+          "id": "target-model-00016-of-00033-d16bc0f0645b-2eecb9a653",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00017-of-00033-29ff0d4b9865-070addbc38",
+          "id": "target-model-00017-of-00033-29ff0d4b9865-070addbc38",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00018-of-00033-a09b09057cdb-ad18a6a54b",
+          "id": "target-model-00018-of-00033-a09b09057cdb-ad18a6a54b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00019-of-00033-3aef173e0c7d-f0c307a5e0",
+          "id": "target-model-00019-of-00033-3aef173e0c7d-f0c307a5e0",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00020-of-00033-5fe2bf09c2b7-5dd1a21e19",
+          "id": "target-model-00020-of-00033-5fe2bf09c2b7-5dd1a21e19",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00021-of-00033-3ce355340220-507f58b958",
+          "id": "target-model-00021-of-00033-3ce355340220-507f58b958",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00022-of-00033-f3c4b078e4cb-f7710f0047",
+          "id": "target-model-00022-of-00033-f3c4b078e4cb-f7710f0047",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00023-of-00033-87a0ffac7540-a96508c371",
+          "id": "target-model-00023-of-00033-87a0ffac7540-a96508c371",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00024-of-00033-47f2123ba0de-8059756343",
+          "id": "target-model-00024-of-00033-47f2123ba0de-8059756343",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00025-of-00033-6431fbd1cc52-ebe306d6e6",
+          "id": "target-model-00025-of-00033-6431fbd1cc52-ebe306d6e6",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00026-of-00033-8c23f517390f-b05e1a0828",
+          "id": "target-model-00026-of-00033-8c23f517390f-b05e1a0828",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00027-of-00033-eaa49b3fea36-f14fc7a495",
+          "id": "target-model-00027-of-00033-eaa49b3fea36-f14fc7a495",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00028-of-00033-bc0b4441e936-fd219a3763",
+          "id": "target-model-00028-of-00033-bc0b4441e936-fd219a3763",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00029-of-00033-52b574aedde4-317130262f",
+          "id": "target-model-00029-of-00033-52b574aedde4-317130262f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00030-of-00033-e740b7b0c209-ba817defa8",
+          "id": "target-model-00030-of-00033-e740b7b0c209-ba817defa8",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00031-of-00033-666d902ca53b-bb8164a3b4",
+          "id": "target-model-00031-of-00033-666d902ca53b-bb8164a3b4",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00032-of-00033-38bdaf8a27f1-5a4880be1d",
+          "id": "target-model-00032-of-00033-38bdaf8a27f1-5a4880be1d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-00033-of-00033-2d1211f241b8-06d0d7ed05",
+          "id": "target-model-00033-of-00033-2d1211f241b8-06d0d7ed05",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-0e83dee470bc-0a05be8238",
+          "id": "target-model-safetensors-index-0e83dee470bc-0a05be8238",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-87f21cf5bc2c-36afccab5d",
+          "id": "target-preprocessor-config-87f21cf5bc2c-36afccab5d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "processor-config-7d9a7834fe6f-27f0cb76af",
+          "id": "target-processor-config-7d9a7834fe6f-27f0cb76af",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "chat-template-33d8fe1cbc49-8da702dab3",
+          "id": "target-chat-template-33d8fe1cbc49-8da702dab3",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "merges-c816d8f77053-2b6212a607",
+          "id": "target-merges-c816d8f77053-2b6212a607",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-acfb8b5f1aef-11f31ab1e1",
+          "id": "target-tokenizer-acfb8b5f1aef-11f31ab1e1",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-316eca8075be-c69e88ac6b",
+          "id": "target-tokenizer-config-316eca8075be-c69e88ac6b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vocab-af00aa80af1c-3ca59d063c",
+          "id": "target-vocab-af00aa80af1c-3ca59d063c",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-905ca410d792-94d5c6ba8f",
+          "id": "target-tokenizer-config-905ca410d792-94d5c6ba8f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "video-preprocessor-config-c84e9c5e79d3-35d01a7325",
+          "id": "target-video-preprocessor-config-c84e9c5e79d3-35d01a7325",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "target",
+      "model": {
+        "content_sha256": "78fe4e19d346f602ff5c750f228b1015410f699ba84576d4d7a01dac163e8162",
+        "kind": "model",
+        "publisher": "qwen",
+        "slug": "qwen4-35b-a3b-e45bb952"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-62812584d0cb-587cb980af",
+          "id": "drafter-config-62812584d0cb-587cb980af",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-50dd263ecee4-9d75c1098f",
+          "id": "drafter-model-50dd263ecee4-9d75c1098f",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "loop-adapter-mlx-614a2011c0f3-7118a49193",
+          "id": "loop-loop-adapter-mlx-614a2011c0f3-7118a49193",
+          "mount": {
+            "target": "/models/loop"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "loop-adapter-mlx-29ad0883ac13-750d50dbc2",
+          "id": "loop-loop-adapter-mlx-29ad0883ac13-750d50dbc2",
+          "mount": {
+            "target": "/models/loop"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "loop-adapter-mlx-b7ad4f04d3fd-d24341567c",
+          "id": "loop-loop-adapter-mlx-b7ad4f04d3fd-d24341567c",
+          "mount": {
+            "target": "/models/loop"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "loop-adapter-mlx-48a982575a45-4aea2c02e4",
+          "id": "loop-loop-adapter-mlx-48a982575a45-4aea2c02e4",
+          "mount": {
+            "target": "/models/loop"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "loop",
+      "model": {
+        "content_sha256": "9db4bf076b62d549f950828a787823e8bcb5f862e8c807a56eb521512e925536",
+        "kind": "model",
+        "publisher": "sliderforthewin",
+        "slug": "looped-qwen4-35b-a3b-1574631b"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The RadixArk Qwen4-35B-A3B-Dflash2 drafter (the kit's DFLASH=1, TF_FLASHNEXT_TAP=6, decode graphs off).",
+          "label": "DFlash2",
+          "value": "dflash2"
+        },
+        {
+          "args": [
+            {
+              "name": "drafter",
+              "value": false
+            }
+          ],
+          "env": {
+            "TF_FLASHNEXT_DECODE_GRAPH": "1"
+          },
+          "help": "The checkpoint's own multi-token-prediction head, no external drafter (the kit's DFLASH=0, decode graphs on). The drafter files are still downloaded as part of the recipe's model closure but unused.",
+          "label": "Built-in MTP",
+          "value": "mtp"
+        }
+      ],
+      "help": "Which draft source speeds up decoding. DFlash2 is the kit's default (DFLASH=1); the built-in MTP head is its DFLASH=0 switch, which the creator reports can decode faster at 8 concurrent streams or on low-acceptance prompts because MTP uses CUDA decode graphs.",
+      "label": "Speculative drafter",
+      "name": "drafter"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Standard 40-layer execution (the kit's default, T=1).",
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "env": {
+            "TF_FLASHNEXT_LOOP_DIR": "/models/loop/mlx/default_t2",
+            "TF_FLASHNEXT_LOOP_PASSES": "2"
+          },
+          "help": "T=2, 56 effective layers, the mlx/default_t2 bundle (the kit's LOOP_PASSES=2).",
+          "label": "Depth 2",
+          "value": "depth-2"
+        },
+        {
+          "env": {
+            "TF_FLASHNEXT_LOOP_DIR": "/models/loop/mlx/default_t3",
+            "TF_FLASHNEXT_LOOP_PASSES": "3"
+          },
+          "help": "T=3, 72 effective layers, the mlx/default_t3 bundle (the kit's LOOP_PASSES=3).",
+          "label": "Depth 3",
+          "value": "depth-3"
+        },
+        {
+          "env": {
+            "TF_FLASHNEXT_LOOP_CD_OMEGA": "0.15",
+            "TF_FLASHNEXT_LOOP_DIR": "/models/loop/mlx/default_t3",
+            "TF_FLASHNEXT_LOOP_PASSES": "3"
+          },
+          "help": "T=3 with LoopCD-Hidden at omega 0.15, the kit's own README example (LOOP_PASSES=3 LOOP_CD_OMEGA=0.15); the kit gives no measurement for it.",
+          "label": "Depth 3 + LoopCD",
+          "value": "depth-3-loopcd"
+        }
+      ],
+      "help": "Opt-in Looped-Qwen4 recurrent depth (the kit's LOOP_PASSES): the core layers run 2 or 3 times with Jason Titus' ~24 MB adapter (56 or 72 effective layers instead of 40). The speed cost (a third to a half of decode and prefill) and the lack of a quality gain are drowzeys' measurements on NVFP4 weights in his keys-TF README, not Mia's; Mia gives no figure for this checkpoint. Each depth has its own pre-folded bundle.",
+      "label": "Looped recurrent depth",
+      "name": "loop"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "MiaAI Lab",
+      "Ash Hart (TensorFold)",
+      "drowzeys (DFlash2 FlashNext adaptation)",
+      "RadixArk",
+      "Qwen contributors",
+      "Jason Titus (Looped-Qwen4)"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark/tree/9d5ad0d9143afea23876a37e557eddc2b4670fc4"
+  },
+  "release": {
+    "released_at": "2026-12-06",
+    "version": "1.1"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "name",
+        "setting": null,
+        "value": "Qwen4-35B-BF16"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "kv-cache",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "max-tokens",
+        "setting": null,
+        "value": 8192
+      },
+      {
+        "name": "temperature",
+        "setting": null,
+        "value": 0.6
+      },
+      {
+        "name": "top-p",
+        "setting": null,
+        "value": 0.95
+      },
+      {
+        "name": "top-k",
+        "setting": null,
+        "value": 20
+      },
+      {
+        "name": "backend",
+        "setting": null,
+        "value": "cuda"
+      },
+      {
+        "name": "no-update-check",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "thinking",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "prompt-cache-gib",
+        "setting": null,
+        "value": 16
+      },
+      {
+        "name": "vision",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "vision-max-images",
+        "setting": null,
+        "value": 50
+      },
+      {
+        "name": "drafter",
+        "setting": null,
+        "value": "/models/drafter"
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_LIVE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "2"
+      },
+      {
+        "name": "TF_FLASHNEXT_KV_PAGES",
+        "value": "256"
+      },
+      {
+        "name": "TF_FLASHNEXT_KV_PAGES_ALL",
+        "value": "0"
+      },
+      {
+        "name": "TF_FLASHNEXT_CONFIDENCE",
+        "value": "-0.35"
+      },
+      {
+        "name": "TF_FLASHNEXT_DRAFTS",
+        "value": "6"
+      },
+      {
+        "name": "TF_FLASHNEXT_DRAFTS_GREEDY",
+        "value": "8"
+      },
+      {
+        "name": "TF_FLASHNEXT_GRAPH_TAIL",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_DECODE_GRAPH",
+        "value": "0"
+      },
+      {
+        "name": "TF_FLASHNEXT_WINDOW_GRAPH_PARITY",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_GATHER_EARLY",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_PREFILL_MTP_LEAN",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_GDN_CHAIN_TPR",
+        "value": "0"
+      },
+      {
+        "name": "TF_FLASHNEXT_WARM_AHEAD",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_FUSED_SPLIT",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_ATTN_LANES",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_DENSE_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_HC_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_HEAD_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_POOLED_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_MOE_DECODE_FP8",
+        "value": "1"
+      },
+      {
+        "name": "TF_QMMF_HALF_BN",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_CHUNK",
+        "value": "4352"
+      },
+      {
+        "name": "TENSORFOLD_PREFILL_SHARE",
+        "value": "0.68"
+      },
+      {
+        "name": "TF_FLASHNEXT_TAP",
+        "value": "6"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 524288
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 114509519306,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 121768161792,
+            "reserve_bytes": 2147483648
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Qwen4-35B-BF16"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

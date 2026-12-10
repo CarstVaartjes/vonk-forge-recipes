@@ -118,11 +118,11 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 4
+      "value": 2
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 131072
+      "value": 1048576
     },
     "kind": "generation",
     "knobs": {},
@@ -150,7 +150,7 @@
             "working_bytes": 8000000000
           },
           "memory": {
-            "peak_bytes": 99857989632,
+            "peak_bytes": 93000000000,
             "reserve_bytes": 9663676416
           }
         }

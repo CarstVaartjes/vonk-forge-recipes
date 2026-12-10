@@ -1,0 +1,117 @@
+Qwen4-35B-A3B-FP8 on one DGX Spark with TensorFold
+Copyright 2026 Nosia-ai
+
+This project's own code, scripts and documentation are licensed under the MIT License (see LICENSE).
+
+This project builds on third-party work that keeps its own license:
+
+Original single-Spark recipe
+  Copyright 2026 MiaAI-Lab
+  https://github.com/MiaAI-Lab/Qwen3.8-Flash-Next-Single-DGX-Spark-TensorFold
+  MIT License (see LICENSE).
+
+Qwen4 TensorFold port (patches/qwen4, 0014 to 0017)
+  https://github.com/robbert229/Qwen4-35B-A3B-Single-DGX-Spark-TensorFold at 76bb567c8d7904be8ec5d5f2b7d0bad676ad0a9e
+  Copyright 2026 MiaAI-Lab and the Qwen4 port contributors. MIT License (see LICENSE).
+  The TensorFold code these patches modify retains the TensorFold notices below.
+  The separately supplied Qwen/Qwen4-35B-A3B-FP8 checkpoint is by the Qwen team, Apache-2.0.
+
+DFlash2 adapter (patches/qwen4-dflash2/0021-qwen4-dflash2.patch)
+  Adapted from drowzeys' keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark patches, Apache License, Version 2.0:
+  https://github.com/drowzeys/keys-TF-Qwen4-35B-NVFP4-DFlash2-DGX-Spark at ee5c8696.
+  The original patches modify TensorFold at c05d9ff3, Copyright 2026 TensorFold contributors.
+  This recipe backports the adapter to v1.2.7 and the official Qwen4 checkpoint.
+  The RadixArk/Qwen4-35B-A3B-Dflash2 model files are supplied separately, not distributed in the image.
+
+TensorFold
+  https://github.com/ashhart/TensorFold (release v1.2.7, commit 93a2e93e)
+  Copyright 2026 TensorFold contributors. Apache License, Version 2.0 from 0.6.0; code written before 0.6.0 keeps its
+  MIT notice (below). TensorFold's NOTICE reads: "TensorFold / Copyright 2026 TensorFold contributors /
+  https://github.com/ashhart/TensorFold".
+  scripts/prepare.sh builds TensorFold's Zig engine (tensorfold-native) from TensorFold's source at the commit pinned
+  in scripts/config.sh; the image carries that build in /opt/tensorfold and TensorFold's LICENSE, LICENSES/, NOTICE and
+  THIRD_PARTY_NOTICES.md in /opt/tensorfold/share/doc/tensorfold. The files in patches/ modify TensorFold's source and
+  are applied to it with git apply before the build. The changes in patches/ (0001 to 0004) are this project's work, written by MiaAI-Lab (Mia's AI Lab) and listed
+  one by one in CREDITS.md, under the MIT
+  License; the TensorFold code they modify, and quote as diff context, stays under TensorFold's licenses: Apache-2.0,
+  and for code written before 0.6.0 also its MIT notice (TensorFold's LICENSES/MIT.txt), so keep TensorFold's NOTICE
+  and this copyright and permission notice with any copy of a patched tree:
+
+    Copyright (c) 2026 TensorFold contributors
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+  The Zig engine's CUDA serving path through tensorfold-native and its CUDA family registry were authored by Jürgen
+  Schmied (jschmied, https://github.com/jschmied) in TensorFold pull request #443
+  (https://github.com/ashhart/TensorFold/pull/443, commit 59e77e8f4b875ce0e863a8c896fc8e424bc539ac), part of
+  TensorFold under its licenses above.
+
+Zig
+  https://ziglang.org
+  Copyright (c) Zig contributors. The MIT License (Expat). Zig is developed by the Zig Software Foundation and the
+  Zig contributors.
+  The image build downloads Zig 0.17.0 (zig-aarch64-linux-0.17.0.tar.xz, checked against its sha256) to compile
+  TensorFold's Zig engine; the compiler is used in the build stage only and is not part of the published image.
+
+xgrammar and dlpack (inside libtfgrammar.so)
+  https://github.com/mlc-ai/xgrammar (MLC-AI team), https://github.com/dmlc/dlpack (DLPack contributors). Apache License, Version 2.0.
+  scripts/prepare.sh copies the prebuilt lib/libtfgrammar.so out of TensorFold's v1.2.7 release archive (aarch64, checked against its
+  SHA-256 in scripts/config.sh) into /opt/tensorfold/native/lib, with the archive's xgrammar and dlpack license and notice files in
+  /opt/tensorfold/share/doc/tensorfold/LICENSES-grammar. The library serves structured output and required tool calls; nothing of it is
+  modified or compiled here.
+
+PDFium (inside libpdfium.so, PDF document parts)
+  https://pdfium.googlesource.com/pdfium (PDFium authors) and https://pypdfium2.readthedocs.io (pypdfium2, pypdfium2
+  contributors). BSD-3-Clause, with the licenses of the third-party code the build was made from (freetype, lcms,
+  libjpeg-turbo, libpng, agg23, icu, abseil-cpp, fast_float, simdutf, zlib, llvm-libc and others) beside it.
+  scripts/prepare.sh downloads the pinned pypdfium2 aarch64 wheel (checked against the SHA-256 in scripts/config.sh),
+  copies pypdfium2_raw/libpdfium.so into /opt/tensorfold/lib (the server loads it through TENSORFOLD_LIBPDFIUM) and the
+  wheel's licenses/ tree into /opt/tensorfold/share/doc/tensorfold/LICENSES-pdfium. Nothing of it is modified or
+  compiled here, and it is read only when the server runs with --vision --vision-pdf (PDF=1 in scripts/config.sh).
+
+FFmpeg (linked into libtfvideo.so, video input)
+  https://ffmpeg.org/ (the FFmpeg developers). GNU LGPL version 2.1 (this build enables no GPL or version3 component), from the
+  release TensorFold pins, 9.0.2, whose source tarball scripts/prepare.sh downloads and checks against the SHA-256 pinned in
+  scripts/config.sh. TensorFold's own tools/zig/build_ffmpeg.sh configures it static and PIC, --disable-programs,
+  --disable-shared, --disable-network and --disable-everything with only the H.264, HEVC, VP8, VP9 and MPEG-4 decoders and the
+  MP4/MOV and Matroska/WebM demuxers; `zig build video` then links those archives into libtfvideo.so from TensorFold's
+  zig/src/video/tf_video.c. The library is installed in /opt/tensorfold/libexec/tfvideo, off the paths the server probes for
+  it: only VIDEO=1 puts that directory on the loader's path.
+  Nothing of FFmpeg is modified here. FFmpeg's COPYING.LGPLv2.1 and LICENSE.md are in /opt/tensorfold/share/doc/ffmpeg with the
+  static archives the link used (/opt/tensorfold/share/doc/ffmpeg/objects, LGPL-2.1 section 3a/6: relinking against a modified
+  FFmpeg needs them), and the unmodified FFmpeg source and TensorFold's build script are in the TensorFold checkout's licenses
+  and tools/zig/ respectively.
+
+Model files (supplied locally, not included in this repository or its image)
+  Qwen/Qwen4-35B-A3B-FP8 is by the Qwen team (Alibaba), under the Apache License, Version 2.0:
+  https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8/blob/4d35041fcd017a5608bd83bb65388757919d029c/LICENSE
+
+Third-party software in the image
+  The image scripts/prepare.sh builds is based on NVIDIA's PyTorch container nvcr.io/nvidia/pytorch:26.07-py3,
+  redistributed as a value-added runtime image. The NVIDIA software in it is governed by the NVIDIA Software License
+  Agreement (https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/) and the
+  Product-Specific Terms for NVIDIA AI Products
+  (https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/), which the
+  container prints at every start; by pulling or running the image you accept them. The image also contains
+  huggingface_hub (Apache 2.0), and Hugging Face transformers
+  (Apache 2.0), PyAV (BSD-3-Clause) with its bundled FFmpeg libraries (LGPL), Pillow, and TensorFold's Python source
+  (under TensorFold's licenses, above). This project's MIT License covers its own work only, not the software in the
+  image.
+
+See CREDITS.md for everyone this project builds on.

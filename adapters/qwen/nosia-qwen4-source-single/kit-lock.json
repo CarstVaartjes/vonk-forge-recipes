@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "93a2e93ecebff8aa52b88e58c5dd222516e69c5f",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "93a2e93ecebff8aa52b88e58c5dd222516e69c5f",
+      "repo": "ashhart/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "4d35041fcd017a5608bd83bb65388757919d029c",
+      "repo": "Qwen/Qwen4-35B-A3B-FP8",
+      "revision": "4d35041fcd017a5608bd83bb65388757919d029c"
+    }
+  },
+  "kit": {
+    "commit": "5e370fc9666974744b707bba8b4423c5cd1458c0",
+    "repo": "dilolabs/nosia-qwen4-spark"
+  }
+}
