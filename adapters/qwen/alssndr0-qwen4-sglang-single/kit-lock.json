@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "draft": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+      "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+      "kind": "digest",
+      "ref": "sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+      "repo": "docker.io/lmsysorg/sglang"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7"
+    }
+  },
+  "kit": {
+    "commit": "18a3494469fa98584971c126ae1e184652356c87",
+    "repo": "Alssndr0/qwen4-35b-a3b-spark-sglang"
+  }
+}

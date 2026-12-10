@@ -513,6 +513,13 @@
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/_lib/dense_gemm.py"
       ]
     },
+    "f5f20e157a40a2d06486342fd0dfc0d0a61c0f67fe33c39772bcf15250839f1d": {
+      "size_bytes": 394828,
+      "origin": "https://raw.githubusercontent.com/Alssndr0/qwen4-35b-a3b-spark-sglang/18a3494469fa98584971c126ae1e184652356c87/files/data/hot49152_mix.pt",
+      "paths": [
+        "adapters/qwen/alssndr0-qwen4-sglang-single/files/data/hot49152_mix.pt"
+      ]
+    },
     "f5f4517ea57100778ffe8fa96220b32865b0464ec951cf762bbecaed6fa49b90": {
       "size_bytes": 392446,
       "paths": [

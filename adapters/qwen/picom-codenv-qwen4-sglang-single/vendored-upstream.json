@@ -1,0 +1,19 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/serve.sh",
+        "pattern": "^SGLANG_IMAGE=\"\\$\\{SGLANG_IMAGE:-lmsysorg/sglang@(?P<version>sha256:[0-9a-f]{64})\\}\"$",
+        "repo": "docker.io/lmsysorg/sglang"
+      }
+    }
+  },
+  "ours": [
+    "sglang-serve"
+  ],
+  "renamed": {
+    "LICENSE.upstream": "LICENSE",
+    "NOTICE.upstream": "NOTICE"
+  }
+}
