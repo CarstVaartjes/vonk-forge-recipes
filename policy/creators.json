@@ -33,6 +33,7 @@
     {"name": "prestonlogan", "url": "https://github.com/prestonlogan", "aliases": ["prestonlogan", "preston logan"]},
     {"name": "myllmbox", "url": "https://github.com/myllmbox", "aliases": ["myllmbox"]},
     {"name": "picom-codenv", "url": "https://github.com/picom-codenv", "aliases": ["picom-codenv", "piconv"]},
-    {"name": "sojufx", "url": "https://github.com/sojufx", "aliases": ["sojufx"]}
+    {"name": "sojufx", "url": "https://github.com/sojufx", "aliases": ["sojufx"]},
+    {"name": "Enntity", "url": "https://github.com/Enntity", "aliases": ["enntity", "sparkglm", "sparkqwen"]}
   ]
 }

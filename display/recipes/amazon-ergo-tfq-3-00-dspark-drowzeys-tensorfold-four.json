@@ -1,0 +1,26 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Amazon Ergo (about 1.1T parameters, 55B active, 64 layers, 256 routed experts and a shared expert a layer, text only) on four DGX Sparks at tensor parallel 4, as drowzeys (keys) serves it in keys-DGX-Spark-TP4-Ergo-1.1T-TFQ-3.00-DSpark-CUDA (v1.1, 0661cf1c, Apache-2.0): TensorFold's Ergo-TFQ-3.00 checkpoint (routed experts at 3.00 bits a weight in TFQ v6, everything else BF16; 426.4 GiB on every Spark) with Amazon's DSpark draft (Amazon-FMR/Ergo-dspark, 6.0 GiB, Q4 on the GPU) for lossless speculative decoding, on tf-ergo-cuda, the creator's tensor-parallel CUDA engine for Ergo (TensorFold 038b7a6a plus the kit's two patches; the image installs the creator's prebuilt v1.1 engine, checked against the SHA-256 the kit pins), with RoCE between the Sparks. Mirrors the kit's serve settings byte for byte (common.sh's ENGINE_ENV: Q8 dense layers and head, 1,024 prompt rows a call, every exact lever on, 7 draft rows a round at confidence 0.5 with cost-aware rows) and its measured 16,384-token context. One difference from the kit's layout: the kit's prepare_rank.py writes each rank a sparse copy of its quarter of the expert files; the engine reads the same rows of the whole files (ERGO_SPLIT), so each rank reads the mounted checkpoint in place. The kit's own OpenAI front end (ergo_openai_pc.py) answers on rank 0: one request at a time (the others wait their turn), the checkpoint's chat template and tokenizer, 1,024 output tokens when a request names no max_tokens, the model's sampling defaults from generation_config.json, streaming, /v1/chat/completions and /v1/completions. Thinking is on by default; a request turns it off with chat_template_kwargs enable_thinking false (or enable_thinking false, or reasoning_effort none), and the text before the model's end-of-thinking token comes back as reasoning_content. Tools are only rendered into the prompt by the chat template: the front end parses no tool calls and has no structured output, so neither is offered. The ranks keep the last request's state as an exact prompt cache for the next turn. As the kit's serve.sh does over SSH, but from the platform's placement: rank 0's address is the rendezvous address, the engine's ports start one above the rendezvous port, the RoCE device is the first one the platform names, NCCL is the kit's 2.30.4, the ranks share a key derived from the rendezvous, and every rank waits at a start gate until all four have prepared. Memory: the creator measured the largest drop in a node's available memory at 105.10 GiB on rank 0 (prompt-cache serve) and up to 104.71 GiB on the others; the recipe declares those, an estimate until a hardware try on four Sparks measures it. Creator figures (four Sparks, one 200G link each into a switch, greedy, the creator's measurements): 22.1-22.4 tokens/s on prose and 27.8-28.3 on code through the API, first token about 3.5 s cold for a 2,009-token prompt and 0.28-0.33 s for the next turn of a chat from the prompt cache. The creator's v1.1 binary runs on GB10 (sm_121) only. Licences, for information: the weights under the Amazon Ergo Open-Weights License (the DSpark draft under the same licence), the engine (TensorFold and the kit's patches) and the kit Apache-2.0, NCCL under NVIDIA's licence.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "amazon-ergo-tfq-3-00-dspark-drowzeys-tensorfold-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "amazon",
+    "engine",
+    "ergo",
+    "four-spark",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tensorfold",
+    "text-only",
+    "tfq"
+  ],
+  "title": "Amazon Ergo TFQ 3.00 DSpark TensorFold four Sparks (keys)"
+}

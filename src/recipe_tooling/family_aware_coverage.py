@@ -252,6 +252,7 @@ def _coverage_group(engine: str, interface: str, signals: list[str]) -> str:
     if engine == "vllm":
         return _SPECIALIZED if declared_fork else "vllm"
     if engine in {
+        "atlas",
         "ds4",
         "dsgb10",
         "exllamav3",

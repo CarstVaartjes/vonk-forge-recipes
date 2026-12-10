@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "TensorFold's TFQ-3.00 quantization of Amazon Ergo (Amazon-FMR/Ergo-bf16, about 1.1T parameters, 64 layers, 256 routed experts and one shared expert a layer, text only): the 63 MoE layers' routed experts as TensorFold TFP6 files (moe_LNN.tffp6, about 3 bits a weight), the dense side as eleven safetensors shards, with the tokenizer and chat template; 426.4 GiB.",
+  "family_title": "Amazon Ergo",
+  "identity": {
+    "publisher": "tensorfold",
+    "slug": "ergo-tfq-3-00-94316239"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "TensorFold",
+      "Amazon"
+    ],
+    "spdx": "LicenseRef-Amazon-Ergo-Open-Weights",
+    "url": "https://huggingface.co/TensorFold/Ergo-TFQ-3.00/blob/943162395da33b15f46ab2262e2e5868095d5206/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "Amazon-FMR/Ergo-bf16",
+    "family": "ergo",
+    "generation": "Ergo",
+    "line": "ergo",
+    "model": "amazon-ergo",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Amazon Ergo TFQ 3.00",
+  "tags": [
+    "amazon-fmr",
+    "amazon-ergo"
+  ]
+}

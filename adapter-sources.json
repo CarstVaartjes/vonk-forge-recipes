@@ -1137,6 +1137,11 @@
       "adapters/qwen/kindlingai-gr8-qw38-dual/gr8-serve",
       "adapters/qwen/kindlingai-gr8-qw38-single/gr8-serve"
     ],
+    "adapters/_shared/ergo-tensorfold-serve": [
+      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/tensorfold-serve",
+      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/tensorfold-serve",
+      "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/tensorfold-serve"
+    ],
     "adapters/_shared/fb9c7ece-LICENSE": [
       "adapters/inkling/knapcio-single/overlay/inkling_pico12/third_party/pico/LICENSE",
       "adapters/inkling/knapcio-single/overlay/inkling_wide/third_party/pico/LICENSE",
@@ -1206,6 +1211,7 @@
       "adapters/eugr/qwen3-coder-next-fp8/peer_watch.py",
       "adapters/eugr/step-3.7-flash-nvfp4/peer_watch.py",
       "adapters/glm/atakann-fp4-vllm-dual/peer_watch.py",
+      "adapters/glm/enntity-atlas-sparkglm/peer_watch.py",
       "adapters/glm/eugr-four/peer_watch.py",
       "adapters/glm/mia-exl3-dflash2-triple/peer_watch.py",
       "adapters/glm/neko-legends-glm53-fp4-four/peer_watch.py",
@@ -1262,6 +1268,8 @@
       "adapters/stepfun/mia-vllm-dual/peer_watch.py"
     ],
     "adapters/_shared/scan-sm121.py": [
+      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/scan-sm121.py",
+      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/scan-sm121.py",
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
@@ -1310,6 +1318,9 @@
       "adapters/inkling/kindlingai-gr8-ink2-single/serve.sh"
     ],
     "adapters/_shared/start_gate.py": [
+      "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/start_gate.py",
+      "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/start_gate.py",
+      "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-six/start_gate.py",
       "adapters/llm/fly9i-spark-engine/start_gate.py"

@@ -1,0 +1,26 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "start.sh",
+        "pattern": "^\\s*dflash2\\) DRAFTER=(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40}) ;;\\s*$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "start.sh",
+        "pattern": "^CHECKPOINT=(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\\s*$"
+      }
+    }
+  },
+  "ours": [
+    "atlas-serve",
+    "peer_watch.py"
+  ],
+  "source": {
+    "commit": "ac53043b467dbdaad1c939a4b644cfdebbc0d77e",
+    "repo": "Enntity/sparkglm"
+  }
+}

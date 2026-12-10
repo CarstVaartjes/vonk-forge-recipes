@@ -2,9 +2,10 @@
   "about": {
     "sources": [
       "https://github.com/Enntity",
-      "https://github.com/Enntity/sparkmodelbench"
+      "https://github.com/Enntity/sparkmodelbench",
+      "https://github.com/Enntity/sparkglm"
     ],
-    "summary": "Enntity is a GitHub account. Its sparkmodelbench repository keeps a leaderboard of llama.cpp runs of models on NVIDIA DGX Spark, with a card for each run; this catalog uses its Qwen4-35B-A3B run."
+    "summary": "Enntity is a GitHub account. It publishes Atlas kits for NVIDIA DGX Spark: SparkGLM runs GLM-5.3-Flash on its AGPL-3.0 fork of the Atlas inference engine from a published image, and its sparkmodelbench repository keeps a leaderboard of llama.cpp runs on DGX Spark, from which this catalog uses its Qwen4-35B-A3B run."
   },
   "homepage": "https://github.com/Enntity",
   "kind": "creator-display",

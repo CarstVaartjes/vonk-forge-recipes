@@ -180,6 +180,13 @@
         "adapters/eugr/deepseek-v4-flash/LICENSE"
       ]
     },
+    "Enntity/sparkglm": {
+      "license": "AGPL-3.0",
+      "texts": [
+        "licenses/Enntity/sparkglm/LICENSE",
+        "licenses/Enntity/sparkglm/NOTICE"
+      ]
+    },
     "fly9i/spark-engine": {
       "license": "MIT",
       "texts": [

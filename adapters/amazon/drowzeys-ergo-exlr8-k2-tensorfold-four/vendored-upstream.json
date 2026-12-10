@@ -1,0 +1,34 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "scripts/fetch_draft.py",
+        "pattern": "^ap\\.add_argument\\(\"--revision\", default=\"(?P<version>[^\"]+)\"\\)$",
+        "repo_pattern": "^ap\\.add_argument\\(\"--repo\", default=\"(?P<repo>[^\"]+)\"\\)$"
+      },
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/build.sh",
+        "pattern": "^BASE=(?P<version>[0-9a-f]{40})$",
+        "repo": "ashhart/TensorFold"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/stage.sh",
+        "pattern": "^REV_MAIN=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^REPO=(?P<repo>[\\w.-]+/[\\w.-]+)$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py",
+    "start_gate.py",
+    "tensorfold-serve"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "scripts/fetch_draft.py",
+        "pattern": "^ap\\.add_argument\\(\"--revision\", default=\"(?P<version>[^\"]+)\"\\)$",
+        "repo_pattern": "^ap\\.add_argument\\(\"--repo\", default=\"(?P<repo>[^\"]+)\"\\)$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/prepare_rank.py",
+        "pattern": "^    ap\\.add_argument\\(\"--revision\", default=\"(?P<version>[^\"]+)\"\\)$",
+        "repo_pattern": "^    ap\\.add_argument\\(\"--hf\", default=\"(?P<repo>[^\"]+)\"\\)$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "requirements.in",
+    "requirements.lock",
+    "start_gate.py",
+    "tensorfold-serve"
+  ]
+}
