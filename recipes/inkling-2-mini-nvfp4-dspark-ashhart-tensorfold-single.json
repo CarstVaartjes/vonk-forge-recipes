@@ -49,10 +49,10 @@
       },
       "id": "target",
       "model": {
-        "content_sha256": "ab2b3d76ea9855994f7775f352a0a443d993e16f4df36ab24d7e24199472e68a",
+        "content_sha256": "816464b38c852f9bb107758f20c8b33331052898391609b675e15545f31e5983",
         "kind": "model",
         "publisher": "thinkingmachines",
-        "slug": "inkling-2-mini-nvfp4-1fb4134b"
+        "slug": "inkling-2-mini-nvfp4-fcd43a42"
       }
     }
   ],
@@ -66,7 +66,7 @@
   },
   "release": {
     "released_at": "2026-12-09",
-    "version": "1.4.2"
+    "version": "1.4.3"
   },
   "runtime": {
     "arguments": [
@@ -144,7 +144,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 21181620198,
+            "artifact_bytes": 21181620538,
             "image_bytes": 26000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 8000000000
