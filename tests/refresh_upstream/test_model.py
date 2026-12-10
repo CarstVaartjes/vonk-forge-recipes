@@ -782,7 +782,12 @@ class KitScopeTests(unittest.TestCase):
             sha = path.rsplit("/", 1)[-1]
             if sha not in listings:
                 raise refresh_http.NotFound(path)
-            return {"tree": [{"path": n, "sha": s} for n, s in listings[sha].items()]}
+            return {
+                "tree": [
+                    {"path": n, "sha": s, "type": "tree" if s in listings else "blob"}
+                    for n, s in listings[sha].items()
+                ]
+            }
 
         # kit_source is never asked: see the patch below
         http = SimpleNamespace(kit_source=object(), github=github)

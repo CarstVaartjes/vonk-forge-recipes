@@ -839,8 +839,10 @@ def tree_entry(
     Walks the non-recursive trees one component at a time: every URL names a full SHA, so
     each answer is cached for good. Equal SHAs at two commits mean identical content.
     """
-    sha = commit
+    sha, kind = commit, "tree"
     for part in PurePosixPath(path).parts:
+        if kind != "tree":
+            return None  # a file where the path needs a directory (GitHub: HTTP 422)
         try:
             listing = http.github(f"repos/{repo}/git/trees/{sha}")
         except refresh_http.NotFound:
@@ -850,7 +852,7 @@ def tree_entry(
         )
         if entry is None:
             return None
-        sha = entry["sha"]
+        sha, kind = entry["sha"], entry.get("type")
     return sha
 
 
@@ -860,6 +862,8 @@ def unchanged(
     """Whether a path's content is the same at ``old`` and ``new`` (its tree or blob SHA)."""
 
     def same(path: str) -> bool:
+        # Serial on purpose: asked only for a truncated comparison, every answer is cached
+        # for good, one rate-limited token serves the run, and recipes already fan out.
         before = tree_entry(http, repo, old, path)
         return before is not None and before == tree_entry(http, repo, new, path)
 
