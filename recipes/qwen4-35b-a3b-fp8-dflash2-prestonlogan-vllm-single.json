@@ -1,0 +1,326 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/qwen/prestonlogan-qwen4-fp8-vllm-single"
+      },
+      "dockerfile": "adapters/qwen/prestonlogan-qwen4-fp8-vllm-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-dflash2-prestonlogan-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "7cfd7eb6650f55e6c5d5898e2b6c2b93e585267c7e5c68ed6df9b942b687e7b3",
+        "kind": "model",
+        "publisher": "qwen",
+        "slug": "qwen4-35b-a3b-fp8-4d35041f"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's default: Marlin MoE with per-block FP8 weights; faster, but short-prompt greedy outputs are not always bit-identical between runs.",
+          "label": "Fast (v1.1.0 default)",
+          "value": "fast"
+        },
+        {
+          "args": [
+            {
+              "name": "moe-backend",
+              "setting": null,
+              "value": "triton"
+            },
+            {
+              "name": "quantization-config",
+              "setting": null,
+              "value": "{\"targets\":{\"re:.*\\\\.linear_attn\\\\.(in_proj_qkvz|out_proj)$\":\"fp8_per_channel\",\"re:.*\\\\.mlp\\\\.shared_expert\\\\.(gate_up_proj|down_proj)$\":\"fp8_per_channel\",\"re:.*\\\\.self_attn\\\\.(qkv_proj|o_proj)$\":\"fp8_per_channel\"}}"
+            }
+          ],
+          "env": {
+            "VLLM_DISABLED_KERNELS": ""
+          },
+          "help": "The README's repeatability setup: Triton MoE kernels, per-channel FP8 weights and no disabled kernels; slower than the default.",
+          "label": "Bit-exact short prompts (v1.0.0)",
+          "value": "bit-exact"
+        }
+      ],
+      "help": "The kit's default is the faster v1.1.0 setup (Marlin MoE kernels, per-block FP8 weights); its README says this repeats bit-exact on only about half of short test prompts at temperature 0. The older v1.0.0 setup (Triton MoE kernels, per-channel FP8 weights) repeats bit-exact on short prompts, at lower speed. Long prompts can still differ between cold and cached prefill in either.",
+      "label": "Temperature-0 repeatability",
+      "name": "repeatability"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "prestonlogan",
+      "Qwen contributors",
+      "vLLM contributors",
+      "RadixArk"
+    ],
+    "source_reference": "https://github.com/prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark/tree/a58e86815e862d7aecbb29b45403b79da3627299"
+  },
+  "release": {
+    "released_at": "2026-12-05",
+    "version": "1.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.60"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "attention-config",
+        "setting": null,
+        "value": {
+          "indexer_kv_dtype": "fp8"
+        }
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"disk_offload\":true}"
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "quantization-config",
+        "setting": null,
+        "value": "{\"targets\":{\"re:.*\\\\.linear_attn\\\\.(in_proj_qkvz|out_proj)$\":\"fp8_per_block\",\"re:.*\\\\.mlp\\\\.shared_expert\\\\.(gate_up_proj|down_proj)$\":\"fp8_per_block\",\"re:.*\\\\.self_attn\\\\.(qkv_proj|o_proj)$\":\"fp8_per_block\",\"re:.*hyper_connection.*\\\\.input_mix_weight_up$\":\"fp8_per_block\"}}"
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "marlin"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/drafter\",\"num_speculative_tokens\":3,\"draft_sample_method\":\"probabilistic\",\"rejection_sample_method\":\"block\",\"draft_lm_head_quantization\":\"fp8\",\"quantization_config\":{\"targets\":{\"re:.*\\\\.mlp\\\\.(gate_up_proj|down_proj)$\":\"fp8_per_block\",\"re:.*\\\\.fc$\":\"fp8_per_block\"}}}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "VLLM_USE_RUST_FRONTEND",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_MARLIN_USE_ATOMIC_ADD",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_DISABLED_KERNELS",
+        "value": "FlashInferFp8DeepGEMMDynamicBlockScaledKernel,DeepGemmFp8BlockScaledMMKernel,CutlassFp8BlockScaledMMKernel,B12xFp8BlockScaledMMKernel,MarlinFP8ScaledMMLinearKernel"
+      },
+      {
+        "name": "QWEN4_DFLASH_TRIM_VOCAB",
+        "value": "65536"
+      },
+      {
+        "name": "QWEN4_DFLASH_TRIM_QUANT",
+        "value": "fp8"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 60992127177,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 84597938893,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

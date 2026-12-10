@@ -481,6 +481,10 @@
         "adapters/three-d/motionbricks/LICENSE"
       ]
     },
+    "prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark": {
+      "license": "unlicensed-upstream",
+      "request": "https://github.com/prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark/issues/3"
+    },
     "prestonlogan/Qwen4-35B-Single-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/prestonlogan/Qwen4-35B-Single-DGX-Spark/issues/15"
