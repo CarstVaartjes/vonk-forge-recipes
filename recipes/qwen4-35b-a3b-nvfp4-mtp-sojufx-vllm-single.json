@@ -238,13 +238,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 47710854476,
+            "artifact_bytes": 46920520632,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 88850000000,
+            "peak_bytes": 95050997412,
             "reserve_bytes": 8000000000
           }
         }
