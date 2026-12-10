@@ -112,3 +112,21 @@ def test_a_contracts_major_ahead_of_the_platform_is_refused_one_way_only() -> No
     assert major_problem(6, 5)
     assert major_problem(5, 5) is None
     assert major_problem(5, 6) is None
+
+
+def test_a_platform_owned_environment_name_is_refused_only_when_listed(
+    tmp_path: Path,
+) -> None:
+    root = _library(tmp_path)
+    path = root / "recipes/x.json"
+    document = json.loads(path.read_text("utf-8"))
+    document["runtime"]["environment"].append(
+        {"name": "OWNED_BY_PLATFORM", "value": "1"}
+    )
+    path.write_text(json.dumps(document), encoding="utf-8")
+    argv = ["--library-root", str(root), "--platform-features"]
+    assert GUARD["main"]([*argv, str(_features(tmp_path))]) == 0
+    owned = _features(tmp_path, platform_environment_names=["OWNED_BY_PLATFORM"])
+    assert GUARD["main"]([*argv, str(owned)]) == 1
+    other = _features(tmp_path, platform_environment_names=["OTHER"])
+    assert GUARD["main"]([*argv, str(other)]) == 0

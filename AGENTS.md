@@ -393,7 +393,8 @@ action keys the uv cache on `.github/requirements-*.txt` (only `main` saves it)
 and no job redirects `UV_CACHE_DIR`/`UV_TOOL_DIR`; Python TLS trusts the pinned
 certifi bundle, with no per-job apt certificate refresh.
 `tools/recipes-cli check-platform-contracts` checks only what a platform executes: serving kind,
-interface adapter, API mode, reasoning-effort kind and Model source provider, against a
+interface adapter, API mode, reasoning-effort kind and Model source provider, and refuses an environment name
+in its `platform_environment_names` (optional key), against a
 channel's `platform-features.json`. A word missing from dev fails the dev leg; land the
 platform support in forge first. Recipes ship continuously, so the stable leg only
 reports such a word (`--report-words`, a warning), and its bundle validator runs with
