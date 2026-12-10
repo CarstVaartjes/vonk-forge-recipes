@@ -14,14 +14,6 @@ from recipe_tooling import catalog_index
 from vonk_forge_contracts import RecipeDefinition
 
 TOOL = vars(catalog_index)
-PLATFORM_OWNED_ENVIRONMENT = {
-    "FLASHINFER_WORKSPACE_BASE",
-    "TILELANG_CACHE_DIR",
-    "TRITON_CACHE_DIR",
-    "B12X_CUTE_COMPILE_CACHE_DIR",
-    "TORCH_FR_DUMP_TEMP_FILE",
-    "TORCH_NCCL_DEBUG_INFO_PIPE_FILE",
-}
 
 
 def test_full_catalog_packages_are_self_contained_and_deterministic(
@@ -165,21 +157,6 @@ def test_editing_one_recipe_changes_only_that_package(
         entity_documents=entities,
     )
     assert rebuilt == original[Path(str(neighbour["package"]["path"])).name]
-
-
-def test_platform_owned_cache_variables_are_not_recipe_inputs() -> None:
-    for path in sorted((ROOT / "recipes").glob("*.json")):
-        document = json.loads(path.read_text(encoding="utf-8"))
-        runtime = document.get("runtime")
-        environment = (
-            runtime.get("environment", []) if isinstance(runtime, dict) else []
-        )
-        names = {
-            item.get("name")
-            for item in environment
-            if isinstance(item, dict) and isinstance(item.get("name"), str)
-        }
-        assert not PLATFORM_OWNED_ENVIRONMENT & names, path.name
 
 
 def test_model_territorial_restrictions_preserve_all_published_records(

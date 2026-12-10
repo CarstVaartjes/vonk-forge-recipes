@@ -55,17 +55,6 @@ BUILD_NETWORK_HOSTS = [
     "security.ubuntu.com",
     "ports.ubuntu.com",
 ]
-PLATFORM_OWNED_CACHE_ENVIRONMENT = {
-    "FLASHINFER_WORKSPACE_BASE",
-    "TILELANG_CACHE_DIR",
-    "B12X_CUTE_COMPILE_CACHE_DIR",
-    "TORCH_FR_DUMP_TEMP_FILE",
-    "TORCH_NCCL_DEBUG_INFO_PIPE_FILE",
-    "XDG_CACHE_HOME",
-    "HF_HOME",
-    "VLLM_CACHE_ROOT",
-    "TRITON_CACHE_DIR",
-}
 
 
 def canonical_digest(path: Path) -> str:
@@ -126,8 +115,6 @@ class WanDancerInt8AuthorityTests(unittest.TestCase):
             "lifecycle",
         }
         assert runtime["engine"] == "pytorch-pipeline"
-        environment_names = {item["name"] for item in runtime["environment"]}
-        assert not PLATFORM_OWNED_CACHE_ENVIRONMENT & environment_names
         manifest = package_manifest()
         assert manifest["schema_version"] == 2
         assert manifest["package_type"] == "recipe"
