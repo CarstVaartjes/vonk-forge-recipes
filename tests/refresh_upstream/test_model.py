@@ -987,10 +987,24 @@ class KitScopeTests(unittest.TestCase):
                 assert result.drifted is bool(named)
                 for name in changed:
                     assert (f"`{name}`" in reasons) is (name in named), reasons
-        # waived scripts beside docs: nothing the recipe runs changed
-        assert not self.assess(
-            ("download_model.sh", "Makefile", "README.md"), dockerfile=fetch + "\n"
-        ).drifted
+        # waived scripts beside docs: nothing the recipe runs changed, and the pin
+        # stays (no adapter edit to ride along with another move), so the next real
+        # move's comparison still holds the scripts
+        label = (
+            'LABEL org.opencontainers.image.source="https://github.com/example/recipes"'
+            f' org.opencontainers.image.revision="{OLD}"\n'
+        )
+        with (
+            patch.object(refresh_assessment.Assessor, "_retarget_adapter") as adapter,
+            patch.object(refresh_assessment.Assessor, "_retarget_reference") as ref,
+        ):
+            quiet = self.assess(
+                ("download_model.sh", "Makefile", "README.md"),
+                dockerfile=label + fetch + "\n",
+            )
+        assert not quiet.drifted
+        assert not adapter.called
+        assert not ref.called
         # beside a code change the move happens, and the waived script is judged:
         # its change is delayed while nothing else runs, never lost
         mixed = self.assess(("setup.sh", "pipelines/x.py"), dockerfile=fetch + "\n")

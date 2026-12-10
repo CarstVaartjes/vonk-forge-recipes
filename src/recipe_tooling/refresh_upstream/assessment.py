@@ -481,8 +481,11 @@ class Assessor:
             if owns_adapter and pin is not None
             else []
         )
-        if unmovable and item.noop:
-            return  # nothing it runs changed: the pin stays with the archive it names
+        if item.noop and (unmovable or classify()):
+            # Nothing it runs changed, but riding along would lose something: the pin
+            # stays with the archive it names, or with a waived script's change, which
+            # the next real move's comparison then still holds.
+            return
         if unmovable:
             reasons.append(
                 ", ".join(f"`{path}`" for path in unmovable)

@@ -1763,7 +1763,8 @@ repository's newest revision or an image repository's newest tag.
   is not a kit (an engine it builds or installs) is judged by every changed file too. A changed
   `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name, and a
   `Makefile` when no adapter file runs `make`, only decide whether the move is a no-op: when nothing
-  else that runs changed (docs beside them), the pin stays and no issue is opened
+  else that runs changed (docs beside them), the pin stays (it does not ride along with another
+  move) and no issue is opened
   (`catalog_view.unrun_build_files`). A move that does happen judges every changed file, those
   scripts included, so their change is delayed to the next real move, never lost. An adapter that
   names a script it does not carry, or a script glob, runs upstream scripts that may call any
