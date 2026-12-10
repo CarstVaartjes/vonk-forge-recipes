@@ -95,7 +95,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-wire-only": "judges added lines only",
     "check-writable-state-env": "judges added lines only",
     "check-recipe-topology": "compares a recipe with its base revision",
-    "check-concurrency-binding": "judges the recipes a change adds",
+    "check-concurrency-binding": "judges a change against its base",
     "check-upstream-licences": "informative: a missing entry fails only for an added adapter",
     "check-image-provenance": "a claim heals when the recipe's image next moves",
     "check-platform-contracts": "whole library on every validation, per channel bundle",
