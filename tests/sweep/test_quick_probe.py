@@ -17,6 +17,7 @@ from sweep_fakes import (
     make_sweep,
 )
 
+from recipe_tooling.catalog_index import published_quick_probe
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.documents import ROOT, recipe_api
 from recipe_tooling.qualification.evidence_retention import retained
@@ -33,7 +34,6 @@ from vonk_forge_contracts import (
     QuickProbeLaneResult,
     QuickProbeResult,
     RecipeQualificationEvidence,
-    published_quick_probe,
 )
 from vonk_forge_contracts.api import ChatApi, EmbeddingApi
 from vonk_forge_contracts.quick_probe import CheckMeasure, DecodeMeasure

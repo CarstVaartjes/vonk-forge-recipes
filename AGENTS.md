@@ -114,7 +114,7 @@ for a content that keeps a record and only at `CURRENT_QUICK_PROBE_SUITE` (`reta
 checks the content). Figures are never written into `recipes/` or `display/`, so a new
 measurement never changes `content_sha256`. The catalog entry carries the current suite's
 probes of exactly its content as the droppable sibling block `quick_probe`
-(`PublishedQuickProbe`, built by `published_quick_probe`): `standard` is the all-defaults
+(`PublishedQuickProbe`, built by `recipe_tooling.catalog_index.published_quick_probe`): `standard` is the all-defaults
 probe, the headline figures and the only ones lists, filters and sorting use; `variants`
 are the other measured choice sets, each labelled by its non-default choices. The release
 vocabulary carries its words (`quick_probe_suites`,

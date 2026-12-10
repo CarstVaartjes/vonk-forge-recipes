@@ -11,6 +11,7 @@ import re
 import sys
 import tarfile
 import tempfile
+from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -73,7 +74,11 @@ from vonk_forge_contracts import (
     published_index_json,
     published_json,
 )
-from vonk_forge_contracts.quick_probe import published_quick_probe
+from vonk_forge_contracts.quick_probe import (
+    PublishedQuickProbe,
+    QuickProbeResult,
+    QuickProbeVariant,
+)
 from vonk_forge_contracts.resolver import (
     validate_model_references,
 )
@@ -1091,3 +1096,26 @@ def main() -> int:
         f"{len(document['recipes'])} packages under {arguments.output_dir}"
     )
     return 0
+
+
+def published_quick_probe(
+    probes: Iterable[QuickProbeResult], defaults: Mapping[str, str]
+) -> PublishedQuickProbe | None:
+    """The catalog block of ``probes`` (one content, the current suite) for a recipe
+    whose options default to ``defaults``; ``None`` when nothing was probed."""
+    standard: QuickProbeResult | None = None
+    variants: list[QuickProbeVariant] = []
+    for probe in probes:
+        differs = {
+            name: value
+            for name, value in probe.option_choices.items()
+            if defaults.get(name) != value
+        }
+        if differs:
+            variants.append(QuickProbeVariant(non_default_choices=differs, probe=probe))
+        else:
+            standard = probe
+    if standard is None and not variants:
+        return None
+    variants.sort(key=lambda item: tuple(sorted(item.non_default_choices.items())))
+    return PublishedQuickProbe(standard=standard, variants=tuple(variants))

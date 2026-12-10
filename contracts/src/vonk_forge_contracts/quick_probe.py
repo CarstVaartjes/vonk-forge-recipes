@@ -18,7 +18,6 @@ measure, never free text: a probe error is "not measured", never a verdict on th
 A lane the recipe does not serve (no tools, a window too small for the prompt) is absent.
 """
 
-from collections.abc import Iterable, Mapping
 from typing import Annotated, Literal, Self
 
 from pydantic import (
@@ -249,26 +248,3 @@ class PublishedQuickProbe(_ProbeContract):
     def probes(self) -> tuple[QuickProbeResult, ...]:
         head = () if self.standard is None else (self.standard,)
         return (*head, *(item.probe for item in self.variants))
-
-
-def published_quick_probe(
-    probes: Iterable[QuickProbeResult], defaults: Mapping[str, str]
-) -> PublishedQuickProbe | None:
-    """The catalog block of ``probes`` (one content, the current suite) for a recipe
-    whose options default to ``defaults``; ``None`` when nothing was probed."""
-    standard: QuickProbeResult | None = None
-    variants: list[QuickProbeVariant] = []
-    for probe in probes:
-        differs = {
-            name: value
-            for name, value in probe.option_choices.items()
-            if defaults.get(name) != value
-        }
-        if differs:
-            variants.append(QuickProbeVariant(non_default_choices=differs, probe=probe))
-        else:
-            standard = probe
-    if standard is None and not variants:
-        return None
-    variants.sort(key=lambda item: tuple(sorted(item.non_default_choices.items())))
-    return PublishedQuickProbe(standard=standard, variants=tuple(variants))

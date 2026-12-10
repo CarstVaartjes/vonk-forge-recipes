@@ -139,7 +139,6 @@ from vonk_forge_contracts.quick_probe import (
     QuickProbeResult,
     QuickProbeSuite,
     QuickProbeVariant,
-    published_quick_probe,
 )
 from vonk_forge_contracts.recipe import (
     RecipeDefinition,
@@ -305,7 +304,6 @@ __all__ = [
     "published_json",
     "published_measured_memory_json_schema",
     "published_qualification_status_json_schema",
-    "published_quick_probe",
     "qualification_evidence_json_schema",
     "qualification_status_json_schema",
     "read_catalog",
