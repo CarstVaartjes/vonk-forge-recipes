@@ -28,15 +28,19 @@ def rate(tokens: int, seconds: float) -> float | None:
     return round(tokens / seconds, 2) if tokens > 0 and seconds > 0 else None
 
 
-def warm_up(plan: ProbePlan, client: ProbeClient, budget: Budget) -> None:
-    """One short answer nobody scores; a route that fails it gaps the lanes after it."""
+def warm_up(plan: ProbePlan, client: ProbeClient, budget: Budget) -> bool:
+    """One short answer nobody scores: whether the route answered it with a token.
+
+    The same request asks, after a lane's error, whether the route still serves.
+    """
     try:
-        client.stream_chat(
+        trace = client.stream_chat(
             answer_body(plan, user(corpus.WARM_UP), max_tokens=WARM_UP_TOKENS),
             budget.timeout(WARM_UP_SECONDS),
         )
     except ProbeGapError:
-        return
+        return False
+    return trace.first is not None
 
 
 def decode_measure(trace: StreamTrace) -> DecodeMeasure:

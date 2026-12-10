@@ -190,6 +190,15 @@ def test_a_refused_lane_is_not_measured_and_the_others_still_run() -> None:
     assert isinstance(results[QuickProbeLane.DECODE_PROSE], DecodeMeasure)
 
 
+def test_an_engine_that_died_after_the_smoke_ends_the_probe_as_not_measured() -> None:
+    clock = Clock()
+    route = FakeRoute(clock, refuse=frozenset({"inventory service", "ready"}))
+    results = lanes_of(run_probe(chat_plan(), route, Budget(clock, 180.0)))
+    # Asked again, the route no longer answers: not the lane's refusal, the run ended.
+    assert set(results.values()) == {QuickProbeGap.ENDED}
+    assert set(results) == chat_plan().lanes
+
+
 def test_lanes_the_deadline_leaves_no_time_for_are_budget_gaps() -> None:
     clock = Clock()
     route = FakeRoute(clock)
