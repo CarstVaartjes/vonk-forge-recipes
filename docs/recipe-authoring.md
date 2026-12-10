@@ -604,6 +604,7 @@ topology are the starting point, because it should work. Deviate only after an
 observed hardware failure and cite that evidence in the description; an
 estimate is never the reason (`tests/recipes/test_creator_memory_restores.py`). A launch
 broken for our interface is fixed instead (see Refresh selection and repair).
+A quickstart or preset `-c` is a demo value and is not mirrored: a recipe uses the model's native maximum context, while a creator's tuned or measured context is mirrored.
 
 Preserve launch behavior: executable, ordered arguments, environment, topology,
 ports, model aliases, resource envelope, and stop timeout. Model targets stay

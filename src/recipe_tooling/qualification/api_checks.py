@@ -456,7 +456,13 @@ def _problems(
     if engine == "llama-cpp":
         if slots == "concurrency" and settings.concurrency is not None:
             slots = settings.concurrency.value
-        if isinstance(slots, int) and not isinstance(slots, bool) and slots > 1:
+        # --kv-unified: the slots share one pool, so a request may use all of it.
+        if (
+            isinstance(slots, int)
+            and not isinstance(slots, bool)
+            and slots > 1
+            and not _is_set(recipe, "kv-unified")
+        ):
             share = context // slots
             if block.max_input_tokens is None or block.max_input_tokens > share:
                 found.append(

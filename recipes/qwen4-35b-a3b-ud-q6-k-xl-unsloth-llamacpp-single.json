@@ -56,8 +56,8 @@
       "choices": [
         {
           "default": true,
-          "help": "Unsloth's MTP launch: --spec-type draft-mtp --spec-draft-n-max 2, using the MTP layer built into the quant (no separate draft file).",
-          "label": "MTP (2 draft tokens)",
+          "help": "--spec-type draft-mtp with the MTP layer built into the quant (the run's launch; llama.cpp's default draft length).",
+          "label": "MTP",
           "value": "on"
         },
         {
@@ -72,7 +72,7 @@
           "value": "off"
         }
       ],
-      "help": "Multi-token-prediction drafting from the checkpoint's own MTP layer (Unsloth's Qwen4 MTP card: 'use --spec-draft-n-max 2 or higher').",
+      "help": "Multi-token-prediction drafting from the checkpoint's own MTP layer (the CoolCriSyS run used --spec-type draft-mtp with the default draft length).",
       "label": "Speculative decoding",
       "name": "speculation"
     }
@@ -117,6 +117,11 @@
         "name": "parallel",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-unified",
+        "setting": null,
+        "value": true
       },
       {
         "name": "host",
@@ -169,34 +174,9 @@
         "value": "per_layer_token_embd=CPU"
       },
       {
-        "name": "temp",
-        "setting": null,
-        "value": 1.0
-      },
-      {
-        "name": "top-p",
-        "setting": null,
-        "value": 0.95
-      },
-      {
-        "name": "top-k",
-        "setting": null,
-        "value": 20
-      },
-      {
-        "name": "min-p",
-        "setting": null,
-        "value": 0.0
-      },
-      {
         "name": "spec-type",
         "setting": null,
         "value": "draft-mtp"
-      },
-      {
-        "name": "spec-draft-n-max",
-        "setting": null,
-        "value": 2
       }
     ],
     "engine": "llama-cpp",
