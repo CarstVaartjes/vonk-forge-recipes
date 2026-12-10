@@ -110,7 +110,7 @@ A history row with step `quick-probe` (`spark_sweep/sweep_probe.py`) carries one
 probe of a passed serving lane, never a record, so it never changes a status. A probe that
 measured no lane stays in the results log only (`history_evidence`). The evidence
 keeps it in its own table `quick_probe`, keyed (content, suite, option choice set: every
-declared option's value, defaults included), the newest per key (`merge_evidence`), only
+declared option's value, defaults included), per key a complete probe over one cut short, then the newest (`merge_evidence`), only
 for a content that keeps a record and only at `CURRENT_QUICK_PROBE_SUITE` (`retained()`; R3
 checks the content). Figures are never written into `recipes/` or `display/`, so a new
 measurement never changes `content_sha256`. The catalog entry carries the current suite's
