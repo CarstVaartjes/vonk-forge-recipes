@@ -1,0 +1,49 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "benthecarman's uncensoring (abliteration) merged into 100 attention tensors of RadixArk's NVIDIA Model Optimizer NVFP4 checkpoint of Qwen4 35B-A3B: experts-only NVFP4 W4A4, FP8 n-gram embedding, BF16 elsewhere including the vision encoder. A natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "benthecarman",
+    "slug": "qwen4-35b-a3b-uncensored-nvfp4-benthecarman-13a63869"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "benthecarman",
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/benthecarman/Qwen4-35B-A3B-uncensored-NVFP4/blob/13a63869518705ddb0834411dc4cc2f42e943284/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "benthecarman Qwen4 35B-A3B Uncensored NVFP4",
+  "tags": [
+    "abliterated",
+    "benthecarman",
+    "multimodal",
+    "nvfp4",
+    "qwen",
+    "qwen4",
+    "uncensored"
+  ]
+}

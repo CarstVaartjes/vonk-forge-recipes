@@ -1,0 +1,30 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with myllmbox's default tier (qwen4-35B-A3B-recipe v1.1, commit 4cac689b): benthecarman's uncensored NVFP4 checkpoint (benthecarman/Qwen4-35B-A3B-uncensored-NVFP4 at 13a63869, about 47 GB: RadixArk's NVFP4 with benthecarman's uncensoring merged into 100 attention tensors, so it answers what the original refuses; the creator measured the same speed as the original), served by the creator's own public vLLM image (myllmbox/qwen4-35b-a3b-vllm:v1.1, linux/arm64 by digest; vLLM main f247de72 with the creator's DFlash2 hidden-state taps for Qwen4, an NVFP4 KV cache built for SM121, per-request dynamic draft depth, GB10-tuned GEMM plans, an NVFP4 copy of the drafter's output head and the fused hyper-connection kernel on GB10; only the Vonk launcher and runtime user are added). As the creator runs it: RadixArk's Qwen4-35B-A3B-Dflash2 block drafter (cb9d9b21) proposing up to seven tokens, with the draft depth moving between 2 and 7 by each request's recent acceptance (MBX_DEPTH_MODE dynamic), NVFP4 KV cache, an FP8 sparse-indexer cache, Marlin MoE backend, BF16 GDN state, block size 1344, 300,000-token window (the model's own is 1,048,576), sixteen sequences, 16,384 batched tokens (also the image and video encoder budget), prefix caching, memory utilization 0.80 with the n-gram (Engram) table held in GPU memory inside it, the qwen4 tool-call and reasoning parsers and the Rust frontend. Thinking is on by default (reasoning effort high); a request lowers it or turns it off with chat_template_kwargs reasoning_effort low or off. Text, image and video input. The creator's run script also waits for 100 GB of free memory, evicts the checkpoint from the page cache and pins the server to the GB10's ten fast cores; the platform owns host memory handling, and the creator's optional host setting vm.compaction_proactiveness=0 (tune-host.sh, needs root) is not applied. Memory is declared from the vLLM budget plus the platform margin until our own hardware run measures it (the creator reports about 96 GB in use). Licences (information only): the creator's repository carries no licence (shown as none); vLLM Apache-2.0; the weights Apache-2.0 (benthecarman's derivative of RadixArk's and Qwen's). The creator measured, on this tier, 132 tokens per second on code and 57 on prose at one stream, 451 and 244 at eight, a KV pool of 5,587,500 tokens, 6,311 tokens per second of prefill at 128k and 0.29 s to the first token at 1k.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-uncensored-nvfp4-dflash2-myllmbox-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "abliterated",
+    "benthecarman",
+    "dflash2",
+    "engram",
+    "multimodal",
+    "myllmbox",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "uncensored",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B uncensored NVFP4 DFlash2 vLLM one Spark (myllmbox)"
+}

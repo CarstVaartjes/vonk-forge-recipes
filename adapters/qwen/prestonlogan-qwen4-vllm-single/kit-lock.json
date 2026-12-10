@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+      "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+      "kind": "digest",
+      "ref": "sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7"
+    }
+  },
+  "kit": {
+    "commit": "19cd9d2997538137d60901b408e5b387dab63521",
+    "repo": "prestonlogan/Qwen4-35B-Single-DGX-Spark"
+  }
+}
