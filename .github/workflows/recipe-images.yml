@@ -337,6 +337,22 @@ jobs:
               --volume "$PWD/remote-code-smoke.py:/tmp/remote-code-smoke.py:ro" \
               --entrypoint python3 localhost/vonk/recipe-build /tmp/remote-code-smoke.py
           fi
+          # The image's runtime user must read every shared library: one the build leaves
+          # root-only (a helper linked into a mkstemp file is 0711) fails dlopen with EACCES
+          # only on a Spark. Directories that user cannot enter make find exit 1; only listed
+          # files fail. An image without find (exit 127; tessera) cannot run the check.
+          probe=0
+          unreadable=$(sudo podman run --rm --entrypoint find localhost/vonk/recipe-build \
+            / -xdev -path /root -prune -o -type f -name '*.so*' ! -readable -print 2>/dev/null) || probe=$?
+          if [ "$probe" -eq 127 ]; then
+            echo "::notice::image $KEY has no find: shared-library read check skipped"
+          elif [ -n "$unreadable" ]; then
+            echo "::error::image $KEY: the runtime user cannot read these shared libraries"
+            printf '%s\n' "$unreadable"
+            exit 1
+          elif [ "$probe" -gt 1 ]; then
+            exit "$probe"
+          fi
           echo "build_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
       - name: Push to every recipe that uses this image

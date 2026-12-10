@@ -16,6 +16,9 @@
 #     build arguments its checks read come from the lock (ds41f-prepare --versions);
 #   * compile job counts are lowered for the hosted builder (4 vCPUs, 15 GiB of RAM); architecture flags are unchanged (NCCL compute_121);
 #   * the non-root user, the /opt/vonk/bin/vllm wrapper, ENTRYPOINT [] and the build-time sm_121 kernel scan are ours.
+#   * so is read access for that user to the prebuilt native helpers: the release builds and serves as root, and spark_ds41's
+#     expert_slots build links into a mkstemp file, which leaves its helper 0711 (a non-root dlopen fails with EACCES;
+#     the image build's shared-library read check catches it).
 
 ARG BASE_IMAGE=docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d
 ARG SPARK_DS41F_UPSTREAM=https://github.com/christopherowen/spark-ds41f
@@ -236,7 +239,7 @@ COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
 
-RUN chmod -R a+rX /opt/vonk \
+RUN chmod -R a+rX /opt/vonk /opt/spark-ds41f/native \
  && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
  && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi \
  && install --directory --owner=10001 --group=10001 /outputs /outputs/cache
