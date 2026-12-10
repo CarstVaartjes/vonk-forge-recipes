@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "41df8e13ff331dfd2c70f3b3a7a1efc8ef9c8fe9f306df091efc001c00756979",
-        "source_bundle_sha256": "c104ac74f4edf40260163d4e44b92e5c905a36cf729950d5981fa9fcad44af0f",
+        "content_sha256": "96a5bf2408f1892f26fb6f270634afc88d7c93fe0791dbe25ae88566ada81e3c",
+        "source_bundle_sha256": "86b3e8500aa3d1022243618209b1b629ed6ed49f2f1aa970e870495e605c40af",
         "runtime_image": {
-          "build_key": "74d3da94a8c2c4259a7f09221959fdff790ffc822abd5bcc3ade57c8260082db",
-          "image_digest": "sha256:b27856fb735249a42b54b041c15c30f0608f268c99140a4a71dc607f24a07521"
+          "build_key": "9f9655c4fdb29e65e6dd1caf1d4ddd4b0854f3a1f8e0335bb619dc16e0dd0278",
+          "image_digest": "sha256:ed6b6735a6dfdf9d500f418653bcd60ea7df8719f2bdd690b32cc03defccf00a"
         },
         "model_digests": [
           "38a8e6dc67940e8ada3c418ea4f7c4ab12ac8824316db2cb195aa036668473b2",
@@ -21,11 +21,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "3a8d259d00ac6bfe940deb355eb01bfe90a717616b70a8a7e3e1bc61f7f1c3d8"
+        "b6b06309ee30f791c70b34e65c08aeb097eb5e5e12d6c4b1b9e18ff2af8b5ab7"
       ],
-      "tested_at": "2026-12-08T22:08:29.961964Z",
+      "tested_at": "2026-12-10T03:37:13.029136Z",
       "platform": {
-        "controller_source_sha": "489a7b784567ebbfce487b2acbd10241f7c77a2e",
+        "controller_source_sha": "bdb7ef906c5e6e5dfe06e6d17704e1d0e8a199da",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -35,9 +35,9 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "41df8e13ff331dfd2c70f3b3a7a1efc8ef9c8fe9f306df091efc001c00756979",
+      "content_sha256": "96a5bf2408f1892f26fb6f270634afc88d7c93fe0791dbe25ae88566ada81e3c",
       "role": "entrypoint",
-      "steady_bytes": 54969049088
+      "steady_bytes": 54222163968
     }
   ]
 }
