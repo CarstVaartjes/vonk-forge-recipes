@@ -1082,7 +1082,8 @@ class KitScopeTests(unittest.TestCase):
                 (directory / "Dockerfile").write_text(dockerfile + "\n")
                 assert (
                     refresh_catalog_view.installs_library(
-                        directory, "example/recipes", {}
+                        refresh_catalog_view.adapter_texts(directory, {}),
+                        "example/recipes",
                     )
                     is expected
                 )
@@ -1094,10 +1095,13 @@ class KitScopeTests(unittest.TestCase):
             "RUN pip install git+https://github.com/example/recipes\n"
         )
         recipe = {"runtime": {"entrypoint": ["python3", "/opt/r/examples/serve.py"]}}
-        assert refresh_catalog_view.installs_library(directory, "example/recipes", {})
-        assert not refresh_catalog_view.installs_library(
-            directory, "example/recipes", recipe
-        )
+
+        def installs(recipe: dict[str, Any]) -> bool:
+            texts = refresh_catalog_view.adapter_texts(directory, recipe)
+            return refresh_catalog_view.installs_library(texts, "example/recipes")
+
+        assert installs({})
+        assert not installs(recipe)
 
     def used(self, files: dict[str, str], manifest: dict[str, Any], trees=None):
         temporary = tempfile.TemporaryDirectory()

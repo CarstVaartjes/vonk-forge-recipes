@@ -232,7 +232,9 @@ class Assessor:
             assert item.image is not None
             repository, digest = item.image
             self._retarget_reference(new_recipe, item)
-            self._retarget_adapter(pin, item, edits, result)
+            self._retarget_adapter(
+                pin, item, edits, result, self._adapter_sources(edits)
+            )
             self._move_image(
                 pin.directory,
                 repository,
@@ -403,15 +405,17 @@ class Assessor:
             )
         else:
             used_changes = self._used_changes(item, recipe, pin, patched, result)
+        # What the adapter and recipe say, read once for both questions below.
+        texts = refresh_catalog_view.adapter_texts(context, recipe)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
-            if refresh_catalog_view.installs_library(context, item.repo, recipe)
+            if refresh_catalog_view.installs_library(texts, item.repo)
             else frozenset()
         )
         # Not for a kit, declared or cited, owned or not: its scripts are what the
         # recipe mirrors.
         unrun = (
-            refresh_catalog_view.unrun_build_files(context, recipe)
+            refresh_catalog_view.unrun_build_files(texts)
             if used_changes is None
             and declared_kit is None
             and not refresh_catalog_view.cites_kit(context, item.repo)
@@ -459,8 +463,9 @@ class Assessor:
             result.evidence.append(
                 f"- {item.label}: the kit repository is archived upstream.\n"
             )
+        sources = self._adapter_sources(edits) if owns_adapter else None
         unmovable = (
-            self._unmovable_archives(pin, item, edits)
+            self._unmovable_archives(pin, item, sources)
             if owns_adapter and pin is not None
             else []
         )
@@ -477,7 +482,7 @@ class Assessor:
         self._retarget_reference(new_recipe, item)
         if owns_adapter:
             assert pin is not None
-            self._retarget_adapter(pin, item, edits, result)
+            self._retarget_adapter(pin, item, edits, result, sources)
         elif is_kit:
             self._retarget_kit(context, item, edits)
         if declared_kit is not None and item.kind == "source":
@@ -600,6 +605,7 @@ class Assessor:
         item: refresh_model.Item,
         edits: dict[str, bytes | None],
         result: refresh_model.Assessment,
+        sources: AdapterSources | None,
     ) -> None:
         root = self.catalog.root
         for name in (vendored.MANIFEST, "Dockerfile", "NOTICE"):
@@ -612,7 +618,9 @@ class Assessor:
                 text = text.replace(item.current, item.target.sha)
             if name == "Dockerfile":
                 try:
-                    text, relabelled = self._retarget_archives(pin, item, text, edits)
+                    text, relabelled = self._retarget_archives(
+                        pin, item, text, edits, sources
+                    )
                     if not relabelled:
                         text, relabelled = (
                             refresh_classification.retarget_archive_labels(text, item)
@@ -642,11 +650,19 @@ class Assessor:
         if item.unverified is None:
             self._set_mark(pin.directory, None, edits)
 
+    def _adapter_sources(self, edits: dict[str, bytes | None]) -> AdapterSources | None:
+        """adapter-sources.json with the edits already prepared for it, parsed once per
+        move; ``None`` in a tree that declares nothing."""
+        path = self.catalog.root / ADAPTER_SOURCES
+        if not path.is_file():
+            return None
+        return AdapterSources.model_validate_json(self._pending(path, edits))
+
     def _unmovable_archives(
         self,
         pin: refresh_catalog_view.AdapterPin,
         item: refresh_model.Item,
-        edits: dict[str, bytes | None],
+        sources: AdapterSources | None,
     ) -> list[str]:
         """The adapter's files named after the pinned commit that no rule moves with it.
 
@@ -663,10 +679,7 @@ class Assessor:
             for path in pin.directory.rglob(f"*{item.current}*")
             if path.is_file()
         }
-        if (root / ADAPTER_SOURCES).is_file():
-            sources = AdapterSources.model_validate_json(
-                self._pending(root / ADAPTER_SOURCES, edits)
-            )
+        if sources is not None:
             origin = archive_url(item.repo, item.current).lower()
             for source in sources.sources.values():
                 for path in source.paths:
@@ -683,6 +696,7 @@ class Assessor:
         item: refresh_model.Item,
         dockerfile: str,
         edits: dict[str, bytes | None],
+        sources: AdapterSources | None,
     ) -> tuple[str, bool]:
         """Declare GitHub's archive of the new commit where the adapter vendors the old one.
 
@@ -694,12 +708,9 @@ class Assessor:
         run's ``adapter-sources reconcile`` mirrors the blob.
         """
         root = self.catalog.root
-        if not (root / ADAPTER_SOURCES).is_file():  # a tree that declares nothing
+        if sources is None:  # a tree that declares nothing
             return dockerfile, False
         old_origin = archive_url(item.repo, item.current)
-        sources = AdapterSources.model_validate_json(
-            self._pending(root / ADAPTER_SOURCES, edits)
-        )
         prefix = pin.directory.relative_to(root).as_posix() + "/"
         moving = [
             (sha256, path)

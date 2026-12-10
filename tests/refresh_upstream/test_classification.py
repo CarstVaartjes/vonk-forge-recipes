@@ -665,14 +665,18 @@ class ArchiveLabelTests(unittest.TestCase):
             with patch(
                 "recipe_tooling.refresh_upstream.classification.archive_sha256", broken
             ):
-                assessor._retarget_adapter(pin, self.item(), edits, result)
+                assessor._retarget_adapter(
+                    pin, self.item(), edits, result, assessor._adapter_sources(edits)
+                )
             assert result.reasons
             with patch(
                 "recipe_tooling.refresh_upstream.classification.archive_sha256",
                 self.digest,
             ):
                 result = refresh_model.Assessment("recipe")
-                assessor._retarget_adapter(pin, self.item(), edits, result)
+                assessor._retarget_adapter(
+                    pin, self.item(), edits, result, assessor._adapter_sources(edits)
+                )
             new = edits["adapter/Dockerfile"].decode()
             assert self.NEW_DIGEST in new
             assert NEW in new

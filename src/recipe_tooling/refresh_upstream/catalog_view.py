@@ -267,7 +267,7 @@ def maps_subset(directory: Path | None) -> bool:
     return bool(manifest.get("renamed") or manifest.get("renamed_dirs"))
 
 
-def adapter_texts(directory: Path, recipe: dict[str, Any]) -> dict[str, str]:
+def adapter_texts(directory: Path | None, recipe: dict[str, Any]) -> dict[str, str]:
     """What the adapter and its recipe say: every build-context file by relative path
     (archives, wheels and files over 1 MB skipped), and the recipe document under ``""``.
 
@@ -275,6 +275,8 @@ def adapter_texts(directory: Path, recipe: dict[str, Any]) -> dict[str, str]:
     library's ``examples/``, an upstream script). Comments count: they may cite what the
     adapter mirrors.
     """
+    if directory is None or not directory.is_dir():
+        return {}
     texts = {"": json.dumps(recipe)}
     for path in sorted(directory.rglob("*")):
         if not path.is_file() or path.is_symlink() or path.stat().st_size > 1_000_000:
@@ -287,7 +289,7 @@ def adapter_texts(directory: Path, recipe: dict[str, Any]) -> dict[str, str]:
     return texts
 
 
-def installs_library(directory: Path | None, repo: str, recipe: dict[str, Any]) -> bool:
+def installs_library(texts: dict[str, str], repo: str) -> bool:
     """Whether the adapter pip-installs the repository as a library.
 
     By URL (``pip install git+https://github.com/<repo>`` or its ``/archive/``), or the
@@ -297,8 +299,6 @@ def installs_library(directory: Path | None, repo: str, recipe: dict[str, Any]) 
     directory an installed library does not run (``refresh_model.LIBRARY_HARMLESS_DIRS``):
     naming one means the adapter runs it from the tree.
     """
-    if directory is None or not directory.is_dir():
-        return False
     escaped = re.escape(repo)
     install = re.compile(
         rf"\bpip3?\s+install\b[^\n]*(?:git\+https?://github\.com/{escaped}\b"
@@ -306,7 +306,6 @@ def installs_library(directory: Path | None, repo: str, recipe: dict[str, Any]) 
         rf"|^\s*git\+https?://github\.com/{escaped}\b",
         re.IGNORECASE | re.MULTILINE,
     )
-    texts = adapter_texts(directory, recipe)
     installed = any(
         install.search(text.replace("\\\n", " ")) is not None
         or (base == "Dockerfile" and archive_installs(text, repo))
@@ -466,9 +465,7 @@ SCRIPT_GLOB = re.compile(
 RUNS_MAKE = re.compile(r"(?<![\w.$(-])make(?![\w.-])|\$\(MAKE\)")
 
 
-def unrun_build_files(
-    directory: Path | None, recipe: dict[str, Any]
-) -> Callable[[str], bool]:
+def unrun_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
     """Whether a changed upstream shell script or Makefile is one the adapter never runs.
 
     For an adapter that uses the whole repository (a kit's scripts are what its recipe
@@ -479,9 +476,8 @@ def unrun_build_files(
     script counts too: an adapter that mirrors a creator script names it. Every other
     blocking file stays blocking (``refresh_model.is_blocking``).
     """
-    if directory is None or not directory.is_dir():
+    if not texts:
         return refresh_model.runs_all
-    texts = adapter_texts(directory, recipe)
     own = {PurePosixPath(name).name for name in texts if name}
     text = "\n".join(texts.values())
     named = set(SCRIPT_NAME.findall(text))
