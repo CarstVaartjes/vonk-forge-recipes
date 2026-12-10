@@ -70,7 +70,41 @@
       }
     }
   ],
-  "options": [],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's default: Marlin MoE with per-block FP8 weights; faster, but short-prompt greedy outputs are not always bit-identical between runs.",
+          "label": "Fast (v1.1.0 default)",
+          "value": "fast"
+        },
+        {
+          "args": [
+            {
+              "name": "moe-backend",
+              "setting": null,
+              "value": "triton"
+            },
+            {
+              "name": "quantization-config",
+              "setting": null,
+              "value": "{\"targets\":{\"re:.*\\\\.linear_attn\\\\.(in_proj_qkvz|out_proj)$\":\"fp8_per_channel\",\"re:.*\\\\.mlp\\\\.shared_expert\\\\.(gate_up_proj|down_proj)$\":\"fp8_per_channel\",\"re:.*\\\\.self_attn\\\\.(qkv_proj|o_proj)$\":\"fp8_per_channel\"}}"
+            }
+          ],
+          "env": {
+            "VLLM_DISABLED_KERNELS": ""
+          },
+          "help": "The README's repeatability setup: Triton MoE kernels, per-channel FP8 weights and no disabled kernels; slower than the default.",
+          "label": "Bit-exact short prompts (v1.0.0)",
+          "value": "bit-exact"
+        }
+      ],
+      "help": "The kit's default is the faster v1.1.0 setup (Marlin MoE kernels, per-block FP8 weights); its README says this repeats bit-exact on only about half of short test prompts at temperature 0. The older v1.0.0 setup (Triton MoE kernels, per-channel FP8 weights) repeats bit-exact on short prompts, at lower speed. Long prompts can still differ between cold and cached prefill in either.",
+      "label": "Temperature-0 repeatability",
+      "name": "repeatability"
+    }
+  ],
   "provenance": {
     "attribution": [
       "prestonlogan",
@@ -202,7 +236,7 @@
       }
     ],
     "lifecycle": {
-      "stop_timeout_seconds": 120
+      "stop_timeout_seconds": 60
     }
   },
   "settings": {
