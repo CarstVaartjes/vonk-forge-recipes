@@ -977,7 +977,8 @@
       "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
       "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
-      "adapters/glm/reederey87-fp4-b12x-dual/vllm-wrapper.py"
+      "adapters/glm/reederey87-fp4-b12x-dual/vllm-wrapper.py",
+      "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",
@@ -1264,6 +1265,7 @@
       "adapters/qwen/flash-next-sfxnz-vllm-dual/peer_watch.py",
       "adapters/qwen/flash-next-tonyd2wild-vllm/peer_watch.py",
       "adapters/qwen/flash-next-vllm-dual/peer_watch.py",
+      "adapters/qwen/myllmbox-qwen4-vllm-dual/peer_watch.py",
       "adapters/stepfun/kindlingai-vllm-four/peer_watch.py",
       "adapters/stepfun/mia-vllm-dual/peer_watch.py"
     ],

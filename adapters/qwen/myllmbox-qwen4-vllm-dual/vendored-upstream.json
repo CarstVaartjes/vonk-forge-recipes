@@ -1,0 +1,21 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipe.yaml",
+        "pattern": "^  image: (?P<repo>[^:@\\s]+):(?P<version>v[0-9][\\w.]*)\\s"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "peer_watch.py",
+    "vllm-wrapper.py"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "36b398597e618ada9a1e3edcd75c44746a585bff",
+    "repo": "myllmbox/qwen4-35B-A3B-cluster-recipe"
+  }
+}
