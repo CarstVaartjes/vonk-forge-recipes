@@ -1723,7 +1723,11 @@ repository's newest revision or an image repository's newest tag.
   Dockerfiles, and any file the adapter ships a copy of at the same path. A diverged
   comparison is never trusted, nor a truncated one: GitHub lists every changed file of a
   comparison (up to 300) whatever the number of commits, so only a list of 300 files is
-  truncated; a long range with fewer files is judged file by file.
+  truncated; a long range with fewer files is judged file by file. A kit scoped to the
+  subdirectories it cites is complete despite a truncated list when each subdirectory's git
+  tree is the same at both commits (`catalog_view.scoped`): nothing it runs changed, so
+  the move is a no-op and an open review issue closes as current; a changed tree stays
+  truncated, a review.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued

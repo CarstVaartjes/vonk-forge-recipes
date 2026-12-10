@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
@@ -206,9 +207,17 @@ def in_scope(path: str, scope: tuple[str, ...]) -> bool:
 
 
 def scoped(
-    comparison: refresh_model.Comparison, scope: tuple[str, ...]
+    comparison: refresh_model.Comparison,
+    scope: tuple[str, ...],
+    unchanged: Callable[[str], bool],
 ) -> refresh_model.Comparison:
-    """The comparison restricted to the kit's subdirectories."""
+    """The comparison restricted to the kit's subdirectories.
+
+    GitHub's file list stops at 300 files (``truncated``); the files of a subdirectory
+    may be among those it left out. ``unchanged(directory)`` reads whether a directory is
+    the same at both commits (its git tree): when every scope directory is, nothing in the
+    scope changed and the scoped comparison is complete. Otherwise it stays truncated.
+    """
     if not scope:
         return comparison
     files = [
@@ -217,7 +226,8 @@ def scoped(
         if in_scope(f["filename"], scope)
         or in_scope(f.get("previous_filename", ""), scope)
     ]
-    return replace(comparison, files=files)
+    truncated = comparison.truncated and not all(unchanged(s) for s in scope)
+    return replace(comparison, files=files, truncated=truncated)
 
 
 MOD_PATH = re.compile(r"(?<![\w-])(mods/[\w.-]+)")
