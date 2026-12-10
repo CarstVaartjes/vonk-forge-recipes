@@ -351,6 +351,12 @@ def main(argv: list[str] | None = None) -> int:
         metavar="REPORT",
         help="only keep the one nightly-checks issue current from this report (needs gh, no App)",
     )
+    parser.add_argument(
+        "--published-images-issue",
+        type=Path,
+        metavar="REPORT",
+        help="only keep the one published-images issue current from this report (needs gh, no App)",
+    )
     parser.add_argument("--event", default="schedule")
     parser.add_argument("--run-id", type=int, default=0)
     parser.add_argument("--upstream-conclusion", default="success")
@@ -364,6 +370,10 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.nightly_checks_issue:
         return refresh_publish.command_report_issue(
             arguments.nightly_checks_issue, refresh_model.NIGHTLY_CHECKS_ISSUE
+        )
+    if arguments.published_images_issue:
+        return refresh_publish.command_report_issue(
+            arguments.published_images_issue, refresh_model.PUBLISHED_IMAGES_ISSUE
         )
     if arguments.verify_app and not arguments.github_app:
         parser.error("--verify-app requires --github-app")

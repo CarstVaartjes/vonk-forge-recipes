@@ -1,0 +1,195 @@
+name: Published image library check
+
+# Runs the shared-library read check (.github/scripts/check-readable-libraries.sh,
+# the one recipe-images.yml runs on every new build) on every image the current
+# published release pins, without rebuilding any. Images are immutable by digest,
+# so one full pass settles them; run it by hand after the check changes. It pulls
+# every distinct image once, one at a time per runner, and removes it before the
+# next. The one `published-images` issue lists failing images (by digest) and
+# closes when a pass is clean.
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Runners the images are spread over"
+        type: string
+        default: "24"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: published-images-check
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: List published images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - name: Check out recipes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: ./.github/actions/setup-tooling
+
+      - name: List the distinct images the release pins
+        id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHARDS: ${{ inputs.shards }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/prebuilt-images published --repository "$GITHUB_REPOSITORY" \
+            --output "$RUNNER_TEMP/images.json"
+          count=$(jq length "$RUNNER_TEMP/images.json")
+          shards=$(( SHARDS < count ? SHARDS : count ))
+          echo "shards=$(jq -nc --argjson n "$shards" '[range($n)]')" >> "$GITHUB_OUTPUT"
+          echo "$count images over $shards runner(s)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the image list
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: published-images
+          path: ${{ runner.temp }}/images.json
+          retention-days: 7
+
+  check:
+    name: Check shard ${{ matrix.shard }}
+    needs: plan
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - name: Download the image list
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: published-images
+          path: ${{ runner.temp }}/plan
+
+      - name: Check out recipes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Free disk and point podman at it
+        shell: bash
+        run: |
+          set -euo pipefail
+          .github/scripts/prepare-image-storage.sh
+          df -h /
+
+      - name: Check each image, one at a time
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: ${{ strategy.job-total }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$GITHUB_WORKSPACE/.github/scripts/with-retry.sh"
+          # Per image, named by the digest hex: <hex>.unreadable (the paths),
+          # <hex>.not-checked (no find) or <hex>.pull-failed.
+          results="$RUNNER_TEMP/results"
+          mkdir -p "$results"
+          failed=0
+          # Public packages: pulled anonymously, as Controllers do.
+          while IFS=$'\t' read -r digest reference; do
+            hex=${digest#sha256:}
+            if ! with_retry timeout 1800 sudo TMPDIR="$WORK/tmp" podman pull --quiet --platform linux/arm64 "$reference" >/dev/null; then
+              echo "::error::$reference: pull failed"
+              : > "$results/$hex.pull-failed"
+              failed=1
+              sudo podman rmi --all --force >/dev/null 2>&1 || true
+              continue
+            fi
+            check=0
+            unreadable=$(.github/scripts/check-readable-libraries.sh "$reference") || check=$?
+            case "$check" in
+              0) ;;
+              1)
+                echo "::error::$reference: the runtime user cannot read these shared libraries"
+                printf '%s\n' "$unreadable" | tee "$results/$hex.unreadable" ;;
+              3) : > "$results/$hex.not-checked" ;;
+              *)
+                echo "::error::$reference: the check itself failed (exit $check)"
+                failed=1 ;;
+            esac
+            sudo podman rmi --all --force >/dev/null 2>&1 || true
+            echo "$reference checked; free: $(df -h --output=avail / | tail -1)"
+          done < <(jq -r --argjson n "$SHARDS" --argjson i "$SHARD" \
+            'to_entries[] | select(.key % $n == $i) | .value | [.digest, .reference] | @tsv' \
+            "$RUNNER_TEMP/plan/images.json")
+          exit "$failed"
+
+      - name: Upload the failing images
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unreadable-${{ matrix.shard }}
+          path: ${{ runner.temp }}/results
+          retention-days: 7
+          if-no-files-found: ignore
+
+  report:
+    name: Keep the published-images issue current
+    needs: [plan, check]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out recipes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: ./.github/actions/setup-tooling
+
+      - name: Download the image list
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: published-images
+          path: ${{ runner.temp }}/plan
+
+      - name: Download every shard's findings
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: unreadable-*
+          path: ${{ runner.temp }}/results
+          merge-multiple: true
+
+      - name: Build the report and sync the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          python3 tools/prebuilt-images report --images "$RUNNER_TEMP/plan/images.json" \
+            --results "$RUNNER_TEMP/results" --output "$RUNNER_TEMP/report.md" \
+            --summary "$RUNNER_TEMP/summary.md" --run-url "$RUN_URL"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          # Only main owns the issue, and only a pass in which every shard
+          # finished may sync it: the sync replaces the body, so an unfinished
+          # pass would drop findings of the shards that failed.
+          if [ "$GITHUB_REF" = refs/heads/main ] && [ "$CHECK_RESULT" = success ]; then
+            uv sync --frozen
+            .venv/bin/python tools/recipes-cli refresh-upstream --published-images-issue "$RUNNER_TEMP/report.md"
+          fi

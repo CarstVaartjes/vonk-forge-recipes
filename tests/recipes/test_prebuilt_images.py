@@ -870,3 +870,55 @@ def test_every_ghcr_call_in_the_image_jobs_goes_through_the_retry_helper() -> No
             if "timeout 900 skopeo copy --retry-times 3" in stripped:
                 continue
             assert stripped.startswith("with_retry "), stripped
+
+
+def test_published_images_are_listed_once_per_digest_and_reported(
+    tmp_path: Path,
+) -> None:
+    pins = {
+        "1" * 64: {**_image(_pin("alpha", DIGEST, OWN)), "source_bundle_sha256": None},
+        "2" * 64: {**_image(_pin("beta", DIGEST, OWN)), "source_bundle_sha256": None},
+    }
+    images = tool.published_images(pins)
+    assert [(image.digest, image.recipes) for image in images] == [
+        (DIGEST, ["alpha", "beta"])
+    ]
+
+    assert tool.failures_report(images, tmp_path)[0] == ""
+    hex_digest = DIGEST.removeprefix("sha256:")
+    (tmp_path / f"{hex_digest}.not-checked").write_text("")
+    body, summary = tool.failures_report(images, tmp_path)
+    assert body == ""
+    assert "### Not checked" in summary
+    assert "0 of 0 checked images" in summary
+    (tmp_path / f"{hex_digest}.unreadable").write_text("/usr/lib/libx.so\n")
+    body, _ = tool.failures_report(images, tmp_path, "https://run")
+    assert "/usr/lib/libx.so" in body
+    assert "alpha, beta" in body
+
+
+@pytest.mark.parametrize(
+    ("script", "expected"),
+    [
+        ("exit 0", 0),
+        ("echo /lib/libx.so.1; exit 1", 1),
+        ("exit 1", 0),
+        ("exit 125", 125),
+        ("exit 127", 3),
+    ],
+)
+def test_the_library_read_check_maps_probe_exits(
+    tmp_path: Path, script: str, expected: int
+) -> None:
+    stub = tmp_path / "podman"
+    stub.write_text(f"#!/bin/sh\n{script}\n")
+    stub.chmod(0o755)
+    result = subprocess.run(
+        [str(ROOT / ".github/scripts/check-readable-libraries.sh"), "image"],
+        env={**os.environ, "PODMAN": str(stub)},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == expected
+    assert ("libx.so" in result.stdout) == (expected == 1)

@@ -46,6 +46,11 @@ def ensure_labels() -> None:
             "b60205",
             "A whole-repository check fails on main (nightly-checks.yml)",
         ),
+        (
+            refresh_model.PUBLISHED_IMAGES_ISSUE.label,
+            "b60205",
+            "A published image has shared libraries its user cannot read (published-images-check.yml)",
+        ),
     ):
         gh(
             "label",
