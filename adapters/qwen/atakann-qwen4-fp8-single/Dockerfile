@@ -4,7 +4,7 @@ FROM vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3
 # (kit-lock.json). The kit patches nothing for this tier. We add the Vonk launcher, the
 # writable cache paths and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/atakann/dgx-spark-recipes" \
-      org.opencontainers.image.revision="01bddf1598726a643d8c211c0c75883372fd5214" \
+      org.opencontainers.image.revision="78e87974d123302292cc89d6f1d8bbe53a6414d4" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0"
 
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
