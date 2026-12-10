@@ -23,7 +23,11 @@ import sys
 from pathlib import Path
 
 from recipe_tooling.paths import REPO_ROOT
-from recipe_tooling.qualification.api_checks import unbound_concurrency
+from recipe_tooling.qualification.api_checks import (
+    BASE_VARIANT,
+    CONCURRENCY_ARGUMENTS,
+    unbound_concurrency,
+)
 from recipe_tooling.qualification.documents import recipe
 from recipe_tooling.qualification.recipe_source import expand_recipe, models_in
 from vonk_forge_contracts import RecipeDefinition
@@ -31,10 +35,26 @@ from vonk_forge_contracts import RecipeDefinition
 ROOT = REPO_ROOT
 
 
+def _unbound(recipe: RecipeDefinition | None) -> list[tuple[str, tuple[bool, str]]]:
+    """Each unbound variant's label with the argument's identity: whether an option
+    choice carries it, and its name (not the option's label, so renaming an option or
+    retuning a literal is not a new one)."""
+    if recipe is None:
+        return []
+    name = CONCURRENCY_ARGUMENTS.get(recipe.runtime.engine, "")
+    return [
+        (label, (label != BASE_VARIANT, name)) for label in unbound_concurrency(recipe)
+    ]
+
+
 def regressions(base: RecipeDefinition | None, head: RecipeDefinition) -> list[str]:
     """The head's unbound concurrency arguments that the base did not already have."""
-    before = set(unbound_concurrency(base)) if base is not None else set()
-    return [problem for problem in unbound_concurrency(head) if problem not in before]
+    before = {identity for _, identity in _unbound(base)}
+    return [
+        f"{label}: --{name} must be bound to the concurrency setting"
+        for label, (choice, name) in _unbound(head)
+        if (choice, name) not in before
+    ]
 
 
 def _git(root: Path, *arguments: str) -> str:

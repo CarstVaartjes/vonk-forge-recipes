@@ -86,9 +86,13 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
 }
 
 
+#: The label ``option_variants`` gives the launch without option choices.
+BASE_VARIANT = "base"
+
+
 def unbound_concurrency(recipe: RecipeDefinition) -> list[str]:
-    """Each launch variant (base, then every option choice) whose concurrency argument is
-    not bound to the setting, one line per variant.
+    """Each launch variant (``BASE_VARIANT``, then every option choice's label) whose
+    concurrency argument is not bound to the setting.
 
     Like the context window, a choice may replace the argument the base launch binds
     with its own integer; a literal the base does not bind is unbound.
@@ -98,7 +102,7 @@ def unbound_concurrency(recipe: RecipeDefinition) -> list[str]:
         a.name == name and a.setting == "concurrency" for a in recipe.runtime.arguments
     )
     return [
-        f"{label}: --{name} must be bound to the concurrency setting"
+        label
         for label, variant in option_variants(recipe)
         for argument in variant.runtime.arguments
         if argument.name == name
@@ -210,7 +214,7 @@ def accepted_modalities(block: ApiBlock) -> ApiInputModalities:
 
 
 def _choices(recipe: RecipeDefinition) -> Iterable[tuple[str, dict[str, str]]]:
-    yield "base", {}
+    yield BASE_VARIANT, {}
     for option in recipe.options:
         for choice in option.choices:
             yield f"option {option.name}={choice.value}", {option.name: choice.value}

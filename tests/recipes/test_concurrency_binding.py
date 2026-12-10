@@ -65,3 +65,16 @@ def test_a_choice_that_adds_a_literal_argument_is_refused() -> None:
     head = recipe(MIA_SLOTS, ROOT)
     assert len(regressions(_without_choice_parallel(head), head)) == 1
     assert regressions(head, head) == []
+
+
+def test_renaming_an_option_that_carries_a_literal_is_allowed() -> None:
+    head = recipe(MIA_SLOTS, ROOT)
+    renamed = head.model_copy(
+        update={
+            "options": [
+                option.model_copy(update={"name": f"{option.name}x"})
+                for option in head.options
+            ]
+        }
+    )
+    assert regressions(renamed, head) == []
