@@ -14,7 +14,7 @@
   "vonk-forge/flux-2-klein-4b-comfyui-single": "22d7e29daf2a8ffd2779d7667fff704522cb28f72263c8c5aeab8fa77996e2ef",
   "vonk-forge/flux-2-klein-4b-nvfp4-comfyui-single": "218dd26c2f7775c3b18acf44b3e0962653e4713927c69788d4007fca6589d778",
   "vonk-forge/flux-3-image-klein-pytorch-single": "d05230b0b0bacf2e994934af7c19c10c5f02fe9f2f5ea33d1f4bacb5d7083281",
-  "vonk-forge/gemma-4-26b-a4b-it-nvfp4-eugr-vllm-single": "b591547e5f0e923cf6e1b0760403e179056c2cde4f93e783cd90204971abad78",
+  "vonk-forge/gemma-4-26b-a4b-it-nvfp4-eugr-vllm-single": "83f1eef7b6c2e15a053d57a25cd4e054725ba7c2b3a51d3e66c1444dbe817f95",
   "vonk-forge/gemma-4-26b-a4b-it-q8-0-ggml-org-llamacpp-single": "f4951175180efc5ee69b5954262fdd6b49ae8276e45f7da0aea3198680eadb14",
   "vonk-forge/gemma-4-26b-a4b-vllm-mia-single": "4f3e58577f82c8672f21824630b90a751e63c0f1a9bb9dce9522bbc4fc4944a6",
   "vonk-forge/gemma-4-31b-it-nvfp4-nvidia-vllm-single": "577dcb2e7194d500389955cbafa1a1dcd3090d720174f152bca4e1dcb93a8e07",
