@@ -14,6 +14,7 @@ from recipe_tooling.qualification.evidence_store import (
 from recipe_tooling.qualification.identity import execution_key
 from recipe_tooling.qualification.memory_need.evidence import measured_budgets
 from vonk_forge_contracts import (
+    CURRENT_QUICK_PROBE_SUITE,
     QualificationBlame,
     QualificationEvidenceRecord,
     QualificationOutcome,
@@ -79,7 +80,8 @@ def retained(
     Kept: per identity of the current content, its newest record of each class; the
     file's newest pass, failure and behavioural record (any content); the one other
     content `measured_budget` takes its maximum from, with its per-identity newest;
-    measured rows only for contents that keep a record. Applying it again, or
+    measured rows and quick probes (the current suite) only for contents that keep a
+    record. Applying it again, or
     after re-importing history, changes nothing.
     """
     budgets = measured_budgets(recipe, evidence)
@@ -107,6 +109,13 @@ def retained(
             ),
             "measured_memory": tuple(
                 m for m in evidence.measured_memory if m.content_sha256 in with_records
+            ),
+            # Only the suite consumers compare, and only for a content that keeps a record.
+            "quick_probe": tuple(
+                p
+                for p in evidence.quick_probe
+                if p.content_sha256 in with_records
+                and p.suite == CURRENT_QUICK_PROBE_SUITE
             ),
         }
     )

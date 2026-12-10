@@ -652,6 +652,7 @@ secrets/
 /adapters/qwen/atakann-flash-next-vllm/peer_watch.py
 /adapters/qwen/blaesus-qwengb10/peer_watch.py
 /adapters/qwen/blaesus-qwengb10/scan-sm121.py
+/adapters/qwen/bonellisystems-qwen4-vllm-four/peer_watch.py
 /adapters/qwen/drowzeys-aday777-single/recipe/build/a4q_overlay/cuda/include/flashinfer/attention/prefill.cuh
 /adapters/qwen/drowzeys-aday777-single/recipe/build/a4q_overlay/py/prefill.py
 /adapters/qwen/drowzeys-qwen4-35b-tensorfold-single/LICENSE

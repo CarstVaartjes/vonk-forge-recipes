@@ -77,6 +77,7 @@ class CatalogBlock(StrEnum):
     QUALIFICATION = "qualification"
     PREBUILT_IMAGE = "prebuilt_image"
     MEASURED_MEMORY = "measured_memory"
+    QUICK_PROBE = "quick_probe"
 
 
 class DigestCheck(StrEnum):

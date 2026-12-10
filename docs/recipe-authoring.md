@@ -1907,6 +1907,20 @@ The sweep process and verdict meanings live in
   recipe's content moves on or the probe passes. A wait, no answer, or
   an error after which the engine no longer serves the declared case records
   nothing (`smoke.structured_output_probe`, `issues.file_issues`).
+- **Quick probe (serving recipes, after the pass):** outside an owner window, a passed
+  serving lane is held `probing` for about three minutes (`spark_sweep/quick_probe`,
+  `spark_sweep/sweep_probe.py`). The lanes follow the launch's published API facts
+  only: warm decode (code and prose, 512 tokens, temperature 0, after one unscored
+  warm-up), 8K and 32K prefill with an immediate replay and a needle in the 32K
+  prompt (each only when it fits the served window), a staggered burst of up to four
+  (never above the declared concurrency), a tool call when tools are declared, an
+  image question for image input, and embeddings, speech or transcription for those
+  modes. It never fails, requeues or re-qualifies a recipe: a lane that does not
+  answer is "not measured" with a closed gap code. The result is the public
+  `QuickProbeResult` (keyed content, suite and option choice set), stored as evidence
+  and published in the catalog entry's `quick_probe`: the all-defaults figures as
+  `standard`, other measured choice sets as `variants` labelled by their non-default
+  choices. Nothing to author: declare the API facts truthfully.
 - **Artifact job:** create/upload/submit one job against the
   held run, follow its receipt, download outputs and evaluate output count,
   names, media/format, size, image/audio/video metadata, GLB structure, ZIP entries

@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "sfxnz's Qwen4-35B-A3B-FP8 kit for one DGX Spark (sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark at 2243eea5, Apache-2.0 with MIT parts): Qwen's official FP8 weights on vLLM's qwen4 image (arm64 digest pinned), built as the kit builds it: six vLLM patches (upstream PRs for the DFlash2 path, the QSA ring and the sm_121 FP8 MoE and skinny GEMM plans) plus the kit's runtime hooks: an O_DIRECT safetensors loader, an asynchronous O_DIRECT AIO reader for the n-gram (PLE) table kept on disk, a CuTeDSL disk cache, an sm_121 FP8 prefill MoE kernel and online MXFP8 dense projections. As the creator runs it: the model's native 1,048,576-token window, FP8 KV and FP8 indexer KV, gpu-memory-utilization 0.75, Triton MoE, 8,192 batched tokens, FP16 SSM state, prefix caching, the qwen4 tool-call and reasoning parsers and built-in MTP with 1 token. The speculation option selects the kit's other modes: off (the creator reports the largest KV pool) or RadixArk's DFlash2 drafter with the README's opt-in values. Thinking is on by default; a request turns it off. Image and video input. Memory is declared from the vLLM budget plus the platform margin until our own hardware run measures it. Licences (information only): model Apache-2.0; vLLM and the kit's patches Apache-2.0; kit Apache-2.0 with MIT parts; the DFlash2 drafter declares no licence at the pinned revision (the creator marks that mode opt-in for that reason).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-sfxnz-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engram",
+    "fp8",
+    "mtp",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "sfxnz",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B FP8 vLLM single Spark (sfxnz)"
+}
