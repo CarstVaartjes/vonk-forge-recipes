@@ -90,11 +90,11 @@
       "KindlingAI (exlr8 weights)",
       "Amazon"
     ],
-    "source_reference": "https://github.com/drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA/tree/b4cd8b2eaedaecd639332eb5825a24054e55914e"
+    "source_reference": "https://github.com/drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA/tree/b4e776267f5cc19c0bf2424056219667148cb679"
   },
   "release": {
     "released_at": "2026-12-10",
-    "version": "1.0"
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -328,7 +328,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 16384
+      "value": 655360
     },
     "kind": "generation",
     "knobs": {},
@@ -356,7 +356,7 @@
             "working_bytes": 97000000000
           },
           "memory": {
-            "peak_bytes": 96099893248,
+            "peak_bytes": 109736414413,
             "reserve_bytes": 8000000000
           }
         }
@@ -373,7 +373,7 @@
             "working_bytes": 97000000000
           },
           "memory": {
-            "peak_bytes": 96099893248,
+            "peak_bytes": 109736414413,
             "reserve_bytes": 8000000000
           }
         }

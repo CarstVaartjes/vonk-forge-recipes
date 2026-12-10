@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with prestonlogan's 8-bit recipe (Qwen4-35B-FP8-Single-DGX-Spark v1.1.0, commit a58e8681): Qwen's official FP8 checkpoint (Qwen/Qwen4-35B-A3B-FP8 at 4d35041f: 128x128 block-FP8 routed experts) served by vLLM's dedicated qwen4 image (vllm/vllm-openai:qwen4-arm64-cu132 by digest, vLLM build f247de72), with the creator's tools/apply_dflash2_taps.py applied to the image once at build time instead of at every start. No 4-bit weights or activations anywhere. As the creator runs it: DFlash2 speculative decoding with RadixArk's Qwen4-35B-A3B-Dflash2 drafter (cb9d9b21; three draft tokens per round, probabilistic draft sampling, block rejection, an FP8 verifier LM head, a 65,536-token trimmed FP8 draft head and FP8 block-scaled drafter MLP and fc layers), FP8 block-scaled online quantization at load of the GDN, shared-expert, attention and hyper-connection input_mix_weight_up projections, the Marlin MoE backend without atomic adds (W8A16 experts) with the Humming FP8 linear kernel pinned by disabling the other FP8 block-scaled kernels, FP8 KV cache with an FP8 sparse-indexer cache, prefix caching, a 262,144-token window, memory utilization 0.60, the qwen4 tool-call and reasoning parsers, the Rust frontend and the n-gram (Engram) table read from disk. Thinking is on by default; a request turns it off with chat_template_kwargs enable_thinking false or reasoning_effort none. Text, image and video input (the creator checked chat with thinking on and off, tool calls with a round trip, streaming and image input). The creator reports 80.4 tokens per second on agent turns, 74.7 on prose and 95.4 on code at temperature 0 (one request), and 206 tokens per second in total across eight requests, with a KV cache of about 1.34 million tokens. The creator's start script also drops the page cache and refuses a utilization above 0.68; the platform does both for a loading workload. Memory is declared from the vLLM budget plus the platform margin until our own hardware run measures it. Licences (information only): the creator's repository carries no licence (shown as none); vLLM Apache-2.0; the weights Apache-2.0. The creator's faster 4-bit recipe for the same model is a separate recipe (Qwen4 35B-A3B NVFP4 DFlash2 vLLM one Spark).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-dflash2-prestonlogan-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engram",
+    "fp8",
+    "multimodal",
+    "prestonlogan",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B FP8 DFlash2 vLLM one Spark (prestonlogan)"
+}

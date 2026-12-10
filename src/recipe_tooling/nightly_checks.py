@@ -85,6 +85,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-display-about": "judges the files a change adds or changes",
     "check-recipe-source-reference": "judges changed recipes; the drift tests cover the whole catalog",
     "check-display-licences": "judges added lines only",
+    "check-dockerfile-paths": "judges added lines only",
     "check-document-reads": "judges added lines only",
     "check-final-stage-ldd": "judges added lines only",
     "check-identity-compare": "judges added lines only",

@@ -1,9 +1,9 @@
-# lastingchild/spark-ernie55 release v0.4.5 (4072e0ccd3722b96db84bd280af08966af89ed26): ERNIE 5.5 Flash Preview at TP2 on two DGX Sparks.
-# https://github.com/lastingchild/spark-ernie55/blob/4072e0ccd3722b96db84bd280af08966af89ed26/Dockerfile
-# The creator publishes no image: scripts/build.sh builds the repository's Dockerfile on a Spark (tag spark-ernie55:2d5a07220,
-# --build-arg VLLM_REV=2d5a07220) and streams it to the worker. This file is that build, from source, converted to the platform's
-# static build policy and otherwise the release's Dockerfile, stage for stage and instruction for instruction:
-#   * a `fetch` stage clones spark-ernie55 at the release commit; its build context (requirements/, patches/, overlay/) became
+# lastingchild/spark-ernie55 at e63e7b9060583f38d425125c3c0bdfa2cf0c1a67 (release v0.4.5 plus the UMA idle host-heap trim, overlay da5bdc7c6): ERNIE 5.5 Flash Preview at TP2 on two DGX Sparks.
+# https://github.com/lastingchild/spark-ernie55/blob/e63e7b9060583f38d425125c3c0bdfa2cf0c1a67/Dockerfile
+# The creator publishes no image: scripts/build.sh builds the repository's Dockerfile on a Spark (tag spark-ernie55:da5bdc7c6,
+# --build-arg VLLM_REV=da5bdc7c6) and streams it to the worker. This file is that build, from source, converted to the platform's
+# static build policy and otherwise the kit's Dockerfile (unchanged since v0.4.5), stage for stage and instruction for instruction:
+#   * a `fetch` stage clones spark-ernie55 at the pinned commit; its build context (requirements/, patches/, overlay/) became
 #     COPY --from=fetch, and its CUDA 13.5 package download (the cuda-13-5 stage heredoc's python3 part, byte for byte as
 #     build/fetch-cuda-13-5.py, every file size- and SHA-256-checked against requirements/cuda-13-5-sbsa.txt) runs there once;
 #   * every FROM is the literal base digest (the release's BASE_IMAGE). Each stage the release starts FROM cuda-13-5 begins with
@@ -38,7 +38,7 @@ ARG SPARKNET_REV=1fd6a1fbd8dc4884057046d1ebd93d585c9e4bcf
 ARG SPARKNET_VERSION=0.5.0
 
 ARG SPARK_ERNIE55_UPSTREAM=https://github.com/lastingchild/spark-ernie55
-ARG SPARK_ERNIE55_REVISION=4072e0ccd3722b96db84bd280af08966af89ed26
+ARG SPARK_ERNIE55_REVISION=e63e7b9060583f38d425125c3c0bdfa2cf0c1a67
 
 # ── fetch: the release's build context and its CUDA 13.5 packages ─────────────────────────────────────────────────────
 FROM docker.io/vllm/vllm-openai@sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf AS fetch
@@ -309,7 +309,7 @@ RUN --mount=type=bind,from=fetch,source=/work/cuda-debs,target=/tmp/cuda-debs \
 
 ARG VLLM_UPSTREAM
 ARG VLLM_BASE_REV
-ARG VLLM_REV=2d5a07220
+ARG VLLM_REV=da5bdc7c6
 ARG NCCL_VERSION_CODE
 ARG TILELANG_VERSION
 ARG TILE_KERNELS_VERSION

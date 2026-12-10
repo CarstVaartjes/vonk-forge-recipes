@@ -66,11 +66,11 @@
       "Local Inference Lab",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/4072e0ccd3722b96db84bd280af08966af89ed26"
+    "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/e63e7b9060583f38d425125c3c0bdfa2cf0c1a67"
   },
   "release": {
-    "released_at": "2026-12-06",
-    "version": "0.4.5"
+    "released_at": "2026-12-10",
+    "version": "0.4.6"
   },
   "runtime": {
     "arguments": [
@@ -127,7 +127,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.911"
+        "value": "0.901"
       },
       {
         "name": "prefill-yield",
@@ -211,7 +211,11 @@
       },
       {
         "name": "MALLOC_MMAP_THRESHOLD_",
-        "value": "1048576"
+        "value": "131072"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
       },
       {
         "name": "VLLM_SCHEDULER_UNCAP_PREFILL_ONLY_STEPS",
