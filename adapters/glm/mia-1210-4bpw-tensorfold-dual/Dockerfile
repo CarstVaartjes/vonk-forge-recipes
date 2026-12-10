@@ -2,9 +2,9 @@
 # commit 9d8e256c, Apache-2.0): TensorFold's native Zig/CUDA server, upstream commit 81de26f6 (1.3.0) plus the kit's 93 engine
 # patches (0001-0093: the mcg stack, the mul1 dual path its EXL3 v2 checkpoints need, the TP=1 mul1 stack 0059-0073 and the
 # TP=2 and 4bpw stack 0074-0093), built for sm_121 (GB10) on CUDA 13.3.1. This context is the kit's QUANT=4bpw tier, two ranks
-# (TP=2, start-tp2.sh) serving Mia-AiLab/GLM-5.3-Flash-EXL3-v2-4bpw; its kit lock binds that checkpoint. The image is the same
-# build as adapters/glm/mia-single-tensorfold (the kit's 2.5bpw tiers): one Dockerfile and patch stack, a second context only
-# because a kit lock binds one Model.
+# (TP=2, start-tp2.sh) serving Mia-AiLab/GLM-5.3-Flash-EXL3-v2-4bpw; its kit lock binds that checkpoint. It has the same
+# Dockerfile and patch stack as adapters/glm/mia-single-tensorfold (the kit's 2.5bpw tiers); a separate build because the context
+# differs (a kit lock binds one Model).
 # The creator publishes no image of this kit (scripts/config.sh: IMAGE is empty, start.sh builds tensorfold-glm53-spark:<hash>
 # locally), so this is the kit's own docker/Dockerfile, stage for stage, with the Controller's static source policy applied:
 # digest-pinned bases, literal https hosts, no BuildKit cache mount, the FFmpeg release fetched and checked here, and the
