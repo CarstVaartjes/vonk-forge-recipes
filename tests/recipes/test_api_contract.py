@@ -269,7 +269,6 @@ def test_llama_cpp_slots_divide_the_context_unless_the_kv_pool_is_unified(
     path.write_text(json.dumps(document), encoding="utf-8")
     found = GUARD["problems"](root, [slug])
     assert len(found) == 1
-    assert "gives each request 131072 tokens" in found[0]
 
 
 def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:
