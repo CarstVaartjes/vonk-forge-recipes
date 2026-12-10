@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-c6c328c9b53e-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c6c328c9b53e7de5bb97736f11f6cd8759f8fce5ed0ec5fe7f486d83c05a75b2",
+      "size_bytes": 1765
+    },
+    {
+      "id": "license-bbedc3fda330-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a",
+      "size_bytes": 11544
+    },
+    {
+      "id": "readme-ce2f9b39bdb7-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ce2f9b39bdb7aea931df4edd466a5fa2b4cc67a7fb25c4c7eead353c00ec7789",
+      "size_bytes": 7723
+    },
+    {
+      "id": "config-4dd6495fc039-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "4dd6495fc03966f9696b1fbeefe54be7e34273cd7bf558cff2eea3953c534d74",
+      "size_bytes": 2103
+    },
+    {
+      "id": "model-8d34d6f51880-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "8d34d6f518801346f304962971b9242db37bf8854ad9d3eb19acca74829d8a9b",
+      "size_bytes": 790326352
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "blackfrost-ai",
+      "slug": "cyber-frost-35b-dflash2"
+    },
+    "publisher": "blackfrost-ai",
+    "slug": "cyber-frost-35b-dflash2-25e32e51",
+    "variant": "DFlash2 25e32e51",
+    "version": "DFlash2 25e32e51"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Blackfrost-AI/Cyber-Frost-35B-DFlash2",
+    "revision": "25e32e51fafed76458fcd12c9581183178f2f0f5"
+  }
+}

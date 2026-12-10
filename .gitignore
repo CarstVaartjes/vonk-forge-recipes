@@ -719,6 +719,7 @@ secrets/
 /adapters/qwen/mia-flash-next-tensorfold-dual-nvfp4/tensorfold-serve
 /adapters/qwen/mia-qwen3-8-27b-tensorfold-single/licenses/LICENSE
 /adapters/qwen/mia-qwen3-8-27b-tensorfold-single/tensorfold-serve
+/adapters/qwen/mia-qwen4-fp8-tensorfold-single/scan-sm121.py
 /adapters/qwen/mia-unsloth-qwen36-35b-b12x-single/benchmark.png
 /adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.mia-tensorfold-recipe
 /adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38

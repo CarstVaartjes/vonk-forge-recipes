@@ -1264,6 +1264,7 @@
       "adapters/qwen/flash-next-tensorfold-single/scan-sm121.py",
       "adapters/qwen/mia-flash-next-tensorfold-dual-int4-autoround/scan-sm121.py",
       "adapters/qwen/mia-flash-next-tensorfold-dual-nvfp4/scan-sm121.py",
+      "adapters/qwen/mia-qwen4-fp8-tensorfold-single/scan-sm121.py",
       "adapters/qwen/picom-flash-next-tensorfold-single/scan-sm121.py",
       "adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",

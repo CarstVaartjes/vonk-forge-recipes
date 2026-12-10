@@ -1,0 +1,25 @@
+#!/bin/sh
+# Entrypoint for MiaAI-Lab's Qwen4-35B-A3B FP8 TensorFold recipes (the kit's start.sh, one rank). The recipe passes only named
+# `tensorfold-native serve` options and the kit's TF_FLASHNEXT_* environment; the checkpoint is mounted at /models/target, the
+# DFlash2 drafter at /models/drafter and the Looped-Qwen4 bundles at /models/loop; the Cyber-Frost recipe also mounts Qwen's own
+# tokenizer-compat files into /models/target.
+set -eu
+: "${HOME:?}" "${TMPDIR:?}"
+# The platform binds /outputs/cache; the directories below it are created here (nothing else is writable).
+mkdir -p "$HOME" "$TMPDIR"
+# The folder the server reads: links to everything in the checkpoint, then the kit's start.sh fallback: a checkpoint without a
+# tokenizer.json (tiktoken-only Qwen4 and Cyber-Frost) takes its tokenizer.json from the checkpoint's tokenizer-compat/ or, failing
+# that, from Qwen4's (the Cyber-Frost recipe mounts those beside its checkpoint); one without a chat template (a chat_template.jinja or a "chat_template" key in tokenizer_config.json) takes
+# chat_template.jinja the same way.
+serve="$TMPDIR/qwen4-serve"
+rm -rf "$serve"
+mkdir -p "$serve"
+for f in /models/target/*; do ln -sfn "$f" "$serve/$(basename "$f")"; done
+fallback() {
+    if [ -f "/models/target/tokenizer-compat/$1" ]; then ln -sfn "/models/target/tokenizer-compat/$1" "$serve/$1"; fi
+}
+[ -e "$serve/tokenizer.json" ] || fallback tokenizer.json
+if [ ! -e "$serve/chat_template.jinja" ] && ! grep -q '"chat_template"' "$serve/tokenizer_config.json" 2>/dev/null; then
+    fallback chat_template.jinja
+fi
+exec tensorfold-native serve "$serve" "$@"
