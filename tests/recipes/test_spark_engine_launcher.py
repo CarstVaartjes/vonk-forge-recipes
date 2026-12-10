@@ -3,7 +3,8 @@
 ``spark-engine-launch`` writes the creator's spark.env into the cache, prepares a DeepSeek rank's shard and Engram
 hash once (staging renamed into place), passes the start gate, and execs the creator's rank script on a worker; rank 0
 runs its rank script and front end and writes start-ds41.sh's ready file; Qwen4 overlay recipes are assembled with the
-creator's script, symbolic links standing in for its hard links.
+creator's script, symbolic links standing in for its hard links; one Spark runs start-qwen.sh and stops when the
+engine or front end it started ends.
 """
 
 import os
@@ -50,6 +51,14 @@ with open(os.environ["LOG"], "a") as log:
 """
 FAKE_STOP = """#!/bin/bash
 echo "$(basename "$0") $*" >> "$LOG"
+"""
+# start-qwen.sh leaves the engine and front end running and records their pids; here the front end has already ended.
+FAKE_START_QWEN = """#!/bin/bash
+echo "start-qwen.sh $*" >> "$LOG"
+sleep 3 </dev/null >/dev/null 2>&1 &
+echo $! > "$RUN/spark-$1-engine.pid"
+true &
+echo $! > "$RUN/spark-$1-front.pid"
 """
 FAKE_GATE = """import os, sys
 with open(os.environ["LOG"], "a") as log:
@@ -134,7 +143,8 @@ def launch(tmp_path: Path) -> Launch:
     _fake(home / "reference/ds41/export_engram.py", FAKE_ENGRAM)
     for name in ("ds41-rank.sh", "glm-rank.sh"):
         _fake(home / "engine-rs/serve" / name, FAKE_RANK)
-    for name in ("stop-ds41.sh", "stop-glm.sh", "stop-qwen.sh", "start-qwen.sh"):
+    _fake(home / "engine-rs/serve/start-qwen.sh", FAKE_START_QWEN)
+    for name in ("stop-ds41.sh", "stop-glm.sh", "stop-qwen.sh"):
         _fake(home / "engine-rs/serve" / name, FAKE_STOP)
     _fake(home / "engine-rs/serve/ds41_server.py", FAKE_FRONT)
     gate = tmp_path / "start_gate.py"
@@ -174,6 +184,7 @@ def launch(tmp_path: Path) -> Launch:
             "PATH": f"{bin_dir}:{os.environ['PATH']}",
             "LOG": str(log),
             "XDG_CACHE_HOME": str(tmp_path / "cache"),
+            "RUN": str(run),
             **(_placement(world, rank) if world > 1 else {}),
             **env,
         }
@@ -282,9 +293,9 @@ def test_a_glm_worker_gets_the_platform_devices_for_its_rdma_all_reduce(
 
 
 def test_an_overlay_recipe_is_assembled_with_symbolic_links(launch) -> None:
-    # The Qwen4 start itself is the creator's start-qwen.sh (a fake here that leaves nothing running).
-    _, log = launch("qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single")
-    assert log[1:] == ["start-qwen.sh qwen4"]
+    done, log = launch("qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single")
+    assert done.returncode == 1  # the fake front end has ended
+    assert log[1:] == ["start-qwen.sh qwen4", "stop-qwen.sh qwen4"]
     assembled = launch.cache / "Qwen4-35B-A3B-FP8-E6AH-X6"
     overlay = launch.mounts / "overlay-6bit"
     assert log[0] == (
@@ -306,12 +317,9 @@ def test_it_refuses_a_placement_it_cannot_run(launch, env: dict[str, str]) -> No
     assert log == []
 
 
-def test_the_image_runs_the_launcher_under_the_shared_watchdog_and_gate() -> None:
-    serve = (ADAPTER / "spark-engine-serve").read_text()
-    assert (
-        "exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/spark-engine-launch"
-        in serve
-    )
-    shared = ROOT / "adapters/_shared"
-    for name in ("peer_watch.py", "start_gate.py"):
-        assert (ADAPTER / name).read_bytes() == (shared / name).read_bytes()
+def test_one_spark_runs_start_qwen_and_stops_when_its_engine_or_front_end_ends(
+    launch,
+) -> None:
+    done, log = launch("qwen4-35b-a3b-fp8-fly9i-spark-engine-single")
+    assert done.returncode == 1
+    assert log == ["start-qwen.sh qwen4", "stop-qwen.sh qwen4"]

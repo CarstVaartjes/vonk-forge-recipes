@@ -56,10 +56,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "0a0a807cb01840c68e1e30f69db7d61fa9afbd66cce3ba738f5cf3223cce7de8",
+        "content_sha256": "ac9b48df1dde50458dafb8c60067c0d1a85e8acb5b92096a228b85b5b6a796aa",
         "kind": "model",
         "publisher": "qwen",
-        "slug": "qwen4-35b-a3b-fp8-96ea0a85"
+        "slug": "qwen4-35b-a3b-fp8-aeea6b31"
       }
     },
     {
@@ -169,7 +169,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 88880645419,
+            "artifact_bytes": 88880645398,
             "image_bytes": 12000000000,
             "safety_margin_bytes": 20000000000,
             "working_bytes": 2000000000

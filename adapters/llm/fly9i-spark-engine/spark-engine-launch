@@ -97,7 +97,6 @@ export SPARK_ENV=$cache/spark.env
       echo "GLM_DRAFTER=/models/drafter"
       echo "GLM_MASTER_PORT=$master_port"
       echo "GLM_PROFILE=$SPARK_HOME/engine-rs/profiles/glm.env"
-      echo "GLM_KV_TOKENS=1048576"
       echo "GLM53_PCACHE_DIR=$cache/prefix-cache"
       hca=${NCCL_IB_HCA:?spark-engine-launch: NCCL_IB_HCA is not set; the RoCE link needs its RDMA devices}
       hca=${hca#=}
