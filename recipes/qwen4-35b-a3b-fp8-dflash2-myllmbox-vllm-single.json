@@ -260,10 +260,6 @@
         "value": "131072"
       },
       {
-        "name": "FLASHINFER_WORKSPACE_BASE",
-        "value": "/outputs/cache/flashinfer-workspace"
-      },
-      {
         "name": "HF_HUB_OFFLINE",
         "value": "1"
       },

@@ -70,6 +70,33 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's standard mode.",
+          "label": "DFlash2 drafter, 3 tokens",
+          "value": "dflash2"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "setting": null,
+              "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1,\"index_share_for_mtp_iteration\":true,\"draft_lm_head_quantization\":\"fp8\"}"
+            }
+          ],
+          "help": "The README's alternative: the checkpoint's MTP head with index sharing and an FP8 draft head.",
+          "label": "Built-in MTP, 1 token",
+          "value": "mtp"
+        }
+      ],
+      "help": "The kit's default is RadixArk's DFlash2 drafter proposing 3 tokens per round; its README also gives the checkpoint's own MTP head (1 token, no drafter needed) as the alternative. The drafter is always downloaded and mounted.",
+      "label": "Speculative drafter",
+      "name": "drafter"
+    }
+  ],
   "provenance": {
     "attribution": [
       "prestonlogan",

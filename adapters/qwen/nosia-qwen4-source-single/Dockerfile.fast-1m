@@ -48,6 +48,9 @@ RUN mkdir -p /opt/tfrel \
  && test -s /opt/tfrel/lib/libtfgrammar.so
 
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3 AS build
+# The kit's prepare.sh passes TF_FLASHNEXT_GEOMETRY=qwen4-35b-a3b (config.sh GEOMETRY): patch 0015 reads it at build time; unset, the engine compiles the Qwen3.8 Flash Next geometry.
+ARG TF_FLASHNEXT_GEOMETRY=qwen4-35b-a3b
+ENV TF_FLASHNEXT_GEOMETRY=${TF_FLASHNEXT_GEOMETRY}
 RUN curl -fsSL -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.0/zig-aarch64-linux-0.17.0.tar.xz \
  && echo "9e8d11661d4ae3bd57702a3832781e23ad151dde5798e16a5ccd503f65234ff8  /tmp/zig.tar.xz" | sha256sum -c - \
  && mkdir -p /opt/zig \
@@ -77,7 +80,7 @@ RUN mkdir -p /tmp/ffmpeg \
  && cp /opt/ffmpeg/lib/*.a /opt/ffmpeg/share/doc/ffmpeg/objects/ \
  && rm -rf /tmp/ffmpeg
 # fatbins, native and video only (the kernels are embedded in tensorfold-native). libtfvideo.so moves from native/lib to libexec/tfvideo, off every path the
-# server probes: only a launch that asks for video (tensorfold-serve) puts that directory on the loader's path.
+# server probes: only a launch that asks for video puts that directory on the loader's path (the kit's start.sh does; this image's tensorfold-serve does not).
 RUN cd /tensorfold \
  && /opt/zig/zig build -Dnvcc=/usr/local/cuda/bin/nvcc -Doptimize=fast -Dffmpeg=/opt/ffmpeg --prefix /opt/tensorfold -j"$(nproc)" fatbins native video \
  && test -x /opt/tensorfold/native/bin/tensorfold-native \
@@ -100,11 +103,13 @@ RUN ls /opt/tensorfold/fatbin/*.fatbin >/dev/null \
       $(find /opt/tensorfold/native -type f \( -name '*.so*' -o -name tensorfold-native \))
 
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
+ARG TF_FLASHNEXT_GEOMETRY=qwen4-35b-a3b
 LABEL org.opencontainers.image.source="https://github.com/dilolabs/nosia-qwen4-spark" \
       org.opencontainers.image.revision="5e370fc9666974744b707bba8b4423c5cd1458c0" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1" \
       tf.kernels=embedded \
+      tf.geometry=${TF_FLASHNEXT_GEOMETRY} \
       tf.qwen4.profile=fast-1m
 COPY --from=build /opt/tensorfold /opt/tensorfold
 COPY --from=codecs /opt/codecs/jpeg/lib/libturbojpeg.so* /opt/tensorfold/lib/
