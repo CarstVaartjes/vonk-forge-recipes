@@ -101,7 +101,7 @@
       "OpenBMB",
       "llama.cpp contributors"
     ],
-    "source_reference": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF/blob/fbb7871fae0a29ca526185497e6aafe15e024e99/README.md"
+    "source_reference": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF/tree/fbb7871fae0a29ca526185497e6aafe15e024e99"
   },
   "release": {
     "released_at": "2026-12-10",

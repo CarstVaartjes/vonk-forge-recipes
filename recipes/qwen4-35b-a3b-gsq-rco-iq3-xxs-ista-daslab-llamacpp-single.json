@@ -87,7 +87,7 @@
       "llama.cpp contributors",
       "Alibaba Qwen"
     ],
-    "source_reference": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/blob/5ad37d0645bfce69cab202c1077fad1243e25bed/README.md"
+    "source_reference": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/5ad37d0645bfce69cab202c1077fad1243e25bed"
   },
   "release": {
     "released_at": "2026-12-10",

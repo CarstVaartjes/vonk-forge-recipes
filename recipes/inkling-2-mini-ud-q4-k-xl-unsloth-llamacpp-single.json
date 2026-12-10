@@ -83,7 +83,7 @@
       "llama.cpp contributors",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://unsloth.ai/docs/models/inkling-2-mini"
+    "source_reference": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/tree/8078d149286eec7193795413b9e0643da6d11fa1"
   },
   "release": {
     "released_at": "2026-12-10",

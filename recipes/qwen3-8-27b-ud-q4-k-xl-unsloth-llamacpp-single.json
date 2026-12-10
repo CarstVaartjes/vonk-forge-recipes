@@ -83,7 +83,7 @@
       "llama.cpp contributors",
       "Alibaba Qwen"
     ],
-    "source_reference": "https://unsloth.ai/docs/models/qwen3.8-27b"
+    "source_reference": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9"
   },
   "release": {
     "released_at": "2026-12-10",
