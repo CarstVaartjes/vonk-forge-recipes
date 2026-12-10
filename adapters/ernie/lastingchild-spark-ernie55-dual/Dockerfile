@@ -428,6 +428,7 @@ RUN python3 /opt/scan-sm121.py \
 COPY --chmod=0755 vllm-wrapper.py /opt/vonk/bin/vllm
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 COPY LICENSE /opt/vonk/LICENSE.upstream
+COPY NOTICE /opt/vonk/NOTICE.upstream
 
 # The release builds and serves as root; its native helpers are linked into mkstemp files (0711), which a non-root dlopen
 # cannot read, so the runtime user gets read access to them.

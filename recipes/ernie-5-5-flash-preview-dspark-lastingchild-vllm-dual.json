@@ -12,6 +12,7 @@
       "network": {
         "hosts": [
           "github.com",
+          "codeload.github.com",
           "pypi.org",
           "files.pythonhosted.org",
           "ports.ubuntu.com",
@@ -69,8 +70,8 @@
     "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/4072e0ccd3722b96db84bd280af08966af89ed26"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "v0.4.5"
+    "released_at": "2026-12-06",
+    "version": "0.4.5"
   },
   "runtime": {
     "arguments": [
