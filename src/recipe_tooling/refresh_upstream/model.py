@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
@@ -109,9 +110,13 @@ NEVER_RUNS_NAMES = re.compile(
 # A library the adapter pip-installs ships its examples and its own image recipes
 # (docker/) for other users; the adapter runs neither.
 LIBRARY_HARMLESS_DIRS = frozenset({"examples", "example", "docker"})
+# Of the blocking files, the ones the refresh waives when the adapter never runs them
+# (catalog_view.unrun_build_files): a shell script no adapter file or recipe names, and a
+# Makefile when no adapter file runs make.
+SCRIPT_SUFFIXES = frozenset({".sh", ".bash"})
+MAKEFILE = "makefile"
 BLOCKING_SUFFIXES = {
-    ".sh",
-    ".bash",
+    *SCRIPT_SUFFIXES,
     ".service",
     ".env",
     ".ini",
@@ -127,7 +132,7 @@ BLOCKING_SUFFIXES = {
     ".jinja",
 }
 BLOCKING_NAMES = re.compile(
-    r"^(dockerfile.*|docker-compose.*|compose.*|makefile|\.env(\.[\w-]+)?|"
+    rf"^(dockerfile.*|docker-compose.*|compose.*|{MAKEFILE}|\.env(\.[\w-]+)?|"
     r"(requirements|constraints).*\.txt)$",
     re.IGNORECASE,
 )
@@ -208,17 +213,28 @@ def documentation(path: str) -> bool:
     return pure.suffix.lower() in DOC_SUFFIXES or bool(DOC_NAMES.match(pure.name))
 
 
+def runs_all(_name: str) -> bool:
+    """No changed file is one the adapter never runs (nothing waived)."""
+    return False
+
+
 def nothing_runs(
     comparison: Comparison,
     mirrored: set[str] | frozenset[str],
     harmless: frozenset[str] = frozenset(),
+    unrun: Callable[[str], bool] = runs_all,
 ) -> bool:
-    """Whether a complete comparison changed only files no recipe runs."""
+    """Whether a complete comparison changed only files no recipe runs.
+
+    ``unrun`` names the scripts and Makefiles this adapter never runs
+    (``catalog_view.unrun_build_files``).
+    """
     names = {f["filename"] for f in comparison.files} | {
         f["previous_filename"] for f in comparison.files if "previous_filename" in f
     }
     return not comparison.truncated and not any(
-        (runs(name) and not _in_dirs(name, harmless)) or name in mirrored
+        (runs(name) and not _in_dirs(name, harmless) and not unrun(name))
+        or name in mirrored
         for name in names
     )
 

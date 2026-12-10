@@ -459,6 +459,8 @@ def main() -> None:
         global_folder.mkdir()
         final_folder.mkdir()
 
+        # The two stages and their flags mirror Wan-Dancer's gen_video_global.sh and
+        # gen_video_local.sh; a change to either script is reviewed against them.
         global_command = [
             "python3",
             str(SOURCE_ROOT / "gen_video/gen_video_global.py"),

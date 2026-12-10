@@ -362,7 +362,7 @@ def classify_changes(
     used_changes: list[str] | None = None,
     mirrored: set[str] | frozenset[str] = frozenset(),
     harmless: frozenset[str] = frozenset(),
-    unrun: Callable[[str], bool] = lambda _name: False,
+    unrun: Callable[[str], bool] = refresh_model.runs_all,
 ) -> list[str]:
     """Why a GitHub pin move is not mechanical; empty means it is.
 

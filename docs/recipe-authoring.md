@@ -1736,6 +1736,14 @@ repository's newest revision or an image repository's newest tag.
   (`{"<recipe id>": "reason"}`); the check names an entry the recipe no longer needs (it runs
   a kit image, or the kit references none) so it is removed. `tools/recipes-cli kit-pins images [<recipe>...]` shows what
   the scan finds.
+- **Installed libraries.** An adapter that pip-installs the upstream repository as a library runs
+  neither its `examples/` nor its `docker/`, so a change there is no review reason. Recognised:
+  `pip install git+https://github.com/<repo>` or its `/archive/` URL, and the vendoring this guide
+  prefers: the Dockerfile downloads the repository's archive (`codeload.github.com/<repo>/` or
+  `/archive/`), extracts it with `tar -x … -C <dir>` and pip-installs `<dir>` (by path, as `.` after
+  `cd <dir>`/`WORKDIR <dir>`, or with extras); `pip install -r <dir>/requirements.txt` installs other
+  packages, not this one (`catalog_view.installs_library`). An adapter or recipe that names a path
+  under `examples/` or `docker/` runs it from the tree, so those changes stay judged.
 - **Judging kit changes.** An adapter built from a whole kit (declared, or one whose files
   cite `github.com/<kit>/tree/<commit>`) is judged by every changed kit file, not only by
   files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests, client-side
@@ -1754,9 +1762,11 @@ repository's newest revision or an image repository's newest tag.
 - **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
   is not a kit (an engine it builds or installs) is judged by every changed file too, except that a
   changed `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name,
-  and a `Makefile` when no adapter file runs `make`, is no reason
-  (`catalog_view.unrun_build_files`). An adapter that names a script it does not carry, or a script
-  glob, runs upstream scripts that may call any other, so then every changed script is a reason. A
+  and a `Makefile` when no adapter file runs `make`, is no reason and does not count as a change that
+  runs (with only docs beside it the move is a no-op; `catalog_view.unrun_build_files`). An adapter that names a script it does not carry, or a script
+  glob, runs upstream scripts that may call any other, so then every changed script is a reason. An adapter
+  that mirrors a creator script's values (install pins, launch flags) names that script, in a
+  comment beside them, so its changes stay a review. A
   used Makefile stays a reason whatever its diff (a help line included). A script a used Makefile
   calls is build code, like the sources: its change alone is no reason.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed

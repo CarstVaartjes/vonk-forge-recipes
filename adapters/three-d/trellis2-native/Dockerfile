@@ -63,6 +63,8 @@ RUN apt-get update \
         trimesh==4.10.1 \
         zstandard==0.25.0
 
+# The extension sources and pins below (utils3d 9a4eb15e, nvdiffrast, CuMesh, FlexGEMM, o-voxel) mirror
+# TRELLIS.2's setup.sh; a change to setup.sh is reviewed against them.
 RUN git clone --filter=blob:none --no-checkout https://github.com/microsoft/TRELLIS.2.git /opt/vonk/trellis2-source \
     && git -C /opt/vonk/trellis2-source checkout 75fbf0183001ed9876c8dbb35de6b68552ee08bd \
     && git -C /opt/vonk/trellis2-source submodule update --init --recursive \

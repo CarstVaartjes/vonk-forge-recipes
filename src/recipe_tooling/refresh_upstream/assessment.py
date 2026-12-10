@@ -405,8 +405,17 @@ class Assessor:
             used_changes = self._used_changes(item, recipe, pin, patched, result)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
-            if refresh_catalog_view.installs_library(context, item.repo)
+            if refresh_catalog_view.installs_library(context, item.repo, recipe)
             else frozenset()
+        )
+        # Not for a kit, declared or cited, owned or not: its scripts are what the
+        # recipe mirrors.
+        unrun = (
+            refresh_catalog_view.unrun_build_files(context, recipe)
+            if used_changes is None
+            and declared_kit is None
+            and not refresh_catalog_view.cites_kit(context, item.repo)
+            else refresh_model.runs_all
         )
         reasons = refresh_classification.classify_changes(
             judged,
@@ -415,13 +424,7 @@ class Assessor:
             used_changes=used_changes,
             mirrored=mirrored,
             harmless=library,
-            # Not for a kit, declared or cited, owned or not: its scripts are what the
-            # recipe mirrors.
-            unrun=refresh_catalog_view.unrun_build_files(context, recipe)
-            if used_changes is None
-            and declared_kit is None
-            and not refresh_catalog_view.cites_kit(context, item.repo)
-            else lambda _name: False,
+            unrun=unrun,
         )
         result.evidence.append(
             refresh_evidence.github_evidence(item, comparison, patched)
@@ -434,7 +437,7 @@ class Assessor:
                 used_changes == []
                 or (
                     used_changes is None
-                    and refresh_model.nothing_runs(judged, mirrored, library)
+                    and refresh_model.nothing_runs(judged, mirrored, library, unrun)
                 )
             )
         ):
