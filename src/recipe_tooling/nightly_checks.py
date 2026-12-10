@@ -82,6 +82,7 @@ def whole_tree(root: Path) -> dict[str, list[str]]:
 # The checks the nightly run leaves out, and why.
 NOT_NIGHTLY: Mapping[str, str] = {
     "check-added-file-size": "judges the files a change adds or changes",
+    "check-recipe-source-reference": "judges changed recipes; the drift tests cover the whole catalog",
     "check-display-licences": "judges added lines only",
     "check-document-reads": "judges added lines only",
     "check-final-stage-ldd": "judges added lines only",

@@ -554,6 +554,7 @@ class SelfHealingTests(unittest.TestCase):
             "check-display-licences",
             "check-added-file-size",  # checks a PR diff, not refresh data
             "check-pickle-loads",  # checks a PR diff, not refresh data
+            "check-recipe-source-reference",  # a refresh moves a pinned sha in place
             # whole-library checks the refresh has never run (its full-suite step runs
             # their tests); before the phase moved into one command these ran outside
             # the bare-python3 steps this test read
