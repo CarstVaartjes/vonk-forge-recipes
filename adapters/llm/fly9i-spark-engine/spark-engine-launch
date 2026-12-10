@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Vonk Forge placement wrapper for fly9i/spark-engine (v0.3.21 release archive, /opt/spark-engine): one creator
+# The Vonk Forge placement wrapper for fly9i/spark-engine (v0.3.22 release archive, /opt/spark-engine): one creator
 # start.sh mode on this Spark, with the creator's own scripts doing the work.
 #
 #   arguments  --mode M (the creator's start.sh mode: qwen, qwen4, glm, glm3, ds41-tp2 or ds41), --port P (SPARK_PORT,

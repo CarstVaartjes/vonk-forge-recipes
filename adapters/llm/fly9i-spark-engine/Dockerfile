@@ -4,7 +4,7 @@
 #
 # The creator publishes a prebuilt release archive (bin/spark-engine, lib/libexllamav3_ext.so, the serve scripts, the
 # profiles, the assets and the deployment scripts; scripts/package.sh), built by its GitHub workflow for aarch64,
-# CUDA 13.0 and sm_121. This installs that archive of v0.3.21 (commit 9537f725) at /opt/spark-engine, pinned by the
+# CUDA 13.0 and sm_121. This installs that archive of v0.3.22 at /opt/spark-engine, pinned by the
 # SHA-256 the release's .sha256 asset states; the build fails closed if it differs. The runtime is what the creator's
 # README installs: a Python 3.12 venv in /opt/spark-engine/.venv with torch 2.13.0 from the cu130 index (the engine links
 # libtorch from it through scripts/env.sh) and the front ends' packages, from the hash lock (requirements.in), plus
@@ -12,8 +12,8 @@
 # compiled with the creator's command (g++ -O3 -pthread) into bin/. Bases: nvcr.io/nvidia/cuda 13.0.2 devel/runtime
 # (ubuntu24.04), each its linux/arm64 image by digest. Thin layer on top: the Vonk placement wrapper (spark-engine-serve,
 # spark-engine-launch), the start gate, the peer watchdog, the licence texts and the non-root user.
-ARG SPARK_ENGINE_VERSION=v0.3.21
-ARG SPARK_ENGINE_ARCHIVE_SHA256=3bcc6041eaed110517d194324f2c63e31831dc7f5b10a15fd6a8d48fec5fba7a
+ARG SPARK_ENGINE_VERSION=v0.3.22
+ARG SPARK_ENGINE_ARCHIVE_SHA256=23ca2c86b5090b066086eef6ecf2b3b0898971b30b99de97c4697271943c2e92
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS release
 ARG SPARK_ENGINE_VERSION
@@ -22,12 +22,12 @@ RUN apt-get update \
     && apt-get install --no-install-recommends --yes ca-certificates curl g++ \
     && rm -rf /var/lib/apt/lists/*
 RUN test "$(uname -m)" = aarch64 \
-    && archive="spark-engine-${SPARK_ENGINE_VERSION}-linux-aarch64-cu130-sm121.tar.gz" \
-    && curl -fsSL "https://github.com/fly9i/spark-engine/releases/download/${SPARK_ENGINE_VERSION}/${archive}" -o "/tmp/${archive}" \
-    && echo "${SPARK_ENGINE_ARCHIVE_SHA256}  /tmp/${archive}" | sha256sum -c - \
+    && curl -fsSL -o /tmp/spark-engine.tar.gz \
+        "https://github.com/fly9i/spark-engine/releases/download/${SPARK_ENGINE_VERSION}/spark-engine-${SPARK_ENGINE_VERSION}-linux-aarch64-cu130-sm121.tar.gz" \
+    && echo "${SPARK_ENGINE_ARCHIVE_SHA256}  /tmp/spark-engine.tar.gz" | sha256sum -c - \
     && mkdir -p /opt/spark-engine \
-    && tar -xzf "/tmp/${archive}" -C /opt/spark-engine --strip-components=1 \
-    && rm "/tmp/${archive}" \
+    && tar -xzf /tmp/spark-engine.tar.gz -C /opt/spark-engine --strip-components=1 \
+    && rm /tmp/spark-engine.tar.gz \
     && test -x /opt/spark-engine/bin/spark-engine \
     && test -f /opt/spark-engine/lib/libexllamav3_ext.so \
     && test -f /opt/spark-engine/engine-rs/serve/start-qwen.sh \
