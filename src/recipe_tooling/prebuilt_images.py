@@ -21,6 +21,11 @@ digest; the Controller runs that digest and never derives a key.
             (counted in the summary), whatever its key: the pin names the exact
             bytes that ran, and status is judged on that digest.
 
+``published`` lists the distinct images (by digest) the current release pins, for
+            published-images-check.yml, which runs the shared-library read check on each.
+``report``  turns what the shards left (unreadable paths per digest, images not
+            checked) into the one issue's body and a run summary.
+
 ``resolve`` reports missing images; publication leaves those image pins absent
 and reports them as pending while deferred/scheduled builds reconcile them.
 """
@@ -37,6 +42,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +55,8 @@ REGISTRY = "ghcr.io"
 BUNDLE = "recipe-library.tar"
 INDEX_MEMBER = "catalog-index.json"
 PACKAGE_PREFIX = "vonk-forge-recipe-"
+# Unreadable libraries listed per image in the issue; the run log has the rest.
+SHOWN_LIBRARIES = 20
 # A matrix may hold at most 256 jobs; the rest wait for the next run.
 MAX_BUILDS = 256
 _MANIFEST_TYPES = (
@@ -500,6 +508,97 @@ def missing_reasons(plan: Mapping[str, Any], missing: list[str]) -> dict[str, st
     return dict(sorted(reasons.items()))
 
 
+@dataclass(frozen=True)
+class PublishedImage:
+    """One distinct image the current release pins, with every recipe using it."""
+
+    digest: str
+    reference: str
+    recipes: list[str]
+
+
+def published_images(
+    pins: Mapping[str, Mapping[str, str | None]],
+) -> list[PublishedImage]:
+    """The distinct pinned images, one per digest."""
+
+    by_digest: dict[str, tuple[str, set[str]]] = {}
+    for pin in pins.values():
+        name, _, digest = str(pin["reference"]).partition("@")
+        slug = name.rsplit("/", 1)[-1].removeprefix(PACKAGE_PREFIX)
+        by_digest.setdefault(digest, (str(pin["reference"]), set()))[1].add(slug)
+    return [
+        PublishedImage(digest=digest, reference=reference, recipes=sorted(slugs))
+        for digest, (reference, slugs) in sorted(by_digest.items())
+    ]
+
+
+# What a shard leaves per image, named by the digest hex: the unreadable library
+# paths (one per line), or an empty marker.
+UNREADABLE = ".unreadable"
+NOT_CHECKED = ".not-checked"  # the image has no find
+PULL_FAILED = ".pull-failed"
+
+
+def failures_report(
+    images: list[PublishedImage], results: Path, run_url: str = ""
+) -> tuple[str, str]:
+    """The issue body (``""`` unless some image holds unreadable libraries) and the
+    run summary, which also lists images the pass could not check."""
+
+    def found(image: PublishedImage, suffix: str) -> Path:
+        return results / f"{image.digest.removeprefix('sha256:')}{suffix}"
+
+    failed = [image for image in images if found(image, UNREADABLE).exists()]
+    skipped = {
+        "Not checked (no find in the image)": NOT_CHECKED,
+        "Not checked (pull failed)": PULL_FAILED,
+    }
+    summary: list[str] = []
+    for title, suffix in skipped.items():
+        names = [image for image in images if found(image, suffix).exists()]
+        if names:
+            summary += [f"### {title}", ""]
+            summary += [
+                f"- `{image.reference}`: {', '.join(image.recipes)}" for image in names
+            ]
+            summary.append("")
+    body: list[str] = []
+    if failed:
+        body = [
+            (
+                "These published images hold shared libraries their runtime user "
+                "(10001:10001) cannot read (`.github/scripts/check-readable-libraries.sh`); "
+                "a workload using one fails with EACCES on a Spark. Fix the recipe's build "
+                "so it no longer leaves them unreadable; publication builds the new image. "
+                "This issue closes when a full pass, in which every shard finished, finds none."
+            ),
+            "",
+        ]
+        if run_url:
+            body += [f"Run: {run_url}", ""]
+        for image in failed:
+            paths = found(image, UNREADABLE).read_text("utf-8").splitlines()
+            body += [
+                f"## `{image.reference}`",
+                "",
+                f"Recipes: {', '.join(image.recipes)}",
+                "",
+            ]
+            body += ["```text", *paths[:SHOWN_LIBRARIES], "```", ""]
+    checked = [
+        image
+        for image in images
+        if not found(image, NOT_CHECKED).exists()
+        and not found(image, PULL_FAILED).exists()
+    ]
+    clean = (
+        f"{len(checked) - len(failed)} of {len(checked)} checked images "
+        "have no unreadable library."
+    )
+    return "\n".join(body), "\n".join([clean, "", *body, *summary])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -530,7 +629,33 @@ def main() -> int:
         "--repository",
         help="owner/name whose current release supplies pins to carry forward",
     )
+    listing = commands.add_parser("published")
+    listing.add_argument("--repository", required=True)
+    listing.add_argument("--output", type=Path, required=True)
+    reporting = commands.add_parser("report")
+    reporting.add_argument("--images", type=Path, required=True)
+    reporting.add_argument("--results", type=Path, required=True)
+    reporting.add_argument("--output", type=Path, required=True)
+    reporting.add_argument("--summary", type=Path, required=True)
+    reporting.add_argument("--run-url", default="")
     arguments = parser.parse_args()
+    if arguments.command == "published":
+        images = published_images(_published(arguments.repository))
+        arguments.output.write_text(
+            json.dumps([asdict(image) for image in images], indent=2),
+            encoding="utf-8",
+        )
+        print(f"{len(images)} distinct published image(s)")
+        return 0
+    if arguments.command == "report":
+        images = [
+            PublishedImage(**item)
+            for item in json.loads(arguments.images.read_text(encoding="utf-8"))
+        ]
+        body, summary = failures_report(images, arguments.results, arguments.run_url)
+        arguments.output.write_text(body, encoding="utf-8")
+        arguments.summary.write_text(summary, encoding="utf-8")
+        return 0
     plan = json.loads(arguments.plan.read_text(encoding="utf-8"))
     if arguments.command == "select":
         if arguments.base_plan is not None:

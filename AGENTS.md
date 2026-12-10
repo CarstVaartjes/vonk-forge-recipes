@@ -348,6 +348,12 @@ in `recipe_tooling.nightly_checks.whole_tree` or in `NOT_NIGHTLY` with its reaso
 (added-lines guards, base comparisons), so a new check is classified when it is added
 (`tests/tools/test_nightly_checks.py`).
 
+[published-images-check.yml](.github/workflows/published-images-check.yml) (manual dispatch)
+runs the same shared-library read check as `recipe-images.yml`
+(`.github/scripts/check-readable-libraries.sh`, one implementation) on every
+already-published image without rebuilding; failures become the one `published-images`
+issue (see the authoring guide's prebuilt-images section).
+
 [publish.yml](.github/workflows/publish.yml) runs on non-Markdown changes to
 `main`, validates first, promotes PR image candidates through
 [recipe-images.yml](.github/workflows/recipe-images.yml), and publishes
