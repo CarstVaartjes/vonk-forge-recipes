@@ -1645,6 +1645,12 @@ Dockerfile's image-description comment (between `LABEL` and the
 `# Upstream recipes start it with` line) with one version-free line, only when that
 line opens its own comment line; `FROM` and `LABEL` own the identity. A header
 without that line is kept and, like kit image pins, keeps the manual header review.
+A followed image sets the recipe's `release.version` and `released_at` to the upstream
+version (the highest plain version tag) at the build commit the image records, and that tag
+commit's date, as section 4 says; a commit no version tag names steps the recipe's own version.
+A recipe whose image is unchanged keeps its label until something else moves the recipe
+(a wrong label alone opens no pull request: it would cost the recipe its proven status); that
+move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback.
 
 ### Kit-built recipes: the kit declares what it builds on
 

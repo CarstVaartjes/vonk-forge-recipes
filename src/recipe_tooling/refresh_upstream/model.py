@@ -279,6 +279,9 @@ class Item:
     unmark: bool = False  # the marked commit is on GitHub now: only the mark goes
     # Moving off a never-published pin to a published commit: nothing to compare with.
     uncompared: bool = False
+    # An unchanged image's pin that only carries upstream's version for the recipe label:
+    # it moves nothing and never has an image; it counts only when something else moves.
+    version_only: bool = False
 
     @property
     def label(self) -> str:
