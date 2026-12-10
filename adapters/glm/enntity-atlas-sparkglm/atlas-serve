@@ -76,9 +76,14 @@ def creator_environment(environ: dict[str, str], args: argparse.Namespace) -> di
         }
     except KeyError as missing:
         raise Refused(f"{missing.args[0]} is not set; the engine runs on two Sparks over the fabric") from None
+    return contract(environ, placed, args)
+
+
+def contract(environ: dict[str, str], placement: dict[str, str], args: argparse.Namespace) -> dict[str, str]:
+    """``environ`` with the creator's contract: the placement and the recipe's choices."""
     return {
         **environ,
-        **placed,
+        **placement,
         "FABRIC_SIBLINGS": "0",
         "MODEL_PATH": TARGET,
         "DRAFTER_PATH": DRAFTER,
@@ -153,12 +158,13 @@ def check() -> None:
                 ["--profile", path.stem, "--mode", "spark", "--drafter", "dflash2", "--kv-shard",
                  "--served-model-name", "check", "--max-seq-len", "65536", "--host", "0.0.0.0", "--port", "8000"]
             )
-            # A placement shaped as the helper's: the interface and both rails of one port, in NCCL's form.
-            platform = {
-                "VONK_RANK": rank, "VONK_MASTER_ADDR": "192.0.2.1", "VONK_MASTER_PORT": "29500",
-                "XDG_CACHE_HOME": "/outputs/cache", **dict(zip(FABRIC, ("=eth9", "=roce9:1,roceP9:1"))),
+            # The creator's form of a placement: one fabric interface and both rails of its port.
+            placement = {
+                "NODE_RANK": rank, "MASTER_ADDR": "192.0.2.1", "MASTER_PORT": "29500",
+                "FABRIC_INTERFACE": "eth9", "FABRIC_HCA": "roce9,roceP9",
             }
-            argv, env = creator.launch(creator_environment(platform, args), profile)
+            platform = {"XDG_CACHE_HOME": "/outputs/cache"}
+            argv, env = creator.launch(contract(platform, placement, args), profile)
             argv, env = placed(argv, env, args, platform)
             print(f"atlas-serve --check: {path.stem} rank {rank}: {' '.join(argv)}", flush=True)
             checked += 1
