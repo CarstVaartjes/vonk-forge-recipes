@@ -375,7 +375,13 @@ class Assessor:
             # change to what runs is a reason even though no file is named by URL.
             used_changes = None
             mirrored = refresh_catalog_view.adapter_files(context)
-            judged = refresh_catalog_view.scoped(comparison, scope)
+            judged = refresh_catalog_view.scoped(
+                comparison,
+                scope,
+                refresh_items.unchanged(
+                    self.http, item.repo, item.current, item.target.sha
+                ),
+            )
             result.evidence.append(
                 f"- {item.label}: the adapter is built from this kit"
                 + (

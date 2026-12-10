@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
@@ -829,6 +829,45 @@ def compare_commits(
     # only feed the evidence, so a long range with few files is complete.
     truncated = len(files) >= refresh_model.COMPARE_FILE_LIMIT
     return refresh_model.Comparison(status, commits, files, truncated, url)
+
+
+def tree_entry(
+    http: refresh_http.Http, repo: str, commit: str, path: str
+) -> str | None:
+    """The git object SHA of ``path`` at ``commit``; None when GitHub lists no such entry.
+
+    Walks the non-recursive trees one component at a time: every URL names a full SHA, so
+    each answer is cached for good. Equal SHAs at two commits mean identical content.
+    """
+    sha, kind = commit, "tree"
+    for part in PurePosixPath(path).parts:
+        if kind != "tree":
+            return None  # a file where the path needs a directory (GitHub: HTTP 422)
+        try:
+            listing = http.github(f"repos/{repo}/git/trees/{sha}")
+        except refresh_http.NotFound:
+            return None
+        entry = next(
+            (e for e in listing.get("tree", []) if e.get("path") == part), None
+        )
+        if entry is None:
+            return None
+        sha, kind = entry["sha"], entry.get("type")
+    return sha
+
+
+def unchanged(
+    http: refresh_http.Http, repo: str, old: str, new: str
+) -> Callable[[str], bool]:
+    """Whether a path's content is the same at ``old`` and ``new`` (its tree or blob SHA)."""
+
+    def same(path: str) -> bool:
+        # Serial on purpose: asked only for a truncated comparison, every answer is cached
+        # for good, one rate-limited token serves the run, and recipes already fan out.
+        before = tree_entry(http, repo, old, path)
+        return before is not None and before == tree_entry(http, repo, new, path)
+
+    return same
 
 
 def pin_is_current(comparison: refresh_model.Comparison) -> bool:
