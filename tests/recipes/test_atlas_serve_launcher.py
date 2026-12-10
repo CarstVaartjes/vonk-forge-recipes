@@ -69,7 +69,7 @@ def _profile(world: int) -> dict[str, object]:
             "serve",
             "${model}",
             f"--world-size={world}",
-            "--max-seq-len=1048576",
+            "--max-seq-len=524288",
             "--dflash",
             "--draft-model=${drafter}",
         ],
@@ -86,7 +86,7 @@ def wrapper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     (atlas / "profiles/4x1m-tp4.json").write_text(json.dumps(_profile(4)))
     execs: list[tuple[str, list[str], dict[str, str]]] = []
     watch = types.ModuleType("peer_watch")
-    watch.exec_engine = lambda path, argv: execs.append(  # type: ignore[attr-defined]
+    vars(watch)["exec_engine"] = lambda path, argv: execs.append(
         (path, list(argv), dict(os.environ))
     )
     monkeypatch.setitem(sys.modules, "peer_watch", watch)
@@ -100,8 +100,7 @@ def wrapper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     module = importlib.util.module_from_spec(spec)
     loader.exec_module(module)
     monkeypatch.setattr(module, "SERVE", atlas / "serve.py")
-    module.execs = execs
-    return module
+    return types.SimpleNamespace(main=module.main, execs=execs)
 
 
 def _recipe_argv() -> list[str]:
@@ -144,13 +143,15 @@ def test_rank0_serves_the_platform_bind_port_and_context_on_the_creator_launch(
     wrapper, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     _placement(monkeypatch, 0, tmp_path / "cache")
-    wrapper.main(_recipe_argv())
+    recipe_argv = _recipe_argv()
+    wrapper.main(recipe_argv)
     [(path, argv, env)] = wrapper.execs
-    context = recipe(SLUG).settings.context_tokens.value
+    context = recipe_argv[recipe_argv.index("--max-seq-len") + 1]
     assert path == "/usr/local/bin/spark"
     assert "--bind=0.0.0.0" in argv
     assert "--port=8893" in argv
     assert f"--max-seq-len={context}" in argv
+    assert "--max-seq-len=524288" not in argv  # the stand-in profile's own window
     assert {"--rank=0", f"--master-addr={ADDRS[0]}", "--master-port=29500"} <= set(argv)
     assert "--model-name=glm-5.3-flash-atlas" in argv
     assert {"/models/target", "--draft-model=/models/drafter"} <= set(argv)
