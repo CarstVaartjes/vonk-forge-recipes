@@ -135,15 +135,45 @@ def test_draft_view_indexes_the_single_file(serve, tmp_path):
     ).resolve()
 
 
+def k4_file(path, layer):
+    """A tiny k4 layer file: a routed tensor first, then the two shared tensors, as the release lays them out."""
+    tensors = {
+        "trellis.up.mul1": b"r" * 8,
+        "shared.trellis.up.mul1": bytes([layer]) * 4,
+        "shared.trellis.down.mul1": b"d" * 4,
+    }
+    header, at = {"__metadata__": {"k": "4", "codebook": "mul1 0x83DCD12D, E4M3"}}, 0
+    for name, data in tensors.items():
+        header[name] = {
+            "dtype": "U8",
+            "shape": [len(data)],
+            "data_offsets": [at, at + len(data)],
+        }
+        at += len(data)
+    text = json.dumps(header).encode()
+    path.write_bytes(struct.pack("<Q", len(text)) + text + b"".join(tensors.values()))
+    return 8 + len(text)
+
+
 def test_rank_folder_keeps_its_own_slices_and_resumes(serve, tmp_path, monkeypatch):
+    target = tmp_path / "target"
+    (target / "experts").mkdir(parents=True)
+    bases = {
+        layer: k4_file(
+            target / f"experts/exlr8-layer-{layer:03d}.k4.safetensors", layer
+        )
+        for layer in (1, 2, 3)
+    }
+    monkeypatch.setattr(serve, "TARGET", str(target))
     monkeypatch.setattr(serve, "LAYERS", range(1, 4))
+    monkeypatch.setattr(serve, "K4_SHARED_TENSOR", 4)
     cache = tmp_path / "cache"
     calls = []
 
     def run(command, check):
         _, _, source, shared, stage, world, first, last, manifest = command
         assert (source, shared, world, last, manifest) == (
-            serve.TARGET,
+            str(target),
             str(cache / "ergo-exlr8-k2-k4shared"),
             "4",
             first,
@@ -162,18 +192,30 @@ def test_rank_folder_keeps_its_own_slices_and_resumes(serve, tmp_path, monkeypat
         serve.rank_folder("k2", 1, str(cache), run)
     folder = cache / "ergo-exlr8-k2-r1"
     assert sorted(p.name for p in folder.iterdir()) == ["moe_L01.x8s"]
+    shared = cache / "ergo-exlr8-k2-k4shared/exlr8-layer-003.k4shared.safetensors"
+    cut = shared.stat().st_mtime_ns
     assert serve.rank_folder("k2", 1, str(cache), run) == str(folder)
     assert calls == [1, 2, 2, 3]
+    assert shared.stat().st_mtime_ns == cut  # cut once
     assert {(folder / f"moe_L0{layer}.x8s").read_text() for layer in (1, 2, 3)} == {
         "rank 1"
     }
     assert (folder / "ergo_tp_slice").read_text() == "4 1 split\n"
-    assert str((folder / "dense").readlink()) == f"{serve.TARGET}/dense"
-    link = cache / "ergo-exlr8-k2-k4shared/exlr8-layer-003.k4shared.safetensors"
-    assert (
-        str(link.readlink()) == f"{serve.TARGET}/experts/exlr8-layer-003.k4.safetensors"
-    )
+    assert str((folder / "dense").readlink()) == f"{target}/dense"
     assert not (cache / "ergo-exlr8-k2-stage").exists()
+    # fetch_k4shared.py's layout: a 64 KiB header, the two tensors, their offsets in the source file
+    raw = shared.read_bytes()
+    size = struct.unpack("<Q", raw[:8])[0]
+    header = json.loads(raw[8 : 8 + size])
+    assert 8 + size == serve.K4_HEADER
+    begin, end = header["shared.trellis.up.mul1"]["data_offsets"]
+    assert raw[serve.K4_HEADER + begin : serve.K4_HEADER + end] == bytes([3]) * 4
+    assert header["__metadata__"]["shared.trellis.up.mul1.source_offset"] == str(
+        bases[3] + 8
+    )
+    assert header["__metadata__"]["shared.trellis.down.mul1.source_offset"] == str(
+        bases[3] + 12
+    )
 
 
 def test_rank_zero_starts_the_front_end_once_the_engine_serves_and_ends_with_it(

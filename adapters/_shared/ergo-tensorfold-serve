@@ -22,8 +22,9 @@ the one rank the platform places here:
              moe_LNN.x8s slices, cut once from the mounted release by the image's own `tf-ergo-cuda x8slice` (one
              layer at a time, keeping this rank's slice and deleting the other ranks'; a slice is moved into place only
              once complete, so a stopped start resumes at the next missing layer), links to dense/ and the small
-             files, and ergo_tp_slice "4 R split". k2 reads the shared expert's K4 tensors through links named as
-             fetch_k4shared.py names its files, to the release's whole k4 files (the same tensors and codebook).
+             files, and ergo_tp_slice "4 R split". k2 reads the shared expert's K4 tensors from fetch_k4shared.py's
+             files, cut once into the cache from the release's whole k4 files (the kit fetches the same bytes by HTTP
+             range request).
   draft      fetch_draft.py's folder: links to the draft's config.json and model.safetensors and the
              model.safetensors.index.json it writes, rebuilt in $TMPDIR on every start.
   start gate every rank waits until every rank has prepared (start_gate.py at the rendezvous port), so the engine's
@@ -68,6 +69,12 @@ EXLR8 = {"k2": ("k2", True), "k25": ("exlr8-2p5", False)}
 OPTIONS = ("--host", "--port", "--name", "--context", "--draft", "--exlr8")
 PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
 SERVING = "serving on control port"
+# fetch_k4shared.py's file: a 64 KiB header, then shared.trellis.up.mul1 and shared.trellis.down.mul1 (32 MiB each)
+K4_HEADER = 65536
+K4_SHARED_TENSOR = 33554432
+K4_SHARED_NAMES = ("shared.trellis.up.mul1", "shared.trellis.down.mul1")
+# The platform's writable paths for engine tensorfold, should a start lack them.
+DEFAULT_PATHS = {"TMPDIR": "/outputs/tmp", "XDG_CACHE_HOME": "/outputs/cache"}
 
 
 def fail(message: str) -> None:
@@ -177,22 +184,66 @@ def draft_view(draft: str, tmpdir: str) -> str:
     return view
 
 
-def k4_links(cache: str) -> str:
-    """fetch_k4shared.py's folder, as links to the release's k4 files."""
+def write_whole(path: str, data: bytes) -> None:
+    """path holds data, or what it held before: written aside, synced, then renamed into place."""
+    partial = path + ".partial"
+    with open(partial, "wb") as file:
+        file.write(data)
+        file.flush()
+        os.fsync(file.fileno())
+    os.replace(partial, path)
+
+
+def k4_shared(cache: str) -> str:
+    """fetch_k4shared.py's folder: each layer's two shared-expert K4 tensors in a file of their own (header padded to
+    64 KiB, each tensor's offset in the source file in the metadata, which the slicer reads), cut from the mounted
+    release's k4 files instead of fetched from them by HTTP range request."""
     folder = os.path.join(cache, "ergo-exlr8-k2-k4shared")
     os.makedirs(folder, exist_ok=True)
     for layer in LAYERS:
-        link(
-            os.path.join(TARGET, "experts", f"exlr8-layer-{layer:03d}.k4.safetensors"),
-            os.path.join(folder, f"exlr8-layer-{layer:03d}.k4shared.safetensors"),
-        )
+        name = f"exlr8-layer-{layer:03d}.k4.safetensors"
+        path = os.path.join(folder, f"exlr8-layer-{layer:03d}.k4shared.safetensors")
+        if os.path.isfile(path) and os.path.getsize(path) == K4_HEADER + 2 * K4_SHARED_TENSOR:
+            continue
+        with open(os.path.join(TARGET, "experts", name), "rb") as source:
+            size = struct.unpack("<Q", source.read(8))[0]
+            header = json.loads(source.read(size))
+            meta = header.get("__metadata__", {})
+            if "mul1" not in meta.get("codebook", "") or meta.get("k") != "4":
+                fail(f"layer {layer}: unexpected k4 metadata {meta}")
+            metadata = {
+                "source_repo": "kindlingai/amazon-ergo-exlr8-k2-k3-k4",
+                "source_file": "experts/" + name,
+                "source_header_len": str(size),
+                "layer": str(layer),
+                "k": "4",
+                "codebook": meta["codebook"],
+                "note": "shared-expert K4 tensors only, cut from the source file",
+            }
+            entries: dict[str, object] = {}
+            blobs: list[bytes] = []
+            for tensor in K4_SHARED_NAMES:
+                begin, end = header[tensor]["data_offsets"]
+                source.seek(8 + size + begin)
+                data = source.read(end - begin)
+                metadata[f"{tensor}.source_offset"] = str(8 + size + begin)
+                metadata[f"{tensor}.sha256"] = hashlib.sha256(data).hexdigest()
+                at = sum(len(blob) for blob in blobs)
+                entries[tensor] = {"dtype": "U8", "shape": [len(data)], "data_offsets": [at, at + len(data)]}
+                blobs.append(data)
+        entries["__metadata__"] = metadata
+        text = json.dumps(entries).encode()
+        if 8 + len(text) > K4_HEADER:
+            fail(f"layer {layer}: the shared tensors' header is too large")
+        text += b" " * (K4_HEADER - 8 - len(text))
+        write_whole(path, struct.pack("<Q", len(text)) + text + b"".join(blobs))
     return folder
 
 
 def rank_folder(ckpt: str, rank: int, cache: str, run=subprocess.run) -> str:
     """place_ranks.sh's rank folder, slicing the layers this rank does not hold yet."""
     manifest, from_k4 = EXLR8[ckpt]
-    shared = k4_links(cache) if from_k4 else TARGET
+    shared = k4_shared(cache) if from_k4 else TARGET
     folder = os.path.join(cache, f"ergo-exlr8-{ckpt}-r{rank}")
     stage = os.path.join(cache, f"ergo-exlr8-{ckpt}-stage")
     os.makedirs(folder, exist_ok=True)
@@ -205,6 +256,8 @@ def rank_folder(ckpt: str, rank: int, cache: str, run=subprocess.run) -> str:
         command = [ENGINE, "x8slice", TARGET, shared, stage, str(WORLD), str(layer), str(layer), manifest]
         if run(command, check=False).returncode != 0:
             fail(f"x8slice failed on layer {layer}")
+        with open(os.path.join(stage, f"r{rank}", name), "rb") as file:
+            os.fsync(file.fileno())  # complete on disk before it counts as sliced
         os.replace(os.path.join(stage, f"r{rank}", name), os.path.join(folder, name))
     shutil.rmtree(stage, ignore_errors=True)
     for name in SMALL:
@@ -269,9 +322,9 @@ def supervise(engine_argv: list[str], front_argv: list[str], env: dict[str, str]
 
 
 def main(argv: list[str], environ: dict[str, str]) -> int:
-    for name in ("TMPDIR", "XDG_CACHE_HOME"):
+    for name, path in DEFAULT_PATHS.items():
         if not environ.get(name):
-            fail(f"{name} is not set")
+            environ[name] = path
     values = parse(argv)
     rank, master, port = placement(values, environ)
     tmpdir, cache = environ["TMPDIR"], environ["XDG_CACHE_HOME"]
