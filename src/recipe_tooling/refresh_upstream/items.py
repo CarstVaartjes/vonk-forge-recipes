@@ -323,7 +323,7 @@ def follow_image(
             if digest == pinned
             else source.oci().provenance(repository, digest, repo)
         )
-        if current is None:
+        if current is None and found is not None:
             recorded = source.oci().provenance(repository, pinned, repo)
             current = None if recorded is None else recorded[0]
     except (kit_model.KitError, RuntimeError, KeyError, ValueError) as error:
@@ -344,10 +344,11 @@ def follow_image(
                 refresh_model.Item(kind, "github", repo, commit, target, unmark=True)
             )
         if target.version is not None and target.version != released:
-            # The image is unchanged but the recipe labels it with another version:
-            # only the release label corrects.
+            # The image is unchanged but the recipe labels it with another version: the
+            # item only carries the version, and is dropped unless something else moves
+            # the recipe (``drop_lone_version``).
             result.items.append(
-                refresh_model.Item(kind, "github", repo, commit, target, relabel=True)
+                refresh_model.Item(kind, "github", repo, commit, target)
             )
         return
     if found is None:
@@ -444,6 +445,17 @@ def _commit_target(
         version=None if tag is None else tag["name"].removeprefix("v"),
         url=f"https://github.com/{repo}/commit/{commit}",
     )
+
+
+def drop_lone_version(result: refresh_model.Assessment) -> None:
+    """A version-only item never moves a recipe by itself.
+
+    It rides along when anything else moves the recipe (then the image's own version
+    wins over the step) and is dropped otherwise: a changed label costs the recipe its
+    proven status, so a wrong label heals on the recipe's next real move.
+    """
+    if all(i.carries_version or i.unmark for i in result.items):
+        result.items = [i for i in result.items if not i.carries_version]
 
 
 def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | None:
@@ -821,6 +833,7 @@ def collect_items(
                 model_source["revision"],
                 slug,
             )
+    drop_lone_version(result)
     return result
 
 

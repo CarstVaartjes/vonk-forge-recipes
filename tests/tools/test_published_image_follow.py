@@ -300,7 +300,7 @@ class RefreshTests(unittest.TestCase):
         assert result.items == []
         assert result.unreachable
 
-    def test_an_unchanged_image_with_another_version_label_is_relabelled(
+    def test_an_unchanged_image_version_rides_along_but_never_moves_alone(
         self,
     ) -> None:
         fake = eugr_registry()
@@ -308,16 +308,53 @@ class RefreshTests(unittest.TestCase):
             write_recipe(Path(tmp), SOURCE, fake.digest, pinned=BUILT)
             catalog = refresh_catalog_view.Catalog.load(Path(tmp))
             source = kit_upstream.Upstream(None, None, kit_upstream.Registry(fake))  # pyright: ignore[reportArgumentType]
-            for tags, expected in (({"v0.6.9": BUILT}, 1), ({}, 0)):
-                result = refresh_items.collect_items(
+
+            def collect(tags: dict[str, str]) -> Any:
+                return refresh_items.collect_items(
                     catalog,
                     "recipe",
                     TaggedFacts(tags),  # pyright: ignore[reportArgumentType]
                     lambda *_: None,  # pyright: ignore[reportArgumentType]
                     source,
                 )
-                assert len(result.items) == expected
-                assert all(i.relabel for i in result.items)
+
+            # Alone: no item, however the label and the tag differ (or agree).
+            assert collect({"v0.6.9": BUILT}).items == []
+            assert collect({}).items == []
+            # Equal label: nothing to carry.
+            with patch.dict(catalog.recipes["recipe"]["release"], {"version": "0.6.9"}):
+                assert collect({"v0.6.9": BUILT}).items == []
+            # Something else moves the recipe: the image's version wins over the step.
+            kit_move = refresh_model.Item(
+                "source",
+                "github",
+                "creator/kit",
+                OLD,
+                refresh_model.Target(
+                    "github", "creator/kit", "d" * 40, "2026-10-14", None, None, "u"
+                ),
+            )
+            carried = refresh_model.Assessment("recipe")
+            carried.items = [
+                refresh_model.Item(
+                    "source",
+                    "github",
+                    SOURCE,
+                    BUILT,
+                    refresh_model.Target(
+                        "github", SOURCE, BUILT, "2026-10-12", "v0.6.9", "0.6.9", "u"
+                    ),
+                ),
+                kit_move,
+            ]
+            refresh_items.drop_lone_version(carried)
+            assert len(carried.items) == 2
+            version = refresh_classification.released(
+                {"release": {"version": "0.6.7", "released_at": "2026-10-01"}},
+                carried.items,
+            )[0]
+            assert version != "0.6.8"
+            assert version == "0.6.9"
 
     def test_an_image_commit_no_release_names_steps_the_recipes_own_version(
         self,

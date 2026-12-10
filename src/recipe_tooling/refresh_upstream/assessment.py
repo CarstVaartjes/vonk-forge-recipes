@@ -141,7 +141,7 @@ class Assessor:
                     f"{model_holds.describe(model_hold)}\n"  # pyright: ignore[reportArgumentType]
                 )
                 continue
-            if item.relabel:
+            if item.carries_version:
                 continue  # nothing is retargeted: only the release label below
             try:
                 if item.unverified is not None or item.unmark or item.uncompared:
