@@ -195,6 +195,67 @@ class ModelTests(unittest.TestCase):
         )
         assert "parts" not in back["files"][0]
 
+    def test_a_kit_locked_model_never_moves_on_its_own_whatever_the_dockerfile_name(
+        self,
+    ) -> None:
+        # The kit locks the Model's revision; a newer Hugging Face revision is the kit's
+        # to adopt, also when the adapter builds from a named Dockerfile.
+        for name in ("Dockerfile", "Dockerfile.profile"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                adapter = root / "adapters/x"
+                adapter.mkdir(parents=True)
+                (adapter / name).write_text("FROM scratch\n")
+                (adapter / "vendored-upstream.json").write_text(
+                    json.dumps(
+                        {
+                            "kit": {
+                                "dependencies": {
+                                    "model": {
+                                        "binds": "target",
+                                        "datasource": "hf-revision",
+                                        "file": "config.sh",
+                                        "pattern": "^_rev=(?P<version>[0-9a-f]{40})$",
+                                        "repo": "example/model",
+                                    }
+                                }
+                            }
+                        }
+                    )
+                )
+                model = model_with(("model.safetensors",))
+                model["source"] = {
+                    "repository": "https://huggingface.co/example/model",
+                    "revision": OLD,
+                }
+                slug = model["identity"]["slug"]
+                recipe = {
+                    "identity": {"slug": "recipe"},
+                    "models": [{"id": "target", "model": {"slug": slug}}],
+                    "execution": {
+                        "build": {
+                            "context": {"path": "adapters/x"},
+                            "dockerfile": f"adapters/x/{name}",
+                        }
+                    },
+                }
+                catalog = refresh_catalog_view.Catalog(
+                    root, recipes={"recipe": recipe}, models={slug: model}
+                )
+                target = refresh_model.Target(
+                    "huggingface", "example/model", NEW, "2026-12-08", None, None, "u"
+                )
+
+                result = refresh_items.collect_items(
+                    catalog,
+                    "recipe",
+                    object(),  # pyright: ignore[reportArgumentType]
+                    lambda _provider, _repo, found=target: found,
+                )
+
+                assert not result.items
+                assert not result.drifted
+
     def test_gated_model_with_a_newer_revision_follows_it_like_any_other(
         self,
     ) -> None:

@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "b4cd8b2eaedaecd639332eb5825a24054e55914e",
+    "commit": "b4e776267f5cc19c0bf2424056219667148cb679",
     "repo": "drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA"
   }
 }

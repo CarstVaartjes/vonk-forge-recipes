@@ -6,6 +6,29 @@ import shlex
 from pathlib import Path, PurePosixPath
 
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.vendored_manifest import VendoredManifest
+from recipe_tooling.vendored_upstream import MANIFEST
+
+
+def adapter_dockerfiles(directory: Path) -> list[Path]:
+    """The adapter's own Dockerfiles: ``Dockerfile`` and the named ones it lists in ``ours``.
+
+    A recipe builds from ``execution.build.dockerfile``, which may be a named file
+    (``Dockerfile.fp8-dflash2-c8``); an adapter may hold several, each listed under
+    ``ours`` in its vendored-upstream.json. A ``Dockerfile.*`` that is not listed is a
+    verbatim creator copy (``Dockerfile.upstream``) and is never edited. Code that edits
+    or reads an adapter's Dockerfiles takes them from here, never
+    ``directory / "Dockerfile"`` (``check-dockerfile-paths``). Empty for a directory that
+    does not exist.
+    """
+    manifest = directory / MANIFEST
+    ours = (
+        VendoredManifest.model_validate_json(manifest.read_bytes()).ours
+        if manifest.is_file()
+        else []
+    )
+    names = {"Dockerfile", *(name for name in ours if name.startswith("Dockerfile"))}
+    return sorted(path for name in names if (path := directory / name).is_file())
 
 
 def copied_context_sources(

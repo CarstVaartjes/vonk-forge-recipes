@@ -80,10 +80,12 @@ def adapter_manifest(directory: Path) -> dict[str, Any]:
 
 
 def kit_directory(root: Path, recipe: dict[str, Any]) -> Path | None:
-    """The adapter directory when its manifest declares kit dependencies."""
+    """The adapter directory when its manifest declares kit dependencies.
+
+    Decided by the manifest alone, as ``kit-pins check`` does: an adapter may build from
+    a named Dockerfile (``execution.build.dockerfile``), not only ``Dockerfile``.
+    """
     directory = root / recipe["execution"]["build"]["context"]["path"]
-    if not (directory / "Dockerfile").is_file():
-        return None
     return directory if "kit" in adapter_manifest(directory) else None
 
 
@@ -149,8 +151,6 @@ def whole_kit(directory: Path | None) -> bool:
 
 def adapter_pin(root: Path, recipe: dict[str, Any]) -> AdapterPin | None:
     directory = root / recipe["execution"]["build"]["context"]["path"]
-    if not (directory / "Dockerfile").is_file():
-        return None
     manifest = adapter_manifest(directory)
     try:
         found = vendored._source(directory, VendoredManifest.model_validate(manifest))

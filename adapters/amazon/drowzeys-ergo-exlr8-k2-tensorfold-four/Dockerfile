@@ -1,4 +1,4 @@
-# drowzeys (keys) keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA v1.0 at b4cd8b2e (Apache-2.0), CKPT=k2: Amazon Ergo
+# drowzeys (keys) keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA v1.0.1 at b4e77626 (Apache-2.0), CKPT=k2: Amazon Ergo
 # 1.1T on four DGX Sparks (TP=4) from KindlingAI's exlr8 release (main branch, manifest k2: routed experts at 2 bits a
 # weight, the shared expert at 4) with Amazon's DSpark draft, served by tf-ergo-cuda, the creator's CUDA rank engine, and
 # the kit's OpenAI front end.
@@ -28,8 +28,8 @@ RUN mkdir -p /src/tensorfold /src/kit \
  && curl -fsSL --retry 3 -o /tmp/tensorfold.tar.gz https://codeload.github.com/ashhart/TensorFold/tar.gz/038b7a6a96ec5ed8de0964ee78aeec52b1c858b0 \
  && echo "b50570e67886a5326f184220dc153ae91291201496966827f7a3a1f5ae5ecbcc  /tmp/tensorfold.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/tensorfold.tar.gz --strip-components=1 -C /src/tensorfold \
- && curl -fsSL --retry 3 -o /tmp/kit.tar.gz https://codeload.github.com/drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA/tar.gz/b4cd8b2eaedaecd639332eb5825a24054e55914e \
- && echo "cf45e16055efc86f64a7dd5322bfa7e1a0495bde7bbee1f44b47b3b67b509998  /tmp/kit.tar.gz" | sha256sum -c - \
+ && curl -fsSL --retry 3 -o /tmp/kit.tar.gz https://codeload.github.com/drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA/tar.gz/b4e776267f5cc19c0bf2424056219667148cb679 \
+ && echo "e5807985cbf899c2d2244c09b39b30992119ebb7cc69f8ab505ef7b95e693d93  /tmp/kit.tar.gz" | sha256sum -c - \
  && tar -xzf /tmp/kit.tar.gz --strip-components=1 -C /src/kit \
  && rm /tmp/tensorfold.tar.gz /tmp/kit.tar.gz \
  && grep -qx 'BASE=038b7a6a96ec5ed8de0964ee78aeec52b1c858b0' /src/kit/scripts/build.sh
@@ -56,7 +56,7 @@ RUN mkdir -p /opt/ergo/licenses/tensorfold /opt/ergo/licenses/kit \
 FROM nvcr.io/nvidia/cuda:13.0.2-runtime-ubuntu24.04@sha256:bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 LABEL org.opencontainers.image.source="https://github.com/drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA" \
-      org.opencontainers.image.revision="b4cd8b2eaedaecd639332eb5825a24054e55914e" \
+      org.opencontainers.image.revision="b4e776267f5cc19c0bf2424056219667148cb679" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1" \
       tf.ref="038b7a6a96ec5ed8de0964ee78aeec52b1c858b0" \
