@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/alssndr0",
+      "https://github.com/Alssndr0/qwen4-35b-a3b-spark-sglang",
+      "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm"
+    ],
+    "summary": "Alssndr0 is a GitHub account. It publishes single-Spark kits for Qwen4-35B-A3B on RadixArk's NVFP4 checkpoint and DFlash2 drafter: a vLLM kit with engine patches and custom prefill kernels, and an SGLang 0.5.24 kit with 27 engine changes that is still work in progress."
+  },
+  "homepage": "https://github.com/alssndr0",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/alssndr0"
+  ],
+  "slug": "alssndr0",
+  "title": "Alssndr0"
+}

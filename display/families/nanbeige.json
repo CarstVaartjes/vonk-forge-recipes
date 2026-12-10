@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Its makers describe the 33B model as the teacher of the Nanbeige4.3 series: a larger, capable model meant both for direct use and as the source for distilling agent skills into smaller Nanbeige models later. It handles text only, with no image or audio input.",
+    "sources": [
+      "https://huggingface.co/Nanbeige/Nanbeige4.3-33B"
+    ],
+    "summary": "Nanbeige is a family of language models published by the Nanbeige organisation on Hugging Face. Nanbeige4.3 33B is a text model of about 33 billion parameters aimed at agent work, in particular complex coding tasks and office-style \"cowork\" tasks with tools. It reasons before answering by default, and thinking can be switched off per request; its chat template can also keep earlier reasoning across turns.",
+    "trade_offs": "At about 33 billion parameters it fits on a single Spark. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

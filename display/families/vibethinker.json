@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Its makers argue that checkable reasoning needs far fewer parameters than broad world knowledge, and built the model to test how far a small model can go on that kind of task. They say plainly that it is not a general assistant: it was not trained for tool calling or agent-style coding and they advise against using it for function calling, API orchestration or autonomous coding agents.",
+    "sources": [
+      "https://huggingface.co/WeiboAI/VibeThinker-3B"
+    ],
+    "summary": "VibeThinker is a series of very small reasoning models published by WeiboAI. VibeThinker 3B, with about 3 billion parameters, is trained for problems whose answers can be checked: mathematics, competition-style programming (LeetCode-like puzzles) and other science and engineering questions. Its card lists Qwen2.5-Coder-3B as the base model, and it works through problems step by step in long reasoning before answering.",
+    "trade_offs": "It is tiny and runs easily on a Spark. Its makers note that general knowledge, open-ended conversation and unusual real-world situations depend more on large models, and that very hard maths problems can need very long outputs (they suggest allowing 60,000 to 100,000 tokens). Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/remsky",
+      "https://github.com/remsky/Kokoro-FastAPI"
+    ],
+    "summary": "remsky publishes Kokoro-FastAPI (also called FastKoko), a server that packages the Kokoro-82M text-to-speech model, made by hexgrad, in Docker images with an OpenAI-compatible speech API. Its README lists builds for CPU and for NVIDIA GPUs on both x86 and Arm Linux, experimental AMD GPU support, voices in several languages, and model downloads pinned to a fixed revision and checked against a hash."
+  },
+  "homepage": "https://github.com/remsky",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/remsky"
+  ],
+  "slug": "remsky",
+  "title": "remsky"
+}

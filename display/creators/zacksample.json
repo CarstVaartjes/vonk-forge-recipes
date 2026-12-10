@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/ZackSample",
+      "https://github.com/ZackSample/hy4-flash-dgx-sparks",
+      "https://github.com/ZackSample/nemotron-image-spark",
+      "https://github.com/ZackSample/sparkDash"
+    ],
+    "summary": "ZackSample is a GitHub account whose profile carries no description. Its hy4-flash-dgx-sparks repository runs Tencent's Hy4 flash model, which takes text and images, across two DGX Spark machines from Tencent's own FP8 checkpoint and vLLM image, adding a few patched files so the image starts on the Spark's GB10 chip and the model fits two machines' memory, for example by keeping large lookup tables on disk. The README presents it as a working first setup that others are invited to make faster. The account also publishes a recipe for the Nemotron-Labs image model on one Spark and a monitoring dashboard for several Sparks."
+  },
+  "homepage": "https://github.com/ZackSample",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/zacksample"
+  ],
+  "slug": "zacksample",
+  "title": "ZackSample"
+}

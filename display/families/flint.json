@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Flint 1.1 is a newly post-trained model on the same base as the first Flint. Recursive says it makes far fewer broken tool calls across different agent tools, such as Claude Code, Cline and Codex, and that it keeps its accuracy well when compressed to 4 bits. It is a coding specialist rather than a general chat model.",
+    "sources": [
+      "https://huggingface.co/RecursiveSI/flint-v1.1",
+      "https://huggingface.co/ggml-org/Flint-v1.1-GGUF"
+    ],
+    "summary": "Flint is a coding model from Recursive, built to work inside coding agents: investigating codebases, fixing bugs, adding features and writing tests. Flint 1.1 is a mixture-of-experts model with 39.8 billion parameters, of which about 2.5 billion work on each word, so it runs faster than its size suggests. It reads and writes text, reasons, and uses tools over many turns."
+  },
   "kind": "family-display",
   "lines": [
     {

@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Its makers emphasise sharp edges, fine surface detail and complex structures, and say it copes with varied input styles including photos, cartoons and sketches. The project can also limit the number of mesh faces, and offers a separate scribble-plus-prompt variant for quick prototyping.",
+    "sources": [
+      "https://huggingface.co/VAST-AI/TripoSG",
+      "https://github.com/VAST-AI-Research/TripoSG"
+    ],
+    "summary": "TripoSG is an image-to-3D model developed by Tripo at VAST AI Research. From a single image it generates a detailed 3D mesh; as its full name (3D shape synthesis) says, the model focuses on the shape itself. It uses a rectified-flow transformer (a generator that moves from noise to a result along a straight path) with about 1.5 billion parameters, trained on about two million curated image-and-shape pairs.",
+    "trade_offs": "It is light: the makers ask for a GPU with at least 8 GB of memory, far below a Spark's capacity. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

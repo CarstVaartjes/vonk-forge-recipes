@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "The Lines are the separate stages. Geometry (about 1.3 billion parameters) makes the untextured shape from an image. Label Geometry is the same size but also accepts simple labels to steer the shape, such as a symmetry axis or sharp edges. Texture (about 3.5 billion parameters, built on the SD-XL image model) adds the surface appearance to a mesh, so a complete textured asset uses one geometry Line followed by Texture.",
+    "sources": [
+      "https://huggingface.co/stepfun-ai/Step1X-3D",
+      "https://github.com/stepfun-ai/Step1X-3D",
+      "https://github.com/stepfun-ai/Step1X-3D/blob/main/inference.py"
+    ],
+    "summary": "Step1X-3D is StepFun's open framework for turning a single image into a textured 3D asset. It works in two stages: a geometry model first builds the bare 3D shape as a closed mesh, then a texture model paints matching surface detail onto it in styles from cartoon and sketch to photorealistic. StepFun released the models, training code and a curated 3D dataset list.",
+    "trade_offs": "StepFun reports that a full geometry-plus-texture run needs roughly 27 to 29 GB of GPU memory, which fits easily on one Spark. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "The three Lines share these features and differ in size and base design. The 4B is the largest and the one LightOn recommends for most OCR work. The 0.8B is the lightest. Both use the Qwen3.5 vision-language architecture, which LightOn says makes them faster and easier to use with existing tools. The 1B keeps the architecture of the earlier LightOnOCR-2-1B, so it is a drop-in upgrade for that model.",
+    "sources": [
+      "https://huggingface.co/lightonai/LightOnOCR-3-4B",
+      "https://huggingface.co/lightonai/LightOnOCR-3-1B",
+      "https://huggingface.co/lightonai/LightOnOCR-3-0.8B"
+    ],
+    "summary": "LightOnOCR is LightOn's family of lightweight OCR models, which turn images of documents into text in one step. Besides transcribing, the LightOnOCR-3 models mark where each visual element of a page sits with labelled boxes, write short descriptions of pictures, and extract the numbers behind charts and figures."
+  },
   "kind": "family-display",
   "lines": [
     {

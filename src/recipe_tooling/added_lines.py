@@ -28,7 +28,7 @@ ADDED_PATHSPEC = (
     "scripts/",
     "tests/",
     "adapters/",
-    "display/models/",
+    "display/",
 )
 # Explicit prefixes: a developer's diff.mnemonicPrefix or diff.noprefix must not
 # change how paths are parsed.

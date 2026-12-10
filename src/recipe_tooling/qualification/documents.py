@@ -4,8 +4,10 @@ Documents are execution data (``recipes/<slug>.json``, ``models/<slug>.json``); 
 Recipe is always returned published, its ``file_selection`` rules expanded
 (``recipe_tooling.qualification.recipe_source``).
 Display is what a person reads about them (``display/recipes/<slug>.json``,
-``display/models/<slug>.json``, and the catalog hierarchy in
-``display/families/<slug>.json``); a display edit never changes a document digest.
+``display/models/<slug>.json``, the catalog hierarchy in
+``display/families/<slug>.json``, and what each engine and creator is in
+``display/engines/<engine>.json`` / ``display/creators/<slug>.json``); a display
+edit never changes a document digest.
 Callers never read display fields off a document. A recipe's API facts
 (``api/recipes/<slug>.json``) are a third optional sibling, read the same way.
 """
@@ -19,6 +21,8 @@ from typing import Any
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
+    CreatorDisplay,
+    EngineDisplay,
     FamilyDisplay,
     ModelDefinition,
     ModelDisplay,
@@ -81,12 +85,33 @@ def model_display(slug: str, root: Path = ROOT) -> ModelDisplay:
 def families(root: Path = ROOT) -> dict[str, FamilyDisplay]:
     """Every Family display, keyed by its file name stem (its slug)."""
 
-    return {
-        path.stem: FamilyDisplay.model_validate(
-            json.loads(path.read_text(encoding="utf-8"))
-        )
-        for path in sorted((root / "display" / "families").glob("*.json"))
-    }
+    return _displays(root, "families", FamilyDisplay)
+
+
+def engines(root: Path = ROOT) -> dict[str, EngineDisplay]:
+    """Every engine display, keyed by its slug (the ``runtime.engine`` word)."""
+
+    return _displays(root, "engines", EngineDisplay)
+
+
+def creators(root: Path = ROOT) -> dict[str, CreatorDisplay]:
+    """Every creator display, keyed by its slug."""
+
+    return _displays(root, "creators", CreatorDisplay)
+
+
+def _displays[D: (FamilyDisplay, EngineDisplay, CreatorDisplay)](
+    root: Path, directory: str, contract: type[D]
+) -> dict[str, D]:
+    found: dict[str, D] = {}
+    for path in sorted((root / "display" / directory).glob("*.json")):
+        display = contract.model_validate(json.loads(path.read_text(encoding="utf-8")))
+        if display.slug != path.stem:
+            raise ValueError(
+                f"display/{directory}/{path.name} describes {display.slug}"
+            )
+        found[path.stem] = display
+    return found
 
 
 def has_recipe_api(slug: str, root: Path = ROOT) -> bool:

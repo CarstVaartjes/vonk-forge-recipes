@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Many compressed models keep some layers at higher precision; PrismML says Bonsai makes the whole language model ternary, including the embeddings and output layer, while keeping thinking, coding and tool calling. It keeps the base model's long context of about 262,000 tokens, helped by Qwen3.8's hybrid design in which most layers use cheaper linear attention. Running the ternary formats needs llama.cpp kernels that PrismML provides.",
+    "sources": [
+      "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf",
+      "https://github.com/PrismML-Eng/Bonsai-demo"
+    ],
+    "summary": "Ternary Bonsai is from PrismML. It takes the Qwen3.8-27B reasoning model and stores every language weight as one of only three values (-1, 0 or +1), with one shared scale for each group of 128 weights. That shrinks the language model to roughly 6 GB, from about 54 GB at full precision, so a 27B-class model fits on a laptop or a single GPU. A separate vision part lets it read images too.",
+    "trade_offs": "The small size comes from very strong compression of a larger model, so it gives up some quality against the full-precision original; PrismML says most of the original's ability is kept."
+  },
   "kind": "family-display",
   "lines": [
     {

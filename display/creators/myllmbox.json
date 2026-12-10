@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/myllmbox",
+      "https://github.com/myllmbox/qwen4-35B-A3B-recipe"
+    ],
+    "summary": "myllmbox is a GitHub account. Its qwen4-35B-A3B-recipe repository runs Qwen4-35B-A3B on one Spark from a prebuilt vLLM image with DFlash2, an NVFP4 KV cache and dynamic draft depth. It defaults to benthecarman's uncensored NVFP4 checkpoint, with the original NVFP4 and Qwen's FP8 as alternatives."
+  },
+  "homepage": "https://github.com/myllmbox",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/myllmbox"
+  ],
+  "slug": "myllmbox",
+  "title": "myllmbox"
+}

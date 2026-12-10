@@ -1,0 +1,20 @@
+{
+  "about": {
+    "differs": "The repositories this catalog uses hold add-on adapters and a reduced-precision version of Qwen's image models, not the base models themselves.",
+    "sources": [
+      "https://huggingface.co/lightx2v",
+      "https://light-ai.top",
+      "https://github.com/ModelTC/LightX2V",
+      "https://huggingface.co/lightx2v/Qwen-Image-2512-Lightning",
+      "https://huggingface.co/lightx2v/Qwen-Image-Edit-2511-Lightning"
+    ],
+    "summary": "Lightx2v is a Hugging Face account whose profile says it belongs to the Model-ToolChain team, which works on model compression and on deploying AI models for inference. It links to the Light AI website, which presents toolkits for model compression, inference and video generation, and to the ModelTC GitHub organisation, home of the LightX2V image and video generation inference framework and of Qwen-Image-Lightning. This catalog uses its Lightning releases for Qwen-Image 2512 and Qwen-Image-Edit 2511: step-distilled LoRA adapters (small add-on weights that let the model finish an image in a few steps) and an FP8 model with such an adapter merged in, run with ComfyUI and Diffusers."
+  },
+  "homepage": "https://light-ai.top",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/lightx2v"
+  ],
+  "slug": "lightx2v",
+  "title": "Lightx2v"
+}

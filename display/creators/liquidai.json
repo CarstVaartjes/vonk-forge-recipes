@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://www.liquid.ai",
+      "https://huggingface.co/LiquidAI",
+      "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+      "https://huggingface.co/LiquidAI/LFM2.5-VL-3B"
+    ],
+    "summary": "Liquid AI is a company that builds its own family of foundation models, called Liquid Foundation Models (LFMs), designed to run on devices, at the edge and in the cloud. It publishes these models on Hugging Face. This catalog uses models from its LFM2.5 family, served with vLLM, such as LFM2.5-24B-A2B, a reasoning mixture-of-experts model (24 billion parameters in total, about 2 billion active per word) that always thinks before answering, and LFM2.5-VL-3B, a small vision-language model that reads text and images and can locate objects and read full pages."
+  },
+  "homepage": "https://www.liquid.ai",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/liquidai"
+  ],
+  "slug": "liquidai",
+  "title": "Liquid AI"
+}

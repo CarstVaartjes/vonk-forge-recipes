@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/VAST-AI-Research",
+      "https://huggingface.co/VAST-AI",
+      "https://huggingface.co/VAST-AI/TripoSG",
+      "https://huggingface.co/VAST-AI/SkinTokens"
+    ],
+    "summary": "VAST, the company that makes the Tripo AI 3D service, releases open-source research on 3D generation, 3D understanding and world models through its GitHub organisation VAST-AI-Research and its Hugging Face organisation VAST-AI. Its releases include TripoSG, which generates a 3D shape from a single image with a rectified-flow transformer (a diffusion-style generator), and SkinTokens, the successor to UniRig, which rigs a 3D mesh for animation by generating its skeleton and skinning weights (how each part of the surface follows the bones) as one sequence."
+  },
+  "homepage": "https://www.tripo3d.ai/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/vast-ai"
+  ],
+  "slug": "vast-ai",
+  "title": "VAST"
+}

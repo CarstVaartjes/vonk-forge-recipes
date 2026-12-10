@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/AngelSlim",
+      "https://huggingface.co/spaces/AngelSlim/README",
+      "https://huggingface.co/AngelSlim/Hy4-flash-GGUF",
+      "https://github.com/Tencent/AngelSlim"
+    ],
+    "summary": "AngelSlim is a toolkit for making large language models smaller and cheaper to run. Its Hugging Face organisation card says it is developed by Tencent's Hy AI Infra team and covers compression methods such as quantisation (storing weights with fewer bits), speculative decoding, pruning and distillation. On Hugging Face the organisation publishes compressed builds of models. This catalog uses its GGUF builds of Tencent's Hy4-flash, a mixture-of-experts model (only part of the model works on each word), run with llama.cpp; the model card offers several quantisation levels, including 4-bit builds that use NVIDIA's 4-bit floating-point format and are marked as suited to Spark devices."
+  },
+  "homepage": "https://angelslim.readthedocs.io",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/angelslim"
+  ],
+  "slug": "angelslim",
+  "title": "AngelSlim"
+}

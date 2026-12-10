@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "The Lines are sizes of the same kind of model. Llama 3.1 came as a collection in 8B, 70B and 405B sizes (billions of parameters); Llama 3.3 is a later 70B instruction-tuned model that Meta released on its own. All of them are dense models, meaning every parameter works on every word, so a bigger Line needs proportionally more memory and compute. They handle text only: no images or audio.",
+    "sources": [
+      "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md",
+      "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md",
+      "https://huggingface.co/hugging-quants/Meta-Llama-3.1-405B-Instruct-AWQ-INT4"
+    ],
+    "summary": "Llama is Meta's family of openly released large language models. The Llama 3.1 and 3.3 instruction-tuned models are text chat models: you send text and get text back, with support for eight languages (English, German, French, Italian, Portuguese, Hindi, Spanish and Thai) and a context window of about 128,000 tokens. Meta tuned them for multilingual dialogue and general assistant work, and they also write code.",
+    "trade_offs": "The 8B model is small and leaves plenty of room on one Spark; the 70B model is a mid-sized option; the 405B model is so large that even a 4-bit compressed copy needs more memory than one Spark's 128 GB, so it has to be spread over several machines. Meta describes these as static models trained on an offline dataset, so their knowledge stops at the training cut-off. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

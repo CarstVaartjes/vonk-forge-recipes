@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Like vLLM and SGLang, TensorRT-LLM is a general-purpose server for many models and many simultaneous users, but it is NVIDIA's own and targets NVIDIA hardware alone. Its recipes here are the ones NVIDIA publishes for the DGX Spark. NVIDIA's Flare is a separate, narrower research project. Compared with the community engines written for one or a few models on the Spark (gr8, spark-engine, ds4 and others), TensorRT-LLM is a general library; compared with llama.cpp, which runs GGUF files, it serves a model's original checkpoint or NVIDIA's quantised version of it.",
+    "sources": [
+      "https://github.com/NVIDIA/TensorRT-LLM",
+      "https://github.com/NVIDIA/TensorRT-LLM/blob/main/LICENSE",
+      "https://github.com/NVIDIA/dgx-spark-playbooks"
+    ],
+    "summary": "TensorRT-LLM is NVIDIA's open-source library for running large language models, and also image and video generation models, efficiently on NVIDIA GPUs. It is built on PyTorch and adds NVIDIA's own optimised GPU routines for attention, matrix maths and mixture-of-experts layers (models where only part of the network works on each word), plus a Python API and a serving command. The recipes here use NVIDIA's release containers and follow NVIDIA's DGX Spark playbooks.",
+    "trade_offs": "It comes from the GPU's maker and supports techniques such as speculative decoding (a quick guess-ahead that the full model then checks) and NVIDIA's low-precision FP8 and FP4 weight formats, with ready-made quantised checkpoints published by NVIDIA. It runs only on NVIDIA GPUs, and its recipes here follow NVIDIA's tested setups for the Spark rather than community builds."
+  },
+  "homepage": "https://github.com/NVIDIA/TensorRT-LLM",
+  "kind": "engine-display",
+  "slug": "tensorrt-llm",
+  "spdx": "Apache-2.0 AND LicenseRef-NVIDIA-Software-License-Agreement",
+  "title": "TensorRT-LLM"
+}

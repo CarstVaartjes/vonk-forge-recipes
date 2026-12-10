@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/sfxnz",
+      "https://github.com/sfxnz/GLM-5.3-Flash-EXL3-4bpw-TensorFold-2x-DGX-Spark",
+      "https://github.com/sfxnz/Nemotron-3.5-Lightning-vLLM-DGX-Spark",
+      "https://github.com/sfxnz/Qwen3.8-Flash-Next-NVFP4-vLLM-2x-DGX-Spark"
+    ],
+    "summary": "sfxnz is a GitHub account whose profile carries no description. It publishes serving recipes for NVIDIA DGX Spark, for one Spark or for a pair joined by a direct cable. Each repository runs one model with either vLLM or TensorFold and includes launch scripts, container builds and the account's own measurement notes. The TensorFold recipes add the account's patch series on top of the upstream engine, and some recipes serve EXL3 quantised checkpoints published under the same name on Hugging Face."
+  },
+  "homepage": "https://github.com/sfxnz",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/sfxnz"
+  ],
+  "slug": "sfxnz",
+  "title": "sfxnz"
+}

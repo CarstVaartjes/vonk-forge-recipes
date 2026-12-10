@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Rather than predicting all maps at once, CHORD works in a chain: it predicts one map, then feeds what it found into the next step, using one image-conditioned diffusion model that runs in a single step per map. The authors say it handles both generated textures and ordinary photos. It does not make the texture itself; in the paper, a separate image generator creates the tileable texture first.",
+    "sources": [
+      "https://github.com/ubisoft/ubisoft-laforge-chord",
+      "https://ubisoft-laforge.github.io/world/chord/",
+      "https://huggingface.co/Ubisoft/ubisoft-laforge-chord"
+    ],
+    "summary": "CHORD is a research model from Ubisoft La Forge (with ETH Zurich), published at SIGGRAPH Asia 2025. It turns a single texture image into a PBR material, the set of maps that renderers in games and films use to show how a surface looks under light: base colour, surface normals (from which a height map is derived), roughness and metalness."
+  },
   "kind": "family-display",
   "lines": [
     {

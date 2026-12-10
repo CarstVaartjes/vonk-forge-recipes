@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/prestonlogan",
+      "https://github.com/prestonlogan/Qwen4-35B-Single-DGX-Spark"
+    ],
+    "summary": "prestonlogan is a GitHub account. Its Qwen4-35B-Single-DGX-Spark repository is a one-Spark vLLM recipe for Qwen4-35B-A3B on RadixArk's NVFP4 checkpoint with a DFlash2 drafter, online quantization and Marlin MoE, plus an opt-in fast mode on the Hibana engine."
+  },
+  "homepage": "https://github.com/prestonlogan",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/prestonlogan"
+  ],
+  "slug": "prestonlogan",
+  "title": "prestonlogan"
+}

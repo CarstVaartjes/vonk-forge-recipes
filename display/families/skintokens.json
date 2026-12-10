@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "It is the successor to the same group's UniRig. Where UniRig produced the skeleton and the skinning in separate stages, SkinTokens generates both together in one sequence, using a learned compact code for the skinning weights; a second small model decodes that code back into per-vertex weights.",
+    "sources": [
+      "https://huggingface.co/VAST-AI/SkinTokens"
+    ],
+    "summary": "SkinTokens is a 3D rigging model published by VAST-AI. Given a 3D mesh, such as a character model, it automatically creates a rig: the skeleton of bones and the skinning weights that say how strongly each bone moves each part of the surface, so the model can be posed and animated. Its TokenRig model is a small transformer based on the Qwen3-0.6B architecture.",
+    "trade_offs": "The checkpoints are small (about 1.6 GB in total) and both parts are needed for a complete result. It rigs an existing mesh; it does not create the 3D shape itself. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

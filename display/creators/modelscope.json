@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/modelscope",
+      "https://github.com/modelscope/modelscope",
+      "https://github.com/modelscope/DiffSynth-Studio",
+      "https://github.com/Wan-Video/Wan-Dancer"
+    ],
+    "summary": "ModelScope is an open model community and hub built around offering models as a service: its open-source library gives one interface for running, fine-tuning and evaluating models from many fields (language, vision, speech, multimodal), and its hub hosts models and datasets. The ModelScope team also develops DiffSynth-Studio, an open-source engine for diffusion models that generate images, video and audio. DiffSynth-Studio can spread a large model's weights across disk, system memory and GPU memory and can load weights at reduced precision so big models fit in less memory. Recipes credited to ModelScope run Wan video models through DiffSynth-Studio's inference scripts."
+  },
+  "homepage": "https://www.modelscope.cn/",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/modelscope"
+  ],
+  "slug": "modelscope",
+  "title": "ModelScope"
+}

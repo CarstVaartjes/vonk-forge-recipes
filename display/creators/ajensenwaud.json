@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/ajensenwaud",
+      "https://github.com/ajensenwaud/inkspark-2dgx",
+      "https://github.com/ajensenwaud/inkspark-mini-2dgx"
+    ],
+    "summary": "ajensenwaud is a GitHub account whose profile sums up its focus as engineering inference. Its InkSpark repositories serve Thinking Machines' Inkling-2 models (Small and Mini) across two DGX Spark machines joined by their network ports, with TensorFold splitting the model between them. Each uses the account's own EXL3 quantisation of the model, published on Hugging Face, plus scripts that prepare the container image and patched engine on both machines, download and verify the model, and start an OpenAI-compatible server."
+  },
+  "homepage": "https://github.com/ajensenwaud",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/ajensenwaud"
+  ],
+  "slug": "ajensenwaud",
+  "title": "ajensenwaud"
+}

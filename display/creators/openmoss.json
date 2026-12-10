@@ -1,0 +1,20 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/OpenMOSS",
+      "https://huggingface.co/OpenMOSS-Team",
+      "https://github.com/OpenMOSS/MOSS-TTS",
+      "https://huggingface.co/OpenMOSS-Team/MOSS-VL-Realtime",
+      "https://huggingface.co/OpenMOSS-Team/MOVA-360p"
+    ],
+    "summary": "OpenMOSS researches large language models and other open AI models as a group within the Shanghai Innovation Institute (SII), partnering with Fudan University and with MOSS AI. It releases its MOSS models with open weights on Hugging Face (as OpenMOSS-Team) and code on GitHub. Its releases include the MOSS-TTS family for speech and sound generation (long-form narration, multi-speaker dialogue, voice design and sound effects), MOSS-VL vision-language models, one of which follows a live video stream and can answer questions at any moment, and MOVA, which generates a video and its matching audio together from an image and a text prompt."
+  },
+  "homepage": "https://openmoss.ai/",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/openmoss",
+    "huggingface.co/openmoss-team"
+  ],
+  "slug": "openmoss",
+  "title": "OpenMOSS"
+}

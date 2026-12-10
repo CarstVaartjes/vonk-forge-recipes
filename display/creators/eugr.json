@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Rather than one repository per model, this creator keeps all of its recipes as small settings files run by one shared launcher and one shared container image.",
+    "sources": [
+      "https://github.com/eugr",
+      "https://github.com/eugr/spark-vllm-docker"
+    ],
+    "summary": "eugr is a GitHub account whose profile carries no description; it maintains spark-vllm-docker, a community project (its README states it is not affiliated with NVIDIA) for running vLLM on DGX Spark, on one machine or on a cluster of linked Sparks. The project builds a Docker image, publishes nightly images that it tests on several models before marking them as the default, ships launch scripts for Sparks joined by direct cables, a switch or a ring, offers optional patches it calls mods, and keeps a set of recipe files that each start one model with chosen settings in a single command."
+  },
+  "homepage": "https://github.com/eugr",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/eugr"
+  ],
+  "slug": "eugr",
+  "title": "eugr"
+}

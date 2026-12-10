@@ -1,7 +1,23 @@
 {
+  "about": {
+    "differs": "Hy3 is a general model with 295 billion parameters, 21 billion active per word, which Tencent further trained for more reliable tool calls and output formats. Hy4 flash is a newer design with 220 billion parameters (including 64 billion in large lookup tables called Engram) and about 12 billion active; it also reads images, accepts up to a million tokens of context, and has a built-in draft model for faster generation. Hy-Memory 30B-A3B is a small specialist: it does not chat, but decides what a memory system such as Mem0 or MemOS should store and update from a conversation.",
+    "sources": [
+      "https://huggingface.co/tencent/Hy3",
+      "https://huggingface.co/tencent/Hy4-flash",
+      "https://huggingface.co/tencent/Hy-Memory-30B-A3B"
+    ],
+    "summary": "Hy is a family of language models from Tencent's Hy team (Tencent Hunyuan). They are mixture-of-experts models (only part of the model works on each word, so they run faster than their total size suggests) for reasoning, coding, office work and agent tasks with tools.",
+    "trade_offs": "Hy3 and Hy4 flash are large and need strong compression or several Sparks. Hy-Memory is much smaller, but it only does its memory-writing job."
+  },
   "kind": "family-display",
   "lines": [
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/tencent/Hy-Memory-30B-A3B"
+        ],
+        "summary": "Hy-Memory 30B-A3B is a memory-writer model from Tencent Hunyuan. It is meant to replace the general-purpose model inside long-term memory frameworks such as Mem0, MemOS and Hy-Memory, deciding what information to keep, how precisely to record it and how new evidence should update what is stored. It is not a chat assistant."
+      },
       "models": [
         {
           "slug": "hy-memory-30b-a3b",

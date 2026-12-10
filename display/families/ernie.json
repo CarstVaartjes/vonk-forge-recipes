@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Baidu trained it for long tasks in an agent setup: coding and game development (including Unreal Engine, Unity and Godot), writing scripts that drive Blender and CAD tools to build 3D models, producing spreadsheets, documents and slides from scattered material, and assembling videos. It is a preview: an intermediate checkpoint from post-training, which Baidu says may still fall short in some areas before the official release.",
+    "sources": [
+      "https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview"
+    ],
+    "summary": "ERNIE is Baidu's family of language models. ERNIE 5.5 Flash Preview is a mixture-of-experts model with 280 billion parameters, of which 14 billion work on each word, so it runs faster than its size suggests. It reads and writes text, accepts inputs of up to a million tokens, and thinks before answering by default, with an option to turn that off or choose a lower effort."
+  },
   "kind": "family-display",
   "lines": [
     {

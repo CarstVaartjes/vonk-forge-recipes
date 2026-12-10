@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "The Lines differ mainly in size. Laguna XS has 33 billion parameters with about 3 billion active, and poolside built it for coding agents on a local machine. Laguna S has 118 billion with 8 billion active and handles up to a million tokens of context. Laguna M has 225 billion with 23 billion active and uses full attention in every layer, while XS and S mix in cheaper sliding-window layers to save memory on long inputs.",
+    "sources": [
+      "https://huggingface.co/poolside/Laguna-M.1",
+      "https://huggingface.co/poolside/Laguna-S-2.1",
+      "https://huggingface.co/poolside/Laguna-XS-2.1"
+    ],
+    "summary": "Laguna is poolside's family of open coding models, designed for agent-style coding and long, multi-step work. They are mixture-of-experts models (only part of the model works on each word, so they run faster than their total size suggests) that can think between tool calls, with thinking switched on or off per request.",
+    "trade_offs": "Size sets the memory needed: poolside says Laguna XS runs on a computer with 36 GB of memory, so it fits easily on one Spark, while Laguna M, at 225 billion parameters, needs strong compression or several Sparks."
+  },
   "kind": "family-display",
   "lines": [
     {

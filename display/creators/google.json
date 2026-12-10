@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/google",
+      "https://huggingface.co/spaces/google/README",
+      "https://huggingface.co/google/gemma-4-26B-A4B-it"
+    ],
+    "summary": "This is Google's organisation on Hugging Face, which its organisation card describes as the official one. It hosts many of Google's open models and tools, including the Gemma family of open models built by Google DeepMind. This catalog uses Gemma 4 26B A4B in its instruction-tuned form, served with vLLM: according to the model card it is a mixture-of-experts model (only part of the model works on each word) that reads text and images and answers in text, with configurable thinking modes."
+  },
+  "homepage": "https://huggingface.co/google",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/google"
+  ],
+  "slug": "google",
+  "title": "Google"
+}

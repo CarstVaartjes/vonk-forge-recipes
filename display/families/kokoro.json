@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Kokoro is tiny compared with the other speech models in this catalog, and its author describes it as faster and cheaper to run than larger speech models. It speaks with a fixed set of built-in voices. It was trained only on permissively licensed or public-domain audio plus synthetic audio, a few hundred hours in total.",
+    "sources": [
+      "https://huggingface.co/hexgrad/Kokoro-82M",
+      "https://github.com/hexgrad/kokoro"
+    ],
+    "summary": "Kokoro is a small open-weight text-to-speech model with 82 million parameters, published on Hugging Face by hexgrad. It turns written text into spoken audio, using the StyleTTS 2 design with an ISTFTNet vocoder. Version 1.0 offers 54 voices across 8 languages."
+  },
   "kind": "family-display",
   "lines": [
     {

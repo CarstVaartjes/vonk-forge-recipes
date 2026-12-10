@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/huggingface",
+      "https://github.com/huggingface/diffusers"
+    ],
+    "summary": "Hugging Face's GitHub organisation, which links to huggingface.co, publishes open-source machine-learning libraries, among them Diffusers, a PyTorch library of pretrained diffusion models for generating images, video and audio that can be used both to run models and to train them. This catalog uses Diffusers pipeline code from that repository as a recipe source, together with the model maker's weights."
+  },
+  "homepage": "https://huggingface.co/",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/huggingface"
+  ],
+  "slug": "huggingface",
+  "title": "Hugging Face"
+}

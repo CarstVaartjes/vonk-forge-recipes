@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Its distinguishing feature is that the object comes out as a set of part meshes rather than one piece, which helps when parts need to be edited or handled separately afterwards. You choose how many parts to generate, or let a separate vision-language model suggest a number for the image.",
+    "sources": [
+      "https://github.com/wgsxm/PartCrafter",
+      "https://huggingface.co/wgsxm/PartCrafter"
+    ],
+    "summary": "PartCrafter is a research model for 3D generation, presented at NeurIPS 2025. From a single ordinary image of an object it creates a 3D mesh made of several separate parts, all generated together in one pass. This model is the object-level version; the authors also released a version trained on indoor scenes.",
+    "trade_offs": "The number of parts is an input you have to pick (or have suggested), and the project recommends removing the background from your own images first, which its scripts can do with a separate small model. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

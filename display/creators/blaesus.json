@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/blaesus",
+      "https://github.com/blaesus/qwengb10",
+      "https://github.com/blaesus/dsgb10"
+    ],
+    "summary": "blaesus is a GitHub account whose bio says simply that it makes things. Its qwengb10 project is an inference engine written from scratch for Qwen4-35B-A3B on NVIDIA GB10 systems such as DGX Spark, on one machine or two linked ones: a C++ and CUDA engine plus an OpenAI-compatible front end in Rust, with no runtime dependency on vLLM, SGLang, llama.cpp or similar libraries. It serves the official BF16 and FP8 checkpoints as published, without re-quantising them. The account's dsgb10 repository holds further from-scratch engines, each built for one model and one set of GB10 boxes."
+  },
+  "homepage": "https://github.com/blaesus",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/blaesus"
+  ],
+  "slug": "blaesus",
+  "title": "blaesus"
+}

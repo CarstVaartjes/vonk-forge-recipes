@@ -8,6 +8,63 @@
   "paths": {},
   "components": {
     "schemas": {
+      "About": {
+        "additionalProperties": false,
+        "description": "What a choice is, for a person choosing: plain words, every claim sourced.\n\n``summary`` says what it is; ``trade_offs`` what it is good at and what it\ncosts; ``differs`` how it differs from the alternatives. A speed comparison\nbelongs to measured figures, never to this prose.",
+        "properties": {
+          "summary": {
+            "maxLength": 1200,
+            "minLength": 20,
+            "title": "Summary",
+            "type": "string"
+          },
+          "trade_offs": {
+            "anyOf": [
+              {
+                "maxLength": 1200,
+                "minLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Trade Offs"
+          },
+          "differs": {
+            "anyOf": [
+              {
+                "maxLength": 1200,
+                "minLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Differs"
+          },
+          "sources": {
+            "items": {
+              "maxLength": 512,
+              "pattern": "^https://[A-Za-z0-9.-]+(?:/\\S*)?$",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "summary",
+          "sources"
+        ],
+        "title": "About",
+        "type": "object"
+      },
       "ApiInputModalities": {
         "additionalProperties": false,
         "properties": {
@@ -787,6 +844,22 @@
             },
             "title": "Families",
             "type": "array"
+          },
+          "engines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/EngineDisplay"
+            },
+            "title": "Engines",
+            "type": "array"
+          },
+          "creators": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CreatorDisplay"
+            },
+            "title": "Creators",
+            "type": "array"
           }
         },
         "required": [
@@ -925,6 +998,21 @@
             ],
             "default": null,
             "title": "Served Capabilities"
+          },
+          "creator": {
+            "anyOf": [
+              {
+                "maxLength": 63,
+                "minLength": 2,
+                "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Creator"
           }
         },
         "required": [
@@ -1154,6 +1242,60 @@
         "title": "CheckMeasure",
         "type": "object"
       },
+      "CreatorDisplay": {
+        "additionalProperties": false,
+        "description": "Who publishes the recipes whose source lives under ``owners``.",
+        "properties": {
+          "kind": {
+            "const": "creator-display",
+            "default": "creator-display",
+            "title": "Kind",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 63,
+            "minLength": 2,
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "homepage": {
+            "maxLength": 512,
+            "pattern": "^https://[A-Za-z0-9.-]+(?:/\\S*)?$",
+            "title": "Homepage",
+            "type": "string"
+          },
+          "owners": {
+            "items": {
+              "maxLength": 140,
+              "pattern": "^(?:github\\.com|huggingface\\.co)/[a-z0-9][a-z0-9._-]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "title": "Owners",
+            "type": "array"
+          },
+          "about": {
+            "$ref": "#/components/schemas/About"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "homepage",
+          "owners",
+          "about"
+        ],
+        "title": "CreatorDisplay",
+        "type": "object"
+      },
       "DecisionApi": {
         "additionalProperties": false,
         "description": "A route serving ``POST /v1/systemone``; it has no chat-shaped facts.",
@@ -1318,6 +1460,62 @@
         "title": "EmbeddingApi",
         "type": "object"
       },
+      "EngineDisplay": {
+        "additionalProperties": false,
+        "description": "One serving engine, the ``runtime.engine`` word its recipes name.",
+        "properties": {
+          "kind": {
+            "const": "engine-display",
+            "default": "engine-display",
+            "title": "Kind",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "homepage": {
+            "maxLength": 512,
+            "pattern": "^https://[A-Za-z0-9.-]+(?:/\\S*)?$",
+            "title": "Homepage",
+            "type": "string"
+          },
+          "spdx": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Spdx"
+          },
+          "about": {
+            "$ref": "#/components/schemas/About"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "homepage",
+          "about"
+        ],
+        "title": "EngineDisplay",
+        "type": "object"
+      },
       "FamilyDisplay": {
         "additionalProperties": false,
         "description": "One Family (product brand): its title and its Lines, in display order.",
@@ -1348,6 +1546,17 @@
             "minItems": 1,
             "title": "Lines",
             "type": "array"
+          },
+          "about": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/About"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [
@@ -1588,6 +1797,17 @@
             "minItems": 1,
             "title": "Models",
             "type": "array"
+          },
+          "about": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/About"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
           }
         },
         "required": [

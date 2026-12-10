@@ -822,7 +822,6 @@ class CreatorSignalTests(unittest.TestCase):
                             "name": "o",
                             "url": "https://github.com/o",
                             "aliases": [],
-                            "focus": "f",
                         }
                     ],
                 }
@@ -859,7 +858,6 @@ class CreatorSignalTests(unittest.TestCase):
                             "name": "Mia",
                             "url": "https://github.com/MiaAI-Lab",
                             "aliases": [],
-                            "focus": "f",
                         }
                     ],
                 }

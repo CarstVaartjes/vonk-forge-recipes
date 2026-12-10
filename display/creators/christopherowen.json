@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/christopherowen",
+      "https://github.com/christopherowen/spark-ds41f",
+      "https://github.com/christopherowen/dgx-spark-networking"
+    ],
+    "summary": "christopherowen publishes spark-ds41f, a reproducible deployment of the DeepSeek-V4.1-Flash model on NVIDIA DGX Spark machines, from a single Spark up to a cluster of several, with or without a network switch between them. The repository holds the Docker and vLLM build, the tuning and the benchmark records, and its README says DeepSeek's published weights are loaded unchanged rather than re-quantised. Its README says correctness comes before speed: temperature-0 output that does not depend on how requests are batched, a determinism check and release tests before each promotion, and every speed change measured against the previous release. It runs vLLM with a small set of patches plus its own runtime package, and the account also publishes a networking toolkit for linking Sparks over RoCE."
+  },
+  "homepage": "https://github.com/christopherowen",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/christopherowen"
+  ],
+  "slug": "christopherowen",
+  "title": "christopherowen"
+}

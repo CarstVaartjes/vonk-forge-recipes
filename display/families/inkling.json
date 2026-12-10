@@ -1,4 +1,15 @@
 {
+  "about": {
+    "differs": "The first generation also understands audio: Inkling has 975 billion parameters with 41 billion active, and Inkling Small has 276 billion with 12 billion active. The Inkling 2 models read text and images (not audio) and accept up to a million tokens of context. Inkling 2 Small has 594 billion parameters with 17 billion active. Inkling 2 Mini is much smaller, 26.4 billion parameters with 3.4 billion active, and uses a looped design that runs some layers several times per word; its official checkpoint is about 20 GB.",
+    "sources": [
+      "https://huggingface.co/thinkingmachines/Inkling",
+      "https://huggingface.co/thinkingmachines/Inkling-Small",
+      "https://huggingface.co/thinkingmachines/Inkling-2-Small",
+      "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+    ],
+    "summary": "Inkling is the family of open-weight models from Thinking Machines Lab. They are general-purpose multimodal mixture-of-experts models (only part of the model works on each word, so they run faster than their total size suggests) that read text and images and write text, for chat, coding, tool use and agent systems.",
+    "trade_offs": "The larger Inkling models need several Sparks even in compact 4-bit form, while Inkling 2 Mini is small enough for a single machine."
+  },
   "kind": "family-display",
   "lines": [
     {

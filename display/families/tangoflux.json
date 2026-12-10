@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Its makers trained it in three stages, ending with a preference step they call CRPO: the model generates candidate clips, an audio-and-text matching model (CLAP) ranks how well each fits the prompt, and the model learns from those rankings. It uses 25 sampling steps by default; the makers recommend 50 for better quality at the cost of a longer run.",
+    "sources": [
+      "https://huggingface.co/declare-lab/TangoFlux",
+      "https://github.com/declare-lab/TangoFlux"
+    ],
+    "summary": "TangoFlux is a text-to-audio model from the declare-lab research group, accepted at ICLR 2026. You describe a sound in words and it generates matching 44.1 kHz stereo audio of 1 to 30 seconds. It is a small model of about 515 million parameters, and the project lists it as powered by Stability AI.",
+    "trade_offs": "It is very light and fits easily on a Spark. Clips are limited to 30 seconds. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

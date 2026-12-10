@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "The model is a 12B-A2.5B mixture-of-experts design: 12 billion parameters in total, but only about 2.5 billion are used for each word, so it runs much lighter than its total size suggests. JetBrains says Mellum2.1 keeps the Mellum2 architecture and puts most of its new training into reinforcement learning inside real code repositories, where the model is rewarded when tests pass.",
+    "sources": [
+      "https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking",
+      "https://huggingface.co/JetBrains/Mellum2-12B-A2.5B-Base"
+    ],
+    "summary": "Mellum is JetBrains' family of language models aimed at software work. Mellum2.1 Thinking is a reasoning model: it works through a problem before answering, and JetBrains points it at agentic coding (exploring a repository, running commands, editing files and calling tools) as well as hard coding, maths and reasoning questions. It takes text in and gives text out, with a context window of about 131,000 tokens.",
+    "trade_offs": "It is small enough to fit comfortably on one Spark. As a thinking model it spends extra output on reasoning before the final answer, which suits multi-step tasks more than quick chat. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

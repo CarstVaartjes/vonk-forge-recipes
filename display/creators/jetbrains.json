@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/JetBrains",
+      "https://huggingface.co/spaces/JetBrains/README",
+      "https://huggingface.co/JetBrains/Mellum2.1-12B-A2.5B-Thinking"
+    ],
+    "summary": "JetBrains makes software development tools. Its Hugging Face organisation card says it builds AI-assisted developer tools and works on code tasks such as completion, generation, summarisation and editing, as well as on agents that carry out software-engineering work. It publishes its Mellum code models on Hugging Face. This catalog uses Mellum2.1 Thinking, served with vLLM: the model card describes it as a mixture-of-experts model (12 billion parameters in total, about 2.5 billion active per word) that reasons before answering and is aimed at agentic work in code repositories and at hard coding, maths and reasoning problems."
+  },
+  "homepage": "https://www.jetbrains.com/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/jetbrains"
+  ],
+  "slug": "jetbrains",
+  "title": "JetBrains"
+}

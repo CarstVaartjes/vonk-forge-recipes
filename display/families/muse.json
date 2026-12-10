@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Muse Glimmer is a dense model of about 30 billion parameters (every parameter works on every word), distilled from Muse Spark and designed by Meta to run locally on consumer hardware. Muse Spark Open is far bigger: a mixture-of-experts model with 816 billion parameters, about 42 billion active per word, a context window of up to a million tokens, and input from text, images, video and audio.",
+    "sources": [
+      "https://huggingface.co/meta-models/Muse-Glimmer-30B",
+      "https://huggingface.co/unsloth/Muse-Spark-Open-816B-A42B-NVFP4"
+    ],
+    "summary": "Muse is a family of open-weight models from Meta Superintelligence Labs built for agent work: multi-step reasoning, calling tools, recovering when a tool call fails, and writing and debugging code. Both models read images as well as text and answer in text, are trained on data from more than 100 languages, and let you choose how much reasoning effort to spend per request.",
+    "trade_offs": "Glimmer fits on a single Spark. Spark Open is very large and needs several Sparks even with compressed weights. Meta says the open Spark weights received extra safety training and recommends running them inside a wider system with its own safeguards. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

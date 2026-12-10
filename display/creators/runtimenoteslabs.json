@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/runtimenoteslabs",
+      "https://github.com/runtimenoteslabs/home-ai-lab"
+    ],
+    "summary": "runtimenoteslabs is a GitHub account. Its home-ai-lab repository holds single-Spark vLLM overlays for Qwen4-35B-A3B FP8, with GB10 GEMM plans, pico12 coded GEMVs and DFlash2 capture."
+  },
+  "homepage": "https://github.com/runtimenoteslabs",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/runtimenoteslabs"
+  ],
+  "slug": "runtimenoteslabs",
+  "title": "runtimenoteslabs"
+}

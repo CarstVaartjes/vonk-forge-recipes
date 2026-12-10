@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/prism-ml",
+      "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF"
+    ],
+    "summary": "Prism ML is a Hugging Face organisation that publishes the Ternary-Bonsai models. This catalog uses its Ternary-Bonsai-2.5 27B GGUF files, run with llama.cpp."
+  },
+  "homepage": "https://huggingface.co/prism-ml",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/prism-ml"
+  ],
+  "slug": "prism-ml",
+  "title": "Prism ML"
+}

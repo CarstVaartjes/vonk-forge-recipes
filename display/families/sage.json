@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Beyond text and images, the full Sage release includes a component that lets the model take more than ten kinds of scientific input, such as molecular graphs, crystal structures and protein sequences or 3D structures, for tasks like prediction, classification and structure analysis. The language model uses the GLM-5.3-Flash architecture: a mixture-of-experts design with 320 billion parameters of which about 18 billion are active per word.",
+    "sources": [
+      "https://huggingface.co/internlm/Sage-S2.1-Flash",
+      "https://huggingface.co/internlm/Sage-S2.1-Flash/blob/main/deployment_guide.md"
+    ],
+    "summary": "Sage is a family of scientific models from Shanghai Artificial Intelligence Laboratory, published under the InternLM organisation. Sage S2.1 Flash is a multimodal model for research tasks that take several rounds of analysis and checking: it combines understanding scientific data with web search, programming and tool use, and can run specialised software, compare results with intermediate outputs and adjust its next steps.",
+    "trade_offs": "It is a large model: its full-precision weights are about 645 GB, and the lab's own serving examples use eight data-centre GPUs, so even compressed it needs more than one Spark. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {
