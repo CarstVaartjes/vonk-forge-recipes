@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with runtimenoteslabs' vLLM overlays (dflash2 profile), serving Qwen's official FP8 checkpoint (Qwen/Qwen4-35B-A3B-FP8 at 4d35041f) unchanged, with RadixArk's DFlash2 drafter (cb9d9b21) drafting 4 tokens with an NVFP4 draft head and the creator's adaptive verify width (theta 0.3 at temperature 0, 0.2 sampled). It runs vLLM's qwen4 image (linux/arm64 by digest) with the creator's overlay files built into the image: GB10 skinny-GEMM plans for the model's 14 BF16 shapes, and pico12, 12-bit exactly coded BF16 GEMVs for 1 to 16 rows (pico by Andy Shu and knapcio's bindings, both MIT) compiled with the image's compiler, plus the hidden-state capture, the dflash allowlist, the NVFP4 draft head and the adaptive verify width that DFlash2 needs on Qwen4. The creator builds the overlays on a workstation and bind-mounts them; here the same builders run at image build on the image's stock files and their outputs are checked against the creator's pinned SHA-256 values. Creator flags: FP8 KV cache, 262,144 context, eight sequences, memory utilization 0.50 (the creator shares the box with a second model), prefix caching, qwen4 tool and reasoning parsers, and the n-gram (Engram) table read from disk. The overlay reads the same weight bits but sums in a different order than cuBLAS, so greedy text can change at near-ties. The creator reports 76.4 / 50.5 / 102.8 tok/s decode on code / prose / structured output, 46.6 tok/s single stream and 88.5 to 89.7 at four streams on Tech2Wild's essay harness (slower than its MTP profile there), and 10 of 12 RigMark Quality tasks; these are the creator's numbers, measured on an MSI EdgeXpert. Text, image and video input (vLLM loads every input the model class takes). Thinking is on by default; a request turns it off with chat_template_kwargs enable_thinking false. The creator's launch script also binds a Tailscale address, a supervised mode and a host memory-watch label; the platform handles those. Licences (information only): the kit MIT; pico and knapcio's bindings MIT; vLLM Apache-2.0; the weights Apache-2.0; the DFlash2 drafter states no licence at the pinned revision.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-dflash2-runtimenoteslabs-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engram",
+    "fp8",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "runtimenoteslabs",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B FP8 DFlash2 vLLM one Spark (runtimenoteslabs)"
+}

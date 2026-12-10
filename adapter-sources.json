@@ -49,6 +49,13 @@
         "adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/moe/fused/dynamic.py"
       ]
     },
+    "1feadeb5789ffa6722cff173c68a14c21b6cb7af2d903538728cd5067cece826": {
+      "size_bytes": 384384,
+      "origin": "https://raw.githubusercontent.com/WIVEB/qwen4-35b-a3b-dgx-spark/0be63a6ff35fa3396459948edfe0cc8c15bac462/vocab/draft_vocab_en_code_48k.npy",
+      "paths": [
+        "adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_48k.npy"
+      ]
+    },
     "207c965b33bb2c62baa3ed40a8abf208dce7363b3b2455cf35e845a05ccb1ee6": {
       "size_bytes": 391022,
       "paths": [
@@ -255,6 +262,13 @@
       "size_bytes": 370957,
       "paths": [
         "adapters/deepseek/r0b0tlab-vllm-v026-dual/recipe/knownfix-overlay/vllm/v1/worker/gpu_model_runner.py"
+      ]
+    },
+    "6bafaf0cc3ee8b13234a7f101ab399f19564302414b8ee67549a6c29c04561d3": {
+      "size_bytes": 256384,
+      "origin": "https://raw.githubusercontent.com/WIVEB/qwen4-35b-a3b-dgx-spark/0be63a6ff35fa3396459948edfe0cc8c15bac462/vocab/draft_vocab_en_code_32k.npy",
+      "paths": [
+        "adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_32k.npy"
       ]
     },
     "7095a53dc5cd2daded3f9248b1a55874d1799c1901e977e8d0d6c927f2aa6036": {
@@ -469,6 +483,13 @@
         "adapters/llm/mia-ornith-b12x-single/patches/kernel.py"
       ]
     },
+    "c96529076d99068eec549453a2666a73f9d4d2fa3fbdf68f6f3b3856f5f14f99": {
+      "size_bytes": 259907,
+      "origin": "https://raw.githubusercontent.com/Alssndr0/qwen4-35b-a3b-spark-vllm/d2967244b4e96e40290ddb3be3e559193bff1e4a/files/kernels/pf-qsa/src/pfqsa_g4_kernel.cu",
+      "paths": [
+        "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/files/kernels/pf-qsa/src/pfqsa_g4_kernel.cu"
+      ]
+    },
     "cae05fdb1e077c83c6bb3f05ec9d40ba73ff1f381874705ce2a72fbc2a638324": {
       "size_bytes": 8000000,
       "paths": [
@@ -511,6 +532,13 @@
       "size_bytes": 324559,
       "paths": [
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/_lib/dense_gemm.py"
+      ]
+    },
+    "f5f20e157a40a2d06486342fd0dfc0d0a61c0f67fe33c39772bcf15250839f1d": {
+      "size_bytes": 394828,
+      "origin": "https://raw.githubusercontent.com/Alssndr0/qwen4-35b-a3b-spark-vllm/d2967244b4e96e40290ddb3be3e559193bff1e4a/files/data/hot49152_mix.pt",
+      "paths": [
+        "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/files/data/hot49152_mix.pt"
       ]
     },
     "f5f4517ea57100778ffe8fa96220b32865b0464ec951cf762bbecaed6fa49b90": {

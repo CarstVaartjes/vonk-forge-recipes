@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with Alssndr0's vLLM kit: RadixArk's NVIDIA Model Optimizer NVFP4 checkpoint (RadixArk/Qwen4-35B-A3B-NVFP4 at 7d83fac3, 46.9 GB) used byte for byte, with RadixArk's DFlash2 drafter (cb9d9b21) drafting 7 tokens per step with block rejection sampling. It runs myllmbox's public vLLM image (myllmbox/qwen4-35b-a3b-vllm:v1, linux/arm64 by digest; vLLM f247de72b with myllmbox's patches), changes 26 of its engine files with the kit's own apply script, which checks every file by sha256 before and after, and builds the kit's three CUDA kernels from source with the image's compiler; the kit does both at container start, here both happen when the image is built. The kit's changes include INT8 copies of dense linears and the lm_head, a hot 49,152-token draft vocabulary, RecoverSSM replay, an exact-prefill path with its own attention kernel, layer-sliced prefill pacing with a policy file, and a Triton attention backend for the drafter. Creator flags: NVFP4 KV cache with an FP8 indexer cache, Marlin MoE backend, GDN state in bf16, block size 1,344, 300,000 context, sixteen sequences, prefill chunks of 16,384 tokens, async scheduling, prefix caching, qwen4 tool and reasoning parsers, memory utilization 0.80 and Engram tables kept off the CPU. The creator reports 245 tok/s single-stream decode on code and 135 on prose, 705 tok/s total at eight code requests, prefill of 5,000 to 7,700 tok/s, 87 percent prompt-cache hits on replayed coding-agent sessions and a next-token KL of 0.0253 against the model card's settings; these are the creator's numbers. Memory: the creator says the serve needs about 100 GiB available; the hardware try measures ours. Text, image and video input (vLLM loads every input the model class takes). Thinking is on by default; a request turns it off with chat_template_kwargs enable_thinking false and sets reasoning_effort low, high or xhigh. The creator pins the serve to the GB10's ten fast cores with --cpuset-cpus and asks for vm.compaction_proactiveness 0 on the host; neither runs inside the workload sandbox and both are left out. Licences (information only): the kit Apache-2.0; vLLM Apache-2.0; the NVFP4 weights Apache-2.0; the DFlash2 drafter states no licence at the pinned revision.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-dflash2-alssndr0-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "alssndr0",
+    "dflash2",
+    "engram",
+    "multimodal",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 DFlash2 vLLM one Spark (Alssndr0)"
+}
