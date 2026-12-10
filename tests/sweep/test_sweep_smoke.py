@@ -832,29 +832,51 @@ def test_answer_quality_notes_file_no_issue(tmp_path: Path, gateway: Gateway) ->
     assert not any(c[:2] == ["issue", "create"] for c in calls)
 
 
-def _structured_miss(content: str) -> dict[str, Any]:
-    check = {"case": STRUCTURED_OUTPUT_CASE, "expected": "e", "got": "g", "ok": False}
+def _structured(content: str, *, ok: bool = False) -> dict[str, Any]:
+    check = {"case": STRUCTURED_OUTPUT_CASE, "expected": "e", "got": "g", "ok": ok}
     return {"status": "passed", "content_sha256": content, "quality": [check]}
 
 
-def test_a_structured_output_miss_files_one_issue_per_recipe_identity() -> None:
-    created: list[list[str]] = []
+class _Issues:
+    """A fake ``gh``: issue numbers in creation order, and the issues it closed."""
 
-    def gh(argv):
+    def __init__(self) -> None:
+        self.created: list[str] = []
+        self.closed: list[str] = []
+
+    def __call__(self, argv) -> tuple[int, str]:
         if list(argv[:2]) == ["issue", "create"]:
-            created.append(list(argv))
-            return 0, f"https://github.com/o/r/issues/{len(created)}"
+            self.created.append(
+                f"https://github.com/o/r/issues/{len(self.created) + 1}"
+            )
+            return 0, self.created[-1]
+        if list(argv[:2]) == ["issue", "close"]:
+            self.closed.append(argv[2])
         return 0, "[]"
 
-    recipes = {"r/a": _structured_miss("c" * 64)}
+
+def test_a_structured_output_miss_files_one_issue_per_recipe_identity() -> None:
+    gh = _Issues()
+    recipes = {"r/a": _structured("c" * 64)}
     file_issues(recipes, "o/r", gh)
+    recipes["r/a"].pop("quality")  # a run whose probe recorded nothing (a wait)
     file_issues(recipes, "o/r", gh)
-    assert len(created) == 1
-    recipes["r/a"].update(
-        _structured_miss("e" * 64)
-    )  # the recipe changed and missed again
+    assert (len(gh.created), gh.closed) == (1, [])
+    recipes["r/a"].update(_structured("e" * 64))  # changed, and missed again
     file_issues(recipes, "o/r", gh)
-    assert len(created) == 2
+    assert (len(gh.created), gh.closed) == (2, gh.created[:1])
+
+
+def test_a_passing_structured_output_probe_closes_the_issue() -> None:
+    gh = _Issues()
+    recipes = {"r/a": _structured("c" * 64)}
+    file_issues(recipes, "o/r", gh)
+    recipes["r/a"].update(_structured("c" * 64, ok=True))
+    file_issues(recipes, "o/r", gh)
+    assert (gh.closed, "structured_output_issue" in recipes["r/a"]) == (
+        gh.created,
+        False,
+    )
 
 
 def test_a_structured_output_miss_is_published_as_its_own_note() -> None:
@@ -863,7 +885,9 @@ def test_a_structured_output_miss_is_published_as_its_own_note() -> None:
     assert published_notes([structured]) == (
         QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
     )
-    assert published_notes([structured, answer, HistoricalQualityCheck(ok=True)]) == (
+    assert published_notes(
+        [structured, answer, HistoricalQualityCheck(ok=True, case="chat")]
+    ) == (
         QualificationQualityNote.ANSWER_VARIANCE,
         QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
     )

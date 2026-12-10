@@ -90,6 +90,16 @@ class SmokeResult:
         """The quality checks the model missed: reported, never a failure."""
         return [item for item in self.quality if not item["ok"]]
 
+    @property
+    def kept_quality(self) -> list[dict[str, Any]]:
+        """The checks a pass keeps: every miss, and the structured-output check either
+        way (its pass closes the recipe's capability issue)."""
+        return [
+            item
+            for item in self.quality
+            if not item["ok"] or item["case"] == STRUCTURED_OUTPUT_CASE
+        ]
+
     def record(self) -> dict[str, Any]:
         value: dict[str, Any] = {"kind": self.kind, "cases": self.cases}
         if self.perf:

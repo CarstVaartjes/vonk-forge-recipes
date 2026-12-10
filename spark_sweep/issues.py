@@ -12,6 +12,8 @@ import subprocess
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
+from .evidence_contract import QualityNote, read_result
+from .removal_contract import RecipeVerdict
 from .smoke import STRUCTURED_OUTPUT_CASE
 
 LABEL = "hardware-test"
@@ -60,27 +62,16 @@ def body_for(key: str, entry: Mapping[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def structured_output_missed(entry: Mapping[str, Any]) -> bool:
-    """Whether the entry's pass recorded a miss of the structured-output probe."""
-    return entry.get("status") == "passed" and any(
-        isinstance(check, Mapping)
-        and check.get("case") == STRUCTURED_OUTPUT_CASE
-        and not check.get("ok")
-        for check in entry.get("quality") or ()
+def structured_output_title(key: str, content: str | None) -> str:
+    return (
+        f"Hardware sweep: {key.partition('/')[2]} did not honour response_format "
+        f"({(content or '')[:12]})"
     )
 
 
-def structured_output_title(key: str, entry: Mapping[str, Any]) -> str:
-    content = str(entry.get("content_sha256") or "")[:12]
-    return f"Hardware sweep: {key.partition('/')[2]} did not honour response_format ({content})"
-
-
-def structured_output_body(key: str, entry: Mapping[str, Any]) -> str:
-    checks = [
-        c
-        for c in entry.get("quality") or ()
-        if isinstance(c, Mapping) and c.get("case") == STRUCTURED_OUTPUT_CASE
-    ]
+def structured_output_body(
+    key: str, content: str | None, checks: list[QualityNote]
+) -> str:
     lines = [
         (
             f"Recipe `{key}` ran on the real Sparks, but its facts claim "
@@ -89,11 +80,50 @@ def structured_output_body(key: str, entry: Mapping[str, Any]) -> str:
             "or its engine's structured-output support."
         ),
         "",
-        f"- recipe document digest: `{entry.get('content_sha256')}`",
+        f"- recipe document digest: `{content}`",
     ]
     for check in checks:
-        lines += [f"- expected: {check.get('expected')}", f"- got: {check.get('got')}"]
+        lines += [f"- expected: {check.expected}", f"- got: {check.got}"]
     return "\n".join(lines) + "\n"
+
+
+def structured_output_issue(
+    key: str, entry: dict[str, Any], repo: str, gh: Gh, *, dry_run: bool
+) -> list[dict[str, str]]:
+    """Keep one open issue per recipe identity whose structured-output probe missed.
+
+    The issue closes when the recipe's content moves on or the probe passes; a run
+    that recorded no probe answer (a wait) leaves it as it is.
+    """
+    result = read_result(entry, key)
+    content = result.core.content_sha256
+    checks = [n for n in result.quality if n.case == STRUCTURED_OUTPUT_CASE]
+    done: list[dict[str, str]] = []
+    filed_for = entry.get("structured_output_issue") or {}
+    if filed_for:
+        url = str(filed_for.get("url"))
+        if filed_for.get("content_sha256") == content and not any(n.ok for n in checks):
+            return []  # one issue per recipe identity
+        if dry_run:
+            return [{"recipe": key, "url": url, "action": "close"}]
+        code, _ = gh(["issue", "close", url, "--repo", repo])
+        if code != 0:
+            return []
+        entry.pop("structured_output_issue", None)
+        done.append({"recipe": key, "url": url, "action": "closed"})
+    missed = [n for n in checks if n.ok is False]
+    if result.core.status is not RecipeVerdict.PASSED or not missed:
+        return done
+    title = structured_output_title(key, content)
+    if dry_run:
+        return [*done, {"recipe": key, "title": title, "url": "(dry run)"}]
+    url, error = _open_issue(
+        gh, repo, title, structured_output_body(key, content, missed)
+    )
+    if url is None:
+        return [*done, {"recipe": key, "title": title, "url": f"failed: {error}"}]
+    entry["structured_output_issue"] = {"content_sha256": content, "url": url}
+    return [*done, {"recipe": key, "title": title, "url": url}]
 
 
 def _open_issue(
@@ -167,6 +197,7 @@ def file_issues(
             ]
         )
     for key, entry in sorted(recipes.items()):
+        filed += structured_output_issue(key, entry, repo, gh, dry_run=dry_run)
         issue = entry.get("issue")
         if issue and (
             entry.get("status") in ("passed", "deferred") or entry.get("inherited_from")
@@ -178,24 +209,6 @@ def file_issues(
                 if code == 0:
                     entry.pop("issue", None)
                     filed.append({"recipe": key, "url": str(issue), "action": "closed"})
-            continue
-        if structured_output_missed(entry):
-            content = entry.get("content_sha256")
-            filed_for = entry.get("structured_output_issue") or {}
-            if filed_for.get("content_sha256") == content:
-                continue  # one issue per recipe identity
-            title = structured_output_title(key, entry)
-            if dry_run:
-                filed.append({"recipe": key, "title": title, "url": "(dry run)"})
-                continue
-            url, error = _open_issue(
-                gh, repo, title, structured_output_body(key, entry)
-            )
-            if url is None:
-                filed.append({"recipe": key, "title": title, "url": f"failed: {error}"})
-                continue
-            entry["structured_output_issue"] = {"content_sha256": content, "url": url}
-            filed.append({"recipe": key, "title": title, "url": url})
             continue
         if (
             entry.get("status") != "failed"

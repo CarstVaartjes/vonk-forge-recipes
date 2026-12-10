@@ -751,7 +751,7 @@ class SweepFailure:
             recipe.content_sha256,
         )
         self.ran_recipes.pop(recipe.content_sha256, None)
-        quality = result.quality_notes + memory.notes(observed)
+        quality = result.kept_quality + memory.notes(observed)
         if quality:
             entry["quality"] = quality
         else:

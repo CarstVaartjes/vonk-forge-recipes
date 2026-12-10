@@ -64,7 +64,7 @@ class HistoricalIdentity(BaseModel):
 class HistoricalQualityCheck(BaseModel):
     ok: bool
     # The sweep's own case id (never model output): it names which note a miss is.
-    case: str | None = None
+    case: str
 
 
 class HistoricalSmokeResult(BaseModel):
