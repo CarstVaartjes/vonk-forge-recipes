@@ -56,6 +56,18 @@ def test_the_built_index_reads_whole_and_publishes_the_same_bytes(
     assert published_index_json(read.index) == built_catalog[0]
 
 
+def test_every_recipe_names_a_shipped_creator_and_engine(
+    built_catalog: tuple[dict[str, Any], Path],
+) -> None:
+    # The join a consumer shows "who made this, on what engine" through.
+    index = read_catalog(built_catalog[0]).index
+    creators = {creator.slug for creator in index.creators}
+    engines = {engine.slug for engine in index.engines}
+    for entry in index.recipes:
+        assert entry.creator in creators, entry.document.identity.slug
+        assert entry.document.runtime.engine in engines, entry.document.identity.slug
+
+
 def test_unknown_words_keep_their_entries_and_one_malformed_entry_is_skipped(
     index: Index,
 ) -> None:

@@ -15,6 +15,16 @@ ABOUT = {
     "summary": "A plain explanation of what this choice is, for a person choosing.",
     "sources": ["https://example.org/readme"],
 }
+CREATOR = {
+    "kind": "creator-display", "slug": "demo", "title": "Demo",
+    "homepage": "https://github.com/Demo", "owners": ["github.com/demo"],
+    "about": ABOUT,
+}  # fmt: skip
+FAMILY = {
+    "kind": "family-display", "slug": "glm", "title": "GLM", "about": ABOUT,
+    "lines": [{"slug": "glm", "title": "GLM",
+               "models": [{"slug": "glm-5-3", "title": "GLM 5.3"}]}],
+}  # fmt: skip
 
 
 def _write(root: Path, name: str, document: dict[str, Any]) -> None:
@@ -37,20 +47,8 @@ def _library(tmp_path: Path) -> Path:
         {"kind": "engine-display", "slug": "vllm", "title": "vLLM",
          "homepage": "https://github.com/vllm-project/vllm", "about": ABOUT},
     )  # fmt: skip
-    _write(
-        tmp_path,
-        "display/creators/demo.json",
-        {"kind": "creator-display", "slug": "demo", "title": "Demo",
-         "homepage": "https://github.com/Demo", "owners": ["github.com/demo"],
-         "about": ABOUT},
-    )  # fmt: skip
-    _write(
-        tmp_path,
-        "display/families/glm.json",
-        {"kind": "family-display", "slug": "glm", "title": "GLM", "about": ABOUT,
-         "lines": [{"slug": "glm", "title": "GLM",
-                    "models": [{"slug": "glm-5-3", "title": "GLM 5.3"}]}]},
-    )  # fmt: skip
+    _write(tmp_path, "display/creators/demo.json", CREATOR)
+    _write(tmp_path, "display/families/glm.json", FAMILY)
     return tmp_path
 
 
@@ -86,18 +84,14 @@ def test_only_the_changed_recipes_and_families_are_judged(tmp_path: Path) -> Non
 
 def test_a_family_without_about_fails(tmp_path: Path) -> None:
     root = _library(tmp_path)
-    path = root / "display/families/glm.json"
-    family = json.loads(path.read_text())
-    del family["about"]
-    path.write_text(json.dumps(family))
+    _write(root, "display/families/glm.json", {**FAMILY, "about": None})
 
     assert display_about.check(root) == ["display/families/glm.json: no about"]
 
 
 def test_an_account_claimed_twice_fails(tmp_path: Path) -> None:
     root = _library(tmp_path)
-    creator = json.loads((root / "display/creators/demo.json").read_text())
-    _write(root, "display/creators/other.json", {**creator, "slug": "other"})
+    _write(root, "display/creators/other.json", {**CREATOR, "slug": "other"})
 
     problems = display_about.check(root)
 
