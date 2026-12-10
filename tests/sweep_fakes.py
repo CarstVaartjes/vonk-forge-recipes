@@ -434,9 +434,9 @@ class Gateway:
                     )
                     return
                 message = gateway.messages.get(alias, {"content": "391"})
-                schema = (
-                    (body.get("response_format") or {}).get("json_schema") or {}
-                ).get("schema")
+                form = body.get("response_format")
+                spec = form.get("json_schema") if isinstance(form, dict) else None
+                schema = spec.get("schema") if isinstance(spec, dict) else None
                 refusal = gateway.no_schema.get(alias)
                 if isinstance(schema, dict) and refusal is not None:
                     self._send(refusal, b'{"error":"response_format is not supported"}')
