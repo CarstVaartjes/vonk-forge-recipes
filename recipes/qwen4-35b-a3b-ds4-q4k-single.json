@@ -46,10 +46,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "3da4c38004e3bea9a104b2cae3dff22b7645692120603be66aeb39c70f4e3839",
+        "content_sha256": "2f54235c83f03827ce3552186596c116fc864c0257be0ed799b5844e870d6f2f",
         "kind": "model",
         "publisher": "antirez",
-        "slug": "qwen4-35b-a3b-ds4-q4k-d649f575"
+        "slug": "qwen4-35b-a3b-ds4-q4k-c62113c6"
       }
     }
   ],
@@ -97,7 +97,7 @@
           "label": "In RAM",
           "memory": {
             "entrypoint": {
-              "peak_bytes": 78000000000,
+              "peak_bytes": 79000000000,
               "reserve_bytes": 8000000000
             }
           },
@@ -114,11 +114,11 @@
       "Qwen",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/807d81acad0eef16bf07fd2b15bc2c502b68e5e3"
+    "source_reference": "https://github.com/antirez/ds4/tree/68112aaa8e8edefd8657d7f7a648c8f98666ed12"
   },
   "release": {
-    "released_at": "2026-12-08",
-    "version": "1.0.1"
+    "released_at": "2026-12-09",
+    "version": "1.0.2"
   },
   "runtime": {
     "arguments": [
@@ -180,13 +180,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 65350757656,
+            "artifact_bytes": 66253579672,
             "image_bytes": 10000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 18000000000
           },
           "memory": {
-            "peak_bytes": 37000000000,
+            "peak_bytes": 38000000000,
             "reserve_bytes": 8000000000
           }
         }
