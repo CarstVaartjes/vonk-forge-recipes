@@ -107,7 +107,8 @@ five contents, R3 rows only for contents with records), independent of recipe di
 
 A history row with step `quick-probe` (`spark_sweep/sweep_probe.py`) carries one
 `QuickProbeResult` only (`vonk_forge_contracts.quick_probe`): our quick speed and behaviour
-probe of a passed serving lane, never a record, so it never changes a status. The evidence
+probe of a passed serving lane, never a record, so it never changes a status. A probe that
+measured no lane stays in the results log only (`history_evidence`). The evidence
 keeps it in its own table `quick_probe`, keyed (content, suite, option choice set: every
 declared option's value, defaults included), the newest per key (`merge_evidence`), only
 for a content that keeps a record and only at `CURRENT_QUICK_PROBE_SUITE` (`retained()`; R3
