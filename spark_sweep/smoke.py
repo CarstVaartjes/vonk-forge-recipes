@@ -90,6 +90,16 @@ class SmokeResult:
         """The quality checks the model missed: reported, never a failure."""
         return [item for item in self.quality if not item["ok"]]
 
+    @property
+    def kept_quality(self) -> list[dict[str, Any]]:
+        """The checks a pass keeps: every miss, and the structured-output check either
+        way (its pass closes the recipe's capability issue)."""
+        return [
+            item
+            for item in self.quality
+            if not item["ok"] or item["case"] == STRUCTURED_OUTPUT_CASE
+        ]
+
     def record(self) -> dict[str, Any]:
         value: dict[str, Any] = {"kind": self.kind, "cases": self.cases}
         if self.perf:
@@ -782,6 +792,107 @@ def run_case(base: str, case: dict[str, Any], config: HttpConfig) -> dict[str, A
     return record
 
 
+#: The case name of the structured-output probe in a smoke's quality checks.
+STRUCTURED_OUTPUT_CASE = "structured-output"
+STRUCTURED_OUTPUT_SECONDS = 60.0
+# One valid document only, so the reply is judged with ``path.json-equals``.
+_STRUCTURED_ANSWER = {"status": "ok"}
+_STRUCTURED_SCHEMA = {
+    "type": "object",
+    "properties": {"status": {"type": "string", "enum": ["ok"]}},
+    "required": ["status"],
+    "additionalProperties": False,
+}
+
+
+def quality_case(
+    base: str,
+    case: dict[str, Any],
+    config: HttpConfig,
+    served: Callable[[], object] | None,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Run a case whose outcome is information, never the recipe's verdict.
+
+    ``(record, None)``: the route answered 2xx JSON; the ``run_case`` record keeps its
+    ``http_status``, ``latency_ms`` and ``quality``. ``(None, answer)``: the answer is the
+    route's own: a 2xx that is no JSON reply, or a final HTTP error while the request the
+    engine last answered in this run (``served``) still passes when asked again.
+    ``(None, None)``: nothing is known: a wait, a key refusal, no answer, or an error the
+    engine may have died with (the next smoke and the exit reports own that).
+    """
+    try:
+        return run_case(base, case, config), None
+    except urllib.error.HTTPError as error:
+        if not (_answered(error) and _serves(served)):
+            return None, None
+        answer = f"HTTP {error.code}: {getattr(error, 'body', '')}"
+    except (AssertionFailed, ValueError) as error:  # a 2xx that is no chat reply
+        answer = str(error)
+    except TRANSPORT_ERRORS:
+        return None, None
+    return None, excerpt(answer, 120, _secrets(config))
+
+
+def structured_output_probe(
+    base: str,
+    alias: str,
+    config: HttpConfig,
+    facts: ChatFacts,
+    served: Callable[[], object] | None,
+) -> list[dict[str, Any]]:
+    """One ``json_schema`` request to a route whose facts claim structured output.
+
+    A quality check, never a failure: the sweep proves the recipe runs, and a route that
+    refuses the schema or answers outside it gets a note that its ``structured_output``
+    fact needs a look (``quality_case`` decides what is the route's answer).
+    """
+    if config.cancelled is not None and config.cancelled.is_set():
+        return []
+    body = bounded_chat_body(
+        {
+            "model": alias,
+            "messages": [{"role": "user", "content": "Reply with the status ok."}],
+            "max_tokens": PERF_TOKENS,
+            "stream": False,
+            "response_format": {
+                "type": "json_schema",
+                "json_schema": {"name": "status", "schema": _STRUCTURED_SCHEMA},
+            },
+        },
+        facts,
+    )
+    expected = f"content {json.dumps(_STRUCTURED_ANSWER)} under response_format"
+    case = {
+        "id": STRUCTURED_OUTPUT_CASE,
+        "method": "POST",
+        "path": "/chat/completions",
+        "body": body,
+        "timeout_seconds": STRUCTURED_OUTPUT_SECONDS,
+        "assertions": [],
+        "quality_assertions": [
+            {
+                "kind": "path.json-equals",
+                "path": "choices.0.message.content",
+                "value": _STRUCTURED_ANSWER,
+                "expected": expected,
+            }
+        ],
+    }
+    record, answer = quality_case(base, case, config, served)
+    if record is not None:
+        return record.get("quality", [])
+    if answer is None:
+        return []
+    return [
+        {
+            "case": STRUCTURED_OUTPUT_CASE,
+            "expected": expected,
+            "got": answer,
+            "ok": False,
+        }
+    ]
+
+
 def speech_voice(api: RecipeApi | None) -> str | None:
     """The first voice of an ``audio_speech`` api document: the sweep's TTS voice."""
     return api.api.voices[0] if api and isinstance(api.api, AudioSpeechApi) else None
@@ -846,6 +957,12 @@ def smoke_service(
                 )
             if result.failure is not None:
                 break
+    # After the functional cases: one engine per lane, so a probe that upsets the engine
+    # never costs the verdict those cases already gave.
+    if result.failure is None and facts is not None and facts.api.structured_output:
+        result.quality.extend(
+            structured_output_probe(base, alias, config, facts, served)
+        )
     result.ok = result.failure is None
     result.seconds = round(time.monotonic() - started, 2)
     return result

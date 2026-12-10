@@ -218,6 +218,9 @@ class QualificationSummary(StrEnum):
 
 class QualificationQualityNote(StrEnum):
     ANSWER_VARIANCE = "Model output differed from the expected answer"
+    # The route's facts claim structured output, but a ``json_schema`` request was
+    # refused or answered outside the schema: the capability fact needs correcting.
+    STRUCTURED_OUTPUT_NOT_HONOURED = "Route did not honour response_format"
     CARRIED = "Carried from the identical document before the display split"
     CARRIED_MODEL_FACTS = (
         "Carried from the identical execution document before the Model facts split"

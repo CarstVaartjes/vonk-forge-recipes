@@ -168,7 +168,8 @@ def _parser() -> argparse.ArgumentParser:
         )
     )
     issues = commands.add_parser(
-        "file-issues", help="file the missing hardware-test issues for failed recipes"
+        "file-issues",
+        help="file the missing hardware-test issues (failed recipes, structured-output misses)",
     )
     common(issues)
     issues.add_argument("--repo", default=REPO)
