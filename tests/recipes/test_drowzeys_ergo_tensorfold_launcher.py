@@ -142,7 +142,10 @@ def k4_file(path, layer):
         "shared.trellis.up.mul1": bytes([layer]) * 4,
         "shared.trellis.down.mul1": b"d" * 4,
     }
-    header, at = {"__metadata__": {"k": "4", "codebook": "mul1 0x83DCD12D, E4M3"}}, 0
+    header: dict[str, object] = {
+        "__metadata__": {"k": "4", "codebook": "mul1 0x83DCD12D, E4M3"}
+    }
+    at = 0
     for name, data in tensors.items():
         header[name] = {
             "dtype": "U8",
