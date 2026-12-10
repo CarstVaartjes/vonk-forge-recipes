@@ -165,7 +165,7 @@ PHASE: tuple[PhaseCheck, ...] = (
     PhaseCheck("compact-recipe-files", ("--check",)),
     PhaseCheck("check-model-modalities"),
     PhaseCheck("check-model-families"),
-    PhaseCheck("check-display-about"),
+    PhaseCheck("check-display-about", ("--paths-from", "{paths}")),
     PhaseCheck("check-build-context-sources"),
     PhaseCheck("check-vendored-upstream", ("--base", "{base}")),
     PhaseCheck("check-upstream-licences", ("--base", "{base}")),

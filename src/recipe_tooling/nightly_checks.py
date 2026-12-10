@@ -50,7 +50,6 @@ def whole_tree(root: Path) -> dict[str, list[str]]:
             "check-recipe-model-references",
         ],
         "check-model-families": ["tools/recipes-cli", "check-model-families"],
-        "check-display-about": ["tools/recipes-cli", "check-display-about"],
         "check-build-context-sources": [
             "tools/recipes-cli",
             "check-build-context-sources",
@@ -83,6 +82,7 @@ def whole_tree(root: Path) -> dict[str, list[str]]:
 # The checks the nightly run leaves out, and why.
 NOT_NIGHTLY: Mapping[str, str] = {
     "check-added-file-size": "judges the files a change adds or changes",
+    "check-display-about": "judges the files a change adds or changes",
     "check-display-licences": "judges added lines only",
     "check-document-reads": "judges added lines only",
     "check-final-stage-ldd": "judges added lines only",

@@ -76,6 +76,14 @@ def test_an_unexplained_engine_or_creator_fails(
     assert expected in problem
 
 
+def test_only_the_changed_recipes_and_families_are_judged(tmp_path: Path) -> None:
+    root = _library(tmp_path)
+    (root / "display/engines/vllm.json").unlink()
+
+    assert display_about.check(root, ["README.md"]) == []
+    assert display_about.check(root, ["recipes/demo.json"]) != []
+
+
 def test_a_family_without_about_fails(tmp_path: Path) -> None:
     root = _library(tmp_path)
     path = root / "display/families/glm.json"
