@@ -758,21 +758,30 @@ class CreatorSignalTests(unittest.TestCase):
             )
 
     def test_new_repos_match_versioned_family_slugs(self) -> None:
-        families = {"qwen", "hy", "minicpm", "glm"}
+        families = {"qwen", "hy", "minicpm", "sage", "nex"}
         cases = {
-            "Qwen4-35B-FP8-DGX-Spark": "qwen",
-            "Qwen4-35B-A3B-FP8-vLLM-DGX-Spark": "qwen",
-            "qwen4spark-1dgx": "qwen",
-            "Qwen3.8-35B": "qwen",
-            "hy4-flash": "hy",
-            "minicpm5-8b": "minicpm",
-            "hyper-tuner": None,
-            "qwenify": None,
-            "glm-5-3": "glm",
+            "Qwen4-35B-FP8-DGX-Spark": (None, "qwen"),
+            "qwen4spark-1dgx": (None, "qwen"),
+            "Qwen3.8-35B": (None, "qwen"),
+            "hy4-flash": (None, "hy"),
+            "minicpm5-8b": (None, "minicpm"),
+            "MiniCPM5-15B-SAGE-EXL3-recipe": (None, "minicpm"),
+            "nex-n2-mini-nvfp4": (
+                "NVFP4 quantized Nex-N2-mini (Qwen3.5-MoE-35B)",
+                "nex",
+            ),
+            "hyper-tuner": (None, None),
+            "qwenify": (None, None),
         }
-        for name, expected in cases.items():
+        for name, (description, expected) in cases.items():
             with self.subTest(repo=name):
-                listing = [{"name": name, "created_at": "2026-11-05T00:00:00Z"}]
+                listing = [
+                    {
+                        "name": name,
+                        "created_at": "2026-11-05T00:00:00Z",
+                        "description": description,
+                    }
+                ]
                 found = drift_signals.match_new_repos(
                     "o", listing, NOW, families, set()
                 )
