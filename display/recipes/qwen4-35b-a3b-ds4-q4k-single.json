@@ -1,6 +1,6 @@
 {
   "alignment": "unspecified",
-  "description": "One-DGX Spark Qwen4-35B-A3B text profile on antirez/ds4 with antirez's routed Q4_K GGUF: 22.71 GiB of weights stay resident and the 38.15 GiB BF16 n-gram table is read from the SSD by default, or preloaded into RAM with the N-gram table option. Launch follows antirez's Qwen4 guide (ds4's default 32K context, MTP opt-in). antirez reports about 2,300 tokens/s prompt reading and 35.7 tokens/s generation (40.5 with --mtp) on a DGX Spark after an 8,192-token prompt. Memory is the resident weights plus the runtime and context overhead measured on the ds4 Qwen3.8 recipes; the first hardware try measures it.",
+  "description": "One-DGX Spark Qwen4-35B-A3B profile on antirez/ds4 with antirez's routed Q4_K GGUF, which now carries Qwen's BF16 vision encoder (ds4 loads it at startup; inline PNG/JPEG images): 23.56 GiB of weights stay resident and the 38.15 GiB BF16 n-gram table is read from the SSD by default, or preloaded into RAM with the N-gram table option. Launch follows antirez's Qwen4 guide (ds4's default 32K context, MTP opt-in). antirez reports about 2,300 tokens/s prompt reading and 35.7 tokens/s generation (40.5 with --mtp) on a DGX Spark after an 8,192-token prompt. Memory is the steady use measured on the text-only file plus the 0.84 GiB encoder; the first hardware try of this file measures it.",
   "identity": {
     "publisher": "vonk-forge",
     "slug": "qwen4-35b-a3b-ds4-q4k-single"
@@ -15,7 +15,8 @@
     "chat",
     "reasoning",
     "single",
-    "spark"
+    "spark",
+    "vision"
   ],
   "title": "Qwen4 35B-A3B DS4 Q4_K single Spark"
 }
