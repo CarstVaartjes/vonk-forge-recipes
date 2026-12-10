@@ -940,7 +940,10 @@ class TensorFoldImageRankKeyTests(unittest.TestCase):
             root = Path(tmp)
             (root / "adapter").mkdir()
             (root / "adapter" / "serve").write_text(launcher)
-            (root / "adapter" / "vendored-upstream.json").write_text("--rank-secret")
+            # the manifest naming the flag is no launcher that passes it
+            (root / "adapter" / "vendored-upstream.json").write_text(
+                json.dumps({"reason": {"serve": "--rank-secret"}})
+            )
             recipe = {
                 "runtime": {"engine": engine},
                 "topology": {"node_count": nodes},

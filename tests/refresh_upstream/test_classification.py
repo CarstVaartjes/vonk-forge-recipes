@@ -689,11 +689,15 @@ class ArchiveLabelTests(unittest.TestCase):
             root = Path(tmp)
             directory = root / "adapter"
             directory.mkdir()
-            for profile in ("a", "b"):
-                (directory / f"Dockerfile.{profile}").write_text(
+            # Dockerfile.upstream is a verbatim creator copy: not ours, never edited
+            for name in ("Dockerfile.a", "Dockerfile.b", "Dockerfile.upstream"):
+                (directory / name).write_text(
                     f"# from https://github.com/o/r/tree/{OLD}\n"
                     f'LABEL org.opencontainers.image.revision="{OLD}"\n'
                 )
+            (directory / "vendored-upstream.json").write_text(
+                json.dumps({"ours": ["Dockerfile.a", "Dockerfile.b"]})
+            )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog(root),
                 object(),  # pyright: ignore[reportArgumentType]
@@ -722,6 +726,7 @@ class ArchiveLabelTests(unittest.TestCase):
                 for profile in ("a", "b"):
                     moved = edits[f"adapter/Dockerfile.{profile}"].decode()
                     assert all(text in moved for text in expected), moved
+                assert "adapter/Dockerfile.upstream" not in edits
 
 
 class ReleaseAssetTests(unittest.TestCase):
