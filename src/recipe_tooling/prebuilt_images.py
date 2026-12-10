@@ -42,10 +42,9 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
-
-from pydantic import BaseModel, ConfigDict
 
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.upstream_http import fetch
@@ -509,10 +508,10 @@ def missing_reasons(plan: Mapping[str, Any], missing: list[str]) -> dict[str, st
     return dict(sorted(reasons.items()))
 
 
-class PublishedImage(BaseModel):
+@dataclass(frozen=True)
+class PublishedImage:
     """One distinct image the current release pins, with every recipe using it."""
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
     digest: str
     reference: str
     recipes: list[str]
@@ -587,8 +586,17 @@ def failures_report(
                 "",
             ]
             body += ["```text", *paths[:SHOWN_LIBRARIES], "```", ""]
-    clean = f"{len(images) - len(failed)} of {len(images)} images have no unreadable library."
-    return "\n".join(body + summary), "\n".join([clean, "", *body, *summary])
+    checked = [
+        image
+        for image in images
+        if not found(image, NOT_CHECKED).exists()
+        and not found(image, PULL_FAILED).exists()
+    ]
+    clean = (
+        f"{len(checked) - len(failed)} of {len(checked)} checked images "
+        "have no unreadable library."
+    )
+    return "\n".join(body), "\n".join([clean, "", *body, *summary])
 
 
 def main() -> int:
@@ -634,14 +642,14 @@ def main() -> int:
     if arguments.command == "published":
         images = published_images(_published(arguments.repository))
         arguments.output.write_text(
-            json.dumps([image.model_dump() for image in images], indent=2),
+            json.dumps([asdict(image) for image in images], indent=2),
             encoding="utf-8",
         )
         print(f"{len(images)} distinct published image(s)")
         return 0
     if arguments.command == "report":
         images = [
-            PublishedImage.model_validate(item)
+            PublishedImage(**item)
             for item in json.loads(arguments.images.read_text(encoding="utf-8"))
         ]
         body, summary = failures_report(images, arguments.results, arguments.run_url)

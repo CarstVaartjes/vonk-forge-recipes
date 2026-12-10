@@ -888,8 +888,9 @@ def test_published_images_are_listed_once_per_digest_and_reported(
     hex_digest = DIGEST.removeprefix("sha256:")
     (tmp_path / f"{hex_digest}.not-checked").write_text("")
     body, summary = tool.failures_report(images, tmp_path)
-    assert body.startswith("### Not checked")
-    assert "1 of 1 images have no unreadable library" in summary
+    assert body == ""
+    assert "### Not checked" in summary
+    assert "0 of 0 checked images" in summary
     (tmp_path / f"{hex_digest}.unreadable").write_text("/usr/lib/libx.so\n")
     body, _ = tool.failures_report(images, tmp_path, "https://run")
     assert "/usr/lib/libx.so" in body

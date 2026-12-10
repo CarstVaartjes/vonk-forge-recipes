@@ -15,8 +15,12 @@ set -uo pipefail
 image=${1:?usage: check-readable-libraries.sh IMAGE}
 read -r -a podman <<<"${PODMAN:-sudo podman}"
 probe=0
+errors=$(mktemp)
+trap 'rm -f "$errors"' EXIT
+# find's permission-denied noise is expected; anything else on stderr is shown
+# when the probe itself fails.
 unreadable=$("${podman[@]}" run --rm --user 10001:10001 --entrypoint find "$image" \
-  / -xdev -path /root -prune -o -type f -name '*.so*' ! -readable -print 2>/dev/null) || probe=$?
+  / -xdev -path /root -prune -o -type f -name '*.so*' ! -readable -print 2>"$errors") || probe=$?
 if [ "$probe" -eq 127 ]; then
   echo "::notice::image $image has no find: shared-library read check skipped" >&2
   exit 3
@@ -24,5 +28,6 @@ elif [ -n "$unreadable" ]; then
   printf '%s\n' "$unreadable"
   exit 1
 elif [ "$probe" -gt 1 ]; then
+  grep -v '^find: ' "$errors" >&2 || true
   exit "$probe"
 fi
