@@ -1,6 +1,6 @@
-# Qwen4-35B-A3B EXLR8 k4 + DFlash2 (MXFP8 dense+head, BF16 compute, 2M FP8 KV, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
+# Qwen4-35B-A3B EXLR8 k4 + DFlash2 (MXFP8 dense+head, BF16 compute/activations, 4.19M FP8 KV / 16 slots, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
 name = "qwen4-35b-a3b-exlr8-gb10x1"
-about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense and MXFP8 head, BF16 compute) for 1x DGX Spark (128 GB) with DFlash2 speculative decoding, 2M pooled FP8 KV (8 slots), sm_121-scoped GB10 launch knobs, phase-aware model sampling defaults, and prefix reuse"
+about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense and MXFP8 head, BF16 compute and activations) for 1x DGX Spark (128 GB) with DFlash2 speculative decoding, 4.19M pooled FP8 KV (16 slots), max_batch_rows=4096, sm_121-scoped GB10 launch knobs, phase-aware model sampling defaults, and prefix reuse"
 
 [weights]
 hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
@@ -28,11 +28,17 @@ shape = [
   ["mxfp8_narrow:unroll,rows=1..1,chip=sm_121", 4],
   ["mxfp8_narrow:warps,rows=1..1,chip=sm_121", 4],
   ["picked_trellis_decode:fc1_k3_min_blocks,rows=1..1,chip=sm_121", 14],
-  ["fast_qsa_dense_attend:min_rows,rows=17..1024,chip=sm_121", 125],
-  ["trellis_pre_sk:splits,rows=17..1024,chip=sm_121", 7],
   ["cuda_delta_tree_wy:min_rows,rows=2..16,chip=sm_121", 17],
   ["conv_silu_rms_cuda:walk_rows,rows=2..16,chip=sm_121", 4],
+  ["delta_tree_wy:twy_wide,rows=17..4096,chip=sm_121", 1],
+  ["picked_trellis_moe_prefill:mx8_f16,chip=sm_121", 1],
+  ["fast_gqa256_attend:min_blocks,chip=sm_121", 4],
+  ["cuda_mm_mxfp8_prefill:min_groups_128,chip=sm_121", 96],
+  ["picked_trellis_moe_prefill:ordered,chip=sm_121", 0],
 ]
+
+[lower.pins]
+activations = "bf16"
 
 [serve]
 task = "generate"
@@ -42,9 +48,9 @@ weight_dtype = "mxfp8"
 head_dtype = "mxfp8"
 kv_dtype = "fp8"
 max_model_len = 1048576
-kv_cache_tokens = 2097152
-slots = 8
-max_batch_rows = 1024
+kv_cache_tokens = 4194304
+slots = 16
+max_batch_rows = 4096
 reuse_prefix = true
 guided = true
 sampling_defaults = "model"
