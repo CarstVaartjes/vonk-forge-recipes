@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "DwarfStar (antirez/ds4) GGUF of Qwen's Qwen4-35B-A3B at checkpoint 849378c8: the routed experts' gate, up and down projections are Q4_K in all 40 trunk layers and the MTP layer, and every other tensor is copied byte for byte from the BF16 conversion. The 61.70 GiB file holds 23.56 GiB of weights including Qwen's original BF16 vision encoder, and the 38.15 GiB BF16 n-gram table, which ds4 reads from disk by default. ds4 loads the built-in vision encoder at startup and accepts inline PNG and JPEG images. Original weights: Qwen; conversion and quantisation: antirez.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "antirez",
+    "slug": "qwen4-35b-a3b-ds4-q4k-c62113c6"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen",
+      "Salvatore Sanfilippo (antirez)"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/antirez/qwen4-35b-a3b-gguf/blob/c62113c65a1619373b5da0e950ad2231e1f8192d/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B DS4 Q4_K",
+  "tags": [
+    "ds4",
+    "gguf",
+    "q4",
+    "qwen",
+    "qwen4",
+    "spark"
+  ]
+}

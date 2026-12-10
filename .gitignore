@@ -51,8 +51,8 @@ secrets/
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/_shared/kernels/w4a16/kernel.py
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/fused_moe/_impl.py
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py
-/adapters/deepseek/ds4-tp2/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz
-/adapters/deepseek/ds4/vendor/ds4-807d81acad0eef16bf07fd2b15bc2c502b68e5e3.tar.gz
+/adapters/deepseek/ds4-tp2/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz
+/adapters/deepseek/ds4/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz
 /adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator
 /adapters/deepseek/mia-1017-sglang/LICENSE
 /adapters/deepseek/mia-1017-tensorfold-dual/tensorfold-serve
