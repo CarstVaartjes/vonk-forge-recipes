@@ -22,6 +22,7 @@ from vonk_forge_contracts import (
     QuickProbeLaneResult,
     QuickProbeResult,
 )
+from vonk_forge_contracts.api import ChatApi
 
 from .budget import Budget
 from .burst import burst
@@ -101,8 +102,18 @@ def result(
     )
 
 
+#: A lane's error that may mean the engine died after the smoke, not a refusal of the lane.
+_ASK_AGAIN = frozenset({QuickProbeGap.REFUSED, QuickProbeGap.NO_ANSWER})
+
+
 def run_probe(plan: ProbePlan, client: ProbeClient, budget: Budget) -> Lanes:
-    """Every planned lane's result: a measure or a gap, never an exception of the route's."""
+    """Every planned lane's result: a measure or a gap, never an exception of the route's.
+
+    An error answer is the lane's only while the route still serves (the smoke's rule:
+    asked again, a short chat still answers). A chat route that no longer serves ended:
+    that lane and every lane after it read ``ended`` and the probe stops.
+    """
+    chat = isinstance(plan.api, ChatApi)
     if plan.lanes & WARMED:
         warm_up(plan, client, budget)
     results: Lanes = []
@@ -115,6 +126,10 @@ def run_probe(plan: ProbePlan, client: ProbeClient, budget: Budget) -> Lanes:
                 item for item in step.run(plan, client, budget) if item.lane in wanted
             ]
         except ProbeGapError as error:
-            produced = gaps(wanted, budget.gap(error))
+            gap = budget.gap(error)
+            if chat and gap in _ASK_AGAIN and not warm_up(plan, client, budget):
+                done = {item.lane for item in results}
+                return results + gaps(plan.lanes - done, QuickProbeGap.ENDED)
+            produced = gaps(wanted, gap)
         results += produced
     return results

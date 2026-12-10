@@ -180,15 +180,15 @@ class QuickProbeResult(_ProbeContract):
     @model_validator(mode="after")
     def _lanes_in_order(self) -> Self:
         order = list(QuickProbeLane)
-        # A word this release does not know sorts after the known lanes, by its text.
+        # Only the lanes this release knows are held to the rule: a newer release's
+        # lane word may sit anywhere among them and is kept (the reader stays tolerant).
         positions = [
-            (order.index(item.lane), "")
-            if isinstance(item.lane, QuickProbeLane)
-            else (len(order), str(item.lane))
+            order.index(item.lane)
             for item in self.lanes
+            if isinstance(item.lane, QuickProbeLane)
         ]
         if positions != sorted(set(positions)):
-            raise ValueError("lanes must be unique and in QuickProbeLane order")
+            raise ValueError("known lanes must be unique and in QuickProbeLane order")
         return self
 
     @property
