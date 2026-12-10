@@ -1,0 +1,15 @@
+{
+  "about": {
+    "differs": "Atlas is one of the engines written specifically for the Spark, alongside spark-engine, gr8, dsgb10, qwengb10 and kimi-fast. Like spark-engine it is one program with its own kernels rather than a general Python stack such as vLLM or SGLang; unlike spark-engine, which serves EXL3 weights for several models, the kit here serves NVIDIA's GLM-5.3-Flash FP4-Local checkpoint with a DFlash2 drafter.",
+    "sources": [
+      "https://github.com/Enntity/sparkglm"
+    ],
+    "summary": "Atlas is an inference engine written in Rust with its own CUDA kernels and an OpenAI-compatible server. The catalog runs Enntity's fork of it from the SparkGLM kit, which serves GLM-5.3-Flash across two DGX Sparks, splitting the model and its memory cache between them over the network link. It supports speculative decoding (a quick guess-ahead that the full model then checks, so it can produce several words per step), prefix caching and image and video input.",
+    "trade_offs": "The creator tunes the engine closely for dedicated Sparks: the kit's own launcher picks profiles and memory settings, and the recipe mirrors them, so it expects the Sparks to itself. The model list is narrow, and the kit installs from the creator's published image rather than a build here."
+  },
+  "homepage": "https://github.com/Enntity/sparkglm",
+  "kind": "engine-display",
+  "slug": "atlas",
+  "spdx": "AGPL-3.0-only",
+  "title": "Atlas"
+}
