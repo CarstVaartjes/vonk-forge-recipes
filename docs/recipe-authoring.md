@@ -1126,7 +1126,9 @@ repository (a drafter, given as a one-line inline table `extra = { draft = "owne
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
-and `extra` pins. What the API claims follows the serving path: speculation over ranks,
+and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
+weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
+option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: speculation over ranks,
 batched DFly or MTP-plus-DFlash speculation (`--mtp` with slots > 1, `frontend/serve/src/task/mtp.rs`) and a launch without
 `--guided` refuse `response_format`, so `structured_output` is false there (single-rank native MTP or `--draft` DFlash,
 batched too since tessera #2376, with `--guided` serves it); a forced

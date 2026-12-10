@@ -263,8 +263,13 @@ def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
     )
     pinned = tomllib.loads(kit_file.read_text())
     # [weights] hf is the Model at /models/target; each extra the Model at /models/<name>.
-    wanted = {"/models/target": pinned["weights"]["hf"]}
-    for name, spec in pinned["weights"].get("extra", {}).items():
+    # A passed profile's own [profile.<name>.weights] replaces what it names.
+    weights = dict(pinned["weights"])
+    chosen = arguments.get("profile")
+    if chosen is not None:
+        weights |= pinned["profile"][chosen].get("weights", {})
+    wanted = {"/models/target": weights["hf"]}
+    for name, spec in weights.get("extra", {}).items():
         wanted[f"/models/{name}"] = spec
     mounted = {}
     for selection in document.models:
