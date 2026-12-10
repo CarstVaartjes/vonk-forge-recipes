@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "KindlingAI's exlr8 release of Amazon's Ergo (Amazon-FMR/Ergo-bf16, a 64-layer hybrid sliding-window and global GQA mixture-of-experts model with 256 routed experts and one shared expert a layer, top-8 routing, text only) on the creator's k2.5 branch at revision bea34766, as pinned by KindlingAI's tessera recipe for four DGX Sparks: routed experts at 2, 2.5, 3 or 4 bits a weight behind the exlr8-2p5 manifest (2.5 bits on average), the shared experts at K4, the dense layers and the vocabulary, and the co-located DFlash drafter (block size 8, 1.82 GB). The creator's card carries the licence (Amazon Ergo Open-Weights License) and notes that third-party testers' claim of beating Amazon Bedrock is a third-party claim.",
+  "family_title": "Amazon",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "amazon-ergo-exlr8-2p5-bea34766"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Amazon"
+    ],
+    "spdx": "LicenseRef-Amazon-Ergo-Open-Weights",
+    "url": "https://huggingface.co/kindlingai/amazon-ergo-exlr8-k2-k3-k4/blob/bea3476608623dd7b089842d7b1eb17557299d22/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "Amazon-FMR/Ergo-bf16",
+    "family": "amazon",
+    "generation": "Ergo",
+    "line": "ergo",
+    "model": "amazon-ergo",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Amazon Ergo EXLR8 2.5",
+  "tags": [
+    "amazon",
+    "ergo"
+  ]
+}

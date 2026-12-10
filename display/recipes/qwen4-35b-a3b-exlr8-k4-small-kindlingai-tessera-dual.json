@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4 35B-A3B on two DGX Sparks with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), at tensor parallel 2 (routed experts split by tensor parallelism, sums over RDMA on the ConnectX ports the platform names, FP8 on the wire), on KindlingAI's exlr8 release (kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4 at 1466d791, the creator's small branch, the revision with Qwen's 1207 MTP weights and safetensors manifests) read at its k4 manifest (4.00 bits a weight) with the creator's recipe.toml, run with its small profile (the only weights file that differs from the full-PLE recipe is that table; the creator's note: 30.40 GB less NVMe and RAM a node, tesserax 0.6.6 or newer), for two Sparks byte for byte: MXFP8 dense weights with BF16 compute, an INT4 head, FP8 KV with a 4,194,304-token pool shared by eight slots of up to 1,048,576 tokens each, native MTP drafting of three tokens, the model's own sampling defaults when a request omits them (temperature 0.7, 1.0 while thinking, top_p 0.95, top_k 20, min_p 0.05), prefix reuse, and one launch knob scoped to the GB10 chip. Each Spark mounts the k4 expert files, the dense and vision weights, the k4 manifest and the small 10.56 GB nf4_row n-gram (PLE) table, 35.46 GB in all; the table is read from the read-only model files and is not memory. The recipe runs tessera's promoted release image (version label 0.6.9, ghcr.io/kindlingai/tessera, by digest; the creator verified the full-PLE recipe on v0.6.6 and the small profile needs tesserax 0.6.6 or newer); kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator's tesserax size is 46.82 GB a rank (11.54 GiB weights, 30.58 GiB KV, 0.54 GiB scratch, 0.95 GiB load copy) and the creator measured at least 64.82 GiB available on rank 0 and 66.67 GiB on rank 1 under load, both for the full-PLE launch (the small table is the creator's saving of 30.40 GB of NVMe and RAM a node); the declared peaks are the full-PLE recipe's, kept as an estimate until a hardware try on this Model measures them. Text and image input (data: URIs; tessera takes no video). response_format is refused (speculative decoding over ranks cannot load guided decoding), so structured output is off; tool calls are served and a forced tool choice follows the chat format's call prefix. Licences, for information: the weights Apache-2.0 (Qwen), the engine MIT, the kit MIT (its card calls the recipe files Apache-2.0).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-exlr8-k4-small-kindlingai-tessera-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "exlr8",
+    "image-input",
+    "mtp",
+    "multimodal",
+    "mxfp8",
+    "qwen4",
+    "reasoning",
+    "roce",
+    "spark",
+    "tessera",
+    "tool-use",
+    "two-spark"
+  ],
+  "title": "Qwen4 35B-A3B EXLR8 k4 small PLE tessera two Sparks (KindlingAI)"
+}

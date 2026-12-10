@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "bea3476608623dd7b089842d7b1eb17557299d22",
+      "repo": "kindlingai/amazon-ergo-exlr8-k2-k3-k4",
+      "revision": "bea3476608623dd7b089842d7b1eb17557299d22"
+    }
+  },
+  "kit": {
+    "commit": "6db56738e14584ed771ff6439768689192c48b3e",
+    "repo": "kindlingai/recipes"
+  }
+}

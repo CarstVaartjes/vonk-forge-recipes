@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4 35B-A3B on one DGX Spark with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), on KindlingAI's exlr8 release (kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4 at 1466d791, the creator's small branch, built on Qwen/Qwen4-35B-A3B at c06f0c19) read at its k4 manifest (4.00 bits a weight) with the creator's recipe.toml, run with its small profile (the only weights file that differs from the full-PLE recipe is that table; the creator's note: 30.40 GB less NVMe and RAM a node, tesserax 0.6.6 or newer), byte for byte: MXFP8 dense weights and head with BF16 compute, FP8 KV with a 2,097,152-token pool shared by eight slots of up to 1,048,576 tokens each, DFlash2 speculative decoding with KindlingAI's EXLR8 k4 release of RadixArk's DFlash2 drafter (kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4 at ec4c13c2, 0.41 GB, block 8), guided decoding loaded, the model's own sampling defaults when a request omits them (temperature 0.7, 1.0 while thinking, top_p 0.95, top_k 20, min_p 0.05), prefix reuse, and 23 launch knobs scoped to the GB10 chip. The recipe mounts the k4 expert files, the dense and vision weights, the k4 manifest and the small 10.56 GB nf4_row n-gram (PLE) table, 35.46 GB, plus the drafter's 0.41 GB; the table is read from the read-only model files and is not memory. The recipe runs tessera's promoted release image (version label 0.6.9, ghcr.io/kindlingai/tessera, by digest; the creator verified the full-PLE recipe on v0.6.6 and the small profile needs tesserax 0.6.6 or newer); kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator's tesserax size is 47.85 GB (44.56 GiB) for the full-PLE launch (the small table is the creator's saving of 30.40 GB of NVMe and RAM a node); the declared peak is the full-PLE recipe's measured use, kept as an estimate until a hardware try on this Model measures it. Text and image input (data: URIs; tessera takes no video). response_format is served (one rank loads guided decoding beside batched DFlash2 speculation, which only speculation over ranks refuses), so structured output is on; tool calls are served and a forced tool choice follows the chat format's call prefix. Licences, for information: the weights and the drafter Apache-2.0 (Qwen, RadixArk), the engine MIT, the kit MIT (its card calls the recipe files Apache-2.0).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-exlr8-k4-small-kindlingai-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "exlr8",
+    "image-input",
+    "multimodal",
+    "mxfp8",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B EXLR8 k4 small PLE tessera one Spark (KindlingAI)"
+}
