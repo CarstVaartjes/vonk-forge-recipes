@@ -1,6 +1,6 @@
 #!/bin/sh
 # Entrypoint for Nosia AI's Qwen4-35B-A3B-FP8 TensorFold recipe. The recipe passes only named `tensorfold-native serve` options;
-# the checkpoint is mounted at /models/target and RadixArk's DFlash2 drafter at /models/drafter.
+# the checkpoint is mounted at /models/target (a DFlash2 profile passes its drafter folder by option).
 set -eu
 : "${HOME:?}" "${CUDA_CACHE_PATH:?}" "${TMPDIR:?}"
 # The platform binds /outputs/cache; the cache and temporary directories below it are created here (nothing else is writable).
