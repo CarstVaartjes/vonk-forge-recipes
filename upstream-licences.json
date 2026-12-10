@@ -688,6 +688,13 @@
         "adapters/qwen/flash-next-sfxnz-vllm-dual/LICENSE"
       ]
     },
+    "sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/sfxnz-qwen4-fp8-vllm-single/LICENSE",
+        "adapters/qwen/sfxnz-qwen4-fp8-vllm-single/NOTICE"
+      ]
+    },
     "Tencent-Hunyuan/HY-Motion-1.0": {
       "license": "LicenseRef-Tencent-HY-Motion-1.0-Community",
       "texts": [
