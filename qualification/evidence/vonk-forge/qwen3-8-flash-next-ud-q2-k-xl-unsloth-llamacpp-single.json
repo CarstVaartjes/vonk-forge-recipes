@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-8-flash-next-ud-q2-k-xl-unsloth-llamacpp-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "3b879bb76fc55e6774b4114b245338cc51c266d5858973d87cdd86c548ca6e53",
+        "source_bundle_sha256": "0c1d8f902361eedab413dc8652baa59e67daea04992f23d41fe32f18d4da7bd5",
+        "runtime_image": {
+          "build_key": "2c497c7dafe30ee49c9113868c88169cf4de2501ebeef1416b15b2fc42e999ba",
+          "image_digest": "sha256:da80e5d8cf76cbc84c287dfea9f6bb01a22dd01a67dfe08f75fb4f6b1f9c351c"
+        },
+        "model_digests": [
+          "82b89d667c6e40cbc14aa215c2803be29b4beba7d1b80aff6d37c7818c625dae"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "e4a4a282e50f1c00d9c097fb4ee5b72ce0291463b12c6fc8d1b6376bbd013980"
+      ],
+      "tested_at": "2026-12-10T17:06:46.945501Z",
+      "platform": {
+        "controller_source_sha": "d6a3ad7b0803565bd2e502179a5d9ac672882f8b",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "3b879bb76fc55e6774b4114b245338cc51c266d5858973d87cdd86c548ca6e53",
+      "role": "entrypoint",
+      "steady_bytes": 67636195328
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "3b879bb76fc55e6774b4114b245338cc51c266d5858973d87cdd86c548ca6e53",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-10T17:08:33.400215Z",
+      "cold_first_request_ms": 1690.9,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 496,
+            "ttft_ms": 435.1,
+            "tokens_per_second": 30.76,
+            "last_token_ms": 17049.2,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 497,
+            "ttft_ms": 407.4,
+            "tokens_per_second": 30.1,
+            "last_token_ms": 17386.9,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7833,
+            "ttft_ms": 7392.4,
+            "prefill_tokens_per_second": 1059.59,
+            "replay_ttft_ms": 147.9,
+            "replay_speedup": 49.97
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 31297,
+            "ttft_ms": 31947.0,
+            "prefill_tokens_per_second": 979.65,
+            "replay_ttft_ms": 163.2,
+            "replay_speedup": 195.8
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 32090.9
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 396.9,
+            "output_tokens": 2
+          }
+        }
+      ]
+    }
+  ]
+}
