@@ -538,6 +538,7 @@ class SelfHealingTests(unittest.TestCase):
         # needing a base ref or judging a PR diff, not data the refresh edits
         skipped = {
             "check-recipe-topology",
+            "check-concurrency-binding",  # judges added recipes; a refresh adds none
             "check-image-provenance",
             "check-recipe-memory-need",  # warnings only; the refresh raises peaks itself
             "check-upstream-licences",  # informative; fails only for an added adapter

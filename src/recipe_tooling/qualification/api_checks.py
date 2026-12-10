@@ -65,6 +65,35 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "dsgb10": ("max-ctx",),
     "kimi-fast": ("max-model-len",),
 }
+# The argument each engine takes its concurrency (requests in flight) from. Where a
+# launch names it, it is bound to the recipe's ``concurrency`` setting, so the
+# declared fact (resource planning, the soak load) and the engine's limit have one
+# owner; an option choice may replace it with an integer.
+# ``check-concurrency-binding`` judges the recipes a change adds.
+CONCURRENCY_ARGUMENTS: dict[str, str] = {
+    "vllm": "max-num-seqs",
+    "sglang": "max-running-requests",
+    "tensorrt-llm": "max_batch_size",
+    "llama-cpp": "parallel",
+    "tensorfold": "parallel",
+    "exllamav3": "max-batch-size",
+    "tessera": "slots",
+    "dsgb10": "slots",
+    "flare": "max-concurrency",
+    "kimi-fast": "max-concurrency",
+}
+
+
+def unbound_concurrency(recipe: RecipeDefinition) -> list[str]:
+    """The authored launch's concurrency argument, when it is not bound to the setting."""
+    name = CONCURRENCY_ARGUMENTS.get(recipe.runtime.engine)
+    return [
+        f"--{name} must be bound to the concurrency setting"
+        for argument in recipe.runtime.arguments
+        if argument.name == name and argument.setting != "concurrency"
+    ]
+
+
 # The capability a Model declares for each non-text input modality it accepts: the
 # one table the API check and the Model modality guard share.
 INPUT_MODALITY_CAPABILITIES: dict[str, CapabilityName] = {

@@ -85,8 +85,8 @@
       },
       {
         "name": "max-running-requests",
-        "setting": null,
-        "value": 8
+        "setting": "concurrency",
+        "value": null
       },
       {
         "name": "tool-call-parser",
@@ -128,7 +128,10 @@
     }
   },
   "settings": {
-    "concurrency": null,
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
     "context_tokens": {
       "change_effect": "restart",
       "value": 262144
