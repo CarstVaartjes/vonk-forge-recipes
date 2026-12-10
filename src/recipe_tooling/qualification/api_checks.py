@@ -81,6 +81,8 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
     "dsgb10": "slots",
     "flare": "max-concurrency",
     "kimi-fast": "max-concurrency",
+    "gr8": "sess",
+    "ds4": "batched-session",
 }
 
 
