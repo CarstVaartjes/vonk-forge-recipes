@@ -98,6 +98,19 @@ def parse_source(value: str) -> SourceLocation:
     return SourceLocation(host or "unsupported", value)
 
 
+def recipe_source_pin(reference: str, path: Path) -> str:
+    """The commit a recipe's ``provenance.source_reference`` pins, as the drift watcher reads it.
+
+    The one owner of the rule, shared by ``discover_watches`` and
+    ``check-recipe-source-reference``: the reference must parse and carry the commit.
+    """
+
+    revision = parse_source(reference).embedded_revision
+    if revision is None:
+        raise DriftInputError(f"recipe provenance does not pin a Git revision: {path}")
+    return revision
+
+
 def _identity(document: object, path: Path, expected_kind: str) -> tuple[str, str]:
     if not isinstance(document, dict):
         raise DriftInputError(f"catalog kind is invalid: {path}")
@@ -297,17 +310,13 @@ def discover_watches(
         )
         if not isinstance(reference, str):
             continue
-        location = parse_source(reference)
-        if location.embedded_revision is None:
-            raise DriftInputError(
-                f"recipe provenance does not pin a Git revision: {path}"
-            )
+        revision = recipe_source_pin(reference, path)
         watches.append(
             _watch(
                 entity=entity,
                 source_path=path,
                 source_value=reference,
-                revision=location.embedded_revision,
+                revision=revision,
                 version=None,
                 root=root,
                 defaults=defaults,
