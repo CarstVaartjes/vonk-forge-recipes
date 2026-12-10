@@ -10,13 +10,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "4d35041fcd017a5608bd83bb65388757919d029c",
+      "ref": "96ea0a8503cae69ab63ba4710bce595e50d2998e",
       "repo": "Qwen/Qwen4-35B-A3B-FP8",
-      "revision": "4d35041fcd017a5608bd83bb65388757919d029c"
+      "revision": "96ea0a8503cae69ab63ba4710bce595e50d2998e"
     }
   },
   "kit": {
-    "commit": "01bddf1598726a643d8c211c0c75883372fd5214",
+    "commit": "78e87974d123302292cc89d6f1d8bbe53a6414d4",
     "repo": "atakann/dgx-spark-recipes"
   }
 }
