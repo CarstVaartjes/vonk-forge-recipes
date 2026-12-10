@@ -415,8 +415,12 @@ class Assessor:
             used_changes=used_changes,
             mirrored=mirrored,
             harmless=library,
+            # Not for a kit, declared or cited, owned or not: its scripts are what the
+            # recipe mirrors.
             unrun=refresh_catalog_view.unrun_build_files(context, recipe)
-            if used_changes is None and not is_kit
+            if used_changes is None
+            and declared_kit is None
+            and not refresh_catalog_view.cites_kit(context, item.repo)
             else lambda _name: False,
         )
         result.evidence.append(
@@ -451,6 +455,20 @@ class Assessor:
             # review is decided by what changed in it, like any other kit.
             result.evidence.append(
                 f"- {item.label}: the kit repository is archived upstream.\n"
+            )
+        unmovable = (
+            self._unmovable_archives(pin, item, edits)
+            if owns_adapter and pin is not None
+            else []
+        )
+        if unmovable and item.noop:
+            return  # nothing it runs changed: the pin stays with the archive it names
+        if unmovable:
+            reasons.append(
+                ", ".join(f"`{path}`" for path in unmovable)
+                + " is named after the pinned commit but is not GitHub's pristine "
+                "archive declared with its codeload origin, so the refresh cannot move "
+                "it; re-vendor it by hand"
             )
         result.reasons.extend(reasons)
         self._retarget_reference(new_recipe, item)
@@ -581,15 +599,6 @@ class Assessor:
         result: refresh_model.Assessment,
     ) -> None:
         root = self.catalog.root
-        unmovable = self._unmovable_archives(pin, item, edits)
-        if unmovable:
-            result.reasons.append(
-                f"{item.label}: "
-                + ", ".join(f"`{path}`" for path in unmovable)
-                + " is named after the pinned commit but is not GitHub's pristine "
-                "archive declared with its codeload origin, so the refresh cannot move "
-                "it; re-vendor it by hand"
-            )
         for name in (vendored.MANIFEST, "Dockerfile", "NOTICE"):
             path = pin.directory / name
             if not path.is_file():
@@ -642,6 +651,8 @@ class Assessor:
         moves (``_retarget_archives``). A trimmed or re-packed one would keep its path
         and digest while the Dockerfile's commit moves: the moved tree would not build.
         """
+        if not pin.directory.is_dir():
+            return []
         root = self.catalog.root
         prefix = pin.directory.relative_to(root).as_posix() + "/"
         named = {

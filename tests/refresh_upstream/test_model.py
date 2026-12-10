@@ -745,12 +745,16 @@ class KitScopeTests(unittest.TestCase):
         archived: bool = False,
         truncated: bool = False,
         trees: dict[str, dict[str, str]] | None = None,
+        vendored: tuple[str, ...] = (),
     ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         adapter = root / "adapters/x"
         adapter.mkdir(parents=True)
+        for name in vendored:  # the adapter's own copies, e.g. a trimmed archive
+            (adapter / name).parent.mkdir(parents=True, exist_ok=True)
+            (adapter / name).write_bytes(b"trimmed")
         (adapter / "Dockerfile").write_text("FROM scratch\n" + dockerfile)
         (adapter / "NOTICE").write_text(notice)
         if kit is not None:
@@ -941,31 +945,46 @@ class KitScopeTests(unittest.TestCase):
             " && tar -xzf /tmp/r.tgz -C /opt/r"
         )
         builds = fetch + " && make -C /opt/r cuda-spark\n"
-        launches = fetch + '\nCMD ["/opt/r/run-server.sh"]\n'
+        launches = fetch + '\nCMD ["/opt/r/run.sh"]\n'
+        kit = {"whole": True, "dependencies": {}}
+        script = ("download_model.sh",)
         cases = [
-            # (Dockerfile, NOTICE, changed files, the reason names)
-            (builds, "", ("download_model.sh", "scripts/fetch.bash"), ()),
-            (builds, "", ("Makefile", "download_model.sh"), ("Makefile",)),
-            (fetch + " && cc -o /opt/r/x /opt/r/x.c\n", "", ("Makefile",), ()),
+            # (Dockerfile, NOTICE, declared kit, changed files, the reason names)
+            (builds, "", None, ("download_model.sh", "scripts/fetch.bash"), ()),
+            (builds, "", None, ("Makefile", "download_model.sh"), ("Makefile",)),
+            (fetch + " && cc -o /opt/r/x /opt/r/x.c\n", "", None, ("Makefile",), ()),
             # it runs an upstream script, which may call any other
-            (
-                launches,
-                "",
-                ("run-server.sh", "download.sh"),
-                ("run-server.sh", "download.sh"),
-            ),
-            # a kit's scripts are what its recipe mirrors
-            (builds, self.cite(), ("download_model.sh",), ("download_model.sh",)),
+            (launches, "", None, ("run.sh", "get.sh"), ("run.sh", "get.sh")),
+            # a kit's scripts, cited or declared, are what its recipe mirrors
+            (builds, self.cite(), None, script, script),
+            (builds, "", kit, script, script),
             # other blocking files stay blocking
-            (builds, "", ("serve.yaml",), ("serve.yaml",)),
+            (builds, "", None, ("serve.yaml",), ("serve.yaml",)),
         ]
-        for dockerfile, notice, changed, named in cases:
-            with self.subTest(changed=changed, notice=bool(notice)):
-                result = self.assess(changed, dockerfile=dockerfile, notice=notice)
+        for dockerfile, notice, declared, changed, named in cases:
+            with self.subTest(changed=changed, notice=bool(notice), kit=bool(declared)):
+                result = self.assess(
+                    changed, dockerfile=dockerfile, notice=notice, kit=declared
+                )
                 reasons = " ".join(result.reasons)
                 assert result.drifted
                 for name in changed:
                     assert (f"`{name}`" in reasons) is (name in named), reasons
+
+    def test_an_archive_the_refresh_cannot_move_is_a_review_only_for_a_real_move(
+        self,
+    ) -> None:
+        trimmed = f"vendor/engine-{OLD}.tar.gz"  # declared without a codeload origin
+        dockerfile = (
+            'LABEL org.opencontainers.image.source="https://github.com/example/recipes"'
+            f' org.opencontainers.image.revision="{OLD}"\n'
+            f"COPY {trimmed} /tmp/engine.tar.gz\n"
+        )
+        docs = self.assess(("README.md",), dockerfile=dockerfile, vendored=(trimmed,))
+        assert not docs.drifted, docs.reasons
+        moved = self.assess(("engine.c",), dockerfile=dockerfile, vendored=(trimmed,))
+        assert not moved.mechanical
+        assert f"adapters/x/{trimmed}" in " ".join(moved.reasons)
 
     def used(self, files: dict[str, str], manifest: dict[str, Any], trees=None):
         temporary = tempfile.TemporaryDirectory()
