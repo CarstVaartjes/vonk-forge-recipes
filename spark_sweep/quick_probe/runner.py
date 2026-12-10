@@ -91,13 +91,13 @@ def result(
     lanes: Lanes,
     cold_first_request_ms: float | None = None,
 ) -> QuickProbeResult:
-    order = list(QuickProbeLane)
+    order = [str(lane) for lane in QuickProbeLane]
     return QuickProbeResult(
         content_sha256=content_sha256,
         suite=CURRENT_QUICK_PROBE_SUITE,
         measured_at=measured_at,
         cold_first_request_ms=cold_first_request_ms,
-        lanes=tuple(sorted(lanes, key=lambda item: order.index(item.lane))),
+        lanes=tuple(sorted(lanes, key=lambda item: order.index(str(item.lane)))),
     )
 
 

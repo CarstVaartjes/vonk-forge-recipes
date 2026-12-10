@@ -2924,7 +2924,8 @@
         "description": "One lane: its measure, or why it has none (exactly one of the two).",
         "properties": {
           "lane": {
-            "$ref": "#/components/schemas/QuickProbeLane"
+            "$ref": "#/components/schemas/QuickProbeLane",
+            "title": "Lane"
           },
           "measure": {
             "anyOf": [
@@ -2981,7 +2982,8 @@
                 "type": "null"
               }
             ],
-            "default": null
+            "default": null,
+            "title": "Gap"
           }
         },
         "required": [
@@ -3000,7 +3002,8 @@
             "type": "string"
           },
           "suite": {
-            "$ref": "#/components/schemas/QuickProbeSuite"
+            "$ref": "#/components/schemas/QuickProbeSuite",
+            "title": "Suite"
           },
           "measured_at": {
             "format": "date-time",

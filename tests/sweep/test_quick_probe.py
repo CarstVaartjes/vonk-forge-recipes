@@ -112,7 +112,7 @@ def chat_plan(**api_changes: Any) -> ProbePlan:
     return plan
 
 
-def lanes_of(results: list[QuickProbeLaneResult]) -> dict[QuickProbeLane, Any]:
+def lanes_of(results: list[QuickProbeLaneResult]) -> dict[str, Any]:
     return {item.lane: item.measure or item.gap for item in results}
 
 

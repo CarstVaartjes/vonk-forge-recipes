@@ -16,7 +16,6 @@ measure, never free text: a probe error is "not measured", never a verdict on th
 A lane the recipe does not serve (no tools, a window too small for the prompt) is absent.
 """
 
-from enum import StrEnum
 from typing import Annotated, Literal, Self
 
 from pydantic import (
@@ -29,6 +28,9 @@ from pydantic import (
     model_validator,
 )
 
+from vonk_forge_contracts.shown import QuickProbeGap, QuickProbeLane, QuickProbeSuite
+from vonk_forge_contracts.unrecognised import KeepUnrecognised, UnrecognisedWord
+
 _Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 _Milliseconds = Annotated[float, Field(ge=0)]
 _Rate = Annotated[float, Field(gt=0)]
@@ -38,42 +40,8 @@ class _ProbeContract(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
 
 
-class QuickProbeSuite(StrEnum):
-    """The probe's version. A new prompt, size or lane is a new suite."""
-
-    QUICK_1 = "quick-1"
-
-
 #: The suite the sweep runs now and the catalog publishes.
 CURRENT_QUICK_PROBE_SUITE = QuickProbeSuite.QUICK_1
-
-
-class QuickProbeLane(StrEnum):
-    """One measured aspect of a serving recipe."""
-
-    DECODE_CODE = "decode-code"  # a code answer: warm decode rate
-    DECODE_PROSE = "decode-prose"  # a prose answer: warm decode rate
-    PREFILL_8K = "prefill-8k"  # an ~8K-token prompt, then the same bytes again
-    PREFILL_32K = "prefill-32k"  # an ~32K-token prompt, then the same bytes again
-    NEEDLE_32K = "needle-32k"  # one fact hidden in the 32K prompt, asked back
-    BURST_C4 = "burst-c4"  # up to four mid-size requests started one second apart
-    TOOL_CALL = "tool-call"  # one request that should answer with a tool call
-    VISION = "vision"  # one request with a small image
-    EMBEDDING = "embedding"  # one batch of short texts
-    SPEECH = "speech"  # one paragraph spoken
-    TRANSCRIPTION = "transcription"  # one fixed ten-second clip transcribed
-
-
-class QuickProbeGap(StrEnum):
-    """Why a lane has no measure: never the recipe's verdict."""
-
-    BUDGET = "budget"  # the probe's time ran out before the lane finished
-    REFUSED = "refused"  # the route answered with a final HTTP error
-    BUSY = "busy"  # the route answered with a temporary HTTP error
-    NO_ANSWER = "no-answer"  # no answer: a transport error or a timeout
-    NO_OUTPUT = "no-output"  # an answer without the output the lane measures
-    INVALID_REPLY = "invalid-reply"  # a 2xx body that is not the shape asked for
-    ENDED = "ended"  # the run or the lane ended before the lane finished
 
 
 class DecodeMeasure(_ProbeContract):
@@ -180,16 +148,19 @@ LANE_MEASURES: dict[QuickProbeLane, type[_ProbeContract]] = {
 class QuickProbeLaneResult(_ProbeContract):
     """One lane: its measure, or why it has none (exactly one of the two)."""
 
-    lane: QuickProbeLane
+    # A lane or gap word a newer minor adds: a consumer reader keeps it.
+    lane: Annotated[QuickProbeLane | UnrecognisedWord, KeepUnrecognised]
     measure: QuickProbeMeasure | None = None
-    gap: QuickProbeGap | None = None
+    gap: Annotated[QuickProbeGap | UnrecognisedWord | None, KeepUnrecognised] = None
 
     @model_validator(mode="after")
     def _measure_or_gap(self) -> Self:
         if (self.measure is None) == (self.gap is None):
             raise ValueError("a lane carries a measure or a gap, exactly one")
-        if self.measure is not None and not isinstance(
-            self.measure, LANE_MEASURES[self.lane]
+        if (
+            isinstance(self.lane, QuickProbeLane)
+            and self.measure is not None
+            and not isinstance(self.measure, LANE_MEASURES[self.lane])
         ):
             raise ValueError(f"lane {self.lane} does not carry a {self.measure.kind}")
         return self
@@ -199,7 +170,7 @@ class QuickProbeResult(_ProbeContract):
     """One probe of one recipe content: the evidence row and the catalog block alike."""
 
     content_sha256: _Digest
-    suite: QuickProbeSuite
+    suite: Annotated[QuickProbeSuite | UnrecognisedWord, KeepUnrecognised]
     measured_at: AwareDatetime
     # The first request the run answered after it became ready (the smoke's), apart:
     # a one-off stall after boot stays visible and is never scored as decode speed.
@@ -209,14 +180,20 @@ class QuickProbeResult(_ProbeContract):
     @model_validator(mode="after")
     def _lanes_in_order(self) -> Self:
         order = list(QuickProbeLane)
-        positions = [order.index(item.lane) for item in self.lanes]
+        # A word this release does not know sorts after the known lanes, by its text.
+        positions = [
+            (order.index(item.lane), "")
+            if isinstance(item.lane, QuickProbeLane)
+            else (len(order), str(item.lane))
+            for item in self.lanes
+        ]
         if positions != sorted(set(positions)):
             raise ValueError("lanes must be unique and in QuickProbeLane order")
         return self
 
     @property
     def key(self) -> tuple[str, str]:
-        return (self.content_sha256, self.suite.value)
+        return (self.content_sha256, str(self.suite))
 
     @property
     def measured(self) -> int:
