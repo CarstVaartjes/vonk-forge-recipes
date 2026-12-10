@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/ernie-5-5-flash-preview-dspark-lastingchild-vllm-dual",
+  "service_recipes": {
+    "alias": "ernie-5.5-flash",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_REPORT"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context, concurrency and rank-loss canaries"
+      ]
+    }
+  }
+}

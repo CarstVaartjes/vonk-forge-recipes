@@ -1,0 +1,26 @@
+set -eux
+fi_dir=/usr/local/lib/python3.12/dist-packages/flashinfer
+for p in /tmp/patches/flashinfer/*.patch; do
+  (cd "$fi_dir" && git apply "$p")
+done
+mkdir -p /tmp/fi-build /opt/spark-ernie55/flashinfer
+CUDA_VISIBLE_DEVICES="" \
+FLASHINFER_WORKSPACE_BASE=/tmp/fi-build \
+FLASHINFER_CUDA_ARCH_LIST="12.1a" \
+TORCH_CUDA_ARCH_LIST="12.1a" \
+LIBRARY_PATH=/usr/local/cuda/lib64/stubs \
+python3 - <<'PY'
+import shutil
+from flashinfer.jit.mla import gen_sparse_mla_sm120_module
+
+spec = gen_sparse_mla_sm120_module()
+spec.build(verbose=False)
+assert spec.jit_library_path.is_file(), f"missing {spec.jit_library_path}"
+assert spec.aot_path.parent.is_dir(), f"missing {spec.aot_path.parent}"
+shutil.copy2(spec.jit_library_path, spec.aot_path)
+print("Installed patched FlashInfer SM120 sparse MLA:", spec.aot_path)
+PY
+so_path=/usr/local/lib/python3.12/dist-packages/flashinfer_jit_cache/jit_cache/sparse_mla_sm120/sparse_mla_sm120.so
+chmod 0755 "$so_path"
+sha256sum "$so_path" | cut -d" " -f1 > /opt/spark-ernie55/flashinfer/sparse_mla_sm120.so.sha256
+rm -rf /tmp/fi-build /tmp/patches/flashinfer
