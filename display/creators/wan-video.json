@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Wan-Video",
+      "https://wan.video",
+      "https://github.com/Wan-Video/Wan-Dancer"
+    ],
+    "summary": "Wan is Alibaba Cloud's family of large generative models for video and images, also offered as an online creative platform. The Wan-Video GitHub organisation publishes Wan's open video generation models and code, with weights also distributed under the name Wan-AI. Its Wan-Dancer release generates long dance videos from music, aiming to keep the movement in rhythm with the music and the dancer's appearance consistent over the whole clip."
+  },
+  "homepage": "https://wan.video",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/wan-video"
+  ],
+  "slug": "wan-video",
+  "title": "Wan"
+}

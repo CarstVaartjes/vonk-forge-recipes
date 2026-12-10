@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Mistral Large 4 is a mixture-of-experts model with about one trillion parameters in total but only about 52 billion active for each word (only part of the model works on each word, so it runs faster than its size suggests). The amount of reasoning is chosen per request (low, medium or high), so the same model can give quick chat replies or work through long agent tasks.",
+    "sources": [
+      "https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B",
+      "https://huggingface.co/bertholomus/Mistral-Large-4-1T-A52B-EXL3-2.5bpw"
+    ],
+    "summary": "Mistral is the family of general language models from Mistral AI. Mistral Large 4 is a single model for chat, instruction following, reasoning, coding and agent work (function calling and structured JSON output). It reads text and images and answers in text, covers more than 160 languages including every official EU language, and supports a context window of up to a million tokens.",
+    "trade_offs": "At about a trillion parameters it is very large: even heavily compressed it needs several Sparks working together. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

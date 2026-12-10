@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/neko-legends",
+      "https://github.com/neko-legends/spark-bench",
+      "https://github.com/neko-legends/tensorfold-4x-sparks"
+    ],
+    "summary": "neko-legends is a GitHub organization whose profile is about open-source game development software. For DGX Spark it publishes spark-bench, a dated log of recipes, settings and benchmarks for running large mixture-of-experts language models on four NVIDIA DGX Spark machines working as one, and tensorfold-4x-sparks, which adds four-machine support to the TensorFold engine for large models and builds on the upstream TensorFold project and another community port. Its recipes also run vLLM-based builds published by other community creators."
+  },
+  "homepage": "https://github.com/neko-legends",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/neko-legends"
+  ],
+  "slug": "neko-legends",
+  "title": "neko-legends"
+}

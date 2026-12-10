@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Image, video and audio jobs in this catalog run through ComfyUI, Diffusers, vLLM-Omni or pytorch-pipeline. ComfyUI recipes follow a saved node workflow from ComfyUI's ecosystem; Diffusers recipes call a Hugging Face Diffusers pipeline from a short script; vLLM-Omni serves the model through vLLM's multimodal extension; and pytorch-pipeline runs a model project's own code. The same model can appear under more than one of these, with different weights or settings.",
+    "sources": [
+      "https://github.com/Comfy-Org/ComfyUI",
+      "https://github.com/Comfy-Org/ComfyUI/blob/master/LICENSE",
+      "https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/supported_models_base.py"
+    ],
+    "summary": "ComfyUI is an open-source application for generating images, video, audio and 3D content, built around a visual node graph: each processing step is a node, and connected nodes form a reusable workflow. It supports many open image, video and audio models natively and has an API for running saved workflows. In Vonk Forge a ComfyUI recipe runs one fixed workflow as a job: you send the inputs, such as a prompt or an image, and receive the finished file.",
+    "trade_offs": "Workflows make it straightforward to reproduce a creator's exact pipeline, including community extension nodes. The recipes here fix the workflow, so you cannot rewire it, and you use ComfyUI's results without its interactive editor. ComfyUI supports many models, but each recipe covers one model with one workflow."
+  },
+  "homepage": "https://github.com/Comfy-Org/ComfyUI",
+  "kind": "engine-display",
+  "slug": "comfyui",
+  "spdx": "GPL-3.0-or-later",
+  "title": "ComfyUI"
+}

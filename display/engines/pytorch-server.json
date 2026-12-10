@@ -1,0 +1,16 @@
+{
+  "about": {
+    "differs": "vLLM, SGLang, llama.cpp and the other serving engines are general programs that load a model into a shared serving framework; pytorch-server instead runs a one-off server written for one model. It differs from pytorch-pipeline in that it stays running and answers requests over HTTP, while pytorch-pipeline runs one job from input files to output files.",
+    "sources": [
+      "https://github.com/pytorch/pytorch",
+      "https://github.com/remsky/Kokoro-FastAPI",
+      "https://github.com/amarjeet/dgx-spark-recipes/tree/87ea80d6eb1de0eed1690e101da8161c9c8462de/recipes/Clef-Flash-FP8-transformers"
+    ],
+    "summary": "pytorch-server is not one engine but Vonk Forge's name for a model served by its creator's own small PyTorch-based web server instead of a general inference engine. The recipe runs that server unchanged, with the platform supplying the address, port and model name. It suits models whose interface does not fit a chat engine, such as a text-to-speech voice model or a decision model that scores answer options instead of writing text.",
+    "trade_offs": "A dedicated server is the simplest way to offer such a model, and it runs exactly the code its creator tested. In return it has only the features that creator built: batching many users, splitting across Sparks or speculative decoding are there only if the server provides them, and the API is whatever that server defines (OpenAI-style speech for one, a custom scoring endpoint for another)."
+  },
+  "homepage": "https://github.com/pytorch/pytorch",
+  "kind": "engine-display",
+  "slug": "pytorch-server",
+  "title": "PyTorch server"
+}

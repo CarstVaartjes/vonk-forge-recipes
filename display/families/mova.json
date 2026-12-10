@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "The two Lines are the same model trained for different output sizes: MOVA 360p makes lower-resolution clips and MOVA 720p makes HD clips. Both use a mixture-of-experts design with 32 billion parameters, of which about 18 billion are active at a time, with separate video and audio parts that exchange information while generating. The team also publishes training code and LoRA fine-tuning scripts.",
+    "sources": [
+      "https://huggingface.co/OpenMOSS-Team/MOVA-360p",
+      "https://huggingface.co/OpenMOSS-Team/MOVA-720p",
+      "https://github.com/OpenMOSS/MOVA"
+    ],
+    "summary": "MOVA (MOSS Video and Audio) is an open video generator from the OpenMOSS team that creates a video clip and its soundtrack together in one pass, rather than adding sound afterwards. It works from a text prompt, optionally with a starting image, and is aimed at scenes with speech (including lip-synced dialogue in several languages) and sound effects that fit the setting.",
+    "trade_offs": "The project's own reference measurements are for 8-second 360p clips, and its scripts offer offloading options that trade speed for lower GPU memory use. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

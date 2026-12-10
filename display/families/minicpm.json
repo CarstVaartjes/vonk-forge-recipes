@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Both Lines are mixture-of-experts models, so only part of the model works on each word and they run lighter than their total size suggests. MiniCPM5 15B-A2.5B has 15 billion parameters with about 2.5 billion active and a context window of about 524,000 tokens. MiniCPM-V 4.7 35B-A3B has 35 billion parameters with about 3 billion active, and is the first mixture-of-experts model in the MiniCPM-V series; it compresses image information early to keep visual work cheap.",
+    "sources": [
+      "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+      "https://huggingface.co/openbmb/MiniCPM-V-4.7-35B-A3B"
+    ],
+    "summary": "MiniCPM is a family of compact open models published by OpenBMB and designed with on-device use (phones and PCs) in mind. MiniCPM5 is a text model aimed at agent work such as coding and general tasks with tools, with thinking and non-thinking modes. MiniCPM-V is the vision-language branch: it reads single images, several images or video together with text and answers in text.",
+    "trade_offs": "Both are small enough to run on a single Spark with plenty of room. Choose MiniCPM-V when you need the model to look at pictures or video; MiniCPM5 handles text only. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

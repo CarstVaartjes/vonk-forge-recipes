@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "The two Lines are generations of the same audio-plus-video model: LTX-2 has 19 billion parameters and LTX-2.3 has 22 billion. Lightricks describes LTX-2.3 as an update with better sound and picture and closer prompt following. Each generation also ships a distilled version that needs only a few denoising steps, plus optional upscalers that raise resolution or frame rate in a second stage.",
+    "sources": [
+      "https://huggingface.co/Lightricks/LTX-2",
+      "https://huggingface.co/Lightricks/LTX-2.3"
+    ],
+    "summary": "LTX is Lightricks' family of open-weight video generation models. LTX-2 and its update LTX-2.3 are diffusion transformer models (they build a clip by refining noise step by step) that create video and a matching soundtrack together in one model, from a text prompt or a starting image. Lightricks says the family is designed with practical, local execution in mind.",
+    "trade_offs": "Lightricks notes that results depend heavily on how the prompt is written, that clips may not match the prompt exactly, and that audio without speech can come out weaker. Width and height must be multiples of 32 and frame counts follow a fixed pattern. The prompts are English. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

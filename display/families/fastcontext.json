@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "It is not a general chat or coding model. Its job is to keep the main coding agent's context clean: the searching and reading happens in FastContext, so the agent that solves the task only sees the focused result. The authors report that this cuts the main agent's token use. It is meant to be called by a coding agent or the FastContext tool, not chatted with directly.",
+    "sources": [
+      "https://arxiv.org/abs/2606.14066",
+      "https://huggingface.co/r0b0tlab/FastContext-1.0-4B-RL-NVFP4"
+    ],
+    "summary": "FastContext is a small model from Microsoft researchers that explores code repositories on behalf of a coding agent. The main agent hands it a question; FastContext searches and reads the code, often with several tool calls at once, and returns just the relevant file paths and line ranges. The 4B model is built on Qwen3-4B-Instruct and further trained with reinforcement learning."
+  },
   "kind": "family-display",
   "lines": [
     {

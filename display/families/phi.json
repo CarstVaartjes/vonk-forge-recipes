@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Phi-4 Multimodal is a lightweight model with a context window of about 128,000 tokens; besides chat it handles image questions, reading text in images, charts and tables, speech recognition, speech translation and summarising audio. Phi-4 Reasoning Plus is a 14-billion-parameter dense model (every parameter works on every word) trained from Phi-4 on worked reasoning examples plus reinforcement learning, with a 32,000-token context window.",
+    "sources": [
+      "https://huggingface.co/microsoft/Phi-4-multimodal-instruct",
+      "https://huggingface.co/microsoft/Phi-4-reasoning-plus"
+    ],
+    "summary": "Phi is Microsoft's family of small open language models, designed for settings where memory and compute are limited or quick responses matter. Phi-4 Multimodal and Phi-4 Reasoning Plus take different directions: Phi-4 Multimodal understands text, images and speech and answers in text, while Phi-4 Reasoning Plus is a text-only model that works through maths, science and coding problems step by step before answering.",
+    "trade_offs": "Both are small and fit easily on one Spark. Microsoft notes that Reasoning Plus writes noticeably longer answers than the plain reasoning model, so replies take longer, and that it is trained mainly on English. For Multimodal, text works in many languages but image understanding is English-only and speech covers eight languages. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

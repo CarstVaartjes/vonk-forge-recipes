@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/meta-models",
+      "https://huggingface.co/meta-models/Muse-Glimmer-30B"
+    ],
+    "summary": "meta-models is a Hugging Face organisation that displays the name Meta Inc., carries Hugging Face's verified-organisation badge and links to ai.meta.com. It publishes the Muse model line; its model cards name Meta Superintelligence Lab as the authors and link to methodology and safety documents on research.meta.ai and ai.meta.com. This catalog uses Muse Glimmer 30B, served with vLLM: the model card describes a dense language model with a built-in image encoder, distilled from the larger Muse Spark, aimed at agent tasks such as tool use and multi-step reasoning while running locally."
+  },
+  "homepage": "https://ai.meta.com/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/meta-models"
+  ],
+  "slug": "meta-models",
+  "title": "Meta Inc."
+}

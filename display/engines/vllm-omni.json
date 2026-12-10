@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Where ComfyUI, Diffusers and pytorch-pipeline run an image or video model as a single job on one Spark, vLLM-Omni is a serving framework that can share the work of one generation across two Sparks. It is built on vLLM, the general-purpose text engine, but aimed at image, video and audio models rather than chat.",
+    "sources": [
+      "https://github.com/vllm-project/vllm-omni",
+      "https://github.com/knapcio/MiniMax-H3-2x-DGX-Spark-TP2",
+      "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+    ],
+    "summary": "vLLM-Omni is an extension of vLLM, from the same project, that serves models beyond text: image, video, audio and action generation, including diffusion models (which build their output by refining noise over many steps) and models that mix text and media. On top of vLLM's memory management and parallel execution it adds multi-stage pipelines, different kinds of output and an OpenAI-compatible API.",
+    "trade_offs": "Because it keeps vLLM's parallel execution, one generation can be shared across GPUs. The recipe here follows knapcio's kit for MiniMax H3 on two Sparks, which the creator says allows longer, larger clips than one Spark can hold; the kit adds a small package so that vLLM-Omni's second worker runs on the other Spark, because the stock release starts every worker on one machine. It is a large Python stack, and here it runs as a job: you send a prompt and frames and receive a video with sound."
+  },
+  "homepage": "https://github.com/vllm-project/vllm-omni",
+  "kind": "engine-display",
+  "slug": "vllm-omni",
+  "spdx": "Apache-2.0",
+  "title": "vLLM-Omni"
+}

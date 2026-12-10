@@ -1,0 +1,22 @@
+{
+  "about": {
+    "differs": "The Hugging Face repositories this catalog uses hold repackaged copies of other makers' models, with the original repositories listed on each model card, rather than models Comfy Org trained itself.",
+    "sources": [
+      "https://comfy.org",
+      "https://github.com/Comfy-Org/ComfyUI",
+      "https://huggingface.co/Comfy-Org",
+      "https://huggingface.co/Comfy-Org/Qwen-Image_ComfyUI",
+      "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+      "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+      "https://huggingface.co/Comfy-Org/vae-text-encorder-for-flux-klein-4b"
+    ],
+    "summary": "Comfy Org is the organisation behind ComfyUI, an application and backend in which image, video, 3D and audio generation models are wired together as a graph of nodes. On Hugging Face it publishes model files repackaged for ComfyUI: each repository names the original model repositories the files come from, shows which ComfyUI folder each file belongs in, and links example workflows. This catalog uses its repackaged files for Qwen-Image, Qwen-Image-Edit, Wan 2.2 and the FLUX.2 [klein] 4B text encoder and VAE, run in ComfyUI."
+  },
+  "homepage": "https://comfy.org",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/comfy-org"
+  ],
+  "slug": "comfy-org",
+  "title": "Comfy Org"
+}

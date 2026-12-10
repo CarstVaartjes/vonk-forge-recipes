@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "It is an agent checkpoint rather than a general chat or image-question model: Tencent recommends using it with the official prompt, response parser and harness from the UI-Mate repository, and a separate program has to carry out the actions it predicts. Tencent reports results on both Ubuntu and Windows desktops.",
+    "sources": [
+      "https://huggingface.co/tencent/UI-Mate-27B"
+    ],
+    "summary": "UI-Mate is a computer-use agent model from Tencent HY Frontier. It looks at live screenshots of a desktop, reasons about what is on screen and outputs structured mouse and keyboard actions (clicks, typing, scrolling) to carry out a task described in plain language, re-planning as the screen changes. UI-Mate 27B is built on the Qwen3.6-27B model and further trained by supervised fine-tuning and reinforcement learning in real desktop environments.",
+    "trade_offs": "At 27 billion parameters it fits on a single Spark. Tencent intends it for research and development in controlled environments: behaviour can change with app versions, screen layouts and scaling, and computer-use agents can make mistakes or be misled by text on screen, so Tencent advises isolated machines and human confirmation before sensitive actions. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

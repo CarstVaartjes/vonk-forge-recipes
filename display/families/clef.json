@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Clef does not chat or generate text, so there is no output to parse. Questions come in three types: true or false, a choice between named options, and a score on an ordered scale; a small extra head on top of the backbone scores all of them together in one pass. It speaks the Jev / SystemOne decision API rather than a chat API. Cloudflare also publishes a larger Clef model.",
+    "sources": [
+      "https://huggingface.co/Cloudflare/clef-flash"
+    ],
+    "summary": "Clef is a family of decision models from Cloudflare. Clef-Flash is a 9B model, further trained from Qwen3.5-9B with its vision encoder. Instead of writing text, it reads an input (text, JSON, images or video) together with a list of typed questions, and returns a probability for every allowed answer to every question."
+  },
   "kind": "family-display",
   "lines": [
     {

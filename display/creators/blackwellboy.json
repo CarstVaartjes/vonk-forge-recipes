@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Blackwellboy",
+      "https://github.com/Blackwellboy/Blackwellboy.github.io",
+      "https://github.com/Blackwellboy/DeepSeek-V4.1-Flash-1017-BLACKFOLD-TP2",
+      "https://github.com/Blackwellboy/model-serving-minefield"
+    ],
+    "summary": "Blackwellboy is a GitHub account whose own site describes its work as independent testing and deployment engineering for local AI models. Its BLACKFOLD recipe serves a modified DeepSeek-V4.1-Flash-1017, adjusted to refuse fewer requests, on two DGX Spark machines with TensorFold's native engine, a few engine patches and a two-link network setup; the weights are gated on Hugging Face behind responsible-use terms. The account also publishes recipes and measurement write-ups for DGX Spark and RTX 5090 setups, and a community list of serving pitfalls that can make measurements misleading."
+  },
+  "homepage": "https://github.com/Blackwellboy",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/blackwellboy"
+  ],
+  "slug": "blackwellboy",
+  "title": "Blackwellboy"
+}

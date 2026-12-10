@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Its distinguishing point is the German-and-English focus, for tasks such as multi-step reasoning, coding, extracting structured data, answering from retrieved documents, long-document work and agent tool calls. Version 1.1 adds sparse attention to make long inputs cheaper; it handles 262,144 tokens natively and can stretch further, though Aleph Alpha warns that quality on complex tasks may drop beyond the native length.",
+    "sources": [
+      "https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1",
+      "https://huggingface.co/Aleph-Alpha/Bienenelfe-1.1-GGUF"
+    ],
+    "summary": "Kolibri is a reasoning model from Aleph Alpha, focused on German and English; Aleph Alpha now publishes it under the name Bienenelfe. Version 1.1 is a mixture-of-experts model with 75 billion parameters, of which about 3.4 billion work on each word, so it runs faster than its size suggests. It has an explicit reasoning mode and supports tool calling.",
+    "trade_offs": "As Aleph Alpha notes, the whole model must sit in memory even though only a small part is active for each word."
+  },
   "kind": "family-display",
   "lines": [
     {

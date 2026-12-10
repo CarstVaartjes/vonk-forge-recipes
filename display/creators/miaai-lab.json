@@ -1,0 +1,23 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/MiaAI-Lab",
+      "https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104",
+      "https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks",
+      "https://github.com/MiaAI-Lab/Qwen3.8-27B-SGLang-DGX-Spark",
+      "https://github.com/MiaAI-Lab/Qwen3.6-35B-A3B-UD-Q8_K_XL_DGX-Spark-Recipe",
+      "https://github.com/MiaAI-Lab/Qwen3.8-27B-DFlash2-EXL3-5.0bpw",
+      "https://github.com/MiaAI-Lab/exllamav3",
+      "https://github.com/MiaAI-Lab/GLM-5.3-Flash-2x-RTX-PRO-6000-TensorFold",
+      "https://github.com/MiaAI-Lab/Best-Local-Model_Agentic-Workflows_2026"
+    ],
+    "summary": "MiaAI-Lab is the GitHub account of Mia's AI Lab, whose profile describes it as a builder and thinker working on local AI and large language models. It publishes ready-to-run launch recipes for NVIDIA DGX Spark machines, from a single Spark to clusters of several linked Sparks, and a few for RTX PRO 6000 workstation cards. Each repository pairs one model with one serving engine (vLLM, SGLang, llama.cpp, TensorFold, or the account's own fork of ExLlamaV3 ported to the Spark) and holds the scripts and settings that start an OpenAI-compatible server. The account also posts tool-calling comparisons between local models."
+  },
+  "homepage": "https://github.com/MiaAI-Lab",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/miaai-lab"
+  ],
+  "slug": "miaai-lab",
+  "title": "MiaAI-Lab"
+}

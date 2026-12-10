@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://declare-lab.github.io",
+      "https://huggingface.co/declare-lab",
+      "https://huggingface.co/spaces/declare-lab/README",
+      "https://huggingface.co/declare-lab/TangoFlux"
+    ],
+    "summary": "The DeCLaRe Lab (Deep Cognition and Language Research) is an academic research group at NTU Singapore, according to its website and Hugging Face card. Its research themes include AI safety, trustworthiness, multimodality, AI for science, efficiency and embodied AI, and it publishes papers, code, datasets and models. This catalog uses TangoFlux, the lab's text-to-audio model: it turns a written description into a sound clip using flow matching (a diffusion-style generation method), and is released with code on GitHub. The catalog runs it with a PyTorch pipeline."
+  },
+  "homepage": "https://declare-lab.github.io",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/declare-lab"
+  ],
+  "slug": "declare-lab",
+  "title": "Deep Cognition and Language Research (DeCLaRe) Lab"
+}

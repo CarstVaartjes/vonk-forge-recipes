@@ -1,6 +1,7 @@
 """Reject added display licence ids, licence links outside README or the Model's files and unattributed speed figures.
 
-A Model's licence (``"spdx"`` in ``display/models/*.json``) is shown verbatim on the
+A Model's or engine's licence (``"spdx"`` in ``display/models/*.json`` and
+``display/engines/*.json``) is shown verbatim on the
 site, in the Controller and by vonkctl, for information only: it never gates a
 download or a run. One spelling per licence keeps those views consistent, so an added
 value is an SPDX licence list id or expression in its canonical spelling (``MIT``,
@@ -126,7 +127,7 @@ def check(root: Path, diff: str) -> list[str]:
         if not judged(name):
             continue
         source = (root / name).read_text(encoding="utf-8")
-        if name.startswith("display/models/"):
+        if name.startswith(("display/models/", "display/engines/")):
             problems.extend(
                 f"{name}:{number}: licence {value!r} is not SPDX-shaped; {ADVICE}"
                 for number, value in scan(source, lines)

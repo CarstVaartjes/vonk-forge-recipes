@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Most motion models in this catalog invent motion from a text prompt or a skeleton. GEM-X does the opposite: it measures motion that already exists in a video. NVIDIA names motion capture from video, character animation for games and film, driving digital avatars, and movement analysis for sports and medicine as uses. The motion model is small (about 47 million parameters) and works together with a separate body-pose model that reads the video frames.",
+    "sources": [
+      "https://huggingface.co/nvidia/GEM-X",
+      "https://github.com/NVlabs/GEM-X"
+    ],
+    "summary": "GEM-X is NVIDIA's Generalist Model for Human Motion. It is a motion-capture model: from an ordinary single-camera video, even one where the camera moves, it reconstructs a person's full 3D body motion frame by frame, including where they move through the scene. The result is given as poses on NVIDIA's SOMA body model with 77 joints, which can drive animated characters."
+  },
   "kind": "family-display",
   "lines": [
     {

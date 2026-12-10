@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Reflection aims Beam at reasoning in maths and science, software engineering and agent work with tools, including MCP tool servers and web browsing. The makers say it was designed to reach its answers with fewer reasoning tokens than comparable open models, so it spends less output on thinking.",
+    "sources": [
+      "https://huggingface.co/reflection/Beam-1.0-501B-A23B",
+      "https://huggingface.co/bertholomus/Beam-1.0-501B-A23B-EXL3-3bpw-2xGB10"
+    ],
+    "summary": "Beam is an open text model from Reflection. It is a large mixture-of-experts model: 501 billion parameters in total, of which about 23 billion work on each word, so it runs faster than its size suggests. It reads and writes text only, was developed mainly for English, and accepts very long inputs of up to about a million tokens.",
+    "trade_offs": "Its size is the main cost: at 501 billion parameters it needs more memory than one Spark has, even when strongly compressed, so it runs across several Sparks."
+  },
   "kind": "family-display",
   "lines": [
     {

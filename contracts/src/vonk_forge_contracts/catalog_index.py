@@ -42,12 +42,14 @@ from pydantic_core import PydanticCustomError
 from vonk_forge_contracts.api import RecipeApi, require_api_of
 from vonk_forge_contracts.display import (
     Capability,
+    CreatorDisplay,
+    EngineDisplay,
     FamilyDisplay,
     ModelDisplay,
     RecipeDisplay,
     require_display_of,
 )
-from vonk_forge_contracts.model import ModelDefinition
+from vonk_forge_contracts.model import ModelDefinition, Slug
 from vonk_forge_contracts.qualification_status import (
     PublishedMeasuredMemory,
     PublishedQualificationStatusView,
@@ -218,6 +220,9 @@ class CatalogRecipeEntry(_IndexContract):
     measured_memory: PublishedMeasuredMemory | None = None
     # Derived by ``served_capabilities``, never authored: what this launch serves.
     served_capabilities: Annotated[tuple[Capability, ...], _Array] | None = None
+    # Derived, never authored: the slug of the ``creators`` display that claims
+    # this recipe's source account.
+    creator: Slug | None = None
 
     @field_validator("display", "api")
     @classmethod
@@ -249,6 +254,9 @@ class CatalogIndex(_IndexContract):
     # Display only: each Family's title and its Lines' Model releases in order,
     # which the Model displays' ``lineage`` names.
     families: Annotated[tuple[FamilyDisplay, ...], _Array] = ()
+    # Display only: what each ``runtime.engine`` word and each creator is.
+    engines: Annotated[tuple[EngineDisplay, ...], _Array] = ()
+    creators: Annotated[tuple[CreatorDisplay, ...], _Array] = ()
 
 
 def read_catalog_index(document: Mapping[str, object]) -> CatalogIndex:

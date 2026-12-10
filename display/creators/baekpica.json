@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/Baekpica",
+      "https://huggingface.co/Baekpica/Hy4-flash-Mixed-Quant-GGUF",
+      "https://huggingface.co/Baekpica/K-EXAONE-152B-A23B-REAP-80E-NVFP4",
+      "https://github.com/Baekpica/ds4-dfm-rs"
+    ],
+    "summary": "Baekpica is a Hugging Face account that publishes quantized versions of large language models, so that they can run on machines with less memory than the models normally need, including the NVIDIA DGX Spark. Its uploads include mixed-precision GGUF files, NVFP4 checkpoints and pruned variants of mixture-of-experts models with some experts removed. The model card of its Hy4-flash conversion explains how precision was chosen per tensor and how large lookup tables are read from SSD instead of being held in memory, and says the files are served with ds4-dfm-rs, the account's own Rust-based continuation of the DwarfStar engine."
+  },
+  "homepage": "https://huggingface.co/Baekpica",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/baekpica"
+  ],
+  "slug": "baekpica",
+  "title": "Baekpica"
+}

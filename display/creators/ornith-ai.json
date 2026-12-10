@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/ornith-ai",
+      "https://ornith.ai/ornith_1_5.html",
+      "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B-NVFP4",
+      "https://github.com/NVIDIA/dgx-spark-playbooks/tree/main/nvidia/playbook-nvfp4-quantization"
+    ],
+    "summary": "Ornith is the Hugging Face organisation of the team that introduces itself there as DeepReinforce. It publishes the Ornith family of open-weight language models aimed at reasoning, coding and agentic tasks (where the model plans and uses tools over many steps). Ornith-1.0 was built on top of Qwen3.5 and Gemma 4 with further training; Ornith-1.5 extends it with a self-improvement loop in which the model creates its own training tasks and solution attempts and learns from them through reinforcement learning. The family comes in mixture-of-experts sizes (only part of the model works on each token, so it runs lighter than its total size suggests) and a dense size, and the organisation also publishes NVFP4 (4-bit) versions."
+  },
+  "homepage": "https://ornith.ai",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/ornith-ai"
+  ],
+  "slug": "ornith-ai",
+  "title": "Ornith"
+}

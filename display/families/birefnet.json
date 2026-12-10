@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "The two HR models differ in what they return. BiRefNet HR gives a sharp mask that says, for each pixel, whether it belongs to the object. BiRefNet HR matting gives a transparency (alpha) matte instead, so soft or partly see-through edges fade out smoothly rather than being cut hard. Neither creates or changes image content; they only cut out what is there.",
+    "sources": [
+      "https://huggingface.co/ZhengPeng7/BiRefNet_HR",
+      "https://huggingface.co/ZhengPeng7/BiRefNet_HR-matting",
+      "https://github.com/ZhengPeng7/BiRefNet"
+    ],
+    "summary": "BiRefNet is an image segmentation model by Peng Zheng and co-authors, from the paper 'Bilateral Reference for High-Resolution Dichotomous Image Segmentation'. It separates the main object in a picture from its background, which is what background removal and cut-out tools need. The HR models were trained on 2048x2048 images so that they work on high-resolution pictures."
+  },
   "kind": "family-display",
   "lines": [
     {

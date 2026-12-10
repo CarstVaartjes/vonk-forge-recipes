@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/antirez",
+      "https://github.com/antirez/ds4"
+    ],
+    "summary": "antirez is the GitHub account of Salvatore Sanfilippo, who says on his profile that he mostly writes open-source software. He is the author of DwarfStar (repository ds4), a small native inference engine for running a few large open-weight language models on hardware people can own: Apple Macs through Metal, its primary target, NVIDIA GPUs through CUDA with DGX Spark as a main goal, and AMD Strix Halo systems through ROCm. The engine is deliberately narrow: it is not a general GGUF runner, it uses model files the project itself produces, and its README credits llama.cpp and GGML as the work it builds on."
+  },
+  "homepage": "https://github.com/antirez",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/antirez"
+  ],
+  "slug": "antirez",
+  "title": "antirez"
+}

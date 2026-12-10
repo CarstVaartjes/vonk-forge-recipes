@@ -46,6 +46,10 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   SPDX list id, `LicenseRef-<Name>` or `NOASSERTION` (`tools/recipes-cli check-display-licences`,
   added lines); it informs, never gates. The same tool rejects a Hugging Face licence link at the Model's own revision that names neither `README.md` nor a file the Model downloads (link the model card), and an unattributed speed figure
   in display text: a rate is always the creator's claim, never ours, never a ranking. Add or remove a display together with its document.
+  What each engine, creator and Family is lives in `display/engines/<engine>.json`, `display/creators/<slug>.json`
+  (its `owners` claim the source accounts of its recipes) and a Family's `about`; a recipe with a new engine or source
+  account, or a new Family, adds its explanation in the same change (`tools/recipes-cli check-display-about`; how to write
+  it: the authoring guide's Model section). `policy/creators.json` only lists accounts to watch.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`; SGLang: `SGLANG_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
   with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check); the same test runs each multi-node SGLang launcher as rank 1 and asserts that the environment it execs with carries `SGLANG_HOST_IP` equal to `VONK_LOCAL_ADDR`, checked at exec time (SGLang otherwise binds the default-route LAN address, where the Spark firewall drops a workload's replies and both ranks hang).

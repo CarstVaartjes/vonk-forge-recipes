@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Arete changes viewpoint, not skills. The makers focused on seven value areas, including free expression, democracy, data privacy and the role of the state versus free markets, and report that general and agentic ability stayed close to the base model. They intend it for general assistant and agent work by people who want this change of viewpoint, and for research into how post-training shifts a model's values.",
+    "sources": [
+      "https://huggingface.co/NousResearch/Arete-27B"
+    ],
+    "summary": "Arete is a model line from Nous Research, made by further training Alibaba's Qwen3.8-27B. Nous Research used supervised fine-tuning only, with no change to the architecture, to change how the model answers politically sensitive questions: where the base model refused, deflected or took on the Chinese state's framing, Arete aims to answer factually. The base model's vision encoder is kept, so it can read images as well as text."
+  },
   "kind": "family-display",
   "lines": [
     {

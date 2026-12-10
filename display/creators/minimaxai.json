@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://www.minimax.io",
+      "https://huggingface.co/MiniMaxAI",
+      "https://huggingface.co/spaces/MiniMaxAI/README",
+      "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+    ],
+    "summary": "MiniMax is an AI company that builds multimodal models and AI products; its Hugging Face organisation card describes the account as MiniMax's official one. It publishes video, image and music models there, among others. This catalog uses MiniMax H3, run with Diffusers: the model card describes a generation system that understands text, image, video and audio inputs and produces video with stereo sound, with variants for start-and-end-frame generation and for generation from several reference files."
+  },
+  "homepage": "https://www.minimax.io",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/minimaxai"
+  ],
+  "slug": "minimaxai",
+  "title": "MiniMax"
+}

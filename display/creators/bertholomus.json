@@ -1,0 +1,19 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/bertholomus",
+      "https://github.com/bertholomus/beam-1.0-2x-dgx-spark",
+      "https://github.com/bertholomus/deepseek-v4.1-tensorfold-tp4-4xgb10",
+      "https://github.com/bertholomus/ling-3.1-tensorfold-tp2-2xgb10",
+      "https://github.com/bertholomus/mistral-large-4-tensorfold-tp4-4xgb10"
+    ],
+    "summary": "The bertholomus profile (Bertholomus AI) describes a local-AI hobbyist who publishes recipes run on their own hardware. Its repositories serve very large mixture-of-experts language models (only part of the model works on each word) across two or four NVIDIA DGX Spark machines, using the account's own EXL3 conversions published on Hugging Face. They run on the account's fork of the TensorFold engine, to which it adds support for further model families; one repository also keeps a vLLM lane ported from another creator's recipe for different GPUs."
+  },
+  "homepage": "https://github.com/bertholomus",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/bertholomus"
+  ],
+  "slug": "bertholomus",
+  "title": "bertholomus"
+}

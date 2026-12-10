@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/ashhart",
+      "https://github.com/ashhart/TensorFold",
+      "https://github.com/ashhart/TensorFold/blob/main/docs/recipes/glm-5.3-flash-cuda.md",
+      "https://github.com/taussoe/tensorfold-recipes"
+    ],
+    "summary": "ashhart is the GitHub account behind TensorFold, which it builds together with the project's contributors; the profile describes an independent AI systems architect making local-first AI tools and inference infrastructure. TensorFold is an inference engine shipped as one program written in Zig that serves language models on Apple Silicon, NVIDIA and AMD GPUs: it reads checkpoints, tokenizes requests and runs its own Metal, CUDA or HIP code, with no Python or MLX needed for serving. The repository also carries per-model recipes and runbooks, including setups that split one model across several machines."
+  },
+  "homepage": "https://github.com/ashhart",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/ashhart"
+  ],
+  "slug": "ashhart",
+  "title": "ashhart"
+}

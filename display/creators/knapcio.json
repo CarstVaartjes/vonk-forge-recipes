@@ -1,0 +1,20 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/knapcio",
+      "https://github.com/knapcio/kimi-fast",
+      "https://github.com/knapcio/Inkling-2-Mini-1x-DGX-Spark",
+      "https://github.com/knapcio/Inkling-2-Mini-4x-DGX-Spark-TP4",
+      "https://github.com/knapcio/MiniMax-H3-2x-DGX-Spark-TP2",
+      "https://github.com/knapcio/speedbench"
+    ],
+    "summary": "knapcio publishes serving setups for NVIDIA DGX Spark. They include recipes for the Inkling 2 Mini language model on SGLang, on one Spark and across four, which add speed patches that the README says leave the model's output distribution unchanged, and a setup that runs the MiniMax H3 video-with-audio model on vLLM-Omni split across two Sparks. The account also wrote kimi-fast, an inference engine built for one model (Kimi-K3.1-Pro) on six linked Sparks: a C++/CUDA engine with direct RDMA networking and a small Rust server offering an OpenAI-compatible API, with an opt-in mode that the README says gives up identical output for speed. It also publishes speedbench, a benchmark tool for OpenAI-compatible servers."
+  },
+  "homepage": "https://github.com/knapcio",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/knapcio"
+  ],
+  "slug": "knapcio",
+  "title": "knapcio"
+}

@@ -30,8 +30,9 @@ An unknown value never breaks the catalog; only integrity edges refuse it.
 
 Unknown fields are ignored. The envelope is all-or-nothing: an unreadable
 envelope, another ``kind`` or ``schema_version`` or another contract major is
-refused. ``families`` is display only: an unreadable Family is left out on its
-own, reported as a :class:`SkippedEntry`, and every entry stays. Each entry is validated once, here; what the reader returns is typed
+refused. ``families``, ``engines`` and ``creators`` are display only: an
+unreadable item is left out on its own, reported as a :class:`SkippedEntry`,
+and every entry stays. Each entry is validated once, here; what the reader returns is typed
 and needs no further validation, and its ``content_sha256`` is verified.
 """
 
@@ -54,7 +55,7 @@ from vonk_forge_contracts.catalog_index import (
     CatalogModelEntry,
     CatalogRecipeEntry,
 )
-from vonk_forge_contracts.display import FamilyDisplay
+from vonk_forge_contracts.display import CreatorDisplay, EngineDisplay, FamilyDisplay
 from vonk_forge_contracts.executed import (
     CatalogBlock,
     CatalogSection,
@@ -217,37 +218,54 @@ def read_catalog(document: object) -> CatalogRead:
             for position, raw in enumerate(raw_recipes)
         ],
     )
-    families, family_problems = _read_families(document.get("families", []))
+    families, family_problems = _read_displays(
+        CatalogSection.FAMILIES, FamilyDisplay, document
+    )
+    engines, engine_problems = _read_displays(
+        CatalogSection.ENGINES, EngineDisplay, document
+    )
+    creators, creator_problems = _read_displays(
+        CatalogSection.CREATORS, CreatorDisplay, document
+    )
     index = envelope.model_copy(
         update={
             "catalog_entities": tuple(models),
             "recipes": tuple(recipes),
             "families": families,
+            "engines": engines,
+            "creators": creators,
         }
     )
     return CatalogRead(
-        index=index, problems=(*model_problems, *recipe_problems, *family_problems)
+        index=index,
+        problems=(
+            *model_problems,
+            *recipe_problems,
+            *family_problems,
+            *engine_problems,
+            *creator_problems,
+        ),
     )
 
 
-def _read_families(
-    raw: object,
-) -> tuple[tuple[FamilyDisplay, ...], tuple[SkippedEntry, ...]]:
-    """Every readable Family; an unreadable one costs only itself (display only)."""
+def _read_displays[D: (FamilyDisplay, EngineDisplay, CreatorDisplay)](
+    section: CatalogSection, model: type[D], document: Mapping[str, object]
+) -> tuple[tuple[D, ...], tuple[SkippedEntry, ...]]:
+    """Every readable item of a display section; an unreadable one costs only itself."""
 
-    section = CatalogSection.FAMILIES
+    raw = document.get(section.value, [])
     if not isinstance(raw, list):
-        field, reason = "families", FaultReason.WRONG_TYPE
+        field, reason = section.value, FaultReason.WRONG_TYPE
         return (), (
             SkippedEntry(
                 section=section, entry=section.value, field=field, reason=reason
             ),
         )
-    families: list[FamilyDisplay] = []
+    displays: list[D] = []
     skipped: list[SkippedEntry] = []
     for position, item in enumerate(raw):
         try:
-            families.append(FamilyDisplay.model_validate(item, extra="ignore"))
+            displays.append(model.model_validate(item, extra="ignore"))
         except ValidationError as failure:
             slug = item.get("slug") if isinstance(item, Mapping) else None
             field, reason = _fault(failure.errors()[0])
@@ -259,7 +277,7 @@ def _read_families(
                     reason=reason,
                 )
             )
-    return tuple(families), tuple(skipped)
+    return tuple(displays), tuple(skipped)
 
 
 def _read_envelope(document: Mapping[str, object]) -> CatalogIndex:
@@ -270,6 +288,8 @@ def _read_envelope(document: Mapping[str, object]) -> CatalogIndex:
                 CatalogSection.MODELS.value: [],
                 CatalogSection.RECIPES.value: [],
                 CatalogSection.FAMILIES.value: [],
+                CatalogSection.ENGINES.value: [],
+                CatalogSection.CREATORS.value: [],
             },
             extra="ignore",
         )

@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "NVIDIA's own README compares Flare with vLLM: vLLM covers a much wider range of models, hardware and deployment patterns, while Flare narrows its focus to selected models and local workloads and is not meant to replace production engines. It is also separate from TensorRT-LLM, NVIDIA's general serving library. Like the community single-model Spark engines (gr8, spark-engine, dsgb10) it is specialised, but it reuses standard PyTorch model code when preparing a model instead of rewriting each model from scratch.",
+    "sources": [
+      "https://github.com/NVIDIA/hyperflare-inference",
+      "https://github.com/local-inference-lab/hyperflare-recipes",
+      "https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark"
+    ],
+    "summary": "Flare, from NVIDIA's Hyperflare project, is a local inference server for recent NVIDIA GPUs, including the DGX Spark's GB10, aimed at long conversations, coding agents and repeated tool use. It works in two stages: a Python tool called Ignition uses PyTorch and related libraries to prepare a model once into a ready-to-run \"core\", and a small Rust runtime then serves that core without Python. NVIDIA describes it as a research prototype, released as open source for collaboration and early feedback.",
+    "trade_offs": "Doing the heavy work ahead of time keeps the serving side small, with memory planned in advance and conversation state kept whole so it can be reused and resumed. Preparing a model is a separate, long step; once a core exists, serving needs neither Python nor Ignition. Here that export runs on the Sparks before the first start and again when the model or its settings change. Only selected models and GPUs are supported. The recipe here follows Reederey87's kit for NVIDIA's 4-bit (FP4) version of GLM-5.3-Flash on two Sparks, including the creator's small patch to Flare."
+  },
+  "homepage": "https://github.com/NVIDIA/hyperflare-inference",
+  "kind": "engine-display",
+  "slug": "flare",
+  "spdx": "Apache-2.0",
+  "title": "Flare (NVIDIA Hyperflare)"
+}

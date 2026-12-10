@@ -7,6 +7,7 @@ runs on a document it fetched (``vonk_forge_contracts.resolver``).
 from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Mapping
+from urllib.parse import urlsplit
 
 from vonk_forge_contracts import (
     CapabilityName,
@@ -17,7 +18,7 @@ from vonk_forge_contracts import (
     RecipeDefinition,
     RecipeDisplay,
 )
-from vonk_forge_contracts.display import FamilyDisplay
+from vonk_forge_contracts.display import CreatorDisplay, EngineDisplay, FamilyDisplay
 from vonk_forge_contracts.recipe import RecipeJobSettings
 from vonk_forge_contracts.resolver import ContractResolutionError
 from vonk_forge_contracts.vocabulary import (
@@ -175,6 +176,89 @@ def validate_families(
                         f"family release {family.slug}/{line.slug}/{model.slug} "
                         "has no Model"
                     )
+
+
+def source_owner(source_reference: str) -> str | None:
+    """The account a recipe's ``provenance.source_reference`` lives under.
+
+    ``github.com/<owner>`` (also for raw.githubusercontent.com) or
+    ``huggingface.co/<owner>`` (a dataset's or Space's too), lower case: the key a
+    ``CreatorDisplay`` claims in ``owners``. ``None`` for any other host.
+    """
+
+    parts = urlsplit(source_reference)
+    host = (parts.hostname or "").removeprefix("www.")
+    segments = [segment for segment in parts.path.split("/") if segment]
+    if host == "raw.githubusercontent.com":
+        host = "github.com"
+    if host == "huggingface.co" and segments[:1] in (["datasets"], ["spaces"]):
+        segments = segments[1:]
+    if host not in ("github.com", "huggingface.co") or not segments:
+        return None
+    return f"{host}/{segments[0].lower()}"
+
+
+def creator_by_owner(creators: Mapping[str, CreatorDisplay]) -> dict[str, str]:
+    """Each claimed source account's creator slug; an account claimed twice raises."""
+
+    claims: dict[str, str] = {}
+    for slug, creator in sorted(creators.items()):
+        for owner in creator.owners:
+            if owner in claims:
+                raise ContractResolutionError(
+                    f"source account {owner} is claimed by creators "
+                    f"{claims[owner]} and {slug}"
+                )
+            claims[owner] = slug
+    return claims
+
+
+def recipe_creator(recipe: RecipeDefinition, claims: Mapping[str, str]) -> str | None:
+    """The slug of the creator that claims the recipe's source account, if any."""
+
+    owner = source_owner(recipe.provenance.source_reference or "")
+    return claims.get(owner) if owner else None
+
+
+def about_problems(
+    recipes: Iterable[RecipeDefinition],
+    engines: Mapping[str, EngineDisplay],
+    creators: Mapping[str, CreatorDisplay],
+    families: Mapping[str, FamilyDisplay],
+) -> list[str]:
+    """Every engine word and source account a recipe uses has its display, and
+    every Family its ``about``: a person can read what each choice is."""
+
+    problems: list[str] = []
+    try:
+        claims = creator_by_owner(creators)
+    except ContractResolutionError as error:
+        problems.append(str(error))
+        claims = {}
+    for recipe in recipes:
+        slug = recipe.identity.slug
+        if recipe.runtime.engine not in engines:
+            problems.append(
+                f"recipes/{slug}.json: engine {recipe.runtime.engine!r} has no "
+                f"display/engines/{recipe.runtime.engine}.json"
+            )
+        owner = source_owner(recipe.provenance.source_reference or "")
+        if owner is None:
+            problems.append(
+                f"recipes/{slug}.json: provenance.source_reference names no "
+                "GitHub or Hugging Face account"
+            )
+        elif owner not in claims:
+            problems.append(
+                f"recipes/{slug}.json: source account {owner} is in no "
+                "display/creators/*.json owners"
+            )
+    problems.extend(
+        f"display/families/{slug}.json: no about"
+        for slug, family in sorted(families.items())
+        if family.about is None
+    )
+    return problems
 
 
 def validate_recipe_apis(

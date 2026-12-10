@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "The two models differ in size. gpt-oss-120b has 117 billion parameters with 5.1 billion active per word and is meant for general, production and high-reasoning use. gpt-oss-20b has 21 billion parameters with 3.6 billion active, for lower latency and local or specialised use; OpenAI says it runs within 16 GB of memory. Both were trained with their large expert weights already in the compact 4-bit MXFP4 format, so the official weights are small for their size.",
+    "sources": [
+      "https://huggingface.co/openai/gpt-oss-120b",
+      "https://huggingface.co/openai/gpt-oss-20b",
+      "https://github.com/openai/harmony"
+    ],
+    "summary": "gpt-oss is OpenAI's family of open-weight models for reasoning, agent tasks and general developer use. They are mixture-of-experts text models (only part of the model works on each word) that show their full chain of thought, let you choose low, medium or high reasoning effort, and can call functions, browse the web, run Python and produce structured output.",
+    "trade_offs": "Both models only work correctly with OpenAI's harmony response format, so the serving software must support it."
+  },
   "kind": "family-display",
   "lines": [
     {

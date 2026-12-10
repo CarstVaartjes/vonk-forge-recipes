@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://stability.ai/",
+      "https://huggingface.co/stabilityai",
+      "https://huggingface.co/stabilityai/stable-audio-3-small-sfx"
+    ],
+    "summary": "Stability AI is a company that develops open generative AI models for images, video, audio and 3D, and also offers them through an API and self-hosting licences. Its Hugging Face organisation publishes the model weights, including Stable Audio 3, a family of latent diffusion models (they generate in a compressed representation that is then decoded to sound) for creating and editing audio of variable length; the small SFX model turns a text prompt into sound effects. Stability AI says Stable Audio 3 was trained on licensed recordings."
+  },
+  "homepage": "https://stability.ai/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/stabilityai"
+  ],
+  "slug": "stabilityai",
+  "title": "Stability AI"
+}

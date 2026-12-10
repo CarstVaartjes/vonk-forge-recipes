@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/vllm-project",
+      "https://github.com/vllm-project/vllm",
+      "https://github.com/vllm-project/recipes",
+      "https://github.com/vllm-project/vllm-omni"
+    ],
+    "summary": "vllm-project is the GitHub organisation of vLLM, an open-source library for running and serving large language models that began at UC Berkeley's Sky Computing Lab and is maintained by a broad community of contributors from universities and companies. Besides the engine itself it hosts vLLM Recipes, community-maintained guides on how to run a given model on given hardware for a given task, and vLLM-Omni, a companion framework that extends vLLM to models working across text, images, audio and video, including speech and image generation. Recipes credited to vllm-project are adapted from those two repositories."
+  },
+  "homepage": "https://github.com/vllm-project",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/vllm-project"
+  ],
+  "slug": "vllm-project",
+  "title": "vLLM"
+}

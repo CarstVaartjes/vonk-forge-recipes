@@ -1,0 +1,22 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/0xSero",
+      "https://github.com/0xSero/DeepSeek-V4.1-Flash-Two-Sparks",
+      "https://github.com/0xSero/Step-5-Preview-Four-Sparks",
+      "https://github.com/0xSero/GLM-5.3-Flash-EXL3-1x-DGX-Spark",
+      "https://github.com/0xSero/glm-5.3-flash-sglang-sm121",
+      "https://github.com/0xSero/glm-5.3-flash-spark-mosaic",
+      "https://github.com/0xSero/deepseek-v4-flash-0731-spark-sparkinfer",
+      "https://github.com/0xSero/deepseek-spark"
+    ],
+    "summary": "0xSero is a GitHub account that publishes recipes for serving large mixture-of-experts models (only part of the model works on each word) on NVIDIA DGX Spark, from one Spark to four, with vLLM or SGLang. Many of them use the account's own re-quantized checkpoints on Hugging Face, for example with the experts stored in the compact EXL3 format so the model fits the Spark's memory, together with prebuilt container images, pinned launch scripts and recorded test results. Some are set up for use from the Pi coding agent."
+  },
+  "homepage": "https://github.com/0xSero",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/0xsero"
+  ],
+  "slug": "0xsero",
+  "title": "0xSero"
+}

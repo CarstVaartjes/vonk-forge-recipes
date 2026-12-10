@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Kimodo SOMA RP is the variant trained on NVIDIA's 30-joint SOMA body skeleton with the Bones Rigplay motion dataset; other Kimodo variants target a humanoid robot skeleton or the SMPL-X body. Compared with text-only motion models, its strength is control: you can pin down where the body must be at given moments and let the model fill in the motion. Version 1.2 was retrained on corrected data splits and, NVIDIA says, reduces foot sliding.",
+    "sources": [
+      "https://huggingface.co/nvidia/Kimodo-SOMA-RP-v1.2"
+    ],
+    "summary": "Kimodo (Kinematic Motion Diffusion) is a motion generation model family from NVIDIA research. It creates 3D skeleton animations of a body from a text prompt, from constraints such as full-body poses, positions of end joints such as hands and feet, paths and waypoints to follow, or from both together."
+  },
   "kind": "family-display",
   "lines": [
     {

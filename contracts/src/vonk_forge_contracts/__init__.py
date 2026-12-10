@@ -68,6 +68,8 @@ from vonk_forge_contracts.catalog_reader import (
     read_catalog_recipe_entry,
 )
 from vonk_forge_contracts.display import (
+    CreatorDisplay,
+    EngineDisplay,
     FamilyDisplay,
     KnobDisplay,
     LineDisplay,
@@ -220,9 +222,11 @@ __all__ = [
     "CatalogRecipeEntry",
     "CatalogVocabulary",
     "ChatApi",
+    "CreatorDisplay",
     "DecisionApi",
     "EmbeddingApi",
     "EndpointAlias",
+    "EngineDisplay",
     "FamilyDisplay",
     "GitHubLfsSource",
     "GitHubReleaseAsset",

@@ -59,6 +59,8 @@ class CatalogSection(StrEnum):
     MODELS = "catalog_entities"
     RECIPES = "recipes"
     FAMILIES = "families"
+    ENGINES = "engines"
+    CREATORS = "creators"
 
 
 class EntryOutcome(StrEnum):

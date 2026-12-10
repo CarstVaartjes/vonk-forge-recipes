@@ -50,6 +50,7 @@ def whole_tree(root: Path) -> dict[str, list[str]]:
             "check-recipe-model-references",
         ],
         "check-model-families": ["tools/recipes-cli", "check-model-families"],
+        "check-display-about": ["tools/recipes-cli", "check-display-about"],
         "check-build-context-sources": [
             "tools/recipes-cli",
             "check-build-context-sources",

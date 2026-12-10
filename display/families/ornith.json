@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Both Lines are mixture-of-experts models (only part of the model works on each word, so they run faster than their size suggests). The 35B-A3B Line is the mid-size member, with 35 billion parameters and about 3 billion active per word. The 122B Line is the larger, more capable member, which ornith-ai says is designed for efficient deployment on a single GPU.",
+    "sources": [
+      "https://huggingface.co/ornith-ai/Ornith-1.5-35B-A3B",
+      "https://huggingface.co/ornith-ai/Ornith-1.5-122B"
+    ],
+    "summary": "Ornith is a family of language models from ornith-ai aimed at coding and agent work. The first generation was developed on top of the Qwen3.5 and Gemma 4 models with further training of its own; Ornith 1.5 adds a self-improvement loop in which the training system keeps generating new tasks, works out how to solve them and learns from the results through reinforcement learning.",
+    "trade_offs": "Both fit on one Spark when compressed, with the 35B model leaving much more room for long contexts or other work. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

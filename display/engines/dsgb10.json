@@ -1,0 +1,18 @@
+{
+  "about": {
+    "differs": "dsgb10 belongs to the same family of single-model, from-scratch GB10 engines as kimi-fast and qwengb10 (qwengb10 is by the same original author, who says it was built in the spirit of dsgb10). Other engines also run DeepSeek-V4.1-Flash on the Spark with different numbers of machines, among them spark-engine, gr8 and ds4, as well as the general servers vLLM and SGLang. dsgb10 is the one written only for this model on exactly four Sparks.",
+    "sources": [
+      "https://github.com/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark",
+      "https://github.com/Picom-code/pico-dgx-ds4",
+      "https://github.com/blaesus/dsgb10",
+      "https://github.com/blaesus/qwengb10"
+    ],
+    "summary": "dsgb10 is a from-scratch inference engine in C++ and CUDA, with a Rust front end that speaks the OpenAI API, built for one model on one setup: DeepSeek-V4.1-Flash on four GB10 machines (DGX Spark or similar) linked in a ring through their built-in high-speed network ports. blaesus wrote the original engine; Picom-code's pico-dgx-ds4 forked it to let many users share the four machines, and bonellisystems publishes a further fork with its own tuning, which is what the recipe here builds.",
+    "trade_offs": "Being written for exactly one model and one machine layout lets every part be tuned for it, and the creators publish detailed quality and correctness checks with the code. In return it runs nothing else: it needs exactly four Sparks, the DeepSeek-V4.1-Flash checkpoint and a direct network ring between them. One of the creator's networking options needs host network rules that Vonk Forge does not set up, so the recipe here uses the creator's CPU-relay mode for the ring instead."
+  },
+  "homepage": "https://github.com/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark",
+  "kind": "engine-display",
+  "slug": "dsgb10",
+  "spdx": "MIT",
+  "title": "dsgb10 (Pico)"
+}

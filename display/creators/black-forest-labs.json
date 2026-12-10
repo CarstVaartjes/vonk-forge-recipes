@@ -1,0 +1,20 @@
+{
+  "about": {
+    "sources": [
+      "https://bfl.ai",
+      "https://github.com/black-forest-labs",
+      "https://github.com/black-forest-labs/flux-3-image-klein",
+      "https://huggingface.co/black-forest-labs",
+      "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-nvfp4"
+    ],
+    "summary": "Black Forest Labs is the company behind the FLUX image models. Its website describes FLUX models for generating and editing images and video, offered through an API, its own app, or a licence to self-host. On GitHub it publishes reference inference code, such as the code for FLUX 3 Image Klein, an open-weights model that handles text-to-image, editing with reference images and layout control with bounding boxes, and is meant to be used together with its prompt upsampler. On Hugging Face it publishes model weights, including an NVFP4 (NVIDIA 4-bit floating-point) version of FLUX.2 [klein] 4B. This catalog runs these models through the reference code and through ComfyUI."
+  },
+  "homepage": "https://bfl.ai",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/black-forest-labs",
+    "huggingface.co/black-forest-labs"
+  ],
+  "slug": "black-forest-labs",
+  "title": "Black Forest Labs"
+}

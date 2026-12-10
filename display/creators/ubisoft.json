@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/ubisoft",
+      "https://www.ubisoft.com/en-us/company/about-us",
+      "https://github.com/ubisoft/ubisoft-laforge-chord",
+      "https://ubisoft-laforge.github.io/world/chord/"
+    ],
+    "summary": "Ubisoft is a video game publisher; its GitHub organisation hosts Ubisoft's open-source projects. These include research code from Ubisoft La Forge, such as Chord, the official implementation of a paper on estimating physically based rendering (PBR) materials. From a texture image, Chord predicts one after another the maps a game engine uses to render a surface (base colour, normals and height, roughness and metalness), each with a single-step diffusion model conditioned on the image and the maps already predicted."
+  },
+  "homepage": "https://www.ubisoft.com",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/ubisoft"
+  ],
+  "slug": "ubisoft",
+  "title": "Ubisoft"
+}
