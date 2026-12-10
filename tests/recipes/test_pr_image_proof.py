@@ -221,6 +221,8 @@ if 'inspect' in args:
         ),
         "COMMAND_LOG": str(log),
         "FAULT": fault,
+        # The shared-library check script defaults to "sudo podman"; use the fake.
+        "PODMAN": "podman",
     }
     result = None
     for name in (

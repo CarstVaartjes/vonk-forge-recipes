@@ -257,15 +257,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/lib/android \
-            /opt/hostedtoolcache /usr/local/share/boost /usr/share/swift \
-            /usr/local/share/powershell /usr/local/lib/node_modules /opt/microsoft \
-            /opt/google /usr/lib/jvm || true
-          sudo docker system prune -af >/dev/null 2>&1 || true
+          "$GITHUB_WORKSPACE/.github/scripts/prepare-image-storage.sh"
           work=/var/lib/vonk
-          sudo mkdir -p "$work/storage" "$work/tmp"
-          printf '[storage]\ndriver = "overlay"\ngraphroot = "%s/storage"\nrunroot = "/run/containers/storage"\n' "$work" \
-            | sudo tee /etc/containers/storage.conf >/dev/null
           # CUDA compiles peak near the runner's 15 GiB; swap turns a peak into
           # a slowdown instead of an OOM kill.
           sudo swapoff -a || true
@@ -273,7 +266,6 @@ jobs:
           sudo chmod 600 "$work/swapfile"
           sudo mkswap "$work/swapfile" >/dev/null
           sudo swapon "$work/swapfile"
-          echo "WORK=$work" >> "$GITHUB_ENV"
           echo "JOB_START=$(date +%s)" >> "$GITHUB_ENV"
           df -h / ; free -h
 
@@ -337,22 +329,18 @@ jobs:
               --volume "$PWD/remote-code-smoke.py:/tmp/remote-code-smoke.py:ro" \
               --entrypoint python3 localhost/vonk/recipe-build /tmp/remote-code-smoke.py
           fi
-          # The image's runtime user must read every shared library: one the build leaves
-          # root-only (a helper linked into a mkstemp file is 0711) fails dlopen with EACCES
-          # only on a Spark. Directories that user cannot enter make find exit 1; only listed
-          # files fail. An image without find (exit 127; tessera) cannot run the check.
-          probe=0
-          unreadable=$(sudo podman run --rm --entrypoint find localhost/vonk/recipe-build \
-            / -xdev -path /root -prune -o -type f -name '*.so*' ! -readable -print 2>/dev/null) || probe=$?
-          if [ "$probe" -eq 127 ]; then
-            echo "::notice::image $KEY has no find: shared-library read check skipped"
-          elif [ -n "$unreadable" ]; then
+          # The image's runtime user must read every shared library
+          # (as the platform's 10001:10001; .github/scripts/check-readable-libraries.sh,
+          # shared with published-images-check.yml).
+          check=0
+          unreadable=$("$GITHUB_WORKSPACE/.github/scripts/check-readable-libraries.sh" \
+            localhost/vonk/recipe-build) || check=$?
+          if [ "$check" -eq 1 ]; then
             echo "::error::image $KEY: the runtime user cannot read these shared libraries"
             printf '%s\n' "$unreadable"
-            exit 1
-          elif [ "$probe" -gt 1 ]; then
-            exit "$probe"
           fi
+          # 3: the image has no find; the check is skipped.
+          if [ "$check" -ne 0 ] && [ "$check" -ne 3 ]; then exit "$check"; fi
           echo "build_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
       - name: Push to every recipe that uses this image
