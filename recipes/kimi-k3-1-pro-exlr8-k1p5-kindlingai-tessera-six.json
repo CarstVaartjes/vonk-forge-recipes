@@ -4328,7 +4328,7 @@
       "KindlingAI",
       "Moonshot AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6db56738e14584ed771ff6439768689192c48b3e/kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/8103ab303e49621e3123d9396527878a569ee43f/kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-10",
