@@ -12,6 +12,7 @@ from collections.abc import Mapping
 from decimal import Decimal
 
 from recipe_tooling.qualification.api_checks import (
+    CONCURRENCY_ARGUMENTS,
     CONTEXT_ARGUMENTS,
 )
 from recipe_tooling.qualification.memory_need import args as mn_args
@@ -60,9 +61,7 @@ def calculate_need(
             f"{label}: include the wrapper's draft weights in the need model"
         )
     context_flag = CONTEXT_ARGUMENTS[recipe.runtime.engine][0]
-    concurrency_flag = (
-        "max-num-seqs" if recipe.runtime.engine == "vllm" else "max-running-requests"
-    )
+    concurrency_flag = CONCURRENCY_ARGUMENTS[recipe.runtime.engine]
     context = mn_args.positive_argument(recipe, context_flag)
     concurrency = mn_args.positive_argument(recipe, concurrency_flag)
     # Each choice can override a setting-bound argument through the contract's

@@ -120,8 +120,8 @@
       },
       {
         "name": "max-num-seqs",
-        "setting": null,
-        "value": 64
+        "setting": "concurrency",
+        "value": null
       },
       {
         "name": "max-num-batched-tokens",
@@ -275,7 +275,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 6
+      "value": 64
     },
     "context_tokens": {
       "change_effect": "restart",

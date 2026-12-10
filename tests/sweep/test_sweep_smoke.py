@@ -603,7 +603,7 @@ def test_a_tts_recipe_with_voices_passes_the_chat_facts_check(
         return SmokeResult(ok=True, kind="service")
 
     monkeypatch.setattr(sweep_smoke, "smoke_service", stub)
-    _drive(sweep, clock, lambda: smoked)
+    _drive(sweep, clock, lambda: sweep.state.status(recipe.key) == "passed")
 
     assert smoked == [None]  # reviewed cases carry their own request: no fallback facts
     assert "smoke.crash" not in _codes(tmp_path)
@@ -669,7 +669,7 @@ def test_a_chat_recipe_with_reviewed_cases_still_gets_its_facts(
         return SmokeResult(ok=True, kind="service")
 
     monkeypatch.setattr(sweep_smoke, "smoke_service", stub)
-    _drive(sweep, clock, lambda: smoked)
+    _drive(sweep, clock, lambda: sweep.state.status(fake.key) == "passed")
 
     assert smoked[0] is not None
 
