@@ -1,0 +1,14 @@
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+# fly9i/spark-engine v0.3.21 (README "Install", docs/deploy.md): torch 2.13.0 from the cu130 index (the engine links
+# libtorch from this venv through scripts/env.sh) and the front ends' packages, unpinned there; sympy for the
+# DeepSeek-V4.1-Flash Engram hash export (reference/ds41/export_engram.py). huggingface_hub[cli] is only the
+# creator's downloader, which the platform replaces, so it is not installed.
+torch==2.13.0+cu130
+jinja2
+tokenizers
+numpy
+pillow
+av
+tiktoken
+sympy

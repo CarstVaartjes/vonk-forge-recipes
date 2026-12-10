@@ -1,0 +1,26 @@
+{
+  "capabilities": [],
+  "description": "fly9i's spark-engine overlay for Qwen4-35B-A3B-FP8: 6-bit EXL3 trunk overlays (E6A/, E6AH/), 6-bit EXL3 routed experts (X6/, 40 per-layer parts) and the E6AH-X6 recipe index, assembled onto the official FP8 checkpoint by the creator's assemble_recipe.py.",
+  "family_title": "Qwen4 35B-A3B FP8 EXL3 6-bit trunk overlay",
+  "identity": {
+    "publisher": "fly9i",
+    "slug": "qwen4-35b-a3b-fp8-exl3-6bit-trunk-86abf920"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen",
+      "fly9i"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/fly9i/Qwen4-35B-A3B-FP8-EXL3-6bit-trunk/blob/86abf920af63a605714173abc72b6308dd00e00b/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B FP8 EXL3 6-bit trunk overlay",
+  "tags": [
+    "qwen",
+    "qwen4-35b-a3b-fp8-exl3-6bit-trunk"
+  ]
+}

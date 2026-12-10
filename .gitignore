@@ -34,6 +34,7 @@ secrets/
 /adapters/deepseek/blackfold-1017-tensorfold-tp2/tensorfold-serve
 /adapters/deepseek/bonellisystems-pico-four/peer_watch.py
 /adapters/deepseek/bonellisystems-pico-four/scan-sm121.py
+/adapters/deepseek/bonellisystems-pico-four/start_gate.py
 /adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE
 /adapters/deepseek/christopherowen-ds41f-1107-triple/peer_watch.py
 /adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py
@@ -376,6 +377,7 @@ secrets/
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/tessera-serve
 /adapters/kimi/knapcio-kimi-fast-six/peer_watch.py
 /adapters/kimi/knapcio-kimi-fast-six/scan-sm121.py
+/adapters/kimi/knapcio-kimi-fast-six/start_gate.py
 /adapters/kolibri/atakann-llamacpp-single/LICENSE
 /adapters/kolibri/atakann-llamacpp-single/scan-sm121.py
 /adapters/ling/amarjeet-fin-gguf-single/llama-server
@@ -385,6 +387,8 @@ secrets/
 /adapters/ling/tonyd2wild-ling32-air-single/vllm
 /adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
+/adapters/llm/fly9i-spark-engine/peer_watch.py
+/adapters/llm/fly9i-spark-engine/start_gate.py
 /adapters/llm/kindlingai-tessera/licenses/LICENSE.creator
 /adapters/llm/kindlingai-tessera/tessera-serve
 /adapters/llm/mia-ornith-122b-tensorfold-single/licenses/LICENSE
