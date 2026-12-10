@@ -65,6 +65,56 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "dsgb10": ("max-ctx",),
     "kimi-fast": ("max-model-len",),
 }
+# The argument each engine takes its concurrency (requests in flight) from. Where a
+# launch names it, it is bound to the recipe's ``concurrency`` setting, so the
+# declared fact (resource planning, the soak load) and the engine's limit have one
+# owner; an option choice may replace it with an integer.
+# ``check-concurrency-binding`` refuses a change that adds an unbound one.
+CONCURRENCY_ARGUMENTS: dict[str, str] = {
+    "vllm": "max-num-seqs",
+    "sglang": "max-running-requests",
+    "tensorrt-llm": "max_batch_size",
+    "llama-cpp": "parallel",
+    "tensorfold": "parallel",
+    "exllamav3": "max-batch-size",
+    "tessera": "slots",
+    "dsgb10": "slots",
+    "flare": "max-concurrency",
+    "kimi-fast": "max-concurrency",
+    "gr8": "sess",
+    "ds4": "batched-session",
+}
+
+
+#: The label ``option_variants`` gives the launch without option choices.
+BASE_VARIANT = "base"
+
+
+def unbound_concurrency(recipe: RecipeDefinition) -> list[str]:
+    """Each launch variant (``BASE_VARIANT``, then every option choice's label) whose
+    concurrency argument is not bound to the setting.
+
+    Like the context window, a choice may replace the argument the base launch binds
+    with its own integer; a literal the base does not bind is unbound.
+    """
+    name = CONCURRENCY_ARGUMENTS.get(recipe.runtime.engine)
+    bound = any(
+        a.name == name and a.setting == "concurrency" for a in recipe.runtime.arguments
+    )
+    return [
+        label
+        for label, variant in option_variants(recipe)
+        for argument in variant.runtime.arguments
+        if argument.name == name
+        and argument.setting != "concurrency"
+        and not (
+            bound
+            and isinstance(argument.value, int)
+            and not isinstance(argument.value, bool)
+        )
+    ]
+
+
 # The capability a Model declares for each non-text input modality it accepts: the
 # one table the API check and the Model modality guard share.
 INPUT_MODALITY_CAPABILITIES: dict[str, CapabilityName] = {
@@ -163,20 +213,33 @@ def accepted_modalities(block: ApiBlock) -> ApiInputModalities:
     return block.input_modalities
 
 
+def _choices(recipe: RecipeDefinition) -> Iterable[tuple[str, dict[str, str]]]:
+    yield BASE_VARIANT, {}
+    for option in recipe.options:
+        for choice in option.choices:
+            yield f"option {option.name}={choice.value}", {option.name: choice.value}
+
+
+def option_variants(
+    recipe: RecipeDefinition,
+) -> Iterable[tuple[str, RecipeDefinition]]:
+    """The base launch, then every single option choice merged in."""
+
+    for label, choices in _choices(recipe):
+        yield label, recipe.with_option_choices(choices)
+
+
 def api_variants(
     recipe: RecipeDefinition, api: RecipeApi
 ) -> Iterable[tuple[str, RecipeDefinition, ApiBlock]]:
     """The base route, then every single option choice, with its block."""
 
-    yield "base", recipe.with_option_choices({}), api.for_choices(recipe, {})
-    for option in recipe.options:
-        for choice in option.choices:
-            choices = {option.name: choice.value}
-            yield (
-                f"option {option.name}={choice.value}",
-                recipe.with_option_choices(choices),
-                api.for_choices(recipe, choices),
-            )
+    for label, choices in _choices(recipe):
+        yield (
+            label,
+            recipe.with_option_choices(choices),
+            api.for_choices(recipe, choices),
+        )
 
 
 def join_problems(found: dict[str, list[str]], variants: int) -> str:
@@ -452,8 +515,8 @@ def _problems(
             found.append(
                 f"default_output_tokens exceeds the {context} tokens this launch serves"
             )
-    slots = _argument(recipe, "parallel")
     if engine == "llama-cpp":
+        slots = _argument(recipe, CONCURRENCY_ARGUMENTS[engine])
         if slots == "concurrency" and settings.concurrency is not None:
             slots = settings.concurrency.value
         if isinstance(slots, int) and not isinstance(slots, bool) and slots > 1:
