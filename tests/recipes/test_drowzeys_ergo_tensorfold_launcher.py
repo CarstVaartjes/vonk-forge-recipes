@@ -168,6 +168,11 @@ def test_rank_folder_keeps_its_own_slices_and_resumes(serve, tmp_path, monkeypat
     monkeypatch.setattr(serve, "LAYERS", range(1, 4))
     monkeypatch.setattr(serve, "K4_SHARED_TENSOR", 4)
     cache = tmp_path / "cache"
+    stale = (
+        cache / "ergo-exlr8-k2-r3"
+    )  # this Spark held rank 3 before the ranks were re-mapped
+    stale.mkdir(parents=True)
+    (stale / "moe_L01.x8s").write_text("rank 3")
     calls = []
 
     def run(command, check):
@@ -203,6 +208,7 @@ def test_rank_folder_keeps_its_own_slices_and_resumes(serve, tmp_path, monkeypat
     assert (folder / "ergo_tp_slice").read_text() == "4 1 split\n"
     assert str((folder / "dense").readlink()) == f"{target}/dense"
     assert not (cache / "ergo-exlr8-k2-stage").exists()
+    assert not stale.exists()
     # fetch_k4shared.py's layout: a 64 KiB header, the two tensors, their offsets in the source file
     raw = shared.read_bytes()
     size = struct.unpack("<Q", raw[:8])[0]

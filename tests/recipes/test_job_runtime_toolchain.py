@@ -8,6 +8,24 @@ from pathlib import Path
 import pytest
 from repo_root import ROOT
 
+# Triton comes with torch: a final stage that installs neither, by name or from a lock it copies in (a
+# tokenizer-only venv), JITs nothing.
+TRITON = re.compile(r"\b(?:torch|triton)\b")
+LOCK = re.compile(r"^(?:torch|triton)==", re.MULTILINE)
+
+
+def installs_torch(dockerfile: Path, final_stage: str) -> bool:
+    if TRITON.search(final_stage):
+        return True
+    copied = re.findall(r"^COPY\s+(?:--\S+\s+)*(.+)$", final_stage, flags=re.MULTILINE)
+    sources = {word for line in copied for word in line.split()[:-1]}
+    return any(
+        LOCK.search((dockerfile.parent / source).read_text(encoding="utf-8"))
+        for source in sources
+        if source.endswith((".lock", ".txt", ".in"))
+        and (dockerfile.parent / source).is_file()
+    )
+
 
 def python_cuda_runtimes() -> list[Path]:
     runtimes = []
@@ -20,6 +38,7 @@ def python_cuda_runtimes() -> list[Path]:
             base.startswith("nvcr.io/nvidia/cuda:")
             and "-runtime-" in base
             and "pip install" in final_stage
+            and installs_torch(path, final_stage)
         ):
             runtimes.append(path)
     return runtimes

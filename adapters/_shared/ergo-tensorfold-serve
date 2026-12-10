@@ -64,7 +64,7 @@ SMALL = (
     "tokenizer.model",
     "tokenizer_config.json",
 )
-# CKPT -> (the slicer's manifest, whether the shared expert's K4 tensors come from links to the k4 files)
+# CKPT -> (the slicer's manifest, whether the shared expert's K4 tensors are cut from the k4 files first)
 EXLR8 = {"k2": ("k2", True), "k25": ("exlr8-2p5", False)}
 OPTIONS = ("--host", "--port", "--name", "--context", "--draft", "--exlr8")
 PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
@@ -73,8 +73,6 @@ SERVING = "serving on control port"
 K4_HEADER = 65536
 K4_SHARED_TENSOR = 33554432
 K4_SHARED_NAMES = ("shared.trellis.up.mul1", "shared.trellis.down.mul1")
-# The platform's writable paths for engine tensorfold, should a start lack them.
-DEFAULT_PATHS = {"TMPDIR": "/outputs/tmp", "XDG_CACHE_HOME": "/outputs/cache"}
 
 
 def fail(message: str) -> None:
@@ -196,7 +194,8 @@ def write_whole(path: str, data: bytes) -> None:
 
 def k4_shared(cache: str) -> str:
     """fetch_k4shared.py's folder: each layer's two shared-expert K4 tensors in a file of their own (header padded to
-    64 KiB, each tensor's offset in the source file in the metadata, which the slicer reads), cut from the mounted
+    64 KiB, each tensor's offset in the source file in the metadata, which the slicer reads; no per-tensor sha256,
+    which nothing reads: the slicer checks every half against the index's xxh64), cut from the mounted
     release's k4 files instead of fetched from them by HTTP range request."""
     folder = os.path.join(cache, "ergo-exlr8-k2-k4shared")
     os.makedirs(folder, exist_ok=True)
@@ -227,7 +226,6 @@ def k4_shared(cache: str) -> str:
                 source.seek(8 + size + begin)
                 data = source.read(end - begin)
                 metadata[f"{tensor}.source_offset"] = str(8 + size + begin)
-                metadata[f"{tensor}.sha256"] = hashlib.sha256(data).hexdigest()
                 at = sum(len(blob) for blob in blobs)
                 entries[tensor] = {"dtype": "U8", "shape": [len(data)], "data_offsets": [at, at + len(data)]}
                 blobs.append(data)
@@ -246,6 +244,9 @@ def rank_folder(ckpt: str, rank: int, cache: str, run=subprocess.run) -> str:
     shared = k4_shared(cache) if from_k4 else TARGET
     folder = os.path.join(cache, f"ergo-exlr8-{ckpt}-r{rank}")
     stage = os.path.join(cache, f"ergo-exlr8-{ckpt}-stage")
+    for other in range(WORLD):  # a rank this Spark held before the platform re-mapped the ranks
+        if other != rank:
+            shutil.rmtree(os.path.join(cache, f"ergo-exlr8-{ckpt}-r{other}"), ignore_errors=True)
     os.makedirs(folder, exist_ok=True)
     for layer in LAYERS:
         name = f"moe_L{layer:02d}.x8s"
@@ -322,9 +323,6 @@ def supervise(engine_argv: list[str], front_argv: list[str], env: dict[str, str]
 
 
 def main(argv: list[str], environ: dict[str, str]) -> int:
-    for name, path in DEFAULT_PATHS.items():
-        if not environ.get(name):
-            environ[name] = path
     values = parse(argv)
     rank, master, port = placement(values, environ)
     tmpdir, cache = environ["TMPDIR"], environ["XDG_CACHE_HOME"]
