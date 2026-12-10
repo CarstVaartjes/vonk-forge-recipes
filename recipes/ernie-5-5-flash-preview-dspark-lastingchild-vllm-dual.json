@@ -1,0 +1,478 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/ernie/lastingchild-spark-ernie55-dual"
+      },
+      "dockerfile": "adapters/ernie/lastingchild-spark-ernie55-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "github.com",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "ports.ubuntu.com",
+          "developer.download.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ernie-5-5-flash-preview-dspark-lastingchild-vllm-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "ernie-5.5-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "c7e83230e1a91284f5ef57f31098de9746bcd662017e62cf9320adaa56d57c63",
+        "kind": "model",
+        "publisher": "baidu",
+        "slug": "ernie-5-5-flash-preview-ace1100d"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Baidu",
+      "lastingchild",
+      "Christopher Owen",
+      "Local Inference Lab",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/4072e0ccd3722b96db84bd280af08966af89ed26"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "v0.4.5"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "ernie-5.5-flash"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 2
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "direct"
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "tilelang"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-scheduled-tokens",
+        "setting": null,
+        "value": 2048
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.86"
+      },
+      {
+        "name": "prefill-yield",
+        "setting": null,
+        "value": "short"
+      },
+      {
+        "name": "prefill-yield-limit-s",
+        "setting": null,
+        "value": 10
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mm-processor-cache-gb",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"max_cudagraph_capture_size\": 64}"
+      },
+      {
+        "name": "kernel-config",
+        "setting": null,
+        "value": "{\"linear_backend\": \"tilelang\"}"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "ernie5"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "ernie5"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "hf-overrides",
+        "setting": null,
+        "value": "{\"enable_flashindexer\": true}"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":7,\"enable_adaptive_verification\":true,\"rejection_sample_method\":\"block\"}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "VLLM_USE_DEEP_GEMM",
+        "value": "1"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "8"
+      },
+      {
+        "name": "MALLOC_ARENA_MAX",
+        "value": "2"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "1048576"
+      },
+      {
+        "name": "VLLM_SCHEDULER_UNCAP_PREFILL_ONLY_STEPS",
+        "value": "1"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "garbage_collection_threshold:0.85"
+      },
+      {
+        "name": "VLLM_FLASHINFER_WORKSPACE_BUFFER_SIZE",
+        "value": "67108864"
+      },
+      {
+        "name": "VLLM_FLASHINFER_AUTOTUNE_SKIP_OPS",
+        "value": "sparse_mla_sm120_decode_dsv4"
+      },
+      {
+        "name": "VLLM_DS41_L2_PREFETCH_WO_BANDS",
+        "value": "17-32=10,33-64=0"
+      },
+      {
+        "name": "VLLM_DS41_L2_PREFETCH_FFN_BANDS",
+        "value": "33-64=0"
+      },
+      {
+        "name": "VLLM_DS41_L2_PREFETCH_NEXT_BANDS",
+        "value": "33-64=0"
+      },
+      {
+        "name": "TILELANG_CACHE_DIR",
+        "value": "/outputs/cache/tilelang"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_NET_PLUGIN",
+        "value": "none"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_PREFIX_LEN",
+        "value": "24"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_MNNVL_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_HOST_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_SHARE_PYNCCL_COMMS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_PROTO",
+        "value": "^LL128"
+      },
+      {
+        "name": "NCCL_LL128_BUFFSIZE",
+        "value": "262144"
+      },
+      {
+        "name": "NCCL_BUFFSIZE",
+        "value": "1048576"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "8"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "NCCL_DEBUG_SUBSYS",
+        "value": "INIT"
+      },
+      {
+        "name": "SPARK_ERNIE_FLASHINDEXER_MIN_KV_LEN",
+        "value": "262144"
+      },
+      {
+        "name": "VLLM_NATIVE_CACHE_DIR",
+        "value": "/opt/spark-ernie55/native"
+      },
+      {
+        "name": "SPARKNET_ROCE_CACHE_DIR",
+        "value": "/opt/sparknet/roce"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8448
+    }
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 165935900630,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 122770379080,
+            "reserve_bytes": 5000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 165935900630,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 122770379080,
+            "reserve_bytes": 5000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "ernie-5.5-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

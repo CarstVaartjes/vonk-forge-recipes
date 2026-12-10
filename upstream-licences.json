@@ -228,6 +228,12 @@
         "adapters/video/minimax-h3-vllm-omni-dual/NOTICE"
       ]
     },
+    "lastingchild/spark-ernie55": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE"
+      ]
+    },
     "MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark": {
       "license": "MIT",
       "texts": [
