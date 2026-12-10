@@ -1,0 +1,51 @@
+SparkGLM
+Copyright 2026 the SparkGLM contributors
+Licensed under AGPL-3.0-only (LICENSE).
+
+The Atlas engine is fetched at build time from Atlas-Inf/atlas at the commit in
+install/atlas-source.json (AGPL-3.0-only): Atlas-Inf with SparkGLM's GLM-5.3
+Flash work, which started as Reiner Schmidt's port in Mango-kid/atlas
+(AGPL-3.0-only).
+
+The overlay converter's NVFP4 quantization kernel is copied unchanged from
+Atlas-Inf/atlas, by way of Mango-kid/atlas (AGPL-3.0-only); see
+install/converter/provenance.json.
+
+FlashKDA by MoonshotAI (MIT, LICENSES/MIT-FlashKDA.txt) comes with the Atlas
+engine, in crates/spark-runtime/cuda/glm_kda_fp32/.
+
+CUTLASS (BSD-3-Clause) is fetched at build time. NVIDIA's sparse-MLA SM120
+prefill source comes with the Atlas engine, in
+third_party/nvidia_sparse_mla_sm120/, pinned to FlashInfer. It is BSD-3-Clause,
+Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES
+(LICENSES/BSD-3-Clause-NVIDIA.txt). The image ships these notices under
+/opt/atlas/notices/.
+
+install/start-node.sh and install/convert.sh follow LLooM's Atlas recipe
+(MIT, Copyright (c) 2026 LLooM contributors, LICENSES/MIT-LLooM.txt).
+
+The mia-* prompts in bench/archive/staggered_openai.py come from MiaAI-Lab's
+GLM-5.3-Flash-EXL3-2x-DGX-Sparks recipe (MIT, Copyright (c) 2026 Mia's AI Lab,
+LICENSES/MIT-Mia.txt), which SparkGLM's retired vLLM version started from. The
+vLLM-era tree, with its complete notices and attributions, is preserved at the
+tag vllm-final.
+
+Some receipts under results/ were measured with scripts that followed the
+benchmark method of mmastrac/glm-5.3-flash-4x-gx10 (dev/repro); that
+repository has no license, and the text quoted from it has been removed.
+
+The engine's csf_32x2_v1 scale decoder follows the format documented in the
+Local Inference Lab FlashInfer fork (Apache-2.0); its other NVFP4-CSF decoder
+and its MXFP8 activation quantization follow the formats published in vLLM
+(Apache-2.0), FlashInfer's b12x (Apache-2.0) and NVIDIA Model Optimizer
+(Apache-2.0). See the engine's source for the attributions.
+
+results/2026-10-17-fp4local/ holds output of kindlingai/glm-5.3-flash-gx10's
+prefill.py and gate/bench/bench.py. That repository has no license; none of
+its code is included.
+
+Model weights are not distributed in this repository. The checkpoints
+nvidia/GLM-5.3-Flash-FP4-Local (the default, NVIDIA Open Model Agreement) and
+nvidia/GLM-5.3-Flash-NVFP4 (MIT) remain under their publisher's licenses; the
+DFlash2 drafter is Apache-2.0 from the revision this release pins (it was
+CC BY-NC-ND 4.0 before 2026-11-10). See docs/LICENSING.md.

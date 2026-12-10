@@ -207,6 +207,7 @@ secrets/
 /adapters/glm/bizuayeu-sage-tensorfold-dual/licenses/LICENSE.tensorfold
 /adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE
 /adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py
+/adapters/glm/enntity-atlas-sparkglm/peer_watch.py
 /adapters/glm/eugr-four/peer_watch.py
 /adapters/glm/eugr-four/vllm-wrapper.py
 /adapters/glm/glm53-sm121/LICENSE

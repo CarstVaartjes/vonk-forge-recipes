@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""The Vonk Forge placement wrapper for Enntity's SparkGLM image (the Atlas engine, AGPL-3.0-only).
+
+The image's own entrypoint, the creator's /opt/atlas/serve.py, turns its managed-container contract (NODE_RANK,
+MASTER_ADDR, FABRIC_*, SPARKGLM_*, MODEL_PATH, DRAFTER_PATH) and a launch profile into the engine's command line and
+environment, checks the checkpoint and the drafter, and execs /usr/local/bin/spark. This wrapper sets that contract
+from the platform, runs the creator's main() unchanged, and changes only what the platform owns in what it execs.
+
+  arguments  --profile P, --mode M and --drafter D (SPARKGLM_PROFILE, SPARKGLM_MODE, SPARKGLM_DRAFTER), --kv-shard
+             (SPARKGLM_KV_SHARD=1), --served-model-name A (SERVED_MODEL_NAME), --max-seq-len N (the recipe's
+             context_tokens, in place of the profile's --max-seq-len), --host H and --port P (the Controller's bind:
+             rank 0 serves the API there; a worker's own listener stays on loopback, at P). Anything else refuses.
+  placement  VONK_RANK, VONK_MASTER_ADDR and VONK_MASTER_PORT are NODE_RANK, MASTER_ADDR and MASTER_PORT; the
+             platform's NCCL_SOCKET_IFNAME and NCCL_IB_HCA, without NCCL's "=" prefix and ":port" suffixes, are
+             FABRIC_INTERFACE and FABRIC_HCA, every rail listed (FABRIC_SIBLINGS=0, as the creator's start.sh passes).
+             The checkpoint and the drafter are the read-only mounts /models/target and /models/drafter.
+  exec       the creator's argv and environment, except: --bind/--port as above, --max-seq-len as above, the platform's
+             fabric variables in place of the creator's copies of them, and CUDA_CACHE_PATH in the platform's cache
+             (the profile names /atlas-cuda-cache, a host directory the creator's start-node.sh mounts). The engine
+             runs under the peer watchdog (peer_watch.py): rank 0 ends it and exits 1 when the other rank is lost.
+  --check    (the image build) runs the creator's launch() for both ranks of every two-Spark profile the image ships
+             and applies the changes above, so an image whose serve.py no longer has what they replace fails to build.
+"""
+
+import argparse
+import importlib.util
+import json
+import os
+import sys
+import types
+from pathlib import Path
+
+import peer_watch
+
+SERVE = Path("/opt/atlas/serve.py")
+TARGET = "/models/target"
+DRAFTER = "/models/drafter"
+# The platform's fabric binding (vonk-agent-helper runtime_fabric.rs); its values win over the creator's copies.
+FABRIC = ("NCCL_SOCKET_IFNAME", "NCCL_IB_HCA", "NCCL_IB_GID_INDEX", "TP_SOCKET_IFNAME", "GLOO_SOCKET_IFNAME")
+
+
+class Refused(Exception):
+    """A launch this wrapper cannot place; the message is the evidence."""
+
+
+def arguments(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="atlas-serve")
+    parser.add_argument("--profile", required=True)
+    parser.add_argument("--mode", required=True)
+    parser.add_argument("--drafter", required=True)
+    parser.add_argument("--kv-shard", action="store_true")
+    parser.add_argument("--served-model-name", required=True)
+    parser.add_argument("--max-seq-len", type=int, required=True)
+    parser.add_argument("--host", required=True)
+    parser.add_argument("--port", type=int, required=True)
+    return parser.parse_args(argv)
+
+
+def devices(hca: str) -> str:
+    """NCCL_IB_HCA (``=dev:1,dev2:1``) as the creator's FABRIC_HCA: exact device names, comma separated."""
+    names = [entry.split(":", 1)[0] for entry in hca.lstrip("=").split(",") if entry]
+    if not names or not all(names):
+        raise Refused(f"no RDMA device in NCCL_IB_HCA ({hca!r})")
+    return ",".join(names)
+
+
+def creator_environment(environ: dict[str, str], args: argparse.Namespace) -> dict[str, str]:
+    """The creator's managed-container contract (start-node.sh's -e values) from the platform's placement."""
+    try:
+        placed = {
+            "NODE_RANK": environ["VONK_RANK"],
+            "MASTER_ADDR": environ["VONK_MASTER_ADDR"],
+            "MASTER_PORT": environ["VONK_MASTER_PORT"],
+            "FABRIC_INTERFACE": environ["NCCL_SOCKET_IFNAME"].lstrip("="),
+            "FABRIC_HCA": devices(environ["NCCL_IB_HCA"]),
+        }
+    except KeyError as missing:
+        raise Refused(f"{missing.args[0]} is not set; the engine runs on two Sparks over the fabric") from None
+    return contract(environ, placed, args)
+
+
+def contract(environ: dict[str, str], placement: dict[str, str], args: argparse.Namespace) -> dict[str, str]:
+    """``environ`` with the creator's contract: the placement and the recipe's choices."""
+    return {
+        **environ,
+        **placement,
+        "FABRIC_SIBLINGS": "0",
+        "MODEL_PATH": TARGET,
+        "DRAFTER_PATH": DRAFTER,
+        "SPARKGLM_PROFILE": args.profile,
+        "SPARKGLM_MODE": args.mode,
+        "SPARKGLM_DRAFTER": args.drafter,
+        "SPARKGLM_KV_SHARD": "1" if args.kv_shard else "0",
+        "SERVED_MODEL_NAME": args.served_model_name,
+    }
+
+
+def _replace(argv: list[str], flag: str, value: str) -> list[str]:
+    found = [i for i, token in enumerate(argv) if token.startswith(f"{flag}=")]
+    if len(found) != 1:
+        raise Refused(f"the creator's command line has {len(found)} {flag}= tokens, not one: {argv}")
+    return [*argv[: found[0]], f"{flag}={value}", *argv[found[0] + 1 :]]
+
+
+def placed(
+    argv: list[str], env: dict[str, str], args: argparse.Namespace, platform: dict[str, str]
+) -> tuple[list[str], dict[str, str]]:
+    """The creator's argv and environment with the platform-owned values in place."""
+    rank = env["NODE_RANK"]
+    argv = _replace(argv, "--bind", args.host if rank == "0" else "127.0.0.1")
+    argv = _replace(argv, "--port", str(args.port))
+    argv = _replace(argv, "--max-seq-len", str(args.max_seq_len))
+    cache = platform.get("CUDA_CACHE_PATH") or os.path.join(platform.get("XDG_CACHE_HOME", "/outputs/cache"), "cuda")
+    env = {
+        **env,
+        **{name: platform[name] for name in FABRIC if name in platform},
+        "CUDA_CACHE_PATH": cache,
+    }
+    return argv, env
+
+
+def load_serve(path: Path) -> types.ModuleType:
+    spec = importlib.util.spec_from_file_location("serve", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def serve(argv: list[str]) -> None:
+    """Run the creator's main() with the platform's placement; exec what it would exec, placed."""
+    args = arguments(argv)
+    platform = dict(os.environ)
+    creator = load_serve(SERVE)
+
+    def execve(path: str, engine_argv: list[str], env: dict[str, str]) -> None:
+        engine_argv, env = placed(list(engine_argv), dict(env), args, platform)
+        os.makedirs(env["CUDA_CACHE_PATH"], exist_ok=True)
+        os.environ.clear()
+        os.environ.update(env)
+        peer_watch.exec_engine(path, engine_argv)
+
+    # The creator's module sees the real os, except its environment and its exec.
+    creator.os = types.SimpleNamespace(**{**vars(os), "environ": creator_environment(platform, args), "execve": execve})
+    creator.main()
+
+
+def check() -> None:
+    """The creator's launch() for both ranks of every two-Spark profile, placed (the image build's guard)."""
+    creator = load_serve(SERVE)
+    profiles = sorted(SERVE.parent.glob("profiles/*.json"))
+    checked = 0
+    for path in profiles:
+        profile = json.loads(path.read_text())
+        if creator.world_size(profile) != 2:
+            continue
+        for rank in ("0", "1"):
+            args = arguments(
+                ["--profile", path.stem, "--mode", "spark", "--drafter", "dflash2", "--kv-shard",
+                 "--served-model-name", "check", "--max-seq-len", "65536", "--host", "0.0.0.0", "--port", "8000"]
+            )
+            # The creator's form of a placement: one fabric interface and both rails of its port.
+            placement = {
+                "NODE_RANK": rank, "MASTER_ADDR": "192.0.2.1", "MASTER_PORT": "29500",
+                "FABRIC_INTERFACE": "eth9", "FABRIC_HCA": "roce9,roceP9",
+            }
+            platform = {"XDG_CACHE_HOME": "/outputs/cache"}
+            argv, env = creator.launch(contract(platform, placement, args), profile)
+            argv, env = placed(argv, env, args, platform)
+            print(f"atlas-serve --check: {path.stem} rank {rank}: {' '.join(argv)}", flush=True)
+            checked += 1
+    if not checked:
+        raise Refused(f"no two-Spark profile under {SERVE.parent / 'profiles'}")
+
+
+def main(argv: list[str]) -> None:
+    try:
+        if argv == ["--check"]:
+            check()
+        else:
+            serve(argv)
+    except Refused as refused:
+        raise SystemExit(f"atlas-serve: {refused}") from None
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

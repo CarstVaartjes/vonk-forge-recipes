@@ -1,0 +1,29 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Enntity's SparkGLM 0.4.0 for two DGX Sparks: NVIDIA's GLM-5.3-Flash FP4-Local checkpoint with incoai's DFlash2 drafter on Atlas, Enntity's fork of the Atlas inference engine (one Rust binary with its own CUDA kernels, NCCL plus its own RDMA collectives over the RoCE link, and an OpenAI-compatible server), from the creator's published image (ghcr.io/enntity/atlas-sparkglm:0.4.0, by digest; only the Vonk placement wrapper and the peer watchdog are added). Each rank runs the creator's own launcher, serve.py, with start.sh's defaults: the 4x1m profile (four sequences, up to 1,048,576 tokens per request, one shared FP8 KV pool with prefix caching), Spark mode (calibrated FP4 decode with DFlash2 speculative decoding at gamma 8), the KV cache split between the two Sparks, GPU memory utilization 0.91 (the creator's production setting for dedicated Sparks; the creator advises keeping about 4 GB free, and above 0.91 saw real traffic take rank 0 below 1 GiB free), the poolside_v1 tool parser and the creator's tool-call guard; the display carveout and the disk prefix cache stay off, as in start.sh. The wrapper takes the rank, rendezvous, fabric devices, bind address, port and CUDA cache from the platform. Reasoning is always on: a request picks a reasoning_effort, and a request that turns thinking off reasons at low effort under a 256-token cap. Image and video input. Memory per Spark is declared at the admission maximum: the creator's reported worst case at 0.91 (3.3 GB left free in a four-session 204K fill) is above it; an estimate until the hardware try. Licences (information only): SparkGLM and Atlas AGPL-3.0-only; model NVIDIA Open Model Agreement; drafter Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-fp4-local-dflash2-enntity-atlas-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atlas",
+    "dflash2",
+    "dual",
+    "engine",
+    "enntity",
+    "fp4",
+    "glm",
+    "glm-5-3-flash",
+    "image-input",
+    "multimodal",
+    "reasoning",
+    "roce",
+    "spark",
+    "tool-use"
+  ],
+  "title": "GLM-5.3-Flash FP4-Local Atlas dual Sparks (Enntity SparkGLM)"
+}
