@@ -635,6 +635,7 @@ secrets/
 /adapters/ornith/atakann-llamacpp-v0-7-0-single/scan-sm121.py
 /adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/files/data/hot49152_mix.pt
 /adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/files/kernels/pf-qsa/src/pfqsa_g4_kernel.cu
+/adapters/qwen/alssndr0-qwen4-sglang-single/files/data/hot49152_mix.pt
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.Apache-2.0
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.tensorfold
 /adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.tensorfold-mit-before-0.6.0

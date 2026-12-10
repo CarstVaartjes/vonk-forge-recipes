@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [],
+  "description": "Qwen4 35B-A3B on one DGX Spark with picom-codenv's experimental pure-SGLang recipe (qwen4-35b-dgx-spark-sglang at dc9db1e9; not the Picom-code creator): the creator's own NVFP4 KL-QAT bundle (piconv/Qwen4-35B-A3B-NVFP4-DGX-Spark at 2b7de619: RadixArk's NVFP4 checkpoint with the dense, hyper-connection and lm_head layers re-quantized to W4A16 NVFP4 and the active routed experts cut from 8 to 4 by distillation against the BF16 model, a DFlash2 drafter retrained on 37,396 on-policy rollouts, and a packed 64K draft-vocabulary shortlist), on SGLang's Qwen4 day-0 image (lmsysorg/sglang:qwen4, pinned by its linux/arm64 digest) with the creator's six changed SGLang files baked in at the paths its scripts/serve.sh mounts them. Mirrors serve.sh: 1,048,576-token context at a 0.74 static memory fraction, DFlash speculative decoding with the fa4 draft attention backend, the draft key-value ring, Marlin NVFP4 draft linears, the NV mega-runtime optimization, the shortlist, the n-gram table kept in memory, the qwen4 reasoning and tool-call parsers, and the server pinned to the Spark's ten Cortex-X925 cores (taskset 5-9,15-19, as the creator's --cpuset-cpus). KV dtype is the creator's KV_DTYPE choice, a deployment option: BF16 (default; the creator measured a pool of about 1.03M tokens), FP8 E4M3 (about 2.04M, served at a 2,000,000-token window) or FP4 E4M3 block-16 (about 3.45M, 3,400,000 tokens). Text input only: the creator did not test images. Thinking is on by default; per request, enable_thinking false in chat_template_kwargs turns it off and reasoning_effort sets its effort. Not carried: the creator's launcher downloads the bundle itself (the platform does), and its B200 training scripts. The creator reports 193.0 tok/s single-stream decode and a 168.02 tok/s 14-prompt suite mean on its own Spark, against 100.7 and 94.72 for stock SGLang, and describes the recipe as experimental and personal research. Memory: the declared peak is the 0.74 static fraction of a Spark's 130,663,231,488 bytes plus the 8.5 GB SGLang margin; the hardware try measures ours. Licences (information only): the recipe, the bundle and RadixArk's weights Apache-2.0, SGLang Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-kl-qat-dflash2-picom-codenv-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "long-context",
+    "moe",
+    "nvfp4",
+    "picom-codenv",
+    "qat",
+    "qwen4",
+    "reasoning",
+    "sglang",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "text-only",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 KL-QAT DFlash2 SGLang one Spark (picom-codenv)"
+}

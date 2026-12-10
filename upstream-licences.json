@@ -963,6 +963,24 @@
         "adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE",
         "adapters/nemotron/neko-legends-super-vl-tensorfold-four/NOTICE"
       ]
+    },
+    "Alssndr0/qwen4-35b-a3b-spark-sglang": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/alssndr0-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
+    "picom-codenv/qwen4-35b-dgx-spark-sglang": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/picom-codenv-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
+    "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
+      ]
     }
   }
 }

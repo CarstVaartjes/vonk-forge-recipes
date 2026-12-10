@@ -1,0 +1,4 @@
+#!/bin/sh
+# picom-codenv's scripts/serve.sh runs python3 -m sglang.launch_server in a container pinned to the Spark's ten
+# Cortex-X925 performance cores (docker --cpuset-cpus=5-9,15-19); every engine option comes from the recipe.
+exec taskset -c 5-9,15-19 python3 -m sglang.launch_server "$@"
