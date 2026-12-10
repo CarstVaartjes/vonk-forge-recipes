@@ -928,12 +928,44 @@ class KitScopeTests(unittest.TestCase):
         harmless = ("examples/text/requirements.txt", "docker/cuda/Dockerfile")
         result = self.assess(harmless, dockerfile=install)
         assert not result.drifted, result.reasons
-        result = self.assess((*harmless, "src/serve.sh"), dockerfile=install)
-        assert "src/serve.sh" in " ".join(result.reasons)
+        result = self.assess((*harmless, "src/serve.yaml"), dockerfile=install)
+        assert "src/serve.yaml" in " ".join(result.reasons)
         assert "examples/" not in " ".join(result.reasons)
         # Without a pip install of the library those files stay judged.
         assert refresh_model.is_blocking("examples/text/requirements.txt")
         assert refresh_model.is_blocking("docker/cuda/Dockerfile")
+
+    def test_a_script_or_makefile_the_adapter_never_runs_is_no_reason(self) -> None:
+        fetch = (
+            f"RUN curl -o /tmp/r.tgz https://codeload.github.com/example/recipes/tar.gz/{OLD}"
+            " && tar -xzf /tmp/r.tgz -C /opt/r"
+        )
+        builds = fetch + " && make -C /opt/r cuda-spark\n"
+        launches = fetch + '\nCMD ["/opt/r/run-server.sh"]\n'
+        cases = [
+            # (Dockerfile, NOTICE, changed files, the reason names)
+            (builds, "", ("download_model.sh", "scripts/fetch.bash"), ()),
+            (builds, "", ("Makefile", "download_model.sh"), ("Makefile",)),
+            (fetch + " && cc -o /opt/r/x /opt/r/x.c\n", "", ("Makefile",), ()),
+            # it runs an upstream script, which may call any other
+            (
+                launches,
+                "",
+                ("run-server.sh", "download.sh"),
+                ("run-server.sh", "download.sh"),
+            ),
+            # a kit's scripts are what its recipe mirrors
+            (builds, self.cite(), ("download_model.sh",), ("download_model.sh",)),
+            # other blocking files stay blocking
+            (builds, "", ("serve.yaml",), ("serve.yaml",)),
+        ]
+        for dockerfile, notice, changed, named in cases:
+            with self.subTest(changed=changed, notice=bool(notice)):
+                result = self.assess(changed, dockerfile=dockerfile, notice=notice)
+                reasons = " ".join(result.reasons)
+                assert result.drifted
+                for name in changed:
+                    assert (f"`{name}`" in reasons) is (name in named), reasons
 
     def used(self, files: dict[str, str], manifest: dict[str, Any], trees=None):
         temporary = tempfile.TemporaryDirectory()

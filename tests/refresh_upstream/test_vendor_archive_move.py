@@ -100,3 +100,40 @@ def test_a_moved_codeload_archive_is_declared_and_the_tree_builds(
     assert f'"{digest(NEW)}  /tmp/engine.tar.gz" | sha256sum -c' in dockerfile
     assert not (root / old_path).exists()  # never committed once undeclared
     assert f"/{old_path}" not in (root / ".gitignore").read_text()
+
+
+def test_a_trimmed_archive_named_after_the_pin_is_a_review(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    adapter = root / "adapters/x"
+    (adapter / "vendor").mkdir(parents=True)
+    path = f"adapters/x/vendor/engine-{OLD}.tar.gz"
+    (root / path).write_bytes(b"engine without its benchmarks")
+    (adapter / "Dockerfile").write_text(
+        "FROM scratch\n"
+        f'LABEL org.opencontainers.image.revision="{OLD}"\n'
+        f"COPY vendor/engine-{OLD}.tar.gz /tmp/engine.tar.gz\n"
+    )
+    sources = AdapterSources.model_validate_json(
+        json.dumps(
+            {
+                "mirror": MIRROR,
+                "sources": {"a" * 64: {"size_bytes": 29, "paths": [path]}},
+            }
+        )
+    )
+    (root / "adapter-sources.json").write_text(documents(sources, "")[0])
+    catalog = refresh_catalog_view.Catalog(root)
+    assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
+    target = refresh_model.Target("github", REPO, NEW, "2026-12-08", None, None, "u")
+    item = refresh_model.Item("source", "github", REPO, OLD, target)
+    result = refresh_model.Assessment("r")
+    with patch.object(
+        refresh_classification,
+        "retarget_archive_labels",
+        lambda text, _item: (text, False),
+    ):
+        assessor._retarget_adapter(
+            refresh_catalog_view.AdapterPin(REPO, OLD, adapter), item, {}, result
+        )
+    assert len(result.reasons) == 1
+    assert path in result.reasons[0]

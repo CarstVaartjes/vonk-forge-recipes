@@ -1751,6 +1751,14 @@ repository's newest revision or an image repository's newest tag.
   tree is the same at both commits (`catalog_view.scoped`): nothing it runs changed, so
   the move is a no-op and an open review issue closes as current; a changed tree stays
   truncated, a review.
+- **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
+  is not a kit (an engine it builds or installs) is judged by every changed file too, except that a
+  changed `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name,
+  and a `Makefile` when no adapter file runs `make`, is no reason
+  (`catalog_view.unrun_build_files`). An adapter that names a script it does not carry, or a script
+  glob, runs upstream scripts that may call any other, so then every changed script is a reason. A
+  used Makefile stays a reason whatever its diff (a help line included). A script a used Makefile
+  calls is build code, like the sources: its change alone is no reason.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued
@@ -2013,7 +2021,8 @@ statement of the old digest (the `sha256sum` line, an archive label). It uploads
 build falls back to the origin and the main publish run mirrors the blob. A trimmed or
 re-packed archive, one declared without an origin, or one over the package's 12 MiB
 source-file limit (which must be split into parts) is moved by hand: re-vendor it, run
-`add`, and `unshare` the old path. Assets are
+`add`, and `unshare` the old path. The refresh gives such a file (any adapter file named after
+the pinned commit that it cannot move) as a review reason, never a move that would not build. Assets are
 never replaced or deleted; a mirror asset whose digest differs from its name is reported
 and refused.
 

@@ -415,6 +415,9 @@ class Assessor:
             used_changes=used_changes,
             mirrored=mirrored,
             harmless=library,
+            unrun=refresh_catalog_view.unrun_build_files(context, recipe)
+            if used_changes is None and not is_kit
+            else lambda _name: False,
         )
         result.evidence.append(
             refresh_evidence.github_evidence(item, comparison, patched)
@@ -578,6 +581,15 @@ class Assessor:
         result: refresh_model.Assessment,
     ) -> None:
         root = self.catalog.root
+        unmovable = self._unmovable_archives(pin, item, edits)
+        if unmovable:
+            result.reasons.append(
+                f"{item.label}: "
+                + ", ".join(f"`{path}`" for path in unmovable)
+                + " is named after the pinned commit but is not GitHub's pristine "
+                "archive declared with its codeload origin, so the refresh cannot move "
+                "it; re-vendor it by hand"
+            )
         for name in (vendored.MANIFEST, "Dockerfile", "NOTICE"):
             path = pin.directory / name
             if not path.is_file():
@@ -617,6 +629,39 @@ class Assessor:
                 edits[path.relative_to(root).as_posix()] = text.encode()
         if item.unverified is None:
             self._set_mark(pin.directory, None, edits)
+
+    def _unmovable_archives(
+        self,
+        pin: refresh_catalog_view.AdapterPin,
+        item: refresh_model.Item,
+        edits: dict[str, bytes | None],
+    ) -> list[str]:
+        """The adapter's files named after the pinned commit that no rule moves with it.
+
+        Only GitHub's pristine archive, declared with its codeload URL as ``origin``,
+        moves (``_retarget_archives``). A trimmed or re-packed one would keep its path
+        and digest while the Dockerfile's commit moves: the moved tree would not build.
+        """
+        root = self.catalog.root
+        prefix = pin.directory.relative_to(root).as_posix() + "/"
+        named = {
+            path.relative_to(root).as_posix()
+            for path in pin.directory.rglob(f"*{item.current}*")
+            if path.is_file()
+        }
+        if (root / ADAPTER_SOURCES).is_file():
+            sources = AdapterSources.model_validate_json(
+                self._pending(root / ADAPTER_SOURCES, edits)
+            )
+            origin = archive_url(item.repo, item.current).lower()
+            for source in sources.sources.values():
+                for path in source.paths:
+                    if path.startswith(prefix) and item.current in path[len(prefix) :]:
+                        if (source.origin or "").lower() == origin:
+                            named.discard(path)
+                        else:
+                            named.add(path)
+        return sorted(named)
 
     def _retarget_archives(
         self,

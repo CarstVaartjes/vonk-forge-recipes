@@ -6,7 +6,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
@@ -285,6 +285,50 @@ def installs_library(directory: Path | None, repo: str) -> bool:
         if install.search(text):
             return True
     return False
+
+
+SCRIPT_NAME = re.compile(r"(?<![\w.-])([\w.-]+\.(?:sh|bash))(?![\w.-])", re.IGNORECASE)
+SCRIPT_GLOB = re.compile(r"\*\.(?:sh|bash)\b", re.IGNORECASE)
+RUNS_MAKE = re.compile(r"(?<![\w.$(-])make(?![\w.-])|\$\(MAKE\)")
+
+
+def unrun_build_files(
+    directory: Path | None, recipe: dict[str, Any]
+) -> Callable[[str], bool]:
+    """Whether a changed upstream shell script or Makefile is one the adapter never runs.
+
+    For an adapter that uses the whole repository (a kit's scripts are what its recipe
+    mirrors, so they stay judged). A ``*.sh``/``*.bash`` file is run when an adapter
+    file or the recipe names it; a ``Makefile`` when an adapter file runs ``make``. An
+    adapter that names a script it does not carry, or a script glob, runs upstream
+    scripts that may call any other: nothing is waived. A comment that names a script
+    counts too (the adapter may mirror it). Every other blocking file stays blocking
+    (``refresh_model.is_blocking``).
+    """
+    if directory is None or not directory.is_dir():
+        return lambda _name: False
+    own: set[str] = set()
+    texts = [json.dumps(recipe)]
+    for path in sorted(directory.rglob("*")):
+        if not path.is_file() or path.is_symlink():
+            continue
+        own.add(path.name)
+        if path.stat().st_size > 1_000_000 or path.suffix in {".gz", ".zip", ".tar"}:
+            continue
+        texts.append(path.read_text(encoding="utf-8", errors="replace"))
+    text = "\n".join(texts)
+    named = set(SCRIPT_NAME.findall(text))
+    if named - own or SCRIPT_GLOB.search(text):
+        return lambda _name: False
+    makes = RUNS_MAKE.search(text) is not None
+
+    def unrun(name: str) -> bool:
+        pure = PurePosixPath(name)
+        if pure.name.lower() == "makefile":
+            return not makes
+        return pure.suffix.lower() in {".sh", ".bash"} and pure.name not in named
+
+    return unrun
 
 
 def release_asset_only(directory: Path | None, repo: str) -> bool:

@@ -8,6 +8,7 @@ import hashlib
 import re
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Any
 from urllib.parse import quote
@@ -361,6 +362,7 @@ def classify_changes(
     used_changes: list[str] | None = None,
     mirrored: set[str] | frozenset[str] = frozenset(),
     harmless: frozenset[str] = frozenset(),
+    unrun: Callable[[str], bool] = lambda _name: False,
 ) -> list[str]:
     """Why a GitHub pin move is not mechanical; empty means it is.
 
@@ -374,6 +376,8 @@ def classify_changes(
     history (the caller has rejected a pin that is ahead) are not reasons. A kit's
     comparison arrives scoped (``catalog_view.scoped``): it is truncated only when a
     scope directory's tree changed and GitHub's 300-file list may have left its files out.
+    ``unrun`` names the blocking shell scripts and Makefiles the adapter never runs
+    (``catalog_view.unrun_build_files``); their change is not a reason.
     """
     rewritten = (
         [
@@ -425,7 +429,11 @@ def classify_changes(
     blocking = sorted(
         name
         for name in changed
-        if (refresh_model.is_blocking(name, harmless) and name not in bumps)
+        if (
+            refresh_model.is_blocking(name, harmless)
+            and name not in bumps
+            and not unrun(name)
+        )
         or name in mirrored
     )
     if blocking:
