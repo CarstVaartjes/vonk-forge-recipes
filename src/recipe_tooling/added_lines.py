@@ -253,17 +253,6 @@ def changed_paths(root: Path, base: str | None = None) -> str:
     return completed.stdout
 
 
-def changed_recipes(paths: str, root: Path) -> list[Path]:
-    """The ``recipes/<slug>.json`` files named by ``paths`` (one per line) that exist."""
-
-    found = {
-        root / name
-        for name in paths.splitlines()
-        if name.startswith("recipes/") and name.endswith(".json")
-    }
-    return sorted(path for path in found if path.is_file())
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the added-lines diff.")
     source = parser.add_mutually_exclusive_group(required=True)

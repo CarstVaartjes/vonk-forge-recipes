@@ -229,11 +229,8 @@ validate.yml and publish.yml; its fan-in job keeps the required check name
   `tools/recipes-cli check-platform-contracts --platform-features` on its `platform-features.json`.
   Only the dev leg gates on both; the stable leg reports (see below) and fails only on a
   contracts major.
-- Two checks of `tools/recipes-cli check` judge a changed recipe before the batch's CI would: `check-recipe-source-reference`
-  (its `provenance.source_reference` must pin a commit the drift watcher can follow, by
-  `upstream_drift.inventory.recipe_source_pin`) and `check-platform-runtime` (the dev bundle's own
-  `validate_runtime_policy` refuses platform-owned environment variables; it fetches and caches the bundle,
-  never copies the platform's list). Both take `--all` to audit the catalog; see the guard repair map.
+- `check-recipe-source-reference` (in `tools/recipes-cli check`, so also the pre-commit hook) judges a changed recipe's
+  `provenance.source_reference`: it must pin a commit the drift watcher can follow (`upstream_drift.inventory.recipe_source_pin`).
 
 A validator a channel publishes that refuses current recipes main is fixed forward in
 forge (its release acceptance runs the bundle against the recipes pin first);

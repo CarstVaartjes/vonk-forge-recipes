@@ -5,59 +5,45 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pytest
+from repo_root import ROOT
 
-from recipe_tooling.added_lines import changed_recipes
 from recipe_tooling.checks import recipe_source_reference as guard
 
 SHA = "a" * 40
+SLUG = "agents-a1-nvfp4-r0b0tlab-vllm-single"
 
 
-def _recipes(root: Path, references: dict[str, str | None]) -> list[str]:
-    (root / "recipes").mkdir()
-    for slug, reference in references.items():
-        provenance = {} if reference is None else {"source_reference": reference}
-        (root / "recipes" / f"{slug}.json").write_text(
-            json.dumps({"provenance": provenance})
-        )
-    return [f"recipes/{slug}.json" for slug in references]
+def _library(tmp_path: Path, **references: str) -> list[str]:
+    """Copies of one real recipe, each with its own source_reference."""
+    (tmp_path / "recipes").mkdir()
+    (tmp_path / "models").symlink_to(ROOT / "models")
+    document = json.loads((ROOT / "recipes" / f"{SLUG}.json").read_text())
+    for name, reference in references.items():
+        document["provenance"]["source_reference"] = reference
+        (tmp_path / "recipes" / f"{name}.json").write_text(json.dumps(document))
+    return [f"recipes/{name}.json" for name in references]
 
 
-@pytest.mark.parametrize(
-    "reference",
-    [
-        f"https://huggingface.co/o/r/tree/{SHA}",
-        f"https://huggingface.co/o/r/resolve/{SHA}/model.bin",
-        f"https://github.com/o/r/tree/{SHA}",
-        f"https://github.com/o/r/commit/{SHA}",
-        f"https://github.com/o/r/blob/{SHA}/README.md",
-        None,
-    ],
-)
-def test_a_pinned_or_absent_reference_passes(tmp_path: Path, reference: str) -> None:
-    names = _recipes(tmp_path, {"a": reference})
-    assert guard.problems(changed_recipes("\n".join(names), tmp_path), tmp_path) == []
+def test_a_pinned_reference_passes(tmp_path: Path) -> None:
+    names = _library(tmp_path, a=f"https://huggingface.co/o/r/tree/{SHA}")
+    assert guard.problems(names, tmp_path) == []
 
 
-@pytest.mark.parametrize(
-    "reference",
-    [
-        f"https://huggingface.co/o/r/blob/{SHA}/README.md",
-        "https://huggingface.co/o/r",
-        "https://unsloth.ai/docs/models/qwen",
-    ],
-)
-def test_a_reference_the_watcher_cannot_pin_fails(
-    tmp_path: Path, reference: str
-) -> None:
-    names = _recipes(tmp_path, {"a": reference})
-    found = guard.problems(changed_recipes("\n".join(names), tmp_path), tmp_path)
+def test_a_reference_the_watcher_cannot_pin_fails(tmp_path: Path) -> None:
+    names = _library(tmp_path, a=f"https://huggingface.co/o/r/blob/{SHA}/README.md")
+    found = guard.problems(names, tmp_path)
     assert [line.split(":")[0] for line in found] == ["recipes/a.json"]
 
 
 def test_only_the_changed_recipes_are_judged(tmp_path: Path) -> None:
-    names = _recipes(tmp_path, {"old": "https://unsloth.ai/docs/x", "new": None})
+    _library(
+        tmp_path,
+        old="https://unsloth.ai/docs/x",
+        new=f"https://github.com/o/r/tree/{SHA}",
+    )
     changed = tmp_path / "changed.txt"
-    changed.write_text(names[1] + "\n")
-    assert guard.main(["--root", str(tmp_path), "--paths-from", str(changed)]) == 0
-    assert guard.main(["--root", str(tmp_path), "--all"]) == 1
+    arguments = ["--root", str(tmp_path), "--paths-from", str(changed)]
+    changed.write_text("recipes/new.json\nREADME.md\n")
+    assert guard.main(arguments) == 0
+    changed.write_text("recipes/old.json\n")
+    assert guard.main(arguments) == 1

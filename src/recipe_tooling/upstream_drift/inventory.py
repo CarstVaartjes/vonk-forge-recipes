@@ -275,7 +275,6 @@ def discover_watches(
             repository, revision = source.get("repository"), source.get("revision")
             if not isinstance(repository, str) or not isinstance(revision, str):
                 raise DriftInputError(f"catalog source is incomplete: {path}")
-            location = parse_source(repository)
             watches.append(
                 _watch(
                     entity=entity,
