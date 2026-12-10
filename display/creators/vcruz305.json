@@ -1,0 +1,21 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/vcruz305",
+      "https://github.com/vcruz305/GLM-5.3-Flash-SAGE-REXL3-DGX-Spark-recipe",
+      "https://github.com/vcruz305/GLM-5.3-EXL3-DGX-Spark-recipe",
+      "https://github.com/vcruz305/MiniMax-M3.1-Flash-EXL3-Spark-recipe",
+      "https://github.com/vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe",
+      "https://github.com/vcruz305/Nemotron-3.5-Bolt-74B-A9B-24GB-vLLM-recipe",
+      "https://github.com/vcruz305/ming-layer-studio"
+    ],
+    "summary": "The vcruz305 GitHub profile says the account converts large models into the compact EXL3 and GGUF formats so they fit on smaller GPUs, and writes serving recipes for new local language models. Its recipe repositories target NVIDIA DGX Spark, mostly a single Spark and in some cases several, and usually serve the account's own EXL3 conversions through ExLlamaV3, vLLM with an EXL3 plugin, SGLang or TensorFold, often with a draft model for speculative decoding (a small helper model proposes words that the main model then checks). Some of its converted packs sit in gated Hugging Face repositories that require an access request. The account also publishes Ming Layer Studio, a browser-based editor that generates layered images, or splits a flat image into editable layers, with the open Ming-Image models through an endpoint the user runs."
+  },
+  "homepage": "https://github.com/vcruz305",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/vcruz305"
+  ],
+  "slug": "vcruz305",
+  "title": "vcruz305"
+}

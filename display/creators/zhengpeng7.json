@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/ZhengPeng7",
+      "https://github.com/ZhengPeng7/BiRefNet",
+      "https://huggingface.co/ZhengPeng7/BiRefNet_HR",
+      "https://huggingface.co/ZhengPeng7/BiRefNet_HR-matting"
+    ],
+    "summary": "ZhengPeng7 is the Hugging Face account of the first author of BiRefNet (Bilateral Reference for High-Resolution Dichotomous Image Segmentation). The account hosts the official BiRefNet weights: models that separate the main subject of an image from its background as a mask, with code and more variants in the matching GitHub repository. Variants include high-resolution checkpoints trained on 2048 by 2048 pixel images and a matting version that keeps partly transparent edges instead of a hard cut-out."
+  },
+  "homepage": "https://huggingface.co/ZhengPeng7",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/zhengpeng7"
+  ],
+  "slug": "zhengpeng7",
+  "title": "ZhengPeng7"
+}

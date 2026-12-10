@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Unlike the image generators in this catalog, it does not make new pictures from a prompt; it only enlarges a photo you already have. While training, the author added JPEG compression and slight blur to the example images on the fly, so the model is meant to cope with compressed or slightly soft photos rather than only clean ones.",
+    "sources": [
+      "https://huggingface.co/Phips/4xNomos8kSC",
+      "https://github.com/Phhofm/models",
+      "https://github.com/Phhofm/models/releases/tag/4xNomos8kSC"
+    ],
+    "summary": "4xNomos8kSC is a photo upscaling model by Phhofm (Phips on Hugging Face), who trains and publishes single-image super-resolution models. It enlarges a picture to four times its width and height while trying to restore realistic detail. It uses the ESRGAN-style RRDBNet network and was fine-tuned from the RealESRGAN x4plus model on the Nomos8k_sfw photo dataset."
+  },
   "kind": "family-display",
   "lines": [
     {

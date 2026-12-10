@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Both models use a 6-billion-parameter diffusion transformer (an image generator that refines noise step by step). Design is text-to-image; Design Layer is image-to-layers. inclusionAI says the Layer model can also split a character illustration into ordered body and clothing parts for 2D animation, or pull out specific objects marked by boxes. inclusionAI recommends a structured, Figma-style prompt, optionally rewritten by a separate language model, to get the intended results.",
+    "sources": [
+      "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design",
+      "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design-Layer"
+    ],
+    "summary": "Ming-Image is a family of image models from inclusionAI aimed at visual design work. Ming-Image Design creates design images from a prompt, such as product hero shots, user-interface drafts and room or building renderings, with attention to composition, lighting and readable text inside the picture. Ming-Image Design Layer works the other way round: it takes a finished design image and splits it into separate transparent layers that can be edited on their own.",
+    "trade_offs": "The maker's tested setup is a single GPU with 80 GB of memory running at full 16-bit precision, which fits within one Spark's memory. Design defaults to 2048 by 2048 pixel images, with 1024 by 1024 offered as a quicker square option. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

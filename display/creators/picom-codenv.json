@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/picom-codenv",
+      "https://github.com/picom-codenv/qwen4-35b-dgx-spark-sglang"
+    ],
+    "summary": "picom-codenv is a GitHub account, separate from the Picom-code creator. It publishes an experimental single-Spark Qwen4-35B-A3B setup on SGLang: a KL-QAT NVFP4 bundle with a retrained DFlash2 drafter (piconv on Hugging Face) and KV cache options from 1M to 3.4M tokens."
+  },
+  "homepage": "https://github.com/picom-codenv",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/picom-codenv"
+  ],
+  "slug": "picom-codenv",
+  "title": "picom-codenv"
+}

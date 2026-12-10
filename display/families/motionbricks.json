@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "Unlike text-to-motion models that turn a written description into a clip, MotionBricks is built for interactive control: a single model covers hundreds of thousands of motion skills, and so-called smart primitives (ready-made building blocks for walking styles and object interactions) are combined without retraining. The G1 Line is set up for the G1 humanoid robot body used in the project's demo.",
+    "sources": [
+      "https://github.com/NVlabs/GR00T-WholeBodyControl",
+      "https://github.com/NVlabs/GR00T-WholeBodyControl/blob/main/motionbricks/README.md",
+      "https://nvlabs.github.io/motionbricks/"
+    ],
+    "summary": "MotionBricks is a motion-generation model from NVIDIA research (a SIGGRAPH 2026 paper), released as part of NVIDIA's GR00T Whole-Body Control project. It generates full-body movement in real time for animated characters and humanoid robots: a controller asks for a direction, speed and style, or an interaction such as sitting or jumping over an object, and the model produces the motion on the fly.",
+    "trade_offs": "The pretrained checkpoints are small (about 2.2 GB in total). The project notes that its keyboard-driven demo is designed for Linux with X11, and that the full training pipeline was still being folded into the wider project at release."
+  },
   "kind": "family-display",
   "lines": [
     {

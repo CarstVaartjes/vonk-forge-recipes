@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/microsoft",
+      "https://github.com/microsoft/TRELLIS.2"
+    ],
+    "summary": "Microsoft's GitHub organisation publishes the company's open-source projects and code samples. This catalog uses TRELLIS.2 from it, run with a PyTorch pipeline: the repository holds the code for a research model that turns a single image into a textured 3D object, built on a sparse voxel (3D grid) representation that can capture open surfaces, complex shapes and material properties. The model weights are published on Microsoft's Hugging Face organisation."
+  },
+  "homepage": "https://opensource.microsoft.com",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/microsoft"
+  ],
+  "slug": "microsoft",
+  "title": "Microsoft"
+}

@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/stepfun-ai",
+      "https://github.com/stepfun-ai",
+      "https://huggingface.co/stepfun-ai/Step1X-3D",
+      "https://github.com/stepfun-ai/Step1X-3D"
+    ],
+    "summary": "StepFun publishes its Step models on Hugging Face and GitHub under the name stepfun-ai, including language models aimed at agentic work and a vision-language model. Its Step1X-3D release is an open framework for generating textured 3D assets from an image in two stages: a geometry model first creates the 3D shape, then a texture model paints it. The release includes model weights, inference and training code, and a curated set of 3D assets for training."
+  },
+  "homepage": "https://www.stepfun.com/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/stepfun-ai"
+  ],
+  "slug": "stepfun-ai",
+  "title": "StepFun"
+}

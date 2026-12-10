@@ -1,4 +1,18 @@
 {
+  "about": {
+    "differs": "DeepSeek V2 Lite is a small, older model (16 billion parameters, about 2.4 billion active) released for research and lighter use. DeepSeek Flash is the V4 generation: V4 Flash has 284 billion parameters with 13 billion active and a context of up to a million tokens; the 0731 release improves its agent abilities. V4.1 Flash is a newer multimodal design that reads images and text, needs far less memory per token of context, and lets you set how much effort it spends reasoning; 1017 is an update of it. DeepSeek Flash Vision is an experimental V4 Flash with added image understanding.",
+    "sources": [
+      "https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite-Chat",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+      "https://huggingface.co/antirez/deepseek-v4.1-flash-gguf"
+    ],
+    "summary": "DeepSeek is a family of open models from DeepSeek. They are mixture-of-experts language models (only some of the model's 'experts' work on each word, so they run faster than their total size suggests) for chat, reasoning, coding and agent work with tools. The range runs from the small DeepSeek V2 Lite chat model to the much larger V4 Flash generation, part of which also understands images.",
+    "trade_offs": "The Flash models are very large, so on Sparks they need strong compression or several machines, and V4.1 Flash, with its bigger backbone, needs more memory than V4 Flash. V2 Lite is small enough to run easily on one Spark."
+  },
   "kind": "family-display",
   "lines": [
     {
@@ -12,6 +26,12 @@
       "title": "DeepSeek V2 Lite"
     },
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-Vision-Exp"
+        ],
+        "summary": "DeepSeek Flash Vision is DeepSeek's first experimental multimodal model in the V4 generation. It adds vision modules to the DeepSeek V4 Flash design and was trained further so it can understand images mixed with text. DeepSeek says it is much better at agent tasks that involve images, while text-only agent work stays about the same as V4 Flash 0731."
+      },
       "models": [
         {
           "slug": "deepseek-v4-flash-vision-experimental",

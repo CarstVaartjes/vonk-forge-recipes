@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "The mini model is further trained from Qwen3.6-35B-A3B, a mixture-of-experts model with 35 billion parameters of which about 3 billion work on each word; a larger Pro version also exists. XYZ AI Lab trained it with what it calls an AI4AI pipeline, in which people set goals and limits while AI agents diagnose failures and propose fixes. The search, page-reading and Python tools come from the lab's separate open AxisAgentic harness, not from the model itself.",
+    "sources": [
+      "https://huggingface.co/XYZAILab/XYZ-Aquila-mini",
+      "https://huggingface.co/Qwen/Qwen3.6-35B-A3B"
+    ],
+    "summary": "XYZ-Aquila is a family of open-weight deep-search agent models from XYZ AI Lab. XYZ-Aquila mini is a thinking model trained for research by web search: planning a long investigation, browsing English and Chinese web pages, combining evidence from several sources, checking sources and recovering when a step fails. It uses Qwen-compatible reasoning and tool-call formats.",
+    "trade_offs": "It fits on one Spark with room to spare. To get its intended search behaviour you need to give it tools (for example via the AxisAgentic harness); on its own it is a reasoning chat model. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

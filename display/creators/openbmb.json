@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/openbmb",
+      "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF"
+    ],
+    "summary": "OpenBMB is a Hugging Face organisation that publishes the MiniCPM models. This catalog uses its MiniCPM5-15B-A2.5B DSpark GGUF files, run with llama.cpp."
+  },
+  "homepage": "https://huggingface.co/openbmb",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/openbmb"
+  ],
+  "slug": "openbmb",
+  "title": "OpenBMB"
+}

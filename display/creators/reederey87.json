@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Reederey87",
+      "https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark",
+      "https://github.com/Reederey87/glm53-flash-exl3-2x-dgx-spark",
+      "https://github.com/Reederey87/deepseek-v41-flash-reap-2x-dgx-spark"
+    ],
+    "summary": "Reederey87 is a developer account that publishes deployment kits for serving large language models on NVIDIA DGX Spark, mostly on two Sparks linked together. The kits cover the build, service files, health checks and measurement records. They use vLLM (in one kit with EXL3-format weights and the ExLlamaV3 kernels) or NVIDIA's Flare engine with a small patch of the account's own. One kit serves a pruned version of DeepSeek-V4.1-Flash, with the least-used experts removed so the model fits on two Sparks, and documents the kernel patches it needed."
+  },
+  "homepage": "https://github.com/Reederey87",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/reederey87"
+  ],
+  "slug": "reederey87",
+  "title": "Reederey87"
+}

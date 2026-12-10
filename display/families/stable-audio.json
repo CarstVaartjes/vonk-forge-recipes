@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Stable Audio 3 comes in small, medium and large sizes, of which Stability AI released the small and medium weights for consumer-grade hardware. Stable Audio 3 Small SFX is the small model aimed at sound effects; Stability AI also publishes its pre-trained base version for people who want to fine-tune it themselves.",
+    "sources": [
+      "https://huggingface.co/stabilityai/stable-audio-3-small-sfx-base"
+    ],
+    "summary": "Stable Audio is Stability AI's family of audio generation models. Stable Audio 3 is a set of latent diffusion models (they build sound step by step in a compressed representation) that create music and sounds from English text prompts, at variable length, and can also edit audio by filling in or continuing a recording. Stability AI trained it on licensed and Creative Commons recordings.",
+    "trade_offs": "It is small and light to run. Prompts are in English. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

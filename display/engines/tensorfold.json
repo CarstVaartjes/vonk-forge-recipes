@@ -1,0 +1,18 @@
+{
+  "about": {
+    "differs": "TensorFold is a general multi-model engine like vLLM or SGLang, but a single native program rather than a Python stack, and it is designed for personal machines such as Macs and single GPUs as much as for the Spark. Compared with the Spark-only engines written for one or a few models (gr8, spark-engine, dsgb10) it covers a broader set of models; compared with llama.cpp, which needs GGUF files, the checkpoints its documentation lists are original, MLX, NVFP4 and EXL3 ones.",
+    "sources": [
+      "https://github.com/ashhart/TensorFold",
+      "https://github.com/ashhart/TensorFold/blob/main/docs/supported-models.md",
+      "https://github.com/taussoe/tensorfold-recipes",
+      "https://github.com/MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104"
+    ],
+    "summary": "TensorFold is an open-source engine by ashhart for serving language models on Apple Silicon Macs, NVIDIA GPUs (including the DGX Spark's GB10) and AMD GPUs. Its native releases are a single program written in Zig that reads checkpoints, handles tokenisation and runs its own GPU code, with no Python needed to serve. It offers OpenAI-compatible, Responses and Anthropic Messages APIs, and its documentation lists which checkpoints have been checked on which machines, including models split across two Sparks.",
+    "trade_offs": "TensorFold works with several checkpoint formats (MLX-quantised weights, NVFP4, FP8, EXL3 and others) across many model families, and many community creators publish their Spark setups for it. Support is recorded per model and machine, so a combination missing from the project's documentation may not work. Some recipes here run the project's older Python-based engine or a creator's patched build rather than the native release, so features can differ from recipe to recipe."
+  },
+  "homepage": "https://github.com/ashhart/TensorFold",
+  "kind": "engine-display",
+  "slug": "tensorfold",
+  "spdx": "Apache-2.0",
+  "title": "TensorFold"
+}

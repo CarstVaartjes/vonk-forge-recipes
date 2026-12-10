@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "Each Line does a different job. Normals estimates a surface-normal map (which way every surface points), useful for 3D and relighting work. IID Appearance splits a photo into albedo (the plain surface colour) plus how rough and how metallic each material is. IID Lighting splits a photo into albedo, diffuse shading (the light falling on surfaces) and a remainder for effects such as reflections and highlights.",
+    "sources": [
+      "https://huggingface.co/prs-eth/marigold-normals-v1-1",
+      "https://huggingface.co/prs-eth/marigold-iid-appearance-v1-1",
+      "https://huggingface.co/prs-eth/marigold-iid-lighting-v1-1"
+    ],
+    "summary": "Marigold is a family of image-analysis models published by the prs-eth account and described in a CVPR 2024 paper and its journal follow-up. Instead of making new pictures, each model takes one photo and estimates a hidden property of the scene, such as the direction each surface faces or the true colour of materials without lighting. They are built by fine-tuning the Stable Diffusion 2 image generator for these analysis tasks.",
+    "trade_offs": "The models are designed for images of about 768 pixels on the longer side, and their makers advise scaling larger photos down to that first. They are designed to run between 1 and 50 denoising steps; averaging several runs also gives an uncertainty map. Outputs are estimates from a single image, not measurements. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

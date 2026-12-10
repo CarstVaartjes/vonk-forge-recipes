@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/prs-eth",
+      "https://prs.igp.ethz.ch",
+      "https://github.com/prs-eth/Marigold"
+    ],
+    "summary": "The Photogrammetry and Remote Sensing Lab is part of ETH Zurich's Institute of Geodesy and Photogrammetry, in the Department of Civil, Environmental and Geomatic Engineering. Its GitHub organisation publishes research code, including Marigold, a computer vision method that adapts an image-generating diffusion model to analyse photos instead. Marigold started as a way to estimate a depth map from a single image and was extended to surface normals (which way each surface faces) and to intrinsic image decomposition, which splits a photo into the surface colour, material properties such as roughness and metalness, and the lighting."
+  },
+  "homepage": "https://prs.igp.ethz.ch",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/prs-eth"
+  ],
+  "slug": "prs-eth",
+  "title": "Photogrammetry and Remote Sensing Lab, ETH Zurich"
+}

@@ -1,0 +1,20 @@
+{
+  "about": {
+    "sources": [
+      "https://www.ltx.io/",
+      "https://www.lightricks.com/",
+      "https://github.com/Lightricks",
+      "https://huggingface.co/Lightricks",
+      "https://huggingface.co/Lightricks/LTX-2",
+      "https://huggingface.co/Lightricks/LTX-2.3"
+    ],
+    "summary": "Lightricks is a company that makes AI tools for creative work. Its Hugging Face organisation is shown under the name LTX.io and links to ltx.io, the site of the LTX models, which offers open-weight models for video, audio and world simulation. This catalog uses LTX-2 and LTX-2.3, which the model cards (listing Lightricks as developer) describe as diffusion-transformer models that generate video together with matching audio in a single model, with distilled checkpoints and upscalers alongside the full model. The catalog runs them with a PyTorch pipeline."
+  },
+  "homepage": "https://www.ltx.io/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/lightricks"
+  ],
+  "slug": "lightricks",
+  "title": "Lightricks"
+}

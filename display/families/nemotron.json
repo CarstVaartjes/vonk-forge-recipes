@@ -1,4 +1,20 @@
 {
+  "about": {
+    "differs": "All Lines use NVIDIA's hybrid design that mixes Mamba-2 layers (an alternative to the usual attention layers) with mixture-of-experts layers, where only part of the model works on each word. The text Lines form a size ladder: Nano and Lightning (30B total, about 3B active), Puzzle (75B, 9B active; a compressed version of Super), Super (120B, 12B active) and Ultra (550B, 55B active). Many support context windows of up to a million tokens. Super VL, Bolt, Nano Omni and Transcribe have their own notes.",
+    "sources": [
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-NVFP4",
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-NVFP4",
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-BF16",
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4",
+      "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16",
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8",
+      "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB"
+    ],
+    "summary": "Nemotron is NVIDIA's family of open models, released with open weights and, NVIDIA says, open training data and training methods, aimed at building AI agents. Most members are text models that reason before answering (reasoning can be switched off per request) and handle coding, tool use and long documents. The family also includes vision-language models that read images and video, an omni model that also listens to audio, and a dedicated speech transcription model.",
+    "trade_offs": "NVIDIA lists one DGX Spark as a supported setup for Lightning, Super and Super VL in their compressed forms, and Nano-sized models fit easily. Ultra is far larger: NVIDIA's minimum is four data-centre GPUs, so on Sparks it needs several machines. Supported languages vary by model. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {
@@ -22,6 +38,13 @@
       "title": "Nemotron Super 120B-A12B"
     },
     {
+      "about": {
+        "differs": "Compared with the text-only and vision Nemotron Lines, it adds audio and video understanding in the same model, and it is small enough for a single Spark.",
+        "sources": [
+          "https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
+        ],
+        "summary": "Nemotron 3 Nano Omni is NVIDIA's all-in-one understanding model: it takes video, audio, images and text together and answers in text. NVIDIA aims it at work such as analysing meeting recordings with their speech, reading documents and charts (including text recognition), operating graphical user interfaces for agents, and transcribing speech. It has about 31 billion parameters with roughly 3 billion active per word and a context window of about 256,000 tokens; reasoning is on by default and can be switched off."
+      },
       "models": [
         {
           "slug": "nemotron-3-nano-omni-30b-a3b-reasoning",
@@ -42,6 +65,12 @@
       "title": "Nemotron Ultra 550B-A55B"
     },
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-3-Puzzle-75B-A9B-BF16"
+        ],
+        "summary": "Nemotron Labs 3 Puzzle 75B-A9B is a compressed version of Nemotron 3 Super, made by NVIDIA with its Puzzle compression method to cut the model from about 120 billion to 75 billion parameters (and from about 13 billion to 9 billion active), aiming to keep its abilities while making it cheaper to run for interactive, reasoning-heavy and long-context work."
+      },
       "models": [
         {
           "slug": "nemotron-labs-3-puzzle-75b-a9b",
@@ -62,6 +91,13 @@
       "title": "Nemotron Lightning 30B-A3B"
     },
     {
+      "about": {
+        "differs": "It is built specifically for speech-to-text rather than chat, and works on finished recordings (offline) rather than live streaming audio.",
+        "sources": [
+          "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B-FP8"
+        ],
+        "summary": "Nemotron 3.5 Transcribe is NVIDIA's speech model: it takes recordings of up to an hour, with optional text instructions or context, and returns text. Besides plain transcription in 40 languages it can translate speech, label who is speaking, add word timestamps, identify the language and answer questions about the audio. It has about 34 billion parameters including its audio encoder, with roughly 4.3 billion active."
+      },
       "models": [
         {
           "slug": "nemotron-3-5-transcribe-30b-a4b",
@@ -72,6 +108,13 @@
       "title": "Nemotron Transcribe 30B-A4B"
     },
     {
+      "about": {
+        "differs": "It trades some precision for a much smaller memory footprint than the other large Nemotron Lines; NVIDIA lists English and coding languages as its primary languages and a context window of up to about 256,000 tokens.",
+        "sources": [
+          "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB"
+        ],
+        "summary": "Nemotron 3.5 Bolt 74B-A9B is a vision-language model (text, images and video in, text out) that NVIDIA built to run everyday agent tasks locally, such as tool calling, web browsing and terminal use. It has 74 billion parameters with 9 billion active, and NVIDIA trained it to work with 2-bit weights so the whole model fits in about 24 GB of memory and can run next to other applications."
+      },
       "models": [
         {
           "slug": "nemotron-3-5-bolt-74b-a9b",
@@ -82,6 +125,13 @@
       "title": "Nemotron Bolt 74B-A9B"
     },
     {
+      "about": {
+        "differs": "Compared with the text-only Super Line it adds image and video input; NVIDIA lists a single DGX Spark among its supported setups in the compressed release.",
+        "sources": [
+          "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4"
+        ],
+        "summary": "Nemotron 3.5 Super VL is the vision-language version of Nemotron Super: besides text it reads images and video, and NVIDIA aims it at reasoning, coding, tool use and understanding documents and videos. It has 120 billion parameters with 12 billion active and supports context windows of up to a million tokens, with selectable reasoning levels."
+      },
       "models": [
         {
           "slug": "nemotron-3-5-super-vl-120b-a12b",

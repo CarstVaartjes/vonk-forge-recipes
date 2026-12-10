@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Its authors' approach is to project the picture's pixels directly into 3D space, so the shape and texture stay closely aligned with the input image rather than loosely inspired by it. The released version is built on Microsoft's TRELLIS.2 image-to-3D model; an earlier paper version used a different backbone.",
+    "sources": [
+      "https://huggingface.co/TencentARC/Pixal3D",
+      "https://huggingface.co/microsoft/TRELLIS.2-4B"
+    ],
+    "summary": "Pixal3D is an image-to-3D model from Tencent ARC Lab with Tsinghua University and Victoria University of Wellington, presented at SIGGRAPH 2026. From a single picture it creates a textured 3D asset (a GLB mesh with PBR materials, meaning surface colour, roughness and metal values that look right under different lighting).",
+    "trade_offs": "It generates at a default resolution of 1536, with a low-memory mode that loads parts on demand and works at 1024 instead. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

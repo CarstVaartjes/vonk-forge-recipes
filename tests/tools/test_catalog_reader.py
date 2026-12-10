@@ -56,6 +56,18 @@ def test_the_built_index_reads_whole_and_publishes_the_same_bytes(
     assert published_index_json(read.index) == built_catalog[0]
 
 
+def test_every_recipe_names_a_shipped_creator_and_engine(
+    built_catalog: tuple[dict[str, Any], Path],
+) -> None:
+    # The join a consumer shows "who made this, on what engine" through.
+    index = read_catalog(built_catalog[0]).index
+    creators = {creator.slug for creator in index.creators}
+    engines = {engine.slug for engine in index.engines}
+    for entry in index.recipes:
+        assert entry.creator in creators, entry.document.identity.slug
+        assert entry.document.runtime.engine in engines, entry.document.identity.slug
+
+
 def test_unknown_words_keep_their_entries_and_one_malformed_entry_is_skipped(
     index: Index,
 ) -> None:
@@ -110,26 +122,36 @@ def test_unknown_words_keep_their_entries_and_one_malformed_entry_is_skipped(
     assert recipes[0]["qualification"]["status"] == "Proven twice"
 
 
-def test_an_unreadable_family_costs_only_itself(index: Index) -> None:
-    # Wrong implementation: validating the families inside the all-or-nothing
-    # envelope lets one display-only Family refuse the whole catalog.
-    assert len(index["families"]) > 1
-    broken = index["families"][0]
-    broken["lines"] = "not a list"
+@pytest.mark.parametrize(
+    ("section", "field"),
+    [
+        (CatalogSection.FAMILIES, "lines"),
+        (CatalogSection.ENGINES, "about"),
+        (CatalogSection.CREATORS, "owners"),
+    ],
+)
+def test_an_unreadable_display_item_costs_only_itself(
+    index: Index, section: CatalogSection, field: str
+) -> None:
+    # Wrong implementation: validating a display section inside the all-or-nothing
+    # envelope lets one display-only item refuse the whole catalog.
+    items = index[section.value]
+    assert len(items) > 1
+    broken = items[0]
+    broken[field] = "not a list or object"
 
     read = read_catalog(index)
 
     assert read.problems == (
         SkippedEntry(
-            section=CatalogSection.FAMILIES,
+            section=section,
             entry=broken["slug"],
-            field="lines",
+            field=field,
             reason=FaultReason.WRONG_TYPE,
         ),
     )
-    assert [f.slug for f in read.index.families] == [
-        f["slug"] for f in index["families"][1:]
-    ]
+    kept = getattr(read.index, section.value)
+    assert [item.slug for item in kept] == [item["slug"] for item in items[1:]]
     assert len(read.index.recipes) == len(index["recipes"])
 
 

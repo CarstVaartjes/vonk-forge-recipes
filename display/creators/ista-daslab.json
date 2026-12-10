@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/ISTA-DASLab",
+      "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+    ],
+    "summary": "ISTA-DASLab is a Hugging Face organisation. It publishes GSQ-RCO quantised GGUF files for llama.cpp; this catalog uses its versions of Inkling 2 Mini, Qwen3.8 Flash-Next and Qwen4-35B-A3B."
+  },
+  "homepage": "https://huggingface.co/ISTA-DASLab",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/ista-daslab"
+  ],
+  "slug": "ista-daslab",
+  "title": "ISTA-DASLab"
+}

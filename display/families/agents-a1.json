@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Its makers trained it in three stages: broad supervised training on agent behaviour, separate teacher models for each domain, and then on-policy distillation that folds those teachers back into one model. The stated aim is a mid-sized model that handles long, multi-domain agent tasks that usually call for much larger models.",
+    "sources": [
+      "https://huggingface.co/InternScience/Agents-A1"
+    ],
+    "summary": "Agents-A1 is an open model from InternScience built for agent work: splitting a task into steps, calling tools and functions, long multi-step web searches, engineering and scientific research tasks, and following detailed instructions. It is a 35B mixture-of-experts model (only part of the model, about 3 billion parameters, works on each word, so it runs faster than its size suggests). Its weights include a vision encoder, so it can look at images as well as read text."
+  },
   "kind": "family-display",
   "lines": [
     {

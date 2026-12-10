@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/atakann",
+      "https://github.com/atakann/dgx-spark-recipes"
+    ],
+    "summary": "atakann publishes one collection of recipes for the NVIDIA DGX Spark, written for a single Spark or a pair of them. Besides language-model servers it covers image and video generation, speech, and vision tasks on video such as object detection and tracking. The README says every recipe fixes the container image, the engine version and the model revision, records the figures it was measured at on Sparks, and runs without changing the host (a read-only model cache and no extra privileges). The recipes use several engines, among them vLLM, SGLang, llama.cpp, TensorFold and plain PyTorch or diffusers scripts, and the project states that it is not affiliated with NVIDIA or with the model makers."
+  },
+  "homepage": "https://github.com/atakann",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/atakann"
+  ],
+  "slug": "atakann",
+  "title": "atakann"
+}

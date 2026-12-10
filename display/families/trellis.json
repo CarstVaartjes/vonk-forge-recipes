@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Microsoft designed its O-Voxel format to handle shapes that many 3D generators find hard, such as open surfaces, thin or non-closed geometry and sharp features, and to store appearance together with shape. It can generate at several detail levels, from 512 up to 1536 voxels per side, and can also texture an existing mesh from a reference image.",
+    "sources": [
+      "https://huggingface.co/microsoft/TRELLIS.2-4B"
+    ],
+    "summary": "TRELLIS is Microsoft's image-to-3D model family. TRELLIS.2 4B takes a single picture and generates a complete 3D asset: a mesh with PBR materials (surface colour, roughness, metalness and even transparency that respond correctly to lighting). It uses a 4-billion-parameter flow-matching transformer (a generator that shapes its output step by step) over a sparse voxel format Microsoft calls O-Voxel.",
+    "trade_offs": "Microsoft asks for an NVIDIA GPU with at least 24 GB of memory, so it fits comfortably on one Spark; higher detail levels take longer. Microsoft notes that raw meshes can have small holes (it provides repair scripts for uses such as 3D printing) and that the model is a pre-trained base not tuned to human aesthetic preferences. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

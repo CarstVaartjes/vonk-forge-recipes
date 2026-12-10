@@ -1,0 +1,18 @@
+{
+  "about": {
+    "differs": "llama.cpp is the catalog's general GGUF runner: it reads GGUF files made by many publishers for many model families. ds4 also uses GGUF files and openly builds on llama.cpp's formats and kernels, but it is deliberately narrow and reads only the GGUF files its own project produces for a few models. vLLM, SGLang and TensorRT-LLM usually load a model's original or vendor-quantised checkpoint, and the Spark-specific engines (gr8, spark-engine and others) use their own prepared weight formats.",
+    "sources": [
+      "https://github.com/ggml-org/llama.cpp",
+      "https://github.com/ggml-org/llama.cpp/blob/master/docs/models.md",
+      "https://github.com/ggml-org/llama.cpp/blob/master/docs/development/token_generation_performance_tips.md",
+      "https://github.com/antirez/ds4"
+    ],
+    "summary": "llama.cpp is an open-source C/C++ program for running language models, including some multimodal and speech models, with minimal setup on a wide range of hardware, locally or in the cloud. It is built on the ggml library and comes with a command-line chat tool and a server with an OpenAI-compatible API. Models must be in GGUF, a single-file format; Hugging Face hosts thousands of ready-made GGUF files, and other checkpoints can be converted with the project's scripts.",
+    "trade_offs": "GGUF files come at many quantisation levels (how strongly the weights are compressed, trading some accuracy for size), so the same model can be picked to fit the memory available. llama.cpp can also place some layers of a model on the GPU and keep the rest on the CPU. It is a lean native program without a large Python stack, and the same GGUF file runs on many kinds of hardware."
+  },
+  "homepage": "https://github.com/ggml-org/llama.cpp",
+  "kind": "engine-display",
+  "slug": "llama-cpp",
+  "spdx": "MIT",
+  "title": "llama.cpp"
+}

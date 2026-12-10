@@ -1,7 +1,24 @@
 {
+  "about": {
+    "differs": "E2B and E4B are the small models: 'E' means effective parameters, as a large part of their weights is lookup tables that cost little compute; they also understand speech and have a 128K-token context. 26B-A4B is a mixture-of-experts model with about 4 billion of its 26 billion parameters active per word, so it runs much faster than its size suggests. 31B is the largest, a dense model where all parameters work on every word. Both larger models handle 256K tokens of context. DiffusionGemma is built on the 26B-A4B design but writes text in a different way, by diffusion.",
+    "sources": [
+      "https://huggingface.co/google/gemma-4-31B-it",
+      "https://huggingface.co/google/gemma-4-26B-A4B-it",
+      "https://huggingface.co/google/gemma-4-E4B-it",
+      "https://huggingface.co/google/gemma-4-E2B-it",
+      "https://huggingface.co/google/diffusiongemma-26B-A4B-it"
+    ],
+    "summary": "Gemma is Google DeepMind's family of open models. Gemma 4 models read text and images (and video as a series of frames), write text, can think step by step before answering, call tools, and support many languages. They come in several sizes, from models designed for phones and laptops to ones for workstations and servers."
+  },
   "kind": "family-display",
   "lines": [
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/google/diffusiongemma-26B-A4B-it"
+        ],
+        "summary": "DiffusionGemma is built on the Gemma 4 26B-A4B mixture-of-experts design but generates text by discrete diffusion: instead of writing one word at a time, it drafts a whole block of words and refines the block in parallel over several steps, then moves on to the next block. Google DeepMind designed it for faster text generation at small batch sizes on a single accelerator. It reads text, images and video, and has a thinking mode."
+      },
       "models": [
         {
           "slug": "diffusiongemma-26b-a4b",

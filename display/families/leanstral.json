@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Unlike general coding models, Leanstral is specialised in formal proof work in Lean, from advanced mathematics to proving properties of programs. Reasoning can be switched off or set to high; Mistral recommends high for complex prompts and keeping the context under about 200K tokens. Version 1.5 updates the first Leanstral release.",
+    "sources": [
+      "https://huggingface.co/mistralai/Leanstral-1.5-119B-A6B"
+    ],
+    "summary": "Leanstral is Mistral AI's code agent model for Lean 4, a proof assistant used to write and check mathematical proofs and formal software specifications. Leanstral 1.5 belongs to the Mistral Small 4 family: a mixture-of-experts model with 119 billion parameters, about 6.5 billion active per word, that reads text and images and writes text, with a 256K-token context."
+  },
   "kind": "family-display",
   "lines": [
     {

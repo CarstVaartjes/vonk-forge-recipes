@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/bartowski",
+      "https://huggingface.co/bartowski/Ling-3.2-air-GGUF",
+      "https://huggingface.co/bartowski/LingSante-3.1-air-VL-GGUF"
+    ],
+    "summary": "bartowski is a Hugging Face account that publishes GGUF quantised copies of other publishers' models for llama.cpp. This catalog uses its Ling 3.2 Air and LingSante 3.1 Air VL files."
+  },
+  "homepage": "https://huggingface.co/bartowski",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/bartowski"
+  ],
+  "slug": "bartowski",
+  "title": "bartowski"
+}

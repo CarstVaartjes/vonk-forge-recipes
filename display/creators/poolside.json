@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://poolside.ai/",
+      "https://huggingface.co/poolside",
+      "https://huggingface.co/poolside/Laguna-S-2.1-NVFP4",
+      "https://huggingface.co/poolside/Laguna-XS-2.1-NVFP4"
+    ],
+    "summary": "Poolside is a company developing foundation models with openly released weights, together with its own training infrastructure, with a focus on coding and agentic work. Its Hugging Face organisation publishes the Laguna models: mixture-of-experts language models (only a fraction of the parameters is active for each token) designed for agentic coding and long-running tasks on a local machine, released in several precisions including NVFP4. Laguna models mix sliding-window attention layers, which look only at recent text, with full attention layers to keep memory per token low, and step-by-step reasoning can be switched on or off per request."
+  },
+  "homepage": "https://poolside.ai/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/poolside"
+  ],
+  "slug": "poolside",
+  "title": "Poolside"
+}

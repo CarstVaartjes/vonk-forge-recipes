@@ -1,7 +1,31 @@
 {
+  "about": {
+    "differs": "The chat Lines form a size ladder. Dense models, where every parameter works on every word, range from 0.8B to 32B. Mixture-of-experts models, where only part of the model works on each word so they run faster than their size suggests, include 30B-A3B and 35B-A3B (about 3 billion active) and 122B-A10B (about 10 billion active). Qwen3 Lines handle text only; Qwen3.5 and later include a vision encoder and offer long context windows, some up to about a million tokens. Lines that share a size, such as 27B or 35B-A3B, hold successive generations. Specialist Lines have their own notes.",
+    "sources": [
+      "https://huggingface.co/Qwen/Qwen3-8B",
+      "https://huggingface.co/Qwen/Qwen3-30B-A3B",
+      "https://huggingface.co/Qwen/Qwen3.5-9B",
+      "https://huggingface.co/Qwen/Qwen3.5-0.8B",
+      "https://huggingface.co/Qwen/Qwen3.5-35B-A3B",
+      "https://huggingface.co/Qwen/Qwen3.5-122B-A10B",
+      "https://huggingface.co/Qwen/Qwen3.6-27B",
+      "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
+    ],
+    "summary": "Qwen is the open model family of the Qwen team. It covers many kinds of model: general chat and reasoning models in many sizes (recent generations also read images and video), a dedicated coding model, vision-language models, image generation and editing models, text-to-speech and speech recognition models, and embedding models for search. The language models support thinking and non-thinking modes and cover many languages (over 100 for Qwen3, 201 for Qwen3.5 according to the team).",
+    "trade_offs": "Most Lines fit comfortably on one Spark; the 0.8B to 9B models are very light, while 122B-A10B and Flash Next take a large share of a Spark's memory even when compressed. Pick a specialist Line (coding, image, speech, embedding) when that is the task, as the general chat models do not generate images or audio. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {
+      "about": {
+        "differs": "It modifies images you supply rather than creating them from scratch, which is what the Qwen Image Line does.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"
+        ],
+        "summary": "Qwen Image Edit changes existing pictures according to written instructions. The Qwen team's focus for this model is consistency: keeping a person's identity across edits (including group photos combining several people), reducing drift from the original image, and handling product and industrial design images and geometric reasoning."
+      },
       "models": [
         {
           "slug": "qwen-image-edit-2511",
@@ -12,6 +36,13 @@
       "title": "Qwen Image Edit"
     },
     {
+      "about": {
+        "differs": "It neither creates nor edits images itself; it prepares an existing image for layer-by-layer editing.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen-Image-Layered"
+        ],
+        "summary": "Qwen Image Layered splits a single picture into several transparent RGBA layers, each holding a separate part of the scene. Because parts are isolated on their own layers, you can recolour, resize, move or replace one element without disturbing the rest, for example by editing one layer with Qwen Image Edit."
+      },
       "models": [
         {
           "slug": "qwen-image-layered",
@@ -22,6 +53,14 @@
       "title": "Qwen Image Layered"
     },
     {
+      "about": {
+        "differs": "It creates new pictures from a prompt; editing existing images and splitting images into layers are separate Qwen Lines.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen-Image",
+          "https://huggingface.co/Qwen/Qwen-Image-2512"
+        ],
+        "summary": "Qwen Image is the Qwen team's text-to-image foundation model. The team highlights its ability to draw legible, well-laid-out text inside pictures, in alphabetic scripts such as English and in Chinese, alongside general image generation in many styles. Its updates have focused on more realistic people, finer natural detail and better text rendering."
+      },
       "models": [
         {
           "slug": "qwen-image",
@@ -36,6 +75,14 @@
       "title": "Qwen Image 20B"
     },
     {
+      "about": {
+        "differs": "Compared with the larger Qwen Image and Image Edit Lines, it puts generation and editing in one smaller model that the team designed for lower computing cost.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen-Image-2.1",
+          "https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo"
+        ],
+        "summary": "Qwen Image 2.1 is a compact model that both generates and edits images, with a 7-billion-parameter image-generation component. It can create normal or transparent (RGBA) images from text, edit transparent layers, cut subjects out of photos, take up to ten reference images, and apply local edits marked with circles, painted notes or masks while keeping people and products recognisable. A separate Turbo version needs only 8 denoising steps."
+      },
       "models": [
         {
           "slug": "qwen-image-2-1",
@@ -46,6 +93,13 @@
       "title": "Qwen Image 7B"
     },
     {
+      "about": {
+        "differs": "It is an earlier, smaller vision model than the Qwen3.5 and later Lines, which build vision into the main chat models.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct"
+        ],
+        "summary": "Qwen2.5-VL 7B Instruct is a vision-language model: it reads images, documents and video together with text and answers in text. The Qwen team highlights reading text, charts and layouts in images, pointing out objects with boxes or points, pulling structured data out of scans such as invoices and forms, understanding videos over an hour long, and acting as a visual agent for computer and phone use."
+      },
       "models": [
         {
           "slug": "qwen2-5-vl-7b-instruct",
@@ -96,6 +150,13 @@
       "title": "Qwen 8B"
     },
     {
+      "about": {
+        "differs": "It uses fixed built-in voices with style control; the VoiceDesign Line instead invents a new voice from a written description.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+        ],
+        "summary": "Qwen3-TTS 1.7B CustomVoice is a text-to-speech model with nine ready-made premium voices covering different genders, ages, languages and dialects. Written instructions steer tone, emotion and speaking rate. It speaks ten major languages (including Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish and Italian) and supports streaming output, where audio starts before the whole text is processed."
+      },
       "models": [
         {
           "slug": "qwen3-tts-12hz-1-7b-customvoice",
@@ -106,6 +167,14 @@
       "title": "Qwen TTS CustomVoice 1.7B"
     },
     {
+      "about": {
+        "differs": "It designs new voices from descriptions; the CustomVoice Line instead offers nine fixed premium voices with style control.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign",
+          "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+        ],
+        "summary": "Qwen3-TTS 1.7B VoiceDesign is a text-to-speech model that creates a new voice from a written description of how it should sound (its timbre and emotion, for example) and then speaks your text in it. It shares the Qwen3-TTS speech design, the same ten languages and streaming output."
+      },
       "models": [
         {
           "slug": "qwen3-tts-12hz-1-7b-voicedesign",
@@ -116,6 +185,13 @@
       "title": "Qwen TTS VoiceDesign 1.7B"
     },
     {
+      "about": {
+        "differs": "It listens rather than speaks; the TTS Lines go the other way, from text to speech.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3-ASR-1.7B"
+        ],
+        "summary": "Qwen3-ASR 1.7B is a speech recognition model: it turns spoken audio into text and identifies the language, covering 30 languages and 22 Chinese dialects as well as English accents from many regions. It is built on the audio understanding of the Qwen3-Omni model and handles both live streaming and recorded audio, including long recordings, with one model."
+      },
       "models": [
         {
           "slug": "qwen3-asr-1-7b",
@@ -126,6 +202,13 @@
       "title": "Qwen ASR 1.7B"
     },
     {
+      "about": {
+        "differs": "Unlike the general chat Lines it is tuned for software work rather than general conversation.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3-Coder-Next"
+        ],
+        "summary": "Qwen3 Coder Next is the Qwen team's model built specifically for coding agents and local development. It is a mixture-of-experts model with 80 billion parameters but only about 3 billion active per word, a context window of about 256,000 tokens, and training aimed at long multi-step coding work: using tools and recovering when a command fails. The team says it works with many coding command-line tools and editors."
+      },
       "models": [
         {
           "slug": "qwen3-coder-next",
@@ -198,6 +281,13 @@
       "title": "Qwen 27B"
     },
     {
+      "about": {
+        "differs": "Among the general Qwen Lines it is the biggest by parameter count and introduces a new attention design aimed at long-context work; the Qwen4 35B-A3B model uses the same architecture at a smaller size.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
+        ],
+        "summary": "Qwen3.8 Flash Next is an experimental preview of the architecture that the Qwen team says underpins Qwen4. It is a mixture-of-experts model with 125 billion parameters and about 6 billion active per word, plus a large table of n-gram embeddings (extra parameters that cost little computation), and a vision encoder. Its context window is about 262,000 tokens natively and can be extended to about a million."
+      },
       "models": [
         {
           "slug": "qwen3-8-flash-next",
@@ -208,6 +298,13 @@
       "title": "Qwen Flash Next"
     },
     {
+      "about": {
+        "differs": "It is the smaller of the two embedding Lines; the 8B Line produces larger vectors of up to 4096 numbers. Neither model chats or writes text.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B"
+        ],
+        "summary": "Qwen3-VL-Embedding 2B turns text, images, screenshots, video or mixtures of these into number vectors (embeddings) for search, matching and clustering: similar content gets similar vectors, so a text query can find a matching image or video. It is built on the Qwen3-VL model, supports over 30 languages, takes inputs of up to 32,000 tokens and produces vectors of up to 2048 numbers (adjustable down to 64)."
+      },
       "models": [
         {
           "slug": "qwen3-vl-embedding-2b",
@@ -218,6 +315,13 @@
       "title": "Qwen VL Embedding 2B"
     },
     {
+      "about": {
+        "differs": "It is the larger of the two embedding Lines, with longer vectors than the 2B Line. Neither model chats or writes text.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B"
+        ],
+        "summary": "Qwen3-VL-Embedding 8B turns text, images, screenshots, video or mixtures of these into number vectors (embeddings) for multimodal search, matching and clustering. It is built on the Qwen3-VL model, supports over 30 languages, takes inputs of up to 32,000 tokens and produces vectors of up to 4096 numbers, adjustable down to 64."
+      },
       "models": [
         {
           "slug": "qwen3-vl-embedding-8b",

@@ -1,0 +1,22 @@
+{
+  "about": {
+    "differs": "The repositories this catalog uses are format conversions of models made by others, with the source models listed on each card, rather than models ggml-org trained itself.",
+    "sources": [
+      "https://ggml.ai",
+      "https://huggingface.co/ggml-org",
+      "https://huggingface.co/spaces/ggml-org/README",
+      "https://github.com/ggml-org/llama.cpp",
+      "https://huggingface.co/ggml-org/gemma-4-26B-A4B-it-GGUF",
+      "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF",
+      "https://huggingface.co/ggml-org/NVIDIA-Nemotron-3-Nano-30B-A3B-GGUF"
+    ],
+    "summary": "ggml-org is the Hugging Face organisation of the ggml project, a tensor library for running machine-learning models on ordinary hardware that is used by llama.cpp and whisper.cpp; the project's code, including llama.cpp, lives under the ggml-org account on GitHub. On Hugging Face it publishes GGUF files (the single-file model format llama.cpp loads) of other makers' models; the model cards list the source models and say the files are converted automatically with the project's conversion tool. This catalog uses its GGUF conversions of models such as Gemma 4, Qwen3.8 and NVIDIA Nemotron 3 Nano, run with llama.cpp."
+  },
+  "homepage": "https://ggml.ai",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/ggml-org"
+  ],
+  "slug": "ggml-org",
+  "title": "ggml-org"
+}

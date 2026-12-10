@@ -1,0 +1,20 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Bizuayeu",
+      "https://huggingface.co/Bizuayeu",
+      "https://github.com/Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ",
+      "https://huggingface.co/Bizuayeu/GLM-5.3-Flash-XSFP4",
+      "https://huggingface.co/Bizuayeu/Sage-S2.1-Flash-Mixed-NVFP4"
+    ],
+    "summary": "Bizuayeu is one creator's handle on both GitHub and Hugging Face; the two accounts link to each other. On GitHub it maintains GLM-5.3-Flash BIZ, a setup for serving GLM-5.3-Flash on two or more DGX Spark or compatible GB10 systems, with separate lines for vLLM and for TensorFold, including a build of TensorFold's native engine from the account's own fork. The README says the BIZ mark expresses an intent of business use (commercially usable licensing, pinned assets, recorded checks, reversible operation) and is not a product tier or a warranty. On Hugging Face the account publishes its own re-quantised checkpoints made to fit GB10 machines, such as XSFP4 variants of GLM-5.3-Flash and a mixed NVFP4 build of Sage-S2.1-Flash."
+  },
+  "homepage": "https://github.com/Bizuayeu",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/bizuayeu",
+    "huggingface.co/bizuayeu"
+  ],
+  "slug": "bizuayeu",
+  "title": "Bizuayeu"
+}

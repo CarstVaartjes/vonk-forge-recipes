@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "It is built for streaming from the ground up: a roughly 970-million-parameter audio encoder trained to listen in order, feeding a roughly 3.4-billion-parameter language model. You can set how long it waits before committing to words, trading a little delay for accuracy. Mistral designed it for on-device use with modest hardware.",
+    "sources": [
+      "https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602"
+    ],
+    "summary": "Voxtral is Mistral AI's family of speech models. Voxtral Mini 4B Realtime is a live speech-to-text model: it transcribes audio while it is still being spoken, rather than waiting for a finished recording, and supports 13 languages. Mistral aims it at uses such as voice assistants, live subtitles and meeting transcription.",
+    "trade_offs": "It is small: Mistral says it runs on a single GPU with at least 16 GB of memory, so it fits easily on a Spark. Because of its new architecture, Mistral says it is served through vLLM only, and long sessions are bounded by the configured maximum length. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/taussoe",
+      "https://github.com/taussoe/tensorfold-recipes",
+      "https://github.com/ashhart/TensorFold"
+    ],
+    "summary": "taussoe is a GitHub account whose profile carries no description. Its tensorfold-recipes repository collects recipes for serving open models with TensorFold on DGX Spark (one or two machines) and on Apple Silicon Macs, each recipe in its own folder with the same start commands and a shared benchmark script. The Spark recipes build TensorFold from the account's own branch of the engine, which adds changes aimed at use by coding agents for some models; the README credits the engine itself to TensorFold's author and contributors."
+  },
+  "homepage": "https://github.com/taussoe",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/taussoe"
+  ],
+  "slug": "taussoe",
+  "title": "taussoe"
+}

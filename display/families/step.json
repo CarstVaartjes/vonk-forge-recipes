@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Step 3.7 Flash has about 198 billion parameters with roughly 11 billion active, a context window of about 256,000 tokens and three selectable reasoning levels; StepFun built it for high-volume production work. Step 5 Preview is StepFun's flagship for agent work: about 600 billion parameters with 27 billion active, context of up to a million tokens, and a particular focus on finance alongside software engineering. As its name says, Step 5 is a preview release.",
+    "sources": [
+      "https://huggingface.co/stepfun-ai/Step-3.7-Flash-NVFP4",
+      "https://huggingface.co/stepfun-ai/Step-5-Preview-NVFP4"
+    ],
+    "summary": "Step is StepFun's family of large language models for agent work. Step 3.7 Flash and Step 5 Preview are mixture-of-experts vision-language models (only part of the model works on each word, so they run faster than their size suggests): they read text and images, and Step 5 Preview also video, then answer in text. StepFun aims them at coding, multi-step tool use and search, and analysing long documents and charts.",
+    "trade_offs": "Both are large. StepFun says a compressed Step 3.7 Flash can run locally on machines with about 128 GB of unified memory, which means it uses nearly all of one Spark. Step 5 Preview is far larger: StepFun's own deployment examples use a node of four to eight data-centre GPUs, so on Sparks it needs several machines. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

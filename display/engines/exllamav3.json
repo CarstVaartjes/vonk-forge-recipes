@@ -1,0 +1,19 @@
+{
+  "about": {
+    "differs": "ExLlamaV3 is both an engine and a weight format, and the format reaches beyond it: spark-engine has its own EXL3 kernels, TensorFold serves some EXL3 checkpoints, and gr8's README says KindlingAI's exlr8 weights (also used by tessera and kimi-fast) were encoded with ExLlamaV3's quantiser. Choosing exllamav3 means the format's reference implementation on one Spark. The general servers (vLLM, SGLang) usually load other checkpoint formats, and llama.cpp uses GGUF files.",
+    "sources": [
+      "https://github.com/turboderp-org/exllamav3",
+      "https://github.com/theroyallab/tabbyAPI",
+      "https://github.com/fly9i/spark-engine",
+      "https://github.com/kindlingai/gr8",
+      "https://github.com/ashhart/TensorFold/blob/main/docs/supported-models.md"
+    ],
+    "summary": "ExLlamaV3 is an open-source library by turboderp for running language models locally on consumer NVIDIA and AMD GPUs. It introduced EXL3, a quantisation format (a way of compressing model weights to a chosen number of bits per weight) based on the QTIP research method from Cornell, and can split a model across several GPUs and supports batching, speculative decoding and image input. Recipes here serve it through TabbyAPI, its recommended OpenAI-compatible server, or through a creator's own server script.",
+    "trade_offs": "An EXL3 model is converted at a target bit rate of the converter's choosing, so a model can be fitted closely to the memory available; recipe names such as \"4.23bpw\" state that rate in bits per weight. Lower rates save memory at some cost in quality. The format needs EXL3-aware software to run, and the library aims at consumer hardware setups rather than large serving clusters."
+  },
+  "homepage": "https://github.com/turboderp-org/exllamav3",
+  "kind": "engine-display",
+  "slug": "exllamav3",
+  "spdx": "MIT",
+  "title": "ExLlamaV3"
+}

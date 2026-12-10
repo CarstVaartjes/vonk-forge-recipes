@@ -1,0 +1,23 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/drowzeys",
+      "https://huggingface.co/drowzeys",
+      "https://github.com/drowzeys/keys-TensorFold-GLM-5.3-TP4-4x-DGX-Spark",
+      "https://github.com/drowzeys/keys-Antirez-Dwarf-Star-DSV4-on-DGX-Spark-GB10-Q2bit",
+      "https://github.com/drowzeys/keys-vLLm.0.27-Qwen3.8-NVFP4-MTP3-Single-DGX-Spark",
+      "https://github.com/drowzeys/keys-1M-CTX-Inkling-Small-NVFP4-Dspark-NVFP4-KV-Cache-SGlang-SM121-optimized-on-Two-DGX-Sparks",
+      "https://github.com/drowzeys/keys-DeepSeekV4.1-Flash-TR3-Hybrid-1M-Context-8M-KV-Four-DGX-Sparks-with-abliterated-option",
+      "https://github.com/drowzeys/keys-heretic-MiniMax-H3-sol-engine-more-speed-upgrades-upscaler-finish-Single-DGX-Spark",
+      "https://github.com/drowzeys/Imagination-Studio-by-keys-Wasserman"
+    ],
+    "summary": "drowzeys is a GitHub account that publishes under the name keys, the same name its Hugging Face profile shows. It shares tuned serving setups for one, two or four DGX Spark machines built on vLLM, SGLang, TensorFold or antirez's ds4 engine, often with its own engine patches and container images; several of them offer variants of a model with its refusals removed (called abliterated or heretic weights) next to the standard one. It also publishes ComfyUI-based recipes for generating video on a single Spark and Imagination Studio, a local application, credited to keys and a collaborator, for planning a film and generating its pictures, video, voices and music."
+  },
+  "homepage": "https://github.com/drowzeys",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/drowzeys"
+  ],
+  "slug": "drowzeys",
+  "title": "drowzeys"
+}

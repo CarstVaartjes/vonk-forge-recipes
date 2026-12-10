@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Enntity",
+      "https://github.com/Enntity/sparkmodelbench"
+    ],
+    "summary": "Enntity is a GitHub account. Its sparkmodelbench repository keeps a leaderboard of llama.cpp runs of models on NVIDIA DGX Spark, with a card for each run; this catalog uses its Qwen4-35B-A3B run."
+  },
+  "homepage": "https://github.com/Enntity",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/enntity"
+  ],
+  "slug": "enntity",
+  "title": "Enntity"
+}

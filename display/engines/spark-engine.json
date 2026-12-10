@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "spark-engine is one of the community engines written specifically for the Spark, alongside gr8, dsgb10, qwengb10 and kimi-fast. It sits between the single-model engines (dsgb10, kimi-fast, qwengb10) and broader projects: one engine for several large models on one to three Sparks. It reads EXL3 weights, the format from ExLlamaV3, for GLM and Qwen, and the official checkpoints for DeepSeek and Qwen4, whereas gr8 uses KindlingAI's exlr8 weights and vLLM or SGLang run models through a general Python stack.",
+    "sources": [
+      "https://github.com/fly9i/spark-engine",
+      "https://github.com/turboderp-org/exllamav3",
+      "https://github.com/kindlingai/gr8"
+    ],
+    "summary": "spark-engine is a from-scratch inference engine by fly9i for the DGX Spark that serves a few large models through one OpenAI-compatible API: GLM-5.3-Flash and DeepSeek-V4.1-Flash on two or three Sparks, and Qwen3.8-Flash-Next and Qwen4-35B-A3B on one. One program runs every model and the creator's start script picks which. It supports speculative decoding (a quick guess-ahead that the full model then checks, so it can produce several words per step) and image input for some of the models.",
+    "trade_offs": "The creator writes the parts that matter for speed itself, including kernels for the EXL3 weight format, the speculative-decoding logic, network communication between Sparks and an SSD-backed prompt cache, and links only PyTorch's core library for basic tensor work. The flip side is a fixed model list with fixed Spark counts per model. The recipe here installs the creator's prebuilt release rather than building it."
+  },
+  "homepage": "https://github.com/fly9i/spark-engine",
+  "kind": "engine-display",
+  "slug": "spark-engine",
+  "spdx": "MIT",
+  "title": "spark-engine"
+}

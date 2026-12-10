@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/sojufx",
+      "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe"
+    ],
+    "summary": "sojufx is a GitHub account. It publishes single-Spark Qwen4-35B-A3B on SGLang with RadixArk's NVFP4 checkpoint and DFlash2 drafter in lossless, fast and fastest profiles, and a Qwen3.8 Flash-Next setup on TensorFold."
+  },
+  "homepage": "https://github.com/sojufx",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/sojufx"
+  ],
+  "slug": "sojufx",
+  "title": "sojufx"
+}

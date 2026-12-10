@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Tessera is the general-purpose engine from the team behind gr8: gr8 is a hand-built CUDA engine for a short list of models on the Spark, while tessera aims to cover every kind of model on many kinds of hardware. In that respect it is closer to vLLM, SGLang or TensorFold than to the single-model Spark engines, but unlike vLLM and SGLang it is not a Python stack, and it reads KindlingAI's exlr8 weights as well as standard checkpoints.",
+    "sources": [
+      "https://github.com/kindlingai/tessera",
+      "https://github.com/kindlingai/recipes",
+      "https://github.com/kindlingai/gr8"
+    ],
+    "summary": "Tessera is KindlingAI's general inference engine, written entirely in Rust, that runs on NVIDIA (CUDA), AMD (ROCm), Apple (Metal) and ordinary CPUs. Besides chat models it handles image generation, embeddings, speech transcription and document reading. Supported models come as recipes that describe the model's structure in code, with pinned Hugging Face weights tested by KindlingAI; the engine builds optimised code for the hardware it finds. Other checkpoints load automatically when their architecture is known.",
+    "trade_offs": "Its strength is reach: one engine for many model types, several hardware platforms and one or more machines, with KindlingAI's compact exlr8 weights for large models. The project calls itself an engine to build engines: it relies on an automatic optimiser, with hand-written GPU code where that falls short, so how well a given model and machine layout is supported depends on the recipes KindlingAI has published. Some API features, such as structured JSON output, depend on how a particular recipe serves the model."
+  },
+  "homepage": "https://github.com/kindlingai/tessera",
+  "kind": "engine-display",
+  "slug": "tessera",
+  "spdx": "MIT",
+  "title": "Tessera"
+}

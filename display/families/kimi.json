@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "It is a very large mixture-of-experts model: 2.8 trillion parameters in total, of which about 104 billion work on each word. It mixes two kinds of attention layers, KDA and gated sparse attention, to handle long inputs efficiently. It was trained to run with compact 4-bit MXFP4 weights from the start.",
+    "sources": [
+      "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+      "https://huggingface.co/kindlingai/Kimi-K3.1-Pro-exlr8-k1p5"
+    ],
+    "summary": "Kimi is Moonshot AI's family of open-weight models. Kimi K3.1 Pro is a natively multimodal agent model that reads text and images and writes text, with a context of up to a million tokens. Moonshot AI further trained it from Kimi K3 with large-scale reinforcement learning across many task areas, including coding, 3D creation and financial research.",
+    "trade_offs": "Its size is the main cost: even in compressed form it needs the memory of several Sparks."
+  },
   "kind": "family-display",
   "lines": [
     {

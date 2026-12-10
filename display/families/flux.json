@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "FLUX Klein 4B (FLUX.2 Klein) is a 4-billion-parameter model built for fast, interactive image generation and editing on modest hardware. FLUX Image Klein (FLUX 3 Image Klein) is a newer 5.6-billion-parameter model aimed mainly at editing from an instruction; it also generates from text, takes up to 10 reference images, and lets you place items with bounding boxes written in the prompt. It uses Qwen3-VL-4B as its text encoder.",
+    "sources": [
+      "https://huggingface.co/black-forest-labs/FLUX.2-klein-4b",
+      "https://huggingface.co/black-forest-labs/flux-3-image-klein"
+    ],
+    "summary": "FLUX is Black Forest Labs' family of image models. The Klein models are their compact ones: a single model both creates pictures from a text description and edits existing pictures, and can combine several reference images into one result.",
+    "trade_offs": "FLUX 3 Image Klein was trained on full scene descriptions, so Black Forest Labs says to always expand short prompts with a prompt-rewriting language model first; a short prompt as typed gives generic pictures. Black Forest Labs notes that text drawn inside images can come out wrong, and that the models are not meant to give factual information. Licences differ between the two models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {
