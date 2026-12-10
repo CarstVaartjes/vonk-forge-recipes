@@ -1,0 +1,256 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for fly9i/spark-engine (v0.3.21 release archive, /opt/spark-engine): one creator
+# start.sh mode on this Spark, with the creator's own scripts doing the work.
+#
+#   arguments  --mode M (the creator's start.sh mode: qwen, qwen4, glm, glm3, ds41-tp2 or ds41), --port P (SPARK_PORT,
+#              the front end's port), --host 0.0.0.0 (the Controller's bind; the creator's front ends bind every
+#              address, so another value refuses) and, for qwen4 only, --qwen4-recipe (official, E6AH-X6 or E4AH-X6,
+#              docs/qwen4.md). Anything else refuses. The front ends keep the creator's model names (they answer any request's
+#              "model"), so the recipe's aliases need no flag.
+#   settings   the creator's scripts read spark.env (SPARK_ENV). This writes one into the installation's cache with
+#              spark.env.example's values, the model paths of the read-only mounts under /models (target, drafter,
+#              overlay-6bit, overlay-4bit), the derived files under the cache, the platform's
+#              rendezvous port, and nothing of NCCL (the platform's NCCL_* stay as they are). The prefix caches the
+#              creator keeps in $SPARK_HOME/var go to the cache, because the image is read-only. GLM TP2's RDMA
+#              all-reduce opens the creator's port-0 devices unless told, so GLM53_RDMA_AR_DEV/DEV1 are the platform's
+#              NCCL_IB_HCA devices (each without "=" and ":port"; GLM53_RDMA_AR_DUAL=0 when it names one).
+#   prepare    DeepSeek-V4.1-Flash (docs/ds41.md 4.1, 4.2 and 9.1): this rank's shard (ds41-shard, ds41-shard-mtp,
+#              ds41-shard-pack; on two Sparks then ds41-shard-experts-mx, which reads a packed shard, and the creator's
+#              ds41_experts_s2 S2 store) into $XDG_CACHE_HOME/spark-engine/ds41-tp<N>/rank<r>, and the Engram hash
+#              constants (export_engram.py), each written aside and renamed into place, so a run stopped mid-way
+#              prepares again and a complete one is reused. A stop (TERM) during it ends it at once. Then every rank
+#              waits at start_gate.py (VONK_MASTER_PORT + 1) until all are prepared. Qwen4 E6AH-X6 / E4AH-X6: the
+#              creator's qwen4_assemble_recipe.py builds the weight directory under the cache with symbolic links
+#              instead of hard links (the mounts are read-only and on another file system), on every start.
+#   start      workers (VONK_RANK > 0) exec the creator's ds41-rank.sh / glm-rank.sh. Rank 0 starts its rank script
+#              and the front end with start-ds41.sh's / start-glm.sh's command lines (DeepSeek: the ready file from
+#              the engine's "max context" line, as start-ds41.sh writes it) and exits when either ends. One Spark runs
+#              the creator's start-qwen.sh byte for byte and watches the engine and front end it leaves running. A
+#              stop runs the creator's stop script (graceful engine shutdown). The creator's logs are under /tmp, as
+#              its scripts write them, and are followed on standard output.
+set -euo pipefail
+
+SPARK_HOME=/opt/spark-engine
+SERVE=$SPARK_HOME/engine-rs/serve
+PY=$SPARK_HOME/.venv/bin/python
+GATE=/opt/vonk/bin/start_gate.py
+
+fail() {
+  echo "spark-engine-launch: $*" >&2
+  exit 2
+}
+
+mode='' port='' qwen4_recipe=''
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --mode) mode=$2; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --host) [ "$2" = 0.0.0.0 ] || fail "--host must be 0.0.0.0 (the creator's front ends bind every address)"; shift 2 ;;
+    --qwen4-recipe) qwen4_recipe=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$mode" ] && [ -n "$port" ] || fail "--mode and --port are required"
+case "$mode" in
+  qwen | qwen4) world=1 ;;
+  glm | ds41-tp2) world=2 ;;
+  glm3 | ds41) world=3 ;;
+  *) fail "unknown --mode $mode (qwen, qwen4, glm, glm3, ds41-tp2 or ds41)" ;;
+esac
+[ "$mode" = qwen4 ] || [ -z "$qwen4_recipe" ] || fail "--qwen4-recipe is for --mode qwen4"
+[ "$mode" != qwen4 ] || case "$qwen4_recipe" in official | E6AH-X6 | E4AH-X6) ;; *) fail "--qwen4-recipe must be official, E6AH-X6 or E4AH-X6" ;; esac
+
+# --- placement --------------------------------------------------------------------------------------------------------
+rank=0
+if [ "$world" -gt 1 ]; then
+  [ "${VONK_WORLD_SIZE:-}" = "$world" ] || fail "--mode $mode runs on $world Sparks, not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+  rank=${VONK_RANK:?spark-engine-launch: VONK_RANK is not set}
+  [ "$rank" -ge 0 ] && [ "$rank" -lt "$world" ] || fail "VONK_RANK must be 0-$((world - 1))"
+  local_addr=${VONK_LOCAL_ADDR:?spark-engine-launch: VONK_LOCAL_ADDR is not set}
+  master=${VONK_MASTER_ADDR:?spark-engine-launch: VONK_MASTER_ADDR is not set}
+  master_port=${VONK_MASTER_PORT:?spark-engine-launch: VONK_MASTER_PORT is not set}
+  IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?spark-engine-launch: VONK_PEER_ADDRS is not set}"
+  [ "${#addrs[@]}" = "$world" ] || fail "VONK_PEER_ADDRS must name $world ranks ('$VONK_PEER_ADDRS')"
+fi
+
+# --- spark.env ----------------------------------------------------------------------------------------------------------
+cache=${XDG_CACHE_HOME:-/outputs/cache}/spark-engine
+mkdir -p "$cache"
+export SPARK_ENV=$cache/spark.env
+{
+  echo "SPARK_HOME=$SPARK_HOME"
+  echo "SPARK_PYTHON=$PY"
+  echo "SPARK_BIN=$SPARK_HOME/bin/spark-engine"
+  echo "SPARK_PORT=$port"
+  case "$mode" in
+    qwen)
+      echo "QWEN_MODEL=/models/target"
+      echo "QWEN_ASSETS=$SPARK_HOME/assets/qwen38"
+      ;;
+    qwen4)
+      if [ "$qwen4_recipe" = official ]; then echo "QWEN4_MODEL=/models/target"; else echo "QWEN4_MODEL=$cache/Qwen4-35B-A3B-FP8-$qwen4_recipe"; fi
+      echo "QWEN4_ASSETS=$SPARK_HOME/assets/qwen4"
+      ;;
+    glm | glm3)
+      echo "GLM_WORLD=$world"
+      echo "GLM_MODEL=/models/target"
+      echo "GLM_DRAFTER=/models/drafter"
+      echo "GLM_MASTER_PORT=$master_port"
+      echo "GLM_PROFILE=$SPARK_HOME/engine-rs/profiles/glm.env"
+      echo "GLM53_PCACHE_DIR=$cache/prefix-cache"
+      hca=${NCCL_IB_HCA:?spark-engine-launch: NCCL_IB_HCA is not set; the RoCE link needs its RDMA devices}
+      hca=${hca#=}
+      devices=()
+      IFS=, read -r -a entries <<< "$hca"
+      for entry in "${entries[@]}"; do [ -z "$entry" ] || devices+=("${entry%%:*}"); done
+      [ "${#devices[@]}" -ge 1 ] && [ -n "${devices[0]}" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+      echo "GLM53_RDMA_AR_DEV=${devices[0]}"
+      if [ "${#devices[@]}" -ge 2 ]; then echo "GLM53_RDMA_AR_DEV1=${devices[1]}"; else echo "GLM53_RDMA_AR_DUAL=0"; fi
+      ;;
+    ds41-tp2 | ds41)
+      echo "DS41_WORLD=$world"
+      echo "DS41_CKPT=/models/target"
+      echo "DS41_SHARDS=$cache/ds41-tp3"
+      echo "DS41_SHARDS_TP2=$cache/ds41-tp2"
+      echo "DS41_ENGRAM_HASH=$cache/ds41-engram-hash.json"
+      echo "DS41_MASTER_PORT=$master_port"
+      echo "DS41_PCACHE_DIR=$cache/ds41-prefix-cache"
+      ;;
+  esac
+} > "$SPARK_ENV.tmp"
+mv "$SPARK_ENV.tmp" "$SPARK_ENV"
+set -a
+# shellcheck source=/dev/null
+source "$SPARK_ENV"
+set +a
+
+# One preparation step in the engine's library environment (scripts/env.sh, as docs/ds41.md runs them). It runs in
+# the background, so a stop (TERM/INT) ends it and this launcher at once.
+run_stoppable() {
+  local child
+  trap 'kill "$child" 2>/dev/null; exit 143' TERM
+  trap 'kill "$child" 2>/dev/null; exit 130' INT
+  # shellcheck source=/dev/null
+  (export SPARK_PYTHON=$PY; source "$SPARK_HOME/scripts/env.sh"; exec "$@") &
+  child=$!
+  wait "$child"
+  trap - TERM INT
+}
+
+# --- prepare: DeepSeek-V4.1-Flash shard and Engram hash ------------------------------------------------------------------
+if [ "${mode%-tp2}" = ds41 ]; then
+  [ -f /models/target/config.json ] || fail "no checkpoint at /models/target"
+  if [ "$world" = 2 ]; then shards=$DS41_SHARDS_TP2; done_file=experts_mx_s2.json; else shards=$DS41_SHARDS; done_file=model.safetensors.index.json; fi
+  shard=$shards/rank$rank
+  if [ ! -f "$shard/$done_file" ]; then
+    staging=$shards/.rank$rank.partial
+    rm -rf "$staging" "$shard"
+    mkdir -p "$shards"
+    echo "spark-engine-launch: preparing rank $rank's TP$world shard of /models/target into $shard (first start)" >&2
+    run_stoppable "$SPARK_BIN" ds41-shard /models/target "$staging" "$rank" "$world"
+    run_stoppable "$SPARK_BIN" ds41-shard-mtp /models/target "$staging" "$rank" "$world"
+    run_stoppable "$SPARK_BIN" ds41-shard-pack "$staging"
+    if [ "$world" = 2 ]; then
+      run_stoppable "$SPARK_BIN" ds41-shard-experts-mx "$staging"
+      run_stoppable "$SPARK_HOME/bin/ds41_experts_s2" "$staging"
+    fi
+    [ -f "$staging/$done_file" ] || fail "the shard preparation wrote no $staging/$done_file"
+    sync "$staging"
+    mv "$staging" "$shard"
+  fi
+  if [ ! -s "$DS41_ENGRAM_HASH" ]; then
+    run_stoppable "$PY" -I "$SPARK_HOME/reference/ds41/export_engram.py" --ckpt /models/target --out "$DS41_ENGRAM_HASH.tmp"
+    mv "$DS41_ENGRAM_HASH.tmp" "$DS41_ENGRAM_HASH"
+  fi
+  python3 "$GATE" open "$local_addr" "$((master_port + 1))" &
+  python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
+fi
+
+# --- prepare: Qwen4 recipe directory --------------------------------------------------------------------------------------
+if [ "$mode" = qwen4 ] && [ "$qwen4_recipe" != official ]; then
+  six=/models/overlay-6bit # every overlay recipe takes the X6 attention from the 6-bit overlay
+  case "$qwen4_recipe" in
+    E6AH-X6) overlay=$six ;;
+    E4AH-X6) overlay=/models/overlay-4bit ;;
+  esac
+  rm -rf "$QWEN4_MODEL"
+  "$PY" -I -c 'import os, runpy, sys; os.link = os.symlink; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")' \
+    "$SPARK_HOME/scripts/qwen4_assemble_recipe.py" /models/target "$overlay/${qwen4_recipe%-X6}" \
+    "$six/X6" "$overlay/$qwen4_recipe" "$QWEN4_MODEL"
+fi
+
+# --- start ----------------------------------------------------------------------------------------------------------------
+case "$mode" in
+  glm | glm3) socket=/tmp/spark-glm.sock rank_script=glm-rank.sh stop=(bash "$SERVE/stop-glm.sh") ;;
+  ds41-tp2 | ds41) socket=/tmp/spark-ds41.sock rank_script=ds41-rank.sh stop=(bash "$SERVE/stop-ds41.sh") ;;
+  qwen | qwen4) stop=(bash "$SERVE/stop-qwen.sh" "$mode") ;;
+esac
+
+if [ "$rank" != 0 ]; then
+  if [ "$rank_script" = glm-rank.sh ]; then
+    exec bash "$SERVE/glm-rank.sh" "$rank" "$socket" "$world" "$master"
+  fi
+  exec bash "$SERVE/ds41-rank.sh" "$rank" /tmp/spark-ds41-unused.sock "$master" "$world"
+fi
+
+# The log followers, the engine and the front end end with this launcher, whichever way it exits.
+children=()
+trap 'kill "${children[@]}" 2>/dev/null || true' EXIT
+# shellcheck disable=SC2329 # the TERM/INT trap
+stopping() {
+  trap - TERM INT
+  "${stop[@]}" || true
+  exit 143
+}
+trap stopping TERM INT
+
+if [ "$mode" = qwen ] || [ "$mode" = qwen4 ]; then
+  tag=spark-$mode
+  touch "/tmp/$tag-engine.log" "/tmp/$tag-front.log"
+  tail -n +1 -F "/tmp/$tag-engine.log" "/tmp/$tag-front.log" &
+  children+=($!)
+  bash "$SERVE/start-qwen.sh" "$mode" &
+  wait $!
+  engine=$(cat "/tmp/$tag-engine.pid") front=$(cat "/tmp/$tag-front.pid")
+  while kill -0 "$engine" 2>/dev/null && kill -0 "$front" 2>/dev/null; do sleep 1 & wait $!; done
+  echo "spark-engine-launch: the $mode engine or front end ended" >&2
+  "${stop[@]}" || true
+  exit 1
+fi
+
+log=/tmp/spark-${rank_script%-rank.sh}-rank0.log front_log=/tmp/spark-${rank_script%-rank.sh}-front.log
+rm -f "$log"
+touch "$log" "$front_log"
+tail -n +1 -F "$log" "$front_log" &
+children+=($!)
+if [ "$rank_script" = glm-rank.sh ]; then
+  bash "$SERVE/glm-rank.sh" 0 "$socket" "$world" "$master" > "$log" 2>&1 < /dev/null &
+  engine=$!
+  vision=$(bash -c "source '${GLM_PROFILE:-$SPARK_HOME/engine-rs/profiles/glm.env}'; echo \${GLM53_VISION:-0}")
+  if [[ $vision == 1 ]]; then mm=(--vision on --chat-template "$SERVE/chat_template_mm.jinja"); else mm=(--vision off); fi
+  "$PY" "$SERVE/openai_server.py" --socket "$socket" --port "$SPARK_PORT" --max-model-len "${GLM_KV_TOKENS:-1048576}" "${mm[@]}" \
+    --model-dir "$GLM_MODEL" --model-name "${GLM_MODEL_NAME:-GLM-5.3-Flash}" > "$front_log" 2>&1 &
+  front=$!
+  children+=("$engine" "$front")
+else
+  bash "$SERVE/ds41-rank.sh" 0 "$socket" "$master" "$world" > "$log" 2>&1 < /dev/null &
+  engine=$!
+  ready=/tmp/spark-ds41-ready.$SPARK_PORT
+  rm -f "$ready"
+  vision=$([[ ${DS41_VISION:-1} == 1 ]] && echo on || echo off)
+  GLM53_SERVE_MAX_SEQS=${DS41_SERVE_STORES:-4} "$PY" "$SERVE/ds41_server.py" --socket "$socket" --model-dir "${DS41_CKPT:?}" \
+    --port "$SPARK_PORT" --model-name "${DS41_MODEL_NAME:-DeepSeek-V4.1-Flash-1017}" --vision "$vision" \
+    --canvas-dir /dev/shm/spark-ds41-mm --ready-file "$ready" > "$front_log" 2>&1 &
+  front=$!
+  children+=("$engine" "$front")
+  until grep -q "\[ds41-serve\] ready" "$log" 2>/dev/null; do
+    kill -0 "$engine" 2>/dev/null || { echo "spark-engine-launch: rank 0 exited" >&2; "${stop[@]}" || true; exit 1; }
+    sleep 0.1 & wait $!
+  done
+  cap=$(grep -o "\[ds41-serve\] ready on .* (max context [0-9]*)" "$log" | grep -o "[0-9]*)" | tr -d ')')
+  echo "$cap" > "$ready.tmp" && mv "$ready.tmp" "$ready"
+fi
+wait -n "$engine" "$front" || true
+echo "spark-engine-launch: the $mode engine or front end ended" >&2
+"${stop[@]}" || true
+exit 1

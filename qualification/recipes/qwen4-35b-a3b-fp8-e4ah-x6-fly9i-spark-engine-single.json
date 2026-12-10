@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-fp8-e4ah-x6-fly9i-spark-engine-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT",
+      "V7"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Long-context canaries and eight concurrent streams, with the first-start load (and overlay assembly) recorded separately"
+      ],
+      "recovery": [
+        "Controller stop/start with warm restart"
+      ]
+    }
+  }
+}

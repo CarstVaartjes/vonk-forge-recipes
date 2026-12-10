@@ -1,0 +1,96 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-8da82f500992-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "8da82f500992dc7ff9de5ae64a4a29a5cfcfa5ff5634a7187bc6aacd6776023e",
+      "size_bytes": 1592
+    },
+    {
+      "id": "config-bc450f0ec31c-4684b771ed",
+      "path": "E4AH-X6/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "bc450f0ec31c49518a825bb3da19221f3455f5840a4c942d89d99aa67c9f461a",
+      "size_bytes": 57300
+    },
+    {
+      "id": "model-safetensors-index-a70de74abd7d-bc33d6d6c6",
+      "path": "E4AH-X6/model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a70de74abd7daed11d61e3a4bbbddb320fb087833227d4b003ea5774a3e86bab",
+      "size_bytes": 16075797
+    },
+    {
+      "id": "config-a5adafd6b4ec-a5a5ddc084",
+      "path": "E4AH/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "a5adafd6b4eca9bb3ebec27ff442d27a3318f835182b125fe0c311749735d5b1",
+      "size_bytes": 56824
+    },
+    {
+      "id": "model-exl3-00001-of-00001-d2c0c73284a8-dff1891cfd",
+      "path": "E4AH/model-exl3-00001-of-00001.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "d2c0c73284a828aa8db6014b8689ea6489dc96815b9f411ab23071e56dde97fa",
+      "size_bytes": 1139112736
+    },
+    {
+      "id": "model-safetensors-index-96b0463b071f-8469e3ed42",
+      "path": "E4AH/model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "96b0463b071f18fc68f29f60669ab995c07c23c4a778e111e50e2f84597f2e5d",
+      "size_bytes": 7229637
+    },
+    {
+      "id": "readme-b469a6ce295f-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b469a6ce295fedc25a9b4283c2435dec24c5f4df361075414525ca3753d2fd9e",
+      "size_bytes": 7466
+    },
+    {
+      "id": "assemble-recipe-f2cb9ad8c0db-7c176f3ecd",
+      "path": "assemble_recipe.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "f2cb9ad8c0db7f2c40e8c66a7628d37d4faeca961eedd04511b2945a73ecaeee",
+      "size_bytes": 3273
+    }
+  ],
+  "format": {
+    "precision": "exl3-4bit",
+    "quantization": "exl3"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen4-35b-a3b-fp8-exl3-4bit-trunk"
+    },
+    "publisher": "fly9i",
+    "slug": "qwen4-35b-a3b-fp8-exl3-4bit-trunk-d5c28297",
+    "variant": "EXL3 4-bit trunk d5c28297",
+    "version": "EXL3 4-bit trunk d5c28297"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/fly9i/Qwen4-35B-A3B-FP8-EXL3-4bit-trunk",
+    "revision": "d5c28297d5389323a609ce3a26f2f7db17dee6dd"
+  }
+}
