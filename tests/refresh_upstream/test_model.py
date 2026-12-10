@@ -745,12 +745,20 @@ class KitScopeTests(unittest.TestCase):
         archived: bool = False,
         truncated: bool = False,
         trees: dict[str, dict[str, str]] | None = None,
+        vendored: tuple[str, ...] = (),
+        adapter_sources: dict[str, Any] | None = None,
     ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         root = Path(temporary.name)
         adapter = root / "adapters/x"
         adapter.mkdir(parents=True)
+        if adapter_sources is not None:
+            (root / "adapter-sources.json").write_text(json.dumps(adapter_sources))
+            (root / ".gitignore").write_text("")
+        for name in vendored:  # the adapter's own copies, e.g. a trimmed archive
+            (adapter / name).parent.mkdir(parents=True, exist_ok=True)
+            (adapter / name).write_bytes(b"trimmed")
         (adapter / "Dockerfile").write_text("FROM scratch\n" + dockerfile)
         (adapter / "NOTICE").write_text(notice)
         if kit is not None:
@@ -809,6 +817,11 @@ class KitScopeTests(unittest.TestCase):
             ),
             # the kit's own dependencies are not under test here
             patch("recipe_tooling.refresh_upstream.items.check_kit_dependencies"),
+            patch.object(
+                refresh_assessment.refresh_classification,
+                "archive_digest",
+                return_value=("b" * 64, 10),
+            ),
             patch.object(
                 refresh_assessment.vendored,
                 "fetch_tree",
@@ -928,12 +941,119 @@ class KitScopeTests(unittest.TestCase):
         harmless = ("examples/text/requirements.txt", "docker/cuda/Dockerfile")
         result = self.assess(harmless, dockerfile=install)
         assert not result.drifted, result.reasons
-        result = self.assess((*harmless, "src/serve.sh"), dockerfile=install)
-        assert "src/serve.sh" in " ".join(result.reasons)
+        result = self.assess((*harmless, "src/serve.yaml"), dockerfile=install)
+        assert "src/serve.yaml" in " ".join(result.reasons)
         assert "examples/" not in " ".join(result.reasons)
         # Without a pip install of the library those files stay judged.
         assert refresh_model.is_blocking("examples/text/requirements.txt")
         assert refresh_model.is_blocking("docker/cuda/Dockerfile")
+
+    def test_a_script_or_makefile_the_adapter_never_runs_alone_is_a_noop(self) -> None:
+        fetch = (
+            f"RUN curl -o /tmp/r.tgz https://codeload.github.com/example/recipes/tar.gz/{OLD}"
+            " && tar -xzf /tmp/r.tgz -C /opt/r"
+        )
+        builds = fetch + " && make -C /opt/r cuda-spark\n"
+        launches = fetch + '\nCMD ["/opt/r/run.sh"]\n'
+        kit = {"whole": True, "dependencies": {}}
+        script = ("download_model.sh",)
+        cases = [
+            # (Dockerfile, NOTICE, declared kit, changed files, the reason names)
+            (builds, "", None, ("download_model.sh", "scripts/fetch.bash"), ()),
+            # the used Makefile makes it a real move: then every change is judged
+            (
+                builds,
+                "",
+                None,
+                ("Makefile", "download_model.sh"),
+                ("Makefile", "download_model.sh"),
+            ),
+            (fetch + " && cc -o /opt/r/x /opt/r/x.c\n", "", None, ("Makefile",), ()),
+            # it runs an upstream script, which may call any other
+            (launches, "", None, ("run.sh", "get.sh"), ("run.sh", "get.sh")),
+            # a kit's scripts, cited or declared, are what its recipe mirrors
+            (builds, self.cite(), None, script, script),
+            (builds, "", kit, script, script),
+            # other blocking files stay blocking
+            (builds, "", None, ("serve.yaml",), ("serve.yaml",)),
+        ]
+        for dockerfile, notice, declared, changed, named in cases:
+            with self.subTest(changed=changed, notice=bool(notice), kit=bool(declared)):
+                result = self.assess(
+                    changed, dockerfile=dockerfile, notice=notice, kit=declared
+                )
+                reasons = " ".join(result.reasons)
+                # all waived: nothing the recipe runs changed, so the move is a no-op
+                assert result.drifted is bool(named)
+                for name in changed:
+                    assert (f"`{name}`" in reasons) is (name in named), reasons
+        # waived scripts beside docs: nothing the recipe runs changed, and the pin
+        # stays (no adapter edit to ride along with another move), so the next real
+        # move's comparison still holds the scripts
+        label = (
+            'LABEL org.opencontainers.image.source="https://github.com/example/recipes"'
+            f' org.opencontainers.image.revision="{OLD}"\n'
+        )
+        with (
+            patch.object(refresh_assessment.Assessor, "_retarget_adapter") as adapter,
+            patch.object(refresh_assessment.Assessor, "_retarget_reference") as ref,
+        ):
+            quiet = self.assess(
+                ("download_model.sh", "Makefile", "README.md"),
+                dockerfile=label + fetch + "\n",
+            )
+        assert not quiet.drifted
+        assert not adapter.called
+        assert not ref.called
+        # beside a code change the move happens, and the waived script is judged:
+        # its change is delayed while nothing else runs, never lost
+        mixed = self.assess(("setup.sh", "pipelines/x.py"), dockerfile=fetch + "\n")
+        assert not mixed.mechanical
+        assert "`setup.sh`" in " ".join(mixed.reasons), mixed.reasons
+
+    def test_an_archive_the_refresh_cannot_move_is_a_review_only_for_a_real_move(
+        self,
+    ) -> None:
+        trimmed = f"vendor/engine-{OLD}.tar.gz"  # declared without a codeload origin
+        dockerfile = (
+            'LABEL org.opencontainers.image.source="https://github.com/example/recipes"'
+            f' org.opencontainers.image.revision="{OLD}"\n'
+            f"COPY {trimmed} /tmp/engine.tar.gz\n"
+        )
+        docs = self.assess(("README.md",), dockerfile=dockerfile, vendored=(trimmed,))
+        assert not docs.drifted, docs.reasons
+        moved = self.assess(("engine.c",), dockerfile=dockerfile, vendored=(trimmed,))
+        assert not moved.mechanical
+        assert f"adapters/x/{trimmed}" in " ".join(moved.reasons)
+
+    def test_a_declared_archive_moves_only_with_its_codeload_origin(self) -> None:
+        name = f"vendor/engine-{OLD}.tar.gz"  # declared only, not on disk
+        archive = f"adapters/x/{name}"
+        dockerfile = (  # the adapter pins the commit; its clone uses the whole tree
+            'LABEL org.opencontainers.image.source="https://github.com/example/recipes"'
+            f' org.opencontainers.image.revision="{OLD}"\n'
+            "RUN git clone https://github.com/example/recipes /opt/r\n"
+            f"COPY {name} /tmp/engine.tar.gz\n"
+        )
+        codeload = f"https://codeload.github.com/example/recipes/tar.gz/{OLD}"
+        for origin, unmovable in ((None, True), (codeload, False)):
+            with self.subTest(origin=origin):
+                source: dict[str, Any] = {"size_bytes": 10, "paths": [archive]}
+                if origin is not None:
+                    source["origin"] = origin
+                manifest = {
+                    "mirror": "https://mirror.example/",
+                    "sources": {"a" * 64: source},
+                }
+                result = self.assess(
+                    ("engine.c",),
+                    dockerfile=dockerfile,
+                    adapter_sources=manifest,
+                )
+                assert result.drifted
+                assert (archive in " ".join(result.reasons)) is unmovable, (
+                    result.reasons
+                )
 
     def test_a_library_installed_from_its_extracted_archive_ignores_examples(
         self,
@@ -988,7 +1108,8 @@ class KitScopeTests(unittest.TestCase):
                 (directory / "Dockerfile").write_text(dockerfile + "\n")
                 assert (
                     refresh_catalog_view.installs_library(
-                        directory, "example/recipes", {}
+                        refresh_catalog_view.adapter_texts(directory, {}),
+                        "example/recipes",
                     )
                     is expected
                 )
@@ -1000,10 +1121,13 @@ class KitScopeTests(unittest.TestCase):
             "RUN pip install git+https://github.com/example/recipes\n"
         )
         recipe = {"runtime": {"entrypoint": ["python3", "/opt/r/examples/serve.py"]}}
-        assert refresh_catalog_view.installs_library(directory, "example/recipes", {})
-        assert not refresh_catalog_view.installs_library(
-            directory, "example/recipes", recipe
-        )
+
+        def installs(recipe: dict[str, Any]) -> bool:
+            texts = refresh_catalog_view.adapter_texts(directory, recipe)
+            return refresh_catalog_view.installs_library(texts, "example/recipes")
+
+        assert installs({})
+        assert not installs(recipe)
 
     def used(self, files: dict[str, str], manifest: dict[str, Any], trees=None):
         temporary = tempfile.TemporaryDirectory()
