@@ -665,7 +665,7 @@ def test_a_chat_recipe_with_reviewed_cases_still_gets_its_facts(
     monkeypatch.setattr(
         sweep_smoke.memory,
         "intended_assignment",
-        lambda *_: SimpleNamespace(option_choices={}),
+        lambda *_: SimpleNamespace(option_choices={}, nodes=()),
     )
     smoked: list[Any] = []
 
