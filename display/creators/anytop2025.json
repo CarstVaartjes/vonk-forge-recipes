@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Anytop2025",
+      "https://github.com/Anytop2025/Anytop",
+      "https://anytop2025.github.io/Anytop-page/"
+    ],
+    "summary": "Anytop2025 is a GitHub account that hosts the official PyTorch implementation of the research paper \"AnyTop: Character Animation Diffusion with Any Topology\". AnyTop is a diffusion model that creates motion for animated characters whose skeletons differ widely (for example animals with different bone layouts), taking only the character's skeleton as input. The repository provides training, inference, preprocessing, editing and rendering code, and the project page describes the method. The account profile gives no further details; this catalog uses the project's PyTorch inference code."
+  },
+  "homepage": "https://github.com/Anytop2025",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/anytop2025"
+  ],
+  "slug": "anytop2025",
+  "title": "Anytop2025"
+}

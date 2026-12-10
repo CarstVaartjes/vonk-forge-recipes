@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "Its authors trained it jointly on audio-video and audio-text data, so the same model handles video-to-audio and plain text-to-audio. The large 44.1 kHz v2 model is the one the project recommends by default. It makes sound effects and ambience rather than speech or music.",
+    "sources": [
+      "https://github.com/hkchengrex/MMAudio",
+      "https://github.com/hkchengrex/MMAudio/blob/main/docs/MODELS.md",
+      "https://huggingface.co/hkchengrex/MMAudio"
+    ],
+    "summary": "MMAudio is a research model that adds sound to video. Given a silent video clip, a text description, or both, it generates matching audio such as footsteps, engines or ambience, with a synchronisation module that lines the sound up with what happens on screen. It comes from a CVPR 2025 paper by researchers at the University of Illinois Urbana-Champaign, Sony AI and Sony Group Corporation.",
+    "trade_offs": "It is light: the authors report about 6 GB of GPU memory in 16-bit mode, far below one Spark's capacity. Clips are trained at 8 seconds, and lengths far from that may sound worse. The authors note it can produce garbled speech-like sounds or unwanted background music and struggles with unfamiliar concepts. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

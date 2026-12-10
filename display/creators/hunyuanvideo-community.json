@@ -1,0 +1,19 @@
+{
+  "about": {
+    "differs": "It publishes Diffusers-format versions of models made by Tencent rather than original models of its own.",
+    "sources": [
+      "https://huggingface.co/hunyuanvideo-community",
+      "https://huggingface.co/hunyuanvideo-community/HunyuanVideo-1.5-Diffusers-720p_t2v",
+      "https://huggingface.co/hunyuanvideo-community/HunyuanVideo-1.5-Diffusers-480p_i2v_step_distilled",
+      "https://huggingface.co/tencent/HunyuanVideo-1.5"
+    ],
+    "summary": "Hunyuan Community is a Hugging Face organisation that publishes versions of Tencent's Hunyuan image and video models in the Diffusers format, so they can be loaded directly with the Diffusers library. Its model cards contain only usage instructions, and the organisation does not describe itself further; Tencent's own HunyuanVideo-1.5 model card points to this organisation's collection as the Diffusers integration. This catalog uses its Diffusers versions of HunyuanVideo-1.5 (text-to-video and image-to-video, including distilled variants), run with Diffusers."
+  },
+  "homepage": "https://huggingface.co/hunyuanvideo-community",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/hunyuanvideo-community"
+  ],
+  "slug": "hunyuanvideo-community",
+  "title": "Hunyuan Community"
+}

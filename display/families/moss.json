@@ -1,7 +1,22 @@
 {
+  "about": {
+    "differs": "MOSS-TTSD and MOSS-VL Realtime do unrelated jobs. MOSS-TTSD turns a written script into spoken conversation between several voices. MOSS-VL Realtime watches a live video stream and talks about it as it happens. Pick by task, not by size: both have roughly 8 to 11 billion parameters and fit comfortably on one Spark.",
+    "sources": [
+      "https://huggingface.co/OpenMOSS-Team/MOSS-TTSD-v1.0",
+      "https://huggingface.co/OpenMOSS-Team/MOSS-VL-Realtime"
+    ],
+    "summary": "MOSS is a family of open models released by MOSS AI and OpenMOSS. It has two quite different branches: MOSS-TTS, a set of speech and sound generation models (text-to-speech, dialogue, voice design and sound effects), and MOSS-VL, a set of vision-language models that understand images and video and answer in text."
+  },
   "kind": "family-display",
   "lines": [
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/OpenMOSS-Team/MOSS-TTSD-v1.0"
+        ],
+        "summary": "MOSS-TTSD is an 8-billion-parameter model for spoken dialogue: it turns a script into natural-sounding conversation between one to five speakers, with turn-taking and overlapping speech, for uses such as podcasts, audiobooks, commentary and dubbing. It can copy a voice from a short reference recording and is designed to stay consistent over long sessions of up to an hour. MOSS lists support for 20 languages.",
+        "trade_offs": "It is built for longer multi-speaker audio rather than quick single replies; for live voice agents the MOSS-TTS family has a separate real-time model."
+      },
       "models": [
         {
           "slug": "moss-ttsd-v1-0",
@@ -12,6 +27,13 @@
       "title": "MOSS-TTSD 8B"
     },
     {
+      "about": {
+        "differs": "It is the streaming member of the MOSS-VL release; the separate Instruct checkpoint is meant for ordinary offline image and video questions.",
+        "sources": [
+          "https://huggingface.co/OpenMOSS-Team/MOSS-VL-Realtime"
+        ],
+        "summary": "MOSS-VL Realtime is an 11-billion-parameter vision-language model, released by MOSS AI, OpenMOSS and the Shanghai Innovation Institute, for continuous video streams. Instead of reading a whole video first, it takes frames as they arrive with timestamps, lets you ask questions at any moment, can stay silent until there is something worth saying, and can revise an earlier answer as more frames come in. It has a text context window of about 256,000 tokens."
+      },
       "models": [
         {
           "slug": "moss-vl-realtime-11b-0708",

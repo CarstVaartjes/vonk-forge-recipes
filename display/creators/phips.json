@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/Phips",
+      "https://huggingface.co/Phips/4xNomos8kSC",
+      "https://github.com/Phhofm/models"
+    ],
+    "summary": "Phips is the Hugging Face account of a trainer of single-image super-resolution models: models that enlarge a picture, often four times, while restoring detail lost to blur or compression. The account publishes many such upscalers, built on different network designs and trained for different kinds of input such as photos, web images, faces or textures, and points to a GitHub repository and the OpenModelDB catalog for more. One of them, 4xNomos8kSC, is a four-times photo upscaler of the ESRGAN type that its card says copes with JPEG compression and slight blur."
+  },
+  "homepage": "https://huggingface.co/Phips",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/phips"
+  ],
+  "slug": "phips",
+  "title": "Phips"
+}

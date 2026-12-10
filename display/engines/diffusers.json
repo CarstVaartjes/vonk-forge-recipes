@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Compared with ComfyUI, a Diffusers recipe runs the model as plain Python code rather than a saved node workflow. Compared with vLLM-Omni, it is a single job on one Spark rather than a serving framework that can share one generation across GPUs. Some pytorch-pipeline recipes also use Diffusers underneath, but follow a model project's own scripts; a recipe marked diffusers calls the library's standard pipeline for the model.",
+    "sources": [
+      "https://github.com/huggingface/diffusers",
+      "https://huggingface.co/docs/diffusers/conceptual/philosophy",
+      "https://github.com/vllm-project/vllm-omni"
+    ],
+    "summary": "Diffusers is Hugging Face's open-source Python library for diffusion models, the kind of model that creates images, video or audio by refining random noise step by step. It provides ready-made pipelines that run a model in a few lines of code, interchangeable schedulers (which control how the noise is removed) and model building blocks. In Vonk Forge a Diffusers recipe is a short job script that loads the model through its Diffusers pipeline: you send a prompt or image and receive the finished file.",
+    "trade_offs": "The library says it puts ease of use and customisability ahead of raw performance, so a Diffusers recipe is usually the plain, reference way to run a model as its model card shows. Each recipe exposes a small set of settings rather than the whole library, and runs one job at a time on one Spark."
+  },
+  "homepage": "https://github.com/huggingface/diffusers",
+  "kind": "engine-display",
+  "slug": "diffusers",
+  "spdx": "Apache-2.0",
+  "title": "Diffusers"
+}

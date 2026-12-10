@@ -1,0 +1,28 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/NVIDIA",
+      "https://huggingface.co/nvidia",
+      "https://github.com/NVlabs",
+      "https://github.com/nv-tlabs",
+      "https://github.com/NVIDIA/dgx-spark-playbooks",
+      "https://github.com/NVIDIA/local-ai-inference-recipes",
+      "https://github.com/NVIDIA/dgx-spark-playbooks/tree/main/nvidia/playbook-nvfp4-quantization",
+      "https://huggingface.co/nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "https://github.com/NVlabs/GEM-X",
+      "https://github.com/NVlabs/GR00T-WholeBodyControl",
+      "https://github.com/nv-tlabs/kimodo"
+    ],
+    "summary": "NVIDIA Corporation, the company behind the DGX Spark, publishes software, guides and models under several accounts: its main GitHub organisation, its Hugging Face organisation (where it releases model weights, datasets and demos, including the Nemotron family of language, reasoning, vision and speech models), and two research organisations on GitHub, NVlabs (NVIDIA Research projects) and nv-tlabs (the NVIDIA Spatial Intelligence Lab). Recipes credited to NVIDIA come from its step-by-step DGX Spark playbooks, its local AI inference recipes (each naming a model checkpoint, serving engine and settings), its Hugging Face model cards, and code from its research labs, such as full-body pose estimation, text-to-motion generation and whole-body control for humanoid robots. Some of its Hugging Face models are other vendors' models compressed by NVIDIA to NVFP4, a 4-bit number format for its Blackwell GPUs, with its Model Optimizer tool; the card names the original model."
+  },
+  "homepage": "https://nvidia.com",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/nvidia",
+    "huggingface.co/nvidia",
+    "github.com/nvlabs",
+    "github.com/nv-tlabs"
+  ],
+  "slug": "nvidia",
+  "title": "NVIDIA"
+}

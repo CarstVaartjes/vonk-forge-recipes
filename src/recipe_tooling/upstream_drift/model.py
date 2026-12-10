@@ -180,7 +180,6 @@ class Creator(_Finding):
     name: str
     url: str
     aliases: list[str]
-    focus: str
 
 
 class CreatorsFile(_Finding):

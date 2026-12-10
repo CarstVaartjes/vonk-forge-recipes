@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Unlike the speech recognition models in this catalog, Drama 3 speaks rather than listens. Under the hood it uses a 35B mixture-of-experts language backbone with about 3 billion parameters active per token, paired with an audio decoder. Long texts are split into chunks automatically and can be streamed as they are generated, and an existing take can be edited by continuing from it.",
+    "sources": [
+      "https://huggingface.co/fishaudio/drama-3"
+    ],
+    "summary": "Fish Audio makes text-to-speech models. Drama 3 turns text into spoken audio and is built for scenes with several characters and for long pieces such as stories. It can clone a voice from a short reference clip, follow instructions written in plain language about how lines should sound, and voice up to 16 characters in one text using speaker tags."
+  },
   "kind": "family-display",
   "lines": [
     {

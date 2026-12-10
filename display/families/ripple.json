@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Ricursive deliberately chose a dense design (every parameter works on every word) rather than the mixture-of-experts approach other labs use, to keep training and serving simpler; Ricursive describes the model's shape as thin and deep. The project started from an open Olmo 3 baseline and reworked architecture, data and training. As its name says, this is a preview release.",
+    "sources": [
+      "https://huggingface.co/ricursiveAI/Ripple-65B-Preview",
+      "https://huggingface.co/ricursiveAI/Ripple-65B-Preview-NVFP4"
+    ],
+    "summary": "Ripple is a language model family from Ricursive Intelligence. Ripple 65B Preview is a text model aimed at reasoning and agent work, especially agentic coding. It was trained from scratch on about 12 trillion tokens, supports tool calls and separate reasoning output, and can handle a context window of up to about a million tokens.",
+    "trade_offs": "At 65 billion parameters it fits on a single Spark when compressed; Ricursive publishes its own single-Spark serving setup with a context of about 131,000 tokens. Because it is dense, every word uses the whole model, so it does more work per word than a mixture-of-experts model of similar total size. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

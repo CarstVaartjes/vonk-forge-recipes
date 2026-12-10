@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/whaohan",
+      "https://huggingface.co/whaohan/bpt",
+      "https://github.com/Tencent-Hunyuan/bpt",
+      "https://github.com/whaohan/pivotmesh"
+    ],
+    "summary": "whaohan is a Hugging Face account that publishes research model weights for 3D mesh generation. Its bpt upload holds the checkpoint for BPT (Blocked and Patchified Tokenization), from the paper Scaling Mesh Generation via Compressive Tokenization, whose code is in the Tencent-Hunyuan/bpt repository: a model that writes a new mesh from a point cloud sampled from a shape, using a compact way of encoding meshes so that it can produce meshes with many faces. The account also publishes weights for PivotMesh, another mesh-generation method."
+  },
+  "homepage": "https://huggingface.co/whaohan",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/whaohan"
+  ],
+  "slug": "whaohan",
+  "title": "whaohan"
+}

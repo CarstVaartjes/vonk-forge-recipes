@@ -1,7 +1,21 @@
 {
+  "about": {
+    "differs": "LFM 24B-A2B (LFM2.5-24B-A2B) is a text-only reasoning model for on-device agents: a mixture-of-experts model with 24 billion parameters, about 2.4 billion active per word, that always thinks before answering and has a 128K-token context. LFM VL 3B (LFM2.5-VL-3B) is a small vision-language model that reads images and text, built on the 2.6-billion-parameter LFM2.5 language model with a SigLIP2 vision encoder; Liquid AI improved it for finding objects in pictures and for full-page OCR with layout.",
+    "sources": [
+      "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+      "https://huggingface.co/LiquidAI/LFM2.5-VL-3B"
+    ],
+    "summary": "LFM (Liquid Foundation Models) is the model family from Liquid AI, built to run on local devices rather than in a data centre. LFM2.5 models use a hybrid design that mixes short convolution blocks with a smaller number of attention layers."
+  },
   "kind": "family-display",
   "lines": [
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/LiquidAI/LFM2.5-VL-3B"
+        ],
+        "summary": "LFM VL 3B reads images as well as text. It can describe and answer questions about pictures, point out objects asked for in plain language with bounding boxes, and transcribe whole pages with their layout. Liquid AI says it runs in under 3.3 GB of memory."
+      },
       "models": [
         {
           "slug": "lfm2-5-vl-3b",

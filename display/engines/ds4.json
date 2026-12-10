@@ -1,0 +1,18 @@
+{
+  "about": {
+    "differs": "ds4 sits between llama.cpp and the single-purpose Spark engines. Like llama.cpp it uses GGUF files and openly builds on llama.cpp's formats and kernels, but it is not a general GGUF runner. Like gr8, spark-engine or dsgb10 it is specialised for a few model families, but it also runs on Macs and AMD machines, not only on the Spark. Compared with vLLM or SGLang it trades breadth of models for a small, self-contained code base.",
+    "sources": [
+      "https://github.com/antirez/ds4",
+      "https://github.com/antirez/ds4/blob/main/docs/DGX_SPARK.md",
+      "https://github.com/Baekpica/ds4-dfm-rs",
+      "https://github.com/drowzeys/keys-Antirez-Dwarf-Star-DSV4-on-DGX-Spark-GB10-Q2bit"
+    ],
+    "summary": "ds4, also called DwarfStar, is a small native inference engine by antirez for running a handful of large open models on hardware people can own: Macs, the DGX Spark and AMD Strix Halo machines. It was built first for DeepSeek V4 Flash and also covers other DeepSeek V4 models, GLM 5.x models and two Qwen models, with a command-line chat, a built-in coding agent and an HTTP server. The project says it is developed with strong help from AI coding agents and calls itself beta quality.",
+    "trade_offs": "Because it targets only a few models, ds4 can be tuned closely to them: it uses compressed caches, can stream parts of a model from a fast SSD when the model does not fit in memory, and can split DeepSeek models across two Sparks over the network. It reads only the GGUF files the project itself produces, not arbitrary GGUF downloads, and the project says model support is opportunistic, so a model may be dropped when a better one arrives. Some recipes here run a creator's fork or port of ds4 rather than antirez's repository."
+  },
+  "homepage": "https://github.com/antirez/ds4",
+  "kind": "engine-display",
+  "slug": "ds4",
+  "spdx": "MIT",
+  "title": "ds4 (DwarfStar)"
+}

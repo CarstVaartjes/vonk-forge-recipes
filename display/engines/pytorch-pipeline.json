@@ -1,0 +1,16 @@
+{
+  "about": {
+    "differs": "Most engines in this catalog are servers that stay running and answer many requests (vLLM, SGLang, llama.cpp and the Spark-specific engines). pytorch-pipeline, ComfyUI, Diffusers and vLLM-Omni instead run jobs that turn input files into output files. Among those, pytorch-pipeline is the general case: it is used when a model ships its own scripts rather than a ComfyUI workflow or a standard Diffusers pipeline, as is common for 3D, motion, audio and specialised image models.",
+    "sources": [
+      "https://github.com/pytorch/pytorch",
+      "https://github.com/prs-eth/Marigold",
+      "https://huggingface.co/tencent/Hunyuan3D-2.1"
+    ],
+    "summary": "pytorch-pipeline is not one engine but Vonk Forge's name for running a model's own code, usually its reference code written with the PyTorch library, as a job; a few recipes wrap another project's pipeline, such as SGLang's diffusion engine, in the same way. Each recipe packages the code from the model's repository, or from a creator's recipe, with pinned weights; you send inputs such as a prompt, an image, audio or a 3D mesh and receive the result as a file. It covers many kinds of models: image editing and cut-outs, video, music and sound effects, speech, depth and material maps, 3D meshes and motion.",
+    "trade_offs": "Running the model's own code means it behaves as its authors intended, and new kinds of models can be offered without waiting for a general engine to support them. In exchange each recipe is its own small program with its own settings, running one job at a time on one Spark, without the batching or sharing of a serving engine. Some recipes build on libraries such as Diffusers or Transformers where the model's own code does."
+  },
+  "homepage": "https://github.com/pytorch/pytorch",
+  "kind": "engine-display",
+  "slug": "pytorch-pipeline",
+  "title": "PyTorch pipeline"
+}

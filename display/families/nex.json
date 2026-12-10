@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Nex-N2 comes in two sizes, both further trained by Nex-AGI on top of Qwen3.5 models. Nex-N2 mini is built on Qwen3.5-35B-A3B: a mixture-of-experts model with 35 billion parameters of which only about 3 billion work on each word, so it runs much lighter than its size suggests. The larger Nex-N2 Pro is built on a far bigger Qwen3.5 model.",
+    "sources": [
+      "https://huggingface.co/nex-agi/Nex-N2-mini",
+      "https://huggingface.co/Qwen/Qwen3.5-35B-A3B"
+    ],
+    "summary": "Nex is a family of agent models from Nex-AGI, built for practical work such as agentic coding, deep research, tool calling and running commands in a terminal. Nex-AGI describes an approach it calls Agentic Thinking: the model decides for itself when to think and how deeply, acting quickly on simple steps and reasoning more on important decisions, and keeps one consistent way of reasoning across different kinds of task.",
+    "trade_offs": "The mini model is small enough to run on a single Spark with room to spare. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {

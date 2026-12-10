@@ -1,4 +1,14 @@
 {
+  "about": {
+    "differs": "Most motion models in this catalog animate one fixed human skeleton from a text description. AnyTop instead takes whatever skeleton it is given, including ones it never saw in training, and produces a plausible motion for it. Its diffusion transformer builds the joint layout into its attention and uses the text names of joints to match similar joints across different skeletons. It was trained on the Truebones Zoo animation collection.",
+    "sources": [
+      "https://huggingface.co/Inbar2344/AnyTop",
+      "https://github.com/Anytop2025/Anytop",
+      "https://anytop2025.github.io/Anytop-page/"
+    ],
+    "summary": "AnyTop is a research model for character animation, published with the paper 'AnyTop: Character Animation Diffusion with Any Topology'. It generates motion for characters with very different skeletons, such as animals and creatures, using only the skeleton itself (its rest pose, how the joints connect and the joint names) as input.",
+    "trade_offs": "There is no text prompt: you cannot describe the motion you want, only supply the skeleton."
+  },
   "kind": "family-display",
   "lines": [
     {

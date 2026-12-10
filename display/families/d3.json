@@ -1,4 +1,17 @@
 {
+  "about": {
+    "differs": "The Lines are the same kind of model at different sizes, built on Qwen base models: d3 (27B) is the largest, followed by Flash (9B), Mini (4B), Nano (2B) and the two smallest, Lite and Edge, under 1B. The makers present the small models as far cheaper to serve at high request rates. All of them are decision models rather than chat models, and vLLM serves them through its System One endpoint.",
+    "sources": [
+      "https://huggingface.co/vllm-sr/d3",
+      "https://huggingface.co/vllm-sr/d3-flash",
+      "https://huggingface.co/vllm-sr/d3-mini",
+      "https://huggingface.co/vllm-sr/d3-nano",
+      "https://huggingface.co/vllm-sr/d3-lite",
+      "https://huggingface.co/vllm-sr/d3-edge",
+      "https://github.com/vllm-project/semantic-router"
+    ],
+    "summary": "d3 is the Decision 3.0 family of decision models from the vLLM Semantic Router project. You give a model an input (text or JSON, optionally with images and videos) plus the questions you need answered: pick one of several options, yes or no, or a rating on a scale. It answers all of them in one call and returns a probability for every possible answer, without generating any text."
+  },
   "kind": "family-display",
   "lines": [
     {

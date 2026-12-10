@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/sgl-project",
+      "https://github.com/sgl-project/sglang",
+      "https://github.com/sgl-project/SpecForge",
+      "https://github.com/sgl-project/sgl-cookbook"
+    ],
+    "summary": "sgl-project is the GitHub organisation of SGLang, an open-source serving framework for large language, vision-language and diffusion models; SGLang Diffusion, its built-in engine for image, video and audio generation, ships in the same package. The organisation also hosts related projects, such as SpecForge for training speculative-decoding models (small helper models that propose tokens for the main model to check) for use with SGLang, and an SGLang cookbook of recipes. Recipes credited to sgl-project follow model configurations from the SGLang repository and its documentation."
+  },
+  "homepage": "https://github.com/sgl-project",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/sgl-project"
+  ],
+  "slug": "sgl-project",
+  "title": "SGLang (sgl-project)"
+}

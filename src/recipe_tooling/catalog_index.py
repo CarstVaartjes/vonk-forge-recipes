@@ -19,6 +19,8 @@ from typing import Any
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.future_vector import build_future_vector
 from recipe_tooling.library_checks import (
+    creator_by_owner,
+    recipe_creator,
     require_complete_vocabulary,
     validate_families,
     validate_library,
@@ -32,6 +34,8 @@ from recipe_tooling.qualification.api_checks import (
 from recipe_tooling.qualification.case_assertions import require_valid_case_assertions
 from recipe_tooling.qualification.definitions_loader import load_definitions
 from recipe_tooling.qualification.documents import (
+    creators,
+    engines,
     families,
     model_display,
     recipe_api,
@@ -732,6 +736,9 @@ def build(
         )
         family_displays = families(ROOT)
         validate_families(model_displays, family_displays)
+        engine_displays = engines(ROOT)
+        creator_displays = creators(ROOT)
+        creator_claims = creator_by_owner(creator_displays)
         recipe_apis = {
             path.stem: recipe_api(path.stem, ROOT)
             for path in sorted((ROOT / "api/recipes").glob("*.json"))
@@ -822,6 +829,9 @@ def build(
                 recipe_apis.get(slug),
             )
         ]
+        creator = recipe_creator(recipe_by_slug[slug], creator_claims)
+        if creator is not None:
+            entry["creator"] = creator
         if not entry["served_capabilities"]:
             raise ValueError(
                 f"{document['identity']['slug']}: serves no capability; "
@@ -891,6 +901,14 @@ def build(
             "families": [
                 published_json(family_displays[slug])
                 for slug in sorted(family_displays)
+            ],
+            "engines": [
+                published_json(engine_displays[slug])
+                for slug in sorted(engine_displays)
+            ],
+            "creators": [
+                published_json(creator_displays[slug])
+                for slug in sorted(creator_displays)
             ],
         }
     )

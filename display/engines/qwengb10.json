@@ -1,0 +1,18 @@
+{
+  "about": {
+    "differs": "qwengb10 follows the approach of dsgb10, by the same original author: a whole engine written for one model on the GB10, with none of the usual inference libraries (vLLM, SGLang or llama.cpp) underneath. Qwen4-35B-A3B can also run on more general routes, such as vLLM, and on spark-engine, which serves it on one Spark among several other models; qwengb10 is the engine written for this model alone, on one or two Sparks.",
+    "sources": [
+      "https://github.com/blaesus/qwengb10",
+      "https://github.com/blaesus/dsgb10",
+      "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "https://github.com/fly9i/spark-engine"
+    ],
+    "summary": "qwengb10 is a dedicated, from-scratch inference engine by blaesus for one model, Qwen4-35B-A3B (35 billion parameters, about 3 billion of them active for each word, plus a large lookup table), in Qwen's official BF16 or FP8 checkpoints (16-bit and 8-bit number formats). It runs on one GB10 machine such as the DGX Spark, or on two linked through their built-in high-speed network ports. The engine is C++ and CUDA, with a Rust front end that offers an OpenAI-compatible API and handles images and tool calls.",
+    "trade_offs": "The creator serves the official checkpoints at their exact published precision, rearranged for the engine and checked byte for byte, rather than re-compressing them. Built for one model, it runs nothing else, and the recipe here builds it from source because no ready image exists. On one Spark with the BF16 checkpoint, a large lookup table in the model stays on the SSD and is read during use. The front end ignores tool_choice and structured JSON output requests."
+  },
+  "homepage": "https://github.com/blaesus/qwengb10",
+  "kind": "engine-display",
+  "slug": "qwengb10",
+  "spdx": "MIT",
+  "title": "qwengb10"
+}

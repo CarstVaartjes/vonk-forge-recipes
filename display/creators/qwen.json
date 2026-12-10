@@ -1,0 +1,21 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/Qwen",
+      "https://github.com/QwenLM",
+      "https://huggingface.co/Qwen/Qwen3.8-27B",
+      "https://huggingface.co/Qwen/Qwen-Image-2512",
+      "https://huggingface.co/Qwen/Qwen3-ASR-1.7B",
+      "https://github.com/QwenLM/Qwen3-TTS"
+    ],
+    "summary": "Qwen is the family of large language and multimodal models built by Alibaba Cloud. The Qwen team publishes them on Hugging Face (organisation Qwen) and GitHub (QwenLM). Besides general-purpose language models that can also read images, the team releases models for image generation and image editing (Qwen-Image), speech recognition with language identification (Qwen3-ASR), and text-to-speech with voice cloning and voice design (Qwen3-TTS)."
+  },
+  "homepage": "https://qwen.ai/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/qwen",
+    "github.com/qwenlm"
+  ],
+  "slug": "qwen",
+  "title": "Qwen"
+}

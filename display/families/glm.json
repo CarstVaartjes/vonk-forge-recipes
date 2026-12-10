@@ -1,4 +1,16 @@
 {
+  "about": {
+    "differs": "GLM Flash 31B (GLM-4.7-Flash) is the lightweight option, a 30B model with about 3 billion parameters active per word. GLM is the flagship line: GLM-5.2 brought a stable context of a million tokens and selectable thinking effort, and GLM-5.3 is further trained from the same base with a focus on complex coding and long tasks. GLM Flash 321B (GLM-5.3-Flash) is built on a newly trained base with 320 billion parameters, 18 billion active, and is the first GLM-5 model to understand images natively; it mixes sparse and linear attention to make long inputs cheaper to serve.",
+    "sources": [
+      "https://huggingface.co/zai-org/GLM-4.7-Flash",
+      "https://huggingface.co/zai-org/GLM-5.2",
+      "https://huggingface.co/zai-org/GLM-5.3",
+      "https://huggingface.co/zai-org/GLM-5.3-Flash",
+      "https://huggingface.co/api/models/zai-org/GLM-5.3"
+    ],
+    "summary": "GLM is the family of open models from Z.ai. They are mixture-of-experts language models (only part of the model works on each word, so they run faster than their size suggests) aimed at coding, reasoning and long agent tasks with tools, with thinking modes you can adjust.",
+    "trade_offs": "The flagship GLM models have about 750 billion parameters and need several Sparks even when strongly compressed. GLM Flash 31B fits easily on one Spark. Z.ai notes that GLM-5.3's ability in cyber-security tasks, such as finding and exploiting vulnerabilities, grew strongly during training."
+  },
   "kind": "family-display",
   "lines": [
     {

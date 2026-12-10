@@ -1,4 +1,18 @@
 {
+  "about": {
+    "differs": "The M Lines are mixture-of-experts language models (only part of the model works on each word, so they run faster than their size suggests). The M 229B Line holds models of about 230 billion parameters with 10 billion active that handle text. The M 427B and M Flash Lines hold models of about 428 billion parameters with 23 billion active that read text, images and video and support context windows of up to a million tokens. The H, Image and Music Lines are generators rather than chat models; each has its own note.",
+    "sources": [
+      "https://huggingface.co/MiniMaxAI/MiniMax-M2",
+      "https://huggingface.co/nvidia/MiniMax-M2.7-NVFP4",
+      "https://huggingface.co/MiniMaxAI/MiniMax-M3",
+      "https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash",
+      "https://huggingface.co/MiniMaxAI/MiniMax-H3",
+      "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image",
+      "https://huggingface.co/MiniMaxAI/MiniMax-Music3"
+    ],
+    "summary": "MiniMax is a model maker whose open releases span several kinds of model. The M series are large language models built for coding and agent work (planning, using tools, carrying out long tasks); from M3 on they also read images and video. The H3 family generates short video clips with matching stereo sound, plus a separate image generator and editor. MiniMax Music generates complete songs from lyrics and a style description.",
+    "trade_offs": "The M models are large: they take a big share of a Spark's memory even with compressed weights, and the 428-billion-parameter ones are spread over several Sparks. MiniMax's own serving examples for H3 video and H3 Image use four GPUs. Music 3 is much smaller. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {
@@ -30,6 +44,13 @@
       "title": "MiniMax M 427B"
     },
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+        ],
+        "summary": "MiniMax H3 is a video generator that makes clips of 4 to 15 seconds with built-in stereo sound, including spoken dialogue in eleven well-supported languages. It is built around a 33-billion-parameter transformer that handles text, images, video and audio in one sequence. MiniMax's full pipeline first renders at 768p and can then regenerate the result at 2K resolution.",
+        "trade_offs": "MiniMax says the step that interprets and refines the user's request (H3-Context-IR) matters a lot for output quality, but it is a hosted service and not part of the open release; they publish prompting guidance for building your own. The open checkpoints are split by input mode into the FL2VA and Ref2VA Lines."
+      },
       "models": [
         {
           "slug": "minimax-h3",
@@ -40,6 +61,13 @@
       "title": "MiniMax H"
     },
     {
+      "about": {
+        "differs": "Compared with the Ref2VA Line, this mode is for controlling where a clip starts and ends, rather than for mixing many reference images, videos and audio clips.",
+        "sources": [
+          "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+        ],
+        "summary": "MiniMax H3 FL2VA is the H3 video-and-sound generator in first-and-last-frame mode. With no image it works from text alone; with one image it uses it as the opening or closing frame; with two images it creates the clip that moves from the first to the last."
+      },
       "models": [
         {
           "slug": "minimax-h3-fl2va",
@@ -50,6 +78,13 @@
       "title": "MiniMax H FL2VA"
     },
     {
+      "about": {
+        "differs": "Compared with the FL2VA Line, this mode takes many mixed references rather than fixed opening and closing frames.",
+        "sources": [
+          "https://huggingface.co/MiniMaxAI/MiniMax-H3"
+        ],
+        "summary": "MiniMax H3 Ref2VA is the H3 video-and-sound generator in reference mode: besides a text prompt it accepts up to nine reference images and short reference video and audio clips (up to twelve files in total), and builds a new clip that draws on them."
+      },
       "models": [
         {
           "slug": "minimax-h3-ref2va",
@@ -60,6 +95,13 @@
       "title": "MiniMax H Ref2VA"
     },
     {
+      "about": {
+        "differs": "It makes complete songs on its own; the H3 Lines make sound only as part of a video clip.",
+        "sources": [
+          "https://huggingface.co/MiniMaxAI/MiniMax-Music3"
+        ],
+        "summary": "MiniMax Music 3 generates complete songs of up to five minutes from two inputs: lyrics (optionally marked with sections such as verse, chorus and bridge) and a description of style, mood, vocals and instruments. It combines an 8-billion-parameter model for overall song structure with a small model for sound detail, and outputs 32 kHz stereo audio."
+      },
       "models": [
         {
           "slug": "minimax-music3",
@@ -70,6 +112,14 @@
       "title": "MiniMax Music"
     },
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image",
+          "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image-PE"
+        ],
+        "summary": "MiniMax H3 Image is an image generator and editor from the H3 family. One checkpoint creates pictures from text and also edits one or more reference images (up to sixteen), producing images of about 16 megapixels at many aspect ratios without a separate upscaler. Its 33-billion-parameter transformer shares the H3 design without the audio parts. The companion PE model is a language model that expands a short request into a detailed image description and suggests an aspect ratio.",
+        "trade_offs": "MiniMax distilled it to need only six sampling steps. The prompt-expansion model is optional but runs as a second model next to the image generator."
+      },
       "models": [
         {
           "slug": "minimax-h3-image",

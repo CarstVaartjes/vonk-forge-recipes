@@ -1,0 +1,16 @@
+{
+  "about": {
+    "differs": "SGLang and vLLM overlap heavily: both are general-purpose servers that run many models and serve many users at once, and the same model often has recipes on both, depending on which engine its creator published. TensorRT-LLM is the third general server here, from NVIDIA and for NVIDIA GPUs only. Compared with the engines written for a few models on the Spark (such as gr8, spark-engine or ds4), SGLang is broad rather than tailored; compared with llama.cpp it is aimed at serving standard checkpoints to many users rather than at GGUF files.",
+    "sources": [
+      "https://github.com/sgl-project/sglang",
+      "https://github.com/NVIDIA/dgx-spark-playbooks"
+    ],
+    "summary": "SGLang is an open-source serving framework for large language, vision-language and diffusion models, hosted by the non-profit LMSYS organisation. Like vLLM it loads standard Hugging Face checkpoints, runs on many kinds of hardware (NVIDIA GPUs including the DGX Spark, AMD GPUs, TPUs and others) and is used to serve a model either on one Spark or spread over several. It also includes a built-in engine for image, video and audio generation.",
+    "trade_offs": "The project says it focuses on agentic workloads, large-scale serving and generating rollouts for reinforcement-learning training, and it has a wide ecosystem around it, such as tools for training draft models for speculative decoding (a quick guess-ahead that the full model then checks). Like vLLM it is a large Python stack. Some recipes for the Spark use a creator's own SGLang image built for the GB10 chip rather than the plain upstream release, so features can differ between SGLang recipes."
+  },
+  "homepage": "https://github.com/sgl-project/sglang",
+  "kind": "engine-display",
+  "slug": "sglang",
+  "spdx": "Apache-2.0",
+  "title": "SGLang"
+}

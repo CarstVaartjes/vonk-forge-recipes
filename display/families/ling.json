@@ -1,4 +1,18 @@
 {
+  "about": {
+    "differs": "Ling Flash (Ling 3.0 Flash) is a 124-billion-parameter text model with about 5 billion active. Ling Flash Fin is the same model trained further on financial data. Ling Flash VL adds image and video understanding to Ling 3.0 Flash, and Ling Air (Ling 3.2 Air) uses that same multimodal design, with inclusionAI focusing it on workflow automation and professional documents; all three handle up to 256K tokens. Ling Flash 560B is the larger tier, with 560 billion parameters, 25 billion active and a context of up to a million tokens: Ling 3.1 Flash 1019 reads text, and Ling 3.2 Flash also reads images and video.",
+    "sources": [
+      "https://huggingface.co/inclusionAI/Ling-3.0-flash",
+      "https://huggingface.co/inclusionAI/Ling-3.0-flash-fp4",
+      "https://huggingface.co/inclusionAI/Ling-3.0-flash-Fin",
+      "https://huggingface.co/inclusionAI/Ling-3.0-flash-VL",
+      "https://huggingface.co/inclusionAI/Ling-3.1-flash-1019",
+      "https://huggingface.co/inclusionAI/Ling-3.2-flash",
+      "https://huggingface.co/inclusionAI/Ling-3.2-air"
+    ],
+    "summary": "Ling is Ant Group's family of open models, published by inclusionAI. The models are mixture-of-experts models (only a small part of the model works on each word, so they run faster than their total size suggests) for reasoning, instruction following and agent workflows. They use a hybrid design in which most attention layers are a cheaper linear type (Kimi Delta Attention), which makes long inputs less costly.",
+    "trade_offs": "The 124-billion-parameter models fit on one Spark when compressed; the 560-billion-parameter Ling Flash 560B needs several Sparks."
+  },
   "kind": "family-display",
   "lines": [
     {
@@ -12,6 +26,12 @@
       "title": "Ling Flash"
     },
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/inclusionAI/Ling-3.0-flash-Fin"
+        ],
+        "summary": "Ling Flash Fin is the first finance-focused Ling model, developed by Ant Group with financial institutions and experts. It continues training Ling 3.0 Flash on financial data and aims at whole research tasks: finding sources, checking evidence, calculating and modelling, and writing reports, while reconciling figures across annual reports, filings and other documents."
+      },
       "models": [
         {
           "slug": "ling-3-0-flash-fin",

@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "gr8 and tessera both come from KindlingAI and share the exlr8 weight format, which gr8's README says was encoded with ExLlamaV3's quantiser; gr8 is a dedicated CUDA engine for a short list of models on the Spark, while tessera is a general multi-platform engine. Like spark-engine, gr8 runs several models from one project with different numbers of Sparks per model, whereas dsgb10, kimi-fast and qwengb10 each serve a single model. Against vLLM or SGLang it gives up general model support for code written for each model.",
+    "sources": [
+      "https://github.com/kindlingai/gr8",
+      "https://github.com/kindlingai/recipes",
+      "https://github.com/kindlingai/tessera"
+    ],
+    "summary": "gr8 is KindlingAI's inference engine for the DGX Spark, written from scratch in CUDA (NVIDIA's GPU programming language) and using none of the usual libraries, such as vLLM or PyTorch, while serving. It runs a fixed list of models, among them GLM-5.3, GLM-5.3-Flash, DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next, Inkling-2-Mini, an embedding model and the Drama 3 speech model, on one to six Sparks depending on the model, with an OpenAI-compatible API on the first machine. KindlingAI publishes each tested setup as a recipe for a set number of Sparks.",
+    "trade_offs": "Because it is written for these models only, gr8 can use its own memory-saving techniques, such as a KV cache (the model's working memory of the conversation) compressed part by part, and KindlingAI's compact exlr8 weights. Some setups default to a faster mode whose output is not identical to the exact model's, with an exact mode available. It is a beta release, models outside its list cannot run on it, and a group of Sparks serves one gr8 model at a time."
+  },
+  "homepage": "https://github.com/kindlingai/gr8",
+  "kind": "engine-display",
+  "slug": "gr8",
+  "spdx": "MIT",
+  "title": "gr8"
+}

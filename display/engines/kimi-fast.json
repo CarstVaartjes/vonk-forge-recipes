@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Like dsgb10 and qwengb10, kimi-fast is a from-scratch engine for a single model and a fixed number of Sparks. It uses the exlr8 weight files that KindlingAI publishes for its own engines, and KindlingAI's general engine, tessera, also has a six-Spark recipe for Kimi-K3.1-Pro. Compared with general servers such as vLLM or SGLang, it gives up all other models for an engine shaped around this one.",
+    "sources": [
+      "https://github.com/knapcio/kimi-fast",
+      "https://huggingface.co/kindlingai/Kimi-K3.1-Pro-exlr8-k1p5",
+      "https://github.com/kindlingai/recipes"
+    ],
+    "summary": "kimi-fast is knapcio's purpose-built engine for a single setup: the Kimi-K3.1-Pro model (about 2.8 trillion parameters) spread over six DGX Sparks. It loads KindlingAI's compressed exlr8 copy of the model and pairs it with a public DSpark draft model, a small helper that guesses a few words ahead for the large model to check in one go. The whole stack is the author's own: GPU code in C++ and CUDA, the Sparks exchange data directly over their high-speed network links (RDMA) rather than through a general library, and a compact Rust front end answers OpenAI-style requests.",
+    "trade_offs": "Being built for exactly this model and layout, it supports streaming, reasoning and tool calls for it. Its default mode keeps the model's output unchanged; an optional turbo mode stores more of the weights at lower precision and can change the output. It needs exactly six Sparks on an isolated network and a large amount of free disk on each, and it runs no other model. The recipe here does not enforce tool_choice or structured JSON output."
+  },
+  "homepage": "https://github.com/knapcio/kimi-fast",
+  "kind": "engine-display",
+  "slug": "kimi-fast",
+  "spdx": "MIT",
+  "title": "kimi-fast"
+}

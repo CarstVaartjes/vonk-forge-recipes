@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/unslothai",
+      "https://github.com/unslothai/unsloth",
+      "https://huggingface.co/unsloth",
+      "https://huggingface.co/unsloth/Muse-Spark-Open-816B-A42B-NVFP4"
+    ],
+    "summary": "Unsloth (Unsloth AI) makes open-source software to run and train AI models locally: a desktop app and a library for fine-tuning language, diffusion, speech and embedding models, with methods such as LoRA (training small add-on weights instead of the whole model) and reinforcement learning, and for exporting models to formats such as GGUF, FP8 and NVFP4. Its Hugging Face organisation publishes reduced-precision (quantised) copies of other publishers' models together with guides for running them; the model card names the original publisher."
+  },
+  "homepage": "https://unsloth.ai",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/unsloth"
+  ],
+  "slug": "unsloth",
+  "title": "Unsloth"
+}

@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "The two models share the same features and design (a Conformer audio encoder with a small text decoder) and differ in size: Cohere Transcribe 2 has 2 billion parameters, while Nano has 450 million, about a quarter of the size, for lighter hardware or higher volumes. Unlike the voice models in this catalog that speak, these only listen and write down what was said.",
+    "sources": [
+      "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+      "https://huggingface.co/CohereLabs/cohere-transcribe-2.0-nano"
+    ],
+    "summary": "Cohere Transcribe is a family of open-weight speech recognition models from Cohere and Cohere Labs. They turn spoken audio into text in 14 languages, including English, major European languages, Chinese, Japanese, Korean, Vietnamese and Arabic. Version 2 adds word-level timestamps, detects which language is spoken, and can give either a word-for-word transcript or a cleaned-up one. It can also align an existing transcript to the audio."
+  },
   "kind": "family-display",
   "lines": [
     {

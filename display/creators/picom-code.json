@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Picom-code",
+      "https://github.com/Picom-code/pico-dgx-qwen38",
+      "https://github.com/Picom-code/pico",
+      "https://github.com/Picom-code/picobench-site"
+    ],
+    "summary": "Picom-code is a GitHub account that its profile calls personal, publishing under the name Pico. Its pico-dgx-qwen38 repository serves Qwen3.8-Flash-Next on a single DGX Spark with TensorFold from NVIDIA's published FP4 checkpoint, unchanged, and adds engine patches and settings aimed at quicker replies for one user and serving several users at once, while producing the same text as without them; it builds on a MiaAI-Lab recipe. The account also publishes agent tooling built on Hermes Agent and a site of local inference measurements on DGX Spark."
+  },
+  "homepage": "https://github.com/Picom-code",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/picom-code"
+  ],
+  "slug": "picom-code",
+  "title": "Picom-code"
+}

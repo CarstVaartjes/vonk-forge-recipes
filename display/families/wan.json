@@ -1,7 +1,25 @@
 {
+  "about": {
+    "differs": "The A14B Lines (text-to-video and image-to-video) use a mixture-of-experts design with two experts: one shapes the overall layout in the early, noisy steps and the other refines detail in the later steps, adding capacity without more computation per step; they generate at 480p or 720p. TI2V 5B is a smaller single model that does both text-to-video and image-to-video at 720p and 24 frames per second. Wan-Dancer has its own note.",
+    "sources": [
+      "https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B",
+      "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B",
+      "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B",
+      "https://huggingface.co/Wan-AI/Wan-Dancer-14B"
+    ],
+    "summary": "Wan is the open video generation family published by the Wan team (Wan-AI). Wan 2.2 makes short video clips from a text prompt, from a starting image, or both, with attention to film-like lighting, composition and colour and to complex motion. The family also includes Wan-Dancer, which turns a piece of music and a reference picture into a dance video.",
+    "trade_offs": "The 5B model is the lightest choice; the Wan team says it can run on consumer graphics cards. The Wan team's single-GPU example for the A14B models asks for at least 80 GB of GPU memory, within one Spark's 128 GB. Licences differ between models and are shown per model."
+  },
   "kind": "family-display",
   "lines": [
     {
+      "about": {
+        "differs": "Unlike the Wan 2.2 Lines, which work from text or a single image, Wan-Dancer is driven by music and is specialised for dance.",
+        "sources": [
+          "https://huggingface.co/Wan-AI/Wan-Dancer-14B"
+        ],
+        "summary": "Wan-Dancer 14B generates long dance videos from music: given a song, a reference image of the dancer and a dance style (such as Chinese classical, K-pop, street, tap or Latin), it creates a rhythmic dance that follows the whole track. It works in two stages, first planning keyframes across the full piece of music and then refining the motion between them, so that dances of a minute or more stay coherent."
+      },
       "models": [
         {
           "slug": "wan-dancer-14b",

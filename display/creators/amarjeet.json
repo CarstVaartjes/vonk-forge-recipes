@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/amarjeet",
+      "https://github.com/amarjeet/dgx-spark-recipes"
+    ],
+    "summary": "amarjeet publishes a repository of recipes for serving large models on a single NVIDIA DGX Spark. According to its README, each recipe pins the model revision, checks every weight file against a SHA-256 checksum, confirms the runtime version before starting a long load, and offers an OpenAI-compatible endpoint; the README presents the recipes as the author's own notes kept in runnable form, measured on the machine each one describes. The recipes use llama.cpp, vLLM, TensorFold, ExLlamaV3 and Hugging Face Transformers, and several port or adapt other community creators' work with credit."
+  },
+  "homepage": "https://github.com/amarjeet",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/amarjeet"
+  ],
+  "slug": "amarjeet",
+  "title": "amarjeet"
+}

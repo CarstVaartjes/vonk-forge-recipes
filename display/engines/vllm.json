@@ -1,0 +1,18 @@
+{
+  "about": {
+    "differs": "vLLM, SGLang and TensorRT-LLM are the general-purpose servers in this catalog: each runs many different models and is designed to serve many requests at once. The specialised engines (such as gr8, spark-engine, ds4 or dsgb10) are instead written for one or a few models on the Spark. NVIDIA's own Flare project describes this trade in its README: vLLM covers a much wider range of models, hardware and deployment patterns, while Flare gives that up to focus on selected models. llama.cpp differs again: it is built around GGUF files and can keep part of a model on the CPU.",
+    "sources": [
+      "https://github.com/vllm-project/vllm",
+      "https://github.com/eugr/spark-vllm-docker",
+      "https://github.com/NVIDIA/dgx-spark-playbooks",
+      "https://github.com/NVIDIA/hyperflare-inference"
+    ],
+    "summary": "vLLM is an open-source library and server for running large language models. It started at UC Berkeley's Sky Computing Lab and is now developed by a large community of universities and companies. It loads most popular Hugging Face model architectures directly (chat, mixture-of-experts models that use only part of the network for each word, vision-language and embedding models among them) and answers through an OpenAI-compatible API with tool calling, reasoning and structured output. It can split one model across several GPUs or machines, which is how recipes spread a model over two or more Sparks.",
+    "trade_offs": "Its strength is breadth: many model types, many compressed weight formats (FP8, NVFP4, INT4, GGUF and others), speculative decoding (a quick guess-ahead that the full model then checks, so it can produce several words per step) and continuous batching, so many users can share one server. The price of that generality is a large Python and PyTorch stack. On the Spark, many recipes run a community or vendor build prepared for its GB10 chip, such as eugr's spark-vllm images or NVIDIA's own vLLM container, rather than the plain upstream release, so what one vLLM recipe supports can differ from another."
+  },
+  "homepage": "https://github.com/vllm-project/vllm",
+  "kind": "engine-display",
+  "slug": "vllm",
+  "spdx": "Apache-2.0",
+  "title": "vLLM"
+}

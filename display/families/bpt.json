@@ -1,4 +1,12 @@
 {
+  "about": {
+    "differs": "Its key idea is a compact way to write a mesh as tokens, called blocked and patchified tokenisation, which makes the sequence much shorter. That lets the model produce meshes with more than 8,000 faces and finer detail. Unlike the image-to-3D models in this catalog, the released lite checkpoint takes a point cloud, not a picture; image input was planned by the authors but not released.",
+    "sources": [
+      "https://github.com/Tencent-Hunyuan/bpt",
+      "https://huggingface.co/whaohan/bpt"
+    ],
+    "summary": "BPT is a 3D mesh generation model from Tencent Hunyuan researchers, published with the CVPR 2025 paper 'Scaling Mesh Generation via Compressive Tokenization'. Given a point cloud (a set of 3D points with surface directions that describes a shape), it writes out a polygon mesh piece by piece, the way a language model writes words."
+  },
   "kind": "family-display",
   "lines": [
     {

@@ -1,4 +1,11 @@
 {
+  "about": {
+    "differs": "Tencent trained it in three stages: a broad base from over 3,000 hours of motion data, fine-tuning on a smaller set of high-quality motion, and reinforcement learning from human feedback to follow instructions more closely and move more naturally. It animates the human body only. Unlike motion capture models, it invents motion from text rather than measuring it from video. A smaller Lite version also exists.",
+    "sources": [
+      "https://huggingface.co/tencent/HY-Motion-1.0"
+    ],
+    "summary": "HY-Motion is Tencent Hunyuan's text-to-motion model series. From a short text description, it creates a 3D animation of a human skeleton that can be imported into common 3D animation tools. HY-Motion 1.0 is a diffusion transformer trained with flow matching, with about 1 billion parameters."
+  },
   "kind": "family-display",
   "lines": [
     {

@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/dilolabs",
+      "https://github.com/dilolabs/nosia-qwen4-spark"
+    ],
+    "summary": "Nosia AI is published on GitHub as dilolabs. Its nosia-qwen4-spark repository serves Qwen4-35B-A3B FP8 on a single NVIDIA DGX Spark with TensorFold and DFlash2 speculative decoding, offering four 524,288-token context windows from a public prebuilt image."
+  },
+  "homepage": "https://github.com/dilolabs",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/dilolabs"
+  ],
+  "slug": "dilolabs",
+  "title": "Nosia AI (dilolabs)"
+}

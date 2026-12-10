@@ -1,4 +1,13 @@
 {
+  "about": {
+    "differs": "Amazon focused this release on coding and agent tasks, so it says to expect weaker results on general knowledge and scientific reasoning. It reads and writes text only and cannot look at images or screenshots. It always reasons before answering; there is no setting to turn the effort down.",
+    "sources": [
+      "https://huggingface.co/Amazon-FMR/Ergo-bf16",
+      "https://huggingface.co/kindlingai/amazon-ergo-exlr8-k2-k3-k4"
+    ],
+    "summary": "Ergo is an open-weights model from Amazon, aimed at software engineering and long-running agent work. It is a very large mixture-of-experts model: 1.1 trillion parameters in total, of which about 55 billion work on each word, so it runs faster than its size suggests. It accepts inputs of up to a million tokens.",
+    "trade_offs": "Always reasoning helps on hard tasks but spends more output on simple ones. At 1.1 trillion parameters it is far larger than one Spark's memory, so it needs several Sparks even when strongly compressed. Amazon recommends letting the agent test and check its own changes on long tasks, and reviewing its code before merging."
+  },
   "kind": "family-display",
   "lines": [
     {

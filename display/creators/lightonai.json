@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://huggingface.co/lightonai",
+      "https://huggingface.co/spaces/lightonai/README",
+      "https://huggingface.co/lightonai/LightOnOCR-3-1B"
+    ],
+    "summary": "LightOn is a French company whose main business, according to its Hugging Face card, is enterprise search that keeps customer data under the customer's control. On Hugging Face it publishes open models aimed at documents: the LightOnOCR text-recognition models, retrieval models and rerankers, and the ModernBERT encoder made together with Answer.AI. This catalog uses LightOnOCR-3 models, served with vLLM: according to the model card they read an image of a document page and return its text, and can also return labelled boxes for the page's elements, describe pictures and turn charts into tables."
+  },
+  "homepage": "https://www.lighton.ai/",
+  "kind": "creator-display",
+  "owners": [
+    "huggingface.co/lightonai"
+  ],
+  "slug": "lightonai",
+  "title": "LightOn"
+}

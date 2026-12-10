@@ -1,4 +1,16 @@
 {
+  "about": {
+    "differs": "HunyuanVideo 1.5 is an 8.3-billion-parameter video generator: the T2V Line makes a video from a text prompt, and the I2V Line animates a starting image; the step-distilled versions need fewer steps per video. HunyuanVideo Foley creates sound effects that match what happens in a video, guided by an optional text description; XL is the smaller model with lower memory needs, XXL the larger one. Hunyuan3D 2.1 turns an image into a 3D shape and paints it with physically based (PBR) materials, and Hunyuan3D Omni adds extra controls. HunyuanOCR reads documents and pictures and outputs text.",
+    "sources": [
+      "https://huggingface.co/tencent/HunyuanVideo-1.5",
+      "https://huggingface.co/tencent/HunyuanVideo-Foley",
+      "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+      "https://huggingface.co/tencent/Hunyuan3D-2.1",
+      "https://huggingface.co/tencent/Hunyuan3D-Omni",
+      "https://huggingface.co/tencent/HunyuanOCR"
+    ],
+    "summary": "Hunyuan is Tencent Hunyuan's family of open media models. The models here cover several kinds of work: making short videos from text or from a picture (HunyuanVideo), adding sound effects to a video (HunyuanVideo Foley), building textured 3D objects (Hunyuan3D), and reading text in images and documents (HunyuanOCR)."
+  },
   "kind": "family-display",
   "lines": [
     {
@@ -22,6 +34,12 @@
       "title": "HunyuanVideo Foley XXL"
     },
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/tencent/Hunyuan3D-Omni"
+        ],
+        "summary": "Hunyuan3D Omni builds on Hunyuan3D 2.1 and adds fine control over the 3D shape it generates. Besides an image, it can take a point cloud, a voxel grid, bounding boxes or a skeleton pose as guidance, all through one shared control encoder, so you can steer geometry, proportions and the pose of characters more precisely."
+      },
       "models": [
         {
           "slug": "hunyuan3d-omni",
@@ -42,6 +60,13 @@
       "title": "Hunyuan3D 2.1"
     },
     {
+      "about": {
+        "sources": [
+          "https://huggingface.co/tencent/HunyuanOCR",
+          "https://github.com/Tencent-Hunyuan/HunyuanOCR"
+        ],
+        "summary": "HunyuanOCR 1.5 is a lightweight vision-language model specialised in text in images. One model handles document parsing (for example into Markdown), finding and reading text in photos, pulling out specific information, and translating text that appears in images. Tencent extended it to 4K image resolution and a 128K-token context, and trained it further on rarer cases such as low-resource languages and ancient scripts."
+      },
       "models": [
         {
           "slug": "hunyuanocr-1-5",
