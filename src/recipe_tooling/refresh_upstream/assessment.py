@@ -421,15 +421,23 @@ class Assessor:
             and not refresh_catalog_view.cites_kit(context, item.repo)
             else refresh_model.runs_all
         )
-        reasons = refresh_classification.classify_changes(
-            judged,
-            patched=patched,
-            vendor_problems=problems,
-            used_changes=used_changes,
-            mirrored=mirrored,
-            harmless=library,
-            unrun=unrun,
-        )
+
+        def classify(
+            waived: Callable[[str], bool] = refresh_model.runs_all,
+        ) -> list[str]:
+            return refresh_classification.classify_changes(
+                judged,
+                patched=patched,
+                vendor_problems=problems,
+                used_changes=used_changes,
+                mirrored=mirrored,
+                harmless=library,
+                unrun=waived,
+            )
+
+        # The waiver decides only whether the move is a no-op: a move that does
+        # happen judges every changed file, waived scripts included.
+        reasons = classify(unrun)
         result.evidence.append(
             refresh_evidence.github_evidence(item, comparison, patched)
         )
@@ -455,6 +463,10 @@ class Assessor:
                 "is not a refresh.\n"
             )
         else:
+            # A move that does happen judges every changed file: a waived script's
+            # change is never lost, only delayed while nothing else runs (the pin
+            # stays, so the next real move's comparison still holds it).
+            reasons = classify()
             # A move that does happen must keep every vendored copy byte-identical.
             reasons += stale_docs
         if item.target.archived and (is_kit or declared_kit is not None):

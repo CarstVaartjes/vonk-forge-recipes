@@ -948,7 +948,7 @@ class KitScopeTests(unittest.TestCase):
         assert refresh_model.is_blocking("examples/text/requirements.txt")
         assert refresh_model.is_blocking("docker/cuda/Dockerfile")
 
-    def test_a_script_or_makefile_the_adapter_never_runs_is_no_reason(self) -> None:
+    def test_a_script_or_makefile_the_adapter_never_runs_alone_is_a_noop(self) -> None:
         fetch = (
             f"RUN curl -o /tmp/r.tgz https://codeload.github.com/example/recipes/tar.gz/{OLD}"
             " && tar -xzf /tmp/r.tgz -C /opt/r"
@@ -960,7 +960,14 @@ class KitScopeTests(unittest.TestCase):
         cases = [
             # (Dockerfile, NOTICE, declared kit, changed files, the reason names)
             (builds, "", None, ("download_model.sh", "scripts/fetch.bash"), ()),
-            (builds, "", None, ("Makefile", "download_model.sh"), ("Makefile",)),
+            # the used Makefile makes it a real move: then every change is judged
+            (
+                builds,
+                "",
+                None,
+                ("Makefile", "download_model.sh"),
+                ("Makefile", "download_model.sh"),
+            ),
             (fetch + " && cc -o /opt/r/x /opt/r/x.c\n", "", None, ("Makefile",), ()),
             # it runs an upstream script, which may call any other
             (launches, "", None, ("run.sh", "get.sh"), ("run.sh", "get.sh")),
@@ -984,6 +991,11 @@ class KitScopeTests(unittest.TestCase):
         assert not self.assess(
             ("download_model.sh", "Makefile", "README.md"), dockerfile=fetch + "\n"
         ).drifted
+        # beside a code change the move happens, and the waived script is judged:
+        # its change is delayed while nothing else runs, never lost
+        mixed = self.assess(("setup.sh", "pipelines/x.py"), dockerfile=fetch + "\n")
+        assert not mixed.mechanical
+        assert "`setup.sh`" in " ".join(mixed.reasons), mixed.reasons
 
     def test_an_archive_the_refresh_cannot_move_is_a_review_only_for_a_real_move(
         self,

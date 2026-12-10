@@ -110,7 +110,7 @@ NEVER_RUNS_NAMES = re.compile(
 # A library the adapter pip-installs ships its examples and its own image recipes
 # (docker/) for other users; the adapter runs neither.
 LIBRARY_HARMLESS_DIRS = frozenset({"examples", "example", "docker"})
-# Of the blocking files, the ones the refresh waives when the adapter never runs them
+# Of the blocking files, the ones that alone leave a move a no-op when the adapter never runs them
 # (catalog_view.unrun_build_files): a shell script no adapter file or recipe names, and a
 # Makefile when no adapter file runs make.
 SCRIPT_SUFFIXES = frozenset({".sh", ".bash"})

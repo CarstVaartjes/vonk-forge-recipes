@@ -1760,15 +1760,16 @@ repository's newest revision or an image repository's newest tag.
   the move is a no-op and an open review issue closes as current; a changed tree stays
   truncated, a review.
 - **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
-  is not a kit (an engine it builds or installs) is judged by every changed file too, except that a
-  changed `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name,
-  and a `Makefile` when no adapter file runs `make`, is no reason and does not count as a change that
-  runs (with only docs beside it the move is a no-op; `catalog_view.unrun_build_files`). An adapter that names a script it does not carry, or a script
-  glob, runs upstream scripts that may call any other, so then every changed script is a reason. An adapter
-  that mirrors a creator script's values (install pins, launch flags) names that script, in a
-  comment beside them, so its changes stay a review. A
-  used Makefile stays a reason whatever its diff (a help line included). A script a used Makefile
-  calls is build code, like the sources: its change alone is no reason.
+  is not a kit (an engine it builds or installs) is judged by every changed file too. A changed
+  `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name, and a
+  `Makefile` when no adapter file runs `make`, only decide whether the move is a no-op: when nothing
+  else that runs changed (docs beside them), the pin stays and no issue is opened
+  (`catalog_view.unrun_build_files`). A move that does happen judges every changed file, those
+  scripts included, so their change is delayed to the next real move, never lost. An adapter that
+  names a script it does not carry, or a script glob, runs upstream scripts that may call any
+  other, so nothing is waived. An adapter that mirrors a creator script's values (install pins,
+  launch flags) names that script in a comment beside them. A used Makefile stays a reason
+  whatever its diff (a help line included).
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued

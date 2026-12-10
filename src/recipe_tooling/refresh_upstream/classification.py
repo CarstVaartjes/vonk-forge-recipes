@@ -377,7 +377,9 @@ def classify_changes(
     comparison arrives scoped (``catalog_view.scoped``): it is truncated only when a
     scope directory's tree changed and GitHub's 300-file list may have left its files out.
     ``unrun`` names the blocking shell scripts and Makefiles the adapter never runs
-    (``catalog_view.unrun_build_files``); their change is not a reason.
+    (``catalog_view.unrun_build_files``); their change is not a reason. The Assessor
+    passes it only to decide whether a move is a no-op: a move that happens is
+    classified without it.
     """
     rewritten = (
         [
