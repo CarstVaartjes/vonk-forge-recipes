@@ -740,6 +740,8 @@ secrets/
 /adapters/qwen/vcruz-fp4-local-vllm-single/LICENSE.upstream
 /adapters/qwen/vcruz305-flash-next-exl3-tabby-single/LICENSE
 /adapters/qwen/vcruz305-qwen4-exl3-tabby-single/LICENSE
+/adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_32k.npy
+/adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_48k.npy
 /adapters/ripple/vcruz-ripple-sglang-single/LICENSE
 /adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py
 /adapters/stepfun/kindlingai-vllm-four/peer_watch.py

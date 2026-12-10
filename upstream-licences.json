@@ -902,6 +902,12 @@
         "licenses/vllm-project/vllm-omni/LICENSE"
       ]
     },
+    "WIVEB/qwen4-35b-a3b-dgx-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/wiveb-qwen4-vllm-single/LICENSE"
+      ]
+    },
     "ZackSample/hy4-flash-dgx-sparks": {
       "license": "Apache-2.0",
       "texts": [
