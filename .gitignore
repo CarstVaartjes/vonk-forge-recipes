@@ -235,6 +235,10 @@ secrets/
 /adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE
 /adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
 /adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py
+/adapters/glm/mia-1210-4bpw-tensorfold-dual/licenses/LICENSE
+/adapters/glm/mia-1210-4bpw-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
+/adapters/glm/mia-1210-4bpw-tensorfold-dual/scan-sm121.py
+/adapters/glm/mia-1210-4bpw-tensorfold-dual/tensorfold-serve
 /adapters/glm/mia-derisked-tensorfold/licenses/LICENSE
 /adapters/glm/mia-derisked-tensorfold/patches/engine/0114-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on-one-rank.patch
 /adapters/glm/mia-derisked-tensorfold/scan-sm121.py
@@ -244,6 +248,7 @@ secrets/
 /adapters/glm/mia-single-tensorfold/licenses/LICENSE
 /adapters/glm/mia-single-tensorfold/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
 /adapters/glm/mia-single-tensorfold/scan-sm121.py
+/adapters/glm/mia-single-tensorfold/tensorfold-serve
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.mia-tensorfold-recipe
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold
 /adapters/glm/mia-tensorfold-dflash2-dual/licenses/LICENSE.tensorfold-mit-before-0.6.0

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Entrypoint for the one- and two-Spark TensorFold GLM-5.3-Flash recipes (MiaAI-Lab's GLM-5.3-Flash-Single-DGX-Spark kit,
-# TP=1 and TP=2).
+# Entrypoint for the one- and two-Spark TensorFold GLM-5.3-Flash recipes (MiaAI-Lab's GLM-5.3-Flash-1210-DGX-Spark kit,
+# formerly GLM-5.3-Flash-Single-DGX-Spark; TP=1 via start.sh and TP=2 via start-tp2.sh).
 #
 # TP=1: the kit's start.sh runs one rank, `env TF_GLM_RANK=0 TF_GLM_WORLD=1 TF_CUDA_DEVICE=0 tensorfold-native serve /model ...`,
 # with no NCCL link; the recipe passes no placement.

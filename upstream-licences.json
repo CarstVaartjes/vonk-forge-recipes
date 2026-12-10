@@ -327,7 +327,7 @@
         "adapters/glm/mia-1104-tensorfold-dual/licenses/NOTICE.md"
       ]
     },
-    "MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark": {
+    "MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [
         "adapters/glm/mia-single-tensorfold/licenses/LICENSE",
