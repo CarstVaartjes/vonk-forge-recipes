@@ -870,3 +870,27 @@ def test_every_ghcr_call_in_the_image_jobs_goes_through_the_retry_helper() -> No
             if "timeout 900 skopeo copy --retry-times 3" in stripped:
                 continue
             assert stripped.startswith("with_retry "), stripped
+
+
+def test_published_images_are_listed_once_per_digest_and_reported(
+    tmp_path: Path,
+) -> None:
+    shared = _image(_pin("alpha", DIGEST, OWN))
+    pins = {
+        "1" * 64: {**shared, "source_bundle_sha256": None},
+        "2" * 64: {
+            **_image(_pin("beta", DIGEST, OWN)),
+            "source_bundle_sha256": None,
+        },
+    }
+    images = tool.published_images(pins)
+    assert [image["digest"] for image in images] == [DIGEST]
+    assert images[0]["recipes"] == ["alpha", "beta"]
+
+    assert tool.failures_report(tmp_path) == ""
+    (tmp_path / "a.json").write_text(
+        json.dumps({**images[0], "unreadable": ["/usr/lib/libx.so"]})
+    )
+    report = tool.failures_report(tmp_path, "https://run")
+    assert "/usr/lib/libx.so" in report
+    assert "alpha, beta" in report

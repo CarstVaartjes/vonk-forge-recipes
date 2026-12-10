@@ -1031,7 +1031,17 @@ A creator that builds and serves as root can leave build-time artifacts that
 only root can read (a helper linked into a `mkstemp` file is 0711); the adapter
 gives the runtime user read access to what it prebuilds. The hosted image build
 (`recipe-images.yml`) fails an image in which the runtime user cannot read a
-shared library (`*.so*` outside `/root`); an image without `find` skips it.
+shared library (`*.so*` outside `/root`); an image without `find` skips it. The check is
+one script, `.github/scripts/check-readable-libraries.sh`, which
+[published-images-check.yml](.github/workflows/published-images-check.yml) also runs, by
+manual dispatch, on every distinct image the published release pins (images published
+before the check existed), without rebuilding: each runner pulls one image at a time,
+checks it and removes it. Failing images (by digest, with the recipes using them) become
+the one `published-images` issue (`tools/recipes-cli refresh-upstream
+--published-images-issue`, only `main` syncs it), closed by the first clean full pass;
+a pass that did not finish never closes it. A full pass pulls about 4.3 TB compressed
+(427 digests, median 10.5 GB, largest 21.6 GB), so run it after the check changes, not
+nightly.
 
 Model files are mounted read-only and identical files may be hard links to one
 cached copy; a creator launcher that refuses linked or read-only files gets an

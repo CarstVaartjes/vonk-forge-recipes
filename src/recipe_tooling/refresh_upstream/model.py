@@ -39,6 +39,11 @@ NIGHTLY_CHECKS_ISSUE = ReportIssue(
     "nightly-checks",
     "Every whole-repository check passes again.",
 )
+PUBLISHED_IMAGES_ISSUE = ReportIssue(
+    "Published images with unreadable shared libraries",
+    "published-images",
+    "Every published image's shared libraries are readable by its runtime user.",
+)
 FAILED_CONCLUSIONS = {"FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ERROR"}
 # Full-suite verification takes minutes per recipe, so a run pushes (prepares) at most
 # this many new or updated PRs; the rest wait for the next run, which the publish
