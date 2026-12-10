@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import os
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from vonk_forge_contracts import (
     QualificationMeasuredRoleMemory,
+    QuickProbeGap,
     QuickProbeResult,
     RecipeDefinition,
     RecipeQualificationEvidence,
@@ -68,14 +70,12 @@ def merge_evidence(
         rows[row.key] = (
             merge_measurement(rows[row.key], row) if row.key in rows else row
         )
-    # The newest probe of a (content, suite, choice set) wins: the latest run steers.
+    # Per (content, suite, choice set): a probe that ran to its end beats one cut short
+    # (an owner load, a stop: ``ended`` lanes); among equals the newest run steers.
     probes: dict[tuple[str, str, tuple[tuple[str, str], ...]], QuickProbeResult] = {}
     for probe in (*left.quick_probe, *right.quick_probe):
         held = probes.get(probe.key)
-        if held is None or (probe.measured_at, probe.model_dump_json()) > (
-            held.measured_at,
-            held.model_dump_json(),
-        ):
+        if held is None or _probe_rank(probe) > _probe_rank(held):
             probes[probe.key] = probe
     return left.model_copy(
         update={
@@ -84,6 +84,11 @@ def merge_evidence(
             "quick_probe": tuple(probes[key] for key in sorted(probes)),
         }
     )
+
+
+def _probe_rank(probe: QuickProbeResult) -> tuple[bool, datetime, str]:
+    complete = not any(lane.gap is QuickProbeGap.ENDED for lane in probe.lanes)
+    return complete, probe.measured_at, probe.model_dump_json()
 
 
 def merge_measurement(

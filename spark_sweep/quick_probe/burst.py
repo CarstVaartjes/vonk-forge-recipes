@@ -7,11 +7,10 @@ streams over the burst's span are what it serves together.
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
-
 from vonk_forge_contracts import QuickProbeGap, QuickProbeLane
 from vonk_forge_contracts.quick_probe import BurstMeasure, QuickProbeLaneResult
 
+from ..fanout import DaemonExecutor
 from . import corpus
 from .bodies import decode_body
 from .budget import Budget
@@ -38,8 +37,9 @@ def burst(
         body = decode_body(plan, text + "\n\n" + corpus.BURST_TASK, BURST_TOKENS)
         return client.stream_chat(body, timeout)
 
-    with ThreadPoolExecutor(count, thread_name_prefix="quick-probe-burst") as pool:
-        traces = list(pool.map(stream, range(count)))
+    # Daemon threads: a stream in flight never holds up an interrupted sweep's exit.
+    pending = [DaemonExecutor().submit(stream, index) for index in range(count)]
+    traces = [future.result() for future in pending]
     lasts = [t.last for t in traces if t.last is not None]
     if len(lasts) < count:
         raise ProbeGapError(QuickProbeGap.NO_OUTPUT, "a stream streamed no token")

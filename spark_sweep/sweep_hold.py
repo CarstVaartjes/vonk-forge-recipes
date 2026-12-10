@@ -489,7 +489,10 @@ class SweepHold:
                 reason=f"{reason or end}; hold state unreadable: {type(error).__name__}",
                 slot=slot,
             )
-        window.mark(self.window_progress, "held", key)
+        if slot["phase"] != SweepSlotPhase.PROBING:
+            # Only a window's own hold (soak, fault) completes its try; a probe that ran
+            # inside a window that did not hold leaves the window's request as it was.
+            window.mark(self.window_progress, "held", key)
         move_slot(slot, SweepSlotPhase.FINISHED)
         self.state.save()
 

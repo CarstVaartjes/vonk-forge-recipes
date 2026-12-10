@@ -81,15 +81,17 @@ def prefill_32k(
     cold = client.stream_chat(body, budget.timeout(PREFILL_SECONDS))
     measure = _measure(cold, _replay(body, client, budget))
     assert cold.last is not None  # _measure saw a first token
+    passed = needle.value in cold.text
+    # No visible answer, or one its token budget cut before the value: not measured.
+    cut = not passed and cold.finish_reason == "length"
     found = (
         QuickProbeLaneResult(
             lane=QuickProbeLane.NEEDLE_32K,
             measure=CheckMeasure(
-                passed=needle.value in cold.text,
-                latency_ms=ms(cold.last - cold.started),
+                passed=passed, latency_ms=ms(cold.last - cold.started)
             ),
         )
-        if cold.text.strip()
+        if cold.text.strip() and not cut
         else QuickProbeLaneResult(
             lane=QuickProbeLane.NEEDLE_32K, gap=QuickProbeGap.NO_OUTPUT
         )

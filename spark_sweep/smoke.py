@@ -508,7 +508,7 @@ def _transport_failure(
     )
 
 
-def _answered(error: BaseException) -> bool:
+def answered_error(error: BaseException) -> bool:
     """Did the route answer with a final error: an HTTP error that is no wait and no key refusal?"""
     return (
         isinstance(error, urllib.error.HTTPError)
@@ -866,7 +866,7 @@ def quality_case(
     try:
         return run_case(base, case, config), None
     except urllib.error.HTTPError as error:
-        if not (_answered(error) and _serves(served)):
+        if not (answered_error(error) and _serves(served)):
             return None, None
         answer = f"HTTP {error.code}: {getattr(error, 'body', '')}"
     except (AssertionFailed, ValueError) as error:  # a 2xx that is no chat reply
@@ -992,7 +992,7 @@ def smoke_service(
                 # Only a POST error is the engine's: the gateway answers GET /models itself.
                 refused = (
                     case.get("method") == "POST"
-                    and _answered(error)
+                    and answered_error(error)
                     and _serves(served)
                 )
                 result.failure = _transport_failure(

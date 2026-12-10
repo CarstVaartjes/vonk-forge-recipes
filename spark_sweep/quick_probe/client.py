@@ -20,7 +20,13 @@ from typing import Any, Protocol
 
 from vonk_forge_contracts import QuickProbeGap
 
-from ..smoke import AssertionFailed, HttpConfig, open_sent, sse_chunks
+from ..smoke import (
+    AssertionFailed,
+    HttpConfig,
+    answered_error,
+    open_sent,
+    sse_chunks,
+)
 from ..verdict import http_wait
 
 #: The most bytes a non-streamed answer may carry (an embedding batch, a short WAV).
@@ -88,7 +94,14 @@ def _gap_of(error: BaseException) -> ProbeGapError:
     if isinstance(error, ProbeGapError):
         return error
     if isinstance(error, urllib.error.HTTPError):
-        gap = QuickProbeGap.BUSY if http_wait(error.code) else QuickProbeGap.REFUSED
+        # The smoke's rule: a final error the route answered is a refusal; a wait is
+        # busy; anything else (our key refused) is no answer from the route.
+        if answered_error(error):
+            gap = QuickProbeGap.REFUSED
+        elif http_wait(error.code):
+            gap = QuickProbeGap.BUSY
+        else:
+            gap = QuickProbeGap.NO_ANSWER
         return ProbeGapError(gap, f"HTTP {error.code}")
     if isinstance(error, ValueError | AssertionFailed):
         return ProbeGapError(QuickProbeGap.INVALID_REPLY, type(error).__name__)

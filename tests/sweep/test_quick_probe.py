@@ -62,6 +62,7 @@ class FakeRoute:
         self.refuse = refuse
         self.streams: list[dict[str, Any]] = []
         self.answer = ""
+        self.finish_reason: str | None = None
         call = {"function": {"name": "get_weather", "arguments": '{"city": "Utrecht"}'}}
         self.tool_reply: Any = {"choices": [{"message": {"tool_calls": [call]}}]}
 
@@ -90,6 +91,7 @@ class FakeRoute:
             completion_tokens=tokens,
             prompt_tokens=1000,
             temperature=body.get("temperature"),
+            finish_reason=self.finish_reason,
         )
 
     def post_json(self, path: str, body: dict[str, Any], timeout: float) -> Reply:
@@ -254,6 +256,10 @@ def test_the_needle_is_found_in_the_32k_prompt_or_not_measured_without_an_answer
     silent = lanes_of(run_probe(big, route, budget(clock, clock.now + 180.0)))
     assert silent[QuickProbeLane.NEEDLE_32K] is QuickProbeGap.NO_OUTPUT
     assert not isinstance(silent[QuickProbeLane.PREFILL_32K], QuickProbeGap)
+    # An answer its token budget cut before the value is not measured either.
+    route.answer, route.finish_reason = "Let me look through the", "length"
+    cut = lanes_of(run_probe(big, route, budget(clock, clock.now + 180.0)))
+    assert cut[QuickProbeLane.NEEDLE_32K] is QuickProbeGap.NO_OUTPUT
 
 
 # ----------------------------------------------------------------------------- contract
@@ -342,6 +348,27 @@ def probe_row(quick_probe: QuickProbeResult) -> dict[str, Any]:
     }
 
 
+def test_a_probe_cut_short_never_replaces_a_complete_one() -> None:
+    complete = measured_probe(RAN, 1)
+    cut = result(
+        RAN,
+        {"context": "default"},
+        datetime(2026, 12, 2, tzinfo=UTC),
+        [
+            *complete.lanes,
+            QuickProbeLaneResult(
+                lane=QuickProbeLane.TOOL_CALL, gap=QuickProbeGap.ENDED
+            ),
+        ],
+    )
+    for left, right in ((complete, cut), (cut, complete)):
+        merged = merge_evidence(
+            RecipeQualificationEvidence(recipe_key=KEY, quick_probe=(left,)),
+            RecipeQualificationEvidence(recipe_key=KEY, quick_probe=(right,)),
+        )
+        assert merged.quick_probe == (complete,)
+
+
 def test_a_probe_row_is_evidence_without_a_record_and_unmeasured_ones_are_not() -> None:
     earlier = history_evidence(probe_row(measured_probe(RAN, 1)))
     assert earlier is not None
@@ -404,11 +431,21 @@ def test_a_passed_lane_is_probed_through_the_gateway_and_keeps_its_pass(
 
 
 class Briefly:
-    """Runs each task on its own thread and waits a moment for it: a quick task is
-    done when ``submit`` returns, a task that blocks keeps running behind the sweep."""
+    """Runs each task on its own thread and returns once it is done or has reached a
+    lane that blocks (``blocking``): the blocked probe keeps running behind the sweep."""
+
+    def __init__(self) -> None:
+        self._waiting: threading.Event | None = None
+
+    def reached(self) -> None:
+        waiting = self._waiting
+        if waiting is not None:
+            waiting.set()
 
     def submit(self, fn: Any, *args: Any) -> Future[Any]:
         future: Future[Any] = Future()
+        settled = self._waiting = threading.Event()
+        future.add_done_callback(lambda _: settled.set())
 
         def work() -> None:
             try:
@@ -416,22 +453,25 @@ class Briefly:
             except BaseException as error:  # noqa: BLE001 - delivered through the future
                 future.set_exception(error)
 
-        thread = threading.Thread(target=work, daemon=True)
-        thread.start()
-        thread.join(2.0)
+        threading.Thread(target=work, daemon=True).start()
+        settled.wait()
+        self._waiting = None
         return future
 
     def shutdown(self, **_: Any) -> None:
         return
 
 
-def blocked_until_stopped(
-    plan: ProbePlan, client: Any, budget: Budget
-) -> list[QuickProbeLaneResult]:
-    """A lane that answers only once the probe is stopped."""
-    assert budget.stop is not None
-    budget.stop.wait(30.0)
-    raise ProbeGapError(QuickProbeGap.ENDED, "the lane ended")
+def blocking(executor: Briefly) -> Any:
+    """A lane that tells ``executor`` it was reached and answers once the probe stops."""
+
+    def run(plan: ProbePlan, client: Any, budget: Budget) -> list[QuickProbeLaneResult]:
+        assert budget.stop is not None
+        executor.reached()
+        budget.stop.wait(30.0)
+        raise ProbeGapError(QuickProbeGap.ENDED, "the lane ended")
+
+    return run
 
 
 @pytest.mark.parametrize(
@@ -443,13 +483,14 @@ def test_an_owner_load_ends_the_probe_with_what_it_measured_and_is_admitted(
     monkeypatch: pytest.MonkeyPatch,
     blocked: QuickProbeLane,
 ) -> None:
+    executor = Briefly()  # the probe still runs when the owner loads
     steps = tuple(
-        ProbeStep(step.lanes, blocked_until_stopped) if blocked in step.lanes else step
+        ProbeStep(step.lanes, blocking(executor)) if blocked in step.lanes else step
         for step in runner.STEPS
     )
     monkeypatch.setattr(runner, "STEPS", steps)
     sweep, fleet, clock = probing_sweep(tmp_path, gateway)
-    sweep.executor = Briefly()  # the probe still runs when the owner loads
+    sweep.executor = executor
     loaded: list[float] = []
     released: list[float] = []
     over_owner: list[Any] = []
@@ -508,15 +549,16 @@ class Unfinished:
 def test_a_restarted_sweep_runs_the_probe_again_in_its_time_and_ends_it_after(
     tmp_path: Path, gateway: Gateway, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    executor = Briefly()
     steps = tuple(
-        ProbeStep(step.lanes, blocked_until_stopped)
+        ProbeStep(step.lanes, blocking(executor))
         if QuickProbeLane.DECODE_CODE in step.lanes
         else step
         for step in runner.STEPS
     )
     monkeypatch.setattr(runner, "STEPS", steps)
     sweep, _, clock = probing_sweep(tmp_path, gateway)
-    sweep.executor = Briefly()
+    sweep.executor = executor
     again = Unfinished()
     checked: list[float] = []
 
