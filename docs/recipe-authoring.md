@@ -1632,6 +1632,11 @@ Dockerfile's image-description comment (between `LABEL` and the
 `# Upstream recipes start it with` line) with one version-free line, only when that
 line opens its own comment line; `FROM` and `LABEL` own the identity. A header
 without that line is kept and, like kit image pins, keeps the manual header review.
+A Dockerfile comment never names the followed image's tag (the refresher moves `FROM` and
+`LABEL`, not prose; `check-image-provenance` fails a changed recipe whose comment does). A
+followed image moves the recipe's `release.version` to the upstream version released at the
+build commit the image records (the highest plain version tag, or the latest release, at exactly
+that commit, as section 4 says); a commit no release names steps the recipe's own version.
 
 ### Kit-built recipes: the kit declares what it builds on
 

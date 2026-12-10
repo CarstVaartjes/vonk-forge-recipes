@@ -24,12 +24,13 @@ from unittest.mock import patch
 
 from documents import json_document
 
-from recipe_tooling import vendored_upstream
+from recipe_tooling import github_facts, vendored_upstream
 from recipe_tooling.checks import image_provenance
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
+from recipe_tooling.refresh_upstream import classification as refresh_classification
 from recipe_tooling.refresh_upstream import github as refresh
 from recipe_tooling.refresh_upstream import github as refresh_github
 from recipe_tooling.refresh_upstream import http as refresh_http
@@ -187,14 +188,30 @@ def write_recipe(
     return recipe
 
 
+class TaggedFacts:
+    """The one GitHub answer the refresh reads for a followed image: the repository's tags."""
+
+    def __init__(self, tags: dict[str, str]) -> None:
+        self.tags = tags
+
+    def repo_facts(self, repo: str) -> github_facts.RepoFacts:
+        commits = tuple(
+            (name, github_facts.Commit(oid, "2026-10-13T00:00:00Z"))
+            for name, oid in self.tags.items()
+        )
+        return github_facts.RepoFacts(repo, False, "main", None, None, commits)
+
+
 class RefreshTests(unittest.TestCase):
-    def assess(self, fake: FakeRegistry, compare: Any) -> Any:
+    def assess(
+        self, fake: FakeRegistry, compare: Any, tags: dict[str, str] | None = None
+    ) -> Any:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_recipe(root, SOURCE)
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts(tags or {}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -252,6 +269,36 @@ class RefreshTests(unittest.TestCase):
             "digest"
         ] == fake.digest.removeprefix("sha256:")
         assert recipe["release"]["version"] == "prebuilt-vllm-current"
+
+    def test_an_image_follow_carries_the_version_released_at_its_build_commit(
+        self,
+    ) -> None:
+        tags = {"v0.9.0": "c" * 40, "v0.6.9": BUILT, "nightly": BUILT}
+        result = self.assess(eugr_registry(), self.identical, tags)
+        (item,) = [i for i in result.items if i.kind == "source"]
+        assert item.target.version == "0.6.9"
+        assert (
+            refresh_classification.released(
+                {"release": {"version": "0.6.7", "released_at": "2026-10-01"}},
+                result.items,
+            )[0]
+            == "0.6.9"
+        )
+
+    def test_an_image_commit_no_release_names_steps_the_recipes_own_version(
+        self,
+    ) -> None:
+        tags = {"v0.9.0": "c" * 40}
+        result = self.assess(eugr_registry(), self.identical, tags)
+        (item,) = [i for i in result.items if i.kind == "source"]
+        assert item.target.version is None
+        assert (
+            refresh_classification.released(
+                {"release": {"version": "0.6.7", "released_at": "2026-10-01"}},
+                result.items,
+            )[0]
+            == "0.6.8"
+        )
 
     def test_a_tag_naming_an_older_build_never_downgrades_the_pin(self) -> None:
         # A promoted release (:latest) behind a pin taken from a newer main image.
@@ -321,7 +368,7 @@ class RefreshTests(unittest.TestCase):
             write_recipe(root, SOURCE, pinned=BUILT, mark=mark)
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -350,7 +397,7 @@ class RefreshTests(unittest.TestCase):
             write_recipe(root, SOURCE, fake.digest, pinned=BUILT, mark=mark)
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -389,7 +436,7 @@ class RefreshTests(unittest.TestCase):
             (root / "policy/published-images.json").write_text('{"images": {}}')
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -452,7 +499,7 @@ class KitSourceTests(unittest.TestCase):
                 result = refresh_items.collect_items(
                     refresh_catalog_view.Catalog.load(root),
                     "recipe",
-                    object(),  # pyright: ignore[reportArgumentType]
+                    TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                     lambda *_: same,
                     kit_upstream.Upstream(None, None, kit_upstream.Registry(tag)),  # pyright: ignore[reportArgumentType]
                 )
@@ -484,7 +531,7 @@ class KitSourceTests(unittest.TestCase):
             self.prepare(root, pinned.digest, kit_block=True)
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -525,7 +572,7 @@ class KitSourceTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -560,7 +607,7 @@ class KitSourceTests(unittest.TestCase):
             self.prepare(root, pinned.digest)
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -716,6 +763,24 @@ class GuardTests(unittest.TestCase):
         assert "source_reference" in problems[0]
         assert self.check({"recipes/recipe.json"}, eugr_registry(OLD)) == ([], [])
 
+    def test_a_comment_naming_the_images_tag_is_stale_at_the_next_move(self) -> None:
+        fake = eugr_registry(OLD)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_recipe(root, SOURCE, fake.digest)
+            dockerfile = root / "adapters/eugr/x/Dockerfile"
+            dockerfile.write_text(
+                f"# Pins {IMAGE}:v1.2.3, by digest.\n" + dockerfile.read_text()
+            )
+            problems, _ = guard.check(
+                root,
+                {"recipes/recipe.json"},
+                kit_upstream.Registry(fake),
+                lambda *_: True,
+            )
+        assert len(problems) == 1
+        assert "names a tag" in problems[0]
+
     def test_unchanged_recipes_are_not_checked_and_unreadable_images_are_noted(
         self,
     ) -> None:
@@ -765,7 +830,7 @@ class PlaybookMoveTests(unittest.TestCase):
             )
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )

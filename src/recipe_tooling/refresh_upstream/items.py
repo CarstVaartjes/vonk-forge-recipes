@@ -341,7 +341,7 @@ def follow_image(
                     "github",
                     repo,
                     current,
-                    _commit_target(repo, current, ""),
+                    _commit_target(http, repo, current, ""),
                     unmark=True,
                 )
             )
@@ -370,6 +370,7 @@ def follow_image(
             # mark says so): either way the changed files cannot be compared.
             unverified_image(
                 result,
+                http,
                 repo,
                 current,
                 commit,
@@ -405,7 +406,7 @@ def follow_image(
             "github",
             repo,
             current,
-            _commit_target(repo, commit, built),
+            _commit_target(http, repo, commit, built),
             None,
             comparison,
             image=(repository, digest),
@@ -413,14 +414,37 @@ def follow_image(
     )
 
 
-def _commit_target(repo: str, commit: str, built: str) -> refresh_model.Target:
+def _commit_target(
+    http: refresh_http.Http, repo: str, commit: str, built: str
+) -> refresh_model.Target:
+    """The target of a followed image's build commit, with the release it is.
+
+    The recipe labels what it runs with upstream's version (docs/recipe-authoring.md
+    section 4): the highest plain version tag, or the latest release, GitHub knows at
+    exactly that commit. A commit no release names (or GitHub does not serve) has none,
+    and the recipe's own version steps instead.
+    """
+    try:
+        facts = http.repo_facts(repo)
+    except refresh_http.NotFound:
+        names: list[str] = []
+    else:
+        names = [name for name, tagged in facts.tags if tagged.oid == commit]
+        release = facts.latest_release
+        if (
+            release is not None
+            and release.commit is not None
+            and release.commit.oid == commit
+        ):
+            names.append(release.tag)
+    tag = refresh_pinning.pick_version_tag({"name": name} for name in names)
     return refresh_model.Target(
         provider="github",
         repo=repo,
         sha=commit,
         date=built or datetime.now(UTC).date().isoformat(),
-        ref=None,
-        version=None,
+        ref=None if tag is None else tag["name"],
+        version=None if tag is None else tag["name"].removeprefix("v"),
         url=f"https://github.com/{repo}/commit/{commit}",
     )
 
@@ -445,6 +469,7 @@ def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | 
 
 def unverified_image(
     result: refresh_model.Assessment,
+    http: refresh_http.Http,
     repo: str,
     current: str,
     commit: str,
@@ -472,7 +497,7 @@ def unverified_image(
             "github",
             repo,
             current,
-            _commit_target(repo, commit, built),
+            _commit_target(http, repo, commit, built),
             image=(repository, digest),
             unverified=mark,
             uncompared=published or not claimed,
