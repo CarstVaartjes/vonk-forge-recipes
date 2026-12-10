@@ -27,6 +27,7 @@ from spark_sweep.quick_probe.budget import Budget
 from spark_sweep.quick_probe.client import ProbeGapError, Reply, StreamTrace
 from spark_sweep.quick_probe.plan import ProbePlan, plan_for
 from spark_sweep.quick_probe.runner import result, run_probe
+from spark_sweep.window import Window, WindowKind
 from vonk_forge_contracts import (
     QuickProbeGap,
     QuickProbeLane,
@@ -370,3 +371,49 @@ class Pending:
 
     def shutdown(self, **_: Any) -> None:
         return
+
+
+# ----------------------------------------------------------------------------- backfill
+
+
+@pytest.mark.parametrize("load_fails", [False, True])
+def test_the_backfill_probes_a_proven_recipe_and_never_changes_its_verdict(
+    tmp_path: Path,
+    gateway: Gateway,
+    monkeypatch: pytest.MonkeyPatch,
+    load_fails: bool,
+) -> None:
+    monkeypatch.setattr(burst, "STAGGER_SECONDS", 0.0)
+    sweep, fleet, _ = probing_sweep(tmp_path, gateway)
+    sweep.run()  # the plain sweep proves it
+    assert sweep.state.recipes[KEY]["status"] == "passed"
+    [fake] = fleet.recipes.values()
+    if load_fails:
+        fake.fail_load = (
+            "runtime_process_exited: exit_cause=bad_arguments exception=boom"
+        )
+        fake.fail_phase = "start"
+    before = {step: len(rows(tmp_path, step)) for step in ("smoke", "quick-probe")}
+
+    again, _, _ = make_sweep(
+        tmp_path,
+        [fake],
+        [FakeModel("m1")],
+        gateway=gateway,
+        fleet=fleet,
+        window=Window(WindowKind.PROBE, frozenset({KEY})),
+        restore_owner=1,
+    )
+    again.defs._recipe_apis["a"] = recipe_api(SINGLE, ROOT)
+    again.executor = ImmediateCatalogExecutor()
+    again.run()
+
+    assert len(rows(tmp_path, "smoke")) == before["smoke"]  # no verdict either way
+    probes = rows(tmp_path, "quick-probe")[before["quick-probe"] :]
+    [row] = probes
+    assert again.state.recipes[KEY]["status"] == "passed"
+    if load_fails:
+        assert row["status"] == "unmeasured"
+        assert "quick_probe" not in row
+    else:
+        assert QuickProbeResult.model_validate(row["quick_probe"]).measured

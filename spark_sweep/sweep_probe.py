@@ -26,16 +26,17 @@ from pydantic import BaseModel
 from recipe_tooling.qualification.status import QualificationEvidenceStep
 from vonk_forge_contracts import QuickProbeGap, QuickProbeLane, QuickProbeLaneResult
 
-from . import memory
+from . import memory, window
 from .catalog import Recipe
 from .chat_probe import chat_facts
 from .identity import AcceptedRequest
+from .lifecycle import RecipeStatus
 from .quick_probe.budget import PROBE_SECONDS, Budget
 from .quick_probe.client import HttpProbeClient
 from .quick_probe.plan import ProbePlan, plan_for
 from .quick_probe.runner import gaps, result, row_status, run_probe
 from .smoke import HttpConfig
-from .sweep_contract import HoldEnd, SweepSlotPhase
+from .sweep_contract import HoldEnd, SweepSlotPhase, move_slot
 
 if TYPE_CHECKING:
     from .run import Sweep
@@ -67,6 +68,57 @@ def _probe_worker(
 
 
 class SweepProbe:
+    def backfilling(self: Sweep, key: str) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """This recipe's try is the quick probe backfill's: it writes no verdict at all."""
+        chosen = self.cfg.window
+        return (
+            chosen is not None
+            and chosen.kind is window.WindowKind.PROBE
+            and key in chosen.recipes
+        )
+
+    def backfill_pass(
+        self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
+        key: str,
+        slot: dict[str, Any],
+        recipe: Recipe,
+        smoke_perf: dict[str, Any] | None,
+    ) -> None:
+        """A backfill's smoke passed: the probe runs; the recipe keeps what it had."""
+        self._restore_entry(key)
+        phase = self._probe_after_pass(key, slot, recipe, smoke_perf)
+        if phase is SweepSlotPhase.FINISHED:
+            self.backfill_ended(key, "no quick probe lane applies to this launch")
+            return
+        move_slot(slot, phase)
+        self.state.save()
+
+    def backfill_ended(self: Sweep, key: str, why: str) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        """A backfill try that ends before its probe (a failed load or smoke, a wait).
+
+        Its row says why; nothing is recorded against the recipe and its entry is
+        restored, so its status stays what the evidence says and the window moves on.
+        """
+        self.record_result(
+            key, QualificationEvidenceStep.QUICK_PROBE.value, "unmeasured", reason=why
+        )
+        self._restore_entry(key)
+        window.mark(self.window_progress, "held", key)
+        slot = self.state.slots.get(key)
+        if slot is not None:
+            move_slot(slot, SweepSlotPhase.FINISHED)
+        self.state.event(f"quick probe backfill of {key} ended before its probe: {why}")
+        self.state.save()
+
+    def _restore_entry(self: Sweep, key: str) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        """The entry as it was before the window requeued the recipe for its try."""
+        entry = self.state.entry(key)
+        previous = entry.pop("previous", None)
+        if isinstance(previous, dict) and entry.get("status") == RecipeStatus.PENDING:
+            entry.update({k: v for k, v in previous.items() if v is not None})
+            entry.pop("requeued_because", None)
+            entry["revalidate"] = False
+
     def _probe_after_pass(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
         key: str,

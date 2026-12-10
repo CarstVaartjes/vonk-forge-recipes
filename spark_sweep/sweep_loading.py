@@ -800,6 +800,9 @@ class SweepLoading:
         if slot is not None and slot.get("phase") in HOLD_SLOT_PHASES:
             self._end_hold(key, slot, HoldEnd.PREEMPTED, why)
             return
+        if self.backfilling(key):
+            self.backfill_ended(key, why)
+            return
         self.record_result(
             key,
             "requeue",

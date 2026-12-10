@@ -1,6 +1,7 @@
 """An owner-started window: the sweep holds a passed recipe's lane for a soak or fault trials.
 
-Only the owner starts one (``tools/sweep-recipes soak`` / ``fault``; owner 2026-11-30),
+Only the owner starts one (``tools/sweep-recipes soak`` / ``fault`` / ``probe``; owner
+2026-11-30),
 never a schedule. The window names its recipes exactly. Each runs once in the window
 whatever its status, passes its smoke as any try does, and its lane is then held
 (``SweepSlotPhase.SOAKING`` / ``FAULTING``) until the hold ends on its own. The sweep then
@@ -29,6 +30,9 @@ RESTORE_PROFILE = 1
 class WindowKind(StrEnum):
     SOAK = "soak"
     FAULT = "fault"
+    # The quick probe backfill: load each recipe and probe it, with no verdict at all
+    # (``sweep_probe``): its smoke, a failed load or a wait never changes its status.
+    PROBE = "probe"
 
 
 @dataclass(frozen=True)

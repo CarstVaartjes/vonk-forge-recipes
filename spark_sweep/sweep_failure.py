@@ -336,6 +336,9 @@ class SweepFailure:
             # A held lane already passed: what ends it is no verdict on the recipe.
             self._end_hold(key, slot, HoldEnd.PREEMPTED, failure.describe())
             return
+        if self.backfilling(key):
+            self.backfill_ended(key, failure.describe())
+            return
         accepted = AcceptedRequest.read(
             self.state.downloads.get(key) if from_download else slot
         )
@@ -700,6 +703,9 @@ class SweepFailure:
             self.requeue(key, IdentityReason.UNBOUND)
             return
         recipe = accepted.recipe
+        if self.backfilling(key):
+            self.backfill_pass(key, slot, recipe, result.perf)
+            return
         download = self.state.downloads.get(key, {})
         downloaded = AcceptedRequest.read(download)
         if downloaded is None or execution_key(

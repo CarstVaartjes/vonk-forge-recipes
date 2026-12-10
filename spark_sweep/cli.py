@@ -23,6 +23,7 @@ from .issues import file_issues
 from .job_media import ffprobe
 from .plan import make_plan, render_plan, retesting
 from .prefetch import PrefetchConfig
+from .quick_probe.backfill import unprobed
 from .report import build_report, render_report, saved_qualification
 from .run import Sweep
 from .smoke import HttpConfig
@@ -155,6 +156,17 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_FAULT_SECONDS,
         help=f"how long each fault lasts (1 to {MAXIMUM_FAULT_SECONDS})",
     )
+
+    probe = commands.add_parser(
+        "probe",
+        help="owner window: load each recipe and run the quick probe, with no verdict "
+        "(a failed load or smoke changes nothing); without --recipe, every recipe "
+        "that passed on its current content and has no probe at the current suite; "
+        "ends on its own and loads owner profile 1",
+    )
+    common(probe)
+    run_arguments(probe)
+    probe.add_argument("--recipe", action="append", default=[], metavar="SLUG")
 
     for name, text in (
         ("status", "print the live status"),
@@ -294,6 +306,8 @@ def _refuse_unknown_rechecks(names: Iterable[str], keys: Iterable[str]) -> bool:
 def _window(args: argparse.Namespace, source: Mapping[str, str]) -> Window | None:
     """The owner's window from its command line; None (after saying why) when refused."""
     names = [args.recipe] if args.command == "soak" else list(args.recipe)
+    if args.command == "probe" and not names:
+        return Window(WindowKind.PROBE, unprobed(source, SOURCE_ROOT))
     keys, unknown = exact(names, source)
     if unknown:
         print(
@@ -301,6 +315,8 @@ def _window(args: argparse.Namespace, source: Mapping[str, str]) -> Window | Non
             file=sys.stderr,
         )
         return None
+    if args.command == "probe":
+        return Window(WindowKind.PROBE, keys)
     if args.command == "soak":
         bounds = (MINIMUM_SOAK_SECONDS, MAXIMUM_SOAK_SECONDS)
         low, high = (
@@ -484,7 +500,7 @@ def main(
         source = authored if authored is not None else authored_contents(SOURCE_ROOT)
         if _refuse_unknown_rechecks(args.recheck, source):
             return 2
-        if args.command in ("soak", "fault"):
+        if args.command in ("soak", "fault", "probe"):
             chosen = _window(args, source)
             if chosen is None:
                 return 2
