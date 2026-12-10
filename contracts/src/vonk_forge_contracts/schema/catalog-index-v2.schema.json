@@ -903,7 +903,7 @@
           "quick_probe": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/QuickProbeResult"
+                "$ref": "#/components/schemas/PublishedQuickProbe"
               },
               {
                 "type": "null"
@@ -2481,6 +2481,33 @@
         "title": "PublishedQualificationStatusView",
         "type": "object"
       },
+      "PublishedQuickProbe": {
+        "additionalProperties": false,
+        "description": "A catalog entry's sibling key ``quick_probe``: the current suite's probes of\nexactly its content, split by option choices.\n\n``standard`` is the probe with every option at its default: the recipe's headline\nfigures, and the only ones lists, filters and sorting use. ``variants`` are the\nother measured choice sets, shown below it, each labelled by its non-default\nchoices. Only what was measured is published; any choice set may appear.",
+        "properties": {
+          "standard": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuickProbeResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "variants": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/QuickProbeVariant"
+            },
+            "title": "Variants",
+            "type": "array"
+          }
+        },
+        "title": "PublishedQuickProbe",
+        "type": "object"
+      },
       "PublishedRoleMemory": {
         "additionalProperties": false,
         "description": "What one role of one content measured on hardware, as the catalog carries it.\n\n``measured_peak_bytes`` is information: the role's workload bytes (the\nobserved Spark use less the OS floor), never the recipe's declaration.\n``peak_bytes`` is the one value admission reads: the measured peak, or, when\nthat exceeds the admission maximum (``exceeds_admission_maximum``), the\nrole's declared peak. The Controller admits on ``peak_bytes`` and, for the\nflagged case, shows a warning that hardware measured more than it can admit.",
@@ -3005,6 +3032,13 @@
             "$ref": "#/components/schemas/QuickProbeSuite",
             "title": "Suite"
           },
+          "option_choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Option Choices",
+            "type": "object"
+          },
           "measured_at": {
             "format": "date-time",
             "title": "Measured At",
@@ -3035,6 +3069,7 @@
         "required": [
           "content_sha256",
           "suite",
+          "option_choices",
           "measured_at",
           "lanes"
         ],
@@ -3048,6 +3083,29 @@
         ],
         "title": "QuickProbeSuite",
         "type": "string"
+      },
+      "QuickProbeVariant": {
+        "additionalProperties": false,
+        "description": "One measured option choice set other than all defaults, labelled by what differs.",
+        "properties": {
+          "non_default_choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "minProperties": 1,
+            "title": "Non Default Choices",
+            "type": "object"
+          },
+          "probe": {
+            "$ref": "#/components/schemas/QuickProbeResult"
+          }
+        },
+        "required": [
+          "non_default_choices",
+          "probe"
+        ],
+        "title": "QuickProbeVariant",
+        "type": "object"
       },
       "RealTimeMeasure": {
         "additionalProperties": false,

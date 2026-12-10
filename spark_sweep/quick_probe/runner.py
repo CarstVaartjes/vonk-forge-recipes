@@ -10,7 +10,7 @@ so the sweep records it as the probe's crash, never as the recipe's.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from enum import StrEnum
 from typing import NamedTuple
@@ -88,6 +88,7 @@ def gaps(
 
 def result(
     content_sha256: str,
+    option_choices: Mapping[str, str],
     measured_at: datetime,
     lanes: Lanes,
     cold_first_request_ms: float | None = None,
@@ -96,6 +97,7 @@ def result(
     return QuickProbeResult(
         content_sha256=content_sha256,
         suite=CURRENT_QUICK_PROBE_SUITE,
+        option_choices=dict(option_choices),
         measured_at=measured_at,
         cold_first_request_ms=cold_first_request_ms,
         lanes=tuple(sorted(lanes, key=lambda item: order.index(str(item.lane)))),

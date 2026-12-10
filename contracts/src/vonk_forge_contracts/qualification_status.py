@@ -237,7 +237,8 @@ class RecipeQualificationEvidence(PublicQualificationModel):
         default=(), exclude_if=lambda rows: not rows
     )
 
-    # The quick probe's results, keyed (content_sha256, suite); empty is left out too.
+    # The quick probe's results, keyed (content_sha256, suite, option choice set); empty
+    # is left out too.
     quick_probe: tuple[QuickProbeResult, ...] = Field(
         default=(), exclude_if=lambda rows: not rows
     )

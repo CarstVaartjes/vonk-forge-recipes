@@ -1869,8 +1869,10 @@ The sweep process and verdict meanings live in
   image question for image input, and embeddings, speech or transcription for those
   modes. It never fails, requeues or re-qualifies a recipe: a lane that does not
   answer is "not measured" with a closed gap code. The result is the public
-  `QuickProbeResult` (keyed content and suite), published in the catalog entry's
-  `quick_probe`. Nothing to author: declare the API facts truthfully.
+  `QuickProbeResult` (keyed content, suite and option choice set), stored as evidence
+  and published in the catalog entry's `quick_probe`: the all-defaults figures as
+  `standard`, other measured choice sets as `variants` labelled by their non-default
+  choices. Nothing to author: declare the API facts truthfully.
 - **Artifact job:** create/upload/submit one job against the
   held run, follow its receipt, download outputs and evaluate output count,
   names, media/format, size, image/audio/video metadata, GLB structure, ZIP entries

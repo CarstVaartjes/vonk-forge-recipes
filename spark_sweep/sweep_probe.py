@@ -50,6 +50,7 @@ class ProbeHold(BaseModel):
 
     started_at: float
     lanes: tuple[QuickProbeLane, ...]
+    option_choices: dict[str, str]
     # The smoke's first streamed request: the first the run answered after it was ready.
     cold_first_request_ms: float | None = None
 
@@ -93,6 +94,7 @@ class SweepProbe:
         hold = ProbeHold(
             started_at=self.clock.now(),
             lanes=tuple(lane for lane in QuickProbeLane if lane in planned[0].lanes),
+            option_choices=dict(planned[0].option_choices),
             cold_first_request_ms=float(cold)
             if isinstance(cold, int | float)
             else None,
@@ -131,7 +133,9 @@ class SweepProbe:
             facts=chat_facts(definition, api, choices),
         )
         base = self._endpoint_base(alias) if plan is not None else None
-        return (plan, base) if plan is not None and base is not None else None
+        if plan is None or base is None:
+            return None
+        return replace(plan, option_choices=definition.resolve_options(choices)), base
 
     def _submit_probe(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
@@ -199,6 +203,7 @@ class SweepProbe:
             raise KeyError("request")
         probe = result(
             accepted.recipe.content_sha256,
+            hold.option_choices,
             datetime.fromtimestamp(self.clock.now(), UTC),
             lanes,
             hold.cold_first_request_ms,

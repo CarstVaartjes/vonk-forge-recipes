@@ -68,8 +68,8 @@ def merge_evidence(
         rows[row.key] = (
             merge_measurement(rows[row.key], row) if row.key in rows else row
         )
-    # The newest probe of a (content, suite) wins: the latest run steers.
-    probes: dict[tuple[str, str], QuickProbeResult] = {}
+    # The newest probe of a (content, suite, choice set) wins: the latest run steers.
+    probes: dict[tuple[str, str, tuple[tuple[str, str], ...]], QuickProbeResult] = {}
     for probe in (*left.quick_probe, *right.quick_probe):
         held = probes.get(probe.key)
         if held is None or (probe.measured_at, probe.model_dump_json()) > (

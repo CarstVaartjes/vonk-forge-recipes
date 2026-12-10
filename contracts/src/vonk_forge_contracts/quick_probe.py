@@ -7,7 +7,9 @@ DGX Spark, never a ranking. Creator-published figures stay the creator's, attrib
 apart from these.
 
 Every result belongs to exactly one recipe content (``content_sha256``), one probe suite
-(:class:`QuickProbeSuite`) and one date (``measured_at``). A suite is the probe's own
+(:class:`QuickProbeSuite`), one set of option choices (``option_choices``: every option
+the recipe declares, defaults included) and one date (``measured_at``). A recipe content
+may so carry figures for several choice sets side by side; each is its own result. A suite is the probe's own
 version: prompts, sizes and lanes. Numbers of different suites are never compared; the
 catalog publishes only :data:`CURRENT_QUICK_PROBE_SUITE`.
 
@@ -16,6 +18,7 @@ measure, never free text: a probe error is "not measured", never a verdict on th
 A lane the recipe does not serve (no tools, a window too small for the prompt) is absent.
 """
 
+from collections.abc import Iterable, Mapping
 from typing import Annotated, Literal, Self
 
 from pydantic import (
@@ -25,6 +28,7 @@ from pydantic import (
     Field,
     StrictBool,
     StrictInt,
+    StrictStr,
     model_validator,
 )
 
@@ -171,6 +175,9 @@ class QuickProbeResult(_ProbeContract):
 
     content_sha256: _Digest
     suite: Annotated[QuickProbeSuite | UnrecognisedWord, KeepUnrecognised]
+    # The launch's value of every option the recipe declares, defaults included
+    # (``RecipeDefinition.resolve_options``); ``{}`` for a recipe without options.
+    option_choices: dict[StrictStr, StrictStr]
     measured_at: AwareDatetime
     # The first request the run answered after it became ready (the smoke's), apart:
     # a one-off stall after boot stays visible and is never scored as decode speed.
@@ -192,9 +199,76 @@ class QuickProbeResult(_ProbeContract):
         return self
 
     @property
-    def key(self) -> tuple[str, str]:
-        return (self.content_sha256, str(self.suite))
+    def choices(self) -> tuple[tuple[str, str], ...]:
+        """The option choices in one comparable order."""
+        return tuple(sorted(self.option_choices.items()))
+
+    @property
+    def key(self) -> tuple[str, str, tuple[tuple[str, str], ...]]:
+        """What one result is the newest of: content, suite and choice set."""
+        return (self.content_sha256, str(self.suite), self.choices)
 
     @property
     def measured(self) -> int:
         return sum(item.measure is not None for item in self.lanes)
+
+
+class QuickProbeVariant(_ProbeContract):
+    """One measured option choice set other than all defaults, labelled by what differs."""
+
+    # Only the choices that differ from the recipe's defaults, e.g. {"speculation": "off"}.
+    non_default_choices: dict[StrictStr, StrictStr] = Field(min_length=1)
+    probe: QuickProbeResult
+
+
+class PublishedQuickProbe(_ProbeContract):
+    """A catalog entry's sibling key ``quick_probe``: the current suite's probes of
+    exactly its content, split by option choices.
+
+    ``standard`` is the probe with every option at its default: the recipe's headline
+    figures, and the only ones lists, filters and sorting use. ``variants`` are the
+    other measured choice sets, shown below it, each labelled by its non-default
+    choices. Only what was measured is published; any choice set may appear.
+    """
+
+    standard: QuickProbeResult | None = None
+    variants: tuple[QuickProbeVariant, ...] = ()
+
+    @model_validator(mode="after")
+    def _split_by_choices(self) -> Self:
+        if self.standard is None and not self.variants:
+            raise ValueError("a published quick probe holds at least one probe")
+        labels = [
+            tuple(sorted(item.non_default_choices.items())) for item in self.variants
+        ]
+        if labels != sorted(set(labels)):
+            raise ValueError("variants are one per choice set, in choice order")
+        return self
+
+    @property
+    def probes(self) -> tuple[QuickProbeResult, ...]:
+        head = () if self.standard is None else (self.standard,)
+        return (*head, *(item.probe for item in self.variants))
+
+
+def published_quick_probe(
+    probes: Iterable[QuickProbeResult], defaults: Mapping[str, str]
+) -> PublishedQuickProbe | None:
+    """The catalog block of ``probes`` (one content, the current suite) for a recipe
+    whose options default to ``defaults``; ``None`` when nothing was probed."""
+    standard: QuickProbeResult | None = None
+    variants: list[QuickProbeVariant] = []
+    for probe in probes:
+        differs = {
+            name: value
+            for name, value in probe.option_choices.items()
+            if defaults.get(name) != value
+        }
+        if differs:
+            variants.append(QuickProbeVariant(non_default_choices=differs, probe=probe))
+        else:
+            standard = probe
+    if standard is None and not variants:
+        return None
+    variants.sort(key=lambda item: tuple(sorted(item.non_default_choices.items())))
+    return PublishedQuickProbe(standard=standard, variants=tuple(variants))

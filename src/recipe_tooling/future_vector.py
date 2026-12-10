@@ -54,7 +54,11 @@ from vonk_forge_contracts.catalog_reader import (
     read_catalog,
 )
 from vonk_forge_contracts.qualification_status import QUALIFICATION_SUMMARIES
-from vonk_forge_contracts.quick_probe import DecodeMeasure
+from vonk_forge_contracts.quick_probe import (
+    DecodeMeasure,
+    PublishedQuickProbe,
+    QuickProbeVariant,
+)
 
 WORD: Final = "zz-future-word"
 FIELD: Final = "zz_future_field"
@@ -429,24 +433,34 @@ def _quick_probe_example(index: dict[str, Any]) -> list[dict[str, Any]]:
     if any(entry.get("quick_probe") for entry in index["recipes"]):
         return []
     entry = _renamed(index["recipes"][0], "quick-probe-example")
-    entry["quick_probe"] = QuickProbeResult(
-        content_sha256=entry["content_sha256"],
-        suite=CURRENT_QUICK_PROBE_SUITE,
-        measured_at=datetime(2026, 12, 10, tzinfo=UTC),
-        cold_first_request_ms=3100.0,
-        lanes=(
-            QuickProbeLaneResult(
-                lane=QuickProbeLane.DECODE_CODE,
-                measure=DecodeMeasure(
-                    output_tokens=512,
-                    ttft_ms=80.0,
-                    tokens_per_second=50.5,
-                    last_token_ms=10200.0,
-                    temperature=0.0,
-                ),
-            ),
-            QuickProbeLaneResult(
-                lane=QuickProbeLane.TOOL_CALL, gap=QuickProbeGap.BUDGET
+
+    def probe(choice: str, lanes: tuple[QuickProbeLaneResult, ...]) -> QuickProbeResult:
+        return QuickProbeResult(
+            content_sha256=entry["content_sha256"],
+            suite=CURRENT_QUICK_PROBE_SUITE,
+            option_choices={"context": choice},
+            measured_at=datetime(2026, 12, 10, tzinfo=UTC),
+            cold_first_request_ms=3100.0,
+            lanes=lanes,
+        )
+
+    decode = QuickProbeLaneResult(
+        lane=QuickProbeLane.DECODE_CODE,
+        measure=DecodeMeasure(
+            output_tokens=512,
+            ttft_ms=80.0,
+            tokens_per_second=50.5,
+            last_token_ms=10200.0,
+            temperature=0.0,
+        ),
+    )
+    gap = QuickProbeLaneResult(lane=QuickProbeLane.TOOL_CALL, gap=QuickProbeGap.BUDGET)
+    entry["quick_probe"] = PublishedQuickProbe(
+        standard=probe("default", (decode, gap)),
+        variants=(
+            QuickProbeVariant(
+                non_default_choices={"context": "long"},
+                probe=probe("long", (decode,)),
             ),
         ),
     ).model_dump(mode="json", exclude_none=True)

@@ -8,7 +8,8 @@ is absent from the result (it does not apply); it is never a gap.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 
 from vonk_forge_contracts import QuickProbeLane
 from vonk_forge_contracts.api import (
@@ -48,6 +49,9 @@ class ProbePlan:
     api: ApiBlock
     facts: ChatFacts | None = None
     concurrency: int = 1
+    # The launch's value of every option the recipe declares, defaults included: the
+    # figures are this choice set's (``QuickProbeResult.option_choices``).
+    option_choices: Mapping[str, str] = field(default_factory=dict)
 
 
 def _fits(window: int | None, prompt: int, answer: int) -> bool:

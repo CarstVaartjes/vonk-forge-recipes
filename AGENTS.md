@@ -108,11 +108,16 @@ five contents, R3 rows only for contents with records), independent of recipe di
 A history row with step `quick-probe` (`spark_sweep/sweep_probe.py`) carries one
 `QuickProbeResult` only (`vonk_forge_contracts.quick_probe`): our quick speed and behaviour
 probe of a passed serving lane, never a record, so it never changes a status. The evidence
-keeps it in its own table `quick_probe`, keyed (content, suite), the newest per key
-(`merge_evidence`), only for a content that keeps a record and only at
-`CURRENT_QUICK_PROBE_SUITE` (`retained()`; R3 checks the content). The catalog entry carries
-the current suite's probe of exactly its content as the droppable sibling block
-`quick_probe`, and the release vocabulary its words (`quick_probe_suites`,
+keeps it in its own table `quick_probe`, keyed (content, suite, option choice set: every
+declared option's value, defaults included), the newest per key (`merge_evidence`), only
+for a content that keeps a record and only at `CURRENT_QUICK_PROBE_SUITE` (`retained()`; R3
+checks the content). Figures are never written into `recipes/` or `display/`, so a new
+measurement never changes `content_sha256`. The catalog entry carries the current suite's
+probes of exactly its content as the droppable sibling block `quick_probe`
+(`PublishedQuickProbe`, built by `published_quick_probe`): `standard` is the all-defaults
+probe, the headline figures and the only ones lists, filters and sorting use; `variants`
+are the other measured choice sets, each labelled by its non-default choices. The release
+vocabulary carries its words (`quick_probe_suites`,
 `quick_probe_lanes`), so the site, the Controller and vonkctl label it as our quick probe,
 apart from creator figures. A new prompt, size or lane is a new `QuickProbeSuite`: numbers
 of different suites are never compared or published together.

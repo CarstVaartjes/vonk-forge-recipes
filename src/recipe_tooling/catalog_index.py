@@ -73,6 +73,7 @@ from vonk_forge_contracts import (
     published_index_json,
     published_json,
 )
+from vonk_forge_contracts.quick_probe import published_quick_probe
 from vonk_forge_contracts.resolver import (
     validate_model_references,
 )
@@ -832,18 +833,20 @@ def build(
             entry["measured_memory"] = PublishedMeasuredMemory(roles=peaks).model_dump(
                 mode="json"
             )
-        # Information only, a sibling as above: the current suite's probe of exactly
-        # this content; another content's or suite's numbers are never shown for it.
-        probe = next(
+        # Information only, a sibling as above: the current suite's probes of exactly
+        # this content, the all-defaults one apart from the other measured choice sets;
+        # another content's or suite's numbers are never shown for it.
+        probes = published_quick_probe(
             (
                 row
                 for row in evidence.quick_probe
-                if row.key == (entry["content_sha256"], CURRENT_QUICK_PROBE_SUITE.value)
+                if row.key[:2]
+                == (entry["content_sha256"], CURRENT_QUICK_PROBE_SUITE.value)
             ),
-            None,
+            recipe_by_slug[slug].resolve_options(),
         )
-        if probe is not None:
-            entry["quick_probe"] = probe.model_dump(mode="json", exclude_none=True)
+        if probes is not None:
+            entry["quick_probe"] = probes.model_dump(mode="json", exclude_none=True)
 
     catalog_entities = [
         {

@@ -33,6 +33,7 @@ from vonk_forge_contracts import (
     QuickProbeLaneResult,
     QuickProbeResult,
     RecipeQualificationEvidence,
+    published_quick_probe,
 )
 from vonk_forge_contracts.api import ChatApi, EmbeddingApi
 from vonk_forge_contracts.quick_probe import CheckMeasure, DecodeMeasure
@@ -256,9 +257,12 @@ def test_a_lane_carries_its_own_kind_of_measure_or_a_gap_exactly() -> None:
 # ----------------------------------------------------------------------------- evidence
 
 
-def probe(content: str, day: int, gap: QuickProbeGap) -> QuickProbeResult:
+def probe(
+    content: str, day: int, gap: QuickProbeGap, choice: str = "default"
+) -> QuickProbeResult:
     return result(
         content,
+        {"context": choice},
         datetime(2026, 12, day, tzinfo=UTC),
         [QuickProbeLaneResult(lane=QuickProbeLane.TOOL_CALL, gap=gap)],
     )
@@ -271,11 +275,35 @@ def test_the_newest_probe_of_a_content_wins_and_never_outlives_its_records() -> 
     newer = RecipeQualificationEvidence(
         recipe_key=KEY, quick_probe=(probe(RAN, 2, QuickProbeGap.REFUSED),)
     )
+    other = RecipeQualificationEvidence(
+        recipe_key=KEY, quick_probe=(probe(RAN, 1, QuickProbeGap.BUDGET, "long"),)
+    )
     for merged in (merge_evidence(older, newer), merge_evidence(newer, older)):
         [kept] = merged.quick_probe
         assert kept.lanes[0].gap is QuickProbeGap.REFUSED
+    # Another option choice set's figures sit next to them, never replace them.
+    both = merge_evidence(merge_evidence(older, newer), other).quick_probe
+    assert [p.option_choices["context"] for p in both] == ["default", "long"]
     # Without a record of its content, a probe is not kept.
     assert not retained(newer, documents.recipe(SINGLE), RAN).quick_probe
+
+
+def test_the_catalog_shows_the_default_figures_first_and_labels_the_others() -> None:
+    probes = [
+        probe(RAN, 1, QuickProbeGap.BUSY, "long"),
+        probe(RAN, 1, QuickProbeGap.BUDGET),
+    ]
+    published = published_quick_probe(probes, {"context": "default"})
+    assert published is not None
+    assert published.standard is not None
+    assert published.standard.option_choices == {"context": "default"}
+    [variant] = published.variants
+    assert variant.non_default_choices == {"context": "long"}
+    # Only a non-default choice set measured: no headline figures, the variant shown.
+    only = published_quick_probe(probes[:1], {"context": "default"})
+    assert only is not None
+    assert only.standard is None
+    assert published_quick_probe([], {}) is None
 
 
 def test_a_probe_row_is_evidence_without_a_record() -> None:
@@ -333,6 +361,8 @@ def test_a_passed_lane_is_probed_through_the_gateway_and_keeps_its_pass(
     assert sweep.state.recipes[KEY]["status"] == "passed"
     measured = QuickProbeResult.model_validate(row["quick_probe"])
     assert measured.content_sha256 == RAN
+    # Every option the recipe declares, defaults included, as the launch ran it.
+    assert measured.option_choices == documents.recipe(SINGLE).resolve_options()
     assert {item.lane for item in measured.lanes} == chat_plan().lanes
     decode = next(i for i in measured.lanes if i.lane is QuickProbeLane.DECODE_CODE)
     assert isinstance(decode.measure, DecodeMeasure)  # parsed off the real stream

@@ -774,6 +774,13 @@
           "$ref": "#/$defs/QuickProbeSuite",
           "title": "Suite"
         },
+        "option_choices": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Option Choices",
+          "type": "object"
+        },
         "measured_at": {
           "format": "date-time",
           "title": "Measured At",
@@ -804,6 +811,7 @@
       "required": [
         "content_sha256",
         "suite",
+        "option_choices",
         "measured_at",
         "lanes"
       ],

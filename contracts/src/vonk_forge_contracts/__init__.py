@@ -132,11 +132,14 @@ from vonk_forge_contracts.qualification_status import (
 )
 from vonk_forge_contracts.quick_probe import (
     CURRENT_QUICK_PROBE_SUITE,
+    PublishedQuickProbe,
     QuickProbeGap,
     QuickProbeLane,
     QuickProbeLaneResult,
     QuickProbeResult,
     QuickProbeSuite,
+    QuickProbeVariant,
+    published_quick_probe,
 )
 from vonk_forge_contracts.recipe import (
     RecipeDefinition,
@@ -248,6 +251,7 @@ __all__ = [
     "PrebuiltImage",
     "PublishedMeasuredMemory",
     "PublishedQualificationStatusView",
+    "PublishedQuickProbe",
     "PublishedRoleMemory",
     "QualificationAuthority",
     "QualificationBatch",
@@ -276,6 +280,7 @@ __all__ = [
     "QuickProbeLaneResult",
     "QuickProbeResult",
     "QuickProbeSuite",
+    "QuickProbeVariant",
     "RecipeApi",
     "RecipeApiOptionChoice",
     "RecipeAuthorityRow",
@@ -300,6 +305,7 @@ __all__ = [
     "published_json",
     "published_measured_memory_json_schema",
     "published_qualification_status_json_schema",
+    "published_quick_probe",
     "qualification_evidence_json_schema",
     "qualification_status_json_schema",
     "read_catalog",
