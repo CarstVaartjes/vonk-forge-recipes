@@ -889,6 +889,22 @@ def test_history_evidence_keeps_the_quality_notes(
     ]
     assert records[-1].quality_notes == (QualificationQualityNote.ANSWER_VARIANCE,)
     assert private_answer not in "".join(r.model_dump_json() for r in records)
+    # The same row, its miss a structured-output one: the case id picks the word.
+    row = next(r for r in reversed(sweep.log.entries()) if history_evidence(r))
+
+    def structured(checks: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [{**check, "case": STRUCTURED_OUTPUT_CASE} for check in checks]
+
+    row["quality"] = structured(row.get("quality") or [])
+    row["result"] = {
+        **(row.get("result") or {}),
+        "quality": structured((row.get("result") or {}).get("quality") or []),
+    }
+    evidence = history_evidence(row)
+    assert evidence is not None
+    assert evidence.records[0].quality_notes == (
+        QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
+    )
 
 
 def test_a_recipe_that_failed_on_an_answer_under_the_old_rules_is_requeued(
