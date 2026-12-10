@@ -153,9 +153,10 @@ def check() -> None:
                 ["--profile", path.stem, "--mode", "spark", "--drafter", "dflash2", "--kv-shard",
                  "--served-model-name", "check", "--max-seq-len", "65536", "--host", "0.0.0.0", "--port", "8000"]
             )
+            # A placement shaped as the helper's: the interface and both rails of one port, in NCCL's form.
             platform = {
                 "VONK_RANK": rank, "VONK_MASTER_ADDR": "192.0.2.1", "VONK_MASTER_PORT": "29500",
-                "NCCL_SOCKET_IFNAME": "=eth9", "NCCL_IB_HCA": "=roce9:1", "XDG_CACHE_HOME": "/outputs/cache",
+                "XDG_CACHE_HOME": "/outputs/cache", **dict(zip(FABRIC, ("=eth9", "=roce9:1,roceP9:1"))),
             }
             argv, env = creator.launch(creator_environment(platform, args), profile)
             argv, env = placed(argv, env, args, platform)
