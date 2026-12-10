@@ -1,5 +1,5 @@
 # MiaAI-Lab's GLM-5.3-Flash 1210 DGX Spark kit (MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark, formerly GLM-5.3-Flash-Single-DGX-Spark,
-# commit a2faa573, Apache-2.0): TensorFold's native Zig/CUDA server, upstream commit 81de26f6 (1.3.0) plus the kit's 95 engine
+# commit 8dc9d93, Apache-2.0): TensorFold's native Zig/CUDA server, upstream commit 81de26f6 (1.3.0) plus the kit's 95 engine
 # patches (0001-0095: the mcg stack, the mul1 dual path its EXL3 v2 checkpoints need, the TP=1 mul1 stack 0059-0073 and the
 # TP=2 and 4bpw stack 0074-0095), built for sm_121 (GB10) on CUDA 13.3.1. This context is the kit's QUANT=4bpw tier, two ranks
 # (TP=2, start-tp2.sh) serving Mia-AiLab/GLM-5.3-Flash-EXL3-v2-4bpw; its kit lock binds that checkpoint. It has the same
@@ -106,7 +106,7 @@ RUN mkdir -p /opt/tensorfold/LICENSES/tensorfold \
 FROM nvcr.io/nvidia/cuda:13.3.1-runtime-ubuntu24.04@sha256:585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark" \
-      org.opencontainers.image.revision="a2faa573e3257c5d0e19d5fc197cf3dd08961f07" \
+      org.opencontainers.image.revision="8dc9d9374fe5de3e020a4cdd7c68cbfcba293213" \
       org.opencontainers.image.licenses="Apache-2.0 AND LGPL-2.1-or-later" \
       ai.vonkforge.runtime-interface="v1" \
       tf.engine="zig" \
