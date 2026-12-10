@@ -7,6 +7,8 @@ streams over the burst's span are what it serves together.
 
 from __future__ import annotations
 
+from concurrent.futures import wait
+
 from vonk_forge_contracts import QuickProbeGap, QuickProbeLane
 from vonk_forge_contracts.quick_probe import BurstMeasure, QuickProbeLaneResult
 
@@ -39,6 +41,8 @@ def burst(
 
     # Daemon threads: a stream in flight never holds up an interrupted sweep's exit.
     pending = [DaemonExecutor().submit(stream, index) for index in range(count)]
+    # Every stream ends before the next lane measures, even when one of them failed.
+    wait(pending)
     traces = [future.result() for future in pending]
     lasts = [t.last for t in traces if t.last is not None]
     if len(lasts) < count:

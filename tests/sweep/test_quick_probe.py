@@ -454,7 +454,7 @@ class Briefly:
                 future.set_exception(error)
 
         threading.Thread(target=work, daemon=True).start()
-        settled.wait()
+        assert settled.wait(30), "task never settled"
         self._waiting = None
         return future
 
