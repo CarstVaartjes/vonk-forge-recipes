@@ -11,7 +11,7 @@ import pytest
 from repo_root import ROOT
 
 WRAPPER = ROOT / "adapters/glm/mia-1104-tensorfold-dual/tensorfold-serve"
-SINGLE_WRAPPER = ROOT / "adapters/glm/mia-single-tensorfold/tensorfold-serve"
+SINGLE_WRAPPER = ROOT / "adapters/_shared/1490c841-tensorfold-serve"  # placed in both 1210-kit adapters
 VENDORED_TEMPLATE = WRAPPER.parent / "chat_template.jinja"
 # The two template paths the wrapper reads inside the container.
 IMAGE_TEMPLATE_PATH = "/opt/vonk/templates/chat_template.jinja"

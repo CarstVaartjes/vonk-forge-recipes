@@ -420,6 +420,7 @@
       "size_bytes": 222768,
       "paths": [
         "adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch",
+        "adapters/glm/mia-1210-4bpw-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch",
         "adapters/glm/mia-single-tensorfold/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch"
       ]
     },
@@ -591,6 +592,10 @@
       "adapters/nemotron/sfxnz-super-vl-single/LICENSE",
       "adapters/qwen/flash-next-sfxnz-vllm-dual/LICENSE",
       "adapters/stepfun/mia-vllm-dual/LICENSE"
+    ],
+    "adapters/_shared/1490c841-tensorfold-serve": [
+      "adapters/glm/mia-1210-4bpw-tensorfold-dual/tensorfold-serve",
+      "adapters/glm/mia-single-tensorfold/tensorfold-serve"
     ],
     "adapters/_shared/149acec1-LICENSE": [
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE",
@@ -1009,6 +1014,7 @@
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE",
       "adapters/glm/bizuayeu-sage-tensorfold-dual/licenses/LICENSE.tensorfold",
       "adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE",
+      "adapters/glm/mia-1210-4bpw-tensorfold-dual/licenses/LICENSE",
       "adapters/glm/mia-derisked-tensorfold/licenses/LICENSE",
       "adapters/glm/mia-full-tensorfold-triple/licenses/LICENSE",
       "adapters/glm/mia-single-tensorfold/licenses/LICENSE",
@@ -1282,6 +1288,7 @@
       "adapters/flint/atakann-llamacpp-single/scan-sm121.py",
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py",
       "adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py",
+      "adapters/glm/mia-1210-4bpw-tensorfold-dual/scan-sm121.py",
       "adapters/glm/mia-derisked-tensorfold/scan-sm121.py",
       "adapters/glm/mia-single-tensorfold/scan-sm121.py",
       "adapters/glm/sfxnz-tensorfold-native-dual/scan-sm121.py",

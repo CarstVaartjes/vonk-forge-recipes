@@ -1,0 +1,47 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Exact public MiaAI-Lab GLM 5.3 Flash EXL3 v2 checkpoint at 4.0 bpw (mul1 codebook: routed experts at 4 bpw, native 5/6-bit EXL3 dense, attention and lm_head; about 150 GiB in 22 shards, no MTP layer, BF16 vision tower), revision d07468e7. Pinned by MiaAI-Lab's GLM-5.3-Flash-1210-DGX-Spark kit for its two-Spark QUANT=4bpw mode. MIT, as Z.AI's base model. Information only.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "mia-ai-lab",
+    "slug": "glm-5-3-flash-exl3-v2-4bpw-d07468e7"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "MiaAI-Lab",
+      "Z.AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Mia-AiLab/GLM-5.3-Flash-EXL3-v2-4bpw/blob/d07468e7a82c6e9949cdb6c2a81eae530fa89d74/LICENSE"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.3-Flash",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm-flash-321b",
+    "model": "glm-5-3-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "GLM 5.3 Flash EXL3 v2 4bpw",
+  "tags": [
+    "mia-ai-lab",
+    "glm-5-3-mia",
+    "text",
+    "image",
+    "video"
+  ]
+}
