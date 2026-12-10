@@ -1,7 +1,7 @@
 {
   "id": "vonk-forge/qwen4-35b-a3b-nvfp4-kl-qat-dflash2-picom-codenv-sglang-single",
   "service_recipes": {
-    "alias": "Qwen4-35B-A3B-Spark",
+    "alias": "qwen4-35b-a3b-spark",
     "smoke_cases": [
       "M0",
       "MIS_A391",
