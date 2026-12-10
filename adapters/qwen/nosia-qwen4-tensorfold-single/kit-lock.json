@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+      "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+      "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:d55976fe3b7268a8d0bf2290f6bcf4e9cef51e787bb4da64f4d4106ac4db8b1d",
+      "kind": "tag",
+      "ref": "v4",
+      "repo": "ghcr.io/nosia-ai/qwen4-tensorfold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "4d35041fcd017a5608bd83bb65388757919d029c",
+      "repo": "Qwen/Qwen4-35B-A3B-FP8",
+      "revision": "4d35041fcd017a5608bd83bb65388757919d029c"
+    }
+  },
+  "kit": {
+    "commit": "5e370fc9666974744b707bba8b4423c5cd1458c0",
+    "repo": "dilolabs/nosia-qwen4-spark"
+  }
+}
