@@ -1,0 +1,287 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "1455c77ebc28b94478efb32370dbfa15f86d240c081f95c5b364e3145080757d",
+        "repository": "ghcr.io/ggml-org/llama.cpp"
+      },
+      "context": {
+        "path": "adapters/llama-cpp/ggml-org-b13151-single"
+      },
+      "dockerfile": "adapters/llama-cpp/ggml-org-b13151-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ternary-bonsai-2-5-27b-q2-0-mtp-prism-ml-llamacpp-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "ternary-bonsai-2.5-27b-q2-0-mtp"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "6a41228c6c065b8b644fa3e1ad0233c416ab5ced670bf58977d9854ef55a3ae2",
+        "kind": "model",
+        "publisher": "prism-ml",
+        "slug": "ternary-bonsai-2-5-27b-q2-0-mtp-gguf-28a7093c"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "PrismML's launch: --spec-type draft-mtp --spec-draft-n-min 0 --spec-draft-n-max 3 --spec-draft-p-min 0.1 with the MTP head inside the -mtp GGUF.",
+          "label": "MTP (3 draft tokens)",
+          "value": "on"
+        },
+        {
+          "args": [
+            {
+              "name": "spec-type",
+              "value": "none"
+            }
+          ],
+          "help": "--spec-type none: plain autoregressive decoding with the same file.",
+          "label": "Off",
+          "value": "off"
+        }
+      ],
+      "help": "Multi-token-prediction drafting from the head shipped inside the MTP variant of the file; PrismML reports 1.5 to 1.8 times faster decode on NVIDIA GPUs (its measurements, on its PTQ1_0 file with its own fork).",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "PrismML",
+      "Alibaba Qwen",
+      "llama.cpp contributors"
+    ],
+    "source_reference": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/tree/28a7093cc25bc151cc2b284c5570f12ce343fdcf"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf"
+      },
+      {
+        "name": "alias",
+        "setting": null,
+        "value": "ternary-bonsai-2.5-27b-q2-0-mtp"
+      },
+      {
+        "name": "mmproj",
+        "setting": null,
+        "value": "/models/Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf"
+      },
+      {
+        "name": "ctx-size",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "n-gpu-layers",
+        "setting": null,
+        "value": 99
+      },
+      {
+        "name": "flash-attn",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "jinja",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "min-p",
+        "setting": null,
+        "value": 0.0
+      },
+      {
+        "name": "temp",
+        "setting": null,
+        "value": 1.0
+      },
+      {
+        "name": "top-p",
+        "setting": null,
+        "value": 0.95
+      },
+      {
+        "name": "top-k",
+        "setting": null,
+        "value": 20
+      },
+      {
+        "name": "spec-type",
+        "setting": null,
+        "value": "draft-mtp"
+      },
+      {
+        "name": "spec-draft-n-min",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "spec-draft-n-max",
+        "setting": null,
+        "value": 3
+      },
+      {
+        "name": "spec-draft-p-min",
+        "setting": null,
+        "value": 0.1
+      }
+    ],
+    "engine": "llama-cpp",
+    "entrypoint": [
+      "/opt/vonk/bin/llama-server"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 8541425920,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 16000000000
+          },
+          "memory": {
+            "peak_bytes": 34000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 4096,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "ternary-bonsai-2.5-27b-q2-0-mtp"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

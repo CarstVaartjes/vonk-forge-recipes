@@ -88,7 +88,11 @@ def test_a_moved_codeload_archive_is_declared_and_the_tree_builds(
 
     with patch.object(refresh_classification, "archive_digest", fake_digest):
         assessor._retarget_adapter(
-            refresh_catalog_view.AdapterPin(REPO, OLD, adapter), item, edits, result
+            refresh_catalog_view.AdapterPin(REPO, OLD, adapter),
+            item,
+            edits,
+            result,
+            assessor._adapter_sources(edits),
         )
     assert result.reasons == []
     refresh_apply.apply_edits(root, edits)

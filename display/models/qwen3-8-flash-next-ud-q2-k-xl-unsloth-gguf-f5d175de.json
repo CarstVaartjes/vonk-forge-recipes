@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Unsloth Dynamic UD-Q2_K_XL GGUF of Qwen3.8-Flash-Next (qwen4exp: 125B total and 6B active mixture of experts with a 51B-parameter n-gram embedding table) in four shards, the fourth being the 28.8 GB n-gram table that llama.cpp memory-maps from disk, plus the F16 vision projector. Only this quant is cataloged; the separate MTP draft heads are not (stock llama.cpp cannot use them).",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "unsloth",
+    "slug": "qwen3-8-flash-next-ud-q2-k-xl-unsloth-gguf-f5d175de"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Unsloth",
+      "Alibaba Qwen"
+    ],
+    "spdx": "LicenseRef-Qwen-Community-1.0",
+    "url": "https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/blob/f5d175de2cf7f720d45d6064019a81fcf056e986/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-Flash-Next",
+    "family": "qwen",
+    "generation": "Qwen3.8",
+    "line": "qwen-flash-next",
+    "model": "qwen3-8-flash-next",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Qwen3.8 Flash Next GGUF",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "qwen3",
+    "unsloth"
+  ]
+}

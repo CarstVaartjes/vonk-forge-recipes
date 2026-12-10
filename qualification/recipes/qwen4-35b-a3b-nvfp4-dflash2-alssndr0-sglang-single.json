@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-nvfp4-dflash2-alssndr0-sglang-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b",
+    "smoke_cases": [
+      "M0",
+      "MIS_A391",
+      "T_PRODUCT"
+    ]
+  }
+}

@@ -46,6 +46,13 @@
         "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "Alssndr0/qwen4-35b-a3b-spark-vllm": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/LICENSE",
+        "adapters/qwen/alssndr0-qwen4-vllm-dflash2-single/NOTICE"
+      ]
+    },
     "amarjeet/dgx-spark-recipes": {
       "license": "MIT",
       "texts": [
@@ -83,6 +90,13 @@
       "license": "Apache-2.0",
       "texts": [
         "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE"
+      ]
+    },
+    "dilolabs/nosia-qwen4-spark": {
+      "license": "MIT",
+      "texts": [
+        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/LICENSE",
+        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/NOTICE"
       ]
     },
     "drowzeys/Imagination-Studio-by-keys-Wasserman": {
@@ -424,6 +438,13 @@
         "adapters/qwen/flash-next-vllm-single/LICENSE.upstream"
       ]
     },
+    "MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/mia-qwen4-fp8-tensorfold-single/LICENSE",
+        "adapters/qwen/mia-qwen4-fp8-tensorfold-single/NOTICE"
+      ]
+    },
     "MiaAI-Lab/Unsloth-Qwen3.6-35b-NVFP4-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/MiaAI-Lab/Qwen3.6-35B-A3B-NVFP4-vLLM/issues/2"
@@ -452,6 +473,10 @@
       "texts": [
         "adapters/three-d/motionbricks/LICENSE"
       ]
+    },
+    "prestonlogan/Qwen4-35B-Single-DGX-Spark": {
+      "license": "unlicensed-upstream",
+      "request": "https://github.com/prestonlogan/Qwen4-35B-Single-DGX-Spark/issues/15"
     },
     "r0b0tlab/agents-a1-nvfp4-sm121-vllm": {
       "license": "unlicensed-upstream",
@@ -654,6 +679,12 @@
         "adapters/glm/reederey87-fp4-b12x-dual/NOTICE",
         "adapters/glm/reederey87-flare-dual/LICENSE",
         "adapters/glm/reederey87-flare-dual/NOTICE"
+      ]
+    },
+    "runtimenoteslabs/home-ai-lab": {
+      "license": "MIT",
+      "texts": [
+        "adapters/qwen/runtimenoteslabs-qwen4-fp8-mtp-single/LICENSE"
       ]
     },
     "sfxnz/DeepSeek-V4-Flash-Vision-Exp-vLLM-2x-DGX-Spark": {
@@ -909,6 +940,12 @@
         "licenses/vllm-project/vllm-omni/LICENSE"
       ]
     },
+    "WIVEB/qwen4-35b-a3b-dgx-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/wiveb-qwen4-vllm-single/LICENSE"
+      ]
+    },
     "ZackSample/hy4-flash-dgx-sparks": {
       "license": "Apache-2.0",
       "texts": [
@@ -932,6 +969,24 @@
       "texts": [
         "adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE",
         "adapters/nemotron/neko-legends-super-vl-tensorfold-four/NOTICE"
+      ]
+    },
+    "Alssndr0/qwen4-35b-a3b-spark-sglang": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/alssndr0-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
+    "picom-codenv/qwen4-35b-dgx-spark-sglang": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/picom-codenv-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
+    "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
       ]
     }
   }

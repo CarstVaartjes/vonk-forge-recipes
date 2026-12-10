@@ -1,0 +1,34 @@
+{
+  "source": {
+    "repo": "dilolabs/nosia-qwen4-spark",
+    "commit": "5e370fc9666974744b707bba8b4423c5cd1458c0"
+  },
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "README.md",
+        "pattern": "^docker pull ghcr\\.io/nosia-ai/qwen4-tensorfold:(?P<version>v[0-9]+)$",
+        "repo": "ghcr.io/nosia-ai/qwen4-tensorfold"
+      },
+      "model": {
+        "datasource": "hf-revision",
+        "binds": "target",
+        "file": "scripts/config.sh",
+        "pattern": "^_rev=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^_id=(?P<repo>\\S+)$"
+      },
+      "drafter": {
+        "datasource": "hf-revision",
+        "binds": "drafter",
+        "file": "scripts/config.sh",
+        "pattern": "models--RadixArk--Qwen4-35B-A3B-Dflash2/snapshots/(?P<version>[0-9a-f]{40})",
+        "repo": "RadixArk/Qwen4-35B-A3B-Dflash2"
+      }
+    }
+  },
+  "ours": [
+    "licenses/",
+    "tensorfold-serve"
+  ]
+}

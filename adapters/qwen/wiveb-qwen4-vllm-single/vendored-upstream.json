@@ -1,0 +1,15 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "docker/Dockerfile",
+        "pattern": "^FROM (?P<repo>[^@:\\s]+)@(?P<version>sha256:[0-9a-f]{64})\\s*$"
+      }
+    }
+  },
+  "source": {
+    "commit": "0be63a6ff35fa3396459948edfe0cc8c15bac462",
+    "repo": "WIVEB/qwen4-35b-a3b-dgx-spark"
+  }
+}

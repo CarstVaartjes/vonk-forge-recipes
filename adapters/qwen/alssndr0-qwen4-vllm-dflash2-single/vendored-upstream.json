@@ -1,0 +1,29 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "run.sh",
+        "pattern": "^DRAFT_REV=(?P<version>[0-9a-f]{40})\\b",
+        "repo_pattern": "^DRAFT_REPO=(?P<repo>\\S+)$"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "run.sh",
+        "pattern": "^IMAGE=(?P<repo>[^@:\\s]+):v1@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "run.sh",
+        "pattern": "^TARGET_REV=(?P<version>[0-9a-f]{40})\\b",
+        "repo_pattern": "^TARGET_REPO=(?P<repo>\\S+)$"
+      }
+    }
+  },
+  "source": {
+    "commit": "d2967244b4e96e40290ddb3be3e559193bff1e4a",
+    "repo": "Alssndr0/qwen4-35b-a3b-spark-vllm"
+  }
+}

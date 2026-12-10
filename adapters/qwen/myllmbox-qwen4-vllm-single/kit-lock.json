@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:1165ebc90b8e0b4aadcf381649a51fc00723a58168e7f31b7bd1373b69ee9e6b",
+      "kind": "tag",
+      "ref": "v1.1",
+      "repo": "myllmbox/qwen4-35b-a3b-vllm"
+    }
+  },
+  "kit": {
+    "commit": "4cac689bd50e211fd4ccd1f8a648549e52092d14",
+    "repo": "myllmbox/qwen4-35B-A3B-recipe"
+  }
+}

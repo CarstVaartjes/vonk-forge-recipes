@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Blackfrost-AI's Cyber-Frost-35B-FP8: the official block-FP8 [128,128] routed-experts and FP8 PLE release of Cyber-Frost-35B, Blackfrost AI's authorized-cybersecurity weight modification of Qwen4 35B-A3B (Cyber-Heal LoRA baked in, MTP and vision kept in BF16), 33 safetensors shards with the checkpoint's own tokenizer sources (tiktoken, no tokenizer.json: TensorFold reads the standard tokenizer files from Qwen4's tokenizer-compat). The repository's evidence, recipe and asset folders and its bundled dflash2/ drafter are not part of the Model; the drafter is the separate Cyber-Frost-35B-DFlash2 Model.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "blackfrost-ai",
+    "slug": "cyber-frost-35b-fp8-cd754e3e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Blackfrost-AI",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Blackfrost-AI/Cyber-Frost-35B-FP8/blob/cd754e3e4ac87422083e9fb24caf9571e6e96369/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Blackfrost-AI/Cyber-Frost-35B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Cyber-Frost 35B FP8",
+  "tags": [
+    "blackfrost-ai",
+    "qwen4-35b-a3b"
+  ]
+}

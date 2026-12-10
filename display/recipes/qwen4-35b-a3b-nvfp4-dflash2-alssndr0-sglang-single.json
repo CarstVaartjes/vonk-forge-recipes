@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "draft"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with Alssndr0's SGLang kit (qwen4-35b-a3b-spark-sglang at 18a34944, which its README calls work in progress, so the numbers and files are the creator's best configuration so far): RadixArk's NVFP4 checkpoint (7d83fac3) with RadixArk's DFlash2 drafter (cb9d9b21), used byte for byte, on SGLang's Qwen4 day-0 image (SGLang 0.5.24, lmsysorg/sglang qwen4-arm64-ee7b5f2, pinned by arm64 digest) with the kit's 27 changed SGLang files and two data files baked in at the paths the kit mounts them: INT8 weights for the dense BF16 layers and the LM head, a drafter with FP8 weights and a 49,152-token draft vocabulary, a verify length chosen on the GPU by a small learned predictor, fused hyper-connection, Marlin MoE, sparse-attention gather and state-commit kernels. Mirrors run.sh argument by argument and variable by variable: 0.6 static memory fraction, 131,072-token context, up to 16 running requests, BF16 KV for target and drafter, DFlash with 8-token blocks and block verification, the qwen4 reasoning and tool-call parsers, ReplaySSM linear-attention verify with a 32-step replay ring and hybrid cache checkpoints at level 3, metrics and cache reports, seed 42. Text input only (the kit does not claim images). Thinking is on by default; per request, enable_thinking false in chat_template_kwargs turns it off and reasoning_effort sets its effort. Not carried: the creator's launcher drops the host page cache before boot and downloads and checks the models itself (the platform does both). The creator reports about 1.9 times faster generation than the SGLang settings from the model card on recorded coding-agent sessions, 216 tok/s for one code stream and 130 tok/s for prose at temperature 0 on its sparkDash port, and next-token drift of 0.025 KL per token against those settings; it has not yet run the full quality battery on this exact configuration. Memory: the declared peak is the 0.6 static fraction of a Spark's 130,663,231,488 bytes plus the 8.5 GB SGLang margin; the hardware try measures ours. Licences (information only): the kit Apache-2.0, SGLang Apache-2.0, RadixArk's NVFP4 checkpoint Apache-2.0, its DFlash2 drafter states none at this revision.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-dflash2-alssndr0-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "alssndr0",
+    "dflash2",
+    "moe",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "sglang",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "text-only",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 DFlash2 SGLang one Spark (Alssndr0)"
+}

@@ -1,0 +1,52 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "inkling-2-mini-ud-q4-k-xl-e64276656f07-3861997bb8",
+      "path": "Mainline_Support/Inkling-2-Mini-UD-Q4_K_XL.gguf_file",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3",
+      "size_bytes": 17629760736
+    },
+    {
+      "id": "dspark-inkling-2-mini-q8-0-3da00cf7c31b-f528d22848",
+      "path": "Mainline_Support/dspark-Inkling-2-Mini-Q8_0.gguf_file",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3da00cf7c31bbe5662b3c0d373ecf782d74d32ef43990acc158ce60c2add72e0",
+      "size_bytes": 503889952
+    },
+    {
+      "id": "mmproj-f16-3bff75ffeb2d-d8219ba087",
+      "path": "mmproj-F16.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3bff75ffeb2d6e0371ba7bd42e30d26a7d98aea681fa44b03b5a20891cfa2c5f",
+      "size_bytes": 639348160
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gguf-ud-q4-k-xl"
+  },
+  "identity": {
+    "model": {
+      "publisher": "thinkingmachines",
+      "slug": "inkling-2-mini-unsloth-gguf"
+    },
+    "publisher": "unsloth",
+    "slug": "inkling-2-mini-ud-q4-k-xl-unsloth-gguf-8078d149",
+    "variant": "UD-Q4_K_XL mainline GGUF 8078d149",
+    "version": "UD-Q4_K_XL mainline GGUF 8078d149"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF",
+    "revision": "8078d149286eec7193795413b9e0643da6d11fa1"
+  }
+}

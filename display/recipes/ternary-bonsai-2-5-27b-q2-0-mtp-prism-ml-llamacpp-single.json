@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Ternary Bonsai 2.5 27B (PrismML's ternary model on Qwen3.8-27B) on stock llama.cpp llama-server: the Q2_0 file with the MTP head (the variant that runs on upstream llama.cpp; PrismML's faster PTQ1_0 and PQ2_0 files need its own fork, which the Bonsai 2 recipe builds) with the Q8_0 vision projector, PrismML's CUDA MTP settings (-ngl 99, -fa on, --spec-type draft-mtp with n-min 0, n-max 3, p-min 0.1) and the model card's note to pass --min-p 0 because llama.cpp defaults to 0.05, sampled as the Qwen3.8 card recommends (temperature 1.0, top-p 0.95, top-k 20). Context is 262,144 tokens in one slot (PrismML's own examples use 16,384 to 32,768). The card warns that stock builds older than b11556 load Q2_0 silently wrong; the official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) is newer. The declared memory is an estimate (file, projector, a full-context F16 KV cache of about 17 GB, runtime overhead) until the hardware try measures it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ternary-bonsai-2-5-27b-q2-0-mtp-prism-ml-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "bonsai",
+    "executable",
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "openai",
+    "prism-ml",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "ternary",
+    "ternary-bonsai",
+    "vision"
+  ],
+  "title": "Ternary Bonsai 2.5 27B Q2_0 MTP llama.cpp single Spark (PrismML)"
+}

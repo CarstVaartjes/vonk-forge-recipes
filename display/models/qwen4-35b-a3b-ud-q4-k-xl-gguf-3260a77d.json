@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Unsloth Dynamic UD-Q4_K_XL GGUF of Qwen4-35B-A3B (qwen4exp: hybrid Gated DeltaNet and sparse attention mixture of experts, 35B total and 3B active, 1,048,576-token context). The quant is two files: the weights and, second, the per-layer n-gram (engram) table, which llama.cpp memory-maps from disk; every quant carries the model's MTP layer. Plus the F16 vision projector. Only this quant is cataloged.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "unsloth",
+    "slug": "qwen4-35b-a3b-ud-q4-k-xl-gguf-3260a77d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Unsloth",
+      "Alibaba Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Qwen4 35B-A3B GGUF",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "qwen4",
+    "unsloth"
+  ]
+}

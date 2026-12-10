@@ -6,6 +6,10 @@
         {
           "slug": "ternary-bonsai-2-27b",
           "title": "Ternary Bonsai 2 27B"
+        },
+        {
+          "slug": "ternary-bonsai-2-5-27b",
+          "title": "Ternary Bonsai 2.5 27B"
         }
       ],
       "slug": "ternary-bonsai-27b",

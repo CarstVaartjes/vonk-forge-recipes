@@ -1,0 +1,17 @@
+#!/bin/sh
+# Entrypoint for Nosia AI's Qwen4-35B-A3B-FP8 TensorFold recipe. The recipe passes only named `tensorfold-native serve` options;
+# the checkpoint is mounted at /models/target and RadixArk's DFlash2 drafter at /models/drafter.
+set -eu
+: "${HOME:?}" "${CUDA_CACHE_PATH:?}" "${TMPDIR:?}"
+# The platform binds /outputs/cache; the cache and temporary directories below it are created here (nothing else is writable).
+mkdir -p "$HOME/.cache/tensorfold" "$CUDA_CACHE_PATH" "$TMPDIR"
+# The folder the server reads, made as the creator's start.sh makes it (scripts/qwen4-model.sh): links to everything in the
+# checkpoint, then its tokenizer-compat/ tokenizer and chat template over the checkpoint's own.
+view="$TMPDIR/qwen4-model"
+rm -rf "$view"
+mkdir -p "$view"
+ln -sfn /models/target/* "$view/"
+for f in tokenizer.json tokenizer_config.json chat_template.jinja; do
+  ln -sfn "/models/target/tokenizer-compat/$f" "$view/$f"
+done
+exec /opt/tensorfold/native/bin/tensorfold-native serve "$view" "$@"

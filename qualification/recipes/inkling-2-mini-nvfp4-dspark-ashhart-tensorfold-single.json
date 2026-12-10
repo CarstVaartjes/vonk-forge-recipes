@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/inkling-2-mini-nvfp4-dspark-ashhart-tensorfold-single",
+  "service_recipes": {
+    "alias": "inkling-2-mini",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start, exact alias, and warm kernel-cache restart"
+      ],
+      "stress": [
+        "Bounded multi-stream concurrency (--parallel 2) and long-context canaries at the 1,048,576-token window"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "MIS_A391",
+      "MIS_T_REPORT"
+    ]
+  }
+}
