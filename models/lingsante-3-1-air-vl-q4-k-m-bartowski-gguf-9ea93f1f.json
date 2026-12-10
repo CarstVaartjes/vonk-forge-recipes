@@ -19,6 +19,15 @@
       ],
       "sha256": "872d47713a4dc03cbcaf880bbc4407057c6adf07403edf3e607455692fd5a88d",
       "size_bytes": 39173735424
+    },
+    {
+      "id": "mmproj-lingsante-3-1-air-vl-f16-210c1f2dcba2-b8ced32f68",
+      "path": "mmproj-LingSante-3.1-air-VL-f16.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "210c1f2dcba20e0bbe8a8cd9912ca4c3da90e791f529607bfad12581abf10126",
+      "size_bytes": 874635328
     }
   ],
   "format": {

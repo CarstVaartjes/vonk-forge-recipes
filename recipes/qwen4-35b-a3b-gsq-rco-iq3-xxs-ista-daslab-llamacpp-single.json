@@ -56,20 +56,24 @@
       "choices": [
         {
           "default": true,
-          "help": "ISTA-DASLab's launch: --spec-type draft-mtp --spec-draft-n-max 3 with the MTP layer built into the build.",
-          "label": "MTP (3 draft tokens)",
-          "value": "on"
+          "help": "The card's plain llama-server launch: no speculative decoding, the MTP layer is not loaded.",
+          "label": "Off",
+          "value": "off"
         },
         {
           "args": [
             {
               "name": "spec-type",
-              "value": "none"
+              "value": "draft-mtp"
+            },
+            {
+              "name": "spec-draft-n-max",
+              "value": 3
             }
           ],
-          "help": "--spec-type none: plain autoregressive decoding; without the flags the MTP layer is not loaded.",
-          "label": "Off",
-          "value": "off"
+          "help": "ISTA-DASLab's opt-in speculation: --spec-type draft-mtp --spec-draft-n-max 3 with the MTP layer built into the build.",
+          "label": "MTP (3 draft tokens)",
+          "value": "on"
         }
       ],
       "help": "Multi-token-prediction drafting from the build's own MTP layer (the Q4_K layer of the December 7 weights); the card reports 42% to 76% of drafted tokens accepted in a short test on one H200.",
@@ -145,16 +149,6 @@
         "name": "jinja",
         "setting": null,
         "value": true
-      },
-      {
-        "name": "spec-type",
-        "setting": null,
-        "value": "draft-mtp"
-      },
-      {
-        "name": "spec-draft-n-max",
-        "setting": null,
-        "value": 3
       }
     ],
     "engine": "llama-cpp",
@@ -178,7 +172,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 262144
+      "value": 1048576
     },
     "kind": "generation",
     "knobs": {},
@@ -206,7 +200,7 @@
             "working_bytes": 16000000000
           },
           "memory": {
-            "peak_bytes": 31000000000,
+            "peak_bytes": 51000000000,
             "reserve_bytes": 8000000000
           }
         }

@@ -201,7 +201,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 262144
+      "value": 524288
     },
     "kind": "generation",
     "knobs": {},
@@ -229,7 +229,7 @@
             "working_bytes": 16000000000
           },
           "memory": {
-            "peak_bytes": 28000000000,
+            "peak_bytes": 33000000000,
             "reserve_bytes": 8000000000
           }
         }

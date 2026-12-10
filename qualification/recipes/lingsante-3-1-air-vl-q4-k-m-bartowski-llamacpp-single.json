@@ -4,7 +4,8 @@
     "alias": "lingsante-3.1-air-vl",
     "smoke_cases": [
       "M0",
-      "A391"
+      "A391",
+      "V_RED"
     ]
   }
 }

@@ -44,7 +44,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "b7d97e3620e4d4a1c15236cb0885c634383585c90a5914f8986b43d10a82a742",
+        "content_sha256": "f0f579d78610b4f544b6b310fa5f1a207eb8c01608cce61aff6c190fefbe665f",
         "kind": "model",
         "publisher": "bartowski",
         "slug": "lingsante-3-1-air-vl-q4-k-m-bartowski-gguf-9ea93f1f"
@@ -74,6 +74,11 @@
         "name": "alias",
         "setting": null,
         "value": "lingsante-3.1-air-vl"
+      },
+      {
+        "name": "mmproj",
+        "setting": null,
+        "value": "/models/mmproj-LingSante-3.1-air-VL-f16.gguf"
       },
       {
         "name": "ctx-size",
@@ -154,13 +159,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 78661520576,
+            "artifact_bytes": 79536155904,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 16000000000
           },
           "memory": {
-            "peak_bytes": 93000000000,
+            "peak_bytes": 94000000000,
             "reserve_bytes": 8000000000
           }
         }

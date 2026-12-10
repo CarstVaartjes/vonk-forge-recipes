@@ -75,43 +75,17 @@
       "help": "Multi-token-prediction drafting from the checkpoint's own MTP layer (Unsloth's Qwen4 MTP card: 'use --spec-draft-n-max 2 or higher').",
       "label": "Speculative decoding",
       "name": "speculation"
-    },
-    {
-      "choices": [
-        {
-          "default": true,
-          "help": "llama.cpp's default F16 K and V cache.",
-          "label": "F16",
-          "value": "f16"
-        },
-        {
-          "args": [
-            {
-              "name": "cache-type-k",
-              "value": "q8_0"
-            },
-            {
-              "name": "cache-type-v",
-              "value": "q8_0"
-            }
-          ],
-          "help": "--cache-type-k q8_0 --cache-type-v q8_0: roughly half the KV memory for a longer context or more slots, at a small decode cost; an operator-chosen configuration, not documented by Unsloth for this quant.",
-          "label": "Q8_0",
-          "value": "q8_0"
-        }
-      ],
-      "help": "Precision of the KV cache (deployment choice; changes memory, not the weights).",
-      "label": "KV cache",
-      "name": "kv_cache"
     }
   ],
   "provenance": {
     "attribution": [
+      "CoolCriSyS",
+      "Enntity SparkModelBench",
       "Unsloth",
       "Alibaba Qwen",
       "llama.cpp contributors"
     ],
-    "source_reference": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/MTP/README.md"
+    "source_reference": "https://github.com/Enntity/sparkmodelbench/blob/10b443a973a4729604508c4beec08d541f619d0a/leaderboard/runs/qwen4-35b-a3b-coolcrisys-llamacpp/CARD.md"
   },
   "release": {
     "released_at": "2026-12-10",
@@ -163,6 +137,16 @@
         "name": "flash-attn",
         "setting": null,
         "value": "on"
+      },
+      {
+        "name": "cache-type-k",
+        "setting": null,
+        "value": "q8_0"
+      },
+      {
+        "name": "cache-type-v",
+        "setting": null,
+        "value": "q8_0"
       },
       {
         "name": "jinja",
@@ -232,11 +216,11 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 1
+      "value": 4
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 262144
+      "value": 524288
     },
     "kind": "generation",
     "knobs": {},
@@ -264,7 +248,7 @@
             "working_bytes": 16000000000
           },
           "memory": {
-            "peak_bytes": 46000000000,
+            "peak_bytes": 47000000000,
             "reserve_bytes": 8000000000
           }
         }

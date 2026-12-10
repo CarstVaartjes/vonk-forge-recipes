@@ -1,11 +1,12 @@
 {
   "capabilities": [
     "chat",
+    "image-understanding",
     "reasoning",
     "text-generation",
     "tool-use"
   ],
-  "description": "bartowski imatrix Q4_K_M GGUF (two shards, 78.7 GB; bailingmoe3, 125B total, 131,072-token context) of inclusionAI's LingSante-3.1-air-VL, a healthcare-domain multimodal model built on Ling-3.0-flash-VL (medical imaging report drafting, skin condition and diet assessment, medical evidence search, medical GUI agents). The card calls it a research model and not a medical device. Only the language shards are cataloged: the repository's vision projector is not, so image input is not offered here.",
+  "description": "bartowski imatrix Q4_K_M GGUF (two shards, 78.7 GB; bailingmoe3, 125B total, 131,072-token context) of inclusionAI's LingSante-3.1-air-VL, a healthcare-domain multimodal model built on Ling-3.0-flash-VL (medical imaging report drafting, skin condition and diet assessment, medical evidence search, medical GUI agents), plus the F16 vision projector (ling3vl, the same projector type as Ling-3.2-air). The card calls it a research model and not a medical device. Only the Q4_K_M shards and the F16 projector are cataloged.",
   "family_title": "Ling",
   "identity": {
     "publisher": "bartowski",
@@ -29,7 +30,8 @@
     "variant_kind": "quantization"
   },
   "modalities": [
-    "text"
+    "text",
+    "image"
   ],
   "model_title": "LingSante 3.1 Air VL GGUF",
   "tags": [
@@ -38,6 +40,7 @@
     "healthcare",
     "ling",
     "lingsante",
-    "llama-cpp"
+    "llama-cpp",
+    "vision"
   ]
 }

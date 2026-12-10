@@ -56,20 +56,20 @@
       "choices": [
         {
           "default": true,
-          "help": "bartowski's documented flag: --spec-type draft-mtp, using the MTP layers included in the quant.",
-          "label": "MTP (draft-mtp)",
-          "value": "on"
+          "help": "The card's plain llama-server launch: no speculative decoding.",
+          "label": "Off",
+          "value": "off"
         },
         {
           "args": [
             {
               "name": "spec-type",
-              "value": "none"
+              "value": "draft-mtp"
             }
           ],
-          "help": "--spec-type none: no speculative decoding.",
-          "label": "Off",
-          "value": "off"
+          "help": "bartowski's documented opt-in flag: --spec-type draft-mtp, using the MTP layers included in the quant.",
+          "label": "MTP (draft-mtp)",
+          "value": "on"
         }
       ],
       "help": "Multi-token-prediction self-speculation with the GGUF's own MTP layers (kept at Q4_0 in every quant but Q8_0), which needs no draft model.",
@@ -140,11 +140,6 @@
         "name": "jinja",
         "setting": null,
         "value": true
-      },
-      {
-        "name": "spec-type",
-        "setting": null,
-        "value": "draft-mtp"
       }
     ],
     "engine": "llama-cpp",
