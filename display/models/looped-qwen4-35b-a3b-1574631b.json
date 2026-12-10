@@ -1,0 +1,27 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Jason Titus's (sliderforthewin) Looped-Qwen4-35B-A3B adapter, only the pre-folded mlx/default_t2 and mlx/default_t3 bundles (loop_adapter_mlx.json and .safetensors each, about 24 MB), which TensorFold's Qwen4 loop mode reads. A helper beside Qwen4 35B-A3B weights; it holds no base weights. The repository's checkpoints, training data and evaluation traces are not part of the Model.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "sliderforthewin",
+    "slug": "looped-qwen4-35b-a3b-1574631b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "sliderforthewin"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B/blob/1574631bdf25566d969a65292cc41234da4228c8/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Looped-Qwen4-35B-A3B loop adapter",
+  "tags": [
+    "sliderforthewin",
+    "qwen4"
+  ]
+}
