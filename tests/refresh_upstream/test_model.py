@@ -743,6 +743,8 @@ class KitScopeTests(unittest.TestCase):
         dockerfile: str = "",
         kit: dict[str, Any] | None = None,
         archived: bool = False,
+        truncated: bool = False,
+        trees: dict[str, dict[str, str]] | None = None,
     ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -774,7 +776,21 @@ class KitScopeTests(unittest.TestCase):
             "runtime": {},
         }
         catalog = refresh_catalog_view.Catalog(root, recipes={"recipe": recipe})
-        http = SimpleNamespace(kit_source=object())  # never asked: see the patch below
+        listings = trees or {}  # tree or commit sha -> entry name -> sha
+
+        def github(path: str) -> dict[str, Any]:
+            sha = path.rsplit("/", 1)[-1]
+            if sha not in listings:
+                raise refresh_http.NotFound(path)
+            return {
+                "tree": [
+                    {"path": n, "sha": s, "type": "tree" if s in listings else "blob"}
+                    for n, s in listings[sha].items()
+                ]
+            }
+
+        # kit_source is never asked: see the patch below
+        http = SimpleNamespace(kit_source=object(), github=github)
         assessor = refresh_assessment.Assessor(catalog, http, None, {})  # pyright: ignore[reportArgumentType]
         assessor.target = lambda _provider, _repo: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
             "github",
@@ -789,7 +805,7 @@ class KitScopeTests(unittest.TestCase):
         with (
             patch(
                 "recipe_tooling.refresh_upstream.items.compare_commits",
-                return_value=comparison(files=files),
+                return_value=comparison(files=files, truncated=truncated),
             ),
             # the kit's own dependencies are not under test here
             patch("recipe_tooling.refresh_upstream.items.check_kit_dependencies"),
@@ -827,6 +843,27 @@ class KitScopeTests(unittest.TestCase):
             notice=self.cite("/models/vllm-sr"),
         )
         assert not result.drifted, result.reasons
+
+    def test_a_truncated_comparison_is_complete_when_the_cited_directory_is_unchanged(
+        self,
+    ) -> None:
+        # GitHub lists at most 300 changed files; the scope's git tree decides.
+        def assess(scope_at_new: str):
+            return self.assess(
+                ("models/other/serve.yaml",),
+                notice=self.cite("/models/vllm-sr"),
+                truncated=True,
+                trees={
+                    OLD: {"models": "m-old"},
+                    NEW: {"models": "m-new"},
+                    "m-old": {"vllm-sr": "same"},
+                    "m-new": {"vllm-sr": scope_at_new},
+                },
+            )
+
+        assert not assess("same").drifted
+        changed = assess("other")
+        assert changed.drifted and not changed.mechanical
 
     def test_changes_inside_the_cited_subdirectory_need_review(self) -> None:
         result = self.assess(
