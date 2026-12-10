@@ -9,7 +9,7 @@
     }
   },
   "kit": {
-    "commit": "4072e0ccd3722b96db84bd280af08966af89ed26",
+    "commit": "e63e7b9060583f38d425125c3c0bdfa2cf0c1a67",
     "repo": "lastingchild/spark-ernie55"
   }
 }
