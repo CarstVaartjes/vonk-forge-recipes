@@ -8,7 +8,7 @@ import re
 import shlex
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
@@ -267,15 +267,35 @@ def maps_subset(directory: Path | None) -> bool:
     return bool(manifest.get("renamed") or manifest.get("renamed_dirs"))
 
 
+def adapter_texts(directory: Path, recipe: dict[str, Any]) -> dict[str, str]:
+    """What the adapter and its recipe say: every build-context file by relative path
+    (archives, wheels and files over 1 MB skipped), and the recipe document under ``""``.
+
+    The one reader for questions of the form "does the adapter name X" (an installed
+    library's ``examples/``, an upstream script). Comments count: they may cite what the
+    adapter mirrors.
+    """
+    texts = {"": json.dumps(recipe)}
+    for path in sorted(directory.rglob("*")):
+        if not path.is_file() or path.is_symlink() or path.stat().st_size > 1_000_000:
+            continue
+        if path.suffix in {".gz", ".zip", ".tar", ".whl"}:
+            continue
+        texts[path.relative_to(directory).as_posix()] = path.read_text(
+            encoding="utf-8", errors="replace"
+        )
+    return texts
+
+
 def installs_library(directory: Path | None, repo: str, recipe: dict[str, Any]) -> bool:
     """Whether the adapter pip-installs the repository as a library.
 
     By URL (``pip install git+https://github.com/<repo>`` or its ``/archive/``), or the
     way the authoring guide vendors a source: the Dockerfile downloads the repository's
     archive, extracts it into a directory and pip-installs that directory
-    (``archive_installs``). Not when the adapter or the recipe names a
-    path under ``examples/`` or ``docker/``: those are the directories an installed
-    library does not run, so naming one means the adapter runs it from the tree.
+    (``archive_installs``). Not when the adapter or the recipe names a path under a
+    directory an installed library does not run (``refresh_model.LIBRARY_HARMLESS_DIRS``):
+    naming one means the adapter runs it from the tree.
     """
     if directory is None or not directory.is_dir():
         return False
@@ -286,30 +306,28 @@ def installs_library(directory: Path | None, repo: str, recipe: dict[str, Any]) 
         rf"|^\s*git\+https?://github\.com/{escaped}\b",
         re.IGNORECASE | re.MULTILINE,
     )
-    installed = False
-    texts = [json.dumps(recipe)]
-    for path in sorted(directory.rglob("*")):
-        if not path.is_file() or path.is_symlink() or path.stat().st_size > 1_000_000:
-            continue
-        if path.suffix in {".gz", ".zip", ".tar", ".whl"}:
-            continue
-        text = path.read_text(encoding="utf-8", errors="replace")
-        texts.append(COMMENT_LINE.sub("", text))
-        if path.name == "Dockerfile" or path.name.startswith("requirements"):
-            installed = (
-                installed
-                or install.search(text.replace("\\\n", " ")) is not None
-                or (path.name == "Dockerfile" and archive_installs(text, repo))
-            )
+    texts = adapter_texts(directory, recipe)
+    installed = any(
+        install.search(text.replace("\\\n", " ")) is not None
+        or (base == "Dockerfile" and archive_installs(text, repo))
+        for name, text in texts.items()
+        if (base := PurePosixPath(name).name) == "Dockerfile"
+        or base.startswith("requirements")
+    )
     return installed and not any(
-        LIBRARY_PATH.search(URL.sub("", text)) for text in texts
+        LIBRARY_PATH.search(URL.sub("", text)) for text in texts.values()
     )
 
 
-# A path under a directory an installed library does not run (refresh_model's
-# LIBRARY_HARMLESS_DIRS), as a word of its own (``/opt/x/examples/run.py``, ``docker/``);
-# a URL is no path (``github.com/example/...`` names an owner).
-LIBRARY_PATH = re.compile(r"(?<![\w.-])(?:examples?|docker)/", re.IGNORECASE)
+# A path under a directory an installed library does not run, as a word of its own
+# (``/opt/x/examples/run.py``, ``docker/``); a URL is no path (``github.com/example/...``
+# names an owner).
+LIBRARY_PATH = re.compile(
+    r"(?<![\w.-])(?:"
+    + "|".join(re.escape(d) for d in sorted(refresh_model.LIBRARY_HARMLESS_DIRS))
+    + r")/",
+    re.IGNORECASE,
+)
 URL = re.compile(r"\w+://\S+")
 SHELL_SEPARATORS = frozenset({"&&", "||", ";", "|", "&", ";;"})
 PIP_VALUE_OPTIONS = frozenset({"-r", "--requirement", "-c", "--constraint"})
