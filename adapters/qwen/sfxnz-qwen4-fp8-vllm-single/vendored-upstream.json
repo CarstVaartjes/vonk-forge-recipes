@@ -1,0 +1,32 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "NOTICE",
+        "pattern": "^     URL: https://huggingface\\.co/RadixArk/Qwen4-35B-A3B-Dflash2\\n     Pinned Revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "RadixArk/Qwen4-35B-A3B-Dflash2"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "Dockerfile",
+        "pattern": "^FROM vllm/vllm-openai:qwen4-arm64-cu132@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "vllm/vllm-openai"
+      },
+      "model": {
+        "binds": "target",
+        "datasource": "hf-revision",
+        "file": "NOTICE",
+        "pattern": "^   - Repository: https://huggingface\\.co/Qwen/Qwen4-35B-A3B-FP8\\n   - Pinned Revision: (?P<version>[0-9a-f]{40})$",
+        "repo": "Qwen/Qwen4-35B-A3B-FP8"
+      }
+    }
+  },
+  "ours": [],
+  "renamed": {},
+  "source": {
+    "commit": "2243eea5069657af8cadf374a39fd8982c4da78d",
+    "repo": "sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark"
+  }
+}

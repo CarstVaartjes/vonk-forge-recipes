@@ -1,0 +1,19 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/start_4x_vllm_tp4_roce.sh",
+        "pattern": "^IMAGE=\"\\$\\{IMAGE:\\-(?P<repo>vllm/vllm\\-openai):(?P<version>[A-Za-z0-9_][\\w.-]*)\\}\"\\s*$"
+      }
+    }
+  },
+  "ours": [
+    "peer_watch.py",
+    "vllm-wrapper.py"
+  ],
+  "source": {
+    "commit": "17b8c7b0f4ac79833fe87f3cac4eda87f34ee590",
+    "repo": "bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark"
+  }
+}

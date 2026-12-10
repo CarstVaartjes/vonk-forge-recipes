@@ -1,0 +1,415 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/qwen/sfxnz-qwen4-fp8-vllm-single"
+      },
+      "dockerfile": "adapters/qwen/sfxnz-qwen4-fp8-vllm-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "ports.ubuntu.com",
+          "developer.download.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-sfxnz-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "target-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "target",
+      "model": {
+        "content_sha256": "7cfd7eb6650f55e6c5d5898e2b6c2b93e585267c7e5c68ed6df9b942b687e7b3",
+        "kind": "model",
+        "publisher": "qwen",
+        "slug": "qwen4-35b-a3b-fp8-4d35041f"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-62812584d0cb-587cb980af",
+          "id": "drafter-config-62812584d0cb-587cb980af",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-50dd263ecee4-9d75c1098f",
+          "id": "drafter-model-50dd263ecee4-9d75c1098f",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "SPEC_MODE=mtp, NUM_SPEC_TOKENS=1: the checkpoint's MTP layer, no external drafter.",
+          "label": "Built-in MTP, 1 token (kit default)",
+          "value": "mtp"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "value": "None"
+            }
+          ],
+          "help": "SPEC_MODE=none: plain FP8 decoding; the creator reports the largest FP8 KV capacity in this mode.",
+          "label": "Off (largest KV pool)",
+          "value": "none"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "value": "{\"method\":\"dflash\",\"model\":\"/models/drafter\",\"num_speculative_tokens\":7,\"kv_cache_dtype\":\"bfloat16\",\"draft_lm_head_quantization\":\"nvfp4\",\"num_speculative_tokens_per_batch_size\":[[1,2,7],[3,4,3],[5,8,2],[9,1024,1]]}"
+            }
+          ],
+          "help": "SPEC_MODE=dflash2 with the README's opt-in values: 7 draft tokens, NVFP4 draft lm_head, BF16 draft KV and the per-batch-size schedule [[1,2,7],[3,4,3],[5,8,2],[9,1024,1]]. The creator reports it fastest on code and structured JSON.",
+          "label": "DFlash2 drafter (creator's opt-in)",
+          "value": "dflash2"
+        }
+      ],
+      "help": "The kit's SPEC_MODE. MTP uses the checkpoint's own MTP layer (the kit's default); off frees the draft state for the largest KV pool; DFlash2 adds RadixArk's DFlash2 drafter (mounted with every launch) with the creator's per-batch draft lengths.",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Qwen contributors (FP8 checkpoint, Apache-2.0)",
+      "RadixArk (DFlash2 drafter, licence undeclared at this revision)",
+      "sfxnz (recipe, patches and kernels, Apache-2.0 and MIT)",
+      "vLLM contributors (vllm/vllm-openai:qwen4-arm64-cu132 image and the upstream pull requests the kit carries, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/sfxnz/Qwen4-35B-A3B-FP8-vLLM-DGX-Spark/tree/2243eea5069657af8cadf374a39fd8982c4da78d"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "attention-config",
+        "setting": null,
+        "value": "{\"indexer_kv_dtype\":\"fp8\"}"
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.75"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "triton"
+      },
+      {
+        "name": "skip-mm-profiling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"disk_offload\": true}"
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "mamba-ssm-cache-dtype",
+        "setting": null,
+        "value": "float16"
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"decode_cudagraph_capture_request_sizes\":[1,2,4,8,16],\"prefill_cudagraph_capture_token_sizes\":[1,2,4,8,16,32,64,128,256]}"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1,\"index_share_for_mtp_iteration\":true}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models/target"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "1800"
+      },
+      {
+        "name": "QWEN4_DFLASH_AUX_MODE",
+        "value": "post_mix"
+      },
+      {
+        "name": "QWEN4_PLE_AIO",
+        "value": "1"
+      },
+      {
+        "name": "QWEN4_PLE_AIO_ASYNC",
+        "value": "1"
+      },
+      {
+        "name": "QWEN4_PLE_AIO_ASYNC_MIN_TOKENS",
+        "value": "257"
+      },
+      {
+        "name": "QWEN4_PLE_AIO_THREADS",
+        "value": "4"
+      },
+      {
+        "name": "QWEN4_PLE_AIO_QD",
+        "value": "64"
+      },
+      {
+        "name": "QWEN4_CUTEDSL_DISK_CACHE",
+        "value": "1"
+      },
+      {
+        "name": "QWEN4_ODIRECT_LOAD",
+        "value": "1"
+      },
+      {
+        "name": "QWEN4_STARTUP_ZYGOTE",
+        "value": "0"
+      },
+      {
+        "name": "QWEN4_T22_PREFILL_MOE",
+        "value": "1"
+      },
+      {
+        "name": "QWEN4_T22_MIN_M",
+        "value": "256"
+      },
+      {
+        "name": "QWEN4_T22_BM_MODE",
+        "value": "0"
+      },
+      {
+        "name": "QWEN4_T21_HYBRID_DENSE",
+        "value": "lm_head,shared_expert,gdn,qsa"
+      },
+      {
+        "name": "QWEN4_T21_SMALL_M_MAX",
+        "value": "4"
+      },
+      {
+        "name": "QWEN4_T21_PREFILL_MIN_M",
+        "value": "128"
+      },
+      {
+        "name": "QWEN4_T21_LM_HEAD_W8A16_MAX_M",
+        "value": "4"
+      },
+      {
+        "name": "QWEN4_T21_PREWARM_BUCKETS",
+        "value": "4096,8192"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 60992121757,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 16000000000
+          },
+          "memory": {
+            "peak_bytes": 104197423616,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
