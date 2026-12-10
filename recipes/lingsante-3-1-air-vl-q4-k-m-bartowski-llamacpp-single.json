@@ -57,7 +57,7 @@
       "bartowski",
       "llama.cpp contributors"
     ],
-    "source_reference": "https://huggingface.co/bartowski/LingSante-3.1-air-VL-GGUF/blob/9ea93f1fb3745dc5b771a9c282feb4d3d208582b/README.md"
+    "source_reference": "https://huggingface.co/bartowski/LingSante-3.1-air-VL-GGUF/tree/9ea93f1fb3745dc5b771a9c282feb4d3d208582b"
   },
   "release": {
     "released_at": "2026-12-10",

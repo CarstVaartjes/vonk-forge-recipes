@@ -83,7 +83,7 @@
       "Alibaba Qwen",
       "llama.cpp contributors"
     ],
-    "source_reference": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/MTP/README.md"
+    "source_reference": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/3260a77d6f04ad2a5b227b1915b6a1d148140fad"
   },
   "release": {
     "released_at": "2026-12-10",

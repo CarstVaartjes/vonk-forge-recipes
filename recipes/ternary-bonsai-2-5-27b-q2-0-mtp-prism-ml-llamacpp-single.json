@@ -83,7 +83,7 @@
       "Alibaba Qwen",
       "llama.cpp contributors"
     ],
-    "source_reference": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/28a7093cc25bc151cc2b284c5570f12ce343fdcf/presets/llama.cpp/mtp-cuda.json"
+    "source_reference": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/tree/28a7093cc25bc151cc2b284c5570f12ce343fdcf"
   },
   "release": {
     "released_at": "2026-12-10",

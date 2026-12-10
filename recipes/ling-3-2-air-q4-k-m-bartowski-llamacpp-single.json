@@ -83,7 +83,7 @@
       "bartowski",
       "llama.cpp contributors"
     ],
-    "source_reference": "https://huggingface.co/bartowski/Ling-3.2-air-GGUF/blob/2073edb5da4296cb37b334584b858aa6141e352f/README.md"
+    "source_reference": "https://huggingface.co/bartowski/Ling-3.2-air-GGUF/tree/2073edb5da4296cb37b334584b858aa6141e352f"
   },
   "release": {
     "released_at": "2026-12-10",
