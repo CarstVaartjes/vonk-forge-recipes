@@ -1,0 +1,789 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-7ec235bfa274-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7ec235bfa274501d81a719fb8b3a4c6594f220f40b08e0e0b1c1b22807a57770",
+      "size_bytes": 7870
+    },
+    {
+      "id": "license-8d5d4e7df1df-4673a3aba0",
+      "path": "LICENSE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "8d5d4e7df1df6709a71c014875ea1b773ca4f896ac485f1c82ea2a26f7354fb9",
+      "size_bytes": 6416
+    },
+    {
+      "id": "readme-58b7e943078e-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "58b7e943078ee7879f786cbbe5cec85e2c3dc9009a9a4988db3a7b8dbce87172",
+      "size_bytes": 8615
+    },
+    {
+      "id": "amazon-logo-4442fb4d0a6a-a46f365995",
+      "path": "assets/amazon-logo.png",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4442fb4d0a6aeb5488bfe71e70a4e5f88107e6925407489331a107cdf946c331",
+      "size_bytes": 16023
+    },
+    {
+      "id": "chat-template-e97f1384e4a5-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e97f1384e4a5379843a16a329a5eb049e1ee51d4018525bd96685cfe389e871a",
+      "size_bytes": 5978
+    },
+    {
+      "id": "config-f57d7aae4163-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f57d7aae41634f1348aa973799d6309adbf6a3073ea2999b1618c805c86c243b",
+      "size_bytes": 1005
+    },
+    {
+      "id": "generation-config-7d7096774bbf-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "7d7096774bbf2ee16b5b4ed86703a2a5baa982dd18e7301eca438123da2ffe36",
+      "size_bytes": 173
+    },
+    {
+      "id": "model-safetensors-index-e08c81e241b8-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e08c81e241b865712d90448c5912e92a677f70f993bcff45ad8955d878cf19ac",
+      "size_bytes": 81981
+    },
+    {
+      "id": "moe-l01-aabe09e6f0fa-273b4ec896",
+      "path": "moe_L01.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "aabe09e6f0fac2f1aec777312fbb0a1022f6138c464e873362ddc55f98d889a3",
+      "size_bytes": 7530954752
+    },
+    {
+      "id": "moe-l02-a6781e35136e-dcd5daa18f",
+      "path": "moe_L02.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a6781e35136e0c235c1ce5a9f4d3518594f61268e6539c1ff6a0560cf469d976",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l03-646e5a8feb12-c7f8b0f85c",
+      "path": "moe_L03.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "646e5a8feb1268654a4e00eb7451b52e2965a4f5597ed7dd36b529e9ae536814",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l04-006168ed60dc-0664f4944a",
+      "path": "moe_L04.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "006168ed60dc5dd03932d1193306ded770107f0b1dda38e619fd47ecca0f9d55",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l05-c3d2e8ca4000-ed60f2880d",
+      "path": "moe_L05.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c3d2e8ca40009331e7580c9d7912162fa7309235602d621ef56c28484f812eac",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l06-fb0da868eef9-404647db6b",
+      "path": "moe_L06.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "fb0da868eef999ce499b1e3cd0fd63737a6da8f9f7dc58b10a432cab22918d5f",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l07-18bc25aa093b-acb11aa3f6",
+      "path": "moe_L07.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "18bc25aa093b4da0f01dade24ac410bcd61dc6cd8c4e814eec249a9b7ed6c08d",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l08-58269243f62e-3efe1209ac",
+      "path": "moe_L08.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "58269243f62e83ad4c68c565d57a4a2d93ea7d1845a640185bc5319524473687",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l09-b0556ed2fd51-4d7c62becc",
+      "path": "moe_L09.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b0556ed2fd515710e0b431ddc96533ddb263f21223134198b552053f1c6b11f4",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l10-bf4fb222e992-48214de95c",
+      "path": "moe_L10.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bf4fb222e992cf195ee22e68e02de86be28ea3d9d25e693a6553b04097f4f689",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l11-5a80bfcc642c-ad01672cdc",
+      "path": "moe_L11.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "5a80bfcc642c60bfd975a6903459900283ca6fc6f75d0e7ffd5e5928c4aa6140",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l12-14cfd9b760e5-8c9bbffc67",
+      "path": "moe_L12.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "14cfd9b760e5bdb25b7e8a5dc63dc100f0d43e384bb8c96cf5ff8f0f14ff2a45",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l13-67f5f44231e9-fe8df2fc68",
+      "path": "moe_L13.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "67f5f44231e902d9bafff691b9f9dc93ee59655824317746b5778d007f8c71ee",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l14-b889f2b9c20b-bb39ff95f3",
+      "path": "moe_L14.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b889f2b9c20b5662b10527819aa44c5ef7f724f13a3e1d00b6ca0a931eb7a1f4",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l15-276c4dc52c1d-ec610d2f1e",
+      "path": "moe_L15.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "276c4dc52c1d1958c8f0d51ae063717c268edf50e88e86be0bda300022cdcdec",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l16-2068a554ba2b-84b91c83c1",
+      "path": "moe_L16.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "2068a554ba2b8022168137f7516bcde0eaec96d0405becaae48cd07b1e91b9be",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l17-6b0072d0d5e8-7c33cc16da",
+      "path": "moe_L17.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6b0072d0d5e8c6163a0ca5e3bc08ea9d6541ff65f9f292098fa55412b497d9db",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l18-1be3c9a11021-ae02d62c8c",
+      "path": "moe_L18.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1be3c9a110214c819f0e0c1b78ad8fbf450fbb94dfa3bab5b0961541a9bc6aa0",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l19-e352490908ff-322f9bea97",
+      "path": "moe_L19.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e352490908ff453c34e1d92ccf8272947cbd40e55f8b3a8e2edc352198af2eee",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l20-e9b2ca6c5981-7c9ae343a1",
+      "path": "moe_L20.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e9b2ca6c5981efe9d9534fc5138312b8243b1e7b9840c772c745938d2e6898ee",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l21-58201f704432-18db47ad8f",
+      "path": "moe_L21.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "58201f704432f44cf81bee6343961a79e0516c1e98eaf74c321129900275cc62",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l22-a79854205390-d48e6d65be",
+      "path": "moe_L22.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a79854205390a1a20f1427d4212b61e430a003c4e0f902bed6c672fe1295b7d0",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l23-09fdf7e60e95-6c85ce143e",
+      "path": "moe_L23.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "09fdf7e60e95b5e6733c1d0d76884e88de126db3e7a41c848b027a296d73ce3c",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l24-1318105258eb-5dea76f897",
+      "path": "moe_L24.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1318105258eb08590a34eadf40173db94cccf6339f97aacef4ae409ece3bb1a3",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l25-d78e60e18647-41b45f66f0",
+      "path": "moe_L25.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d78e60e18647b95bba8d2bebc8d32ea7be52088a7adbeeebdade770cca45c261",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l26-e42531415a89-098d1b4a7e",
+      "path": "moe_L26.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e42531415a89adc7f1a72bd0070a4904f17191a7b8d7de8283cab380216f28ac",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l27-4be7ce248d88-a99fb550e0",
+      "path": "moe_L27.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4be7ce248d88babb9330e74c388c2dd4bc5f2f00cbe7676cc1bc0eaaf654e44f",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l28-0499375e2e21-0d78c331d7",
+      "path": "moe_L28.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0499375e2e212dbdba65385245fdb3e4628186c22bafddcf0c4cd55201567b4c",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l29-5e0b1d717849-ab6a1aba1d",
+      "path": "moe_L29.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "5e0b1d71784948c9345f7d1b92a3a06fe1dc5e77b101a490c6950a1c4c89c24c",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l30-349ae21627e9-5a5386a2ef",
+      "path": "moe_L30.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "349ae21627e9098390916729fc629b15014a411fcf6b0a0c4fbafd0480aa154d",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l31-4edbd6f1c057-57cc727a8c",
+      "path": "moe_L31.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4edbd6f1c057b4c183ac72baea608f764c2a3bb8bd14c892b38334b7f28a7af4",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l32-6e70cd234712-41a2f947c1",
+      "path": "moe_L32.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6e70cd23471233f79c4e7b3167f7e39d8733e5cb74aa68f1fec45351f79e19ba",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l33-7ec067ac7490-7c99fde4ba",
+      "path": "moe_L33.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7ec067ac7490d750b53a55eb136d0a91c3b19170dae3ad17f88c744e4404232f",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l34-0c6cfbdcb615-5b5c8da36e",
+      "path": "moe_L34.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0c6cfbdcb615934aa09918deafae4e6df24ee4437954aff57753bd92e5c13e38",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l35-4a4f08d0b3a9-121134eaa5",
+      "path": "moe_L35.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4a4f08d0b3a94a6ae7a34df9a4445d628947e24fdbe715f76af65450046a776a",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l36-837e148b5859-34af5b9b58",
+      "path": "moe_L36.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "837e148b585979d606a490064a64db210ccd73082eb0c25a4e28b7691f7ac0f5",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l37-374a232f3066-af32bd5b5e",
+      "path": "moe_L37.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "374a232f3066e48b14edb40caf4170e1678b4f3c87f911c9530753eecc050ef3",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l38-564ce6ab2484-856245b9a7",
+      "path": "moe_L38.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "564ce6ab248412ee7acba0d603034f9fd658d1e9df4e1138c5762008cc32f8f5",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l39-f5f0165a9456-2769d62a35",
+      "path": "moe_L39.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f5f0165a94563bbcb91794d49b69d7bccf81b6e6a9877425e7851d79bbaf8bb0",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l40-444363f5bf24-1a144068e8",
+      "path": "moe_L40.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "444363f5bf2459e15a769de1c15bd0dc624203b57c64ff6b54a582c45dde592a",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l41-23cf2a1645cf-4c3ff28d85",
+      "path": "moe_L41.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "23cf2a1645cf5a2bb293854821d0722ed91fc5cea7315ddc2bc57700d00d9deb",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l42-0e3ad0571a1f-df7c238ee1",
+      "path": "moe_L42.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0e3ad0571a1f3234504d88f00828c5bd8aac0204424dfc8e03d43ca846db01f5",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l43-234f36ceccb2-b2425145de",
+      "path": "moe_L43.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "234f36ceccb280d608b9eb063c78a5cbc6c994de2804e124c29ed2aa22c89198",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l44-ba77ad04da23-a0a58886bc",
+      "path": "moe_L44.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ba77ad04da23d06a8bf730ab72be591b63fe808ae1e1eff96c9a221d9ee4890a",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l45-e3186a075aba-47a5472dc8",
+      "path": "moe_L45.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e3186a075aba1e81e9631e2df87e86a83b537bf9e6b650f3a14fc3e47330549a",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l46-0eb0210d2917-87c8f00b07",
+      "path": "moe_L46.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0eb0210d2917a266154fefde7488799da1397e40a6e449a3de4ed200c42241b3",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l47-32a5d1e1b064-088da339e0",
+      "path": "moe_L47.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "32a5d1e1b0641a55940c264234f681b63ce6faad112998dab0853f45a4eb18d1",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l48-54dc43968578-52a62b83e5",
+      "path": "moe_L48.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "54dc439685787c817b964207c17ebfb9a98ac99ac75087c745b3dcd0d9912bca",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l49-c4da896f3440-cf9fc0a9fc",
+      "path": "moe_L49.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c4da896f3440f7a81d37be14bccf89ba4bc702ffaa8f4abc0ac67b8fce036885",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l50-88a7d82132d9-402185eb47",
+      "path": "moe_L50.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "88a7d82132d9c24acb6075059a5976919badcbdcd369b32c1a1e1ffdca6892ae",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l51-c54cb7fa3c5d-759eb52533",
+      "path": "moe_L51.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c54cb7fa3c5dd35845b69018c8b0f17989d8c614349b5909bd40acaae4ac78f9",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l52-77c9e5ab79ba-bac267b5dd",
+      "path": "moe_L52.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "77c9e5ab79ba99baa61808c47f48acab14f370a9f0f4fba41aefa967db9929db",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l53-6147caf2256c-408cda6735",
+      "path": "moe_L53.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6147caf2256c8de9c7d1eacbedd666f80352243d042689e7b47c5f440c4f0ddf",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l54-7e6a13f518c7-29397a19f0",
+      "path": "moe_L54.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7e6a13f518c7994b6c5cec4c3137d71837ed7d92ca6a1d7a64e422b2532e0251",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l55-2af4d7326257-4f8475b03f",
+      "path": "moe_L55.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "2af4d7326257db4ed7d9978a69bf6e3044508bb9aded16f0bd2fbb8d7906f1af",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l56-69e10c29cf5f-ba20524dcd",
+      "path": "moe_L56.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "69e10c29cf5f792f52958deeb8dbc8d226dcf216b1744b6d4b44ce07e774eb41",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l57-324a7bc1b8d8-43da4f2028",
+      "path": "moe_L57.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "324a7bc1b8d80b564183173e9cc7380f408db428c641e62733dc5d65649fbca7",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l58-8732ccab73ad-7836e05a7c",
+      "path": "moe_L58.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "8732ccab73ade63902374ff5b1711ca4abe5b7595053f22398d431ded1020a36",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l59-486b5451bccc-a464dc8862",
+      "path": "moe_L59.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "486b5451bccceb2dd21ca519159da429e6df185920bed2bd66eec4cf10d76a28",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l60-3b806970c4b9-7591aeb34c",
+      "path": "moe_L60.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "3b806970c4b99e818fd898912a74b61f47caeeaa6dc8ef585205c9d389746c85",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l61-8b056086f8e7-f98186969e",
+      "path": "moe_L61.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "8b056086f8e7ca2b87006e75f62da95f29d8afc68517e5f9c30cff9a390e9962",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l62-a79dd7decaeb-4c3c52d4df",
+      "path": "moe_L62.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a79dd7decaeb1d9ca707f0d57cc4981829cce08c0a10d9fa99a7de41f4962aa7",
+      "size_bytes": 6421561344
+    },
+    {
+      "id": "moe-l63-76befb2613f0-634e7311e6",
+      "path": "moe_L63.tffp6",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "76befb2613f0d38c32dcdd1163375343d1f519b5bd8010a6baba299ce8945e56",
+      "size_bytes": 7530954752
+    },
+    {
+      "id": "nonmoe-00001-of-00011-8487ffcbc243-3a5785fd87",
+      "path": "nonmoe-00001-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "8487ffcbc243c02fdd6d4066dec96b2ed303b620cdf801204af82341baa193d7",
+      "size_bytes": 4295000264
+    },
+    {
+      "id": "nonmoe-00002-of-00011-3f1e984587a4-b7eaa422dd",
+      "path": "nonmoe-00002-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3f1e984587a46c48ee4f6c5221d91e05b2a9c9e1b5e606c1dbd46f835974f395",
+      "size_bytes": 8589934728
+    },
+    {
+      "id": "nonmoe-00003-of-00011-9f8f3ba68d8d-a5847c7264",
+      "path": "nonmoe-00003-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9f8f3ba68d8de7c8432d98baf80b9ac0bc650d41c45adc767b3e24d1a48ca6ef",
+      "size_bytes": 4426356512
+    },
+    {
+      "id": "nonmoe-00004-of-00011-019e8bd618dd-e4db97800a",
+      "path": "nonmoe-00004-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "019e8bd618dd2333af96abf075384f81363a2c4d557f252baeaf2968eb7a1397",
+      "size_bytes": 4397329856
+    },
+    {
+      "id": "nonmoe-00005-of-00011-adc3638e3737-d7773ae17b",
+      "path": "nonmoe-00005-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "adc3638e373724c6681e267ab15a37230aea8b913e644c8a54742266a0ad33d5",
+      "size_bytes": 4351291016
+    },
+    {
+      "id": "nonmoe-00006-of-00011-98934f08a94f-608a09c8c8",
+      "path": "nonmoe-00006-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "98934f08a94f985abbd7227f495fe31ac9cd1580bb351afa166dacd99c67ac6d",
+      "size_bytes": 4397329936
+    },
+    {
+      "id": "nonmoe-00007-of-00011-fbebbdda8db7-ce08c2af4f",
+      "path": "nonmoe-00007-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "fbebbdda8db743383e3519f8411314c22b422316c12b6207616173e48c6393c9",
+      "size_bytes": 4351291016
+    },
+    {
+      "id": "nonmoe-00008-of-00011-9c711f08aa59-d480ee0c6d",
+      "path": "nonmoe-00008-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9c711f08aa59154b1d69a95c9b17eeb55ae93a11effa2154dcfc5588f6436a40",
+      "size_bytes": 4397329936
+    },
+    {
+      "id": "nonmoe-00009-of-00011-1bce5b466b36-c020cb0da9",
+      "path": "nonmoe-00009-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1bce5b466b36301322e19eea5902d88aaf404b321e3714d2ebe323f6370ddff7",
+      "size_bytes": 4351291016
+    },
+    {
+      "id": "nonmoe-00010-of-00011-7dd6f6ae0f56-ff0ae07b3a",
+      "path": "nonmoe-00010-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7dd6f6ae0f56c08147d05a6668ab057e98683baa41e62f03be369f0340a84619",
+      "size_bytes": 4397329936
+    },
+    {
+      "id": "nonmoe-00011-of-00011-b24fd8a76c79-4ce1c6080d",
+      "path": "nonmoe-00011-of-00011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b24fd8a76c795eeaffff840664c0135f6642fdf2ea6e969e494c51ed9bb358ca",
+      "size_bytes": 3050589152
+    },
+    {
+      "id": "tokenizer-c93b11a3d64e-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c93b11a3d64e1cd925d2264178fce1741f31bf44d20ee1f2259ea2bdd01f8282",
+      "size_bytes": 33604895
+    },
+    {
+      "id": "tokenizer-8146667a1240-6a714af7b4",
+      "path": "tokenizer.model",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "8146667a1240dd1078cb744fed064230b0d86fdfeda5321d749cb9109a9e5431",
+      "size_bytes": 4584257
+    },
+    {
+      "id": "tokenizer-config-de4a4da1aa15-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "de4a4da1aa15630d853359abaae977b0dc5c1566b97b0925eacdc03942e2b627",
+      "size_bytes": 1089
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "tfq-3-00"
+  },
+  "identity": {
+    "model": {
+      "publisher": "amazon-fmr",
+      "slug": "amazon-ergo"
+    },
+    "publisher": "tensorfold",
+    "slug": "ergo-tfq-3-00-94316239",
+    "variant": "TFQ 3.00 94316239",
+    "version": "TFQ 3.00 94316239"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/TensorFold/Ergo-TFQ-3.00",
+    "revision": "943162395da33b15f46ab2262e2e5868095d5206"
+  }
+}

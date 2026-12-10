@@ -1,0 +1,27 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Amazon's DSpark speculative-decoding draft for Ergo (Amazon-FMR/Ergo-dspark, one safetensors file, 6.0 GiB). A helper: it drafts tokens the Ergo target verifies; it is not served on its own.",
+  "family_title": "Amazon Ergo DSpark draft",
+  "identity": {
+    "publisher": "amazon-fmr",
+    "slug": "ergo-dspark-dd6ea892"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Amazon"
+    ],
+    "spdx": "LicenseRef-Amazon-Ergo-Open-Weights",
+    "url": "https://huggingface.co/Amazon-FMR/Ergo-dspark/blob/dd6ea892381880c614a3b6167efb37ebd6dc781f/LICENSE.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Amazon Ergo DSpark draft",
+  "tags": [
+    "amazon-fmr",
+    "ergo-dspark"
+  ]
+}

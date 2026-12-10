@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "branch",
+      "ref": "main",
+      "repo": "Amazon-FMR/Ergo-dspark",
+      "revision": "dd6ea892381880c614a3b6167efb37ebd6dc781f"
+    },
+    "engine": {
+      "commit": "038b7a6a96ec5ed8de0964ee78aeec52b1c858b0",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "038b7a6a96ec5ed8de0964ee78aeec52b1c858b0",
+      "repo": "ashhart/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "bea3476608623dd7b089842d7b1eb17557299d22",
+      "repo": "kindlingai/amazon-ergo-exlr8-k2-k3-k4",
+      "revision": "bea3476608623dd7b089842d7b1eb17557299d22"
+    }
+  },
+  "kit": {
+    "commit": "b4cd8b2eaedaecd639332eb5825a24054e55914e",
+    "repo": "drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA"
+  }
+}

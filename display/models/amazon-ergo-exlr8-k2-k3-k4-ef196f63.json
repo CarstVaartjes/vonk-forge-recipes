@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "KindlingAI's exlr8 release of Amazon Ergo (Amazon-FMR/Ergo-bf16, a 64-layer mixture-of-experts model with 256 routed experts and one shared expert a layer, text only) on its main branch at revision ef196f63: every MoE layer's routed and shared experts as mul1 trellis files at 2, 3 and 4 bits a weight with their index files and the k2, k3 and k4 manifests, the dense layers and vocabulary, a DFlash drafter, per-file hashes, the tokenizer and the chat template.",
+  "family_title": "Amazon Ergo",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "amazon-ergo-exlr8-k2-k3-k4-ef196f63"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Amazon"
+    ],
+    "spdx": "LicenseRef-Amazon-Ergo-Open-Weights",
+    "url": "https://huggingface.co/kindlingai/amazon-ergo-exlr8-k2-k3-k4/blob/ef196f633e3b3ee43c0053be4b1b2c50d3380c95/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "Amazon-FMR/Ergo-bf16",
+    "family": "ergo",
+    "generation": "Ergo",
+    "line": "ergo",
+    "model": "amazon-ergo",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Amazon Ergo EXLR8 K2/K3/K4",
+  "tags": [
+    "amazon-fmr",
+    "amazon-ergo"
+  ]
+}
