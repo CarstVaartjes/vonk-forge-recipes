@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ternary-bonsai-2-5-27b-q2-0-mtp-prism-ml-llamacpp-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "850c408ae76b680dd1247fe901c2f173822ae09515c64189c221afac38365bd4",
+        "source_bundle_sha256": "0c1d8f902361eedab413dc8652baa59e67daea04992f23d41fe32f18d4da7bd5",
+        "runtime_image": {
+          "build_key": "2c497c7dafe30ee49c9113868c88169cf4de2501ebeef1416b15b2fc42e999ba",
+          "image_digest": "sha256:da80e5d8cf76cbc84c287dfea9f6bb01a22dd01a67dfe08f75fb4f6b1f9c351c"
+        },
+        "model_digests": [
+          "6a41228c6c065b8b644fa3e1ad0233c416ab5ced670bf58977d9854ef55a3ae2"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "99867181546e1366e25a0479204b8c9a32ff7e82b7250e0928fb09d30ef54947"
+      ],
+      "tested_at": "2026-12-10T14:35:09.952946Z",
+      "platform": {
+        "controller_source_sha": "d71aac8c4ddeca670d740c172fb55324f0442d7e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "850c408ae76b680dd1247fe901c2f173822ae09515c64189c221afac38365bd4",
+      "role": "entrypoint",
+      "steady_bytes": 35682852864
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-gsq-rco-iq3-xxs-ista-daslab-llamacpp-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "f46585fda91c1142fa134826f88c0cb356cf54ee458f12586da160fd66d44454",
+        "source_bundle_sha256": "0c1d8f902361eedab413dc8652baa59e67daea04992f23d41fe32f18d4da7bd5",
+        "runtime_image": {
+          "build_key": "2c497c7dafe30ee49c9113868c88169cf4de2501ebeef1416b15b2fc42e999ba",
+          "image_digest": "sha256:da80e5d8cf76cbc84c287dfea9f6bb01a22dd01a67dfe08f75fb4f6b1f9c351c"
+        },
+        "model_digests": [
+          "1f3eb6eab9f0ed0b24790a5a208de01f1d5d4e0a0076657390743801870357e3"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "40c1fb6ff976fec6aa4a6f1712696cdd57b9d6ce5b3d8713c6c54bbb726d0511"
+      ],
+      "tested_at": "2026-12-10T15:40:34.944337Z",
+      "platform": {
+        "controller_source_sha": "d71aac8c4ddeca670d740c172fb55324f0442d7e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "f46585fda91c1142fa134826f88c0cb356cf54ee458f12586da160fd66d44454",
+      "role": "entrypoint",
+      "steady_bytes": 94156255232
+    }
+  ]
+}
