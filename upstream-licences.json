@@ -85,6 +85,13 @@
         "adapters/deepseek/christopherowen-ds41f-1107-triple/LICENSE"
       ]
     },
+    "dilolabs/nosia-qwen4-spark": {
+      "license": "MIT",
+      "texts": [
+        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/LICENSE",
+        "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/NOTICE"
+      ]
+    },
     "drowzeys/Imagination-Studio-by-keys-Wasserman": {
       "license": "Apache-2.0",
       "texts": [
