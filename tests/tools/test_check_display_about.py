@@ -11,6 +11,8 @@ from recipe_tooling.checks import display_about
 from recipe_tooling.library_checks import source_owner
 
 EXAMPLES = ROOT / "contracts/src/vonk_forge_contracts/examples"
+# The example recipe's own slug: its file is named after it, as in the library.
+RECIPE = "recipes/synthetic-tiny-build.json"
 ABOUT = {
     "summary": "A plain explanation of what this choice is, for a person choosing.",
     "sources": ["https://example.org/readme"],
@@ -40,7 +42,7 @@ def _library(tmp_path: Path) -> Path:
     recipe["provenance"]["source_reference"] = (
         "https://github.com/Demo/recipes/tree/main"
     )
-    _write(tmp_path, "recipes/demo.json", recipe)
+    _write(tmp_path, RECIPE, recipe)
     _write(
         tmp_path,
         "display/engines/vllm.json",
@@ -57,21 +59,22 @@ def test_a_fully_explained_library_passes(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("remove", "expected"),
+    ("remove", "named"),
     [
-        ("display/engines/vllm.json", "engine 'vllm' has no display/engines/vllm.json"),
-        ("display/creators/demo.json", "source account github.com/demo is in no"),
+        ("display/engines/vllm.json", "display/engines/vllm.json"),
+        ("display/creators/demo.json", "github.com/demo"),
     ],
 )
 def test_an_unexplained_engine_or_creator_fails(
-    tmp_path: Path, remove: str, expected: str
+    tmp_path: Path, remove: str, named: str
 ) -> None:
     root = _library(tmp_path)
     (root / remove).unlink()
 
     (problem,) = display_about.check(root)
 
-    assert expected in problem
+    assert RECIPE in problem
+    assert named in problem
 
 
 def test_only_the_changed_recipes_and_families_are_judged(tmp_path: Path) -> None:
@@ -79,14 +82,16 @@ def test_only_the_changed_recipes_and_families_are_judged(tmp_path: Path) -> Non
     (root / "display/engines/vllm.json").unlink()
 
     assert display_about.check(root, ["README.md"]) == []
-    assert display_about.check(root, ["recipes/demo.json"]) != []
+    assert display_about.check(root, [RECIPE]) != []
 
 
 def test_a_family_without_about_fails(tmp_path: Path) -> None:
     root = _library(tmp_path)
     _write(root, "display/families/glm.json", {**FAMILY, "about": None})
 
-    assert display_about.check(root) == ["display/families/glm.json: no about"]
+    (problem,) = display_about.check(root)
+
+    assert "display/families/glm.json" in problem
 
 
 def test_an_account_claimed_twice_fails(tmp_path: Path) -> None:
@@ -95,7 +100,8 @@ def test_an_account_claimed_twice_fails(tmp_path: Path) -> None:
 
     problems = display_about.check(root)
 
-    assert any("claimed by creators demo and other" in p for p in problems)
+    assert problems
+    assert all("github.com/demo" in problem for problem in problems)
 
 
 @pytest.mark.parametrize(

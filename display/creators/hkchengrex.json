@@ -5,7 +5,7 @@
       "https://huggingface.co/hkchengrex/MMAudio",
       "https://github.com/hkchengrex/MMAudio"
     ],
-    "summary": "hkchengrex is the Hugging Face account of Ho Kei Cheng, first author of the MMAudio research paper, and hosts model weights from that and other research projects. MMAudio generates sound to match a video, a text description, or both; the paper trains on audio-with-video and audio-with-text data together and adds a module that keeps the sound in step with the video frames. Its code lives on GitHub under the same handle."
+    "summary": "hkchengrex is the Hugging Face account of the first author of the MMAudio research paper, and hosts model weights from that and other research projects. MMAudio generates sound to match a video, a text description, or both; the paper trains on audio-with-video and audio-with-text data together and adds a module that keeps the sound in step with the video frames. Its code lives on GitHub under the same handle."
   },
   "homepage": "https://huggingface.co/hkchengrex",
   "kind": "creator-display",

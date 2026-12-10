@@ -445,8 +445,10 @@ the `sources` every claim was read from. Write plain words for a non-expert, in
 your own words, from primary sources (the engine's repository, the creator's
 profile and READMEs, the maker's model card); no marketing, no rankings, no speed
 or benchmark figures (speed belongs to measured figures, never to prose),
-nothing that goes stale with the catalog (counts, "newest"), and only what a
-private creator's own profile says about them; creators get no `trade_offs`.
+nothing that goes stale with the catalog (counts, "newest"), only what a
+creator's own profile says about them, and names as handles only: organisations
+by their org name, no personal real names. By convention (not checked) creators
+get no `trade_offs`, and the text uses British spelling.
 `tools/recipes-cli check-display-about` fails an added or changed recipe whose
 engine or source account has no display, an account two creators claim, and an
 added or changed Family without `about` (`--all` judges the whole library).

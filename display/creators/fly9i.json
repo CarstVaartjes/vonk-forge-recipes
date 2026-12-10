@@ -5,7 +5,7 @@
       "https://github.com/fly9i",
       "https://github.com/fly9i/spark-engine"
     ],
-    "summary": "fly9i publishes spark-engine, an inference engine written specifically for NVIDIA DGX Spark instead of being built on an existing serving framework. One program serves a small set of large mixture-of-experts language models (only part of the model works on each word) through an OpenAI-compatible API, on one Spark or spread across two or three linked Sparks, with speculative decoding (a cheaper draft proposes words that the full model then checks). The README says the parts that matter for speed, such as the kernels for quantized weights and attention, the communication between machines and a prefix cache on NVMe storage, are the project's own code, with PyTorch's library used for basic tensor handling."
+    "summary": "fly9i publishes spark-engine, an inference engine written specifically for NVIDIA DGX Spark instead of being built on an existing serving framework. One program serves a small set of large mixture-of-experts language models (only part of the model works on each word) through an OpenAI-compatible API, on one Spark or spread across two or three linked Sparks, with speculative decoding (a cheaper draft proposes words that the full model then checks). The README says the parts that matter for speed, such as the kernels for quantised weights and attention, the communication between machines and a prefix cache on NVMe storage, are the project's own code, with PyTorch's library used for basic tensor handling."
   },
   "homepage": "https://github.com/fly9i",
   "kind": "creator-display",

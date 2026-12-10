@@ -6,7 +6,7 @@
       "https://huggingface.co/ZhengPeng7/BiRefNet_HR-matting",
       "https://github.com/ZhengPeng7/BiRefNet"
     ],
-    "summary": "BiRefNet is an image segmentation model by Peng Zheng and co-authors, from the paper 'Bilateral Reference for High-Resolution Dichotomous Image Segmentation'. It separates the main object in a picture from its background, which is what background removal and cut-out tools need. The HR models were trained on 2048x2048 images so that they work on high-resolution pictures."
+    "summary": "BiRefNet is an image segmentation model by the authors of the paper 'Bilateral Reference for High-Resolution Dichotomous Image Segmentation'. It separates the main object in a picture from its background, which is what background removal and cut-out tools need. The HR models were trained on 2048x2048 images so that they work on high-resolution pictures."
   },
   "kind": "family-display",
   "lines": [

@@ -5,7 +5,7 @@
       "https://huggingface.co/wgsxm/PartCrafter",
       "https://github.com/wgsxm/PartCrafter"
     ],
-    "summary": "wgsxm is the Hugging Face account of Yuchen Lin, whose profile lists computer vision, 3D vision and physics AI as interests. It hosts the weights of PartCrafter, a research model described in a paper with co-authors, which turns a single photo into a 3D mesh already split into its separate parts or objects, generated together in one pass. The code and project page are linked from the model card, and a second checkpoint for whole scenes is published alongside."
+    "summary": "wgsxm is a Hugging Face account whose profile lists computer vision, 3D vision and physics AI as interests. It hosts the weights of PartCrafter, a research model described in a paper with co-authors, which turns a single photo into a 3D mesh already split into its separate parts or objects, generated together in one pass. The code and project page are linked from the model card, and a second checkpoint for whole scenes is published alongside."
   },
   "homepage": "https://huggingface.co/wgsxm",
   "kind": "creator-display",

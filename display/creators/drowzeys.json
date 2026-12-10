@@ -11,7 +11,7 @@
       "https://github.com/drowzeys/keys-heretic-MiniMax-H3-sol-engine-more-speed-upgrades-upscaler-finish-Single-DGX-Spark",
       "https://github.com/drowzeys/Imagination-Studio-by-keys-Wasserman"
     ],
-    "summary": "drowzeys is a GitHub account that publishes under the name keys, the same name its Hugging Face profile shows. It shares tuned serving setups for one, two or four DGX Spark machines built on vLLM, SGLang, TensorFold or antirez's ds4 engine, often with its own engine patches and container images; several of them offer variants of a model with its refusals removed (called abliterated or heretic weights) next to the standard one. It also publishes ComfyUI-based recipes for generating video on a single Spark and Imagination Studio, a local application credited to keys and Wasserman for planning a film and generating its pictures, video, voices and music."
+    "summary": "drowzeys is a GitHub account that publishes under the name keys, the same name its Hugging Face profile shows. It shares tuned serving setups for one, two or four DGX Spark machines built on vLLM, SGLang, TensorFold or antirez's ds4 engine, often with its own engine patches and container images; several of them offer variants of a model with its refusals removed (called abliterated or heretic weights) next to the standard one. It also publishes ComfyUI-based recipes for generating video on a single Spark and Imagination Studio, a local application, credited to keys and a collaborator, for planning a film and generating its pictures, video, voices and music."
   },
   "homepage": "https://github.com/drowzeys",
   "kind": "creator-display",

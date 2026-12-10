@@ -9,7 +9,7 @@
       "https://github.com/r0b0tlab/nex-n2-mini-nvfp4",
       "https://github.com/r0b0tlab/dsv41-flash-tp4-sglang-sm121"
     ],
-    "summary": "r0b0tlab is a GitHub organization whose profile describes open-source projects shared with the community. It publishes serving packages for NVIDIA GB10 machines such as the DGX Spark, each built around one model: launch scripts and profiles, container images that carry patches for the GB10's GPU generation (SM121), and the measurements behind each setup. Some packages come with a quantized checkpoint of the organization's own on Hugging Face, in NVIDIA's NVFP4 format or in EXL3, while others serve a published vendor checkpoint unchanged. They run on vLLM, SGLang or ExLlamaV3 (for which it keeps its own fork), on one GB10 or on several linked together."
+    "summary": "r0b0tlab is a GitHub organisation whose profile describes open-source projects shared with the community. It publishes serving packages for NVIDIA GB10 machines such as the DGX Spark, each built around one model: launch scripts and profiles, container images that carry patches for the GB10's GPU generation (SM121), and the measurements behind each setup. Some packages come with a quantised checkpoint of the organisation's own on Hugging Face, in NVIDIA's NVFP4 format or in EXL3, while others serve a published vendor checkpoint unchanged. They run on vLLM, SGLang or ExLlamaV3 (for which it keeps its own fork), on one GB10 or on several linked together."
   },
   "homepage": "https://github.com/r0b0tlab",
   "kind": "creator-display",

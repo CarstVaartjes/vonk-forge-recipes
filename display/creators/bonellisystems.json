@@ -4,7 +4,7 @@
       "https://github.com/bonellisystems",
       "https://github.com/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark"
     ],
-    "summary": "Bonelli Systems is a GitHub organization. For DGX Spark it publishes a reproducible recipe that runs DeepSeek-V4.1-Flash across four NVIDIA DGX Spark machines connected in a ring without a network switch. The recipe ships its own fork of the Pico v2 engine (the dsgb10 programs plus a Rust front end with an OpenAI-compatible API), with changes to sampling, speculative decoding and the network path between the machines, and some opt-in experimental features. The organization also publishes recipes for other hardware, such as Apple Mac Studio and consumer NVIDIA GPUs, and a benchmark suite."
+    "summary": "Bonelli Systems is a GitHub organisation. For DGX Spark it publishes a reproducible recipe that runs DeepSeek-V4.1-Flash across four NVIDIA DGX Spark machines connected in a ring without a network switch. The recipe ships its own fork of the Pico v2 engine (the dsgb10 programs plus a Rust front end with an OpenAI-compatible API), with changes to sampling, speculative decoding and the network path between the machines, and some opt-in experimental features. The organisation also publishes recipes for other hardware, such as Apple Mac Studio and consumer NVIDIA GPUs, and a benchmark suite."
   },
   "homepage": "https://github.com/bonellisystems",
   "kind": "creator-display",

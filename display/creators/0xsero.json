@@ -10,7 +10,7 @@
       "https://github.com/0xSero/deepseek-v4-flash-0731-spark-sparkinfer",
       "https://github.com/0xSero/deepseek-spark"
     ],
-    "summary": "0xSero is a GitHub account that publishes recipes for serving large mixture-of-experts models (only part of the model works on each word) on NVIDIA DGX Spark, from one Spark to four, with vLLM or SGLang. Many of them use the account's own re-quantized checkpoints on Hugging Face, for example with the experts stored in the compact EXL3 format so the model fits the Spark's memory, together with prebuilt container images, pinned launch scripts and recorded test results. Some are set up for use from the Pi coding agent."
+    "summary": "0xSero is a GitHub account that publishes recipes for serving large mixture-of-experts models (only part of the model works on each word) on NVIDIA DGX Spark, from one Spark to four, with vLLM or SGLang. Many of them use the account's own re-quantised checkpoints on Hugging Face, for example with the experts stored in the compact EXL3 format so the model fits the Spark's memory, together with prebuilt container images, pinned launch scripts and recorded test results. Some are set up for use from the Pi coding agent."
   },
   "homepage": "https://github.com/0xSero",
   "kind": "creator-display",

@@ -1,6 +1,6 @@
 {
   "about": {
-    "differs": "Its key idea is a compact way to write a mesh as tokens, called blocked and patchified tokenization, which makes the sequence much shorter. That lets the model produce meshes with more than 8,000 faces and finer detail. Unlike the image-to-3D models in this catalog, the released lite checkpoint takes a point cloud, not a picture; image input was planned by the authors but not released.",
+    "differs": "Its key idea is a compact way to write a mesh as tokens, called blocked and patchified tokenisation, which makes the sequence much shorter. That lets the model produce meshes with more than 8,000 faces and finer detail. Unlike the image-to-3D models in this catalog, the released lite checkpoint takes a point cloud, not a picture; image input was planned by the authors but not released.",
     "sources": [
       "https://github.com/Tencent-Hunyuan/bpt",
       "https://huggingface.co/whaohan/bpt"
