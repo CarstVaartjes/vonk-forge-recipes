@@ -128,7 +128,12 @@
     "entrypoint": [
       "/opt/vonk/bin/atlas-serve"
     ],
-    "environment": [],
+    "environment": [
+      {
+        "name": "SPARKGLM_GPU_MEMORY_UTILIZATION",
+        "value": "0.91"
+      }
+    ],
     "lifecycle": {
       "stop_timeout_seconds": 60
     }
@@ -168,7 +173,7 @@
             "working_bytes": 5000000000
           },
           "memory": {
-            "peak_bytes": 121295850895,
+            "peak_bytes": 124452516352,
             "reserve_bytes": 0
           }
         }
@@ -185,7 +190,7 @@
             "working_bytes": 5000000000
           },
           "memory": {
-            "peak_bytes": 121295850895,
+            "peak_bytes": 124452516352,
             "reserve_bytes": 0
           }
         }

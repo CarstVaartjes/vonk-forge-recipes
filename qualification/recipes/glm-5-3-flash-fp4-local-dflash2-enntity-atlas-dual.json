@@ -7,7 +7,8 @@
         "Controller-only rank-loss and warm-cache recovery"
       ],
       "stress": [
-        "Long-context canary and four concurrent streams over the RoCE link, with the first-start load recorded separately"
+        "Long-context canary and four concurrent streams over the RoCE link, with the first-start load recorded separately",
+        "Each rank keeps about 4 GB free at utilization 0.91 under four concurrent long streams (the creator's caveat)"
       ]
     },
     "smoke_cases": [

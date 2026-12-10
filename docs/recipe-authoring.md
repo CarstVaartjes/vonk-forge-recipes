@@ -1235,9 +1235,11 @@ serves the Controller's `--host`/`--port`, a worker's own listener stays on loop
 one of the tokens it replaces refuses, and the image build runs `atlas-serve --check` (the creator's `launch()` for
 both ranks of every two-Spark profile in the image), so a creator interface change fails the build, not the hardware
 start. The creator's `docker run` host settings are left out: `--ipc host`, `IPC_LOCK` and `SYS_NICE` (nothing in the
-engine needs them) and `--memory 114g` (the platform sets no container memory limit); the creator's `--shm-size 32g` becomes the harness's shared-memory size (16 GiB for Atlas), which no recipe field carries. The engine's whole footprint is
+engine needs them) and `--memory 114g` (the platform sets no container memory limit). The engine's whole footprint is
 bounded by the profile's `--gpu-memory-utilization` of the device total (Atlas sizes its KV pool to that ceiling,
 lowered, never raised, by free memory: `crates/spark-model/src/factory/build/kv_budget.rs`), a fixed amount on a Spark.
+A two-Spark recipe owns its Sparks, so it takes the creator's dedicated-node value through the creator's own switch
+(`SPARKGLM_GPU_MEMORY_UTILIZATION`, which `serve.py` puts in place of the profile's).
 The profiles' `ATLAS_KDA_FLASH_LIBRARY` path is a switch the engine never opens (the FlashKDA bridge is compiled in:
 `crates/spark-model/src/layers/glm5_kda/flash_prefill.rs`), so the image's missing `libatlas_mango_flash.so` is no
 fault. Atlas serves `atlas_*` metrics the agent has no parser for, so the recipes declare none.

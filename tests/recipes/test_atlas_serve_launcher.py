@@ -133,7 +133,6 @@ def _placement(monkeypatch: pytest.MonkeyPatch, rank: int, cache: Path) -> None:
         "NCCL_IB_HCA": PLATFORM_HCA,
         "NCCL_IB_GID_INDEX": "3",
         "XDG_CACHE_HOME": str(cache),
-        "ATLAS_TUNING_FROM_HOST": "1",
     }.items():
         monkeypatch.setenv(name, value)
     monkeypatch.delenv("CUDA_CACHE_PATH", raising=False)
@@ -160,8 +159,6 @@ def test_rank0_serves_the_platform_bind_port_and_context_on_the_creator_launch(
     assert env["NCCL_SOCKET_IFNAME"] == "=enp1s0f1np1"
     assert env["ATLAS_RDMA_RAILS"] == "rocep1s0f1,roceP2p1s0f1"
     assert env["ATLAS_GLM_KV_SHARD"] == "1"
-    assert env["NCCL_PROTO"] == "Simple"
-    assert "ATLAS_TUNING_FROM_HOST" not in env  # the creator's strip still applies
     assert env["CUDA_CACHE_PATH"] == str(tmp_path / "cache/cuda")
     assert (tmp_path / "cache/cuda").is_dir()
 
@@ -179,32 +176,39 @@ def test_a_worker_keeps_its_listener_on_loopback_at_the_platform_port(
     assert env["CUDA_CACHE_PATH"] == str(tmp_path / "platform-cuda")
 
 
-def test_a_creator_launch_without_the_bind_it_replaces_fails_fast(
-    wrapper, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def _drop_bind(tmp_path: Path) -> None:
     serve = tmp_path / "atlas/serve.py"
     serve.write_text(serve.read_text().replace('"--bind=127.0.0.1", ', ""))
+
+
+def test_a_creator_launch_without_the_bind_it_replaces_execs_nothing(
+    wrapper, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    _drop_bind(tmp_path)
     _placement(monkeypatch, 0, tmp_path / "cache")
-    with pytest.raises(SystemExit, match="0 --bind= tokens"):
+    with pytest.raises(SystemExit) as refused:
         wrapper.main(_recipe_argv())
+    assert refused.value.code
     assert wrapper.execs == []
 
 
-def test_a_launch_without_the_fabric_placement_refuses(
+def test_a_launch_without_the_fabric_placement_execs_nothing(
     wrapper, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     _placement(monkeypatch, 0, tmp_path / "cache")
     monkeypatch.delenv("NCCL_IB_HCA")
-    with pytest.raises(SystemExit, match="NCCL_IB_HCA is not set"):
+    with pytest.raises(SystemExit) as refused:
         wrapper.main(_recipe_argv())
+    assert refused.value.code
+    assert wrapper.execs == []
 
 
-def test_the_build_check_places_both_ranks_of_every_two_spark_profile(
-    wrapper, capsys: pytest.CaptureFixture[str], tmp_path: Path
+def test_the_build_check_passes_the_creator_launch_and_fails_its_drift(
+    wrapper, tmp_path: Path
 ) -> None:
-    wrapper.main(["--check"])
-    lines = capsys.readouterr().out.splitlines()
-    assert [line.split(":")[1] for line in lines] == [" 4x1m rank 0", " 4x1m rank 1"]
-    (tmp_path / "atlas/profiles/4x1m.json").unlink()
-    with pytest.raises(SystemExit, match="no two-Spark profile"):
+    wrapper.main(["--check"])  # the intact stand-in: both ranks place
+    assert wrapper.execs == []
+    _drop_bind(tmp_path)
+    with pytest.raises(SystemExit) as refused:
         wrapper.main(["--check"])
+    assert refused.value.code

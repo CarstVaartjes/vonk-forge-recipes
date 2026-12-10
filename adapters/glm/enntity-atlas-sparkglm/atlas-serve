@@ -140,7 +140,8 @@ def serve(argv: list[str]) -> None:
         os.environ.update(env)
         peer_watch.exec_engine(path, engine_argv)
 
-    creator.os = types.SimpleNamespace(environ=creator_environment(platform, args), execve=execve)
+    # The creator's module sees the real os, except its environment and its exec.
+    creator.os = types.SimpleNamespace(**{**vars(os), "environ": creator_environment(platform, args), "execve": execve})
     creator.main()
 
 
