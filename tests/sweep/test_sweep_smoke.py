@@ -27,6 +27,7 @@ from sweep_fakes import (
     FakeModel,
     FakeRecipe,
     Gateway,
+    ImmediateCatalogExecutor,
     make_sweep,
     production_service_cases,
 )
@@ -603,6 +604,7 @@ def test_a_tts_recipe_with_voices_passes_the_chat_facts_check(
         return SmokeResult(ok=True, kind="service")
 
     monkeypatch.setattr(sweep_smoke, "smoke_service", stub)
+    sweep.executor = ImmediateCatalogExecutor()  # smoke runs in-tick
     _drive(sweep, clock, lambda: smoked)
 
     assert smoked == [None]  # reviewed cases carry their own request: no fallback facts
@@ -669,6 +671,7 @@ def test_a_chat_recipe_with_reviewed_cases_still_gets_its_facts(
         return SmokeResult(ok=True, kind="service")
 
     monkeypatch.setattr(sweep_smoke, "smoke_service", stub)
+    sweep.executor = ImmediateCatalogExecutor()  # smoke runs in-tick
     _drive(sweep, clock, lambda: smoked)
 
     assert smoked[0] is not None
