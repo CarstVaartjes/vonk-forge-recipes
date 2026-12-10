@@ -194,11 +194,11 @@
       "turboderp (ExLlamaV3)",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-Single-DGX-Spark/tree/0c19ce5744a411ffb3675faca1b16037d1e09a9d"
+    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark/tree/9d8e256c53dc605ea061dbb14eb131857caf7544"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "1.0.0"
+    "released_at": "2026-12-10",
+    "version": "1210"
   },
   "runtime": {
     "arguments": [
@@ -350,6 +350,10 @@
       {
         "name": "TF_PROMPT_CACHE_FIRST",
         "value": "1"
+      },
+      {
+        "name": "TF_KV_SHARE",
+        "value": "2"
       },
       {
         "name": "TF_GLM_L2PF",
