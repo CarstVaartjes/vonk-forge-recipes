@@ -724,7 +724,16 @@ tools/sweep-recipes soak --recipe SLUG --client-key-file /path/to/client.key \
   [--min-hours 2] [--max-hours 8]
 tools/sweep-recipes fault --recipe MP_DUAL_SLUG --recipe RAY_DUAL_SLUG \
   --client-key-file /path/to/client.key [--fault partition-links] [--fault pause] [--seconds 180]
+tools/sweep-recipes probe [--recipe SLUG]... --client-key-file /path/to/client.key
 ```
+
+- **Quick probe backfill (`probe`).** Loads each named recipe (none named: every recipe
+  whose newest record of its current content is a pass and that has no probe at
+  `CURRENT_QUICK_PROBE_SUITE`, `spark_sweep/quick_probe/backfill.py`) and runs the quick
+  probe on it. Unlike the other windows it writes no verdict at all: its smoke pass, a
+  failed load or smoke and a wait each end the try with one `quick-probe` row only
+  (`unmeasured` with the reason, when no probe ran) and restore the recipe's entry, so a
+  proven recipe is never re-qualified or demoted by it (`SweepProbe.backfilling`).
 
 - **Selection and verdict.** A window names its recipes exactly (slug or key; an unknown
   name refuses). Each runs once in the window whatever its status and passes its smoke as
