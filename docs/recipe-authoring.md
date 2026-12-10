@@ -1217,6 +1217,31 @@ the creator's `qwen4_assemble_recipe.py` with symbolic links instead of hard lin
 and on another file system. The front ends answer any request `model`, so the aliases need no flag; the launch fixes
 the window, so each API document states `max_input_tokens`.
 
+Enntity's Atlas recipes (`runtime.engine: atlas`, `adapters/glm/enntity-atlas-sparkglm`,
+`tests/recipes/test_atlas_serve_launcher.py`) run the creator's published image of a kit (SparkGLM:
+`ghcr.io/enntity/atlas-sparkglm`, by digest) as it is: Atlas is AGPL-3.0-only, so nothing of the engine or the kit is
+vendored or rebuilt, and the layer adds only `atlas-serve`, `peer_watch.py` and the non-root user. Each kit pins its own
+engine commit, so each kit is its own adapter and image; the kit lock binds the Models to the checkpoint and drafter
+pins of the kit's `start.sh`. The image's entrypoint, the creator's `/opt/atlas/serve.py`, stays the launcher:
+`atlas-serve` sets its managed-container contract from the platform (`NODE_RANK`, `MASTER_ADDR`, `MASTER_PORT` from
+`VONK_*`; `FABRIC_INTERFACE` and `FABRIC_HCA` from the platform's `NCCL_SOCKET_IFNAME` and `NCCL_IB_HCA` without
+NCCL's `=` and `:port`, every rail listed with `FABRIC_SIBLINGS=0` as `start.sh` passes; the Models at
+`/models/target` and `/models/drafter`; `SPARKGLM_PROFILE`, `_MODE`, `_DRAFTER`, `_KV_SHARD` and `SERVED_MODEL_NAME`
+from the recipe's arguments, whose values are `start.sh`'s defaults, not `serve.py`'s), runs the creator's `main()` with
+its checkpoint and drafter checks, and changes only what the platform owns in what it execs: `--bind`/`--port` (rank 0
+serves the Controller's `--host`/`--port`, a worker's own listener stays on loopback), `--max-seq-len` (the recipe's
+`context_tokens`, `CONTEXT_ARGUMENTS`), the platform's fabric variables in place of the creator's copies, and
+`CUDA_CACHE_PATH` under the platform's cache (the profile names a host mount). A creator command line without exactly
+one of the tokens it replaces refuses, and the image build runs `atlas-serve --check` (the creator's `launch()` for
+both ranks of every two-Spark profile in the image), so a creator interface change fails the build, not the hardware
+start. The creator's `docker run` host settings are left out: `--ipc host`, `IPC_LOCK` and `SYS_NICE` (nothing in the
+engine needs them) and `--memory 114g` (the platform sets no container memory limit). The engine's whole footprint is
+bounded by the profile's `--gpu-memory-utilization` of the device total (Atlas sizes its KV pool to that ceiling,
+lowered, never raised, by free memory: `crates/spark-model/src/factory/build/kv_budget.rs`), a fixed amount on a Spark.
+The profiles' `ATLAS_KDA_FLASH_LIBRARY` path is a switch the engine never opens (the FlashKDA bridge is compiled in:
+`crates/spark-model/src/layers/glm5_kda/flash_prefill.rs`), so the image's missing `libatlas_mango_flash.so` is no
+fault. Atlas serves `atlas_*` metrics the agent has no parser for, so the recipes declare none.
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a

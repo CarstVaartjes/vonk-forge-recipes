@@ -1174,6 +1174,7 @@
       "adapters/eugr/qwen3-coder-next-fp8/peer_watch.py",
       "adapters/eugr/step-3.7-flash-nvfp4/peer_watch.py",
       "adapters/glm/atakann-fp4-vllm-dual/peer_watch.py",
+      "adapters/glm/enntity-atlas-sparkglm/peer_watch.py",
       "adapters/glm/eugr-four/peer_watch.py",
       "adapters/glm/mia-exl3-dflash2-triple/peer_watch.py",
       "adapters/glm/neko-legends-glm53-fp4-four/peer_watch.py",

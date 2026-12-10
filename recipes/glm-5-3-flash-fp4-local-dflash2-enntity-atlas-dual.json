@@ -1,0 +1,245 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "982e17aa9ea3590e2f51c3666ec461e3e81747b139cbbf9b99f3887f2dd721dd",
+        "repository": "ghcr.io/enntity/atlas-sparkglm"
+      },
+      "context": {
+        "path": "adapters/glm/enntity-atlas-sparkglm"
+      },
+      "dockerfile": "adapters/glm/enntity-atlas-sparkglm/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-fp4-local-dflash2-enntity-atlas-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "glm-5.3-flash-atlas"
+      ],
+      "port": 8893
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "3fd1ba37b0a1b42f199d9416b3525d664bb4c4a0756bc25ac7fdd48f00b403bc",
+        "kind": "model",
+        "publisher": "nvidia",
+        "slug": "glm-5-3-flash-fp4-local-76348ddb"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "82a1d1092f71b8dce6e517f8a3bdf6e85d134e3cc886f65673ec9835c22ef8b6",
+        "kind": "model",
+        "publisher": "incoai",
+        "slug": "glm-5-3-flash-dflash2-6cc6c481"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "Z.ai",
+      "NVIDIA",
+      "incoai",
+      "Enntity"
+    ],
+    "source_reference": "https://github.com/Enntity/sparkglm/tree/ac53043b467dbdaad1c939a4b644cfdebbc0d77e"
+  },
+  "release": {
+    "released_at": "2026-12-04",
+    "version": "0.4.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "profile",
+        "setting": null,
+        "value": "4x1m"
+      },
+      {
+        "name": "mode",
+        "setting": null,
+        "value": "spark"
+      },
+      {
+        "name": "drafter",
+        "setting": null,
+        "value": "dflash2"
+      },
+      {
+        "name": "kv-shard",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "glm-5.3-flash-atlas"
+      },
+      {
+        "name": "max-seq-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8893
+      }
+    ],
+    "engine": "atlas",
+    "entrypoint": [
+      "/opt/vonk/bin/atlas-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 179861985446,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 16000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 121295850895,
+            "reserve_bytes": 0
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 179861985446,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 16000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 121295850895,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "glm-5.3-flash-atlas"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

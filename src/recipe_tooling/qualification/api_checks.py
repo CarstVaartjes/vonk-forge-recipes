@@ -49,8 +49,10 @@ from vonk_forge_contracts.shown import CapabilityName
 # that choice's window (``served_context``). A route whose launch fixes the
 # window elsewhere says its prompt limit with an explicit ``max_input_tokens``
 # instead of an argument. gr8's wrappers take ``--max-model-len``, or ``--cap``
-# for the DeepSeek V4.1 Flash kit.
+# for the DeepSeek V4.1 Flash kit; Atlas's ``atlas-serve`` wrappers take ``--max-seq-len``
+# in place of the creator profile's.
 CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
+    "atlas": ("max-seq-len",),
     "gr8": ("max-model-len", "cap"),
     "vllm": ("max-model-len",),
     "sglang": ("context-length",),
