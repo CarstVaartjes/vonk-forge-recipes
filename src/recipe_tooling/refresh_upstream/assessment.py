@@ -141,6 +141,8 @@ class Assessor:
                     f"{model_holds.describe(model_hold)}\n"  # pyright: ignore[reportArgumentType]
                 )
                 continue
+            if item.relabel:
+                continue  # nothing is retargeted: only the release label below
             try:
                 if item.unverified is not None or item.unmark or item.uncompared:
                     self._mark(item, recipe, new_recipe, result, edits)

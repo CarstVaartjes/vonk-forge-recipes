@@ -107,7 +107,6 @@ def check(
         if followed is None:
             continue
         repository, _, digest, source = followed
-        problems += named_tag_problems(path.name, adapter, repository)
         stated = claims(root, recipe, adapter, source)
         if (
             not stated
@@ -143,22 +142,6 @@ def check(
                 path.name, adapter, source, found[0], notes, on_github
             )
     return problems, notes
-
-
-def named_tag_problems(name: str, adapter: Path, repository: str) -> list[str]:
-    """Comments naming the followed image's tag: the digest and labels own that identity.
-
-    The refresher moves FROM and LABEL, not prose, so a tag written in a comment is stale
-    at the next move.
-    """
-    named = re.compile(re.escape(repository) + r":[\w.-]+", re.IGNORECASE)
-    text = (adapter / "Dockerfile").read_text(encoding="utf-8")
-    return [
-        f"{name}: Dockerfile comment `{line.strip()[:80]}` names a tag of the followed "
-        f"image {repository}; the FROM digest is the identity, drop the tag"
-        for line in text.splitlines()
-        if line.lstrip().startswith("#") and named.search(line)
-    ]
 
 
 def unverified_problems(

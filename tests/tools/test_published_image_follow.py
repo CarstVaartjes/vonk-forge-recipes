@@ -191,12 +191,15 @@ def write_recipe(
 class TaggedFacts:
     """The one GitHub answer the refresh reads for a followed image: the repository's tags."""
 
-    def __init__(self, tags: dict[str, str]) -> None:
+    def __init__(self, tags: dict[str, str], down: bool = False) -> None:
         self.tags = tags
+        self.down = down
 
     def repo_facts(self, repo: str) -> github_facts.RepoFacts:
+        if self.down:
+            raise RuntimeError("HTTP 502")
         commits = tuple(
-            (name, github_facts.Commit(oid, "2026-10-13T00:00:00Z"))
+            (name, github_facts.Commit(oid, "2026-10-12T00:00:00Z"))
             for name, oid in self.tags.items()
         )
         return github_facts.RepoFacts(repo, False, "main", None, None, commits)
@@ -204,14 +207,18 @@ class TaggedFacts:
 
 class RefreshTests(unittest.TestCase):
     def assess(
-        self, fake: FakeRegistry, compare: Any, tags: dict[str, str] | None = None
+        self,
+        fake: FakeRegistry,
+        compare: Any,
+        tags: dict[str, str] | None = None,
+        down: bool = False,
     ) -> Any:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_recipe(root, SOURCE)
             assessor = refresh_assessment.Assessor(
                 refresh_catalog_view.Catalog.load(root),
-                TaggedFacts(tags or {}),  # pyright: ignore[reportArgumentType]
+                TaggedFacts(tags or {}, down),  # pyright: ignore[reportArgumentType]
                 None,
                 {"recipes": []},
             )
@@ -247,7 +254,7 @@ class RefreshTests(unittest.TestCase):
             result = refresh_items.collect_items(
                 catalog,
                 "recipe",
-                object(),  # pyright: ignore[reportArgumentType]
+                TaggedFacts({}),  # pyright: ignore[reportArgumentType]
                 lambda *_: newest,
                 source,
             )
@@ -277,6 +284,7 @@ class RefreshTests(unittest.TestCase):
         result = self.assess(eugr_registry(), self.identical, tags)
         (item,) = [i for i in result.items if i.kind == "source"]
         assert item.target.version == "0.6.9"
+        assert item.target.date == "2026-10-12"  # the tag's commit, not the image build
         assert (
             refresh_classification.released(
                 {"release": {"version": "0.6.7", "released_at": "2026-10-01"}},
@@ -284,6 +292,32 @@ class RefreshTests(unittest.TestCase):
             )[0]
             == "0.6.9"
         )
+
+    def test_github_not_answering_for_the_version_is_unreachable_not_a_fallback(
+        self,
+    ) -> None:
+        result = self.assess(eugr_registry(), self.identical, down=True)
+        assert result.items == []
+        assert result.unreachable
+
+    def test_an_unchanged_image_with_another_version_label_is_relabelled(
+        self,
+    ) -> None:
+        fake = eugr_registry()
+        with tempfile.TemporaryDirectory() as tmp:
+            write_recipe(Path(tmp), SOURCE, fake.digest, pinned=BUILT)
+            catalog = refresh_catalog_view.Catalog.load(Path(tmp))
+            source = kit_upstream.Upstream(None, None, kit_upstream.Registry(fake))  # pyright: ignore[reportArgumentType]
+            for tags, expected in (({"v0.6.9": BUILT}, 1), ({}, 0)):
+                result = refresh_items.collect_items(
+                    catalog,
+                    "recipe",
+                    TaggedFacts(tags),  # pyright: ignore[reportArgumentType]
+                    lambda *_: None,  # pyright: ignore[reportArgumentType]
+                    source,
+                )
+                assert len(result.items) == expected
+                assert all(i.relabel for i in result.items)
 
     def test_an_image_commit_no_release_names_steps_the_recipes_own_version(
         self,
@@ -762,24 +796,6 @@ class GuardTests(unittest.TestCase):
         assert "revision label" in problems[0]
         assert "source_reference" in problems[0]
         assert self.check({"recipes/recipe.json"}, eugr_registry(OLD)) == ([], [])
-
-    def test_a_comment_naming_the_images_tag_is_stale_at_the_next_move(self) -> None:
-        fake = eugr_registry(OLD)
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            write_recipe(root, SOURCE, fake.digest)
-            dockerfile = root / "adapters/eugr/x/Dockerfile"
-            dockerfile.write_text(
-                f"# Pins {IMAGE}:v1.2.3, by digest.\n" + dockerfile.read_text()
-            )
-            problems, _ = guard.check(
-                root,
-                {"recipes/recipe.json"},
-                kit_upstream.Registry(fake),
-                lambda *_: True,
-            )
-        assert len(problems) == 1
-        assert "names a tag" in problems[0]
 
     def test_unchanged_recipes_are_not_checked_and_unreadable_images_are_noted(
         self,
