@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4-35B-A3B in the creator's recommended E6AH-X6 recipe on one DGX Spark with fly9i's spark-engine v0.3.21 (MIT): a from-scratch Rust inference engine for DGX Spark with its own CUDA kernels, RDMA collectives and Python OpenAI front ends, installed from the creator's prebuilt release archive (aarch64, CUDA 13.0, sm_121; pinned by SHA-256) with the creator's torch 2.13.0 cu130 runtime: Qwen's official FP8 checkpoint with fly9i's 6-bit EXL3 trunk overlay (E6AH) and 6-bit EXL3 routed experts (X6), lossy, faster and smaller than FP8. On every start the creator's qwen4_assemble_recipe.py builds the weight directory in the installation's cache from the read-only mounts, with symbolic links where the creator hard-links (the mounts are read-only and on another file system). The creator measures 74.4 GiB resident with the 1M-token KV pool and vision on. The Spark runs the creator's start-qwen.sh qwen4 byte for byte (qwen-serve with MTP speculative decoding, 8 sequences, a 1,048,576-token KV pool, the official vision tower, the 20.48 GB PLE n-gram table in memory, the creator's memory guard that stops the engine below 8 GiB MemAvailable) and watches the engine and qwen4_server.py front end it leaves running. Thinking is on by default (effort high); reasoning_effort low, high or xhigh picks the effort and chat_template_kwargs enable_thinking false turns it off. Image and video input. Licences, for information: engine MIT, weights and overlay Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "exl3",
+    "image-input",
+    "mtp",
+    "multimodal",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "spark-engine",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B E6AH-X6 spark-engine single Spark (fly9i)"
+}

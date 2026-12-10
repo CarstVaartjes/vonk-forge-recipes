@@ -1,0 +1,234 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/llm/fly9i-spark-engine"
+      },
+      "dockerfile": "adapters/llm/fly9i-spark-engine/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "github.com",
+          "release-assets.githubusercontent.com",
+          "objects.githubusercontent.com",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-e4ah-x6-fly9i-spark-engine-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "ac9b48df1dde50458dafb8c60067c0d1a85e8acb5b92096a228b85b5b6a796aa",
+        "kind": "model",
+        "publisher": "qwen",
+        "slug": "qwen4-35b-a3b-fp8-aeea6b31"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "overlay4-",
+        "include": "*",
+        "mount": {
+          "target": "/models/overlay-4bit"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "overlay4",
+      "model": {
+        "content_sha256": "ff94cee1ae9c3647be67da263351349ff414e99ed86bbb0b54751f29bc8576ca",
+        "kind": "model",
+        "publisher": "fly9i",
+        "slug": "qwen4-35b-a3b-fp8-exl3-4bit-trunk-d5c28297"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "overlay6-",
+        "include": "*",
+        "mount": {
+          "target": "/models/overlay-6bit"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "overlay6",
+      "model": {
+        "content_sha256": "aa9fdeb6895f257a93d36e38d2b7bf847a2e904fe915934d33b653bf556bc892",
+        "kind": "model",
+        "publisher": "fly9i",
+        "slug": "qwen4-35b-a3b-fp8-exl3-6bit-trunk-86abf920"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "Qwen",
+      "fly9i (zhengfei)"
+    ],
+    "source_reference": "https://github.com/fly9i/spark-engine/tree/9537f725c7ed793aaaaef7ba634894995aaae0cc"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "mode",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "qwen4-recipe",
+        "setting": null,
+        "value": "E4AH-X6"
+      }
+    ],
+    "engine": "spark-engine",
+    "entrypoint": [
+      "/opt/vonk/bin/spark-engine-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 90
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048544
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 88880645398,
+            "image_bytes": 12000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 79349520793,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

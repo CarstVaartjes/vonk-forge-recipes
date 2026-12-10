@@ -1,0 +1,49 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "fly9i's own quantization of GLM-5.3-Flash for spark-engine (SPX1 V1.1): routed experts in EXL3 trellis codes with a per-expert bit width (3-6, 4.0 bpw on average), the other linear layers in the 6-bit SPX1 format (INT6 with Hadamard rotation, GPTQ); the experts re-quantized from the official FP8 checkpoint, the embeddings, norms, router and vision tower copied from brandonmusic's tr3 checkpoint.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "fly9i",
+    "slug": "glm-5-3-flash-spx1-v1-1-633d7f0f"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Z.AI",
+      "Brandon M. Music",
+      "fly9i"
+    ],
+    "spdx": "LicenseRef-ShapleyMCG-1.0",
+    "url": "https://huggingface.co/fly9i/GLM-5.3-Flash-SPX1-V1.1/blob/633d7f0f4efef3b399da274bd7d0b6398558b2a0/LICENSE"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.3-Flash",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm-flash-321b",
+    "model": "glm-5-3-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "GLM 5.3 Flash SPX1 V1.1",
+  "tags": [
+    "fly9i",
+    "glm-5-3-flash",
+    "spx1",
+    "text",
+    "image",
+    "video"
+  ]
+}

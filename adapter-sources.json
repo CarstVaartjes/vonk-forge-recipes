@@ -1188,6 +1188,7 @@
       "adapters/inkling/tonyd2wild-mtp-dual/peer_watch.py",
       "adapters/kimi/knapcio-kimi-fast-six/peer_watch.py",
       "adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py",
+      "adapters/llm/fly9i-spark-engine/peer_watch.py",
       "adapters/mimo/atakann-nvfp4-vllm-dual/peer_watch.py",
       "adapters/mimo/drowzeys-pro-arvq-four/peer_watch.py",
       "adapters/mimo/tonyd2wild-vllm-dual/peer_watch.py",
@@ -1265,6 +1266,11 @@
     "adapters/_shared/serve.sh": [
       "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single/serve.sh",
       "adapters/inkling/kindlingai-gr8-ink2-single/serve.sh"
+    ],
+    "adapters/_shared/start_gate.py": [
+      "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
+      "adapters/kimi/knapcio-kimi-fast-six/start_gate.py",
+      "adapters/llm/fly9i-spark-engine/start_gate.py"
     ],
     "adapters/_shared/tessera-serve": [
       "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",

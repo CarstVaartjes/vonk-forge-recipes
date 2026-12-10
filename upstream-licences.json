@@ -166,6 +166,13 @@
         "adapters/eugr/deepseek-v4-flash/LICENSE"
       ]
     },
+    "fly9i/spark-engine": {
+      "license": "MIT",
+      "texts": [
+        "licenses/fly9i/spark-engine/LICENSE",
+        "licenses/fly9i/spark-engine/THIRD_PARTY.md"
+      ]
+    },
     "ggml-org/llama.cpp": {
       "license": "MIT",
       "texts": [
