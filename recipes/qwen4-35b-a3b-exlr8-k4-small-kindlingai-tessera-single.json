@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a488397587f5b86485748f7729c77b2dea064744527876fe7ba2c94f055e7889",
+        "digest": "2b6fa1561c97d5a224c555dd7099752f23f34703a90cbb67091312205b084495",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1170,11 +1170,11 @@
       "Qwen",
       "RadixArk"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6db56738e14584ed771ff6439768689192c48b3e/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/8103ab303e49621e3123d9396527878a569ee43f/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-10",
-    "version": "0.6.10"
+    "version": "0.6.11"
   },
   "runtime": {
     "arguments": [
@@ -1226,7 +1226,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 8
+      "value": 16
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -1258,7 +1258,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 58662825984,
+            "peak_bytes": 111400303165,
             "reserve_bytes": 8000000000
           }
         }
