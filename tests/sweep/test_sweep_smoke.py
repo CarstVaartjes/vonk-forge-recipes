@@ -47,9 +47,10 @@ from spark_sweep import (
 from spark_sweep.definitions import CaseRenderError, Definitions
 from spark_sweep.issues import file_issues
 from spark_sweep.memory import OS_FLOOR_BYTES
-from spark_sweep.qualification import history_evidence
+from spark_sweep.qualification import HistoricalQualityCheck, history_evidence
+from spark_sweep.qualification import quality_notes as published_notes
 from spark_sweep.report import build_report, build_status, quality_notes
-from spark_sweep.smoke import SmokeResult
+from spark_sweep.smoke import STRUCTURED_OUTPUT_CASE, SmokeResult
 from spark_sweep.smoke_job import job_budget_seconds
 from spark_sweep.vonkctl import Reply
 from vonk_forge_contracts.api import ApiTokenValue
@@ -815,7 +816,7 @@ def test_quality_notes_are_reported_apart_from_failures(
     assert report["failure_clusters"] == []
 
 
-def test_quality_notes_file_no_issue(tmp_path: Path, gateway: Gateway) -> None:
+def test_answer_quality_notes_file_no_issue(tmp_path: Path, gateway: Gateway) -> None:
     gateway.messages["a"] = {"content": "305"}
     sweep, _, _ = make_sweep(
         tmp_path, [FakeRecipe("a")], [FakeModel("m1")], gateway=gateway
@@ -829,6 +830,43 @@ def test_quality_notes_file_no_issue(tmp_path: Path, gateway: Gateway) -> None:
 
     assert file_issues(sweep.state.recipes, "o/r", gh) == []
     assert not any(c[:2] == ["issue", "create"] for c in calls)
+
+
+def _structured_miss(content: str) -> dict[str, Any]:
+    check = {"case": STRUCTURED_OUTPUT_CASE, "expected": "e", "got": "g", "ok": False}
+    return {"status": "passed", "content_sha256": content, "quality": [check]}
+
+
+def test_a_structured_output_miss_files_one_issue_per_recipe_identity() -> None:
+    created: list[list[str]] = []
+
+    def gh(argv):
+        if list(argv[:2]) == ["issue", "create"]:
+            created.append(list(argv))
+            return 0, f"https://github.com/o/r/issues/{len(created)}"
+        return 0, "[]"
+
+    recipes = {"r/a": _structured_miss("c" * 64)}
+    file_issues(recipes, "o/r", gh)
+    file_issues(recipes, "o/r", gh)
+    assert len(created) == 1
+    recipes["r/a"].update(
+        _structured_miss("e" * 64)
+    )  # the recipe changed and missed again
+    file_issues(recipes, "o/r", gh)
+    assert len(created) == 2
+
+
+def test_a_structured_output_miss_is_published_as_its_own_note() -> None:
+    structured = HistoricalQualityCheck(ok=False, case=STRUCTURED_OUTPUT_CASE)
+    answer = HistoricalQualityCheck(ok=False, case="chat")
+    assert published_notes([structured]) == (
+        QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
+    )
+    assert published_notes([structured, answer, HistoricalQualityCheck(ok=True)]) == (
+        QualificationQualityNote.ANSWER_VARIANCE,
+        QualificationQualityNote.STRUCTURED_OUTPUT_NOT_HONOURED,
+    )
 
 
 def test_history_evidence_keeps_the_quality_notes(

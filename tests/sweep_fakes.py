@@ -364,6 +364,9 @@ class Gateway:
     # except for these aliases: they answer it with this HTTP status, or (None) ignore the
     # schema and answer their usual message.
     no_schema: dict[str, int | None] = field(default_factory=dict)
+    # Aliases whose engine dies on a ``json_schema`` request: from then on every request
+    # to them answers 500.
+    dies_on_schema: set[str] = field(default_factory=set)
     _server: ThreadingHTTPServer | None = None
 
     def start(self) -> str:
@@ -438,6 +441,10 @@ class Gateway:
                 spec = form.get("json_schema") if isinstance(form, dict) else None
                 schema = spec.get("schema") if isinstance(spec, dict) else None
                 refusal = gateway.no_schema.get(alias)
+                if isinstance(schema, dict) and alias in gateway.dies_on_schema:
+                    gateway.broken.add(alias)
+                    self._send(500, b'{"error":"engine exited"}')
+                    return
                 if isinstance(schema, dict) and refusal is not None:
                     self._send(refusal, b'{"error":"response_format is not supported"}')
                     return

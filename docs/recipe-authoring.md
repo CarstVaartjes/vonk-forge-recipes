@@ -1861,8 +1861,11 @@ The sweep process and verdict meanings live in
   `tests/qualification/test_qualification_chat_cases.py`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
   When the launch's facts say `structured_output: true`, a passed smoke ends with
   one `json_schema` request (`structured-output`); a final HTTP error or a reply
-  outside the schema is a quality note that the fact needs a look, never a
-  failure, and a wait or no answer records nothing (`smoke.structured_output_probe`).
+  outside the schema is never a failure: it publishes the quality note "Route did
+  not honour response_format" and `file-issues` opens one `hardware-test` issue per
+  recipe identity, because the capability fact needs fixing. A wait, no answer, or
+  an error after which the engine no longer serves the declared case records
+  nothing (`smoke.structured_output_probe`, `issues.file_issues`).
 - **Artifact job:** create/upload/submit one job against the
   held run, follow its receipt, download outputs and evaluate output count,
   names, media/format, size, image/audio/video metadata, GLB structure, ZIP entries

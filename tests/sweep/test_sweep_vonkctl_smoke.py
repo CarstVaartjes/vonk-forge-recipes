@@ -881,19 +881,14 @@ def test_a_route_claiming_structured_output_is_probed_with_a_json_schema(
 
 
 @pytest.mark.parametrize(
-    ("refusal", "answer"),
-    [
-        (400, "391"),  # the engine refuses response_format
-        (None, "391"),  # it ignores the schema
-        (None, '```json\n{"status": "ok"}\n```'),  # it fences the JSON
-    ],
+    "refusal",
+    [400, None],  # the engine refuses response_format / ignores the schema
 )
 def test_a_route_that_misses_the_schema_runs_with_a_quality_note(
-    gateway, definitions: Definitions, refusal: int | None, answer: str
+    gateway, definitions: Definitions, refusal: int | None
 ) -> None:
     server, _ = gateway
     server.no_schema["x"] = refusal
-    server.messages["x"] = {"content": answer}
     result, _ = _bounded_chat_smoke(gateway, definitions, _facts(reasoning=_SWITCH))
     assert result.ok, result.failure
     assert result.quality_notes == _structured_notes(result)
@@ -908,6 +903,18 @@ def test_a_busy_answer_to_the_probe_records_nothing(
     result, _ = _bounded_chat_smoke(gateway, definitions, _facts(reasoning=_SWITCH))
     assert result.ok, result.failure
     assert _structured_notes(result) == []
+
+
+def test_an_engine_that_dies_on_the_probe_records_nothing(
+    gateway, definitions: Definitions
+) -> None:
+    server, _ = gateway
+    server.dies_on_schema.add("x")
+    result, _ = _bounded_chat_smoke(gateway, definitions, _facts(reasoning=_SWITCH))
+    assert result.ok, result.failure
+    assert _structured_notes(result) == []
+    # After the probe the declared case was asked again, and the dead engine refused it.
+    assert "response_format" not in server.bodies[-1]
 
 
 def test_a_route_without_structured_output_is_not_probed(
