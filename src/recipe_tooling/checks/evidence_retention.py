@@ -63,6 +63,8 @@ def problems(evidence: RecipeQualificationEvidence) -> list[str]:
         errors.append(f"R2 {len(contents)} content digests carry records")
     if any(m.content_sha256 not in contents for m in evidence.measured_memory):
         errors.append("R3 a measured row belongs to a content without records")
+    if any(p.content_sha256 not in contents for p in evidence.quick_probe):
+        errors.append("R3 a quick probe belongs to a content without records")
     return errors
 
 

@@ -130,6 +130,14 @@ from vonk_forge_contracts.qualification_status import (
     qualification_evidence_json_schema,
     qualification_status_json_schema,
 )
+from vonk_forge_contracts.quick_probe import (
+    CURRENT_QUICK_PROBE_SUITE,
+    QuickProbeGap,
+    QuickProbeLane,
+    QuickProbeLaneResult,
+    QuickProbeResult,
+    QuickProbeSuite,
+)
 from vonk_forge_contracts.recipe import (
     RecipeDefinition,
     RecipeJobKnob,
@@ -199,6 +207,7 @@ __all__ = [
     "CAPABILITY_ROLES",
     "CONTRACT_MAJOR",
     "CONTRACT_VERSION",
+    "CURRENT_QUICK_PROBE_SUITE",
     "ENDPOINT_ALIAS_PATTERN",
     "INDEX_KIND",
     "INDEX_SCHEMA_ASSET",
@@ -262,6 +271,11 @@ __all__ = [
     "QualificationSummary",
     "QualificationTopology",
     "QualificationUnverifiedReason",
+    "QuickProbeGap",
+    "QuickProbeLane",
+    "QuickProbeLaneResult",
+    "QuickProbeResult",
+    "QuickProbeSuite",
     "RecipeApi",
     "RecipeApiOptionChoice",
     "RecipeAuthorityRow",

@@ -122,11 +122,16 @@ class SweepSlotPhase(StrEnum):
     # already has its verdict; a hold never writes another one.
     SOAKING = "soaking"
     FAULTING = "faulting"
+    # Outside a window, a passed serving lane runs the quick probe (``sweep_probe``): a few
+    # minutes of speed lanes; like a window's hold it never writes another verdict.
+    PROBING = "probing"
     FINISHED = "finished"
 
 
-#: A passed lane held for an owner-started window.
-HOLD_SLOT_PHASES = frozenset({SweepSlotPhase.SOAKING, SweepSlotPhase.FAULTING})
+#: A passed lane held after its verdict: an owner window's soak or trials, or the probe.
+HOLD_SLOT_PHASES = frozenset(
+    {SweepSlotPhase.SOAKING, SweepSlotPhase.FAULTING, SweepSlotPhase.PROBING}
+)
 #: The phases whose lane still holds its Sparks and its alias in the sweep profile.
 LIVE_SLOT_PHASES = frozenset(
     {SweepSlotPhase.LOADING, SweepSlotPhase.SMOKING} | HOLD_SLOT_PHASES
@@ -141,8 +146,8 @@ class HoldEnd(StrEnum):
     """Why a held lane ended. Every end writes the hold's rows; none writes a verdict."""
 
     SETTLED = "settled"  # a soak settled after its minimum duration
-    MAXIMUM = "maximum"  # a soak reached its maximum duration
-    DONE = "done"  # the last fault trial ended
+    MAXIMUM = "maximum"  # a soak or the quick probe reached its maximum duration
+    DONE = "done"  # the last fault trial ended, or the quick probe finished
     RUN_LEFT = "run-left"  # the run is no longer on its Sparks (a guard kill, a crash)
     PREEMPTED = "preempted"  # an owner load, a stop or an interrupt ended the lane
     WINDOW_CLOSED = "window-closed"  # a sweep without the owner's window found it
@@ -154,6 +159,7 @@ SLOT_EDGES: dict[SweepSlotPhase, frozenset[SweepSlotPhase]] = {
     SweepSlotPhase.SMOKING: HOLD_SLOT_PHASES,
     SweepSlotPhase.SOAKING: frozenset(),
     SweepSlotPhase.FAULTING: frozenset(),
+    SweepSlotPhase.PROBING: frozenset(),
     SweepSlotPhase.FINISHED: frozenset(),
 }
 

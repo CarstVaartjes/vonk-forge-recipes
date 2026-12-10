@@ -638,6 +638,59 @@
         "title": "BuildPatch",
         "type": "object"
       },
+      "BurstMeasure": {
+        "additionalProperties": false,
+        "description": "Concurrent streams started one second apart: what the run serves together.",
+        "properties": {
+          "kind": {
+            "const": "burst",
+            "default": "burst",
+            "title": "Kind",
+            "type": "string"
+          },
+          "requests": {
+            "minimum": 2,
+            "title": "Requests",
+            "type": "integer"
+          },
+          "output_tokens": {
+            "minimum": 1,
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "aggregate_tokens_per_second": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Aggregate Tokens Per Second"
+          },
+          "max_gap_ms": {
+            "minimum": 0,
+            "title": "Max Gap Ms",
+            "type": "number"
+          },
+          "last_token_ms": {
+            "minimum": 0,
+            "title": "Last Token Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "requests",
+          "output_tokens",
+          "max_gap_ms",
+          "last_token_ms"
+        ],
+        "title": "BurstMeasure",
+        "type": "object"
+      },
       "CapabilityName": {
         "enum": [
           "3d-generation",
@@ -847,6 +900,17 @@
             ],
             "default": null
           },
+          "quick_probe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuickProbeResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "served_capabilities": {
             "anyOf": [
               {
@@ -900,6 +964,22 @@
               "$ref": "#/components/schemas/VocabularyStatus"
             },
             "title": "Statuses",
+            "type": "array"
+          },
+          "quick_probe_suites": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VocabularyProbeSuite"
+            },
+            "title": "Quick Probe Suites",
+            "type": "array"
+          },
+          "quick_probe_lanes": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/VocabularyProbeLane"
+            },
+            "title": "Quick Probe Lanes",
             "type": "array"
           }
         },
@@ -1047,6 +1127,33 @@
         "title": "ChatApi",
         "type": "object"
       },
+      "CheckMeasure": {
+        "additionalProperties": false,
+        "description": "A behaviour asked once: held or not, and how long the answer took.",
+        "properties": {
+          "kind": {
+            "const": "check",
+            "default": "check",
+            "title": "Kind",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "latency_ms": {
+            "minimum": 0,
+            "title": "Latency Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "passed",
+          "latency_ms"
+        ],
+        "title": "CheckMeasure",
+        "type": "object"
+      },
       "DecisionApi": {
         "additionalProperties": false,
         "description": "A route serving ``POST /v1/systemone``; it has no chat-shaped facts.",
@@ -1078,6 +1185,79 @@
           "input_modalities"
         ],
         "title": "DecisionApi",
+        "type": "object"
+      },
+      "DecodeMeasure": {
+        "additionalProperties": false,
+        "description": "A streamed answer on a warm run: its first token, its rate and its end.",
+        "properties": {
+          "kind": {
+            "const": "decode",
+            "default": "decode",
+            "title": "Kind",
+            "type": "string"
+          },
+          "output_tokens": {
+            "minimum": 1,
+            "title": "Output Tokens",
+            "type": "integer"
+          },
+          "reasoning_tokens": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reasoning Tokens"
+          },
+          "ttft_ms": {
+            "minimum": 0,
+            "title": "Ttft Ms",
+            "type": "number"
+          },
+          "tokens_per_second": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Tokens Per Second"
+          },
+          "last_token_ms": {
+            "minimum": 0,
+            "title": "Last Token Ms",
+            "type": "number"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Temperature"
+          }
+        },
+        "required": [
+          "output_tokens",
+          "ttft_ms",
+          "last_token_ms"
+        ],
+        "title": "DecodeMeasure",
         "type": "object"
       },
       "EmbeddingApi": {
@@ -1348,6 +1528,41 @@
           }
         },
         "title": "KnobDisplay",
+        "type": "object"
+      },
+      "LatencyMeasure": {
+        "additionalProperties": false,
+        "description": "One whole answer's time.",
+        "properties": {
+          "kind": {
+            "const": "latency",
+            "default": "latency",
+            "title": "Kind",
+            "type": "string"
+          },
+          "latency_ms": {
+            "minimum": 0,
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Output Tokens"
+          }
+        },
+        "required": [
+          "latency_ms"
+        ],
+        "title": "LatencyMeasure",
         "type": "object"
       },
       "LineDisplay": {
@@ -2104,6 +2319,80 @@
         "title": "PrebuiltImage",
         "type": "object"
       },
+      "PrefillMeasure": {
+        "additionalProperties": false,
+        "description": "A long prompt cold, then the same bytes again at once (the prefix cache).",
+        "properties": {
+          "kind": {
+            "const": "prefill",
+            "default": "prefill",
+            "title": "Kind",
+            "type": "string"
+          },
+          "prompt_tokens": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Prompt Tokens"
+          },
+          "ttft_ms": {
+            "minimum": 0,
+            "title": "Ttft Ms",
+            "type": "number"
+          },
+          "prefill_tokens_per_second": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Prefill Tokens Per Second"
+          },
+          "replay_ttft_ms": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Replay Ttft Ms"
+          },
+          "replay_speedup": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Replay Speedup"
+          }
+        },
+        "required": [
+          "ttft_ms"
+        ],
+        "title": "PrefillMeasure",
+        "type": "object"
+      },
       "PublishedMeasuredMemory": {
         "additionalProperties": false,
         "description": "A catalog entry's sibling key ``measured_memory``: roles of exactly its content.\n\nNever part of :class:`PublishedQualificationStatusView`, which forbids unknown\nfields: an older Controller reads the status unchanged and ignores this key.",
@@ -2597,6 +2886,199 @@
         ],
         "title": "QualificationUnverifiedReason",
         "type": "string"
+      },
+      "QuickProbeGap": {
+        "description": "Why a lane has no measure: never the recipe's verdict.",
+        "enum": [
+          "budget",
+          "refused",
+          "busy",
+          "no-answer",
+          "no-output",
+          "invalid-reply",
+          "ended"
+        ],
+        "title": "QuickProbeGap",
+        "type": "string"
+      },
+      "QuickProbeLane": {
+        "description": "One measured aspect of a serving recipe.",
+        "enum": [
+          "decode-code",
+          "decode-prose",
+          "prefill-8k",
+          "prefill-32k",
+          "needle-32k",
+          "burst-c4",
+          "tool-call",
+          "vision",
+          "embedding",
+          "speech",
+          "transcription"
+        ],
+        "title": "QuickProbeLane",
+        "type": "string"
+      },
+      "QuickProbeLaneResult": {
+        "additionalProperties": false,
+        "description": "One lane: its measure, or why it has none (exactly one of the two).",
+        "properties": {
+          "lane": {
+            "$ref": "#/components/schemas/QuickProbeLane"
+          },
+          "measure": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "burst": "#/components/schemas/BurstMeasure",
+                    "check": "#/components/schemas/CheckMeasure",
+                    "decode": "#/components/schemas/DecodeMeasure",
+                    "latency": "#/components/schemas/LatencyMeasure",
+                    "prefill": "#/components/schemas/PrefillMeasure",
+                    "real-time": "#/components/schemas/RealTimeMeasure",
+                    "throughput": "#/components/schemas/ThroughputMeasure"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/DecodeMeasure"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PrefillMeasure"
+                  },
+                  {
+                    "$ref": "#/components/schemas/BurstMeasure"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CheckMeasure"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ThroughputMeasure"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RealTimeMeasure"
+                  },
+                  {
+                    "$ref": "#/components/schemas/LatencyMeasure"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Measure"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuickProbeGap"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "lane"
+        ],
+        "title": "QuickProbeLaneResult",
+        "type": "object"
+      },
+      "QuickProbeResult": {
+        "additionalProperties": false,
+        "description": "One probe of one recipe content: the evidence row and the catalog block alike.",
+        "properties": {
+          "content_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "suite": {
+            "$ref": "#/components/schemas/QuickProbeSuite"
+          },
+          "measured_at": {
+            "format": "date-time",
+            "title": "Measured At",
+            "type": "string"
+          },
+          "cold_first_request_ms": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cold First Request Ms"
+          },
+          "lanes": {
+            "items": {
+              "$ref": "#/components/schemas/QuickProbeLaneResult"
+            },
+            "minItems": 1,
+            "title": "Lanes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "content_sha256",
+          "suite",
+          "measured_at",
+          "lanes"
+        ],
+        "title": "QuickProbeResult",
+        "type": "object"
+      },
+      "QuickProbeSuite": {
+        "description": "The probe's version. A new prompt, size or lane is a new suite.",
+        "enum": [
+          "quick-1"
+        ],
+        "title": "QuickProbeSuite",
+        "type": "string"
+      },
+      "RealTimeMeasure": {
+        "additionalProperties": false,
+        "description": "Audio made or read: seconds of work per second of audio (below 1 is faster).",
+        "properties": {
+          "kind": {
+            "const": "real-time",
+            "default": "real-time",
+            "title": "Kind",
+            "type": "string"
+          },
+          "audio_seconds": {
+            "exclusiveMinimum": 0,
+            "title": "Audio Seconds",
+            "type": "number"
+          },
+          "latency_ms": {
+            "minimum": 0,
+            "title": "Latency Ms",
+            "type": "number"
+          },
+          "real_time_factor": {
+            "minimum": 0,
+            "title": "Real Time Factor",
+            "type": "number"
+          }
+        },
+        "required": [
+          "audio_seconds",
+          "latency_ms",
+          "real_time_factor"
+        ],
+        "title": "RealTimeMeasure",
+        "type": "object"
       },
       "RecipeApi": {
         "additionalProperties": false,
@@ -4628,6 +5110,40 @@
           }
         ]
       },
+      "ThroughputMeasure": {
+        "additionalProperties": false,
+        "description": "One batch of items answered together.",
+        "properties": {
+          "kind": {
+            "const": "throughput",
+            "default": "throughput",
+            "title": "Kind",
+            "type": "string"
+          },
+          "items": {
+            "minimum": 1,
+            "title": "Items",
+            "type": "integer"
+          },
+          "items_per_second": {
+            "exclusiveMinimum": 0,
+            "title": "Items Per Second",
+            "type": "number"
+          },
+          "latency_ms": {
+            "minimum": 0,
+            "title": "Latency Ms",
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "items_per_second",
+          "latency_ms"
+        ],
+        "title": "ThroughputMeasure",
+        "type": "object"
+      },
       "VocabularyCapability": {
         "additionalProperties": false,
         "properties": {
@@ -4674,6 +5190,49 @@
           "label"
         ],
         "title": "VocabularyCategory",
+        "type": "object"
+      },
+      "VocabularyProbeLane": {
+        "additionalProperties": false,
+        "properties": {
+          "lane": {
+            "title": "Lane",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lane",
+          "label",
+          "description"
+        ],
+        "title": "VocabularyProbeLane",
+        "type": "object"
+      },
+      "VocabularyProbeSuite": {
+        "additionalProperties": false,
+        "properties": {
+          "suite": {
+            "title": "Suite",
+            "type": "string"
+          },
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          }
+        },
+        "required": [
+          "suite",
+          "meaning"
+        ],
+        "title": "VocabularyProbeSuite",
         "type": "object"
       },
       "VocabularyStatus": {

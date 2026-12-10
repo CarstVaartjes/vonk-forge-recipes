@@ -18,11 +18,14 @@ from vonk_forge_contracts import (
     RecipeDisplay,
 )
 from vonk_forge_contracts.display import FamilyDisplay
+from vonk_forge_contracts.quick_probe import QuickProbeLane, QuickProbeSuite
 from vonk_forge_contracts.recipe import RecipeJobSettings
 from vonk_forge_contracts.resolver import ContractResolutionError
 from vonk_forge_contracts.vocabulary import (
     CAPABILITY_TEXT,
     CATEGORY_LABEL,
+    QUICK_PROBE_LANE_TEXT,
+    QUICK_PROBE_SUITE_TEXT,
     STATUS_TEXT,
     CapabilityCategory,
 )
@@ -45,6 +48,8 @@ def require_complete_vocabulary() -> None:
     require_complete("capability", CAPABILITY_TEXT, CapabilityName)
     require_complete("status", STATUS_TEXT, QualificationStatus)
     require_complete("category", CATEGORY_LABEL, CapabilityCategory)
+    require_complete("quick probe suite", QUICK_PROBE_SUITE_TEXT, QuickProbeSuite)
+    require_complete("quick probe lane", QUICK_PROBE_LANE_TEXT, QuickProbeLane)
 
 
 def _check_job_knobs(recipe: RecipeDefinition, display: RecipeDisplay) -> None:

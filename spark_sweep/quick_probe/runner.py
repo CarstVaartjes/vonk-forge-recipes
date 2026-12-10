@@ -1,0 +1,120 @@
+"""Running one probe: its steps in a fixed order within one deadline, never a verdict.
+
+The order is data (:data:`STEPS`), not state: the sweep keeps the only durable state,
+the lane's ``PROBING`` phase (``SLOT_EDGES``). Each step yields its lanes' results; a
+step whose request does not answer as asked yields a gap for each of its lanes, and a
+step the deadline leaves no time for yields ``budget``. Only the route's answers and
+transport become gaps (``ProbeGapError``): a fault in the probe's own code propagates,
+so the sweep records it as the probe's crash, never as the recipe's.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from datetime import datetime
+from enum import StrEnum
+from typing import NamedTuple
+
+from vonk_forge_contracts import (
+    CURRENT_QUICK_PROBE_SUITE,
+    QuickProbeGap,
+    QuickProbeLane,
+    QuickProbeLaneResult,
+    QuickProbeResult,
+)
+
+from .budget import Budget
+from .burst import burst
+from .client import ProbeClient, ProbeGapError
+from .decode import decode_code, decode_prose, warm_up
+from .media import embedding, speech, transcription, vision
+from .plan import ProbePlan
+from .prefill import prefill_8k, prefill_32k
+from .tool_call import tool_call
+
+Lanes = list[QuickProbeLaneResult]
+
+
+class ProbeStep(NamedTuple):
+    lanes: tuple[QuickProbeLane, ...]
+    run: Callable[[ProbePlan, ProbeClient, Budget], Lanes]
+
+
+#: What runs, in this order: the cheap, telling lanes first, so a short budget keeps them.
+STEPS: tuple[ProbeStep, ...] = (
+    ProbeStep((QuickProbeLane.DECODE_CODE,), decode_code),
+    ProbeStep((QuickProbeLane.PREFILL_8K,), prefill_8k),
+    ProbeStep((QuickProbeLane.BURST_C4,), burst),
+    ProbeStep((QuickProbeLane.DECODE_PROSE,), decode_prose),
+    ProbeStep((QuickProbeLane.TOOL_CALL,), tool_call),
+    ProbeStep((QuickProbeLane.VISION,), vision),
+    ProbeStep((QuickProbeLane.PREFILL_32K, QuickProbeLane.NEEDLE_32K), prefill_32k),
+    ProbeStep((QuickProbeLane.EMBEDDING,), embedding),
+    ProbeStep((QuickProbeLane.SPEECH,), speech),
+    ProbeStep((QuickProbeLane.TRANSCRIPTION,), transcription),
+)
+#: The lanes that stream a chat answer: a warm-up goes first, unscored.
+WARMED = frozenset(
+    {
+        QuickProbeLane.DECODE_CODE,
+        QuickProbeLane.DECODE_PROSE,
+        QuickProbeLane.PREFILL_8K,
+        QuickProbeLane.PREFILL_32K,
+        QuickProbeLane.BURST_C4,
+    }
+)
+
+
+class ProbeRowStatus(StrEnum):
+    """The status of a ``quick-probe`` results row: how much it measured."""
+
+    MEASURED = "measured"  # every planned lane
+    PARTIAL = "partial"  # some lanes
+    UNMEASURED = "unmeasured"  # none
+
+
+def row_status(result: QuickProbeResult) -> ProbeRowStatus:
+    if result.measured == len(result.lanes):
+        return ProbeRowStatus.MEASURED
+    return ProbeRowStatus.PARTIAL if result.measured else ProbeRowStatus.UNMEASURED
+
+
+def gaps(
+    lanes: frozenset[QuickProbeLane], gap: QuickProbeGap
+) -> list[QuickProbeLaneResult]:
+    return [QuickProbeLaneResult(lane=lane, gap=gap) for lane in lanes]
+
+
+def result(
+    content_sha256: str,
+    measured_at: datetime,
+    lanes: Lanes,
+    cold_first_request_ms: float | None = None,
+) -> QuickProbeResult:
+    order = list(QuickProbeLane)
+    return QuickProbeResult(
+        content_sha256=content_sha256,
+        suite=CURRENT_QUICK_PROBE_SUITE,
+        measured_at=measured_at,
+        cold_first_request_ms=cold_first_request_ms,
+        lanes=tuple(sorted(lanes, key=lambda item: order.index(item.lane))),
+    )
+
+
+def run_probe(plan: ProbePlan, client: ProbeClient, budget: Budget) -> Lanes:
+    """Every planned lane's result: a measure or a gap, never an exception of the route's."""
+    if plan.lanes & WARMED:
+        warm_up(plan, client, budget)
+    results: Lanes = []
+    for step in STEPS:
+        wanted = frozenset(step.lanes) & plan.lanes
+        if not wanted:
+            continue
+        try:
+            produced = [
+                item for item in step.run(plan, client, budget) if item.lane in wanted
+            ]
+        except ProbeGapError as error:
+            produced = gaps(wanted, budget.gap(error))
+        results += produced
+    return results

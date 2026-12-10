@@ -53,6 +53,7 @@ from recipe_tooling.qualification.status import (
 from recipe_tooling.qualification.tolerant import InputDiagnostic
 from vonk_forge_contracts import (
     CONTRACT_VERSION,
+    CURRENT_QUICK_PROBE_SUITE,
     INDEX_KIND,
     INDEX_SCHEMA_ASSET,
     INDEX_SCHEMA_VERSION,
@@ -831,6 +832,18 @@ def build(
             entry["measured_memory"] = PublishedMeasuredMemory(roles=peaks).model_dump(
                 mode="json"
             )
+        # Information only, a sibling as above: the current suite's probe of exactly
+        # this content; another content's or suite's numbers are never shown for it.
+        probe = next(
+            (
+                row
+                for row in evidence.quick_probe
+                if row.key == (entry["content_sha256"], CURRENT_QUICK_PROBE_SUITE.value)
+            ),
+            None,
+        )
+        if probe is not None:
+            entry["quick_probe"] = probe.model_dump(mode="json", exclude_none=True)
 
     catalog_entities = [
         {

@@ -17,6 +17,7 @@ from pydantic import (
 )
 
 from vonk_forge_contracts._schema_version import QualificationEvidenceSchemaVersion
+from vonk_forge_contracts.quick_probe import QuickProbeResult
 from vonk_forge_contracts.recipe import Identifier
 from vonk_forge_contracts.shown import (
     PublishedStatus,
@@ -236,11 +237,19 @@ class RecipeQualificationEvidence(PublicQualificationModel):
         default=(), exclude_if=lambda rows: not rows
     )
 
+    # The quick probe's results, keyed (content_sha256, suite); empty is left out too.
+    quick_probe: tuple[QuickProbeResult, ...] = Field(
+        default=(), exclude_if=lambda rows: not rows
+    )
+
     @model_validator(mode="after")
     def keyed_measurements(self) -> Self:
         keys = [row.key for row in self.measured_memory]
         if keys != sorted(set(keys)):
             raise ValueError("measured memory rows must be sorted and unique by key")
+        probes = [row.key for row in self.quick_probe]
+        if probes != sorted(set(probes)):
+            raise ValueError("quick probe rows must be sorted and unique by key")
         return self
 
 

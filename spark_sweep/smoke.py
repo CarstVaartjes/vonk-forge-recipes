@@ -533,7 +533,7 @@ def _assertion_failure(
     )
 
 
-def _stream_lines(
+def stream_lines(
     response: Any, last_progress: Callable[[], float], window: float
 ) -> Iterator[bytes]:
     """Read available bytes, not a blocking line iterator.
@@ -603,7 +603,7 @@ def stream_probe(
         config.case_timeout,
         config.context(),
     ) as response:
-        for raw in _stream_lines(response, last_output, config.case_timeout):
+        for raw in stream_lines(response, last_output, config.case_timeout):
             if config.cancelled is not None and config.cancelled.is_set():
                 raise TimeoutError("smoke lane observation budget exhausted")
             line = raw.decode("utf-8", "replace").strip()

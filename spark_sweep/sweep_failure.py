@@ -767,7 +767,7 @@ class SweepFailure:
             "inherited_from",
         ):
             entry.pop(stale, None)
-        move_slot(slot, self._hold_after_pass(key, slot, recipe))
+        move_slot(slot, self._hold_after_pass(key, slot, recipe, result.perf))
         self.record_result(
             key,
             "smoke",

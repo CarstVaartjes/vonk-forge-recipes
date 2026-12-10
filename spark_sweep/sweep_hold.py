@@ -1,5 +1,7 @@
 """Holding a passed lane for an owner-started window: a soak or fault trials (methods of ``Sweep``).
 
+Outside a window the same hold path carries the quick probe (``sweep_probe``).
+
 A lane whose smoke passed moves to ``SOAKING`` or ``FAULTING`` instead of ``FINISHED`` when
 the owner's window names its recipe (``window.holds``). Each pass then advances the hold
 from the pass's own observations; the hold ends on its own (settled, its maximum, its last
@@ -48,13 +50,15 @@ class SweepHold:
         key: str,
         slot: dict[str, Any],
         recipe: Recipe,
+        smoke_perf: dict[str, Any] | None = None,
     ) -> SweepSlotPhase:
-        """Where a passed lane goes: held for the owner's window (its hold stored), or finished.
+        """Where a passed lane goes: held for the owner's window (its hold stored), the
+        quick probe outside one (``sweep_probe``), or finished.
 
         A hold that cannot be begun is not held: the lane finishes as any pass does.
         """
         if self.cfg.window is None or not window.holds(self.window_progress, key):
-            return SweepSlotPhase.FINISHED
+            return self._probe_after_pass(key, slot, recipe, smoke_perf)
         try:
             held = self._begin_hold(key, slot, recipe)
         except Exception as error:  # noqa: BLE001 - a hold never costs the pass
@@ -181,6 +185,10 @@ class SweepHold:
         )
 
     def _advance_hold(self: Sweep, key: str, slot: dict[str, Any], now: float) -> None:  # pyright: ignore[reportGeneralTypeIssues]
+        if slot["phase"] == SweepSlotPhase.PROBING:
+            # The sweep's own hold after a pass: no window owns it.
+            self._advance_probe(key, slot, now)
+            return
         if self.cfg.window is None or key not in self.cfg.window.recipes:
             # Only the owner starts a window: a sweep without it never continues a hold.
             self._end_hold(key, slot, HoldEnd.WINDOW_CLOSED)
@@ -453,7 +461,9 @@ class SweepHold:
             future.cancel()
         self.hold_facts.pop(key, None)
         try:
-            if slot["phase"] == SweepSlotPhase.SOAKING:
+            if slot["phase"] == SweepSlotPhase.PROBING:
+                self._probe_row(key, slot, end, reason)
+            elif slot["phase"] == SweepSlotPhase.SOAKING:
                 self._soak_row(key, slot, end, reason)
             elif slot["phase"] == SweepSlotPhase.FAULTING:
                 hold = FaultHold.model_validate(slot["fault"])
@@ -463,6 +473,13 @@ class SweepHold:
                         self._fault_row(key, slot, hold, current, reason or end)
         except (KeyError, TypeError, ValueError) as error:
             # Its saved state is unreadable: the lane still ends, with nothing measured.
+            if slot["phase"] == SweepSlotPhase.PROBING:
+                self.state.event(
+                    f"quick probe of {key} ended ({end}) unreadable: {type(error).__name__}"
+                )
+                move_slot(slot, SweepSlotPhase.FINISHED)
+                self.state.save()
+                return
             soaking = slot["phase"] == SweepSlotPhase.SOAKING
             self.record_result(
                 key,

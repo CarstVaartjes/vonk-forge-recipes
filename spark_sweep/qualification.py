@@ -40,6 +40,7 @@ from vonk_forge_contracts import (
     QualificationStatusView,
     QualificationSummary,
     QualificationTopology,
+    QuickProbeResult,
     RecipeQualificationEvidence,
 )
 from vonk_forge_contracts.qualification_status import (
@@ -99,12 +100,26 @@ class HistoricalSoak(BaseModel):
     measured_memory: tuple[QualificationMeasuredRoleMemory, ...] = ()
 
 
+class HistoricalQuickProbe(BaseModel):
+    """A quick probe row's projection: its result, keyed (content, suite); nothing else."""
+
+    recipe: str
+    quick_probe: QuickProbeResult | None = None
+
+
 def history_evidence(value: Mapping[str, Any]) -> RecipeQualificationEvidence | None:
     """One history row as evidence: its verdict record and, for a pass, its measurements.
 
-    A soak row adds measurements only: it never carries a record, so a soak can raise a
-    measured peak (the merge keeps the larger) and can never change a status.
+    A soak row adds measurements only and a quick probe row its result only: neither
+    carries a record, so neither can change a status.
     """
+    if value.get("step") == QualificationEvidenceStep.QUICK_PROBE:
+        probe = HistoricalQuickProbe.model_validate(value)
+        if probe.quick_probe is None:
+            return None
+        return RecipeQualificationEvidence(
+            recipe_key=probe.recipe, quick_probe=(probe.quick_probe,)
+        )
     if value.get("step") == QualificationEvidenceStep.SOAK:
         soak = HistoricalSoak.model_validate(value)
         if not soak.measured_memory:
