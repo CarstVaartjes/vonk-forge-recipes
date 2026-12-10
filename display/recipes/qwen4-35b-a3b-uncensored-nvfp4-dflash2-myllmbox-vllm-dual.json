@@ -1,0 +1,31 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on two DGX Sparks with myllmbox's default cluster tier (qwen4-35B-A3B-cluster-recipe v1.1, commit 36b39859): benthecarman's uncensored NVFP4 checkpoint (benthecarman/Qwen4-35B-A3B-uncensored-NVFP4 at 13a63869, about 47 GB: RadixArk's NVFP4 with benthecarman's uncensoring merged into 100 attention tensors, so it answers what the original refuses), served by the creator's own public two-Spark vLLM image (myllmbox/qwen4-35b-a3b-cluster-vllm:v1.1, linux/arm64 by digest: the one-box image, vLLM main f247de72 with the creator's DFlash2 hidden-state taps for Qwen4, an NVFP4 KV cache built for SM121, per-request dynamic draft depth, GB10-tuned GEMM plans, an NVFP4 copy of the drafter's output head and the fused hyper-connection kernel on GB10, plus b12x's one-shot RoCE all-reduce for the small per-step exchanges, with NCCL above 2 MB, over both halves of each ConnectX-7 port; only the Vonk launcher and runtime user are added). As the creator runs it: tensor parallel across the two Sparks (vLLM's multiprocessing executor, the worker headless), RadixArk's Qwen4-35B-A3B-Dflash2 block drafter (cb9d9b21) proposing up to seven tokens, with the draft depth moving between 2 and 7 by each request's recent acceptance and both ranks agreeing on the depth policy at boot, NVFP4 KV cache, an FP8 sparse-indexer cache, Marlin MoE backend, BF16 GDN state, block size 1344, 300,000-token window (the model's own is 1,048,576), sixteen sequences, 16,384 batched tokens (also the image and video encoder budget), prefix caching, memory utilization 0.80 per Spark with the n-gram (Engram) table held in GPU memory inside it, the safetensors loader, the qwen4 tool-call and reasoning parsers, the Rust frontend, four NCCL channels with both ConnectX halves merged into one NIC, and a three-minute NCCL heartbeat. Thinking is on by default (reasoning effort high); a request lowers it or turns it off with chat_template_kwargs reasoning_effort low or off. Text, image and video input. The creator's run script also waits for 100 GB of free memory on both Sparks, evicts the checkpoint from the page cache, clears the FlashInfer autotune cache on both before each boot, pins the server to the GB10's ten fast cores and probes the RoCE GID index per box; the platform owns host memory handling, placement and the fabric settings, and the creator's optional host setting vm.compaction_proactiveness=0 (tune-host.sh, needs root) is not applied. The head starts first and the worker joins it, as the creator starts them. Memory is declared from the vLLM budget plus the platform's multi-Spark margin until our own hardware run measures it (the creator gives no memory figure for the two-box kit). Licences (information only): the creator's repository carries no licence (shown as none); vLLM Apache-2.0; b12x Apache-2.0; the weights Apache-2.0 (benthecarman's derivative of RadixArk's and Qwen's). The creator measured, on this tier with two Sparks over RDMA, 142 tokens per second on average (264 best two-second window) on a thinking-on request at one stream against 97 on one Spark, 199 tokens per second on code and 85 on prose at one stream with thinking off, 1,027 and 573 at sixteen, a KV pool of 16,421,428 tokens, 7,244 tokens per second of prefill at 128k and 0.20 s to the first token at 1k.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-uncensored-nvfp4-dflash2-myllmbox-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "abliterated",
+    "benthecarman",
+    "dflash2",
+    "dual",
+    "engram",
+    "multimodal",
+    "myllmbox",
+    "nvfp4",
+    "qwen4",
+    "rdma",
+    "reasoning",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "uncensored",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B uncensored NVFP4 DFlash2 vLLM two Sparks (myllmbox)"
+}
