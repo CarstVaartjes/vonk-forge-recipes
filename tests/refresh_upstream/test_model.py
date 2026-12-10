@@ -935,6 +935,76 @@ class KitScopeTests(unittest.TestCase):
         assert refresh_model.is_blocking("examples/text/requirements.txt")
         assert refresh_model.is_blocking("docker/cuda/Dockerfile")
 
+    def test_a_library_installed_from_its_extracted_archive_ignores_examples(
+        self,
+    ) -> None:
+        install = (
+            "RUN curl -fsSL -o /tmp/r.tar.gz "
+            f"https://codeload.github.com/example/recipes/tar.gz/{OLD} \\\n"
+            "    && mkdir /tmp/r && tar -xzf /tmp/r.tar.gz -C /tmp/r \\\n"
+            "    && pip install --no-deps /tmp/r && rm -rf /tmp/r\n"
+        )
+        result = self.assess(("examples/conf/x.yaml",), dockerfile=install)
+        assert not result.drifted, result.reasons
+        result = self.assess(("examples/conf/x.yaml", "serve.yaml"), dockerfile=install)
+        assert "serve.yaml" in " ".join(result.reasons)
+        assert "examples/" not in " ".join(result.reasons)
+
+    def test_which_dockerfiles_install_the_repository_as_a_library(self) -> None:
+        url = f"https://codeload.github.com/example/recipes/tar.gz/{OLD}"
+        other = f"https://codeload.github.com/example/other/tar.gz/{OLD}"
+        table = {
+            # recognised
+            f"RUN curl -o /tmp/r.tgz {url} && tar -xzf /tmp/r.tgz -C /tmp/r"
+            " && pip install /tmp/r": True,
+            f"RUN curl -fsSL {url} | tar -xz -C /opt/r --strip-components=1\n"
+            "RUN python3 -m pip install --no-deps /opt/r/": True,
+            f"RUN curl {url} --output /b/r.tgz && tar --extract --gzip"
+            " --directory /b/r --file /b/r.tgz\n"
+            "RUN /venv/bin/python -m pip install --no-deps /b/r /b/other": True,
+            f"RUN mkdir /tmp/r && curl {url} | tar -xz -C /tmp/r"
+            "; cd /tmp/r; MAX_JOBS=8 pip install --no-build-isolation .": True,
+            f"WORKDIR /opt/r\nRUN curl -o /tmp/r.tgz {url} && tar xzf /tmp/r.tgz -C ."
+            " && uv pip install --python .venv/bin/python -e '.[asr]'": True,
+            f"RUN pip install https://github.com/example/recipes/archive/{OLD}.tar.gz": True,
+            # not recognised: the move stays judged by every changed file
+            f"RUN curl -o /tmp/r.tgz {url} && tar -xzf /tmp/r.tgz -C /opt/r"
+            " && pip install -r /opt/r/requirements.txt": False,
+            f"RUN curl -o /tmp/r.tgz {url} && curl -o /tmp/o.tgz {other}"
+            " && tar -xzf /tmp/r.tgz -C /opt/r && tar -xzf /tmp/o.tgz -C /opt/o"
+            " && pip install /opt/o": False,
+            f"RUN curl -o /tmp/r.tgz {url} && tar -xzf /tmp/r.tgz -C /opt/r"
+            " && pip install /opt/r/tools/kernels": False,
+            f"RUN curl -o /tmp/r.tgz {url} && tar -xzf /tmp/r.tgz -C /opt/r\n"
+            "# RUN pip install /opt/r\n": False,
+            f"RUN curl -o /tmp/r.tgz {url} && tar -xzf /tmp/r.tgz -C /opt/r"
+            " && pip install /opt/r\n"
+            "COPY serve.sh /opt/r/examples/serve.sh\n": False,
+        }
+        for dockerfile, expected in table.items():
+            with self.subTest(dockerfile=dockerfile):
+                directory = Path(tempfile.mkdtemp())
+                self.addCleanup(shutil.rmtree, directory)
+                (directory / "Dockerfile").write_text(dockerfile + "\n")
+                assert (
+                    refresh_catalog_view.installs_library(
+                        directory, "example/recipes", {}
+                    )
+                    is expected
+                )
+
+    def test_a_launch_from_the_examples_tree_keeps_examples_judged(self) -> None:
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory)
+        (directory / "Dockerfile").write_text(
+            "RUN pip install git+https://github.com/example/recipes\n"
+        )
+        recipe = {"runtime": {"entrypoint": ["python3", "/opt/r/examples/serve.py"]}}
+        assert refresh_catalog_view.installs_library(directory, "example/recipes", {})
+        assert not refresh_catalog_view.installs_library(
+            directory, "example/recipes", recipe
+        )
+
     def used(self, files: dict[str, str], manifest: dict[str, Any], trees=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)

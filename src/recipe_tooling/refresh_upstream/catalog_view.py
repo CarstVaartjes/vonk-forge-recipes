@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import json
+import posixpath
 import re
+import shlex
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from recipe_tooling import vendored_upstream as vendored
@@ -265,8 +267,36 @@ def maps_subset(directory: Path | None) -> bool:
     return bool(manifest.get("renamed") or manifest.get("renamed_dirs"))
 
 
-def installs_library(directory: Path | None, repo: str) -> bool:
-    """Whether the adapter pip-installs the repository as a library."""
+def adapter_texts(directory: Path, recipe: dict[str, Any]) -> dict[str, str]:
+    """What the adapter and its recipe say: every build-context file by relative path
+    (archives, wheels and files over 1 MB skipped), and the recipe document under ``""``.
+
+    The one reader for questions of the form "does the adapter name X" (an installed
+    library's ``examples/``, an upstream script). Comments count: they may cite what the
+    adapter mirrors.
+    """
+    texts = {"": json.dumps(recipe)}
+    for path in sorted(directory.rglob("*")):
+        if not path.is_file() or path.is_symlink() or path.stat().st_size > 1_000_000:
+            continue
+        if path.suffix in {".gz", ".zip", ".tar", ".whl"}:
+            continue
+        texts[path.relative_to(directory).as_posix()] = path.read_text(
+            encoding="utf-8", errors="replace"
+        )
+    return texts
+
+
+def installs_library(directory: Path | None, repo: str, recipe: dict[str, Any]) -> bool:
+    """Whether the adapter pip-installs the repository as a library.
+
+    By URL (``pip install git+https://github.com/<repo>`` or its ``/archive/``), or the
+    way the authoring guide vendors a source: the Dockerfile downloads the repository's
+    archive, extracts it into a directory and pip-installs that directory
+    (``archive_installs``). Not when the adapter or the recipe names a path under a
+    directory an installed library does not run (``refresh_model.LIBRARY_HARMLESS_DIRS``):
+    naming one means the adapter runs it from the tree.
+    """
     if directory is None or not directory.is_dir():
         return False
     escaped = re.escape(repo)
@@ -276,15 +306,148 @@ def installs_library(directory: Path | None, repo: str) -> bool:
         rf"|^\s*git\+https?://github\.com/{escaped}\b",
         re.IGNORECASE | re.MULTILINE,
     )
-    for path in sorted(directory.rglob("*")):
-        if not path.is_file() or path.is_symlink() or path.stat().st_size > 1_000_000:
+    texts = adapter_texts(directory, recipe)
+    installed = any(
+        install.search(text.replace("\\\n", " ")) is not None
+        or (base == "Dockerfile" and archive_installs(text, repo))
+        for name, text in texts.items()
+        if (base := PurePosixPath(name).name) == "Dockerfile"
+        or base.startswith("requirements")
+    )
+    return installed and not any(
+        LIBRARY_PATH.search(URL.sub("", text)) for text in texts.values()
+    )
+
+
+# A path under a directory an installed library does not run, as a word of its own
+# (``/opt/x/examples/run.py``, ``docker/``); a URL is no path (``github.com/example/...``
+# names an owner).
+LIBRARY_PATH = re.compile(
+    r"(?<![\w.-])(?:"
+    + "|".join(re.escape(d) for d in sorted(refresh_model.LIBRARY_HARMLESS_DIRS))
+    + r")/",
+    re.IGNORECASE,
+)
+URL = re.compile(r"\w+://\S+")
+SHELL_SEPARATORS = frozenset({"&&", "||", ";", "|", "&", ";;"})
+PIP_VALUE_OPTIONS = frozenset({"-r", "--requirement", "-c", "--constraint"})
+
+
+def archive_installs(dockerfile: str, repo: str) -> bool:
+    """Whether the Dockerfile pip-installs a directory it extracted ``repo``'s archive into.
+
+    The chain, across ``RUN`` instructions: ``curl``/``wget`` of the repository's
+    ``codeload.github.com/<repo>/`` or ``github.com/<repo>/archive/`` URL to a file (or
+    piped into ``tar``), ``tar -x`` of that file with ``-C <dir>``, and a ``pip install``
+    (``python -m pip``, ``uv pip``) naming ``<dir>``: as a path, as ``.`` after ``cd
+    <dir>`` or ``WORKDIR <dir>``, or with extras (``<dir>[asr]``). A requirements or
+    constraints file inside it installs other packages, not this one. Any other shape is
+    not recognised, so the move is judged by every changed file.
+    """
+    url = re.compile(
+        rf"^https?://(?:codeload\.github\.com/{re.escape(repo)}/"
+        rf"|github\.com/{re.escape(repo)}/archive/)",
+        re.IGNORECASE,
+    )
+    text = COMMENT_LINE.sub("", dockerfile).replace("\\\n", " ")
+    archives: set[str] = set()
+    extracted: set[str] = set()
+    workdir = "/"
+    for line in text.splitlines():
+        keyword, _, body = line.strip().partition(" ")
+        if keyword.upper() == "WORKDIR":
+            workdir = posixpath.join(workdir, body.strip())
             continue
-        if path.name != "Dockerfile" and not path.name.startswith("requirements"):
+        if keyword.upper() != "RUN":
             continue
-        text = path.read_text(encoding="utf-8", errors="replace").replace("\\\n", " ")
-        if install.search(text):
-            return True
+        cwd, piped = workdir, False
+        for words, separator in shell_commands(body):
+            fetched = any(url.match(word) for word in words)
+            if fetched:
+                output = option_value(words, ("-o", "--output", "-O"))
+                if output is not None:
+                    archives.add(posixpath.join(cwd, output))
+            elif "tar" in words:
+                source, target = tar_extraction(words[words.index("tar") + 1 :])
+                reads = (
+                    piped
+                    if source in (None, "-")
+                    else posixpath.join(cwd, source) in archives
+                )
+                if reads and target is not None:
+                    extracted.add(posixpath.normpath(posixpath.join(cwd, target)))
+            elif words[:1] == ["cd"] and len(words) > 1:
+                cwd = posixpath.join(cwd, words[1])
+            elif installs_paths(words, cwd) & extracted:
+                return True
+            piped = fetched and separator == "|"
     return False
+
+
+def shell_commands(body: str) -> list[tuple[list[str], str]]:
+    """The simple commands of one ``RUN`` body with the separator that follows each."""
+    lexer = shlex.shlex(body, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    commands: list[tuple[list[str], str]] = []
+    words: list[str] = []
+    try:
+        for token in lexer:
+            if token in SHELL_SEPARATORS:
+                commands.append((words, token))
+                words = []
+            else:
+                words.append(token)
+    except ValueError:  # unbalanced quotes: judged as unrecognised
+        return []
+    commands.append((words, ""))
+    return [(w, s) for w, s in commands if w]
+
+
+def option_value(words: list[str], names: tuple[str, ...]) -> str | None:
+    """The value of the first of ``names`` (``-o file`` or ``--output=file``)."""
+    for index, word in enumerate(words):
+        if word in names and index + 1 < len(words):
+            return words[index + 1]
+        for name in names:
+            if name.startswith("--") and word.startswith(name + "="):
+                return word[len(name) + 1 :]
+    return None
+
+
+def tar_extraction(arguments: list[str]) -> tuple[str | None, str | None]:
+    """``(archive file, target directory)`` of a ``tar`` extraction; ``(None, None)``
+    for any other ``tar``. ``-xzf <file>`` bundles and the dashless ``xzf <file>`` count."""
+    flags = [
+        (index, word.lstrip("-"))
+        for index, word in enumerate(arguments)
+        if (word.startswith("-") and not word.startswith("--"))
+        or (index == 0 and "/" not in word)
+    ]
+    if not any("x" in bundle for _, bundle in flags) and "--extract" not in arguments:
+        return None, None
+    source = option_value(arguments, ("-f", "--file"))
+    for index, bundle in flags:
+        if len(bundle) > 1 and bundle.endswith("f") and index + 1 < len(arguments):
+            source = arguments[index + 1]
+    return source, option_value(arguments, ("-C", "--directory"))
+
+
+def installs_paths(words: list[str], cwd: str) -> set[str]:
+    """The local paths a ``pip install`` command installs, resolved against ``cwd``."""
+    names = [posixpath.basename(word) for word in words]
+    starts = [i for i, name in enumerate(names) if name in {"pip", "pip3"}]
+    if not starts or "install" not in words[starts[0] :]:
+        return set()
+    arguments = words[words.index("install", starts[0]) + 1 :]
+    paths: set[str] = set()
+    for index, word in enumerate(arguments):
+        if word.startswith("-") or (
+            index and arguments[index - 1] in PIP_VALUE_OPTIONS
+        ):
+            continue
+        if word.startswith((".", "/", "$")):
+            paths.add(posixpath.normpath(posixpath.join(cwd, word.split("[", 1)[0])))
+    return paths
 
 
 def release_asset_only(directory: Path | None, repo: str) -> bool:

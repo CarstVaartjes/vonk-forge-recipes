@@ -1756,6 +1756,14 @@ repository's newest revision or an image repository's newest tag.
   (`{"<recipe id>": "reason"}`); the check names an entry the recipe no longer needs (it runs
   a kit image, or the kit references none) so it is removed. `tools/recipes-cli kit-pins images [<recipe>...]` shows what
   the scan finds.
+- **Installed libraries.** An adapter that pip-installs the upstream repository as a library runs
+  neither its `examples/` nor its `docker/`, so a change there is no review reason. Recognised:
+  `pip install git+https://github.com/<repo>` or its `/archive/` URL, and the vendoring this guide
+  prefers: the Dockerfile downloads the repository's archive (`codeload.github.com/<repo>/` or
+  `/archive/`), extracts it with `tar -x … -C <dir>` and pip-installs `<dir>` (by path, as `.` after
+  `cd <dir>`/`WORKDIR <dir>`, or with extras); `pip install -r <dir>/requirements.txt` installs other
+  packages, not this one (`catalog_view.installs_library`). An adapter or recipe that names a path
+  under `examples/` or `docker/` runs it from the tree, so those changes stay judged.
 - **Judging kit changes.** An adapter built from a whole kit (declared, or one whose files
   cite `github.com/<kit>/tree/<commit>`) is judged by every changed kit file, not only by
   files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests, client-side
