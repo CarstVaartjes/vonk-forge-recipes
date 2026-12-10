@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-nvfp4-qad-wiveb-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "b90163beb2b73ef65161fb63aabaae9b503544e8bb38e5ad5fc7a917b6a75adf",
+        "source_bundle_sha256": "487209f25338deebef314f7e6d8740b004a7ce4f89b6cb5da4ada3731bf77e4b",
+        "runtime_image": {
+          "build_key": "41c22e33da5125dbfffb00b22db3991a9f966066066996915589f1919ba721e1",
+          "image_digest": "sha256:f3ebab9c9b74ce7b8ecea16d6698a5470142f41cb65232100b703fb1e365cfe5"
+        },
+        "model_digests": [
+          "418a9eb0f9a6393148ac516a1226ad960f07cd590f37d6017f3f46831cddd650",
+          "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "593884865ffff0a1e9cb05d317da3fa30807d1773aca37656cd65002b8336cd2"
+      ],
+      "tested_at": "2026-12-10T14:26:54.899431Z",
+      "platform": {
+        "controller_source_sha": "d71aac8c4ddeca670d740c172fb55324f0442d7e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "b90163beb2b73ef65161fb63aabaae9b503544e8bb38e5ad5fc7a917b6a75adf",
+      "role": "entrypoint",
+      "steady_bytes": 98540511232,
+      "budget_bytes": 91464262042
+    }
+  ]
+}

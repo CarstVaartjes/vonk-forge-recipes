@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-fp8-dflash2-nosia-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "20a87f429fb139b62e69f6245708f5a1df0933de97237fc63f022d993f483a45",
+        "source_bundle_sha256": "9a3128797650842394950976e097cb6759c38cf91b67c2d79a855030db6a2531",
+        "runtime_image": {
+          "build_key": "6e9280674d237dcde9471a38eee58123e8b4b57ec3c4e30e0c57843d32425f66",
+          "image_digest": "sha256:3f72f3f88c7dfa7456352d8e227e6b27e74e0c73eedeb5d6d778a47b22805f37"
+        },
+        "model_digests": [
+          "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+          "7cfd7eb6650f55e6c5d5898e2b6c2b93e585267c7e5c68ed6df9b942b687e7b3"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "f4ec1031cebe9c89ecf9de8fe4c17216641a7bc6a9817399fa73db257f421d7a"
+      ],
+      "tested_at": "2026-12-10T15:51:02.676535Z",
+      "platform": {
+        "controller_source_sha": "d71aac8c4ddeca670d740c172fb55324f0442d7e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "20a87f429fb139b62e69f6245708f5a1df0933de97237fc63f022d993f483a45",
+      "role": "entrypoint",
+      "steady_bytes": 35008614400
+    }
+  ]
+}

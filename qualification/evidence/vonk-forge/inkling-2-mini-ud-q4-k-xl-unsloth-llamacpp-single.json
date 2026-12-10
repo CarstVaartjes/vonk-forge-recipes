@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-ud-q4-k-xl-unsloth-llamacpp-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "4e4194579680fde40fea05ee73892b40189b417712629d5a7b6baebd0fb1b698",
+        "source_bundle_sha256": "0c1d8f902361eedab413dc8652baa59e67daea04992f23d41fe32f18d4da7bd5",
+        "runtime_image": {
+          "build_key": "2c497c7dafe30ee49c9113868c88169cf4de2501ebeef1416b15b2fc42e999ba",
+          "image_digest": "sha256:da80e5d8cf76cbc84c287dfea9f6bb01a22dd01a67dfe08f75fb4f6b1f9c351c"
+        },
+        "model_digests": [
+          "6d3881a8225a6491adbd4dd732cab2913a4afe9c1c98ded7869b835f33333ab0"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "0519f587241b2aaa1b388422174ef63420137bb8c8838ef2d8de33a2d657a0b1"
+      ],
+      "tested_at": "2026-12-10T15:04:19.996558Z",
+      "platform": {
+        "controller_source_sha": "d71aac8c4ddeca670d740c172fb55324f0442d7e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "4e4194579680fde40fea05ee73892b40189b417712629d5a7b6baebd0fb1b698",
+      "role": "entrypoint",
+      "steady_bytes": 73515954176
+    }
+  ]
+}

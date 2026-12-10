@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-ud-q4-k-xl-unsloth-llamacpp-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "aee4c41d3bd85e64843d8c45d6e36ff31980c818a1cc80a70f9ff0241a0d7cc7",
+        "source_bundle_sha256": "0c1d8f902361eedab413dc8652baa59e67daea04992f23d41fe32f18d4da7bd5",
+        "runtime_image": {
+          "build_key": "2c497c7dafe30ee49c9113868c88169cf4de2501ebeef1416b15b2fc42e999ba",
+          "image_digest": "sha256:da80e5d8cf76cbc84c287dfea9f6bb01a22dd01a67dfe08f75fb4f6b1f9c351c"
+        },
+        "model_digests": [
+          "b79dfc6646f77d1dc235e8723d4b605308c412399bcd474c0bf704ef2af645d9"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "f32b5a1e288eae41aebcc54b79576cc8707a77fdb343bf094583771d36e61cdc"
+      ],
+      "tested_at": "2026-12-10T15:28:53.756363Z",
+      "platform": {
+        "controller_source_sha": "d71aac8c4ddeca670d740c172fb55324f0442d7e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "aee4c41d3bd85e64843d8c45d6e36ff31980c818a1cc80a70f9ff0241a0d7cc7",
+      "role": "entrypoint",
+      "steady_bytes": 67555401728
+    }
+  ]
+}

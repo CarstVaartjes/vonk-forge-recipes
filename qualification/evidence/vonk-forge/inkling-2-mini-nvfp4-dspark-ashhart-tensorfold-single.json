@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/inkling-2-mini-nvfp4-dspark-ashhart-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "f87f917823c5149a547272b02453ad6a6e9c89d030dd28cf29544a08f3afe58c",
+        "source_bundle_sha256": "5716fcc93242fc397f45924dd182dd3c91b66d4c54a0e9debe22f8254360c458",
+        "runtime_image": {
+          "build_key": "5e29f58d101eb8b832b6bf2d41974eba0c3512694cc393b433bd046b0d15e8b4",
+          "image_digest": "sha256:5acc404a282373647e7fffed41ce1f588e01632dd0db0b47c018cea928fc566d"
+        },
+        "model_digests": [
+          "816464b38c852f9bb107758f20c8b33331052898391609b675e15545f31e5983"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.recipe_failure",
+      "cause_summary": "Recipe checks failed; needs fix",
+      "evidence_refs": [
+        "e90813304ac2a887a22f23fdf93e5563f07427e235979138cea326424c0af5ca"
+      ],
+      "tested_at": "2026-12-10T14:39:17.128827Z",
+      "platform": {
+        "controller_source_sha": "d71aac8c4ddeca670d740c172fb55324f0442d7e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
