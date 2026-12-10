@@ -1,0 +1,25 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Inkling-2-Mini (Thinking Machines' 26B looped mixture of experts) on llama.cpp llama-server: Unsloth's Dynamic UD-Q4_K_XL GGUF (17.6 GB) with the F16 vision projector and Unsloth's Q8_0 DSpark drafter (--spec-type draft-dspark --spec-draft-n-max 2 --n-gpu-layers-draft 99, as in its guide; the Off choice turns it off), sampled as Unsloth recommends (temperature 1.0, no truncation). The model and drafter are the files of the repository's Mainline_Support folder, the layout upstream ggml-org llama.cpp reads (the root files need Unsloth's own llama.cpp build). Their .gguf_file names are Unsloth's marker, not a different format. The official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) carries inkling2_loop and draft-dspark (the root card still says mainline has no DSpark support; llama.cpp #32218 merged on November 24). Reasoning effort is a per-request chat-template setting. Context is 1,048,576 tokens in one slot, the model's full window. The declared memory is an estimate (weights, drafter, projector, KV, runtime overhead) until the hardware try measures it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-ud-q4-k-xl-unsloth-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dspark",
+    "executable",
+    "gguf",
+    "inkling",
+    "inkling-2",
+    "llama-cpp",
+    "openai",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "unsloth",
+    "vision"
+  ],
+  "title": "Inkling 2 Mini UD-Q4_K_XL llama.cpp single Spark (Unsloth)"
+}

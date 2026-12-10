@@ -10,6 +10,7 @@ on:
       - .github/workflows/llamacpp-loader.yml
       - adapters/_shared/llama-server
       - adapters/ling/amarjeet-fin-gguf-single/**
+      - adapters/llama-cpp/ggml-org-b13151-single/**
       - adapters/nvidia/gemma-4-26b-a4b-it-q8-0-ggml-org-llamacpp-single/**
       - adapters/nvidia/gemma-4-31b-it-q4-0-ggml-org-llamacpp-single/**
       - adapters/nvidia/gemma-4-e2b-it-q8-0-ggml-org-llamacpp-single/**

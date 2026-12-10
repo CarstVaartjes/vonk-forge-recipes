@@ -2757,6 +2757,7 @@
       "QualificationQualityNote": {
         "enum": [
           "Model output differed from the expected answer",
+          "Route did not honour response_format",
           "Carried from the identical document before the display split",
           "Carried from the identical execution document before the Model facts split",
           "Carried from the identical execution document"

@@ -1,0 +1,26 @@
+{
+  "capabilities": [],
+  "description": "OpenBMB's DSpark speculative-decoding draft for MiniCPM5 15B-A2.5B as a BF16 GGUF (862 MB) for llama.cpp's draft-dspark.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "openbmb",
+    "slug": "minicpm5-15b-a2-5b-dspark-gguf-fbb7871f"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenBMB"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-DSpark-GGUF/blob/fbb7871fae0a29ca526185497e6aafe15e024e99/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "MiniCPM5 15B-A2.5B DSpark GGUF companion",
+  "tags": [
+    "gguf",
+    "minicpm",
+    "openbmb"
+  ]
+}

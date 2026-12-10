@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/ling-3-2-air-q4-k-m-bartowski-llamacpp-single",
+  "service_recipes": {
+    "alias": "ling-3.2-air",
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "V_RED"
+    ]
+  }
+}

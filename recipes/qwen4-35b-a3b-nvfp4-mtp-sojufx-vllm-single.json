@@ -1,0 +1,296 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/qwen/sojufx-qwen4-vllm-single"
+      },
+      "dockerfile": "adapters/qwen/sojufx-qwen4-vllm-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-mtp-sojufx-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b-nvfp4"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "25d7e0d00593d62a65365dcef282eda009e440a56938e5cc3a6d69291d6850a4",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-b5e5f103"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "ENGRAM_MODE=ram, memory fraction 0.68.",
+          "label": "In memory (kit default)",
+          "value": "ram"
+        },
+        {
+          "args": [
+            {
+              "name": "gpu-memory-utilization",
+              "setting": null,
+              "value": "0.62"
+            },
+            {
+              "name": "engram-config",
+              "setting": null,
+              "value": "{\"disk_offload\":true}"
+            }
+          ],
+          "help": "ENGRAM_MODE=disk, memory fraction 0.62.",
+          "label": "On disk",
+          "value": "disk"
+        }
+      ],
+      "help": "Where the n-gram (Engram) table lives. The kit defaults to memory (faster on its Spark, memory fraction 0.68); the disk mode reads it from the SSD, works at 0.62 and leaves a much bigger KV pool.",
+      "label": "Engram table",
+      "name": "engram"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "sojufx (recipe)",
+      "RadixArk (NVFP4 checkpoint)",
+      "Qwen",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/2b4040ac2a0350c902c62c04aca0ff794a99e11d"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b-nvfp4"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.68"
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": null,
+        "value": 8192
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1,\"index_share_for_mtp_iteration\":true}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "VLLM_USE_RUST_FRONTEND",
+        "value": "1"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "CUTE_DSL_ARCH",
+        "value": "sm_121a"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 46920520632,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 95050997412,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b-nvfp4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

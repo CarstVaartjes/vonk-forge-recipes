@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark: Qwen's official FP8 checkpoint (block-128 FP8 experts, about 56 GiB) with RadixArk's DFlash2 drafter (0.75 GiB), served by TensorFold's native CUDA engine as Nosia AI builds it in nosia-qwen4-spark (5e370fc9, MIT; the kit builds on MiaAI-Lab's single-Spark Qwen3.8-Flash-Next recipe): the creator's `fp8-dflash2-c8` profile: FP8 experts, MXFP8 dense projections, a BF16 KV cache and RadixArk's DFlash2 drafter, eight 147,456-token windows. The creator publishes no image of this profile (scripts/prepare.sh builds it locally), so the recipe builds the creator's inline Dockerfile, pinned: TensorFold v1.2.7 (93a2e93e) plus the profile's patches, Zig 0.17.0, the image decoders, PDFium, FFmpeg and libtfgrammar, with a build-time sm_121 kernel scan. Mirrors the profile's defaults: 8 streams of 147,456 tokens each (both are settings), bf16 KV cache, prompts read in 8,192-row passes when one stream runs and 3,072 otherwise, image input (up to 50 images a request at 16,384 image tokens; PDF and video stay off, as the creator ships them), structured output and required or named tool calls (libtfgrammar is in the image), thinking on, replies of up to 32,768 tokens without max_tokens and sampling defaults of temperature 1.0, top-p 0.95 and top-k 20 (a request's own values win). The creator's launcher lists about 95 GiB of available memory at start (41 GiB weights, 8 windows of 4 GiB, 8 GiB scratch, 2 GiB vision, the engine's 9 GiB reserve and 2 GiB slack), the peak this recipe declares until a hardware run measures it, so nothing large should share the Spark. The creator publishes no benchmark for this profile in its card. The server reads the checkpoint with its tokenizer-compat/ tokenizer and chat template. Weights: Apache-2.0 (Qwen4-35B-A3B and its FP8 checkpoint; RadixArk's drafter card states no licence); the recipe is MIT with the notices of MiaAI-Lab, TensorFold (Apache-2.0, MIT before 0.6.0), PDFium, FFmpeg (LGPL) and the NVIDIA container terms. Thinking is chosen per request (chat template kwargs or reasoning_effort), not as a recipe option.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-dflash2-c8-nosia-tensorfold-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "image-input",
+    "moe",
+    "multimodal",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B FP8 DFlash2 c8 TensorFold single Spark (Nosia AI)"
+}

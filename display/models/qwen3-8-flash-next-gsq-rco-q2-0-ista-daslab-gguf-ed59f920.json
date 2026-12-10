@@ -1,0 +1,45 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ISTA-DASLab's GSQ-RCO Q2_0 GGUF of Qwen3.8-Flash-Next (66.4 GB in two shards at 2.40 bits per weight: 37.6 GB of weights and the 28.8 GB n-gram table that llama.cpp memory-maps from disk), plus the BF16 vision projector. Only this build is cataloged.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "ista-daslab",
+    "slug": "qwen3-8-flash-next-gsq-rco-q2-0-ista-daslab-gguf-ed59f920"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ISTA-DASLab",
+      "Alibaba Qwen"
+    ],
+    "spdx": "LicenseRef-Qwen-Community-1.0",
+    "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/blob/ed59f92082b1e93c0e96d60a8b11aab089b52f09/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3.8-Flash-Next",
+    "family": "qwen",
+    "generation": "Qwen3.8",
+    "line": "qwen-flash-next",
+    "model": "qwen3-8-flash-next",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Qwen3.8 Flash Next GSQ-RCO GGUF",
+  "tags": [
+    "gguf",
+    "gsq",
+    "ista-daslab",
+    "llama-cpp",
+    "qwen3"
+  ]
+}

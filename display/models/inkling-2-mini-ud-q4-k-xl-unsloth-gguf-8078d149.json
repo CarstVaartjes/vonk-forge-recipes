@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Unsloth Dynamic UD-Q4_K_XL GGUF (17.6 GB) of Inkling-2-Mini (26B total, looped mixture of experts; inkling2_loop) in the layout mainline llama.cpp reads (the repository's Mainline_Support folder, whose .gguf_file extension is Unsloth's marker), its Q8_0 DSpark block drafter in the mainline format (0.50 GB), and the F16 vision projector. Only this quant is cataloged.",
+  "family_title": "Inkling",
+  "identity": {
+    "publisher": "unsloth",
+    "slug": "inkling-2-mini-ud-q4-k-xl-unsloth-gguf-8078d149"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Unsloth",
+      "Thinking Machines Lab"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/unsloth/Inkling-2-Mini-GGUF/blob/8078d149286eec7193795413b9e0643da6d11fa1/README.md"
+  },
+  "lineage": {
+    "base_model": "thinkingmachines/Inkling-2-Mini",
+    "family": "inkling",
+    "generation": "Inkling 2",
+    "line": "inkling-2-mini",
+    "model": "inkling-2-mini",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Inkling 2 Mini GGUF",
+  "tags": [
+    "dspark",
+    "gguf",
+    "inkling",
+    "llama-cpp",
+    "unsloth"
+  ]
+}

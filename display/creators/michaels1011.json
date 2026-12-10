@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/MichaelS1011",
+      "https://github.com/MichaelS1011/Qwen4-35B-A3B-DGX-Spark-Recipe"
+    ],
+    "summary": "MichaelS1011 is a GitHub account. Its Qwen4-35B-A3B-DGX-Spark-Recipe repository runs Qwen4-35B-A3B on one NVIDIA DGX Spark with llama.cpp, using a Q8 quantised checkpoint with MTP speculative decoding."
+  },
+  "homepage": "https://github.com/MichaelS1011",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/michaels1011"
+  ],
+  "slug": "michaels1011",
+  "title": "MichaelS1011"
+}

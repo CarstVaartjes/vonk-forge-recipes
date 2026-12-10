@@ -629,6 +629,7 @@ topology are the starting point, because it should work. Deviate only after an
 observed hardware failure and cite that evidence in the description; an
 estimate is never the reason (`tests/recipes/test_creator_memory_restores.py`). A launch
 broken for our interface is fixed instead (see Refresh selection and repair).
+A quickstart or preset `-c` is a demo value and is not mirrored: a recipe uses the model's native maximum context, while a creator's tuned or measured context is mirrored.
 
 Preserve launch behavior: executable, ordered arguments, environment, topology,
 ports, model aliases, resource envelope, and stop timeout. Model targets stay
@@ -1670,6 +1671,12 @@ Dockerfile's image-description comment (between `LABEL` and the
 `# Upstream recipes start it with` line) with one version-free line, only when that
 line opens its own comment line; `FROM` and `LABEL` own the identity. A header
 without that line is kept and, like kit image pins, keeps the manual header review.
+A followed image sets the recipe's `release.version` and `released_at` to the upstream
+version (the highest plain version tag) at the build commit the image records, and that tag
+commit's date, as section 4 says; a commit no version tag names steps the recipe's own version.
+A recipe whose image is unchanged keeps its label until something else moves the recipe
+(a wrong label alone opens no pull request: it would cost the recipe its proven status); that
+move then takes the image's version instead of a step. GitHub not answering is "unreachable", never a fallback.
 
 ### Kit-built recipes: the kit declares what it builds on
 
@@ -1774,6 +1781,14 @@ repository's newest revision or an image repository's newest tag.
   (`{"<recipe id>": "reason"}`); the check names an entry the recipe no longer needs (it runs
   a kit image, or the kit references none) so it is removed. `tools/recipes-cli kit-pins images [<recipe>...]` shows what
   the scan finds.
+- **Installed libraries.** An adapter that pip-installs the upstream repository as a library runs
+  neither its `examples/` nor its `docker/`, so a change there is no review reason. Recognised:
+  `pip install git+https://github.com/<repo>` or its `/archive/` URL, and the vendoring this guide
+  prefers: the Dockerfile downloads the repository's archive (`codeload.github.com/<repo>/` or
+  `/archive/`), extracts it with `tar -x … -C <dir>` and pip-installs `<dir>` (by path, as `.` after
+  `cd <dir>`/`WORKDIR <dir>`, or with extras); `pip install -r <dir>/requirements.txt` installs other
+  packages, not this one (`catalog_view.installs_library`). An adapter or recipe that names a path
+  under `examples/` or `docker/` runs it from the tree, so those changes stay judged.
 - **Judging kit changes.** An adapter built from a whole kit (declared, or one whose files
   cite `github.com/<kit>/tree/<commit>`) is judged by every changed kit file, not only by
   files named by URL. Not runtime: READMEs, changelogs, notices, docs, tests, client-side
@@ -1789,6 +1804,18 @@ repository's newest revision or an image repository's newest tag.
   tree is the same at both commits (`catalog_view.scoped`): nothing it runs changed, so
   the move is a no-op and an open review issue closes as current; a changed tree stays
   truncated, a review.
+- **Scripts and Makefiles an adapter never runs.** An adapter that uses a whole repository that
+  is not a kit (an engine it builds or installs) is judged by every changed file too. A changed
+  `*.sh`/`*.bash` file that no adapter file (comments included) and not the recipe name, and a
+  `Makefile` when no adapter file runs `make`, only decide whether the move is a no-op: when nothing
+  else that runs changed (docs beside them), the pin stays (it does not ride along with another
+  move) and no issue is opened
+  (`catalog_view.unrun_build_files`). A move that does happen judges every changed file, those
+  scripts included, so their change is delayed to the next real move, never lost. An adapter that
+  names a script it does not carry, or a script glob, runs upstream scripts that may call any
+  other, so nothing is waived. An adapter that mirrors a creator script's values (install pins,
+  launch flags) names that script in a comment beside them. A used Makefile stays a reason
+  whatever its diff (a help line included).
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued
@@ -1897,6 +1924,14 @@ The sweep process and verdict meanings live in
   cases switch thinking off per request, while markup rules still apply. Keep
   the two assertion classes separate (`tests/sweep/test_sweep_smoke.py`,
   `tests/qualification/test_qualification_chat_cases.py`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
+  When the launch's facts say `structured_output: true`, a passed smoke ends with
+  one `json_schema` request (`structured-output`); a final HTTP error or a reply
+  outside the schema is never a failure: it publishes the quality note "Route did
+  not honour response_format" and `file-issues` opens one `hardware-test` issue per
+  recipe identity, because the capability fact needs fixing; it closes when the
+  recipe's content moves on or the probe passes. A wait, no answer, or
+  an error after which the engine no longer serves the declared case records
+  nothing (`smoke.structured_output_probe`, `issues.file_issues`).
 - **Artifact job:** create/upload/submit one job against the
   held run, follow its receipt, download outputs and evaluate output count,
   names, media/format, size, image/audio/video metadata, GLB structure, ZIP entries
@@ -2053,7 +2088,8 @@ statement of the old digest (the `sha256sum` line, an archive label). It uploads
 build falls back to the origin and the main publish run mirrors the blob. A trimmed or
 re-packed archive, one declared without an origin, or one over the package's 12 MiB
 source-file limit (which must be split into parts) is moved by hand: re-vendor it, run
-`add`, and `unshare` the old path. Assets are
+`add`, and `unshare` the old path. The refresh gives such a file (any adapter file named after
+the pinned commit that it cannot move) as a review reason, never a move that would not build. Assets are
 never replaced or deleted; a mirror asset whose digest differs from its name is reported
 and refused.
 

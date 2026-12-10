@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "local-inference-lab's QAD NVFP4 release of Qwen4 35B-A3B (revision ec22828e; MXFP8 lm_head, needs VLLM_QUANTIZED_LM_HEAD=1 on WIVEB's image).",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "local-inference-lab",
+    "slug": "qwen4-35b-a3b-nvfp4-qad-local-inference-lab-ec22828e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "local-inference-lab",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/local-inference-lab/Qwen4-35B-A3B-NVFP4/blob/ec22828e5c35e505b43c195133deb49a97e1c851/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "local-inference-lab Qwen4 35B-A3B NVFP4 (QAD)",
+  "tags": [
+    "qwen",
+    "qwen4-35b-a3b-nvfp4"
+  ]
+}

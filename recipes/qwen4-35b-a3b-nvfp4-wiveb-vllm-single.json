@@ -1,0 +1,419 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/qwen/wiveb-qwen4-vllm-single"
+      },
+      "dockerfile": "adapters/qwen/wiveb-qwen4-vllm-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-wiveb-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "25d7e0d00593d62a65365dcef282eda009e440a56938e5cc3a6d69291d6850a4",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-b5e5f103"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-62812584d0cb-587cb980af",
+          "id": "drafter-config-62812584d0cb-587cb980af",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "model-50dd263ecee4-9d75c1098f",
+          "id": "drafter-model-50dd263ecee4-9d75c1098f",
+          "mount": {
+            "target": "/models/drafter"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's public 32,032-id list, the one its README recommends.",
+          "label": "English and code, 32k ids",
+          "value": "en-code-32k"
+        },
+        {
+          "env": {
+            "VLLM_MTP_DRAFT_VOCAB": "/opt/draft_vocab_en_code_48k.npy"
+          },
+          "help": "The kit's public 48,032-id list: more draft coverage, a larger head read per drafted token.",
+          "label": "English and code, 48k ids",
+          "value": "en-code-48k"
+        }
+      ],
+      "help": "Which reduced draft vocabulary the MTP head scores (the target still verifies on the full vocabulary, so outputs do not change).",
+      "label": "MTP draft vocabulary",
+      "name": "draft-vocab"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's default (best single-stream and 4 to 8 streams in its runs).",
+          "label": "2 tokens",
+          "value": "mtp2"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "setting": null,
+              "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1,\"index_share_for_mtp_iteration\":true}"
+            }
+          ],
+          "help": "Overtakes 2 only at 16 streams in the kit's runs.",
+          "label": "1 token",
+          "value": "mtp1"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "setting": null,
+              "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":3,\"index_share_for_mtp_iteration\":true}"
+            }
+          ],
+          "help": "The kit measured 3 slower than 2 except on pure code.",
+          "label": "3 tokens",
+          "value": "mtp3"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "setting": null,
+              "value": "{\"method\":\"dflash\",\"model\":\"/models/drafter\",\"num_speculative_tokens\":7,\"enable_adaptive_verification\":false}"
+            },
+            {
+              "name": "block-size",
+              "setting": null,
+              "value": 864
+            }
+          ],
+          "env": {
+            "QWEN4_DFLASH_TAP_SHIFT": "1",
+            "VLLM_DFLASH_DRAFT_VOCAB": "/opt/draft_vocab_en_code_32k.npy"
+          },
+          "help": "The kit's DRAFTER=dflash: RadixArk's DFlash2 drafter, one anchor and 7 drafted tokens, block size 864, the reduced 32k vocabulary. The kit measured it best only for strictly sequential use (one request at a time) and behind MTP under concurrency.",
+          "label": "DFlash2 drafter",
+          "value": "dflash2"
+        }
+      ],
+      "help": "The kit's drafter: the checkpoint's own MTP head drafting 1, 2 (the kit's default) or 3 tokens per step, or RadixArk's DFlash2 drafter (the kit's DRAFTER=dflash; the drafter is always downloaded and mounted). The kit measured 2 best for the checkpoint's original head.",
+      "label": "Speculative drafter",
+      "name": "mtp-depth"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "bf16 heads and MTP layer (the kit's default).",
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "env": {
+            "VLLM_LM_HEAD_INT8": "1",
+            "VLLM_MTP_DRAFT_INT8": "1",
+            "VLLM_MTP_INT8": "1"
+          },
+          "help": "LM_HEAD_INT8, DRAFT_LM_HEAD_INT8 and MTP_INT8 all set, the kit's fastest documented configuration (8 streams 254 vs about 210 tok/s, creator's measurement).",
+          "label": "On",
+          "value": "on"
+        }
+      ],
+      "help": "The kit's opt-in INT8 weight-only quantization at load: the target lm_head, the sliced MTP draft head and the MTP layer, through Marlin W8A16. The draft-side parts are lossless (the target still verifies); about 0.5 GB more memory for the lm_head copy.",
+      "label": "INT8 Marlin heads",
+      "name": "int8"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "WIVEB",
+      "Qwen contributors",
+      "vLLM contributors",
+      "RadixArk"
+    ],
+    "source_reference": "https://github.com/WIVEB/qwen4-35b-a3b-dgx-spark/tree/0be63a6ff35fa3396459948edfe0cc8c15bac462"
+  },
+  "release": {
+    "released_at": "2026-12-09",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.70"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "async-scheduling-depth",
+        "setting": null,
+        "value": 3
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "attention-config",
+        "setting": null,
+        "value": {
+          "indexer_kv_dtype": "fp8"
+        }
+      },
+      {
+        "name": "mamba-ssm-cache-dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": {
+          "disk_offload": true
+        }
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":2,\"index_share_for_mtp_iteration\":true}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "VLLM_USE_RUST_FRONTEND",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_MTP_DRAFT_VOCAB",
+        "value": "/opt/draft_vocab_en_code_32k.npy"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 524288
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 47710849056,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 97664262042,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

@@ -1,0 +1,284 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "1455c77ebc28b94478efb32370dbfa15f86d240c081f95c5b364e3145080757d",
+        "repository": "ghcr.io/ggml-org/llama.cpp"
+      },
+      "context": {
+        "path": "adapters/llama-cpp/ggml-org-b13151-single"
+      },
+      "dockerfile": "adapters/llama-cpp/ggml-org-b13151-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-ud-q6-k-xl-unsloth-llamacpp-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "c1d25a7ef1c1adad03578837093fa29422dc59923d20f4cbf21dec15a802e171",
+        "kind": "model",
+        "publisher": "unsloth",
+        "slug": "qwen4-35b-a3b-ud-q6-k-xl-gguf-3260a77d"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "--spec-type draft-mtp with the MTP layer built into the quant (the run's launch; llama.cpp's default draft length).",
+          "label": "MTP",
+          "value": "on"
+        },
+        {
+          "args": [
+            {
+              "name": "spec-type",
+              "value": "none"
+            }
+          ],
+          "help": "--spec-type none: plain autoregressive decoding; the MTP layer is not loaded.",
+          "label": "Off",
+          "value": "off"
+        }
+      ],
+      "help": "Multi-token-prediction drafting from the checkpoint's own MTP layer (the CoolCriSyS run used --spec-type draft-mtp with the default draft length).",
+      "label": "Speculative decoding",
+      "name": "speculation"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "CoolCriSyS",
+      "Enntity SparkModelBench",
+      "Unsloth",
+      "Alibaba Qwen",
+      "llama.cpp contributors"
+    ],
+    "source_reference": "https://github.com/Enntity/sparkmodelbench/blob/10b443a973a4729604508c4beec08d541f619d0a/leaderboard/runs/qwen4-35b-a3b-coolcrisys-llamacpp/CARD.md"
+  },
+  "release": {
+    "released_at": "2026-12-10",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/UD-Q6_K_XL/Qwen4-35B-A3B-UD-Q6_K_XL-00001-of-00002.gguf"
+      },
+      {
+        "name": "alias",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "mmproj",
+        "setting": null,
+        "value": "/models/mmproj-F16.gguf"
+      },
+      {
+        "name": "ctx-size",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "kv-unified",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "n-gpu-layers",
+        "setting": null,
+        "value": 99
+      },
+      {
+        "name": "flash-attn",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "cache-type-k",
+        "setting": null,
+        "value": "q8_0"
+      },
+      {
+        "name": "cache-type-v",
+        "setting": null,
+        "value": "q8_0"
+      },
+      {
+        "name": "jinja",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "load-mode",
+        "setting": null,
+        "value": "mmap"
+      },
+      {
+        "name": "lazy-mode",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "override-tensor",
+        "setting": null,
+        "value": "per_layer_token_embd=CPU"
+      },
+      {
+        "name": "spec-type",
+        "setting": null,
+        "value": "draft-mtp"
+      }
+    ],
+    "engine": "llama-cpp",
+    "entrypoint": [
+      "/opt/vonk/bin/llama-server"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 524288
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 53110770208,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 16000000000
+          },
+          "memory": {
+            "peak_bytes": 47000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 4096,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

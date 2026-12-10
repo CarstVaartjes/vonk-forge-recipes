@@ -1,0 +1,78 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-814f42f128c8-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "814f42f128c8219213c5c10c2feb71ab71183f41a4d9eb6d5d5afb6ac837fbe0",
+      "size_bytes": 1602
+    },
+    {
+      "id": "readme-1bf8ef66a67d-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1bf8ef66a67dfd3d097f4c427def9919f79ca7ee11ad28dfa8ddbf3ef5b61f63",
+      "size_bytes": 12390
+    },
+    {
+      "id": "loop-adapter-mlx-614a2011c0f3-7118a49193",
+      "path": "mlx/default_t2/loop_adapter_mlx.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "614a2011c0f32c84901ca74021c77368bb0f91f8db8b3e1a16b40e28a60b1cc3",
+      "size_bytes": 799
+    },
+    {
+      "id": "loop-adapter-mlx-29ad0883ac13-750d50dbc2",
+      "path": "mlx/default_t2/loop_adapter_mlx.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "29ad0883ac13cae577831a80fd68779f416fac9efb453212aef7c17526b42833",
+      "size_bytes": 23891136
+    },
+    {
+      "id": "loop-adapter-mlx-b7ad4f04d3fd-d24341567c",
+      "path": "mlx/default_t3/loop_adapter_mlx.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "b7ad4f04d3fd4265a3a7a4ad7a08de13ef24db60d0053e0c539336e63c0cc0f8",
+      "size_bytes": 799
+    },
+    {
+      "id": "loop-adapter-mlx-48a982575a45-4aea2c02e4",
+      "path": "mlx/default_t3/loop_adapter_mlx.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "48a982575a45f3da3a5afb3845418cf8ba154d68e696b377ee6262486d498d66",
+      "size_bytes": 24515568
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "sliderforthewin",
+      "slug": "looped-qwen4-35b-a3b"
+    },
+    "publisher": "sliderforthewin",
+    "slug": "looped-qwen4-35b-a3b-1574631b",
+    "variant": "mlx default_t2/t3 1574631b",
+    "version": "mlx default_t2/t3 1574631b"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/sliderforthewin/Looped-Qwen4-35B-A3B",
+    "revision": "1574631bdf25566d969a65292cc41234da4228c8"
+  }
+}

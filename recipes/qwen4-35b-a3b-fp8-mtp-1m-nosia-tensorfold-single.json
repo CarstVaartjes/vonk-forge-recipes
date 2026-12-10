@@ -1,0 +1,371 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+        "repository": "nvcr.io/nvidia/pytorch"
+      },
+      "context": {
+        "path": "adapters/qwen/nosia-qwen4-source-single"
+      },
+      "dockerfile": "adapters/qwen/nosia-qwen4-source-single/Dockerfile.fast-1m",
+      "network": {
+        "hosts": [
+          "github.com",
+          "codeload.github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "ziglang.org",
+          "storage.googleapis.com",
+          "files.pythonhosted.org",
+          "ffmpeg.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-fp8-mtp-1m-nosia-tensorfold-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Qwen4-35B-A3B-FP8"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "target-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "target",
+      "model": {
+        "content_sha256": "7cfd7eb6650f55e6c5d5898e2b6c2b93e585267c7e5c68ed6df9b942b687e7b3",
+        "kind": "model",
+        "publisher": "qwen",
+        "slug": "qwen4-35b-a3b-fp8-4d35041f"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "Nosia AI (dilolabs)",
+      "MiaAI-Lab (original single-Spark recipe)",
+      "drowzeys (DFlash2 adapter)",
+      "Ash Hart (TensorFold)",
+      "RadixArk",
+      "Qwen contributors"
+    ],
+    "source_reference": "https://github.com/dilolabs/nosia-qwen4-spark/tree/5e370fc9666974744b707bba8b4423c5cd1458c0"
+  },
+  "release": {
+    "released_at": "2026-12-09",
+    "version": "4"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "name",
+        "setting": null,
+        "value": "Qwen4-35B-A3B-FP8"
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-tokens",
+        "setting": null,
+        "value": 32768
+      },
+      {
+        "name": "temperature",
+        "setting": null,
+        "value": 1.0
+      },
+      {
+        "name": "top-p",
+        "setting": null,
+        "value": 0.95
+      },
+      {
+        "name": "top-k",
+        "setting": null,
+        "value": 20
+      },
+      {
+        "name": "thinking",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "kv-cache",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "vision",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "vision-max-images",
+        "setting": null,
+        "value": 50
+      },
+      {
+        "name": "vision-max-videos",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "vision-image-tokens",
+        "setting": null,
+        "value": 16384
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "9"
+      },
+      {
+        "name": "TENSORFOLD_MAX_IMAGES",
+        "value": "50"
+      },
+      {
+        "name": "TENSORFOLD_IMAGE_TOKENS",
+        "value": "16384"
+      },
+      {
+        "name": "TENSORFOLD_VIDEO_TOKENS",
+        "value": "16384"
+      },
+      {
+        "name": "TENSORFOLD_VISION_WORKSPACE_MIB",
+        "value": "2048"
+      },
+      {
+        "name": "TF_FLASHNEXT_CHUNK_SOLO",
+        "value": "8192"
+      },
+      {
+        "name": "TF_FLASHNEXT_CHUNK",
+        "value": "3072"
+      },
+      {
+        "name": "TF_FLASHNEXT_DRAFTS",
+        "value": "6"
+      },
+      {
+        "name": "TF_FLASHNEXT_SAMPLED_HEADS",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_KEEP_LATE",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_SHARED_SIDE",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_GDN_LANES",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_WARM_AHEAD",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_PROMPT_MX128",
+        "value": "1024"
+      },
+      {
+        "name": "TF_FLASHNEXT_HC_UPMIX",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_HEAD_TWOSTAGE",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_ATTN_RAW",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_QSA_TC",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_GDN_WY",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_WARM_ASYNC",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_TABLE_WARM",
+        "value": "1"
+      },
+      {
+        "name": "TF_FLASHNEXT_MOE_B16",
+        "value": "0"
+      },
+      {
+        "name": "TF_FLASHNEXT_CONFIDENCE",
+        "value": "-0.4"
+      },
+      {
+        "name": "TF_FLASHNEXT_SHARED_DRAFTS",
+        "value": "0"
+      },
+      {
+        "name": "TF_FLASHNEXT_DRAFT_HEAD",
+        "value": "affine4"
+      },
+      {
+        "name": "TF_FLASHNEXT_DENSE_MXFP8",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 2
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 60201798753,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 98784247808,
+            "reserve_bytes": 9663676416
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Qwen4-35B-A3B"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

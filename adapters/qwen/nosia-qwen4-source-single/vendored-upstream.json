@@ -1,0 +1,33 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      },
+      "model": {
+        "binds": "target",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^_rev=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^_id=(?P<repo>\\S+)$"
+      }
+    }
+  },
+  "ours": [
+    "Dockerfile.dflash2-1m",
+    "Dockerfile.fast-1m",
+    "Dockerfile.fp8-dflash2-c8",
+    "Dockerfile.fp8-mtp-c8",
+    "Dockerfile.nvfp4-1m",
+    "licenses/",
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "source": {
+    "commit": "5e370fc9666974744b707bba8b4423c5cd1458c0",
+    "repo": "dilolabs/nosia-qwen4-spark"
+  }
+}

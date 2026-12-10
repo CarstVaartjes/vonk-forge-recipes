@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/wiveb",
+      "https://github.com/WIVEB/qwen4-35b-a3b-dgx-spark"
+    ],
+    "summary": "WIVEB is a GitHub account. It publishes a single-Spark vLLM kit for Qwen4-35B-A3B tuned for agentic load, using MTP speculative decoding with a reduced draft vocabulary and optional INT8 Marlin heads."
+  },
+  "homepage": "https://github.com/wiveb",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/wiveb"
+  ],
+  "slug": "wiveb",
+  "title": "WIVEB"
+}

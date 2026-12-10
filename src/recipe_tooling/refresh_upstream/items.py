@@ -330,19 +330,22 @@ def follow_image(
             f"### Published image {repository}:{tag}\n\n- unchanged at `{digest}`; the "
             f"recipe runs that image, so {repo} commits alone move nothing\n"
         )
-        if (
-            marked is not None
-            and current is not None
-            and commit_on_github(http, repo, current) is True
-        ):
+        commit = current
+        if commit is None:
+            return
+        unmark = marked is not None and commit_on_github(http, repo, commit) is True
+        target = _commit_target(http, repo, commit, "")
+        if unmark:
+            result.items.append(
+                refresh_model.Item(kind, "github", repo, commit, target, unmark=True)
+            )
+        if target.version is not None:
+            # The image is unchanged but the recipe labels it with another version: the
+            # item only carries the version, and is dropped unless something else moves
+            # the recipe (judged when the assessment drops the no-ops).
             result.items.append(
                 refresh_model.Item(
-                    kind,
-                    "github",
-                    repo,
-                    current,
-                    _commit_target(repo, current, ""),
-                    unmark=True,
+                    kind, "github", repo, commit, target, version_only=True
                 )
             )
         return
@@ -370,6 +373,7 @@ def follow_image(
             # mark says so): either way the changed files cannot be compared.
             unverified_image(
                 result,
+                http,
                 repo,
                 current,
                 commit,
@@ -405,7 +409,7 @@ def follow_image(
             "github",
             repo,
             current,
-            _commit_target(repo, commit, built),
+            _commit_target(http, repo, commit, built),
             None,
             comparison,
             image=(repository, digest),
@@ -413,14 +417,30 @@ def follow_image(
     )
 
 
-def _commit_target(repo: str, commit: str, built: str) -> refresh_model.Target:
+def _commit_target(
+    http: refresh_http.Http, repo: str, commit: str, built: str
+) -> refresh_model.Target:
+    """The target of a followed image's build commit, with the version it is.
+
+    The recipe labels what it runs with upstream's version and its date
+    (docs/recipe-authoring.md section 4): the highest plain version tag GitHub knows at
+    exactly that commit, dated by the tag's commit. A commit no version tag names has
+    none, and the recipe's own version steps instead. GitHub not answering raises: an
+    unknown answer is never read as "no version".
+    """
+    facts = http.repo_facts(repo)
+    named = {name: tagged for name, tagged in facts.tags if tagged.oid == commit}
+    tag = refresh_pinning.pick_version_tag({"name": name} for name in named)
+    date = built or datetime.now(UTC).date().isoformat()
+    if tag is not None:
+        date = named[tag["name"]].committed_at[:10]
     return refresh_model.Target(
         provider="github",
         repo=repo,
         sha=commit,
-        date=built or datetime.now(UTC).date().isoformat(),
-        ref=None,
-        version=None,
+        date=date,
+        ref=None if tag is None else tag["name"],
+        version=None if tag is None else tag["name"].removeprefix("v"),
         url=f"https://github.com/{repo}/commit/{commit}",
     )
 
@@ -445,6 +465,7 @@ def commit_on_github(http: refresh_http.Http, repo: str, commit: str) -> bool | 
 
 def unverified_image(
     result: refresh_model.Assessment,
+    http: refresh_http.Http,
     repo: str,
     current: str,
     commit: str,
@@ -472,7 +493,7 @@ def unverified_image(
             "github",
             repo,
             current,
-            _commit_target(repo, commit, built),
+            _commit_target(http, repo, commit, built),
             image=(repository, digest),
             unverified=mark,
             uncompared=published or not claimed,
@@ -723,7 +744,9 @@ def collect_items(
                 ),
                 "source" if is_source else "adapter",
             )
-        except UpstreamUnanswered as error:
+        except (
+            RuntimeError
+        ) as error:  # includes UpstreamUnanswered: asked again next run
             result.unreachable.append(f"github:{followed.source}: {str(error)[:200]}")
     if source is not None and not (
         followed is not None

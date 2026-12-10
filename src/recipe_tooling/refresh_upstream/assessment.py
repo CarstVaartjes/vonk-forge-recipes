@@ -100,6 +100,8 @@ class Assessor:
             return result
         if result.reasons:
             for item in result.items:
+                if item.version_only:
+                    continue
                 result.evidence.append(
                     f"### Held source candidate: {item.label}\n\n"
                     f"- current pin: `{item.current}`\n"
@@ -141,6 +143,8 @@ class Assessor:
                     f"{model_holds.describe(model_hold)}\n"  # pyright: ignore[reportArgumentType]
                 )
                 continue
+            if item.version_only:
+                continue  # nothing is retargeted: only the release label below
             try:
                 if item.unverified is not None or item.unmark or item.uncompared:
                     self._mark(item, recipe, new_recipe, result, edits)
@@ -167,6 +171,9 @@ class Assessor:
                     f"{item.label}: could not be assessed: {str(error)[:300]}"
                 )
         result.items = [item for item in result.items if not item.noop]
+        if all(i.version_only or i.unmark for i in result.items):
+            # Nothing else moves the recipe: an image's version alone is no move.
+            result.items = [i for i in result.items if not i.version_only]
         if result.prepared:
             moves = [item for item in result.items if not item.unmark]
             if moves:  # dropping a provenance mark alone is no new release
@@ -232,7 +239,9 @@ class Assessor:
             assert item.image is not None
             repository, digest = item.image
             self._retarget_reference(new_recipe, item)
-            self._retarget_adapter(pin, item, edits, result)
+            self._retarget_adapter(
+                pin, item, edits, result, self._adapter_sources(edits)
+            )
             self._move_image(
                 pin.directory,
                 repository,
@@ -403,19 +412,39 @@ class Assessor:
             )
         else:
             used_changes = self._used_changes(item, recipe, pin, patched, result)
+        # What the adapter and recipe say, read once for both questions below.
+        texts = refresh_catalog_view.adapter_texts(context, recipe)
         library = (
             refresh_model.LIBRARY_HARMLESS_DIRS
-            if refresh_catalog_view.installs_library(context, item.repo)
+            if refresh_catalog_view.installs_library(texts, item.repo)
             else frozenset()
         )
-        reasons = refresh_classification.classify_changes(
-            judged,
-            patched=patched,
-            vendor_problems=problems,
-            used_changes=used_changes,
-            mirrored=mirrored,
-            harmless=library,
+        # Not for a kit, declared or cited, owned or not: its scripts are what the
+        # recipe mirrors.
+        unrun = (
+            refresh_catalog_view.unrun_build_files(texts)
+            if used_changes is None
+            and declared_kit is None
+            and not refresh_catalog_view.cites_kit(context, item.repo)
+            else refresh_model.runs_all
         )
+
+        def classify(
+            waived: Callable[[str], bool] = refresh_model.runs_all,
+        ) -> list[str]:
+            return refresh_classification.classify_changes(
+                judged,
+                patched=patched,
+                vendor_problems=problems,
+                used_changes=used_changes,
+                mirrored=mirrored,
+                harmless=library,
+                unrun=waived,
+            )
+
+        # The waiver decides only whether the move is a no-op: a move that does
+        # happen judges every changed file, waived scripts included.
+        reasons = classify(unrun)
         result.evidence.append(
             refresh_evidence.github_evidence(item, comparison, patched)
         )
@@ -427,7 +456,7 @@ class Assessor:
                 used_changes == []
                 or (
                     used_changes is None
-                    and refresh_model.nothing_runs(judged, mirrored, library)
+                    and refresh_model.nothing_runs(judged, mirrored, library, unrun)
                 )
             )
         ):
@@ -441,6 +470,10 @@ class Assessor:
                 "is not a refresh.\n"
             )
         else:
+            # A move that does happen judges every changed file: a waived script's
+            # change is never lost, only delayed while nothing else runs (the pin
+            # stays, so the next real move's comparison still holds it).
+            reasons = classify()
             # A move that does happen must keep every vendored copy byte-identical.
             reasons += stale_docs
         if item.target.archived and (is_kit or declared_kit is not None):
@@ -449,11 +482,29 @@ class Assessor:
             result.evidence.append(
                 f"- {item.label}: the kit repository is archived upstream.\n"
             )
+        sources = self._adapter_sources(edits) if owns_adapter else None
+        unmovable = (
+            self._unmovable_archives(pin, item, sources)
+            if owns_adapter and pin is not None
+            else []
+        )
+        if item.noop and (unmovable or classify()):
+            # Nothing it runs changed, but riding along would lose something: the pin
+            # stays with the archive it names, or with a waived script's change, which
+            # the next real move's comparison then still holds.
+            return
+        if unmovable:
+            reasons.append(
+                ", ".join(f"`{path}`" for path in unmovable)
+                + " is named after the pinned commit but is not GitHub's pristine "
+                "archive declared with its codeload origin, so the refresh cannot move "
+                "it; re-vendor it by hand"
+            )
         result.reasons.extend(reasons)
         self._retarget_reference(new_recipe, item)
         if owns_adapter:
             assert pin is not None
-            self._retarget_adapter(pin, item, edits, result)
+            self._retarget_adapter(pin, item, edits, result, sources)
         elif is_kit:
             self._retarget_kit(context, item, edits)
         if declared_kit is not None and item.kind == "source":
@@ -576,6 +627,7 @@ class Assessor:
         item: refresh_model.Item,
         edits: dict[str, bytes | None],
         result: refresh_model.Assessment,
+        sources: AdapterSources | None,
     ) -> None:
         root = self.catalog.root
         for name in (vendored.MANIFEST, "Dockerfile", "NOTICE"):
@@ -588,7 +640,9 @@ class Assessor:
                 text = text.replace(item.current, item.target.sha)
             if name == "Dockerfile":
                 try:
-                    text, relabelled = self._retarget_archives(pin, item, text, edits)
+                    text, relabelled = self._retarget_archives(
+                        pin, item, text, edits, sources
+                    )
                     if not relabelled:
                         text, relabelled = (
                             refresh_classification.retarget_archive_labels(text, item)
@@ -618,12 +672,53 @@ class Assessor:
         if item.unverified is None:
             self._set_mark(pin.directory, None, edits)
 
+    def _adapter_sources(self, edits: dict[str, bytes | None]) -> AdapterSources | None:
+        """adapter-sources.json with the edits already prepared for it, parsed once per
+        move; ``None`` in a tree that declares nothing."""
+        path = self.catalog.root / ADAPTER_SOURCES
+        if not path.is_file():
+            return None
+        return AdapterSources.model_validate_json(self._pending(path, edits))
+
+    def _unmovable_archives(
+        self,
+        pin: refresh_catalog_view.AdapterPin,
+        item: refresh_model.Item,
+        sources: AdapterSources | None,
+    ) -> list[str]:
+        """The adapter's files named after the pinned commit that no rule moves with it.
+
+        Only GitHub's pristine archive, declared with its codeload URL as ``origin``,
+        moves (``_retarget_archives``). A trimmed or re-packed one would keep its path
+        and digest while the Dockerfile's commit moves: the moved tree would not build.
+        """
+        if not pin.directory.is_dir():
+            return []
+        root = self.catalog.root
+        prefix = pin.directory.relative_to(root).as_posix() + "/"
+        named = {
+            path.relative_to(root).as_posix()
+            for path in pin.directory.rglob(f"*{item.current}*")
+            if path.is_file()
+        }
+        if sources is not None:
+            origin = archive_url(item.repo, item.current).lower()
+            for source in sources.sources.values():
+                for path in source.paths:
+                    if path.startswith(prefix) and item.current in path[len(prefix) :]:
+                        if (source.origin or "").lower() == origin:
+                            named.discard(path)
+                        else:
+                            named.add(path)
+        return sorted(named)
+
     def _retarget_archives(
         self,
         pin: refresh_catalog_view.AdapterPin,
         item: refresh_model.Item,
         dockerfile: str,
         edits: dict[str, bytes | None],
+        sources: AdapterSources | None,
     ) -> tuple[str, bool]:
         """Declare GitHub's archive of the new commit where the adapter vendors the old one.
 
@@ -635,12 +730,9 @@ class Assessor:
         run's ``adapter-sources reconcile`` mirrors the blob.
         """
         root = self.catalog.root
-        if not (root / ADAPTER_SOURCES).is_file():  # a tree that declares nothing
+        if sources is None:  # a tree that declares nothing
             return dockerfile, False
         old_origin = archive_url(item.repo, item.current)
-        sources = AdapterSources.model_validate_json(
-            self._pending(root / ADAPTER_SOURCES, edits)
-        )
         prefix = pin.directory.relative_to(root).as_posix() + "/"
         moving = [
             (sha256, path)

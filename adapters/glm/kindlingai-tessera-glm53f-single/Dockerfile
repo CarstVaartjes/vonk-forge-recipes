@@ -3,12 +3,11 @@
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of GLM-5.3-Flash
 # (default manifest bit248-opt, profile fast bit201-k4sh) and the GLM-5.3-Flash DFlash2 drafter. The kit needs tesserax
 # 0.6.2 or newer (main ce110c73+, its pull requests #2270, #2274, #2285 and #2202).
-# This pins tessera's published release image ghcr.io/kindlingai/tessera:v0.6.2 (its OCI revision label is 815a1757, the
-# v0.6.2 tag), which the published-image follow moves. The kit names no image (its README installs tessera with
+# This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README installs tessera with
 # install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
-# Base: the linux/arm64 image ghcr.io/kindlingai/tessera:v0.6.2, by digest.
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:a488397587f5b86485748f7729c77b2dea064744527876fe7ba2c94f055e7889
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \

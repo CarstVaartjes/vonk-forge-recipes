@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "draft"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with sojufx's lossless SGLang profile (Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe at 2b4040ac): RadixArk's NVFP4 checkpoint as published (the head of its repository, b5e5f103, which sojufx's download script fetches; its download is not pinned) with RadixArk's DFlash2 drafter (cb9d9b21; the newer head differs only in a LICENSE file and the card), on SGLang's Qwen4 day-0 image (SGLang 0.5.24.dev1, lmsysorg/sglang pinned by its linux/arm64 digest), unchanged apart from the creator's one-line start fix that drops the literal <image> text alias from the Qwen VL processor, applied at image build. Mirrors start.sh: a 262,144-token context, 4 concurrent requests with decode CUDA graphs up to batch 4, 0.65 static memory fraction, BF16 KV for target and drafter, 8,192-token prefill chunks, the FP8 sparse-attention indexer, the prefix (radix) cache with the linear-attention state checkpointed every 1,024 tokens at level 3 for hybrid caches, ReplaySSM verify, DFlash with 8-token blocks and block verification, the n-gram table kept in memory, FlashInfer linear-attention backends with a BF16 state, sleep when idle, strict thinking budgets (a request can cap its thinking with custom_params thinking_budget), cache reports, and the qwen4 reasoning and tool-call parsers. Accepts images (the creator's canary checks image turns). Thinking is on by default; per request, enable_thinking false in chat_template_kwargs turns it off and reasoning_effort (xhigh, high, low) sets its effort. Not carried: the creator's fast and fastest profiles, which serve MXFP8 checkpoints (and, for fastest, a converted drafter, patched SGLang files and a tuned kernel-tactic file) that its scripts convert on the host from these weights, and its vLLM launcher; the creator's launcher also pulls the image and models itself and its memory guard watches MemAvailable (the platform does both). The creator reports 184.9 tok/s for one code stream and 79.5 for prose at temperature 0 with this profile on its sparkDash decode bench (523.3 and 194.6 at four requests). Memory: the declared peak is a Spark's 130,663,231,488 bytes minus the creator's lowest MemAvailable during its benchmark (about 32 GiB at this fraction) minus the 4,063,231,488-byte idle host use admission charges; the hardware try measures ours. Licences (information only): the recipe Apache-2.0, SGLang Apache-2.0, RadixArk's weights Apache-2.0, the drafter's card states none at the creator's revision.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-dflash2-sojufx-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "image-input",
+    "moe",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "sglang",
+    "single",
+    "sojufx",
+    "spark",
+    "speculative-decoding",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 DFlash2 SGLang one Spark (sojufx)"
+}

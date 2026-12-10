@@ -1,0 +1,46 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "ISTA-DASLab's GSQ-RCO IQ3_XXS GGUF of Qwen4-35B-A3B (15.5 GB, 3.25 bits per weight, per-tensor non-uniform quantization found with GSQ and RCO), the shared BF16 n-gram table it loads with --ple (41 GB, memory-mapped from disk) and the BF16 vision projector. The build carries the December 7 MTP layer. Only this build is cataloged.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "ista-daslab",
+    "slug": "qwen4-35b-a3b-gsq-rco-iq3-xxs-ista-daslab-gguf-5ad37d06"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ISTA-DASLab",
+      "Alibaba Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/blob/5ad37d0645bfce69cab202c1077fad1243e25bed/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Qwen4 35B-A3B GSQ-RCO GGUF",
+  "tags": [
+    "gguf",
+    "gsq",
+    "ista-daslab",
+    "llama-cpp",
+    "mtp",
+    "qwen4"
+  ]
+}

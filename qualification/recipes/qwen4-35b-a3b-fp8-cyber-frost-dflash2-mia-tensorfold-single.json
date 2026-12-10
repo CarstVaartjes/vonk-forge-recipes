@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-fp8-cyber-frost-dflash2-mia-tensorfold-single",
+  "service_recipes": {
+    "alias": "cyber-frost-35b",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start with warm restart"
+      ],
+      "stress": [
+        "Long-context canary at the 524,288-token window with the DFlash2 drafter, and drafted against plain greedy output; bounded concurrency up to 16 streams with the server's KV pool lines checked"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_REPORT",
+      "V_RED"
+    ]
+  }
+}

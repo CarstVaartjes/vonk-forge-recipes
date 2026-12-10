@@ -1,0 +1,10 @@
+{
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "source": {
+    "commit": "9d5ad0d9143afea23876a37e557eddc2b4670fc4",
+    "repo": "MiaAI-Lab/Qwen4-35B-FP8-DGX-Spark"
+  }
+}

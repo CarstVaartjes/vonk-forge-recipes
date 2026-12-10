@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "OpenBMB's official Q4_K_M GGUF (9.1 GB, one file; minicpm5_moe architecture, 15B total and 2.5B active parameters) of MiniCPM5-15B-A2.5B for llama.cpp. Only the Q4_K_M file is cataloged.",
+  "family_title": "MiniCPM",
+  "identity": {
+    "publisher": "openbmb",
+    "slug": "minicpm5-15b-a2-5b-q4-k-m-gguf-9f0e57b2"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "OpenBMB"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B-GGUF/blob/9f0e57b2c67d789c4d746ea10090653fa37886c9/README.md"
+  },
+  "lineage": {
+    "base_model": "openbmb/MiniCPM5-15B-A2.5B",
+    "family": "minicpm",
+    "generation": "MiniCPM5",
+    "line": "minicpm-15b-a2-5b",
+    "model": "minicpm5-15b-a2-5b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "MiniCPM5 15B-A2.5B GGUF",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "minicpm",
+    "openbmb"
+  ]
+}

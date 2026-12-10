@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+      "kind": "digest",
+      "ref": "sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+      "repo": "docker.io/lmsysorg/sglang"
+    }
+  },
+  "kit": {
+    "commit": "2b4040ac2a0350c902c62c04aca0ff794a99e11d",
+    "repo": "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe"
+  }
+}

@@ -74,6 +74,16 @@
       ],
       "slug": "ling-air",
       "title": "Ling Air"
+    },
+    {
+      "models": [
+        {
+          "slug": "lingsante-3-1-air-vl",
+          "title": "LingSante 3.1 Air VL"
+        }
+      ],
+      "slug": "lingsante-air-vl",
+      "title": "LingSante Air VL"
     }
   ],
   "slug": "ling",

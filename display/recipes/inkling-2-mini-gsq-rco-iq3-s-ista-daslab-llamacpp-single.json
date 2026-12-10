@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Inkling-2-Mini (Thinking Machines' 26B looped mixture of experts) on llama.cpp llama-server: ISTA-DASLab's GSQ-RCO IQ3_S GGUF (11.4 GB, 3.5 bits per weight) with the BF16 vision projector and the card's Q8_0 DSpark drafter (-md, -ngl 99, -ngld 99; the Off choice turns speculation off). The GGUF is in the layout mainline llama.cpp reads, so no Unsloth build is needed. Context is 1,048,576 tokens in one slot, the model's full window. Reasoning effort is a per-request chat-template setting (the creators measured at xhigh). The official ggml-org llama.cpp image b13151 (server-cuda13, arm64, pinned by digest) is past the b12611 and b12720 floors the card names. The declared memory is an estimate (weights, drafter, projector, KV, runtime overhead) until the hardware try measures it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "inkling-2-mini-gsq-rco-iq3-s-ista-daslab-llamacpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dspark",
+    "executable",
+    "gguf",
+    "gsq-rco",
+    "inkling",
+    "inkling-2",
+    "ista-daslab",
+    "llama-cpp",
+    "openai",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "vision"
+  ],
+  "title": "Inkling 2 Mini GSQ-RCO IQ3_S llama.cpp single Spark (ISTA-DASLab)"
+}

@@ -1,0 +1,43 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "ternary-bonsai-2-5-27b-q2-0-mtp-b0f83de8481c-bbbf5f8de3",
+      "path": "Ternary-Bonsai-2.5-27B-Q2_0-mtp.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "b0f83de8481c3200c529aef5fb495dbfedf2a4a3f017f7a3ea0a69c67be1d306",
+      "size_bytes": 7912178944
+    },
+    {
+      "id": "ternary-bonsai-2-5-27b-mmproj-q8-0-6807ede61d57-6e3a15079d",
+      "path": "Ternary-Bonsai-2.5-27B-mmproj-Q8_0.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "6807ede61d570bb86ba34b756a0fa109edc33668604de867c6ea6d8f1d631903",
+      "size_bytes": 629246976
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "gguf-q2-0-mtp"
+  },
+  "identity": {
+    "model": {
+      "publisher": "prism-ml",
+      "slug": "ternary-bonsai-2-5-27b-gguf"
+    },
+    "publisher": "prism-ml",
+    "slug": "ternary-bonsai-2-5-27b-q2-0-mtp-gguf-28a7093c",
+    "variant": "Q2_0 MTP GGUF 28a7093c",
+    "version": "Q2_0 MTP GGUF 28a7093c"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF",
+    "revision": "28a7093cc25bc151cc2b284c5570f12ce343fdcf"
+  }
+}

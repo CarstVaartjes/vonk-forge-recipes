@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+      "kind": "digest",
+      "ref": "sha256:3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+      "repo": "docker.io/vllm/vllm-openai"
+    }
+  },
+  "kit": {
+    "commit": "4072e0ccd3722b96db84bd280af08966af89ed26",
+    "repo": "lastingchild/spark-ernie55"
+  }
+}

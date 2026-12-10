@@ -1,0 +1,836 @@
+Keep a Flash Next raw prompt checkpoint on the first pass, one token before
+its end, using TensorFold's existing tail rule and memory budget. The trailing
+lookahead token is part of the key; all input IDs still go to the model.
+The raw endpoint is the primary checkpoint even for short prompts. Only an
+identical raw prompt may restore its unplanned tail. Extending one
+can change the cold kernel's chunk boundaries; chat history cuts and planned
+families' grid checkpoints keep their existing prefix behavior.
+
+Scope host prompt snapshots to the OpenAI request's optional cache_salt.
+Disk formats and the repeat log have no salt field, so salted requests bypass
+them, including queued disk read-ahead. Forward the salt through Responses
+translation and internal compaction requests. Exact-only tails also stay in
+RAM. Salted and unsalted entries coexist in the same bounded store.
+
+diff --git a/zig/src/core/cache_images.zig b/zig/src/core/cache_images.zig
+index 61a702f..5d5c8fd 100644
+--- a/zig/src/core/cache_images.zig
++++ b/zig/src/core/cache_images.zig
+@@ -33,8 +33,9 @@ pub fn equal(kept: []const Identity, images: []const Image, at: u32) bool {
+     return n == kept.len;
+ }
+ 
+-pub fn matches(s: *const pc.Store, e: *const pc.Entry) bool {
+-    return e.image_frame == s.image_frame and equal(e.images, s.image_query orelse &.{}, @intCast(e.tokens.len));
++pub fn matches(s: *const pc.Store, e: *const pc.Entry, prompt_len: usize) bool {
++    return e.cache_salt == s.cache_salt and e.servesLength(s.raw_prompt, prompt_len) and
++        e.image_frame == s.image_frame and equal(e.images, s.image_query orelse &.{}, @intCast(e.tokens.len));
+ }
+ 
+ /// Store operations run on one engine thread. A scoped query must not nest another image operation.
+diff --git a/zig/src/core/engine_api.zig b/zig/src/core/engine_api.zig
+index 27e9551..87b59c4 100644
+--- a/zig/src/core/engine_api.zig
++++ b/zig/src/core/engine_api.zig
+@@ -89,6 +89,8 @@ pub const Request = struct {
+     images: []const Image = &.{},
+     /// The prompt as the prompt cache matches it (each image's placeholders by its content); empty: ``prompt``.
+     cache_key: []const u32 = &.{},
++    /// Optional SHA-256 namespace for the prompt cache. It never enters the model input.
++    cache_salt: ?u256 = null,
+ 
+     /// The prompt as the prompt cache matches it: an image request's placeholders stand for their images.
+     pub fn cacheKey(r: *const Request) []const u32 {
+@@ -199,6 +201,8 @@ pub const Info = struct {
+     prefill_min_chunk: u32 = 256,
+     /// The engine keeps prompt states between requests, so ``prefilled`` counts the tokens it restored.
+     prompt_cache: bool = false,
++    /// This backend isolates kept prompt states by the request's cache salt.
++    cache_salt: bool = false,
+     /// Startup cache budget and the smallest state admitted by the family's existing keep plan.
+     prompt_cache_capacity: ?PromptCacheCapacity = null,
+     /// The policy the engine runs under, one line (`/health` shows it); empty: none.
+diff --git a/zig/src/core/engine_capabilities.zig b/zig/src/core/engine_capabilities.zig
+index e1a3c6f..53a546a 100644
+--- a/zig/src/core/engine_capabilities.zig
++++ b/zig/src/core/engine_capabilities.zig
+@@ -14,6 +14,7 @@ pub const Capability = enum {
+     penalties,
+     prompt_logprobs,
+     prompt_cache,
++    cache_salt,
+     warm_turns,
+     plain_only,
+     decides,
+diff --git a/zig/src/core/lane_cache_queue.zig b/zig/src/core/lane_cache_queue.zig
+index 55347f6..989ddfd 100644
+--- a/zig/src/core/lane_cache_queue.zig
++++ b/zig/src/core/lane_cache_queue.zig
+@@ -54,6 +54,8 @@ pub fn lookup(h: *LaneHost, job: *Job) !pc.Lookup {
+     defer store.reservation_guard = before;
+     errdefer job.cache_promise = .{};
+     const r = job.request;
++    store.cache_salt = r.cache_salt;
++    defer store.cache_salt = null;
+     return store.lookupUserFrame(h.gpa, job.cacheKey(), r.bornLen(), r.history_len, r.rewind_len, r.user_end, r.shared_prefixes, r.chunks, h.spans(r), r.images, job.frame);
+ }
+ 
+@@ -80,6 +82,10 @@ pub fn keep(h: *LaneHost, job: *Job, stream: *anyopaque, at: u32) void {
+     }
+     const held = store.held;
+     const slots = store.entries.items.len;
++    store.cache_salt = job.request.cache_salt;
++    defer store.cache_salt = null;
++    store.raw_prompt = job.request.history_len == 0;
++    defer store.raw_prompt = false;
+     _ = store.keepBornFrame(job.cacheKey(), job.request.bornLen(), at, stream, job.request.chunks, h.spans(job.request), job.request.images, job.frame);
+     if (!planned) return;
+     job.cache_promise.bytes -|= store.held -| held;
+@@ -90,6 +96,7 @@ pub fn keep(h: *LaneHost, job: *Job, stream: *anyopaque, at: u32) void {
+ fn extends(current: *const Job, job: *const Job, e: *const pc.Entry) bool {
+     const r = job.request;
+     if (job == current or r.promptOnly() or r.prompt_logprobs != null or r.untaught) return false;
++    if (r.cache_salt != e.cache_salt or !e.servesLength(r.history_len == 0, r.prompt.len)) return false;
+     if (job.started and job.entry == null) return false;
+     const key = job.cacheKey();
+     if (e.at >= key.len or e.tokens.len == 0 or e.tokens.len > key.len) return false;
+diff --git a/zig/src/core/lane_host.zig b/zig/src/core/lane_host.zig
+index d883f1d..65e8420 100644
+--- a/zig/src/core/lane_host.zig
++++ b/zig/src/core/lane_host.zig
+@@ -454,8 +454,8 @@ pub const LaneHost = struct {
+         job.reported();
+         if (h.cache) |store| {
+             store.report(job.request.prompt.len, job.stream.cached, store.counts.kept - job.kept0);
+-            if (job.request.promptOnly()) {
+-                // never kept, so a repeat of it is not worth noting
++            if (job.request.promptOnly() or job.request.cache_salt != null) {
++                // Neither contributes a hint to the common repeat log.
+             } else if (job.request.images.len == 0 and job.request.cache_key.len == 0) {
+                 store.repeat_log.note(store.gpa, store.rules.repeat_min, job.request.prompt);
+             } else if (store.rules.repeat_keyed and job.request.cache_key.len > 0) {
+diff --git a/zig/src/core/lane_host_fetch.zig b/zig/src/core/lane_host_fetch.zig
+index a1f7007..e2d936c 100644
+--- a/zig/src/core/lane_host_fetch.zig
++++ b/zig/src/core/lane_host_fetch.zig
+@@ -65,9 +65,9 @@ fn named(h: *LaneHost, name: Name) bool {
+     return false;
+ }
+ 
+-/// A request the host's lookup keys by its tokens alone (no pictures), as `lane_stream.open` looks it up.
++/// Only unscoped text requests may consult the disk index, which has no salt or image identity.
+ fn keyed(r: *const api.Request) bool {
+-    return !r.promptOnly() and r.prompt_logprobs == null and !r.untaught and r.images.len == 0 and r.cacheKey().len > 0;
++    return r.cache_salt == null and !r.promptOnly() and r.prompt_logprobs == null and !r.untaught and r.images.len == 0 and r.cacheKey().len > 0;
+ }
+ 
+ /// A read finished: the engine thread, perhaps idle with every queued request waiting, looks again.
+diff --git a/zig/src/core/lane_host_fetch_test.zig b/zig/src/core/lane_host_fetch_test.zig
+index 3ab5119..c3ba8b5 100644
+--- a/zig/src/core/lane_host_fetch_test.zig
++++ b/zig/src/core/lane_host_fetch_test.zig
+@@ -125,7 +125,7 @@ const Gate = struct {
+     }
+ };
+ 
+-const Mode = enum { off, on, cancelled };
++const Mode = enum { off, on, cancelled, salted };
+ 
+ /// What a returning turn saw: its reply, where it resumed, how it ended, and the reads ahead.
+ const Seen = struct { tokens: [8]u32 = undefined, n: usize = 0, cached: ?u32 = null, reason: Reason = .failed, counts: prefetch.Counts = .{}, reads: u64 = 0 };
+@@ -153,7 +153,7 @@ fn session(root: []const u8, mode: ?Mode, first: *[706]u32, seen: *Seen) !void {
+     store.disk = rows;
+     const f: ?*prefetch.Prefetch = if (mode) |m| try prefetch.make(rows, t.io, .{ .reads = @intFromBool(m != .off) }) else null;
+     if (f) |x| x.reader = Gate.reader;
+-    Gate.open.store(mode == null or mode == .off, .release);
++    Gate.open.store(mode == null or mode == .off or mode == .salted, .release);
+     Gate.entered.store(0, .release);
+     var host = LaneHost.init(gpa, t.io, &core, .{ .lanes = 2 });
+     host.cache = &store;
+@@ -200,11 +200,11 @@ fn returning(h: *LaneHost, mode: Mode, first: *[706]u32, seen: *Seen) !void {
+     while (other.read().n == 0) std.Io.sleep(t.io, .fromMilliseconds(1), .awake) catch {};
+     var b: Box = .{};
+     defer b.tokens.deinit(gpa);
+-    const req: api.Request = .{ .prompt = first, .max_tokens = 8, .history_len = 704 };
++    const req: api.Request = .{ .prompt = first, .max_tokens = 8, .history_len = 704, .cache_salt = if (mode == .salted) 42 else null };
+     try h.engine().submit(3, &req, .{ .ctx = &b, .event = Box.event });
+     defer _ = b.wait();
+     defer Gate.open.store(true, .release);
+-    if (mode != .off) {
++    if (mode == .on or mode == .cancelled) {
+         while (Gate.entered.load(.acquire) == 0) std.Io.sleep(t.io, .fromMilliseconds(1), .awake) catch {};
+         var progress: fixture.Gate = .{};
+         const n0 = other.arm(&progress);
+@@ -277,3 +277,12 @@ test "prefetch: a returning request cancelled while its read is under way ends o
+     try t.expectEqual(@as(u64, 1), s.counts.cancelled);
+     try t.expectEqual(@as(u64, 0), s.counts.used);
+ }
++
++test "prefetch: a fresh cache salt neither queues nor restores a matching disk state" {
++    var first: [706]u32 = undefined;
++    const s = try run(.salted, &first);
++    try t.expectEqual(Reason.length, s.reason);
++    try t.expectEqual(@as(?u32, 0), s.cached);
++    try t.expectEqual(@as(u64, 0), s.counts.made);
++    try t.expectEqual(@as(u64, 0), s.reads);
++}
+diff --git a/zig/src/core/lane_host_prefix.zig b/zig/src/core/lane_host_prefix.zig
+index 1941b39..bab2e3e 100644
+--- a/zig/src/core/lane_host_prefix.zig
++++ b/zig/src/core/lane_host_prefix.zig
+@@ -39,14 +39,20 @@ pub fn waits(h: *LaneHost, job: *Job) bool {
+     const store = h.cache orelse return false;
+     const r = job.request;
+     if (!keyed(r)) return false;
++    store.cache_salt = r.cache_salt;
++    defer store.cache_salt = null;
++    store.raw_prompt = r.history_len == 0;
++    defer store.raw_prompt = false;
+     const spans = h.spans(r);
+     const have: u32 = if (store.find(r.cacheKey(), r.chunks, spans)) |e| e.at else 0;
+     const least = have +| @max(store.rules.min_gap, 1); // a cut this far past what is kept already
+     var best: Waiting = .{};
+     for (h.filling.items) |l| { // admitted fills never wait, so the oldest always runs
+-        if (!l.started or l.prefilled != null or l.request.background or !keyed(l.request)) continue;
++        if (!l.started or l.prefilled != null or l.request.background or l.request.cache_salt != r.cache_salt or !keyed(l.request)) continue;
+         for (l.marks) |at| {
+             if (at <= l.reached or at < least or at <= best.at) continue;
++            if (store.exactTailAt(l.request.history_len == 0, at, l.request.prompt.len) and
++                (!store.raw_prompt or r.prompt.len != l.request.prompt.len)) continue;
+             if (store.wouldServe(r.cacheKey(), r.chunks, spans, l.request.cacheKey(), h.spans(l.request), at))
+                 best = .{ .leader = l, .id = l.id, .at = at };
+         }
+diff --git a/zig/src/core/lane_host_warm.zig b/zig/src/core/lane_host_warm.zig
+index 1c6e121..b1ff03d 100644
+--- a/zig/src/core/lane_host_warm.zig
++++ b/zig/src/core/lane_host_warm.zig
+@@ -15,7 +15,11 @@ pub fn pass(h: *LaneHost, job: *Job, began: i96) bool {
+         return h.cancel(job);
+     };
+     h.prefilled(job, began);
+-    if (h.cache) |store| _ = if (keepsEnd(store, job)) store.keepBornFrame(job.cacheKey(), job.request.bornLen(), @intCast(job.request.prompt.len), &job.stream, job.request.chunks, h.spans(job.request), job.request.images, job.frame) else false;
++    if (h.cache) |store| if (keepsEnd(store, job)) {
++        store.cache_salt = job.request.cache_salt;
++        defer store.cache_salt = null;
++        _ = store.keepBornFrame(job.cacheKey(), job.request.bornLen(), @intCast(job.request.prompt.len), &job.stream, job.request.chunks, h.spans(job.request), job.request.images, job.frame);
++    };
+     be.release(&job.stream);
+     h.remove(job);
+     h.finish(job, .length, "");
+diff --git a/zig/src/core/prompt_cache.zig b/zig/src/core/prompt_cache.zig
+index c2d8891..36424bb 100644
+--- a/zig/src/core/prompt_cache.zig
++++ b/zig/src/core/prompt_cache.zig
+@@ -77,6 +77,8 @@ pub const Pages = struct {
+ pub const Rules = @import("prompt_rules.zig").Rules;
+ 
+ pub const Entry = struct {
++    cache_salt: ?u256 = null,
++    exact_tail: bool = false, // an unplanned raw tail may split a matrix pass differently from a longer cold prompt
+     image_frame: u32 = 0, // the family frame can affect text rows before the first image
+     images: []images.Identity = &.{}, // exact image identities through the keyed prefix, including lookahead
+     tokens: []u32, // the state's tokens and `lookahead` more
+@@ -95,6 +97,10 @@ pub const Entry = struct {
+     borrowers: u32 = 0, // outstanding lookups: released by resumed or release, never evicted while borrowed
+     ext: std.ArrayList(*Entry) = .empty, // live extensions born no earlier
+     own: []u32 = &.{}, // the kept prompt's one copy, which `tokens` and at first `last` slice (empty: they own theirs)
++
++    pub fn servesLength(e: *const Entry, raw: bool, len: usize) bool {
++        return !e.exact_tail or (raw and len == e.tokens.len);
++    }
+ };
+ pub const Counts = struct { hits: u64 = 0, misses: u64 = 0, kept: u64 = 0, evicted: u64 = 0, refused: u64 = 0, failed: u64 = 0, trimmed: u64 = 0 };
+ pub const RestoreDetails = @import("prompt_cache_restore.zig").Details;
+@@ -104,6 +110,8 @@ pub const Plan = struct { from: u32 = 0, marks: []const u32 = &.{} };
+ /// The borrowed entry a backend restores; the caller must report resumed or release it, even on cancellation.
+ pub const Lookup = struct { entry: ?*Entry = null, marks: []const u32 = &.{} };
+ pub const Store = struct {
++    cache_salt: ?u256 = null, // scoped to this lookup or keep on the engine thread
++    raw_prompt: bool = false, // no rendered history; scoped to the current lookup or keep
+     image_frame: u32 = 0,
+     image_query: ?[]const @import("lanes").stream.Image = null, // scoped to one serial lookup or keep
+     restore_log: ?RestoreLog = null,
+@@ -229,7 +237,7 @@ pub const Store = struct {
+         var best: ?u32 = null;
+         for (s.entries.items) |e| {
+             if (e.expired or e.at > at or at - e.at >= s.rules.min_gap or e.tokens.len > prompt.len or !s.usable(e.at, starts)) continue;
+-            if (!std.mem.eql(u32, prompt[0..e.tokens.len], e.tokens) or !modes.equal(e.decode_spans, spans, e.at) or !images.matches(s, e)) continue;
++            if (!std.mem.eql(u32, prompt[0..e.tokens.len], e.tokens) or !modes.equal(e.decode_spans, spans, e.at) or !images.matches(s, e, prompt.len)) continue;
+             if (best == null or e.at > best.?) best = e.at;
+         }
+         return best;
+@@ -298,6 +306,9 @@ pub const Store = struct {
+ 
+     /// `lookupUser`; with `disk` false only RAM states (a retry after a refusal must not recall the refused one).
+     fn lookupUserAt(s: *Store, a: Allocator, prompt: []const u32, born: u32, history_len: u32, rewind_len: u32, user_end: u32, shared: []const u32, starts: []const u32, spans: []const modes.Span, disk: bool) !Lookup {
++        const previous_raw = s.raw_prompt;
++        s.raw_prompt = history_len == 0;
++        defer s.raw_prompt = previous_raw;
+         s.collectExpired();
+         const endpoint = if (s.rules.planned) s.startAt(starts, history_len) else history_len;
+         const rewind = if (s.rules.planned) s.startAt(starts, rewind_len -| s.rules.lookahead) else rewind_len -| s.rules.lookahead;
+@@ -308,13 +319,13 @@ pub const Store = struct {
+         if (s.active_rewind_at > 0) if (s.keptNear(prompt, starts, spans, s.active_rewind_at)) |at| {
+             s.active_rewind_at = at; // a state kept under min_gap before it is the rewind state: no new copy
+         };
+-        s.active_rewind_key = if (s.active_rewind_at > 0) sharedKey(prompt[0 .. s.active_rewind_at + s.rules.lookahead]) else 0;
++        s.active_rewind_key = if (s.active_rewind_at > 0) s.prefixHint(prompt[0 .. s.active_rewind_at + s.rules.lookahead]) else 0;
+         for (s.entries.items) |kept| if (s.active_rewind_at > 0 and kept.at == s.active_rewind_at and kept.tokens.len <= prompt.len and
+-            std.mem.eql(u32, kept.tokens, prompt[0..kept.tokens.len]) and modes.equal(kept.decode_spans, spans, kept.at) and images.matches(s, kept))
++            std.mem.eql(u32, kept.tokens, prompt[0..kept.tokens.len]) and modes.equal(kept.decode_spans, spans, kept.at) and images.matches(s, kept, prompt.len))
+         {
+             kept.rewind = true;
+         };
+-        const e = if (disk)
++        const e = if (disk and s.cache_salt == null)
+             rows.read.recall(s, prompt, born, starts, spans, s.recall(prompt, born, starts, spans, s.find(prompt, starts, spans)))
+         else
+             s.find(prompt, starts, spans);
+@@ -359,7 +370,7 @@ pub const Store = struct {
+ 
+     /// Forget a failed peer state matching the token prefix and canonical spans through at.
+     pub fn forget(s: *Store, prompt: []const u32, at: u32, spans: []const modes.Span) void {
+-        for (s.entries.items) |e| if (!e.expired and e.at == at and e.tokens.len <= prompt.len and std.mem.eql(u32, e.tokens, prompt[0..e.tokens.len]) and modes.equal(e.decode_spans, spans, at) and images.matches(s, e)) {
++        for (s.entries.items) |e| if (!e.expired and e.at == at and e.tokens.len <= prompt.len and std.mem.eql(u32, e.tokens, prompt[0..e.tokens.len]) and modes.equal(e.decode_spans, spans, at) and images.matches(s, e, prompt.len)) {
+             s.counts.failed += 1;
+             e.expired = true;
+             return s.collectExpired();
+@@ -370,8 +381,18 @@ pub const Store = struct {
+         return std.hash.Wyhash.hash(0, std.mem.sliceAsBytes(tokens));
+     }
+ 
++    pub fn exactTailAt(s: *const Store, raw: bool, at: u32, len: usize) bool {
++        return raw and s.rules.tail and !s.rules.planned and s.rules.lookahead == 1 and @as(usize, at) + 1 == len;
++    }
++
++    /// Placement hints may be hashed; restoring a state still requires the full salt and the exact tokens.
++    pub fn prefixHint(s: *const Store, tokens: []const u32) u64 {
++        const salt = s.cache_salt orelse return sharedKey(tokens);
++        return std.hash.Wyhash.hash(sharedKey(tokens), std.mem.asBytes(&salt));
++    }
++
+     fn noteShared(s: *Store, tokens: []const u32) void {
+-        const k = sharedKey(tokens);
++        const k = s.prefixHint(tokens);
+         if (std.mem.indexOfScalar(u64, s.shared_keys.items, k) != null) return;
+         if (s.shared_keys.items.len == SHARED_KEYS) _ = s.shared_keys.orderedRemove(0);
+         s.shared_keys.append(s.gpa, k) catch {};
+@@ -401,7 +422,7 @@ pub const Store = struct {
+         defer want.deinit(a);
+         // a warm pass (its history the whole prompt) keeps where a state can be keyed, its lookahead before the end
+         const warm_pass = s.rules.warm != .off and history_len == prompt.len and s.rules.lookahead > 0;
+-        const repeat_at = s.repeat_log.mark(s.rules.repeat_min, prompt, from, s.rules.lookahead, s.rules.planned);
++        const repeat_at = if (s.cache_salt == null) s.repeat_log.mark(s.rules.repeat_min, prompt, from, s.rules.lookahead, s.rules.planned) else 0;
+         const history: u32 = if (warm_pass) @intCast(prompt.len -| s.rules.lookahead) else if (history_len == 0) repeat_at else history_len;
+         try want.append(a, if (short) cuts.chunkEnd(s.rules.chunk, from, history, prompt.len, starts, spans) else history);
+         if (rewind > 0 and s.active_rewind_at == rewind) try want.append(a, rewind);
+@@ -418,7 +439,8 @@ pub const Store = struct {
+         for (want.items, 0..) |w, k| {
+             const at = if (s.rules.planned) s.startAt(starts, w) else w;
+             if (at <= from or at + s.rules.lookahead > prompt.len or at >= prompt.len or !s.usable(at, starts)) continue;
+-            const priority = (rewind > 0 and k == 1 and at == rewind) or (s.rules.fork and at == fork_at);
++            // An exact raw tail is the request's primary endpoint, even when the prompt is shorter than min_gap.
++            const priority = s.exactTailAt(history_len == 0, at, prompt.len) or (rewind > 0 and k == 1 and at == rewind) or (s.rules.fork and at == fork_at);
+             if (!priority and !(k == 0 and warm_pass) and at - from < s.rules.min_gap and (k > 0 or (from > 0 and s.rules.warm == .on))) continue; // near the resume point
+             if (k > 0 and !priority) { // the history's mark always (warm families: away from the resume point); the others away from it and each other
+                 const near = for (out.items) |o| {
+diff --git a/zig/src/core/prompt_cache_divergence.zig b/zig/src/core/prompt_cache_divergence.zig
+index af932d1..630b95a 100644
+--- a/zig/src/core/prompt_cache_divergence.zig
++++ b/zig/src/core/prompt_cache_divergence.zig
+@@ -10,7 +10,7 @@ pub fn find(s: *const pc.Store, prompt: []const u32, spans: []const modes.Span,
+     for (s.by_position.items) |e| {
+         if (e.at <= resumed.at) break;
+         if (e.expired or e.shared or e.born == 0 or e.born > resumed.tokens.len or
+-            !@import("cache_images.zig").matches(s, e)) continue;
++            !@import("cache_images.zig").matches(s, e, prompt.len)) continue;
+         const at = std.mem.indexOfDiff(u32, e.tokens, prompt) orelse continue;
+         if (at < e.born or at >= e.tokens.len or at >= prompt.len or
+             !modes.equal(e.decode_spans, spans, @intCast(at))) continue;
+diff --git a/zig/src/core/prompt_cache_index.zig b/zig/src/core/prompt_cache_index.zig
+index be5b5c2..e7131e1 100644
+--- a/zig/src/core/prompt_cache_index.zig
++++ b/zig/src/core/prompt_cache_index.zig
+@@ -10,7 +10,7 @@ pub fn find(s: *pc.Store, prompt: []const u32, starts: []const u32, spans: []con
+         if (e.expired or e.tokens.len > prompt.len or e.at >= prompt.len or !s.usable(e.at, starts)) continue;
+         const n = e.tokens.len;
+         if (prompt[n - 1] != e.tokens[n - 1] or !std.mem.eql(u32, prompt[0..n], e.tokens)) continue;
+-        if (!modes.equal(e.decode_spans, spans, e.at) or !@import("cache_images.zig").matches(s, e)) continue;
++        if (!modes.equal(e.decode_spans, spans, e.at) or !@import("cache_images.zig").matches(s, e, prompt.len)) continue;
+         return e;
+     }
+     return null;
+diff --git a/zig/src/core/prompt_cache_keep.zig b/zig/src/core/prompt_cache_keep.zig
+index 73cdd72..76cd56c 100644
+--- a/zig/src/core/prompt_cache_keep.zig
++++ b/zig/src/core/prompt_cache_keep.zig
+@@ -11,18 +11,18 @@ const policy = @import("prompt_cache_policy.zig");
+ const others = @import("prompt_cache_others.zig");
+ const rows = @import("rows_store.zig");
+ const note = pc.note;
+-const sharedKey = pc.Store.sharedKey;
+ 
+ pub fn keepBorn(s: *Store, prompt: []const u32, born: u32, at: u32, owner: ?*anyopaque, starts: []const u32, spans: []const modes.Span) bool {
+     s.collectExpired();
+     const n = @as(usize, at) + s.rules.lookahead;
+     if (at == 0 or n > prompt.len or s.hold) return false;
+     s.clock += 1;
+-    const shared = std.mem.indexOfScalar(u64, s.shared_keys.items, sharedKey(prompt[0..n])) != null;
+-    for (s.entries.items) |e| if (!e.expired and e.at == at and std.mem.eql(u32, e.tokens, prompt[0..n]) and modes.equal(e.decode_spans, spans, at) and images.matches(s, e)) {
++    const hint = s.prefixHint(prompt[0..n]);
++    const shared = std.mem.indexOfScalar(u64, s.shared_keys.items, hint) != null;
++    for (s.entries.items) |e| if (!e.expired and e.at == at and std.mem.eql(u32, e.tokens, prompt[0..n]) and modes.equal(e.decode_spans, spans, at) and images.matches(s, e, prompt.len)) {
+         e.used = e.seen.touch(s.clock); // the same state again: no copy
+         e.shared = e.shared or shared;
+-        e.rewind = e.rewind or (at == s.active_rewind_at and sharedKey(e.tokens) == s.active_rewind_key);
++        e.rewind = e.rewind or (at == s.active_rewind_at and hint == s.active_rewind_key);
+         if (shared) learned.learn(s, e, starts);
+         return true;
+     };
+@@ -73,7 +73,7 @@ pub fn keepBorn(s: *Store, prompt: []const u32, born: u32, at: u32, owner: ?*any
+         return s.fail(at, err);
+     };
+     const charged = if (s.family.vtable.charged) |f| f(s.family.ptr, saved) else bytes;
+-    e.* = .{ .tokens = last[0..n], .images = image_ids, .image_frame = s.image_frame, .decode_spans = decoded, .at = at, .saved = saved, .bytes = charged, .born = born, .used = s.clock, .seen = .of(s, last[0..n], decoded, starts, at), .last = last, .shared = shared, .rewind = at == s.active_rewind_at and sharedKey(last[0..n]) == s.active_rewind_key, .own = last };
++    e.* = .{ .tokens = last[0..n], .cache_salt = s.cache_salt, .exact_tail = s.exactTailAt(s.raw_prompt, at, prompt.len), .images = image_ids, .image_frame = s.image_frame, .decode_spans = decoded, .at = at, .saved = saved, .bytes = charged, .born = born, .used = s.clock, .seen = .of(s, last[0..n], decoded, starts, at), .last = last, .shared = shared, .rewind = at == s.active_rewind_at and hint == s.active_rewind_key, .own = last };
+     owns_decoded = false;
+     owns_images = false;
+     index.add(s, e) catch {
+diff --git a/zig/src/core/prompt_cache_others.zig b/zig/src/core/prompt_cache_others.zig
+index 8076497..09a7b75 100644
+--- a/zig/src/core/prompt_cache_others.zig
++++ b/zig/src/core/prompt_cache_others.zig
+@@ -19,7 +19,7 @@ pub fn fromEnv() bool {
+ pub fn fits(s: *const pc.Store, skip: ?*pc.Entry, prompt: []const u32, bytes: u64, new: usize) bool {
+     var freed: u64 = 0;
+     var n: usize = 0;
+-    for (s.entries.items) |e| if (policy.own(e, skip, prompt)) {
++    for (s.entries.items) |e| if (policy.own(s, e, skip, prompt)) {
+         freed += e.bytes;
+         n += 1;
+     };
+diff --git a/zig/src/core/prompt_cache_policy.zig b/zig/src/core/prompt_cache_policy.zig
+index 0464878..90acec7 100644
+--- a/zig/src/core/prompt_cache_policy.zig
++++ b/zig/src/core/prompt_cache_policy.zig
+@@ -14,8 +14,8 @@ pub fn victimIn(s: *const pc.Store, skip: ?*pc.Entry, prompt: []const u32, born:
+     for (s.entries.items, 0..) |e, i| { // one prefix compare an entry: the superseded scan and the oldest scan share it
+         if (e.borrowers > 0 or e == skip) continue;
+         if (s.reservation_guard) |g| if (g.protects(s, e)) continue;
+-        if (own_only and !own(e, skip, prompt)) continue;
+-        const on = e.tokens.len <= prompt.len and std.mem.eql(u32, prompt[0..e.tokens.len], e.tokens);
++        if (own_only and !own(s, e, skip, prompt)) continue;
++        const on = onPath(s, e, prompt);
+         const rewind = !e.expired and e.at == s.active_rewind_at and on; // the active rewind state goes last
+         if (e.borrowers == 0 and e != skip and (oldest == null or (if (rewind != oldest_rewind) oldest_rewind else e.used < s.entries.items[oldest.?].used))) {
+             oldest = i;
+@@ -32,16 +32,19 @@ pub fn victimIn(s: *const pc.Store, skip: ?*pc.Entry, prompt: []const u32, born:
+ pub fn redundant(s: *const pc.Store, e: *const pc.Entry, prompt: []const u32, born: u32) bool {
+     if (e.expired) return true;
+     if (e.shared or e.branched) return false;
+-    const on = e.tokens.len <= prompt.len and std.mem.eql(u32, e.tokens, prompt[0..e.tokens.len]);
++    const on = onPath(s, e, prompt);
+     if (e.at == s.active_rewind_at and on) return false;
+     const now = (born > e.born or (born == e.born and !e.rewind)) and prompt.len > e.tokens.len and on;
+     return now or extended(s, e);
+ }
+ 
+ /// A state of the prompt's own conversation that may go: unborrowed, on its token path, neither shared nor a branch.
+-pub fn own(e: *const pc.Entry, skip: ?*pc.Entry, prompt: []const u32) bool {
+-    if (e.borrowers > 0 or e == skip or e.shared or e.branched or e.tokens.len > prompt.len) return false;
+-    return std.mem.eql(u32, prompt[0..e.tokens.len], e.tokens);
++pub fn own(s: *const pc.Store, e: *const pc.Entry, skip: ?*pc.Entry, prompt: []const u32) bool {
++    return e.borrowers == 0 and e != skip and !e.shared and !e.branched and onPath(s, e, prompt);
++}
++
++fn onPath(s: *const pc.Store, e: *const pc.Entry, prompt: []const u32) bool {
++    return e.cache_salt == s.cache_salt and e.servesLength(s.raw_prompt, prompt.len) and std.mem.startsWith(u32, prompt, e.tokens);
+ }
+ 
+ /// Only live continuations make a prefix a branch point or a superseded state.
+@@ -53,18 +56,20 @@ pub fn extended(s: *const pc.Store, e: *const pc.Entry) bool {
+ 
+ /// A real later turn, excluding an endpoint's equal-born reply end, can establish a branch.
+ pub fn continuedLater(s: *const pc.Store, e: *const pc.Entry) bool {
++    if (e.exact_tail) return false;
+     if (!s.links_lost) {
+         for (e.ext.items) |o| if (!o.expired and o.born > e.born) return true;
+         return false;
+     }
+-    for (s.entries.items) |o| if (!o.expired and o.born > e.born and o.tokens.len > e.tokens.len and
++    for (s.entries.items) |o| if (!o.expired and o.cache_salt == e.cache_salt and o.born > e.born and o.tokens.len > e.tokens.len and
+         std.mem.eql(u32, o.tokens[0..e.tokens.len], e.tokens)) return true;
+     return false;
+ }
+ 
+ /// `extended` over every entry, for a store whose links an allocation failure left incomplete.
+ pub fn extendedScan(s: *const pc.Store, e: *const pc.Entry) bool {
+-    for (s.entries.items) |o| if (!o.expired and o != e and (o.born > e.born or (o.born == e.born and !e.rewind)) and o.tokens.len > e.tokens.len and
++    if (e.exact_tail) return false;
++    for (s.entries.items) |o| if (!o.expired and o.cache_salt == e.cache_salt and o != e and (o.born > e.born or (o.born == e.born and !e.rewind)) and o.tokens.len > e.tokens.len and
+         std.mem.eql(u32, o.tokens[0..e.tokens.len], e.tokens)) return true;
+     return false;
+ }
+@@ -72,9 +77,9 @@ pub fn extendedScan(s: *const pc.Store, e: *const pc.Entry) bool {
+ /// A new entry linked to those it extends and those extending it, no earlier born, including one request's reply end.
+ pub fn link(s: *pc.Store, x: *pc.Entry) void {
+     for (s.entries.items) |o| {
+-        if (o == x or o.tokens.len == x.tokens.len) continue;
++        if (o == x or o.cache_salt != x.cache_salt or o.tokens.len == x.tokens.len) continue;
+         const short, const long = if (o.tokens.len < x.tokens.len) .{ o, x } else .{ x, o };
+-        if (long.born < short.born or !std.mem.eql(u32, long.tokens[0..short.tokens.len], short.tokens)) continue;
++        if (short.exact_tail or long.born < short.born or !std.mem.eql(u32, long.tokens[0..short.tokens.len], short.tokens)) continue;
+         short.ext.append(s.gpa, long) catch {
+             s.links_lost = true;
+         };
+diff --git a/zig/src/core/prompt_cache_reserve.zig b/zig/src/core/prompt_cache_reserve.zig
+index 593c782..566f0a1 100644
+--- a/zig/src/core/prompt_cache_reserve.zig
++++ b/zig/src/core/prompt_cache_reserve.zig
+@@ -18,7 +18,7 @@ pub const Guard = struct {
+         if (g.exact) return true;
+         for (s.by_position.items) |o| {
+             if (o.at <= e.at) break;
+-            if (!o.expired and o.tokens.len >= e.tokens.len and o.image_frame == e.image_frame and
++            if (!o.expired and !e.exact_tail and o.cache_salt == e.cache_salt and o.tokens.len >= e.tokens.len and o.image_frame == e.image_frame and
+                 std.mem.eql(u32, o.tokens[0..e.tokens.len], e.tokens) and
+                 modes.equal(o.decode_spans, e.decode_spans, e.at) and g.needed(g.ctx, o)) return false;
+         }
+@@ -30,7 +30,7 @@ fn exists(s: *const pc.Store, prompt: []const u32, at: u32, spans: []const modes
+     const n = @as(usize, at) + s.rules.lookahead;
+     for (s.entries.items) |e| {
+         if (!e.expired and e.at == at and e.tokens.len == n and n <= prompt.len and
+-            std.mem.eql(u32, e.tokens, prompt[0..n]) and modes.equal(e.decode_spans, spans, at) and images.matches(s, e))
++            std.mem.eql(u32, e.tokens, prompt[0..n]) and modes.equal(e.decode_spans, spans, at) and images.matches(s, e, prompt.len))
+             return true;
+     }
+     return false;
+@@ -51,7 +51,7 @@ pub fn evictable(s: *const pc.Store, skip: ?*pc.Entry, prompt: []const u32) Room
+     for (s.entries.items) |e| {
+         if (e.borrowers > 0 or e == skip) continue;
+         if (s.reservation_guard) |g| if (g.protects(s, e)) continue;
+-        if (s.keep_others and !policy.own(e, skip, prompt)) continue;
++        if (s.keep_others and !policy.own(s, e, skip, prompt)) continue;
+         out.bytes += e.bytes;
+         out.slots += 1;
+     }
+diff --git a/zig/src/core/prompt_cache_tail_test.zig b/zig/src/core/prompt_cache_tail_test.zig
+index 632c7db..495700a 100644
+--- a/zig/src/core/prompt_cache_tail_test.zig
++++ b/zig/src/core/prompt_cache_tail_test.zig
+@@ -2,6 +2,32 @@
+ const std = @import("std");
+ const pc = @import("prompt_cache.zig");
+ const fake = @import("prompt_cache_fake.zig");
++test "unplanned raw replay: first repeat restores only in its own salt, including the lookahead token" {
++    const a = std.testing.allocator;
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    var family: fake.Fake = .{ .gpa = a };
++    var s = pc.Store.init(a, family.snapshots(), .{ .min_prompt = 0, .lookahead = 1, .tail = true }, 8192);
++    defer s.deinit();
++    var words = [_]u32{ 1, 2, 3, 4, 5, 6, 7 };
++    s.raw_prompt = true; // as the lane host sets it while keeping a raw prompt
++    const scopes = [_]?u256{ null, 0, @as(u256, 1) << 235, null, @as(u256, 1) << 235, 0 };
++    for (scopes, 0..) |scope, i| {
++        s.cache_salt = scope;
++        const plan = try s.begin(arena.allocator(), &words, 0, &.{}, &.{}, null, &.{});
++        try std.testing.expectEqual(@as(u32, if (i < 3) 0 else words.len - 1), plan.from);
++        _ = family.pass(&s, &words, plan);
++    }
++    const longer = words ++ [_]u32{8};
++    const extension = try s.begin(arena.allocator(), &longer, 0, &.{}, &.{}, null, &.{});
++    try std.testing.expectEqual(@as(u32, 0), extension.from);
++    _ = family.pass(&s, &longer, extension);
++    words[words.len - 1] += 1;
++    const edited = try s.begin(arena.allocator(), &words, 0, &.{}, &.{}, null, &.{});
++    try std.testing.expectEqual(@as(u32, 0), edited.from);
++    _ = family.pass(&s, &words, edited);
++}
++
+ test "tail cache: a raw prompt keeps its last chunk start, and its repeat and a longer prompt resume there" {
+     const a = std.testing.allocator;
+     var arena = std.heap.ArenaAllocator.init(a);
+diff --git a/zig/src/core/prompt_interior.zig b/zig/src/core/prompt_interior.zig
+index 57ba741..3d8e981 100644
+--- a/zig/src/core/prompt_interior.zig
++++ b/zig/src/core/prompt_interior.zig
+@@ -32,7 +32,7 @@ pub fn cut(r: pc.Rules, len: usize, from: u32, end: u32, user: u32, starts: []co
+ fn same(s: *const pc.Store, e: *const pc.Entry, prompt: []const u32, at: u32, lookahead: u32, spans: []const modes.Span) bool {
+     return !e.expired and e.at == at and e.tokens.len == @as(usize, at) + lookahead and
+         e.tokens.len <= prompt.len and std.mem.eql(u32, e.tokens, prompt[0..e.tokens.len]) and
+-        modes.equal(e.decode_spans, spans, at) and @import("cache_images.zig").matches(s, e);
++        modes.equal(e.decode_spans, spans, at) and @import("cache_images.zig").matches(s, e, prompt.len);
+ }
+ 
+ /// Takes ownership of marks only on success. Endpoint, rewind, other marks and outstanding borrows have priority.
+diff --git a/zig/src/core/prompt_learn.zig b/zig/src/core/prompt_learn.zig
+index c010b0b..73273a3 100644
+--- a/zig/src/core/prompt_learn.zig
++++ b/zig/src/core/prompt_learn.zig
+@@ -8,7 +8,7 @@ const note = pc.note;
+ 
+ /// A shared cut's state written to disk once (--learn): later sessions read it back, after a restart too.
+ pub fn learn(s: *Store, e: *const Entry, starts: []const u32) void {
+-    if (e.image_frame != 0 or e.images.len != 0 or !@import("cache_images.zig").diskSafe(e.tokens)) return;
++    if (e.cache_salt != null or e.exact_tail or e.image_frame != 0 or e.images.len != 0 or !@import("cache_images.zig").diskSafe(e.tokens)) return;
+     const im = s.imprint orelse return;
+     if (e.decode_spans.len != 0) return; // learned states are prompt arithmetic only: their key holds no span map
+     const write = s.family.vtable.write orelse return;
+diff --git a/zig/src/core/rows_write.zig b/zig/src/core/rows_write.zig
+index 4b21f84..462a57c 100644
+--- a/zig/src/core/rows_write.zig
++++ b/zig/src/core/rows_write.zig
+@@ -27,7 +27,7 @@ pub const Failures = struct {
+ };
+ 
+ pub fn queued(r: *Rows, e: *pc.Entry, starts: []const u32) void {
+-    if (r.stopped or e.image_frame != 0 or e.images.len != 0 or !@import("cache_images.zig").diskSafe(e.tokens)) return;
++    if (r.stopped or e.cache_salt != null or e.exact_tail or e.image_frame != 0 or e.images.len != 0 or !@import("cache_images.zig").diskSafe(e.tokens)) return;
+     sync.queued(r, e, starts);
+ }
+ 
+diff --git a/zig/src/families/flashnext/cuda_lanes.zig b/zig/src/families/flashnext/cuda_lanes.zig
+index a7a94d8..a386800 100644
+--- a/zig/src/families/flashnext/cuda_lanes.zig
++++ b/zig/src/families/flashnext/cuda_lanes.zig
+@@ -36,6 +36,7 @@ pub fn Namespace(comptime Tri: type) type {
+         /// The prompt cache's copies of a stream's state (cuda_snap.zig), called with `Loaded.target`.
+         pub const snap_bytes = snaps.bytes;
+         pub const snap_repeat_min: u32 = 16;
++        pub const snap_tail = "TF_FLASHNEXT_RAW_TAIL";
+         pub const snap_save = snaps.save;
+         pub const snap_restore = snaps.restore;
+         pub const snap_drop = snaps.drop;
+diff --git a/zig/src/native/cuda.zig b/zig/src/native/cuda.zig
+index 4748f74..8d7fd16 100644
+--- a/zig/src/native/cuda.zig
++++ b/zig/src/native/cuda.zig
+@@ -453,6 +453,7 @@ fn openWith(comptime F: type, a: Allocator, gpa: Allocator, io: std.Io, o: api.O
+         .startup = h.startup,
+         .policy = if (@hasField(@TypeOf(loaded), "policy")) loaded.policy else "",
+         .prompt_cache = h.store != null,
++        .cache_salt = F == @import("flashnext").native and !share and !kv_pages.ownCache(loaded),
+         .decode_share = o.decode_share,
+         .prompt_cache_capacity = cache_capacity,
+         .warm_turns = h.store != null and @hasDecl(F, "warm_quiet"),
+diff --git a/zig/src/server/chat.zig b/zig/src/server/chat.zig
+index c64f523..f989a80 100644
+--- a/zig/src/server/chat.zig
++++ b/zig/src/server/chat.zig
+@@ -41,6 +41,7 @@ pub const Input = struct {
+     logprobs: ?u8 = null,
+     /// ``/v1/completions``' ``prompt_logprobs``: rows for the prompt with this many alternatives; null: not asked.
+     prompt_logprobs: ?u8 = null,
++    cache_salt: ?u256 = null,
+     /// The client's own name for the grammar field (text.format, output_config.format); null on chat and completions.
+     format: ?[]const u8 = null,
+ };
+@@ -191,6 +192,7 @@ pub fn prepare(srv: *Server, cx: *Cx, input: Input, gone: anytype) Failure!Prepa
+         .decide = if (input.prompt == null and !background) prompt_mod.decideOf(srv, rendered.ids) else null,
+         .images = rendered.images,
+         .cache_key = rendered.cache_key,
++        .cache_salt = input.cache_salt,
+     };
+     try srv.checkFeatures(cx, f, input.tools.len > 0, reasoning, rendered.ids, input.tools, &request);
+     server_mod.nameStructure(input.format, &request);
+diff --git a/zig/src/server/compact.zig b/zig/src/server/compact.zig
+index 6461cfc..c3de645 100644
+--- a/zig/src/server/compact.zig
++++ b/zig/src/server/compact.zig
+@@ -136,7 +136,7 @@ pub fn stamp(cx: *Cx, reply: *chat.Reply, s: Stamp) chat.Failure!void {
+ fn rebuild(srv: *Server, cx: *Cx, input: chat.Input, gone: anytype, at: CompactAt, msgs: []Value) chat.Failure!Ready {
+     const a = cx.a;
+     const marker = try findMarker(a, msgs);
+-    const slot = stored.loadMem(srv, a, msgs);
++    const slot = if (input.cache_salt == null) stored.loadMem(srv, a, msgs) else null;
+     const hash_ok = if (slot) |m| stored.hashes(a, msgs, m) else false;
+     var prev: []const u8 = "";
+     if (hash_ok) {
+@@ -152,13 +152,13 @@ fn rebuild(srv: *Server, cx: *Cx, input: chat.Input, gone: anytype, at: CompactA
+     const middle_to = split_at orelse tail;
+     var tokens: usize = 0;
+     const middle = try collect(a, msgs, prefix, middle_to, marker, skip);
+-    var model = try update(srv, cx, gone, at, note_task, withoutExtra(prev), middle);
++    var model = try update(srv, cx, gone, at, note_task, withoutExtra(prev), middle, input.cache_salt);
+     tokens += model.tokens;
+     var split_text: []const u8 = "";
+     if (split_at) |s| {
+         const part = try collect(a, msgs, s, tail, marker, skip);
+         if (part.len > 0) {
+-            const piece = try update(srv, cx, gone, at, split_task, "", part);
++            const piece = try update(srv, cx, gone, at, split_task, "", part, input.cache_salt);
+             split_text = piece.text;
+             tokens += piece.tokens;
+         }
+@@ -174,7 +174,7 @@ fn rebuild(srv: *Server, cx: *Cx, input: chat.Input, gone: anytype, at: CompactA
+         var next = input;
+         next.messages = .{ .array = built };
+         if (chat.prepare(srv, cx, next, gone)) |prepared| {
+-            stored.storeMem(srv, a, msgs, tail, note);
++            if (input.cache_salt == null) stored.storeMem(srv, a, msgs, tail, note);
+             return .{
+                 .prepared = prepared,
+                 .stamp = .{
+@@ -195,7 +195,7 @@ fn rebuild(srv: *Server, cx: *Cx, input: chat.Input, gone: anytype, at: CompactA
+             }
+             const nxt = nextCut(msgs, tail, marker) orelse return e;
+             const dropped = try collect(a, msgs, tail, nxt, marker, 0);
+-            const piece = try update(srv, cx, gone, at, note_task, withoutExtra(model.text), dropped);
++            const piece = try update(srv, cx, gone, at, note_task, withoutExtra(model.text), dropped, input.cache_salt);
+             model = piece;
+             tokens += piece.tokens;
+             tail = nxt;
+@@ -225,7 +225,7 @@ pub fn keptStart(srv: *Server, a: Allocator, msgs: []const Value, keep: usize, m
+     return starts.items[0];
+ }
+ 
+-fn update(srv: *Server, cx: *Cx, gone: anytype, at: CompactAt, task: []const u8, prev: []const u8, msgs: []const Value) chat.Failure!Piece {
++fn update(srv: *Server, cx: *Cx, gone: anytype, at: CompactAt, task: []const u8, prev: []const u8, msgs: []const Value, cache_salt: ?u256) chat.Failure!Piece {
+     if (msgs.len == 0) return .{ .text = prev, .tokens = 0 };
+     const room = chunkRoom(srv.info.context_window, at);
+     var note = prev;
+@@ -240,7 +240,7 @@ fn update(srv: *Server, cx: *Cx, gone: anytype, at: CompactAt, task: []const u8,
+             n += more;
+             j += 1;
+         }
+-        const piece = try oneNote(srv, cx, gone, task, note, msgs[i..j]);
++        const piece = try oneNote(srv, cx, gone, task, note, msgs[i..j], cache_salt);
+         note = piece.text;
+         tokens += piece.tokens;
+         i = j;
+@@ -248,7 +248,7 @@ fn update(srv: *Server, cx: *Cx, gone: anytype, at: CompactAt, task: []const u8,
+     return .{ .text = note, .tokens = tokens };
+ }
+ 
+-fn oneNote(srv: *Server, cx: *Cx, gone: anytype, task: []const u8, prev: []const u8, msgs: []const Value) chat.Failure!Piece {
++fn oneNote(srv: *Server, cx: *Cx, gone: anytype, task: []const u8, prev: []const u8, msgs: []const Value, cache_salt: ?u256) chat.Failure!Piece {
+     const a = cx.a;
+     var list: std.ArrayList(Value) = .empty;
+     try list.append(a, try msg(a, "system", task));
+@@ -258,11 +258,13 @@ fn oneNote(srv: *Server, cx: *Cx, gone: anytype, task: []const u8, prev: []const
+     const fields = try json.newObject(a);
+     try fields.put(a, "enable_thinking", .{ .bool = false });
+     try fields.put(a, "temperature", .{ .float = 0 });
+-    var prepared = chat.prepare(srv, cx, .{ .own = true, .messages = .{ .array = list.items }, .fields = .{ .object = fields }, .max_tokens = 1024, .temperature = 0 }, gone) catch |e| blk: {
++    var note: chat.Input = .{ .own = true, .messages = .{ .array = list.items }, .fields = .{ .object = fields }, .max_tokens = 1024, .temperature = 0, .cache_salt = cache_salt };
++    var prepared = chat.prepare(srv, cx, note, gone) catch |e| blk: {
+         if (!(e == error.Refused and cx.kind == .context_length)) return e;
+         cx.kind = .request;
+         cx.message = "";
+-        const fitted = chat.prepare(srv, cx, .{ .own = true, .messages = .{ .array = list.items }, .fields = .{ .object = fields }, .max_tokens = 1, .temperature = 0 }, gone) catch |e2| {
++        note.max_tokens = 1;
++        const fitted = chat.prepare(srv, cx, note, gone) catch |e2| {
+             if (e2 == error.Refused and cx.kind == .context_length) {
+                 cx.kind = .request;
+                 cx.message = "";
+diff --git a/zig/src/server/compact_test.zig b/zig/src/server/compact_test.zig
+index 682e0e3..57baa66 100644
+--- a/zig/src/server/compact_test.zig
++++ b/zig/src/server/compact_test.zig
+@@ -130,6 +130,8 @@ const Eng = struct {
+     window: u32,
+     cache: bool = false,
+     prompts: std.ArrayList([]u8) = .empty,
++    count_salt: ?u256 = null,
++    matching_salts: usize = 0,
+     opened: bool = false,
+     early: usize = 0,
+     late: usize = 0,
+@@ -148,6 +150,7 @@ const Eng = struct {
+         const buf = gpa.alloc(u8, request.prompt.len) catch return error.Busy;
+         for (request.prompt, buf) |tok, *byte| byte.* = @intCast(tok);
+         e.prompts.append(gpa, buf) catch {};
++        if (request.cache_salt == e.count_salt) e.matching_salts += 1;
+         if (e.opened) e.late += 1 else e.early += 1;
+         sink.event(sink.ctx, id, &.{ .prefilled = 0 });
+         sink.event(sink.ctx, id, &.{ .tokens = &.{ 'O', 'K' } });
+@@ -327,6 +330,25 @@ test "the compacted prompt fits and the same request compacts the same way" {
+     try std.testing.expectEqualStrings(note, noteOf(second).?);
+ }
+ 
++test "a salted compaction uses the caller's cache for notes and does not publish an unscoped note" {
++    var arena = std.heap.ArenaAllocator.init(gpa);
++    defer arena.deinit();
++    const a = arena.allocator();
++    var tmp = std.testing.tmpDir(.{});
++    defer tmp.cleanup();
++    var eng: Eng = .{ .window = 2000, .count_salt = 42 };
++    defer freePrompts(&eng);
++    var text: Text = .{};
++    const srv = try start(&eng, &text, .{ .fraction = 0.5 }, 8, try tmpDir(a, tmp));
++    defer srv.deinit();
++    var cx: errors.Cx = .{ .a = a };
++    var msgs = [_]Value{ try userMsg(a, try pads(a, "BIG-", 1200)), try userMsg(a, "TAIL") };
++    const reply = try chat.run(srv, &cx, .{ .messages = .{ .array = &msgs }, .fields = .{ .object = try json.newObject(a) }, .max_tokens = 32, .cache_salt = eng.count_salt }, null, Stay{});
++    try std.testing.expect(noteOf(reply) != null and eng.prompts.items.len > 1);
++    try std.testing.expectEqual(eng.prompts.items.len, eng.matching_salts);
++    try std.testing.expect(@import("compact_mem.zig").loadMem(srv, a, &msgs) == null);
++}
++
+ test "a request that cannot fit after compaction is still context_length_exceeded" {
+     var eng: Eng = .{ .window = 80 };
+     var text: Text = .{};
+diff --git a/zig/src/server/limit_pins_test.zig b/zig/src/server/limit_pins_test.zig
+index 156976a..31ccb4c 100644
+--- a/zig/src/server/limit_pins_test.zig
++++ b/zig/src/server/limit_pins_test.zig
+@@ -112,6 +112,15 @@ test "limit pins: completions logprobs stays within twenty" {
+     }
+ }
+ 
++test "Responses passes cache_salt to the underlying chat request" {
++    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
++    defer arena.deinit();
++    var cx: errors.Cx = .{ .a = arena.allocator() };
++    const raw = try body(cx.a, "{\"input\":\"hello\",\"cache_salt\":\"one session\"}");
++    const r = try responses_translate.translate(&cx, raw, NoHistory{});
++    try std.testing.expectEqualStrings("one session", r.chat.strField("cache_salt") orelse "");
++}
++
+ test "limit pins: Responses metadata caps" {
+     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+     defer arena.deinit();
+diff --git a/zig/src/server/openai.zig b/zig/src/server/openai.zig
+index c3c7218..f26ff5c 100644
+--- a/zig/src/server/openai.zig
++++ b/zig/src/server/openai.zig
+@@ -135,6 +135,13 @@ pub fn plan(srv: *Server, cx: *Cx, is_chat: bool, raw: Value, format: ?[]const u
+     const logprobs = if (is_chat) try fields.probabilityOptions(cx, body, exact_bytes) else try fields.legacyLogprobs(cx, body, exact_bytes);
+     if (srv.config.request_log) |path| request_log.append(cx.a, path, body);
+     var input: chat.Input = .{ .fields = undefined, .format = format };
++    if (body.field("cache_salt")) |salt| {
++        if (salt != .string or salt.string.len == 0) return cx.refuse("cache_salt must be a nonempty string");
++        if (!srv.info.capability(.cache_salt)) return cx.refuse("isolated cache_salt is not supported on this backend");
++        var digest: [32]u8 = undefined;
++        std.crypto.hash.sha2.Sha256.hash(salt.string, &digest, .{});
++        input.cache_salt = std.mem.readInt(u256, &digest, .big);
++    }
+     if (is_chat) {
+         input.messages = try messages.normalizeWith(cx, body.get("messages"), "system", srv.needs_user_after_tool, srv.media());
+         input.tools = if (srv.text.native_deepseek) try @import("deepseek_request.zig").active(cx, body.get("tools"), body.get("tool_choice")) else try tool_specs.active(cx, body.get("tools"), body.get("tool_choice"));
+diff --git a/zig/src/server/responses_translate.zig b/zig/src/server/responses_translate.zig
+index b112a8c..605dd26 100644
+--- a/zig/src/server/responses_translate.zig
++++ b/zig/src/server/responses_translate.zig
+@@ -10,7 +10,7 @@ const Cx = errors.Cx;
+ const Allocator = std.mem.Allocator;
+ 
+ /// Fields a chat completion reads as they are: OpenAI's and this server's own.
+-const passed = [_][]const u8{ "model", "temperature", "top_p", "top_k", "min_p", "seed", "stream", "parallel_tool_calls", "stop", "draft", "thinking_budget", "ignore_eos", "priority", "return_token_ids", "chat_template_kwargs", "grammar_budget" };
++const passed = [_][]const u8{ "model", "temperature", "top_p", "top_k", "min_p", "seed", "stream", "parallel_tool_calls", "stop", "draft", "thinking_budget", "ignore_eos", "priority", "return_token_ids", "chat_template_kwargs", "grammar_budget", "cache_salt" };
+ const refused = [_][2][]const u8{
+     .{ "background", "background responses are not supported: send the request and wait for it" },
+     .{ "conversation", "conversations are not supported: send previous_response_id or the items" },
+diff --git a/zig/src/server/warm.zig b/zig/src/server/warm.zig
+index fdd7a54..7fe2439 100644
+--- a/zig/src/server/warm.zig
++++ b/zig/src/server/warm.zig
+@@ -54,6 +54,7 @@ fn start(srv: *Server, input: chat.Input, message: Value, thinking: bool, effort
+         p.request.images = x.images;
+         p.request.cache_key = x.cache_key;
+     }
++    p.request.cache_salt = input.cache_salt;
+     const id = srv.next_id.fetchAdd(1, .monotonic);
+     try srv.engine.submit(id, &p.request, .{ .ctx = p, .event = Pass.event });
+     handed = true;

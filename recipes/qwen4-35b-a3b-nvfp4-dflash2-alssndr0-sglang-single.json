@@ -1,0 +1,404 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+        "repository": "docker.io/lmsysorg/sglang"
+      },
+      "context": {
+        "path": "adapters/qwen/alssndr0-qwen4-sglang-single"
+      },
+      "dockerfile": "adapters/qwen/alssndr0-qwen4-sglang-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-dflash2-alssndr0-sglang-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "65cfc0d0751bd14d2a25d115daae900313a723ade2f9256b1218026ff219d08c",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-7d83fac3"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "draft-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "draft",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Alssndr0 (kit, engine changes and drafter vocabulary)",
+      "RadixArk (NVFP4 checkpoint and DFlash2 drafter)",
+      "Qwen",
+      "SGLang contributors"
+    ],
+    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-sglang/tree/18a3494469fa98584971c126ae1e184652356c87"
+  },
+  "release": {
+    "released_at": "2026-12-06",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model-path",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "speculative-draft-model-path",
+        "setting": null,
+        "value": "/models/draft"
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tp-size",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "mem-fraction-static",
+        "setting": null,
+        "value": "0.6"
+      },
+      {
+        "name": "max-running-requests",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "context-length",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "random-seed",
+        "setting": null,
+        "value": 42
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "speculative-algorithm",
+        "setting": null,
+        "value": "DFLASH"
+      },
+      {
+        "name": "speculative-dflash-block-size",
+        "setting": null,
+        "value": 8
+      },
+      {
+        "name": "speculative-draft-kv-cache-dtype",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "speculative-use-block-verification",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "enable-metrics",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-cache-report",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-linear-replayssm-spec",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "hybrid-cache-checkpoints-level",
+        "setting": null,
+        "value": 3
+      },
+      {
+        "name": "linear-replayssm-cache-len",
+        "setting": null,
+        "value": 32
+      }
+    ],
+    "engine": "sglang",
+    "entrypoint": [
+      "/opt/vonk/bin/sglang-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "PYTHONUNBUFFERED",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_DFLASH_HOT_TOKENS",
+        "value": "/draftvocab/hot49152_mix.pt"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_QSA_GATHER",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_DRAFT_FP8",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_W8_DENSE",
+        "value": "^(?!.*(visual|mtp)).*\\.(linear_attn\\.(in_proj_qkvz|in_proj_qkv|in_proj_z|out_proj)|self_attn\\.(qkv_proj|q_proj|k_proj|v_proj|o_proj)|mlp\\.shared_expert\\.(gate_up_proj|down_proj)|ple\\.(key_proj|value_proj)|indexer\\.index_qk_proj)$"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_W8_FORMAT",
+        "value": "int8"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_W8_LMHEAD",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_HC_W8",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_PUBLISH_EARLY",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_SWA_FAST_PLAN",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_GDN_REPLAYSSM_VERIFY_NUM_STAGES",
+        "value": "3"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_GDN_VERIFY_WARPS",
+        "value": "2"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_HC_CHAIN",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_GEMV_SPLIT_CTAS",
+        "value": "0"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_VL1_TAU",
+        "value": "0.11"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_DRAFT_FC",
+        "value": "fp8"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_DRAFT_FC_MAX_ROWS",
+        "value": "64"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_EG1_GRAPH_B",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_FAST_ALIGN",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_GDN_DEFER_FOLD",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_MOE_WS",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_MS1",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_SMP2",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_SPARSE_VERIFY",
+        "value": "1"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_VL3_MODEL",
+        "value": "/vl3/vl3_models.pt"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_W8_PLAIN",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 131072
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 47710850540,
+            "image_bytes": 38000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 86897938893,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

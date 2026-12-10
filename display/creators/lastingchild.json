@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/lastingchild",
+      "https://github.com/lastingchild/spark-ernie55"
+    ],
+    "summary": "lastingchild is a GitHub account. Its spark-ernie55 repository is a standalone vLLM and TileLang runtime for ERNIE 5.5 Flash Preview, with sparknet RoCE collectives and a patched NCCL, running tensor-parallel across two NVIDIA DGX Sparks."
+  },
+  "homepage": "https://github.com/lastingchild",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/lastingchild"
+  ],
+  "slug": "lastingchild",
+  "title": "lastingchild"
+}

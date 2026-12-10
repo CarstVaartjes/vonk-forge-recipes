@@ -99,8 +99,8 @@ def quality_notes(recipes: Mapping[str, Mapping[str, Any]]) -> dict[str, list[An
     notes = {}
     for key, entry in sorted(recipes.items()):
         result = read_result(entry, key)
-        if result.core.status is RecipeVerdict.PASSED and result.quality:
-            notes[key] = [note.model_dump(exclude_none=True) for note in result.quality]
+        if result.core.status is RecipeVerdict.PASSED and result.missed:
+            notes[key] = [note.model_dump(exclude_none=True) for note in result.missed]
     return notes
 
 
@@ -642,7 +642,7 @@ def build_report(
                 "evidence": policy.evidence_of(entry) or None,
                 "evidence_bundle": entry.get("evidence_bundle"),
                 "quality": [
-                    note.model_dump(exclude_none=True) for note in result.quality
+                    note.model_dump(exclude_none=True) for note in result.missed
                 ],
                 "diagnostics": [d.model_dump(mode="json") for d in result.diagnostics],
             }
