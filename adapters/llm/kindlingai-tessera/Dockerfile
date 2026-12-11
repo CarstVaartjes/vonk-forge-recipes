@@ -1,5 +1,5 @@
-# KindlingAI's tessera GB10 recipes (kindlingai/tessera at a release, MIT, examples/recipes/hy4-flash with its gb10x1
-# and gb10x2 profiles, and glm53-gb10x4) run tessera's promoted release image as it is: tesserax, the Rust server built
+# KindlingAI's tessera GB10 recipe (kindlingai/tessera at a release, MIT, examples/recipes/glm53-gb10x4) runs
+# tessera's promoted release image as it is: tesserax, the Rust server built
 # from that release, on nvidia/cuda 13.0.1 with NVRTC and ibverbs (arm64), kernels compiled at run time for sm_121.
 # The kit directories name no image; this pins the release the creator promoted to ghcr.io/kindlingai/tessera
 # (its OCI revision label is the release commit, the Kit commit below), which the published-image follow moves.
