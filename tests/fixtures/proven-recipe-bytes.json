@@ -163,7 +163,7 @@
   "vonk-forge/qwen3-8b-nvfp4-nvidia-sglang-single": "7fdf29f681ab33dbde0b555df9f23fee199fba51fbb57c7c1a78100df75603b2",
   "vonk-forge/qwen3-8b-nvfp4-nvidia-trtllm-single": "337133c4de8dd1f3cdc42d59b2faf4f59c47a4c9080f459ae71ae27e0d040a42",
   "vonk-forge/qwen3-8b-nvfp4-nvidia-vllm-single": "54288a1adbe37b4c1cbbddb1ea953c3600add6799ddc05ae797a1e375d370305",
-  "vonk-forge/qwen3-coder-next-int4-autoround-eugr-vllm-single": "270eabdb267d8b68bcd2341b812807a87530e917344b1f00b9ec87eee475e49e",
+  "vonk-forge/qwen3-coder-next-int4-autoround-eugr-vllm-single": "2ab9941017e46959624e766aa47ddea03f1a6a208a330aa33c8e7506cf3c2c46",
   "vonk-forge/step1x-3d-geometry-pytorch-single": "b97ab1a06fd514b4b487d2ae5a2262ea11d12f8fa4b5ad802e3ed32d9f77ab33",
   "vonk-forge/step1x-3d-label-geometry-pytorch-single": "e531e291ea73c0c12207032824d5908fb4a810ef7c64adc04260864f6b55a99c",
   "vonk-forge/step1x-3d-texture-pytorch-single": "0d142a163a98a9a5fa82d2f5ffcd69e1167c5c9c8885ba17fc9fbe92ac2dcd66",
