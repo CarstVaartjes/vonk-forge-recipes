@@ -90,11 +90,11 @@
       "KindlingAI (exlr8 weights)",
       "Amazon"
     ],
-    "source_reference": "https://github.com/drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA/tree/b4e776267f5cc19c0bf2424056219667148cb679"
+    "source_reference": "https://github.com/drowzeys/keys-DGX-Spark-TP4-Ergo-1.1T-exlr8-K2-K2.5-DSpark-CUDA/tree/76e8304b3264004ab0944f74547044f0c2d4fc61"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "1.0.1"
+    "released_at": "2026-12-11",
+    "version": "1.0.3"
   },
   "runtime": {
     "arguments": [
@@ -294,11 +294,11 @@
       },
       {
         "name": "ERGO_SPEC_FMT",
-        "value": "q4"
+        "value": "q8"
       },
       {
         "name": "ERGO_SPEC_ROWS",
-        "value": "7"
+        "value": "8"
       },
       {
         "name": "ERGO_SPEC_CONF",
