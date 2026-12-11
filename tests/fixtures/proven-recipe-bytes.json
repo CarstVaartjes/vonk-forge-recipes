@@ -81,7 +81,7 @@
   "vonk-forge/nemotron-3-5-super-vl-lilicorr-sfxnz-vllm-single": "df765918cfda6a6cdfc1827ab1202adbf4b82fce4bf991650399b3806cca8778",
   "vonk-forge/nemotron-3-nano-30b-a3b-bf16-nvidia-vllm-single": "070aebf41c64c3c4c7507881df7523d20c8b56d31b53f997da087089f3681f96",
   "vonk-forge/nemotron-3-nano-30b-a3b-fp8-nvidia-vllm-single": "ae294b4c3cb1d413c27995c950952e0458243c21546e9ea97dda9dee6eff4cd8",
-  "vonk-forge/nemotron-3-nano-30b-a3b-nvfp4-eugr-vllm-single": "855e72f73c22d10c84b319a4abcc966735b95d100d83bb856ba518bfa3f408b9",
+  "vonk-forge/nemotron-3-nano-30b-a3b-nvfp4-eugr-vllm-single": "7ab08ef98793efa1e0efd2a2bd8ab13a1144d279929917b7ae365ce6d7d5a695",
   "vonk-forge/nemotron-3-nano-30b-a3b-nvfp4-nvidia-sglang-single": "af29628fd455dd1620a6592aaaa71cc39ef2c78c375ce38df0f683783b8780e6",
   "vonk-forge/nemotron-3-nano-30b-a3b-nvfp4-nvidia-trtllm-single": "d886a3c7b0653d71777706f8819be9a424c31971290851dff26f526217aaf769",
   "vonk-forge/nemotron-3-nano-30b-a3b-q4-k-m-ggml-org-llamacpp-single": "512952ea426fe98bd6790b83a330c139499455c81f7215da9081c613221b7a57",
