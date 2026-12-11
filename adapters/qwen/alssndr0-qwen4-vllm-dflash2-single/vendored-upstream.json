@@ -23,7 +23,7 @@
     }
   },
   "source": {
-    "commit": "d2967244b4e96e40290ddb3be3e559193bff1e4a",
+    "commit": "dceb73b35085095518456a5ab4f68568d9447fc2",
     "repo": "Alssndr0/qwen4-35b-a3b-spark-vllm"
   }
 }
