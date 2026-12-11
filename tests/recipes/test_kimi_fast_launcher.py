@@ -1,7 +1,7 @@
 """knapcio's kimi-fast launcher, run with fake binaries on the recipe's own arguments.
 
 ``kimi-fast-launch`` packs this rank's shard once from the read-only checkpoint and drafter (a staging directory renamed
-into place; a stop during it ends it at once), passes the start gate and execs kimi-serve with the platform placement
+into place; a stop during it ends it at once), passes the start gate and runs kimi-serve with the platform placement
 mapped onto ``--peers``/``--verbs``.
 """
 
@@ -30,6 +30,7 @@ echo shard > "$out"
 """
 FAKE_SERVE = """#!/bin/bash
 echo "kimi-serve $* PACK_DIR=$KIMI_FAST_PACK_DIR MAX_CONCURRENCY=$KIMI_FAST_MAX_CONCURRENCY" >> "$LOG"
+[ -z "${SERVE_DIES:-}" ] || exit 7
 """
 FAKE_GATE = """import os, sys
 with open(os.environ["LOG"], "a") as log:
@@ -189,6 +190,16 @@ def test_a_failed_pack_starts_nothing_and_is_redone(launch) -> None:
     done, log = launch(0, {"PACK_DIES": "1"})
     assert done.returncode != 0
     assert not any(line.startswith(("start_gate", "kimi-serve")) for line in log)
+    assert not (launch.cache / "r0").exists()
+
+    done, log = launch(0)
+    assert done.returncode == 0, done.stderr
+    assert log[0].startswith("kimi_pack_v6")
+
+
+def test_a_failed_serve_discards_the_pack_and_the_next_start_repacks(launch) -> None:
+    done, _ = launch(0, {"SERVE_DIES": "1"})
+    assert done.returncode == 7
     assert not (launch.cache / "r0").exists()
 
     done, log = launch(0)
