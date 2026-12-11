@@ -410,6 +410,12 @@ secrets/
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
 /adapters/llm/fly9i-spark-engine/peer_watch.py
 /adapters/llm/fly9i-spark-engine/start_gate.py
+/adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.recipes
+/adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.tessera
+/adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve
+/adapters/llm/kindlingai-tessera-hy4-flash-single/licenses/LICENSE.recipes
+/adapters/llm/kindlingai-tessera-hy4-flash-single/licenses/LICENSE.tessera
+/adapters/llm/kindlingai-tessera-hy4-flash-single/tessera-serve
 /adapters/llm/kindlingai-tessera/licenses/LICENSE.creator
 /adapters/llm/kindlingai-tessera/tessera-serve
 /adapters/llm/mia-ornith-122b-tensorfold-single/licenses/LICENSE

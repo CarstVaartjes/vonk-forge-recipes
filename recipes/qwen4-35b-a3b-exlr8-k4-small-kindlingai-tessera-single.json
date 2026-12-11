@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "2b6fa1561c97d5a224c555dd7099752f23f34703a90cbb67091312205b084495",
+        "digest": "b9d4e020c0a7e71e512d237857a86b488e7f529bac8362dd0e0f6f8420cd7208",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1170,11 +1170,11 @@
       "Qwen",
       "RadixArk"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bcb228d598b0d981e3f11115f07fed0a761f8abc/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/143d147a5a681fb94be6ccd466a23c27b5605d87/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "0.6.11"
+    "released_at": "2026-12-11",
+    "version": "0.7.0"
   },
   "runtime": {
     "arguments": [
