@@ -27,7 +27,7 @@ printf '%s\\n' "$@" > "$ARGV"
 """
 SERVE = [
     "--recipe",
-    "hy4-flash",
+    "glm53-gb10x4",
     "--host",
     "0.0.0.0",
     "--port",
@@ -99,7 +99,7 @@ def test_one_spark_serves_the_vendored_recipe_on_the_mounted_model(run):
     assert done.returncode == 0, done.stderr
     assert argv == [
         "--recipe",
-        "adapters/llm/kindlingai-tessera/examples/recipes/hy4-flash",
+        "adapters/llm/kindlingai-tessera/examples/recipes/glm53-gb10x4",
         "--model",
         "/models/target",
         "serve",
