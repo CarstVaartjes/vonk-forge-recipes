@@ -94,6 +94,11 @@ class PerRecipeFaultTests(unittest.TestCase):
             "sync_issue": lambda result, *_rest, **_keywords: self.synced.append(
                 result.recipe_id
             ),
+            # main has not moved since the run started
+            "git": lambda *arguments, **_keywords: (
+                "head" if arguments[0] == "rev-parse" else ""
+            ),
+            "recipe_footprint": lambda *_arguments: (set(), []),
             **patches,
         }
 
@@ -117,7 +122,6 @@ class PerRecipeFaultTests(unittest.TestCase):
         arguments = argparse.Namespace(cache_dir=None, dry_run=False)
         with (
             contextlib.ExitStack() as stack,
-            patch.object(refresh_github, "git", return_value="head"),
             patch.object(refresh_cli, "read_optional", side_effect=read_optional),
             patch.object(refresh_catalog_view.Catalog, "load", return_value=catalog),
             patch.object(drift_inventory, "load_manifest", return_value=({}, {})),
@@ -131,7 +135,6 @@ class PerRecipeFaultTests(unittest.TestCase):
             patch.object(refresh_github, "ensure_labels"),
             patch.object(refresh_publish, "foreign_open_prs", return_value={}),
             patch.object(refresh_publish, "sharing_groups", return_value={}),
-            patch.object(refresh_publish, "recipe_footprint", return_value=(set(), [])),
             patch.object(refresh_publish, "close_current_issues"),
             patch.object(refresh_publish, "close_stale_refresh_prs"),
             patch.object(
@@ -166,6 +169,32 @@ class PerRecipeFaultTests(unittest.TestCase):
         assert published == ["b"]
         assert len(summary.failures) == 1
         assert summary.failures[0].startswith("a: ValueError: Expecting value")
+
+    def test_a_fix_merged_during_the_run_leaves_its_issue_alone(self) -> None:
+        # A two-hour run assessed main before the recipe's fix merged; at its end it
+        # reopened the closed review issue with the pre-fix assessment.
+        def git(*arguments: str, **_keywords: object) -> str:
+            if arguments[0] == "diff":  # main's changes under the given pathspecs
+                specs = arguments[arguments.index("--") + 1 :]
+                return "\n".join(
+                    p for p in ["adapters/fixed/kit-lock.json"] if p.startswith(specs)
+                )
+            return "start"
+
+        _, summary = self.run_refresh(
+            {
+                recipe_id: self.drifted(recipe_id, reasons=["upstream changed"])
+                for recipe_id in ("fixed", "other")
+            },
+            git=git,
+            recipe_footprint=lambda _catalog, recipe_id: (
+                {f"recipes/{recipe_id}.json"},
+                [f"adapters/{recipe_id}/"],
+            ),
+        )
+
+        assert self.synced == ["other"]
+        assert [d.split(":")[0] for d in summary.deferred] == ["fixed"]
 
     def test_an_over_limit_recipe_keeps_its_open_refresh_pr(self) -> None:
         synced: list[tuple[str, bool, list[str]]] = []

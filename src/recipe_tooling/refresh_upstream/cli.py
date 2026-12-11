@@ -188,17 +188,24 @@ def command_run(arguments: argparse.Namespace) -> int:
         if result.recipe_id in failed:  # its assessment raised; already recorded
             continue
         try:
+            footprint = refresh_publish.recipe_footprint(catalog_, result.recipe_id)
             if result.drifted and (
-                blockers := refresh_publish.blocking_prs(
-                    refresh_publish.recipe_footprint(catalog_, result.recipe_id),
-                    open_prs,
-                )
+                blockers := refresh_publish.blocking_prs(footprint, open_prs)
             ):
                 review_ids.add(result.recipe_id)  # leave any existing issue alone
                 summary.deferred.append(
                     f"{result.recipe_id}: skipped: open PR "
                     + ", ".join(f"#{n}" for n in blockers)
                 )
+                continue
+            if (result.drifted or result.unreachable) and (
+                refresh_publish.moved_since_start(
+                    root, result.recipe_id, [*footprint[0], *footprint[1]], summary
+                )
+            ):
+                # Its refresh or fix merged while this run worked: the stale result
+                # must not reopen, open or rewrite its issue.
+                review_ids.add(result.recipe_id)  # leave any existing issue alone
                 continue
             if result.unreachable:
                 summary.unreachable.append(

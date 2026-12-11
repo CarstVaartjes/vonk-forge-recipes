@@ -297,6 +297,44 @@ def follow_proven_bytes(root: Path, edits: dict[str, bytes | None]) -> None:
         ).encode()
 
 
+def moved_since_start(
+    root: Path, recipe_id: str, paths: Iterable[str], summary: Summary
+) -> bool:
+    """Whether main moved the refresher or ``paths`` since this run started (deferred).
+
+    A run assesses main as it was when the run started, with that commit's code, and
+    works through the catalog for up to two hours. When main has since changed the
+    refresher itself or a file of the recipe (its refresh or fix merged, a rule
+    changed), this run's result for it is stale: nothing is written from it, no pull
+    request and no review issue, and the next run (chained to every publication)
+    assesses it afresh.
+    """
+    if summary.started is None:
+        return False
+    refresh_github.git(
+        "fetch", "-q", "origin", "+main:refs/remotes/origin/main", cwd=root
+    )
+    moved = refresh_github.git(
+        "diff",
+        "--name-only",
+        summary.started,
+        "origin/main",
+        "--",
+        "src/",
+        "tools/",
+        "contracts/",
+        "policy/",
+        *paths,
+        cwd=root,
+    ).split()
+    if moved:
+        summary.deferred.append(
+            f"{recipe_id}: main changed {', '.join(moved[:5])} since this run "
+            "started; the next run assesses it afresh"
+        )
+    return bool(moved)
+
+
 def publish_mechanical(
     root: Path, assessment: refresh_model.Assessment, summary: Summary
 ) -> int | None:
@@ -338,34 +376,8 @@ def _publish(
         )
         return None
     open_pr = next((pr for pr in existing if pr["state"] == "OPEN"), None)
-    if summary.started is not None:
-        # A run assesses main as it was when the run started, with that commit's code,
-        # and prepares PRs for up to two hours. When main has since changed the refresher
-        # itself or a file this refresh rewrites (an identical refresh merged, a fix to
-        # the rules), this run's result is stale: the next run (chained to every
-        # publication) assesses afresh.
-        refresh_github.git(
-            "fetch", "-q", "origin", "+main:refs/remotes/origin/main", cwd=root
-        )
-        moved = refresh_github.git(
-            "diff",
-            "--name-only",
-            summary.started,
-            "origin/main",
-            "--",
-            "src/",
-            "tools/",
-            "contracts/",
-            "policy/",
-            *assessment.edits,
-            cwd=root,
-        ).split()
-        if moved:
-            summary.deferred.append(
-                f"{recipe_id}: main changed {', '.join(moved[:5])} since this run "
-                "started; the next run assesses it afresh"
-            )
-            return None
+    if moved_since_start(root, recipe_id, assessment.edits, summary):
+        return None
     # -f: whatever an earlier recipe left behind (staged edits after an early return or
     # a publish, a half-applied edit) combined with main moving at the fetch above
     # must never block this one, not even an untracked file where main now tracks one.
