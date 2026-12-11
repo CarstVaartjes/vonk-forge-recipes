@@ -6,7 +6,7 @@
   "vonk-forge/d3-nano-vllm-single": "80e83b9d4d3aba7ff77089ddcbb687e9f30dcdc7a16f42512819ade1e291c0ee",
   "vonk-forge/d3-vllm-single": "f72b0834252ab501d23cb0e44ba7c132d47ecdcfa9aa460c757e54072deb2984",
   "vonk-forge/deepseek-v2-lite-nvidia-sglang-single": "5c707bba67b1d9bb09625e8f1ff3cf60b1c2450fcd7063899264e563a3840d0e",
-  "vonk-forge/diffusiongemma-26b-a4b-it-nvfp4-eugr-vllm-single": "bb6a17f66ae350cfefa7cd74ae57ae6d34b9f2f2702511ea0778e77bbea96d3f",
+  "vonk-forge/diffusiongemma-26b-a4b-it-nvfp4-eugr-vllm-single": "ede830ce421c6bdc4e8ba594ea3322f1390a0146ae2686ec3ef4c938bf8521d6",
   "vonk-forge/diffusiongemma-26b-a4b-it-nvfp4-nvidia-vllm-single": "91203a628f2c8984412b70c69a8ed53067042c86b6a82bd3eb2d276f22c1b29c",
   "vonk-forge/diffusiongemma-26b-a4b-it-nvidia-vllm-single": "aac8bc4b0210be3d0b0defc9987bb99002258ae2f0d61729f85188963d80fd37",
   "vonk-forge/diffusiongemma-26b-nvfp4-r0b0tlab-vllm-single": "9446833527eb3ff3f139ed806cd8613e88813fb5231ee0333736774caadd8fe9",
