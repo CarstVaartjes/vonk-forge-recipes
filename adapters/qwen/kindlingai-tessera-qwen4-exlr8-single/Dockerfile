@@ -2,7 +2,7 @@
 # https://github.com/kindlingai/recipes/tree/143d147a5a681fb94be6ccd466a23c27b5605d87/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
 # k4 manifest (the Full PLE revision of the kit's [weights], MXFP8 head) and KindlingAI's EXLR8 k4 DFlash2 drafter. The kit
-# requires tesserax 0.7.0 or newer (the creator verified it on the tagged v0.7.0, 99820fc1). This pins tessera's v0.7.0 release image ghcr.io/kindlingai/tessera (the kit's floor; :latest is still v0.6.11), which the published-image follow moves once the creator promotes it. The kit names no
+# requires tesserax 0.7.0 or newer (the creator verified it on the tagged v0.7.0, 99820fc1). This pins tessera's v0.7.0 release image ghcr.io/kindlingai/tessera. The kit names no
 # image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
 # for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
 # platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
