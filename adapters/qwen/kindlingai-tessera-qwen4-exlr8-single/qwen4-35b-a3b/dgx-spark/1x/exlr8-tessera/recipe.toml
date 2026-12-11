@@ -1,6 +1,6 @@
 # Qwen4-35B-A3B EXLR8 k4 + DFlash2 (MXFP8 dense+head, BF16 compute/activations, 4.19M FP8 KV / 16 slots, prefix reuse, Vision) for 1x DGX Spark / GB10 (128 GB).
 name = "qwen4-35b-a3b-exlr8-gb10x1"
-about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense and MXFP8 head, BF16 compute and activations) for 1x DGX Spark (128 GB) with DFlash2 speculative decoding, 4.19M pooled FP8 KV (16 slots), max_batch_rows=4096, sm_121-scoped GB10 launch knobs, phase-aware model sampling defaults, and prefix reuse"
+about = "Qwen4-35B-A3B EXLR8 k4 (MXFP8 dense and MXFP8 head, BF16 compute and activations) for 1x DGX Spark (128 GB) with DFlash2 speculative decoding, 0-TV high-M suffix scaling (spec:suffix_max=128), 4.19M pooled FP8 KV (16 slots), max_batch_rows=4096, sm_121-scoped GB10 launch knobs, phase-aware model sampling defaults, and prefix reuse"
 
 [weights]
 hf = "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@161790ba2d977a2e954fbef3b63a50f693418761"
@@ -11,6 +11,7 @@ compute = "bf16"
 shape = [
   ["picked_trellis_moe_prefill:mx8_f16,chip=sm_121", 1],
   ["cuda_mm_mxfp8_prefill:min_groups_128,chip=sm_121", 96],
+  ["spec:suffix_max", 128],
 ]
 
 [lower.pins]

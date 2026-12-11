@@ -1,17 +1,17 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for one DGX Spark (kindlingai/recipes at commit bcb228d5, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/bcb228d598b0d981e3f11115f07fed0a761f8abc/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
+# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for one DGX Spark (kindlingai/recipes at commit 143d147a, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/143d147a5a681fb94be6ccd466a23c27b5605d87/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
 # k4 manifest (the Full PLE revision of the kit's [weights], MXFP8 head) and KindlingAI's EXLR8 k4 DFlash2 drafter. The kit
-# requires tesserax 0.6.11 or newer (the creator verified it on the tagged v0.6.11, bc06b3d9). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no
+# requires tesserax 0.7.0 or newer (the creator verified it on the tagged v0.7.0, 99820fc1). This pins tessera's v0.7.0 release image ghcr.io/kindlingai/tessera (the kit's floor; :latest is still v0.6.11), which the published-image follow moves once the creator promotes it. The kit names no
 # image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
 # for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
 # platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
 # non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:2b6fa1561c97d5a224c555dd7099752f23f34703a90cbb67091312205b084495
+FROM ghcr.io/kindlingai/tessera@sha256:b9d4e020c0a7e71e512d237857a86b488e7f529bac8362dd0e0f6f8420cd7208
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="bcb228d598b0d981e3f11115f07fed0a761f8abc" \
+      org.opencontainers.image.revision="143d147a5a681fb94be6ccd466a23c27b5605d87" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
