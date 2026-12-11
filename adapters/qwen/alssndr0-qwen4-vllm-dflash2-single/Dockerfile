@@ -1,7 +1,7 @@
 FROM myllmbox/qwen4-35b-a3b-vllm@sha256:0ce8fa44f839e35f36d061eac777957f6a6a112efb13aace53304572237e6b34
 
 # Alssndr0's Qwen4-35B-A3B vLLM kit (RadixArk NVFP4 + DFlash2) runs myllmbox's public image myllmbox/qwen4-35b-a3b-vllm:v1
-# (vLLM f247de72b with myllmbox's patches; IMAGE= in run.sh, pinned by digest, linux/arm64). The kit changes 26 engine files
+# (vLLM f247de72b with myllmbox's patches; IMAGE= in run.sh, pinned by digest, linux/arm64). The kit changes 28 engine files
 # of that image and builds three CUDA kernels from source. run.sh does both at container start; here they happen at image
 # build, with the creator's own commands: files/apply.py (checks every engine file by sha256 before and after) writes the
 # edits, and the three kernel builds run inside the image with its nvcc (no GPU needed; TORCH_CUDA_ARCH_LIST=12.0, MAX_JOBS=1,
