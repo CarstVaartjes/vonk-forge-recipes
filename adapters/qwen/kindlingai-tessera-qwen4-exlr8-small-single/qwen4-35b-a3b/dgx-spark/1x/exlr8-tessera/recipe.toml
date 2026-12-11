@@ -9,32 +9,8 @@ extra = { draft = "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a
 [lower]
 compute = "bf16"
 shape = [
-  ["cuda_mxfp8_decode:nar4_min_blocks,rows=1..1,chip=sm_121", 6],
-  ["cuda_mxfp8_decode:nar8_min_blocks,rows=1..1,chip=sm_121", 1],
-  ["cuda_mxfp8_decode:narrow_min_k,rows=1..1,chip=sm_121", 512],
-  ["delta:cdl_c64_groups,rows=1..1,chip=sm_121", 5],
-  ["delta:threads,rows=1..1,chip=sm_121", 256],
-  ["fast_gemv_bf16:min_blocks,rows=1..1,chip=sm_121", 16],
-  ["fast_gemv_bf16:warps,rows=1..1,chip=sm_121", 28],
-  ["fast_gemv_mxfp8:narrow_warps,rows=1..1,chip=sm_121", 16],
-  ["fast_gemv_mxfp8:prefetch,rows=1..1,chip=sm_121", 1],
-  ["fast_gemv_mxfp8:unroll,rows=1..1,chip=sm_121", 4],
-  ["lanes:split,rows=1..1,chip=sm_121", 1],
-  ["lanes:split_rows,rows=1..1,chip=sm_121", 22],
-  ["mxfp8_multi:min_blocks,rows=1..1,chip=sm_121", 1],
-  ["mxfp8_multi:unroll,rows=1..1,chip=sm_121", 2],
-  ["mxfp8_multi:warps,rows=1..1,chip=sm_121", 1],
-  ["mxfp8_narrow:load_hint,rows=1..1,chip=sm_121", 1],
-  ["mxfp8_narrow:unroll,rows=1..1,chip=sm_121", 4],
-  ["mxfp8_narrow:warps,rows=1..1,chip=sm_121", 4],
-  ["picked_trellis_decode:fc1_k3_min_blocks,rows=1..1,chip=sm_121", 14],
-  ["cuda_delta_tree_wy:min_rows,rows=2..16,chip=sm_121", 17],
-  ["conv_silu_rms_cuda:walk_rows,rows=2..16,chip=sm_121", 4],
-  ["delta_tree_wy:twy_wide,rows=17..4096,chip=sm_121", 1],
   ["picked_trellis_moe_prefill:mx8_f16,chip=sm_121", 1],
-  ["fast_gqa256_attend:min_blocks,chip=sm_121", 4],
   ["cuda_mm_mxfp8_prefill:min_groups_128,chip=sm_121", 96],
-  ["picked_trellis_moe_prefill:ordered,chip=sm_121", 0],
 ]
 
 [lower.pins]
