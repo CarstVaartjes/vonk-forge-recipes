@@ -196,7 +196,7 @@
       "turboderp (ExLlamaV3)",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark/tree/8dc9d9374fe5de3e020a4cdd7c68cbfcba293213"
+    "source_reference": "https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark/tree/ccfc2be6681f76d3dcd9bc1e83865cccc8ec5a00"
   },
   "release": {
     "released_at": "2026-12-10",
@@ -413,7 +413,7 @@
             "working_bytes": 8000000000
           },
           "memory": {
-            "peak_bytes": 119620678144,
+            "peak_bytes": 123302666240,
             "reserve_bytes": 6979321856
           }
         }
@@ -430,7 +430,7 @@
             "working_bytes": 8000000000
           },
           "memory": {
-            "peak_bytes": 119620678144,
+            "peak_bytes": 121786273792,
             "reserve_bytes": 6979321856
           }
         }
