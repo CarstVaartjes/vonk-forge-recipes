@@ -1,5 +1,5 @@
 # knapcio/kimi-fast (MIT): a from-scratch C++17 / CUDA (sm_121a) / libibverbs engine (libkimi_fast.so, with its pack_v6
-# shard packer kimi_pack_v6) and Rust OpenAI front end (kimi-serve) for Kimi-K3.1-Pro with Inferact's DSpark drafter at
+# shard packer kimi_pack_v6) and Rust OpenAI front end (kimi-serve) for Kimi-K3.1-Pro with firecrab-io's k1p5-tuned DSpark drafter at
 # TP6 on six DGX Sparks over dual-rail ConnectX-7 RoCE.
 #
 # The creator publishes no image and no binaries (source only), so this builds the pinned commit the way docs/running.md
