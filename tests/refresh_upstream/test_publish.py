@@ -267,7 +267,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         }
         result = self.assessment("recipe", item=True, reason="run.sh changed")
         calls = self.run_gh(
-            issues, refresh_publish.sync_issue, result, refresh_publish.Summary()
+            issues, refresh_publish.sync_issue, result, refresh_publish.Summary(), []
         )
         assert calls[0] == ("issue", "reopen", "9")
         assert calls[1][:3] == ("issue", "edit", "9")
@@ -280,6 +280,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
             refresh_publish.sync_issue,
             result,
             refresh_publish.Summary(),
+            [],
         )
         assert [c[:2] for c in calls] == [("issue", "create")]
 
@@ -291,6 +292,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
             refresh_publish.sync_issue,
             result,
             refresh_publish.Summary(),
+            [],
             create=False,
         )
         assert none == []
@@ -299,6 +301,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
             refresh_publish.sync_issue,
             result,
             refresh_publish.Summary(),
+            [],
             create=False,
         )
         assert calls[0][:3] == ("issue", "edit", "4")

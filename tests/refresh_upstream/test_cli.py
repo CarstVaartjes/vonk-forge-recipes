@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import os
 import subprocess
 import sys
@@ -24,6 +25,7 @@ from recipe_tooling.refresh_upstream import github as refresh
 from recipe_tooling.refresh_upstream import github as refresh_github
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import publish as refresh_publish
+from recipe_tooling.refresh_upstream import render as refresh_render
 from recipe_tooling.upstream_drift import embedded as drift_embedded
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_drift import observe as drift_heads
@@ -99,6 +101,7 @@ class PerRecipeFaultTests(unittest.TestCase):
                 "head" if arguments[0] == "rev-parse" else ""
             ),
             "recipe_footprint": lambda *_arguments: (set(), []),
+            "sharing_groups": lambda *_arguments: {},
             **patches,
         }
 
@@ -134,7 +137,6 @@ class PerRecipeFaultTests(unittest.TestCase):
             patch.object(refresh_assessment, "Assessor", FakeAssessor),
             patch.object(refresh_github, "ensure_labels"),
             patch.object(refresh_publish, "foreign_open_prs", return_value={}),
-            patch.object(refresh_publish, "sharing_groups", return_value={}),
             patch.object(refresh_publish, "close_current_issues"),
             patch.object(refresh_publish, "close_stale_refresh_prs"),
             patch.object(
@@ -170,37 +172,72 @@ class PerRecipeFaultTests(unittest.TestCase):
         assert len(summary.failures) == 1
         assert summary.failures[0].startswith("a: ValueError: Expecting value")
 
-    def test_a_fix_merged_during_the_run_leaves_its_issue_alone(self) -> None:
-        # A two-hour run assessed main before the recipe's fix merged; at its end it
-        # reopened the closed review issue with the pre-fix assessment.
+    def reopened_after_main_moved(self, moved: str, groups=None) -> list[str]:
+        """Recipes whose closed review issue the run reopens after main moved ``moved``.
+
+        Every recipe needs review; the run assessed main before ``moved`` changed.
+        """
+        recipe_ids = ("fixed", "other")
+        reopened: list[str] = []
+
+        def gh(*arguments: str, **_keywords: object) -> str:
+            if arguments[:2] == ("issue", "list"):
+                closed = arguments[arguments.index("--state") + 1] == "closed"
+                return json.dumps(
+                    [
+                        {
+                            "number": n,
+                            "title": refresh_render.issue_title(r),
+                            "body": "",
+                        }
+                        for n, r in enumerate(recipe_ids)
+                        if closed
+                    ]
+                )
+            if arguments[:2] == ("issue", "reopen"):
+                reopened.append(recipe_ids[int(arguments[2])])
+            return ""
+
         def git(*arguments: str, **_keywords: object) -> str:
             if arguments[0] == "diff":  # main's changes under the given pathspecs
                 specs = arguments[arguments.index("--") + 1 :]
-                return "\n".join(
-                    p for p in ["adapters/fixed/kit-lock.json"] if p.startswith(specs)
-                )
+                return moved if moved.startswith(specs) else ""
             return "start"
 
-        _, summary = self.run_refresh(
-            {
-                recipe_id: self.drifted(recipe_id, reasons=["upstream changed"])
-                for recipe_id in ("fixed", "other")
-            },
+        self.run_refresh(
+            {r: self.drifted(r, reasons=["upstream changed"]) for r in recipe_ids},
+            gh=gh,
             git=git,
+            sync_issue=refresh_publish.sync_issue,
+            sharing_groups=lambda _catalog: groups or {},
             recipe_footprint=lambda _catalog, recipe_id: (
                 {f"recipes/{recipe_id}.json"},
                 [f"adapters/{recipe_id}/"],
             ),
         )
+        return reopened
 
-        assert self.synced == ["other"]
-        assert [d.split(":")[0] for d in summary.deferred] == ["fixed"]
+    def test_a_fix_merged_during_the_run_leaves_its_issue_closed(self) -> None:
+        # A two-hour run assessed main before the recipe's fix merged; at its end it
+        # reopened the closed review issue with the pre-fix assessment.
+        assert self.reopened_after_main_moved("adapters/fixed/kit-lock.json") == [
+            "other"
+        ]
+
+    def test_a_group_member_moved_during_the_run_leaves_the_group_issue_closed(
+        self,
+    ) -> None:
+        group = ["fixed", "member"]
+        reopened = self.reopened_after_main_moved(
+            "recipes/member.json", dict.fromkeys(group, group)
+        )
+        assert reopened == ["other"]
 
     def test_an_over_limit_recipe_keeps_its_open_refresh_pr(self) -> None:
         synced: list[tuple[str, bool, list[str]]] = []
         calls: list[tuple[str, ...]] = []
 
-        def sync(assessment, _summary, *, create=True):
+        def sync(assessment, _summary, _paths, *, create=True):
             synced.append((assessment.recipe_id, create, list(assessment.reasons)))
 
         assessments = {"a": self.drifted("a")}
@@ -225,7 +262,7 @@ class PerRecipeFaultTests(unittest.TestCase):
     ) -> None:
         published: list[str] = []
 
-        def sync(assessment, _summary, **_keywords):
+        def sync(assessment, _summary, _paths, **_keywords):
             raise ValueError("Expecting value: line 1 column 1 (char 0)")
 
         def publish(_root, assessment, _summary):

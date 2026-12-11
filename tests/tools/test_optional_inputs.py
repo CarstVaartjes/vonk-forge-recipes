@@ -456,7 +456,7 @@ def test_a_group_that_does_not_land_reports_to_every_member_and_keeps_its_pr(
     group = {"dual": ["dual", "single"], "single": ["dual", "single"]}
     synced: dict[str, list[str]] = {}
 
-    def record(assessment, _summary, create=True):
+    def record(assessment, _summary, _paths, create=True):
         synced[assessment.recipe_id] = list(
             assessment.reasons + assessment.group_outcome
         )
@@ -478,7 +478,6 @@ def test_a_group_that_does_not_land_reports_to_every_member_and_keeps_its_pr(
             (refresh_publish, "sharing_groups", {"return_value": group}),
             (refresh_publish, "blocking_prs", {"return_value": []}),
             (refresh_publish, "recipe_footprint", {"return_value": (set(), [])}),
-            (refresh_publish, "moved_since_start", {"return_value": False}),
             (refresh_publish, "publish_if_stale", {}),
             (refresh_publish, "write_summary", {}),
             (refresh_publish, "close_current_issues", {}),

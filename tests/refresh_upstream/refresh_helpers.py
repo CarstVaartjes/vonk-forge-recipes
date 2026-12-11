@@ -90,6 +90,7 @@ PATCH_HOME = {
     "publish_mechanical": refresh_publish,
     "git": refresh_github,
     "recipe_footprint": refresh_publish,
+    "sharing_groups": refresh_publish,
 }
 
 
