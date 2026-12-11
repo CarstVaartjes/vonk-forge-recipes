@@ -78,11 +78,11 @@
       "RadixArk",
       "myllmbox"
     ],
-    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/tree/d2967244b4e96e40290ddb3be3e559193bff1e4a"
+    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/tree/dceb73b35085095518456a5ab4f68568d9447fc2"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "1.0.0"
+    "released_at": "2026-12-11",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -240,11 +240,19 @@
       },
       {
         "name": "MBX_DEPTH_DEMOTE",
-        "value": "8,4"
+        "value": "0,0"
       },
       {
         "name": "MBX_DEPTH_CEIL",
-        "value": "[4 -> 6, 8 -> 5]"
+        "value": "[4 -> 7, 8 -> 7]"
+      },
+      {
+        "name": "VP_COPY_MIN",
+        "value": "5"
+      },
+      {
+        "name": "VP_CUT_TAU",
+        "value": "0.09,4:0.15"
       },
       {
         "name": "MBX_DEPTH_SYNCFREE",
