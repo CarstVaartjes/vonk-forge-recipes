@@ -188,6 +188,16 @@ def command_run(arguments: argparse.Namespace) -> int:
         if result.recipe_id in failed:  # its assessment raised; already recorded
             continue
         try:
+            # What this result was read from: the recipe's files and, for a group
+            # sharing a build context, every member's (an issue reflects them all).
+            paths = sorted(
+                {
+                    path
+                    for member in groups.get(result.recipe_id, [result.recipe_id])
+                    for part in refresh_publish.recipe_footprint(catalog_, member)
+                    for path in part
+                }
+            )
             if result.drifted and (
                 blockers := refresh_publish.blocking_prs(
                     refresh_publish.recipe_footprint(catalog_, result.recipe_id),
@@ -204,7 +214,7 @@ def command_run(arguments: argparse.Namespace) -> int:
                 summary.unreachable.append(
                     f"{result.recipe_id}: {'; '.join(result.unreachable)}"
                 )
-                refresh_publish.sync_issue(result, summary, create=False)
+                refresh_publish.sync_issue(result, summary, paths, create=False)
                 continue
             summary.newer_lines += [f"{result.recipe_id}: {n}" for n in result.notes]
             if not result.drifted:
@@ -228,6 +238,7 @@ def command_run(arguments: argparse.Namespace) -> int:
                             ],
                         ),
                         summary,
+                        paths,
                         create=False,
                     )
                     continue
@@ -244,7 +255,7 @@ def command_run(arguments: argparse.Namespace) -> int:
                         if result.held:
                             result.pull_request = prepared_prs.get(result.recipe_id)
                         review_ids.add(result.recipe_id)
-                        refresh_publish.sync_issue(result, summary)
+                        refresh_publish.sync_issue(result, summary, paths)
                     continue
                 else:
                     grouped.update(members)
@@ -286,7 +297,7 @@ def command_run(arguments: argparse.Namespace) -> int:
                             )
             if result.reasons or result.held or result.group_outcome:
                 review_ids.add(result.recipe_id)
-                refresh_publish.sync_issue(result, summary)
+                refresh_publish.sync_issue(result, summary, paths)
         except Exception as error:  # noqa: BLE001 - one recipe's fault must not starve the rest
             failed.add(result.recipe_id)
             record_failure(summary, result.recipe_id, error)

@@ -456,7 +456,7 @@ def test_a_group_that_does_not_land_reports_to_every_member_and_keeps_its_pr(
     group = {"dual": ["dual", "single"], "single": ["dual", "single"]}
     synced: dict[str, list[str]] = {}
 
-    def record(assessment, _summary, create=True):
+    def record(assessment, _summary, _paths, create=True):
         synced[assessment.recipe_id] = list(
             assessment.reasons + assessment.group_outcome
         )
