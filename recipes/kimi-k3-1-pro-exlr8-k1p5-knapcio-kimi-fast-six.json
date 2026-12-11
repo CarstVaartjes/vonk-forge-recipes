@@ -4309,8 +4309,8 @@
           ]
         },
         {
-          "file_id": "model-83a4f35d3a68-9d75c1098f",
-          "id": "drafter-model-83a4f35d3a68-9d75c1098f",
+          "file_id": "model-e625cbaa5e77-9d75c1098f",
+          "id": "drafter-model-e625cbaa5e77-9d75c1098f",
           "mount": {
             "target": "/models/draft"
           },
@@ -4322,16 +4322,17 @@
       ],
       "id": "drafter",
       "model": {
-        "content_sha256": "046216048845558b17cb8d299aa3344062e2f0066953ead57bbb442b62e3941a",
+        "content_sha256": "fbc66d6c7aa920b0a3b4c7ae5b5ee4fcb223f5ba82d59fac7410ebe9e9e536e0",
         "kind": "model",
-        "publisher": "inferact",
-        "slug": "kimi-k3-1-pro-dspark-50f5a10c"
+        "publisher": "firecrab-io",
+        "slug": "kimi-k3-1-pro-dspark-exlr8-k1p5-bc80f50e"
       }
     }
   ],
   "provenance": {
     "attribution": [
       "Inferact",
+      "firecrab-io",
       "KindlingAI",
       "Moonshot AI",
       "knapcio"
