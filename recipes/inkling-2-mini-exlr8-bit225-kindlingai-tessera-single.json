@@ -809,7 +809,7 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6db56738e14584ed771ff6439768689192c48b3e/inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/bcb228d598b0d981e3f11115f07fed0a761f8abc/inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-10",
