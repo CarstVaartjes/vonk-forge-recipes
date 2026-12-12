@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "yolo26"
+  ],
+  "description": "atakann's loopdvr-seg demo from atakann/dgx-spark-recipes (kit MIT) as a single-Spark job: one video in, the same video out with Intellindust AI Lab's LoopSeg-X (LoopDVR, Apache-2.0) on the left and Ultralytics' YOLO26x-seg (AGPL-3.0) on the right, plus a one-line result with the median time per frame of each model. Both models see every frame at 640x640 in FP16 with PyTorch eager, confidence 0.45 and up, on NVIDIA's PyTorch 26.08 as the Ultralytics arm64 image ships it; LoopDVR is pinned at 60fb9e6 and runs as plain PyTorch. The kit's demo clip is DeepStream's 1080p sample; the job takes your own video (mp4, mov, webm or mkv) instead. The creator measured 28.8 ms (35 FPS) for LoopSeg-X and 10.5 ms (96 FPS) for YOLO26x-seg per 1080p frame, with a 576 MiB peak of GPU memory for both. The declared memory adds the 8 GB runtime overhead to that 576 MiB and is an estimate until our own hardware run. Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "loopdvr-seg-atakann-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "executable",
+    "instance-segmentation",
+    "loopdvr",
+    "pytorch-pipeline",
+    "single",
+    "spark",
+    "video",
+    "yolo26"
+  ],
+  "title": "LoopSeg-X next to YOLO26x-seg on video, single Spark (atakann)"
+}

@@ -795,6 +795,8 @@ secrets/
 /adapters/video/atakann-fasth3-fastvideo/launcher
 /adapters/video/atakann-fasth3-fastvideo/scan-sm121.py
 /adapters/video/atakann-fasth3-fastvideo/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/video/atakann-loopdvr-seg/launcher
+/adapters/video/atakann-loopdvr-seg/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/drowzeys-fasth3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/drowzeys-keys-heretic-h3/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/ltx2-pytorch/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
