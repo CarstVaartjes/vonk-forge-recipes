@@ -362,13 +362,12 @@ class Assessor:
         # Only a citation naming a subdirectory widens an owning kit's judging.
         is_kit = item.kind == "source" and (
             bool(cited)
-            or (
-                not owns_adapter
-                and (
-                    refresh_catalog_view.whole_kit(declared_kit)
-                    if declared_kit is not None
-                    else cited is not None
-                )
+            or refresh_catalog_view.judges_whole_kit(
+                cited,
+                owns_adapter=owns_adapter,
+                declared_whole=refresh_catalog_view.whole_kit(declared_kit)
+                if declared_kit is not None
+                else None,
             )
         )
         mirrored: set[str] = set()

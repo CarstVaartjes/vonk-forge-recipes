@@ -128,7 +128,9 @@ units, compose and image files, patches, YAML/TOML/env configs, launch-named Pyt
 whose blob differs from any of the kit's pins, and every runtime file an adapter vendors
 or declares (marked "an adapter uses it", listed first) that differs from the pin of that
 adapter or went away. A pin's scope is the directories of the files its adapters use
-(the root when one is a top-level file): content a pin carries inside its scope was
+(the root when one is a top-level file, and for a pin whose adapter builds from the whole
+kit: `kit.whole` in its manifest, the default, and not scoped to a cited subdirectory, the
+refresh's `judges_whole_kit`): content a pin carries inside its scope was
 judged by that recipe's author and is not listed. So a tier added between two pins is
 not lost behind the newer one unless it sits in the newer pin's scope: when one recipe
 follows a kit at its head through a top-level file and another stays at an older pin,
