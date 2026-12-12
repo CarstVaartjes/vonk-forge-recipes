@@ -87,8 +87,8 @@ HARMLESS_DIRS = {
 }
 # Never what a recipe runs, at any depth: tests, measurements and their logs, a creator's
 # experiments, qualification runs, monitoring, receipts, host service units and Windows
-# builds, and the tiers of other hardware (RTX, GeForce, DGX Station, Mac, Strix Halo
-# directories; RTX Spark is a GB10, so its Linux tiers count).
+# builds, and the tiers of other hardware (RTX, GeForce, DGX Station or Station, Mac,
+# Strix Halo and V100 directories; RTX Spark is a GB10, so its Linux tiers count).
 NEVER_RUNS_DIRS = frozenset(
     {
         "tests",
@@ -105,7 +105,8 @@ NEVER_RUNS_DIRS = frozenset(
     }
 )
 OTHER_HARDWARE = re.compile(
-    r"^(rtx(?!-spark)|geforce|dgx-station|mac|strix)([-_]|$)", re.IGNORECASE
+    r"^(rtx(?!-spark)|geforce|dgx-station|station|mac|strix|v100)([-_]|$)",
+    re.IGNORECASE,
 )
 # Nor a script that ports patches to a newer engine (scripts/port.sh) or a measured
 # performance record (performance.yaml).
