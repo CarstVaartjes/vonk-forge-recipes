@@ -3,7 +3,7 @@ name = "inkling-2-mini-gb10x1"
 about = "Inkling-2-Mini EXLR8 bit225 (MXFP8, BF16 compute) for 1x DGX Spark with FP8 KV and adaptive DFlash, 5 slots at 1M"
 
 [weights]
-hf = "kindlingai/inkling-2-mini-exlr8-bit225@13a7cf934dfa21be1c3bc897c76a3bc967bee98f"
+hf = "kindlingai/inkling-2-mini-exlr8-bit225@98e823b483cd0edaf7ed964300615d1625388f9b"
 
 [serve]
 task = "generate"

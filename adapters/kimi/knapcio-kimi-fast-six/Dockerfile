@@ -1,5 +1,5 @@
 # knapcio/kimi-fast (MIT): a from-scratch C++17 / CUDA (sm_121a) / libibverbs engine (libkimi_fast.so, with its pack_v6
-# shard packer kimi_pack_v6) and Rust OpenAI front end (kimi-serve) for Kimi-K3.1-Pro with Inferact's DSpark drafter at
+# shard packer kimi_pack_v6) and Rust OpenAI front end (kimi-serve) for Kimi-K3.1-Pro with firecrab-io's k1p5-tuned DSpark drafter at
 # TP6 on six DGX Sparks over dual-rail ConnectX-7 RoCE.
 #
 # The creator publishes no image and no binaries (source only), so this builds the pinned commit the way docs/running.md
@@ -16,8 +16,8 @@
 # Bases: rust:1.100.0-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (kimi-fast-serve, kimi-fast-launch), the start gate, the peer watchdog, the licence texts and the non-root user.
-ARG KIMI_FAST_COMMIT=a1d725d761cd0a84c0b013b58262c5a875d414e7
-ARG KIMI_FAST_ARCHIVE_SHA256=23e3bbb49b56c4f9c7081175e557a600ed41e12155c23b0757916cf7110f3c25
+ARG KIMI_FAST_COMMIT=7dc6340e72f1b5113a8aaf25eba94152b9ccb7b0
+ARG KIMI_FAST_ARCHIVE_SHA256=fe6b1abdc4ab53a21298485f09c6370b7f4d7a5e4541fc1ad523bc4f5949fcb8
 
 FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS sources
 ARG KIMI_FAST_COMMIT

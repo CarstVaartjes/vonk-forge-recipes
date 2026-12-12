@@ -297,6 +297,44 @@ def follow_proven_bytes(root: Path, edits: dict[str, bytes | None]) -> None:
         ).encode()
 
 
+def moved_since_start(
+    root: Path, recipe_id: str, paths: Iterable[str], summary: Summary
+) -> bool:
+    """Whether main moved the refresher or ``paths`` since this run started (deferred).
+
+    A run assesses main as it was when the run started, with that commit's code, and
+    works through the catalog for up to two hours. When main has since changed the
+    refresher itself or a file of the recipe (its refresh or fix merged, a rule
+    changed), this run's result for it is stale: nothing is written from it, no pull
+    request and no review issue, and the next run (chained to every publication)
+    assesses it afresh.
+    """
+    if summary.started is None:
+        return False
+    refresh_github.git(
+        "fetch", "-q", "origin", "+main:refs/remotes/origin/main", cwd=root
+    )
+    moved = refresh_github.git(
+        "diff",
+        "--name-only",
+        summary.started,
+        "origin/main",
+        "--",
+        "src/",
+        "tools/",
+        "contracts/",
+        "policy/",
+        *paths,
+        cwd=root,
+    ).split()
+    if moved:
+        summary.deferred.append(
+            f"{recipe_id}: main changed {', '.join(moved[:5])} since this run "
+            "started; the next run assesses it afresh"
+        )
+    return bool(moved)
+
+
 def publish_mechanical(
     root: Path, assessment: refresh_model.Assessment, summary: Summary
 ) -> int | None:
@@ -338,34 +376,8 @@ def _publish(
         )
         return None
     open_pr = next((pr for pr in existing if pr["state"] == "OPEN"), None)
-    if summary.started is not None:
-        # A run assesses main as it was when the run started, with that commit's code,
-        # and prepares PRs for up to two hours. When main has since changed the refresher
-        # itself or a file this refresh rewrites (an identical refresh merged, a fix to
-        # the rules), this run's result is stale: the next run (chained to every
-        # publication) assesses afresh.
-        refresh_github.git(
-            "fetch", "-q", "origin", "+main:refs/remotes/origin/main", cwd=root
-        )
-        moved = refresh_github.git(
-            "diff",
-            "--name-only",
-            summary.started,
-            "origin/main",
-            "--",
-            "src/",
-            "tools/",
-            "contracts/",
-            "policy/",
-            *assessment.edits,
-            cwd=root,
-        ).split()
-        if moved:
-            summary.deferred.append(
-                f"{recipe_id}: main changed {', '.join(moved[:5])} since this run "
-                "started; the next run assesses it afresh"
-            )
-            return None
+    if moved_since_start(root, recipe_id, assessment.edits, summary):
+        return None
     # -f: whatever an earlier recipe left behind (staged edits after an early return or
     # a publish, a half-applied edit) combined with main moving at the fetch above
     # must never block this one, not even an untracked file where main now tracks one.
@@ -734,36 +746,58 @@ def sync_titled_issue(
     label: str = refresh_model.LABEL_NEEDS_REVIEW,
     *,
     create: bool = True,
+    fresh: Callable[[], bool] = lambda: True,
 ) -> None:
     """Keep the one issue titled ``title`` showing ``render(previous body)``.
 
     A subject has one issue for life: when it needs attention again, its closed issue
     is reopened with the new body rather than a second issue opened. ``create=False``
-    only updates an open issue.
+    only updates an open issue. ``fresh()`` is asked just before anything is written;
+    when it says no, the issue stays as it is.
     """
     existing = review_issue(title, "open", label)
-    if existing is None and create and (closed := review_issue(title, "closed", label)):
-        refresh_github.gh("issue", "reopen", str(closed["number"]))
-        existing = closed
+    closed = None
+    if existing is None and create:
+        closed = existing = review_issue(title, "closed", label)
     if existing is None and not create:
         return
     body = render(None if existing is None else existing["body"])
+    changed = existing is None or (existing["body"] or "").strip() != body.strip()
+    if not (closed or changed) or not fresh():
+        return
+    if closed is not None:
+        refresh_github.gh("issue", "reopen", str(closed["number"]))
     if existing is None:
         refresh_github.gh(
             "issue", "create", "--title", title, "--body", body, "--label", label
         )
-    elif (existing["body"] or "").strip() != body.strip():
+    elif changed:
         refresh_github.gh("issue", "edit", str(existing["number"]), "--body", body)
 
 
 def sync_issue(
-    assessment: refresh_model.Assessment, summary: Summary, *, create: bool = True
+    assessment: refresh_model.Assessment,
+    summary: Summary,
+    paths: Iterable[str],
+    *,
+    create: bool = True,
 ) -> None:
-    """Keep the recipe's one review issue showing the current assessment."""
+    """Keep the recipe's one review issue showing the current assessment.
+
+    ``paths`` are the files the assessment was read from (the recipe's, and its build
+    context group's): when main moved them or the refresher since this run started,
+    the assessment is stale and the issue is not opened, reopened or edited. Asked at
+    each write, since main moves while a run works.
+    """
     sync_titled_issue(
         refresh_render.issue_title(assessment.recipe_id),
         lambda previous: refresh_render.issue_body(assessment, previous),
         create=create,
+        fresh=lambda: (
+            not moved_since_start(
+                refresh_model.ROOT, assessment.recipe_id, paths, summary
+            )
+        ),
     )
     if shown := assessment.reasons or assessment.group_outcome:
         summary.review.append(f"{assessment.recipe_id}: {shown[0][:140]}")

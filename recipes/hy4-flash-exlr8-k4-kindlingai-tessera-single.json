@@ -6,16 +6,11 @@
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
-        "path": "adapters/llm/kindlingai-tessera"
+        "path": "adapters/llm/kindlingai-tessera-hy4-flash-single"
       },
-      "dockerfile": "adapters/llm/kindlingai-tessera/Dockerfile",
+      "dockerfile": "adapters/llm/kindlingai-tessera-hy4-flash-single/Dockerfile",
       "network": {
-        "hosts": [
-          "github.com",
-          "index.crates.io",
-          "static.crates.io",
-          "static.rust-lang.org"
-        ]
+        "hosts": []
       },
       "patches": []
     }
@@ -49,8 +44,8 @@
           ]
         },
         {
-          "file_id": "readme-c3009eb50d99-b335630551",
-          "id": "primary-readme-c3009eb50d99-b335630551",
+          "file_id": "readme-c61918fe656d-b335630551",
+          "id": "primary-readme-c61918fe656d-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -79,8 +74,8 @@
           ]
         },
         {
-          "file_id": "exlr8-dense-1239e2cc4246-b19ead4ee2",
-          "id": "primary-exlr8-dense-1239e2cc4246-b19ead4ee2",
+          "file_id": "exlr8-dense-d4ab10e76f9b-b19ead4ee2",
+          "id": "primary-exlr8-dense-d4ab10e76f9b-b19ead4ee2",
           "mount": {
             "target": "/models/target"
           },
@@ -89,8 +84,8 @@
           ]
         },
         {
-          "file_id": "exlr8-dfly-fd7a7dedd453-e8d65a66d1",
-          "id": "primary-exlr8-dfly-fd7a7dedd453-e8d65a66d1",
+          "file_id": "exlr8-dfly-a5325a5d2b99-e8d65a66d1",
+          "id": "primary-exlr8-dfly-a5325a5d2b99-e8d65a66d1",
           "mount": {
             "target": "/models/target"
           },
@@ -99,8 +94,8 @@
           ]
         },
         {
-          "file_id": "exlr8-vocab-77bf91dde841-979774f613",
-          "id": "primary-exlr8-vocab-77bf91dde841-979774f613",
+          "file_id": "exlr8-vocab-4109896507ba-979774f613",
+          "id": "primary-exlr8-vocab-4109896507ba-979774f613",
           "mount": {
             "target": "/models/target"
           },
@@ -1201,10 +1196,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "756f2f7b8b3aab8ef419d7e395d3b2b46993a4197f5ca3851a2f7f631360c681",
+        "content_sha256": "8359497a67347ec6ff5890235a2c623a6bea8c3ccef8b80a3ada73f6da02a57d",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "hy4-flash-exlr8-k2-k3-k4-e423a851"
+        "slug": "hy4-flash-exlr8-k2-k3-k4-af09847a"
       }
     }
   ],
@@ -1213,7 +1208,7 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/tessera/tree/bc06b3d9d82d3b1a28edb95cfefa8183cf40f13d/examples/recipes/hy4-flash"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/cbd139ebb7620e4c927d700bdd26d86142dd02d9/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-10",
@@ -1224,7 +1219,7 @@
       {
         "name": "recipe",
         "setting": null,
-        "value": "hy4-flash"
+        "value": "hy4-flash-gb10x1"
       },
       {
         "name": "host",
@@ -1290,7 +1285,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 175355025095,
+            "artifact_bytes": 169251453220,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
