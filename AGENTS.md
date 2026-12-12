@@ -715,6 +715,8 @@ placement; a run started with the file present leaves as soon as nothing is in f
 soak or fault window ignores the file (the owner starts a window while it keeps the
 unattended sweep idle). `status.json` shows the mode as `stop`.
 
+On the NAS the sweep runs as its own compose project `vonk-sweep` (`deploy/sweep/`: a toolchain-only image built by `sweep-image.yml` on main, `bootstrap.sh` running one `tools/sweep-recipes serve` per process from a fresh `origin/main`, a Tailscale sidecar, file secrets); setup and operation are in `deploy/sweep/README.md`.
+
 Default `--state-dir` is `~/.vonk-sweep`:
 
 | File | How to read it |
