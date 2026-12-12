@@ -56,7 +56,7 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/cf9587dc8bbcbc7718ee4d7b371b0b8571b011b2/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/0b71f0cbdb1c63150497f9ecb21fea991db6e878/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-12",
