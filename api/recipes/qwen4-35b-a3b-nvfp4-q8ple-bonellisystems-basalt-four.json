@@ -12,7 +12,7 @@
     "input_modalities": {
       "audio": false,
       "image": true,
-      "pdf": false,
+      "pdf": true,
       "text": true,
       "video": true
     },

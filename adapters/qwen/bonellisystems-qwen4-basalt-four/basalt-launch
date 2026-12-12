@@ -18,9 +18,10 @@
 #   placement  every rank runs one Basalt engine (basalt.spark_dp1_opt serve) on its fabric address (VONK_LOCAL_ADDR)
 #              at the kit's WORKER_PORT 8091; ranks 1-3 exec it. Rank 0 also waits until every rank's engine reports
 #              "loaded": true on /health (VONK_PEER_ADDRS, rank order; at most LOAD_WAIT_S, with a line only when
-#              the set it waits for changes, so a stuck rank stops the output), then starts the kit's default Python router (router/qwen4_router.py) with
-#              --backends http://<addr>:8091 for every rank. The router's request traces and dreaming state are off
-#              (the dreaming tiers are not part of the recipe, and traces would keep every prompt on disk).
+#              the set it waits for changes, so a stuck rank stops the output), then starts the kit's default Python
+#              router (router/qwen4_router.py) with --backends http://<addr>:8091 for every rank. The router's request
+#              traces and dreaming state are off: the dreaming tiers are not part of the recipe, and the traces are a
+#              daily file of 240-character prompt previews and request metadata that nothing prunes.
 #   failure    rank 0: when its engine or the router exits, or a rank is not loaded in time, the other is ended and
 #              this exits 1 (the platform restarts the group; a spliced pack is reused).
 set -euo pipefail
