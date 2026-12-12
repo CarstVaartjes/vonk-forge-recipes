@@ -1,0 +1,38 @@
+{
+  "kit": {
+    "dependencies": {
+      "code": {
+        "datasource": "git-ref",
+        "file": "images/loopdvr/Dockerfile",
+        "pattern": "^ADD https://github\\.com/Intellindust-AI-Lab/LoopDVR\\.git#(?P<version>[0-9a-f]{40}) /opt/loopdvr$",
+        "repo": "Intellindust-AI-Lab/LoopDVR"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "images/loopdvr/Dockerfile",
+        "pattern": "^FROM ultralytics/ultralytics@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/ultralytics/ultralytics"
+      },
+      "model": {
+        "binds": "yolo26",
+        "datasource": "hf-revision",
+        "file": "recipes/vision/loopdvr-seg.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "job.py",
+    "launcher",
+    "requirements.in",
+    "requirements.lock",
+    "vonk_agent_protocol-4.1.0-py3-none-any.whl"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "d4a86e93099cfb8105dd4a786751c99a8c8b5a0f",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

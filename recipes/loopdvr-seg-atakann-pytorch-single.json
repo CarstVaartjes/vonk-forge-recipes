@@ -1,0 +1,237 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "97baf8bf16742e6be7bfba5239bbe3b1ffbccf8d8fb434d54282ce15ddc466f7",
+        "repository": "docker.io/ultralytics/ultralytics"
+      },
+      "context": {
+        "path": "adapters/video/atakann-loopdvr-seg"
+      },
+      "dockerfile": "adapters/video/atakann-loopdvr-seg/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "files.pythonhosted.org",
+          "github.com",
+          "ports.ubuntu.com",
+          "pypi.org",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "loopdvr-seg-atakann-pytorch-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "artifact-job",
+      "input": {
+        "max_bytes": 536870912,
+        "media_types": [
+          "video/mp4",
+          "video/quicktime",
+          "video/webm",
+          "video/x-matroska"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "One video (mp4, mov, webm or mkv) to run both models on frame by frame. The comparison is as long as the video, so a long clip needs the job's time budget.",
+            "extensions": [
+              ".mkv",
+              ".mov",
+              ".mp4",
+              ".webm"
+            ],
+            "id": "video",
+            "label": "Source video",
+            "max_file_bytes": 536805376,
+            "max_files": 1,
+            "max_total_bytes": 536805376,
+            "media_types": [
+              "video/mp4",
+              "video/quicktime",
+              "video/webm",
+              "video/x-matroska"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 536936448,
+        "slots": [
+          {
+            "description": "The comparison video (H.264): LoopSeg-X (LoopDVR) on the left, YOLO26x-seg (Ultralytics) on the right, each frame halved in size, with the milliseconds per frame of each model.",
+            "extensions": [
+              ".mp4"
+            ],
+            "id": "comparison",
+            "label": "Side-by-side comparison",
+            "max_file_bytes": 536870912,
+            "max_files": 1,
+            "max_total_bytes": 536870912,
+            "media_types": [
+              "video/mp4"
+            ],
+            "min_files": 1
+          },
+          {
+            "description": "One line: frame count, median milliseconds and FPS per model after the warm-up frames, peak GPU memory and the torch version.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "result",
+            "label": "Result line",
+            "max_file_bytes": 65536,
+            "max_files": 1,
+            "max_total_bytes": 65536,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "loopseg-",
+        "include": "*",
+        "mount": {
+          "target": "/models/loopseg"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "loopseg",
+      "model": {
+        "content_sha256": "2146a8432f1359734c1b164bbf95a037e6f319e6c800dfaf46745b6be6981fed",
+        "kind": "model",
+        "publisher": "intellindust-ai-lab",
+        "slug": "loopseg-x-1-0"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "yolo26-",
+        "include": "*",
+        "mount": {
+          "target": "/models/yolo26"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "yolo26",
+      "model": {
+        "content_sha256": "d63c4f93cbeee77e379ef3c2187b4bbe1094fae022f6db3b59c4b2547f706f5f",
+        "kind": "model",
+        "publisher": "ultralytics",
+        "slug": "yolo26x-seg-070ac3c5"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "atakann",
+      "Intellindust AI Lab",
+      "Ultralytics"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/d4a86e93099cfb8105dd4a786751c99a8c8b5a0f"
+  },
+  "release": {
+    "released_at": "2026-12-12",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "video/mp4"
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 289438443,
+            "image_bytes": 44000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 4000000000
+          },
+          "memory": {
+            "peak_bytes": 8603979776,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "artifact-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/gemx-person-2s.mp4",
+            "input_slots": {
+              "video": "qualification/fixtures/gemx-person-2s.mp4"
+            },
+            "output_slot": "comparison",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "artifact-job"
+    }
+  }
+}
