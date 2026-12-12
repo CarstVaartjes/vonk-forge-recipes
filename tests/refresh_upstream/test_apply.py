@@ -553,6 +553,7 @@ class SelfHealingTests(unittest.TestCase):
             "check-closed-sets",  # structural pass over contracts/src, not refresh data
             "check-identity-compare",
             "check-display-licences",
+            "check-display-pins",  # judges added display text; a refresh never edits display/recipes
             "check-added-file-size",  # checks a PR diff, not refresh data
             "check-pickle-loads",  # checks a PR diff, not refresh data
             # judges a change's new engines, source accounts and Families; a refresh
