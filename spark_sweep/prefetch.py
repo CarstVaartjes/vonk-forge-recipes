@@ -83,6 +83,12 @@ def _waits_for_owner(record: Mapping[str, Any]) -> bool:
     return wait.get("reason") == SweepWaitReason.ACCESS_TERMS
 
 
+def _silent_for_a_window(record: Mapping[str, Any], now: float) -> bool:
+    """No byte moved for a whole wait window: the record no longer holds a slot."""
+    since = record.get("progress_at", record.get("started_at", now))
+    return now - float(since) > DOWNLOAD_STALL_SECONDS
+
+
 @dataclass(frozen=True)
 class PrefetchConfig:
     max_model_downloads: int = 3
@@ -665,6 +671,7 @@ class Prefetcher:
     def _in_flight(
         self, recipes: Mapping[str, Recipe], models: Mapping[str, Model]
     ) -> tuple[int, int]:
+        now = self.clock()
         model_ops = image_ops = 0
         counted: set[str] = set()
         downloading: set[str] = set()
@@ -674,8 +681,11 @@ class Prefetcher:
             ):
                 counted.add(key)
                 if record.get("kind") == "model":
-                    # A gated download waits on the owner, not on a download slot.
-                    if not _waits_for_owner(record):
+                    # A gated download waits on the owner, and a silent one has been
+                    # shown as stalled: neither holds a download slot.
+                    if not _waits_for_owner(record) and not _silent_for_a_window(
+                        record, now
+                    ):
                         model_ops += 1
                     accepted = AcceptedRequest.read(record)
                     if accepted is not None:

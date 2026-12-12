@@ -158,6 +158,8 @@ class FakeRecipe:
     # The gated source denies the token (a recorded ``access_denied`` model-cache child) until
     # the owner accepts the terms, this many seconds after the download was requested.
     download_access_denied_for: float = 0.0
+    # Its download stays in plain ``backoff`` forever: no child, no code, no bytes.
+    download_stuck_backoff: bool = False
     alias: str | None = None
     # What its run really holds on a Spark once serving (the node telemetry shows it).
     observed_memory: int = 0
@@ -1193,7 +1195,9 @@ class FakeFleet:
         recipe = self.recipes[key]
         model_missing = any(self.models[d].local != "cached" for d in recipe.digests)
         blocked = model_missing and bool(
-            recipe.download_blocked_behind or recipe.download_access_denied_for
+            recipe.download_blocked_behind
+            or recipe.download_access_denied_for
+            or recipe.download_stuck_backoff
         )
         op_id = self._id("op")
         self.ops[op_id] = {
@@ -1292,7 +1296,7 @@ class FakeFleet:
             doc["children"] = [
                 c for c in recorded["children"] if c["kind"] == "model-cache"
             ]
-        elif op["state"] == "backoff":
+        elif op["state"] == "backoff" and not recipe.download_stuck_backoff:
             # vonk-forge model_cache/repair.py ``_capacity_holds``: a retryable wait.
             doc["children"] = [
                 {

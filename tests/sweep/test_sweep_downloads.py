@@ -105,7 +105,7 @@ def test_a_gated_access_wait_is_the_owners_and_pauses_no_download(
     )
     sweep, fleet, clock = make_sweep(
         tmp_path,
-        [gated, FakeRecipe("free", ("f",))],
+        [gated, FakeRecipe("z-free", ("f",))],
         [FakeModel("g"), FakeModel("f")],
         gateway=gateway,
         prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
@@ -1241,25 +1241,42 @@ def test_refused_download_is_asked_again_only_after_a_release_change(
     assert sweep.prefetcher._can_request(recipe, clock.now())
 
 
-def test_one_recipes_expired_wait_pauses_no_other_download(tmp_path: Path) -> None:
-    """A record past its wait budget keeps observing its own request; it is no
-    infrastructure problem, so the next recipe's download is still requested."""
-    recipes, models = _many(2)
-    sweep, fleet, _ = make_sweep(
+@pytest.mark.unbounded_clock
+def test_a_download_stuck_in_backoff_holds_no_slot_and_pauses_nothing(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    """One download that moves no byte for a whole window is shown as stalled; it is no
+    infrastructure problem and no longer holds the only download slot."""
+    stuck = FakeRecipe("a-stuck", ("s",), download_stuck_backoff=True)
+    free = FakeRecipe("z-free", ("f",))
+    sweep, fleet, clock = make_sweep(
         tmp_path,
-        recipes,
-        models,
-        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
+        [stuck, free],
+        [FakeModel("s"), FakeModel("f", bytes=TIB)],
+        gateway=gateway,
+        prefetch=PrefetchConfig(max_model_downloads=1, pin_profile=91),
     )
-    sweep.preflight()
-    sweep.refresh_catalog()
-    stalled, other = (sweep.recipes[r.key] for r in recipes)
-    sweep.prefetcher._request(stalled, "model")
-    record = sweep.state.downloads[stalled.key]
-    sweep.prefetcher._retire(stalled.key, record, "download.stalled")
-    assert record["state"] == LifecycleState.OBSERVING  # its own request lives on
-    assert sweep.prefetcher.clock() >= sweep.prefetcher.pause_until
-    before = len(fleet.calls)
-    sweep.prefetcher._request(other, "model")
-    assert other.key in sweep.state.downloads
-    assert len(fleet.calls) > before
+    start = clock.now()
+    infra: list[set[str]] = []
+    requested_while_stuck: list[float] = []
+
+    def observe(now: float) -> None:
+        infra.append(set(sweep.state.data["infra"]))
+        if any(o["recipe"] == free.key for o in fleet.ops.values()) and not (
+            requested_while_stuck
+        ):
+            requested_while_stuck.append(now - start)
+        op = next((o for o in fleet.ops.values() if o["recipe"] == stuck.key), None)
+        released = op is not None and now - start > 3 * DOWNLOAD_STALL_SECONDS
+        if op is not None and released and op["state"] == "backoff":
+            op.update(state="running", started=now)  # the test ends once released
+
+    clock.hooks.append(observe)
+    sweep.run()
+
+    assert infra
+    assert all("download" not in seen for seen in infra)
+    # Past one window of silence, well before the hold is released.
+    assert requested_while_stuck
+    assert requested_while_stuck[0] < 3 * DOWNLOAD_STALL_SECONDS
+    assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}
