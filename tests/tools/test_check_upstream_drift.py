@@ -1128,6 +1128,18 @@ class KitMoveTests(unittest.TestCase):
         assert found is not None
         assert found.changed_files == ["added b/new.sh"]
 
+    def test_a_whole_kit_pin_covers_its_whole_tree(self) -> None:
+        pin = {"scripts/vllm.sh": "1"}
+        head = {**pin, "configs/a.env.example": "2", "rdma/Makefile": "3"}
+        kit = drift_kit_moves.KitPins(
+            KIT, {PINNED: {"scripts/vllm.sh"}, NEWER: set()}, whole={NEWER}
+        )
+        assert _match(head, {PINNED: pin, NEWER: head}, kit=kit) is None
+        moved = {**head, "rdma/Makefile": "4"}
+        found = _match(moved, {PINNED: pin, NEWER: head}, kit=kit)
+        assert found is not None
+        assert found.changed_files == ["modified rdma/Makefile"]
+
     def test_key_follows_the_flagged_content_not_the_head(self) -> None:
         pin = {"launch/context.sh": "1", "README.md": "2"}
 
