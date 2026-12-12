@@ -22,7 +22,10 @@ from pydantic import BaseModel, ConfigDict
 
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
-from recipe_tooling.refresh_upstream.catalog_view import whole_kit
+from recipe_tooling.refresh_upstream.catalog_view import (
+    judges_whole_kit,
+    kit_citation_scope,
+)
 from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift.model import (
     SIGNAL_WORKERS,
@@ -92,7 +95,15 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     manifest_path.read_text(encoding="utf-8")
                 )
                 if manifest.kit is not None:
-                    if whole_kit(adapter):
+                    owns = (
+                        manifest.source is not None
+                        and manifest.source.repo.lower() == repo.lower()
+                    )
+                    if judges_whole_kit(
+                        kit_citation_scope(adapter, repo),
+                        owns_adapter=owns,
+                        declared_whole=manifest.kit.whole is not False,
+                    ):
                         kits[repo.lower()].whole.add(commit)
                     used |= {d.file for d in manifest.kit.dependencies.values()}
                 used |= _vendored_paths(adapter, manifest, repo)

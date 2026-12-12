@@ -1204,6 +1204,26 @@ class KitMoveTests(unittest.TestCase):
             "added entrypoint.sh",
         ]
 
+    def test_only_an_uncited_whole_kit_adapter_pins_the_whole_tree(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        pins = {"uncited": (PINNED, ""), "cited": (NEWER, "/models/a")}
+        for name, (commit, sub) in pins.items():
+            adapter = root / "adapters" / name
+            adapter.mkdir(parents=True)
+            (adapter / "Dockerfile").write_text("FROM x\n")
+            (adapter / "kit-lock.json").write_text(
+                json.dumps({"kit": {"repo": KIT, "commit": commit}})
+            )
+            (adapter / "NOTICE").write_text(f"github.com/{KIT}/tree/{commit}{sub}\n")
+            (adapter / "vendored-upstream.json").write_text(
+                json.dumps({"kit": {"dependencies": {}, "whole": True}})
+            )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        # Both cite their pin, but only the uncited one has the root as its scope.
+        assert kits[KIT].whole == {PINNED}
+
     def test_scan_judges_every_kit_at_its_head_and_isolates_failures(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
