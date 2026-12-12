@@ -62,6 +62,7 @@ from .verdict import (
     request_refused,
     retry_delay,
     wait_expiry,
+    watch_expired,
 )
 from .vonkctl import Reply, Vonkctl, VonkctlError, request_key
 
@@ -81,12 +82,6 @@ DoneHandler = Callable[[str], None]
 def _waits_for_owner(record: Mapping[str, Any]) -> bool:
     wait = (record.get("watch") or {}).get("wait") or {}
     return wait.get("reason") == SweepWaitReason.ACCESS_TERMS
-
-
-def _silent_for_a_window(record: Mapping[str, Any], now: float) -> bool:
-    """No byte moved for a whole wait window: the record no longer holds a slot."""
-    since = record.get("progress_at", record.get("started_at", now))
-    return now - float(since) > DOWNLOAD_STALL_SECONDS
 
 
 @dataclass(frozen=True)
@@ -309,7 +304,7 @@ class Prefetcher:
             record["next_check"] = (
                 now  # normal polling cadence; backoff is for unreadable replies
             )
-            old_bytes = record.get("bytes_done")
+            record.pop("reason", None)  # only a retire in this poll states one
             record["operation_id"] = document.get("id", record.get("operation_id"))
             observed_state = document.get("state")
             record["state"] = (
@@ -318,8 +313,6 @@ class Prefetcher:
             progress = document.get("progress") or {}
             record["bytes_done"] = progress.get("completed_bytes", 0)
             record["bytes_total"] = progress.get("total_bytes")
-            if record["bytes_done"] != old_bytes:
-                record["progress_at"] = now
             signal = download_signal(document)
             window = dict(watch)  # the wait window before this observation
             moving = progress_verdict(
@@ -681,10 +674,10 @@ class Prefetcher:
             ):
                 counted.add(key)
                 if record.get("kind") == "model":
-                    # A gated download waits on the owner, and a silent one has been
-                    # shown as stalled: neither holds a download slot.
-                    if not _waits_for_owner(record) and not _silent_for_a_window(
-                        record, now
+                    # A gated download waits on the owner, and one whose window ran out
+                    # is shown as stalled: neither holds a download slot.
+                    if not _waits_for_owner(record) and not watch_expired(
+                        record.get("watch") or {}, now, window=DOWNLOAD_STALL_SECONDS
                     ):
                         model_ops += 1
                     accepted = AcceptedRequest.read(record)

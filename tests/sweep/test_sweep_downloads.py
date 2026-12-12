@@ -105,7 +105,7 @@ def test_a_gated_access_wait_is_the_owners_and_pauses_no_download(
     )
     sweep, fleet, clock = make_sweep(
         tmp_path,
-        [gated, FakeRecipe("z-free", ("f",))],
+        [gated, FakeRecipe("free", ("f",))],
         [FakeModel("g"), FakeModel("f")],
         gateway=gateway,
         prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
@@ -1242,12 +1242,16 @@ def test_refused_download_is_asked_again_only_after_a_release_change(
 
 
 @pytest.mark.unbounded_clock
+@pytest.mark.parametrize("loop", [False, True], ids=["silent", "bytes-drop-and-rise"])
 def test_a_download_stuck_in_backoff_holds_no_slot_and_pauses_nothing(
-    tmp_path: Path, gateway: Gateway
+    tmp_path: Path, gateway: Gateway, loop: bool
 ) -> None:
-    """One download that moves no byte for a whole window is shown as stalled; it is no
-    infrastructure problem and no longer holds the only download slot."""
-    stuck = FakeRecipe("a-stuck", ("s",), download_stuck_backoff=True)
+    """One download that makes no new progress for a whole window (no bytes, or bytes that
+    drop and re-rise to the same maximum) is shown as stalled; it is no infrastructure
+    problem and no longer holds the only download slot."""
+    stuck = FakeRecipe(
+        "a-stuck", ("s",), download_stuck_backoff=not loop, download_bytes_loop=loop
+    )
     free = FakeRecipe("z-free", ("f",))
     sweep, fleet, clock = make_sweep(
         tmp_path,
