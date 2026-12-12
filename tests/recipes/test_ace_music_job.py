@@ -87,7 +87,7 @@ def test_the_recipe_passes_the_knobs_the_adapter_parses() -> None:
     assert (knob.minimum, knob.maximum) == (0, job.MAX_SECONDS)
     assert arguments["seed"].setting == "seed"
     assert "seed" in recipe.settings.knobs
-    args = job.arguments(
+    job.arguments(
         [
             f"--{name}={item.value}"
             for name, item in arguments.items()
