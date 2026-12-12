@@ -6,7 +6,6 @@
         "patches/basalt-",
         "rdma/",
         "router-cpp/",
-        "router/",
         "scripts/build_basalt_cubit.sh",
         "scripts/build_official_q8all_pack.sh",
         "scripts/setup_cubit_wrapper.sh",
