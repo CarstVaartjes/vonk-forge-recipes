@@ -1518,7 +1518,9 @@ supporting release, comparison, commit, or diff. Label performance claims as
 upstream claims: display text always attributes a speed figure to its creator
 ("the creator reports ..."), never presents it as ours, and never ranks or
 compares recipes; Vonk Forge does not benchmark them
-(`tools/recipes-cli check-display-licences` rejects an unattributed figure). Do not infer a speedup or quality gain
+(`tools/recipes-cli check-display-licences` rejects an unattributed figure). Display text also never pins a git commit sha (the commit lives in
+`kit-lock.json`, `vendored-upstream.json` or the Dockerfile `ARG`; a copy goes stale when a refresh moves it): name the creator's version or nothing
+(`tools/recipes-cli check-display-pins` rejects an added Recipe description line with one; Model display may name its own revision). Do not infer a speedup or quality gain
 from a commit title. Missing or incomplete upstream notes do not prevent a
 usable recipe from publishing.
 
