@@ -1,0 +1,20 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/ACE-Music",
+      "https://huggingface.co/ACE-Music",
+      "https://github.com/ACE-Music/ACE-Music-V1-Flash",
+      "https://github.com/ACE-Music/ACE-Step-1.5",
+      "https://github.com/ACE-Music/acestep.cpp"
+    ],
+    "summary": "ACE-Music is the GitHub and Hugging Face organisation behind the ACE-Step and ACE Music song generation models. It publishes the model weights together with their own inference code for Apple silicon, NVIDIA and AMD GPUs and CPUs, a portable C++ implementation, plugins for audio and automation tools, and a hosted service at acemusic.ai."
+  },
+  "homepage": "https://github.com/ACE-Music",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/ace-music",
+    "huggingface.co/ace-music"
+  ],
+  "slug": "ace-music",
+  "title": "ACE-Music"
+}
