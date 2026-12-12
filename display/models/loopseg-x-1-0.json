@@ -1,0 +1,33 @@
+{
+  "capabilities": ["segmentation"],
+  "description": "LoopSeg-X, the instance-segmentation checkpoint of Intellindust AI Lab's LoopDVR (a looped transformer: the same layers run several times, 36.7M parameters), the loopseg-x.pth file of the authors' LoopDVR_Weights v1.0 release.",
+  "family_title": "LoopDVR",
+  "identity": {
+    "publisher": "intellindust-ai-lab",
+    "slug": "loopseg-x-1-0"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "intellindust-ai-lab"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://github.com/Intellindust-AI-Lab/LoopDVR/blob/60fb9e66f9214e8ea41f85e9062807a042242692/LICENSE"
+  },
+  "lineage": {
+    "family": "loopdvr",
+    "generation": "LoopDVR",
+    "line": "loopseg",
+    "model": "loopseg-x",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image",
+    "video"
+  ],
+  "model_title": "LoopSeg-X",
+  "tags": [
+    "intellindust-ai-lab",
+    "loopdvr"
+  ]
+}
