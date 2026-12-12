@@ -5,6 +5,10 @@
   "source_path": "agent_protocol",
   "consumers": [
     {
+      "context": "adapters/audio/ace-music-v1-flash-vllm",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/audio/drowzeys-music3-tensorfold",
       "wheel_directory": ""
     },

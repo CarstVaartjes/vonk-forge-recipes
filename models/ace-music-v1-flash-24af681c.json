@@ -1,0 +1,195 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "license-a1a67b8bb86a-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a1a67b8bb86ac2b13a203a5029acf119c79b72f6e7c8715d848d5fe1316a4f16",
+      "size_bytes": 14145
+    },
+    {
+      "id": "config-5b421ab6ad6a-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "5b421ab6ad6abcdfa6ca82b9025d7fb8e2492f9b3cc0650544e4cea8ea639c6c",
+      "size_bytes": 1304
+    },
+    {
+      "id": "config-f1a440488800-b75917d1e6",
+      "path": "decoder/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f1a440488800691f618fa7a8141dab9802a286f539e0a1ab6be0c885f36fd080",
+      "size_bytes": 144
+    },
+    {
+      "id": "weights-e36eb8810b8e-1e55dbe2ac",
+      "path": "decoder/weights.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e36eb8810b8eb80ab82de01996c911a3633eeb4b7ddb0c54c7ca469219790d77",
+      "size_bytes": 724341928
+    },
+    {
+      "id": "config-4a99c1148587-293908d540",
+      "path": "dit/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "4a99c114858753c95bc1a11f5a5abcb3b5d3373dd9adbc8c4575ba08682979b4",
+      "size_bytes": 2580
+    },
+    {
+      "id": "merges-a9d356d7bdf1-c989f7d185",
+      "path": "dit/tokenizer/merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "a9d356d7bdf1ef4949e3e748e95b8e10ad9d4e2e838eddc38a0a7b6b94d1db8d",
+      "size_bytes": 3353259
+    },
+    {
+      "id": "tokenizer-5f9e4d4901a9-688f69e2d5",
+      "path": "dit/tokenizer/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "size_bytes": 12807982
+    },
+    {
+      "id": "tokenizer-config-49e2b6e395f9-d6f3b9e4dd",
+      "path": "dit/tokenizer/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c",
+      "size_bytes": 16709
+    },
+    {
+      "id": "vocab-ce99b4cb2983-0b508e5fc3",
+      "path": "dit/tokenizer/vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+      "size_bytes": 6722759
+    },
+    {
+      "id": "weights-338b34787ac0-6621148066",
+      "path": "dit/weights.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "338b34787ac0dd4b35310de62f6025bd0a1fd4a33e89daf0aa602cc2f1252db9",
+      "size_bytes": 5875962576
+    },
+    {
+      "id": "chat-template-273d8e0e683b-9967ab136a",
+      "path": "lm/chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "273d8e0e683b885071fb17e08d71e5f2a5ddfb5309756181681de4f5a1822d80",
+      "size_bytes": 7755
+    },
+    {
+      "id": "config-fc4de93e15cb-b596dce42d",
+      "path": "lm/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fc4de93e15cbfeda620e3bc1d9d149005fab6d785988f68235aa57f03a7c9a45",
+      "size_bytes": 2671
+    },
+    {
+      "id": "config-f29204824559-6dd0e7e099",
+      "path": "lm/loop/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "f29204824559f53becbb0ac54f29e12ffcc2ea61339c6b63314dbffe9e66a4cf",
+      "size_bytes": 105
+    },
+    {
+      "id": "weights-c89242cc2f04-a3aa704cc6",
+      "path": "lm/loop/weights.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c89242cc2f040dc5c845f7c200cc2eb699a5158362968727b1d09ee0beb42c75",
+      "size_bytes": 8397032
+    },
+    {
+      "id": "model-f0349b607481-3a1c9d998e",
+      "path": "lm/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f0349b60748138c2fb4cfade8c14ef9bfb6cb42336664b50470fef64fd213f88",
+      "size_bytes": 3896914424
+    },
+    {
+      "id": "preprocessor-config-27225450ac9c-60cbe138ce",
+      "path": "lm/preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "size_bytes": 390
+    },
+    {
+      "id": "processor-config-d601e2fe0de1-2dfcaeab81",
+      "path": "lm/processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "d601e2fe0de1bc11852de3aa843f01a1677ca84f4dc743916c9ce4b8d30fb384",
+      "size_bytes": 1192
+    },
+    {
+      "id": "tokenizer-180dc437638a-fe71cc030f",
+      "path": "lm/tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "180dc437638af067d84fa6fc44cc14a0073785b6451684dd2a0c25115b4814e9",
+      "size_bytes": 26084173
+    },
+    {
+      "id": "tokenizer-config-1c1b379d36cf-01b0dec036",
+      "path": "lm/tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "1c1b379d36cfe15f429377390bbd59f8668051231a5e1ffe0ea0ee32ca3f8937",
+      "size_bytes": 1167
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ace-music",
+      "slug": "ace-music-v1-flash"
+    },
+    "publisher": "ace-music",
+    "slug": "ace-music-v1-flash-24af681c",
+    "variant": "BF16 language model, DiT and audio decoder",
+    "version": "V1-Flash-24af681c"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+    "revision": "24af681c6be59f85cca8213a898de2e0b854ea04"
+  }
+}

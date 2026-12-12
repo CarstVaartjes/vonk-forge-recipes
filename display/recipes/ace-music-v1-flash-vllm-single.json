@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "description": "Single-Spark ACE Music v1 Flash job: a song description and optional lyrics in, one whole song out as a 24-bit stereo 48 kHz WAV of up to 10 minutes, sung (in many languages) or instrumental. The job runs the creator's own command line (python -m acemusic.generate) from ACE-Music/ACE-Music-V1-Flash at dfce24a0, in the environment the creator's NVIDIA Linux setup builds: uv 0.13.12, CPython 3.13 and `uv sync --frozen` with the pytorch and vllm extras of the creator's uv.lock (torch 2.14.0 on CUDA 13.0, vLLM 0.34.0, flash-linear-attention 0.6.0). It uses the creator's configuration for a GPU of 24 GB and more: the BF16 looped language model (Qwen3.5 2B with its middle block run twice per token, the default depth) on vLLM with a 4 GiB KV cache and a 0.6 memory share, the DiT and audio decoder on PyTorch beside it, audio rendered window by window while the music tokens are written, the creator's sampling and DiT solver defaults (AB3, 15 steps), no score written first, and no DSpark drafter (the creator's vLLM default decodes without it). Each job draws a new seed. The duration knob sets the song length; 0 lets the model choose it, as the creator's command does when no duration is given. The model files mounted are the BF16 language model, the DiT with its text tokenizer and the audio decoder; the int8, int4, FP8, MXFP8, MLX and drafter copies in the same repository are not used. Memory: the creator's 24 GB row is its own estimate, not a measurement. vLLM requires 0.6 of the Spark's memory (0.6 of 130,663,231,488 bytes, 78.4 GB) to be free when the language model starts, and the audio process loads beside it, so the declared 90.4 GB peak is that start check plus 12 GB for the audio process; the selected weights are 10.6 GB and the expected steady use is far lower. It is an estimate until a hardware try measures it. Licences, for information: the code Apache-2.0; the weights under the ACE Music v1 Flash Community License (TimeDomain, Inc.): products that use them show \"ACE Music\" linked to acemusic.ai, offering music generation as a service needs a separate licence, and annual revenue above USD 500,000 must be reported to the licensor.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ace-music-v1-flash-vllm-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "duration-seconds": {
+      "description": "Length of the song in seconds, up to 600; 0 lets the model choose the length, the creator's default.",
+      "label": "Duration",
+      "unit": "s"
+    }
+  },
+  "tags": [
+    "executable",
+    "audio",
+    "music",
+    "text-to-music",
+    "vllm",
+    "pytorch",
+    "single",
+    "spark"
+  ],
+  "title": "ACE Music v1 Flash vLLM + PyTorch single Spark"
+}

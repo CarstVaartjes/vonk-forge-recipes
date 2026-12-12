@@ -381,6 +381,7 @@
     "9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625": {
       "size_bytes": 144233,
       "paths": [
+        "adapters/audio/ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/audio/drowzeys-music3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/audio/mmaudio-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/audio/tangoflux-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -1283,6 +1284,7 @@
     "adapters/_shared/scan-sm121.py": [
       "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/scan-sm121.py",
       "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/scan-sm121.py",
+      "adapters/audio/ace-music-v1-flash-vllm/scan-sm121.py",
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
