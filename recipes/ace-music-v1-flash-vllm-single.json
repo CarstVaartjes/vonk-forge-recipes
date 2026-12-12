@@ -136,6 +136,10 @@
         "setting": "duration-seconds"
       },
       {
+        "name": "seed",
+        "setting": "seed"
+      },
+      {
         "name": "kv-cache-memory-bytes",
         "value": 4294967296
       },
@@ -148,12 +152,7 @@
     "entrypoint": [
       "/opt/vonk/bin/pytorch-pipeline"
     ],
-    "environment": [
-      {
-        "name": "HF_HUB_OFFLINE",
-        "value": "1"
-      }
-    ],
+    "environment": [],
     "lifecycle": {
       "stop_timeout_seconds": 120
     }
@@ -164,6 +163,12 @@
       "duration-seconds": {
         "change_effect": "none",
         "maximum": 600,
+        "minimum": 0,
+        "value": 0
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
         "minimum": 0,
         "value": 0
       }

@@ -43,9 +43,8 @@ MAX_TEXT_FILE_BYTES = 16384
 MAX_TEXT_CHARACTERS = 4096
 # The creator's MAX_DURATION_SECONDS; 0 leaves the length to the model, as an omitted duration does.
 MAX_SECONDS = 600
-CHANNELS = 2
+MAX_SEED = 2**31 - 1
 SAMPLE_RATE = 48000
-SAMPLE_WIDTH_BYTES = 3
 KILL_GRACE_SECONDS = 10
 
 
@@ -53,6 +52,7 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-mime", required=True)
     parser.add_argument("--duration-seconds", type=int, required=True)
+    parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--kv-cache-memory-bytes", type=int, required=True)
     parser.add_argument("--gpu-memory-utilization", type=float, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
@@ -61,6 +61,8 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
         raise SystemExit(f"ACE Music v1 Flash emits {OUTPUT_MIME} only")
     if not 0 <= args.duration_seconds <= MAX_SECONDS:
         raise SystemExit(f"duration must be 0 (the model decides) to {MAX_SECONDS} seconds")
+    if not 0 <= args.seed <= MAX_SEED:
+        raise SystemExit(f"seed must be 0 (a new one each song) to {MAX_SEED}")
     if args.kv_cache_memory_bytes < 1:
         raise SystemExit("the KV cache budget must be positive")
     if not math.isfinite(args.gpu_memory_utilization) or not 0 < args.gpu_memory_utilization <= 1:
@@ -144,6 +146,9 @@ def generation_command(caption: str, lyrics: str, args: argparse.Namespace, out:
     ]
     if args.duration_seconds:
         command += ["--duration", str(args.duration_seconds)]
+    # Seed 0 leaves it to the creator's command, which draws a new one each song.
+    if args.seed:
+        command += ["--seed", str(args.seed)]
     return command
 
 
@@ -188,18 +193,15 @@ def run_generation(command: list[str], scratch: Path, deadline: float) -> None:
 
 
 def checked_song(out: Path) -> Path:
-    """The one WAV the creator wrote: stereo 24-bit PCM at 48 kHz, at most ten minutes."""
+    """The one readable WAV the creator wrote, at most ten minutes."""
     songs = sorted(out.glob(f"*/{CREATOR_OUTPUT_NAME}"))
     if len(songs) != 1 or songs[0].is_symlink() or not songs[0].is_file():
         raise SystemExit(f"the creator's command must write exactly one {CREATOR_OUTPUT_NAME}")
     try:
         with wave.open(str(songs[0]), "rb") as song:
-            facts = (song.getnchannels(), song.getframerate(), song.getsampwidth())
             frames = song.getnframes()
     except (wave.Error, EOFError) as error:
         raise SystemExit(f"the creator's command wrote an unreadable WAV: {error}") from error
-    if facts != (CHANNELS, SAMPLE_RATE, SAMPLE_WIDTH_BYTES):
-        raise SystemExit(f"the song has channels, rate and sample width {facts}")
     if not 0 < frames <= MAX_SECONDS * SAMPLE_RATE:
         raise SystemExit(f"the song has {frames} frames, outside 1..{MAX_SECONDS * SAMPLE_RATE}")
     return songs[0]

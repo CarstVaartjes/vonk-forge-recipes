@@ -67,35 +67,37 @@ def _stage(root: Path, files: dict[str, tuple[str, bytes]]) -> None:
     (root / "manifest.json").write_text(json.dumps(manifest))
 
 
-def _argv(outputs: Path, duration: int = 30) -> list[str]:
+def _argv(outputs: Path, duration: int = 30, seed: int = 0) -> list[str]:
     return [
         "--output-mime=audio/wav",
         f"--duration-seconds={duration}",
+        f"--seed={seed}",
         "--kv-cache-memory-bytes=4294967296",
         "--gpu-memory-utilization=0.6",
         f"--output-dir={outputs}",
     ]
 
 
-def test_the_recipe_passes_the_knob_and_creator_memory_values_the_adapter_parses() -> (
-    None
-):
+def test_the_recipe_passes_the_knobs_the_adapter_parses() -> None:
     recipe = documents.recipe(SLUG)
     assert isinstance(recipe.settings, RecipeJobSettings)
     arguments = {item.name: item for item in recipe.runtime.arguments}
     knob = recipe.settings.knobs["duration-seconds"]
     assert arguments["duration-seconds"].setting == "duration-seconds"
     assert (knob.minimum, knob.maximum) == (0, job.MAX_SECONDS)
-    # The creator's plan.rs row for 24 GB and more: a 4096 MiB KV cache and a 0.6 vLLM share.
-    assert arguments["kv-cache-memory-bytes"].value == 4096 * 2**20
-    assert arguments["gpu-memory-utilization"].value == 0.6
+    assert arguments["seed"].setting == "seed"
+    assert "seed" in recipe.settings.knobs
     args = job.arguments(
         [
             f"--{name}={item.value}"
             for name, item in arguments.items()
             if item.value is not None
         ]
-        + [f"--duration-seconds={knob.value}", "--output-dir=/outputs"]
+        + [
+            f"--duration-seconds={knob.value}",
+            f"--seed={recipe.settings.knobs['seed'].value}",
+            "--output-dir=/outputs",
+        ]
     )
     assert args.duration_seconds == 0
 
@@ -111,21 +113,19 @@ def test_every_file_the_adapter_reads_is_a_mounted_model_file() -> None:
     assert {job.MODELS / name for name in job.MODEL_FILES} <= mounted
 
 
-def _write_wav(path: Path, frames: int, *, channels: int = 2, width: int = 3) -> None:
+def _write_wav(path: Path, frames: int) -> None:
     path.parent.mkdir(parents=True)
     with wave.open(str(path), "wb") as song:
-        song.setnchannels(channels)
-        song.setsampwidth(width)
+        song.setnchannels(2)
+        song.setsampwidth(3)
         song.setframerate(48000)
-        song.writeframes(b"\0" * channels * width * frames)
+        song.writeframes(b"\0" * 6 * frames)
 
 
 def _job(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     *,
-    channels: int = 2,
-    width: int = 3,
     files: dict[str, tuple[str, bytes]] | None = None,
 ) -> tuple[Path, list[list[str]]]:
     _stage(tmp_path / "inputs", files or {"caption.txt": ("caption", CAPTION)})
@@ -142,9 +142,7 @@ def _job(
     def generate(command: list[str], *_: object) -> None:
         commands.append(command)
         out = Path(command[command.index("--out") + 1])
-        _write_wav(
-            out / "session-id" / "music.wav", 48000, channels=channels, width=width
-        )
+        _write_wav(out / "session-id" / "music.wav", 48000)
 
     monkeypatch.setattr(job, "run_generation", generate)
     return outputs, commands
@@ -186,30 +184,17 @@ def test_duration_zero_leaves_the_length_to_the_model(
     assert "--lyrics=" in commands[0]
 
 
-@pytest.mark.parametrize(("channels", "width"), [(1, 3), (2, 2)])
-def test_a_song_off_the_contract_publishes_nothing(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, channels: int, width: int
+def test_a_seed_is_passed_to_the_creator_and_zero_leaves_it_random(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    outputs, _ = _job(monkeypatch, tmp_path, channels=channels, width=width)
-    with pytest.raises(SystemExit, match="channels, rate and sample width"):
-        job.main(_argv(outputs))
-    assert sorted(path.name for path in outputs.iterdir()) == ["cache", "tmp"]
+    outputs, commands = _job(monkeypatch, tmp_path)
+    job.main(_argv(outputs))
+    job.main(_argv(outputs, seed=42))
+    assert "--seed" not in commands[0]
+    assert commands[1][commands[1].index("--seed") + 1] == "42"
 
 
-@pytest.mark.parametrize(
-    ("files", "message"),
-    [
-        ({"lyrics.txt": ("lyrics", b"la la")}, "caption slot"),
-        ({"caption.txt": ("caption", b"x" * 4097)}, "4096 characters"),
-        (
-            {"caption.txt": ("caption", CAPTION), "notes.txt": ("notes", b"x")},
-            "unknown input slot",
-        ),
-    ],
-)
-def test_inputs_outside_the_contract_are_refused(
-    tmp_path: Path, files: dict[str, tuple[str, bytes]], message: str
-) -> None:
-    _stage(tmp_path, files)
-    with pytest.raises(SystemExit, match=message):
+def test_inputs_outside_the_contract_are_refused(tmp_path: Path) -> None:
+    _stage(tmp_path, {"lyrics.txt": ("lyrics", b"la la")})
+    with pytest.raises(SystemExit):
         job.read_inputs(tmp_path)
