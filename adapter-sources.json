@@ -309,13 +309,6 @@
         "tests/fixtures/canonical-synthetic-canary/context/wheels/pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl"
       ]
     },
-    "84e8cee54463222e0d77a5b9e3a0fa7b4abceb5836cee9c752087dd46bde0da6": {
-      "size_bytes": 4309695,
-      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/040ba98b3769726bb0df9f6ad253b901b9362af8",
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-040ba98b3769726bb0df9f6ad253b901b9362af8.tar.gz"
-      ]
-    },
     "853cee7440f7b08267430d5b3366b6dbc23af29483e14648bbf62815474a4e6e": {
       "size_bytes": 312679,
       "paths": [
@@ -471,6 +464,13 @@
       "size_bytes": 476251,
       "paths": [
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/attention/paged/forward_paged.py"
+      ]
+    },
+    "c10a7a115960b39c73b5e51bbf895ba5364c2601a167fb6ed9170099ee9276ca": {
+      "size_bytes": 4335580,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/7d490db324a7da7a4d166bdb03fa50d3e4abf7a6",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-7d490db324a7da7a4d166bdb03fa50d3e4abf7a6.tar.gz"
       ]
     },
     "c455d86e5ef5abeb9efde991d6b44854c72e86c72d8e1f98966e0cc4f46106be": {
