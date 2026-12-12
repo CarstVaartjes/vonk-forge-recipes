@@ -2,9 +2,10 @@
 
 ``basalt-launch`` splices the Q8_0 PLE pack once per installation into a staging directory it renames into place
 (the pack keeps the kit's file name, which names the backend model), runs one engine per rank on its fabric address
-at the kit's worker port with the recipe's engine flags unchanged, and on rank 0 starts the kit's router only once
-every rank's engine reports loaded, with every rank as a backend; it exits 1 when a rank does not load in time or
-when its engine or router exits.
+at the kit's worker port with the recipe's engine flags unchanged, and on rank 0 starts the kit's default front door
+(the C++ router, delegating to the Python router as its loopback sidecar) only once every rank's engine reports
+loaded, with every rank as a backend; it exits 1 when a rank does not load in time or when its engine or a router
+exits.
 """
 
 import os
@@ -27,7 +28,7 @@ SERVE = [
     "--max-context",
     "1048576",
     "--max-running",
-    "64",
+    "48",
     "--mmap-experts",
 ]
 # Each fake appends its argv (one line) to $LOG.
@@ -49,7 +50,16 @@ url=${@: -1}
 case "$url" in *"${NOT_LOADED:-none}"*) echo '{"loaded": false}' ;; *) echo '{"status": "ok", "loaded": true}' ;; esac
 """
 FAKE_ROUTER = """#!/bin/bash
+trap 'kill "$nap" 2>/dev/null; exit 0' TERM
 echo "router alias=$QWEN4_MODEL_ALIAS backend=$QWEN4_BACKEND_MODEL $*" >> "$LOG"
+sleep 30 &
+nap=$!
+wait "$nap"
+"""
+# The C++ router logs once the Python sidecar has, then exits.
+FAKE_ROUTER_CPP = """#!/bin/bash
+until grep -q '^router ' "$LOG"; do sleep 0.05; done
+echo "cpp alias=$QWEN4_MODEL_ALIAS backend=$QWEN4_BACKEND_MODEL $*" >> "$LOG"
 exit 3
 """
 
@@ -84,14 +94,17 @@ def launch(tmp_path: Path):
     _fake(tmp_path / "bin/basalt.spark_dp1_opt", FAKE_ENGINE)
     _fake(tmp_path / "bin/curl", FAKE_CURL)
     _fake(tmp_path / "bin/python3", FAKE_ROUTER)
+    _fake(tmp_path / "kit/router-cpp/qwen4_router_cpp", FAKE_ROUTER_CPP)
     wrapper = tmp_path / "basalt-launch"
     wrapper.write_text(_rewritten((ADAPTER / "basalt-launch").read_text(), tmp_path))
     log = tmp_path / "log"
 
-    def run(rank: int, env: dict[str, str] | None = None) -> tuple[int, list[str]]:
+    def run(
+        rank: int, env: dict[str, str] | None = None, args: list[str] = SERVE
+    ) -> tuple[int, list[str]]:
         log.write_text("")
         result = subprocess.run(
-            ["bash", str(wrapper), *SERVE],
+            ["bash", str(wrapper), *args],
             env={
                 "PATH": f"{tmp_path / 'bin'}:{os.environ['PATH']}",
                 "LOG": str(log),
@@ -121,7 +134,7 @@ def test_worker_splices_once_and_runs_its_engine(launch, tmp_path: Path) -> None
     assert lines[0].startswith("splice ")
     assert f"--out {cache}/pack.partial/{PACK}" in lines[0]
     assert lines[1] == (
-        f"engine serve {pack} --host {ADDRS[2]} --port 8091 --max-context 1048576 --max-running 64 --mmap-experts"
+        f"engine serve {pack} --host {ADDRS[2]} --port 8091 --max-context 1048576 --max-running 48 --mmap-experts"
     )
     assert not any(line.startswith("router") for line in lines)
 
@@ -129,16 +142,27 @@ def test_worker_splices_once_and_runs_its_engine(launch, tmp_path: Path) -> None
     assert not any(line.startswith("splice") for line in again)
 
 
-def test_rank0_starts_the_router_over_every_rank_once_all_are_loaded(launch) -> None:
+def test_rank0_starts_both_routers_over_every_rank_once_all_are_loaded(launch) -> None:
     code, lines = launch(0)
-    assert code == 1  # the router exited, so the engine is ended and the group restarts
+    # The C++ router exited, so the engine and the sidecar end and the group restarts.
+    assert code == 1
     backends = ",".join(f"http://{a}:8091" for a in ADDRS)
-    router = next(line for line in lines if line.startswith("router"))
-    assert router.startswith(
-        f"router alias=qwen4-35b-a3b backend={PACK.removesuffix('.basalt')} "
+    env = f"alias=qwen4-35b-a3b backend={PACK.removesuffix('.basalt')}"
+    sidecar = next(line for line in lines if line.startswith("router "))
+    assert sidecar.startswith(f"router {env} ")
+    assert f"--host 127.0.0.1 --port 8085 --backends {backends} " in sidecar
+    front = next(line for line in lines if line.startswith("cpp "))
+    assert front == (
+        f"cpp {env} --host 0.0.0.0 --port 8888 --backends {backends} "
+        "--fallback-py-url http://127.0.0.1:8085 --max-per-backend 48 --pool-size 256 --workers 6"
     )
-    assert f"--host 0.0.0.0 --port 8888 --backends {backends}" in router
     assert "engine got TERM" in lines
+
+
+def test_max_running_is_required(launch) -> None:
+    code, lines = launch(1, args=[a for a in SERVE if a not in ("--max-running", "48")])
+    assert code == 2
+    assert lines == []
 
 
 def test_rank0_restarts_the_group_when_a_rank_does_not_load(launch) -> None:

@@ -1219,15 +1219,18 @@ creator's CPU-relay ring.
 
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
-holding the whole model, behind the kit's Python router, with no collective traffic between ranks. The image runs the
-kit's `build_basalt_cubit.sh` on the Basalt commit it declares (a `git-ref` kit dependency) with the kit's patch, and
-cubit at a commit the Dockerfile pins (the kit names none); the build fails when no cubin reports `-> OK (strict -T)`,
-because `cubit_sass_opt.py` keeps the stock cubin and exits 0 on every failure. `basalt-launch` splices each rank's
-Q8_0-PLE pack into `$XDG_CACHE_HOME/basalt-q8ple` (a staging directory holding the pack under its final file name,
-which names the backend model, renamed into place), runs every rank's engine on `VONK_LOCAL_ADDR` at the kit's worker
-port 8091 and starts the router on rank 0 once every `VONK_PEER_ADDRS` engine reports loaded (bounded; a line only when the
-set it waits for changes). Rank 0 reaches every rank directly, so it needs a connected fabric (a switch); `fabric_ring` stays
-unset until the Controller reads it.
+holding the whole model, behind the kit's default front door (its C++ router, with its Python router as the loopback
+sidecar for the multi-pass modes), with no collective traffic between ranks. The image runs the kit's
+`build_basalt_cubit.sh` on the Basalt commit it declares (a `git-ref` kit dependency) with the kit's patch, and cubit at
+a commit the Dockerfile pins (the kit names none); the build fails when no cubin reports `-> OK (strict -T)`, because
+`cubit_sass_opt.py` keeps the stock cubin and exits 0 on every failure. The C++ router is built with the kit Makefile's
+flags without `-mcpu=native`, since the image is not built on the Spark that runs it. `basalt-launch` splices each
+rank's Q8_0-PLE pack into `$XDG_CACHE_HOME/basalt-q8ple` (a staging directory holding the pack under its final file
+name, which names the backend model, renamed into place), runs every rank's engine on `VONK_LOCAL_ADDR` at the kit's
+worker port 8091 and starts both routers on rank 0 once every `VONK_PEER_ADDRS` engine reports loaded (bounded; a line
+only when the set it waits for changes); the recipe's `--max-running` is also the C++ router's `--max-per-backend`, as
+in the kit. Rank 0 reaches every rank directly, so it needs a connected fabric (a switch); `fabric_ring` stays unset
+until the Controller reads it.
 
 knapcio's kimi-fast recipe (`runtime.engine: kimi-fast`, `adapters/kimi/knapcio-kimi-fast-six`,
 `tests/recipes/test_kimi_fast_launcher.py`) builds the creator's engine (`libkimi_fast.so` and its `kimi_pack_v6`
