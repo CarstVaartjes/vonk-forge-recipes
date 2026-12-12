@@ -8,9 +8,8 @@ name: Sweep image
 on:
   push:
     branches: [main]
-    paths:
-      - deploy/sweep/**
-      - .github/workflows/sweep-image.yml
+    paths: [deploy/sweep/**]
+  # A rebuild without a deploy/sweep change, e.g. after the repository's uv pin moves.
   workflow_dispatch:
 
 permissions:

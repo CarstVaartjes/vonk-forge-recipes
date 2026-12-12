@@ -75,7 +75,7 @@ github_token() {
 # The publisher commits in a disposable clone; commits carry the token owner's identity.
 git_identity() {
     git config --global user.email >/dev/null && return 0
-    who=$(gh api user --jq '"\(.id)+\(.login)"') || return 1
+    who=$(timeout 60 gh api user --jq '"\(.id)+\(.login)"') || return 1
     git config --global user.name "${who#*+}" &&
         git config --global user.email "$who@users.noreply.github.com"
 }
@@ -84,8 +84,8 @@ vonkctl_installed() {
     vonkctl --version >/dev/null 2>&1 && return 0
     log "installing vonkctl from the signed dev channel"
     installer=$(mktemp) || return 1
-    curl -fsSL --proto '=https' --tlsv1.2 https://install.vonkforge.ai/dev/vonkctl -o "$installer" &&
-        sh "$installer"
+    curl -fsSL --max-time 120 --proto '=https' --tlsv1.2 https://install.vonkforge.ai/dev/vonkctl -o "$installer" &&
+        timeout 900 sh "$installer"
     status=$?
     rm -f "$installer"
     return "$status"
@@ -113,9 +113,9 @@ fast_head=
 source_checkout() {
     if [ ! -d "$SRC/.git" ]; then
         rm -rf "$SRC"
-        git clone -q "$REPO_URL" "$SRC" || return 1
+        timeout 900 git clone -q "$REPO_URL" "$SRC" || return 1
     fi
-    git -C "$SRC" fetch -q origin main ||
+    timeout 300 git -C "$SRC" fetch -q origin main ||
         log "git fetch failed; running the source already fetched"
     head=$(git -C "$SRC" rev-parse origin/main) || return 1
     if [ "$head" != "$fast_head" ]; then

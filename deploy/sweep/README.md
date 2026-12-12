@@ -42,20 +42,26 @@ redeploy. Only a toolchain change needs a new image: UGREEN Docker app, project
      with it when its CLI token is missing or expired.
    - `secrets/controller-url`: `https://vonk-forge.<tailnet>.ts.net`. It is not
      secret, but the tailnet name stays out of this public repository.
-   - `state/pause`: an empty file, so the sweep starts paused.
+   - `state/pause`: an empty file, so the sweep starts paused. Creating `state/` yourself
+     keeps the folder yours, so you can later delete the files the sweep writes there.
 5. **Project.** In the UGREEN Docker app, create a project named `vonk-sweep` in
    `/volume1/docker/vonk-sweep` from `deploy/sweep/compose.yaml`, and start it.
 6. **Paused checks.**
    - The `sweep` log shows `minted the gateway client key` and `serve at <commit>`.
    - The status page answers at `https://vonk-sweep.<tailnet>.ts.net/status.html`.
    - In the `sweep` container terminal, run
-     `/cache/src/tools/sweep-recipes publish-evidence --state-dir /state`. It must open or
-     update the evidence PR and arm auto-merge, which proves the token's permissions.
-7. **Hand over from the laptop.** Send `kill -TERM` to the laptop sweep's Python process,
-   which detaches it and leaves its loads running. Then copy the laptop `sweep-state/`
-   into `/volume1/docker/vonk-sweep/state/` over SMB, without `run.lock` and keeping
-   `pause`. The Claude session disables its liveness and status crons. Two sweeps must
-   never run at once.
+     `GH_TOKEN=$(cat /run/secrets/github-token) /cache/src/tools/sweep-recipes publish-evidence --state-dir /state`.
+     It must open or update the evidence PR and arm auto-merge, which proves the token's
+     permissions. Any other GitHub command in the terminal needs the same `GH_TOKEN`
+     prefix: only the supervisor's own processes have it.
+7. **Hand over from the laptop.** Two sweeps must never run at once.
+   - Send `kill -TERM` to the laptop sweep's Python process. It detaches and leaves its
+     loads running. The Claude session disables its liveness and status crons.
+   - Stop the `vonk-sweep` project.
+   - In `state/`, delete everything the paused run wrote except `secrets/`, `public/` and
+     `pause`.
+   - Copy the laptop `sweep-state/` into `state/` over SMB, without `run.lock`.
+   - Start the project again; it is still paused.
 8. **Start.** Delete `state/pause`. The NAS sweep adopts the loads that are in flight.
    Accept the cut-over once you have seen all of these:
    - an adopted load reaches a verdict;
@@ -80,5 +86,5 @@ redeploy. Only a toolchain change needs a new image: UGREEN Docker app, project
   the laptop launcher, which adopts the loads; or pause first, wait until the sweep has
   left the fleet, then stop the project and copy the state back.
 
-Files the sweep writes in `state/` belong to root: they can be read over SMB but not
-changed there.
+Files the sweep writes in `state/` belong to root. Over SMB you can read them, and you
+can delete them because `state/` is yours, but you cannot edit them.
