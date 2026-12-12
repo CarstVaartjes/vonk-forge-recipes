@@ -3,16 +3,16 @@
     "dependencies": {
       "image": {
         "datasource": "oci-image",
-        "file": "models/qwen/qwen4-35b-a3b/dgx-spark/linux/vllm/fp8/performance.yaml",
+        "file": "models/qwen/qwen4-35b-a3b/dgx-spark/linux/vllm/128gb/nvfp4/performance.yaml",
         "pattern": "^  runtime_revision: (?P<version>sha256:[0-9a-f]{64})$",
         "repo": "docker.io/vllm/vllm-openai"
       },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "models/qwen/qwen4-35b-a3b/dgx-spark/linux/vllm/fp8/performance.yaml",
+        "file": "models/qwen/qwen4-35b-a3b/dgx-spark/linux/vllm/128gb/nvfp4/performance.yaml",
         "pattern": "^  model_revision: (?P<version>[0-9a-f]{40})$",
-        "repo": "Qwen/Qwen4-35B-A3B-FP8"
+        "repo": "RadixArk/Qwen4-35B-A3B-NVFP4"
       }
     },
     "whole": false

@@ -628,8 +628,8 @@ secrets/
 /adapters/nvidia/qwen3-8b-nvfp4-nvidia-sglang-single/sglang-serve
 /adapters/nvidia/qwen3-8b-nvfp4-nvidia-trtllm-single/trtllm-serve
 /adapters/nvidia/qwen3-8b-nvfp4-nvidia-vllm-single/vllm
-/adapters/nvidia/qwen4-35b-a3b-fp8-nvidia-vllm-single/LICENSE
-/adapters/nvidia/qwen4-35b-a3b-fp8-nvidia-vllm-single/vllm-wrapper
+/adapters/nvidia/qwen4-35b-a3b-nvfp4-nvidia-vllm-single/LICENSE
+/adapters/nvidia/qwen4-35b-a3b-nvfp4-nvidia-vllm-single/vllm-wrapper
 /adapters/nvidia/r0b0tlab-lightning-sglang-dflash-single/LICENSE.upstream
 /adapters/nvidia/r0b0tlab-lightning-sglang-eagle-single/LICENSE.upstream
 /adapters/nvidia/r0b0tlab-lightning-sglang-eagle-single/sglang-serve
