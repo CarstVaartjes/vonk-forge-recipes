@@ -1,0 +1,246 @@
+<title>Recipe Sweep Progress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap">
+<style>
+/* Layout: one column console; status strip, live Spark lanes, attention list, then the full recipe ledger. */
+:root{
+  --bg:#f3f5f4;--panel:#ffffff;--ink:#17201d;--muted:#5d6b66;--line:#dde3e0;--chip:#e9eeec;--accent:#1f6f62;
+  --working:#2e8a57;--failed:#c2412f;--blocked:#b26b12;--recheck:#7a4fc4;--untested:#2f69c9;--cant:#8d978f;--testing:#0e8fa3;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111614;--panel:#18201d;--ink:#e4ebe8;--muted:#93a29c;--line:#2a3430;--chip:#222b28;--accent:#5cc2ae;
+  --working:#3c9f68;--failed:#d35a4b;--blocked:#c4862f;--recheck:#9b7be0;--untested:#5a8ce0;--cant:#77827b;--testing:#2aa3b6;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111614;--panel:#18201d;--ink:#e4ebe8;--muted:#93a29c;--line:#2a3430;--chip:#222b28;--accent:#5cc2ae;
+  --working:#3c9f68;--failed:#d35a4b;--blocked:#c4862f;--recheck:#9b7be0;--untested:#5a8ce0;--cant:#77827b;--testing:#2aa3b6;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+main{max-width:1040px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1{font:600 26px/1.15 var(--display);letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font:600 13px/1 var(--sans);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px;font-family:var(--mono)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}
+.strip{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--chip)}
+.strip span{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.legend button{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:7px;font-size:13px;border-radius:4px;padding:2px 4px;margin:-2px -4px}
+.legend button:focus-visible,.chips button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend b{font:500 18px/1 var(--mono);font-variant-numeric:tabular-nums}
+.sw{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none;align-self:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.lane{display:grid;gap:4px;min-width:0}
+.lane .name{font:500 12px var(--mono);color:var(--muted)}
+.lane .job{font-weight:600;overflow-wrap:anywhere}
+.meter{height:4px;background:var(--chip);border-radius:2px;overflow:hidden;margin-top:4px}
+.meter span{display:block;height:100%;background:var(--testing)}
+.alerts{margin:0;padding-left:18px;color:var(--blocked)}
+.att{display:grid;gap:0}
+.att .item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}
+.att .item:first-child{border-top:0;padding-top:2px}
+.pill{display:inline-block;font:500 11.5px/1.6 var(--sans);padding:0 8px;border-radius:999px;color:var(--panel);white-space:nowrap}
+.cause{grid-column:2/-1;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:12.5px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 11px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=search]{flex:1;min-width:0;width:100%;max-width:320px;font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:500 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:first-child td{border-top:0}
+td.t{min-width:220px}
+td.t small{display:block;color:var(--muted);font:12px var(--mono);overflow-wrap:anywhere}
+td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.empty{padding:18px 12px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{display:grid;gap:6px;min-width:0}
+.tile .num{font:500 34px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile .num small{font:400 15px var(--mono);color:var(--muted);margin-left:4px}
+.tile .lbl{font-size:13px;color:var(--muted)}
+.tile .meter span{background:var(--working)}
+.tile.dim .meter span{background:var(--cant)}
+.charts{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.charts .side{display:grid;gap:14px;align-content:start}
+.chart h3{font:600 13px/1.3 var(--sans);margin:0 0 10px}
+.chart h3 span{font-weight:400;color:var(--muted)}
+.bars{display:grid;gap:7px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:13px;border-radius:4px;padding:2px 4px;margin:-2px -4px;cursor:default}
+.bar:hover,.bar:focus-visible{background:var(--chip);outline:none}
+.bar .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .track{height:10px;background:var(--chip);border-radius:2px 4px 4px 2px;overflow:hidden;display:flex}
+.bar .fill{background:var(--working);border-radius:2px 4px 4px 2px}
+.bar .val{font:12.5px var(--mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--muted)}
+.bar .val b{color:var(--ink);font-weight:500}
+@media (max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.hide-sm{display:none}td.t{min-width:0}}
+</style>
+<main>
+  <header>
+    <h1>Recipe Sweep Progress</h1>
+    <div class="sub" id="sub"></div>
+  </header>
+  <section aria-label="Hardware sweep at a glance">
+    <div class="tiles" id="tiles"></div>
+  </section>
+  <section class="charts" aria-label="Working recipes by engine, Spark count and type">
+    <div class="panel chart">
+      <h3>Working recipes by engine <span>passed of total</span></h3>
+      <div class="bars" id="by-engine"></div>
+    </div>
+    <div class="side">
+      <div class="panel chart">
+        <h3>By Sparks needed <span>passed of total</span></h3>
+        <div class="bars" id="by-sparks"></div>
+      </div>
+      <div class="panel chart">
+        <h3>By recipe type <span>passed of total</span></h3>
+        <div class="bars" id="by-kind"></div>
+      </div>
+    </div>
+  </section>
+  <section aria-label="Status summary">
+    <div class="strip" id="strip"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+  <section>
+    <h2>On the Sparks now</h2>
+    <div class="panel now" id="now"></div>
+  </section>
+  <section id="attwrap">
+    <h2>Needs attention</h2>
+    <div class="panel att" id="att"></div>
+  </section>
+  <section>
+    <h2>All recipes</h2>
+    <div class="tools">
+      <div class="chips" id="chips"></div>
+      <input type="search" id="q" placeholder="Filter by recipe, creator or engine" aria-label="Filter recipes">
+    </div>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Recipe</th><th>Status</th><th class="hide-sm">Engine</th><th class="hide-sm">Sparks</th><th class="hide-sm">Last tested</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+</main>
+<script type="application/json" id="data">/*DATA*/null</script>
+<script>
+const D = JSON.parse(document.getElementById("data").textContent);
+const GROUPS = [
+  ["Testing now", "--testing"], ["Failed", "--failed"], ["Re-check", "--recheck"], ["Blocked", "--blocked"],
+  ["Untested", "--untested"], ["Working", "--working"], ["Can't test here", "--cant"],
+];
+const group = s => (GROUPS.find(([g]) => s === g || s.startsWith(g + ":")) || ["Untested"])[0];
+const color = g => `var(${(GROUPS.find(x => x[0] === g) || GROUPS[4])[1]})`;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago = t => { if (!t) return ""; const s = (Date.now() / 1000) - (typeof t === "number" ? t : Date.parse(t) / 1000);
+  if (s < 90) return "just now"; if (s < 5400) return Math.round(s / 60) + " min ago";
+  if (s < 129600) return Math.round(s / 3600) + " h ago"; return Math.round(s / 86400) + " d ago"; };
+const dur = s => s == null ? "" : s < 5400 ? Math.round(s / 60) + " min" : (s / 3600).toFixed(1) + " h";
+const gib = b => b == null ? "" : (b / 2 ** 30).toFixed(0) + " GiB";
+const pill = s => `<span class="pill" style="background:${color(group(s))}">${esc(s)}</span>`;
+
+D.rows.forEach(r => r.group = group(r.status));
+const counts = Object.fromEntries(GROUPS.map(([g]) => [g, D.rows.filter(r => r.group === g).length]));
+let filter = "all";
+
+document.getElementById("sub").textContent =
+  `${D.rows.length} recipes · status ${ago(D.updated_at)} · release ${D.release}` + (D.paused ? " · paused" : "");
+
+document.getElementById("strip").innerHTML = GROUPS.filter(([g]) => counts[g])
+  .map(([g]) => `<span style="width:${100 * counts[g] / D.rows.length}%;background:${color(g)}" title="${esc(g)}: ${counts[g]}"></span>`).join("");
+document.getElementById("legend").innerHTML = GROUPS.filter(([g]) => counts[g])
+  .map(([g]) => `<button data-g="${esc(g)}"><i class="sw" style="background:${color(g)}"></i><b>${counts[g]}</b>${esc(g)}</button>`).join("");
+document.querySelectorAll(".legend button").forEach(b => b.onclick = () => setFilter(b.dataset.g, true));
+
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const working = r => r.group === "Working";
+const modelsAll = new Set(D.rows.flatMap(r => r.models || []));
+const modelsOk = new Set(D.rows.filter(working).flatMap(r => r.models || []));
+const okCount = D.rows.filter(working).length;
+const tile = (num, of, label, dim) => `<div class="panel tile${dim ? " dim" : ""}">
+  <div class="num">${num}<small>of ${of}</small></div>
+  <div class="lbl">${esc(label)}</div>
+  <div class="meter" role="img" aria-label="${pct(num, of)}%"><span style="width:${pct(num, of)}%"></span></div></div>`;
+document.getElementById("tiles").innerHTML =
+  tile(okCount, D.rows.length, `recipes passed on the Sparks (${pct(okCount, D.rows.length)}%)`) +
+  tile(modelsOk.size, modelsAll.size, `models with at least one working recipe (${pct(modelsOk.size, modelsAll.size)}%)`) +
+  tile(counts["Can't test here"] || 0, D.rows.length, "recipes that need more Sparks than this fleet has", true);
+
+const ENGINE_NAMES = {vllm: "vLLM", sglang: "SGLang", tensorfold: "TensorFold", trtllm: "TensorRT-LLM",
+  diffusers: "Diffusers", pytorch: "PyTorch", comfyui: "ComfyUI", llamacpp: "llama.cpp", ds4: "DS4", mlx: "MLX", "": "Other"};
+const KIND_NAMES = {generation: "Servers", job: "Media jobs", decision: "Decision", "": "Other"};
+function tally(key) {
+  const m = new Map();
+  for (const r of D.rows) {
+    const k = key(r); const t = m.get(k) || {ok: 0, all: 0};
+    t.all += 1; if (working(r)) t.ok += 1; m.set(k, t);
+  }
+  return [...m.entries()].sort((a, b) => b[1].all - a[1].all || String(a[0]).localeCompare(String(b[0])));
+}
+function bars(id, entries, name, what) {
+  const max = Math.max(...entries.map(([, t]) => t.all));
+  document.getElementById(id).innerHTML = entries.map(([k, t]) => {
+    const label = name(k);
+    const tip = `${label}: ${t.ok} of ${t.all} ${what} working (${pct(t.ok, t.all)}%)`;
+    return `<div class="bar" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}">
+      <span class="name">${esc(label)}</span>
+      <span class="track" style="width:${100 * t.all / max}%"><span class="fill" style="width:${pct(t.ok, t.all)}%"></span></span>
+      <span class="val"><b>${t.ok}</b> / ${t.all}</span></div>`;
+  }).join("");
+}
+bars("by-engine", tally(r => r.engine || ""), k => ENGINE_NAMES[k] || k, "recipes");
+bars("by-sparks", tally(r => r.sparks >= 3 ? 3 : (r.sparks || 1)).sort((a, b) => a[0] - b[0]),
+  k => k >= 3 ? "3–8 Sparks" : k === 1 ? "1 Spark" : `${k} Sparks`, "recipes");
+bars("by-kind", tally(r => r.kind || ""), k => KIND_NAMES[k] || k, "recipes");
+
+const lanes = Object.entries(D.lanes).sort();
+const laneHtml = lanes.map(([name, jobs]) => `<div class="lane"><span class="name">${esc(name)}</span>` + (jobs.length
+  ? jobs.map(j => `<span class="job">${esc(j.recipe)}</span><span class="muted">${esc(j.phase || "running")} · ${dur(j.elapsed_s)}${j.limit_s ? " of " + dur(j.limit_s) : ""}</span>` +
+      (j.limit_s ? `<div class="meter"><span style="width:${Math.min(100, 100 * j.elapsed_s / j.limit_s)}%"></span></div>` : "")).join("")
+  : `<span class="muted">Idle</span>`) + `</div>`).join("");
+const dl = D.downloads;
+const nextHtml = `<div class="lane"><span class="name">Up next</span>` +
+  (D.queue.length ? D.queue.map(q => `<span class="job">${esc(q)}</span>`).join("") : `<span class="muted">Queue empty</span>`) +
+  `<span class="muted">${dl.in_flight.length ? "Downloading " + dl.in_flight.length + " model" + (dl.in_flight.length > 1 ? "s" : "") : "No downloads"}` +
+  `${dl.remaining_bytes ? " · " + gib(dl.remaining_bytes) + " left" : ""}${D.eta_s ? " · about " + dur(D.eta_s) + " of work queued" : ""}</span></div>`;
+document.getElementById("now").innerHTML = laneHtml + nextHtml +
+  (D.alerts.length ? `<ul class="alerts" style="grid-column:1/-1">${D.alerts.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "");
+
+const attention = D.rows.filter(r => ["Testing now", "Failed", "Blocked", "Re-check", "Untested"].includes(r.group))
+  .sort((a, b) => GROUPS.findIndex(g => g[0] === a.group) - GROUPS.findIndex(g => g[0] === b.group));
+document.getElementById("att").innerHTML = attention.length ? attention.map(r =>
+  `<div class="item">${pill(r.status)}<span><b>${esc(r.title)}</b> <span class="mono muted">${esc(r.slug)}</span></span><span class="mono muted">${ago(r.tested_at)}</span>` +
+  (r.cause ? `<span class="cause">${esc(r.cause)}${r.creator ? " · " + esc(r.creator) : ""}</span>` : "") + `</div>`).join("")
+  : `<div class="muted">Nothing needs attention.</div>`;
+
+const chipDefs = [["all", `All ${D.rows.length}`], ...GROUPS.filter(([g]) => counts[g]).map(([g]) => [g, `${g} ${counts[g]}`])];
+document.getElementById("chips").innerHTML = chipDefs.map(([k, l]) => `<button data-f="${esc(k)}" aria-pressed="${k === "all"}">${esc(l)}</button>`).join("");
+document.querySelectorAll(".chips button").forEach(b => b.onclick = () => setFilter(b.dataset.f));
+const q = document.getElementById("q");
+q.oninput = render;
+
+function setFilter(f, scroll) {
+  filter = filter === f && f !== "all" ? "all" : f;
+  document.querySelectorAll(".chips button").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === filter));
+  render();
+  if (scroll) document.getElementById("chips").scrollIntoView({behavior: "smooth", block: "start"});
+}
+function render() {
+  const needle = q.value.trim().toLowerCase();
+  const rows = D.rows.filter(r => (filter === "all" || r.group === filter) &&
+    (!needle || [r.slug, r.title, r.creator, r.engine].join(" ").toLowerCase().includes(needle)));
+  document.getElementById("rows").innerHTML = rows.length ? rows.map(r =>
+    `<tr><td class="t">${esc(r.title)}<small>${esc(r.slug)}${r.creator ? " · " + esc(r.creator) : ""}</small>` +
+    (r.cause ? `<small>${esc(r.cause)}</small>` : "") + `</td><td>${pill(r.status)}</td>` +
+    `<td class="hide-sm mono">${esc(r.engine)}</td><td class="hide-sm n">${r.sparks ?? ""}</td><td class="hide-sm mono muted">${ago(r.tested_at)}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">No recipes match this filter.</td></tr>`;
+}
+render();
+</script>

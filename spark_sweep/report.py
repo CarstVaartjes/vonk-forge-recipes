@@ -37,6 +37,7 @@ from .lifecycle import ACTIVE, LifecycleState
 from .qualification import current_identity
 from .removal_contract import RecipeVerdict, RemovalWait
 from .source_serving import describe_missing
+from .status_page import render_status_page
 from .sweep_contract import HOLD_SLOT_PHASES, SweepSlotPhase, SweepWaitReason
 
 if TYPE_CHECKING:
@@ -777,6 +778,12 @@ def write_status(sweep: Sweep, *, final: bool = False) -> None:
         json.dumps(status, indent=1, sort_keys=True, default=str),
     )
     write_atomic(directory / "status.md", render_status(status))
+    # The tailnet copy: status.html and status.json, served read-only from public/.
+    public = directory / "public"
+    write_atomic(
+        public / "status.json", (directory / "status.json").read_text(encoding="utf-8")
+    )
+    write_atomic(public / "status.html", render_status_page(status))
     if final:
         report = build_report(sweep.state.recipes, status.get("qualification"))
         write_atomic(
