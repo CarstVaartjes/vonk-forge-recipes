@@ -136,12 +136,7 @@
     "entrypoint": [
       "/opt/vonk/bin/llama-server"
     ],
-    "environment": [
-      {
-        "name": "HF_HUB_OFFLINE",
-        "value": "1"
-      }
-    ],
+    "environment": [],
     "lifecycle": {
       "stop_timeout_seconds": 120
     }
