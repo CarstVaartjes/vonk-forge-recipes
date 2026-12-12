@@ -137,6 +137,11 @@ CAPABILITY_TEXT: Mapping[CapabilityName, CapabilityText] = {
         "Rebuilds an existing mesh with a new, cleaner face layout.",
         CapabilityCategory.THREE_D,
     ),
+    CapabilityName.SEGMENTATION: CapabilityText(
+        "Segmentation",
+        "Draws pixel masks of the objects in an image or video.",
+        CapabilityCategory.VISION,
+    ),
     CapabilityName.SPECULATIVE_DECODING: CapabilityText(
         "Speculative decoding",
         "A draft model that speeds up another model's text generation.",

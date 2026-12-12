@@ -45,6 +45,7 @@ class CapabilityName(StrEnum):
     PERSON_DETECTION = "person-detection"
     REASONING = "reasoning"
     RETOPOLOGY = "retopology"
+    SEGMENTATION = "segmentation"
     SPECULATIVE_DECODING = "speculative-decoding"
     SPEECH_RECOGNITION = "speech-recognition"
     TEXT_GENERATION = "text-generation"
@@ -90,6 +91,7 @@ _OTHER = (
     CapabilityName.OCR,
     CapabilityName.PERSON_DETECTION,
     CapabilityName.REASONING,
+    CapabilityName.SEGMENTATION,
     CapabilityName.SPECULATIVE_DECODING,
     CapabilityName.SPEECH_RECOGNITION,
     CapabilityName.TEXT_GENERATION,
