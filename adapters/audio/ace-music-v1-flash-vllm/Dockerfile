@@ -1,7 +1,7 @@
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6
 
 LABEL org.opencontainers.image.source="https://github.com/ACE-Music/ACE-Music-V1-Flash" \
-      org.opencontainers.image.revision="dfce24a0d9d371cdaca65fc4b2b7ffcbaea9f43b" \
+      org.opencontainers.image.revision="bcd16f844619e1e64dbceabc0e8018a17cb61d8d" \
       org.opencontainers.image.licenses="Apache-2.0" \
       io.vonk.adapter="ace-music-v1-flash-vllm" \
       io.vonk.agent-protocol.wheel-sha256="9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625"
@@ -16,8 +16,8 @@ LABEL org.opencontainers.image.source="https://github.com/ACE-Music/ACE-Music-V1
 # and cuobjdump runs the sm_121 scan below. CUDA 13.0 matches the cu130 wheels.
 ARG UV_VERSION=0.13.12
 ARG UV_SHA256=33566e9a9736a658745e843cae59e9d749c46b370ec1a96394a1bbae4cfc64bc
-ARG ACEMUSIC_COMMIT=dfce24a0d9d371cdaca65fc4b2b7ffcbaea9f43b
-ARG ACEMUSIC_ARCHIVE_SHA256=b80ec00494c0e79ea329cc91b7231f9230011065b330e178c8fe920b12c9ab50
+ARG ACEMUSIC_COMMIT=bcd16f844619e1e64dbceabc0e8018a17cb61d8d
+ARG ACEMUSIC_ARCHIVE_SHA256=9a6dee96a1c424000ad0c282c851f614aecfaca96dd874c33543bb9e9ae474d2
 
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
