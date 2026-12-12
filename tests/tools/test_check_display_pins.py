@@ -32,3 +32,14 @@ def test_description_repeating_the_kit_commit_is_refused(tmp_path: Path) -> None
 def test_model_revision_and_operation_id_are_accepted(tmp_path: Path) -> None:
     diff = _root(tmp_path, "Model revision 84b2e312, operation 3f9c1a7b2e.")
     assert guard.check(tmp_path, diff) == []
+
+
+def test_description_repeating_an_also_commit_is_refused(tmp_path: Path) -> None:
+    also = "6061fa89a34d2a245bc4a230f04948f312347a5e"
+    diff = _root(tmp_path, f"Kit at {also[:7]}.")
+    (tmp_path / "adapters/a").mkdir(parents=True)
+    manifest = {"also": [{"commit": also, "repo": "o/r", "files": ["x"]}]}
+    (tmp_path / "adapters/a" / guard.MANIFEST).write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
+    assert [p.split(":")[:2] for p in guard.check(tmp_path, diff)] == [[NAME, "1"]]

@@ -56,7 +56,9 @@ def own_commits(root: Path, slug: str) -> set[str]:
     for entry in lock.get("dependencies", {}).values():
         if entry.get("datasource") == "git-ref":
             found.add(entry.get("commit", ""))
-    found.add(_load(adapter / MANIFEST).get("source", {}).get("commit", ""))
+    manifest = _load(adapter / MANIFEST)
+    found.add(manifest.get("source", {}).get("commit", ""))
+    found.update(entry.get("commit", "") for entry in manifest.get("also", []))
     for dockerfile in adapter_dockerfiles(adapter):
         found.update(ARG_COMMIT.findall(dockerfile.read_text(encoding="utf-8")))
     return {commit for commit in found if COMMIT.match(commit)}
