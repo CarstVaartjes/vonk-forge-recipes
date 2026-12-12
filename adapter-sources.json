@@ -756,7 +756,8 @@
       "adapters/nemotron/atakann-bolt-vllm-single/LICENSE",
       "adapters/ornith/atakann-llamacpp-v0-7-0-single/LICENSE",
       "adapters/qwen/atakann-dspine-sglang-single/LICENSE",
-      "adapters/qwen/atakann-flash-next-vllm/LICENSE"
+      "adapters/qwen/atakann-flash-next-vllm/LICENSE",
+      "adapters/qwen/atakann-qwen4-q8-llamacpp-single/LICENSE"
     ],
     "adapters/_shared/8c9ccb96-LICENSE": [
       "adapters/inkling/tonyd2wild-dspark-dual/mods/inkling-sm12-paged-kv/vendor/inkling_sm120_fa4/LICENSE",
@@ -1315,6 +1316,7 @@
       "adapters/nvidia/atakann-nemotron-transcribe/scan-sm121.py",
       "adapters/ornith/atakann-llamacpp-v0-7-0-single/scan-sm121.py",
       "adapters/qwen/amarjeet-flash-next-fp4-zig-single/scan-sm121.py",
+      "adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py",
       "adapters/qwen/blaesus-qwengb10/scan-sm121.py",
       "adapters/qwen/flash-next-tensorfold-single/scan-sm121.py",
       "adapters/qwen/mia-flash-next-tensorfold-dual-int4-autoround/scan-sm121.py",

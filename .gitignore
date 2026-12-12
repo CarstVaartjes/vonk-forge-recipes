@@ -670,6 +670,8 @@ secrets/
 /adapters/qwen/atakann-dspine-sglang-single/LICENSE
 /adapters/qwen/atakann-flash-next-vllm/LICENSE
 /adapters/qwen/atakann-flash-next-vllm/peer_watch.py
+/adapters/qwen/atakann-qwen4-q8-llamacpp-single/LICENSE
+/adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py
 /adapters/qwen/blaesus-qwengb10/peer_watch.py
 /adapters/qwen/blaesus-qwengb10/scan-sm121.py
 /adapters/qwen/bonellisystems-qwen4-vllm-four/peer_watch.py
