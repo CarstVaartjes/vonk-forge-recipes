@@ -715,7 +715,60 @@ placement; a run started with the file present leaves as soon as nothing is in f
 soak or fault window ignores the file (the owner starts a window while it keeps the
 unattended sweep idle). `status.json` shows the mode as `stop`.
 
-On the NAS the sweep runs as its own compose project `vonk-sweep` (`deploy/sweep/`: a toolchain-only image built by `sweep-image.yml` on main, `bootstrap.sh` running one `tools/sweep-recipes serve` per process from a fresh `origin/main`, a Tailscale sidecar, file secrets); setup and operation are in `deploy/sweep/README.md`.
+**On the NAS** the sweep is its own compose project, `vonk-sweep` (`deploy/sweep/`). It is owner tooling: it is not part of the vonk-forge compose, the installers or the catalog, and it reaches the Controller only as a client, over the tailnet.
+
+- **Image** (`Dockerfile`): the toolchain only (uv, Python 3.14, git, gh, ffprobe, tini), with no sweep code and no secrets. `sweep-image.yml` builds it for amd64 on main and pushes `ghcr.io/carstvaartjes/vonk-forge-sweep:latest`. Only a toolchain change needs a new image: in the UGREEN Docker app, Redeploy the project with "pull latest image".
+- **Supervisor** (`bootstrap.sh`):
+  - it resets a clone in the `cache` volume to `origin/main` and runs one `tools/sweep-recipes serve` per process. Exit 75 refetches at once;
+  - it backs off on fast crashes, and after 3 on a new main it runs the last commit that ran 15 minutes until main moves;
+  - it forwards SIGTERM/SIGINT once (no `tini -g`, because `uv run` already forwards);
+  - it installs vonkctl from the signed dev channel.
+- **Credentials:**
+  - `serve` logs in from the admin password file and renews the login at half-life. `VONK_CONTROL_URL` comes from the `controller-url` secret, `XDG_CONFIG_HOME=/state/secrets`, and `VONK_CONTROL_TOKEN_FILE` is never set.
+  - The supervisor mints the gateway client key `vonk-sweep-nas` into `state/secrets/client.key` at the first process after that login.
+  - It exports `GH_TOKEN` from the PAT file in its own processes only.
+  - No secret is set as compose environment or printed.
+- **Sidecar** (`compose.yaml`): Tailscale with the Controller gateway's hardening, tag `tag:vonk-sweep`. It gives the sweep an HTTP proxy onto the tailnet (`tailscale:1055`) and serves `state/public/` at `https://vonk-sweep.<tailnet>.ts.net/status.html`.
+
+**Setup** (owner, once):
+
+1. Set the GHCR package `vonk-forge-sweep` to public after its first build.
+2. In Tailscale, create:
+   - an OAuth client (Auth Keys: write) for `tag:vonk-sweep`, with the tag in `tagOwners`;
+   - grants from `tag:vonk-sweep` to the Controller gateway on 443, and from your devices to `tag:vonk-sweep` on 443.
+3. Create a fine-grained PAT for this repository only, with Contents, Pull requests, Workflows and Actions set to read and write. Workflows lets the evidence branch merge main; Actions lets `serve` dispatch the upstream checks.
+4. In UGREEN Files, create `/volume1/docker/vonk-sweep/` with:
+   - `secrets/github-token`
+   - `secrets/tailscale-oauth-client-secret`
+   - `secrets/controller-admin-password`
+   - `secrets/controller-url` (`https://vonk-forge.<tailnet>.ts.net`; the tailnet name stays out of this public repository)
+   - an empty `state/pause`. Creating `state/` yourself keeps it yours, so the root-owned files the sweep writes there can be deleted over SMB.
+5. Create the project from `deploy/sweep/compose.yaml` in that folder.
+6. Run `vonkctl key list` and check that no key is named `vonk-sweep-nas`. A create replaces a key of the same name, so it must not be the laptop sweep's key.
+7. Paused checks:
+   - the log shows serve's login, then `minted the gateway client key`;
+   - the status page answers;
+   - in the container terminal, `GH_TOKEN=$(cat /run/secrets/github-token) /cache/src/tools/sweep-recipes publish-evidence --state-dir /state` opens or updates the evidence PR and arms auto-merge. Terminal commands need that `GH_TOKEN` prefix.
+8. Hand-over. Two sweeps must never run at once.
+   1. Send TERM to the laptop sweep's Python process (detach).
+   2. Stop the project.
+   3. Delete what the paused run wrote in `state/`, except `secrets/`, `public/` and `pause`.
+   4. Copy the laptop state in over SMB, without `run.lock`.
+   5. Start the project.
+   6. Delete `state/pause`. The NAS sweep adopts the loads in flight.
+9. Accept the cut-over once you have seen all of these:
+   - an adopted load reaches a verdict;
+   - an evidence PR from the NAS merges;
+   - a recipe merge triggers the exit-75 refetch;
+   - a Redeploy mid-load loses nothing.
+
+**Operating it:**
+
+- A restart, Redeploy or reboot is a detach.
+- To stop for longer, create `state/pause`, wait for "left fleet", then stop the project.
+- Owner windows run in the container terminal while `pause` is present.
+- A replaced PAT or password file takes effect at the next process. The Tailscale secret is used only for the first login.
+- To roll back, stop the project (or pause first), copy `state/` back and start the laptop launcher.
 
 Default `--state-dir` is `~/.vonk-sweep`:
 

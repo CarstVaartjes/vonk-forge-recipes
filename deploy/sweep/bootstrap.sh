@@ -1,5 +1,5 @@
 #!/bin/sh
-# vonk-sweep supervisor (deploy/sweep/README.md). Each process runs one
+# vonk-sweep supervisor (AGENTS.md "Hardware sweep: operation"). Each process runs one
 # `tools/sweep-recipes serve` cycle from a source clone reset to origin/main, so sweep
 # fixes, definitions and pins arrive without a redeploy. Secrets are read from files:
 # none is put in argv or compose environment, and none is printed.
@@ -17,7 +17,8 @@ STATE=/state                     # the sweep's --state-dir (bind mount ./state)
 SECRETS=/run/secrets             # compose file secrets, read-only
 SRC=/cache/src                   # disposable clone: re-cloned when missing
 LAST_GOOD=/cache/last-good       # a commit whose serve ran >= GOOD_SECONDS
-KEY=$STATE/secrets/client.key    # gateway client key, minted on first start
+KEY=$STATE/secrets/client.key    # gateway client key, minted after serve's first login
+KEY_NAME=vonk-sweep-nas          # not the laptop sweep's key name: a create replaces by name
 TOKEN=$XDG_CONFIG_HOME/vonkctl/token
 FAST_SECONDS=120
 GOOD_SECONDS=900
@@ -85,31 +86,41 @@ vonkctl_installed() {
     log "installing vonkctl from the signed dev channel"
     installer=$(mktemp) || return 1
     curl -fsSL --max-time 120 --proto '=https' --tlsv1.2 https://install.vonkforge.ai/dev/vonkctl -o "$installer" &&
-        timeout 900 sh "$installer"
+        timeout 900 env -u GH_TOKEN sh "$installer"
     status=$?
     rm -f "$installer"
     return "$status"
 }
 
-# First start: log in with the admin password (piped, never argv or env), then mint
-# the gateway client key. Later logins (an expired token) are serve's.
+# serve owns the Controller login (from the admin password file, renewed at half-life);
+# VONK_CONTROL_URL names the Controller its first login goes to. VONK_CONTROL_TOKEN_FILE
+# is never set: the login's own token file is the one every vonkctl command reads.
+controller_url() {
+    url=$(secret controller-url) || return 1
+    VONK_CONTROL_URL=${url%/}
+    export VONK_CONTROL_URL
+}
+
+# The gateway client key needs a CLI token, so on a fresh volume it is minted at the
+# first process after serve has logged in (run refuses to start without it until then).
 client_key() {
     [ -s "$KEY" ] && return 0
     if [ ! -s "$TOKEN" ]; then
-        url=$(secret controller-url) || return 1
-        secret controller-admin-password |
-            vonkctl auth login "$url" --password-stdin >/dev/null || return 1
+        log "no gateway client key yet: waiting for serve's first Controller login"
+        return 0
     fi
     rm -f "$KEY.new"
-    vonkctl key create vonk-sweep --yes --output "$KEY.new" >/dev/null &&
+    vonkctl key create "$KEY_NAME" --yes --output "$KEY.new" >/dev/null &&
         mv "$KEY.new" "$KEY" &&
-        log "minted the gateway client key"
+        log "minted the gateway client key $KEY_NAME"
 }
 
 bad=
 fast=0
 fast_head=
 # Sets head (origin/main) and commit (what runs: head, or last-good while head is bad).
+# A clone that cannot be read or reset (a stale index.lock, a torn write) is removed, so
+# the next try clones afresh; a failed fetch keeps the source already fetched.
 source_checkout() {
     if [ ! -d "$SRC/.git" ]; then
         rm -rf "$SRC"
@@ -117,7 +128,10 @@ source_checkout() {
     fi
     timeout 300 git -C "$SRC" fetch -q origin main ||
         log "git fetch failed; running the source already fetched"
-    head=$(git -C "$SRC" rev-parse origin/main) || return 1
+    if ! head=$(git -C "$SRC" rev-parse origin/main); then
+        rm -rf "$SRC"
+        return 1
+    fi
     if [ "$head" != "$fast_head" ]; then
         fast=0
         fast_head=$head
@@ -127,18 +141,22 @@ source_checkout() {
         commit=$(cat "$LAST_GOOD")
         log "main $head crash-loops; running last-good $commit until main moves"
     fi
-    git -C "$SRC" checkout -q -f --detach "$commit" && git -C "$SRC" clean -q -ffdx
+    git -C "$SRC" checkout -q -f --detach "$commit" && git -C "$SRC" clean -q -ffdx && return 0
+    rm -rf "$SRC"
+    return 1
 }
 
-mkdir -p "$STATE/secrets" "$STATE/public" "$(dirname "$SRC")" && chmod 0700 "$STATE/secrets" || exit 1
-github_token
-gh auth setup-git --hostname github.com --force || log "gh auth setup-git failed"
-
 while [ -z "$stopping" ]; do
+    if ! { mkdir -p "$STATE/secrets" "$STATE/public" "$(dirname "$SRC")" && chmod 0700 "$STATE/secrets"; }; then
+        backoff "cannot create the state directories"
+        continue
+    fi
     github_token # a renewed PAT file takes effect at the next process
+    gh auth setup-git --hostname github.com --force || log "gh auth setup-git failed"
     git_identity || log "cannot read the GitHub user for the commit identity"
+    controller_url || log "secrets/controller-url is missing: serve's first login has no Controller"
     vonkctl_installed || log "vonkctl install failed"
-    client_key || log "no gateway client key yet (Controller login or key create failed)"
+    client_key || log "minting the gateway client key failed"
     if ! source_checkout; then
         backoff "source checkout failed"
         continue
@@ -156,6 +174,7 @@ while [ -z "$stopping" ]; do
     [ -z "$stopping" ] || break
     if [ "$rc" -eq 75 ] || [ "$elapsed" -ge "$FAST_SECONDS" ]; then
         attempt=0
+        fast=0
         log "serve exited $rc after ${elapsed}s; starting again"
         continue
     fi

@@ -1,4 +1,4 @@
-# The vonk-sweep toolchain (deploy/sweep/README.md): no sweep code and no secrets.
+# The vonk-sweep toolchain (AGENTS.md "Hardware sweep: operation"): no sweep code and no secrets.
 # bootstrap.sh clones the recipes source at run time and reads every secret from a file;
 # Python packages, vonkctl and its Python come from the source and its installer into
 # the /cache volume, so only an OS toolchain change needs a new image.

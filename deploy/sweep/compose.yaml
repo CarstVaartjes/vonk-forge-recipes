@@ -1,6 +1,6 @@
 # vonk-sweep: the hardware sweep as its own compose project on the NAS. Owner tooling,
 # never shipped to users and separate from the vonk-forge compose. One-time setup and
-# operation: deploy/sweep/README.md. Relative paths resolve in the project folder
+# operation: AGENTS.md "Hardware sweep: operation". Relative paths resolve in the project folder
 # (/volume1/docker/vonk-sweep): ./secrets holds the four files below, ./state is the
 # sweep's state directory. No secret is set as environment.
 
@@ -36,10 +36,19 @@ services:
     hostname: vonk-sweep
     restart: unless-stopped
     logging: *logging
+    # The Controller gateway's hardening (vonk-forge deploy/compose/tailscale): userspace
+    # networking needs no capability. DAC_READ_SEARCH alone lets root read the secret
+    # file whatever owner and mode UGREEN Files gave it (the Controller re-owns its
+    # secrets in runtime-init; this project has none).
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [DAC_READ_SEARCH]
     security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:size=64m,mode=1777
     environment:
       TS_AUTH_ONCE: "true"
-      TS_AUTHKEY: file:/tmp/tailscale-authkey
+      TS_CLIENT_SECRET: file:/tmp/tailscale-oauth-client-secret
       TS_EXTRA_ARGS: --advertise-tags=tag:vonk-sweep
       TS_HOSTNAME: vonk-sweep
       TS_NO_LOGS_NO_SUPPORT: "true"
@@ -47,7 +56,7 @@ services:
       TS_SERVE_CONFIG: /tmp/serve.json
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
-    # The OAuth client secret is the auth key of a durable, preauthorized tagged node.
+    # The OAuth client secret mints the auth key of a durable, preauthorized tagged node.
     # Serve publishes the status page (state/public) read-only on the tailnet at
     # https://vonk-sweep.<tailnet>.ts.net/status.html.
     command:
@@ -56,9 +65,9 @@ services:
       - -c
       - |
         umask 077
-        tr -d '\r\n' < /run/secrets/tailscale-oauth-client-secret > /tmp/tailscale-authkey
-        test -s /tmp/tailscale-authkey
-        printf '?ephemeral=false&preauthorized=true' >> /tmp/tailscale-authkey
+        tr -d '\r\n' < /run/secrets/tailscale-oauth-client-secret > /tmp/tailscale-oauth-client-secret
+        test -s /tmp/tailscale-oauth-client-secret
+        printf '?ephemeral=false&preauthorized=true' >> /tmp/tailscale-oauth-client-secret
         printf '%s' '{"TCP":{"443":{"HTTPS":true}},"Web":{"$${TS_CERT_DOMAIN}:443":{"Handlers":{"/":{"Path":"/srv/public"}}}}}' > /tmp/serve.json
         exec /usr/local/bin/containerboot
     secrets: [tailscale-oauth-client-secret]
