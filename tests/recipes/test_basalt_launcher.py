@@ -109,17 +109,17 @@ def launch(tmp_path: Path):
         )
         return result.returncode, log.read_text().splitlines()
 
-    run.cache = tmp_path / "cache/basalt-q8ple"
     return run
 
 
-def test_worker_splices_once_and_runs_its_engine(launch) -> None:
+def test_worker_splices_once_and_runs_its_engine(launch, tmp_path: Path) -> None:
+    cache = tmp_path / "cache/basalt-q8ple"  # the launcher's XDG_CACHE_HOME splice dir
     _, lines = launch(2, env={"ENGINE_SECONDS": "0"})
-    pack = launch.cache / "pack" / PACK
+    pack = cache / "pack" / PACK
     assert pack.read_text() == "pack\n"
-    assert not (launch.cache / "pack.partial").exists()
+    assert not (cache / "pack.partial").exists()
     assert lines[0].startswith("splice ")
-    assert f"--out {launch.cache}/pack.partial/{PACK}" in lines[0]
+    assert f"--out {cache}/pack.partial/{PACK}" in lines[0]
     assert lines[1] == (
         f"engine serve {pack} --host {ADDRS[2]} --port 8091 --max-context 1048576 --max-running 64 --mmap-experts"
     )
