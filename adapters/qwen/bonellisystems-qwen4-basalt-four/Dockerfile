@@ -93,8 +93,12 @@ RUN BASALT_DIR=/opt/basalt CUBIT_REPO=/opt/src/cubit WRAPPER_DIR=/opt/cuda-cubit
     && test -x bin/basalt.spark_dp1_opt \
     && test -x bin/basalt-vision \
     && rm /tmp/basalt-build.log
-# The kit's C++ router: its Makefile's CXXFLAGS without -mcpu=native, the router target only.
-RUN make -C /opt/src/kit/router-cpp qwen4_router_cpp CXXFLAGS="-O3 -std=c++20 -Wall -Wextra -Wpedantic -pthread" \
+# The kit's C++ router: its own Makefile, with only -mcpu=native removed (the build fails if the flag is gone, so a
+# creator flag change is seen), the router target only.
+RUN cd /opt/src/kit/router-cpp \
+    && grep -q -- ' -mcpu=native' Makefile \
+    && sed -i 's/ -mcpu=native//' Makefile \
+    && make -C /opt/src/kit/router-cpp qwen4_router_cpp \
     && /opt/src/kit/router-cpp/qwen4_router_cpp --help
 COPY requirements.lock /opt/vonk-build/requirements.lock
 RUN python3 -m venv /opt/basalt/.venv \
