@@ -6,6 +6,8 @@ compares the content of our kit-lock pins with the kit's default branch head (ne
 release: a stale release would hide the head for good) and lists every deployment file
 whose blob differs from a pin, unless a pin carries that blob inside a directory its own
 adapters use, and every file an adapter vendors or declares that changed or went away.
+A tier we declined with a stated reason (``policy/kit-declined-tiers.json``) never counts:
+its paths are kept tight, so a launcher or recipe the creator adds beside them still does.
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
@@ -43,6 +45,25 @@ DEPLOYMENT_SUFFIXES = frozenset(
     refresh_model.BLOCKING_SUFFIXES - {".json", ".ini", ".cfg", ".conf"}
 )
 DEPLOYMENT_NAMES = refresh_model.BLOCKING_NAMES
+DECLINED_TIERS = "policy/kit-declined-tiers.json"
+
+
+class DeclinedTier(BaseModel):
+    """A kit tier we do not carry, for a stated reason: its files never count.
+
+    ``paths`` are path prefixes (an exact file is its own prefix); keep them to the
+    tier's own files, so what the creator adds beside them still files.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    paths: list[str] = Field(min_length=1)
+    reason: str = Field(min_length=1)
+    upstream: str = Field(pattern=r"^https://\S+$")
+
+
+class DeclinedTiers(RootModel[dict[str, list[DeclinedTier]]]):
+    """Kit repository -> the tiers of it we declined."""
 
 
 def deployment_file(path: str) -> bool:
@@ -67,6 +88,8 @@ class KitPins:
     repo: str
     # Each kit-lock pin -> the upstream paths its adapters vendor or declare.
     pins: dict[str, set[str]] = field(default_factory=dict)
+    # Path prefixes of the tiers we declined (DECLINED_TIERS).
+    declined: tuple[str, ...] = ()
 
 
 def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
@@ -98,6 +121,19 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     detail=str(error)[:256],
                 )
             )
+    try:
+        path = root / DECLINED_TIERS
+        declined = (
+            DeclinedTiers.model_validate_json(path.read_bytes()).root
+            if path.is_file()
+            else {}
+        )
+    except (OSError, ValueError) as error:
+        errors.append(SignalError(subject=DECLINED_TIERS, detail=str(error)[:256]))
+        declined = {}
+    for repo, tiers in declined.items():
+        if (pins := kits.get(repo.lower())) is not None:
+            pins.declined = tuple(p for tier in tiers for p in tier.paths)
     return kits, errors
 
 
@@ -178,7 +214,8 @@ def match_kit_move(
     differs from any pin, unless a pin carries its head blob inside a directory that
     pin's adapters use (its scope): that recipe's author judged what sits beside the
     files they follow, so a tier added between two pins is not lost behind the newer
-    one unless the newer pin's scope holds it. Blobs, not commits, decide: a mode change
+    one unless the newer pin's scope holds it. A file of a tier we declined counts only
+    when an adapter uses it. Blobs, not commits, decide: a mode change
     or a rewritten history with the same files is no change.
     ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
     its tree at the head: always flagged, keyed on that tree.
@@ -204,7 +241,7 @@ def match_kit_move(
         # A file an adapter uses is judged wherever it sits; only its docs are not.
         if not (
             deployment_file(path) or (users and not refresh_model.documentation(path))
-        ):
+        ) or (not users and path.startswith(kit.declined)):
             continue
         stale = [pin for pin in users or known if known[pin].get(path) != blob]
         if not stale or (not users and covered(path, blob)):
