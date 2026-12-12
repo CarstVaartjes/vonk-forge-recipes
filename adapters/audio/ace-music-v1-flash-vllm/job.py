@@ -61,8 +61,8 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
         raise SystemExit(f"ACE Music v1 Flash emits {OUTPUT_MIME} only")
     if not 0 <= args.duration_seconds <= MAX_SECONDS:
         raise SystemExit(f"duration must be 0 (the model decides) to {MAX_SECONDS} seconds")
-    if not 0 <= args.seed <= MAX_SEED:
-        raise SystemExit(f"seed must be 0 (a new one each song) to {MAX_SEED}")
+    if not -1 <= args.seed <= MAX_SEED:
+        raise SystemExit(f"seed must be -1 (a new one each song) to {MAX_SEED}")
     if args.kv_cache_memory_bytes < 1:
         raise SystemExit("the KV cache budget must be positive")
     if not math.isfinite(args.gpu_memory_utilization) or not 0 < args.gpu_memory_utilization <= 1:
@@ -146,9 +146,8 @@ def generation_command(caption: str, lyrics: str, args: argparse.Namespace, out:
     ]
     if args.duration_seconds:
         command += ["--duration", str(args.duration_seconds)]
-    # Seed 0 leaves it to the creator's command, which draws a new one each song.
-    if args.seed:
-        command += ["--seed", str(args.seed)]
+    # The creator's command draws a seed when it is negative; 0 is a real seed.
+    command += ["--seed", str(args.seed)]
     return command
 
 

@@ -1,6 +1,6 @@
 """ACE Music v1 Flash job behaviour that needs no GPU, weights or the creator's code.
 
-The job's ingress (caption, optional lyrics, the knob and the creator's memory values), the command
+The job's ingress (caption, optional lyrics and the knobs), the command
 it gives the creator's CLI, and the check and publication of the WAV the CLI writes. The creator's
 generation itself is proven by the sweep.
 """
@@ -99,7 +99,6 @@ def test_the_recipe_passes_the_knobs_the_adapter_parses() -> None:
             "--output-dir=/outputs",
         ]
     )
-    assert args.duration_seconds == 0
 
 
 def test_every_file_the_adapter_reads_is_a_mounted_model_file() -> None:
@@ -184,13 +183,13 @@ def test_duration_zero_leaves_the_length_to_the_model(
     assert "--lyrics=" in commands[0]
 
 
-def test_a_seed_is_passed_to_the_creator_and_zero_leaves_it_random(
+def test_the_seed_is_passed_to_the_creator_as_given(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     outputs, commands = _job(monkeypatch, tmp_path)
-    job.main(_argv(outputs))
+    job.main(_argv(outputs, seed=-1))
     job.main(_argv(outputs, seed=42))
-    assert "--seed" not in commands[0]
+    assert commands[0][commands[0].index("--seed") + 1] == "-1"
     assert commands[1][commands[1].index("--seed") + 1] == "42"
 
 

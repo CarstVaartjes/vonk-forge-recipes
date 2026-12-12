@@ -169,8 +169,8 @@
       "seed": {
         "change_effect": "none",
         "maximum": 2147483647,
-        "minimum": 0,
-        "value": 0
+        "minimum": -1,
+        "value": -1
       }
     }
   },
