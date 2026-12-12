@@ -1,5 +1,5 @@
 {
-  "capabilities": [],
+  "capabilities": ["segmentation"],
   "description": "Ultralytics YOLO26x instance segmentation checkpoint (70.7M parameters), the file yolo26x-seg.pt of the Ultralytics/YOLO26 repository.",
   "family_title": "YOLO26",
   "identity": {
