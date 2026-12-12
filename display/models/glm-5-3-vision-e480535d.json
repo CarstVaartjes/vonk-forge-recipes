@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "image-understanding"
+  ],
+  "description": "Exact public KindlingAI GLM 5.3 vision tower and projector (Part 1, BF16) at revision e480535d, trained over a frozen GLM 5.3 exlr8 backbone; the vision sidecar KindlingAI's four-Spark EXLR8 tessera recipe pins.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "glm-5-3-vision-e480535d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Z.AI"
+    ],
+    "spdx": "CC-BY-NC-ND-4.0",
+    "url": "https://huggingface.co/kindlingai/glm-5.3-vision/blob/e480535d39975357ccbb7a4398707363ca4b0c5a/LICENSE"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "GLM 5.3 Vision",
+  "tags": [
+    "kindlingai",
+    "glm-5-3-vision"
+  ]
+}

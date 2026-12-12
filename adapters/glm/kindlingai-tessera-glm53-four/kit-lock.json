@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "6392786fb596d94af7b4241b1d969dc74f10313b",
+      "repo": "kindlingai/glm-5.3-kfly",
+      "revision": "6392786fb596d94af7b4241b1d969dc74f10313b"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "8e56f83ceae3a35cc465c544f5fbaf71e8a6c789",
+      "repo": "kindlingai/glm-5.3-exlr8-k2-k3-k4",
+      "revision": "8e56f83ceae3a35cc465c544f5fbaf71e8a6c789"
+    },
+    "vision": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "e480535d39975357ccbb7a4398707363ca4b0c5a",
+      "repo": "kindlingai/glm-5.3-vision",
+      "revision": "e480535d39975357ccbb7a4398707363ca4b0c5a"
+    }
+  },
+  "kit": {
+    "commit": "6c560e4c0c274462db17d80aaef24594b68a84fb",
+    "repo": "kindlingai/recipes"
+  }
+}

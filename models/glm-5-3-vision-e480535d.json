@@ -1,0 +1,60 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-38762e3777f4-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "38762e3777f4ec00a6f769062a7c3f704fb78ce08303ecff88558da4c49cf9ea",
+      "size_bytes": 19127
+    },
+    {
+      "id": "readme-6079fd8a534c-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6079fd8a534c047eef4bcb5a6d4973ea31004f8c4b37cfe2952fd07cfae8e4ce",
+      "size_bytes": 5726
+    },
+    {
+      "id": "vision-glm53-part1-bf16-22795c72afda-173500cf61",
+      "path": "vision-glm53-part1-bf16.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "22795c72afda17a9fd147a294a74c7fea536306d9bee17799736911af3a94a12",
+      "size_bytes": 1169248576
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "kindlingai",
+      "slug": "glm-5-3-vision"
+    },
+    "publisher": "kindlingai",
+    "slug": "glm-5-3-vision-e480535d",
+    "variant": "GLM 5.3 Vision e480535d",
+    "version": "GLM 5.3 Vision e480535d"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/kindlingai/glm-5.3-vision",
+    "revision": "e480535d39975357ccbb7a4398707363ca4b0c5a"
+  }
+}
