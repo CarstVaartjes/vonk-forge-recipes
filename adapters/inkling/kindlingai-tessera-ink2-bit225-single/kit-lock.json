@@ -3,13 +3,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "13a7cf934dfa21be1c3bc897c76a3bc967bee98f",
+      "ref": "98e823b483cd0edaf7ed964300615d1625388f9b",
       "repo": "kindlingai/inkling-2-mini-exlr8-bit225",
-      "revision": "13a7cf934dfa21be1c3bc897c76a3bc967bee98f"
+      "revision": "98e823b483cd0edaf7ed964300615d1625388f9b"
     }
   },
   "kit": {
-    "commit": "bcb228d598b0d981e3f11115f07fed0a761f8abc",
+    "commit": "14061aa11096521643a5a19d8cf8e0d26b8cebdf",
     "repo": "kindlingai/recipes"
   }
 }

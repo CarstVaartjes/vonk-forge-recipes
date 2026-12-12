@@ -34,8 +34,8 @@
     {
       "files": [
         {
-          "file_id": "readme-20d1254b5376-b335630551",
-          "id": "primary-readme-20d1254b5376-b335630551",
+          "file_id": "readme-e601b1c51c39-b335630551",
+          "id": "primary-readme-e601b1c51c39-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -44,8 +44,8 @@
           ]
         },
         {
-          "file_id": "sha256sums-c22d14006865-e6351d3766",
-          "id": "primary-sha256sums-c22d14006865-e6351d3766",
+          "file_id": "sha256sums-d1e8c97fbdb1-e6351d3766",
+          "id": "primary-sha256sums-d1e8c97fbdb1-e6351d3766",
           "mount": {
             "target": "/models/target"
           },
@@ -84,8 +84,8 @@
           ]
         },
         {
-          "file_id": "eval-kl-ppl-383cbd567c9a-6493157efe",
-          "id": "primary-eval-kl-ppl-383cbd567c9a-6493157efe",
+          "file_id": "eval-kl-ppl-cfa118c99d64-6493157efe",
+          "id": "primary-eval-kl-ppl-cfa118c99d64-6493157efe",
           "mount": {
             "target": "/models/target"
           },
@@ -94,8 +94,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-000-index-77e78a1eb35a-c069e05de4",
-          "id": "primary-exlr8-layer-000-index-77e78a1eb35a-c069e05de4",
+          "file_id": "exlr8-layer-000-index-de6ca7d213cc-c069e05de4",
+          "id": "primary-exlr8-layer-000-index-de6ca7d213cc-c069e05de4",
           "mount": {
             "target": "/models/target"
           },
@@ -114,8 +114,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-001-index-c1fdf2113685-a665024423",
-          "id": "primary-exlr8-layer-001-index-c1fdf2113685-a665024423",
+          "file_id": "exlr8-layer-001-index-ed628d2d887a-a665024423",
+          "id": "primary-exlr8-layer-001-index-ed628d2d887a-a665024423",
           "mount": {
             "target": "/models/target"
           },
@@ -134,8 +134,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-002-index-870a459879c7-5207f40c18",
-          "id": "primary-exlr8-layer-002-index-870a459879c7-5207f40c18",
+          "file_id": "exlr8-layer-001-k3-ffd316975525-3f489aa9e7",
+          "id": "primary-exlr8-layer-001-k3-ffd316975525-3f489aa9e7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-002-index-5306c64f0104-5207f40c18",
+          "id": "primary-exlr8-layer-002-index-5306c64f0104-5207f40c18",
           "mount": {
             "target": "/models/target"
           },
@@ -154,8 +164,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-003-index-2e2782fce9b3-7ab6eaa95f",
-          "id": "primary-exlr8-layer-003-index-2e2782fce9b3-7ab6eaa95f",
+          "file_id": "exlr8-layer-002-k3-7580c731329f-0db4b13f7d",
+          "id": "primary-exlr8-layer-002-k3-7580c731329f-0db4b13f7d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-003-index-98a93899cc56-7ab6eaa95f",
+          "id": "primary-exlr8-layer-003-index-98a93899cc56-7ab6eaa95f",
           "mount": {
             "target": "/models/target"
           },
@@ -174,8 +194,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-004-index-0f053dc061d7-005de8a357",
-          "id": "primary-exlr8-layer-004-index-0f053dc061d7-005de8a357",
+          "file_id": "exlr8-layer-003-k3-27f26412a13b-167fdc54e3",
+          "id": "primary-exlr8-layer-003-k3-27f26412a13b-167fdc54e3",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-004-index-b65b0b93038a-005de8a357",
+          "id": "primary-exlr8-layer-004-index-b65b0b93038a-005de8a357",
           "mount": {
             "target": "/models/target"
           },
@@ -194,8 +224,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-005-index-dd7737a0f1ab-04ec9839f3",
-          "id": "primary-exlr8-layer-005-index-dd7737a0f1ab-04ec9839f3",
+          "file_id": "exlr8-layer-004-k3-13be9fcb63dc-2477757294",
+          "id": "primary-exlr8-layer-004-k3-13be9fcb63dc-2477757294",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-005-index-e9a77f383b58-04ec9839f3",
+          "id": "primary-exlr8-layer-005-index-e9a77f383b58-04ec9839f3",
           "mount": {
             "target": "/models/target"
           },
@@ -214,8 +254,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-006-index-c994d385af1e-789bd75844",
-          "id": "primary-exlr8-layer-006-index-c994d385af1e-789bd75844",
+          "file_id": "exlr8-layer-006-index-a8965b5a86ca-789bd75844",
+          "id": "primary-exlr8-layer-006-index-a8965b5a86ca-789bd75844",
           "mount": {
             "target": "/models/target"
           },
@@ -244,8 +284,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-007-index-6e975fbd390d-0c6bc69a7d",
-          "id": "primary-exlr8-layer-007-index-6e975fbd390d-0c6bc69a7d",
+          "file_id": "exlr8-layer-007-index-7a4097a0376d-0c6bc69a7d",
+          "id": "primary-exlr8-layer-007-index-7a4097a0376d-0c6bc69a7d",
           "mount": {
             "target": "/models/target"
           },
@@ -274,8 +314,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-008-index-f9816bbcf526-92e6e43b69",
-          "id": "primary-exlr8-layer-008-index-f9816bbcf526-92e6e43b69",
+          "file_id": "exlr8-layer-008-index-1fc5f1878230-92e6e43b69",
+          "id": "primary-exlr8-layer-008-index-1fc5f1878230-92e6e43b69",
           "mount": {
             "target": "/models/target"
           },
@@ -304,8 +344,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-009-index-0b80a2cd48b2-6058df00ce",
-          "id": "primary-exlr8-layer-009-index-0b80a2cd48b2-6058df00ce",
+          "file_id": "exlr8-layer-009-index-620ee016c114-6058df00ce",
+          "id": "primary-exlr8-layer-009-index-620ee016c114-6058df00ce",
           "mount": {
             "target": "/models/target"
           },
@@ -334,8 +374,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-010-index-efef615c1ad6-25e593ffe8",
-          "id": "primary-exlr8-layer-010-index-efef615c1ad6-25e593ffe8",
+          "file_id": "exlr8-layer-010-index-f62b26b6a664-25e593ffe8",
+          "id": "primary-exlr8-layer-010-index-f62b26b6a664-25e593ffe8",
           "mount": {
             "target": "/models/target"
           },
@@ -364,8 +404,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-011-index-b0f1d43ca519-1a2c2aaa55",
-          "id": "primary-exlr8-layer-011-index-b0f1d43ca519-1a2c2aaa55",
+          "file_id": "exlr8-layer-011-index-41da20fe1432-1a2c2aaa55",
+          "id": "primary-exlr8-layer-011-index-41da20fe1432-1a2c2aaa55",
           "mount": {
             "target": "/models/target"
           },
@@ -394,8 +434,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-012-index-f7cfcad5c1cb-2c42799346",
-          "id": "primary-exlr8-layer-012-index-f7cfcad5c1cb-2c42799346",
+          "file_id": "exlr8-layer-012-index-a3eb2a824368-2c42799346",
+          "id": "primary-exlr8-layer-012-index-a3eb2a824368-2c42799346",
           "mount": {
             "target": "/models/target"
           },
@@ -424,8 +464,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-013-index-11fa86f3fc65-3ecd5a9252",
-          "id": "primary-exlr8-layer-013-index-11fa86f3fc65-3ecd5a9252",
+          "file_id": "exlr8-layer-013-index-c8001d7d0ac8-3ecd5a9252",
+          "id": "primary-exlr8-layer-013-index-c8001d7d0ac8-3ecd5a9252",
           "mount": {
             "target": "/models/target"
           },
@@ -454,8 +494,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-014-index-9645653c0a35-308cc91170",
-          "id": "primary-exlr8-layer-014-index-9645653c0a35-308cc91170",
+          "file_id": "exlr8-layer-014-index-9e05f145fd01-308cc91170",
+          "id": "primary-exlr8-layer-014-index-9e05f145fd01-308cc91170",
           "mount": {
             "target": "/models/target"
           },
@@ -484,8 +524,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-015-index-cc8c713e6219-500606880c",
-          "id": "primary-exlr8-layer-015-index-cc8c713e6219-500606880c",
+          "file_id": "exlr8-layer-015-index-c71cb7071172-500606880c",
+          "id": "primary-exlr8-layer-015-index-c71cb7071172-500606880c",
           "mount": {
             "target": "/models/target"
           },
@@ -514,8 +554,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-016-index-801e214d2676-678af4205e",
-          "id": "primary-exlr8-layer-016-index-801e214d2676-678af4205e",
+          "file_id": "exlr8-layer-016-index-9dda50198d4d-678af4205e",
+          "id": "primary-exlr8-layer-016-index-9dda50198d4d-678af4205e",
           "mount": {
             "target": "/models/target"
           },
@@ -544,8 +584,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-017-index-f4d6e5cf1423-19df999dfc",
-          "id": "primary-exlr8-layer-017-index-f4d6e5cf1423-19df999dfc",
+          "file_id": "exlr8-layer-017-index-3f9ce7bb1eb1-19df999dfc",
+          "id": "primary-exlr8-layer-017-index-3f9ce7bb1eb1-19df999dfc",
           "mount": {
             "target": "/models/target"
           },
@@ -574,8 +614,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-018-index-d7600dac60c4-42bad1244b",
-          "id": "primary-exlr8-layer-018-index-d7600dac60c4-42bad1244b",
+          "file_id": "exlr8-layer-018-index-8b9214d829a8-42bad1244b",
+          "id": "primary-exlr8-layer-018-index-8b9214d829a8-42bad1244b",
           "mount": {
             "target": "/models/target"
           },
@@ -594,8 +634,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-019-index-47d25a4cacf2-9700fc735c",
-          "id": "primary-exlr8-layer-019-index-47d25a4cacf2-9700fc735c",
+          "file_id": "exlr8-layer-018-k3-f3bfd9e9a5f0-76a1096123",
+          "id": "primary-exlr8-layer-018-k3-f3bfd9e9a5f0-76a1096123",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-019-index-09081e38c6e1-9700fc735c",
+          "id": "primary-exlr8-layer-019-index-09081e38c6e1-9700fc735c",
           "mount": {
             "target": "/models/target"
           },
@@ -614,8 +664,8 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-020-index-712cc5cdcb02-29070bbd53",
-          "id": "primary-exlr8-layer-020-index-712cc5cdcb02-29070bbd53",
+          "file_id": "exlr8-layer-020-index-e9008b608ef4-29070bbd53",
+          "id": "primary-exlr8-layer-020-index-e9008b608ef4-29070bbd53",
           "mount": {
             "target": "/models/target"
           },
@@ -634,8 +684,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-021-index-12ad4703cef9-173789eb7e",
-          "id": "primary-exlr8-layer-021-index-12ad4703cef9-173789eb7e",
+          "file_id": "exlr8-layer-020-k3-c641f2ae262a-22bd6b35dc",
+          "id": "primary-exlr8-layer-020-k3-c641f2ae262a-22bd6b35dc",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-021-index-bb6f81e61338-173789eb7e",
+          "id": "primary-exlr8-layer-021-index-bb6f81e61338-173789eb7e",
           "mount": {
             "target": "/models/target"
           },
@@ -654,8 +714,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-022-index-3590fd543edf-5834457032",
-          "id": "primary-exlr8-layer-022-index-3590fd543edf-5834457032",
+          "file_id": "exlr8-layer-021-k3-299c53e58eef-641f95412e",
+          "id": "primary-exlr8-layer-021-k3-299c53e58eef-641f95412e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-022-index-88f27646cb67-5834457032",
+          "id": "primary-exlr8-layer-022-index-88f27646cb67-5834457032",
           "mount": {
             "target": "/models/target"
           },
@@ -674,8 +744,18 @@
           ]
         },
         {
-          "file_id": "exlr8-layer-023-index-0fa7b6e88c9b-94a087abb1",
-          "id": "primary-exlr8-layer-023-index-0fa7b6e88c9b-94a087abb1",
+          "file_id": "exlr8-layer-022-k3-b8849b8a16b0-99857beeb2",
+          "id": "primary-exlr8-layer-022-k3-b8849b8a16b0-99857beeb2",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-layer-023-index-c1977d171db2-94a087abb1",
+          "id": "primary-exlr8-layer-023-index-c1977d171db2-94a087abb1",
           "mount": {
             "target": "/models/target"
           },
@@ -694,6 +774,16 @@
           ]
         },
         {
+          "file_id": "exlr8-layer-023-k3-1c1097d81a37-6e00f14171",
+          "id": "primary-exlr8-layer-023-k3-1c1097d81a37-6e00f14171",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
           "file_id": "generation-config-a08737c07a65-97dd3d578b",
           "id": "primary-generation-config-a08737c07a65-97dd3d578b",
           "mount": {
@@ -704,8 +794,8 @@
           ]
         },
         {
-          "file_id": "exlr8-manifest-bit225-39dacaad6d9f-e30242eef6",
-          "id": "primary-exlr8-manifest-bit225-39dacaad6d9f-e30242eef6",
+          "file_id": "exlr8-manifest-bit225-f44d4011242a-e30242eef6",
+          "id": "primary-exlr8-manifest-bit225-f44d4011242a-e30242eef6",
           "mount": {
             "target": "/models/target"
           },
@@ -714,8 +804,8 @@
           ]
         },
         {
-          "file_id": "model-nonexperts-8db02d64f576-35df4b9084",
-          "id": "primary-model-nonexperts-8db02d64f576-35df4b9084",
+          "file_id": "model-nonexperts-f13515a00938-35df4b9084",
+          "id": "primary-model-nonexperts-f13515a00938-35df4b9084",
           "mount": {
             "target": "/models/target"
           },
@@ -796,10 +886,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "80bbdb270ad62c113f59a74e41d2593eea0215a3751c9e97f3afc4a44e2cb1c9",
+        "content_sha256": "75943d4f25b7504fded6920e04cec7e3a92722dfb0046ed93732fe9e750c13e1",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "inkling-2-mini-exlr8-bit225-13a7cf93"
+        "slug": "inkling-2-mini-exlr8-bit225-98e823b4"
       }
     }
   ],
@@ -809,7 +899,7 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bcb228d598b0d981e3f11115f07fed0a761f8abc/inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/14061aa11096521643a5a19d8cf8e0d26b8cebdf/inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-10",
@@ -886,7 +976,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 15616128162,
+            "artifact_bytes": 19056923897,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
