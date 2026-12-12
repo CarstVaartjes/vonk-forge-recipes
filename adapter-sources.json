@@ -824,6 +824,7 @@
       "adapters/glm/kindlingai-gr8-glm53-k4-four/licenses/LICENSE.creator",
       "adapters/glm/kindlingai-gr8-glm53-six/licenses/LICENSE.creator",
       "adapters/glm/kindlingai-gr8-glm53-triple/licenses/LICENSE.creator",
+      "adapters/glm/kindlingai-tessera-glm53-four/licenses/LICENSE.recipes",
       "adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.recipes",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.recipes",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.recipes",
@@ -862,6 +863,7 @@
     ],
     "adapters/_shared/LICENSE.tessera": [
       "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.tessera",
+      "adapters/glm/kindlingai-tessera-glm53-four/licenses/LICENSE.tessera",
       "adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.tessera",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.tessera",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.tessera",
@@ -1344,6 +1346,7 @@
     ],
     "adapters/_shared/tessera-serve": [
       "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
+      "adapters/glm/kindlingai-tessera-glm53-four/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",

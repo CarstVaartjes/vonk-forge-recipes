@@ -1,0 +1,37 @@
+# GLM-5.3 Golden EXLR8 (bit387, pure FP8 KV & wire) with KFly drafter and vision across 4x DGX Spark.
+name = "glm-5.3"
+about = "GLM-5.3 EXLR8 bit387 for 4x DGX Spark (TP=4 over RoCE, 160K FP8 KV & wire, KFly drafter, vision)"
+
+[weights]
+hf = "kindlingai/glm-5.3-exlr8-k2-k3-k4@8e56f83ceae3a35cc465c544f5fbaf71e8a6c789"
+extra = { draft = "kindlingai/glm-5.3-kfly@6392786fb596d94af7b4241b1d969dc74f10313b", vision_path = "kindlingai/glm-5.3-vision@e480535d39975357ccbb7a4398707363ca4b0c5a" }
+
+[serve]
+task = "generate"
+manifest = "bit387"
+moe = "tp"
+sums = "arx"
+sum_wire = "fp8"
+kv_dtype = "fp8"
+max_model_len = 163840
+kv_cache_tokens = 163840
+slots = 8
+max_batch_rows = 8192
+reuse_prefix = true
+sampling_defaults = "model"
+shape = [
+  "fast_mla_attend:fp8_q=1",
+  "fast_mla_attend_64:fp8_q=1,rows=64..16384",
+  "trellis_turned:mx8_f16=1,rows=64..16384",
+  "trellis_mma:mx8_f16=1,rows=64..16384",
+  "picked_trellis_moe_prefill:mx8_f16=1",
+]
+
+[config."generation_config.json"]
+temperature = 1.0
+top_p = 0.95
+
+[config."draft/config.json".target_vocab]
+file = "dense/exlr8-vocab.safetensors"
+sha256 = "38813e1ae257e31dd763c3bb73ac829f608d57afe89d25896c7c7a0e4f9a2f5f"
+base_sha256 = "cd658b391a5a3458b1d9dcedbb290b66960ddc589086ce19b5b467dd835934a8"

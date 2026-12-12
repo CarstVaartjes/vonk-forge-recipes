@@ -189,7 +189,7 @@ components of the launch rather than what it serves: a drafter or speculative
 head, an engram source, an encoder or VAE taken from another Model, a weight
 part. Absent, every binding is an endpoint. List every binding whose Model is a
 component in this recipe, whatever its display capabilities are today;
-co-served Models (a TTS voice-design and base pair) and a base the recipe's
+co-served Models (a TTS voice-design and base pair), a vision tower the launch loads to take images, and a base the recipe's
 LoRA or distilled weights run on stay endpoints. `library_checks.validate_library` refuses an id
 the recipe does not bind and a display that lists every binding. The served
 capabilities, the qualification vision check (`multimodal`) and `tools/recipes-cli check-recipe-api`
@@ -1172,12 +1172,15 @@ batched too since tessera #2376, with `--guided` serves it); a forced
 `tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
 A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-single`) gets its own adapter context
 with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf-revision`); its Dockerfile copies that
-`recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>`, where the wrapper reads it, and the context carries the
+`recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>` (a directory of ours when the creator's name has a character the
+wrapper's `--recipe` refuses: GLM-5.3's `glm-5.3` is installed as `glm53-exlr8-gb10x4`; the test finds the vendored file by
+that install path), where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single`
-declares its drafter as a second `hf-revision`). A kit directory with no `recipe.toml` has nothing for the wrapper to run
+declares its drafter as a second `hf-revision`, `adapters/glm/kindlingai-tessera-glm53-four` its drafter and vision tower,
+the two entries of one `extra` line, as two more). A kit directory with no `recipe.toml` has nothing for the wrapper to run
 until the creator publishes one.
 
 blaesus's qwengb10 recipes (`runtime.engine: qwengb10`, `adapters/qwen/blaesus-qwengb10`,

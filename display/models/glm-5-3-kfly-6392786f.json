@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Exact public KindlingAI GLM 5.3 KFly EXLR8 melded drafter at revision 6392786f (a speculative drafter plus the paired target vocabulary overlay), the drafter KindlingAI's four-Spark EXLR8 tessera recipe pins.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "glm-5-3-kfly-6392786f"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Z.AI"
+    ],
+    "spdx": "CC-BY-NC-ND-4.0",
+    "url": "https://huggingface.co/kindlingai/glm-5.3-kfly/blob/6392786fb596d94af7b4241b1d969dc74f10313b/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.3 KFly",
+  "tags": [
+    "kindlingai",
+    "glm-5-3-kfly"
+  ]
+}
