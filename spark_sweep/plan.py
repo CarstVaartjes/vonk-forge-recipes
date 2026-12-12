@@ -6,7 +6,7 @@ from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from . import policy
+from . import policy, recovery
 from .catalog import Model, Recipe
 from .identity import current_identity
 from .lifecycle import RecipeStatus
@@ -38,9 +38,9 @@ def make_plan(
     """``pending_recipes`` counts what ``run`` would test: never tested or pending, a
     skip it undoes, an uncertain deferral it reopens, or due for a retest; only recipes
     the source authors (``authored``, when given). Settled verdicts wait for their retest
-    rule, so ``serve`` never starts a run that has nothing to do. Not counted: a deferral
-    a newer Controller release or fault owner reopens (``requeue_for_changed_owner``
-    needs the live platform); the next due run retests it.
+    rule, so ``serve`` never starts a run that has nothing to do. A deferral the deployed
+    Controller release reopens is in ``retesting``; one only a fault owner's fix reopens is
+    not counted (that needs every component's provenance): the next due run retests it.
     """
     testable = [r for r in recipes if r.node_count <= enrolled_sparks]
     skipped = [r.key for r in recipes if r.node_count > enrolled_sparks]
@@ -142,8 +142,10 @@ def retesting(
     state_data: Mapping[str, Any],
     root: Path,
     recheck: Collection[str] = (),
+    deployed: str | None = None,
 ) -> set[str]:
-    """The recipes `run` would requeue, by its evidence and its due-rule."""
+    """The recipes `run` would requeue, by its evidence and its due-rule, and the
+    deferrals the ``deployed`` Controller release reopens (``recovery.changed_release``)."""
     saved = merged_state_evidence(state_data.get("qualification_evidence", {}), root)
     api = state_data.get("platform", {}).get("api")
     release = api.get("source_sha") if isinstance(api, Mapping) else None
@@ -170,4 +172,10 @@ def retesting(
         )
         if why is not None:
             due.add(recipe.key)
+    entries = state_data.get("recipes", {})
+    due.update(
+        recipe.key
+        for recipe in recipes
+        if recovery.changed_release(entries.get(recipe.key, {}), deployed) is not None
+    )
     return due

@@ -49,7 +49,6 @@ class LoginCode(StrEnum):
 
     NOT_CONFIGURED = "client.not_configured"
     CONTROLLER_REFUSED = "controller.authentication_required"
-    CATALOG_REFUSED = "catalog.authentication_required"
     HTTP_401 = "http.401"
 
 

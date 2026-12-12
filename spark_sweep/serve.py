@@ -4,20 +4,22 @@ A cycle decides from fresh facts, never from a saved phase (``decide``):
 
 - the state holds the fleet (lanes, an owner restore still owed): ``run`` at once. It
   adopts the work, drains under ``pause`` and restores the owner profile;
-- the ``pause`` file is present: idle;
+- the ``pause`` file is present: idle. No ``plan``: it writes nothing, so it would only add
+  Controller reads;
 - nothing is due (``plan``'s pending, the recipes ``run`` would test): poll again after
   10 to 30 minutes;
 - work is due: wait for an idle artifact-job queue (no active job on any loaded run, two
   checks 5 minutes apart), then ``run`` to completion.
 
-The idle and poll waits end at ``POLL_BOUND_SECONDS`` with exit 0, so the supervisor
-fetches the newest source between cycles. The queue wait has no time bound: the owner's
-jobs come first (owner rule 2026-11-15); each check is logged. ``run``'s exit code is the
-cycle's (0, 75 refetch, 143 detach, 130 cancel). A login that fails exits 1.
+Every wait ends at ``POLL_BOUND_SECONDS`` with exit 0, so the supervisor fetches the
+newest source and the next cycle logs in again before it reads the queue afresh (the
+owner's jobs come first, owner rule 2026-11-15); each check is logged. ``run``'s exit code
+is the cycle's (0, 75 refetch, 143 detach, 130 cancel). A required login that fails exits 1.
 
 The Controller login is renewed from an admin password file (owner decision 2026-12-06)
-when it is missing, refused, or past half its life, so a run of several days never meets
-an expired token. The password goes to ``vonkctl auth login --password-stdin``, never to
+when it is missing, refused or expired (required), or past half its life (renewed early:
+a failure is logged and the working token carries on), so a run of several days never
+meets an expired token. The password goes to ``vonkctl auth login --password-stdin``, never to
 argv or a log. A dispatch thread starts the upstream workflows on GitHub whose last run is
 older than an hour (owner 2026-12-06; their own cron stays as a fallback).
 """
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import os
 import random
 import subprocess
 import threading
@@ -41,7 +44,7 @@ from recipe_tooling.qualification.own_pulls import REPOSITORY
 
 from .catalog import fetch_fleet
 from .fanout import DaemonExecutor, gather
-from .lifecycle import ACTIVE
+from .lifecycle import active
 from .state import State
 from .stop import PAUSE_FILE
 from .sweep_support import Clock
@@ -70,6 +73,12 @@ TOKEN_FILE_ENV = "VONK_CONTROL_TOKEN_FILE"
 
 # (argv) -> (exit code, stdout, stderr)
 CommandRunner = Callable[[Sequence[str]], tuple[int, str, str]]
+
+
+class LoginNeed(StrEnum):
+    NONE = "none"
+    RENEW = "renew"  # past half its life: renewed early, the token still works
+    REQUIRED = "required"  # missing, expired or refused: nothing works without it
 
 
 class ServeStep(StrEnum):
@@ -101,7 +110,8 @@ def decide(facts: Facts) -> ServeStep:
     if not facts.due:
         return ServeStep.END if facts.expired else ServeStep.WAIT_DUE
     if facts.idle_checks < QUEUE_IDLE_CHECKS:
-        return ServeStep.WAIT_QUEUE
+        # Bounded too: the next cycle logs in again if the reads are refused.
+        return ServeStep.END if facts.expired else ServeStep.WAIT_QUEUE
     return ServeStep.RUN
 
 
@@ -129,16 +139,17 @@ class Serve:
             stop.set()
 
     def _cycle(self) -> int:
-        if login_due(self.vk, self.clock.now()):
+        need = login_need(self.vk, self.clock.now())
+        if need is not LoginNeed.NONE:
             if self.login is None:
-                _say(
-                    "the Controller login is missing or expiring, and no --admin-password-file"
-                )
-            elif (error := self.login()) is not None:
+                _say(f"Controller login {need}, and no --admin-password-file")
+            elif (error := self.login()) is None:
+                _say("logged in to the Controller")
+            elif need is LoginNeed.REQUIRED:
                 _say(f"login failed: {error}")
                 return LOGIN_FAILED_EXIT
             else:
-                _say("logged in to the Controller")
+                _say(f"early renewal failed, the token still works: {error}")
         flags = recheck_flags(self.state_dir, self.known)
         holds = holds_fleet(self.state_dir / "state.json")
         start = self.clock.now()
@@ -166,7 +177,7 @@ class Serve:
                     )
                 )
                 if idle < QUEUE_IDLE_CHECKS:
-                    self.clock.sleep(QUEUE_CHECK_SECONDS)
+                    self.clock.sleep(min(QUEUE_CHECK_SECONDS, left))
             elif step is ServeStep.WAIT_PAUSE:
                 _say("paused: the pause file is present")
                 self.clock.sleep(min(PAUSE_POLL_SECONDS, left))
@@ -213,29 +224,36 @@ def recheck_flags(state_dir: Path, known: Collection[str]) -> list[str]:
     return [flag for name in names if name in known for flag in ("--recheck", name)]
 
 
-def login_due(vk: Vonkctl, now: float) -> bool:
-    """No login, a token past half its life, or one the Controller refuses."""
+def login_need(vk: Vonkctl, now: float) -> LoginNeed:
+    """Required: no login, an expired token or one the Controller refuses. Renew: past
+    half its life, still working."""
     status = vk.run("auth", "status")
     if status.code in LOGIN_CODES:
-        return True
+        return LoginNeed.REQUIRED
     document = status.document
     # A failed check still answers with the status document (exit 2): read it.
     if not isinstance(document, Mapping) or status.is_error_document:
-        return False  # no answer that settles it: the next cycle asks again
+        return LoginNeed.NONE  # no answer that settles it: the next cycle asks again
     expires = document.get("token_expires_at")
     if not isinstance(expires, str):
-        return False  # a token file from the environment: not this login's to renew
+        return LoginNeed.NONE  # a token file from the environment: not ours to renew
     try:
         left = datetime.fromisoformat(expires).timestamp() - now
     except ValueError:
-        return True
-    if left < TOKEN_RENEW_SECONDS:
-        return True
-    return document.get("check") != "ok" and vk.run("fleet").code in LOGIN_CODES
+        left = TOKEN_RENEW_SECONDS / 2  # unreadable: renew early, never stop on it
+    if left <= 0 or (
+        document.get("check") != "ok" and vk.run("fleet").code in LOGIN_CODES
+    ):
+        return LoginNeed.REQUIRED
+    return LoginNeed.RENEW if left < TOKEN_RENEW_SECONDS else LoginNeed.NONE
 
 
 def vonkctl_login(executable: str, password_file: Path) -> str | None:
     """``vonkctl auth login --password-stdin`` from the file's first line; None on success."""
+    if os.environ.get(
+        TOKEN_FILE_ENV
+    ):  # it would shadow the login: never mint for nothing
+        return f"{TOKEN_FILE_ENV} is set and would override the login: unset it"
     try:
         lines = password_file.read_text(encoding="utf-8").splitlines()
     except OSError as error:
@@ -259,16 +277,11 @@ def vonkctl_login(executable: str, password_file: Path) -> str | None:
     except ValueError:
         document = None
     reply = Reply(tuple(argv), done.returncode, document, done.stderr, done.stdout)
-    if not reply.ok:
-        return reply.error_text
-    shadow = document.get("shadowed_by") if isinstance(document, Mapping) else None
-    if isinstance(shadow, str) and TOKEN_FILE_ENV in shadow:
-        return f"the login is stored but {TOKEN_FILE_ENV} overrides it: unset it"
-    return None
+    return None if reply.ok else reply.error_text
 
 
 def active_jobs(vk: Vonkctl) -> int | None:
-    """Artifact jobs queued or running on any loaded run; None when unreadable.
+    """Active artifact jobs on any loaded run (``lifecycle.active``); None when unreadable.
 
     A job still being prepared (no state) or waiting for an operator holds nothing.
     """
@@ -292,7 +305,11 @@ def active_jobs(vk: Vonkctl) -> int | None:
         if not reply.ok or not isinstance(jobs, list):
             return None
         total += sum(
-            1 for job in jobs if isinstance(job, dict) and job.get("state") in ACTIVE
+            1
+            for job in jobs
+            if isinstance(job, dict)
+            and job.get("state") is not None  # still being prepared: holds nothing
+            and active(job["state"])  # an unknown state counts as active
         )
     return total
 

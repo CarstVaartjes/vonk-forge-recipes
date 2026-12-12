@@ -24,9 +24,11 @@ from spark_sweep.cli import main
 from spark_sweep.serve import (
     POLL_BOUND_SECONDS,
     QUEUE_CHECK_SECONDS,
+    LoginNeed,
     Serve,
+    active_jobs,
     dispatch_upstream,
-    login_due,
+    login_need,
     vonkctl_login,
 )
 from spark_sweep.state import State
@@ -36,6 +38,14 @@ from spark_sweep.vonkctl import Vonkctl
 A = "vonk-forge/a"
 B = "vonk-forge/b"
 SERVE = ["--source-commit", "lib-commit-1", "--no-dispatch"]
+# An owner workload on a Spark, as the fake fleet lists it.
+OWNER_RUN = {
+    "alias": "owner",
+    "run_id": "run-owner",
+    "ready": True,
+    "node_ids": ["spk_a"],
+    "recipe": "",
+}
 RUN_OPTIONS = ["--", "--no-publish-evidence", "--no-client-key"]
 
 
@@ -85,8 +95,7 @@ def test_an_active_owner_job_holds_the_sweep_until_it_ends(
 ) -> None:
     recipes = [FakeRecipe("a")]
     fleet = FakeFleet(FakeClock(), recipes, [FakeModel("m1")], gateway.start())
-    owner = {"alias": "owner", "run_id": "run-owner", "ready": True}
-    fleet.runs.append({**owner, "node_ids": ["spk_a"], "recipe": ""})
+    fleet.runs.append(dict(OWNER_RUN))
     fleet.jobs["owner-job"] = {"id": "job-1", "run_id": "run-owner", "state": "running"}
     ends = fleet.clock.now() + 3 * QUEUE_CHECK_SECONDS
 
@@ -164,14 +173,22 @@ class _Fixed:
         return 0
 
 
-def _cycle(tmp_path: Path, fleet: FakeFleet, **overrides: Any) -> tuple[int, _Fixed]:
+def _cycle(
+    tmp_path: Path,
+    fleet: FakeFleet,
+    *,
+    holds: bool = True,
+    runner: Any = None,
+    **overrides: Any,
+) -> tuple[int, _Fixed]:
     stub = _Fixed()
-    held = State(tmp_path / "state.json")
-    held.data["dirty"] = True  # an owner restore is owed: run at once
-    held.save()
+    if holds:
+        held = State(tmp_path / "state.json")
+        held.data["dirty"] = True  # an owner restore is owed: run at once
+        held.save()
     serve = Serve(
         state_dir=tmp_path,
-        vk=Vonkctl("vonkctl", runner=fleet.runner),
+        vk=Vonkctl("vonkctl", runner=runner or fleet.runner),
         clock=fleet.clock,
         plan_due=lambda _flags: True,
         run=stub.run,
@@ -181,9 +198,13 @@ def _cycle(tmp_path: Path, fleet: FakeFleet, **overrides: Any) -> tuple[int, _Fi
     return serve.cycle(), stub
 
 
-def test_a_failed_login_ends_the_cycle_before_anything_runs(tmp_path: Path) -> None:
+@pytest.mark.parametrize("required", [True, False])
+def test_only_a_required_login_that_fails_ends_the_cycle(
+    required: bool, tmp_path: Path
+) -> None:
     fleet = FakeFleet(FakeClock(), [], [])
-    fleet.login_expires_at = None  # no stored login
+    # No stored login at all, or a working token past half its life.
+    fleet.login_expires_at = None if required else fleet.clock.now() + 10 * DAY
     tried: list[int] = []
 
     def refused() -> str:
@@ -191,7 +212,39 @@ def test_a_failed_login_ends_the_cycle_before_anything_runs(tmp_path: Path) -> N
         return "the Controller rejected the admin password"
 
     code, stub = _cycle(tmp_path, fleet, login=refused)
-    assert (code, len(tried), stub.runs) == (1, 1, [])
+    assert len(tried) == 1
+    assert (code, stub.runs) == ((1, []) if required else (0, [[]]))
+
+
+def test_a_queue_that_stays_unreadable_ends_the_cycle_at_its_bound(
+    tmp_path: Path,
+) -> None:
+    fleet = FakeFleet(FakeClock(), [], [])
+
+    def refused(argv: Sequence[str], timeout: float) -> tuple[int, str, str]:
+        if "fleet" in argv:  # the queue's reads: the token was revoked meanwhile
+            refusal = {
+                "error": "authentication required",
+                "error_type": "control_api",
+                "code": "controller.authentication_required",
+            }
+            return 2, json.dumps(refusal), ""
+        return fleet.runner(argv, timeout)
+
+    start = fleet.clock.now()
+    code, stub = _cycle(tmp_path, fleet, holds=False, runner=refused)
+    assert (code, stub.runs) == (0, [])  # the next cycle logs in again
+    assert fleet.clock.now() - start >= POLL_BOUND_SECONDS
+
+
+def test_an_unknown_job_state_holds_the_sweep_and_a_draft_does_not() -> None:
+    fleet = FakeFleet(FakeClock(), [], [])
+    fleet.runs.append(dict(OWNER_RUN))
+    fleet.jobs["draft"] = {"id": "job-1", "run_id": "run-owner", "state": None}
+    vk = Vonkctl("vonkctl", runner=fleet.runner)
+    assert active_jobs(vk) == 0
+    fleet.jobs["newer"] = {"id": "job-2", "run_id": "run-owner", "state": "throttled"}
+    assert active_jobs(vk) == 1
 
 
 def test_rechecks_come_from_the_file_and_unknown_names_are_left_out(
@@ -206,18 +259,23 @@ DAY = 86400.0
 
 
 @pytest.mark.parametrize(
-    ("expires_in", "check", "fleet_code", "due"),
+    ("expires_in", "check", "fleet_code", "need"),
     [
-        (None, "ok", None, True),  # never logged in
-        (20 * DAY, "ok", None, False),
-        (10 * DAY, "ok", None, True),  # past half the 30-day life
-        (-DAY, "failed: 401", None, True),
-        (20 * DAY, "failed: 401", "controller.authentication_required", True),
-        (20 * DAY, "failed: unreachable", "controller.unavailable", False),
+        (None, "ok", None, LoginNeed.REQUIRED),  # never logged in
+        (20 * DAY, "ok", None, LoginNeed.NONE),
+        (10 * DAY, "ok", None, LoginNeed.RENEW),  # past half the 30-day life
+        (-DAY, "failed: 401", None, LoginNeed.REQUIRED),
+        (
+            20 * DAY,
+            "failed: 401",
+            "controller.authentication_required",
+            LoginNeed.REQUIRED,
+        ),
+        (20 * DAY, "failed: unreachable", "controller.unavailable", LoginNeed.NONE),
     ],
 )
-def test_login_is_due_when_missing_old_or_refused(
-    expires_in: float | None, check: str, fleet_code: str | None, due: bool
+def test_login_need_follows_the_token(
+    expires_in: float | None, check: str, fleet_code: str | None, need: LoginNeed
 ) -> None:
     fleet = FakeFleet(FakeClock(), [], [])
     now = fleet.clock.now()
@@ -225,35 +283,34 @@ def test_login_is_due_when_missing_old_or_refused(
     fleet.login_check = check
     if fleet_code:
         fleet.faults.append((("fleet",), fleet_code, "refused"))
-    assert login_due(Vonkctl("vonkctl", runner=fleet.runner), now) is due
+    assert login_need(Vonkctl("vonkctl", runner=fleet.runner), now) is need
 
 
-@pytest.mark.parametrize(
-    ("shadowed_by", "healed"),
-    [
-        (None, True),
-        ("VONK_CONTROL_URL", True),  # names the Controller only: the login is used
-        ("VONK_CONTROL_URL and VONK_CONTROL_TOKEN_FILE", False),
-    ],
-)
+@pytest.mark.parametrize("token_file", [None, "/elsewhere/token"])
 def test_the_password_reaches_vonkctl_on_stdin_only(
-    shadowed_by: str | None, healed: bool, tmp_path: Path
+    token_file: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    if token_file:  # it would shadow the login: nothing is minted
+        monkeypatch.setenv("VONK_CONTROL_TOKEN_FILE", token_file)
+    else:
+        monkeypatch.delenv("VONK_CONTROL_TOKEN_FILE", raising=False)
     seen = tmp_path / "seen.json"
-    reply = {"controller_url": "https://c", "token_expires_at": "x"}
-    if shadowed_by:
-        reply["shadowed_by"] = shadowed_by
     fake = tmp_path / "vonkctl"
     fake.write_text(
         f"#!{sys.executable}\n"
         "import json, sys\n"
         f"json.dump({{'argv': sys.argv, 'stdin': sys.stdin.read()}}, open({str(seen)!r}, 'w'))\n"
-        f"print({json.dumps(reply)!r})\n"
+        "print(json.dumps({'controller_url': 'https://c', 'token_expires_at': 'x'}))\n"
     )
     fake.chmod(0o700)
     secret = tmp_path / "admin-password"
     secret.write_text("s3cret pass\n")
-    assert (vonkctl_login(str(fake), secret) is None) is healed
+    error = vonkctl_login(str(fake), secret)
+    if token_file:
+        assert error is not None
+        assert not seen.exists()
+        return
+    assert error is None
     call = json.loads(seen.read_text())
     assert call["stdin"] == "s3cret pass\n"
     assert not any("s3cret" in part for part in call["argv"])

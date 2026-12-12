@@ -15,7 +15,7 @@ from recipe_tooling.qualification.memory_need.constants import SPARK_MEMORY_BYTE
 from recipe_tooling.qualification.own_pulls import REPOSITORY
 from recipe_tooling.qualification.sweep_settings import SETTINGS
 
-from . import policy
+from . import policy, recovery
 from .catalog import Recipe, fetch_fleet, fetch_models, fetch_recipes
 from .definitions import Definitions
 from .evidence_publisher import sync
@@ -449,8 +449,20 @@ def _plan(
     vk: Vonkctl,
     recipes: Sequence[Recipe],
     source: Mapping[str, str],
+    now: float,
 ) -> dict[str, Any]:
     fleet = fetch_fleet(vk, SPARK_MEMORY_BYTES)
+    # The deployed Controller, read as ``observe_platform`` reads it: a newer release
+    # reopens deferrals that blocked on the old one.
+    platform = vk.run("platform", timeout=30)
+    api = recovery.fingerprints(
+        platform.document
+        if platform.ok and isinstance(platform.document, dict)
+        else {},
+        {},
+        now,
+        "",
+    ).get("api")
     # Testable is the enrolled topology, never how many Sparks are online right now.
     enrolled = len(fleet.sparks) if not args.spark else len(args.spark)
     state = State.load(args.state_dir / "state.json")
@@ -463,7 +475,12 @@ def _plan(
         _boost(args),
         rate,
         retesting=retesting(
-            recipes, enrolled, state.data, SOURCE_ROOT, recheck=args.recheck
+            recipes,
+            enrolled,
+            state.data,
+            SOURCE_ROOT,
+            recheck=args.recheck,
+            deployed=api.source_sha if api else None,
         ),
         authored=source.keys(),
     )
@@ -497,6 +514,7 @@ def _serve(
                 vk,
                 fetch_recipes(vk)[0],
                 source,
+                clock.now(),
             )
         except (RuntimeError, VonkctlError, OSError, ValueError) as error:
             print(f"serve: plan failed: {error}", flush=True)
@@ -594,7 +612,7 @@ def main(
         )
         if differing:
             print(describe(differing, commit), file=sys.stderr)
-        plan = _plan(args, vk, recipes, source)
+        plan = _plan(args, vk, recipes, source, (clock or RealClock()).now())
         print(json.dumps(plan, indent=1) if args.json else render_plan(plan))
         return 0
     if args.command == "serve":

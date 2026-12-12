@@ -578,6 +578,15 @@ def test_plan_counts_only_what_run_would_test() -> None:
     )
 
 
+def test_a_newer_controller_release_makes_a_platform_deferral_due(
+    tmp_path: Path,
+) -> None:
+    blocked = recipe("blocked")
+    state = {"recipes": {blocked.key: {"status": "deferred", "release": "old-api"}}}
+    assert retesting([blocked], 1, state, tmp_path, deployed="old-api") == set()
+    assert retesting([blocked], 1, state, tmp_path, deployed="new-api") == {blocked.key}
+
+
 def _pass(identity, day: int) -> RecipeQualificationEvidence:
     return RecipeQualificationEvidence(
         recipe_key="vonk-forge/x",

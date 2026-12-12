@@ -730,24 +730,27 @@ fresh facts, nothing saved):
 - the `pause` file is present: idle;
 - nothing is due (`plan`'s `pending_recipes`: what `run` opens before it places, i.e. never
   tested or pending, any skip of a served testable recipe, a deferral `requeue_uncertain`
-  reopens (`verdict.uncertain_outcome`), or due for a retest, and authored by this source):
-  plan again after 10 to 30 minutes. A deferral that only a newer Controller release or fault
-  owner reopens is not counted (that needs the live platform); the next due run retests it;
-- work is due: wait for an idle artifact-job queue (no job queued, running, observing or in
-  backoff on any loaded run, two checks 5 minutes apart; a job still being prepared holds
-  nothing), then `run` to completion with `--yes --restore-owner 1 --max-load-minutes 90
+  reopens (`verdict.uncertain_outcome`), a deferral the deployed Controller release reopens
+  (`recovery.changed_release` against the live `platform` api `source_sha`), or due for a
+  retest, and authored by this source): plan again after 10 to 30 minutes;
+- work is due: wait for an idle artifact-job queue (no `lifecycle.active` job on any loaded
+  run, an unknown state included, two checks 5 minutes apart; a job still being prepared
+  holds nothing), then `run` to completion with `--yes --restore-owner 1 --max-load-minutes 90
   --exit-when-source-behind --source-commit SHA`, `--client-key-file`, the rechecks, then
   any options after `--` (which override).
 
-The idle and poll waits end after an hour with exit 0; the queue wait has no time bound (the
-owner's jobs come first) and logs each check. The exit code is `run`'s: 0, 75 refetch (the supervisor
+The idle, poll and queue waits end after an hour with exit 0 and log each check; the next
+cycle logs in again if needed and waits for the queue afresh (the owner's jobs come first).
+A paused cycle does not plan: `plan` writes nothing, so it would only add Controller reads. The exit code is `run`'s: 0, 75 refetch (the supervisor
 fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. Each name in `recheck.txt` becomes a `--recheck`;
 a name no authored recipe has is logged and left out. `--admin-password-file` (first line)
 logs in through `vonkctl auth login --password-stdin` when there is no login, the Controller
-refuses the token, or it is past half its 30-day life (so a run of days never outlives it);
-the password never reaches argv or a log. The login lands in vonkctl's config directory
-(`XDG_CONFIG_HOME`); `VONK_CONTROL_TOKEN_FILE` must be unset (it would shadow the login),
-and a first login takes the Controller from `VONK_CONTROL_URL`. Unless `--no-dispatch`,
+refuses the token, it has expired, or it is past half its 30-day life (so a run of days
+never outlives it). Only a required login that fails exits 1; a failed early renewal is
+logged and the cycle goes on with the working token. The password never reaches argv or a
+log. The login lands in vonkctl's config directory (`XDG_CONFIG_HOME`);
+`VONK_CONTROL_TOKEN_FILE` must be unset (it would shadow the login, so `serve` refuses to
+log in while it is set), and a first login takes the Controller from `VONK_CONTROL_URL`. Unless `--no-dispatch`,
 `serve` runs `gh workflow run` (with `GH_TOKEN`) for
 `refresh-upstream.yml` and `upstream-drift.yml` whenever their newest run is older than an
 hour, checked every 10 minutes for the whole cycle (run included); the `gh` token needs
