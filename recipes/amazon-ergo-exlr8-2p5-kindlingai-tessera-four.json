@@ -61,7 +61,7 @@
   },
   "release": {
     "released_at": "2026-12-12",
-    "version": "0.8.0"
+    "version": "0.7.2"
   },
   "runtime": {
     "arguments": [
@@ -134,7 +134,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 378800878358,
+            "artifact_bytes": 368890202084,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
@@ -151,7 +151,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 378800878358,
+            "artifact_bytes": 368890202084,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
