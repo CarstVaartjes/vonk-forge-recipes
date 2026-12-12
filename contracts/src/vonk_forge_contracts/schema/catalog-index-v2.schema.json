@@ -770,6 +770,7 @@
           "person-detection",
           "reasoning",
           "retopology",
+          "segmentation",
           "speculative-decoding",
           "speech-recognition",
           "text-generation",
