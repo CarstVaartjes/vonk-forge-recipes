@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for the Basalt DP=4 tier of bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark: the kit's
+# splice_ple_q8.py (README step 1c) and scripts/start_4x_spark_dp4.sh for this rank, without the SSH launch of the
+# other hosts.
+#
+#   arguments  --host H --port P: the router's listen address (start_4x_spark_dp4.sh ROUTER_HOST/ROUTER_PORT; the
+#              Controller binds the port to the host endpoint port). --model-name ALIAS: the router's base model name
+#              (QWEN4_MODEL_ALIAS). Every other argument is passed unchanged to `basalt serve` (the kit's worker flags:
+#              --max-context, --max-running, --kv, --ple-io, --mmap-experts, --drafter, --vram-reserve-mib, --prefill,
+#              --vision, --answer-room, --reasoning-budget-tokens, --allowed-host), which refuses what it does not know.
+#   prepare    the kit's default pack, Qwen4-35B-A3B-NVFP4-Q8PLE-Spark.basalt: splice_ple_q8.py copies jesdga's NVFP4
+#              pack (/models/basalt) and replaces its n-gram (PLE) table with Q8_0 rows from Qwen's FP8 checkpoint
+#              (/models/fp8, the shards that hold the table). Each rank splices its own copy into
+#              $XDG_CACHE_HOME/basalt-q8ple/pack (the cache belongs to this installation, whose engine and checkpoints
+#              never change): written inside a staging directory under the pack's final file name (the splice names
+#              the pack after it) and renamed into place only when complete, so a run killed mid-way splices again and
+#              a complete pack is reused. A stop (TERM) during it ends it at once.
+#   placement  every rank runs one Basalt engine (basalt.spark_dp1_opt serve) on its fabric address (VONK_LOCAL_ADDR)
+#              at the kit's WORKER_PORT 8091; ranks 1-3 exec it. Rank 0 also waits until every rank's engine reports
+#              "loaded": true on /health (VONK_PEER_ADDRS, rank order; at most LOAD_WAIT_S, with a line only when
+#              the set it waits for changes, so a stuck rank stops the output), then starts the kit's default Python router (router/qwen4_router.py) with
+#              --backends http://<addr>:8091 for every rank. The router's request traces and dreaming state are off
+#              (the dreaming tiers are not part of the recipe, and traces would keep every prompt on disk).
+#   failure    rank 0: when its engine or the router exits, or a rank is not loaded in time, the other is ended and
+#              this exits 1 (the platform restarts the group; a spliced pack is reused).
+set -euo pipefail
+
+BASALT=/opt/basalt
+KIT=/opt/kit
+SOURCE_PACK=/models/basalt/Qwen4-35B-A3B-NVFP4.basalt
+CKPT=/models/fp8
+PACK_NAME=Qwen4-35B-A3B-NVFP4-Q8PLE-Spark
+WORKER_PORT=8091
+LOAD_WAIT_S=1800
+CURL_TIMEOUT_S=5
+
+fail() {
+  echo "basalt-launch: $*" >&2
+  exit 2
+}
+
+host=0.0.0.0 port=8080 name=qwen4-35b-a3b
+engine=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host=$2; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --model-name) name=$2; shift 2 ;;
+    *) engine+=("$1"); shift ;;
+  esac
+done
+
+# --- placement ------------------------------------------------------------------------------------------------------
+world=${VONK_WORLD_SIZE:-1}
+rank=0 local_addr=127.0.0.1
+addrs=("$local_addr")
+if [ "$world" != 1 ]; then
+  rank=${VONK_RANK:?basalt-launch: VONK_RANK is not set}
+  local_addr=${VONK_LOCAL_ADDR:?basalt-launch: VONK_LOCAL_ADDR is not set}
+  IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?basalt-launch: VONK_PEER_ADDRS is not set}"
+  [ "${#addrs[@]}" = "$world" ] || fail "VONK_PEER_ADDRS names ${#addrs[@]} ranks, not VONK_WORLD_SIZE=$world"
+  case "$rank" in '' | *[!0-9]*) fail "VONK_RANK must be a number ('$rank')" ;; esac
+  [ "$rank" -lt "$world" ] || fail "VONK_RANK=$rank is not below VONK_WORLD_SIZE=$world"
+fi
+
+# --- prepare: this rank's Q8_0-PLE pack -----------------------------------------------------------------------------
+[ -f "$SOURCE_PACK" ] || fail "no source pack at $SOURCE_PACK"
+[ -f "$CKPT/config.json" ] || fail "no FP8 checkpoint at $CKPT"
+root=${XDG_CACHE_HOME:-/outputs/cache}/basalt-q8ple
+pack_dir=$root/pack
+pack=$pack_dir/$PACK_NAME.basalt
+mkdir -p "$root"
+if [ ! -s "$pack" ]; then
+  staging=$root/pack.partial
+  rm -rf "$staging" "$pack_dir"
+  mkdir -p "$staging"
+  echo "basalt-launch: splicing the Q8_0 PLE table from $CKPT into $pack (first start of this installation)" >&2
+  splice=
+  trap 'kill "$splice" 2>/dev/null; exit 143' TERM
+  trap 'kill "$splice" 2>/dev/null; exit 130' INT
+  "$BASALT/.venv/bin/python" "$KIT/scripts/splice_ple_q8.py" --basalt-dir "$BASALT" --src "$SOURCE_PACK" \
+    --checkpoint "$CKPT" --out "$staging/$PACK_NAME.basalt" &
+  splice=$!
+  wait "$splice"
+  trap - TERM INT
+  [ -s "$staging/$PACK_NAME.basalt" ] || fail "splice_ple_q8.py wrote no $PACK_NAME.basalt"
+  sync "$staging/$PACK_NAME.basalt"
+  mv "$staging" "$pack_dir"
+fi
+
+serve=(basalt.spark_dp1_opt serve "$pack" --host "$local_addr" --port "$WORKER_PORT" "${engine[@]}")
+if [ "$rank" != 0 ]; then
+  exec "${serve[@]}"
+fi
+
+# --- rank 0: its engine, then the router once every rank's engine is loaded ------------------------------------------
+backends=()
+for addr in "${addrs[@]}"; do
+  backends+=("http://$addr:$WORKER_PORT")
+done
+
+pids=()
+stop() {
+  trap - TERM INT
+  kill "${pids[@]}" 2>/dev/null || true
+  wait 2>/dev/null || true
+}
+trap 'stop; exit 143' TERM
+trap 'stop; exit 130' INT
+"${serve[@]}" &
+engine_pid=$!
+pids+=("$engine_pid")
+
+start=$SECONDS
+pending=("${backends[@]}")
+said=
+while [ "${#pending[@]}" -gt 0 ]; do
+  if ! kill -0 "$engine_pid" 2>/dev/null; then
+    echo "basalt-launch: this rank's engine exited while loading" >&2
+    stop
+    exit 1
+  fi
+  still=()
+  for url in "${pending[@]}"; do
+    body=$(curl -sf --max-time "$CURL_TIMEOUT_S" "$url/health" 2>/dev/null || true)
+    [[ $body =~ \"loaded\":[[:space:]]*true ]] || still+=("$url")
+  done
+  pending=("${still[@]+"${still[@]}"}")
+  [ "${#pending[@]}" -gt 0 ] || break
+  waited=$((SECONDS - start))
+  if [ "${pending[*]}" != "$said" ]; then
+    echo "basalt-launch: waiting ${waited}s for ${#pending[@]} of ${#backends[@]} engines to load: ${pending[*]}" >&2
+    said=${pending[*]}
+  fi
+  if [ "$waited" -ge "$LOAD_WAIT_S" ]; then
+    echo "basalt-launch: not loaded after ${LOAD_WAIT_S}s: ${pending[*]}; restarting the group" >&2
+    stop
+    exit 1
+  fi
+  sleep 2
+done
+echo "basalt-launch: all ${#backends[@]} engines loaded after $((SECONDS - start))s; starting the router" >&2
+
+joined=$(IFS=,; echo "${backends[*]}")
+QWEN4_MODEL_ALIAS=$name QWEN4_BACKEND_MODEL=$PACK_NAME \
+  python3 "$KIT/router/qwen4_router.py" --host "$host" --port "$port" --backends "$joined" \
+  --trace-dir '' --dream-state-dir '' &
+pids+=($!)
+code=0
+wait -n "${pids[@]}" || code=$?
+echo "basalt-launch: a process exited (code $code); ending the other" >&2
+stop
+exit 1
