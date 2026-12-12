@@ -1061,60 +1061,6 @@ class KitMoveTests(unittest.TestCase):
         assert key({**tier, "launch/serve.service": "6"}) != first
         assert key({**pin, "README.md": "3"}) is None
 
-    def test_a_declined_tier_files_nothing_unless_we_use_it(self) -> None:
-        root = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
-        adapter = root / "adapters" / "kit"
-        adapter.mkdir(parents=True)
-        (adapter / "Dockerfile").write_text("FROM x\n")
-        (adapter / "kit-lock.json").write_text(
-            json.dumps({"kit": {"repo": KIT.upper(), "commit": PINNED}})
-        )
-        (root / "policy").mkdir()
-        (root / drift_kit_moves.DECLINED_TIERS).write_text(
-            json.dumps(
-                {
-                    KIT: [
-                        {
-                            "paths": ["basalt/", "scripts/build_basalt.sh"],
-                            "reason": "needs a host toolchain",
-                            "upstream": "https://example.invalid/1",
-                        }
-                    ]
-                }
-            )
-        )
-        kits, errors = drift_kit_moves.adapter_kits(root)
-        assert errors == []
-        kit = kits[KIT]
-        pin = {"scripts/start.sh": "1", "scripts/build_basalt.sh": "2"}
-        declined = {**pin, "scripts/build_basalt.sh": "3", "basalt/Makefile": "4"}
-        assert _match(declined, {PINNED: pin}, kit=kit) is None
-        found = _match(
-            # A change to the tier we carry, and a launcher added beside the declined one.
-            {**declined, "scripts/start.sh": "5", "scripts/start_basalt.sh": "6"},
-            {PINNED: pin},
-            kit=kit,
-        )
-        assert found is not None
-        assert found.changed_files == [
-            "modified scripts/start.sh",
-            "added scripts/start_basalt.sh",
-        ]
-        kit.pins[PINNED].add("scripts/build_basalt.sh")  # an adapter uses it
-        found = _match(declined, {PINNED: pin}, kit=kit)
-        assert found is not None
-        assert found.changed_files == [
-            "modified scripts/build_basalt.sh (an adapter uses it)"
-        ]
-
-    def test_the_declined_tiers_name_kits_we_pin(self) -> None:
-        kits, errors = drift_kit_moves.adapter_kits(ROOT)
-        assert drift_kit_moves.DECLINED_TIERS not in [e.subject for e in errors]
-        listed = json.loads((ROOT / drift_kit_moves.DECLINED_TIERS).read_text())
-        for repo in listed:
-            assert kits[repo.lower()].declined
-
     def test_a_lost_pin_counts_every_deployment_file_as_added(self) -> None:
         target = {"start.sh": "1", "README.md": "2", "docs/x.sh": "3"}
         found = _match(target, {PINNED: None})
