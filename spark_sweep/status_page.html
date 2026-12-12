@@ -172,9 +172,7 @@ document.getElementById("tiles").innerHTML =
   tile(modelsOk.size, modelsAll.size, `models with at least one working recipe (${pct(modelsOk.size, modelsAll.size)}%)`) +
   tile(counts["Can't test here"] || 0, D.rows.length, "recipes that need more Sparks than this fleet has", true);
 
-const ENGINE_NAMES = {vllm: "vLLM", sglang: "SGLang", tensorfold: "TensorFold", trtllm: "TensorRT-LLM",
-  diffusers: "Diffusers", pytorch: "PyTorch", comfyui: "ComfyUI", llamacpp: "llama.cpp", ds4: "DS4", mlx: "MLX", "": "Other"};
-const KIND_NAMES = {generation: "Servers", job: "Media jobs", decision: "Decision", "": "Other"};
+const KIND_NAMES = {job: "Media jobs", "": "Servers"};
 function tally(key) {
   const m = new Map();
   for (const r of D.rows) {
@@ -194,7 +192,7 @@ function bars(id, entries, name, what) {
       <span class="val"><b>${t.ok}</b> / ${t.all}</span></div>`;
   }).join("");
 }
-bars("by-engine", tally(r => r.engine || ""), k => ENGINE_NAMES[k] || k, "recipes");
+bars("by-engine", tally(r => r.engine || ""), k => k || "Other", "recipes");
 bars("by-sparks", tally(r => r.sparks >= 3 ? 3 : (r.sparks || 1)).sort((a, b) => a[0] - b[0]),
   k => k >= 3 ? "3–8 Sparks" : k === 1 ? "1 Spark" : `${k} Sparks`, "recipes");
 bars("by-kind", tally(r => r.kind || ""), k => KIND_NAMES[k] || k, "recipes");

@@ -3,7 +3,7 @@
 The page is one self-contained file: ``status_page.html`` carries a ``/*DATA*/null``
 placeholder that this module replaces with the rows the page draws. Row facts come from
 the sweep's own recipe listing; the status view supplies the qualification. It names
-Sparks and recipes only; it carries no credentials and is served on the tailnet alone.
+Sparks and recipes only; it carries no credentials and is to be served on the tailnet alone.
 """
 
 from __future__ import annotations
