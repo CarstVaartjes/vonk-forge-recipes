@@ -6,6 +6,9 @@ warm-up frames, and writes the two annotated frames side by side (LoopSeg-X left
 H.264 plus one result line. Here the video comes from the job's declared ``video`` slot, the two checkpoints are
 the mounted Models, and the comparison video and the result line go to the output directory. A video of 20
 frames or fewer is timed on all its frames, and ffmpeg pads an odd frame size to an even one for H.264.
+Also different from the kit: the input manifest is read and checked, the job deadline is checked on every
+frame, the ``--frames`` option is dropped, and the result line (no timestamp or source name) is written to
+``result.txt`` instead of being appended to ``loopdvr-seg.txt``.
 """
 
 from __future__ import annotations
