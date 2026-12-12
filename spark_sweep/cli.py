@@ -19,6 +19,7 @@ from . import policy, recovery
 from .catalog import Recipe, fetch_fleet, fetch_models, fetch_recipes
 from .definitions import Definitions
 from .evidence_publisher import sync
+from .fanout import DaemonExecutor, gather
 from .fault import DEFAULT_FAULT_SECONDS, MAXIMUM_FAULT_SECONDS, FaultKind
 from .issues import file_issues
 from .job_media import ffprobe
@@ -451,10 +452,18 @@ def _plan(
     source: Mapping[str, str],
     now: float,
 ) -> dict[str, Any]:
-    fleet = fetch_fleet(vk, SPARK_MEMORY_BYTES)
+    reads = gather(
+        {
+            "fleet": lambda: fetch_fleet(vk, SPARK_MEMORY_BYTES),
+            "platform": lambda: vk.run("platform", timeout=30),
+            "models": lambda: fetch_models(vk),
+        },
+        DaemonExecutor(),
+    )
+    fleet = reads["fleet"].result()
     # The deployed Controller, read as ``observe_platform`` reads it: a newer release
     # reopens deferrals that blocked on the old one.
-    platform = vk.run("platform", timeout=30)
+    platform = reads["platform"].result()
     api = recovery.fingerprints(
         platform.document
         if platform.ok and isinstance(platform.document, dict)
@@ -469,7 +478,7 @@ def _plan(
     rate = args.rate_mb_s * 1e6 or float(state.data["rate"].get("ema", 0.0))
     return make_plan(
         recipes,
-        fetch_models(vk),
+        reads["models"].result(),
         enrolled,
         state.recipes,
         _boost(args),

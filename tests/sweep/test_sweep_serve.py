@@ -110,6 +110,38 @@ def test_an_active_owner_job_holds_the_sweep_until_it_ends(
     assert _first(fleet, ("profile", "load")) >= ends + QUEUE_CHECK_SECONDS
 
 
+def test_a_controller_deploy_makes_a_platform_deferral_due(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    recipes = [FakeRecipe("a")]
+    fleet = FakeFleet(FakeClock(), recipes, [FakeModel("m1")])
+    state = State(tmp_path / "state.json")
+    state.data["recipes"][A] = {
+        "status": "deferred",
+        "failure_class": "platform",
+        "release": fleet.api_source_sha,
+    }
+    state.save()
+
+    def pending() -> int:
+        argv = ["plan", "--json", "--state-dir", str(tmp_path)]
+        assert (
+            main(
+                argv,
+                vonkctl_factory=lambda exe: Vonkctl(exe, runner=_locked(fleet.runner)),
+                clock=fleet.clock,
+                definitions=make_definitions(recipes),
+                authored={r.key: r.content for r in recipes},
+            )
+            == 0
+        )
+        return json.loads(capsys.readouterr().out)["pending_recipes"]
+
+    assert pending() == 0
+    fleet.api_source_sha = "b" * 40  # the Controller was redeployed
+    assert pending() == 1
+
+
 def test_a_held_fleet_resumes_at_once_and_drains_under_pause(
     tmp_path: Path, gateway: Gateway
 ) -> None:

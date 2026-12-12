@@ -145,10 +145,11 @@ def retesting(
     deployed: str | None = None,
 ) -> set[str]:
     """The recipes `run` would requeue, by its evidence and its due-rule, and the
-    deferrals the ``deployed`` Controller release reopens (``recovery.changed_release``)."""
+    deferrals the ``deployed`` Controller release reopens (``recovery.changed_release``).
+
+    ``deployed`` is the live api ``source_sha`` (``run``'s ``release_sha``), the one
+    release every rule here is judged against."""
     saved = merged_state_evidence(state_data.get("qualification_evidence", {}), root)
-    api = state_data.get("platform", {}).get("api")
-    release = api.get("source_sha") if isinstance(api, Mapping) else None
     due: set[str] = set()
     for recipe in recipes:
         evidence = recipe_evidence(saved, root, recipe.key)
@@ -164,10 +165,10 @@ def retesting(
             view,
             lambda identity=identity: identity,
             unpublishable=unpublishable_requeue_due(
-                view, evidence, identity, recipe, entry, release
+                view, evidence, identity, recipe, entry, deployed
             ),
             recheck=recheck_due(
-                recheck, recipe.key, recipe.content_sha256, evidence, release
+                recheck, recipe.key, recipe.content_sha256, evidence, deployed
             ),
         )
         if why is not None:

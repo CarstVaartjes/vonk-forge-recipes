@@ -237,10 +237,7 @@ def login_need(vk: Vonkctl, now: float) -> LoginNeed:
     expires = document.get("token_expires_at")
     if not isinstance(expires, str):
         return LoginNeed.NONE  # a token file from the environment: not ours to renew
-    try:
-        left = datetime.fromisoformat(expires).timestamp() - now
-    except ValueError:
-        left = TOKEN_RENEW_SECONDS / 2  # unreadable: renew early, never stop on it
+    left = datetime.fromisoformat(expires).timestamp() - now  # vonkctl writes ISO Z
     if left <= 0 or (
         document.get("check") != "ok" and vk.run("fleet").code in LOGIN_CODES
     ):
