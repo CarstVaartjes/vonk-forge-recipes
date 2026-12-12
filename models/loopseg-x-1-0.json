@@ -1,0 +1,40 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "loopseg-x-7e6c4bef9805-758193512d",
+      "path": "loopseg-x.pth",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7e6c4bef9805e896e386cf9c862aee1ca81962eb7a9e9bbac10882fe2b5a8c4f",
+      "size_bytes": 147308582
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "intellindust-ai-lab",
+      "slug": "loopseg-x"
+    },
+    "publisher": "intellindust-ai-lab",
+    "slug": "loopseg-x-1-0",
+    "variant": "1.0",
+    "version": "1.0"
+  },
+  "kind": "model",
+  "source": {
+    "assets": [
+      {
+        "asset_id": 775822987,
+        "file_id": "loopseg-x-7e6c4bef9805-758193512d"
+      }
+    ],
+    "provider": "github-release",
+    "release_id": 453743164,
+    "repository": "https://github.com/Siruuui/LoopDVR_Weights"
+  }
+}

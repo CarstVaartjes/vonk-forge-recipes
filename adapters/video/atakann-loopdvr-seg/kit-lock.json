@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "code": {
+      "commit": "60fb9e66f9214e8ea41f85e9062807a042242692",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "60fb9e66f9214e8ea41f85e9062807a042242692",
+      "repo": "Intellindust-AI-Lab/LoopDVR"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:97baf8bf16742e6be7bfba5239bbe3b1ffbccf8d8fb434d54282ce15ddc466f7",
+      "kind": "digest",
+      "ref": "sha256:97baf8bf16742e6be7bfba5239bbe3b1ffbccf8d8fb434d54282ce15ddc466f7",
+      "repo": "docker.io/ultralytics/ultralytics"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "070ac3c51435984d992ba92eb3f234daf4e4500d",
+      "repo": "Ultralytics/YOLO26",
+      "revision": "070ac3c51435984d992ba92eb3f234daf4e4500d"
+    }
+  },
+  "kit": {
+    "commit": "d4a86e93099cfb8105dd4a786751c99a8c8b5a0f",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

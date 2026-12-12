@@ -402,6 +402,7 @@
         "adapters/three-d/motionbricks/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/three-d/partcrafter/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/atakann-fasth3-fastvideo/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/video/atakann-loopdvr-seg/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/drowzeys-fasth3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/drowzeys-keys-heretic-h3/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/video/ltx2-pytorch/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl",
@@ -739,7 +740,8 @@
       "adapters/ming/vcruz305-layer-image-job-single/launcher",
       "adapters/october-2026/flux-3-image-klein-pytorch-single/launcher",
       "adapters/october-2026/qwen-image-2-1-turbo-diffusers-single/launcher",
-      "adapters/video/atakann-fasth3-fastvideo/launcher"
+      "adapters/video/atakann-fasth3-fastvideo/launcher",
+      "adapters/video/atakann-loopdvr-seg/launcher"
     ],
     "adapters/_shared/89f39b03-LICENSE": [
       "adapters/ernie/atakann-vllm-dual/LICENSE",

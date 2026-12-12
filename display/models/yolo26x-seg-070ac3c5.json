@@ -1,0 +1,26 @@
+{
+  "capabilities": ["segmentation"],
+  "description": "Ultralytics YOLO26x instance segmentation checkpoint (70.7M parameters), the file yolo26x-seg.pt of the Ultralytics/YOLO26 repository.",
+  "family_title": "YOLO26",
+  "identity": {
+    "publisher": "ultralytics",
+    "slug": "yolo26x-seg-070ac3c5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ultralytics"
+    ],
+    "spdx": "AGPL-3.0-only",
+    "url": "https://github.com/ultralytics/ultralytics/blob/main/LICENSE"
+  },
+  "modalities": [
+    "image",
+    "video"
+  ],
+  "model_title": "YOLO26x-seg",
+  "tags": [
+    "ultralytics",
+    "yolo26"
+  ]
+}
