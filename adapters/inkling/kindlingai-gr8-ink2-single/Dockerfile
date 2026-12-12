@@ -1,5 +1,5 @@
-# KindlingAI's Inkling-2-Mini exlr8 recipe for one DGX Spark (kindlingai/recipes at commit 5aa710f5, MIT, the kit
-# https://github.com/kindlingai/recipes/tree/5aa710f561a519d074a47336b665c0fc861602ae/inkling-2-mini/dgx-spark/1x/exlr8-gr8)
+# KindlingAI's Inkling-2-Mini exlr8 recipe for one DGX Spark (kindlingai/recipes at commit 5991a35c, MIT, the kit
+# https://github.com/kindlingai/recipes/tree/5991a35c7efc151f6b9bb03220dc469ab5e14e0a/inkling-2-mini/dgx-spark/1x/exlr8-gr8)
 # runs gr8's published engine image as it is: gr8 v1.7.1 (commit f73827fd), its from-scratch CUDA engine for Inkling-2
 # (g6m4_ink2), the S2 shim, the Rust front end and the loader on nvidia/cuda 13.0.1 (arm64). The kit compiles nothing and
 # names this image by tag and digest in its compose.yaml; it runs its own serve.sh, not gr8's image entrypoint. This layer
@@ -8,7 +8,7 @@
 FROM ghcr.io/kindlingai/gr8@sha256:50825bcd9109d8e3c32ea86037ecc5e334ef2235b9b40673ac7217d4a4e81594
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="5aa710f561a519d074a47336b665c0fc861602ae" \
+      org.opencontainers.image.revision="5991a35c7efc151f6b9bb03220dc469ab5e14e0a" \
       ai.vonkforge.runtime-interface="v1"
 
 USER 0:0
