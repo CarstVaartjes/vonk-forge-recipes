@@ -200,6 +200,15 @@
       "size_bytes": 132
     },
     {
+      "id": "publisher-4ff839ee27c4-267dd6b613",
+      "path": "publisher.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "4ff839ee27c45bf97b479146e75ee226f152f65d24533a73b0b3af618c4838ad",
+      "size_bytes": 480
+    },
+    {
       "id": "qwen4-detector-c2d6667ed074-585a4d2316",
       "path": "qwen4_detector.py",
       "roles": [
@@ -300,13 +309,13 @@
       "slug": "qwen4-35b-a3b-nvfp4"
     },
     "publisher": "local-inference-lab",
-    "slug": "qwen4-35b-a3b-nvfp4-qad-local-inference-lab-ec22828e",
-    "variant": "Qwen4 35B-A3B NVFP4 QAD local-inference-lab ec22828e",
-    "version": "Qwen4 35B-A3B NVFP4 QAD local-inference-lab ec22828e"
+    "slug": "qwen4-35b-a3b-nvfp4-qad-local-inference-lab-79ff2f57",
+    "variant": "Qwen4 35B-A3B NVFP4 QAD local-inference-lab 79ff2f57",
+    "version": "Qwen4 35B-A3B NVFP4 QAD local-inference-lab 79ff2f57"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/local-inference-lab/Qwen4-35B-A3B-NVFP4",
-    "revision": "ec22828e5c35e505b43c195133deb49a97e1c851"
+    "revision": "79ff2f57e1debb9133b79db88fccacb63019268c"
   }
 }
