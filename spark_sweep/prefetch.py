@@ -419,7 +419,6 @@ class Prefetcher:
                 reason=reason,
                 next_check=self.clock() + self.config.retry_cooldown,
             )
-            self.on_infra("download", f"{key}: {reason}; observing original request")
             self.state.event(f"download observation deferred: {key}: {reason}")
             return
         record.update(
@@ -427,7 +426,6 @@ class Prefetcher:
             reason=reason,
             retry_at=self.clock() + self.config.retry_cooldown,
         )
-        self.on_infra("download", f"{key}: {reason}; observing and retrying")
         self.state.event(f"download released: {key}: {reason}")
 
     def _track_external(self, recipes: Mapping[str, Recipe], now: float) -> None:

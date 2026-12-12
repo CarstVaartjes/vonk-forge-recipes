@@ -1239,3 +1239,27 @@ def test_refused_download_is_asked_again_only_after_a_release_change(
     assert not sweep.prefetcher._can_request(recipe, clock.now())
     sweep.prefetcher.release = lambda: "new-release"
     assert sweep.prefetcher._can_request(recipe, clock.now())
+
+
+def test_one_recipes_expired_wait_pauses_no_other_download(tmp_path: Path) -> None:
+    """A record past its wait budget keeps observing its own request; it is no
+    infrastructure problem, so the next recipe's download is still requested."""
+    recipes, models = _many(2)
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        recipes,
+        models,
+        prefetch=PrefetchConfig(max_model_downloads=2, pin_profile=91),
+    )
+    sweep.preflight()
+    sweep.refresh_catalog()
+    stalled, other = (sweep.recipes[r.key] for r in recipes)
+    sweep.prefetcher._request(stalled, "model")
+    record = sweep.state.downloads[stalled.key]
+    sweep.prefetcher._retire(stalled.key, record, "download.stalled")
+    assert record["state"] == LifecycleState.OBSERVING  # its own request lives on
+    assert sweep.prefetcher.clock() >= sweep.prefetcher.pause_until
+    before = len(fleet.calls)
+    sweep.prefetcher._request(other, "model")
+    assert other.key in sweep.state.downloads
+    assert len(fleet.calls) > before
