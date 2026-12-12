@@ -57,7 +57,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "qwen4-35b-a3b-fp8-nvidia-vllm-single"
+    "slug": "qwen4-35b-a3b-nvfp4-nvidia-vllm-single"
   },
   "kind": "recipe-api",
   "option_choices": []
