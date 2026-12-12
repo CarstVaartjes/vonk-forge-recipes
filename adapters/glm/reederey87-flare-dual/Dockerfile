@@ -1,4 +1,4 @@
-# Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark at 0507c3a, Apache-2.0): NVIDIA's Flare
+# Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark, Apache-2.0): NVIDIA's Flare
 # (NVIDIA/hyperflare-inference 571a4471) serving a core that Ignition exports on the two Sparks. The creator publishes no
 # image of this path (its scripts/flare_build.sh, flare_native_deps.sh and flare_prepare_recipes_env.sh build on the Spark),
 # so this builds the same pieces, pinned the way recipes/flare-glm53.json pins them:
