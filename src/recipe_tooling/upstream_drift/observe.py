@@ -128,11 +128,12 @@ def renamed_to(facts: RepoFacts, declared: str) -> str | None:
 
 
 def watch_facts(client: ProviderClient, watch: Watch) -> RepoFacts:
-    """The facts of a watch's repository; GitHub answers a renamed repository under its
-    new name, which the Controller refuses to follow, so the declared name must be current."""
+    """The facts of a watch's repository. GitHub answers a renamed repository under its
+    new name, which the Controller refuses to follow when it downloads a Model, so a
+    Model's declared name must be current; recipe and kit references are never fetched."""
     facts = repo_facts(client, watch.repository)
     current = renamed_to(facts, watch.repository)
-    if current is not None:
+    if current is not None and watch.entity.startswith("model/"):
         raise RenamedRepository(watch.repository, current)
     return facts
 

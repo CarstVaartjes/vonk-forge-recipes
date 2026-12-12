@@ -315,14 +315,27 @@ class ObservationTests(unittest.TestCase):
             ref=None,
         )
 
-    def test_a_renamed_repository_is_missing_not_current(self) -> None:
+    def test_a_renamed_kit_still_observes_through_the_redirect(self) -> None:
+        renamed = dataclasses.replace(
+            head_facts("example/runtime", PINNED), repository="example/runtime-new"
+        )
+        found = drift_observe.observe(
+            self.watch(provider="github", policy="default-branch"),
+            FakeClient({}, {"example/runtime": renamed}),  # pyright: ignore[reportArgumentType]
+        )
+        assert (found.status, found.observed_revision) == ("current", PINNED)
+
+    def test_a_renamed_model_repository_is_missing_not_current(self) -> None:
         # GitHub answers the old name with the new name's facts.
         renamed = dataclasses.replace(
             head_facts("example/runtime", PINNED), repository="example/runtime-new"
         )
         client = FakeClient({}, {"example/runtime": renamed})
         found = drift_observe.observe(
-            self.watch(provider="github", policy="default-branch"),
+            dataclasses.replace(
+                self.watch(provider="github", policy="default-branch"),
+                entity="model/example/runtime",
+            ),
             client,  # pyright: ignore[reportArgumentType]
         )
         assert found.status == "missing"
@@ -914,30 +927,46 @@ class CreatorSignalTests(unittest.TestCase):
             "creator_signals"
         ] == signals.model_dump(mode="json")
 
-    def test_scan_reports_a_renamed_pinned_repository(self) -> None:
+    def test_scan_reports_a_renamed_model_repository_only(self) -> None:
         root = self._scan_root('{"_comment": "c", "creators": []}')
-        watch = drift_model.Watch(
-            entity="recipe/example/runtime",
-            source_path="recipes/runtime.json",
-            provider="github",
-            repository="example/runtime",
-            pinned_revision=PINNED,
-            pinned_version="1.0",
-            policy="default-branch",
-            ref=None,
-        )
-        renamed = dataclasses.replace(
-            head_facts("example/runtime", PINNED), repository="example/runtime-new"
-        )
-        client = QuietClient({}, {"example/runtime": renamed})
-        signals = drift_signals.scan_creator_signals(root, [watch], client, NOW)  # pyright: ignore[reportArgumentType]
-        (found,) = signals.findings
+
+        def watch(entity: str, repository: str, **fields: Any) -> Any:
+            return drift_model.Watch(
+                entity=entity,
+                source_path="x.json",
+                provider="github",
+                repository=repository,
+                pinned_revision=PINNED,
+                pinned_version="1.0",
+                policy="default-branch",
+                ref=None,
+                **fields,
+            )
+
+        watches = [
+            watch("model/example/weights", "example/weights"),
+            watch(
+                "recipe/example/uses-weights",
+                "example/kit",
+                models=("model/example/weights",),
+            ),
+            watch("recipe/example/other", "example/kit"),
+        ]
+        facts = {
+            repository: dataclasses.replace(
+                head_facts(repository, PINNED), repository=f"{repository}-new"
+            )
+            for repository in ("example/weights", "example/kit")
+        }
+        client = QuietClient({}, facts)
+        signals = drift_signals.scan_creator_signals(root, watches, client, NOW)  # pyright: ignore[reportArgumentType]
+        (found,) = signals.findings  # the renamed kit files nothing
         assert (found.kind, found.label) == ("renamed", "upstream-renamed")
         assert (found.source_repo, found.linked_repo) == (
-            "example/runtime",
-            "example/runtime-new",
+            "example/weights",
+            "example/weights-new",
         )
-        assert found.recipe_slugs == ["runtime"]
+        assert found.recipe_slugs == ["uses-weights"]
 
     def test_bad_creators_file_is_a_signal_error_not_a_lost_scan(self) -> None:
         root = self._scan_root(

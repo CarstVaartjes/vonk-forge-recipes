@@ -230,6 +230,11 @@ def scan_creator_signals(
 ) -> CreatorSignals:
     """Report creator findings; a failure is recorded per item and never hides the rest."""
     repositories = sorted({w.repository for w in watches if w.provider == "github"})
+    # Only Models are fetched by the Controller; recipe and kit references never are.
+    model_entities: dict[str, set[str]] = {}
+    for watch in watches:
+        if watch.provider == "github" and watch.entity.startswith("model/"):
+            model_entities.setdefault(watch.repository.lower(), set()).add(watch.entity)
     pinned = {repository.lower() for repository in repositories}
     family_models: dict[str, set[str]] = {}
     for watch in watches:
@@ -259,9 +264,10 @@ def scan_creator_signals(
             and w.repository.lower() == repository.lower()
         )
         items: list[CreatorFinding | SignalError] = []
+        models = model_entities.get(repository.lower(), set())
         try:
             current = renamed_to(repo_facts(client, repository), repository)
-            if current is not None:
+            if current is not None and models:
                 items.append(
                     _finding(
                         "renamed",
@@ -270,9 +276,14 @@ def scan_creator_signals(
                         source_repo=repository,
                         source_commit=None,
                         linked_commit=None,
-                        recipe_slugs=slugs,
+                        recipe_slugs=sorted(
+                            w.entity.rsplit("/", 1)[1]
+                            for w in watches
+                            if w.entity.startswith("recipe/")
+                            and models.intersection(w.models)
+                        ),
                         matched_family=None,
-                        detail=f"{repository} is now {current}",
+                        detail=f"{repository} is now {current} ({', '.join(sorted(models))})",
                     )
                 )
             found = _readme_notice(client, repository)
