@@ -59,14 +59,14 @@ RUN printf '%s  %s\n' 9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a7002
         /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl \
     && rm /tmp/vonk_agent_protocol-4.1.0-py3-none-any.whl
 
-# Build-time sm_121 kernel scan (scan-sm121.py): vLLM's compiled ops from the locked environment must carry a
-# loadable image. Not covered: torch's, FlashInfer's and flash-linear-attention's own wheels, and the Triton,
+# Build-time sm_121 kernel scan (scan-sm121.py): vLLM's compiled ops from the locked environment (the 0.34.0
+# aarch64 wheel's _C and _moe_C stable-libtorch modules) must carry a loadable image. Not covered: torch's, FlashInfer's and flash-linear-attention's own wheels, and the Triton,
 # TorchInductor and FlashInfer kernels that compile at run time.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN set -eux; \
     SP="$(/opt/acemusic/.venv/bin/python -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"; \
     PATH="$PATH:/usr/local/cuda/bin" /opt/acemusic/.venv/bin/python /opt/scan-sm121.py \
-        --require "$(ls "$SP"/vllm/_C*.abi3.so)"; \
+        --require "$SP/vllm/_C_stable_libtorch.abi3.so" --require "$SP/vllm/_moe_C_stable_libtorch.abi3.so"; \
     rm /opt/scan-sm121.py
 
 COPY NOTICE /opt/vonk/source/NOTICE
