@@ -31,12 +31,13 @@ from recipe_tooling.upstream_drift.model import (
 from recipe_tooling.upstream_drift.observe import (
     ProviderClient,
     _required_string,
+    renamed_to,
     repo_facts,
 )
 
 
 def _finding(
-    kind: Literal["supersession", "new-repo"],
+    kind: Literal["supersession", "new-repo", "renamed"],
     source: str,
     linked: str,
     **fields: Any,
@@ -250,24 +251,43 @@ def scan_creator_signals(
         except (RemoteNotFound, RuntimeError, KeyError, TypeError):
             return None
 
-    def notice(repository: str) -> list[CreatorFinding] | SignalError:
-        try:
-            found = _readme_notice(client, repository)
-        except (RemoteNotFound, RuntimeError, KeyError, TypeError) as error:
-            return SignalError(subject=repository, detail=str(error)[:256])
-        if found is None:
-            return []
+    def notice(repository: str) -> list[CreatorFinding | SignalError]:
         slugs = sorted(
             w.entity.rsplit("/", 1)[1]
             for w in watches
             if w.entity.startswith("recipe/")
             and w.repository.lower() == repository.lower()
         )
-        return [
-            found.model_copy(
-                update={"recipe_slugs": slugs, "linked_commit": head(found.linked_repo)}
+        items: list[CreatorFinding | SignalError] = []
+        try:
+            current = renamed_to(repo_facts(client, repository), repository)
+            if current is not None:
+                items.append(
+                    _finding(
+                        "renamed",
+                        repository,
+                        current,
+                        source_repo=repository,
+                        source_commit=None,
+                        linked_commit=None,
+                        recipe_slugs=slugs,
+                        matched_family=None,
+                        detail=f"{repository} is now {current}",
+                    )
+                )
+            found = _readme_notice(client, repository)
+        except (RemoteNotFound, RuntimeError, KeyError, TypeError) as error:
+            return [*items, SignalError(subject=repository, detail=str(error)[:256])]
+        if found is not None:
+            items.append(
+                found.model_copy(
+                    update={
+                        "recipe_slugs": slugs,
+                        "linked_commit": head(found.linked_repo),
+                    }
+                )
             )
-        ]
+        return items
 
     def recent(owner: str) -> list[CreatorFinding | SignalError] | SignalError:
         try:

@@ -318,7 +318,7 @@ class ObservationTests(unittest.TestCase):
     def test_a_renamed_repository_is_missing_not_current(self) -> None:
         # GitHub answers the old name with the new name's facts.
         renamed = dataclasses.replace(
-            head_facts("example/runtime", OBSERVED), repository="example/runtime-new"
+            head_facts("example/runtime", PINNED), repository="example/runtime-new"
         )
         client = FakeClient({}, {"example/runtime": renamed})
         found = drift_observe.observe(
@@ -913,6 +913,31 @@ class CreatorSignalTests(unittest.TestCase):
         assert drift_observe.report([], "t", None, signals)[
             "creator_signals"
         ] == signals.model_dump(mode="json")
+
+    def test_scan_reports_a_renamed_pinned_repository(self) -> None:
+        root = self._scan_root('{"_comment": "c", "creators": []}')
+        watch = drift_model.Watch(
+            entity="recipe/example/runtime",
+            source_path="recipes/runtime.json",
+            provider="github",
+            repository="example/runtime",
+            pinned_revision=PINNED,
+            pinned_version="1.0",
+            policy="default-branch",
+            ref=None,
+        )
+        renamed = dataclasses.replace(
+            head_facts("example/runtime", PINNED), repository="example/runtime-new"
+        )
+        client = QuietClient({}, {"example/runtime": renamed})
+        signals = drift_signals.scan_creator_signals(root, [watch], client, NOW)  # pyright: ignore[reportArgumentType]
+        (found,) = signals.findings
+        assert (found.kind, found.label) == ("renamed", "upstream-renamed")
+        assert (found.source_repo, found.linked_repo) == (
+            "example/runtime",
+            "example/runtime-new",
+        )
+        assert found.recipe_slugs == ["runtime"]
 
     def test_bad_creators_file_is_a_signal_error_not_a_lost_scan(self) -> None:
         root = self._scan_root(

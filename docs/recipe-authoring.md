@@ -113,7 +113,8 @@ prove that every embedded source, container, or dependency is current.
 The drift audit (`.github/workflows/upstream-drift.yml`) also files one issue per
 creator finding for the recipe agent, never changing a recipe itself:
 `upstream-superseded` (a pinned repository's README names its successor),
-`upstream-new-repo` (a followed creator's recent repository names a carried family)
+`upstream-new-repo` (a followed creator's recent repository names a carried family),
+`upstream-renamed` (GitHub answers a pinned repository under a new name; point the source at it)
 and `upstream-kit-moved`. The drift tool never closes these issues: a recipe PR that resolves one writes `Closes #N` for it in its description. The refresh judges only the files a recipe uses, so a kit
 move that adds another tier or changes a launch script we only mirror is a noop there.
 `upstream-kit-moved` covers that gap (`upstream_drift/kit_moves.py`): a kit in a

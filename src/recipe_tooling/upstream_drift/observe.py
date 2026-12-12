@@ -121,12 +121,19 @@ class RenamedRepository(RemoteNotFound):
         super().__init__(f"{declared} is now {current}")
 
 
+def renamed_to(facts: RepoFacts, declared: str) -> str | None:
+    """The current name when GitHub answered ``declared`` under another one (a rename
+    or transfer), else None."""
+    return facts.repository if facts.repository.lower() != declared.lower() else None
+
+
 def watch_facts(client: ProviderClient, watch: Watch) -> RepoFacts:
     """The facts of a watch's repository; GitHub answers a renamed repository under its
     new name, which the Controller refuses to follow, so the declared name must be current."""
     facts = repo_facts(client, watch.repository)
-    if facts.repository.lower() != watch.repository.lower():
-        raise RenamedRepository(watch.repository, facts.repository)
+    current = renamed_to(facts, watch.repository)
+    if current is not None:
+        raise RenamedRepository(watch.repository, current)
     return facts
 
 

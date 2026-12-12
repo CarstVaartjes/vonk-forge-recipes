@@ -218,6 +218,10 @@ def _gh(*arguments: str) -> str:
 
 # What the agent decides on a kit-moved issue; the other kinds need no extra words.
 GUIDANCE = {
+    "renamed": (
+        "Point the source at the new repository name; a recipe whose digest changes "
+        "goes to Re-check.\n\n"
+    ),
     "kit-moved": (
         "Decide per listed file: a new tier is a new recipe (a different engine is a "
         "separate recipe), a changed default of a tier we carry or a changed file an "
