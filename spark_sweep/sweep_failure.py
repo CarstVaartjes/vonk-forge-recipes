@@ -39,12 +39,11 @@ from .source_serving import (
 )
 from .state import StateLock
 from .stop import (
-    DETACH_EXIT,
+    LEAVE_EXITS,
     LEAVES_WORK_RUNNING,
     SOURCE_BEHIND_EXIT,
     Detach,
     StopEvent,
-    StopMode,
     stop_after,
 )
 from .sweep_contract import (
@@ -88,11 +87,7 @@ class SweepFailure:
                 if self.stop_mode not in LEAVES_WORK_RUNNING:
                     return 130  # a cancel already under way stays a cancel
                 self.detach()
-                return (
-                    SOURCE_BEHIND_EXIT
-                    if self.stop_mode is StopMode.REFETCH
-                    else DETACH_EXIT
-                )
+                return LEAVE_EXITS[self.stop_mode]
             finally:
                 if self.stop_mode not in LEAVES_WORK_RUNNING:
                     self._flush_evidence()

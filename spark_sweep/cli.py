@@ -29,7 +29,7 @@ from .smoke import HttpConfig
 from .soak import MAXIMUM_SOAK_SECONDS, MINIMUM_SOAK_SECONDS
 from .source_serving import authored_contents, describe, unserved
 from .state import ResultsLog, State, StateLock, StateLocked
-from .stop import DETACH_EXIT, SOURCE_BEHIND_EXIT, Detach
+from .stop import DETACH_EXIT, LEAVE_EXITS, Detach
 from .sweep_contract import SweepEvidenceExit
 from .sweep_support import DEFAULT_BOOST, Clock, SweepConfig, selects
 from .vonkctl import OWNER_PROFILES, Vonkctl, VonkctlError
@@ -530,7 +530,7 @@ def main(
         return DETACH_EXIT
     except KeyboardInterrupt:
         return 130
-    if code in (DETACH_EXIT, SOURCE_BEHIND_EXIT):
+    if code in LEAVE_EXITS.values():
         return code  # the state stays as the last deliberate save left it
     if args.file_issues:
         for item in file_issues(state.recipes, REPO):

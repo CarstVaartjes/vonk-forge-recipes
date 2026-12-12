@@ -64,8 +64,13 @@ STOP_EDGES: dict[StopMode, dict[StopEvent, StopMode]] = {
     StopMode.CANCEL: {},
 }
 
-#: The stops that leave the Controller's work running for the next process to adopt.
-LEAVES_WORK_RUNNING = frozenset({StopMode.DETACH, StopMode.REFETCH})
+#: The stops that leave the Controller's work running for the next process to adopt,
+#: and the exit code of each.
+LEAVE_EXITS: dict[StopMode, int] = {
+    StopMode.DETACH: DETACH_EXIT,
+    StopMode.REFETCH: SOURCE_BEHIND_EXIT,
+}
+LEAVES_WORK_RUNNING = frozenset(LEAVE_EXITS)
 
 
 def stop_after(mode: StopMode, event: StopEvent) -> StopMode:

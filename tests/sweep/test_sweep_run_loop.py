@@ -1213,6 +1213,29 @@ def test_a_source_that_stays_behind_leaves_once_per_library_commit(
     assert later.run() == 75
 
 
+def test_a_new_library_commit_is_judged_only_once_its_pass_completes(
+    tmp_path: Path,
+) -> None:
+    served = [FakeRecipe("a"), FakeRecipe("b"), FakeRecipe("c")]  # two pages of two
+    authored = {STOP_KEY: "c1", "vonk-forge/c": "c1"}
+    sweep, fleet, clock = _behind(tmp_path, served, authored=authored)
+    sweep.refresh_catalog()  # a complete pass of lib-commit-1: b is missing
+    sweep.state.data["source_refetch"] = fleet.library_commit  # already left for it
+    assert not sweep.leave_for_newer_source()
+    fleet.library_commit = "lib-commit-2"
+    sweep.recipe_list.pass_done_at = sweep.model_list.pass_done_at = -1e18
+    judged: list[tuple[bool, bool]] = []
+    for _ in range(20):
+        sweep.advance_catalog(clock.now())
+        if sweep.library_commit == "lib-commit-2":
+            judged.append((sweep.recipe_list.in_pass, sweep.leave_for_newer_source()))
+        if judged and not judged[-1][0]:
+            break
+    # The first page already names the new commit; only the completed pass decides.
+    assert judged[0] == (True, False)
+    assert judged[-1] == (False, True)
+
+
 def test_a_source_at_the_library_commit_never_leaves(
     tmp_path: Path, gateway: Gateway
 ) -> None:

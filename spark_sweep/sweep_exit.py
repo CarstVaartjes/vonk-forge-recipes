@@ -64,6 +64,9 @@ class SweepExit:
             not self.cfg.exit_when_source_behind
             or self.cfg.window is not None
             or not self.source_missing_keys
+            # A page of a pass in progress already carries the new commit while the
+            # missing set is still the last complete pass's: decide once it completes.
+            or self.recipe_list.in_pass
             or not commit
             or commit == self.cfg.source_commit
             or self.state.data["source_refetch"] == commit
@@ -73,16 +76,16 @@ class SweepExit:
             return False
         before = self.state.data["source_refetch"]
         self.state.data["source_refetch"] = commit
-        self.state.event(
-            f"source {self.cfg.source_commit[:12]} is older than library {commit[:12]}: "
-            "leaving for the newer source (exit 75); the next process adopts the work"
-        )
         try:
             self.state.save()
         except OSError as error:
             self.state.data["source_refetch"] = before  # the next pass decides again
             self.note_infra("state-save", f"{type(error).__name__}: {error}")
             return False
+        self.state.event(
+            f"source {self.cfg.source_commit[:12]} is older than library {commit[:12]}: "
+            "leaving for the newer source (exit 75); the next process adopts the work"
+        )
         self.stop_mode = stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
         return True
 
@@ -95,6 +98,8 @@ class SweepExit:
         left at the next start). Only the status page learns the mode.
         """
         self.executor.shutdown(wait=False, cancel_futures=True)
+        for running in self.probes.values():
+            running.stop.set()  # a quick probe in flight never holds the exit
         try:
             write_status(self)
         except Exception as error:  # noqa: BLE001 - a status page never holds a stop
