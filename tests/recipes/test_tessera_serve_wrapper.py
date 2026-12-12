@@ -177,24 +177,32 @@ def installed_paths(context: Path, file: Path) -> set[PurePosixPath]:
     return paths
 
 
-def kit_recipe(document: RecipeDefinition) -> Path:
-    """The vendored recipe.toml that ``document``'s ``recipe`` argument names."""
+def recipe_name(document: RecipeDefinition) -> str:
+    """The image recipe directory ``document``'s ``recipe`` argument names."""
 
-    arguments = {a.name: a.value for a in document.runtime.arguments}
+    return str({a.name: a.value for a in document.runtime.arguments}["recipe"])
+
+
+def kit_recipe(document: RecipeDefinition) -> Path:
+    """The vendored recipe.toml the Dockerfile installs where ``document``'s ``recipe`` argument points.
+
+    The directory is ours: a creator's ``name`` the wrapper refuses (GLM-5.3's ``glm-5.3``) is installed under another.
+    """
+
     context = ROOT / document.execution.build.context.path
+    wanted = IMAGE_RECIPES / recipe_name(document) / "recipe.toml"
     named = [
         path
         for path in sorted(context.rglob("recipe.toml"))
-        if tomllib.loads(path.read_text())["name"] == arguments["recipe"]
+        if wanted in installed_paths(context, path)
     ]
     (kit_file,) = named
     return kit_file
 
 
-def image_with(tmp_path: Path, kit_file: Path) -> Path:
-    """An /opt/vonk/tessera stand-in holding ``kit_file`` where the wrapper reads it."""
+def image_with(tmp_path: Path, kit_file: Path, name: str) -> Path:
+    """An /opt/vonk/tessera stand-in holding ``kit_file`` where the wrapper reads ``--recipe name``."""
 
-    name = tomllib.loads(kit_file.read_text())["name"]
     image = tmp_path / "image"
     (image / "examples/recipes" / name).mkdir(parents=True)
     (image / "examples/recipes" / name / "recipe.toml").write_bytes(
@@ -215,8 +223,8 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
         (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
         (tmp_path / "mounts" / name / "dense").mkdir()
         (tmp_path / "mounts" / name / "dense" / "x.safetensors").write_text(name)
-    name = pinned["name"]
-    done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file))
+    name = recipe_name(document)
+    done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file, name))
     assert done.returncode == 0, done.stderr
     assert argv is not None
     assert argv[2:4] == ["--model", "/models/target"]
@@ -230,13 +238,14 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
 
 
 def test_an_extra_that_is_not_mounted_stops_before_tesserax(run, tmp_path):
-    kit_file = next(
-        kit_recipe(d)
+    document = next(
+        d
         for d in tessera_recipes()
         if "extra" in tomllib.loads(kit_recipe(d).read_text())["weights"]
     )
-    name = tomllib.loads(kit_file.read_text())["name"]
-    done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file))
+    name = recipe_name(document)
+    image = image_with(tmp_path, kit_recipe(document), name)
+    done, argv = run({}, "--recipe", name, image=image)
     assert done.returncode == 2
     assert argv is None
 

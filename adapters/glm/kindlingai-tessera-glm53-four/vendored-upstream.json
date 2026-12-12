@@ -1,0 +1,33 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml",
+        "pattern": "^extra = \\{ draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\", vision_path = \"[\\w.-]+/[\\w.-]+@[0-9a-f]{40}\" \\}\\s*$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml",
+        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      },
+      "vision": {
+        "binds": "vision",
+        "datasource": "hf-revision",
+        "file": "glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml",
+        "pattern": "^extra = \\{ draft = \"[\\w.-]+/[\\w.-]+@[0-9a-f]{40}\", vision_path = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\" \\}\\s*$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "tessera-serve",
+    "licenses/"
+  ],
+  "source": {
+    "commit": "6c560e4c0c274462db17d80aaef24594b68a84fb",
+    "repo": "kindlingai/recipes"
+  }
+}
