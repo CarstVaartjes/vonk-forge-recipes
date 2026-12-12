@@ -1,7 +1,7 @@
 FROM myllmbox/qwen4-35b-a3b-vllm@sha256:0ce8fa44f839e35f36d061eac777957f6a6a112efb13aace53304572237e6b34
 
 # Alssndr0's Qwen4-35B-A3B vLLM kit (RadixArk NVFP4 + DFlash2) runs myllmbox's public image myllmbox/qwen4-35b-a3b-vllm:v1
-# (vLLM f247de72b with myllmbox's patches; IMAGE= in run.sh, pinned by digest, linux/arm64). The kit changes 26 engine files
+# (vLLM f247de72b with myllmbox's patches; IMAGE= in run.sh, pinned by digest, linux/arm64). The kit changes 28 engine files
 # of that image and builds three CUDA kernels from source. run.sh does both at container start; here they happen at image
 # build, with the creator's own commands: files/apply.py (checks every engine file by sha256 before and after) writes the
 # edits, and the three kernel builds run inside the image with its nvcc (no GPU needed; TORCH_CUDA_ARCH_LIST=12.0, MAX_JOBS=1,
@@ -9,7 +9,7 @@ FROM myllmbox/qwen4-35b-a3b-vllm@sha256:0ce8fa44f839e35f36d061eac777957f6a6a112e
 # their sources from /k, so each build links its kernel directory there. The 49,152-id draft vocabulary goes to /draftvocab.
 # We add the Vonk launcher, the writable cache paths and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm" \
-      org.opencontainers.image.revision="d2967244b4e96e40290ddb3be3e559193bff1e4a" \
+      org.opencontainers.image.revision="dceb73b35085095518456a5ab4f68568d9447fc2" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 COPY files /recipe/files

@@ -20,13 +20,13 @@
       "size_bytes": 13942
     },
     {
-      "id": "readme-c3009eb50d99-b335630551",
+      "id": "readme-c61918fe656d-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "c3009eb50d99d33efabca8003b9d7afc6b56c689eb87973ba157f30ea098642c",
-      "size_bytes": 12559
+      "sha256": "c61918fe656db6faba6623b1605e3f9bc3bc4a6440a92fbf13a0bb7fe6333d2c",
+      "size_bytes": 14082
     },
     {
       "id": "chat-template-63ddd5de294d-00824420d1",
@@ -47,31 +47,31 @@
       "size_bytes": 10746
     },
     {
-      "id": "exlr8-dense-1239e2cc4246-b19ead4ee2",
+      "id": "exlr8-dense-d4ab10e76f9b-b19ead4ee2",
       "path": "dense/exlr8-dense.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "1239e2cc4246fe37b1643baa0e128ab6ba2f8b3c300934ae11e06a3db6b8299d",
-      "size_bytes": 11414470656
+      "sha256": "d4ab10e76f9bf4d4a85a29c453c7f7321888bb175a230d0722b79cc152469ced",
+      "size_bytes": 6456636848
     },
     {
-      "id": "exlr8-dfly-fd7a7dedd453-e8d65a66d1",
+      "id": "exlr8-dfly-a5325a5d2b99-e8d65a66d1",
       "path": "dense/exlr8-dfly.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "fd7a7dedd4534851daa99ccf5f317b116009ff8fc0451816a8cd8855b476e2e9",
-      "size_bytes": 1693718528
+      "sha256": "a5325a5d2b996a53939d4e01890e725db6d4ba82e6f5afa718a00f8836631df8",
+      "size_bytes": 907756618
     },
     {
-      "id": "exlr8-vocab-77bf91dde841-979774f613",
+      "id": "exlr8-vocab-4109896507ba-979774f613",
       "path": "dense/exlr8-vocab.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "77bf91dde841c43400cdb5c12a681012331951557ee1de4aa455736eb4b12275",
-      "size_bytes": 1485176836
+      "sha256": "4109896507ba696d0fcdc8d2ffed6db6efb03c087f5f9bd59051b0f37623292a",
+      "size_bytes": 1125399156
     },
     {
       "id": "vision-bf16-e779f684fc61-852e57a5ff",
@@ -1876,7 +1876,7 @@
   ],
   "format": {
     "precision": "mixed",
-    "quantization": "exlr8-k2-k3-k4-routed-experts-bf16-dense"
+    "quantization": "exlr8-k2-k3-k4-routed-experts-mxfp8-dense"
   },
   "identity": {
     "model": {
@@ -1884,13 +1884,13 @@
       "slug": "hy4-flash-exlr8-k2-k3-k4"
     },
     "publisher": "kindlingai",
-    "slug": "hy4-flash-exlr8-k2-k3-k4-e423a851",
-    "variant": "Hy4 flash EXLR8 K2 K3 K4 e423a851",
-    "version": "Hy4 flash EXLR8 K2 K3 K4 e423a851"
+    "slug": "hy4-flash-exlr8-k2-k3-k4-af09847a",
+    "variant": "Hy4 flash EXLR8 K2 K3 K4 af09847a",
+    "version": "Hy4 flash EXLR8 K2 K3 K4 af09847a"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/kindlingai/Hy4-flash-exlr8-k2-k3-k4",
-    "revision": "e423a8517d2ea804d40bece8ec4929e6ff7f73b9"
+    "revision": "af09847afc180bef5394a763b49e130388eb2de3"
   }
 }

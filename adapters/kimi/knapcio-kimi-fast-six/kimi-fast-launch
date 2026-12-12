@@ -6,25 +6,28 @@
 #              --served-model-name ALIAS (kimi-serve's --model-id, else the model directory's name: the one name
 #              /v1/models reports), --max-model-len N (the per-request cap), --kv-cache-tokens N (the exact
 #              sharded BF16 KV pool), --max-batch-rows N (the prefill chunk) and --spec-len N (the speculative draft
-#              length), which the creator's v1.4.0 launch passes (docs/running.md, scripts/cluster_6x.sh; the CLI
+#              length), which the creator's v1.5.2 launch passes (docs/running.md, scripts/cluster_6x.sh; the CLI
 #              defaults are 1536 and 4), --max-concurrency N (KIMI_FAST_MAX_CONCURRENCY, which the engine reads;
 #              kimi-serve has no flag for it). Anything else refuses.
 #   prepare    kimi_pack_v6 packs this rank's TP6 shard of the read-only checkpoint (/models/target) and the DSpark
 #              drafter (/models/draft) into $XDG_CACHE_HOME/kimi-fast/r<rank>/rank<rank>.kimi, the creator's
-#              pre-packed O_DIRECT boot (docs/running.md, "Pack the weights for a fast boot"), which its v1.4.0
+#              pre-packed O_DIRECT boot (docs/running.md, "Pack the weights for a fast boot"), which its v1.5.2
 #              measurements use and its lossless dense-weight compression needs (the full layout, the default). It
 #              writes a staging directory renamed into place once complete, so a run killed mid-way packs again and a
 #              complete pack is reused (the cache belongs to this installation, whose engine and checkpoint never
 #              change). A stop (TERM) during it ends it at once. libkimi_fast.so finds the pack through
-#              KIMI_FAST_PACK_DIR and falls back to the checkpoint's safetensors by itself when a pack does not
-#              validate.
+#              KIMI_FAST_PACK_DIR; with no pack file it streams the checkpoint's safetensors, and a pack file that
+#              fails to validate stops that rank (v1.5.2 does not fall back). kimi-serve runs as a child here: a
+#              failed run (non-zero exit that was not a stop forwarded to it) discards this rank's pack and exits
+#              with its code, so the next start packs again.
 #   placement  six Sparks, the rank from VONK_RANK. --peers is every VONK_PEER_ADDRS entry (rank order) at
 #              VONK_MASTER_PORT: rank 0 listens there on its own fabric address (no beacon holds that port on rank 0)
 #              and checks that each peer connects from its listed address, so a rank's entry must be VONK_LOCAL_ADDR.
 #              --verbs is the platform's RDMA devices and GID index (read, never set): the first two NCCL_IB_HCA entries
 #              (the two devices of the fabric port; the first again when it names one), each without the "=" prefix
-#              and ":port" suffix, as dev0:NCCL_IB_GID_INDEX,dev1. The engine reads the GID index from the first entry
-#              only and ignores the whole list unless it holds a comma.
+#              and ":port" suffix, as dev0:NCCL_IB_GID_INDEX,dev1. The engine (v1.5.2) takes exactly two entries and
+#              parses a GID index from each; an omitted index on rail 1 is rail 0's, and a list without a comma is
+#              ignored (single-rank runs only).
 #   start gate before kimi-serve, every rank waits until every rank's pack is complete (start_gate.py, the dsgb10
 #              recipes' gate byte for byte, at VONK_MASTER_PORT + 1): each rank loads its weights before its TCP
 #              bootstrap, which waits 30 s for the others (comm_v5/comm_proxy_v5.cpp), so a rank still packing would
@@ -110,6 +113,21 @@ python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
 
 # --- kimi-serve -------------------------------------------------------------------------------------------------------
 export KIMI_FAST_PACK_DIR=$pack KIMI_FAST_MAX_CONCURRENCY=$conc
-exec "$KF/kimi-serve" --model "$CKPT" --draft "$DRAFT" --lib "$KF/libkimi_fast.so" --model-id "$name" \
+# A child, not exec, so that a failed run can discard the pack: the engine refuses to start on a present but invalid
+# pack and never falls back, and the pack is reused whenever it is non-empty. A stop (TERM/INT) is forwarded and exits
+# as a stop; any other non-zero exit removes the pack (the next start repacks) and keeps kimi-serve's exit code.
+stopped=
+trap 'stopped=1; kill "$child" 2>/dev/null' TERM INT
+"$KF/kimi-serve" --model "$CKPT" --draft "$DRAFT" --lib "$KF/libkimi_fast.so" --model-id "$name" \
   --host "$host" --port "$port" --rank "$rank" --peers "$peers" --verbs "$verbs" \
-  --max-model-len "$max_len" --kv-cache-tokens "$kv" --max-batch-rows "$rows" --spec-len "$spec"
+  --max-model-len "$max_len" --kv-cache-tokens "$kv" --max-batch-rows "$rows" --spec-len "$spec" &
+child=$!
+rc=0
+wait "$child" || rc=$?
+while [ -n "$stopped" ] && kill -0 "$child" 2>/dev/null; do wait "$child" || rc=$?; done
+[ -z "$stopped" ] || exit "$rc"
+if [ "$rc" -ne 0 ]; then
+  echo "kimi-fast-launch: kimi-serve exited $rc; discarding $pack so the next start packs again" >&2
+  rm -rf "$pack"
+fi
+exit "$rc"

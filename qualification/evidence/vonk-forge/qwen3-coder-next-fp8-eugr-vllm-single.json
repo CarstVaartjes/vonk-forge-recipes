@@ -53,11 +53,11 @@
     },
     {
       "identity": {
-        "content_sha256": "ab6a6d96821ccba71a171b9f5f4e146efe4d996a2fdeb6dde8abad9b7de2aa37",
-        "source_bundle_sha256": "b51477ea0402e165733306266a62f7538e2c36e68a0d11611bc9ed0b86332ead",
+        "content_sha256": "602594b5d0c8bc80093c7768744053fcf9f894de2604eab0f2a39a689e21d723",
+        "source_bundle_sha256": "3d00570695786f0ee1ffdd4d6bcd19c01131cb6a6d7e7a2627028dc69b1d5ade",
         "runtime_image": {
-          "build_key": "779b4c8af759570ebc0a1f6e3a4b54fd02044a4dbfcc8756605c77cea46111eb",
-          "image_digest": "sha256:0567367ee12bc3a592bfceb2d4416649456c7fa3fac4d30550a41b082e538c17"
+          "build_key": "aa80534f33ebec99ba48ea306fa56eba4794123e1f3725148ec8f255b547f143",
+          "image_digest": "sha256:7f0b2b36944f8b836cd994ef45b7e9f9227503d8e4dee77693529164f939820a"
         },
         "model_digests": [
           "8fee8050704224d8a51cf6246803cb2393da15031fa90fcb825b5311238229f4"
@@ -69,11 +69,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "9367c9b00096b49b33eb02979d39521527500f68d9bce0cbb32c2adfc61cfe6e"
+        "42ab5eb68137c24edcbfea4c1c7cc314653b0986f562a18f01ef1a4c8e2b135c"
       ],
-      "tested_at": "2026-12-03T01:40:56.418340Z",
+      "tested_at": "2026-12-11T08:03:25.582292Z",
       "platform": {
-        "controller_source_sha": "51619eefe954db5d192b690d6f226d3c498e1788",
+        "controller_source_sha": "d6a3ad7b0803565bd2e502179a5d9ac672882f8b",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -83,9 +83,9 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "ab6a6d96821ccba71a171b9f5f4e146efe4d996a2fdeb6dde8abad9b7de2aa37",
+      "content_sha256": "602594b5d0c8bc80093c7768744053fcf9f894de2604eab0f2a39a689e21d723",
       "role": "entrypoint",
-      "steady_bytes": 111577395200,
+      "steady_bytes": 111922618368,
       "budget_bytes": 104530585191
     },
     {
@@ -93,6 +93,79 @@
       "role": "entrypoint",
       "steady_bytes": 111376130048,
       "budget_bytes": 104530585191
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "602594b5d0c8bc80093c7768744053fcf9f894de2604eab0f2a39a689e21d723",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-11T08:04:12.428139Z",
+      "cold_first_request_ms": 1557.6,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 293.7,
+            "tokens_per_second": 39.91,
+            "last_token_ms": 13097.0,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 238.4,
+            "tokens_per_second": 39.77,
+            "last_token_ms": 13087.6,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7789,
+            "ttft_ms": 2617.9,
+            "prefill_tokens_per_second": 2975.33,
+            "replay_ttft_ms": 313.0,
+            "replay_speedup": 8.36
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 31305,
+            "ttft_ms": 11626.1,
+            "prefill_tokens_per_second": 2692.64,
+            "replay_ttft_ms": 559.7,
+            "replay_speedup": 20.77
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 11686.9
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 1023.5
+          }
+        }
+      ]
     }
   ]
 }

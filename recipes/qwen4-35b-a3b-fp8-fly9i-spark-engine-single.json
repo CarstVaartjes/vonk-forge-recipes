@@ -69,11 +69,11 @@
       "Qwen",
       "fly9i (zhengfei)"
     ],
-    "source_reference": "https://github.com/fly9i/spark-engine/tree/f825ceceb1ca9ecc1d1f0318ef48b357ef584b62"
+    "source_reference": "https://github.com/fly9i/spark-engine/tree/e4306c0fe509bb471c8cbbab97bb70cb991df22d"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "0.3.25"
+    "released_at": "2026-12-11",
+    "version": "0.3.26"
   },
   "runtime": {
     "arguments": [
@@ -137,7 +137,7 @@
             "working_bytes": 2000000000
           },
           "memory": {
-            "peak_bytes": 95391203328,
+            "peak_bytes": 95713587200,
             "reserve_bytes": 0
           }
         }

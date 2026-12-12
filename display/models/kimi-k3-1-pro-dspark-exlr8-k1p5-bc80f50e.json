@@ -1,0 +1,29 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "firecrab-io's fine-tune of Inferact's DSpark speculative drafter for Kimi K3.1 Pro, adapted to the kindlingai exlr8-k1p5 target (drop-in BF16 checkpoint, same tensors and config).",
+  "family_title": "Kimi",
+  "identity": {
+    "publisher": "firecrab-io",
+    "slug": "kimi-k3-1-pro-dspark-exlr8-k1p5-bc80f50e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "firecrab-io",
+      "Inferact",
+      "Moonshot AI"
+    ],
+    "spdx": "LicenseRef-Kimi-K3.1-Pro",
+    "url": "https://huggingface.co/firecrab-io/Kimi-K3.1-Pro-DSpark-exlr8-k1p5/blob/bc80f50e01b19c61a1d625f1ebdaaadeab2e5920/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Kimi K3.1 Pro DSpark",
+  "tags": [
+    "moonshotai",
+    "kimi-k3-1-pro"
+  ]
+}
