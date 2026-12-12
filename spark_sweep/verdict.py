@@ -399,7 +399,23 @@ def bounded_wait(
         waiting_on=wait.description,
         wait_deadline=deadline,
     )
-    return Progress.WAIT_EXPIRED if now > deadline else Progress.WAITING
+    return (
+        Progress.WAIT_EXPIRED
+        if watch_expired(watch, now, window=window)
+        else Progress.WAITING
+    )
+
+
+def watch_expired(watch: Mapping[str, Any], now: float, *, window: float) -> bool:
+    """The one stall predicate on the window a watch keeps.
+
+    A shown wait is out of time past its ``wait_deadline``; with no wait the work's own
+    silence (``progressed_at``) is out of time after ``window``. Renewals are
+    ``progress_verdict``'s alone, so every caller agrees on what a stalled watch is.
+    """
+    if "wait" in watch:
+        return float(watch["wait_deadline"]) < now
+    return now - float(watch.get("progressed_at", now)) > window
 
 
 def stalled_wait_expiry(failure: Failure) -> bool:
@@ -501,7 +517,7 @@ def progress_verdict(
         watch["signature"] = signature
         watch["progressed_at"] = now
         return Progress.PROGRESSING
-    if now - float(watch["progressed_at"]) > window:
+    if watch_expired(watch, now, window=window):
         return Progress.STALLED
     return Progress.PROGRESSING
 

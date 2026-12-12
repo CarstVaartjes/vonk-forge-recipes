@@ -62,6 +62,7 @@ from .verdict import (
     request_refused,
     retry_delay,
     wait_expiry,
+    watch_expired,
 )
 from .vonkctl import Reply, Vonkctl, VonkctlError, request_key
 
@@ -303,7 +304,7 @@ class Prefetcher:
             record["next_check"] = (
                 now  # normal polling cadence; backoff is for unreadable replies
             )
-            old_bytes = record.get("bytes_done")
+            record.pop("reason", None)  # only a retire in this poll states one
             record["operation_id"] = document.get("id", record.get("operation_id"))
             observed_state = document.get("state")
             record["state"] = (
@@ -312,8 +313,6 @@ class Prefetcher:
             progress = document.get("progress") or {}
             record["bytes_done"] = progress.get("completed_bytes", 0)
             record["bytes_total"] = progress.get("total_bytes")
-            if record["bytes_done"] != old_bytes:
-                record["progress_at"] = now
             signal = download_signal(document)
             window = dict(watch)  # the wait window before this observation
             moving = progress_verdict(
@@ -419,7 +418,6 @@ class Prefetcher:
                 reason=reason,
                 next_check=self.clock() + self.config.retry_cooldown,
             )
-            self.on_infra("download", f"{key}: {reason}; observing original request")
             self.state.event(f"download observation deferred: {key}: {reason}")
             return
         record.update(
@@ -427,7 +425,6 @@ class Prefetcher:
             reason=reason,
             retry_at=self.clock() + self.config.retry_cooldown,
         )
-        self.on_infra("download", f"{key}: {reason}; observing and retrying")
         self.state.event(f"download released: {key}: {reason}")
 
     def _track_external(self, recipes: Mapping[str, Recipe], now: float) -> None:
@@ -667,6 +664,7 @@ class Prefetcher:
     def _in_flight(
         self, recipes: Mapping[str, Recipe], models: Mapping[str, Model]
     ) -> tuple[int, int]:
+        now = self.clock()
         model_ops = image_ops = 0
         counted: set[str] = set()
         downloading: set[str] = set()
@@ -676,8 +674,11 @@ class Prefetcher:
             ):
                 counted.add(key)
                 if record.get("kind") == "model":
-                    # A gated download waits on the owner, not on a download slot.
-                    if not _waits_for_owner(record):
+                    # A gated download waits on the owner, and one whose window ran out
+                    # is shown as stalled: neither holds a download slot.
+                    if not _waits_for_owner(record) and not watch_expired(
+                        record.get("watch") or {}, now, window=DOWNLOAD_STALL_SECONDS
+                    ):
                         model_ops += 1
                     accepted = AcceptedRequest.read(record)
                     if accepted is not None:

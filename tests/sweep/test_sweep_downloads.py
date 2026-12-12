@@ -1239,3 +1239,48 @@ def test_refused_download_is_asked_again_only_after_a_release_change(
     assert not sweep.prefetcher._can_request(recipe, clock.now())
     sweep.prefetcher.release = lambda: "new-release"
     assert sweep.prefetcher._can_request(recipe, clock.now())
+
+
+@pytest.mark.unbounded_clock
+@pytest.mark.parametrize("loop", [False, True], ids=["silent", "bytes-drop-and-rise"])
+def test_a_download_stuck_in_backoff_holds_no_slot_and_pauses_nothing(
+    tmp_path: Path, gateway: Gateway, loop: bool
+) -> None:
+    """One download that makes no new progress for a whole window (no bytes, or bytes that
+    drop and re-rise to the same maximum) is shown as stalled; it is no infrastructure
+    problem and no longer holds the only download slot."""
+    stuck = FakeRecipe(
+        "a-stuck", ("s",), download_stuck_backoff=not loop, download_bytes_loop=loop
+    )
+    free = FakeRecipe("z-free", ("f",))
+    sweep, fleet, clock = make_sweep(
+        tmp_path,
+        [stuck, free],
+        [FakeModel("s"), FakeModel("f", bytes=TIB)],
+        gateway=gateway,
+        prefetch=PrefetchConfig(max_model_downloads=1, pin_profile=91),
+    )
+    start = clock.now()
+    infra: list[set[str]] = []
+    requested_while_stuck: list[float] = []
+
+    def observe(now: float) -> None:
+        infra.append(set(sweep.state.data["infra"]))
+        if any(o["recipe"] == free.key for o in fleet.ops.values()) and not (
+            requested_while_stuck
+        ):
+            requested_while_stuck.append(now - start)
+        op = next((o for o in fleet.ops.values() if o["recipe"] == stuck.key), None)
+        released = op is not None and now - start > 3 * DOWNLOAD_STALL_SECONDS
+        if op is not None and released and op["state"] == "backoff":
+            op.update(state="running", started=now)  # the test ends once released
+
+    clock.hooks.append(observe)
+    sweep.run()
+
+    assert infra
+    assert all("download" not in seen for seen in infra)
+    # Past one window of silence, well before the hold is released.
+    assert requested_while_stuck
+    assert requested_while_stuck[0] < 3 * DOWNLOAD_STALL_SECONDS
+    assert {e["status"] for e in sweep.state.recipes.values()} == {"passed"}
