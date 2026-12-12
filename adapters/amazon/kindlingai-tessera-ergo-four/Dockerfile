@@ -1,5 +1,5 @@
-# KindlingAI's Amazon Ergo EXLR8 2.5 recipe for four DGX Sparks (kindlingai/recipes at commit 6db56738, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/23d3084d73a64b01564773dd6205d9b052390efe/amazon-ergo/dgx-spark/4x/exlr8-tessera)
+# KindlingAI's Amazon Ergo EXLR8 2.5 recipe for four DGX Sparks (kindlingai/recipes at commit cf9587dc, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/cf9587dc8bbcbc7718ee4d7b371b0b8571b011b2/amazon-ergo/dgx-spark/4x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Amazon Ergo at its
 # exlr8-2p5 manifest (the k2.5 branch) with the co-located DFlash drafter of the same repository, expert-parallel over
 # four Sparks (--moe ep --sums arx --sum-wire fp8). The kit needs tesserax 0.6.6 or newer (the creator measured on
@@ -11,7 +11,7 @@
 FROM ghcr.io/kindlingai/tessera@sha256:2806c6246d519ca1f044c256ef3a395b960d843a46ee9562e692131746643818
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="23d3084d73a64b01564773dd6205d9b052390efe" \
+      org.opencontainers.image.revision="cf9587dc8bbcbc7718ee4d7b371b0b8571b011b2" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
