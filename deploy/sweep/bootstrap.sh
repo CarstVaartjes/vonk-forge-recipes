@@ -119,13 +119,16 @@ bad=
 fast=0
 fast_head=
 # Sets head (origin/main) and commit (what runs: head, or last-good while head is bad).
-# A clone that cannot be read or reset (a stale index.lock, a torn write) is removed, so
-# the next try clones afresh; a failed fetch keeps the source already fetched.
+# A clone that cannot be read or reset (a torn write) is removed, so the next try clones
+# afresh; a failed fetch keeps the source already fetched. Lock files are always stale
+# here (bootstrap is the clone's only git user, one step at a time): a killed fetch or
+# checkout must not leave every later one failing on its lock.
 source_checkout() {
     if [ ! -d "$SRC/.git" ]; then
         rm -rf "$SRC"
         timeout 900 git clone -q "$REPO_URL" "$SRC" || return 1
     fi
+    find "$SRC/.git" -name '*.lock' -type f -delete
     timeout 300 git -C "$SRC" fetch -q origin main ||
         log "git fetch failed; running the source already fetched"
     if ! head=$(git -C "$SRC" rev-parse origin/main); then

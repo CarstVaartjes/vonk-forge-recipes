@@ -743,10 +743,10 @@ unattended sweep idle). `status.json` shows the mode as `stop`.
    - `secrets/controller-admin-password`
    - `secrets/controller-url` (`https://vonk-forge.<tailnet>.ts.net`; the tailnet name stays out of this public repository)
    - an empty `state/pause`. Creating `state/` yourself keeps it yours, so the root-owned files the sweep writes there can be deleted over SMB.
-5. Create the project from `deploy/sweep/compose.yaml` in that folder.
+5. Create the project from `deploy/sweep/compose.yaml` in that folder. The sidecar runs with no capabilities, so its root reads `secrets/tailscale-oauth-client-secret` only if the file is readable by others. If the `tailscale` log shows the read failing, make the file readable (mode 0644). Do not add a capability.
 6. Run `vonkctl key list` and check that no key is named `vonk-sweep-nas`. A create replaces a key of the same name, so it must not be the laptop sweep's key.
 7. Paused checks:
-   - the log shows serve's login, then `minted the gateway client key`;
+   - the log shows serve's login, then, within the hour, `minted the gateway client key` (the first cycle idles under `pause` until its poll bound, and the next process mints the key);
    - the status page answers;
    - in the container terminal, `GH_TOKEN=$(cat /run/secrets/github-token) /cache/src/tools/sweep-recipes publish-evidence --state-dir /state` opens or updates the evidence PR and arms auto-merge. Terminal commands need that `GH_TOKEN` prefix.
 8. Hand-over. Two sweeps must never run at once.

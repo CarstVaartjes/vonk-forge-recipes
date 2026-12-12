@@ -37,12 +37,10 @@ services:
     restart: unless-stopped
     logging: *logging
     # The Controller gateway's hardening (vonk-forge deploy/compose/tailscale): userspace
-    # networking needs no capability. DAC_READ_SEARCH alone lets root read the secret
-    # file whatever owner and mode UGREEN Files gave it (the Controller re-owns its
-    # secrets in runtime-init; this project has none).
+    # networking needs no capability. Without DAC_OVERRIDE root reads the secret file
+    # only if its mode lets others read it (AGENTS.md "Hardware sweep: operation").
     read_only: true
     cap_drop: [ALL]
-    cap_add: [DAC_READ_SEARCH]
     security_opt: [no-new-privileges:true]
     tmpfs:
       - /tmp:size=64m,mode=1777
