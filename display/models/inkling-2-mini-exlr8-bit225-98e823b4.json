@@ -6,7 +6,7 @@
     "text-generation",
     "tool-use"
   ],
-  "description": "KindlingAI's standalone exlr8 v2 bit225 release of Thinking Machines' Inkling 2 Mini at revision 98e823b4, as pinned by KindlingAI's Tessera recipe: routed experts at 2.25 bits a weight on average in a K2/K3 mix (about 13.4 GB on the device), dense, attention, router and vocabulary weights in BF16, MTP heads, a bundled 279 MB DFlash speculative drafter derived from incoai/Inkling-2-Mini-DFlash2 (Apache-2.0), and per-TP index slices for one to four ranks. Its card reports a mean KL of 0.031172 against BF16 on 40 held-out sequences of 2,048 tokens.",
+  "description": "KindlingAI's standalone exlr8 v2 bit225 release of Thinking Machines' Inkling 2 Mini at revision 98e823b4, as pinned by KindlingAI's Tessera and gr8 recipes: routed experts at 2.25 bits a weight on average in a K2/K3 mix (about 13.4 GB on the device), dense, attention, router and vocabulary weights in BF16, MTP heads, a bundled 279 MB DFlash speculative drafter derived from incoai/Inkling-2-Mini-DFlash2 (Apache-2.0), and per-TP index slices for one to four ranks. Its card reports a mean KL of 0.031172 against BF16 on 40 held-out sequences of 2,048 tokens.",
   "family_title": "Inkling",
   "identity": {
     "publisher": "kindlingai",
