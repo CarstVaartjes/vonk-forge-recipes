@@ -29,7 +29,7 @@ from .smoke import HttpConfig
 from .soak import MAXIMUM_SOAK_SECONDS, MINIMUM_SOAK_SECONDS
 from .source_serving import authored_contents, describe, unserved
 from .state import ResultsLog, State, StateLock, StateLocked
-from .stop import DETACH_EXIT, Detach
+from .stop import DETACH_EXIT, SOURCE_BEHIND_EXIT, Detach
 from .sweep_contract import SweepEvidenceExit
 from .sweep_support import DEFAULT_BOOST, Clock, SweepConfig, selects
 from .vonkctl import OWNER_PROFILES, Vonkctl, VonkctlError
@@ -113,6 +113,19 @@ def _parser() -> argparse.ArgumentParser:
         help="confirm that the sweep may stop whatever the Sparks run",
     )
     run_arguments(run)
+    run.add_argument(
+        "--exit-when-source-behind",
+        action="store_true",
+        help="exit 75, leaving the work running for the next process, when the library "
+        "serves recipes this source does not author (once per library commit); needs "
+        "--source-commit",
+    )
+    run.add_argument(
+        "--source-commit",
+        default="",
+        metavar="SHA",
+        help="the commit this source is checked out at (the supervisor passes it)",
+    )
 
     soak = commands.add_parser(
         "soak",
@@ -134,6 +147,7 @@ def _parser() -> argparse.ArgumentParser:
         default=MAXIMUM_SOAK_SECONDS / 3600,
         help="end after this long, settled or not (2 to 8)",
     )
+    soak.set_defaults(exit_when_source_behind=False, source_commit="")
 
     trial = commands.add_parser(
         "fault",
@@ -155,6 +169,7 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_FAULT_SECONDS,
         help=f"how long each fault lasts (1 to {MAXIMUM_FAULT_SECONDS})",
     )
+    trial.set_defaults(exit_when_source_behind=False, source_commit="")
 
     for name, text in (
         ("status", "print the live status"),
@@ -341,6 +356,10 @@ def _config(args: argparse.Namespace) -> SweepConfig:
             "the smoke cases call the gateway: pass --client-key-file (or --no-client-key "
             "for a gateway without keys); a restart that drops it fails every smoke"
         )
+    if args.exit_when_source_behind and not args.source_commit:
+        raise SystemExit(
+            "--exit-when-source-behind needs --source-commit: the sweep runs no git"
+        )
     if args.client_key_file is not None and not args.client_key_file.is_file():
         raise SystemExit(
             f"--client-key-file {args.client_key_file} is not a readable file"
@@ -378,6 +397,8 @@ def _config(args: argparse.Namespace) -> SweepConfig:
         retry_failed=args.retry_failed,
         publish_evidence=not args.no_publish_evidence,
         copy_stall_seconds=args.copy_stall_minutes * 60,
+        exit_when_source_behind=args.exit_when_source_behind,
+        source_commit=args.source_commit,
     )
 
 
@@ -509,7 +530,7 @@ def main(
         return DETACH_EXIT
     except KeyboardInterrupt:
         return 130
-    if code == DETACH_EXIT:
+    if code in (DETACH_EXIT, SOURCE_BEHIND_EXIT):
         return code  # the state stays as the last deliberate save left it
     if args.file_issues:
         for item in file_issues(state.recipes, REPO):

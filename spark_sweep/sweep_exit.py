@@ -48,6 +48,44 @@ class SweepExit:
             and not self._cleanup_nodes()
         )
 
+    def leave_for_newer_source(self: Sweep) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """``--exit-when-source-behind``: leave for a newer source, at a pass boundary.
+
+        True (the mode is then ``REFETCH``) when the last complete library pass served
+        selected recipes this source does not author, the library commit is known and is
+        not this source's commit, and this state has not already left once for that
+        library commit. That last rule keeps a recipe the library serves but main no
+        longer authors from restarting the sweep forever: after one refetch it is
+        skipped, as without the option. The library commit is saved before the mode
+        changes; a failed save changes nothing and the next pass decides again.
+        """
+        commit = self.library_commit
+        if (
+            not self.cfg.exit_when_source_behind
+            or self.cfg.window is not None
+            or not self.source_missing_keys
+            or not commit
+            or commit == self.cfg.source_commit
+            or self.state.data["source_refetch"] == commit
+            or stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
+            is not StopMode.REFETCH  # a drain finishes and leaves instead
+        ):
+            return False
+        before = self.state.data["source_refetch"]
+        self.state.data["source_refetch"] = commit
+        self.state.event(
+            f"source {self.cfg.source_commit[:12]} is older than library {commit[:12]}: "
+            "leaving for the newer source (exit 75); the next process adopts the work"
+        )
+        try:
+            self.state.save()
+        except OSError as error:
+            self.state.data["source_refetch"] = before  # the next pass decides again
+            self.note_infra("state-save", f"{type(error).__name__}: {error}")
+            return False
+        self.stop_mode = stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
+        return True
+
     def detach(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """SIGTERM: go. Loads and runs stay on the Controller; the next process adopts them.
 

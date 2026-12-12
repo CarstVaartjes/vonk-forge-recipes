@@ -38,7 +38,15 @@ from .source_serving import (
     SourceServing,
 )
 from .state import StateLock
-from .stop import DETACH_EXIT, Detach, StopEvent, StopMode, stop_after
+from .stop import (
+    DETACH_EXIT,
+    LEAVES_WORK_RUNNING,
+    SOURCE_BEHIND_EXIT,
+    Detach,
+    StopEvent,
+    StopMode,
+    stop_after,
+)
 from .sweep_contract import (
     HOLD_SLOT_PHASES,
     HoldEnd,
@@ -65,8 +73,9 @@ class SweepFailure:
     def run(self: Sweep) -> int:  # pyright: ignore[reportGeneralTypeIssues]
         """Run the sweep. One sweep per state directory.
 
-        SIGTERM detaches (the Controller's work keeps running), SIGINT cancels it, and a
-        ``pause`` file in the state directory drains: see ``stop``.
+        SIGTERM detaches (the Controller's work keeps running), SIGINT cancels it, a
+        ``pause`` file in the state directory drains, and a source older than the library
+        detaches with exit 75 under ``--exit-when-source-behind``: see ``stop``.
         """
         lock = StateLock(self.cfg.state_dir)
         lock.acquire()
@@ -76,12 +85,16 @@ class SweepFailure:
                 return self._run()
             except Detach:  # also while starting or while leaving the fleet
                 self.stop_mode = stop_after(self.stop_mode, StopEvent.SIGTERM)
-                if self.stop_mode is not StopMode.DETACH:
+                if self.stop_mode not in LEAVES_WORK_RUNNING:
                     return 130  # a cancel already under way stays a cancel
                 self.detach()
-                return DETACH_EXIT
+                return (
+                    SOURCE_BEHIND_EXIT
+                    if self.stop_mode is StopMode.REFETCH
+                    else DETACH_EXIT
+                )
             finally:
-                if self.stop_mode is not StopMode.DETACH:
+                if self.stop_mode not in LEAVES_WORK_RUNNING:
                     self._flush_evidence()
         finally:
             _restore_signal_handlers(previous)
@@ -151,6 +164,9 @@ class SweepFailure:
                         self.adopt_in_flight()
                         started = True
                     self.tick()
+                    if self.leave_for_newer_source():
+                        self.detach()
+                        return SOURCE_BEHIND_EXIT
                     self.observe_source_wait()
                     if self.drained():
                         self.state.event(

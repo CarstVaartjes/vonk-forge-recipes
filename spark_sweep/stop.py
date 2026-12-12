@@ -8,6 +8,9 @@ Three different stops, each with its own effect on the Controller's work:
   the owner profile.
 - ``DRAIN`` (a ``pause`` file in the state directory): lanes in flight finish to their
   verdict, nothing new starts, then the owner profile is restored and the run ends.
+- ``REFETCH`` (``--exit-when-source-behind``: the library serves recipes this source does
+  not author): a detach that exits 75, so the supervisor fetches the newer source and the
+  next process adopts the work. A drain has no such edge: it finishes and leaves.
 
 The pause file is the durable input and is read on every tick, so removing it resumes
 the sweep and a mode never has to be saved.
@@ -20,6 +23,7 @@ from pathlib import Path
 
 PAUSE_FILE = "pause"
 DETACH_EXIT = 143  # 128 + SIGTERM
+SOURCE_BEHIND_EXIT = 75  # EX_TEMPFAIL: fetch the newer source, then start again
 
 
 class Detach(KeyboardInterrupt):
@@ -30,6 +34,7 @@ class StopMode(StrEnum):
     RUN = "run"
     DRAIN = "drain"
     DETACH = "detach"
+    REFETCH = "refetch"
     CANCEL = "cancel"
 
 
@@ -38,14 +43,16 @@ class StopEvent(StrEnum):
     PAUSE_REMOVED = "pause-removed"
     SIGTERM = "sigterm"
     SIGINT = "sigint"
+    SOURCE_BEHIND = "source-behind"
 
 
-#: The edges. ``DETACH`` and ``CANCEL`` end the run, so nothing leaves them.
+#: The edges. ``DETACH``, ``REFETCH`` and ``CANCEL`` end the run, so nothing leaves them.
 STOP_EDGES: dict[StopMode, dict[StopEvent, StopMode]] = {
     StopMode.RUN: {
         StopEvent.PAUSE_FILE: StopMode.DRAIN,
         StopEvent.SIGTERM: StopMode.DETACH,
         StopEvent.SIGINT: StopMode.CANCEL,
+        StopEvent.SOURCE_BEHIND: StopMode.REFETCH,
     },
     StopMode.DRAIN: {
         StopEvent.PAUSE_REMOVED: StopMode.RUN,
@@ -53,8 +60,12 @@ STOP_EDGES: dict[StopMode, dict[StopEvent, StopMode]] = {
         StopEvent.SIGINT: StopMode.CANCEL,
     },
     StopMode.DETACH: {},
+    StopMode.REFETCH: {},
     StopMode.CANCEL: {},
 }
+
+#: The stops that leave the Controller's work running for the next process to adopt.
+LEAVES_WORK_RUNNING = frozenset({StopMode.DETACH, StopMode.REFETCH})
 
 
 def stop_after(mode: StopMode, event: StopEvent) -> StopMode:
