@@ -109,6 +109,7 @@ def test_every_weight_format_is_classified_as_weights() -> None:
         "m.bin",
         "m.onnx",
         "m.ckpt",
+        "m.basalt",
     ):
         assert roles_for(f"sub/{name}") == ["weights"], name
     assert roles_for("notes.txt") == ["metadata"]

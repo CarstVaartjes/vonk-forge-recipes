@@ -66,6 +66,7 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "qwengb10": ("max-seq",),
     "dsgb10": ("max-ctx",),
     "kimi-fast": ("max-model-len",),
+    "basalt": ("max-context",),
 }
 # The argument each engine takes its concurrency (requests in flight) from. Where a
 # launch names it, it is bound to the recipe's ``concurrency`` setting, so the
@@ -85,6 +86,7 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
     "kimi-fast": "max-concurrency",
     "gr8": "sess",
     "ds4": "batched-session",
+    "basalt": "max-running",
 }
 
 
