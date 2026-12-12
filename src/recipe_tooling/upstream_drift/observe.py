@@ -114,6 +114,30 @@ def repo_facts(client: ProviderClient, repository: str) -> RepoFacts:
         raise RemoteNotFound(f"https://github.com/{repository}") from error
 
 
+class RenamedRepository(RemoteNotFound):
+    """GitHub resolved the declared name to another one (renamed or transferred)."""
+
+    def __init__(self, declared: str, current: str) -> None:
+        super().__init__(f"{declared} is now {current}")
+
+
+def renamed_to(facts: RepoFacts, declared: str) -> str | None:
+    """The current name when GitHub answered ``declared`` under another one (a rename
+    or transfer), else None."""
+    return facts.repository if facts.repository.lower() != declared.lower() else None
+
+
+def watch_facts(client: ProviderClient, watch: Watch) -> RepoFacts:
+    """The facts of a watch's repository. GitHub answers a renamed repository under its
+    new name, which the Controller refuses to follow when it downloads a Model, so a
+    Model's declared name must be current; recipe and kit references are never fetched."""
+    facts = repo_facts(client, watch.repository)
+    current = renamed_to(facts, watch.repository)
+    if current is not None and watch.entity.startswith("model/"):
+        raise RenamedRepository(watch.repository, current)
+    return facts
+
+
 def _github_commit(
     client: ProviderClient, repository: str, ref: str, *, stored: bool = True
 ) -> tuple[str, str | None, str]:
@@ -192,7 +216,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
         if watch.release_source is not None:
             if not _pinned_exists(client, watch):
                 raise RemoteNotFound("pinned release or selected assets are missing")
-            latest = repo_facts(client, watch.repository).latest_release
+            latest = watch_facts(client, watch).latest_release
             if latest is None:
                 raise RemoteNotFound("the repository has no latest release")
             if latest.id <= 0:
@@ -202,7 +226,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             upstream_url = latest.url
             observed_at = latest.published_at
         elif watch.provider == "github":
-            facts = repo_facts(client, watch.repository)
+            facts = watch_facts(client, watch)
             if watch.policy == "latest-release":
                 latest = facts.latest_release
                 if latest is None or latest.commit is None:
@@ -258,7 +282,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             status=status,
             detail=detail,
         )
-    except RemoteNotFound:
+    except RemoteNotFound as error:
         return Observation(
             **common,
             observed_revision=None,
@@ -266,7 +290,11 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             observed_at=None,
             upstream_url=None,
             status="missing",
-            detail="upstream repository, release, or revision was not found",
+            detail=(
+                str(error)
+                if isinstance(error, RenamedRepository)
+                else "upstream repository, release, or revision was not found"
+            ),
         )
     except RuntimeError as error:
         # A rate-limited or unreachable provider is "not checked this run", not a fault.

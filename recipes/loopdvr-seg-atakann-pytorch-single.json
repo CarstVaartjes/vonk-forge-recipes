@@ -114,7 +114,7 @@
       },
       "id": "loopseg",
       "model": {
-        "content_sha256": "2146a8432f1359734c1b164bbf95a037e6f319e6c800dfaf46745b6be6981fed",
+        "content_sha256": "3193cbbec7afdaa6c4a15623f1c220f31cdd97b76f2ba8be67d5d6abc96d1adf",
         "kind": "model",
         "publisher": "intellindust-ai-lab",
         "slug": "loopseg-x-1-0"

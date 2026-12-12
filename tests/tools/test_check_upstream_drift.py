@@ -315,6 +315,31 @@ class ObservationTests(unittest.TestCase):
             ref=None,
         )
 
+    def test_a_renamed_kit_still_observes_through_the_redirect(self) -> None:
+        renamed = dataclasses.replace(
+            head_facts("example/runtime", PINNED), repository="example/runtime-new"
+        )
+        found = drift_observe.observe(
+            self.watch(provider="github", policy="default-branch"),
+            FakeClient({}, {"example/runtime": renamed}),  # pyright: ignore[reportArgumentType]
+        )
+        assert (found.status, found.observed_revision) == ("current", PINNED)
+
+    def test_a_renamed_model_repository_is_missing_not_current(self) -> None:
+        # GitHub answers the old name with the new name's facts.
+        renamed = dataclasses.replace(
+            head_facts("example/runtime", PINNED), repository="example/runtime-new"
+        )
+        client = FakeClient({}, {"example/runtime": renamed})
+        found = drift_observe.observe(
+            dataclasses.replace(
+                self.watch(provider="github", policy="default-branch"),
+                entity="model/example/runtime",
+            ),
+            client,  # pyright: ignore[reportArgumentType]
+        )
+        assert found.status == "missing"
+
     def test_github_latest_release_reports_advanced(self) -> None:
         pinned_url = f"https://api.github.com/repos/example/runtime/commits/{PINNED}"
         client = FakeClient(
@@ -566,6 +591,22 @@ class ReleaseAssetWatchTests(unittest.TestCase):
         assert watch.pinned_revision == "264676230"
         assert watch.policy == "latest-release"
         assert watch.release_source.assets[0].asset_id == 320107386  # pyright: ignore[reportOptionalMemberAccess]
+
+    def test_a_renamed_release_repository_is_missing_not_current(self) -> None:
+        renamed = dataclasses.replace(
+            head_facts("valeoai/NAF", OBSERVED),
+            repository="valeoai/NAF-new",
+            latest_release=github_facts.Release(
+                264676230, "model", "2025-11-24T12:00:00Z", None, "https://x", None
+            ),
+        )
+        base = "https://api.github.com/repos/valeoai/NAF/releases"
+        client = FakeClient(
+            {f"{base}/264676230": {"id": 264676230, "assets": [{"id": 320107386}]}},
+            {"valeoai/NAF": renamed},
+        )
+        found = drift_observe.observe(self.watch(), client)  # pyright: ignore[reportArgumentType]
+        assert found.status == "missing"
 
     def test_release_observation_uses_ids_without_git_commit_lookups(self) -> None:
         watch = self.watch()
@@ -885,6 +926,47 @@ class CreatorSignalTests(unittest.TestCase):
         assert drift_observe.report([], "t", None, signals)[
             "creator_signals"
         ] == signals.model_dump(mode="json")
+
+    def test_scan_reports_a_renamed_model_repository_only(self) -> None:
+        root = self._scan_root('{"_comment": "c", "creators": []}')
+
+        def watch(entity: str, repository: str, **fields: Any) -> Any:
+            return drift_model.Watch(
+                entity=entity,
+                source_path="x.json",
+                provider="github",
+                repository=repository,
+                pinned_revision=PINNED,
+                pinned_version="1.0",
+                policy="default-branch",
+                ref=None,
+                **fields,
+            )
+
+        watches = [
+            watch("model/example/weights", "example/weights"),
+            watch(
+                "recipe/example/uses-weights",
+                "example/kit",
+                models=("model/example/weights",),
+            ),
+            watch("recipe/example/other", "example/kit"),
+        ]
+        facts = {
+            repository: dataclasses.replace(
+                head_facts(repository, PINNED), repository=f"{repository}-new"
+            )
+            for repository in ("example/weights", "example/kit")
+        }
+        client = QuietClient({}, facts)
+        signals = drift_signals.scan_creator_signals(root, watches, client, NOW)  # pyright: ignore[reportArgumentType]
+        (found,) = signals.findings  # the renamed kit files nothing
+        assert (found.kind, found.label) == ("renamed", "upstream-renamed")
+        assert (found.source_repo, found.linked_repo) == (
+            "example/weights",
+            "example/weights-new",
+        )
+        assert found.recipe_slugs == ["uses-weights"]
 
     def test_bad_creators_file_is_a_signal_error_not_a_lost_scan(self) -> None:
         root = self._scan_root(
