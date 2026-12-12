@@ -458,9 +458,9 @@ the model, including configuration, tokenizer, companion data, and license.
 For GitHub release assets, bind the numeric release ID and each file's numeric
 asset ID; do not use a mutable tag or browser download URL as the source
 identity (an adapter's build input is different: it is a release asset URL pinned
-by sha256). The `repository` must be the repository's current name, because the
-Controller refuses the redirect a renamed one answers with (upstream drift reports a
-renamed release repository). This provider supports public, anonymous assets only. For Git LFS
+by sha256). The `repository` of a `github-release` or `github-lfs` source must be the
+repository's current name, because the Controller refuses the redirect a renamed one
+answers with (upstream drift reports a renamed repository as missing). This provider supports public, anonymous assets only. For Git LFS
 objects in a public GitHub repository, use the `github-lfs` source: pin the
 full commit SHA as `revision`, make every file of the Model one LFS object
 (`sha256` is the LFS oid, `size_bytes` the LFS size, `path` the repository path

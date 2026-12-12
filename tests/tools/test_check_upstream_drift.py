@@ -315,6 +315,18 @@ class ObservationTests(unittest.TestCase):
             ref=None,
         )
 
+    def test_a_renamed_repository_is_missing_not_current(self) -> None:
+        # GitHub answers the old name with the new name's facts.
+        renamed = dataclasses.replace(
+            head_facts("example/runtime", OBSERVED), repository="example/runtime-new"
+        )
+        client = FakeClient({}, {"example/runtime": renamed})
+        found = drift_observe.observe(
+            self.watch(provider="github", policy="default-branch"),
+            client,  # pyright: ignore[reportArgumentType]
+        )
+        assert found.status == "missing"
+
     def test_github_latest_release_reports_advanced(self) -> None:
         pinned_url = f"https://api.github.com/repos/example/runtime/commits/{PINNED}"
         client = FakeClient(
@@ -567,14 +579,26 @@ class ReleaseAssetWatchTests(unittest.TestCase):
         assert watch.policy == "latest-release"
         assert watch.release_source.assets[0].asset_id == 320107386  # pyright: ignore[reportOptionalMemberAccess]
 
+    def test_a_renamed_release_repository_is_missing_not_current(self) -> None:
+        renamed = dataclasses.replace(
+            head_facts("valeoai/NAF", OBSERVED),
+            repository="valeoai/NAF-new",
+            latest_release=github_facts.Release(
+                264676230, "model", "2025-11-24T12:00:00Z", None, "https://x", None
+            ),
+        )
+        base = "https://api.github.com/repos/valeoai/NAF/releases"
+        client = FakeClient(
+            {f"{base}/264676230": {"id": 264676230, "assets": [{"id": 320107386}]}},
+            {"valeoai/NAF": renamed},
+        )
+        found = drift_observe.observe(self.watch(), client)  # pyright: ignore[reportArgumentType]
+        assert found.status == "missing"
+
     def test_release_observation_uses_ids_without_git_commit_lookups(self) -> None:
         watch = self.watch()
         base = "https://api.github.com/repos/valeoai/NAF/releases"
-        pinned = {
-            "id": 264676230,
-            "html_url": "https://github.com/valeoai/NAF/releases/tag/model",
-            "assets": [{"id": 320107386}],
-        }
+        pinned = {"id": 264676230, "assets": [{"id": 320107386}]}
 
         def release_facts(release_id: int) -> github_facts.RepoFacts:
             return dataclasses.replace(
@@ -604,22 +628,6 @@ class ReleaseAssetWatchTests(unittest.TestCase):
             "deleted release"
         )
         assert drift_observe.observe(watch, client).status == "missing"  # pyright: ignore[reportArgumentType]
-
-    def test_release_of_a_renamed_repository_is_reported(self) -> None:
-        watch = self.watch()
-        url = "https://api.github.com/repos/valeoai/NAF/releases/264676230"
-        client = FakeClient(
-            {
-                url: {
-                    "id": 264676230,
-                    "html_url": "https://github.com/valeoai/NAF2/releases/tag/model",
-                    "assets": [{"id": 320107386}],
-                }
-            }
-        )
-        found = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
-        assert found.status == "error"
-        assert "renamed" in (found.detail or "")
 
 
 MIA_BANNER = """# 🚨 NEW, BETTER RECIPE AVAILABLE — EVERYONE SHOULD USE IT 🚨

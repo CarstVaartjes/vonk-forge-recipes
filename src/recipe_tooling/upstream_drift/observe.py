@@ -114,6 +114,22 @@ def repo_facts(client: ProviderClient, repository: str) -> RepoFacts:
         raise RemoteNotFound(f"https://github.com/{repository}") from error
 
 
+class RenamedRepository(RemoteNotFound):
+    """GitHub resolved the declared name to another one (renamed or transferred)."""
+
+    def __init__(self, declared: str, current: str) -> None:
+        super().__init__(f"{declared} is now {current}")
+
+
+def watch_facts(client: ProviderClient, watch: Watch) -> RepoFacts:
+    """The facts of a watch's repository; GitHub answers a renamed repository under its
+    new name, which the Controller refuses to follow, so the declared name must be current."""
+    facts = repo_facts(client, watch.repository)
+    if facts.repository.lower() != watch.repository.lower():
+        raise RenamedRepository(watch.repository, facts.repository)
+    return facts
+
+
 def _github_commit(
     client: ProviderClient, repository: str, ref: str, *, stored: bool = True
 ) -> tuple[str, str | None, str]:
@@ -131,16 +147,6 @@ def _github_commit(
     return revision, observed_at if isinstance(observed_at, str) else None, url
 
 
-def _require_current_name(release: object, repository: str) -> None:
-    """A renamed or transferred repository answers under its new name (``html_url``);
-    the Controller refuses the redirect to it, so the declared name must be current."""
-    url = _required_string(release, "html_url", "release")
-    if not url.lower().startswith(f"https://github.com/{repository.lower()}/"):
-        raise RuntimeError(
-            f"repository {repository} was renamed or moved: release is at {url}"
-        )
-
-
 def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
     """Whether the pin still exists; asked every run, never from the kept cache (a
     force-pushed commit, a deleted release or asset vanishes although its URL is fixed)."""
@@ -151,7 +157,6 @@ def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
                 "github",
                 stored=False,
             )
-            _require_current_name(release, watch.repository)
             assets = release.get("assets") if isinstance(release, dict) else None
             if not isinstance(assets, list):
                 raise RuntimeError("provider response is missing release.assets")
@@ -203,7 +208,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
         if watch.release_source is not None:
             if not _pinned_exists(client, watch):
                 raise RemoteNotFound("pinned release or selected assets are missing")
-            latest = repo_facts(client, watch.repository).latest_release
+            latest = watch_facts(client, watch).latest_release
             if latest is None:
                 raise RemoteNotFound("the repository has no latest release")
             if latest.id <= 0:
@@ -213,7 +218,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             upstream_url = latest.url
             observed_at = latest.published_at
         elif watch.provider == "github":
-            facts = repo_facts(client, watch.repository)
+            facts = watch_facts(client, watch)
             if watch.policy == "latest-release":
                 latest = facts.latest_release
                 if latest is None or latest.commit is None:
@@ -269,7 +274,7 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             status=status,
             detail=detail,
         )
-    except RemoteNotFound:
+    except RemoteNotFound as error:
         return Observation(
             **common,
             observed_revision=None,
@@ -277,7 +282,11 @@ def observe(watch: Watch, client: ProviderClient) -> Observation:
             observed_at=None,
             upstream_url=None,
             status="missing",
-            detail="upstream repository, release, or revision was not found",
+            detail=(
+                str(error)
+                if isinstance(error, RenamedRepository)
+                else "upstream repository, release, or revision was not found"
+            ),
         )
     except RuntimeError as error:
         # A rate-limited or unreachable provider is "not checked this run", not a fault.
