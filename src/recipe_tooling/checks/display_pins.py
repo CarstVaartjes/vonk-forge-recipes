@@ -46,6 +46,8 @@ def scan(source: str, added: set[int]) -> list[tuple[int, str]]:
 def check(root: Path, diff: str) -> list[str]:
     problems: list[str] = []
     for name, lines in sorted(parse_added(diff, judged).items()):
+        if not judged(name):
+            continue
         source = (root / name).read_text(encoding="utf-8")
         problems.extend(
             f"{name}:{number}: pinned commit {value!r} in display text; {ADVICE}"
