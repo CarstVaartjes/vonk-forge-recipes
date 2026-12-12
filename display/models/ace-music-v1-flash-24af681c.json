@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    "audio-generation"
+  ],
+  "description": "Exact ACE-Music/ACE-Music-V1-Flash files at 24af681c that the vLLM and PyTorch path loads: the BF16 looped language model (lm/, built on Qwen3.5 2B, with its loop weights and tokenizer), the DiT with its text tokenizer (dit/), the audio decoder (decoder/), the repository's component index (config.json) and the weights licence. The int8, int4, FP8, MXFP8, MLX and DSpark drafter copies of the same repository are not part of this Model.",
+  "family_title": "ACE Music",
+  "identity": {
+    "publisher": "ace-music",
+    "slug": "ace-music-v1-flash-24af681c"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License Agreement, Copyright © 2026 TimeDomain, Inc. All Rights Reserved.",
+      "Products and services that use the weights must show \"ACE Music\" linked to https://acemusic.ai.",
+      "Offering music generation to others as a service needs a separate written licence; annual revenue above USD 500,000 must be reported to the licensor.",
+      "An acceptable use policy applies."
+    ],
+    "spdx": "LicenseRef-ACE-Music-v1-Flash-Community-License",
+    "url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/24af681c6be59f85cca8213a898de2e0b854ea04/LICENSE"
+  },
+  "lineage": {
+    "family": "ace-music",
+    "generation": "ACE Music v1",
+    "line": "ace-music-v1",
+    "model": "ace-music-v1-flash",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text",
+    "audio"
+  ],
+  "model_title": "ACE Music v1 Flash",
+  "tags": [
+    "ace-music",
+    "music",
+    "audio",
+    "text-to-music"
+  ]
+}
