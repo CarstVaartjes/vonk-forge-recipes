@@ -304,27 +304,7 @@ class SweepPlatform:
     def requeue_uncertain(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """Reopen outcomes whose evidence no longer justifies a terminal result."""
         for key, entry in self.state.recipes.items():
-            if (
-                entry.get("status") == RecipeStatus.DEFERRED
-                and (
-                    entry.get("failure_class") in verdict.OBSERVE_CLASSES
-                    # Skew is per process: a restart re-reads the authored source.
-                    or entry.get("failure_class") == verdict.SKEWED
-                    # A review refusal the sweep once ended as a fit verdict: only the
-                    # Controller's final words still do (the rest are its waits). A
-                    # review capacity refusal is never a verdict (stored rows are stale).
-                    or (
-                        entry.get("phase") == "review"
-                        and entry.get("failure_class") == "capacity"
-                    )
-                    or (
-                        entry.get("phase") == "review"
-                        and entry.get("failure_class") == policy.FIT
-                        and entry.get("code") not in verdict.REVIEW_VERDICT_CODES
-                    )
-                )
-                and self._selected_key(key)
-            ):
+            if verdict.uncertain_outcome(entry) and self._selected_key(key):
                 # A saved count-exhausted uncertainty still has an owner on restart.
                 # Keep its diagnostic count and original download identity.
                 attempts = int(entry.get("attempts", 0))

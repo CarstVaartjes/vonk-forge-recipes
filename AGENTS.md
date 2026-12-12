@@ -680,6 +680,8 @@ below describe the interface, not authorization to execute them:
 tools/sweep-recipes plan
 tools/sweep-recipes run --yes --limit 2 --restore-owner 2 \
   --client-key-file /path/to/client.key
+tools/sweep-recipes serve --client-key-file /path/to/client.key \
+  --admin-password-file /path/to/admin-password --source-commit SHA
 tools/sweep-recipes status
 tools/sweep-recipes report
 tools/sweep-recipes publish-evidence
@@ -719,6 +721,38 @@ placement; a run started with the file present leaves as soon as nothing is in f
 soak or fault window ignores the file (the owner starts a window while it keeps the
 unattended sweep idle). `status.json` shows the mode as `stop`.
 
+`serve` is one unattended cycle for a supervisor that loops it (fetching the source between
+cycles); it runs `plan` and `run` in its own process (`spark_sweep/serve.py`, `decide` over
+fresh facts, nothing saved):
+
+- the state holds the fleet (lanes, `dirty`, or a `finalization`): `run` at once, with no
+  queue wait; it adopts the work, drains under `pause` and restores the owner profile;
+- the `pause` file is present: idle;
+- nothing is due (`plan`'s `pending_recipes`: what `run` opens before it places, i.e. never
+  tested or pending, any skip of a served testable recipe, a deferral `requeue_uncertain`
+  reopens (`verdict.uncertain_outcome`), or due for a retest, and authored by this source):
+  plan again after 10 to 30 minutes. A deferral that only a newer Controller release or fault
+  owner reopens is not counted (that needs the live platform); the next due run retests it;
+- work is due: wait for an idle artifact-job queue (no job queued, running, observing or in
+  backoff on any loaded run, two checks 5 minutes apart; a job still being prepared holds
+  nothing), then `run` to completion with `--yes --restore-owner 1 --max-load-minutes 90
+  --exit-when-source-behind --source-commit SHA`, `--client-key-file`, the rechecks, then
+  any options after `--` (which override).
+
+The idle and poll waits end after an hour with exit 0; the queue wait has no time bound (the
+owner's jobs come first) and logs each check. The exit code is `run`'s: 0, 75 refetch (the supervisor
+fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. Each name in `recheck.txt` becomes a `--recheck`;
+a name no authored recipe has is logged and left out. `--admin-password-file` (first line)
+logs in through `vonkctl auth login --password-stdin` when there is no login, the Controller
+refuses the token, or it is past half its 30-day life (so a run of days never outlives it);
+the password never reaches argv or a log. The login lands in vonkctl's config directory
+(`XDG_CONFIG_HOME`); `VONK_CONTROL_TOKEN_FILE` must be unset (it would shadow the login),
+and a first login takes the Controller from `VONK_CONTROL_URL`. Unless `--no-dispatch`,
+`serve` runs `gh workflow run` (with `GH_TOKEN`) for
+`refresh-upstream.yml` and `upstream-drift.yml` whenever their newest run is older than an
+hour, checked every 10 minutes for the whole cycle (run included); the `gh` token needs
+Actions write. A `gh` failure is logged and changes nothing else.
+
 Default `--state-dir` is `~/.vonk-sweep`:
 
 | File | How to read it |
@@ -729,6 +763,7 @@ Default `--state-dir` is `~/.vonk-sweep`:
 | `report.json`, `report.md` | Summary retaining tested identities and quality notes. |
 | `evidence/<slug>-<n>.json` | Failed-operation evidence bundles; result rows also retain structured evidence and redacted excerpts. |
 | `pause` | Created by the owner (empty): drain and leave, see the stops above. Removed by the owner to resume. |
+| `recheck.txt` | Written by the owner: one recipe slug or key per line, rechecked by every `serve` cycle (`--recheck`). |
 
 Definitions contain no results and the loader does not read hardware evidence.
 Every write to `qualification/evidence/` goes through `spark_sweep.qualification.backfill`: the

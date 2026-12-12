@@ -9,6 +9,7 @@ from typing import Any
 from . import policy
 from .catalog import Model, Recipe
 from .identity import current_identity
+from .lifecycle import RecipeStatus
 from .qualification import (
     local_status,
     merged_state_evidence,
@@ -17,6 +18,7 @@ from .qualification import (
     unpublishable_requeue_due,
 )
 from .sweep_support import retest_reason
+from .verdict import uncertain_outcome
 
 RATES_MB_S = (100, 250, 500, 1000)
 
@@ -31,14 +33,22 @@ def make_plan(
     top: int = 25,
     *,
     retesting: Collection[str] = (),
+    authored: Collection[str] | None = None,
 ) -> dict[str, Any]:
+    """``pending_recipes`` counts what ``run`` would test: never tested or pending, a
+    skip it undoes, an uncertain deferral it reopens, or due for a retest; only recipes
+    the source authors (``authored``, when given). Settled verdicts wait for their retest
+    rule, so ``serve`` never starts a run that has nothing to do. Not counted: a deferral
+    a newer Controller release or fault owner reopens (``requeue_for_changed_owner``
+    needs the live platform); the next due run retests it.
+    """
     testable = [r for r in recipes if r.node_count <= enrolled_sparks]
     skipped = [r.key for r in recipes if r.node_count > enrolled_sparks]
     pending = [
         r
         for r in testable
-        if done.get(r.key, {}).get("status") not in ("passed", "failed")
-        or r.key in retesting
+        if (authored is None or r.key in authored)
+        and (_open(done.get(r.key, {})) or r.key in retesting)
     ]
     sizes = policy.build_sizes(testable, models)
     present = policy.present_models(models)
@@ -83,6 +93,16 @@ def make_plan(
         ],
         "queue_head": queue[:top],
     }
+
+
+def _open(entry: Mapping[str, Any]) -> bool:
+    """What a run opens before it places, for a served recipe the fleet can test."""
+    return (
+        entry.get("status", RecipeStatus.PENDING) == RecipeStatus.PENDING
+        # Every skip kind is undone for a served, testable recipe (``_reconcile_entry``).
+        or entry.get("status") == RecipeStatus.SKIPPED
+        or uncertain_outcome(entry)  # ``requeue_uncertain``
+    )
 
 
 def render_plan(plan: Mapping[str, Any]) -> str:
