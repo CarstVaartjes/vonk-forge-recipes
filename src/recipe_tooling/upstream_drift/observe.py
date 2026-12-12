@@ -131,6 +131,16 @@ def _github_commit(
     return revision, observed_at if isinstance(observed_at, str) else None, url
 
 
+def _require_current_name(release: object, repository: str) -> None:
+    """A renamed or transferred repository answers under its new name (``html_url``);
+    the Controller refuses the redirect to it, so the declared name must be current."""
+    url = _required_string(release, "html_url", "release")
+    if not url.lower().startswith(f"https://github.com/{repository.lower()}/"):
+        raise RuntimeError(
+            f"repository {repository} was renamed or moved: release is at {url}"
+        )
+
+
 def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
     """Whether the pin still exists; asked every run, never from the kept cache (a
     force-pushed commit, a deleted release or asset vanishes although its URL is fixed)."""
@@ -141,6 +151,7 @@ def _pinned_exists(client: ProviderClient, watch: Watch) -> bool:
                 "github",
                 stored=False,
             )
+            _require_current_name(release, watch.repository)
             assets = release.get("assets") if isinstance(release, dict) else None
             if not isinstance(assets, list):
                 raise RuntimeError("provider response is missing release.assets")

@@ -570,7 +570,11 @@ class ReleaseAssetWatchTests(unittest.TestCase):
     def test_release_observation_uses_ids_without_git_commit_lookups(self) -> None:
         watch = self.watch()
         base = "https://api.github.com/repos/valeoai/NAF/releases"
-        pinned = {"id": 264676230, "assets": [{"id": 320107386}]}
+        pinned = {
+            "id": 264676230,
+            "html_url": "https://github.com/valeoai/NAF/releases/tag/model",
+            "assets": [{"id": 320107386}],
+        }
 
         def release_facts(release_id: int) -> github_facts.RepoFacts:
             return dataclasses.replace(
@@ -600,6 +604,22 @@ class ReleaseAssetWatchTests(unittest.TestCase):
             "deleted release"
         )
         assert drift_observe.observe(watch, client).status == "missing"  # pyright: ignore[reportArgumentType]
+
+    def test_release_of_a_renamed_repository_is_reported(self) -> None:
+        watch = self.watch()
+        url = "https://api.github.com/repos/valeoai/NAF/releases/264676230"
+        client = FakeClient(
+            {
+                url: {
+                    "id": 264676230,
+                    "html_url": "https://github.com/valeoai/NAF2/releases/tag/model",
+                    "assets": [{"id": 320107386}],
+                }
+            }
+        )
+        found = drift_observe.observe(watch, client)  # pyright: ignore[reportArgumentType]
+        assert found.status == "error"
+        assert "renamed" in (found.detail or "")
 
 
 MIA_BANNER = """# 🚨 NEW, BETTER RECIPE AVAILABLE — EVERYONE SHOULD USE IT 🚨
