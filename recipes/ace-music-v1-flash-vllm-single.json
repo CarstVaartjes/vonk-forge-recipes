@@ -1,0 +1,232 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/audio/ace-music-v1-flash-vllm"
+      },
+      "dockerfile": "adapters/audio/ace-music-v1-flash-vllm/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "codeload.github.com",
+          "pypi.org",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ace-music-v1-flash-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "audio-job",
+      "input": {
+        "max_bytes": 32768,
+        "media_types": [
+          "text/plain"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "What the song should sound like (style, instruments, mood, voice, tempo) as UTF-8 text.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "caption",
+            "label": "Song description",
+            "max_file_bytes": 16384,
+            "max_files": 1,
+            "max_total_bytes": 16384,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 1
+          },
+          {
+            "description": "Optional lyrics with section tags such as [Verse] as UTF-8 text; leave out for an instrumental. Description and lyrics together hold at most 4096 characters.",
+            "extensions": [
+              ".txt"
+            ],
+            "id": "lyrics",
+            "label": "Lyrics",
+            "max_file_bytes": 16384,
+            "max_files": 1,
+            "max_total_bytes": 16384,
+            "media_types": [
+              "text/plain"
+            ],
+            "min_files": 0
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 172800044,
+        "slots": [
+          {
+            "description": "The song as 24-bit PCM stereo WAV at 48 kHz, loudness-matched to -16 LUFS, up to 10 minutes.",
+            "extensions": [
+              ".wav"
+            ],
+            "id": "audio",
+            "label": "Song",
+            "max_file_bytes": 172800044,
+            "max_files": 1,
+            "max_total_bytes": 172800044,
+            "media_types": [
+              "audio/wav"
+            ],
+            "min_files": 1
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "f5b3cc8b31d761f2871a2948f1309e90677f1dbe145fb0313912cb39d72b7bae",
+        "kind": "model",
+        "publisher": "ace-music",
+        "slug": "ace-music-v1-flash-24af681c"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "ACE-Music"
+    ],
+    "source_reference": "https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/dfce24a0d9d371cdaca65fc4b2b7ffcbaea9f43b"
+  },
+  "release": {
+    "released_at": "2026-12-12",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "output-mime",
+        "value": "audio/wav"
+      },
+      {
+        "name": "duration-seconds",
+        "setting": "duration-seconds"
+      },
+      {
+        "name": "seed",
+        "setting": "seed"
+      },
+      {
+        "name": "kv-cache-memory-bytes",
+        "value": 4294967296
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "value": 0.6
+      }
+    ],
+    "engine": "pytorch-pipeline",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-pipeline"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "kind": "job",
+    "knobs": {
+      "duration-seconds": {
+        "change_effect": "none",
+        "maximum": 600,
+        "minimum": 0,
+        "value": 0
+      },
+      "seed": {
+        "change_effect": "none",
+        "maximum": 2147483647,
+        "minimum": -1,
+        "value": -1
+      }
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 10554632295,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 90400000000,
+            "reserve_bytes": 6000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "audio-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/prompt.txt",
+            "input_slots": {
+              "caption": "qualification/fixtures/prompt.txt"
+            },
+            "output_slot": "audio",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "audio-job"
+    }
+  }
+}

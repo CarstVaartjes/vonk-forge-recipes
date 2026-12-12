@@ -294,6 +294,7 @@ CREATOR_FIXED_MEDIA = {
     "hunyuan3d-2-1-paint-pytorch-single",
 }
 MINIMAL_MEDIA_PARAMETERS = {
+    "ace-music-v1-flash-vllm-single": {"duration-seconds": 10},
     "moss-ttsd-v1-0-pytorch-single": {"max-new-tokens": 256},
     "mova-360p-diffusers-single": {"num-frames": 1, "num-inference-steps": 2},
     "mova-720p-diffusers-single": {"num-frames": 1, "num-inference-steps": 2},

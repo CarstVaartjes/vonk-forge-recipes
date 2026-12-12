@@ -1,0 +1,13 @@
+This image runs ACE Music V1 Flash (https://github.com/ACE-Music/ACE-Music-V1-Flash) at commit
+dfce24a0d9d371cdaca65fc4b2b7ffcbaea9f43b. The Docker build downloads that commit's codeload archive,
+checks its SHA-256 and installs the Python environment from the creator's uv.lock. The source code
+is licensed under the Apache License 2.0; third-party components keep their own licences, listed in
+the repository's docs/ACKNOWLEDGEMENTS.md.
+
+The model weights are not part of this build context. They are mounted read-only from
+ACE-Music/ACE-Music-V1-Flash on Hugging Face at revision 24af681c6be59f85cca8213a898de2e0b854ea04.
+ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License Agreement,
+Copyright © 2026 TimeDomain, Inc. All Rights Reserved.
+The agreement asks products that use the weights to show "ACE Music" linked to https://acemusic.ai.
+
+job.py is a Vonk Forge wrapper that runs the creator's command line for the signed job contract.
