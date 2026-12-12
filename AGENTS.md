@@ -48,6 +48,8 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   in display text: a rate in display text is always the creator's claim, never ours, never a ranking. Our own numbers are
   only the quick probe's (§Sweep evidence workflow): measured data in the catalog, labelled by its suite, never display text.
   Add or remove a display together with its document.
+  Display text never carries a pinned git commit sha: the commit lives in
+  `kit-lock.json` / `vendored-upstream.json` / the Dockerfile `ARG`, and a copy goes stale when a refresh moves it; name the creator's version or nothing (`tools/recipes-cli check-display-pins`, added Recipe description lines).
   What each engine, creator and Family is lives in `display/engines/<engine>.json`, `display/creators/<slug>.json`
   (its `owners` claim the source accounts of its recipes) and a Family's `about`; a recipe with a new engine or source
   account, or a new Family, adds its explanation in the same change (`tools/recipes-cli check-display-about`; how to write

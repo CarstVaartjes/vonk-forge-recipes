@@ -51,6 +51,7 @@ from recipe_tooling.checks import (
     concurrency_binding,
     display_about,
     display_licences,
+    display_pins,
     dockerfile_paths,
     document_reads,
     estimate_gates,
@@ -96,6 +97,7 @@ COMMANDS: dict[str, Main] = {
     "check-concurrency-binding": concurrency_binding.main,
     "check-display-about": display_about.main,
     "check-display-licences": display_licences.main,
+    "check-display-pins": display_pins.main,
     "check-dockerfile-paths": dockerfile_paths.main,
     "check-document-reads": document_reads.main,
     "check-estimate-gates": estimate_gates.main,
@@ -192,6 +194,7 @@ PHASE: tuple[PhaseCheck, ...] = (
     PhaseCheck("check-closed-sets"),
     PhaseCheck("check-identity-compare", ("--diff", "{diff}")),
     PhaseCheck("check-display-licences", ("--diff", "{diff}")),
+    PhaseCheck("check-display-pins", ("--diff", "{diff}")),
     PhaseCheck("check-estimate-gates", ("--diff", "{diff}")),
 )
 
