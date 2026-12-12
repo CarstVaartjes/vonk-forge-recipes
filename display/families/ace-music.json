@@ -1,0 +1,26 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/dfce24a0d9d371cdaca65fc4b2b7ffcbaea9f43b/README.md",
+      "https://github.com/ACE-Music/ACE-Music-V1-Flash/blob/dfce24a0d9d371cdaca65fc4b2b7ffcbaea9f43b/docs/HOW_IT_WORKS.md",
+      "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash/blob/24af681c6be59f85cca8213a898de2e0b854ea04/LICENSE"
+    ],
+    "summary": "ACE Music is the ACE-Music organisation's family of song generation models. ACE Music v1 Flash writes a whole song, sung or instrumental, from a text description and optional lyrics. Three models work in a chain: a language model built on Qwen3.5 2B, whose middle layers run more than once per token (a looped transformer), writes a plan, an optional score and then music tokens; a diffusion transformer (DiT) and an audio decoder turn those tokens into 48 kHz stereo audio, window by window, so the song can be heard while it is still being written.",
+    "trade_offs": "Songs can be up to 10 minutes long, in many languages or instrumental. The code is Apache-2.0, but the weights have their own community licence: products that use them must show an \"ACE Music\" link to acemusic.ai, and offering music generation as a service needs a separate licence from the licensor."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "ace-music-v1-flash",
+          "title": "ACE Music v1 Flash"
+        }
+      ],
+      "slug": "ace-music-v1",
+      "title": "ACE Music v1"
+    }
+  ],
+  "slug": "ace-music",
+  "title": "ACE Music"
+}
