@@ -1,7 +1,7 @@
 """KindlingAI's tessera wrapper maps the platform's arguments and placement onto tesserax's flags.
 
 It also binds each recipe to its vendored creator recipe.toml: the recipe names the kit
-recipe, the build context vendors the recipe.toml of that name, its ``[weights] hf`` pin is the
+recipe, the build context vendors the recipe.toml by its Dockerfile install path, its ``[weights] hf`` pin is the
 Model the recipe mounts at /models/target and each ``[weights] extra`` pin the Model it mounts at
 /models/<name> (the kit declares no image, so the tessera recipes carry no kit lock that would
 check this). Every tessera adapter ships the same wrapper.

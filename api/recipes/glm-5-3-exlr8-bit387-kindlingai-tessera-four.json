@@ -10,7 +10,7 @@
     ],
     "input_modalities": {
       "audio": false,
-      "image": false,
+      "image": true,
       "pdf": false,
       "text": true,
       "video": false

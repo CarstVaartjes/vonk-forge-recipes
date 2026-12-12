@@ -189,7 +189,7 @@ components of the launch rather than what it serves: a drafter or speculative
 head, an engram source, an encoder or VAE taken from another Model, a weight
 part. Absent, every binding is an endpoint. List every binding whose Model is a
 component in this recipe, whatever its display capabilities are today;
-co-served Models (a TTS voice-design and base pair) and a base the recipe's
+co-served Models (a TTS voice-design and base pair), a vision tower the launch loads to take images, and a base the recipe's
 LoRA or distilled weights run on stay endpoints. `library_checks.validate_library` refuses an id
 the recipe does not bind and a display that lists every binding. The served
 capabilities, the qualification vision check (`multimodal`) and `tools/recipes-cli check-recipe-api`
