@@ -21,7 +21,7 @@ from enum import StrEnum
 from typing import Any
 
 from .auth_contract import SmokeAuthClass
-from .lifecycle import ACTIVE, LifecycleState
+from .lifecycle import ACTIVE, LifecycleState, RecipeStatus
 from .policy import (
     CLIENT_CONTRACT,
     CLIENT_CREDENTIAL,
@@ -648,6 +648,24 @@ def preparation_blockers(
     blockers: Sequence[Mapping[str, Any]],
 ) -> list[Mapping[str, Any]]:
     return [b for b in blockers if str(b.get("code") or "") in PREPARATION_CODES]
+
+
+def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
+    """A deferral whose evidence no longer justifies a terminal result: every run reopens it."""
+    return entry.get("status") == RecipeStatus.DEFERRED and (
+        entry.get("failure_class") in OBSERVE_CLASSES
+        # Skew is per process: a restart re-reads the authored source.
+        or entry.get("failure_class") == SKEWED
+        # A review refusal the sweep once ended as a fit verdict: only the
+        # Controller's final words still do (the rest are its waits). A
+        # review capacity refusal is never a verdict (stored rows are stale).
+        or (entry.get("phase") == "review" and entry.get("failure_class") == "capacity")
+        or (
+            entry.get("phase") == "review"
+            and entry.get("failure_class") == FIT
+            and entry.get("code") not in REVIEW_VERDICT_CODES
+        )
+    )
 
 
 def retry_delay(base: float, attempts: int) -> float:

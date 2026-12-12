@@ -1,4 +1,4 @@
-"""Command line: ``plan``, ``run``, ``soak``, ``fault``, ``status``, ``report``, ``publish-evidence``, ``file-issues``."""
+"""Command line: ``plan``, ``run``, ``serve``, ``soak``, ``fault``, ``status``, ``report``, ``publish-evidence``, ``file-issues``."""
 
 from __future__ import annotations
 
@@ -9,15 +9,17 @@ import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 from recipe_tooling.qualification.memory_need.constants import SPARK_MEMORY_BYTES
 from recipe_tooling.qualification.own_pulls import REPOSITORY
 from recipe_tooling.qualification.sweep_settings import SETTINGS
 
-from . import policy
-from .catalog import fetch_fleet, fetch_models, fetch_recipes
+from . import policy, recovery
+from .catalog import Recipe, fetch_fleet, fetch_models, fetch_recipes
 from .definitions import Definitions
 from .evidence_publisher import sync
+from .fanout import DaemonExecutor, gather
 from .fault import DEFAULT_FAULT_SECONDS, MAXIMUM_FAULT_SECONDS, FaultKind
 from .issues import file_issues
 from .job_media import ffprobe
@@ -25,13 +27,14 @@ from .plan import make_plan, render_plan, retesting
 from .prefetch import PrefetchConfig
 from .report import build_report, render_report, saved_qualification
 from .run import Sweep
+from .serve import Serve, dispatch_upstream, gh_runner, vonkctl_login
 from .smoke import HttpConfig
 from .soak import MAXIMUM_SOAK_SECONDS, MINIMUM_SOAK_SECONDS
 from .source_serving import authored_contents, describe, unserved
 from .state import ResultsLog, State, StateLock, StateLocked
-from .stop import DETACH_EXIT, Detach
+from .stop import DETACH_EXIT, LEAVE_EXITS, Detach
 from .sweep_contract import SweepEvidenceExit
-from .sweep_support import DEFAULT_BOOST, Clock, SweepConfig, selects
+from .sweep_support import DEFAULT_BOOST, Clock, RealClock, SweepConfig, selects
 from .vonkctl import OWNER_PROFILES, Vonkctl, VonkctlError
 from .window import RESTORE_PROFILE, Window, WindowKind, exact
 
@@ -42,6 +45,15 @@ SOURCE_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_STATE_DIR = Path.home() / ".vonk-sweep"
 # A fault trial observes the run every few seconds: its exit is timed against 30 s.
 FAULT_POLL_SECONDS = 5.0
+# What ``serve`` hands every run, before the options after ``--`` (which may override).
+SERVE_RUN_DEFAULTS = (
+    "--yes",
+    "--restore-owner",
+    "1",
+    "--max-load-minutes",
+    "90",
+    "--exit-when-source-behind",
+)
 REPO = REPOSITORY
 
 
@@ -113,6 +125,50 @@ def _parser() -> argparse.ArgumentParser:
         help="confirm that the sweep may stop whatever the Sparks run",
     )
     run_arguments(run)
+    run.add_argument(
+        "--exit-when-source-behind",
+        action="store_true",
+        help="exit 75, leaving the work running for the next process, when the library "
+        "serves recipes this source does not author (once per library commit); needs "
+        "--source-commit",
+    )
+    run.add_argument(
+        "--source-commit",
+        default="",
+        metavar="SHA",
+        help="the commit this source is checked out at (the supervisor passes it)",
+    )
+
+    serve = commands.add_parser(
+        "serve",
+        help="one unattended cycle: wait until work is due and the artifact-job queue "
+        "is idle, then run to completion (a supervisor loops it); run gets "
+        f"{' '.join(SERVE_RUN_DEFAULTS)}, then any options after --",
+    )
+    serve.add_argument("--state-dir", type=Path, default=DEFAULT_STATE_DIR)
+    serve.add_argument("--vonkctl", default="vonkctl", help="the vonkctl executable")
+    serve.add_argument("--client-key-file", type=Path, help="handed to run")
+    serve.add_argument(
+        "--admin-password-file",
+        type=Path,
+        help="log in with this admin password (first line) when the Controller login "
+        "is missing, refused or past half its life",
+    )
+    serve.add_argument(
+        "--source-commit",
+        required=True,
+        metavar="SHA",
+        help="the commit this source is checked out at: run exits 75 when the library "
+        "is newer (--exit-when-source-behind)",
+    )
+    serve.add_argument(
+        "--no-dispatch",
+        action="store_true",
+        help="do not start the upstream refresh and drift workflows whose last run is "
+        "older than an hour (otherwise: gh with GH_TOKEN)",
+    )
+    serve.add_argument("run_args", nargs=argparse.REMAINDER, metavar="-- RUN OPTIONS")
+    serve.set_defaults(authority_id=AUTHORITY_ID)
 
     soak = commands.add_parser(
         "soak",
@@ -134,6 +190,7 @@ def _parser() -> argparse.ArgumentParser:
         default=MAXIMUM_SOAK_SECONDS / 3600,
         help="end after this long, settled or not (2 to 8)",
     )
+    soak.set_defaults(exit_when_source_behind=False, source_commit="")
 
     trial = commands.add_parser(
         "fault",
@@ -155,6 +212,7 @@ def _parser() -> argparse.ArgumentParser:
         default=DEFAULT_FAULT_SECONDS,
         help=f"how long each fault lasts (1 to {MAXIMUM_FAULT_SECONDS})",
     )
+    trial.set_defaults(exit_when_source_behind=False, source_commit="")
 
     for name, text in (
         ("status", "print the live status"),
@@ -341,6 +399,10 @@ def _config(args: argparse.Namespace) -> SweepConfig:
             "the smoke cases call the gateway: pass --client-key-file (or --no-client-key "
             "for a gateway without keys); a restart that drops it fails every smoke"
         )
+    if args.exit_when_source_behind and not args.source_commit:
+        raise SystemExit(
+            "--exit-when-source-behind needs --source-commit: the sweep runs no git"
+        )
     if args.client_key_file is not None and not args.client_key_file.is_file():
         raise SystemExit(
             f"--client-key-file {args.client_key_file} is not a readable file"
@@ -378,7 +440,119 @@ def _config(args: argparse.Namespace) -> SweepConfig:
         retry_failed=args.retry_failed,
         publish_evidence=not args.no_publish_evidence,
         copy_stall_seconds=args.copy_stall_minutes * 60,
+        exit_when_source_behind=args.exit_when_source_behind,
+        source_commit=args.source_commit,
     )
+
+
+def _plan(
+    args: argparse.Namespace,
+    vk: Vonkctl,
+    recipes: Sequence[Recipe],
+    source: Mapping[str, str],
+    now: float,
+) -> dict[str, Any]:
+    reads = gather(
+        {
+            "fleet": lambda: fetch_fleet(vk, SPARK_MEMORY_BYTES),
+            "platform": lambda: vk.run("platform", timeout=30),
+            "models": lambda: fetch_models(vk),
+        },
+        DaemonExecutor(),
+    )
+    fleet = reads["fleet"].result()
+    # The deployed Controller, read as ``observe_platform`` reads it: a newer release
+    # reopens deferrals that blocked on the old one.
+    platform = reads["platform"].result()
+    api = recovery.fingerprints(
+        platform.document
+        if platform.ok and isinstance(platform.document, dict)
+        else {},
+        {},
+        now,
+        "",
+    ).get("api")
+    # Testable is the enrolled topology, never how many Sparks are online right now.
+    enrolled = len(fleet.sparks) if not args.spark else len(args.spark)
+    state = State.load(args.state_dir / "state.json")
+    rate = args.rate_mb_s * 1e6 or float(state.data["rate"].get("ema", 0.0))
+    return make_plan(
+        recipes,
+        reads["models"].result(),
+        enrolled,
+        state.recipes,
+        _boost(args),
+        rate,
+        retesting=retesting(
+            recipes,
+            enrolled,
+            state.data,
+            SOURCE_ROOT,
+            recheck=args.recheck,
+            deployed=api.source_sha if api else None,
+        ),
+        authored=source.keys(),
+    )
+
+
+def _serve(
+    args: argparse.Namespace,
+    vk: Vonkctl,
+    source: Mapping[str, str],
+    clock: Clock,
+    vonkctl_factory: Callable[[str], Vonkctl],
+    definitions: Definitions,
+) -> int:
+    """One ``serve`` cycle: ``plan`` and ``run`` with the same parser, in this process."""
+    where = ["--state-dir", str(args.state_dir), "--vonkctl", args.vonkctl]
+    passed = args.run_args[1:] if args.run_args[:1] == ["--"] else args.run_args
+    owned = [
+        *SERVE_RUN_DEFAULTS,
+        *("--source-commit", args.source_commit),
+        *(
+            ["--client-key-file", str(args.client_key_file)]
+            if args.client_key_file
+            else []
+        ),
+    ]
+
+    def plan_due(rechecks: Sequence[str]) -> bool:
+        try:
+            plan = _plan(
+                _parser().parse_args(["plan", *where, *rechecks]),
+                vk,
+                fetch_recipes(vk)[0],
+                source,
+                clock.now(),
+            )
+        except (RuntimeError, VonkctlError, OSError, ValueError) as error:
+            print(f"serve: plan failed: {error}", flush=True)
+            return False
+        return plan["pending_recipes"] > 0
+
+    def run(rechecks: Sequence[str]) -> int:
+        argv = ["run", *where, *owned, *rechecks, *passed]
+        return main(
+            argv,
+            vonkctl_factory=vonkctl_factory,
+            clock=clock,
+            definitions=definitions,
+            authored=source,
+        )
+
+    password = args.admin_password_file
+    return Serve(
+        state_dir=args.state_dir,
+        vk=vk,
+        clock=clock,
+        plan_due=plan_due,
+        run=run,
+        known={name for key in source for name in (key, key.partition("/")[2])},
+        login=(lambda: vonkctl_login(args.vonkctl, password)) if password else None,
+        dispatch=None
+        if args.no_dispatch
+        else (lambda: dispatch_upstream(gh_runner, time.time())),
+    ).cycle()
 
 
 def main(
@@ -439,31 +613,20 @@ def main(
         recipes, commit = fetch_recipes(vk)
         if _refuse_unknown_rechecks(args.recheck, (r.key for r in recipes)):
             return 2
+        source = authored if authored is not None else authored_contents(SOURCE_ROOT)
         differing = unserved(
             {r.key: r.content_sha256 for r in recipes},
-            authored if authored is not None else authored_contents(SOURCE_ROOT),
+            source,
             lambda key: selects(args.only, key),
         )
         if differing:
             print(describe(differing, commit), file=sys.stderr)
-        fleet = fetch_fleet(vk, SPARK_MEMORY_BYTES)
-        # Testable is the enrolled topology, never how many Sparks are online right now.
-        enrolled = len(fleet.sparks) if not args.spark else len(args.spark)
-        state = State.load(state_path)
-        rate = args.rate_mb_s * 1e6 or float(state.data["rate"].get("ema", 0.0))
-        plan = make_plan(
-            recipes,
-            fetch_models(vk),
-            enrolled,
-            state.recipes,
-            _boost(args),
-            rate,
-            retesting=retesting(
-                recipes, enrolled, state.data, SOURCE_ROOT, recheck=args.recheck
-            ),
-        )
+        plan = _plan(args, vk, recipes, source, (clock or RealClock()).now())
         print(json.dumps(plan, indent=1) if args.json else render_plan(plan))
         return 0
+    if args.command == "serve":
+        source = authored if authored is not None else authored_contents(SOURCE_ROOT)
+        return _serve(args, vk, source, clock or RealClock(), vonkctl_factory, defs)
 
     if args.command == "run" and not args.yes:
         print(
@@ -509,7 +672,7 @@ def main(
         return DETACH_EXIT
     except KeyboardInterrupt:
         return 130
-    if code == DETACH_EXIT:
+    if code in LEAVE_EXITS.values():
         return code  # the state stays as the last deliberate save left it
     if args.file_issues:
         for item in file_issues(state.recipes, REPO):

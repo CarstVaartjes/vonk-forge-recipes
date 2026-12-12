@@ -26,7 +26,7 @@ from spark_sweep.prefetch import (
     PrefetchConfig,
 )
 from spark_sweep.report import build_status
-from spark_sweep.sweep_support import TAKEOVER_RETRY_SECONDS
+from spark_sweep.sweep_support import CATALOG_SKIP, FLEET_SKIP, TAKEOVER_RETRY_SECONDS
 from spark_sweep.vonkctl import VonkctlError, VonkctlTimeout
 from vonk_forge_contracts import (
     QualificationCauseCode,
@@ -552,6 +552,39 @@ def test_plan_counts_a_pass_the_catalog_says_to_recheck_as_pending() -> None:
     )
     assert plan["pending_recipes"] == 1
     assert [p["recipes"] for p in plan["next_models"]] == [[rechecked.key]]
+
+
+def test_plan_counts_only_what_run_would_test() -> None:
+    names = ("new", "deferred", "uncertain", "failed", "skipped", "regrown", "gone")
+    new, deferred, uncertain, failed, skipped, regrown, gone = map(recipe, names)
+    plan = make_plan(
+        [new, deferred, uncertain, failed, skipped, regrown, gone],
+        {},
+        1,
+        {
+            deferred.key: {"status": "deferred", "failure_class": "platform"},
+            uncertain.key: {"status": "deferred", "failure_class": "network"},
+            failed.key: {"status": "failed"},
+            skipped.key: {"status": "skipped", "reason_kind": CATALOG_SKIP},
+            regrown.key: {"status": "skipped", "reason_kind": FLEET_SKIP},
+        },
+        policy.make_boost([], (), 0.0),
+        authored={r.key for r in (new, deferred, uncertain, failed, skipped, regrown)},
+    )
+    # Run opens these before it places: a skip it undoes, an uncertain deferral it
+    # reopens. A settled verdict waits for its retest rule; ``gone`` is not authored.
+    assert sorted(k for p in plan["next_models"] for k in p["recipes"]) == sorted(
+        [new.key, uncertain.key, skipped.key, regrown.key]
+    )
+
+
+def test_a_newer_controller_release_makes_a_platform_deferral_due(
+    tmp_path: Path,
+) -> None:
+    blocked = recipe("blocked")
+    state = {"recipes": {blocked.key: {"status": "deferred", "release": "old-api"}}}
+    assert retesting([blocked], 1, state, tmp_path, deployed="old-api") == set()
+    assert retesting([blocked], 1, state, tmp_path, deployed="new-api") == {blocked.key}
 
 
 def _pass(identity, day: int) -> RecipeQualificationEvidence:

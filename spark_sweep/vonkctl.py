@@ -14,6 +14,7 @@ import subprocess
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Any, Protocol
 
 from pydantic import ValidationError
@@ -42,6 +43,18 @@ def request_key(*parts: object) -> str:
 CLIENT_CONTRACT_MISMATCH = "client.contract_mismatch"
 
 
+class LoginCode(StrEnum):
+    """Codes a fresh ``vonkctl auth login`` heals: no stored login (vonk-forge
+    ``ClientCode.NOT_CONFIGURED``) or a token the Controller refuses (its 401 codes)."""
+
+    NOT_CONFIGURED = "client.not_configured"
+    CONTROLLER_REFUSED = "controller.authentication_required"
+    HTTP_401 = "http.401"
+
+
+LOGIN_CODES = frozenset(LoginCode)
+
+
 class ContractObserver(Protocol):
     """Told, from any thread, what Controller commands met or no longer meet the mismatch."""
 
@@ -64,10 +77,7 @@ class VonkctlError(RuntimeError):
 
     @property
     def code(self) -> str:
-        document = self.reply.document if self.reply else None
-        if isinstance(document, dict):
-            return str(document.get("code") or document.get("error_type") or "")
-        return ""
+        return self.reply.code if self.reply else ""
 
 
 class VonkctlTimeout(VonkctlError):
@@ -106,6 +116,15 @@ class Reply:
             and "observation" in self.document
             and not self.is_error_document
         )
+
+    @property
+    def code(self) -> str:
+        """The failure document's code (else its ``error_type``); empty without one."""
+        if isinstance(self.document, dict):
+            return str(
+                self.document.get("code") or self.document.get("error_type") or ""
+            )
+        return ""
 
     def require_document(self) -> Any:
         """Keep missing replies and local observation envelopes out of validators."""

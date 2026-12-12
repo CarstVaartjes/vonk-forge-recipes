@@ -680,6 +680,8 @@ below describe the interface, not authorization to execute them:
 tools/sweep-recipes plan
 tools/sweep-recipes run --yes --limit 2 --restore-owner 2 \
   --client-key-file /path/to/client.key
+tools/sweep-recipes serve --client-key-file /path/to/client.key \
+  --admin-password-file /path/to/admin-password --source-commit SHA
 tools/sweep-recipes status
 tools/sweep-recipes report
 tools/sweep-recipes publish-evidence
@@ -701,7 +703,7 @@ Read `--help` for current defaults. Each default has one owner, `policy/sweep.js
 (read by `recipe_tooling/qualification/sweep_settings.py`, used by the sweep and the authority build): the authority id (the catalog build derives the same
 authority from it), the boost words and the owner profiles the sweep never uses (not a flag).
 One process holds the directory's exclusive `run.lock`. Rerunning with the same state
-directory resumes, and a run ends in one of three ways (`spark_sweep/stop.py`: `StopMode`,
+directory resumes, and a run ends in one of four ways (`spark_sweep/stop.py`: `StopMode`,
 `STOP_EDGES`, `stop_after`, the one transition; the mode is process state, the pause file is
 the durable input, read every tick):
 
@@ -710,12 +712,51 @@ the durable input, read every tick):
 | detach | SIGTERM (a restart, redeploy or reboot) | left running; the state file stays as the last end-of-pass save left it (as after a crash), exit 143; the next process adopts them (`adopt_in_flight`, `ADOPTABLE_SLOT_PHASES`: loading and smoking, away time not counted; a smoking lane re-reads its launch document) | not restored |
 | cancel | SIGINT (Ctrl-C) | lane loads cancelled, recipes requeued, exit 130 | restored |
 | drain | a file named `pause` in the state directory | lanes in flight finish to their verdict, nothing new is placed, then the run exits 0 | restored |
+| refetch | `--exit-when-source-behind --source-commit SHA`: a complete library pass serves selected recipes this source does not author, the library commit is not `SHA`, and the state has not left for that library commit before (`source_refetch` in `state.json`) | as a detach, but exit 75: the supervisor fetches the newer source and starts again, and the new process adopts the work | not restored |
 
 A detach makes no Controller call, writes only the status page (`status.json`, `status.md`), and skips the final evidence flush (the publisher sends
-what a run left at the next start). Removing the `pause` file during a drain resumes
+what a run left at the next start). A refetch is decided at a pass boundary and saves the
+library commit before it leaves, so a recipe the library serves but main no longer authors
+costs one restart per library commit, then is skipped as without the option; a drain never
+becomes a refetch. The sweep runs no git: the supervisor passes the commit it checked out. Removing the `pause` file during a drain resumes
 placement; a run started with the file present leaves as soon as nothing is in flight. A
 soak or fault window ignores the file (the owner starts a window while it keeps the
 unattended sweep idle). `status.json` shows the mode as `stop`.
+
+`serve` is one unattended cycle for a supervisor that loops it (fetching the source between
+cycles); it runs `plan` and `run` in its own process (`spark_sweep/serve.py`, `decide` over
+fresh facts, nothing saved):
+
+- the state holds the fleet (lanes, `dirty`, or a `finalization`): `run` at once, with no
+  queue wait; it adopts the work, drains under `pause` and restores the owner profile;
+- the `pause` file is present: idle;
+- nothing is due (`plan`'s `pending_recipes`: what `run` opens before it places, i.e. never
+  tested or pending, any skip of a served testable recipe, a deferral `requeue_uncertain`
+  reopens (`verdict.uncertain_outcome`), a deferral the deployed Controller release reopens
+  (`recovery.changed_release` against the live `platform` api `source_sha`), or due for a
+  retest, and authored by this source): plan again after 10 to 30 minutes;
+- work is due: wait for an idle artifact-job queue (no `lifecycle.active` job on any loaded
+  run, an unknown state included, two checks 5 minutes apart; a job still being prepared
+  holds nothing), then `run` to completion with `--yes --restore-owner 1 --max-load-minutes 90
+  --exit-when-source-behind --source-commit SHA`, `--client-key-file`, the rechecks, then
+  any options after `--` (which override).
+
+The idle, poll and queue waits end after an hour with exit 0 and log each check; the next
+cycle logs in again if needed and waits for the queue afresh (the owner's jobs come first).
+A paused cycle does not plan: `plan` writes nothing, so it would only add Controller reads. The exit code is `run`'s: 0, 75 refetch (the supervisor
+fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. Each name in `recheck.txt` becomes a `--recheck`;
+a name no authored recipe has is logged and left out. `--admin-password-file` (first line)
+logs in through `vonkctl auth login --password-stdin` when there is no login, the Controller
+refuses the token, it has expired, or it is past half its 30-day life (so a run of days
+never outlives it). Only a required login that fails exits 1; a failed early renewal is
+logged and the cycle goes on with the working token. The password never reaches argv or a
+log. The login lands in vonkctl's config directory (`XDG_CONFIG_HOME`);
+`VONK_CONTROL_TOKEN_FILE` must be unset (it would shadow the login, so `serve` refuses to
+log in while it is set), and a first login takes the Controller from `VONK_CONTROL_URL`. Unless `--no-dispatch`,
+`serve` runs `gh workflow run` (with `GH_TOKEN`) for
+`refresh-upstream.yml` and `upstream-drift.yml` whenever their newest run is older than an
+hour, checked every 10 minutes for the whole cycle (run included); the `gh` token needs
+Actions write. A `gh` failure is logged and changes nothing else.
 
 Default `--state-dir` is `~/.vonk-sweep`:
 
@@ -727,6 +768,7 @@ Default `--state-dir` is `~/.vonk-sweep`:
 | `report.json`, `report.md` | Summary retaining tested identities and quality notes. |
 | `evidence/<slug>-<n>.json` | Failed-operation evidence bundles; result rows also retain structured evidence and redacted excerpts. |
 | `pause` | Created by the owner (empty): drain and leave, see the stops above. Removed by the owner to resume. |
+| `recheck.txt` | Written by the owner: one recipe slug or key per line, rechecked by every `serve` cycle (`--recheck`). |
 
 Definitions contain no results and the loader does not read hardware evidence.
 Every write to `qualification/evidence/` goes through `spark_sweep.qualification.backfill`: the
