@@ -10,13 +10,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "4d35041fcd017a5608bd83bb65388757919d029c",
-      "repo": "Qwen/Qwen4-35B-A3B-FP8",
-      "revision": "4d35041fcd017a5608bd83bb65388757919d029c"
+      "ref": "b5e5f103d0413640b83981af5b9cb932fd0e6d53",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "revision": "b5e5f103d0413640b83981af5b9cb932fd0e6d53"
     }
   },
   "kit": {
-    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "commit": "2897ff7dd5571ff20fa4fb083c8d31dad030376c",
     "repo": "NVIDIA/local-ai-inference-recipes"
   }
 }

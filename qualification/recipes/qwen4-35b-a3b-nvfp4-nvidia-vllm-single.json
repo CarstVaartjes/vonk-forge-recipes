@@ -1,7 +1,7 @@
 {
-  "id": "vonk-forge/qwen4-35b-a3b-fp8-nvidia-vllm-single",
+  "id": "vonk-forge/qwen4-35b-a3b-nvfp4-nvidia-vllm-single",
   "service_recipes": {
-    "alias": "qwen4-35b-a3b-fp8",
+    "alias": "qwen4-35b-a3b-nvfp4",
     "higher_tiers": {
       "recovery": [
         "Controller stop/start and offline warm-cache restart with exact model alias"

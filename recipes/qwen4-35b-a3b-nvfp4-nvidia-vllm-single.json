@@ -6,9 +6,9 @@
         "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
-        "path": "adapters/nvidia/qwen4-35b-a3b-fp8-nvidia-vllm-single"
+        "path": "adapters/nvidia/qwen4-35b-a3b-nvfp4-nvidia-vllm-single"
       },
-      "dockerfile": "adapters/nvidia/qwen4-35b-a3b-fp8-nvidia-vllm-single/Dockerfile",
+      "dockerfile": "adapters/nvidia/qwen4-35b-a3b-nvfp4-nvidia-vllm-single/Dockerfile",
       "network": {
         "hosts": []
       },
@@ -17,14 +17,14 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "qwen4-35b-a3b-fp8-nvidia-vllm-single"
+    "slug": "qwen4-35b-a3b-nvfp4-nvidia-vllm-single"
   },
   "interfaces": [
     {
       "adapter": "openai",
       "health_path": "/v1/models",
       "model_aliases": [
-        "qwen4-35b-a3b-fp8"
+        "qwen4-35b-a3b-nvfp4"
       ],
       "port": 8000
     }
@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "7cfd7eb6650f55e6c5d5898e2b6c2b93e585267c7e5c68ed6df9b942b687e7b3",
+        "content_sha256": "25d7e0d00593d62a65365dcef282eda009e440a56938e5cc3a6d69291d6850a4",
         "kind": "model",
-        "publisher": "qwen",
-        "slug": "qwen4-35b-a3b-fp8-4d35041f"
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-nvfp4-radixark-b5e5f103"
       }
     }
   ],
@@ -57,18 +57,18 @@
       "Qwen",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/NVIDIA/local-ai-inference-recipes/tree/acef2a320c22eb3e1b530e5315253c0dc8932d25"
+    "source_reference": "https://github.com/NVIDIA/local-ai-inference-recipes/tree/2897ff7dd5571ff20fa4fb083c8d31dad030376c"
   },
   "release": {
-    "released_at": "2026-12-05",
-    "version": "0.71"
+    "released_at": "2026-12-12",
+    "version": "0.77"
   },
   "runtime": {
     "arguments": [
       {
         "name": "served-model-name",
         "setting": null,
-        "value": "qwen4-35b-a3b-fp8"
+        "value": "qwen4-35b-a3b-nvfp4"
       },
       {
         "name": "host",
@@ -81,14 +81,46 @@
         "value": 8000
       },
       {
-        "name": "gpu-memory-utilization",
+        "name": "trust-remote-code",
         "setting": null,
-        "value": "0.8"
+        "value": true
+      },
+      {
+        "name": "tokenizer-mode",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 1
       },
       {
         "name": "max-model-len",
         "setting": "context_tokens",
         "value": null
+      },
+      {
+        "name": "attention-config",
+        "setting": null,
+        "value": {
+          "indexer_kv_dtype": "fp8"
+        }
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "marlin"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.80"
       },
       {
         "name": "max-num-seqs",
@@ -101,29 +133,31 @@
         "value": null
       },
       {
-        "name": "moe-backend",
-        "setting": null,
-        "value": "triton"
-      },
-      {
-        "name": "load-format",
-        "setting": null,
-        "value": "instanttensor"
-      },
-      {
-        "name": "kv-cache-dtype",
-        "setting": null,
-        "value": "fp8"
-      },
-      {
-        "name": "trust-remote-code",
+        "name": "enable-chunked-prefill",
         "setting": null,
         "value": true
       },
       {
-        "name": "tokenizer-mode",
+        "name": "enable-prefix-caching",
         "setting": null,
-        "value": "qwen4"
+        "value": true
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": {
+          "cpu_offload": false
+        }
       },
       {
         "name": "reasoning-parser",
@@ -141,18 +175,25 @@
         "value": true
       },
       {
-        "name": "compilation-config",
+        "name": "exclude-tools-when-tool-choice-none",
         "setting": null,
-        "value": {
-          "cudagraph_mode": "FULL_AND_PIECEWISE"
-        }
+        "value": true
       },
       {
         "name": "speculative-config",
         "setting": null,
         "value": {
+          "draft_lm_head_quantization": "nvfp4",
+          "index_share_for_mtp_iteration": true,
           "method": "mtp",
           "num_speculative_tokens": 3
+        }
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": {
+          "cudagraph_mode": "FULL_AND_PIECEWISE"
         }
       }
     ],
@@ -162,7 +203,16 @@
       "serve",
       "/models"
     ],
-    "environment": [],
+    "environment": [
+      {
+        "name": "SAFETENSORS_FAST_GPU",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_WORKER_MULTIPROC_METHOD",
+        "value": "spawn"
+      }
+    ],
     "lifecycle": {
       "stop_timeout_seconds": 180
     }
@@ -170,7 +220,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 4
+      "value": 8
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -180,7 +230,7 @@
     "knobs": {},
     "max_batch_tokens": {
       "change_effect": "restart",
-      "value": 4096
+      "value": 8192
     }
   },
   "topology": {
@@ -199,7 +249,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 60201793333,
+            "artifact_bytes": 46920520632,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 16000000000
@@ -247,7 +297,7 @@
                   "role": "user"
                 }
               ],
-              "model": "qwen4-35b-a3b-fp8"
+              "model": "qwen4-35b-a3b-nvfp4"
             },
             "method": "POST",
             "path": "/v1/chat/completions",
