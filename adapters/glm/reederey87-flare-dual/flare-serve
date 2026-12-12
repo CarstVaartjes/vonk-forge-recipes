@@ -1,7 +1,7 @@
 #!/opt/flare/venv/bin/python
 """Run NVIDIA Flare's two-Spark GLM-5.3-Flash-FP4-Local core the way the creator's kit does.
 
-Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/0507c3a24554ab3d899cecd2655d997696aed68e/scripts/flare_candidate.py
+Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/3e02393570b673a73e25d6bb3af731e4ebf72c47/scripts/flare_candidate.py
 (`render`: the export and serve argv) and scripts/flare_run.py (the export, acceptance and serve order), with the
 production values of recipes/flare-glm53.json and env.example. The kit's systemd units, `.env` ledger, TPS-decay power
 cycle, sudo cache flush and KV floor gate are the creator's host operations; the platform's gang supervision, recipe

@@ -1,4 +1,4 @@
-# Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark at 0507c3a, Apache-2.0): NVIDIA's Flare
+# Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark, Apache-2.0): NVIDIA's Flare
 # (NVIDIA/hyperflare-inference 571a4471) serving a core that Ignition exports on the two Sparks. The creator publishes no
 # image of this path (its scripts/flare_build.sh, flare_native_deps.sh and flare_prepare_recipes_env.sh build on the Spark),
 # so this builds the same pieces, pinned the way recipes/flare-glm53.json pins them:
@@ -25,7 +25,7 @@ ARG RECIPES_ARCHIVE_SHA256
 ARG FLASHINFER_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark" \
-      org.opencontainers.image.revision="0507c3a24554ab3d899cecd2655d997696aed68e" \
+      org.opencontainers.image.revision="3e02393570b673a73e25d6bb3af731e4ebf72c47" \
       org.opencontainers.image.licenses="Apache-2.0" \
       io.vonk.source-archive-sha256="${FLARE_ARCHIVE_SHA256}"
 
