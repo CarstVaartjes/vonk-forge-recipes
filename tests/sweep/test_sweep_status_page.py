@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import Any
 
 from sweep_fakes import FakeModel, FakeRecipe, make_sweep
 
@@ -14,7 +15,7 @@ from spark_sweep.status_page import PLACEHOLDER
 DIGEST = "d" * 64
 
 
-def page_data(page: str) -> dict:
+def page_data(page: str) -> dict[str, Any]:
     blob = re.search(
         r'<script type="application/json" id="data">(.*?)</script>', page, re.DOTALL
     )
