@@ -686,6 +686,8 @@ tools/sweep-recipes publish-evidence
 tools/sweep-recipes file-issues --dry-run
 ```
 
+`write_status` also writes `status.html` (`spark_sweep/status_page.py` plus its template, rows from the sweep's recipe listing) and `status.json` into `<state-dir>/public/` once the catalog is loaded; the directory is meant to be served read-only on the tailnet once the deploy bundle lands (not yet). The page names Sparks and carries no secrets.
+
 `run` refuses to start without `--client-key-file` (the smoke cases call the
 gateway); `--no-client-key` is for a gateway without keys. A recipe whose
 identical run already runs is cleared before its test load (a kept, renamed
