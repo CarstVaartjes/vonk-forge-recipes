@@ -1217,6 +1217,18 @@ ranks it waits for changes, so a stuck peer stops its output and the platform's 
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
 
+bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
+`tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
+holding the whole model, behind the kit's Python router, with no collective traffic between ranks. The image runs the
+kit's `build_basalt_cubit.sh` on the Basalt commit it declares (a `git-ref` kit dependency) with the kit's patch, and
+cubit at a commit the Dockerfile pins (the kit names none); the build fails when no cubin reports `-> OK (strict -T)`,
+because `cubit_sass_opt.py` keeps the stock cubin and exits 0 on every failure. `basalt-launch` splices each rank's
+Q8_0-PLE pack into `$XDG_CACHE_HOME/basalt-q8ple` (a staging directory holding the pack under its final file name,
+which names the backend model, renamed into place), runs every rank's engine on `VONK_LOCAL_ADDR` at the kit's worker
+port 8091 and starts the router on rank 0 once every `VONK_PEER_ADDRS` engine reports loaded (bounded; a line only when the
+set it waits for changes). Rank 0 reaches every rank directly, so it needs a connected fabric (a switch); `fabric_ring` stays
+unset until the Controller reads it.
+
 knapcio's kimi-fast recipe (`runtime.engine: kimi-fast`, `adapters/kimi/knapcio-kimi-fast-six`,
 `tests/recipes/test_kimi_fast_launcher.py`) builds the creator's engine (`libkimi_fast.so` and its `kimi_pack_v6`
 packer, with make and CUDA 13.0, nvcc 13.0.88) and its `kimi-serve` front end (cargo from its lock) from the commit and

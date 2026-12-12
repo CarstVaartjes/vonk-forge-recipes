@@ -83,7 +83,16 @@ def slug(value: str) -> str:
     return text if text[:1].isalpha() else f"file-{text}"
 
 
-WEIGHT_SUFFIXES = (".safetensors", ".gguf", ".pth", ".pt", ".bin", ".onnx", ".ckpt")
+WEIGHT_SUFFIXES = (
+    ".safetensors",
+    ".gguf",
+    ".pth",
+    ".pt",
+    ".bin",
+    ".onnx",
+    ".ckpt",
+    ".basalt",
+)
 
 
 def roles_for(path: str) -> list[str]:
