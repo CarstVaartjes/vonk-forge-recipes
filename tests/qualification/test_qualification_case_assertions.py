@@ -151,6 +151,19 @@ def test_an_answer_in_the_wrong_format_runs_with_a_format_note(
     ]
 
 
+def test_the_parse_case_reads_the_page_text_not_a_coordinate() -> None:
+    """Nemotron-3.5-Parse answers in tags and boxes; a 7 in a coordinate is no page text."""
+    tagged = "<x_0.07><y_0.7>{}<x_0.9><y_0.7><class_Text>"
+    for text, found in [("7", True), ("1", False), ("17", False), ("x 7 y", True)]:
+        reply = _chat(tagged.format(text))
+        reply["usage"] = {"completion_tokens": 12}
+        _functional("NEMOPARSE_OCR", reply)
+        [note] = _quality("NEMOPARSE_OCR", reply)
+        assert note["ok"] is found
+    with pytest.raises(Exception, match="failed|contains|missing"):
+        _functional("NEMOPARSE_OCR", _chat(""))
+
+
 @pytest.mark.parametrize(
     ("case", "broken"),
     [
