@@ -1,0 +1,523 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "df8169e25ae6d312bf9730f0f49543d615ce7225e3ab49258fcb90594c434c3b",
+        "repository": "ghcr.io/kindlingai/tessera"
+      },
+      "context": {
+        "path": "adapters/google/kindlingai-tessera-embeddinggemma-single"
+      },
+      "dockerfile": "adapters/google/kindlingai-tessera-embeddinggemma-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "embeddinggemma-2-exlr8-kindlingai-tessera-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "embeddinggemma-2"
+      ],
+      "port": 8080
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "chat-template-4b852efc0b99-00824420d1",
+          "id": "primary-chat-template-4b852efc0b99-00824420d1",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-b8f1e9931b57-587cb980af",
+          "id": "primary-config-b8f1e9931b57-587cb980af",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "config-sentence-transformers-031e56a498d3-0df467cb87",
+          "id": "primary-config-sentence-transformers-031e56a498d3-0df467cb87",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-global-000-ff3040ae51f2-744329b109",
+          "id": "primary-exlr8-dense-global-000-ff3040ae51f2-744329b109",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-000-7e3212c94f05-f340706599",
+          "id": "primary-exlr8-dense-text-000-7e3212c94f05-f340706599",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-001-83ca8437cfe6-ebc32d3ffc",
+          "id": "primary-exlr8-dense-text-001-83ca8437cfe6-ebc32d3ffc",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-002-1cb1bb31fd6d-44706189b9",
+          "id": "primary-exlr8-dense-text-002-1cb1bb31fd6d-44706189b9",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-003-28c543b00c1d-39276c94ac",
+          "id": "primary-exlr8-dense-text-003-28c543b00c1d-39276c94ac",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-004-3c7edbfedb89-65952d60e7",
+          "id": "primary-exlr8-dense-text-004-3c7edbfedb89-65952d60e7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-005-25612e8a656a-61a704a6b2",
+          "id": "primary-exlr8-dense-text-005-25612e8a656a-61a704a6b2",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-006-2fe7571d8439-c142a1907b",
+          "id": "primary-exlr8-dense-text-006-2fe7571d8439-c142a1907b",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-007-3a57ab35aeb1-9c9ff71933",
+          "id": "primary-exlr8-dense-text-007-3a57ab35aeb1-9c9ff71933",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-008-3da1cf284e03-a8a3e94f19",
+          "id": "primary-exlr8-dense-text-008-3da1cf284e03-a8a3e94f19",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-009-ffd51f1f12bd-37420d7487",
+          "id": "primary-exlr8-dense-text-009-ffd51f1f12bd-37420d7487",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-010-efbdec428949-6000675730",
+          "id": "primary-exlr8-dense-text-010-efbdec428949-6000675730",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-011-e2882b82ed5e-605cf3278e",
+          "id": "primary-exlr8-dense-text-011-e2882b82ed5e-605cf3278e",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-012-57cfe4d28c40-f9cb7227ac",
+          "id": "primary-exlr8-dense-text-012-57cfe4d28c40-f9cb7227ac",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-013-842bfae414df-60c06255df",
+          "id": "primary-exlr8-dense-text-013-842bfae414df-60c06255df",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-014-0a656a4d3605-7e9257c0b4",
+          "id": "primary-exlr8-dense-text-014-0a656a4d3605-7e9257c0b4",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-015-4513750d8b23-a0dd28750d",
+          "id": "primary-exlr8-dense-text-015-4513750d8b23-a0dd28750d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-016-9ec84f8c8e94-022c832198",
+          "id": "primary-exlr8-dense-text-016-9ec84f8c8e94-022c832198",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-017-31628365d190-4ca4194757",
+          "id": "primary-exlr8-dense-text-017-31628365d190-4ca4194757",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-018-51d094659491-66b6cff7f4",
+          "id": "primary-exlr8-dense-text-018-51d094659491-66b6cff7f4",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-019-109a94abf774-966f9473ef",
+          "id": "primary-exlr8-dense-text-019-109a94abf774-966f9473ef",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-020-3e95edf91525-2489a85816",
+          "id": "primary-exlr8-dense-text-020-3e95edf91525-2489a85816",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-021-4999c9be9188-bce989ee30",
+          "id": "primary-exlr8-dense-text-021-4999c9be9188-bce989ee30",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-022-0668db0e8dcf-015abb1bcc",
+          "id": "primary-exlr8-dense-text-022-0668db0e8dcf-015abb1bcc",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-text-023-bfe797fe818c-d9c18e79b7",
+          "id": "primary-exlr8-dense-text-023-bfe797fe818c-d9c18e79b7",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "exlr8-vocab-991f3f2e571a-7eba2289c0",
+          "id": "primary-exlr8-vocab-991f3f2e571a-7eba2289c0",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "modules-3d02572a0455-97c7fe3fe8",
+          "id": "primary-modules-3d02572a0455-97c7fe3fe8",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "preprocessor-config-ea2ae257e901-36afccab5d",
+          "id": "primary-preprocessor-config-ea2ae257e901-36afccab5d",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "processor-config-168f6a08522f-27f0cb76af",
+          "id": "primary-processor-config-168f6a08522f-27f0cb76af",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "sentence-bert-config-b1bcd9f2dce3-70fc883359",
+          "id": "primary-sentence-bert-config-b1bcd9f2dce3-70fc883359",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-4d777ef5bdc1-224931eb13",
+          "id": "primary-tokenizer-4d777ef5bdc1-224931eb13",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-config-17bd5d6e9364-94d5c6ba8f",
+          "id": "primary-tokenizer-config-17bd5d6e9364-94d5c6ba8f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "tokenizer-e594c8a90eb0-6a714af7b4",
+          "id": "primary-tokenizer-e594c8a90eb0-6a714af7b4",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "29de998b76d301cde6d7080f206a4271926a81da5ed7fcaef886a63c8cc26b47",
+        "kind": "model",
+        "publisher": "kindlingai",
+        "slug": "embeddinggemma-2-exlr8-k4-89e1767b"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "KindlingAI",
+      "Google DeepMind"
+    ],
+    "source_reference": "https://github.com/kindlingai/recipes/blob/f3e491f5befa2491d01484e19d07c65b5af9f119/embeddinggemma-2/dgx-spark/1x/exlr8-tessera/recipe.toml"
+  },
+  "release": {
+    "released_at": "2026-12-13",
+    "version": "0.7.7"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "recipe",
+        "setting": null,
+        "value": "embeddinggemma-2-dgx-spark"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8080
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "embeddinggemma-2"
+      }
+    ],
+    "engine": "tessera",
+    "entrypoint": [
+      "/opt/vonk/bin/tessera-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "kind": "embedding",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "single",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 345953729,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 347092832,
+            "reserve_bytes": 2000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "embedding.nonempty"
+          ],
+          "kind": "openai.embedding",
+          "name": "embed",
+          "request": {
+            "body": {
+              "input": [
+                "hello"
+              ],
+              "model": "embeddinggemma-2"
+            },
+            "method": "POST",
+            "path": "/v1/embeddings",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
