@@ -976,6 +976,13 @@
         "adapters/inkling/mia-small-tensorfold/licenses/LICENSE"
       ]
     },
+    "MiaAI-Lab/Ergo-1.1T-DGX-Sparks": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE",
+        "adapters/amazon/mia-ergo-tensorfold-four/licenses/NOTICE.md"
+      ]
+    },
     "neko-legends/spark-bench": {
       "license": "MIT",
       "texts": [
