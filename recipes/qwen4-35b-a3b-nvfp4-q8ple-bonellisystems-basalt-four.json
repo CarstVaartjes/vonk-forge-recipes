@@ -211,11 +211,11 @@
       "kacper-daftcode (cubit)",
       "Qwen"
     ],
-    "source_reference": "https://github.com/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/tree/a4a3c0d84e12e78320bcf84e994f9e31ba09dcb9"
+    "source_reference": "https://github.com/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/tree/db9a2c55b400a4ce6498af3857922108574fa8b3"
   },
   "release": {
-    "released_at": "2026-12-12",
-    "version": "1.1.0"
+    "released_at": "2026-12-13",
+    "version": "1.2.0"
   },
   "runtime": {
     "arguments": [
@@ -294,7 +294,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 64
+      "value": 112
     },
     "context_tokens": {
       "change_effect": "restart",

@@ -1,5 +1,5 @@
 # bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark (no licence declared) at
-# https://github.com/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/tree/a4a3c0d84e12e78320bcf84e994f9e31ba09dcb9: the kit's
+# https://github.com/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/tree/db9a2c55b400a4ce6498af3857922108574fa8b3: the kit's
 # Basalt DP=4 tier, four independent Basalt engines (jesdga95/basalt, MIT) behind the kit's default front door, its C++
 # router, with its Python router as the loopback sidecar.
 #
@@ -22,8 +22,8 @@
 # devel/runtime (ubuntu24.04), each its linux/arm64 image by digest. A build-time sm_121 kernel scan follows
 # (scan-sm121.py). Thin layer on top: the Vonk placement wrapper (basalt-serve, basalt-launch), the peer watchdog,
 # the licence texts and the non-root user.
-ARG KIT_COMMIT=a4a3c0d84e12e78320bcf84e994f9e31ba09dcb9
-ARG KIT_ARCHIVE_SHA256=be70fe1973d301d8d1a33aff083bf5b8ba3f11520e2cbe4d1137ba6ebff1ff16
+ARG KIT_COMMIT=db9a2c55b400a4ce6498af3857922108574fa8b3
+ARG KIT_ARCHIVE_SHA256=0a7d4b2482ec1cdfbd52c9007c8066d5a00b70585ed5401d54ac2c84eb1bcfbb
 ARG BASALT_COMMIT=ed381d20abdf0fc5a2edab29a1495b9e787f38e5
 ARG BASALT_ARCHIVE_SHA256=921ef3b51504b636aa62bf76b89d17af1afd5300900532bc91431e16ab77b2f6
 ARG CUBIT_COMMIT=888986e8c8cc316e88480f76417d6a3687335467
@@ -121,9 +121,10 @@ LABEL org.opencontainers.image.source="https://github.com/bonellisystems/Qwen4-3
       ai.vonkforge.runtime-interface="v1" \
       basalt.ref="${BASALT_COMMIT}" \
       cubit.ref="${CUBIT_COMMIT}"
-# python3: the venv's interpreter, the kit's Python router and the peer watchdog; curl: the launcher's health reads.
+# python3: the venv's interpreter, the kit's Python router and the peer watchdog; curl: the launcher's health reads; procps: pgrep for
+# the kit's split_pe CPU pinning (taskset is util-linux).
 RUN apt-get update \
-    && apt-get install --no-install-recommends --yes ca-certificates curl python3 \
+    && apt-get install --no-install-recommends --yes ca-certificates curl procps python3 \
     && rm -rf /var/lib/apt/lists/* \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
