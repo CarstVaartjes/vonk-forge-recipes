@@ -167,9 +167,16 @@ def test_editing_a_proven_recipes_displays_changes_no_identity_or_status(
     monkeypatch.setitem(TOOL["build"].__globals__, "ROOT", tree)
     # The build runs the memory gate on every recipe; it raises when it is not silent.
     edited = TOOL["build"](
-        package_dir=tmp_path / "packages", source_commit="0" * 40, source_date_epoch=0
+        package_dir=tmp_path / "packages",
+        source_commit="b" * 40,
+        source_date_epoch=1788260440,
     )
     original, _ = built_catalog
+    # The supplied provenance is recorded as given, and reaches no package below.
+    assert (edited["source_commit"], edited["updated_at"]) == (
+        "b" * 40,
+        "2026-09-01T11:00:40Z",
+    )
 
     def projection(catalog: dict[str, Any]) -> list[tuple[object, ...]]:
         return [

@@ -24,7 +24,7 @@ from vonk_forge_contracts import read_catalog_index
 
 TOOL = vars(catalog_index)
 SOURCE_COMMIT = "0123456789abcdef0123456789abcdef01234567"
-SOURCE_DATE_EPOCH = 0
+SOURCE_DATE_EPOCH = 1788260440
 
 
 def test_release_manifest_covers_every_asset_and_matches_the_index(
@@ -43,13 +43,13 @@ def test_release_manifest_covers_every_asset_and_matches_the_index(
     monkeypatch.setitem(TOOL["write_release"].__globals__, "build", build)
     digests = TOOL["write_release"](
         release,
-        source_commit=SESSION_COMMIT,
-        source_date_epoch=SESSION_EPOCH,
+        source_commit=SOURCE_COMMIT,
+        source_date_epoch=SOURCE_DATE_EPOCH,
         include=(report,),
     )
     # The release builds with exactly the provenance it was given.
     assert [(a["source_commit"], a["source_date_epoch"]) for a in asked] == [
-        (SESSION_COMMIT, SESSION_EPOCH)
+        (SOURCE_COMMIT, SOURCE_DATE_EPOCH)
     ]
     # An included file is published and listed like every other asset.
     assert digests["coverage.md"] == hashlib.sha256(b"coverage\n").hexdigest()

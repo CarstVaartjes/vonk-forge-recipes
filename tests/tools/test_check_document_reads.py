@@ -63,6 +63,13 @@ def packages(catalog, package_dir):
     for row in catalog["recipes"]:
         payload = (package_dir / row["package"]["path"]).read_bytes()
         yield payload
+    for row in catalog.get("recipes", []):
+        yield (package_dir / row["package"]["path"]).read_bytes()
+"""
+RAW_KEYED = """
+import json
+def f(files):
+    return json.loads(files["recipes/a.json"])["runtime"]
 """
 OLD_RAW = "import json\nx = json.loads(open('recipes/a.json').read())['runtime']\n"
 
@@ -107,6 +114,11 @@ def test_added_display_read_fails(tmp_path: Path) -> None:
 
 def test_a_formatted_document_path_fails(tmp_path: Path) -> None:
     assert _check(tmp_path, {"tools/new.py": RAW_FORMATTED})
+
+
+def test_a_path_valued_key_is_a_document_read(tmp_path: Path) -> None:
+    problems = _check(tmp_path, {"tools/new.py": RAW_KEYED})
+    assert any(":4: raw load" in p for p in problems)
 
 
 def test_extensionless_python_tool_is_checked(tmp_path: Path) -> None:
