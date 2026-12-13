@@ -1,16 +1,16 @@
-# KindlingAI's Qwen4-35B-A3B BF16 recipe for one DGX Spark (kindlingai/recipes at commit ce3e796c, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/cf9587dc8bbcbc7718ee4d7b371b0b8571b011b2/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera)
+# KindlingAI's Qwen4-35B-A3B BF16 recipe for one DGX Spark (kindlingai/recipes at commit 0537b04a, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/0537b04aac0cb9eea2bde86640a39ad07325a353/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on Qwen's BF16 release (MXFP8 repacked at load, INT4
-# head, native MTP-3). The kit needs tesserax 0.6.4 or newer (its chip-scoped [lower] shape knobs and sampling defaults).
-# This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README installs tessera with
-# install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte,
+# head) and KindlingAI's EXLR8 k4 DFlash2 drafter. The kit requires tesserax 0.7.2 or newer. This pins tessera's v0.7.2 release
+# image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README installs tessera
+# with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:2806c6246d519ca1f044c256ef3a395b960d843a46ee9562e692131746643818
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="cf9587dc8bbcbc7718ee4d7b371b0b8571b011b2" \
+      org.opencontainers.image.revision="0537b04aac0cb9eea2bde86640a39ad07325a353" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
@@ -24,7 +24,8 @@ RUN test -x /usr/local/bin/tesserax \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 
 # tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
-# /outputs/cache, the platform's writable state. The model is used in place from the read-only /models mounts.
+# /outputs/cache, the platform's writable state. The model and the drafter are used in place from the read-only /models
+# mounts (the wrapper links the drafter into tessera's recipes cache, so nothing is fetched).
 ENV HOME=/outputs/cache/home \
     XDG_CACHE_HOME=/outputs/cache \
     TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels
