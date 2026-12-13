@@ -60,5 +60,66 @@
     "slug": "glm-5-3-flash-exlr8-kindlingai-tessera-single"
   },
   "kind": "recipe-api",
-  "option_choices": []
+  "option_choices": [
+    {
+      "api": {
+        "audio_output": false,
+        "default_output_tokens": {
+          "remaining": "context"
+        },
+        "endpoints": [
+          "/v1/chat/completions",
+          "/v1/completions"
+        ],
+        "input_modalities": {
+          "audio": false,
+          "image": true,
+          "pdf": false,
+          "text": true,
+          "video": false
+        },
+        "max_input_tokens": 1048576,
+        "max_output_tokens": {
+          "value": 1048576
+        },
+        "mode": "chat",
+        "reasoning": {
+          "default": "on",
+          "effort": {
+            "default": "low",
+            "key": "reasoning_effort",
+            "kind": "levels",
+            "levels": [
+              "low",
+              "high",
+              "max"
+            ],
+            "via": "top_level"
+          },
+          "keys": [
+            "enable_thinking",
+            "thinking"
+          ],
+          "kind": "switch",
+          "off": false,
+          "on": true,
+          "via": "chat_template_kwargs"
+        },
+        "streaming": true,
+        "structured_output": true,
+        "system_messages": true,
+        "tools": {
+          "kind": "supported",
+          "parallel_calls": true,
+          "tool_choice": [
+            "auto",
+            "required",
+            "named"
+          ]
+        }
+      },
+      "option": "preset",
+      "value": "fast"
+    }
+  ]
 }
