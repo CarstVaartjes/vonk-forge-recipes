@@ -1,0 +1,410 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+        "repository": "docker.io/lmsysorg/sglang"
+      },
+      "context": {
+        "path": "adapters/qwen/sojufx-qwen4-sglang-lean-single"
+      },
+      "dockerfile": "adapters/qwen/sojufx-qwen4-sglang-lean-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-lean-nvfp4-dflash2-sojufx-sglang-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen4-35b-a3b-nvfp4"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "f71af25e0ca3e2a28a2f084a6789c94b042364db1a7bc38ab15a9717eadd3a7c",
+        "kind": "model",
+        "publisher": "sojufx",
+        "slug": "qwen4-35b-a3b-lean-nvfp4-sojufx-9e0eb0f3"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "draft-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "draft",
+      "model": {
+        "content_sha256": "6b1609d67d270820285b4c148b6421c107f806c25f049718a5a320d278b89380",
+        "kind": "model",
+        "publisher": "radixark",
+        "slug": "qwen4-35b-a3b-dflash2-radixark-cb9d9b21"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "sojufx (recipe and Lean checkpoint)",
+      "UkisAI (Swift fine-tune)",
+      "RadixArk (NVFP4 checkpoint and DFlash2 drafter)",
+      "Alssndr0 (hot-token drafter head and verify cutoff patches)",
+      "Qwen",
+      "SGLang contributors"
+    ],
+    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/c0c1b6015ba013240f8fdf4e3228e567feb7f4f6"
+  },
+  "release": {
+    "released_at": "2026-12-13",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model-path",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tp-size",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b-nvfp4"
+      },
+      {
+        "name": "context-length",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-running-requests",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "mem-fraction-static",
+        "setting": null,
+        "value": "0.65"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "cuda-graph-max-bs-decode",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "chunked-prefill-size",
+        "setting": null,
+        "value": 8192
+      },
+      {
+        "name": "qsa-indexer-dtype",
+        "setting": null,
+        "value": "fp8_e4m3"
+      },
+      {
+        "name": "enable-cache-report",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mamba-track-interval",
+        "setting": null,
+        "value": 1024
+      },
+      {
+        "name": "hybrid-cache-checkpoints-level",
+        "setting": null,
+        "value": 3
+      },
+      {
+        "name": "enable-linear-replayssm-spec",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "speculative-algorithm",
+        "setting": null,
+        "value": "DFLASH"
+      },
+      {
+        "name": "speculative-draft-model-path",
+        "setting": null,
+        "value": "/models/draft"
+      },
+      {
+        "name": "speculative-dflash-block-size",
+        "setting": null,
+        "value": 8
+      },
+      {
+        "name": "speculative-draft-kv-cache-dtype",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "speculative-use-block-verification",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "no-ple-offload-embedding",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "linear-attn-prefill-backend",
+        "setting": null,
+        "value": "flashinfer"
+      },
+      {
+        "name": "linear-attn-decode-backend",
+        "setting": null,
+        "value": "flashinfer"
+      },
+      {
+        "name": "mamba-ssm-dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "sleep-on-idle",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-strict-thinking",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-metrics",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "quantization",
+        "setting": null,
+        "value": "modelopt_mixed"
+      },
+      {
+        "name": "speculative-draft-model-quantization",
+        "setting": null,
+        "value": "unquant"
+      }
+    ],
+    "engine": "sglang",
+    "entrypoint": [
+      "/opt/vonk/bin/sglang-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "CUTE_DSL_ARCH",
+        "value": "sm_121a"
+      },
+      {
+        "name": "SGLANG_DFLASH_HOT_TOKENS",
+        "value": "/opt/qwen-alss/hot.pt"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_VL3_MODEL",
+        "value": "/opt/qwen-alss/vl3.pt"
+      },
+      {
+        "name": "SGLANG_CAMPAIGN_VL1_TAU",
+        "value": "0.11"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 45857126070,
+            "image_bytes": 38000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 94156009472,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b-nvfp4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b-nvfp4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

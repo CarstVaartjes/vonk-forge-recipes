@@ -1,0 +1,40 @@
+#!/bin/sh
+# sojufx's start.sh (PROFILE=lean) runs python3 -m sglang.launch_server in the pinned image; every engine option comes from
+# the recipe. Before it starts, this launcher does the two host-side steps the creator's start.sh and README do:
+#   1. seeds SGLang's FlashInfer tactic file from the creator's tuning file on every start (start.sh), so a re-tune can
+#      never leave a slower file behind. The path is the creator's, under the cache home (~/.cache).
+#   2. converts the DFlash2 drafter's gate/up weights to MXFP8 with the creator's own scripts/mx8_draft_convert.py (the
+#      README's one-time step), once, into /outputs/cache/sojufx-lean/draft-mxfp8-gateup, and starts the server on that
+#      folder where the recipe names /models/draft. The converter hard-links the files it keeps, so it reads a copy of
+#      the mount on the same filesystem as its output. The finished folder is renamed into place in one step, so a
+#      start that stopped half way leaves no folder and the next start converts again.
+set -eu
+
+tactics=$HOME/.cache/sglang/flashinfer/autotune/0.7.4/sm121/99e8ce65f11a137a
+mkdir -p "$tactics"
+cp /opt/vonk/tactics-seed.json "$tactics/rank_tp0_pp0_dp0.json"
+
+state=/outputs/cache/sojufx-lean
+draft=$state/draft-mxfp8-gateup
+if [ ! -d "$draft" ]; then
+  work=$state/work
+  rm -rf "$work"
+  mkdir -p "$work/source"
+  cp -rL /models/draft/. "$work/source/"
+  chmod -R u+w "$work/source"
+  python3 /opt/vonk/convert/mx8_draft_convert.py --source "$work/source" --output "$work/out"
+  mv "$work/out" "$draft"
+  rm -rf "$work"
+fi
+
+n=$#
+while [ "$n" -gt 0 ]; do
+  case $1 in
+    /models/draft) set -- "$@" "$draft" ;;
+    *=/models/draft) set -- "$@" "${1%=/models/draft}=$draft" ;;
+    *) set -- "$@" "$1" ;;
+  esac
+  shift
+  n=$((n - 1))
+done
+exec python3 -m sglang.launch_server "$@"
