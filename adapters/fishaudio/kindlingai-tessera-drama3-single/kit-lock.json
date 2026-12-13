@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "95b21251662a72d6d0b10864c536d9bd4d627982",
+      "repo": "kindlingai/drama-3-exlr8",
+      "revision": "95b21251662a72d6d0b10864c536d9bd4d627982"
+    }
+  },
+  "kit": {
+    "commit": "0537b04aac0cb9eea2bde86640a39ad07325a353",
+    "repo": "kindlingai/recipes"
+  }
+}
