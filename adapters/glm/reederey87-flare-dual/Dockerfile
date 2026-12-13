@@ -25,7 +25,7 @@ ARG RECIPES_ARCHIVE_SHA256
 ARG FLASHINFER_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark" \
-      org.opencontainers.image.revision="32a1083a29af74b84c07b96ce5babb66c4560a49" \
+      org.opencontainers.image.revision="a4d5c285c441a6cd673de22bc42c6e7a59671e75" \
       org.opencontainers.image.licenses="Apache-2.0" \
       io.vonk.source-archive-sha256="${FLARE_ARCHIVE_SHA256}"
 
