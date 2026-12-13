@@ -2,14 +2,14 @@
 # https://github.com/kindlingai/recipes/tree/0537b04aac0cb9eea2bde86640a39ad07325a353/drama-3/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "speech", manifest bit300) on KindlingAI's
 # calibrated exlr8 release of Fish Audio Drama 3, serving streamed PCM and WAV on /v1/audio/speech and voice uploads on
-# /v1/audio/voices. The kit needs tesserax 0.7.1 or newer, so this pins tessera's release image v0.7.3.
+# /v1/audio/voices. The kit needs tesserax 0.7.1 or newer; the recipe follows the promoted :latest release image (0.7.2), which meets it.
 # This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit
-# names no image (its README installs tessera with an install script) and patches nothing. This layer adds the creator's
+# patches nothing (its README pins tessera 0.7.1 or newer and installs it with an install script). This layer adds the creator's
 # recipe.toml, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the
 # wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence
 # texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:737dadf667e54fb47e0304f399dca446b082ff5a3b5e0fa5eed6b4e61b18080b
+FROM ghcr.io/kindlingai/tessera@sha256:2806c6246d519ca1f044c256ef3a395b960d843a46ee9562e692131746643818
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
       org.opencontainers.image.revision="0537b04aac0cb9eea2bde86640a39ad07325a353" \
