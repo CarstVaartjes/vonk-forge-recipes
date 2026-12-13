@@ -159,15 +159,26 @@ def test_rank0_starts_both_routers_over_every_rank_once_all_are_loaded(launch) -
     assert "engine got TERM" in lines
 
 
-def test_router_admission_is_the_kits_max_per_backend_not_the_engine_slots(
-    launch,
+def test_worker_pins_serve_and_engine_to_the_kits_split_cores(
+    launch, tmp_path: Path
 ) -> None:
-    _, lines = launch(0, env={"MAX_PER_BACKEND": "40"})
-    front = next(line for line in lines if line.startswith("cpp "))
-    assert "--max-per-backend 40 " in front
-    assert "--max-running 48" in next(
-        line for line in lines if line.startswith("engine ")
+    _fake(tmp_path / "bin/nproc", "#!/bin/bash\necho 20\n")
+    _fake(
+        tmp_path / "bin/pgrep", '#!/bin/bash\n[ "$1" = -P ] && echo 222 || echo 111\n'
     )
+    _fake(tmp_path / "bin/taskset", '#!/bin/bash\necho "taskset $*" >> "$LOG"\n')
+    code, lines = launch(2, env={"ENGINE_SECONDS": "1"})
+    assert code == 0
+    assert "taskset -apc 5-9,15-19 222" in lines
+    assert "taskset -apc 0-4,10-14 111" in lines
+
+
+def test_a_failing_taskset_does_not_fail_the_launch(launch, tmp_path: Path) -> None:
+    _fake(tmp_path / "bin/nproc", "#!/bin/bash\necho 20\n")
+    _fake(tmp_path / "bin/pgrep", "#!/bin/bash\necho 111\n")
+    _fake(tmp_path / "bin/taskset", "#!/bin/bash\nexit 1\n")
+    code, _ = launch(2, env={"ENGINE_SECONDS": "1"})
+    assert code == 0
 
 
 def test_rank0_restarts_the_group_when_a_rank_does_not_load(launch) -> None:

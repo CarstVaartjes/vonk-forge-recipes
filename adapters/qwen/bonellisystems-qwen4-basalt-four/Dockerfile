@@ -121,9 +121,10 @@ LABEL org.opencontainers.image.source="https://github.com/bonellisystems/Qwen4-3
       ai.vonkforge.runtime-interface="v1" \
       basalt.ref="${BASALT_COMMIT}" \
       cubit.ref="${CUBIT_COMMIT}"
-# python3: the venv's interpreter, the kit's Python router and the peer watchdog; curl: the launcher's health reads.
+# python3: the venv's interpreter, the kit's Python router and the peer watchdog; curl: the launcher's health reads; procps: pgrep for
+# the kit's split_pe CPU pinning (taskset is util-linux).
 RUN apt-get update \
-    && apt-get install --no-install-recommends --yes ca-certificates curl python3 \
+    && apt-get install --no-install-recommends --yes ca-certificates curl procps python3 \
     && rm -rf /var/lib/apt/lists/* \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi

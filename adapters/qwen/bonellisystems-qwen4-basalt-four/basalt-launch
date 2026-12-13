@@ -38,7 +38,7 @@ WORKER_PORT=8091
 SIDECAR_PORT=8085
 LOAD_WAIT_S=1800
 CURL_TIMEOUT_S=5
-MAX_PER_BACKEND=${MAX_PER_BACKEND:-96}
+MAX_PER_BACKEND=96
 
 fail() {
   echo "basalt-launch: $*" >&2
@@ -94,8 +94,32 @@ if [ ! -s "$pack" ]; then
   mv "$staging" "$pack_dir"
 fi
 
+# The kit's SPLIT_PE_PIN (on by default; scripts/start_4x_spark_dp4.sh) on this rank, its snippet's commands unchanged: once
+# the engine is loaded, the serve.server process goes to the Grace A725 cores 0-4,10-14 and its engine child to the X925
+# cores 5-9,15-19, on the 20-core GB10. It never fails the launch: a step that errors is logged and skipped.
+pin_split_pe() {
+  [ "$(nproc)" -eq 20 ] && command -v taskset >/dev/null 2>&1 && command -v pgrep >/dev/null 2>&1 || return 0
+  local waited_from=$SECONDS body py eng
+  while :; do
+    body=$(curl -sf --max-time "$CURL_TIMEOUT_S" "http://$local_addr:$WORKER_PORT/health" 2>/dev/null || true)
+    [[ $body =~ \"loaded\":[[:space:]]*true ]] && break
+    [ $((SECONDS - waited_from)) -ge "$LOAD_WAIT_S" ] && return 0
+    sleep 2
+  done
+  py=$(pgrep -f "serve\\.server.*${WORKER_PORT}" | head -n1 || true)
+  eng=${py:+$(pgrep -P "$py" | head -n1 || true)}
+  if [ -n "${eng:-}" ]; then
+    taskset -apc 5-9,15-19 "$eng" >/dev/null 2>&1 || echo "basalt-launch: CPU pinning of the engine failed (continuing)" >&2
+  fi
+  if [ -n "${py:-}" ]; then
+    taskset -apc 0-4,10-14 "$py" >/dev/null 2>&1 || echo "basalt-launch: CPU pinning of serve.server failed (continuing)" >&2
+  fi
+  return 0
+}
+
 serve=(basalt.spark_dp1_opt serve "$pack" --host "$local_addr" --port "$WORKER_PORT" "${engine[@]}")
 if [ "$rank" != 0 ]; then
+  pin_split_pe &
   exec "${serve[@]}"
 fi
 
@@ -116,6 +140,7 @@ trap 'stop; exit 130' INT
 "${serve[@]}" &
 engine_pid=$!
 pids+=("$engine_pid")
+pin_split_pe &
 
 start=$SECONDS
 pending=("${backends[@]}")
@@ -155,6 +180,9 @@ pids+=($!)
 "$KIT/router-cpp/qwen4_router_cpp" --host "$host" --port "$port" --backends "$joined" \
   --fallback-py-url "http://127.0.0.1:$SIDECAR_PORT" --max-per-backend "$MAX_PER_BACKEND" --pool-size 512 --workers 8 &
 pids+=($!)
+if [ "$(nproc)" -eq 20 ] && command -v taskset >/dev/null 2>&1; then
+  taskset -apc 0-4,10-14 "$!" >/dev/null 2>&1 || echo "basalt-launch: CPU pinning of the router failed (continuing)" >&2
+fi
 code=0
 wait -n "${pids[@]}" || code=$?
 echo "basalt-launch: a process exited (code $code); ending the others" >&2
