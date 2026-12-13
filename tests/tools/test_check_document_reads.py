@@ -53,6 +53,12 @@ def start(tmp_path, launcher):
         text = text.replace(old, new)
     return text
 """
+PACKAGE_READ = """
+def packages(catalog, package_dir):
+    for row in catalog["recipes"]:
+        payload = (package_dir / row["package"]["path"]).read_bytes()
+        yield payload
+"""
 OLD_RAW = "import json\nx = json.loads(open('recipes/a.json').read())['runtime']\n"
 
 
@@ -111,6 +117,11 @@ def test_a_container_path_and_a_reassigned_name_are_no_document_read(
 ) -> None:
     """A launcher read whose text a test rewrites for ``/models/draft`` reads no document."""
     assert _check(tmp_path, {"tests/test_launcher.py": LAUNCHER_COPY}) == []
+
+
+def test_a_key_of_a_built_index_is_no_document_path(tmp_path: Path) -> None:
+    """``catalog["recipes"]`` is a key of a loaded index, not a path under ``recipes/``."""
+    assert _check(tmp_path, {"tests/test_packages.py": PACKAGE_READ}) == []
 
 
 def test_exempt_paths_pass(tmp_path: Path) -> None:
