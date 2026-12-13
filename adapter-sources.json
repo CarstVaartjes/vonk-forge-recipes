@@ -840,6 +840,7 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.recipes",
+      "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes"
     ],
     "adapters/_shared/LICENSE.mia-tensorfold-recipe": [
@@ -876,6 +877,7 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.tessera",
+      "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera"
     ],
     "adapters/_shared/a0539c89-sglang-serve": [
@@ -1362,6 +1364,7 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve"
     ],
     "adapters/_shared/trtllm-serve": [
