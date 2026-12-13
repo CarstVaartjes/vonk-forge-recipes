@@ -14,7 +14,7 @@ LABEL org.opencontainers.image.source="https://github.com/sojufx/Qwen4-35B-A3B-N
 # tree; the data at /opt/qwen-alss (the recipe's environment points the creator's switches at it); the tactic seed at
 # /opt/vonk/tactics-seed.json, which our launcher copies on every start as start.sh does. The creator's drafter
 # conversion (scripts/mx8_draft_convert.py and the scripts/mx8_convert.py it imports) is baked in unchanged and run by
-# our launcher on the first start. We add the launcher, the runtime user and a cache home under /outputs/cache.
+# our launcher on the first start. We add the launcher and the runtime user (the platform supplies HOME).
 COPY scripts/sglang_image_fix.py /opt/vonk/build/sglang_image_fix.py
 RUN python3 -I /opt/vonk/build/sglang_image_fix.py \
     && rm -rf /opt/vonk/build
@@ -25,12 +25,8 @@ COPY tuning/flashinfer-autotune-gb10.json /opt/vonk/tactics-seed.json
 COPY scripts/mx8_convert.py scripts/mx8_draft_convert.py /opt/vonk/convert/
 COPY --chmod=0755 sglang-serve /opt/vonk/bin/sglang-serve
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
-    && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi \
+    && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home --shell /usr/sbin/nologin vonk; fi \
     && install --directory --owner 10001 --group 10001 /state /outputs /outputs/cache
-
-# The creator mounts its cache directory at /root/.cache, so SGLang, FlashInfer and the JIT caches all live under ~/.cache.
-ENV HOME=/outputs/cache/home \
-    XDG_CACHE_HOME=/outputs/cache/home/.cache
 
 USER 10001:10001
 ENTRYPOINT []
