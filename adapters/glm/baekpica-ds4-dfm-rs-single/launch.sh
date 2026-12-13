@@ -59,7 +59,7 @@ done
 DS4_WEIGHT_RESIDENCY_BASE=eager \
   DS4_CUDA_WEIGHT_IPC_MANIFEST="$work/weights.manifest" \
   DS4_CUDA_WEIGHT_IPC_SCOPE=base \
-  /opt/vonk/bin/ds4-serve "$@" &
+  /opt/vonk/bin/ds4-server "$@" &
 worker=$!
 
 status=0

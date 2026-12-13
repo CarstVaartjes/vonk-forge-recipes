@@ -175,7 +175,7 @@
     ],
     "engine": "ds4",
     "entrypoint": [
-      "/opt/vonk/bin/ds4-launch"
+      "/opt/vonk/bin/ds4-serve"
     ],
     "environment": [
       {
