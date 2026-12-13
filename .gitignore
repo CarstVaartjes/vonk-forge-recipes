@@ -28,6 +28,8 @@ secrets/
 /adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.recipes
 /adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.tessera
 /adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve
+/adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE
+/adapters/amazon/mia-ergo-tensorfold-four/scan-sm121.py
 /adapters/audio/ace-music-v1-flash-vllm/scan-sm121.py
 /adapters/audio/ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/drowzeys-music3-tensorfold/launcher

@@ -1,0 +1,332 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/amazon/mia-ergo-tensorfold-four"
+      },
+      "dockerfile": "adapters/amazon/mia-ergo-tensorfold-four/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com",
+          "ziglang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "amazon-ergo-exl3-v2-2p5-dspark-mia-tensorfold-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "Ergo-1.1T"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "4fc827b8a4723e406970d62375cdb57c09815a26cf00752eda7962212f6dafd5",
+        "kind": "model",
+        "publisher": "mia-ailab",
+        "slug": "amazon-ergo-exl3-v2-2p5-c4241de6"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "652e14da1908c978b508c151b6de10391abb16390c59c4f5952cec4a039b55b8",
+        "kind": "model",
+        "publisher": "amazon-fmr",
+        "slug": "ergo-dspark-dd6ea892"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "MiaAI-Lab",
+      "Ash Hart (TensorFold)",
+      "Amazon",
+      "turboderp (ExLlamaV3)"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/Ergo-1.1T-DGX-Sparks/tree/c488d867deb47c01fdb0838fcd524f1bf22a7b32"
+  },
+  "release": {
+    "released_at": "2026-12-13",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8888
+      },
+      {
+        "name": "name",
+        "value": "Ergo-1.1T"
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "kv-cache",
+        "value": "fp8"
+      },
+      {
+        "name": "no-update-check",
+        "value": true
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_LIVE",
+        "value": "1"
+      },
+      {
+        "name": "CUDA_DEVICE_ORDER",
+        "value": "PCI_BUS_ID"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "6.5"
+      },
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_CTAS",
+        "value": "2"
+      },
+      {
+        "name": "TF_COMM_BACKEND",
+        "value": "roce"
+      },
+      {
+        "name": "TF_TP_ROCE_FALLBACK",
+        "value": "nccl"
+      },
+      {
+        "name": "TF_TP_ROCE_FAST",
+        "value": "1"
+      },
+      {
+        "name": "TF_TP_ROCE_CPU",
+        "value": "19"
+      },
+      {
+        "name": "TF_TP_MAILBOX_MAX_KB",
+        "value": "1024"
+      },
+      {
+        "name": "TF_TP_PLAN_PIN",
+        "value": "auto"
+      },
+      {
+        "name": "TF_TP_PLAN_LINK",
+        "value": "rdma"
+      },
+      {
+        "name": "TF_TP_ROCE_SINGLE_KB",
+        "value": "32"
+      },
+      {
+        "name": "TF_ERGO_DENSE_Q8",
+        "value": "1"
+      },
+      {
+        "name": "TF_ERGO_KV5",
+        "value": "1"
+      },
+      {
+        "name": "TF_ERGO_ALLOC_SHARED_DRAFTS",
+        "value": "0"
+      },
+      {
+        "name": "TF_ERGO_DSPARK_ADAPTIVE_K_SAMP",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_PREFILL_SHARE",
+        "value": "0.68"
+      },
+      {
+        "name": "TF_ERGO_DSPARK_DIR",
+        "value": "/models/draft"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 524288
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 368235018956,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 120999555072,
+            "reserve_bytes": 6979321856
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 368235018956,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 120999555072,
+            "reserve_bytes": 6979321856
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Ergo-1.1T"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
