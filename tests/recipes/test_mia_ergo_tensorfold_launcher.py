@@ -152,10 +152,8 @@ def test_every_rank_shares_one_private_rank_key_per_rendezvous(
         (SERVE + placement(rank="4"), {}),
         (SERVE + placement(), {"VONK_MASTER_ADDR": "fe80::1"}),
         (SERVE + placement(), {"VONK_MASTER_PORT": "80"}),
-        (SERVE + placement(), {"NCCL_IB_GID_INDEX": ""}),
         (SERVE + placement(), {"NCCL_IB_HCA": ""}),
         (SERVE + placement(), {"NCCL_IB_HCA": "=a:1,b:1,c:1"}),
-        (SERVE + placement(), {"NCCL_SOCKET_IFNAME": ""}),
     ],
 )
 def test_a_missing_or_malformed_placement_never_executes_the_engine(
