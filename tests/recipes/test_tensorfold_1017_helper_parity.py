@@ -58,7 +58,7 @@ def test_inkling_small_serve_reuses_the_checkpoint_view_helpers(name: str) -> No
     """Rank 0 of Inkling 2 Small serves a symlink view with the kit's chat template: the same helpers."""
     reference = function("mia-1017-tensorfold-dual", "prepare_cache.py", name)
     tree = ast.parse(
-        (ROOT / "adapters/inkling/mia-small-tensorfold/tensorfold-serve").read_text()
+        (ROOT / "adapters/inkling/mia-small-tensorfold/place_rank.py").read_text()
     )
     found = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
     assert len(found) == 1

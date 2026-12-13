@@ -203,7 +203,7 @@ def test_inkspark_without_a_two_rank_placement_never_executes_engine(
     assert ran is None
 
 
-MIA_SMALL = ROOT / "adapters/inkling/mia-small-tensorfold/tensorfold-serve"
+MIA_SMALL = ROOT / "adapters/inkling/mia-small-tensorfold/place_rank.py"
 
 
 @pytest.mark.parametrize("world", ["2", "4"])

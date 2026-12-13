@@ -4,7 +4,7 @@
 # 1.3.5, locked in kit-lock.json) plus the kit's patches 0001 to 0094 and 0107 to 0109 (vendored), Zig 0.17.0, libtfgrammar built from xgrammar
 # v0.2.8 (commit checked), and the JPEG and WebP decoders for image input (libjpeg-turbo 3.1.4.1, libwebp 1.6.0), on the
 # nvcr.io/nvidia/pytorch:26.07-py3 the kit builds on, with a build-time sm_121 kernel scan after. One image serves the kit's
-# TP=2 and TP=4 launches. The thin Controller layer on top is the launcher wrapper, the licence texts and the non-root user.
+# TP=2 and TP=4 launches. The thin Controller layer on top is the launcher (a shell entrypoint and its rank placement helper), the licence texts and the non-root user.
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3 AS codecs
 # PNG is built into the engine; JPEG and WebP go through these two decoders, which the engine loads from <binary dir>/../lib.
 RUN mkdir -p /opt/codecs/lib /opt/codecs/doc \
@@ -80,7 +80,7 @@ COPY --from=codecs /opt/codecs/doc/ /opt/tensorfold/share/doc/tensorfold/LICENSE
 RUN ln -s /opt/tensorfold/native/bin/tensorfold-native /usr/local/bin/tensorfold-native
 COPY licenses /opt/vonk/licenses
 COPY chat_template.jinja /opt/vonk/chat_template.jinja
-COPY --chmod=0755 tensorfold-serve /opt/vonk/bin/tensorfold-serve
+COPY --chmod=0755 tensorfold-serve place_rank.py /opt/vonk/bin/
 RUN test -x "$(command -v tensorfold-native)" \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
