@@ -1183,8 +1183,8 @@ that install path), where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
-`-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single`
-declares its drafter as a second `hf-revision`, `adapters/glm/kindlingai-tessera-glm53-four` its drafter and vision tower,
+`-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
+declare their drafter as a second `hf-revision`, `adapters/glm/kindlingai-tessera-glm53-four` its drafter and vision tower,
 the two entries of one `extra` line, as two more). A kit directory with no `recipe.toml` has nothing for the wrapper to run
 until the creator publishes one.
 
