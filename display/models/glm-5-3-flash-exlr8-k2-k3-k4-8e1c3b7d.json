@@ -7,11 +7,11 @@
     "text-generation",
     "tool-use"
   ],
-  "description": "Exact public KindlingAI GLM 5.3 Flash exlr8 release (K2, K3 and K4 expert widths, width manifests including bit248-opt and bit201-k4sh, dense and vision-tower files) at revision ed2df048, as pinned by KindlingAI's one-Spark tessera recipe. Each recipe selects the width files its manifest reads.",
+  "description": "Exact public KindlingAI GLM 5.3 Flash exlr8 unified release (its v0.3-mul1 branch: K2, K3, K4, K4.5 and K6 expert widths, the K4, MXFP8 and BF16 dense tiers, the BF16 vision tower, and width manifests including bit248 and bit201) at revision 8e1c3b7d, as pinned by KindlingAI's one-Spark tessera recipe. Each recipe selects the width and dense files its manifests read.",
   "family_title": "GLM 5.3 Flash EXLR8",
   "identity": {
     "publisher": "kindlingai",
-    "slug": "glm-5-3-flash-exlr8-k2-k3-k4-ed2df048"
+    "slug": "glm-5-3-flash-exlr8-k2-k3-k4-8e1c3b7d"
   },
   "kind": "model-display",
   "license": {
@@ -20,7 +20,7 @@
       "Z.AI"
     ],
     "spdx": "MIT",
-    "url": "https://huggingface.co/kindlingai/glm-5.3-flash-exlr8-k2-k3-k4/blob/ed2df048741ed387a9be5d43723057c843a3bcfd/LICENSE"
+    "url": "https://huggingface.co/kindlingai/glm-5.3-flash-exlr8-k2-k3-k4/blob/8e1c3b7d817f294734cdd9cc013f5a8b118f27b7/LICENSE"
   },
   "lineage": {
     "base_model": "zai-org/GLM-5.3-Flash-BF16",

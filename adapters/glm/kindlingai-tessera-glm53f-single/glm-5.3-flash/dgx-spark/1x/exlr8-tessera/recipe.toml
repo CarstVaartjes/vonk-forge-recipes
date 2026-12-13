@@ -1,29 +1,54 @@
 # GLM-5.3-Flash on 1x NVIDIA DGX Spark (GB10, 128 GB unified).
-# - Default bit248-opt (2.48 bpw: top-5,700 KL-sensitive routed experts at K3 + K4 shared) fits fully resident with
-#   1M per-chat context, 1.31M (1,310,720) INT4 KV, 8 slots, and DFlash2 (~8.7 GiB free headroom).
-# - Profile `fast` drops to bit201-k4sh (2.01 bpw) with 2M (2,097,152) pure FP8 KV: faster decode, prefill and
-#   batched throughput, at higher KL vs BF16 (0.2823 vs 0.2053).
+# - Default bit248 (2.48 bpw routed + K4 shared, Vision + native MTP-1 included) pinned to unified repo @8e1c3b7d,
+#   512K (524,288) pure FP8 KV (lossless vs BF16 KV), 8 concurrent slots, adaptive INT4_G32 DFlash2, guided decoding.
+# - Profile `fast` switches to bit201 (2.01 bpw) with 1M context and 2M pure FP8 KV.
 name = "glm53f-spark"
-about = "GLM-5.3-Flash exlr8 bit248-opt with 1M context, 1.31M INT4 KV, 8 slots, MXFP8 head, and DFlash2 for 1x DGX Spark (GB10, 128 GB)"
+about = "GLM-5.3-Flash EXLR8 bit248 (new weights, int4_g32 head, BF16 compute/operand) with 512K FP8 KV, 8 slots, adaptive INT4_G32 DFlash2, guided decoding, and Vision for 1x DGX Spark (GB10, 128 GB)"
 
 [weights]
-hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@ed2df048741ed387a9be5d43723057c843a3bcfd"
+hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@8e1c3b7d817f294734cdd9cc013f5a8b118f27b7"
 extra = { draft = "incoai/GLM-5.3-Flash-DFlash2@6cc6c481eee930a5139619ed919f78726371adbc" }
 
 [lower]
 compute = "bf16"
+barred = ["tiled_32x32_w16_mxfp8", "bf16_64x64_mxfp8"]
+shape = [
+  ["picked_trellis:pre_bm", 64],
+  ["picked_trellis_moe_prefill:bm", 64],
+  ["picked_trellis_moe_prefill:ordered", 0],
+  ["picked_trellis_moe_prefill:down_pipe_w", 1],
+  ["picked_trellis_moe_prefill:fused_cast", 1],
+  ["picked_trellis_moe_prefill:down_swizzle", 2],
+  ["picked_trellis_moe_prefill:down_btab_l1", 1],
+  ["fast_mla_attend:kv_l1,rows=128..65536", 1],
+  ["fast_mla_attend:fp8_q,rows=128..65536", 1],
+  ["fast_mla_attend:fp8_db_max_rows,rows=128..65536", 1048576],
+  ["fast_delta_rows:scalar_wy", 1],
+  ["fast_delta_rows:rec_v_tile,rows=1024..65536", 16],
+  ["fast_group_index:score_batch,rows=128..65536", 512],
+  ["fast_group_index:tile_groups,rows=128..65536", 256],
+  ["batch:rows", 4096],
+  ["batch:tail_fold", 0],
+  ["trellis_turned:splits,rows=1..1", 3],
+  ["spec:gumbel_coupled", 1],
+  ["spec:draft_temp_cap", 400],
+]
 
 [lower.pins]
 activations = "bf16"
 
 [serve]
 task = "generate"
-manifest = "bit248-opt"
-head_dtype = "mxfp8"
-kv_dtype = "int4"
-max_model_len = 1048576
-kv_cache_tokens = 1310720
+served_model_name = "glm-5.3-flash"
+manifest = "bit248"
+head_dtype = "int4_g32"
+dtype = ":operand=bf16"
+kv_dtype = "fp8"
+max_model_len = 524288
+kv_cache_tokens = 524288
 slots = 8
+spec_adaptive = true
+guided = true
 reuse_prefix = true
 default_reasoning_effort = "low"
 sampling_defaults = "model"
@@ -34,10 +59,14 @@ top_p = 0.95
 top_k = 20
 min_p = 0.0
 
+[config."draft/config.json".dflash_config]
+quant = "int4_all"
+
 [profile.fast]
-about = "Faster EXLR8 bit201-k4sh (2.01 bpw) with 2M pure FP8 KV, still 100% resident on 128 GB GB10"
+about = "Faster EXLR8 bit201 (2.01 bpw) with 1M context and 2M pure FP8 KV, 100% resident on 128 GB GB10"
 
 [profile.fast.serve]
-manifest = "bit201-k4sh"
+manifest = "bit201"
 kv_dtype = "fp8"
+max_model_len = 1048576
 kv_cache_tokens = 2097152
