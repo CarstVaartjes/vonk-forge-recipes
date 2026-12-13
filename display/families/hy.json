@@ -46,6 +46,22 @@
       ],
       "slug": "hy4-flash",
       "title": "Hy4 flash"
+    },
+    {
+      "about": {
+        "sources": [
+          "https://huggingface.co/tencent/Hy4"
+        ],
+        "summary": "Hy4 is Tencent's full-size Hy4 model: a mixture-of-experts model of about 774 billion parameters that reads text and images and is meant for long reasoning, coding and agent work. This line is the text-serving checkpoints of the full model, not the smaller Hy4 flash."
+      },
+      "models": [
+        {
+          "slug": "hy4",
+          "title": "Hy4"
+        }
+      ],
+      "slug": "hy4",
+      "title": "Hy4"
     }
   ],
   "slug": "hy",

@@ -1,0 +1,68 @@
+#!/bin/sh
+# Entrypoint of the Hy4 four-Spark TensorFold recipe: a shell script, so BASH_ENV/shinit_v2 selects the NGC image's CUDA
+# compat driver (as the kit's container does when launch/launch.sh runs the engine in it).
+#
+# The recipe passes the named `tensorfold-native serve` options; the platform appends `--tp`, `--rank`,
+# `--master VONK_MASTER_ADDR` and `--master-port VONK_MASTER_PORT`. launch/launch.sh gives the engine the rank's
+# address and port directly, and also exports RANK, WORLD_SIZE, LOCAL_RANK, MASTER_ADDR and MASTER_PORT to the
+# container, so this script resolves the two placeholders from the platform's environment, checks the placement
+# and exports the same five variables. The checkpoint is mounted at /models/hy4-exl3 (the kit's MODEL_DIR is
+# .../hy4-exl3: without --name the server answers to that last part).
+set -eu
+
+fail() {
+  echo "tensorfold-serve: $*" >&2
+  exit 2
+}
+
+: "${HOME:?}" "${CUDA_CACHE_PATH:?}" "${TMPDIR:?}"
+# The platform binds /outputs/cache; the cache and temporary directories below it are created here
+# (nothing else is writable).
+mkdir -p "$HOME/.cache/tensorfold" "$CUDA_CACHE_PATH" "$TMPDIR"
+
+world=""
+rank=""
+address=""
+port=""
+count=$#
+seen=0
+while [ "$seen" -lt "$count" ]; do
+  name=$1
+  shift
+  seen=$((seen + 1))
+  case "$name" in
+    --tp | --rank | --master | --master-port)
+      [ "$seen" -lt "$count" ] || fail "$name needs a value"
+      value=$1
+      shift
+      seen=$((seen + 1))
+      case "$name" in
+        --tp) world=$value ;;
+        --rank) rank=$value ;;
+        --master)
+          [ "$value" != VONK_MASTER_ADDR ] || value=${VONK_MASTER_ADDR:-}
+          address=$value
+          ;;
+        --master-port)
+          [ "$value" != VONK_MASTER_PORT ] || value=${VONK_MASTER_PORT:-}
+          port=$value
+          ;;
+      esac
+      set -- "$@" "$name" "$value"
+      ;;
+    *) set -- "$@" "$name" ;;
+  esac
+done
+
+[ "$world" = 4 ] || fail "the kit runs four ranks (TP=4), not ${world:-none}"
+case "$rank" in 0 | 1 | 2 | 3) ;; *) fail "the rank must be 0 to 3, not ${rank:-none}" ;; esac
+case "$address" in
+  *[!0-9.]* | "" | .* | *. | *..*) fail "the engine needs rank 0's IPv4 rendezvous address" ;;
+  *.*.*.*) ;;
+  *) fail "the engine needs rank 0's IPv4 rendezvous address" ;;
+esac
+case "$port" in *[!0-9]* | "") fail "the engine needs a valid rendezvous port" ;; esac
+[ "$port" -ge 1024 ] && [ "$port" -le 65535 ] || fail "the engine needs a rendezvous port from 1024 to 65535"
+
+export RANK="$rank" WORLD_SIZE=4 LOCAL_RANK=0 MASTER_ADDR="$address" MASTER_PORT="$port"
+exec /opt/tensorfold/zig-out/native/bin/tensorfold-native serve /models/hy4-exl3 "$@"
