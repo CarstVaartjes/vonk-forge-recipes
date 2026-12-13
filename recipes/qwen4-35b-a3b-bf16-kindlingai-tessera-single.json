@@ -579,7 +579,7 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default: 1,048,576-token requests on 16 slots with a 3,145,728-token FP8 KV pool shared across them; the creator's lowest MemAvailable over its run was 35.3 GiB.",
+          "help": "The creator's default: 1,048,576-token requests on 16 slots with a 3,145,728-token FP8 KV pool shared across them; the creator's lowest MemAvailable over its RealMark run was 30.42 GiB.",
           "label": "FP8 KV (default)",
           "value": "default"
         },
@@ -590,7 +590,7 @@
               "value": "kv6m"
             }
           ],
-          "help": "The creator's --profile kv6m: an NVFP4 KV pool of 6,291,456 tokens on the same 16 slots (+100% KV pool capacity); the creator's lowest MemAvailable over its run was 26.2 GiB.",
+          "help": "The creator's --profile kv6m: an NVFP4 KV pool of 6,291,456 tokens on the same 16 slots (+100% KV pool capacity); the creator gave only a bench.py --quick low (26.2 GiB), not comparable with the default's RealMark low, so this peak is likely optimistic.",
           "label": "kv6m (NVFP4 KV)",
           "memory": {
             "entrypoint": {
@@ -694,7 +694,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 90612661453,
+            "peak_bytes": 95852521554,
             "reserve_bytes": 8000000000
           }
         }
