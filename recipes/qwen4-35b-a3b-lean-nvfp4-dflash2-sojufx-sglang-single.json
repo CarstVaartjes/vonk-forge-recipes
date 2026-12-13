@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "f71af25e0ca3e2a28a2f084a6789c94b042364db1a7bc38ab15a9717eadd3a7c",
+        "content_sha256": "e817c045de31af72af827cf5c7f72331f9610d5f22dfbbc3bbce0a7df40e9708",
         "kind": "model",
         "publisher": "sojufx",
-        "slug": "qwen4-35b-a3b-lean-nvfp4-sojufx-9e0eb0f3"
+        "slug": "qwen4-35b-a3b-lean-nvfp4-sojufx-9b3d62ba"
       }
     },
     {
@@ -79,11 +79,11 @@
       "Qwen",
       "SGLang contributors"
     ],
-    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/c0c1b6015ba013240f8fdf4e3228e567feb7f4f6"
+    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/050e38f0de1096d6f6e9b46acc0fbdc5818babaa"
   },
   "release": {
     "released_at": "2026-12-13",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "runtime": {
     "arguments": [
@@ -314,7 +314,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 45857126070,
+            "artifact_bytes": 45857127342,
             "image_bytes": 38000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 20000000000
