@@ -1,0 +1,286 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "532381a7bf759bbe4d9c783468bc2cc4766cf656da5814fb04e049dc58fe268b",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/glm/baekpica-ds4-dfm-rs-single"
+      },
+      "dockerfile": "adapters/glm/baekpica-ds4-dfm-rs-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com",
+          "sh.rustup.rs",
+          "static.rust-lang.org",
+          "index.crates.io",
+          "static.crates.io"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-uncensored-baekpica-ds4-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "glm-5.3-flash-uncensored"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "glm-5-3-flash-uncensored-mixed-iq2xxs-i-7f6f96df758b-b4e4d5c38e",
+          "id": "primary-00-glm-5-3-flash-uncensored-mixed-iq2xxs-i-",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "glm-5-3-flash-uncensored-bf16-vision-e7f71610840e-39c8851c7f",
+          "id": "primary-01-glm-5-3-flash-uncensored-bf16-vision-e7f",
+          "mount": {
+            "target": "/models/target"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "21c33bbdf6eb5c42d27a46e5f60dba207d406ecf7e23d90fbb16c00a3f8a7624",
+        "kind": "model",
+        "publisher": "baekpica",
+        "slug": "glm-5-3-flash-uncensored-mixed-gguf-597f15ce"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Z.ai",
+      "orcarouter",
+      "Baekpica",
+      "Salvatore Sanfilippo (antirez, DwarfStar)"
+    ],
+    "source_reference": "https://huggingface.co/Baekpica/GLM-5.3-Flash-Uncensored-Mixed-Quant-GGUF/tree/597f15ced1876cbebd7224b359abe77571c79c7c"
+  },
+  "release": {
+    "released_at": "2026-12-13",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "cuda",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target/GLM-5.3-Flash-Uncensored-Mixed-IQ2XXS-IQ2XS-Q2K.gguf"
+      },
+      {
+        "name": "vision",
+        "setting": null,
+        "value": "/models/target/GLM-5.3-Flash-Uncensored-BF16-Vision.gguf"
+      },
+      {
+        "name": "ctx",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-seqs",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "native-chunk",
+        "setting": null,
+        "value": 128
+      },
+      {
+        "name": "prefill-chunk",
+        "setting": null,
+        "value": 128
+      },
+      {
+        "name": "prefill-chunk-live",
+        "setting": null,
+        "value": 128
+      },
+      {
+        "name": "mtp-mode",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "mtp-draft",
+        "setting": null,
+        "value": 3
+      },
+      {
+        "name": "mtp-margin",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "prefix-reuse",
+        "setting": null,
+        "value": "partial"
+      },
+      {
+        "name": "kv-disk-dir",
+        "setting": null,
+        "value": "/outputs/cache/ds4/glm53-kv"
+      },
+      {
+        "name": "kv-disk-space",
+        "setting": null,
+        "value": "8G"
+      },
+      {
+        "name": "kv-cache-min-tokens",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      }
+    ],
+    "engine": "ds4",
+    "entrypoint": [
+      "/opt/vonk/bin/ds4-serve"
+    ],
+    "environment": [
+      {
+        "name": "DS4_SERVER_PERSIST_MIN_TOKENS",
+        "value": "1"
+      },
+      {
+        "name": "DS4_SERVER_PIN_MIN_TOKENS",
+        "value": "0"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 95047313294,
+            "image_bytes": 10000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 12000000000
+          },
+          "memory": {
+            "peak_bytes": 115330050287,
+            "reserve_bytes": 12884901888
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "glm-5.3-flash-uncensored"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
