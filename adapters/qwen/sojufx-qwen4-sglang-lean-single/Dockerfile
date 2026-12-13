@@ -1,7 +1,7 @@
 FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf
 
 LABEL org.opencontainers.image.source="https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe" \
-      org.opencontainers.image.revision="c0c1b6015ba013240f8fdf4e3228e567feb7f4f6" \
+      org.opencontainers.image.revision="050e38f0de1096d6f6e9b46acc0fbdc5818babaa" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
