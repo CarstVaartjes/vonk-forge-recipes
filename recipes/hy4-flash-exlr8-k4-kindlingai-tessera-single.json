@@ -1208,7 +1208,7 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/cf9587dc8bbcbc7718ee4d7b371b0b8571b011b2/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/e5a18360031568aa76fbd9b2469c5b1b6df56db0/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-12",
