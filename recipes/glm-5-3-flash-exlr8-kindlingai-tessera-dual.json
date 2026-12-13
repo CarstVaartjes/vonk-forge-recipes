@@ -3554,7 +3554,7 @@
               "reserve_bytes": 8000000000
             },
             "worker": {
-              "peak_bytes": 104775316111,
+              "peak_bytes": 103121753702,
               "reserve_bytes": 8000000000
             }
           },
@@ -3575,7 +3575,7 @@
               "reserve_bytes": 8000000000
             },
             "worker": {
-              "peak_bytes": 121396839547,
+              "peak_bytes": 120022450012,
               "reserve_bytes": 8000000000
             }
           },
@@ -3596,7 +3596,7 @@
               "reserve_bytes": 8000000000
             },
             "worker": {
-              "peak_bytes": 123640959959,
+              "peak_bytes": 122212883333,
               "reserve_bytes": 8000000000
             }
           },
@@ -3714,7 +3714,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 126250152591,
+            "peak_bytes": 124070456689,
             "reserve_bytes": 8000000000
           }
         }
