@@ -1,0 +1,15 @@
+# Qwen3-TTS 12Hz 1.7B Base EXLR8 K4 text to speech on 1x DGX Spark (GB10).
+name = "qwen3-tts-12hz-1.7b-base-exlr8-k4"
+
+[weights]
+hf = "kindlingai/qwen3-tts-12hz-1.7b-base-exlr8@69bb34be878c03d34f104b714a1bec349a368a89"
+
+# The speech tokenizer (codec) comes from the upstream tokenizer repository at a pinned commit.
+[weights.extra]
+codec_path = "Qwen/Qwen3-TTS-Tokenizer-12Hz@7dd38ad4e9bad454aae9cd937d0cd577604fe229"
+
+[serve]
+task = "speech"
+manifest = "k4"
+served_model_name = "qwen3-tts"
+slots = 8

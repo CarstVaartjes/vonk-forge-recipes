@@ -151,6 +151,23 @@
     },
     {
       "about": {
+        "differs": "It clones a voice from a short reference clip you supply; the CustomVoice Line instead offers nine fixed premium voices with style control, and the VoiceDesign Line invents a voice from a written description.",
+        "sources": [
+          "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+        ],
+        "summary": "Qwen3-TTS 1.7B Base is a text-to-speech model that speaks in a voice cloned from a short reference recording of about three seconds. It speaks ten major languages (Chinese, English, Japanese, Korean, German, French, Russian, Portuguese, Spanish and Italian) and supports streaming output, where audio starts before the whole text is processed."
+      },
+      "models": [
+        {
+          "slug": "qwen3-tts-12hz-1-7b-base",
+          "title": "Qwen3-TTS 12Hz 1.7B Base"
+        }
+      ],
+      "slug": "qwen-tts-base-1-7b",
+      "title": "Qwen TTS Base 1.7B"
+    },
+    {
+      "about": {
         "differs": "It uses fixed built-in voices with style control; the VoiceDesign Line instead invents a new voice from a written description.",
         "sources": [
           "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
