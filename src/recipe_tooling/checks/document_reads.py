@@ -98,14 +98,13 @@ def walk_scope(scope: ast.AST) -> Iterator[ast.AST]:
 def names_document_path(node: ast.AST, tainted: set[str]) -> bool:
     """Whether ``node`` reads a repository document path or a name bound to one.
 
-    An absolute path (``/models/draft``) is a container path, never a repository
-    document, a key (``catalog["recipes"]``) is no path, and a name being assigned
-    is not read here.
+    A key (``catalog["recipes"]``) is no path, and a name being assigned is not
+    read here.
     """
     keys = {id(n.slice) for n in ast.walk(node) if isinstance(n, ast.Subscript)}
     for child in ast.walk(node):
         if isinstance(child, ast.Constant) and isinstance(child.value, str):
-            if child.value.startswith("/") or id(child) in keys:
+            if id(child) in keys:
                 continue
             if child.value in SEGMENTS or any(f in child.value for f in FRAGMENTS):
                 return True

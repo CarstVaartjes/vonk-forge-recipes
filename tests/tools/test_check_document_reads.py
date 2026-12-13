@@ -34,6 +34,11 @@ import json
 def f():
     return json.load(open("display/recipes/x.json"))
 """
+RAW_FORMATTED = """
+import json
+def f(root, slug):
+    return json.load(open(f"{root}/recipes/{slug}.json"))
+"""
 CONTRACT = """
 import json
 from vonk_forge_contracts import read_recipe
@@ -100,6 +105,10 @@ def test_added_display_read_fails(tmp_path: Path) -> None:
     assert all(":4: raw load" in p for p in problems)
 
 
+def test_a_formatted_document_path_fails(tmp_path: Path) -> None:
+    assert _check(tmp_path, {"tools/new.py": RAW_FORMATTED})
+
+
 def test_extensionless_python_tool_is_checked(tmp_path: Path) -> None:
     problems = _check(
         tmp_path, {"tools/new-tool": "#!/usr/bin/env python3" + RAW_RECIPE}
@@ -112,10 +121,11 @@ def test_contract_reads_and_unrelated_subscripts_pass(tmp_path: Path) -> None:
     assert _check(tmp_path, files) == []
 
 
-def test_a_container_path_and_a_reassigned_name_are_no_document_read(
+def test_a_reassigned_name_is_no_document_read(
     tmp_path: Path,
 ) -> None:
-    """A launcher read whose text a test rewrites for ``/models/draft`` reads no document."""
+    """A launcher read whose text a test rewrites for ``/models/draft`` reads no document:
+    the name the read is assigned to is not read there."""
     assert _check(tmp_path, {"tests/test_launcher.py": LAUNCHER_COPY}) == []
 
 
