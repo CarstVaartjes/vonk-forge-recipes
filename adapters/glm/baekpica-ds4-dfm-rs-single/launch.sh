@@ -7,7 +7,7 @@
 set -euo pipefail
 
 work=/tmp/ds4-glm53
-ready_seconds=${DS4_OWNER_READY_SECONDS:-3600}
+ready_seconds=3600
 model=
 args=("$@")
 for ((i = 0; i + 1 < ${#args[@]}; i++)); do

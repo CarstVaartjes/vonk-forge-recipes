@@ -47,6 +47,9 @@ COPY --from=build --chmod=0755 /opt/src/ds4/ds4-server /opt/vonk/bin/ds4-serve
 COPY --from=build --chmod=0755 /opt/src/ds4/ds4_weight_server /opt/vonk/bin/ds4-weight-server
 COPY --from=build /opt/src/ds4/LICENSE /opt/vonk/LICENSE.ds4
 COPY --chmod=0755 launch.sh /opt/vonk/bin/ds4-launch
+# A shared library the runtime base lacks fails the image build, not the hardware start.
+# libcuda and libnvidia-* are injected by the host driver at run time, so they are not found here.
+RUN ! ldd /opt/vonk/bin/ds4-serve /opt/vonk/bin/ds4-weight-server | grep "not found" | grep -v -e libcuda.so -e libnvidia
 
 ENV HOME=/state \
     HF_HUB_OFFLINE=1
