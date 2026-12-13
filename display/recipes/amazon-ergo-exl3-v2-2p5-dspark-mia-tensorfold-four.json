@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Amazon Ergo (about 1.1T parameters, 55B active, 64 layers, 256 routed experts and a shared expert a layer, text only) on four DGX Sparks at tensor parallel 4, as the creator's kit serves it with TensorFold's native Zig and CUDA server: upstream TensorFold plus the kit's 55 engine patches (a native Ergo CUDA engine with 3:1 sliding-window and global attention, a 5-bit Hadamard-rotated KV cache, per-row 8-bit dense projections and head, and the mul1 EXL3 expert kernels with decode and prefill tuning), built in CI as the kit's Dockerfile builds it (Zig 0.17.0, CUDA 13.3.1, sm_121; the creator publishes no image), with the engine's RoCE all-gather between the Sparks and NCCL as fallback. Weights: the creator's EXL3 v2 quantization at 2.5 bits a weight (mul1 codebook, routed experts at 2.5 bits, dense and head EXL3 at 5 and 6 bits, about 337 GiB, loaded by every Spark from the platform's copy; the kit shares it from the first Spark over NFS), with Amazon's Ergo-dspark five-layer draft model (about 6 GiB; Q8 on the GPU with a 64K rotated int8 KV cache) for lossless speculative decoding at adaptive draft depths 3, 4, 6 and 8. Settings are the kit's defaults: four streams of 524,288 tokens each (about 2.0M KV tokens in all; raising the context to 1,048,576 with two streams keeps the same KV budget, as the kit's README describes), the 5-bit Hadamard KV cache (the creator reports no quality regression against FP8 KV on its 19-prompt check), prefill share 0.68 so decodes stay responsive during long prefills, and the kit's chat template: Ergo always reasons first (the reasoning comes back in reasoning_content), a request turns it off with chat_template_kwargs enable_thinking false, and tool calls come back as OpenAI tool_calls. Required and named tool choices and structured output are not offered. Memory: the creator reports 7.00 to 8.95 GiB of host memory still available on every Spark once the model is loaded at the default settings; the declared peak is the host's memory less the lowest of those and the platform floor, 121 GB a rank, an estimate until a hardware try measures it (the creator's figure is a post-load low, not a benchmark-stage low). The recipe needs four Sparks to itself. Creator figures (four Sparks, switched RoCE, the creator's SparkDash benchmark at the default settings): 34.6 tokens/s for one prose stream and 65.6 tokens/s in all for four, first token 0.33 s to 0.83 s; prefill 2,033 tokens/s at a 4K prompt down to 1,285 tokens/s at 256K. The kit also names a legacy mcg codebook and a 3 bpw checkpoint, but publishes no weights for either, so neither is offered. Licences, for information: the weights and the draft model under the Amazon Ergo Open-Weights License; the kit and TensorFold Apache-2.0; xgrammar Apache-2.0; the image carries NVIDIA's container terms.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "amazon-ergo-exl3-v2-2p5-dspark-mia-tensorfold-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "amazon",
+    "engine",
+    "ergo",
+    "exl3",
+    "four-spark",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tensorfold",
+    "text-only",
+    "tool-use"
+  ],
+  "title": "Amazon Ergo EXL3 v2 2.5 DSpark TensorFold four Sparks (Mia)"
+}
