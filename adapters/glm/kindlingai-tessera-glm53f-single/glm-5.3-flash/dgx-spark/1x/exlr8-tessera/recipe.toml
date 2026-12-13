@@ -13,23 +13,25 @@ extra = { draft = "incoai/GLM-5.3-Flash-DFlash2@6cc6c481eee930a5139619ed919f7872
 compute = "bf16"
 barred = ["tiled_32x32_w16_mxfp8", "bf16_64x64_mxfp8"]
 shape = [
+  ["mhc_post_rms:enable,rows=1..512", 0],
   ["picked_trellis:pre_bm", 64],
-  ["picked_trellis_moe_prefill:bm", 64],
+  ["picked_trellis_moe_prefill:bm", 128],
   ["picked_trellis_moe_prefill:ordered", 0],
   ["picked_trellis_moe_prefill:down_pipe_w", 1],
   ["picked_trellis_moe_prefill:fused_cast", 1],
-  ["picked_trellis_moe_prefill:down_swizzle", 2],
-  ["picked_trellis_moe_prefill:down_btab_l1", 1],
-  ["fast_mla_attend:kv_l1,rows=128..65536", 1],
-  ["fast_mla_attend:fp8_q,rows=128..65536", 1],
-  ["fast_mla_attend:fp8_db_max_rows,rows=128..65536", 1048576],
-  ["fast_delta_rows:scalar_wy", 1],
-  ["fast_delta_rows:rec_v_tile,rows=1024..65536", 16],
-  ["fast_group_index:score_batch,rows=128..65536", 512],
-  ["fast_group_index:tile_groups,rows=128..65536", 256],
-  ["batch:rows", 4096],
-  ["batch:tail_fold", 0],
+  ["picked_trellis_moe_prefill:down_acc", 2],
+  ["picked_trellis_moe_prefill:down_swizzle", 4],
+  ["picked_trellis_moe_prefill:down_btab_l1", 0],
+  ["trellis_turned:prefill_swizzle", 16],
+  ["trellis_turned:mx8_f16,rows=128..65536", 1],
   ["trellis_turned:splits,rows=1..1", 3],
+  ["fast_mla_attend_64:kv_l1,rows=128..65536", 1],
+  ["fast_mla_attend_64:fp8_q,rows=128..65536", 1],
+  ["fast_delta_rows:scalar_wy", 1],
+  ["fast_group_index:score_batch,rows=128..65536", 1024],
+  ["fast_group_index:tile_groups,rows=128..65536", 256],
+  ["batch:rows", 8192],
+  ["batch:tail_fold", 25],
   ["spec:gumbel_coupled", 1],
   ["spec:draft_temp_cap", 400],
 ]
@@ -64,6 +66,30 @@ quant = "int4_all"
 
 [profile.fast]
 about = "Faster EXLR8 bit201 (2.01 bpw) with 1M context and 2M pure FP8 KV, 100% resident on 128 GB GB10"
+
+[profile.fast.lower]
+shape = [
+  ["mhc_post_rms:enable,rows=1..512", 0],
+  ["picked_trellis:pre_bm", 64],
+  ["picked_trellis_moe_prefill:bm", 128],
+  ["picked_trellis_moe_prefill:ordered", 0],
+  ["picked_trellis_moe_prefill:down_pipe_w", 1],
+  ["picked_trellis_moe_prefill:fused_cast", 1],
+  ["picked_trellis_moe_prefill:down_acc", 2],
+  ["picked_trellis_moe_prefill:down_swizzle", 4],
+  ["picked_trellis_moe_prefill:down_btab_l1", 0],
+  ["trellis_turned:prefill_swizzle", 16],
+  ["trellis_turned:splits,rows=1..1", 3],
+  ["fast_mla_attend_64:kv_l1,rows=128..65536", 1],
+  ["fast_mla_attend_64:fp8_q,rows=128..65536", 1],
+  ["fast_delta_rows:scalar_wy", 1],
+  ["fast_group_index:score_batch,rows=128..65536", 1024],
+  ["fast_group_index:tile_groups,rows=128..65536", 256],
+  ["batch:rows", 8192],
+  ["batch:tail_fold", 25],
+  ["spec:gumbel_coupled", 1],
+  ["spec:draft_temp_cap", 400],
+]
 
 [profile.fast.serve]
 manifest = "bit201"
