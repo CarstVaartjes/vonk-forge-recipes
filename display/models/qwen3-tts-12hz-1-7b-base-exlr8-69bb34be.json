@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "audio-generation",
+    "text-to-speech",
+    "voice-cloning"
+  ],
+  "description": "Exact public KindlingAI exlr8 release of Qwen3-TTS 12Hz 1.7B Base (K3 and K4 dense widths, width manifests, the Code Predictor and speaker encoder, and the bundled F32 12Hz speech tokenizer) at revision 69bb34be, quantized from Qwen/Qwen3-TTS-12Hz-1.7B-Base at fd4b2543 and as pinned by KindlingAI's tessera Qwen3-TTS Base recipe for one Spark. Each recipe selects the files its manifest reads. Speech in a voice cloned from a short reference clip.",
+  "family_title": "Qwen3-TTS EXLR8",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "qwen3-tts-12hz-1-7b-base-exlr8-69bb34be"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/kindlingai/qwen3-tts-12hz-1.7b-base-exlr8/blob/69bb34be878c03d34f104b714a1bec349a368a89/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    "family": "qwen",
+    "flavor": "base",
+    "generation": "Qwen3",
+    "line": "qwen-tts-base-1-7b",
+    "model": "qwen3-tts-12hz-1-7b-base",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "audio"
+  ],
+  "model_title": "Qwen3-TTS 12Hz 1.7B Base EXLR8 K3 K4",
+  "tags": [
+    "kindlingai",
+    "qwen3-tts-12hz-1-7b-base-exlr8"
+  ]
+}
