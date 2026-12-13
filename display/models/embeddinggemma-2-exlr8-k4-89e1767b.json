@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    "embedding"
+  ],
+  "description": "KindlingAI's calibrated exlr8 K4 release of EmbeddingGemma 2 (Google DeepMind's 768-dimension multimodal embedding model) at revision 89e1767b, as pinned by KindlingAI's tessera recipe for one Spark, which serves its text tower: 768-dimension text embeddings with Matryoshka truncation to 128, 256, 512 or 768. The repository also carries the vision and audio encoders; the recipe mounts only the files tesserax reads.",
+  "family_title": "Google EmbeddingGemma",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "embeddinggemma-2-exlr8-k4-89e1767b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Google DeepMind"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://ai.google.dev/gemma/docs/gemma_4_license"
+  },
+  "lineage": {
+    "base_model": "google/embeddinggemma-2",
+    "family": "gemma",
+    "generation": "Gemma 4",
+    "line": "embeddinggemma-2",
+    "model": "embeddinggemma-2",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "embeddings"
+  ],
+  "model_title": "EmbeddingGemma 2",
+  "tags": [
+    "kindlingai",
+    "google",
+    "embeddinggemma-2",
+    "exlr8",
+    "embedding"
+  ]
+}
