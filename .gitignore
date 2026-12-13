@@ -310,6 +310,9 @@ secrets/
 /adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py
 /adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE
 /adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py
+/adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE
+/adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py
+/adapters/hy4/jakejharris-tensorfold-four/serve/patches/0001-hy4-port.patch
 /adapters/hy4/zacksample-fp8-vllm-dual/LICENSE
 /adapters/hy4/zacksample-fp8-vllm-dual/peer_watch.py
 /adapters/image/atakann-minimax-h3-image-sglang/launcher

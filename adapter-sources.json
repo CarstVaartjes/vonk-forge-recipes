@@ -506,6 +506,13 @@
         "adapters/deepseek/mia-sparkinfer-single/overlays/sparkinfer/moe/fused_moe/_impl.py"
       ]
     },
+    "dc48e8aa529a214878c3cc8ca4ac3fc1d17e34b6925ad8d062931c5a87a2a30b": {
+      "size_bytes": 2270369,
+      "origin": "https://raw.githubusercontent.com/jakejharris/jjh-hy4-dgx-spark/356028cbb708f5a858a6934c252e2404a673cd72/serve/patches/0001-hy4-port.patch",
+      "paths": [
+        "adapters/hy4/jakejharris-tensorfold-four/serve/patches/0001-hy4-port.patch"
+      ]
+    },
     "decba110f9e817d2f5016f7255a01d4349381a435380eba559f3a50490954859": {
       "size_bytes": 220649,
       "paths": [
@@ -1050,6 +1057,7 @@
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/LICENSE",
       "adapters/glm/tonyd2wild-glm53-int4-int8mix-four/LICENSE.upstream",
       "adapters/glm/vcruz-sage-sglang-single/LICENSE",
+      "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
       "adapters/hy4/zacksample-fp8-vllm-dual/LICENSE",
       "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/tensorfold/LICENSE",
       "adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE",
@@ -1324,6 +1332,7 @@
       "adapters/glm/sfxnz-tensorfold-native-dual/scan-sm121.py",
       "adapters/glm/vcruz-sage-rexl3-vllm-single/scan-sm121.py",
       "adapters/glm/vcruz-sage-sglang-single/scan-sm121.py",
+      "adapters/hy4/jakejharris-tensorfold-four/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/scan-sm121.py",
       "adapters/inkling/mia-small-tensorfold/scan-sm121.py",
