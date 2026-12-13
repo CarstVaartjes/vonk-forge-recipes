@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 
+from own_adapter_files import own_adapter_files
 from repo_root import ROOT
 
 
@@ -42,8 +43,8 @@ def test_guard_detects_the_failing_call() -> None:
 
 def test_no_adapter_pairs_quantization_with_eager_load() -> None:
     offenders = []
-    for path in sorted((ROOT / "adapters").rglob("*.py")):
-        if any(part in {"vendor", "vendored"} for part in path.parts):
+    for path in own_adapter_files():
+        if path.suffix != ".py":
             continue
         offenders.extend(
             f"{path.relative_to(ROOT)}:{line}"

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 
+from own_adapter_files import own_adapter_files
 from repo_root import ROOT
 
 
@@ -68,8 +69,8 @@ def test_guard_accepts_each_single_selection() -> None:
 
 def test_no_adapter_selects_a_workflow_twice() -> None:
     offenders = []
-    for path in sorted((ROOT / "adapters").rglob("*.py")):
-        if any(part in {"vendor", "vendored"} for part in path.parts):
+    for path in own_adapter_files():
+        if path.suffix != ".py":
             continue
         offenders.extend(
             f"{path.relative_to(ROOT)}:{line}"

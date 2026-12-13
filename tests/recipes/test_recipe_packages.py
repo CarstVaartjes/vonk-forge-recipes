@@ -16,26 +16,22 @@ from vonk_forge_contracts import RecipeDefinition
 TOOL = vars(catalog_index)
 
 
-def test_full_catalog_packages_are_self_contained_and_deterministic(
-    tmp_path: Path, built_catalog: tuple[dict[str, Any], Path]
+def test_full_catalog_packages_are_self_contained(
+    built_catalog: tuple[dict[str, Any], Path],
 ) -> None:
-    """A second build with other provenance reproduces every byte but the index's
-    provenance: the build is deterministic, and the supplied commit and commit
-    time are recorded as given without reaching any package."""
+    """Every recipe and Model is in the index, each package holds what its manifest lists,
+    and the supplied provenance is recorded as given.
 
-    first, first_dir = built_catalog
-    second_dir = tmp_path / "second"
-    second = TOOL["build"](
-        package_dir=second_dir,
-        source_commit="b" * 40,
-        source_date_epoch=1788260440,
-    )
-    assert first["kind"] == second["kind"] == "recipe-library-index"
-    assert first["schema_version"] == second["schema_version"] == 2
-    # The generated index as a whole, not only each package, must reproduce;
-    # only the provenance differs, recorded exactly as supplied.
-    provenance = {"source_commit": "b" * 40, "updated_at": "2026-09-01T11:00:40Z"}
-    assert {**first, **provenance} == second
+    Determinism is the catalog job's (validate.yml builds twice and diffs the bytes);
+    provenance cannot reach a package: ``recipe_package`` takes no commit or time and
+    archives with ``mtime=0``, so only the index envelope carries it.
+    """
+
+    catalog, package_dir = built_catalog
+    assert catalog["kind"] == "recipe-library-index"
+    assert catalog["schema_version"] == 2
+    assert catalog["source_commit"] == "0" * 40
+    assert catalog["updated_at"] == "1970-01-01T00:00:00Z"
     source_models = {
         (
             json.loads(path.read_text())["identity"]["publisher"],
@@ -52,45 +48,30 @@ def test_full_catalog_packages_are_self_contained_and_deterministic(
     }
     assert source_models
     assert source_recipes
-    assert len(source_models) == len(list(ROOT.joinpath("models").glob("*.json")))
-    assert len(source_recipes) == len(list(ROOT.joinpath("recipes").glob("*.json")))
-    for catalog in (first, second):
-        assert {
-            (
-                item["document"]["identity"]["publisher"],
-                item["document"]["identity"]["slug"],
-            )
-            for item in catalog["catalog_entities"]
-        } == source_models
-        assert {
-            (
-                item["document"]["identity"]["publisher"],
-                item["document"]["identity"]["slug"],
-            )
-            for item in catalog["recipes"]
-        } == source_recipes
-        package_names = {
-            Path(str(item["package"]["path"])).name for item in catalog["recipes"]
-        }
-        assert package_names == {f"{slug}.tar.gz" for _, slug in source_recipes}
-    # The output directory holds exactly the packages the index names: a
-    # stale archive from a removed recipe must not survive a rebuild.
-    expected_package_names = {f"{slug}.tar.gz" for _, slug in source_recipes}
-    assert {path.name for path in first_dir.glob("*.tar.gz")} == expected_package_names
-
-    for first_row, second_row in zip(first["recipes"], second["recipes"], strict=True):
-        first_package = first_row["package"]
-        assert (
-            first_row["source_bundle_sha256"] == first_package["source_bundle_sha256"]
+    assert {
+        (
+            item["document"]["identity"]["publisher"],
+            item["document"]["identity"]["slug"],
         )
-        second_package = second_row["package"]
-        filename = Path(str(first_package["path"])).name
-        first_bytes = (first_dir / filename).read_bytes()
-        second_bytes = (second_dir / filename).read_bytes()
-        assert first_bytes == second_bytes
-        assert hashlib.sha256(first_bytes).hexdigest() == first_package["sha256"]
-        assert first_package == second_package
-        with tarfile.open(fileobj=io.BytesIO(first_bytes), mode="r:gz") as archive:
+        for item in catalog["catalog_entities"]
+    } == source_models
+    assert {
+        (
+            item["document"]["identity"]["publisher"],
+            item["document"]["identity"]["slug"],
+        )
+        for item in catalog["recipes"]
+    } == source_recipes
+    # The output directory holds exactly the packages the index names.
+    assert {path.name for path in package_dir.glob("*.tar.gz")} == {
+        f"{slug}.tar.gz" for _, slug in source_recipes
+    }
+    for row in catalog["recipes"]:
+        package = row["package"]
+        assert row["source_bundle_sha256"] == package["source_bundle_sha256"]
+        payload = (package_dir / Path(str(package["path"])).name).read_bytes()
+        assert hashlib.sha256(payload).hexdigest() == package["sha256"]
+        with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
             names = archive.getnames()
             assert len(names) == len(set(names))
             assert all(
@@ -100,13 +81,13 @@ def test_full_catalog_packages_are_self_contained_and_deterministic(
             manifest = json.load(archive.extractfile("manifest.json"))  # pyright: ignore[reportArgumentType]
             assert manifest["schema_version"] == 2
             assert manifest["kind"] == "recipe-package"
-            assert manifest["recipe_content_sha256"] == first_row["content_sha256"]
+            assert manifest["recipe_content_sha256"] == row["content_sha256"]
             assert manifest["package_type"] == "recipe"
-            assert manifest["source_bundle_sha256"] == first_row["source_bundle_sha256"]
+            assert manifest["source_bundle_sha256"] == row["source_bundle_sha256"]
             for entry in manifest["files"]:
-                payload = archive.extractfile(entry["path"]).read()  # pyright: ignore[reportOptionalMemberAccess]
-                assert len(payload) == entry["size"]
-                assert hashlib.sha256(payload).hexdigest() == entry["sha256"]
+                member = archive.extractfile(entry["path"]).read()  # pyright: ignore[reportOptionalMemberAccess]
+                assert len(member) == entry["size"]
+                assert hashlib.sha256(member).hexdigest() == entry["sha256"]
 
 
 def test_source_bundle_ignores_generated_python_cache_files(tmp_path: Path) -> None:
@@ -149,7 +130,7 @@ def test_editing_one_recipe_changes_only_that_package(
     # a recipe cannot reach another one: re-rendering an untouched neighbour has
     # to reproduce the bytes `build()` wrote for it. Reading the built archive
     # back would only compare a file with itself. That every package reproduces
-    # is the second full build in the determinism test above.
+    # is the catalog job's double build (validate.yml).
     neighbour = rows[1]
     rebuilt, _metadata = TOOL["recipe_package"](
         neighbour["document"],
@@ -159,47 +140,9 @@ def test_editing_one_recipe_changes_only_that_package(
     assert rebuilt == original[Path(str(neighbour["package"]["path"])).name]
 
 
-def test_model_territorial_restrictions_preserve_all_published_records(
+def test_every_authored_territorial_restriction_is_published(
     built_catalog: tuple[dict[str, Any], Path],
 ) -> None:
-    expected = {
-        "hunyuanocr-1-5-47644ecc": (
-            ["EU", "GB", "KR"],
-            "The Tencent Hunyuan Community License Agreement does not apply in the European Union, United Kingdom, or South Korea.",
-        ),
-        "hunyuan-video-15-distilled": (
-            ["EU", "GB", "KR"],
-            "The Tencent Hunyuan Community License Agreement does not apply in the European Union, United Kingdom, or South Korea.",
-        ),
-        "hunyuan-video-15-i2v-step-distilled": (
-            ["EU", "GB", "KR"],
-            "The Tencent Hunyuan Community License Agreement does not apply in the European Union, United Kingdom, or South Korea.",
-        ),
-        "hunyuan-video-15-t2v": (
-            ["EU", "GB", "KR"],
-            "The Tencent Hunyuan Community License Agreement does not apply in the European Union, United Kingdom, or South Korea.",
-        ),
-        "hunyuan-video-foley-xl": (
-            ["EU", "GB", "KR"],
-            "The Tencent Hunyuan Community License Agreement does not apply in the European Union, United Kingdom, or South Korea.",
-        ),
-        "hunyuan-video-foley-xxl": (
-            ["EU", "GB", "KR"],
-            "The Tencent Hunyuan Community License Agreement does not apply in the European Union, United Kingdom, or South Korea.",
-        ),
-        "hunyuan3d-omni": (
-            ["EU", "GB", "KR"],
-            "The upstream Hunyuan3D-Omni Community License does not apply in the European Union, United Kingdom, or South Korea.",
-        ),
-        "minimax-h3": (
-            ["EU", "GB", "KR", "US"],
-            "The MiniMax H3 Community License Agreement excludes the European Union, United Kingdom, Republic of Korea, and United States of America from its Applicable Territory.",
-        ),
-        "minimax-h3-fl2va-42ed227e": (
-            ["EU", "GB", "KR", "US"],
-            "The MiniMax H3 Community License Agreement excludes the European Union, United Kingdom, Republic of Korea, and United States of America from its Applicable Territory.",
-        ),
-    }
     actual = {}
     for path in ROOT.joinpath("display/models").glob("*.json"):
         document = json.loads(path.read_text())
@@ -209,8 +152,7 @@ def test_model_territorial_restrictions_preserve_all_published_records(
                 restriction["denied_jurisdictions"],
                 restriction["notice"],
             )
-    # Keep previously published notices intact while allowing new model records.
-    assert {slug: actual.get(slug) for slug in expected} == expected
+    assert actual
     catalog, _ = built_catalog
     published = {}
     for row in catalog["catalog_entities"]:

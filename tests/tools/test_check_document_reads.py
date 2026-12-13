@@ -45,6 +45,14 @@ UNRELATED = """
 def f(entry, roles):
     return entry["status"], roles != ["metadata"], {"a": 1}.get("title")
 """
+LAUNCHER_COPY = """
+def start(tmp_path, launcher):
+    models = tmp_path / "models/draft"
+    text = launcher.read_text()
+    for old, new in (("/models/draft", str(models)),):
+        text = text.replace(old, new)
+    return text
+"""
 OLD_RAW = "import json\nx = json.loads(open('recipes/a.json').read())['runtime']\n"
 
 
@@ -96,6 +104,13 @@ def test_extensionless_python_tool_is_checked(tmp_path: Path) -> None:
 def test_contract_reads_and_unrelated_subscripts_pass(tmp_path: Path) -> None:
     files = {"tools/ok.py": CONTRACT, "tools/other.py": UNRELATED}
     assert _check(tmp_path, files) == []
+
+
+def test_a_container_path_and_a_reassigned_name_are_no_document_read(
+    tmp_path: Path,
+) -> None:
+    """A launcher read whose text a test rewrites for ``/models/draft`` reads no document."""
+    assert _check(tmp_path, {"tests/test_launcher.py": LAUNCHER_COPY}) == []
 
 
 def test_exempt_paths_pass(tmp_path: Path) -> None:

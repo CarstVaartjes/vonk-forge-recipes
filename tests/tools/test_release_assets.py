@@ -28,19 +28,16 @@ SOURCE_DATE_EPOCH = 0
 
 
 def test_release_manifest_covers_every_asset_and_matches_the_index(
-    tmp_path: Path,
-    built_catalog: tuple[dict[str, Any], Path],
+    tmp_path: Path, session_build: dict[str, Any]
 ) -> None:
     release = tmp_path / "release"
     report = tmp_path / "coverage.md"
     report.write_text("coverage\n", encoding="utf-8")
-    digest = built_catalog[0]["recipes"][0]["content_sha256"]
     digests = TOOL["write_release"](
         release,
-        source_commit=SOURCE_COMMIT,
-        source_date_epoch=SOURCE_DATE_EPOCH,
+        source_commit=SESSION_COMMIT,
+        source_date_epoch=SESSION_EPOCH,
         include=(report,),
-        prebuilt_images={digest: {"build_key": "a" * 64}},
     )
     # An included file is published and listed like every other asset.
     assert digests["coverage.md"] == hashlib.sha256(b"coverage\n").hexdigest()
@@ -54,8 +51,7 @@ def test_release_manifest_covers_every_asset_and_matches_the_index(
         assert hashlib.sha256((release / name).read_bytes()).hexdigest() == digest
 
     index = json.loads((release / "catalog-index.json").read_text(encoding="utf-8"))
-    assert index["source_commit"] == SOURCE_COMMIT
-    assert all("prebuilt_image" not in row for row in index["recipes"])
+    assert index == session_build
     packages = {
         PurePosixPath(row["package"]["path"]).name: row["package"]["sha256"]
         for row in index["recipes"]

@@ -60,6 +60,9 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
 - A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level,
   because spawned workers re-run the launcher's main file;
   `tests/recipes/test_creator_intake_launchers.py::test_no_python_launcher_runs_an_engine_at_module_level` guards it.
+- A test guard about how we write adapter code scans only our own files (`tests/own_adapter_files.py`): a file an
+  adapter mirrors from its creator (`vendored_upstream.upstream_files`) or keeps under `vendor`/`vendored`/`third_party`
+  is the creator's, and judging it fails a refresh on code we never wrote.
 - A multi-node vLLM launcher not on Ray execs the engine through its adapter's `peer_watch.py`, placed from
   `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
   guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
