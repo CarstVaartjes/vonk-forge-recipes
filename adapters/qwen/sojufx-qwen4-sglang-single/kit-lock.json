@@ -9,7 +9,7 @@
     }
   },
   "kit": {
-    "commit": "2b4040ac2a0350c902c62c04aca0ff794a99e11d",
+    "commit": "c0c1b6015ba013240f8fdf4e3228e567feb7f4f6",
     "repo": "sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe"
   }
 }
