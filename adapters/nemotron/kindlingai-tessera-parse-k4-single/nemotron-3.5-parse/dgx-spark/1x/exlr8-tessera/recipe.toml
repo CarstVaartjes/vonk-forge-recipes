@@ -1,0 +1,11 @@
+# Nemotron-3.5-Parse EXLR8 K4 document parsing on 1x DGX Spark (GB10).
+name = "nemotron-3.5-parse-exlr8-k4"
+
+[weights]
+hf = "kindlingai/Nemotron-3.5-Parse-exlr8-k4@f2661fd53a99f4bf042cfc24c1f581150023ce65"
+
+[serve]
+served_model_name = "nemotron-3.5-parse"
+slots = 1
+# No host-RAM prefix tier: every page image is unique.
+kv_store = "off"
