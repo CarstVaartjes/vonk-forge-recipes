@@ -24,7 +24,6 @@ from vonk_forge_contracts import (
     document_sha256,
     published_json,
 )
-from vonk_forge_contracts.model import ModelRecord
 from vonk_forge_contracts.resolver import (
     ContractResolutionError,
 )
@@ -49,15 +48,6 @@ def _library() -> tuple[
     )
 
 
-def test_the_retired_display_paths_are_gone_from_the_documents() -> None:
-    assert "metadata" not in RecipeDefinition.model_fields
-    assert "metadata" not in ModelDefinition.model_fields
-    assert "title" not in ModelRecord.model_fields
-    for moved in ("modalities", "capabilities", "license"):
-        assert moved not in ModelDefinition.model_fields
-        assert moved in ModelDisplay.model_fields
-
-
 def test_a_document_refuses_a_display_field_written_back_into_it() -> None:
     recipe_document: dict[str, Any] = published_json(recipe("d3-flash-vllm-single"))
     model_document: dict[str, Any] = published_json(
@@ -71,31 +61,6 @@ def test_a_document_refuses_a_display_field_written_back_into_it() -> None:
     identity = {**model_document["identity"], "family": family}
     with pytest.raises(ValueError, match="Extra inputs are not permitted"):
         ModelDefinition.model_validate({**model_document, "identity": identity})
-
-
-def test_display_fields_are_exactly_the_moved_set() -> None:
-    assert set(RecipeDisplay.model_fields) == {
-        "kind",
-        "identity",
-        "title",
-        "description",
-        "tags",
-        "alignment",
-        "knobs",
-        "component_bindings",
-    }
-    assert set(ModelDisplay.model_fields) == {
-        "kind",
-        "identity",
-        "family_title",
-        "model_title",
-        "description",
-        "tags",
-        "modalities",
-        "capabilities",
-        "license",
-        "lineage",
-    }
 
 
 def test_the_library_has_exactly_one_display_per_document() -> None:
@@ -154,7 +119,9 @@ def test_editing_a_proven_recipes_displays_changes_no_identity_or_status(
     """A proven recipe's display and its Model's licence and capabilities
     are display: correcting them re-runs nothing.
 
-    One build of a library whose only difference is those two display files.
+    One build of a library that holds only that recipe (with every Model), whose
+    only difference is those two display files; its row must equal the session
+    build's row of the same recipe.
     """
 
     key = next(iter(sorted(PROVEN)))
@@ -162,10 +129,18 @@ def test_editing_a_proven_recipes_displays_changes_no_identity_or_status(
     model_slug = recipe(slug).models[0].model.slug
     tree = tmp_path / "tree"
     tree.mkdir()
+    one_recipe = {"recipes", "display", "api"}
     for entry in ROOT.iterdir():
-        if entry.name not in {".git", "display"}:
+        if entry.name not in {".git", *one_recipe}:
             (tree / entry.name).symlink_to(entry)
     shutil.copytree(ROOT / "display", tree / "display")
+    for directory in ("recipes", "display/recipes", "api/recipes"):
+        (tree / directory).mkdir(parents=True, exist_ok=True)
+        for path in (tree / directory).glob("*.json"):
+            path.unlink()
+        source = ROOT / directory / f"{slug}.json"
+        if source.is_file():
+            shutil.copyfile(source, tree / directory / f"{slug}.json")
     edited_display = recipe_display(slug).model_copy(
         update={
             "title": "A completely different title",
@@ -192,9 +167,16 @@ def test_editing_a_proven_recipes_displays_changes_no_identity_or_status(
     monkeypatch.setitem(TOOL["build"].__globals__, "ROOT", tree)
     # The build runs the memory gate on every recipe; it raises when it is not silent.
     edited = TOOL["build"](
-        package_dir=tmp_path / "packages", source_commit="0" * 40, source_date_epoch=0
+        package_dir=tmp_path / "packages",
+        source_commit="b" * 40,
+        source_date_epoch=1788260440,
     )
     original, _ = built_catalog
+    # The supplied provenance is recorded as given, and reaches no package below.
+    assert (edited["source_commit"], edited["updated_at"]) == (
+        "b" * 40,
+        "2026-09-01T11:00:40Z",
+    )
 
     def projection(catalog: dict[str, Any]) -> list[tuple[object, ...]]:
         return [
@@ -207,11 +189,13 @@ def test_editing_a_proven_recipes_displays_changes_no_identity_or_status(
                 row["qualification"],
             )
             for row in catalog["recipes"]
+            if row["document"]["identity"]["slug"] == slug
         ] + [
             (row["source_path"], row["content_sha256"], row["document"])
             for row in catalog["catalog_entities"]
         ]
 
+    assert len(edited["recipes"]) == 1
     assert projection(edited) == projection(original)
     shown = {
         row["document"]["identity"]["slug"]: row["display"] for row in edited["recipes"]

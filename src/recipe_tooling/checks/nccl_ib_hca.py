@@ -11,7 +11,10 @@ only when ``x`` is the inherited variable itself, optionally with a ``${NCCL_IB_
 default. Comment lines and prose files (``.md``, ``.rst``, ``.txt``) are not judged.
 
 Only lines added by the diff given with ``--diff FILE|-`` are checked, under ``adapters/``
-(shell scripts and extensionless launchers too). There is no count and no allowlist.
+(shell scripts and extensionless launchers too). A file that ``vendored-upstream.json``
+classifies as a verbatim creator copy (``recipe_tooling.verbatim_copies``) is not
+checked: the creator's own value is the creator's recipe (owner, 2026-12-13), and a
+refresh that brings it is never blocked. There is no count and no allowlist.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from pathlib import Path
 
 from recipe_tooling.added_lines import parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.verbatim_copies import verbatim_copy
 
 ROOT = REPO_ROOT
 
@@ -65,7 +69,7 @@ def judged(name: str) -> bool:
 def check(root: Path, diff: str) -> list[str]:
     problems: list[str] = []
     for name, lines in sorted(parse_added(diff, judged).items()):
-        if not judged(name):
+        if not judged(name) or verbatim_copy(root, name):
             continue
         source = (root / name).read_text(encoding="utf-8")
         problems.extend(

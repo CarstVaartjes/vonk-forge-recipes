@@ -568,6 +568,9 @@ class FakeFleet:
         # The library's local cache state lags what the NAS holds (it keeps saying not_cached).
         self.library_lag = False
         self.library_commit = "lib-commit-1"  # the library the catalog serves
+        # ``vonkctl auth status``: the stored login's expiry (None: no login) and check.
+        self.login_expires_at: float | None = clock.now() + 30 * 86400
+        self.login_check = "ok"
         # Rows carry the library's assessment, as the real Controller's do when it has time.
         self.assessments = False
         # recipe key -> when the Controller stops holding it (see FakeRecipe.blocked_for)
@@ -1003,6 +1006,16 @@ class FakeFleet:
             return self._op_progress(a)
         if noun == "job":
             return self._recipe_job(a[1:])
+        if noun == "auth" and verb == "status":
+            if self.login_expires_at is None:
+                return self._error("client.not_configured", "no stored login")
+            expires = datetime.fromtimestamp(self.login_expires_at, UTC)
+            return 0 if self.login_check == "ok" else 2, {
+                "controller_url": "https://controller.test",
+                "credential_source": "vonkctl login",
+                "check": self.login_check,
+                "token_expires_at": expires.isoformat().replace("+00:00", "Z"),
+            }
         if noun == "recipe" and verb == "detail":
             shown = self.recipes.get(a[2])
             if shown is None or shown.detail is None:
@@ -1034,6 +1047,9 @@ class FakeFleet:
             )
             self.job_calls.append(("create", job["id"]))
             return 0, job
+        if action == "list":
+            run_id = a[a.index("--run") + 1]
+            return 0, {"jobs": [j for j in self.jobs.values() if j["run_id"] == run_id]}
         job = next(j for j in self.jobs.values() if j["id"] == a[1])
         self.job_calls.append((action, job["id"]))
         if action == "submit":

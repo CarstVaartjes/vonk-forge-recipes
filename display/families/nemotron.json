@@ -140,6 +140,23 @@
       ],
       "slug": "nemotron-super-vl-120b-a12b",
       "title": "Nemotron Super VL 120B-A12B"
+    },
+    {
+      "about": {
+        "differs": "It reads one page image at a time and writes a structured page, not chat replies, and it is small enough to run next to other services.",
+        "sources": [
+          "https://huggingface.co/nvidia/Nemotron-3.5-Parse"
+        ],
+        "summary": "Nemotron 3.5 Parse is NVIDIA's document-parsing model: it reads an image of a page and returns the text as markdown, with a layout class and a bounding box for each block, including tables, formulas and charts. It has about 630 million parameters."
+      },
+      "models": [
+        {
+          "slug": "nemotron-3-5-parse",
+          "title": "Nemotron 3.5 Parse"
+        }
+      ],
+      "slug": "nemotron-parse",
+      "title": "Nemotron Parse"
     }
   ],
   "slug": "nemotron",

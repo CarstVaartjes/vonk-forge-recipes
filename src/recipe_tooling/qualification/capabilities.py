@@ -35,11 +35,12 @@ KIT_FLAGS = QUALIFICATION_DIR / "kit-engine-flags.json"
 FLAG_ENGINES = frozenset({"vllm", "sglang", "tensorrt-llm"})
 # Engines whose server always parses (llama.cpp through its chat template,
 # TensorFold, the exllamav3 OpenAI server, ds4, gr8, tessera, flare, qwengb10's qwenfront, dsgb10's dsfront,
-# kimi-fast's kimi-serve, spark-engine's front ends, Atlas's spark server):
+# kimi-fast's kimi-serve, spark-engine's front ends, Atlas's spark server, Basalt's serve):
 # no flag decides.
 NATIVE_ENGINES = frozenset(
     {
         "atlas",
+        "basalt",
         "llama-cpp",
         "tensorfold",
         "exllamav3",

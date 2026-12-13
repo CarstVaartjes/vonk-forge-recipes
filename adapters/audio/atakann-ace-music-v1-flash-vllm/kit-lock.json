@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "code": {
+      "commit": "d51f48d9be1702b4ce6c01e91276eb4918281b09",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "d51f48d9be1702b4ce6c01e91276eb4918281b09",
+      "repo": "ACE-Music/ACE-Music-V1-Flash"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:88e0b17b1e873f6a14b69af9977a8ccf7da3e1ed8910c4f15b74b0cde4c308e4",
+      "kind": "digest",
+      "ref": "sha256:88e0b17b1e873f6a14b69af9977a8ccf7da3e1ed8910c4f15b74b0cde4c308e4",
+      "repo": "docker.io/vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "24af681c6be59f85cca8213a898de2e0b854ea04",
+      "repo": "ACE-Music/ACE-Music-V1-Flash",
+      "revision": "24af681c6be59f85cca8213a898de2e0b854ea04"
+    }
+  },
+  "kit": {
+    "commit": "0fae27cfd142ebf47fc62d5278e4ead6221bc86d",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

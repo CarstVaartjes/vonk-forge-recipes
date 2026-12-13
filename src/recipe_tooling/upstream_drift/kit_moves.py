@@ -22,6 +22,10 @@ from pydantic import BaseModel, ConfigDict
 
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
+from recipe_tooling.refresh_upstream.catalog_view import (
+    judges_whole_kit,
+    kit_citation_scope,
+)
 from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift.model import (
     SIGNAL_WORKERS,
@@ -67,6 +71,8 @@ class KitPins:
     repo: str
     # Each kit-lock pin -> the upstream paths its adapters vendor or declare.
     pins: dict[str, set[str]] = field(default_factory=dict)
+    # The pins an adapter builds from whole: they cover the kit's whole tree.
+    whole: set[str] = field(default_factory=set)
 
 
 def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
@@ -89,6 +95,16 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     manifest_path.read_text(encoding="utf-8")
                 )
                 if manifest.kit is not None:
+                    owns = (
+                        manifest.source is not None
+                        and manifest.source.repo.lower() == repo.lower()
+                    )
+                    if judges_whole_kit(
+                        kit_citation_scope(adapter, repo),
+                        owns_adapter=owns,
+                        declared_whole=manifest.kit.whole is not False,
+                    ):
+                        kits[repo.lower()].whole.add(commit)
                     used |= {d.file for d in manifest.kit.dependencies.values()}
                 used |= _vendored_paths(adapter, manifest, repo)
         except (OSError, ValueError, KeyError, TypeError) as error:
@@ -178,7 +194,8 @@ def match_kit_move(
     differs from any pin, unless a pin carries its head blob inside a directory that
     pin's adapters use (its scope): that recipe's author judged what sits beside the
     files they follow, so a tier added between two pins is not lost behind the newer
-    one unless the newer pin's scope holds it. Blobs, not commits, decide: a mode change
+    one unless the newer pin's scope holds it; a pin an adapter builds from whole
+    (manifest ``kit.whole``, the default) has the whole tree as its scope. Blobs, not commits, decide: a mode change
     or a rewritten history with the same files is no change.
     ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
     its tree at the head: always flagged, keyed on that tree.
@@ -187,9 +204,11 @@ def match_kit_move(
     known = {pin: files or {} for pin, files in pin_files.items()}
     flagged: list[tuple[str, str, str, bool]] = []  # path, status, blob, used
     differs = dict.fromkeys(known, 0)
-    # A pin's scope: the directories of the files its adapters use ("" is the root).
+    # A pin's scope: the directories of the files its adapters use ("" is the root);
+    # a whole-kit pin's scope is the root.
     scopes = {
-        pin: {p.rpartition("/")[0] for p in paths} for pin, paths in kit.pins.items()
+        pin: {""} if pin in kit.whole else {p.rpartition("/")[0] for p in paths}
+        for pin, paths in kit.pins.items()
     }
 
     def covered(path: str, blob: str) -> bool:

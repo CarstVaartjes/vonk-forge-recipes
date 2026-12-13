@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 import pytest
+from own_adapter_files import own_adapter_files
 from repo_root import ROOT
 from test_job_writable_paths import _WRITABLE
 
@@ -141,7 +142,9 @@ def test_mova_publishes_only_validated_output_and_can_retry(
 
 def test_job_adapters_do_not_require_an_empty_output_root() -> None:
     violations: list[str] = []
-    for path in sorted((ROOT / "adapters").rglob("*.py")):
+    for path in own_adapter_files():
+        if path.suffix != ".py":
+            continue
         source = path.read_text(encoding="utf-8")
         if "--output-dir" not in source:
             continue

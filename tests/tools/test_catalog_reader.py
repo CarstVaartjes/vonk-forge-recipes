@@ -45,7 +45,9 @@ def _names(entries: tuple[Any, ...]) -> list[str]:
 
 @pytest.fixture
 def index(built_catalog: tuple[dict[str, Any], Path]) -> Index:
-    return copy.deepcopy(built_catalog[0])
+    """The built index cut to its first three recipes: each fault needs only a few."""
+    built = built_catalog[0]
+    return copy.deepcopy({**built, "recipes": built["recipes"][:3]})
 
 
 def test_the_built_index_reads_whole_and_publishes_the_same_bytes(

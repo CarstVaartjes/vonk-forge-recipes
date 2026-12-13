@@ -74,11 +74,11 @@
       "NVIDIA (Open Model Agreement)",
       "Z.ai (MIT)"
     ],
-    "source_reference": "https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/tree/3e02393570b673a73e25d6bb3af731e4ebf72c47"
+    "source_reference": "https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/tree/5c4ef8aa40e02c87bd9534101a27118d3a95e2c4"
   },
   "release": {
-    "released_at": "2026-12-12",
-    "version": "1.0.1"
+    "released_at": "2026-12-13",
+    "version": "1.0.3"
   },
   "runtime": {
     "arguments": [

@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "The creator's EXL3 v2 quantization of Amazon's Ergo (Amazon-FMR/Ergo-bf16, a 64-layer hybrid sliding-window and global GQA mixture-of-experts model with 256 routed experts and one shared expert a layer, top-8 routing, text only): routed experts at 2.5 bits a weight (mul1 codebook), attention, dense and shared-expert projections and the head in EXL3 at 5 and 6 bits, and the embeddings, norms, residual gates and router byte for byte from the source. About 337 GiB in 6 dense shards and 63 expert shards, made for four DGX Sparks with the creator's TensorFold patches; stock TensorFold and exllamav3 cannot load it. The creator's card carries the licence (Amazon Ergo Open-Weights License).",
+  "family_title": "Amazon Ergo",
+  "identity": {
+    "publisher": "mia-ailab",
+    "slug": "amazon-ergo-exl3-v2-2p5-c4241de6"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "MiaAI-Lab",
+      "Amazon"
+    ],
+    "spdx": "LicenseRef-Amazon-Ergo-Open-Weights",
+    "url": "https://huggingface.co/Mia-AiLab/Ergo-1.1T-EXL3-v2-2.5bpw/blob/c4241de67ae8defaa3a88cac726ac816c8450620/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "Amazon-FMR/Ergo-bf16",
+    "family": "ergo",
+    "generation": "Ergo",
+    "line": "ergo",
+    "model": "amazon-ergo",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Amazon Ergo EXL3 v2 2.5",
+  "tags": [
+    "amazon",
+    "ergo"
+  ]
+}

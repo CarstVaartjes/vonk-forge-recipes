@@ -28,8 +28,11 @@ secrets/
 /adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.recipes
 /adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.tessera
 /adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve
+/adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE
+/adapters/amazon/mia-ergo-tensorfold-four/scan-sm121.py
 /adapters/audio/ace-music-v1-flash-vllm/scan-sm121.py
 /adapters/audio/ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/audio/atakann-ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/drowzeys-music3-tensorfold/launcher
 /adapters/audio/drowzeys-music3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/audio/hunyuan-video-foley-native/vendor/audiotools-348ebf2034ce24e2a91a553e3171cb00c0c71678.tar.gz
@@ -199,6 +202,9 @@ secrets/
 /adapters/eugr/step-3.7-flash-nvfp4/peer_watch.py
 /adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py
 /adapters/fishaudio/kindlingai-gr8-drama3-single/licenses/LICENSE.creator
+/adapters/fishaudio/kindlingai-tessera-drama3-single/licenses/LICENSE.recipes
+/adapters/fishaudio/kindlingai-tessera-drama3-single/licenses/LICENSE.tessera
+/adapters/fishaudio/kindlingai-tessera-drama3-single/tessera-serve
 /adapters/flint/atakann-llamacpp-single/LICENSE
 /adapters/flint/atakann-llamacpp-single/scan-sm121.py
 /adapters/glm/0xsero-exl3-plain-sglang-single/LICENSE
@@ -234,6 +240,9 @@ secrets/
 /adapters/glm/kindlingai-tessera-glm53-four/licenses/LICENSE.recipes
 /adapters/glm/kindlingai-tessera-glm53-four/licenses/LICENSE.tessera
 /adapters/glm/kindlingai-tessera-glm53-four/tessera-serve
+/adapters/glm/kindlingai-tessera-glm53f-dual/licenses/LICENSE.recipes
+/adapters/glm/kindlingai-tessera-glm53f-dual/licenses/LICENSE.tessera
+/adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve
 /adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.recipes
 /adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.tessera
 /adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve
@@ -465,6 +474,9 @@ secrets/
 /adapters/mistral/voxtral-mini-4b-realtime-vllm-single/vllm
 /adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher
 /adapters/nemotron/atakann-bolt-vllm-single/LICENSE
+/adapters/nemotron/kindlingai-tessera-parse-k4-single/licenses/LICENSE.recipes
+/adapters/nemotron/kindlingai-tessera-parse-k4-single/licenses/LICENSE.tessera
+/adapters/nemotron/kindlingai-tessera-parse-k4-single/tessera-serve
 /adapters/nemotron/kindlingai-vllm-super-vl/peer_watch.py
 /adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py
 /adapters/nemotron/mia-bolt-tensorfold-single/tensorfold-serve
@@ -679,6 +691,8 @@ secrets/
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py
 /adapters/qwen/blaesus-qwengb10/peer_watch.py
 /adapters/qwen/blaesus-qwengb10/scan-sm121.py
+/adapters/qwen/bonellisystems-qwen4-basalt-four/peer_watch.py
+/adapters/qwen/bonellisystems-qwen4-basalt-four/scan-sm121.py
 /adapters/qwen/bonellisystems-qwen4-vllm-four/peer_watch.py
 /adapters/qwen/drowzeys-aday777-single/recipe/build/a4q_overlay/cuda/include/flashinfer/attention/prefill.cuh
 /adapters/qwen/drowzeys-aday777-single/recipe/build/a4q_overlay/py/prefill.py
@@ -730,6 +744,9 @@ secrets/
 /adapters/qwen/kindlingai-gr8-qw38-dual/licenses/LICENSE.creator
 /adapters/qwen/kindlingai-gr8-qw38-single/gr8-serve
 /adapters/qwen/kindlingai-gr8-qw38-single/licenses/LICENSE.creator
+/adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/licenses/LICENSE.recipes
+/adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/licenses/LICENSE.tessera
+/adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve
 /adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/licenses/LICENSE.recipes
 /adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/licenses/LICENSE.tessera
 /adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve
@@ -742,6 +759,9 @@ secrets/
 /adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.recipes
 /adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.tessera
 /adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve
+/adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.recipes
+/adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.tessera
+/adapters/qwen/kindlingai-tessera-qwen4-fp8-single/tessera-serve
 /adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes
 /adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera
 /adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve

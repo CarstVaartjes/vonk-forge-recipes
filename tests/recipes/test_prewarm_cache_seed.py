@@ -20,9 +20,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from own_adapter_files import own_adapter_files
 from repo_root import ROOT
 
-ADAPTERS = ROOT / "adapters"
 PREWARM = "/opt/vonk/prewarm"
 #: Launchers that copy a baked cache at start, each with a behavioural test here.
 SEEDING_LAUNCHERS = {"adapters/nvidia/r0b0tlab-ornith-sglang-single/sglang-serve"}
@@ -43,13 +43,7 @@ NATIVE_KIT_BUILDERS = {
 
 
 def _own_sources() -> list[Path]:
-    return [
-        path
-        for path in ADAPTERS.rglob("*")
-        if path.is_file()
-        and "vendor" not in path.relative_to(ADAPTERS).parts
-        and path.stat().st_size < 1_000_000
-    ]
+    return [path for path in own_adapter_files() if path.stat().st_size < 1_000_000]
 
 
 def _text(path: Path) -> str:

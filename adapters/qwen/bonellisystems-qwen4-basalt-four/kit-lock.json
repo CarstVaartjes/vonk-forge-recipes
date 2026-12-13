@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "ed381d20abdf0fc5a2edab29a1495b9e787f38e5",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "ed381d20abdf0fc5a2edab29a1495b9e787f38e5",
+      "repo": "jesdga95/basalt"
+    }
+  },
+  "kit": {
+    "commit": "7f9ed0c89ce4c1183bf3911399969d4a1af6596c",
+    "repo": "bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark"
+  }
+}

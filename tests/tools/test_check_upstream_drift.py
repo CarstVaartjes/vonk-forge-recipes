@@ -1128,6 +1128,18 @@ class KitMoveTests(unittest.TestCase):
         assert found is not None
         assert found.changed_files == ["added b/new.sh"]
 
+    def test_a_whole_kit_pin_covers_its_whole_tree(self) -> None:
+        pin = {"scripts/vllm.sh": "1"}
+        head = {**pin, "configs/a.env.example": "2", "rdma/Makefile": "3"}
+        kit = drift_kit_moves.KitPins(
+            KIT, {PINNED: {"scripts/vllm.sh"}, NEWER: set()}, whole={NEWER}
+        )
+        assert _match(head, {PINNED: pin, NEWER: head}, kit=kit) is None
+        moved = {**head, "rdma/Makefile": "4"}
+        found = _match(moved, {PINNED: pin, NEWER: head}, kit=kit)
+        assert found is not None
+        assert found.changed_files == ["modified rdma/Makefile"]
+
     def test_key_follows_the_flagged_content_not_the_head(self) -> None:
         pin = {"launch/context.sh": "1", "README.md": "2"}
 
@@ -1191,6 +1203,26 @@ class KitMoveTests(unittest.TestCase):
             "modified recipe/launch.sh (an adapter uses it)",
             "added entrypoint.sh",
         ]
+
+    def test_only_an_uncited_whole_kit_adapter_pins_the_whole_tree(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        pins = {"uncited": (PINNED, ""), "cited": (NEWER, "/models/a")}
+        for name, (commit, sub) in pins.items():
+            adapter = root / "adapters" / name
+            adapter.mkdir(parents=True)
+            (adapter / "Dockerfile").write_text("FROM x\n")
+            (adapter / "kit-lock.json").write_text(
+                json.dumps({"kit": {"repo": KIT, "commit": commit}})
+            )
+            (adapter / "NOTICE").write_text(f"github.com/{KIT}/tree/{commit}{sub}\n")
+            (adapter / "vendored-upstream.json").write_text(
+                json.dumps({"kit": {"dependencies": {}, "whole": True}})
+            )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        # Both cite their pin, but only the uncited one has the root as its scope.
+        assert kits[KIT].whole == {PINNED}
 
     def test_scan_judges_every_kit_at_its_head_and_isolates_failures(self) -> None:
         root = Path(tempfile.mkdtemp())

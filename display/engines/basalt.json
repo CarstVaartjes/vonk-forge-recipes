@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Basalt is a whole engine of its own rather than a fork of vLLM, SGLang or llama.cpp, closer in spirit to the single-model GB10 engines such as qwengb10 and dsgb10, but it serves several model families from one code base and reads its own pre-converted .basalt files. Qwen4-35B-A3B also runs on general servers such as vLLM, and on qwengb10, which reads Qwen's official checkpoints directly.",
+    "sources": [
+      "https://github.com/jesdga95/basalt",
+      "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt",
+      "https://github.com/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark"
+    ],
+    "summary": "Basalt is a local inference engine by jesdga for large mixture-of-experts language models (Qwen, DeepSeek, GLM, Gemma and others) on NVIDIA Blackwell GPUs and the GB10 in the DGX Spark. It is written in C++ and CUDA, keeps the experts that do not fit in GPU memory in system RAM, and comes with a Python server that speaks the OpenAI and Anthropic APIs, with tool calls, structured JSON output, images and video. Each model runs from one .basalt file that holds the weights in the engine's own formats, its drafters and its vision encoder.",
+    "trade_offs": "Its model files are converted ahead of time for Basalt and no other engine reads them, and each one Spark runs one engine on its own, so several Sparks are used as independent copies behind a router rather than as one larger model split across them. The recipe here builds bonellisystems' patched build of it from source, with a further machine-code tuning pass, because no ready image exists."
+  },
+  "homepage": "https://github.com/jesdga95/basalt",
+  "kind": "engine-display",
+  "slug": "basalt",
+  "spdx": "MIT",
+  "title": "Basalt"
+}

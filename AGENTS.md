@@ -60,6 +60,10 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
 - A Python launcher starts the engine by exec, or only under `if __name__ == "__main__"`; never at module level,
   because spawned workers re-run the launcher's main file;
   `tests/recipes/test_creator_intake_launchers.py::test_no_python_launcher_runs_an_engine_at_module_level` guards it.
+- A test guard about how we write adapter code scans only our own files (`tests/own_adapter_files.py`): a file an
+  adapter mirrors from its creator (`vendored_upstream.upstream_files`) or keeps under `vendor`/`vendored`/`third_party`
+  is the creator's, and judging it fails a refresh on code we never wrote. The added-line checks do the same through
+  `recipe_tooling.verbatim_copies` (`check-pickle-loads`, `check-model-construction-device`, `check-nccl-ib-hca`).
 - A multi-node vLLM launcher not on Ray execs the engine through its adapter's `peer_watch.py`, placed from
   `adapters/_shared/peer_watch.py` (`peer_watch.exec_engine`, the peer watchdog keyed on `VONK_PEER_ADDRS`; authoring
   guide, distributed launchers); `tests/recipes/test_adapter_rendezvous.py` fails a launcher that bypasses it and
@@ -173,8 +177,9 @@ Shared `adapters/three-d/*/glb_validation.py` copies must remain byte-identical
 to the platform's 3.12 copy. `tests/recipes/test_three_d_glb_validation.py` compares
 local adapter copies; platform parity is a separate source comparison when
 changing them, not evidence supplied by that local test.
-Every tessera adapter carries `adapters/llm/kindlingai-tessera/tessera-serve` byte for byte;
-`tests/recipes/test_tessera_serve_wrapper.py::test_every_tessera_adapter_ships_the_same_wrapper` fails a copy that differs.
+A tessera adapter carries `adapters/_shared/tessera-serve` byte for byte, except the kit whose `recipe.toml` has a `[weights.extra]`
+table, which carries `adapters/_shared/f7213bb6-tessera-serve` (it also reads the table);
+`tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes.
 A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
 `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.
 io_uring is allowed in workload containers: recipes follow the creator's I/O
@@ -680,11 +685,15 @@ below describe the interface, not authorization to execute them:
 tools/sweep-recipes plan
 tools/sweep-recipes run --yes --limit 2 --restore-owner 2 \
   --client-key-file /path/to/client.key
+tools/sweep-recipes serve --client-key-file /path/to/client.key \
+  --admin-password-file /path/to/admin-password --source-commit SHA
 tools/sweep-recipes status
 tools/sweep-recipes report
 tools/sweep-recipes publish-evidence
 tools/sweep-recipes file-issues --dry-run
 ```
+
+`write_status` also writes `status.html` (`spark_sweep/status_page.py` plus its template, rows from the sweep's recipe listing) and `status.json` into `<state-dir>/public/` once the catalog is loaded; the directory is meant to be served read-only on the tailnet once the deploy bundle lands (not yet). The page names Sparks and carries no secrets.
 
 `run` refuses to start without `--client-key-file` (the smoke cases call the
 gateway); `--no-client-key` is for a gateway without keys. A recipe whose
@@ -699,7 +708,7 @@ Read `--help` for current defaults. Each default has one owner, `policy/sweep.js
 (read by `recipe_tooling/qualification/sweep_settings.py`, used by the sweep and the authority build): the authority id (the catalog build derives the same
 authority from it), the boost words and the owner profiles the sweep never uses (not a flag).
 One process holds the directory's exclusive `run.lock`. Rerunning with the same state
-directory resumes, and a run ends in one of three ways (`spark_sweep/stop.py`: `StopMode`,
+directory resumes, and a run ends in one of four ways (`spark_sweep/stop.py`: `StopMode`,
 `STOP_EDGES`, `stop_after`, the one transition; the mode is process state, the pause file is
 the durable input, read every tick):
 
@@ -708,12 +717,106 @@ the durable input, read every tick):
 | detach | SIGTERM (a restart, redeploy or reboot) | left running; the state file stays as the last end-of-pass save left it (as after a crash), exit 143; the next process adopts them (`adopt_in_flight`, `ADOPTABLE_SLOT_PHASES`: loading and smoking, away time not counted; a smoking lane re-reads its launch document) | not restored |
 | cancel | SIGINT (Ctrl-C) | lane loads cancelled, recipes requeued, exit 130 | restored |
 | drain | a file named `pause` in the state directory | lanes in flight finish to their verdict, nothing new is placed, then the run exits 0 | restored |
+| refetch | `--exit-when-source-behind --source-commit SHA`: a complete library pass serves selected recipes this source does not author, the library commit is not `SHA`, and the state has not left for that library commit before (`source_refetch` in `state.json`) | as a detach, but exit 75: the supervisor fetches the newer source and starts again, and the new process adopts the work | not restored |
 
 A detach makes no Controller call, writes only the status page (`status.json`, `status.md`), and skips the final evidence flush (the publisher sends
-what a run left at the next start). Removing the `pause` file during a drain resumes
+what a run left at the next start). A refetch is decided at a pass boundary and saves the
+library commit before it leaves, so a recipe the library serves but main no longer authors
+costs one restart per library commit, then is skipped as without the option; a drain never
+becomes a refetch. The sweep runs no git: the supervisor passes the commit it checked out. Removing the `pause` file during a drain resumes
 placement; a run started with the file present leaves as soon as nothing is in flight. A
 soak or fault window ignores the file (the owner starts a window while it keeps the
 unattended sweep idle). `status.json` shows the mode as `stop`.
+
+`serve` is one unattended cycle for a supervisor that loops it (fetching the source between
+cycles); it runs `plan` and `run` in its own process (`spark_sweep/serve.py`, `decide` over
+fresh facts, nothing saved):
+
+- the state holds the fleet (lanes, `dirty`, or a `finalization`): `run` at once, with no
+  queue wait; it adopts the work, drains under `pause` and restores the owner profile;
+- the `pause` file is present: idle;
+- nothing is due (`plan`'s `pending_recipes`: what `run` opens before it places, i.e. never
+  tested or pending, any skip of a served testable recipe, a deferral `requeue_uncertain`
+  reopens (`verdict.uncertain_outcome`), a deferral the deployed Controller release reopens
+  (`recovery.changed_release` against the live `platform` api `source_sha`), or due for a
+  retest, and authored by this source): plan again after 10 to 30 minutes;
+- work is due: wait for an idle artifact-job queue (no `lifecycle.active` job on any loaded
+  run, an unknown state included, two checks 5 minutes apart; a job still being prepared
+  holds nothing), then `run` to completion with `--yes --restore-owner 1 --max-load-minutes 90
+  --exit-when-source-behind --source-commit SHA`, `--client-key-file`, the rechecks, then
+  any options after `--` (which override).
+
+The idle, poll and queue waits end after an hour with exit 0 and log each check; the next
+cycle logs in again if needed and waits for the queue afresh (the owner's jobs come first).
+A paused cycle does not plan: `plan` writes nothing, so it would only add Controller reads. The exit code is `run`'s: 0, 75 refetch (the supervisor
+fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. Each name in `recheck.txt` becomes a `--recheck`;
+a name no authored recipe has is logged and left out. `--admin-password-file` (first line)
+logs in through `vonkctl auth login --password-stdin` when there is no login, the Controller
+refuses the token, it has expired, or it is past half its 30-day life (so a run of days
+never outlives it). Only a required login that fails exits 1; a failed early renewal is
+logged and the cycle goes on with the working token. The password never reaches argv or a
+log. The login lands in vonkctl's config directory (`XDG_CONFIG_HOME`);
+`VONK_CONTROL_TOKEN_FILE` must be unset (it would shadow the login, so `serve` refuses to
+log in while it is set), and a first login takes the Controller from `VONK_CONTROL_URL`. Unless `--no-dispatch`,
+`serve` runs `gh workflow run` (with `GH_TOKEN`) for
+`refresh-upstream.yml` and `upstream-drift.yml` whenever their newest run is older than an
+hour, checked every 10 minutes for the whole cycle (run included); the `gh` token needs
+Actions write. A `gh` failure is logged and changes nothing else.
+
+**On the NAS** the sweep is its own compose project, `vonk-sweep` (`deploy/sweep/`). It is owner tooling: it is not part of the vonk-forge compose, the installers or the catalog, and it reaches the Controller only as a client, over the tailnet.
+
+- **Image** (`Dockerfile`): the toolchain only (uv, Python 3.14, git, gh, ffprobe, tini), with no sweep code and no secrets. `sweep-image.yml` builds it for amd64 on main and pushes `ghcr.io/carstvaartjes/vonk-forge-sweep:latest`. Only a toolchain change needs a new image: in the UGREEN Docker app, Redeploy the project with "pull latest image".
+- **Supervisor** (`bootstrap.sh`):
+  - it resets a clone in the `cache` volume to `origin/main` and runs one `tools/sweep-recipes serve` per process. Exit 75 refetches at once;
+  - it backs off on fast crashes, and after 3 on a new main it runs the last commit that ran 15 minutes until main moves;
+  - it forwards SIGTERM/SIGINT once (no `tini -g`, because `uv run` already forwards);
+  - it installs vonkctl from the signed dev channel.
+- **Credentials:**
+  - `serve` logs in from the admin password file and renews the login at half-life. `VONK_CONTROL_URL` comes from the `controller-url` secret, `XDG_CONFIG_HOME=/state/secrets`, and `VONK_CONTROL_TOKEN_FILE` is never set.
+  - The supervisor mints the gateway client key `vonk-sweep-nas` into `state/secrets/client.key` at the first process after that login.
+  - It exports `GH_TOKEN` from the PAT file in its own processes only.
+  - No secret is set as compose environment or printed.
+- **Sidecar** (`compose.yaml`): Tailscale with the Controller gateway's hardening, tag `tag:vonk-sweep`. It gives the sweep an HTTP proxy onto the tailnet (`tailscale:1055`) and serves `state/public/` at `https://vonk-sweep.<tailnet>.ts.net/status.html`.
+
+**Setup** (owner, once):
+
+1. Set the GHCR package `vonk-forge-sweep` to public after its first build.
+2. In Tailscale, create:
+   - an OAuth client (Auth Keys: write) for `tag:vonk-sweep`, with the tag in `tagOwners`;
+   - grants from `tag:vonk-sweep` to the Controller gateway on 443, and from your devices to `tag:vonk-sweep` on 443.
+3. Create a fine-grained PAT for this repository only, with Contents, Pull requests, Workflows and Actions set to read and write. Workflows lets the evidence branch merge main; Actions lets `serve` dispatch the upstream checks.
+4. In UGREEN Files, create `/volume1/docker/vonk-sweep/` with:
+   - `secrets/github-token`
+   - `secrets/tailscale-oauth-client-secret`
+   - `secrets/controller-admin-password`
+   - `secrets/controller-url` (`https://vonk-forge.<tailnet>.ts.net`; the tailnet name stays out of this public repository)
+   - an empty `state/pause`. Creating `state/` yourself keeps it yours, so the root-owned files the sweep writes there can be deleted over SMB.
+5. Create the project from `deploy/sweep/compose.yaml` in that folder. The sidecar runs with no capabilities, so its root reads `secrets/tailscale-oauth-client-secret` only if the file is readable by others. If the `tailscale` log shows the read failing, make the file readable (mode 0644). Do not add a capability.
+6. Run `vonkctl key list` and check that no key is named `vonk-sweep-nas`. A create replaces a key of the same name, so it must not be the laptop sweep's key.
+7. Paused checks:
+   - the log shows serve's login, then, within the hour, `minted the gateway client key` (the first cycle idles under `pause` until its poll bound, and the next process mints the key);
+   - the status page answers;
+   - in the container terminal, `GH_TOKEN=$(cat /run/secrets/github-token) /cache/src/tools/sweep-recipes publish-evidence --state-dir /state` opens or updates the evidence PR and arms auto-merge. Terminal commands need that `GH_TOKEN` prefix.
+8. Hand-over. Two sweeps must never run at once.
+   1. Send TERM to the laptop sweep's Python process (detach).
+   2. Stop the project.
+   3. Delete what the paused run wrote in `state/`, except `secrets/`, `public/` and `pause`.
+   4. Copy the laptop state in over SMB, without `run.lock`.
+   5. Start the project.
+   6. Delete `state/pause`. The NAS sweep adopts the loads in flight.
+9. Accept the cut-over once you have seen all of these:
+   - an adopted load reaches a verdict;
+   - an evidence PR from the NAS merges;
+   - a recipe merge triggers the exit-75 refetch;
+   - a Redeploy mid-load loses nothing.
+
+**Operating it:**
+
+- A restart, Redeploy or reboot is a detach.
+- To stop for longer, create `state/pause`, wait for "left fleet", then stop the project.
+- Owner windows run in the container terminal while `pause` is present.
+- A replaced PAT or password file takes effect at the next process. The Tailscale secret is used only for the first login.
+- To roll back, stop the project (or pause first), copy `state/` back and start the laptop launcher.
 
 Default `--state-dir` is `~/.vonk-sweep`:
 
@@ -725,6 +828,7 @@ Default `--state-dir` is `~/.vonk-sweep`:
 | `report.json`, `report.md` | Summary retaining tested identities and quality notes. |
 | `evidence/<slug>-<n>.json` | Failed-operation evidence bundles; result rows also retain structured evidence and redacted excerpts. |
 | `pause` | Created by the owner (empty): drain and leave, see the stops above. Removed by the owner to resume. |
+| `recheck.txt` | Written by the owner: one recipe slug or key per line, rechecked by every `serve` cycle (`--recheck`). |
 
 Definitions contain no results and the loader does not read hardware evidence.
 Every write to `qualification/evidence/` goes through `spark_sweep.qualification.backfill`: the

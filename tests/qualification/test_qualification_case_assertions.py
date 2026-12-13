@@ -151,6 +151,17 @@ def test_an_answer_in_the_wrong_format_runs_with_a_format_note(
     ]
 
 
+def test_the_parse_case_reads_the_page_text_not_a_coordinate() -> None:
+    """Nemotron-3.5-Parse answers in tags and boxes; a 7 in a coordinate is no page text."""
+    tagged = "<x_0.07><y_0.7>{}<x_0.9><y_0.7><class_Text>"
+    for text, found in [("7", True), ("1", False), ("17", False), ("x 7 y", True)]:
+        reply = _chat(tagged.format(text))
+        reply["usage"] = {"completion_tokens": 12}
+        _functional("NEMOPARSE_OCR", reply)
+        [note] = _quality("NEMOPARSE_OCR", reply)
+        assert note["ok"] is found
+
+
 @pytest.mark.parametrize(
     ("case", "broken"),
     [
@@ -171,6 +182,7 @@ def test_an_answer_in_the_wrong_format_runs_with_a_format_note(
         ("V7", _chat(None)),
         ("LFM_OCR", _chat("")),
         ("LFM_OCR", _chat("7 <|im_end|>")),
+        ("NEMOPARSE_OCR", {**_chat(""), "usage": {"completion_tokens": 1}}),
         ("T_REPORT", _tool_call("report_temperature", "{}")),
         ("T_REPORT", _tool_call("other_tool", '{"city": "Amsterdam"}')),
         ("T_REPORT", _tool_call("report_temperature", "not json")),
@@ -294,6 +306,7 @@ CREATOR_FIXED_MEDIA = {
     "hunyuan3d-2-1-paint-pytorch-single",
 }
 MINIMAL_MEDIA_PARAMETERS = {
+    "ace-music-v1-flash-atakann-vllm-single": {"duration-seconds": 10},
     "ace-music-v1-flash-vllm-single": {"duration-seconds": 10},
     "moss-ttsd-v1-0-pytorch-single": {"max-new-tokens": 256},
     "mova-360p-diffusers-single": {"num-frames": 1, "num-inference-steps": 2},

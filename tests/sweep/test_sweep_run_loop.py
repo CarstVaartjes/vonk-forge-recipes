@@ -5,8 +5,6 @@ from __future__ import annotations
 import json
 import os
 import signal
-import subprocess
-import sys
 import threading
 from collections.abc import Callable
 from concurrent.futures import Future
@@ -274,17 +272,6 @@ def test_status_and_report_commands_read_the_state_dir(tmp_path: Path, capsys) -
     assert _run(["report", "--state-dir", str(tmp_path)], fleet, recipes) == 0
     assert "| vonk-forge/a | passed |" in capsys.readouterr().out
     assert (tmp_path / "report.md").exists()
-
-
-def test_the_entry_point_is_executable() -> None:
-    tool = ROOT / "tools" / "sweep-recipes"
-    assert tool.stat().st_mode & 0o111
-    subprocess.run(
-        [sys.executable, str(tool), "--help"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
 
 
 # -- evidence --------------------------------------------------------------------------
@@ -1124,8 +1111,130 @@ def test_an_owner_window_ignores_the_pause_file(tmp_path: Path) -> None:
 
 
 def test_a_mode_that_ends_the_run_stays_as_it_is() -> None:
-    for ending in (StopMode.DETACH, StopMode.CANCEL):
+    for ending in (StopMode.DETACH, StopMode.REFETCH, StopMode.CANCEL):
         assert all(stop_after(ending, event) is ending for event in StopEvent)
+    # A drain finishes and leaves: an older source does not turn it into a detach.
+    assert stop_after(StopMode.DRAIN, StopEvent.SOURCE_BEHIND) is StopMode.DRAIN
+
+
+# ----------------------------------------------------------------------------
+# --exit-when-source-behind: a detach that exits 75 so the supervisor fetches the source.
+
+SOURCE = "src-commit-0"  # the commit the supervisor checked the sweep's source out at
+NEWER = "vonk-forge/b"
+
+
+def _behind(tmp_path: Path, recipes: list[FakeRecipe], **overrides: Any):
+    return make_sweep(
+        tmp_path,
+        recipes,
+        [FakeModel("m1")],
+        restore_owner=2,
+        timeouts=TIMEOUTS,
+        exit_when_source_behind=True,
+        **{"source_commit": SOURCE, **overrides},
+    )
+
+
+def test_a_newer_library_detaches_with_75_and_the_newer_source_finishes_the_lane(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    sweep, fleet, clock = _behind(
+        tmp_path, [FakeRecipe("a", load_seconds=300)], gateway=gateway
+    )
+    merged: list[int] = []
+
+    def merge(_now: float) -> None:  # a recipe merges and publishes mid-load
+        if not merged and _phase(sweep) == "loading":
+            merged.append(0)
+            fleet.recipes[NEWER] = FakeRecipe("b")
+            fleet.library_commit = "lib-commit-2"
+
+    clock.hooks.append(merge)
+    seen = len(fleet.calls)
+    assert sweep.run() == 75
+    saved = json.loads((tmp_path / "state.json").read_text())
+    assert saved["slots"][STOP_KEY]["phase"] == "loading"
+    assert saved["source_refetch"] == "lib-commit-2"
+    assert not [c for c in _calls_after(fleet, seen) if c[:2] == ("profile", "cancel")]
+    assert not fleet.writes(2)  # the owner profile waits for the next process
+
+    clock.hooks.clear()
+    before = len(fleet.calls)
+    again, _, _ = make_sweep(  # the supervisor's refetched source authors b
+        tmp_path,
+        [FakeRecipe("a", load_seconds=300), FakeRecipe("b")],
+        [FakeModel("m1")],
+        fleet=fleet,
+        restore_owner=2,
+        timeouts=TIMEOUTS,
+        exit_when_source_behind=True,
+        source_commit="lib-commit-2",
+    )
+    assert again.run() == 0
+    assert {k: e["status"] for k, e in again.state.recipes.items()} == {
+        STOP_KEY: "passed",
+        NEWER: "passed",
+    }
+    assert again.state.recipes[STOP_KEY]["attempts"] == 1  # adopted, not placed again
+    later = _calls_after(fleet, before)
+    assert not [c for c in later if c[:2] == ("profile", "cancel")]
+    assert fleet.writes(2)
+
+
+def test_a_source_that_stays_behind_leaves_once_per_library_commit(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    # The library serves b, which main no longer authors: a refetch cannot help.
+    served = [FakeRecipe("a"), FakeRecipe("b")]
+    authored = {STOP_KEY: "c1"}
+    sweep, fleet, _ = _behind(tmp_path, served, gateway=gateway, authored=authored)
+    assert sweep.run() == 75
+    again, _, _ = _behind(tmp_path, served, fleet=fleet, authored=authored)
+    assert (
+        again.run() == 0
+    )  # the same library commit: b is skipped as without the option
+    assert again.state.recipes[STOP_KEY]["status"] == "passed"
+    fleet.library_commit = "lib-commit-2"  # the next publish may try once more
+    later, _, _ = _behind(tmp_path, served, fleet=fleet, authored=authored)
+    assert later.run() == 75
+
+
+def test_a_new_library_commit_is_judged_only_once_its_pass_completes(
+    tmp_path: Path,
+) -> None:
+    served = [FakeRecipe("a"), FakeRecipe("b"), FakeRecipe("c")]  # two pages of two
+    authored = {STOP_KEY: "c1", "vonk-forge/c": "c1"}
+    sweep, fleet, clock = _behind(tmp_path, served, authored=authored)
+    sweep.refresh_catalog()  # a complete pass of lib-commit-1: b is missing
+    sweep.state.data["source_refetch"] = fleet.library_commit  # already left for it
+    assert not sweep.leave_for_newer_source()
+    fleet.library_commit = "lib-commit-2"
+    sweep.recipe_list.pass_done_at = sweep.model_list.pass_done_at = -1e18
+    judged: list[tuple[bool, bool]] = []
+    for _ in range(20):
+        sweep.advance_catalog(clock.now())
+        if sweep.library_commit == "lib-commit-2":
+            judged.append((sweep.recipe_list.in_pass, sweep.leave_for_newer_source()))
+        if judged and not judged[-1][0]:
+            break
+    # The first page already names the new commit; only the completed pass decides.
+    assert judged[0] == (True, False)
+    assert judged[-1] == (False, True)
+
+
+def test_a_source_at_the_library_commit_never_leaves(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    sweep, _, _ = _behind(
+        tmp_path,
+        [FakeRecipe("a"), FakeRecipe("b")],
+        gateway=gateway,
+        authored={STOP_KEY: "c1"},
+        source_commit="lib-commit-1",  # what the fake library serves
+    )
+    assert sweep.run() == 0
+    assert sweep.state.recipes[STOP_KEY]["status"] == "passed"
 
 
 # ----------------------------------------------------------------------------

@@ -149,6 +149,21 @@ def whole_kit(directory: Path | None) -> bool:
     )
 
 
+def judges_whole_kit(
+    cited: tuple[str, ...] | None, *, owns_adapter: bool, declared_whole: bool | None
+) -> bool:
+    """Whether every changed file of the kit repository is judged, not a cited subdirectory.
+
+    ``cited`` is ``kit_citation_scope``; ``declared_whole`` the manifest's ``kit.whole``
+    (None: no declared kit, where a citation of the whole repository decides). A citation
+    naming a subdirectory scopes the kit to it, and an adapter that owns the repository
+    is not a kit of it.
+    """
+    if cited or owns_adapter:
+        return False
+    return cited is not None if declared_whole is None else declared_whole
+
+
 def adapter_pin(root: Path, recipe: dict[str, Any]) -> AdapterPin | None:
     directory = root / recipe["execution"]["build"]["context"]["path"]
     manifest = adapter_manifest(directory)
