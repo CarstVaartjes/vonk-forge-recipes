@@ -4054,7 +4054,7 @@
   ],
   "format": {
     "precision": "mixed",
-    "quantization": "exlr8-k2-k3-k4-experts-bf16-dense"
+    "quantization": "exlr8-k2-k3-k4-experts-q8_0-dense"
   },
   "identity": {
     "model": {

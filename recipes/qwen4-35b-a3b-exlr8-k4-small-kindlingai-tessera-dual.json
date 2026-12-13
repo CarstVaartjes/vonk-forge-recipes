@@ -1180,7 +1180,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "26b58cb779727644378a59dd72ed644fd4d45d3231827f9eae28b1ffa65d12db",
+        "content_sha256": "ac2f46dfbfe90caa485e3573ef50a9b1a24d6982d791fe6ea475b82632c4722a",
         "kind": "model",
         "publisher": "kindlingai",
         "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-d3642c14"

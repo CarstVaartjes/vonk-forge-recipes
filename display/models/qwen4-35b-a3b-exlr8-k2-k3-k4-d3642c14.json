@@ -35,7 +35,7 @@
     "image",
     "video"
   ],
-  "model_title": "Qwen4 35B-A3B EXLR8 K2/K3/K4",
+  "model_title": "Qwen4 35B-A3B EXLR8 K2/K3/K4 small PLE",
   "tags": [
     "qwen",
     "qwen4"
