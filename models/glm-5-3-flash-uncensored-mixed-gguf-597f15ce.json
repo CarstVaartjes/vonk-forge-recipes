@@ -1,0 +1,51 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "glm-5-3-flash-uncensored-bf16-vision-e7f71610840e-39c8851c7f",
+      "path": "GLM-5.3-Flash-Uncensored-BF16-Vision.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e7f71610840eb4df88164ac1eda36bf1ea0449e140ebcd6afba458c7c54b04d7",
+      "size_bytes": 1127280960
+    },
+    {
+      "id": "glm-5-3-flash-uncensored-mixed-iq2xxs-i-7f6f96df758b-b4e4d5c38e",
+      "path": "GLM-5.3-Flash-Uncensored-Mixed-IQ2XXS-IQ2XS-Q2K.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7f6f96df758b5d651561c2f06ffdd0d1075a24f10654320e24e7d66c48db6017",
+      "size_bytes": 93920031264
+    },
+    {
+      "id": "license-30b85b6b9659-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "30b85b6b9659f2e78aa259f8faf5d920a68dee7c9ced3fa6dba1f19f2bc4fca1",
+      "size_bytes": 1070
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "iq2xxs-iq2xs-q2k"
+  },
+  "identity": {
+    "model": {
+      "publisher": "orcarouter",
+      "slug": "glm-5-3-flash-uncensored-mixed-gguf"
+    },
+    "publisher": "baekpica",
+    "slug": "glm-5-3-flash-uncensored-mixed-gguf-597f15ce",
+    "variant": "GLM 5.3 Flash Uncensored Mixed GGUF 597f15ce",
+    "version": "GLM 5.3 Flash Uncensored Mixed GGUF 597f15ce"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Baekpica/GLM-5.3-Flash-Uncensored-Mixed-Quant-GGUF",
+    "revision": "597f15ced1876cbebd7224b359abe77571c79c7c"
+  }
+}
