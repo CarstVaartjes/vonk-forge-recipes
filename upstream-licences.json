@@ -1013,6 +1013,13 @@
       "texts": [
         "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
       ]
+    },
+    "jakejharris/jjh-hy4-dgx-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
+        "adapters/hy4/jakejharris-tensorfold-four/licenses/NOTICE"
+      ]
     }
   }
 }

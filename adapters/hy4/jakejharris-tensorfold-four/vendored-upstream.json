@@ -1,0 +1,21 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "serve/build_release.sh",
+        "pattern": "^BASE=\"(?P<version>[0-9a-f]{40})\"",
+        "repo_pattern": "^TF_GIT=\"\\$\\{TF_GIT:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE": "NOTICE"
+  }
+}
