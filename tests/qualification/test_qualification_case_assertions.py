@@ -160,8 +160,6 @@ def test_the_parse_case_reads_the_page_text_not_a_coordinate() -> None:
         _functional("NEMOPARSE_OCR", reply)
         [note] = _quality("NEMOPARSE_OCR", reply)
         assert note["ok"] is found
-    with pytest.raises(Exception, match="failed|contains|missing"):
-        _functional("NEMOPARSE_OCR", _chat(""))
 
 
 @pytest.mark.parametrize(
@@ -184,6 +182,7 @@ def test_the_parse_case_reads_the_page_text_not_a_coordinate() -> None:
         ("V7", _chat(None)),
         ("LFM_OCR", _chat("")),
         ("LFM_OCR", _chat("7 <|im_end|>")),
+        ("NEMOPARSE_OCR", {**_chat(""), "usage": {"completion_tokens": 1}}),
         ("T_REPORT", _tool_call("report_temperature", "{}")),
         ("T_REPORT", _tool_call("other_tool", '{"city": "Amsterdam"}')),
         ("T_REPORT", _tool_call("report_temperature", "not json")),
