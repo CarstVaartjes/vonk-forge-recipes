@@ -1164,10 +1164,14 @@ Sparks it adds `--rank`, `--peers` (each `VONK_PEER_ADDRS` entry at `VONK_MASTER
 platform's `NCCL_IB_HCA` without its `=` prefix and `:port` suffixes (tessera reads `:n` as a GID index); `--moe` and
 `--sums` stay in the creator's `recipe.toml`. A recipe whose `module` is a Rust crate gets the crate built to wasm in a
 Dockerfile stage at the same commit and placed at that path, where tesserax reads it as a file. A `[weights] extra`
-repository (a drafter, given as a one-line inline table `extra = { draft = "owner/repo@commit" }`) is a second Model the recipe
+repository (a drafter or a speech codec, given as a one-line inline table `extra = { draft = "owner/repo@commit" }`) is a second Model the recipe
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
-extra it cannot read or that is not mounted. The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
+extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
+`recipe.toml` uses the `[weights.extra]` table (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, vendored byte
+for byte, so it cannot be rewritten) ships `adapters/_shared/<hash>-tessera-serve` instead, a copy that reads both forms into the
+same map (the way tesserax does) and is otherwise identical. Edit the shared wrapper only for a change every tessera image should
+take, because it rebuilds them all (`test_every_tessera_adapter_ships_a_committed_wrapper`). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
 and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
 weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
 option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: speculation over ranks,
@@ -1180,7 +1184,7 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>` (a directory of ours when the creator's name has a character the
 wrapper's `--recipe` refuses: GLM-5.3's `glm-5.3` is installed as `glm53-exlr8-gb10x4`; the test finds the vendored file by
 that install path), where the wrapper reads it, and the context carries the
-`tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_the_same_wrapper`). Its engine image
+`tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_a_committed_wrapper`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`

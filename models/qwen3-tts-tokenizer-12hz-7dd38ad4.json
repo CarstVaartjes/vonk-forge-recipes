@@ -1,0 +1,78 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-1d9016fbb078-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1d9016fbb07873cd720d008423c3da275eac7a20c3997a525594025608d3e1cf",
+      "size_bytes": 3482
+    },
+    {
+      "id": "config-ee65bb901c87-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167",
+      "size_bytes": 2336
+    },
+    {
+      "id": "configuration-6bc26d64eb50-761e16ca02",
+      "path": "configuration.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd",
+      "size_bytes": 76
+    },
+    {
+      "id": "model-836b7b357f5e-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+      "size_bytes": 682293092
+    },
+    {
+      "id": "preprocessor-config-fcb3805e597e-36afccab5d",
+      "path": "preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
+      "size_bytes": 234
+    }
+  ],
+  "format": {
+    "precision": "f32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "qwen",
+      "slug": "qwen3-tts-tokenizer-12hz-7dd38ad4"
+    },
+    "publisher": "qwen",
+    "slug": "qwen3-tts-tokenizer-12hz-7dd38ad4",
+    "variant": "7dd38ad4",
+    "version": "7dd38ad4"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Qwen/Qwen3-TTS-Tokenizer-12Hz",
+    "revision": "7dd38ad4e9bad454aae9cd937d0cd577604fe229"
+  }
+}

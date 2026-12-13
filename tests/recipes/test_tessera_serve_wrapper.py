@@ -4,7 +4,7 @@ It also binds each recipe to its vendored creator recipe.toml: the recipe names 
 recipe, the build context vendors the recipe.toml by its Dockerfile install path, its ``[weights] hf`` pin is the
 Model the recipe mounts at /models/target and each ``[weights] extra`` pin the Model it mounts at
 /models/<name> (the kit declares no image, so the tessera recipes carry no kit lock that would
-check this). Every tessera adapter ships the same wrapper.
+check this). Every tessera adapter ships the same wrapper, or the one copy that also reads a ``[weights.extra]`` table.
 """
 
 import os
@@ -21,6 +21,8 @@ from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
 ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
+# The copy of the wrapper that also reads the [weights.extra] table, for the one kit whose recipe.toml uses it.
+TABLE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single"
 IMAGE_RECIPES = PurePosixPath("/opt/vonk/tessera/examples/recipes")
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
@@ -53,9 +55,14 @@ def run(tmp_path: Path):
     (bin_dir / "tesserax").write_text(FAKE_TESSERAX)
     (bin_dir / "tesserax").chmod(0o755)
 
-    def call(env: dict[str, str], *args: str, image: Path | None = None):
+    def call(
+        env: dict[str, str],
+        *args: str,
+        image: Path | None = None,
+        context: Path = ADAPTER,
+    ):
         # `image` stands in for the image's /opt/vonk/tessera; /models is tmp_path/mounts.
-        script = (ADAPTER / "tessera-serve").read_text()
+        script = (context / "tessera-serve").read_text()
         script = script.replace(
             "/opt/vonk/tessera", str(image or ADAPTER.relative_to(ROOT))
         )
@@ -224,7 +231,13 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
         (tmp_path / "mounts" / name / "dense").mkdir()
         (tmp_path / "mounts" / name / "dense" / "x.safetensors").write_text(name)
     name = recipe_name(document)
-    done, argv = run({}, "--recipe", name, image=image_with(tmp_path, kit_file, name))
+    done, argv = run(
+        {},
+        "--recipe",
+        name,
+        image=image_with(tmp_path, kit_file, name),
+        context=ROOT / document.execution.build.context.path,
+    )
     assert done.returncode == 0, done.stderr
     assert argv is not None
     assert argv[2:4] == ["--model", "/models/target"]
@@ -245,7 +258,66 @@ def test_an_extra_that_is_not_mounted_stops_before_tesserax(run, tmp_path):
     )
     name = recipe_name(document)
     image = image_with(tmp_path, kit_recipe(document), name)
-    done, argv = run({}, "--recipe", name, image=image)
+    context = ROOT / document.execution.build.context.path
+    done, argv = run({}, "--recipe", name, image=image, context=context)
+    assert done.returncode == 2
+    assert argv is None
+
+
+CODEC = "Qwen/Qwen3-TTS-Tokenizer-12Hz@7dd38ad4e9bad454aae9cd937d0cd577604fe229"
+DRAFT = "kindlingai/draft@" + "a" * 40
+EXTRA_FORMS = {
+    "inline": f'[weights]\nhf = "o/r@{"b" * 40}"\nextra = {{ codec_path = "{CODEC}", draft = "{DRAFT}" }}\n',
+    "table": (
+        f'[weights]\nhf = "o/r@{"b" * 40}"\n\n[weights.extra]\n# the speech codec\n'
+        f'codec_path = "{CODEC}"\ndraft = "{DRAFT}"\n\n[serve]\ntask = "speech"\n'
+    ),
+}
+
+
+def staged_extras(run, tmp_path: Path, toml: str, context: Path):
+    for name in ("codec_path", "draft"):
+        (tmp_path / "mounts" / name).mkdir(parents=True, exist_ok=True)
+        (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
+    kit_file = tmp_path / "recipe.toml"
+    kit_file.write_text(toml)
+    image = image_with(tmp_path, kit_file, "kit")
+    done, argv = run({}, "--recipe", "kit", image=image, context=context)
+    hub = tmp_path / "home/.cache/tessera/recipes/hf"
+    staged = sorted(p.parent.relative_to(hub) for p in hub.rglob(".complete"))
+    return done, argv, staged
+
+
+@pytest.mark.parametrize("form", EXTRA_FORMS)
+def test_both_forms_of_extra_stage_each_repository_from_its_mount(run, tmp_path, form):
+    # tesserax reads both forms into one map.
+    done, argv, staged = staged_extras(run, tmp_path, EXTRA_FORMS[form], TABLE_ADAPTER)
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    assert staged == sorted(Path(s.replace("@", "/")) for s in (CODEC, DRAFT))
+    hub = tmp_path / "home/.cache/tessera/recipes/hf"
+    linked = hub / CODEC.replace("@", "/") / "model.safetensors"
+    assert linked.read_text() == "codec_path"
+
+
+def test_the_shared_wrapper_reads_only_the_inline_form(run, tmp_path):
+    done, argv, _ = staged_extras(run, tmp_path, EXTRA_FORMS["table"], ADAPTER)
+    assert done.returncode == 2
+    assert argv is None
+
+
+@pytest.mark.parametrize(
+    "toml",
+    [
+        EXTRA_FORMS["inline"]
+        + EXTRA_FORMS["table"][EXTRA_FORMS["table"].index("\n[weights.extra]") :],
+        EXTRA_FORMS["table"].replace('draft = "kindlingai', 'draft = "../x'),
+        EXTRA_FORMS["table"].replace(CODEC, "Qwen/Qwen3-TTS-Tokenizer-12Hz@main"),
+    ],
+    ids=["both forms", "malformed repository", "unpinned revision"],
+)
+def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml):
+    done, argv, _ = staged_extras(run, tmp_path, toml, TABLE_ADAPTER)
     assert done.returncode == 2
     assert argv is None
 
@@ -255,10 +327,12 @@ def tessera_adapters() -> list[Path]:
 
 
 @pytest.mark.parametrize("context", tessera_adapters(), ids=lambda p: p.name)
-def test_every_tessera_adapter_ships_the_same_wrapper(context):
-    assert (context / "tessera-serve").read_bytes() == (
-        ADAPTER / "tessera-serve"
-    ).read_bytes()
+def test_every_tessera_adapter_ships_a_committed_wrapper(context):
+    # The shared wrapper, or the one copy that also reads a [weights.extra] table (adapters/_shared/<hash>-tessera-serve).
+    shared = {
+        p.read_bytes() for p in (ROOT / "adapters/_shared").glob("*tessera-serve")
+    }
+    assert (context / "tessera-serve").read_bytes() in shared
 
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
