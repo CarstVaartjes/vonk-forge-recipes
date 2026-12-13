@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "160e775246ccab74808a97d2d94d83f50df5638746510e5c190e34c168d4a65d",
+        "digest": "300aff1c185d3321ae165aefe23d906315ef8335764000d99c382ab3e817030f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -3430,7 +3430,7 @@
   },
   "release": {
     "released_at": "2026-12-13",
-    "version": "0.7.5"
+    "version": "0.7.6"
   },
   "runtime": {
     "arguments": [
@@ -3509,7 +3509,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 127867727872,
+            "peak_bytes": 128515747840,
             "reserve_bytes": 8000000000
           }
         }
