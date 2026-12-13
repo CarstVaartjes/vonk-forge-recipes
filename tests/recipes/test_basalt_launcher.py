@@ -154,15 +154,20 @@ def test_rank0_starts_both_routers_over_every_rank_once_all_are_loaded(launch) -
     front = next(line for line in lines if line.startswith("cpp "))
     assert front == (
         f"cpp {env} --host 0.0.0.0 --port 8888 --backends {backends} "
-        "--fallback-py-url http://127.0.0.1:8085 --max-per-backend 48 --pool-size 256 --workers 6"
+        "--fallback-py-url http://127.0.0.1:8085 --max-per-backend 96 --pool-size 512 --workers 8"
     )
     assert "engine got TERM" in lines
 
 
-def test_max_running_is_required(launch) -> None:
-    code, lines = launch(1, args=[a for a in SERVE if a not in ("--max-running", "48")])
-    assert code == 2
-    assert lines == []
+def test_router_admission_is_the_kits_max_per_backend_not_the_engine_slots(
+    launch,
+) -> None:
+    _, lines = launch(0, env={"MAX_PER_BACKEND": "40"})
+    front = next(line for line in lines if line.startswith("cpp "))
+    assert "--max-per-backend 40 " in front
+    assert "--max-running 48" in next(
+        line for line in lines if line.startswith("engine ")
+    )
 
 
 def test_rank0_restarts_the_group_when_a_rank_does_not_load(launch) -> None:

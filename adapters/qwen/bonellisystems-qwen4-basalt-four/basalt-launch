@@ -7,8 +7,7 @@
 #              Controller binds the port to the host endpoint port). --model-name ALIAS: the routers' base model name
 #              (QWEN4_MODEL_ALIAS). Every other argument is passed unchanged to `basalt serve` (the kit's worker flags:
 #              --max-context, --max-running, --kv, --ple-io, --mmap-experts, --drafter, --vram-reserve-mib, --prefill,
-#              --vision, --answer-room, --reasoning-budget-tokens, --allowed-host), which refuses what it does not know;
-#              --max-running is required and is also the C++ router's --max-per-backend, as in the kit.
+#              --vision, --answer-room, --reasoning-budget-tokens, --allowed-host), which refuses what it does not know.
 #   prepare    the kit's default pack, Qwen4-35B-A3B-NVFP4-Q8PLE-Spark.basalt: splice_ple_q8.py copies jesdga's NVFP4
 #              pack (/models/basalt) and replaces its n-gram (PLE) table with Q8_0 rows from Qwen's FP8 checkpoint
 #              (/models/fp8, the shards that hold the table). Each rank splices its own copy into
@@ -21,10 +20,11 @@
 #              "loaded": true on /health (VONK_PEER_ADDRS, rank order; at most LOAD_WAIT_S, with a line only when
 #              the set it waits for changes, so a stuck rank stops the output), then starts the kit's default front
 #              door: the Python router (router/qwen4_router.py) as the sidecar on 127.0.0.1:8085 (ROUTER_SIDECAR_PORT)
-#              and the C++ router (router-cpp/qwen4_router_cpp) on --host/--port, delegating -auto/-loop/-max/-best3
-#              and context compaction to the sidecar; both get --backends http://<addr>:8091 for every rank. The
-#              routers' request traces and dreaming state are off: the dreaming tiers are not part of the recipe, and
-#              the traces are a daily file of 240-character prompt previews and request metadata that nothing prunes.
+#              and the C++ router (router-cpp/qwen4_router_cpp) on --host/--port, delegating -auto/-loop/-max/-best3/
+#              -best4/-r5 and context compaction to the sidecar (--max-per-backend 96 = MAX_PER_BACKEND, as in the kit);
+#              both get --backends http://<addr>:8091 for every rank. The routers' request traces and dreaming state
+#              are off: the dreaming tiers are not part of the recipe, and the traces are a daily file of
+#              240-character prompt previews and request metadata that nothing prunes.
 #   failure    rank 0: when its engine or a router exits, or a rank is not loaded in time, the others are ended and
 #              this exits 1 (the platform restarts the group; a spliced pack is reused).
 set -euo pipefail
@@ -38,24 +38,23 @@ WORKER_PORT=8091
 SIDECAR_PORT=8085
 LOAD_WAIT_S=1800
 CURL_TIMEOUT_S=5
+MAX_PER_BACKEND=${MAX_PER_BACKEND:-96}
 
 fail() {
   echo "basalt-launch: $*" >&2
   exit 2
 }
 
-host=0.0.0.0 port=8080 name=qwen4-35b-a3b max_running=
+host=0.0.0.0 port=8080 name=qwen4-35b-a3b
 engine=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --host) host=$2; shift 2 ;;
     --port) port=$2; shift 2 ;;
     --model-name) name=$2; shift 2 ;;
-    --max-running) max_running=$2; engine+=("$1" "$2"); shift 2 ;;
     *) engine+=("$1"); shift ;;
   esac
 done
-[ -n "$max_running" ] || fail "--max-running is required (the engine's slots and the C++ router's --max-per-backend)"
 
 # --- placement ------------------------------------------------------------------------------------------------------
 world=${VONK_WORLD_SIZE:-1}
@@ -154,7 +153,7 @@ python3 "$KIT/router/qwen4_router.py" --host 127.0.0.1 --port "$SIDECAR_PORT" --
   --trace-dir '' --dream-state-dir '' &
 pids+=($!)
 "$KIT/router-cpp/qwen4_router_cpp" --host "$host" --port "$port" --backends "$joined" \
-  --fallback-py-url "http://127.0.0.1:$SIDECAR_PORT" --max-per-backend "$max_running" --pool-size 256 --workers 6 &
+  --fallback-py-url "http://127.0.0.1:$SIDECAR_PORT" --max-per-backend "$MAX_PER_BACKEND" --pool-size 512 --workers 8 &
 pids+=($!)
 code=0
 wait -n "${pids[@]}" || code=$?

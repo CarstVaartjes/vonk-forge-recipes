@@ -9,7 +9,7 @@
     }
   },
   "kit": {
-    "commit": "a4a3c0d84e12e78320bcf84e994f9e31ba09dcb9",
+    "commit": "db9a2c55b400a4ce6498af3857922108574fa8b3",
     "repo": "bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark"
   }
 }

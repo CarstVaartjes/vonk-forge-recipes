@@ -1230,8 +1230,9 @@ flags without `-mcpu=native`, since the image is not built on the Spark that run
 rank's Q8_0-PLE pack into `$XDG_CACHE_HOME/basalt-q8ple` (a staging directory holding the pack under its final file
 name, which names the backend model, renamed into place), runs every rank's engine on `VONK_LOCAL_ADDR` at the kit's
 worker port 8091 and starts both routers on rank 0 once every `VONK_PEER_ADDRS` engine reports loaded (bounded; a line
-only when the set it waits for changes); the recipe's `--max-running` is also the C++ router's `--max-per-backend`, as
-in the kit. Rank 0 reaches every rank directly, so it needs a connected fabric (a switch); `fabric_ring` stays unset
+only when the set it waits for changes); the C++ router's `--max-per-backend` is the kit's
+`MAX_PER_BACKEND` (96, separate from the engine's `--max-running`; the recipe's default is the kit's 112 slots). The
+kit's host CPU-core pinning (`SPLIT_PE_PIN`) and RDMA KV handoff are not part of the recipe. Rank 0 reaches every rank directly, so it needs a connected fabric (a switch); `fabric_ring` stays unset
 until the Controller reads it.
 
 knapcio's kimi-fast recipe (`runtime.engine: kimi-fast`, `adapters/kimi/knapcio-kimi-fast-six`,
