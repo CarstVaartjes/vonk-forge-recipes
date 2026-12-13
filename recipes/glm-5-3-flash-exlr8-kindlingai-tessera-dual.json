@@ -3546,15 +3546,15 @@
               "value": "fast"
             }
           ],
-          "help": "The creator's --profile fast: the bit349 manifest (3.49 bits a routed weight on average, MXFP8 dense tier) with the same 2,097,152-token FP8 KV pool; faster decode and prefill at a higher KL against BF16 (0.06992 against 0.04356, the creator's figures); the creator's tesserax size is 94.89 GB a Spark and its lowest free memory was 22.11 GiB.",
+          "help": "The creator's --profile fast: the bit349 manifest (3.49 bits a routed weight on average, MXFP8 dense tier) with the same 2,097,152-token FP8 KV pool; faster decode and prefill at a higher KL against BF16 (0.06992 against 0.04447, the creator's figures); the creator's tesserax size is 94.89 GB a Spark and its lowest free memory was 21.46 GiB.",
           "label": "fast (bit349)",
           "memory": {
             "entrypoint": {
-              "peak_bytes": 104775316111,
+              "peak_bytes": 105473248297,
               "reserve_bytes": 8000000000
             },
             "worker": {
-              "peak_bytes": 103121753702,
+              "peak_bytes": 104410243891,
               "reserve_bytes": 8000000000
             }
           },
@@ -3567,15 +3567,15 @@
               "value": "bf16-kv"
             }
           ],
-          "help": "The creator's --profile bf16-kv: the bit429 manifest with a 1,048,576-token BF16 KV pool, no KV quantization drift through the full context; the creator's tesserax size is 111.44 GB a Spark and its lowest free memory was 6.63 GiB.",
+          "help": "The creator's --profile bf16-kv: the bit429 manifest with a 1,048,576-token BF16 KV pool, no KV quantization drift through the full context; the creator's tesserax size is 111.44 GB a Spark and its lowest free memory was 5.30 GiB.",
           "label": "BF16 KV (bit429)",
           "memory": {
             "entrypoint": {
-              "peak_bytes": 121396839547,
+              "peak_bytes": 122824916173,
               "reserve_bytes": 8000000000
             },
             "worker": {
-              "peak_bytes": 120022450012,
+              "peak_bytes": 121418314383,
               "reserve_bytes": 8000000000
             }
           },
@@ -3588,15 +3588,15 @@
               "value": "int4-kv"
             }
           ],
-          "help": "The creator's --profile int4-kv: the bit429 manifest with a 4,194,304-token INT4 KV pool, four full-context sessions; the creator's tesserax size is 113.49 GB a Spark and its lowest free memory was 4.54 GiB.",
+          "help": "The creator's --profile int4-kv: the bit429 manifest with a 4,194,304-token INT4 KV pool, four full-context sessions; the creator's tesserax size is 113.49 GB a Spark and its lowest free memory was 2.86 GiB.",
           "label": "INT4 KV (bit429)",
           "memory": {
             "entrypoint": {
-              "peak_bytes": 123640959959,
+              "peak_bytes": 125444846223,
               "reserve_bytes": 8000000000
             },
             "worker": {
-              "peak_bytes": 122212883333,
+              "peak_bytes": 123673172214,
               "reserve_bytes": 8000000000
             }
           },
@@ -3614,7 +3614,7 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/018c1db16be5d028584a5c6be8f68f3b633f3ab8/glm-5.3-flash/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/482498f04cf168e653af798f10281524a5830779/glm-5.3-flash/dgx-spark/2x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-12",
