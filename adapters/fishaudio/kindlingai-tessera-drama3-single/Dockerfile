@@ -1,5 +1,5 @@
 # KindlingAI's Drama 3 exlr8 bit300 recipe for one DGX Spark (kindlingai/recipes at commit 0537b04a, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/92bbecc89fab828b1e27b44a9420146c5358a9de/drama-3/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/f3e491f5befa2491d01484e19d07c65b5af9f119/drama-3/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "speech", manifest bit300) on KindlingAI's
 # calibrated exlr8 release of Fish Audio Drama 3, serving streamed PCM and WAV on /v1/audio/speech and voice uploads on
 # /v1/audio/voices. The kit needs tesserax 0.7.1 or newer; the recipe follows the promoted :latest release image (0.7.2), which meets it.
@@ -9,10 +9,10 @@
 # wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence
 # texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:300aff1c185d3321ae165aefe23d906315ef8335764000d99c382ab3e817030f
+FROM ghcr.io/kindlingai/tessera@sha256:df8169e25ae6d312bf9730f0f49543d615ce7225e3ab49258fcb90594c434c3b
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="92bbecc89fab828b1e27b44a9420146c5358a9de" \
+      org.opencontainers.image.revision="f3e491f5befa2491d01484e19d07c65b5af9f119" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
