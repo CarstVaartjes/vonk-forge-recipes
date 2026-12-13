@@ -1,0 +1,13 @@
+This image runs ACE Music V1 Flash (https://github.com/ACE-Music/ACE-Music-V1-Flash) at commit
+d51f48d9be1702b4ce6c01e91276eb4918281b09 on vLLM's nightly image, as atakann's dgx-spark-recipes
+builds it (https://github.com/atakann/dgx-spark-recipes, MIT). The Docker build downloads that
+commit's archive and checks its SHA-256. The source code is licensed under the Apache License 2.0;
+third-party components keep their own licences, listed in the repository's docs/ACKNOWLEDGEMENTS.md.
+
+The model weights are not part of this build context. They are mounted read-only from
+ACE-Music/ACE-Music-V1-Flash on Hugging Face at revision 24af681c6be59f85cca8213a898de2e0b854ea04.
+ACE Music v1 Flash is licensed under the ACE Music v1 Flash Community License Agreement,
+Copyright © 2026 TimeDomain, Inc. All Rights Reserved.
+The agreement asks products that use the weights to show "ACE Music" linked to https://acemusic.ai.
+
+job.py is a Vonk Forge wrapper that runs ACE Music's command line for the signed job contract.

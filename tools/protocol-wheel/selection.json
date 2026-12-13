@@ -9,6 +9,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/audio/atakann-ace-music-v1-flash-vllm",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/audio/drowzeys-music3-tensorfold",
       "wheel_directory": ""
     },

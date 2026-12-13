@@ -1,0 +1,36 @@
+{
+  "kit": {
+    "dependencies": {
+      "code": {
+        "datasource": "git-ref",
+        "file": "images/acemusic/Dockerfile",
+        "pattern": "^ARG ACE=(?P<version>[0-9a-f]{40})$",
+        "repo": "ACE-Music/ACE-Music-V1-Flash"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "images/acemusic/Dockerfile",
+        "pattern": "^FROM vllm/vllm-openai@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/vllm/vllm-openai"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/audio/ace-music-v1-flash.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "NOTICE",
+    "job.py",
+    "vonk_agent_protocol-4.1.0-py3-none-any.whl"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "0fae27cfd142ebf47fc62d5278e4ead6221bc86d",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}
