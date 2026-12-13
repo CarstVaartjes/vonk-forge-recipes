@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "ocr",
+    "text-generation"
+  ],
+  "description": "KindlingAI's exlr8 K4 release of NVIDIA's Nemotron 3.5 Parse at revision f2661fd5: a 4-bit trellis quantization (about 0.65 GB on disk) that reads a page image and returns layout classes, bounding boxes and markdown text. Its card reports the quantization quality against the BF16 reference.",
+  "family_title": "NVIDIA Nemotron",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "nemotron-3-5-parse-exlr8-k4-f2661fd5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA Corporation",
+      "KindlingAI"
+    ],
+    "spdx": "LicenseRef-OpenMDW-1.1",
+    "url": "https://huggingface.co/kindlingai/Nemotron-3.5-Parse-exlr8-k4/blob/f2661fd53a99f4bf042cfc24c1f581150023ce65/README.md"
+  },
+  "lineage": {
+    "base_model": "nvidia/Nemotron-3.5-Parse",
+    "family": "nemotron",
+    "generation": "Nemotron 3.5",
+    "line": "nemotron-parse",
+    "model": "nemotron-3-5-parse",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "Nemotron 3.5 Parse",
+  "tags": [
+    "kindlingai",
+    "nvidia",
+    "nemotron",
+    "ocr",
+    "document-parsing",
+    "exlr8"
+  ]
+}

@@ -1827,6 +1827,62 @@
       ],
       "timeout_seconds": 300
     },
+    "NEMOPARSE_OCR": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": {
+                    "$fixture_data_uri": "service-digit7-png"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "skip_special_tokens": false,
+        "stream": false
+      },
+      "timeout_seconds": 300,
+      "max_response_bytes": 131072,
+      "assertions": [
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        },
+        {
+          "kind": "path.lte",
+          "path": "usage.completion_tokens",
+          "value": 256
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "(?s)(?:.*>)?[^<>]*(?<![-0-9.])7(?![0-9])[^<>]*(?:<.*)?",
+          "expected": "7 in the page text"
+        }
+      ]
+    },
     "D3_TEXT": {
       "method": "POST",
       "path": "/systemone",

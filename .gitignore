@@ -468,6 +468,9 @@ secrets/
 /adapters/mistral/voxtral-mini-4b-realtime-vllm-single/vllm
 /adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher
 /adapters/nemotron/atakann-bolt-vllm-single/LICENSE
+/adapters/nemotron/kindlingai-tessera-parse-k4-single/licenses/LICENSE.recipes
+/adapters/nemotron/kindlingai-tessera-parse-k4-single/licenses/LICENSE.tessera
+/adapters/nemotron/kindlingai-tessera-parse-k4-single/tessera-serve
 /adapters/nemotron/kindlingai-vllm-super-vl/peer_watch.py
 /adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py
 /adapters/nemotron/mia-bolt-tensorfold-single/tensorfold-serve
