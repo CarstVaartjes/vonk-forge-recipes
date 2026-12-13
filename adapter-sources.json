@@ -375,6 +375,7 @@
       "size_bytes": 144233,
       "paths": [
         "adapters/audio/ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl",
+        "adapters/audio/atakann-ace-music-v1-flash-vllm/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/audio/drowzeys-music3-tensorfold/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/audio/mmaudio-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
         "adapters/audio/tangoflux-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl",
