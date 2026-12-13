@@ -26,17 +26,18 @@ echo converted > "$out/model.safetensors"
 
 def start(tmp_path: Path, *args: str) -> list[str]:
     """Run a copy of the launcher with its absolute paths moved under ``tmp_path``; return the fake's log lines."""
-    models, cache, seed = (
-        tmp_path / "models/draft",
+    draft, cache, seed = (
+        tmp_path / "mounted-draft",
         tmp_path / "cache",
         tmp_path / "seed.json",
     )
-    models.mkdir(parents=True, exist_ok=True)
-    (models / "config.json").write_text("{}")
+    draft.mkdir(parents=True, exist_ok=True)
+    (draft / "config.json").write_text("{}")
     seed.write_text("{}")
-    text = LAUNCHER.read_text()
+    source = LAUNCHER.read_text()
+    text = source
     for old, new in (
-        ("/models/draft", str(models)),
+        ("/models/draft", str(draft)),
         ("/outputs/cache", str(cache)),
         ("/opt/vonk/tactics-seed.json", str(seed)),
     ):
@@ -59,14 +60,14 @@ def start(tmp_path: Path, *args: str) -> list[str]:
 
 
 def test_arguments_name_the_converted_folder(tmp_path: Path) -> None:
-    models = tmp_path / "models/draft"
+    draft = tmp_path / "mounted-draft"
     lines = start(
         tmp_path,
         "--x",
         "1",
         "--speculative-draft-model-path",
-        str(models),
-        f"--y={models}",
+        str(draft),
+        f"--y={draft}",
     )
     converted = tmp_path / "cache/sojufx-lean/draft-mxfp8-gateup"
     assert lines[-1] == (
