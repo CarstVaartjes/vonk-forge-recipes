@@ -1965,28 +1965,6 @@
           ]
         },
         {
-          "file_id": "dfly-layers-aa64b6f2f73a-8972734c4e",
-          "id": "primary-dfly-layers-aa64b6f2f73a-8972734c4e",
-          "mount": {
-            "target": "/models/hy4-exl3"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
-          "file_id": "lm-head-723fad033241-bbb450ccd2",
-          "id": "primary-lm-head-723fad033241-bbb450ccd2",
-          "mount": {
-            "target": "/models/hy4-exl3"
-          },
-          "roles": [
-            "entrypoint",
-            "worker"
-          ]
-        },
-        {
           "file_id": "model-layers-0-f3e9717c3ed5-e0ba40232c",
           "id": "primary-model-layers-0-f3e9717c3ed5-e0ba40232c",
           "mount": {
@@ -2950,44 +2928,12 @@
         "value": "900"
       },
       {
-        "name": "TF_TP_ROCE_RELAY",
-        "value": "1"
-      },
-      {
-        "name": "TF_TP_ROCE_RELAY_MAX_KB",
-        "value": "192"
-      },
-      {
-        "name": "TF_TP_KERNEL_IMAGE",
-        "value": "/opt/tensorfold/images/tp_mailbox.fatbin"
-      },
-      {
-        "name": "HY4_TP_DIRECT_WRITE",
-        "value": "1"
-      },
-      {
-        "name": "TF_TP_ROCE_FAST",
-        "value": "1"
-      },
-      {
-        "name": "TF_TP_ROCE_BLOCKS",
-        "value": "4"
-      },
-      {
         "name": "NCCL_NET",
         "value": "IB"
       },
       {
         "name": "NCCL_IB_DISABLE",
         "value": "0"
-      },
-      {
-        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
-        "value": "1"
-      },
-      {
-        "name": "NCCL_IB_SUBNET_PREFIX_LEN",
-        "value": "24"
       },
       {
         "name": "NCCL_IB_MERGE_NICS",
@@ -3070,7 +3016,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 371844799542,
+            "artifact_bytes": 368871130434,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 15000000000,
             "working_bytes": 8000000000
@@ -3087,7 +3033,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 371844799542,
+            "artifact_bytes": 368871130434,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 15000000000,
             "working_bytes": 8000000000

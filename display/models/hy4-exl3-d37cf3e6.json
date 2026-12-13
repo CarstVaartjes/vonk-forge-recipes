@@ -1,11 +1,12 @@
 {
   "capabilities": [
     "chat",
+    "image-understanding",
     "reasoning",
     "text-generation",
     "tool-use"
   ],
-  "description": "Public EXL3 quantisation of Tencent Hy4 for four DGX Sparks: routed experts packed at 3.00 bits per weight, with a 4-bit and 6-bit packed trunk (attention and shared experts), the DFly2 drafter, and an optional lossless trunk and vision tower. Text model; base model tencent/Hy4.",
+  "description": "Public EXL3 quantisation of Tencent Hy4 for four DGX Sparks: routed experts packed at 3.00 bits per weight, with a 4-bit and 6-bit packed trunk (attention and shared experts), the DFly2 drafter, and an optional lossless trunk and vision tower. Base model tencent/Hy4.",
   "family_title": "Hy4",
   "identity": {
     "publisher": "jakejharris",
@@ -29,7 +30,8 @@
     "variant_kind": "quantization"
   },
   "modalities": [
-    "text"
+    "text",
+    "image"
   ],
   "model_title": "Hy4 EXL3 3.00bpw",
   "tags": [
