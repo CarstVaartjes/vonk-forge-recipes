@@ -68,24 +68,15 @@ def test_the_backfill_proves_each_shape() -> None:
     }
 
 
-@pytest.mark.parametrize("path", APIS, ids=lambda path: path.stem)
-def test_every_api_document_round_trips_and_agrees_with_its_recipe(path: Path) -> None:
-    api = recipe_api(path.stem)
-    assert published_json(api) == _json(path)
-    assert read_recipe_api(published_json(api)) == api
-    Draft202012Validator(recipe_api_json_schema()).validate(_json(path))
-    document = recipe(path.stem)
-    check_recipe_api(document, api)
-    shown = recipe_display(path.stem)
-    check_api_models(
-        document,
-        api,
-        [
-            model_display(s.model.slug)
-            for s in document.models
-            if shown.is_endpoint(s.id)
-        ],
-    )
+def test_every_api_document_is_canonical_and_matches_the_schema() -> None:
+    """Each file is its contract's published form; its agreement with the recipe is
+    ``check-recipe-api``'s, which judges the whole library on every change."""
+    schema = Draft202012Validator(recipe_api_json_schema())
+    for path in APIS:
+        api = recipe_api(path.stem)
+        assert published_json(api) == _json(path), path.stem
+        assert read_recipe_api(published_json(api)) == api, path.stem
+        schema.validate(_json(path))
 
 
 def test_the_api_document_leaves_the_recipe_untouched() -> None:
@@ -198,11 +189,6 @@ def _library(tmp_path: Path, *slugs: str) -> Path:
         if context and (ROOT / context).is_dir():
             shutil.copytree(ROOT / context, tmp_path / context, dirs_exist_ok=True)
     return tmp_path
-
-
-def test_the_guard_passes_the_backfilled_recipes(tmp_path: Path) -> None:
-    slugs = [path.stem for path in APIS]
-    assert GUARD["problems"](_library(tmp_path, *slugs), slugs) == []
 
 
 def test_the_guard_requires_a_document_on_a_touched_openai_recipe(

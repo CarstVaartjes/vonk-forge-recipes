@@ -96,11 +96,31 @@ def walk_scope(scope: ast.AST) -> Iterator[ast.AST]:
 
 
 def names_document_path(node: ast.AST, tainted: set[str]) -> bool:
+    """Whether ``node`` reads a repository document path or a name bound to one.
+
+    A bare segment word used as a key (``catalog["recipes"]``,
+    ``catalog.get("recipes")``) is no path; a path-valued key
+    (``files["recipes/a.json"]``) still is. A name being assigned is not read here.
+    """
+    keys = {id(n.slice) for n in ast.walk(node) if isinstance(n, ast.Subscript)} | {
+        id(n.args[0])
+        for n in ast.walk(node)
+        if isinstance(n, ast.Call)
+        and isinstance(n.func, ast.Attribute)
+        and n.func.attr == "get"
+        and n.args
+    }
     for child in ast.walk(node):
         if isinstance(child, ast.Constant) and isinstance(child.value, str):
+            if id(child) in keys and child.value in SEGMENTS:
+                continue
             if child.value in SEGMENTS or any(f in child.value for f in FRAGMENTS):
                 return True
-        elif isinstance(child, ast.Name) and child.id in tainted:
+        elif (
+            isinstance(child, ast.Name)
+            and not isinstance(child.ctx, ast.Store)
+            and child.id in tainted
+        ):
             return True
     return False
 

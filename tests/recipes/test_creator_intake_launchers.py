@@ -13,6 +13,7 @@ import types
 from pathlib import Path
 
 import pytest
+from own_adapter_files import own_adapter_files
 from repo_root import ROOT
 
 
@@ -281,9 +282,7 @@ def test_atakann_sglang_launcher_execs_the_server(
 def test_no_python_launcher_runs_an_engine_at_module_level() -> None:
     """A spawned engine child re-runs its parent's main file: a top-level runpy launch starts it again."""
     offenders = []
-    for path in (ROOT / "adapters").rglob("*"):
-        if not path.is_file() or "third_party" in path.parts:
-            continue
+    for path in own_adapter_files():
         data = path.read_bytes()
         if b"runpy" not in data:
             continue

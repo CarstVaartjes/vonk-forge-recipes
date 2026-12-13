@@ -20,11 +20,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from own_adapter_files import own_adapter_files
 from repo_root import ROOT
 
-from recipe_tooling.vendored_upstream import upstream_files
-
-ADAPTERS = ROOT / "adapters"
 PREWARM = "/opt/vonk/prewarm"
 #: Launchers that copy a baked cache at start, each with a behavioural test here.
 SEEDING_LAUNCHERS = {"adapters/nvidia/r0b0tlab-ornith-sglang-single/sglang-serve"}
@@ -44,26 +42,8 @@ NATIVE_KIT_BUILDERS = {
 }
 
 
-def _creator_files() -> set[Path]:
-    """Files an adapter mirrors unchanged from its creator's kit: the creator's code, not a launcher of ours."""
-    return {
-        manifest.parent / rel
-        for manifest in ADAPTERS.rglob("vendored-upstream.json")
-        for files in upstream_files(manifest.parent).values()
-        for rel in files
-    }
-
-
 def _own_sources() -> list[Path]:
-    creator = _creator_files()
-    return [
-        path
-        for path in ADAPTERS.rglob("*")
-        if path.is_file()
-        and "vendor" not in path.relative_to(ADAPTERS).parts
-        and path not in creator
-        and path.stat().st_size < 1_000_000
-    ]
+    return [path for path in own_adapter_files() if path.stat().st_size < 1_000_000]
 
 
 def _text(path: Path) -> str:

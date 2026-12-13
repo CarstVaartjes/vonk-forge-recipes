@@ -610,7 +610,7 @@ def test_a_receipt_that_keeps_ending_is_planned_again_at_growing_intervals(
     start = clock.now()
     while clock.now() - start < 12 * 3600:
         sweep._tick()
-        clock.sleep(10)
+        clock.sleep(60)  # a minute is far below every gap judged (>= WAIT)
     # The other Spark keeps getting work: every other recipe passed.
     assert all(_passed(sweep, r) for r in others)
     placed = _placed(fleet, held.key)

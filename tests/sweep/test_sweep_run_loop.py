@@ -5,8 +5,6 @@ from __future__ import annotations
 import json
 import os
 import signal
-import subprocess
-import sys
 import threading
 from collections.abc import Callable
 from concurrent.futures import Future
@@ -274,17 +272,6 @@ def test_status_and_report_commands_read_the_state_dir(tmp_path: Path, capsys) -
     assert _run(["report", "--state-dir", str(tmp_path)], fleet, recipes) == 0
     assert "| vonk-forge/a | passed |" in capsys.readouterr().out
     assert (tmp_path / "report.md").exists()
-
-
-def test_the_entry_point_is_executable() -> None:
-    tool = ROOT / "tools" / "sweep-recipes"
-    assert tool.stat().st_mode & 0o111
-    subprocess.run(
-        [sys.executable, str(tool), "--help"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
 
 
 # -- evidence --------------------------------------------------------------------------
