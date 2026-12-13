@@ -1,7 +1,7 @@
 FROM docker.io/eugr/spark-vllm-b12x@sha256:03a956544e9f9b4b7ba91690469fbe7848bdbef29a7d2e0f5788368467bb3595
 
 LABEL org.opencontainers.image.source="https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark" \
-      org.opencontainers.image.revision="5c4ef8aa40e02c87bd9534101a27118d3a95e2c4" \
+      org.opencontainers.image.revision="29d0989cf60a82f653c33a25c871d00cba9ae1fe" \
       org.opencontainers.image.licenses="Apache-2.0 AND MIT"
 
 # The kit runs eugr's published vllm-node-b12x image: its launch.sh IMAGE_REF default is
