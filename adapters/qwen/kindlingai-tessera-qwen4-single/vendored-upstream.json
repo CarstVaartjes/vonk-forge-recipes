@@ -1,11 +1,17 @@
 {
   "kit": {
     "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "qwen4-35b-a3b/dgx-spark/1x/bf16-tessera/recipe.toml",
+        "pattern": "^extra = \\{ draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\" \\}\\s*$"
+      },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
         "file": "qwen4-35b-a3b/dgx-spark/1x/bf16-tessera/recipe.toml",
-        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
     "whole": true
@@ -15,7 +21,7 @@
     "licenses/"
   ],
   "source": {
-    "commit": "cf9587dc8bbcbc7718ee4d7b371b0b8571b011b2",
+    "commit": "0537b04aac0cb9eea2bde86640a39ad07325a353",
     "repo": "kindlingai/recipes"
   }
 }
