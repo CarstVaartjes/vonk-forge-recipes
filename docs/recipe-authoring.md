@@ -1171,7 +1171,7 @@ extra it cannot read or that is not mounted. The shared `adapters/_shared/tesser
 `recipe.toml` uses the `[weights.extra]` table (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, vendored byte
 for byte, so it cannot be rewritten) ships `adapters/_shared/<hash>-tessera-serve` instead, a copy that reads both forms into the
 same map (the way tesserax does) and is otherwise identical. Edit the shared wrapper only for a change every tessera image should
-take, because it rebuilds them all (`test_every_tessera_adapter_ships_a_committed_wrapper`). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
+take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
 and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
 weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
 option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: speculation over ranks,
@@ -1184,7 +1184,7 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>` (a directory of ours when the creator's name has a character the
 wrapper's `--recipe` refuses: GLM-5.3's `glm-5.3` is installed as `glm53-exlr8-gb10x4`; the test finds the vendored file by
 that install path), where the wrapper reads it, and the context carries the
-`tessera-serve` wrapper byte for byte (`test_every_tessera_adapter_ships_a_committed_wrapper`). Its engine image
+`tessera-serve` wrapper byte for byte (the shared one, or the copy for a `[weights.extra]` table; `test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`

@@ -6,7 +6,7 @@
 # README names 0.7.1 as its engine pin and its card requires tesserax 0.7.1 or newer, and the kit patches nothing. This layer adds the creator's recipe.toml, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>; the creator's name has dots, which the
 # wrapper's --recipe refuses, so the directory is qwen3-tts-12hz-1-7b-base-exlr8-k4), the wrapper at the platform's launcher path
-# (the copy that also reads a [weights.extra] table, which this kit's recipe.toml uses: adapters/_shared/aad6cc69-tessera-serve),
+# (the copy that also reads a [weights.extra] table, which this kit's recipe.toml uses: adapters/_shared/f7213bb6-tessera-serve),
 # the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:2806c6246d519ca1f044c256ef3a395b960d843a46ee9562e692131746643818

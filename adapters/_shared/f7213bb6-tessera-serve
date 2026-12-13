@@ -59,7 +59,8 @@ esac
 extra=$(sed -n '/^\[weights\][[:space:]]*$/,/^\[/{/^extra[[:space:]]*=/p;}' "$toml")
 table=$(sed -n '/^\[weights\.extra\][[:space:]]*$/,/^\[/{/^\[/d;/^[[:space:]]*\(#.*\)\{0,1\}$/d;p;}' "$toml")
 if [ "$(printf '%s\n' "$extra" | grep -c .)" -gt 1 ] || [ "$(grep -c '^\[weights\.extra\]' "$toml")" -gt 1 ] ||
-  { [ -n "$extra" ] && grep -q '^\[weights\.extra\]' "$toml"; }; then
+  { [ -n "$extra" ] && grep -q '^\[weights\.extra\]' "$toml"; } ||
+  { [ -z "$table" ] && grep -q '^\[weights\.extra\]' "$toml"; }; then
   echo "tessera-serve: $toml declares [weights] extra in a form this wrapper does not read" >&2; exit 2
 fi
 entries=()

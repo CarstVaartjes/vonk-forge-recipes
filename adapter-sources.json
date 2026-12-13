@@ -927,9 +927,6 @@
       "adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher",
       "adapters/october-2026/nemotron-3-5-super-vl-nvfp4-lilicorr-vllm-single/launcher"
     ],
-    "adapters/_shared/aad6cc69-tessera-serve": [
-      "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve"
-    ],
     "adapters/_shared/ab12eae0-_hook.py": [
       "adapters/inkling/knapcio-single/overlay/inkling_attn/_hook.py",
       "adapters/inkling/knapcio-single/overlay/inkling_dfaccept/_hook.py",
@@ -1167,6 +1164,9 @@
       "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/tensorfold-serve",
       "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/tensorfold-serve",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/tensorfold-serve"
+    ],
+    "adapters/_shared/f7213bb6-tessera-serve": [
+      "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve"
     ],
     "adapters/_shared/fb9c7ece-LICENSE": [
       "adapters/inkling/knapcio-single/overlay/inkling_pico12/third_party/pico/LICENSE",

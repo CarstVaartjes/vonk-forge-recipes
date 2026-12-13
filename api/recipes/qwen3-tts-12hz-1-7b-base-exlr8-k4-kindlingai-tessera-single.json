@@ -1,7 +1,7 @@
 {
   "api": {
     "instructions": false,
-    "max_input_chars": 1500,
+    "max_input_chars": 600,
     "mode": "audio_speech",
     "response_formats": [
       "wav",

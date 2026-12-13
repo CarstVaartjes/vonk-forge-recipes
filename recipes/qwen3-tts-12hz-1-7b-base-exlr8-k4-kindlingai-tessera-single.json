@@ -569,7 +569,7 @@
             "artifact_bytes": 2648470027,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
-            "working_bytes": 2000000000
+            "working_bytes": 12000000000
           },
           "memory": {
             "peak_bytes": 8589934592,

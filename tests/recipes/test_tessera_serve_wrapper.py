@@ -23,6 +23,7 @@ from vonk_forge_contracts.model import ModelSource
 ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
 # The copy of the wrapper that also reads the [weights.extra] table, for the one kit whose recipe.toml uses it.
 TABLE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single"
+TABLE_WRAPPER = "f7213bb6-tessera-serve"
 IMAGE_RECIPES = PurePosixPath("/opt/vonk/tessera/examples/recipes")
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
@@ -300,12 +301,6 @@ def test_both_forms_of_extra_stage_each_repository_from_its_mount(run, tmp_path,
     assert linked.read_text() == "codec_path"
 
 
-def test_the_shared_wrapper_reads_only_the_inline_form(run, tmp_path):
-    done, argv, _ = staged_extras(run, tmp_path, EXTRA_FORMS["table"], ADAPTER)
-    assert done.returncode == 2
-    assert argv is None
-
-
 @pytest.mark.parametrize(
     "toml",
     [
@@ -313,8 +308,14 @@ def test_the_shared_wrapper_reads_only_the_inline_form(run, tmp_path):
         + EXTRA_FORMS["table"][EXTRA_FORMS["table"].index("\n[weights.extra]") :],
         EXTRA_FORMS["table"].replace('draft = "kindlingai', 'draft = "../x'),
         EXTRA_FORMS["table"].replace(CODEC, "Qwen/Qwen3-TTS-Tokenizer-12Hz@main"),
+        EXTRA_FORMS["table"].replace("[weights.extra]", "[weights.extra] # codec"),
     ],
-    ids=["both forms", "malformed repository", "unpinned revision"],
+    ids=[
+        "both forms",
+        "malformed repository",
+        "unpinned revision",
+        "header with trailing text",
+    ],
 )
 def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml):
     done, argv, _ = staged_extras(run, tmp_path, toml, TABLE_ADAPTER)
@@ -322,17 +323,15 @@ def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml
     assert argv is None
 
 
-def tessera_adapters() -> list[Path]:
-    return sorted({ROOT / r.execution.build.context.path for r in tessera_recipes()})
-
-
-@pytest.mark.parametrize("context", tessera_adapters(), ids=lambda p: p.name)
-def test_every_tessera_adapter_ships_a_committed_wrapper(context):
-    # The shared wrapper, or the one copy that also reads a [weights.extra] table (adapters/_shared/<hash>-tessera-serve).
-    shared = {
-        p.read_bytes() for p in (ROOT / "adapters/_shared").glob("*tessera-serve")
-    }
-    assert (context / "tessera-serve").read_bytes() in shared
+@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
+    # A kit whose recipe.toml has a [weights.extra] table ships the copy that reads it; every other kit the shared one.
+    table = re.search(
+        r"^\[weights\.extra\]", kit_recipe(document).read_text(), re.MULTILINE
+    )
+    wanted = ROOT / "adapters/_shared" / (TABLE_WRAPPER if table else "tessera-serve")
+    context = ROOT / document.execution.build.context.path
+    assert (context / "tessera-serve").read_bytes() == wanted.read_bytes()
 
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
