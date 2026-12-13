@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "2806c6246d519ca1f044c256ef3a395b960d843a46ee9562e692131746643818",
+        "digest": "4663fae9996bb14aa171341b92f387cff462210fb1f335601af282752ffdbc6a",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -45,8 +45,8 @@
           ]
         },
         {
-          "file_id": "readme-08c008885038-b335630551",
-          "id": "primary-readme-08c008885038-b335630551",
+          "file_id": "readme-8b0ee1179ce4-b335630551",
+          "id": "primary-readme-8b0ee1179ce4-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -56,8 +56,8 @@
           ]
         },
         {
-          "file_id": "sha256sums-9c706d11ab3b-e6351d3766",
-          "id": "primary-sha256sums-9c706d11ab3b-e6351d3766",
+          "file_id": "sha256sums-70b607105341-e6351d3766",
+          "id": "primary-sha256sums-70b607105341-e6351d3766",
           "mount": {
             "target": "/models/target"
           },
@@ -78,8 +78,8 @@
           ]
         },
         {
-          "file_id": "exlr8-dense-1ab94666f501-b19ead4ee2",
-          "id": "primary-exlr8-dense-1ab94666f501-b19ead4ee2",
+          "file_id": "exlr8-dense-a0485a5d88c4-b19ead4ee2",
+          "id": "primary-exlr8-dense-a0485a5d88c4-b19ead4ee2",
           "mount": {
             "target": "/models/target"
           },
@@ -89,8 +89,8 @@
           ]
         },
         {
-          "file_id": "exlr8-extra-vision-6419ec62625a-56edcc7e86",
-          "id": "primary-exlr8-extra-vision-6419ec62625a-56edcc7e86",
+          "file_id": "exlr8-extra-vision-efe77bef653e-56edcc7e86",
+          "id": "primary-exlr8-extra-vision-efe77bef653e-56edcc7e86",
           "mount": {
             "target": "/models/target"
           },
@@ -100,8 +100,8 @@
           ]
         },
         {
-          "file_id": "exlr8-mtp-a2e932c173a5-a7d4168af2",
-          "id": "primary-exlr8-mtp-a2e932c173a5-a7d4168af2",
+          "file_id": "exlr8-mtp-46e4946e1641-a7d4168af2",
+          "id": "primary-exlr8-mtp-46e4946e1641-a7d4168af2",
           "mount": {
             "target": "/models/target"
           },
@@ -111,8 +111,8 @@
           ]
         },
         {
-          "file_id": "exlr8-vocab-aeb3f0d96e0a-979774f613",
-          "id": "primary-exlr8-vocab-aeb3f0d96e0a-979774f613",
+          "file_id": "exlr8-vocab-4565dce35f97-979774f613",
+          "id": "primary-exlr8-vocab-4565dce35f97-979774f613",
           "mount": {
             "target": "/models/target"
           },
@@ -1180,10 +1180,98 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "38a8e6dc67940e8ada3c418ea4f7c4ab12ac8824316db2cb195aa036668473b2",
+        "content_sha256": "d5222c014db89f7faba191cf59c32a14c6a30f9648a934671dd59d6a1c767ee5",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-161790ba"
+        "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-73fae1d0"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "config-9b8f95b2b911-587cb980af",
+          "id": "drafter-config-9b8f95b2b911-587cb980af",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-000-6d8f289881d9-51947aaf0d",
+          "id": "drafter-exlr8-dense-000-6d8f289881d9-51947aaf0d",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-001-d4c321dc3c9a-8cc362a719",
+          "id": "drafter-exlr8-dense-001-d4c321dc3c9a-8cc362a719",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-002-434323453d65-74cbf10e66",
+          "id": "drafter-exlr8-dense-002-434323453d65-74cbf10e66",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-003-864ea5a6efa0-a44f1ac729",
+          "id": "drafter-exlr8-dense-003-864ea5a6efa0-a44f1ac729",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-dense-004-2a05b3ec3826-272d98fea0",
+          "id": "drafter-exlr8-dense-004-2a05b3ec3826-272d98fea0",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "exlr8-vocab-f51d2bf25577-979774f613",
+          "id": "drafter-exlr8-vocab-f51d2bf25577-979774f613",
+          "mount": {
+            "target": "/models/draft"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "drafter",
+      "model": {
+        "content_sha256": "e8d04fcafaf6599e65be6acf8ac3180b831c9d983c3c3cd6d857c05241618f62",
+        "kind": "model",
+        "publisher": "kindlingai",
+        "slug": "qwen4-35b-a3b-dflash2-exlr8-k4-ec4c13c2"
       }
     }
   ],
@@ -1192,11 +1280,11 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/0b71f0cbdb1c63150497f9ecb21fea991db6e878/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/5b39188ced491a1cdfd8b81b064464dc9fe63aa2/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-12",
-    "version": "0.7.2"
+    "released_at": "2026-12-13",
+    "version": "0.7.4"
   },
   "runtime": {
     "arguments": [
@@ -1243,7 +1331,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 8
+      "value": 16
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -1269,13 +1357,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 65860463784,
+            "artifact_bytes": 62962066532,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 58915802808,
+            "peak_bytes": 71972503388,
             "reserve_bytes": 8000000000
           }
         }
@@ -1286,13 +1374,13 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 65860463784,
+            "artifact_bytes": 62962066532,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 56929380434,
+            "peak_bytes": 71961765970,
             "reserve_bytes": 8000000000
           }
         }

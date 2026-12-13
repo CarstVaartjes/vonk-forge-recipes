@@ -12,6 +12,7 @@
   },
   "ours": [
     ".gitattributes",
+    "place_rank.py",
     "scan-sm121.py",
     "tensorfold-serve"
   ],
