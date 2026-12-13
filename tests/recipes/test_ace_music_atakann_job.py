@@ -5,21 +5,34 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
+from typing import Any
 
 from repo_root import ROOT
 
 from recipe_tooling.qualification import documents
 
 SLUG = "ace-music-v1-flash-atakann-vllm-single"
-SPEC = importlib.util.spec_from_file_location(
+
+
+def _load(name: str, path: Path) -> Any:
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec
+    assert spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    previous = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = previous
+    return module
+
+
+job = _load(
     "ace_music_atakann_job",
     ROOT / "adapters/audio/atakann-ace-music-v1-flash-vllm/job.py",
 )
-assert SPEC
-assert SPEC.loader
-job = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = job
-SPEC.loader.exec_module(job)
 
 
 def test_the_recipe_passes_the_knobs_the_adapter_parses() -> None:
@@ -50,10 +63,18 @@ def test_the_command_is_the_kits_and_nothing_more() -> None:
             "--output-dir=/o",
         ]
     )
-    command = job.generation_command("warm jazz", "", args, Path("/out"))
-    assert not {
-        "--backend",
-        "--lm-backend",
-        "--kv-cache-memory-bytes",
-        "--gpu-memory-utilization",
-    } & set(command)
+    assert job.generation_command("warm jazz", "", args, Path("/out")) == [
+        sys.executable,
+        "-m",
+        "acemusic.generate",
+        "--models",
+        "/models",
+        "--caption=warm jazz",
+        "--lyrics=",
+        "--out",
+        "/out",
+        "--duration",
+        "60",
+        "--seed",
+        "11",
+    ]
