@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "7f98ec7913b7bd4844b8e7da8015f1a77a13ba1f",
+      "repo": "kindlingai/Qwen3-VL-Embedding-2B-exlr8-k4",
+      "revision": "7f98ec7913b7bd4844b8e7da8015f1a77a13ba1f"
+    }
+  },
+  "kit": {
+    "commit": "f3e491f5befa2491d01484e19d07c65b5af9f119",
+    "repo": "kindlingai/recipes"
+  }
+}

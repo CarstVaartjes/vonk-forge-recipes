@@ -1,0 +1,25 @@
+{
+  "api": {
+    "encoding_formats": [
+      "float",
+      "base64"
+    ],
+    "input_modalities": {
+      "audio": false,
+      "image": false,
+      "pdf": false,
+      "text": true,
+      "video": false
+    },
+    "matryoshka_min_dimensions": 1,
+    "max_input_tokens": 1024,
+    "mode": "embedding",
+    "output_dimensions": 768
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "embeddinggemma-2-exlr8-kindlingai-tessera-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}
