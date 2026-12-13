@@ -96,10 +96,11 @@ fi
 
 # The kit's SPLIT_PE_PIN (on by default; scripts/start_4x_spark_dp4.sh) on this rank, its snippet's commands unchanged: once
 # the engine is loaded, the serve.server process goes to the Grace A725 cores 0-4,10-14 and its engine child to the X925
-# cores 5-9,15-19, on the 20-core GB10. It never fails the launch: a step that errors is logged and skipped.
+# cores 5-9,15-19, on the 20-core GB10 (on ranks 1-3 this helper is itself a child of serve.server after the exec, so it
+# leaves its own PID out of the children). It never fails the launch: a step that errors is logged and skipped.
 pin_split_pe() {
   [ "$(nproc)" -eq 20 ] && command -v taskset >/dev/null 2>&1 && command -v pgrep >/dev/null 2>&1 || return 0
-  local waited_from=$SECONDS body py eng
+  local self=$BASHPID waited_from=$SECONDS body py eng
   while :; do
     body=$(curl -sf --max-time "$CURL_TIMEOUT_S" "http://$local_addr:$WORKER_PORT/health" 2>/dev/null || true)
     [[ $body =~ \"loaded\":[[:space:]]*true ]] && break
@@ -107,7 +108,7 @@ pin_split_pe() {
     sleep 2
   done
   py=$(pgrep -f "serve\\.server.*${WORKER_PORT}" | head -n1 || true)
-  eng=${py:+$(pgrep -P "$py" | head -n1 || true)}
+  eng=${py:+$(pgrep -P "$py" | grep -vx "$self" | head -n1 || true)}
   if [ -n "${eng:-}" ]; then
     taskset -apc 5-9,15-19 "$eng" >/dev/null 2>&1 || echo "basalt-launch: CPU pinning of the engine failed (continuing)" >&2
   fi
@@ -130,10 +131,11 @@ for addr in "${addrs[@]}"; do
 done
 
 pids=()
+pin_pid=
 stop() {
   trap - TERM INT
-  kill "${pids[@]}" 2>/dev/null || true
-  wait 2>/dev/null || true
+  kill "${pids[@]}" ${pin_pid:+"$pin_pid"} 2>/dev/null || true
+  wait "${pids[@]}" 2>/dev/null || true
 }
 trap 'stop; exit 143' TERM
 trap 'stop; exit 130' INT
@@ -141,6 +143,7 @@ trap 'stop; exit 130' INT
 engine_pid=$!
 pids+=("$engine_pid")
 pin_split_pe &
+pin_pid=$!
 
 start=$SECONDS
 pending=("${backends[@]}")

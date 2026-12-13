@@ -10,6 +10,7 @@ exits.
 
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -70,13 +71,13 @@ def _fake(path: Path, body: str) -> None:
     path.chmod(0o755)
 
 
-def _rewritten(script: str, tmp_path: Path) -> str:
+def _rewritten(script: str, tmp_path: Path, load_wait_s: int = 0) -> str:
     """The launcher with its image and mount paths moved under ``tmp_path`` and no load wait."""
     for old, new in (
         ("/opt/basalt", str(tmp_path / "basalt")),
         ("/opt/kit", str(tmp_path / "kit")),
         ("/models/", f"{tmp_path / 'mounts'}/"),
-        ("LOAD_WAIT_S=1800", "LOAD_WAIT_S=0"),
+        ("LOAD_WAIT_S=1800", f"LOAD_WAIT_S={load_wait_s}"),
     ):
         assert old in script
         script = script.replace(old, new)
@@ -96,12 +97,16 @@ def launch(tmp_path: Path):
     _fake(tmp_path / "bin/python3", FAKE_ROUTER)
     _fake(tmp_path / "kit/router-cpp/qwen4_router_cpp", FAKE_ROUTER_CPP)
     wrapper = tmp_path / "basalt-launch"
-    wrapper.write_text(_rewritten((ADAPTER / "basalt-launch").read_text(), tmp_path))
+    launcher = (ADAPTER / "basalt-launch").read_text()
     log = tmp_path / "log"
 
     def run(
-        rank: int, env: dict[str, str] | None = None, args: list[str] = SERVE
+        rank: int,
+        env: dict[str, str] | None = None,
+        args: list[str] = SERVE,
+        load_wait_s: int = 0,
     ) -> tuple[int, list[str]]:
+        wrapper.write_text(_rewritten(launcher, tmp_path, load_wait_s))
         log.write_text("")
         result = subprocess.run(
             ["bash", str(wrapper), *args],
@@ -159,26 +164,56 @@ def test_rank0_starts_both_routers_over_every_rank_once_all_are_loaded(launch) -
     assert "engine got TERM" in lines
 
 
+# Real pgrep -P lists the pin helper itself (a child of serve.server after the exec) before the engine: the fake does
+# too, naming the helper as the parent of the command substitution that calls it.
+FAKE_PGREP = """#!/bin/bash
+if [ "$1" = -P ]; then
+  sub=$PPID
+  helper=$(ps -o ppid= -p "$sub" | tr -d ' ')
+  echo "$helper"
+  echo 222
+else
+  echo 111
+fi
+"""
+
+
+def _twenty_cores(tmp_path: Path, taskset: str) -> None:
+    _fake(tmp_path / "bin/nproc", "#!/bin/bash\necho 20\n")
+    _fake(tmp_path / "bin/pgrep", FAKE_PGREP)
+    _fake(tmp_path / "bin/taskset", taskset)
+
+
 def test_worker_pins_serve_and_engine_to_the_kits_split_cores(
     launch, tmp_path: Path
 ) -> None:
-    _fake(tmp_path / "bin/nproc", "#!/bin/bash\necho 20\n")
-    _fake(
-        tmp_path / "bin/pgrep", '#!/bin/bash\n[ "$1" = -P ] && echo 222 || echo 111\n'
-    )
-    _fake(tmp_path / "bin/taskset", '#!/bin/bash\necho "taskset $*" >> "$LOG"\n')
+    _twenty_cores(tmp_path, '#!/bin/bash\necho "taskset $*" >> "$LOG"\n')
     code, lines = launch(2, env={"ENGINE_SECONDS": "1"})
     assert code == 0
-    assert "taskset -apc 5-9,15-19 222" in lines
-    assert "taskset -apc 0-4,10-14 111" in lines
+    assert [line for line in lines if line.startswith("taskset")] == [
+        "taskset -apc 5-9,15-19 222",
+        "taskset -apc 0-4,10-14 111",
+    ]
 
 
-def test_a_failing_taskset_does_not_fail_the_launch(launch, tmp_path: Path) -> None:
-    _fake(tmp_path / "bin/nproc", "#!/bin/bash\necho 20\n")
-    _fake(tmp_path / "bin/pgrep", "#!/bin/bash\necho 111\n")
-    _fake(tmp_path / "bin/taskset", "#!/bin/bash\nexit 1\n")
-    code, _ = launch(2, env={"ENGINE_SECONDS": "1"})
-    assert code == 0
+def test_a_failing_router_pin_does_not_fail_the_launch(launch, tmp_path: Path) -> None:
+    _twenty_cores(tmp_path, "#!/bin/bash\nexit 1\n")
+    code, lines = launch(0)
+    assert code == 1  # the fake C++ router exits, as in the routers test
+    assert any(line.startswith("cpp ") for line in lines)
+
+
+def test_rank0_ends_promptly_when_its_engine_exits_while_the_pin_helper_waits(
+    launch, tmp_path: Path
+) -> None:
+    _twenty_cores(tmp_path, "#!/bin/bash\nexit 0\n")
+    started = time.monotonic()
+    code, lines = launch(
+        0, env={"NOT_LOADED": ADDRS[0], "ENGINE_SECONDS": "0"}, load_wait_s=10
+    )
+    assert code == 1
+    assert time.monotonic() - started < 8
+    assert not any(line.startswith("router") for line in lines)
 
 
 def test_rank0_restarts_the_group_when_a_rank_does_not_load(launch) -> None:
