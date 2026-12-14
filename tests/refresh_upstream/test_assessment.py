@@ -48,6 +48,7 @@ from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.upstream_clients import ProviderHttpError
 from recipe_tooling.upstream_drift import observe as drift_heads
+from recipe_tooling.upstream_http import UpstreamUnanswered
 from vonk_forge_contracts import RecipeDefinition
 
 
@@ -389,6 +390,9 @@ class ImageLabelClaimTests(unittest.TestCase):
         assert covered > 0
 
 
+ALSO = "b" * 40
+
+
 class VendoredCreatorMoveTests(unittest.TestCase):
     """A vendored creator file that changed upstream is always a review: no byte of it
     is judged harmless, and an unchanged file moves with the pin without a rewrite."""
@@ -403,6 +407,8 @@ class VendoredCreatorMoveTests(unittest.TestCase):
         extra=None,
         engine=None,
         name: str = "recipes/r.yaml",
+        also: dict[str, str] | None = None,
+        fetch=None,
     ):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -416,14 +422,18 @@ class VendoredCreatorMoveTests(unittest.TestCase):
         )
         for extra_name, text in (extra or {}).items():
             (adapter / extra_name).write_text(text)
-        (adapter / "vendored-upstream.json").write_text(
-            json.dumps(
-                {
-                    "ours": ["vllm-wrapper.py", *ours],
-                    "source": {"repo": "example/recipe", "commit": OLD},
-                }
-            )
-        )
+        manifest = {
+            "ours": ["vllm-wrapper.py", *ours],
+            "source": {"repo": "example/recipe", "commit": OLD},
+        }
+        if also:
+            manifest["also"] = [
+                {"repo": "example/second", "commit": ALSO, "files": ["second/"]}
+            ]
+            for also_name, text in also.items():
+                (adapter / also_name).parent.mkdir(parents=True, exist_ok=True)
+                (adapter / also_name).write_text(text)
+        (adapter / "vendored-upstream.json").write_text(json.dumps(manifest))
         recipe = {
             "identity": {"slug": "recipe"},
             "provenance": {
@@ -459,7 +469,12 @@ class VendoredCreatorMoveTests(unittest.TestCase):
                 "recipe_tooling.refresh_upstream.items.compare_commits",
                 return_value=comparison(files=(name,)),
             ),
-            patch.object(vendored_upstream, "fetch_tree", return_value=tree),
+            patch.object(
+                vendored_upstream,
+                "fetch_tree",
+                side_effect=fetch,
+                return_value=tree,
+            ),
             patch(
                 "recipe_tooling.refresh_upstream.classification.upstream_blob",
                 return_value=data,
@@ -504,6 +519,35 @@ class VendoredCreatorMoveTests(unittest.TestCase):
         )
 
     NOTE = "# creator note\n\n"
+
+    def test_an_also_file_keeps_its_own_pin_when_the_source_moves(self) -> None:
+        text = "second upstream\n"
+        blobs = {"second/f.txt": vendored_upstream.git_blob_sha(text.encode())}
+        own = vendored_upstream.git_blob_sha(OLD_YAML.encode())
+        trees = {
+            ("example/recipe", NEW): vendored_upstream.Tree(
+                {"recipes/r.yaml": own}, True
+            ),
+            ("example/second", ALSO): vendored_upstream.Tree(blobs, True),
+        }
+        result = self.assess(
+            OLD_YAML,
+            also={"second/f.txt": text},
+            fetch=lambda repo, commit: trees[(repo, commit)],
+        )
+        assert result.reasons == []
+
+    def test_an_unreadable_also_tree_is_not_mechanical(self) -> None:
+        own = vendored_upstream.git_blob_sha(OLD_YAML.encode())
+
+        def fetch(repo: str, commit: str):
+            if repo == "example/second":
+                raise UpstreamUnanswered("no answer")
+            return vendored_upstream.Tree({"recipes/r.yaml": own}, True)
+
+        result = self.assess(OLD_YAML, also={"second/f.txt": "x\n"}, fetch=fetch)
+        assert result.unreachable
+        assert result.reasons == []
 
     def test_an_unchanged_vendored_file_moves_with_the_pin(self) -> None:
         # The eugr group that moves the image and pin only (no yaml change): nothing a
