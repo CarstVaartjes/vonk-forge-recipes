@@ -122,8 +122,8 @@ EXCEPTION_GROUPS: tuple[tuple[tuple[str, ...], str, tuple[str, ...], str], ...] 
     ),
     (
         (
-            "deepseek-v4-1-flash-1017-fly9i-spark-engine-dual",
-            "deepseek-v4-1-flash-1017-fly9i-spark-engine-triple",
+            "deepseek-v4-1-flash-1214-fly9i-spark-engine-dual",
+            "deepseek-v4-1-flash-1214-fly9i-spark-engine-triple",
             "qwen3-8-flash-next-exl3-4-05bpw-fly9i-spark-engine-single",
             "qwen4-35b-a3b-fp8-fly9i-spark-engine-single",
             "qwen4-35b-a3b-fp8-e6ah-x6-fly9i-spark-engine-single",
@@ -135,8 +135,8 @@ EXCEPTION_GROUPS: tuple[tuple[tuple[str, ...], str, tuple[str, ...], str], ...] 
     ),
     (
         (
-            "deepseek-v4-1-flash-1017-fly9i-spark-engine-dual",
-            "deepseek-v4-1-flash-1017-fly9i-spark-engine-triple",
+            "deepseek-v4-1-flash-1214-fly9i-spark-engine-dual",
+            "deepseek-v4-1-flash-1214-fly9i-spark-engine-triple",
             "glm-5-3-flash-exl3-tr3-4bpw-fly9i-spark-engine-dual",
             "glm-5-3-flash-exl3-tr3-4bpw-fly9i-spark-engine-triple",
             "glm-5-3-flash-spx1-v1-1-fly9i-spark-engine-dual",

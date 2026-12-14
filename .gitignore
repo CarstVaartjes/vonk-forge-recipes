@@ -433,7 +433,17 @@ secrets/
 /adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py
 /adapters/llama-cpp/ggml-org-b13151-single/llama-server
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
+/adapters/llm/fly9i-spark-engine-ds41/peer_watch.py
+/adapters/llm/fly9i-spark-engine-ds41/requirements.in
+/adapters/llm/fly9i-spark-engine-ds41/requirements.lock
+/adapters/llm/fly9i-spark-engine-ds41/spark-engine-launch
+/adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve
+/adapters/llm/fly9i-spark-engine-ds41/start_gate.py
 /adapters/llm/fly9i-spark-engine/peer_watch.py
+/adapters/llm/fly9i-spark-engine/requirements.in
+/adapters/llm/fly9i-spark-engine/requirements.lock
+/adapters/llm/fly9i-spark-engine/spark-engine-launch
+/adapters/llm/fly9i-spark-engine/spark-engine-serve
 /adapters/llm/fly9i-spark-engine/start_gate.py
 /adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.recipes
 /adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.tessera
