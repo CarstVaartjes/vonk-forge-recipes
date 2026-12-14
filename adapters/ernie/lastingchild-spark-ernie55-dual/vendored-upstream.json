@@ -16,7 +16,7 @@
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "cc9a72cf3977db7262c26fa8e23e5e97d945a112",
+    "commit": "a6b8012d56a96f908599763b4592e9cc63dc83e5",
     "repo": "lastingchild/spark-ernie55"
   }
 }
