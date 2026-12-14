@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-exl3-8bpw-atakann-tabbyapi-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-exl3-8.0bpw",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ]
+  }
+}
