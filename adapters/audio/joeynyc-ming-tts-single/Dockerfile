@@ -5,10 +5,13 @@ LABEL org.opencontainers.image.source="https://github.com/joeynyc/spark-voice" \
       org.opencontainers.image.licenses="MIT"
 
 # joeynyc's engines/ming-tts: Ming 3.0 TTS (0.5B) on NVIDIA's PyTorch 26.07 for the GB10 (pinned by its arm64 digest).
-# NGC's PIP_CONSTRAINT stays on, as in the kit, so pip cannot replace NVIDIA's torch.
-# transformers 4.46 / diffusers 0.33 break on NGC's newer torchao at import; Ming doesn't use it.
-RUN pip install --no-cache-dir transformers==4.46.3 accelerate==1.3.0 x_transformers==2.9.2 \
-      diffusers==0.33.0 onnxruntime inflect einops soundfile loguru fastapi uvicorn \
+# The kit's pip line (requirements.in: transformers 4.46.3, accelerate 1.3.0, x_transformers 2.9.2, diffusers 0.33.0 and
+# five unpinned packages) is held here as requirements.lock with hashes, resolved as of the kit's release (2026-11-01),
+# without NGC's own torch, numpy and CUDA packages and what the base already has. The kit relies on NGC's PIP_CONSTRAINT
+# to keep NVIDIA's torch; here the constraint is off and the build fails if pip replaced it. The kit also removes torchao
+# (transformers 4.46 / diffusers 0.33 break on NGC's newer torchao at import; Ming doesn't use it).
+COPY requirements.lock /opt/vonk/requirements.lock
+RUN PIP_CONSTRAINT= pip install --no-cache-dir --no-deps --require-hashes -r /opt/vonk/requirements.lock \
  && pip uninstall -y torchao
 RUN python3 -c "import torch; assert 'nv26.07' in torch.__version__, torch.__version__"
 # inclusionAI's inference code (MIT), pinned by the kit; the weights are the pinned Model mounted at /models.

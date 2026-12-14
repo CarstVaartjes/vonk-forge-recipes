@@ -25,7 +25,9 @@
   },
   "ours": [
     "NOTICE",
-    "pytorch-server"
+    "pytorch-server",
+    "requirements.in",
+    "requirements.lock"
   ],
   "renamed": {
     "LICENSE.spark-voice": "LICENSE",

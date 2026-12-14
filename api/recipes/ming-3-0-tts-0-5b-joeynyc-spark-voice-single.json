@@ -4,8 +4,7 @@
     "max_input_chars": 2000,
     "mode": "audio_speech",
     "response_formats": [
-      "wav",
-      "pcm"
+      "wav"
     ],
     "speed": false,
     "voices": [
