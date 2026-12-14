@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d",
+        "digest": "8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f",
         "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
@@ -24,7 +24,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "deepseek-v4-1-flash-1017-ds41f-christopherowen-vllm-eight"
+    "slug": "deepseek-v4-1-flash-1214-ds41f-christopherowen-vllm-seven"
   },
   "interfaces": [
     {
@@ -52,10 +52,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "e65ca30a5c3a5dca9b771734ef268a8cb9af7192fd79be73d334212d072e9462",
+        "content_sha256": "9e98d2d1834ea5d83f60c7d2779feb17f5b6b4b02e703ccf19278a4122078d8b",
         "kind": "model",
         "publisher": "deepseek-ai",
-        "slug": "deepseek-v4-1-flash-1017-native-1bae0e10"
+        "slug": "deepseek-v4-1-flash-1214-native-8108c1f4"
       }
     }
   ],
@@ -66,11 +66,11 @@
       "DeepSeek AI",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/dd8841721b1d2f1eab130fed662d130ac3878d9c/config/cluster.json"
+    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/585cf27ce4ceaa7bc083a3b6899d7c99daf05406/config/cluster.json"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "spark-ds41f-1209"
+    "released_at": "2026-12-14",
+    "version": "spark-ds41f-1214"
   },
   "runtime": {
     "arguments": [
@@ -92,7 +92,7 @@
       {
         "name": "tensor-parallel-size",
         "setting": null,
-        "value": 8
+        "value": 7
       },
       {
         "name": "load-format",
@@ -152,7 +152,7 @@
       {
         "name": "kv-cache-memory-bytes",
         "setting": null,
-        "value": 27380416512
+        "value": 17179869184
       },
       {
         "name": "max-cudagraph-capture-size",
@@ -192,7 +192,7 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":8,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035,\"copy_drafts_max_drafts\":31,\"adaptive_verification_c1_concave\":true}"
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":7,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035,\"copy_drafts_max_drafts\":30,\"adaptive_verification_c1_concave\":true}"
       },
       {
         "name": "jit-monitor-mode",
@@ -268,6 +268,11 @@
         "name": "renderer-num-workers",
         "setting": null,
         "value": 8
+      },
+      {
+        "name": "additional-config",
+        "setting": null,
+        "value": "{\"ced\":{\"prefix_extend\":false,\"replay_window\":128},\"dead_rows_tau\":0.2,\"display_carveout_weights\":false,\"l2_prefetch\":{\"enabled\":true,\"ffn_mb\":12,\"grid\":2,\"next_mb\":12,\"wo_bands\":\"17-32=10\",\"wo_mb\":15},\"scheduler\":{\"idle_burst_coalesce_ms\":20,\"idle_burst_quiet_ms\":0.4,\"late_admission_layer\":30},\"sink\":{\"enabled\":true}}"
       }
     ],
     "engine": "vllm",
@@ -423,7 +428,7 @@
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
-        "value": "1048576"
+        "value": "2097152"
       },
       {
         "name": "SPARKNET_ROCE_HOST_WAKE",
@@ -450,22 +455,6 @@
         "value": "10000"
       },
       {
-        "name": "SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS",
-        "value": "0"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_DEAD_ROWS_TAU",
-        "value": "0.2"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_MAIN_PROJ_TP",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_VOCAB_PARALLEL",
-        "value": "1"
-      },
-      {
         "name": "TORCH_NCCL_ASYNC_ERROR_HANDLING",
         "value": "1"
       },
@@ -482,60 +471,12 @@
         "value": "0"
       },
       {
-        "name": "VLLM_DS41_HEAD_DTYPE",
-        "value": "float32"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_FFN_MB",
-        "value": "12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_NEXT_MB",
-        "value": "12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_WO_BANDS",
-        "value": "17-32=10"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_WO_MB",
-        "value": "15"
-      },
-      {
-        "name": "VLLM_DS41_PACKED_BF16_LM_HEAD",
-        "value": "1"
-      },
-      {
-        "name": "VLLM_ENABLE_PCIE_ALLREDUCE",
-        "value": "0"
-      },
-      {
         "name": "VLLM_ENGINE_READY_TIMEOUT_S",
         "value": "3600"
       },
       {
         "name": "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS",
         "value": "900"
-      },
-      {
-        "name": "VLLM_IDLE_BURST_COALESCE_MS",
-        "value": "20"
-      },
-      {
-        "name": "VLLM_IDLE_BURST_QUIET_MS",
-        "value": "0.4"
-      },
-      {
-        "name": "VLLM_L2_PREFETCH_GRID",
-        "value": "2"
-      },
-      {
-        "name": "VLLM_L2_PREFETCH_KERNELS",
-        "value": "tilelang"
-      },
-      {
-        "name": "VLLM_LATE_ADMISSION_LAYER",
-        "value": "30"
       },
       {
         "name": "VLLM_MAX_IMAGE_PIXELS",
@@ -546,20 +487,12 @@
         "value": ""
       },
       {
-        "name": "VLLM_ROCE_AUX_EFFICIENCY_CORES",
-        "value": "1"
-      },
-      {
         "name": "VLLM_SHARE_PYNCCL_COMMS",
         "value": "1"
       },
       {
         "name": "VLLM_USE_BREAKABLE_CUDAGRAPH",
         "value": "0"
-      },
-      {
-        "name": "VLLM_USE_V2_MODEL_RUNNER",
-        "value": "1"
       },
       {
         "name": "NCCL_IB_TC",
@@ -595,13 +528,13 @@
     }
   },
   "topology": {
-    "name": "eight",
-    "node_count": 8,
+    "name": "seven",
+    "node_count": 7,
     "parallelism": {
       "backend": "mp",
       "data": 1,
       "pipeline": 1,
-      "tensor": 8
+      "tensor": 7
     },
     "roles": [
       {
@@ -610,30 +543,30 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 510311045295,
+            "artifact_bytes": 510311319797,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 121000000000,
+            "peak_bytes": 122000000000,
             "reserve_bytes": 6000000000
           }
         }
       },
       {
-        "count": 7,
+        "count": 6,
         "endpoint_owner": false,
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 510311045295,
+            "artifact_bytes": 510311319797,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 30000000000
           },
           "memory": {
-            "peak_bytes": 121000000000,
+            "peak_bytes": 122000000000,
             "reserve_bytes": 6000000000
           }
         }
