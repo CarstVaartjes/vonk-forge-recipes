@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-exl3-8bpw-atakann-tabbyapi-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "b624601451ce2a1eede773bdd32ce903a4756e9f7887c308756db75e22461f5f",
+        "source_bundle_sha256": "0c83dbfa4dc15015563dd12413449de460df44b9a8ec1d78670cf30be718cf6b",
+        "runtime_image": {
+          "build_key": "21b411af522ffffeec1bc0b78d826f74f43bae16381c61a63185b29f5b2ecae8",
+          "image_digest": "sha256:dbfa9f499886cba374c7af55a250f02da37332e34d8c9c0f3f22aaaf45a254fe"
+        },
+        "model_digests": [
+          "90fa7746f0b6788349af65a21d96270542219b7a9d932f5713f437110393464c"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "02a55b6241a9200a6622d1ea26457e8071d1e212627f7692f2d5c59092071f00"
+      ],
+      "tested_at": "2026-12-14T23:33:05.186182Z",
+      "platform": {
+        "controller_source_sha": "2ff70333ced5f5b71c01873cf0c14db1862fdf6e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "b624601451ce2a1eede773bdd32ce903a4756e9f7887c308756db75e22461f5f",
+      "role": "entrypoint",
+      "steady_bytes": 46684647424
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "b624601451ce2a1eede773bdd32ce903a4756e9f7887c308756db75e22461f5f",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-14T23:33:45.116939Z",
+      "cold_first_request_ms": 5797.8,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 486,
+            "ttft_ms": 1860.8,
+            "tokens_per_second": 71.29,
+            "last_token_ms": 9028.4,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 508,
+            "ttft_ms": 1131.5,
+            "tokens_per_second": 46.93,
+            "last_token_ms": 12021.0,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7803,
+            "ttft_ms": 5758.7,
+            "prefill_tokens_per_second": 1354.98,
+            "replay_ttft_ms": 566.5,
+            "replay_speedup": 10.17
+          }
+        }
+      ]
+    }
+  ]
+}

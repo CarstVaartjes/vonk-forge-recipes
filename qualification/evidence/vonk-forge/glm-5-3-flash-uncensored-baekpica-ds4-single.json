@@ -50,11 +50,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "ddfe8a584163d9d551c82ee1b2146771ebdf2ecfad5f6d453817c3e802f40544"
+        "7ca55fc9839934591cc0687e65b9bae97ff423eef70b17c9e9eee6d512015797"
       ],
-      "tested_at": "2026-12-14T17:36:56.103662Z",
+      "tested_at": "2026-12-14T23:13:14.530756Z",
       "platform": {
-        "controller_source_sha": "e97dff5ad405daac2e58d4e0e685ad206581297d",
+        "controller_source_sha": "2ff70333ced5f5b71c01873cf0c14db1862fdf6e",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -66,7 +66,7 @@
     {
       "content_sha256": "ea81d0c329eec4b64a8978e0e85f46542b2ee6fd39e860d63f7d99ccd84928ff",
       "role": "entrypoint",
-      "steady_bytes": 116400386048
+      "steady_bytes": 116420349952
     }
   ],
   "quick_probe": [
@@ -76,8 +76,8 @@
       "option_choices": {
         "images_video": "text-only"
       },
-      "measured_at": "2026-12-14T17:40:03.601146Z",
-      "cold_first_request_ms": 6660.1,
+      "measured_at": "2026-12-14T23:16:19.398376Z",
+      "cold_first_request_ms": 6356.0,
       "lanes": [
         {
           "lane": "decode-code",
@@ -85,9 +85,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 512,
-            "ttft_ms": 1105.3,
+            "ttft_ms": 996.0,
             "tokens_per_second": 8.0,
-            "last_token_ms": 64979.6,
+            "last_token_ms": 64888.4,
             "temperature": 0.0
           }
         },
@@ -99,11 +99,11 @@
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 7789,
-            "ttft_ms": 33424.2,
-            "prefill_tokens_per_second": 233.03,
-            "replay_ttft_ms": 33251.0,
-            "replay_speedup": 1.01
+            "prompt_tokens": 7791,
+            "ttft_ms": 33621.6,
+            "prefill_tokens_per_second": 231.73,
+            "replay_ttft_ms": 33087.7,
+            "replay_speedup": 1.02
           }
         },
         {
