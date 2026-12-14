@@ -545,6 +545,13 @@
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/_lib/dense_gemm.py"
       ]
     },
+    "f4737443f4576582c520a61553a39ab69dfffcb8332069bfe0eda8fdd62d4f70": {
+      "size_bytes": 779601,
+      "origin": "https://raw.githubusercontent.com/jayleaton/glm53-tensorfold-spark/1b4fb60929b1e0a6e498e5478a3bf6b3d1b27b58/patches/0420-glm-draft-vocab.patch",
+      "paths": [
+        "adapters/glm/jayleaton-tensorfold-dual/patches/0420-glm-draft-vocab.patch"
+      ]
+    },
     "f5f20e157a40a2d06486342fd0dfc0d0a61c0f67fe33c39772bcf15250839f1d": {
       "size_bytes": 394828,
       "origin": "https://raw.githubusercontent.com/Alssndr0/qwen4-35b-a3b-spark-vllm/d2967244b4e96e40290ddb3be3e559193bff1e4a/files/data/hot49152_mix.pt",

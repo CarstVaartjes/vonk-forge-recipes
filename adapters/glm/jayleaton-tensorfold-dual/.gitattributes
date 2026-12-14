@@ -1,0 +1,2 @@
+# Vendored kit patches are byte-identical, including their trailing whitespace.
+patches/*.patch -whitespace

@@ -1,0 +1,33 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "README.md",
+        "pattern": "^hf download (?P<repo>incoai/GLM-5\\.3-Flash-DFlash2) --revision (?P<version>[0-9a-f]{40})\\s"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "docker/Dockerfile",
+        "pattern": "^FROM (?P<repo>nvcr\\.io/nvidia/pytorch):(?P<version>[^@\\s]+)$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "README.md",
+        "pattern": "^hf download (?P<repo>neko-legends/GLM-5\\.3-Flash-Uncensored-EXL3) --revision (?P<version>[0-9a-f]{40})\\s"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    ".gitattributes",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "entrypoint.sh": "docker/entrypoint.sh",
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE": "NOTICE"
+  }
+}

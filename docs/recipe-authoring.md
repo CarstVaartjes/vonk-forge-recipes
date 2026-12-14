@@ -1285,6 +1285,16 @@ the creator's `qwen4_assemble_recipe.py` with symbolic links instead of hard lin
 and on another file system. The front ends answer any request `model`, so the aliases need no flag; the launch fixes
 the window, so each API document states `max_input_tokens`.
 
+jayleaton's GLM-5.3-Flash recipe (`runtime.engine: tensorfold`, `adapters/glm/jayleaton-tensorfold-dual`,
+`tests/recipes/test_jayleaton_glm_tensorfold_launcher.py`) builds the kit's Python TensorFold 0.3.4 at the kit's submodule
+commit (fetched as its codeload archive and checked by SHA-256; no declaration names a git submodule, so the Dockerfile owns that pin)
+with every file of the kit's `patches/` in order on NVIDIA's PyTorch container, as the kit's own Dockerfile does. Its CUDA kernels JIT-compile
+for the GB10 at first start into the platform cache, so no CPU target is baked in. The sh launcher `tensorfold-serve` maps the
+Controller's placement onto the variables of the kit's `docker/entrypoint.sh` (kept as a creator copy and run unchanged) and exports
+`GLM53_TF_ROCE_HCA` for the kit's RoCE all-gather (patch 0230) from the platform's `NCCL_IB_HCA` devices and `NCCL_IB_GID_INDEX`; the kit's
+own device names are never used. `--parallel` is the kit's `GLM53_TF_BATCH`. The kit's prepared-folder cache (about 83 GB a rank)
+and request log stay off; its host-side memory gate, canary and warm-up are `scripts/serve.sh` operations the platform does not run.
+
 Enntity's Atlas recipes (`runtime.engine: atlas`, `adapters/glm/enntity-atlas-sparkglm`,
 `tests/recipes/test_atlas_serve_launcher.py`) run the creator's published image of a kit (SparkGLM:
 `ghcr.io/enntity/atlas-sparkglm`, by digest) as it is: Atlas is AGPL-3.0-only, so nothing of the engine or the kit is

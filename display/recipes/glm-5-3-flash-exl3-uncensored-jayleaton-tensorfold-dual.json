@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Jay Leaton's two-Spark TensorFold kit for GLM 5.3 Flash: TensorFold 0.3.4 with the kit's 85 engine patches built on NVIDIA's PyTorch container, serving the uncensored EXL3 4-bit checkpoint with the incoai DFlash2 drafter. Tensor-parallel over two ranks with up to 4 concurrent requests sharing a 1,048,576-token FP8 latent KV pool, image input, structured output, tool calling, thinking effort and a RoCE all-gather bound to the platform's fabric devices. The creator's local image build is replaced by a pinned base and the engine archive checked by SHA-256; the kit's prepared-folder cache and request log are left off. Memory comes from the creator's lowest MemAvailable under a 4 x 250k stress test; it is not yet measured on the platform's hardware.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-exl3-uncensored-jayleaton-tensorfold-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "glm",
+    "tensorfold",
+    "exl3",
+    "dflash2",
+    "mtp",
+    "vision",
+    "tool-use",
+    "reasoning",
+    "uncensored",
+    "spark"
+  ],
+  "title": "GLM-5.3 Flash Uncensored EXL3 TensorFold dual Spark (jayleaton)"
+}

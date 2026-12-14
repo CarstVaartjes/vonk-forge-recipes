@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/jayleaton",
+      "https://github.com/jayleaton/glm53-tensorfold-spark",
+      "https://github.com/jayleaton/deepseek-v41-tensorfold-spark",
+      "https://github.com/jayleaton/minimax-m31-tensorfold-spark"
+    ],
+    "summary": "jayleaton is a GitHub account whose profile describes a software engineer and maker of many things. Among its many projects, a few repositories publish setups for running large models on two NVIDIA DGX Spark machines with the TensorFold engine, such as GLM-5.3-Flash, DeepSeek-V4.1-Flash and MiniMax-M3.1-Flash. Each pairs the pinned TensorFold source with a series of engine patches, example settings and benchmark notes, and is marked as work in progress."
+  },
+  "homepage": "https://github.com/jayleaton",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/jayleaton"
+  ],
+  "slug": "jayleaton",
+  "title": "jayleaton"
+}

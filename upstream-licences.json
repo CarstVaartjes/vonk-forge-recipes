@@ -1020,6 +1020,13 @@
         "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
         "adapters/hy4/jakejharris-tensorfold-four/licenses/NOTICE"
       ]
+    },
+    "jayleaton/glm53-tensorfold-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/jayleaton-tensorfold-dual/licenses/LICENSE",
+        "adapters/glm/jayleaton-tensorfold-dual/licenses/NOTICE"
+      ]
     }
   }
 }

@@ -1,0 +1,91 @@
+#!/bin/sh
+# Entrypoint for one rank of Jay Leaton's two-Spark TensorFold GLM-5.3-Flash kit (jayleaton/glm53-tensorfold-spark, 1b4fb609).
+#
+# The kit starts each rank with its docker/entrypoint.sh (vendored as /opt/vonk/kit/entrypoint.sh), which reads RANK, MASTER,
+# MASTER_PORT, MODEL_PATH, DRAFTER, HOST, PORT, CONTEXT, SERVED_NAME and MAX_TOKENS from the environment, and scripts/serve.sh gives
+# both ranks the same GLM53_TF_* settings, GLOO_SOCKET_IFNAME and NCCL_*. The recipe passes the serving options by name and the
+# platform appends `--tp 2 --rank R --master VONK_MASTER_ADDR --master-port VONK_MASTER_PORT`; this launcher turns those into the
+# kit's variables and runs the kit's entrypoint. `--parallel` is the kit's GLM53_TF_BATCH (concurrent requests over one KV pool).
+# The checkpoint is always at /models/target and the DFlash2 drafter at /models/drafter.
+#
+# Fabric: the Controller owns the link (NCCL_SOCKET_IFNAME, NCCL_IB_HCA, NCCL_IB_GID_INDEX). The kit's RoCE all-gather (patch
+# 0230) takes "<rdma device>:<GID index>" pairs in GLM53_TF_ROCE_HCA; they are the Controller's devices with its GID index,
+# never the kit's own device names. The kit gives GLOO the same interface as NCCL.
+set -eu
+
+fail() { echo "tensorfold-serve: $*" >&2; exit 1; }
+
+tp='' rank='' master='' master_port='' host='' port='' name='' context='' max_tokens='' parallel='' drafter=''
+while [ $# -gt 0 ]; do
+    case $1 in
+        --tp|--rank|--master|--master-port|--host|--port|--name|--context|--max-tokens|--parallel|--drafter)
+            [ $# -ge 2 ] || fail "$1 needs a value"
+            case $1 in
+                --tp) tp=$2 ;;
+                --rank) rank=$2 ;;
+                --master) master=$2 ;;
+                --master-port) master_port=$2 ;;
+                --host) host=$2 ;;
+                --port) port=$2 ;;
+                --name) name=$2 ;;
+                --context) context=$2 ;;
+                --max-tokens) max_tokens=$2 ;;
+                --parallel) parallel=$2 ;;
+                --drafter) drafter=$2 ;;
+            esac
+            shift 2 ;;
+        *) fail "unknown option $1" ;;
+    esac
+done
+
+number() { # value low high what
+    case $1 in ''|*[!0-9]*) fail "$4 is not a number" ;; esac
+    [ "${#1}" -le 9 ] && [ "$1" -ge "$2" ] && [ "$1" -le "$3" ] || fail "$4 is not a number from $2 to $3"
+}
+
+[ "$tp" = 2 ] || fail "this kit runs two ranks, not --tp '$tp'"
+number "$rank" 0 1 "--rank"
+[ "$master" = VONK_MASTER_ADDR ] && master=${VONK_MASTER_ADDR:-}
+[ "$master_port" = VONK_MASTER_PORT ] && master_port=${VONK_MASTER_PORT:-}
+case $master in ''|*[!0-9.]*) fail "distributed TensorFold needs a valid IPv4 VONK_MASTER_ADDR" ;; esac
+number "$master_port" 1024 65535 "the rendezvous port"
+number "$parallel" 1 64 "--parallel"
+number "$context" 1 100000000 "--context"
+number "$max_tokens" 1 1000000 "--max-tokens"
+[ -n "$name" ] || fail "--name is required"
+[ -n "$drafter" ] || fail "--drafter is required"
+if [ "$rank" = 0 ]; then
+    number "$port" 1 65535 "--port"
+    [ -n "$host" ] || fail "--host is required"
+fi
+
+# The Controller authorises the rails as NCCL_IB_HCA ("=rocep1s0f1:1,roceP2p1s0f1:1") with the RoCE GID index.
+rails=${NCCL_IB_HCA:-}
+rails=${rails#=}
+[ -n "$rails" ] || fail "the Controller's NCCL_IB_HCA is absent"
+case ${NCCL_IB_GID_INDEX:-} in ''|*[!0-9]*) fail "the Controller's RoCE GID index is absent or invalid" ;; esac
+[ "${#NCCL_IB_GID_INDEX}" -le 3 ] || fail "the Controller's RoCE GID index is invalid"
+ifname=${NCCL_SOCKET_IFNAME:-}
+ifname=${ifname#=}
+[ -n "$ifname" ] || fail "the Controller's fabric netdev (NCCL_SOCKET_IFNAME) is absent"
+roce=
+old_ifs=$IFS
+IFS=,
+for selector in $rails; do
+    device=${selector%%:*}
+    case $device in ''|*[!A-Za-z0-9_.-]*) fail "NCCL_IB_HCA names an invalid RDMA device '$selector'" ;; esac
+    case $selector in *:*) [ "${selector#*:}" = 1 ] || fail "NCCL_IB_HCA must name port-1 RDMA devices" ;; esac
+    roce="$roce${roce:+,}$device:$NCCL_IB_GID_INDEX"
+done
+IFS=$old_ifs
+
+for var in HOME TMPDIR TORCH_EXTENSIONS_DIR TRITON_CACHE_DIR CUDA_CACHE_PATH GLM53_TF_SESSION_DISK GLM53_TF_CALIB_DIR; do
+    eval "dir=\${$var:-}"
+    [ -n "$dir" ] || fail "$var is not set"
+    mkdir -p "$dir"
+done
+
+export RANK="$rank" MASTER="$master" MASTER_PORT="$master_port" MODEL_PATH=/models/target DRAFTER="$drafter" CONTEXT="$context" \
+    SERVED_NAME="$name" MAX_TOKENS="$max_tokens" HOST="$host" PORT="$port" GLM53_TF_BATCH="$parallel" \
+    GLOO_SOCKET_IFNAME="$ifname" GLM53_TF_ROCE_HCA="$roce"
+exec /opt/vonk/kit/entrypoint.sh

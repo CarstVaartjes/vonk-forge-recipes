@@ -219,6 +219,7 @@ secrets/
 /adapters/glm/eugr-four/peer_watch.py
 /adapters/glm/eugr-four/vllm-wrapper.py
 /adapters/glm/glm53-sm121/LICENSE
+/adapters/glm/jayleaton-tensorfold-dual/patches/0420-glm-draft-vocab.patch
 /adapters/glm/kindlingai-gr8-flash-dual/gr8-serve
 /adapters/glm/kindlingai-gr8-flash-dual/licenses/LICENSE.creator
 /adapters/glm/kindlingai-gr8-flash-single/gr8-serve

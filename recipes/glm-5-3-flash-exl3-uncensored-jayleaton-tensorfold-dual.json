@@ -1,0 +1,548 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+        "repository": "nvcr.io/nvidia/pytorch"
+      },
+      "context": {
+        "path": "adapters/glm/jayleaton-tensorfold-dual"
+      },
+      "dockerfile": "adapters/glm/jayleaton-tensorfold-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "files.pythonhosted.org",
+          "pypi.org",
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-exl3-uncensored-jayleaton-tensorfold-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "GLM-5.3-Flash-EXL3"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "model",
+        "publisher": "neko-legends",
+        "slug": "glm-5-3-flash-uncensored-exl3-07135ec0"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "51a94c97481536cebdca5424f647653df5f7003ef875522ce9583452efc111dd",
+        "kind": "model",
+        "publisher": "incoai",
+        "slug": "glm-5-3-flash-dflash2-7d74cdd8"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "jayleaton",
+      "Ash Hart (TensorFold)",
+      "Local Inference Lab, Inc.",
+      "neko-legends",
+      "MiaAI Lab",
+      "Reederey87",
+      "Z.AI",
+      "IncoAI"
+    ],
+    "source_reference": "https://github.com/jayleaton/glm53-tensorfold-spark/tree/1b4fb60929b1e0a6e498e5478a3bf6b3d1b27b58"
+  },
+  "release": {
+    "released_at": "2026-10-30",
+    "version": "0700"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8000
+      },
+      {
+        "name": "name",
+        "value": "GLM-5.3-Flash-EXL3"
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "max-tokens",
+        "value": 32768
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "drafter",
+        "value": "/models/drafter"
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "GLM53_TF_NONEXPERT",
+        "value": "q4mse"
+      },
+      {
+        "name": "GLM53_TF_LATENT_KV",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_KV_DTYPE",
+        "value": "fp8"
+      },
+      {
+        "name": "GLM53_TF_PREFILL_ROWS",
+        "value": "auto"
+      },
+      {
+        "name": "GLM53_TF_PREFILL_ROWS_MAX",
+        "value": "4096"
+      },
+      {
+        "name": "GLM53_TF_FAST_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_LEAN_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_LEAN_BLOCK",
+        "value": "512"
+      },
+      {
+        "name": "GLM53_TF_PREFILL_OVERLAP",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_PREFILL_PP",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_FAST_GATHER",
+        "value": "bf16"
+      },
+      {
+        "name": "GLM53_TF_FP8_PREFILL",
+        "value": "0"
+      },
+      {
+        "name": "GLM53_TF_FAST_EXPERTS",
+        "value": "fat"
+      },
+      {
+        "name": "GLM53_TF_MOE_GLUE",
+        "value": "5"
+      },
+      {
+        "name": "GLM53_TF_ATTN_BM32",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_MTP_PREFILL_CACHE",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_EXPERT_LOOP",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_EXPERT_LOOP_CFG",
+        "value": "4,2"
+      },
+      {
+        "name": "GLM53_TF_CALIB",
+        "value": "cached"
+      },
+      {
+        "name": "GLM53_TF_CALIB_ONLINE",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_DEPTH",
+        "value": "cost"
+      },
+      {
+        "name": "GLM53_TF_LOOKUP",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_AUTO_FDRAFTS",
+        "value": "7"
+      },
+      {
+        "name": "GLM53_TF_PROFILE",
+        "value": "0"
+      },
+      {
+        "name": "GLM53_TF_COMM_BACKEND",
+        "value": "roce"
+      },
+      {
+        "name": "GLM53_TF_ROCE_MARK",
+        "value": "/outputs/cache/roce-failed"
+      },
+      {
+        "name": "GLM53_TF_B12X",
+        "value": "4"
+      },
+      {
+        "name": "GLM53_TF_MLA_EXPAND",
+        "value": "v2"
+      },
+      {
+        "name": "GLM53_TF_DECODE_OVERLAP",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_MAX_DRAFT_ROWS",
+        "value": "16"
+      },
+      {
+        "name": "GLM53_TF_L2PF",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_L2PF_MB",
+        "value": "8"
+      },
+      {
+        "name": "GLM53_TF_BATCH_PIECE",
+        "value": "2048"
+      },
+      {
+        "name": "GLM53_TF_SOLO_PIECE",
+        "value": "4096"
+      },
+      {
+        "name": "GLM53_TF_BATCH_RESERVE_GB",
+        "value": "11"
+      },
+      {
+        "name": "GLM53_TF_BATCH_ADMIT_GB",
+        "value": "2"
+      },
+      {
+        "name": "GLM53_TF_BATCH_CAPTURE_AFTER",
+        "value": "8"
+      },
+      {
+        "name": "GLM53_TF_BATCH_PARITY_KEY",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_BATCH_MTP",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_BATCH_ROW_MS",
+        "value": "6.5"
+      },
+      {
+        "name": "GLM53_TF_BATCH_SHORT",
+        "value": "1024"
+      },
+      {
+        "name": "GLM53_TF_BATCH_SESSIONS",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_SESSION_GIB",
+        "value": "2"
+      },
+      {
+        "name": "GLM53_TF_SESSION_RESERVE_GIB",
+        "value": "6"
+      },
+      {
+        "name": "GLM53_TF_SESSION_DISK",
+        "value": "/outputs/cache/sessions"
+      },
+      {
+        "name": "GLM53_TF_SESSION_DISK_GIB",
+        "value": "64"
+      },
+      {
+        "name": "GLM53_TF_KV_POOL_TOKENS",
+        "value": "1048576"
+      },
+      {
+        "name": "GLM53_TF_PREFIX_SHARE",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_DEFAULT_EFFORT",
+        "value": "high"
+      },
+      {
+        "name": "GLM53_TF_EFFORT_FIELD",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_VISION",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_VISION_CACHE_MB",
+        "value": "64"
+      },
+      {
+        "name": "GLM53_TF_VISION_PREP_MB",
+        "value": "64"
+      },
+      {
+        "name": "GLM53_TF_REASONING_FIELDS",
+        "value": "reasoning"
+      },
+      {
+        "name": "GLM53_TF_MULTI_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_ADMIT_MEM",
+        "value": "free"
+      },
+      {
+        "name": "GLM53_TF_SELECT_SCRATCH",
+        "value": "grow"
+      },
+      {
+        "name": "GLM53_TF_ALLOC_TRIM_GB",
+        "value": "0"
+      },
+      {
+        "name": "GLM53_TF_DEC_EXPERT_LOADS",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_DEC_EXPERT_LOADS_CFG",
+        "value": "nc,8,1"
+      },
+      {
+        "name": "GLM53_TF_CPU_PIN",
+        "value": "http"
+      },
+      {
+        "name": "GLM53_TF_GRAMMAR",
+        "value": "1"
+      },
+      {
+        "name": "GLM53_TF_TOOL_FIXES",
+        "value": "all"
+      },
+      {
+        "name": "GLM53_TF_CALIB_DIR",
+        "value": "/outputs/cache/calib"
+      },
+      {
+        "name": "MALLOC_ARENA_MAX",
+        "value": "4"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 0,
+            "image_bytes": 26000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 81014444032
+          },
+          "memory": {
+            "peak_bytes": 119560741028,
+            "reserve_bytes": 11000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 0,
+            "image_bytes": 26000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 81014444032
+          },
+          "memory": {
+            "peak_bytes": 119829176484,
+            "reserve_bytes": 11000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "GLM-5.3-Flash-EXL3"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "GLM-5.3-Flash-EXL3"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
