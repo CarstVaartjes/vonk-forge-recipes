@@ -1236,6 +1236,7 @@
       "adapters/deepseek/christopherowen-ds41f-1107-triple/peer_watch.py",
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/peer_watch.py",
       "adapters/deepseek/drowzeys-tr3-hybrid-four/peer_watch.py",
+      "adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py",
       "adapters/deepseek/mia-exl3-v41-dual/peer_watch.py",
       "adapters/deepseek/mia-vllm-vision/peer_watch.py",
       "adapters/deepseek/neko-legends-ds41f-looped-four/peer_watch.py",
@@ -1345,6 +1346,7 @@
       "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
       "adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py",
+      "adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py",
       "adapters/deepseek/neko-legends-ds41f-looped-four/scan-sm121.py",
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
@@ -1400,6 +1402,7 @@
       "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/start_gate.py",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
+      "adapters/deepseek/mia-1214-dsgb10-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-six/start_gate.py",
       "adapters/llm/fly9i-spark-engine-ds41/start_gate.py",
       "adapters/llm/fly9i-spark-engine/start_gate.py"

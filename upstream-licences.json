@@ -289,6 +289,13 @@
         "adapters/deepseek/mia-1017-tensorfold-four/licenses/NOTICE"
       ]
     },
+    "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks": {
+      "license": "MIT",
+      "texts": [
+        "licenses/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/LICENSE",
+        "licenses/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/NOTICE"
+      ]
+    },
     "MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks": {
       "license": "AGPL-3.0",
       "texts": [

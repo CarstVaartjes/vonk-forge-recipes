@@ -1250,6 +1250,21 @@ ranks it waits for changes, so a stuck peer stops its output and the platform's 
 `start.sh`'s other settings; the hardware hairpin (`USE_HAIRPIN=1`) needs host NIC rules, so the recipe runs the
 creator's CPU-relay ring.
 
+MiaAI-Lab's 1214 recipe (`runtime.engine: dsgb10`, `adapters/deepseek/mia-1214-dsgb10-four`,
+`tests/recipes/test_dsgb10_mia_launcher.py`) is the same engine and image shape on the kit's default checkpoint
+(`DERISKED=0`, declared from `scripts/config.sh` as an `hf-revision` bound to the Model). The kit's `start.sh` is an SSH
+fleet supervisor and does not run: `dsgb10-launch` sources the creator's own `scripts/common.sh` and `scripts/config.sh` (vendored
+byte for byte; the Dockerfile compares them with the archive's), exports the recipe's arguments and environment, and calls
+`load_config` and `build_service_env`, so the engine's and the front end's arguments are the creator's. Its cache paths hold
+`WEIGHTS_SUBDIR` (`$XDG_CACHE_HOME/dsgb10/ds41f-1214/r<rank>`), because `resolve_fleet_file` rewrites a fleet file whose weight
+paths do not; `LISTEN_ADDRS=auto` needs `ip` in the image. The prepare steps are `prepare-weights.sh`'s conversion, packing and
+hash map; its `dsw_convert --plan`, `dsw_verify` and `dsw_load --verify-crc` steps are left out (they check a conversion and a transfer
+between hosts; each rank converts its own file from the checkpoint the platform verified at ingress and never hashes it again). The vision encoder (`VISION=1`, the creator's default) runs on rank 0 from the image's hash-locked
+torch stack beside the engine and dsfront, and `dsgb10-rank` ends all three when any exits. The creator measures no peak at
+16 x 1M: the declared memory is its lowest measured free memory on the first Spark (8.8 GiB under two 40-image requests) plus the
+4 GiB n-gram growth, an estimate the hardware try replaces; workers drop the encoder's 0.8 GiB (the low end of the creator's 0.8-1.3 GiB). The `DERISKED=1` weights are another
+recipe on this adapter, not an option.
+
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
 holding the whole model, behind the kit's default front door (its C++ router, with its Python router as the loopback
