@@ -1022,6 +1022,12 @@
         "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
         "adapters/hy4/jakejharris-tensorfold-four/licenses/NOTICE"
       ]
+    },
+    "joeynyc/spark-voice": {
+      "license": "MIT",
+      "texts": [
+        "adapters/audio/joeynyc-ming-tts-single/LICENSE.spark-voice"
+      ]
     }
   }
 }

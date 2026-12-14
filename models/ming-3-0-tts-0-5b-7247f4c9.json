@@ -1,0 +1,186 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-19baaed68f65-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "19baaed68f65b2bd656c510a59bd6d49b9df24ad0c720f718bd029716cc04e06",
+      "size_bytes": 1697
+    },
+    {
+      "id": "ming-3-0-tts-0-5b-tds2026-f95e017b201e-fa541b5fdc",
+      "path": "Ming-3.0-tts-0.5B-TDS2026.pdf",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f95e017b201e7d2fb53f30a07b1e3241d5a72c223fe15a21c274846390f71f3b",
+      "size_bytes": 390569
+    },
+    {
+      "id": "readme-14dd4583ada6-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "14dd4583ada608d61c86b9faf905dcf6d2b2363ec43f4139889a5636c50d7b55",
+      "size_bytes": 54759
+    },
+    {
+      "id": "added-tokens-34394b1e16d7-dec41b9537",
+      "path": "added_tokens.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "34394b1e16d7da2db16618bd43a0f970902ade0075480bcd812fe62d559ec319",
+      "size_bytes": 1785
+    },
+    {
+      "id": "campplus-a6ac6a639977-2392d06d57",
+      "path": "campplus.onnx",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a6ac6a63997761ae2997373e2ee1c47040854b4b759ea41ec48e4e42df0f4d73",
+      "size_bytes": 28303423
+    },
+    {
+      "id": "config-2fb0767361b3-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2fb0767361b3cd3f41dc9392709fc23fe5b40a39f19d70a38d04acabe991822c",
+      "size_bytes": 4754
+    },
+    {
+      "id": "configuration-6720b8448f6a-761e16ca02",
+      "path": "configuration.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "6720b8448f6ad5b4631689a60857bdeb238053a37f6cc6a5936eb50c2a3b9296",
+      "size_bytes": 51
+    },
+    {
+      "id": "ant-bailing-206b4b04b4bc-ae3009c8cf",
+      "path": "figures/ant-bailing.png",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "206b4b04b4bcc0b35e6fd394da1bc203cc55ce4facce8f2d39b322bd820e374a",
+      "size_bytes": 58712
+    },
+    {
+      "id": "github-color-476ba7aa67b8-a3ece0a0a5",
+      "path": "figures/icons/github-color.svg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "476ba7aa67b86da7d6e7567b08a4bf0eb1a2fd28da5fc243f8ee39a2f1ea6773",
+      "size_bytes": 837
+    },
+    {
+      "id": "modelscope-color-a291071c0929-ff7ede7f6e",
+      "path": "figures/icons/modelscope-color.svg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a291071c092984f2a5960dd2e1c015a88a6f4109fb586dd37d643f4184b8465b",
+      "size_bytes": 423
+    },
+    {
+      "id": "technical-report-ac2598f7a5b3-5a5b3e9a63",
+      "path": "figures/icons/technical-report.svg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ac2598f7a5b3f36ab30fc192d1f396c3cd1ee4557ecb71bbb8ec574a0fbefc74",
+      "size_bytes": 414
+    },
+    {
+      "id": "ming-3-0-tts-8ccb87480ca0-7d09456f53",
+      "path": "figures/ming_3.0_tts.png",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "8ccb87480ca0d3b5a852cd69c0e4974c9330733685afc87e155fa37dd8b2d55a",
+      "size_bytes": 629806
+    },
+    {
+      "id": "merges-8831e4f1a044-b0d6dcfed4",
+      "path": "merges.txt",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5",
+      "size_bytes": 1671853
+    },
+    {
+      "id": "model-45c4d78d8ad6-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "45c4d78d8ad6b1d942e3da86ba035fece02de569f7b2ca7e9d121dfaf18d674c",
+      "size_bytes": 2959055504
+    },
+    {
+      "id": "special-tokens-map-2c2ec51b9da5-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "2c2ec51b9da5db654ac20de8310350d0c9c1a65918ae0181b80dacd2919b4fc3",
+      "size_bytes": 2726
+    },
+    {
+      "id": "tokenizer-87d54ca3b44e-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "87d54ca3b44ea2f822ba39a0a45cb1b61644bd6606d9d3536dea75367bffb06d",
+      "size_bytes": 11431389
+    },
+    {
+      "id": "tokenizer-config-12d6162c815e-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "12d6162c815edef24f8606e65b60d43fe0d92b0a4e150a0db8fa01c523aaf36a",
+      "size_bytes": 16260
+    },
+    {
+      "id": "vocab-ca10d7e9fb3e-ba05d8e2e4",
+      "path": "vocab.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size_bytes": 2776833
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "inclusionai",
+      "slug": "ming-3-0-tts-0-5b"
+    },
+    "publisher": "inclusionai",
+    "slug": "ming-3-0-tts-0-5b-7247f4c9",
+    "variant": "7247f4c9",
+    "version": "7247f4c9"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B",
+    "revision": "7247f4c94a5b2e987404ed28a5cfec41b1a4ca61"
+  }
+}
