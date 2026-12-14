@@ -246,12 +246,12 @@ secrets/
 /adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.recipes
 /adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.tessera
 /adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve
-/adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE
 /adapters/glm/mia-1104-tensorfold-ablit-dual/licenses/LICENSE
-/adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
 /adapters/glm/mia-1104-tensorfold-ablit-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
-/adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py
 /adapters/glm/mia-1104-tensorfold-ablit-dual/scan-sm121.py
+/adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE
+/adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
+/adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py
 /adapters/glm/mia-1210-4bpw-tensorfold-dual/licenses/LICENSE
 /adapters/glm/mia-1210-4bpw-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
 /adapters/glm/mia-1210-4bpw-tensorfold-dual/scan-sm121.py
