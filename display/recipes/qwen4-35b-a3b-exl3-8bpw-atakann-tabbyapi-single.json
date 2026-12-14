@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "One-DGX Spark Qwen4 35B-A3B (mixture of experts, about 3B active parameters) as an 8.0 bits-per-weight ExLlamaV3 (EXL3) pack on TabbyAPI over stock ExLlamaV3 1.7.3, as in the creator's DGX Spark recipe collection (MIT). Every transformer layer, the output head and the n-gram embedding table are at 8 bits; the vision tower is at 6 bits and the MTP head at 4 bits (55 GB). The creator's launch: a 32,768-token context with a 32,768-token KV cache, speculative decoding with the pack's own MTP head (no separate drafter) and TabbyAPI's own defaults otherwise, so the n-gram table is streamed from disk. This recipe adds only the platform's host and port, auth off (the gateway handles authentication) and a model name. Text only: TabbyAPI's vision loading is off in the creator's launch. Reasoning is on by default; enable_thinking turns it off and reasoning_effort picks low, high (default) or xhigh. The image is the creator's own: NGC PyTorch 26.07 with ExLlamaV3 and TabbyAPI built from commit archives for sm_121, plus a build-time sm_121 kernel scan. The tokenizer and chat rendering use Python files that ship with the model; TabbyAPI and ExLlamaV3 read them as data and need no remote-code opt-in. The creator reports, for one user with thinking off, 87.6 to 89.0 tok/s on code with MTP and about 50 tok/s without drafting. It reports 94.5 percent of next tokens equal to the BF16 model at 512 tokens and 95.7 percent at 4K and 16K, GPQA Diamond 70.2 percent and IFEval 83.9 percent (thinking off). Memory: the creator measured the lowest free memory at 77 GiB on one Spark at this context, so the declared peak is the Spark's memory less that and the 2 GiB OS floor. Weights Apache-2.0, kit MIT, ExLlamaV3 MIT and TabbyAPI AGPL-3.0; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-exl3-8bpw-atakann-tabbyapi-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "exl3",
+    "exllamav3",
+    "mtp",
+    "openai",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "tabbyapi",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B EXL3 8.0 bpw TabbyAPI single Spark (atakann)"
+}
