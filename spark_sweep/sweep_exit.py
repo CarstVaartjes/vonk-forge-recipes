@@ -182,8 +182,6 @@ class SweepExit:
             if not any(self._open(k) for k in self.recipes):
                 self.prefetcher.release_pins()
         self._leave_fleet()
-        if not interrupted:
-            self.remove_finished_models(final=True)
         write_status(self, final=True)
         self.state.save()
 

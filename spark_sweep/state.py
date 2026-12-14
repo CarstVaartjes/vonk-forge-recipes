@@ -58,7 +58,6 @@ def _fresh() -> dict[str, Any]:
         "rate": {"ema": 0.0, "samples": 0},
         "owner": {"baseline": {}, "hold_until": 0.0},
         "models_done": [],  # digests whose download finished, whatever a lagging listing says
-        "model_removals": {},  # model content digest -> durable fleet-removal request/receipt
         "took_over": False,
         "model_failures": {},  # model digest -> failure cluster
         "release": {},  # authenticated deployed API identity; publication is separate
@@ -112,6 +111,9 @@ def _adopt(
             key: evidence.model_dump(mode="json")
             for key, evidence in qualification.adopt_state_evidence(data).items()
         }
+    # The sweep no longer removes models: drop what an older sweep saved about it.
+    data.pop("model_removals", None)
+    data.pop("model_removal_wait", None)
     merged = _fresh()
     for name, value in data.items():
         if isinstance(value, dict) and isinstance(merged.get(name), dict):

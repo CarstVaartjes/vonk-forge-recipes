@@ -30,11 +30,7 @@ from .qualification import (
     scheduling_priority,
 )
 from .receipt import CANCELLED_FAILURE
-from .removal_contract import RemovalWait
 from .report import write_status
-from .sweep_contract import (
-    SweepWaitReason,
-)
 from .sweep_support import (
     RETEST_SECONDS,
     WAIT_EVENT_SECONDS,
@@ -335,79 +331,12 @@ class SweepTick:
             self.boost,
             self.cached_models,
         )
-        self.remove_finished_models()
         self.check_idle(self.clock.now())
         self.state.data["rate"] = {"ema": self.rate.rate, "samples": self.rate.samples}
         if now - self.status_at >= self.cfg.status_seconds:
             self.status_at = now
             write_status(self)
         self.state.save()
-
-    def remove_finished_models(self: Sweep, *, final: bool = False) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        now = self.clock.now()
-        causes = []
-        for listing in (self.recipe_list, self.model_list):
-            detail = ""
-            if listing.last_error:
-                detail = listing.last_error
-            elif listing.invalid_rows:
-                detail = f"{listing.invalid_rows} invalid rows"
-                if listing.diagnostics:
-                    detail += f": {listing.diagnostics[0].detail}"
-            elif listing.in_pass:
-                detail = (
-                    f"read in progress; {len(listing.seen)} rows read, "
-                    f"cursor {listing.cursor or 'first page'}, "
-                    f"pass age {max(0, now - listing.pass_started_at):.0f}s"
-                )
-            elif not listing.passes:
-                detail = "no complete read yet"
-            if detail:
-                causes.append(f"{listing.noun} library: {detail}")
-        if self.paused:
-            causes.insert(0, f"owner pause: {self.pause_reason}")
-        if causes:
-            incident = self.state.data["infra"].get("catalog", {})
-            self._removal_wait(
-                SweepWaitReason.OPERATOR
-                if self.paused
-                else SweepWaitReason.OBSERVATION,
-                "; ".join(causes),
-                max(now + self.cfg.poll_seconds, float(incident.get("until", 0))),
-            )
-            return
-        own = {self.cfg.sweep_profile}
-        if self.cfg.prefetch.pin_profile is not None:
-            own.add(self.cfg.prefetch.pin_profile)
-        try:
-            self.model_remover.tick(self.recipes, own, self.clock.now(), final=final)
-            self.state.data.pop("model_removal_wait", None)
-        except (ValueError, OSError, VonkctlError) as error:
-            self._removal_wait(
-                SweepWaitReason.OBSERVATION, str(error), now + self.cfg.poll_seconds
-            )
-            self.state.event(
-                f"model removal observation failed; sweep continues: {error}"
-            )
-
-    def _removal_wait(
-        self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
-        reason: SweepWaitReason,
-        detail: str,
-        next_check: float,
-    ) -> None:
-        previous = self.state.data.get("model_removal_wait")
-        wait = RemovalWait(
-            reason=reason,
-            detail=detail,
-            since=self.clock.now(),
-            next_check=next_check,
-        )
-        if previous:
-            prior = RemovalWait.model_validate(previous)
-            if prior.reason == reason:
-                wait.since = prior.since
-        self.state.data["model_removal_wait"] = wait.model_dump(mode="json")
 
     def _cached_models(self: Sweep) -> set[str]:  # pyright: ignore[reportGeneralTypeIssues]
         """Models on the NAS: the library says so or a download of ours finished. Per model, never

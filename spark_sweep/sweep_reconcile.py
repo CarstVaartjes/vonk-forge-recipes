@@ -101,9 +101,7 @@ class SweepReconcile:
                         if completed and not any(
                             item.in_pass for item in (self.recipe_list, self.model_list)
                         ):
-                            # Give removal the complete read before opening another
-                            # pass. Slow alternating reads otherwise keep in_pass true
-                            # at every removal check, even when every read succeeds.
+                            # Settle on the complete read before opening another pass.
                             return
             incident = self.state.data["infra"].get("catalog", {})
             if now < float(incident.get("until", 0)):

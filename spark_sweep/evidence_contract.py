@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from recipe_tooling.qualification.tolerant import InputDiagnostic, read_optional
 
-from .removal_contract import RecipeVerdict
+from .record_contract import RecipeVerdict
 
 
 class ResultCore(BaseModel):
