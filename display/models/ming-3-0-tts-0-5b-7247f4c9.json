@@ -1,0 +1,36 @@
+{
+  "capabilities": [
+    "audio-generation",
+    "text-to-speech",
+    "voice-cloning",
+    "voice-design"
+  ],
+  "description": "inclusionAI's Ming-3.0-tts-0.5B checkpoint (dense, Qwen2.5-0.5B backbone, DiT head, audio tokenizer, speaker encoder), 44.1 kHz speech in seven languages with built-in voices, zero-shot voice cloning and voice design. BF16. Run with inclusionAI's ming_tts code.",
+  "family_title": "Ming",
+  "identity": {
+    "publisher": "inclusionai",
+    "slug": "ming-3-0-tts-0-5b-7247f4c9"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "inclusionAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/inclusionAI/Ming-3.0-tts-0.5B/blob/7247f4c94a5b2e987404ed28a5cfec41b1a4ca61/README.md"
+  },
+  "lineage": {
+    "family": "ming",
+    "line": "ming-3-0-tts-0-5b",
+    "model": "ming-3-0-tts-0-5b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "audio"
+  ],
+  "model_title": "Ming 3.0 TTS 0.5B",
+  "tags": [
+    "inclusionai",
+    "ming-3-0-tts"
+  ]
+}
