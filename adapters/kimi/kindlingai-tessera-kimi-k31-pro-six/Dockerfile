@@ -1,4 +1,4 @@
-# KindlingAI's Kimi-K3.1-Pro EXLR8 k1p5 recipe for six DGX Sparks (kindlingai/recipes at commit 1a2d67da, MIT, the directory
+# KindlingAI's Kimi-K3.1-Pro EXLR8 k1p5 recipe for six DGX Sparks (kindlingai/recipes, MIT, the directory
 # https://github.com/kindlingai/recipes/tree/9edaa128122df6b79f6057f070d19cad3d08efa5/kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Kimi-K3.1-Pro at
 # its k1p5 manifest and Inferact's DSpark drafter, tensor-parallel over six Sparks (--moe tp --sums arx --sum-wire fp8).
