@@ -28,6 +28,7 @@ from vonk_forge_contracts import (
     require_api_of,
     require_display_of,
 )
+from vonk_forge_contracts.detection import DetectionRequest, DetectionResponse
 
 ROOT = REPO_ROOT
 
@@ -500,6 +501,115 @@ def _embedding_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
     )
 
 
+# The 64x64 PNG of the qualification fixture ``generic-image-png``.
+_TINY_PNG_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+
+
+def _detection_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
+    """A synthetic ``/v1/detect`` recipe, its API document and a refusal."""
+
+    detection = copy.deepcopy(build)
+    detection["identity"]["slug"] = "synthetic-tiny-build-detection"
+    detection["runtime"]["engine"] = "tessera"
+    detection["settings"] = {"kind": "detection", "knobs": {}}
+    detection["validation"] = {
+        "serving": {
+            "interface": "openai",
+            "checks": [
+                {
+                    "name": "health",
+                    "kind": "openai.health",
+                    "request": {
+                        "transport": "http",
+                        "method": "GET",
+                        "path": "/v1/models",
+                    },
+                    "assertions": ["endpoint.healthy"],
+                },
+                {
+                    "name": "detect",
+                    "kind": "openai.detect",
+                    "request": {
+                        "transport": "http",
+                        "method": "POST",
+                        "path": "/v1/detect",
+                        "body": {"model": "synthetic-tiny", "image": _TINY_PNG_URI},
+                    },
+                    "assertions": ["detection.result"],
+                },
+            ],
+        }
+    }
+    block = {
+        "mode": "detection",
+        "task": "pose",
+        "image_size": 640,
+        "max_image_size": 2048,
+        "classes": ["person"],
+    }
+    api = {**_api_for(detection, seed), "api": block}
+    check_recipe_api(
+        RecipeDefinition.model_validate(detection), RecipeApi.model_validate(api)
+    )
+    _write("recipe-detection.json", detection)
+    _write("recipe-api-detection.json", api)
+    detect = detection["validation"]["serving"]["checks"][1]
+    for name, error, request in (
+        (
+            "recipe-serving-detect-not-v1-detect",
+            "detection checks require /v1/detect and detection.result",
+            {**detect["request"], "path": "/v1/embeddings"},
+        ),
+        (
+            "recipe-serving-detect-without-image",
+            "image\n  Field required",
+            {**detect["request"], "body": {"model": "synthetic-tiny"}},
+        ),
+    ):
+        refused = copy.deepcopy(detection)
+        refused["validation"]["serving"]["checks"][1] = {**detect, "request": request}
+        _invalid(name, "RecipeDefinition", error, refused)
+    # The one exchange both repositories read: a pose request in the gateway's JSON
+    # form and the answer tessera v0.7.7 writes for it (``timing_ms`` is its own).
+    exchange = {
+        "request": {
+            "model": "synthetic-tiny",
+            "image": _TINY_PNG_URI,
+            "conf": 0.25,
+            "classes": ["person"],
+        },
+        "response": {
+            "model": "synthetic-tiny",
+            "image": {"width": 64, "height": 64},
+            "detections": [
+                {
+                    "label": "person",
+                    "class_id": 0,
+                    "confidence": 0.875,
+                    "box": {"x1": 8.5, "y1": 4.0, "x2": 40.25, "y2": 60.0},
+                    "keypoints": [[24.0, 10.5, 0.9375]] * 17,
+                }
+            ],
+            "timing_ms": {
+                "decode": 0.25,
+                "preprocess": 0.5,
+                "inference": 3.5,
+                "postprocess": 0.25,
+                "total": 4.5,
+            },
+        },
+    }
+    DetectionRequest.model_validate(exchange["request"])
+    DetectionResponse.model_validate(exchange["response"])
+    _write("api-vectors/detection-exchange.json", exchange)
+    _invalid(
+        "recipe-api-detection-image-size-above-max",
+        "RecipeApi",
+        "image_size exceeds max_image_size",
+        {**api, "api": {**block, "image_size": 4096}},
+    )
+
+
 def _api_vectors(
     build: dict[str, Any], options: dict[str, Any], seed: dict[str, Any]
 ) -> None:
@@ -524,6 +634,7 @@ def _api_vectors(
     _decision_example(build, seed)
     _audio_examples(build, seed)
     _embedding_example(build, seed)
+    _detection_example(build, seed)
     options_model = RecipeDefinition.model_validate(options)
     options_api = RecipeApi.model_validate(api_options)
     vectors = []

@@ -191,6 +191,8 @@ binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing sh
 library fails the image build, not the hardware start. `tools/recipes-cli check-final-stage-ldd`
 checks only added or changed Dockerfiles (`tests/tools/test_check_final_stage_ldd.py`).
 
+Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
+
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
 script (`#!/bin/sh` or `#!/bin/bash`): the image's `BASH_ENV`/`shinit_v2` selects its CUDA compat driver
 only when a shell starts, and a Python launcher runs on the older host driver (`cudaErrorUnsupportedPtxVersion`).
@@ -407,8 +409,8 @@ reports such a word (`--report-words`, a warning), and its bundle validator runs
 `continue-on-error`: a stable Controller withholds a recipe whose executed word it lacks
 until it upgrades. Shown words are never gated. A new capability is one recipes PR (the
 procedure is in the authoring guide's contract version policy); nothing waits. A new API
-mode (such as `embedding`) is an executed word: forge ships it first, then recipes use it.
-`tools/recipes-cli check-recipe-api` requires an API document for every generation, decision or embedding recipe,
+mode (such as `embedding` or `detection`) is an executed word: forge ships it first, then recipes use it.
+`tools/recipes-cli check-recipe-api` requires an API document for every generation, decision, embedding or detection recipe,
 and every non-chat mode needs a smoke case on its endpoint (`MODE_ENDPOINTS`).
 A contracts **major** bump is deployed consumer-first: the same tool refuses, on every
 channel, a `CONTRACT_MAJOR` newer than the channel's `contract_major`. Pin the recipes commit in

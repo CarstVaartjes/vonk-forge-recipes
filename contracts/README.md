@@ -39,7 +39,8 @@ API entry points:
   (`CatalogIndexRefused`). `read_catalog_index` is the strict whole-index form.
 - [Canonical document identity](src/vonk_forge_contracts/canonical.py).
 - [Qualification authority](src/vonk_forge_contracts/qualification_authority.py) and
-  [native decisions](src/vonk_forge_contracts/systemone.py).
+  [native decisions](src/vonk_forge_contracts/systemone.py) and
+  [detection payloads](src/vonk_forge_contracts/detection.py).
 - [Synthetic examples](src/vonk_forge_contracts/examples) and
   [generated schemas](src/vonk_forge_contracts/schema).
 

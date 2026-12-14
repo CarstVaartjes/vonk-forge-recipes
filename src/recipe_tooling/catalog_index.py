@@ -325,7 +325,6 @@ def _dockerfile_build_inputs(content: bytes, *, label: str) -> list[dict[str, st
     except UnicodeDecodeError as error:
         raise SystemExit(f"Dockerfile is not UTF-8: {label}") from error
     inputs: list[dict[str, str]] = []
-    aliases: set[str] = set()
     seen: set[tuple[str, str]] = set()
     for raw_line in text.splitlines():
         line = raw_line.strip()
@@ -336,16 +335,12 @@ def _dockerfile_build_inputs(content: bytes, *, label: str) -> list[dict[str, st
         match = FROM_LINE.fullmatch(line)
         if match is None:
             raise SystemExit(f"Dockerfile FROM syntax is invalid: {label}: {line}")
-        platform, reference, alias = match.groups()
+        platform, reference, _alias = match.groups()
         platform = platform or "linux/arm64"
         if platform not in {"linux/arm64", "linux/arm64/v8"}:
             raise SystemExit(
                 f"Dockerfile FROM platform is not ARM64: {label}: {platform}"
             )
-        if reference.lower() in {item.lower() for item in aliases}:
-            if alias:
-                aliases.add(alias)
-            continue
         if reference.startswith("$") or "@sha256:" not in reference:
             raise SystemExit(
                 f"Dockerfile FROM image is not digest pinned: {label}: {reference}"
@@ -361,8 +356,6 @@ def _dockerfile_build_inputs(content: bytes, *, label: str) -> list[dict[str, st
                 {"kind": "oci-image", "reference": reference, "platform": platform}
             )
             seen.add(key)
-        if alias:
-            aliases.add(alias)
     if not inputs:
         raise SystemExit(f"Dockerfile has no FROM image: {label}")
     return inputs
