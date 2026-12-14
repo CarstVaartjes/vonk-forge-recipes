@@ -88,11 +88,6 @@
         "name": "max-upload-mb",
         "setting": null,
         "value": 32
-      },
-      {
-        "name": "http.chat.model-name",
-        "setting": null,
-        "value": "parakeet-tdt-0.6b-v3"
       }
     ],
     "engine": "pytorch-server",
@@ -100,7 +95,12 @@
       "/opt/vonk/bin/pytorch-server",
       "serve"
     ],
-    "environment": [],
+    "environment": [
+      {
+        "name": "NEMO_SPEECH_HTTP_CHAT_MODEL_NAME",
+        "value": "parakeet-tdt-0.6b-v3"
+      }
+    ],
     "lifecycle": {
       "stop_timeout_seconds": 30
     }
