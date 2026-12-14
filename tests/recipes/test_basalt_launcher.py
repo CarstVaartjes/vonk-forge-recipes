@@ -39,11 +39,11 @@ while [ $# -gt 0 ]; do case "$1" in --out) out=$2; shift 2 ;; *) shift ;; esac; 
 echo pack > "$out"
 """
 FAKE_ENGINE = """#!/bin/bash
-trap 'echo "engine got TERM" >> "$LOG"; kill "$nap" 2>/dev/null; exit 0' TERM
+# TERM may land between forking the sleep and any variable that names it: kill the job list, never an assignment.
+trap 'echo "engine got TERM" >> "$LOG"; kill $(jobs -p) 2>/dev/null; exit 0' TERM
 echo "engine $*" >> "$LOG"
 sleep "${ENGINE_SECONDS:-30}" &
-nap=$!
-wait "$nap"
+wait
 """
 # /health of every address but $NOT_LOADED reports loaded.
 FAKE_CURL = """#!/bin/bash
@@ -51,11 +51,8 @@ url=${@: -1}
 case "$url" in *"${NOT_LOADED:-none}"*) echo '{"loaded": false}' ;; *) echo '{"status": "ok", "loaded": true}' ;; esac
 """
 FAKE_ROUTER = """#!/bin/bash
-trap 'kill "$nap" 2>/dev/null; exit 0' TERM
 echo "router alias=$QWEN4_MODEL_ALIAS backend=$QWEN4_BACKEND_MODEL $*" >> "$LOG"
-sleep 30 &
-nap=$!
-wait "$nap"
+exec sleep 30
 """
 # The C++ router logs once the Python sidecar has, then exits.
 FAKE_ROUTER_CPP = """#!/bin/bash
@@ -120,8 +117,10 @@ def launch(tmp_path: Path):
                 "VONK_PEER_ADDRS": ",".join(ADDRS),
                 **(env or {}),
             },
-            capture_output=True,
-            text=True,
+            # No pipes: a stray child of a fake can then never hold the run open past the launcher's exit.
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
             timeout=20,
             check=False,
         )
