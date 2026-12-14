@@ -72,6 +72,42 @@
       }
     }
   ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Native 1,048,576-token context without the vision encoder (the creator's resident 1M gates ran without Vision).",
+          "label": "Text only, 1M context",
+          "value": "text-only"
+        },
+        {
+          "args": [
+            {
+              "name": "vision",
+              "value": "/models/target/GLM-5.3-Flash-Uncensored-BF16-Vision.gguf"
+            },
+            {
+              "name": "ctx",
+              "value": 16384
+            }
+          ],
+          "help": "Loads the BF16 vision encoder and serves images at a 16,384-token context (the creator's verified resident 16K allocation with Vision). The memory peak is the 1M text-only figure plus the encoder's 1,127,280,960 bytes, an estimate until the first hardware try.",
+          "label": "Images, 16K context",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 115330050287,
+              "reserve_bytes": 12884901888
+            }
+          },
+          "value": "vision"
+        }
+      ],
+      "help": "Text only at the native 1,048,576-token context, or image input through the BF16 vision encoder at a 16,384-token context. The creator measured these as two separate resident configurations (1M without Vision; 16K with Vision), and in this resident launch (raw weight owner, SSD streaming off) the engine's memory planner refuses the 1M context together with Vision on one Spark.",
+      "label": "Image input",
+      "name": "images_video"
+    }
+  ],
   "provenance": {
     "attribution": [
       "Z.ai",
@@ -82,8 +118,8 @@
     "source_reference": "https://huggingface.co/Baekpica/GLM-5.3-Flash-Uncensored-Mixed-Quant-GGUF/tree/597f15ced1876cbebd7224b359abe77571c79c7c"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "1.0.0"
+    "released_at": "2026-12-14",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -96,11 +132,6 @@
         "name": "model",
         "setting": null,
         "value": "/models/target/GLM-5.3-Flash-Uncensored-Mixed-IQ2XXS-IQ2XS-Q2K.gguf"
-      },
-      {
-        "name": "vision",
-        "setting": null,
-        "value": "/models/target/GLM-5.3-Flash-Uncensored-BF16-Vision.gguf"
       },
       {
         "name": "ctx",
@@ -230,7 +261,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 115330050287,
+            "peak_bytes": 114202769326,
             "reserve_bytes": 12884901888
           }
         }
