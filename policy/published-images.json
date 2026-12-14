@@ -20,6 +20,11 @@
       "evidence": "https://github.com/remsky/Kokoro-FastAPI/blob/f2a5270d2ccd9590bc87e2393c774814f23fe7a1/README.md: NVIDIA arm64 (Jetson, GH200; same tag, ships cu129) docker run --gpus all -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-gpu:latest",
       "source": "remsky/Kokoro-FastAPI",
       "tag": "latest"
+    },
+    "ghcr.io/unitvectory-labs/docker-parakeet-tdt": {
+      "evidence": "https://github.com/UnitVectorY-Labs/docker-parakeet-tdt/blob/a4e73d94569ca6998109c47acd180a4f7fa1d686/README.md: docker run --rm --gpus all ... ghcr.io/unitvectory-labs/docker-parakeet-tdt:current, rebuilt weekly by .github/workflows/docker-build.yml (cron '0 2 * * 6')",
+      "source": "UnitVectorY-Labs/docker-parakeet-tdt",
+      "tag": "current"
     }
   }
 }
