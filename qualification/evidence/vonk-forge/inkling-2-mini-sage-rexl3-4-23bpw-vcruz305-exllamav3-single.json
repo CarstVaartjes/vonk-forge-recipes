@@ -51,11 +51,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "3c830e7b51115241b06de1f959671e51e5ef98d299c75b17144417be4da95ef3"
+        "33088849a232decabbd7bf5169ca8935052c205a63424e98bb8bcac6da451b0d"
       ],
-      "tested_at": "2026-11-29T03:02:22.060349Z",
+      "tested_at": "2026-12-14T18:27:27.960603Z",
       "platform": {
-        "controller_source_sha": "67d8d30032ee35ba7542ffaba32aff9f71d1ca8f",
+        "controller_source_sha": "e97dff5ad405daac2e58d4e0e685ad206581297d",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -67,7 +67,76 @@
     {
       "content_sha256": "32bc3ebcf091605e8bbbcae61f59d6da6787db3c8afb5147042c79b9fe083260",
       "role": "entrypoint",
-      "steady_bytes": 76157792256
+      "steady_bytes": 76313313280
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "32bc3ebcf091605e8bbbcae61f59d6da6787db3c8afb5147042c79b9fe083260",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-14T18:29:33.668805Z",
+      "cold_first_request_ms": 5921.5,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 437,
+            "ttft_ms": 1225.0,
+            "tokens_per_second": 75.84,
+            "last_token_ms": 7963.1,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 468,
+            "ttft_ms": 503.7,
+            "tokens_per_second": 59.93,
+            "last_token_ms": 9030.0,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 9847,
+            "ttft_ms": 15119.7,
+            "prefill_tokens_per_second": 651.27,
+            "replay_ttft_ms": 595.5,
+            "replay_speedup": 25.39
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 39735,
+            "ttft_ms": 71007.4,
+            "prefill_tokens_per_second": 559.59,
+            "replay_ttft_ms": 769.2,
+            "replay_speedup": 92.31
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "gap": "no-output"
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 1120.0
+          }
+        }
+      ]
     }
   ]
 }
