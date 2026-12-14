@@ -1028,6 +1028,12 @@
       "texts": [
         "adapters/audio/joeynyc-ming-tts-single/LICENSE.spark-voice"
       ]
+    },
+    "castlenthesky/breeze-tts-server": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/castlenthesky/breeze-tts-server/LICENSE"
+      ]
     }
   }
 }
