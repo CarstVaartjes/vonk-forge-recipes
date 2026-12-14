@@ -49,24 +49,22 @@ with open(os.environ["LOG"], "a") as log:
     log.write("evict_cache " + " ".join(sys.argv[1:]) + "\\n")
 """
 FAKE_ENGINE = """#!/bin/bash
-trap 'echo "dsgb10_rank got TERM" >> "$LOG"; kill "$nap" 2>/dev/null; exit 0' TERM
+trap 'echo "dsgb10_rank got TERM" >> "$LOG"; kill $(jobs -p) 2>/dev/null; exit 0' TERM
 echo "dsgb10_rank $*" >> "$LOG"
 [ "$2" = 0 ] || exit 0
 if [ -n "${EXIT_AFTER_FRONT:-}" ]; then  # exit once the front end runs (its TERM trap is set)
   for _ in $(seq 600); do grep -q '^dsfront' "$LOG" && exit 0; sleep 0.05; done
 fi
 sleep "${ENGINE_SECONDS:-30}" &
-nap=$!
-wait "$nap"
+wait
 """
 # The front end logs once the engine has (a fixed log order), then exits with 3 after $FRONT_SECONDS.
 FAKE_FRONT = """#!/bin/bash
-trap 'echo "dsfront got TERM" >> "$LOG"; kill "$nap" 2>/dev/null; exit 0' TERM
+trap 'echo "dsfront got TERM" >> "$LOG"; kill $(jobs -p) 2>/dev/null; exit 0' TERM
 for _ in $(seq 100); do grep -q '^dsgb10_rank' "$LOG" && break; sleep 0.05; done
 echo "dsfront $*" >> "$LOG"
 sleep "${FRONT_SECONDS:-0}" &
-nap=$!
-wait "$nap"
+wait
 exit 3
 """
 FAKE_GATE = """import os, sys

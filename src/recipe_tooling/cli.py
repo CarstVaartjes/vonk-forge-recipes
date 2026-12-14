@@ -74,6 +74,7 @@ from recipe_tooling.checks import (
     recipe_source_reference,
     recipe_topology,
     serial_reads,
+    trap_kill_variable,
     wire_only,
     writable_state_env,
 )
@@ -121,6 +122,7 @@ COMMANDS: dict[str, Main] = {
     "check-recipe-topology": recipe_topology.main,
     "check-serial-reads": serial_reads.main,
     "check-test-git": git_in_tests.main,
+    "check-trap-kill-variable": trap_kill_variable.main,
     "check-upstream-drift": upstream_drift_cli.main,
     "check-upstream-licences": upstream_licences.main,
     "check-vendored-upstream": vendored_upstream.main,
@@ -186,6 +188,7 @@ PHASE: tuple[PhaseCheck, ...] = (
     PhaseCheck("check-final-stage-ldd", ("--diff", "{diff}")),
     PhaseCheck("check-dockerfile-paths", ("--diff", "{diff}")),
     PhaseCheck("check-test-git", ("--diff", "{diff}")),
+    PhaseCheck("check-trap-kill-variable", ("--diff", "{diff}")),
     PhaseCheck("check-serial-reads", ("--diff", "{diff}")),
     PhaseCheck("check-pickle-loads", ("--diff", "{diff}")),
     PhaseCheck("check-nccl-ib-hca", ("--diff", "{diff}")),

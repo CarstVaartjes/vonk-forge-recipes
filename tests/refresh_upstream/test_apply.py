@@ -544,6 +544,7 @@ class SelfHealingTests(unittest.TestCase):
             "check-upstream-licences",  # informative; fails only for an added adapter
             "check-evidence-retention",  # judges changed evidence files, not refresh data
             "check-test-git",
+            "check-trap-kill-variable",  # judges added test lines, not refresh data
             "check-final-stage-ldd",
             "check-dockerfile-paths",  # judges added tooling code, not refresh data
             "check-serial-reads",
