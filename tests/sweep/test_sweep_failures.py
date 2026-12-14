@@ -671,6 +671,23 @@ def test_retry_failed_after_the_verdict_gets_three_attempts_again(
     assert again["attempts"] == 3
 
 
+def test_a_pass_after_a_failure_carries_no_failure_code(tmp_path, gateway) -> None:
+    recipe, sweep, fleet, _ = _exit_sweep(tmp_path, gateway)
+    sweep.run()
+    assert _status(sweep, "bad")["status"] == RecipeStatus.FAILED
+    entry = _status(sweep, "bad")
+    entry.update(status="pending", attempts=0, code="job.failed")
+    fleet.recipes[recipe.key].fail_load = None
+    sweep.run()
+    assert _status(sweep, "bad")["status"] == RecipeStatus.PASSED
+    row = next(
+        row
+        for row in reversed(sweep.log.entries())
+        if row.get("recipe") == recipe.key and row.get("status") == RecipeStatus.PASSED
+    )
+    assert "code" not in row
+
+
 def test_the_count_survives_a_sweep_restart(tmp_path, gateway) -> None:
     _, sweep, _, clock = _exit_sweep(tmp_path, gateway)
     reloaded = []

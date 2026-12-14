@@ -770,6 +770,7 @@ class SweepFailure:
         for stale in (
             "phase",
             "failure_class",
+            "code",
             "signature",
             "cluster",
             "error",

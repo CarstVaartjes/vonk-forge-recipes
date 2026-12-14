@@ -571,6 +571,7 @@ class SweepReconcile:
         for stale in (
             "phase",
             "failure_class",
+            "code",
             "signature",
             "cluster",
             "error",
