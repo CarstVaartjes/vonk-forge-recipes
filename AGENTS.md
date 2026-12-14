@@ -980,12 +980,12 @@ the pin profile, new model downloads wait (typed pin-capacity hold) so no
 untested set is evicted and downloaded again; sets waiting for offline lanes
 count too, but hold nothing unless a set the online lanes can test will drain
 the profile, and a set needing offline lanes downloads when they return.
-Model-removal intents need complete catalog/owner observations, protect every
-saved owner profile and nonterminal consumer, and persist keys before submission.
-Uncertain receipts reconnect to the same request; terminal failures re-review.
-Removal retries use capped backoff and do not reserve lanes or delay completion
+The sweep never removes models. NAS model files stay until space runs short and
+the Controller's low-space LRU collector frees them; Spark copies expire 24 h
+after last use through agent retention. A recheck or requeue therefore reuses
+the cached model instead of downloading it again
 (`tests/sweep/test_sweep_downloads.py`, `tests/sweep/test_sweep_infra.py`,
-`tests/sweep/test_sweep_removal.py`, `tests/sweep/test_sweep_receipts.py`).
+`tests/sweep/test_sweep_never_removes.py`, `tests/sweep/test_sweep_receipts.py`).
 
 Cleanup keeps the original accepted effect graph and exact online stop scopes;
 gangs remain atomic. Missing receipts or a wait expiry cannot assert successful

@@ -77,11 +77,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "222047e4c43a104d25f165b401a148b6341b1809e4fd69fd04bc148c1eeaadc7"
+        "11a21f06da0048f36e3fe2390a3675b8f55cff982a6c3e971cefda58480a6d96"
       ],
-      "tested_at": "2026-11-29T03:10:49.096840Z",
+      "tested_at": "2026-12-14T18:37:15.219578Z",
       "platform": {
-        "controller_source_sha": "67d8d30032ee35ba7542ffaba32aff9f71d1ca8f",
+        "controller_source_sha": "e97dff5ad405daac2e58d4e0e685ad206581297d",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -96,6 +96,50 @@
       "content_sha256": "8ac81eefa1367ce8196bd5612f9806e9be109cc82e984e029ced4b2f693879f4",
       "role": "entrypoint",
       "steady_bytes": 120942456832
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "8ac81eefa1367ce8196bd5612f9806e9be109cc82e984e029ced4b2f693879f4",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-14T18:38:46.403184Z",
+      "cold_first_request_ms": 48090.2,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 326,
+            "ttft_ms": 6054.4,
+            "tokens_per_second": 19.94,
+            "last_token_ms": 22355.6,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "ttft_ms": 5953.5,
+            "tokens_per_second": 19.92,
+            "last_token_ms": 31611.1,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 623,
+            "aggregate_tokens_per_second": 44.23,
+            "max_gap_ms": 2074.2,
+            "last_token_ms": 14086.1
+          }
+        }
+      ]
     }
   ]
 }

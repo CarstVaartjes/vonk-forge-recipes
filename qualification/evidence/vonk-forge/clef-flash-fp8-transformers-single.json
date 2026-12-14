@@ -51,11 +51,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "3be40710d93e2cc93e5eb002b8e3276f16ff51e8f743b1d4bcd13a869331f0ea"
+        "b00596c062b6d948d7f737d6936fd8cb45ba1993a8879110aaaf4f426f58ed0e"
       ],
-      "tested_at": "2026-11-29T03:17:51.510253Z",
+      "tested_at": "2026-12-14T18:46:04.740371Z",
       "platform": {
-        "controller_source_sha": "67d8d30032ee35ba7542ffaba32aff9f71d1ca8f",
+        "controller_source_sha": "e97dff5ad405daac2e58d4e0e685ad206581297d",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"

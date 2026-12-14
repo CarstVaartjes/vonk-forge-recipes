@@ -43,7 +43,7 @@ from spark_sweep.vonkctl import Reply, Vonkctl
     "field",
     [*RecipeProjection.model_fields, "usage", "model_selectors"],
 )
-def test_poison_row_advances_cursor_retains_cache_and_cannot_authorize_removal(
+def test_poison_row_advances_cursor_retains_cache(
     tmp_path: Path, position: int, field: str
 ) -> None:
     sweep, fleet, _ = make_sweep(tmp_path, [FakeRecipe("good")], [FakeModel("m1")])
@@ -80,9 +80,6 @@ def test_poison_row_advances_cursor_retains_cache_and_cannot_authorize_removal(
     assert bad["selector"] not in listing.rows
     sweep.recipe_list = listing
     sweep.model_list.passes = 1
-    sweep.model_remover.tick = Mock()
-    sweep.remove_finished_models()
-    sweep.model_remover.tick.assert_not_called()
 
 
 @pytest.mark.parametrize("fault", ["mkdir", "write", "command", "nonzero"])
