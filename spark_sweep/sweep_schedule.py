@@ -33,7 +33,6 @@ from .qualification import (
 from .stop import StopMode
 from .sweep_contract import (
     ReviewInfrastructureSource,
-    SweepSlotPhase,
     SweepStorageWait,
 )
 from .sweep_support import (
@@ -630,7 +629,17 @@ class SweepSchedule:
                 candidates = [recipe for recipe in candidates if recipe.node_count == 1]
                 if not candidates:
                     return
-            # A dual at the head drains both lanes; do not refill one with later singles.
+            # A dual at the head drains both lanes; do not refill one with later singles,
+            # unless it is unboosted: only an explicit owner boost may idle a free lane for
+            # a dual, since the wait lasts as long as the busy lane's load.
+            if (
+                candidates[0].node_count == 2
+                and len(bins) < 2
+                and self._placement_priority()(candidates[0]) <= 1.0
+            ):
+                candidates = [recipe for recipe in candidates if recipe.node_count == 1]
+                if not candidates:
+                    return
             offered = candidates[:1]
             if candidates[0].node_count == 2:
                 if len(bins) < 2:
@@ -688,17 +697,6 @@ class SweepSchedule:
     def _reserve_for_dual(self: Sweep, recipe: Recipe, free: set[str]) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """Name why a free lane stays empty: the dual at the head drains both lanes."""
         busy = {why for node, why in self._lane_holds().items() if node not in free}
-        lanes = [
-            float(slot["deadline"])
-            for slot in self.state.slots.values()
-            if slot["phase"] != SweepSlotPhase.FINISHED
-            and not set(slot["node_ids"]) <= free
-        ]
-        until = (
-            f" until {datetime.fromtimestamp(max(lanes), UTC).isoformat()}"
-            if lanes
-            else ""
-        )
         self.state.data["dual_reservation"] = (
-            f"reserved for dual {recipe.key} behind {'; '.join(sorted(busy))}{until}"
+            f"reserved for dual {recipe.key} behind {'; '.join(sorted(busy))}"
         )

@@ -238,7 +238,12 @@ def order_queue(
 
     def priority(key: str) -> tuple[int, float, int, int, int, int]:
         recipe = recipes[key]
-        category = (0 if recipe.node_count == 1 else 1) if key in ready else 2
+        # At equal explicit boost a ready dual goes first, so a single never takes a lane
+        # the boosted dual then waits on; unboosted, cached singles lead the duals.
+        dual_first = boost(recipe) > 1.0
+        category = (
+            (0 if (recipe.node_count == 2) == dual_first else 1) if key in ready else 2
+        )
         size = sum(sizes.get(d, 0) for d in recipe.model_set)
         # The owner's explicit priority leads its tier (callers pass ``make_priority``).
         return (

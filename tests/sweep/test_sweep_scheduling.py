@@ -999,6 +999,32 @@ def test_boosted_dual_holds_the_free_lane_for_itself(tmp_path: Path) -> None:
     assert dual.key in build_status(sweep)["dual_reservation"]
 
 
+def test_boosted_dual_goes_before_a_boosted_single_when_both_lanes_are_free(
+    tmp_path: Path,
+) -> None:
+    single = FakeRecipe("fav-single", ("m1",), local="cached", load_seconds=5000)
+    dual = FakeRecipe("fav-dual", ("m2",), local="cached", node_count=2)
+    sweep, _ = _sweep(tmp_path, [single, dual], boost=("fav",))
+    sweep._tick()
+    assert dual.key in sweep.state.slots
+    assert single.key not in sweep.state.slots
+
+
+def test_unboosted_dual_at_the_head_does_not_hold_the_free_lane(
+    tmp_path: Path,
+) -> None:
+    busy = FakeRecipe("busy", ("m1",), local="cached", load_seconds=5000)
+    dual = FakeRecipe("plain", ("m2",), local="cached", node_count=2)
+    single = FakeRecipe("later", ("m3",), local="cached", load_seconds=5000)
+    sweep, clock = _sweep(tmp_path, [busy, dual, single], only=("busy",))
+    _lane_taken_then_all(sweep, clock, 0)
+    sweep.queue = [dual.key, single.key]  # the dual is at the head
+    sweep.schedule(clock.now())
+    assert single.key in sweep.state.slots
+    assert dual.key not in sweep.state.slots
+    assert not sweep.state.data.get("dual_reservation")
+
+
 def test_recent_update_alone_leaves_a_free_lane_to_the_single(tmp_path: Path) -> None:
     busy = FakeRecipe("busy", ("m1",), local="cached", load_seconds=5000)
     dual = FakeRecipe(

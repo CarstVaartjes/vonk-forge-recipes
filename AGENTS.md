@@ -961,7 +961,10 @@ ownership remains a security boundary (`tests/sweep/test_sweep_ownership.py`).
 Place singles on online free nodes, preferring exact model/cache affinity;
 gangs need their complete topology. More nodes than enrolled means skipped;
 enough enrolled but temporarily offline means pending. A blocked gang cannot
-reserve an independent usable lane. On an empty Spark the sweep's fit check only
+reserve an independent usable lane. With both lanes free, a ready dual with an explicit
+owner boost goes before a ready single of equal boost; only such a boosted dual at the head
+reserves a lone free lane (the alert names the busy holds, no deadline), an unboosted one
+leaves it to the next single. On an empty Spark the sweep's fit check only
 advises: a ready recipe may go to any free Spark without a live disk wait, and the
 Controller's review decides fit. Sharing a Spark is still bounded by
 `_overfull_sparks` (declared peaks plus the 8 GB reserve). Typed disk refusals hold only their node
