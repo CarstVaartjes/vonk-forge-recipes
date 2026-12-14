@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "bf582e4eacc1810f76656d1811693ff6c6737d2a",
+      "repo": "incoai/GLM-5.3-Flash-DFlash2",
+      "revision": "bf582e4eacc1810f76656d1811693ff6c6737d2a"
+    },
+    "engine": {
+      "commit": "81de26f649677aa72ae0034d4af6e010cd947038",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "81de26f649677aa72ae0034d4af6e010cd947038",
+      "repo": "ashhart/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "57edefd2f5d9b371c8345883304d5af68b52fa24",
+      "repo": "Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold-Ablit",
+      "revision": "57edefd2f5d9b371c8345883304d5af68b52fa24"
+    }
+  },
+  "kit": {
+    "commit": "6c55c20da31a02d6d381a268fa42f8a9ebe0c5d2",
+    "repo": "MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104"
+  }
+}
