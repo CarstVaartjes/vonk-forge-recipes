@@ -1,0 +1,18 @@
+{
+  "id": "vonk-forge/parakeet-tdt-0-6b-v3-q8-unitvectory-nemo-cpp-single",
+  "service_recipes": {
+    "alias": "parakeet-tdt-0.6b-v3",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start, exact alias, and offline warm-cache restart"
+      ],
+      "stress": [
+        "One recording near the 32 MiB upload limit"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "ASR_TRANSCRIPTION_JFK"
+    ]
+  }
+}
