@@ -1,0 +1,43 @@
+{
+  "kit": {
+    "dependencies": {
+      "code": {
+        "datasource": "git-ref",
+        "file": "engines/ming-tts/Dockerfile",
+        "pattern": "^ARG MING_TTS_COMMIT=(?P<version>[0-9a-f]{40})$",
+        "repo": "inclusionAI/Ming-3.0-tts"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "engines/ming-tts/Dockerfile",
+        "pattern": "^FROM nvcr\\.io/nvidia/pytorch:(?P<version>\\S+)$",
+        "repo": "nvcr.io/nvidia/pytorch"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "engines/ming-tts/server.py",
+        "pattern": "^REVISION = os\\.environ\\.get\\(\"MING_TTS_REVISION\", \"(?P<version>[0-9a-f]{40})\"\\)",
+        "repo_pattern": "^MODEL = os\\.environ\\.get\\(\"MING_TTS_MODEL\", \"(?P<repo>[^\"]+)\"\\)"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "NOTICE",
+    "pytorch-server",
+    "requirements.in",
+    "requirements.lock"
+  ],
+  "renamed": {
+    "LICENSE.spark-voice": "LICENSE",
+    "server.py": "engines/ming-tts/server.py"
+  },
+  "renamed_dirs": {
+    "shim/": "engines/shim/"
+  },
+  "source": {
+    "commit": "287cecbf44a9c036de905acaa2fc3bde73e37808",
+    "repo": "joeynyc/spark-voice"
+  }
+}

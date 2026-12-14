@@ -209,6 +209,8 @@ secrets/
 /adapters/flint/atakann-llamacpp-single/scan-sm121.py
 /adapters/glm/0xsero-exl3-plain-sglang-single/LICENSE
 /adapters/glm/0xsero-nvfp4-sglang-dual/sglang-serve
+/adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE
+/adapters/glm/aakaash-tfq3-tensorfold-four/scan-sm121.py
 /adapters/glm/atakann-fp4-vllm-dual/LICENSE
 /adapters/glm/atakann-fp4-vllm-dual/peer_watch.py
 /adapters/glm/atakann-tensorfold-1-1-9-dual/LICENSE
@@ -246,6 +248,9 @@ secrets/
 /adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.recipes
 /adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.tessera
 /adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve
+/adapters/glm/mia-1104-tensorfold-ablit-dual/licenses/LICENSE
+/adapters/glm/mia-1104-tensorfold-ablit-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
+/adapters/glm/mia-1104-tensorfold-ablit-dual/scan-sm121.py
 /adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE
 /adapters/glm/mia-1104-tensorfold-dual/patches/engine/0013-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on.patch
 /adapters/glm/mia-1104-tensorfold-dual/scan-sm121.py

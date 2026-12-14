@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Exact public MiaAI-Lab abliterated GLM 5.3 Flash EXL3 4bpw checkpoint for TensorFold: the published 4bpw weights with self_attn.o_proj replaced on layers 15-43 and the MTP head. Selected by the ABLIT option of MiaAI-Lab's GLM-5.3-Flash-DGX-Sparks-1104 kit. MIT; gated on Hugging Face (accept the terms). Information only.",
+  "family_title": "GLM 5.3 Flash EXL3 4bpw TensorFold Ablit",
+  "identity": {
+    "publisher": "mia-ai-lab",
+    "slug": "glm-5-3-flash-exl3-4bpw-tensorfold-ablit-57edefd2"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "MiaAI-Lab",
+      "Z.AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold-Ablit/blob/57edefd2f5d9b371c8345883304d5af68b52fa24/LICENSE"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.3-Flash",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm-flash-321b",
+    "model": "glm-5-3-flash",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "GLM 5.3 Flash EXL3 4bpw TensorFold Ablit",
+  "tags": [
+    "mia-ai-lab",
+    "glm-5-3-flash-exl3-4bpw-tensorfold-ablit"
+  ]
+}

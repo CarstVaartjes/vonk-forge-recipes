@@ -34,6 +34,13 @@
         "adapters/minimax/a3refaat-m3-b12x-dual/LICENSE.upstream"
       ]
     },
+    "aakaash9/GLM-5.3-Flash-Aakaash-TFQ3": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE",
+        "adapters/glm/aakaash-tfq3-tensorfold-four/licenses/NOTICE.md"
+      ]
+    },
     "ajensenwaud/inkspark-2dgx": {
       "license": "BSD-3-Clause",
       "texts": [
@@ -323,7 +330,9 @@
     "MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104": {
       "license": "Apache-2.0",
       "texts": [
+        "adapters/glm/mia-1104-tensorfold-ablit-dual/licenses/LICENSE",
         "adapters/glm/mia-1104-tensorfold-dual/licenses/LICENSE",
+        "adapters/glm/mia-1104-tensorfold-ablit-dual/licenses/NOTICE.md",
         "adapters/glm/mia-1104-tensorfold-dual/licenses/NOTICE.md"
       ]
     },
@@ -1019,6 +1028,18 @@
       "texts": [
         "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
         "adapters/hy4/jakejharris-tensorfold-four/licenses/NOTICE"
+      ]
+    },
+    "joeynyc/spark-voice": {
+      "license": "MIT",
+      "texts": [
+        "adapters/audio/joeynyc-ming-tts-single/LICENSE.spark-voice"
+      ]
+    },
+    "castlenthesky/breeze-tts-server": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/castlenthesky/breeze-tts-server/LICENSE"
       ]
     }
   }

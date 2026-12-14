@@ -1,0 +1,7 @@
+This build context runs joeynyc's Ming 3.0 TTS engine (MIT, https://github.com/joeynyc/spark-voice
+commit 287cecbf44a9c036de905acaa2fc3bde73e37808, engines/ming-tts) on NVIDIA's PyTorch image. server.py
+and the torchaudio stand-in under shim/ are the creator's files unchanged (licence: LICENSE.spark-voice).
+shim/torchaudio/compliance/kaldi.py is torchaudio 2.5.1's own file (BSD-2-Clause). The build fetches
+inclusionAI's Ming-3.0-tts inference code (MIT) at the commit the creator pins. pytorch-server is a Vonk Forge
+launcher for the platform's serving flags. The Ming-3.0-tts-0.5B weights (MIT, inclusionAI) are mounted
+from the pinned Model.
