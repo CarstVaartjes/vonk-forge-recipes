@@ -127,22 +127,12 @@ def test_the_served_template_takes_its_effort_from_the_request(
 
 
 @pytest.mark.parametrize(
-    ("args", "fabric"),
-    [
-        (SERVE, {}),
-        (SERVE + placement(world="2"), {}),
-        (SERVE + placement(rank="4"), {}),
-        (SERVE + placement(), {"VONK_MASTER_ADDR": "fe80::1"}),
-        (SERVE + placement(), {"VONK_MASTER_PORT": "80"}),
-        (SERVE + placement(), {"NCCL_IB_HCA": ""}),
-        (SERVE + placement(), {"NCCL_IB_HCA": "=a:1,a:1"}),
-        (SERVE + placement(), {"NCCL_IB_GID_INDEX": ""}),
-        (SERVE + placement(rank="0"), {"NCCL_SOCKET_IFNAME": ""}),
-    ],
+    "args",
+    [SERVE, SERVE + placement(world="2"), SERVE + placement(rank="4")],
 )
-def test_a_missing_or_malformed_placement_never_executes_the_engine(
-    tmp_path: Path, args: list[str], fabric: dict[str, str]
+def test_a_wrong_rank_placement_never_executes_the_engine(
+    tmp_path: Path, args: list[str]
 ) -> None:
-    result, argv, _ = run(tmp_path, args, **fabric)
+    result, argv, _ = run(tmp_path, args)
     assert result.returncode != 0
     assert argv == []

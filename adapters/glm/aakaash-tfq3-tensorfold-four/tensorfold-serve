@@ -6,8 +6,8 @@
 # NCCL_COMM_ID=<rank 0's address>:<port> and NCCL_IB_HCA / NCCL_IB_GID_INDEX; rank 0 alone also gets NCCL_SOCKET_IFNAME (the
 # kit's scripts/tp4.sh: a follower that names one makes the engine unset NCCL_COMM_ID itself, zig/src/families/glm/cuda_native.zig,
 # `p.rank > 0 and NCCL_SOCKET_IFNAME`, so this wrapper drops it there). The platform appends `--tp 4 --rank R --master
-# VONK_MASTER_ADDR --master-port VONK_MASTER_PORT` and puts the fabric in NCCL_*; this wrapper turns those into the kit's placement
-# and fails closed when one is missing or malformed. The kit's ring-only NCCL tuning (NCCL_CROSS_NIC, NCCL_IB_SUBNET_AWARE_ROUTING,
+# VONK_MASTER_ADDR --master-port VONK_MASTER_PORT` and puts the fabric in NCCL_* (built by the agent helper, used as given); this
+# wrapper turns those into the kit's placement. The kit's ring-only NCCL tuning (NCCL_CROSS_NIC, NCCL_IB_SUBNET_AWARE_ROUTING,
 # NCCL_IB_SUBNET_PREFIX_LEN, NCCL_IB_MERGE_NICS) describes the creator's per-link subnets and is left to the platform's switched
 # fabric. The checkpoint is always mounted at /models/target and the DFlash2 drafter at /models/drafter.
 set -euo pipefail
@@ -36,30 +36,9 @@ done
 [[ $rank =~ ^[0-3]$ ]] || fail "--rank must be 0 to 3, not '$rank'"
 [[ $master == VONK_MASTER_ADDR ]] && master=${VONK_MASTER_ADDR:-}
 [[ $master_port == VONK_MASTER_PORT ]] && master_port=${VONK_MASTER_PORT:-}
-octet='(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])'
-[[ $master =~ ^$octet\.$octet\.$octet\.$octet$ ]] || fail "distributed TensorFold needs a valid IPv4 VONK_MASTER_ADDR"
-[[ $master_port =~ ^[0-9]{4,5}$ ]] && ((master_port >= 1024 && master_port < 65535)) \
-    || fail "distributed TensorFold needs a valid VONK_MASTER_PORT (the ranks also use the next port)"
 
-# The Controller authorises the rails as NCCL_IB_HCA ("=mlx5_0:1,mlx5_1:1") and NCCL reads it as it is (the kit's TF_ROCE=0 keeps the
-# engine's own RoCE gather off); a malformed value is refused here, as the other TensorFold wrappers do.
-rails=${NCCL_IB_HCA:-}
-rails=${rails#=}
-seen=
-IFS=, read -r -a selectors <<< "$rails"
-for selector in "${selectors[@]}"; do
-    [[ $selector =~ ^([A-Za-z0-9_.-]+)(:1)?$ ]] || fail "NCCL_IB_HCA must name port-1 RDMA devices"
-    [[ " $seen " != *" ${BASH_REMATCH[1]} "* ]] || fail "NCCL_IB_HCA repeats ${BASH_REMATCH[1]}"
-    seen+=" ${BASH_REMATCH[1]}"
-done
-[[ -n $seen ]] || fail "NCCL_IB_HCA names no RDMA device"
-[[ ${NCCL_IB_GID_INDEX:-} =~ ^[0-9]{1,3}$ ]] || fail "the Controller's RoCE GID index is absent or invalid"
 # The kit's scripts/tp4.sh: rank 0 alone names the bootstrap netdev; the followers find theirs from NCCL_COMM_ID's subnet.
-if ((rank != 0)); then
-    unset NCCL_SOCKET_IFNAME
-else
-    [[ -n ${NCCL_SOCKET_IFNAME:-} ]] || fail "the Controller's fabric netdev (NCCL_SOCKET_IFNAME) is absent"
-fi
+((rank == 0)) || unset NCCL_SOCKET_IFNAME
 
 for name in HOME TMPDIR; do
     [[ -n ${!name:-} ]] || fail "$name is not set"
