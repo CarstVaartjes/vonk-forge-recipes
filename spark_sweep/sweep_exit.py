@@ -59,6 +59,8 @@ class SweepExit:
         skipped, as without the option. The library commit is saved before the mode
         changes; a failed save changes nothing and the next pass decides again.
         """
+        if self.stop_mode is StopMode.REFETCH:
+            return True  # ``smoke_behind_source`` already decided
         commit = self.library_commit
         if (
             not self.cfg.exit_when_source_behind
@@ -70,10 +72,42 @@ class SweepExit:
             or not commit
             or commit == self.cfg.source_commit
             or self.state.data["source_refetch"] == commit
-            or stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
-            is not StopMode.REFETCH  # a drain finishes and leaves instead
         ):
             return False
+        return self._refetch(commit)
+
+    def smoke_behind_source(self: Sweep, commit: str | None) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """True when a failed smoke is not a verdict: its cases come from a source older than ``commit``.
+
+        ``commit`` is the library commit the Controller served the recipe at. The smoke
+        cases are read from this sweep's own source, so an older source can send a case
+        the recipe no longer declares (an image case to a text-only server) and fail it
+        falsely. The failure is then not recorded: the sweep leaves exactly as for a
+        missing recipe (``leave_for_newer_source``) and the next process, on the newer
+        source, re-smokes the run. Only a failure leaves, so a passing smoke never
+        restarts the sweep. Once per library commit; without ``--exit-when-source-behind``
+        or in a window the failure counts as before.
+        """
+        if self.stop_mode is StopMode.REFETCH:
+            return True  # another lane of this tick already decided: record nothing
+        if (
+            not commit
+            or not self.cfg.exit_when_source_behind
+            or self.cfg.window is not None
+            or commit == self.cfg.source_commit
+            or self.state.data["source_refetch"] == commit
+            or stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
+            is not StopMode.REFETCH  # a drain finishes and records as before
+        ):
+            return False
+        # A failed save records nothing too: the slot stays, and the next pass re-smokes it.
+        self._refetch(commit)
+        return True
+
+    def _refetch(self: Sweep, commit: str) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """Save ``commit`` as left-for, then move the stop mode to ``REFETCH``."""
+        if stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND) is not StopMode.REFETCH:
+            return False  # a drain finishes and leaves instead
         before = self.state.data["source_refetch"]
         self.state.data["source_refetch"] = commit
         try:

@@ -1237,6 +1237,74 @@ def test_a_source_at_the_library_commit_never_leaves(
     assert sweep.state.recipes[STOP_KEY]["status"] == "passed"
 
 
+def test_a_failed_smoke_on_cases_older_than_the_catalog_commit_is_not_a_verdict(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    # Same content, but the library commit it was served at is newer than the source's:
+    # the smoke cases (not part of the identity) may be stale, so a failure is not recorded.
+    gateway.broken.add("a")
+    sweep, fleet, _ = _behind(tmp_path, [FakeRecipe("a")], gateway=gateway)
+    assert sweep.run() == 75
+    saved = json.loads((tmp_path / "state.json").read_text())
+    assert saved["source_refetch"] == fleet.library_commit
+    assert saved["slots"][STOP_KEY]["phase"] == "smoking"
+    assert sweep.state.recipes[STOP_KEY].get("status") != "deferred"
+    gateway.broken.clear()  # the newer source's cases fit the recipe
+    again, _, _ = _behind(
+        tmp_path, [FakeRecipe("a")], fleet=fleet, source_commit=fleet.library_commit
+    )
+    assert again.run() == 0
+    assert again.state.recipes[STOP_KEY]["status"] == "passed"
+
+
+def test_a_second_failed_smoke_of_the_same_tick_records_nothing_either(
+    tmp_path: Path,
+) -> None:
+    sweep, fleet, _ = _behind(tmp_path, [FakeRecipe("a")])
+    commit = fleet.library_commit
+    assert sweep.smoke_behind_source(commit)  # the first lane decides: leave
+    assert sweep.stop_mode is StopMode.REFETCH
+    assert sweep.smoke_behind_source(commit)  # the second must not record its failure
+    assert sweep.leave_for_newer_source()
+
+
+def test_a_failed_save_records_no_failure_and_leaves_the_smoke_to_run_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sweep, fleet, _ = _behind(tmp_path, [FakeRecipe("a")])
+
+    def refuse() -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(sweep.state, "save", refuse)
+    assert sweep.smoke_behind_source(fleet.library_commit)  # nothing recorded
+    assert sweep.stop_mode is StopMode.RUN
+    assert sweep.state.data["source_refetch"] == ""  # the next pass decides again
+
+
+def test_a_smoke_that_still_fails_on_the_newer_source_is_recorded_and_the_sweep_stays(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    gateway.broken.add("a")
+    sweep, fleet, _ = _behind(tmp_path, [FakeRecipe("a")], gateway=gateway)
+    assert sweep.run() == 75
+    again, _, _ = _behind(
+        tmp_path, [FakeRecipe("a")], fleet=fleet
+    )  # same commit, left once
+    assert again.run() == 0
+    assert again.state.recipes[STOP_KEY]["status"] == "deferred"
+
+
+def test_a_passing_smoke_on_an_older_source_does_not_restart_the_sweep(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    sweep, _, _ = _behind(tmp_path, [FakeRecipe("a")], gateway=gateway)
+    assert sweep.run() == 0
+    assert sweep.state.recipes[STOP_KEY]["status"] == "passed"
+    assert sweep.state.data["source_refetch"] == ""
+    assert sweep.stop_mode is StopMode.RUN
+
+
 # ----------------------------------------------------------------------------
 # Resume after a crash, Ctrl-C, owner safety, and fixes feeding back.
 
