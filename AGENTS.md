@@ -623,6 +623,8 @@ change with the checks that judge only the change (the pre-commit hook); `--diff
 `--paths-from FILE` take those inputs as given; names restrict the run (`tools/recipes-cli check
 check-test-git check-pickle-loads`). A new check is a module in `checks/`, a `COMMANDS` entry, and
 a `PHASE` entry when validate.yml runs it.
+`check-trap-kill-variable` refuses an added test line whose `trap` kills one `"$var"` (a fake can orphan its child on
+TERM; use `kill $(jobs -p)` plus a bare `wait`, or `exec`).
 
 These launchers stay in `tools/` because their callers run them by path outside this repository's
 locked environment: `tools/build-catalog-index` (forge's recipe-tools bundle and the image workflow's

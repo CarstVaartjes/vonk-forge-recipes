@@ -96,6 +96,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-pickle-loads": "judges added lines only",
     "check-serial-reads": "judges added lines only",
     "check-test-git": "judges added lines only",
+    "check-trap-kill-variable": "judges added lines only",
     "check-wire-only": "judges added lines only",
     "check-writable-state-env": "judges added lines only",
     "check-recipe-topology": "compares a recipe with its base revision",
