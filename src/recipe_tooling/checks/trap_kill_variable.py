@@ -1,12 +1,15 @@
-"""Reject an added test line whose ``trap`` kills one ``"$var"`` (a fake that can orphan its child).
+"""Reject an added line whose ``trap`` kills one ``"$var"`` (a script that can orphan its child).
 
-A test fake that starts ``sleep N &``, stores ``nap=$!`` and traps TERM with ``kill "$nap"`` loses a
-TERM that lands between the fork and the assignment: ``kill ""`` fails, the fake exits and the
-orphaned ``sleep`` holds the test's captured pipes until it ends (the Basalt launcher flake, 2026-12-14).
+A script that starts ``sleep N &``, stores ``nap=$!`` and traps TERM with ``kill "$nap"`` loses a
+TERM that lands between the fork and the assignment: ``kill ""`` fails, the script exits (or a bare
+``wait`` hangs) and the orphaned child holds the captured pipes until it ends (the Basalt launcher
+flake, 2026-12-14). It covers test fakes and adapter shell launchers alike.
 
-Only lines added by the diff given with ``--diff FILE|-`` are checked, in ``tests/**/*.py``. A hit is
-a line with a ``trap '...'`` (or ``"..."``) action containing ``kill`` of a single variable. There is
-no count and no allowlist.
+Only lines added by the diff given with ``--diff FILE|-`` are checked, in ``tests/**/*.py`` and in the
+shell launchers under ``adapters/`` (files without an extension, and ``*.sh``). A hit is a line with a
+``trap '...'`` (or ``"..."``) action containing ``kill`` of a single variable, with any options such as
+``-TERM``, ``--`` or ``-s TERM`` before it. A file that ``vendored-upstream.json`` classifies as a
+verbatim creator copy is not checked (a refresh cannot edit it). There is no count and no allowlist.
 """
 
 from __future__ import annotations
@@ -17,11 +20,12 @@ from pathlib import Path
 
 from recipe_tooling.added_lines import parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.verbatim_copies import verbatim_copy
 
 ROOT = REPO_ROOT
 
 TRAP_KILLS_VARIABLE = re.compile(
-    r"""\btrap\s+(?:'[^']*|"[^"]*)\bkill\s+(?:-\w+\s+)?"?\$\{?[A-Za-z_]\w*"""
+    r"""\btrap\s+(?:'[^']*|"[^"]*)\bkill\s+(?:(?:-\S+|[A-Z]+)\s+)*"?\$\{?[A-Za-z_]\w*"""
 )
 ADVICE = (
     "a TERM between the fork and the assignment leaves the child orphaned: "
@@ -38,16 +42,22 @@ def scan(source: str, added: set[int] | None) -> list[int]:
     ]
 
 
-def is_test_file(name: str) -> bool:
-    return name.startswith("tests/") and name.endswith(".py")
+def is_judged_file(name: str) -> bool:
+    """A test module, or a shell launcher under ``adapters/`` (no extension, or ``.sh``)."""
+    if name.startswith("tests/"):
+        return name.endswith(".py")
+    if name.startswith("adapters/"):
+        suffix = Path(name).suffix
+        return suffix in ("", ".sh")
+    return False
 
 
 def check(root: Path, diff: str) -> list[str]:
     problems: list[str] = []
-    for name, lines in sorted(parse_added(diff, is_test_file).items()):
-        if not is_test_file(name):
+    for name, lines in sorted(parse_added(diff, is_judged_file).items()):
+        if not is_judged_file(name) or verbatim_copy(root, name):
             continue
-        source = (root / name).read_text(encoding="utf-8")
+        source = (root / name).read_text(encoding="utf-8", errors="replace")
         problems.extend(
             f"{name}:{number}: trap kills one variable; {ADVICE}"
             for number in scan(source, lines)

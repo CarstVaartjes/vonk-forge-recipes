@@ -96,8 +96,8 @@ if [ ! -s "$pack/rank$rank.kimi" ]; then
   mkdir -p "$staging"
   echo "kimi-fast-launch: packing rank $rank's shard of $CKPT into $pack (first start of this checkpoint and rank)" >&2
   child=
-  trap 'kill "$child" 2>/dev/null; exit 143' TERM
-  trap 'kill "$child" 2>/dev/null; exit 130' INT
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
   "$KF/kimi_pack_v6" --model "$CKPT" --dspark "$DRAFT" --out "$staging/rank$rank.kimi" --rank "$rank" &
   child=$!
   wait "$child"
@@ -117,7 +117,7 @@ export KIMI_FAST_PACK_DIR=$pack KIMI_FAST_MAX_CONCURRENCY=$conc
 # pack and never falls back, and the pack is reused whenever it is non-empty. A stop (TERM/INT) is forwarded and exits
 # as a stop; any other non-zero exit removes the pack (the next start repacks) and keeps kimi-serve's exit code.
 stopped=
-trap 'stopped=1; kill "$child" 2>/dev/null' TERM INT
+trap 'stopped=1; kill $(jobs -p) 2>/dev/null' TERM INT
 "$KF/kimi-serve" --model "$CKPT" --draft "$DRAFT" --lib "$KF/libkimi_fast.so" --model-id "$name" \
   --host "$host" --port "$port" --rank "$rank" --peers "$peers" --verbs "$verbs" \
   --max-model-len "$max_len" --kv-cache-tokens "$kv" --max-batch-rows "$rows" --spec-len "$spec" &
