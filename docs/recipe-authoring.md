@@ -1294,11 +1294,13 @@ files from the mounted K4 files). TFQ needs no preparation: the engine reads a r
 Every rank then waits at `start_gate.py` on `VONK_MASTER_PORT` (the engine's connect timeout is 300 s), and rank 0
 starts the kit's front end once its engine logs that it serves, ending both when either ends.
 
-fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine`,
+fly9i's spark-engine recipes (`runtime.engine: spark-engine`, `adapters/llm/fly9i-spark-engine` and `-ds41`,
 `tests/recipes/test_spark_engine_launcher.py`) install the creator's prebuilt release archive (one Rust binary for
 GLM-5.3-Flash, DeepSeek-V4.1-Flash, Qwen3.8-Flash-Next and Qwen4-35B-A3B, plus its serve scripts and Python front
 ends) at `/opt/spark-engine`, pinned by the SHA-256 of the release's `.sha256` asset, with the creator's torch cu130
-venv from a hash lock. One adapter serves every model and Spark count, so its pins are the Dockerfile's version and
+venv from a hash lock. The adapter serves every model except DeepSeek-V4.1-Flash-1214, which has its own `adapters/llm/fly9i-spark-engine-ds41` (the v0.3.29
+archive plus the creator's pinned script-only 1214 updater; it shares the launcher, serve wrapper and requirements byte for byte, so the others'
+identity does not move), so each adapter's pins are its Dockerfile's version and
 digest and the Models (no kit lock). The recipe's `--mode` is the creator's `start.sh` mode. `spark-engine-launch`
 writes the creator's `spark.env` into `$XDG_CACHE_HOME/spark-engine` (model mounts, derived files and the prefix
 caches the creator keeps in the read-only `$SPARK_HOME/var` under the cache, `VONK_MASTER_PORT` as the engine's

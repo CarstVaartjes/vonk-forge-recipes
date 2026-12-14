@@ -1,5 +1,5 @@
 {
-  "id": "vonk-forge/deepseek-v4-1-flash-1017-fly9i-spark-engine-dual",
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-fly9i-spark-engine-dual",
   "service_recipes": {
     "alias": "deepseek-v4.1-flash",
     "smoke_cases": [

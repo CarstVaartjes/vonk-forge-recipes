@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "deepseek-ai/DeepSeek-V4.1-Flash-1214 at immutable revision 8108c1f477ea07125394e8be834696f6f9b13cfe. Source model inputs for the creator runtime; physical Spark acceptance is unmeasured.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "deepseek-ai",
+    "slug": "deepseek-v4-1-flash-1214-native-8108c1f4"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "DeepSeek-AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/blob/8108c1f477ea07125394e8be834696f6f9b13cfe/LICENSE"
+  },
+  "lineage": {
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image",
+    "text"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek",
+    "1214",
+    "mxfp4"
+  ]
+}
