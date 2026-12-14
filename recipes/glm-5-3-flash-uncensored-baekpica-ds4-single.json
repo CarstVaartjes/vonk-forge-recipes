@@ -103,7 +103,7 @@
           "value": "vision"
         }
       ],
-      "help": "Text only at the native 1,048,576-token context, or image input through the BF16 vision encoder at a 16,384-token context. The creator measured these as two separate resident configurations (1M without Vision; 16K with Vision), and the engine's memory planner refuses the 1M context together with Vision on one Spark.",
+      "help": "Text only at the native 1,048,576-token context, or image input through the BF16 vision encoder at a 16,384-token context. The creator measured these as two separate resident configurations (1M without Vision; 16K with Vision), and in this resident launch (raw weight owner, SSD streaming off) the engine's memory planner refuses the 1M context together with Vision on one Spark.",
       "label": "Image input",
       "name": "images_video"
     }
@@ -118,8 +118,8 @@
     "source_reference": "https://huggingface.co/Baekpica/GLM-5.3-Flash-Uncensored-Mixed-Quant-GGUF/tree/597f15ced1876cbebd7224b359abe77571c79c7c"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "1.0.0"
+    "released_at": "2026-12-14",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
