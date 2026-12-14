@@ -19,7 +19,6 @@ from repo_root import ROOT
 
 from recipe_tooling.qualification.documents import recipe
 
-ADAPTER = ROOT / "adapters/llm/fly9i-spark-engine"
 ADDRS = ["192.168.100.11", "192.168.100.12", "192.168.100.13"]
 # Each fake appends one line to $LOG.
 FAKE_ENGINE = """#!/bin/bash
@@ -158,20 +157,23 @@ def launch(tmp_path: Path) -> Launch:
         (mounts / path).write_text(path)
     run = tmp_path / "run"
     run.mkdir()
-    launch_text = (ADAPTER / "spark-engine-launch").read_text()
-    launcher = tmp_path / "spark-engine-launch"
-    launcher.write_text(
-        _moved(
-            launch_text,
-            {
-                # First: the places below are under the system temp directory (/tmp on Linux).
-                "/tmp/": f"{run}/",
-                "/opt/spark-engine": home,
-                "/opt/vonk/bin/start_gate.py": gate,
-                "/models/": f"{mounts}/",
-            },
+    places = {
+        # First: the places below are under the system temp directory (/tmp on Linux).
+        "/tmp/": f"{run}/",
+        "/opt/spark-engine": home,
+        "/opt/vonk/bin/start_gate.py": gate,
+        "/models/": f"{mounts}/",
+    }
+
+    def launcher_of(slug: str) -> Path:
+        """The launcher of the recipe's own adapter, moved under the test's directory."""
+        adapter = ROOT / recipe(slug).execution.build.context.path
+        launcher = tmp_path / f"{adapter.name}-launch"
+        launcher.write_text(
+            _moved((adapter / "spark-engine-launch").read_text(), places)
         )
-    )
+        return launcher
+
     bin_dir = tmp_path / "bin"
     _fake(bin_dir / "python3", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
     log = tmp_path / "log"
@@ -181,7 +183,7 @@ def launch(tmp_path: Path) -> Launch:
     ) -> tuple[list[str], dict[str, str]]:
         log.write_text("")
         world = recipe(slug).topology.node_count
-        return ["bash", str(launcher), *_recipe_argv(slug)], {
+        return ["bash", str(launcher_of(slug)), *_recipe_argv(slug)], {
             "PATH": f"{bin_dir}:{os.environ['PATH']}",
             "LOG": str(log),
             "XDG_CACHE_HOME": str(tmp_path / "cache"),
@@ -193,8 +195,8 @@ def launch(tmp_path: Path) -> Launch:
     return Launch(command, tmp_path / "cache/spark-engine", mounts, log)
 
 
-DS41_DUAL = "deepseek-v4-1-flash-1017-fly9i-spark-engine-dual"
-DS41_TRIPLE = "deepseek-v4-1-flash-1017-fly9i-spark-engine-triple"
+DS41_DUAL = "deepseek-v4-1-flash-1214-fly9i-spark-engine-dual"
+DS41_TRIPLE = "deepseek-v4-1-flash-1214-fly9i-spark-engine-triple"
 GLM_DUAL = "glm-5-3-flash-exl3-tr3-4bpw-fly9i-spark-engine-dual"
 
 
@@ -203,7 +205,7 @@ def test_a_tp2_worker_prepares_its_shard_once_then_runs_the_creators_rank_script
 ) -> None:
     done, log = launch(DS41_DUAL, 1)
     assert done.returncode == 0, done.stderr
-    staging = launch.cache / "ds41-tp2/.rank1.partial"
+    staging = launch.cache / "ds41-tp2-1214/.rank1.partial"
     target = launch.mounts / "target"
     assert log[:6] == [
         f"spark-engine ds41-shard {target} {staging} 1 2",
@@ -211,9 +213,9 @@ def test_a_tp2_worker_prepares_its_shard_once_then_runs_the_creators_rank_script
         f"spark-engine ds41-shard-pack {staging}",
         f"spark-engine ds41-shard-experts-mx {staging}",
         f"ds41_experts_s2 {staging}",
-        f"export_engram --ckpt {target} --out {launch.cache}/ds41-engram-hash.json.tmp",
+        f"export_engram --ckpt {target} --out {launch.cache}/ds41-engram-1214.json.tmp",
     ]
-    assert (launch.cache / "ds41-tp2/rank1/experts_mx_s2.json").exists()
+    assert (launch.cache / "ds41-tp2-1214/rank1/experts_mx_s2.json").exists()
     # The gate's open side runs in the background, so its line may come later.
     assert sorted(log[6:]) == [
         f"ds41-rank.sh 1 {launch.cache.parent.parent}/run/spark-ds41-unused.sock {ADDRS[0]} 2",
@@ -221,9 +223,9 @@ def test_a_tp2_worker_prepares_its_shard_once_then_runs_the_creators_rank_script
         f"start_gate wait 29501 {ADDRS[0]} {ADDRS[1]}",
     ]
     settings = launch.spark_env()
-    assert settings["DS41_SHARDS_TP2"] == f"{launch.cache}/ds41-tp2"
+    assert settings["DS41_SHARDS_TP2"] == f"{launch.cache}/ds41-tp2-1214"
     assert settings["DS41_MASTER_PORT"] == "29500"
-    assert settings["DS41_PCACHE_DIR"] == f"{launch.cache}/ds41-prefix-cache"
+    assert settings["DS41_PCACHE_DIR"] == f"{launch.cache}/ds41-prefix-cache-1214"
     assert not any(name.startswith("NCCL_") for name in settings)
 
     done, log = launch(DS41_DUAL, 1)
@@ -239,7 +241,7 @@ def test_a_failed_preparation_starts_nothing_and_is_redone(launch) -> None:
     done, log = launch(DS41_TRIPLE, 2, {"PACK_DIES": "1"})
     assert done.returncode != 0
     assert not any(line.startswith(("start_gate", "ds41-rank.sh")) for line in log)
-    assert not (launch.cache / "ds41-tp3/rank2").exists()
+    assert not (launch.cache / "ds41-tp3-1214/rank2").exists()
 
     done, log = launch(DS41_TRIPLE, 2)
     assert done.returncode == 0, done.stderr
@@ -252,9 +254,9 @@ def test_a_failed_preparation_starts_nothing_and_is_redone(launch) -> None:
 def test_rank_0_writes_the_ready_file_from_the_engine_and_stops_when_the_front_end_ends(
     launch,
 ) -> None:
-    (launch.cache / "ds41-tp3/rank0").mkdir(parents=True)
-    (launch.cache / "ds41-tp3/rank0/model.safetensors.index.json").write_text("{}")
-    (launch.cache / "ds41-engram-hash.json").write_text("{}")
+    (launch.cache / "ds41-tp3-1214/rank0").mkdir(parents=True)
+    (launch.cache / "ds41-tp3-1214/rank0/model.safetensors.index.json").write_text("{}")
+    (launch.cache / "ds41-engram-1214.json").write_text("{}")
     done, log = launch(DS41_TRIPLE, 0)
     assert done.returncode == 1
     front = next(line for line in log if line.startswith("ds41_server"))
