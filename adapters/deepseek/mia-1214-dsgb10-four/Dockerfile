@@ -90,10 +90,10 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 # libibverbs1 + ibverbs-providers: the engine links libibverbs (mlx5 provider for the ConnectX-7 ring); python3 (3.12,
 # the version make_hashmap_stdlib.py names) writes the Engram hash map, runs the page-cache eviction, the start gate, the
-# peer watchdog and the vision encoder (python3-pip installs its locked stack); iproute2 (`ip`) lists the addresses the
+# peer watchdog and the vision encoder (python3-pip installs its locked stack; torch's Triton needs build-essential and python3-dev); iproute2 (`ip`) lists the addresses the
 # creator's LISTEN_ADDRS=auto binds (common.sh also needs awk and sed, which the base image has).
 RUN apt-get update \
-    && apt-get install --no-install-recommends --yes libibverbs1 ibverbs-providers python3 python3-pip iproute2 \
+    && apt-get install --no-install-recommends --yes libibverbs1 ibverbs-providers python3 python3-pip python3-dev build-essential iproute2 \
     && rm -rf /var/lib/apt/lists/* \
     && command -v ip > /dev/null && command -v awk > /dev/null && command -v sed > /dev/null \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

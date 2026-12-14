@@ -1,5 +1,5 @@
 #!/bin/sh
-# Entrypoint of the MiaAI-Lab dsgb10 recipes: the launcher (dsgb10-launch) runs under the peer watchdog. Rank 0 ends its
+# Entrypoint of the dsgb10 recipes: the launcher (dsgb10-launch) runs under the peer watchdog. Rank 0 ends its
 # engine, vision encoder and front end and exits 1 when another rank is lost (the platform restarts the group); ranks 1-3
 # hold the beacons rank 0 watches.
 set -eu

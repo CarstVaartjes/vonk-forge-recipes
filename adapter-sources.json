@@ -1122,6 +1122,14 @@
       "adapters/october-2026/lightonocr-3-4b-vllm-single/launcher",
       "adapters/october-2026/mellum2-1-12b-thinking-vllm-single/launcher"
     ],
+    "adapters/_shared/dsgb10-rank": [
+      "adapters/deepseek/bonellisystems-pico-four/dsgb10-rank",
+      "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-rank"
+    ],
+    "adapters/_shared/dsgb10-serve": [
+      "adapters/deepseek/bonellisystems-pico-four/dsgb10-serve",
+      "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-serve"
+    ],
     "adapters/_shared/e29fd5fe-_hook.py": [
       "adapters/inkling/knapcio-single/overlay/inkling_moe2/_hook.py",
       "adapters/inkling/knapcio-tp4/overlay/inkling_moe2/_hook.py"

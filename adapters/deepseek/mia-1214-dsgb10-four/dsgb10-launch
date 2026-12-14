@@ -95,8 +95,8 @@ if ! complete "$pack"; then
   mkdir -p "$staging/weights" "$staging/engram"
   echo "dsgb10-launch: preparing rank $rank's files from $CKPT into $pack (first start of this checkpoint and rank)" >&2
   child=
-  trap 'kill "$child" 2>/dev/null; exit 143' TERM
-  trap 'kill "$child" 2>/dev/null; exit 130' INT
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
   step() {
     "$@" &
     child=$!

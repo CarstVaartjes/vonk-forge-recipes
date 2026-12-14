@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# The platform's per-rank launcher, at the path of the creator's engine/server/service.sh, which the creator's start.sh runs as
-# `service.sh start` once it has composed the engine's and the front end's arguments (build_service_env). The creator's
-# service.sh is a supervisor on rank 0 that starts ranks 1-3 over SSH, restarts what fails and lends the ring to development
-# jobs, and its start.sh then starts the vision encoder; here every Spark runs its own rank and the platform restarts the
-# group, so this does service.sh's start_engine and start_front and start.sh's start_vision_encoder for this rank alone, with
-# their arguments:
+# The platform's per-rank launcher of the dsgb10 recipes, at the path of the creator's engine/server/service.sh, which the
+# creator's launcher runs as `service.sh start` once it has composed the engine's and the front end's arguments. The
+# creator's service.sh is a supervisor on rank 0 that starts ranks 1-3 over SSH, restarts what fails and lends the ring to
+# development jobs; here every Spark runs its own rank and the platform restarts the group, so this does service.sh's
+# start_engine and start_front for this rank alone, with their arguments (and, when the creator's kit serves images, its
+# vision side-encoder):
 #   every rank  drops the page cache of this rank's files (tools/evict_cache.py with the fleet file's paths for the rank,
 #               and the checkpoint the preparation read; best effort, as upstream): on GB10 a CUDA allocation sees
 #               only free pages
 #   ranks 1-3   exec dsgb10_rank --rank R --fleet FLEET --mode serve --socket S --disk-tag service --keep-gib 4
 #               $DSGB10_ENGINE_ARGS
 #   rank 0      the same engine, the vision encoder when VISION=1 (tools/vision/vision_encoder.py on 127.0.0.1:VISION_PORT, with
-#               start.sh's --max-images and --max-rows) and dsfront serve, one --listen per DSGB10_ADDR address at DSGB10_PORT,
+#               the kit's --max-images and --max-rows) and dsfront serve, one --listen per DSGB10_ADDR address at DSGB10_PORT,
 #               --engine-socket S --hold-s 600 --table-file T $DSGB10_FRONT_ARGS; no --api-key-file (the platform's gateway
 #               authenticates) and no --admin-socket (nothing lends the ring). When any of them exits, the others are ended
 #               and this exits 1, so the platform restarts the group.
@@ -27,8 +27,8 @@ fail() {
 [ "${1:-}" = start ] || fail "only 'start' (the creator's service step), not '${1:-}'"
 SRC=$(cd "$(dirname "$0")/../.." && pwd)
 rank=${VONK_RANK:?dsgb10-rank: VONK_RANK is not set}
-fleet=${FLEET:?dsgb10-rank: FLEET is not set (build_service_env exports it)}
-: "${DSGB10_ENGINE_ARGS:?dsgb10-rank: DSGB10_ENGINE_ARGS is not set (build_service_env exports it)}"
+fleet=${FLEET:?dsgb10-rank: FLEET is not set (the launcher exports it)}
+: "${DSGB10_ENGINE_ARGS:?dsgb10-rank: DSGB10_ENGINE_ARGS is not set (the launcher exports it)}"
 run=$(dirname "$fleet")/run
 mkdir -p -m 700 "$run"
 sock=$run/engine.sock
@@ -67,7 +67,7 @@ fi
 pids=()
 stop() {
   trap - TERM INT
-  kill "${pids[@]}" 2>/dev/null || true
+  kill $(jobs -p) 2>/dev/null || true
   wait 2>/dev/null || true
 }
 trap 'stop; exit 143' TERM
