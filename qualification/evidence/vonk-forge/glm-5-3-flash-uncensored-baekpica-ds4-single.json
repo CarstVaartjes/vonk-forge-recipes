@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-uncensored-baekpica-ds4-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "0468289844539ba8f1696b13dd8014447efae712bb3a9b86a4202fc6d0adbf98",
+        "source_bundle_sha256": "6a7d24ab37d239b6a58c443a18fe146a1e118b5765dd8f04159246f5b772bdc6",
+        "runtime_image": {
+          "build_key": "a55ba44655b8d61f3487a673e34324e4e7359bb9b0e111ba04051838ad606e82",
+          "image_digest": "sha256:e3f90ab209c513276db16f7135c7dfef9e0c6827eae97edd84e756190c343ade"
+        },
+        "model_digests": [
+          "21c33bbdf6eb5c42d27a46e5f60dba207d406ecf7e23d90fbb16c00a3f8a7624"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "7810a3fa1245e91f9ca736c471ee9cebe91349c203b419b6f4867f0de5a8f198"
+      ],
+      "tested_at": "2026-12-14T11:35:57.905472Z",
+      "platform": {
+        "controller_source_sha": "3d007246ac8fb02d3667a5ad45edbb4bdc893dfb",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

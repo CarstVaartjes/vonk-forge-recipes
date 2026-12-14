@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ming-3-0-tts-0-5b-joeynyc-spark-voice-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "42c696685e1a985d0c06665493947ff2f143ff249299aa9ed05f96b95c7a95e7",
+        "source_bundle_sha256": "8ccbc31fb1b4230fd97aa3182fb2aeb9b1720db48e7d55122ea2a67b368e44b9",
+        "runtime_image": {
+          "build_key": "042385191af6f474cd7d17bb80d29d94d3a523fcf2ca7c36d911af631999b932",
+          "image_digest": "sha256:76cca5e62a2b79b17553f3406ffbbabdd79b7d4d3b0b783c55ffc0e4bd8880aa"
+        },
+        "model_digests": [
+          "4d8c33ba42bcfc658ef3b97dac12e58578a5392ea17567b079cfd98985a3e345"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "7489aa5f0c004ab96dce3ab10af7baec2c9543a37fd9cdfee5316d3db93976f0"
+      ],
+      "tested_at": "2026-12-14T10:59:08.451321Z",
+      "platform": {
+        "controller_source_sha": "3d007246ac8fb02d3667a5ad45edbb4bdc893dfb",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "42c696685e1a985d0c06665493947ff2f143ff249299aa9ed05f96b95c7a95e7",
+      "role": "entrypoint",
+      "steady_bytes": 9235177472
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "42c696685e1a985d0c06665493947ff2f143ff249299aa9ed05f96b95c7a95e7",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-14T10:59:19.923760Z",
+      "lanes": [
+        {
+          "lane": "speech",
+          "measure": {
+            "kind": "real-time",
+            "audio_seconds": 12.1,
+            "latency_ms": 3488.7,
+            "real_time_factor": 0.288
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ace-music-v1-flash-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "343efa2beae7e72422a4867a2c2920e2a8e8325b9da788d44ca4fb7b809f2e55",
+        "source_bundle_sha256": "780f514aed804a0b0e12386b5226ad5b24891e0df6f5f9e470d592a58f748c85",
+        "runtime_image": {
+          "build_key": "bc7fe4bc34658ae2d2068465f304eeb447719f125006661449bce86ff2d0653b",
+          "image_digest": "sha256:e1353878bd8b9d4fd86ea1109c864e0a50fa527461ece365de86fb94edf0290e"
+        },
+        "model_digests": [
+          "f5b3cc8b31d761f2871a2948f1309e90677f1dbe145fb0313912cb39d72b7bae"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "3331af2479bb24c021b329561fcd045f5fae3764636204534d9c3bff4acec390"
+      ],
+      "tested_at": "2026-12-14T11:44:56.771475Z",
+      "platform": {
+        "controller_source_sha": "3d007246ac8fb02d3667a5ad45edbb4bdc893dfb",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

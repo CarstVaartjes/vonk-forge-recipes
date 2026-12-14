@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/breeze-tts-2-castlenthesky-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "9a3711070c50107431b15ffbe9c5e6304be480ac06f56533eab6c2f2b1c59492",
+        "source_bundle_sha256": "1a28316771ce3ecbb14973d36749d3473b5455d1e1b44c86dea497aba1e5de67",
+        "runtime_image": {
+          "build_key": "5fcf419d52fc3b69683edea4784ab396d32be07d315249e00124d8059bb19f65",
+          "image_digest": "sha256:df9c8780aa1ed69b259d95be277b34b63ce84b5f1687a90a852ba4053604a59c"
+        },
+        "model_digests": [
+          "7d16c901717b9196a4b0b434150deed1c2ab57a6b587ea668bcd20f711101ea2"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "2576dec388f65d307a55d887724d81ace0db88ac324763edd7b1e0903f67ccae"
+      ],
+      "tested_at": "2026-12-14T11:40:58.688094Z",
+      "platform": {
+        "controller_source_sha": "3d007246ac8fb02d3667a5ad45edbb4bdc893dfb",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "9a3711070c50107431b15ffbe9c5e6304be480ac06f56533eab6c2f2b1c59492",
+      "role": "entrypoint",
+      "steady_bytes": 17137217536
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "9a3711070c50107431b15ffbe9c5e6304be480ac06f56533eab6c2f2b1c59492",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-14T11:41:16.332049Z",
+      "lanes": [
+        {
+          "lane": "speech",
+          "measure": {
+            "kind": "real-time",
+            "audio_seconds": 12.96,
+            "latency_ms": 15090.4,
+            "real_time_factor": 1.164
+          }
+        }
+      ]
+    }
+  ]
+}
