@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "An 8.0 bits-per-weight ExLlamaV3 (EXL3) quantization of Qwen4-35B-A3B: every transformer layer (experts and attention), the output head and the n-gram embedding table at 8 bits, the vision tower at 6 bits and the MTP head at 4 bits. A multimodal hybrid-attention mixture of experts with 3B active parameters; the pack is 55 GB on disk. Its tokenizer and chat rendering use Python files that ship with the model.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "atakans",
+    "slug": "qwen4-35b-a3b-exl3-8-0bpw-atakans-3a2e1948"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "atakans",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/atakans/Qwen4-35B-A3B-EXL3-8.0bpw/blob/3a2e19489fc49ed6f572950465cd929c249d8c0d/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "atakans Qwen4 35B-A3B EXL3 8.0bpw",
+  "tags": [
+    "qwen",
+    "qwen4"
+  ]
+}

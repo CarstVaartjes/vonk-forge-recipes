@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "cfb17699ac7a32108e6c60dd87b1c8b38c35e6e2",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "cfb17699ac7a32108e6c60dd87b1c8b38c35e6e2",
+      "repo": "turboderp-org/exllamav3"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+      "kind": "digest",
+      "ref": "sha256:2140e699b3beaf7f96a0081fd9c9406bc3832b435cdb60dfa2d261f7d2f34a1c",
+      "repo": "nvcr.io/nvidia/pytorch"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "3a2e19489fc49ed6f572950465cd929c249d8c0d",
+      "repo": "atakans/Qwen4-35B-A3B-EXL3-8.0bpw",
+      "revision": "3a2e19489fc49ed6f572950465cd929c249d8c0d"
+    },
+    "server": {
+      "commit": "9c601088440e225979cc217473a767878beb024b",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "9c601088440e225979cc217473a767878beb024b",
+      "repo": "theroyallab/tabbyAPI"
+    }
+  },
+  "kit": {
+    "commit": "e84bc60172024aea72382f5a71844ae9fdbe5042",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}
