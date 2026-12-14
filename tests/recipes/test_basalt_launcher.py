@@ -117,10 +117,8 @@ def launch(tmp_path: Path):
                 "VONK_PEER_ADDRS": ",".join(ADDRS),
                 **(env or {}),
             },
-            # No pipes: a stray child of a fake can then never hold the run open past the launcher's exit.
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
             timeout=20,
             check=False,
         )
