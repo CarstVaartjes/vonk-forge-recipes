@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from sweep_fakes import FakeModel, FakeRecipe, make_sweep
 
 from spark_sweep.catalog import parse_recipe
@@ -15,7 +16,7 @@ MODEL = "a" * 64
 
 
 def test_finished_cached_model_is_never_removed_by_tick_or_final_pass(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     state = {
         "schema": 1,
@@ -37,14 +38,15 @@ def test_finished_cached_model_is_never_removed_by_tick_or_final_pass(
         assert accepted is not None
         entry["verdict_identity"] = content_identity(accepted).model_dump(mode="json")
     sweep.refresh_catalog()
-    calls: list[list[str]] = []
+    calls: list[tuple[str, ...]] = []
+    run = Vonkctl.run
 
-    def runner(argv, timeout):
-        calls.append(list(argv))
-        return fleet.runner(argv, timeout)
+    def recording(self, *args, **kwargs):
+        calls.append(args)
+        return run(self, *args, **kwargs)
 
-    sweep.vk = Vonkctl(runner=runner)
+    monkeypatch.setattr(Vonkctl, "run", recording)
     sweep.tick()
     sweep.finish()
     assert calls
-    assert not [argv for argv in calls if "remove" in argv]
+    assert not [args for args in calls if args[:2] == ("model", "remove")]
