@@ -342,6 +342,10 @@
         "value": "262144"
       },
       {
+        "name": "SPARK_ERNIE_TREE_VERIFY",
+        "value": "0"
+      },
+      {
         "name": "VLLM_NATIVE_CACHE_DIR",
         "value": "/opt/spark-ernie55/native"
       },
