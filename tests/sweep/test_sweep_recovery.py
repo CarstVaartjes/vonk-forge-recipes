@@ -33,7 +33,7 @@ from spark_sweep.lifecycle import ACTIVE, LifecycleState
 from spark_sweep.owner import OwnerStatus
 from spark_sweep.policy import RECIPE_FAILURE_CODES
 from spark_sweep.prefetch import DOWNLOAD_STALL_SECONDS
-from spark_sweep.removal_contract import RecipeVerdict
+from spark_sweep.record_contract import RecipeVerdict
 from spark_sweep.report import build_status
 from spark_sweep.smoke import HttpConfig, SmokeResult, _transport_failure, stream_probe
 from spark_sweep.state import ResultsLog, State

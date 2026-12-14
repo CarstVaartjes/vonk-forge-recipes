@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from .evidence_contract import QualityNote, read_result
-from .removal_contract import RecipeVerdict
+from .record_contract import RecipeVerdict
 from .smoke import STRUCTURED_OUTPUT_CASE
 
 LABEL = "hardware-test"

@@ -180,7 +180,7 @@ def test_real_cli_observation_envelope_is_not_a_controller_reply(
     """Captured GET remove-review output from cli_outcome.Observation.document()."""
 
     document = json.loads(
-        (ROOT / "tests/fixtures/sweep-removal/observation.json").read_text()
+        (ROOT / "tests/fixtures/sweep-model-remove-cli/observation.json").read_text()
     )
     # Even a retained successful receipt is stale observation evidence, not a
     # fresh response that can authorize effects or settle an outstanding request.

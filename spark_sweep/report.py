@@ -35,7 +35,7 @@ from .evidence_contract import read_result
 from .identity import recorded_identity
 from .lifecycle import ACTIVE, LifecycleState
 from .qualification import current_identity
-from .removal_contract import RecipeVerdict, RemovalWait
+from .record_contract import RecipeVerdict
 from .source_serving import describe_missing
 from .status_page import render_status_page
 from .sweep_contract import HOLD_SLOT_PHASES, SweepSlotPhase, SweepWaitReason
@@ -284,14 +284,6 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
         "mode": data["mode"],
         "counts": counts(data["recipes"]),
         "catalog_diagnostics": data.get("catalog_diagnostics", []),
-        "model_removals": {
-            digest: {
-                field: record.get(field)
-                for field in ("outcome", "message", "next_check", "request_key")
-            }
-            for digest, record in data.get("model_removals", {}).items()
-        },
-        "model_removal_wait": data.get("model_removal_wait"),
         "quality_notes": {
             key: len(notes) for key, notes in quality_notes(data["recipes"]).items()
         },
@@ -441,25 +433,6 @@ def render_status(status: Mapping[str, Any]) -> str:
         lines[2] = _qualification_summary(status["qualification"].values())
     if status.get("alerts"):
         lines += ["## ALERTS", *(f"- {a}" for a in status["alerts"]), ""]
-    if status.get("model_removal_wait"):
-        wait = RemovalWait.model_validate(status["model_removal_wait"])
-        age = max(0, status["updated_at"] - wait.since)
-        retry = max(0, wait.next_check - status["updated_at"])
-        lines += [
-            (
-                f"Fleet model removal: {wait.reason}: {wait.detail}"
-                f"; age {_duration(age)}; next observation in {_duration(retry)}"
-            ),
-            "",
-        ]
-    if status.get("model_removals"):
-        lines += ["## Fleet model removal"]
-        for digest, item in status["model_removals"].items():
-            lines.append(
-                f"- {digest}: {item['outcome']}: {item['message']}"
-                f"; next check {item['next_check']}; request {item['request_key'] or 'none'}"
-            )
-        lines.append("")
     lines.append("## Lanes")
     for spark, items in status["lanes"].items():
         text = ", ".join(
