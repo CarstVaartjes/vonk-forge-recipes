@@ -159,7 +159,7 @@ def test_rank0_starts_both_routers_over_every_rank_once_all_are_loaded(launch) -
     front = next(line for line in lines if line.startswith("cpp "))
     assert front == (
         f"cpp {env} --host 0.0.0.0 --port 8888 --backends {backends} "
-        "--fallback-py-url http://127.0.0.1:8085 --max-per-backend 96 --pool-size 512 --workers 8"
+        "--fallback-py-url http://127.0.0.1:8085 --max-per-backend 112 --pool-size 512 --workers 8"
     )
     assert "engine got TERM" in lines
 

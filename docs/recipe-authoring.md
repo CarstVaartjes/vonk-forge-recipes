@@ -1235,7 +1235,7 @@ rank's Q8_0-PLE pack into `$XDG_CACHE_HOME/basalt-q8ple` (a staging directory ho
 name, which names the backend model, renamed into place), runs every rank's engine on `VONK_LOCAL_ADDR` at the kit's
 worker port 8091 and starts both routers on rank 0 once every `VONK_PEER_ADDRS` engine reports loaded (bounded; a line
 only when the set it waits for changes); the C++ router's `--max-per-backend` is the kit's
-`MAX_PER_BACKEND` (96, separate from the engine's `--max-running`; the recipe's default is the kit's 112 slots). The
+`MAX_PER_BACKEND` (112, separate from the engine's `--max-running`; the recipe's default is the kit's 112 slots). The
 kit's `SPLIT_PE_PIN` CPU pinning (serve.server on cores 0-4,10-14, its engine child on 5-9,15-19, the C++ router on 0-4,10-14)
 runs inside `basalt-launch` (a pinning step that errors is logged and skipped, it never ends the launch); the RDMA KV handoff is not part of the recipe. Rank 0 reaches every rank directly, so it needs a connected fabric (a switch); `fabric_ring` stays unset
 until the Controller reads it.
