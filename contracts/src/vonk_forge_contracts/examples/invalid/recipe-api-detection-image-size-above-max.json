@@ -1,0 +1,17 @@
+{
+  "api": {
+    "classes": [
+      "person"
+    ],
+    "image_size": 4096,
+    "max_image_size": 2048,
+    "mode": "detection",
+    "task": "pose"
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "synthetic-tiny-build-detection"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

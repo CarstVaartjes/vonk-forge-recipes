@@ -114,6 +114,11 @@ CAPABILITY_TEXT: Mapping[CapabilityName, CapabilityText] = {
         "Creates character motion from text.",
         CapabilityCategory.THREE_D,
     ),
+    CapabilityName.OBJECT_DETECTION: CapabilityText(
+        "Object detection",
+        "Finds objects in an image and returns their labels and boxes.",
+        CapabilityCategory.VISION,
+    ),
     CapabilityName.OCR: CapabilityText(
         "OCR", "Reads text from images and documents.", CapabilityCategory.VISION
     ),
@@ -125,6 +130,11 @@ CAPABILITY_TEXT: Mapping[CapabilityName, CapabilityText] = {
     CapabilityName.PERSON_DETECTION: CapabilityText(
         "Person detection",
         "Finds people in images or video.",
+        CapabilityCategory.VISION,
+    ),
+    CapabilityName.POSE_ESTIMATION: CapabilityText(
+        "Pose estimation",
+        "Finds people in an image and returns their body keypoints.",
         CapabilityCategory.VISION,
     ),
     CapabilityName.REASONING: CapabilityText(

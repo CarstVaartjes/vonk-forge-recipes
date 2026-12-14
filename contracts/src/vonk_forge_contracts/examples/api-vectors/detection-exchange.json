@@ -1,0 +1,124 @@
+{
+  "request": {
+    "classes": [
+      "person"
+    ],
+    "conf": 0.25,
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC",
+    "model": "synthetic-tiny"
+  },
+  "response": {
+    "detections": [
+      {
+        "box": {
+          "x1": 8.5,
+          "x2": 40.25,
+          "y1": 4.0,
+          "y2": 60.0
+        },
+        "class_id": 0,
+        "confidence": 0.875,
+        "keypoints": [
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ],
+          [
+            24.0,
+            10.5,
+            0.9375
+          ]
+        ],
+        "label": "person"
+      }
+    ],
+    "image": {
+      "height": 64,
+      "width": 64
+    },
+    "model": "synthetic-tiny",
+    "timing_ms": {
+      "decode": 0.25,
+      "inference": 3.5,
+      "postprocess": 0.25,
+      "preprocess": 0.5,
+      "total": 4.5
+    }
+  }
+}

@@ -70,6 +70,7 @@ MODE_ENDPOINTS: dict[str, str] = {
     "audio_transcription": "/audio/transcriptions",
     "audio_speech": "/audio/speech",
     "embedding": "/embeddings",
+    "detection": "/detect",
 }
 
 _TOOL_PARSER = re.compile(r"(?<![\w-])--?tool[-_](?:call[-_])?parser\b")

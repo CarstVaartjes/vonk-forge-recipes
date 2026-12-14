@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeDefinition",
+  "error_contains": "detection checks require /v1/detect and detection.result"
+}
