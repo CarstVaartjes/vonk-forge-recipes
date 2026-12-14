@@ -1,0 +1,200 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/audio/castlenthesky-breeze-tts-server"
+      },
+      "dockerfile": "adapters/audio/castlenthesky-breeze-tts-server/Dockerfile",
+      "network": {
+        "hosts": [
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "codeload.github.com",
+          "github.com",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "breeze-tts-2-castlenthesky-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "breeze-tts-2"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "7d16c901717b9196a4b0b434150deed1c2ab57a6b587ea668bcd20f711101ea2",
+        "kind": "model",
+        "publisher": "breezeblue",
+        "slug": "breeze-tts-2-3e28c515"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "castlenthesky",
+      "BreezeBlue"
+    ],
+    "source_reference": "https://github.com/castlenthesky/breeze-tts-server/tree/09dee0942c2e4adf690a071505f69e8ef06b18c3"
+  },
+  "release": {
+    "released_at": "2026-10-10",
+    "version": "09dee0942c2e"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "breeze-tts-2"
+      }
+    ],
+    "engine": "pytorch-server",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-server"
+    ],
+    "environment": [
+      {
+        "name": "BREEZE_DUAL_CFG_FAST",
+        "value": "0"
+      },
+      {
+        "name": "BREEZE_FAST_MODE",
+        "value": "full"
+      },
+      {
+        "name": "BREEZE_LEAN_LOOP",
+        "value": "0"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "OMP_NUM_THREADS",
+        "value": "4"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "expandable_segments:True"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 2048
+    },
+    "kind": "generation",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 7683635994,
+            "image_bytes": 24000000000,
+            "safety_margin_bytes": 6000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 16000000000,
+            "reserve_bytes": 1000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "speech.audio"
+          ],
+          "kind": "openai.speech",
+          "name": "speak",
+          "request": {
+            "body": {
+              "input": "The road ahead is closed. Turn back.",
+              "model": "breeze-tts-2",
+              "response_format": "wav",
+              "voice": "default"
+            },
+            "method": "POST",
+            "path": "/v1/audio/speech",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

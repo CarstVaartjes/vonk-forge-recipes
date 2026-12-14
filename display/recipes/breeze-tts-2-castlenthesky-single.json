@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "Breeze TTS 2 text to speech on one DGX Spark, from castlenthesky's Breeze TTS server: the creator's image recipe (CUDA 13.0.3, torch 2.9.1) with the GB10 settings of its Spark compose file, in the CUDA-graph fast mode it recommends there. It answers the OpenAI speech route, POST /v1/audio/speech, with the voice designed from the request's instructions (the voice name default), a speed control and wav or pcm output, in English and Chinese, with inline vocal events such as (laugh) or [笑] in the text; voice cloning and saved voices use the creator's own routes, which the platform does not publish. One request is generated at a time. Memory is an estimate until tried: the creator states about 16 GB of GPU memory in its fast modes and about 12 GB in eager mode, and about 0.91 times real time on a GB10 in this mode. The weights are under BreezeBlue's research and non-commercial licence, which also covers the audio they generate; the server code is Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "breeze-tts-2-castlenthesky-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "audio",
+    "breeze",
+    "executable",
+    "openai",
+    "pytorch",
+    "single",
+    "spark",
+    "speech",
+    "text-to-speech",
+    "tts",
+    "voice-cloning",
+    "voice-design"
+  ],
+  "title": "Breeze TTS 2 (castlenthesky server, single Spark)"
+}
