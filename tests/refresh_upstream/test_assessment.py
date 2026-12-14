@@ -546,7 +546,8 @@ class VendoredCreatorMoveTests(unittest.TestCase):
             return vendored_upstream.Tree({"recipes/r.yaml": own}, True)
 
         result = self.assess(OLD_YAML, also={"second/f.txt": "x\n"}, fetch=fetch)
-        assert result.unreachable or result.reasons
+        assert result.unreachable
+        assert result.reasons == []
 
     def test_an_unchanged_vendored_file_moves_with_the_pin(self) -> None:
         # The eugr group that moves the image and pin only (no yaml change): nothing a
