@@ -13,9 +13,9 @@ a route without one publishes no gateway facts.
 
 A block is named by the LiteLLM ``model_info.mode`` its route publishes
 (``chat``, ``audio_transcription``, ``audio_speech``, ``embedding``;
-``decision`` is ours, as LiteLLM has no equivalent). An audio or embedding mode
-has exactly one endpoint, so its block carries no ``endpoints`` field: the
-consumer derives it from the mode.
+``decision`` and ``detection`` are ours, as LiteLLM has no equivalent). An
+audio, embedding or detection mode has exactly one endpoint, so its block
+carries no ``endpoints`` field: the consumer derives it from the mode.
 
 Every field of a block is required: "not applicable" is written down (``false``,
 ``{"kind": "none"}``, ``null``), never left out. A block is discriminated by
@@ -64,6 +64,7 @@ from vonk_forge_contracts.recipe import (
 from vonk_forge_contracts.shown import (
     AudioInputFormat,
     ContextBasis,
+    DetectionTask,
     EmbeddingEncodingFormat,
     Endpoint,
     ReasoningDefault,
@@ -106,6 +107,7 @@ _GranularityWord = Annotated[TimestampGranularity | UnrecognisedWord, KeepUnreco
 _EmbeddingFormatWord = Annotated[
     EmbeddingEncodingFormat | UnrecognisedWord, KeepUnrecognised
 ]
+_DetectionTaskWord = Annotated[DetectionTask | UnrecognisedWord, KeepUnrecognised]
 _ToolChoiceWord = Annotated[ToolChoice | UnrecognisedWord, KeepUnrecognised]
 _ReasoningDefaultWord = Annotated[ReasoningDefault | UnrecognisedWord, KeepUnrecognised]
 _PlacementWord = Annotated[RequestPlacement | UnrecognisedWord, KeepUnrecognised]
@@ -390,8 +392,41 @@ class EmbeddingApi(_ApiContract):
         return self
 
 
+class DetectionApi(_ApiContract):
+    """A route serving ``POST /v1/detect``: one image in, labelled boxes out.
+
+    The mode fixes the endpoint and the input (one image, JSON with a ``data:``
+    URI: ``vonk_forge_contracts.detection``). ``task`` is what the route finds
+    (``pose`` adds body keypoints; ``open_vocab`` finds the classes a request
+    names in free text). ``image_size`` is the square letterbox side the engine
+    uses when a request names none; ``max_image_size`` the largest a request's
+    ``imgsz`` may name (a multiple of 32). ``classes`` are the labels the route
+    finds, for ``open_vocab`` the ones it finds when a request names none.
+    """
+
+    mode: Literal["detection"]
+    task: _DetectionTaskWord
+    image_size: StrictInt = Field(ge=32, multiple_of=32)
+    max_image_size: StrictInt = Field(ge=32, multiple_of=32)
+    classes: list[Annotated[StrictStr, Field(min_length=1, max_length=128)]] = Field(
+        min_length=1, max_length=4096
+    )
+
+    @model_validator(mode="after")
+    def consistent(self) -> DetectionApi:
+        if self.image_size > self.max_image_size:
+            raise ValueError("image_size exceeds max_image_size")
+        _unique(self.classes, "classes")
+        return self
+
+
 ApiBlock = Annotated[
-    ChatApi | DecisionApi | AudioTranscriptionApi | AudioSpeechApi | EmbeddingApi,
+    ChatApi
+    | DecisionApi
+    | AudioTranscriptionApi
+    | AudioSpeechApi
+    | EmbeddingApi
+    | DetectionApi,
     Field(discriminator="mode"),
 ]
 
@@ -478,6 +513,7 @@ ReadApiBlock = Annotated[
     | Annotated[AudioTranscriptionApi, Tag(_mode_of(AudioTranscriptionApi))]
     | Annotated[AudioSpeechApi, Tag(_mode_of(AudioSpeechApi))]
     | Annotated[EmbeddingApi, Tag(_mode_of(EmbeddingApi))]
+    | Annotated[DetectionApi, Tag(_mode_of(DetectionApi))]
     | Annotated[UnrecognisedApiBlock, Tag("unrecognised")],
     Discriminator(_mode_tag),
     _PublishedAsKnownModes(),

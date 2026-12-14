@@ -29,6 +29,7 @@ from vonk_forge_contracts.api import (
     AudioTranscriptionApi,
     ChatApi,
     DecisionApi,
+    DetectionApi,
     EmbeddingApi,
     RecipeApi,
     UnrecognisedApiBlock,
@@ -168,9 +169,12 @@ def served_capabilities(
     if len(known) != len(blocks):
         return tuple(sorted(capabilities))  # a newer mode: no usable facts
     blocks = known
+    # A detection route's image is its task's input, not understanding: what it
+    # finds is the Models' own detection capability.
+    understood = [block for block in blocks if not isinstance(block, DetectionApi)]
     for modality, capability in INPUT_MODALITY_CAPABILITIES.items():
         capabilities.discard(capability)
-        if any(getattr(accepted_modalities(block), modality) for block in blocks):
+        if any(getattr(accepted_modalities(block), modality) for block in understood):
             capabilities.add(capability)
     # Only a chat route states tools and reasoning; one that any route serves counts.
     chat = [block for block in blocks if isinstance(block, ChatApi)]
@@ -186,6 +190,13 @@ KIND_MODES: dict[str, frozenset[str]] = {
     "generation": frozenset({"chat", "audio_transcription", "audio_speech"}),
     "decision": frozenset({"decision"}),
     "embedding": frozenset({"embedding"}),
+    "detection": frozenset({"detection"}),
+}
+# The capability a Model needs for each detection task its route serves.
+DETECTION_TASK_CAPABILITIES: dict[str, CapabilityName] = {
+    "detect": CapabilityName.OBJECT_DETECTION,
+    "pose": CapabilityName.POSE_ESTIMATION,
+    "open_vocab": CapabilityName.OBJECT_DETECTION,
 }
 # vLLM's own transcription upload and decode limits (environment variables,
 # in MiB and seconds). A recipe that sets one states the same limit in its block;
@@ -201,6 +212,9 @@ _AUDIO_IN = ApiInputModalities(
 _TEXT_IN = ApiInputModalities(
     text=True, image=False, video=False, audio=False, pdf=False
 )
+_IMAGE_IN = ApiInputModalities(
+    text=False, image=True, video=False, audio=False, pdf=False
+)
 
 
 class RecipeApiError(ValueError):
@@ -208,10 +222,12 @@ class RecipeApiError(ValueError):
 
 
 def accepted_modalities(block: ApiBlock) -> ApiInputModalities:
-    """What the route takes in; an audio mode fixes it by the endpoint."""
+    """What the route takes in; an audio or detection mode fixes it by the endpoint."""
 
     if isinstance(block, AudioTranscriptionApi):
         return _AUDIO_IN
+    if isinstance(block, DetectionApi):
+        return _IMAGE_IN
     if isinstance(block, AudioSpeechApi):
         return _TEXT_IN
     return block.input_modalities
@@ -435,12 +451,14 @@ def _problems(
     settings = recipe.settings
     modes = KIND_MODES.get(settings.kind)
     if modes is None:
-        return ["the recipe does not serve a generation, decision or embedding route"]
+        return [
+            "the recipe does not serve a generation, decision, embedding or detection route"
+        ]
     if block.mode not in modes:
         return [f"a {settings.kind} recipe cannot serve a {block.mode} block"]
     if isinstance(block, AudioTranscriptionApi | AudioSpeechApi):
         return _audio_problems(recipe, block)
-    if isinstance(block, EmbeddingApi):
+    if isinstance(block, EmbeddingApi | DetectionApi):
         return []
     if not isinstance(settings, RecipeGenerationSettings | RecipeDecisionSettings):
         return ["the recipe does not serve a generation or decision route"]
@@ -626,6 +644,18 @@ def check_api_models(
                 f"and the {CapabilityName.EMBEDDING} capability",
                 [],
             ).append(label)
+        if isinstance(block, DetectionApi):
+            wanted_capability = DETECTION_TASK_CAPABILITIES[block.task]
+            if not any(
+                "image" in m.modalities and wanted_capability in m.capabilities
+                for m in selected
+            ):
+                found.setdefault(
+                    f"a {block.task} detection route needs a Model with the image "
+                    f"modality and the {wanted_capability} capability",
+                    [],
+                ).append(label)
+            continue  # the image is the task's input, not understanding
         for modality, capability in INPUT_MODALITY_CAPABILITIES.items():
             if getattr(wanted, modality) and not any(
                 modality in m.modalities and capability in m.capabilities

@@ -40,9 +40,11 @@ class CapabilityName(StrEnum):
     MATERIAL_ESTIMATION = "material-estimation"
     MOTION_CAPTURE = "motion-capture"
     MOTION_GENERATION = "motion-generation"
+    OBJECT_DETECTION = "object-detection"
     OCR = "ocr"
     PARAMETRIC_BODY_MODEL = "parametric-body-model"
     PERSON_DETECTION = "person-detection"
+    POSE_ESTIMATION = "pose-estimation"
     REASONING = "reasoning"
     RETOPOLOGY = "retopology"
     SEGMENTATION = "segmentation"
@@ -88,8 +90,10 @@ _OTHER = (
     CapabilityName.CODE_GENERATION,
     CapabilityName.DECISION,
     CapabilityName.EMBEDDING,
+    CapabilityName.OBJECT_DETECTION,
     CapabilityName.OCR,
     CapabilityName.PERSON_DETECTION,
+    CapabilityName.POSE_ESTIMATION,
     CapabilityName.REASONING,
     CapabilityName.SEGMENTATION,
     CapabilityName.SPECULATIVE_DECODING,
@@ -157,6 +161,12 @@ TimestampGranularity = Literal["word", "segment"]
 
 # OpenAI createEmbedding encoding formats.
 EmbeddingEncodingFormat = Literal["float", "base64"]
+
+
+# What a detection route finds, as the engine names its task: boxes of a fixed
+# class list (``detect``), boxes with body keypoints (``pose``), or boxes of the
+# classes the request names in free text (``open_vocab``).
+DetectionTask = Literal["detect", "pose", "open_vocab"]
 
 
 ToolChoice = Literal["auto", "none", "required", "named"]

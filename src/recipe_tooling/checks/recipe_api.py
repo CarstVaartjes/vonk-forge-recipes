@@ -1,6 +1,6 @@
 """Require and check the API facts of every recipe a change adds or edits.
 
-An OpenAI-interface generation, decision or embedding recipe needs ``api/recipes/<slug>.json``
+An OpenAI-interface generation, decision, embedding or detection recipe needs ``api/recipes/<slug>.json``
 (the ``recipe-api`` document: token limits, modalities, reasoning, tools,
 endpoints). The document must agree with the recipe's runtime for its engine,
 through every option choice (``check_recipe_api``), and with the Models the

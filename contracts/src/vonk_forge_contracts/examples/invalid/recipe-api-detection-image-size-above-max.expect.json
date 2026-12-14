@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeApi",
+  "error_contains": "image_size exceeds max_image_size"
+}

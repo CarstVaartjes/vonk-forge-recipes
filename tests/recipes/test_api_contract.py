@@ -140,6 +140,7 @@ def test_there_are_invalid_vectors_for_each_named_failure() -> None:
         "recipe-api-context-argument-missing",
         "recipe-api-context-unbound",
         "recipe-api-default-output-names-missing-argument",
+        "recipe-api-detection-image-size-above-max",
         "recipe-api-effort-default-not-a-level",
         "recipe-api-embedding-matryoshka-above-native",
         "recipe-api-identity-mismatch",

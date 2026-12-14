@@ -751,6 +751,58 @@
       "title": "DecisionApi",
       "type": "object"
     },
+    "DetectionApi": {
+      "additionalProperties": false,
+      "description": "A route serving ``POST /v1/detect``: one image in, labelled boxes out.\n\nThe mode fixes the endpoint and the input (one image, JSON with a ``data:``\nURI: ``vonk_forge_contracts.detection``). ``task`` is what the route finds\n(``pose`` adds body keypoints; ``open_vocab`` finds the classes a request\nnames in free text). ``image_size`` is the square letterbox side the engine\nuses when a request names none; ``max_image_size`` the largest a request's\n``imgsz`` may name (a multiple of 32). ``classes`` are the labels the route\nfinds, for ``open_vocab`` the ones it finds when a request names none.",
+      "properties": {
+        "mode": {
+          "const": "detection",
+          "title": "Mode",
+          "type": "string"
+        },
+        "task": {
+          "enum": [
+            "detect",
+            "pose",
+            "open_vocab"
+          ],
+          "title": "Task",
+          "type": "string"
+        },
+        "image_size": {
+          "minimum": 32,
+          "multipleOf": 32,
+          "title": "Image Size",
+          "type": "integer"
+        },
+        "max_image_size": {
+          "minimum": 32,
+          "multipleOf": 32,
+          "title": "Max Image Size",
+          "type": "integer"
+        },
+        "classes": {
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "title": "Classes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "task",
+        "image_size",
+        "max_image_size",
+        "classes"
+      ],
+      "title": "DetectionApi",
+      "type": "object"
+    },
     "EmbeddingApi": {
       "additionalProperties": false,
       "description": "A route serving ``POST /v1/embeddings``: input in, one vector per input out.\n\nThe mode fixes the endpoint, so the block has no ``endpoints`` field.\n``max_input_tokens`` is the engine's sequence limit (an embedding recipe's\nsettings have no ``context_tokens``). ``input_modalities`` states what the\nroute takes through the gateway. ``output_dimensions`` is the native vector\nsize; ``matryoshka_min_dimensions`` is ``null`` when the request's\n``dimensions`` is not honoured, else the smallest size the engine truncates\nto (any size from it up to ``output_dimensions``).",
@@ -834,6 +886,7 @@
               "audio_transcription": "#/$defs/AudioTranscriptionApi",
               "chat": "#/$defs/ChatApi",
               "decision": "#/$defs/DecisionApi",
+              "detection": "#/$defs/DetectionApi",
               "embedding": "#/$defs/EmbeddingApi"
             },
             "propertyName": "mode"
@@ -853,6 +906,9 @@
             },
             {
               "$ref": "#/$defs/EmbeddingApi"
+            },
+            {
+              "$ref": "#/$defs/DetectionApi"
             }
           ],
           "title": "Api"
@@ -910,6 +966,7 @@
           "audio_transcription": "#/$defs/AudioTranscriptionApi",
           "chat": "#/$defs/ChatApi",
           "decision": "#/$defs/DecisionApi",
+          "detection": "#/$defs/DetectionApi",
           "embedding": "#/$defs/EmbeddingApi"
         },
         "propertyName": "mode"
@@ -929,6 +986,9 @@
         },
         {
           "$ref": "#/$defs/EmbeddingApi"
+        },
+        {
+          "$ref": "#/$defs/DetectionApi"
         }
       ],
       "title": "Api"

@@ -177,7 +177,7 @@ published-document readers to bypass producer validation (`tests/tools/test_cont
 | Family display | `slug`, `title`, `lines` (each `slug`, `title`, `models` oldest first, optional `about`), `about`. |
 | Engine display | `slug` (the `runtime.engine` word), `title`, `homepage`, `about`; `spdx` when the word is one project. |
 | Creator display | `slug`, `title`, `homepage`, `owners` (the source accounts it claims), `about`. |
-| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription`, `audio_speech` or `embedding` block, every field required), `option_choices`. |
+| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription`, `audio_speech`, `embedding` or `detection` block, every field required), `option_choices`. |
 
 A document holds execution data only. What a person or a filter reads about it
 (titles, description, tags, and a Model's `modalities`, `capabilities` and
@@ -213,7 +213,7 @@ choice counts), and `tool-use` / `reasoning` dropped when every chat block says
 `none`. A recipe without an API document keeps its Models' capabilities. The
 site, Controller and vonkctl read this key rather than re-deriving it.
 
-An OpenAI-interface generation, decision or embedding recipe also has `api/recipes/<slug>.json`
+An OpenAI-interface generation, decision, embedding or detection recipe also has `api/recipes/<slug>.json`
 (`RecipeApi`, `kind: "recipe-api"`): what a client may rely on when it calls the
 route. It is a sibling like the display: editing it never changes the recipe's
 `content_sha256`, its evidence or its proven status, and a recipe without one
@@ -280,6 +280,29 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   `platform-features.json` must list it before a recipe uses it. The Model needs
   the `embeddings` modality and the `embedding` capability (`check_api_models`).
   Its smoke cases must include one that calls `/embeddings` (see below).
+- `detection` (ours; LiteLLM has no such mode) is `POST /v1/detect`, one image in and
+  labelled boxes out, served by a recipe of `settings.kind: detection` (no
+  `context_tokens`, no token batch; `concurrency` only when the engine takes it as
+  a launch argument, never a benchmark's stream count). The block has no
+  `endpoints`: `task` (the engine's own word: `detect` for a fixed class list,
+  `pose` for boxes with body keypoints, `open_vocab` for the classes a request
+  names in free text), `image_size` (the square letterbox side the engine uses when
+  a request names none, the creator's `image_size`), `max_image_size` (the largest
+  `imgsz` a request may name; tessera's is 2048), both multiples of 32, and
+  `classes` (the labels the route finds; for `open_vocab` the ones it finds when a
+  request names none, the creator's `classes`). The request and response are typed
+  in `detection.py` (`DetectionRequest`, `DetectionResponse`, from tessera v0.7.7):
+  JSON with the image as a `data:` URI, because the gateway routes a request by its
+  `model` field and carries the JSON form only (the engine's multipart and raw
+  image forms do not pass it). Example: `recipe-api-detection.json`. The mode is an
+  executed word, as `embedding` is. The Model needs the `image` modality and the
+  capability its task finds: `object-detection` (`detect`, `open_vocab`) or
+  `pose-estimation` (`pose`) (`check_api_models`, `DETECTION_TASK_CAPABILITIES`).
+  The image is the task's input, not understanding: a detection route adds no
+  `image-understanding` to `served_capabilities`. Its smoke cases must include one
+  that calls `/detect`: `DET_PERSON` (`detect`), `DET_POSE` (`pose`, 17 keypoints)
+  or `DET_PROMPT` (`open_vocab`, `classes: ["person"]`), all on the CC0 frame
+  `detect-person-jpg`.
 
 A newer minor may add an API mode. A consumer reader (`read_catalog`) keeps the entry and holds the block as `UnrecognisedApiBlock`, a marker that carries the word and no facts (`RecipeApi.for_choices` raises `TypeError` for it); producers' strict validation still refuses an unknown mode. The future vector holds one such entry.
 
@@ -307,19 +330,19 @@ request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
 block's `max_file_bytes` or `max_audio_seconds`. An audio block takes no token
 checks, and a settings kind serves only its own modes (`KIND_MODES`: generation serves chat and the audio
-modes, decision serves `decision`, embedding serves `embedding`); an embedding block takes no
-context checks. `check_api_models` requires a
+modes, decision serves `decision`, embedding serves `embedding`, detection serves
+`detection`); an embedding or detection block takes no context checks. `check_api_models` requires a
 selected Model whose display declares each accepted modality together with its
 `*-understanding` capability (`INPUT_MODALITY_CAPABILITIES`; `accepted_modalities`
 says audio for a transcription block and text for a speech block); a speech block
 also needs a Model with the `audio` modality and the `audio-generation`
 capability; an embedding block needs one with the `embeddings` modality and the `embedding`
-capability.
+capability; a detection block needs one with the `image` modality and its task's capability.
 
 Every service recipe whose API mode is not `chat` lists a smoke case on its mode's
 endpoint (`MODE_ENDPOINTS` in `qualification/capabilities.py`: `decision` `/systemone`,
 `audio_transcription` `/audio/transcriptions`, `audio_speech` `/audio/speech`, `embedding`
-`/embeddings`), or it would pass on `GET /models` alone;
+`/embeddings`, `detection` `/detect`), or it would pass on `GET /models` alone;
 `tests/qualification/test_recipe_capabilities.py` checks it from the API documents. The reverse holds on vLLM: an image, video or audio input the served
 Model (the first selection) takes, as modality plus understanding capability,
 must be declared unless the launch switches it off (`--language-model-only`, or
@@ -333,12 +356,16 @@ scripts, kit flags) for every variant. The guard runs all three on every recipe,
 on pull requests and nightly; there is no allowlist of gaps.
 Read the document through `src/recipe_tooling/qualification/documents.py` (`recipe_api`).
 
-`settings.kind` selects the typed generation, embedding, job or decision shape;
+`settings.kind` selects the typed generation, embedding, detection, job or decision shape;
 never invent an LLM context length for an artifact job. `interfaces` contains one
 OpenAI-compatible HTTP or filesystem job interface. Native decision models use
 `POST /v1/systemone`, `openai.systemone` and `decision.probabilities`; use the
 `systemone.py` typed requests/responses, preserving native result shapes and
 extensions (`tests/recipes/test_systemone_contract.py`).
+Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
+check's body is a `DetectionRequest` (a small inline `data:` image is enough) and the
+answer must be a `DetectionResponse` (`tests/recipes/test_detection_contract.py`); finding
+a real object is the qualification smoke case's job (`DET_*`).
 Audio routes have their own serving kinds. `openai.transcription` is the only
 check with the `http-multipart` request: `POST /v1/audio/transcriptions` with
 string `fields` (at least `model`; also `language`, `response_format`) and one
