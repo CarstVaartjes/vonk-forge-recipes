@@ -1122,6 +1122,14 @@
       "adapters/october-2026/lightonocr-3-4b-vllm-single/launcher",
       "adapters/october-2026/mellum2-1-12b-thinking-vllm-single/launcher"
     ],
+    "adapters/_shared/dsgb10-rank": [
+      "adapters/deepseek/bonellisystems-pico-four/dsgb10-rank",
+      "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-rank"
+    ],
+    "adapters/_shared/dsgb10-serve": [
+      "adapters/deepseek/bonellisystems-pico-four/dsgb10-serve",
+      "adapters/deepseek/mia-1214-dsgb10-four/dsgb10-serve"
+    ],
     "adapters/_shared/e29fd5fe-_hook.py": [
       "adapters/inkling/knapcio-single/overlay/inkling_moe2/_hook.py",
       "adapters/inkling/knapcio-tp4/overlay/inkling_moe2/_hook.py"
@@ -1236,6 +1244,7 @@
       "adapters/deepseek/christopherowen-ds41f-1107-triple/peer_watch.py",
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/peer_watch.py",
       "adapters/deepseek/drowzeys-tr3-hybrid-four/peer_watch.py",
+      "adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py",
       "adapters/deepseek/mia-exl3-v41-dual/peer_watch.py",
       "adapters/deepseek/mia-vllm-vision/peer_watch.py",
       "adapters/deepseek/neko-legends-ds41f-looped-four/peer_watch.py",
@@ -1345,6 +1354,7 @@
       "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
       "adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py",
+      "adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py",
       "adapters/deepseek/neko-legends-ds41f-looped-four/scan-sm121.py",
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
@@ -1400,6 +1410,7 @@
       "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/start_gate.py",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
+      "adapters/deepseek/mia-1214-dsgb10-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-six/start_gate.py",
       "adapters/llm/fly9i-spark-engine-ds41/start_gate.py",
       "adapters/llm/fly9i-spark-engine/start_gate.py"

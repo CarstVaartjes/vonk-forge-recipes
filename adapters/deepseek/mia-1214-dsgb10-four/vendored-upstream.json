@@ -1,0 +1,30 @@
+{
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^  : \"\\$\\{HF_REPO:=(?P<repo>deepseek-ai/DeepSeek-V4\\.1-Flash-1214)\\}\"\\n  : \"\\$\\{HF_REVISION:=(?P<version>[0-9a-f]{40})\\}\""
+      }
+    }
+  },
+  "ours": [
+    "dsgb10-launch",
+    "dsgb10-rank",
+    "dsgb10-serve",
+    "peer_watch.py",
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py",
+    "start_gate.py"
+  ],
+  "reason": {
+    "dsgb10-rank": "the creator's engine/server/service.sh is an SSH supervisor on rank 0 that starts ranks 1-3 itself; on the platform each Spark runs its own rank, so the image puts this per-rank launcher at that path, where the creator's service step runs it",
+    "dsgb10-launch": "the creator's start.sh is an SSH fleet supervisor (fleet checks, build, download, distribution, smoke test); this per-rank launcher prepares the rank's files and runs the creator's load_config and build_service_env from its vendored scripts/common.sh and scripts/config.sh"
+  },
+  "source": {
+    "commit": "40a4ec17277f056b11dd9ce03a4fcc30a20fb364",
+    "repo": "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks"
+  }
+}
