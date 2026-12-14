@@ -88,14 +88,21 @@ class SweepExit:
         restarts the sweep. Once per library commit; without ``--exit-when-source-behind``
         or in a window the failure counts as before.
         """
-        return (
-            bool(commit)
-            and self.cfg.exit_when_source_behind
-            and self.cfg.window is None
-            and commit != self.cfg.source_commit
-            and self.state.data["source_refetch"] != commit
-            and self._refetch(str(commit))
-        )
+        if self.stop_mode is StopMode.REFETCH:
+            return True  # another lane of this tick already decided: record nothing
+        if (
+            not commit
+            or not self.cfg.exit_when_source_behind
+            or self.cfg.window is not None
+            or commit == self.cfg.source_commit
+            or self.state.data["source_refetch"] == commit
+            or stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
+            is not StopMode.REFETCH  # a drain finishes and records as before
+        ):
+            return False
+        # A failed save records nothing too: the slot stays, and the next pass re-smokes it.
+        self._refetch(commit)
+        return True
 
     def _refetch(self: Sweep, commit: str) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
         """Save ``commit`` as left-for, then move the stop mode to ``REFETCH``."""

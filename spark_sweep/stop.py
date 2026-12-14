@@ -9,7 +9,8 @@ Three different stops, each with its own effect on the Controller's work:
 - ``DRAIN`` (a ``pause`` file in the state directory): lanes in flight finish to their
   verdict, nothing new starts, then the owner profile is restored and the run ends.
 - ``REFETCH`` (``--exit-when-source-behind``: the library serves recipes this source does
-  not author): a detach that exits 75, so the supervisor fetches the newer source and the
+  not author, or a smoke fails on cases from a source older than the library commit the
+  recipe was served at): a detach that exits 75, so the supervisor fetches the newer source and the
   next process adopts the work. A drain has no such edge: it finishes and leaves.
 
 The pause file is the durable input and is read on every tick, so removing it resumes
