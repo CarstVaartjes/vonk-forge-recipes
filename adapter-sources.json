@@ -469,13 +469,6 @@
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/attention/paged/forward_paged.py"
       ]
     },
-    "c10a7a115960b39c73b5e51bbf895ba5364c2601a167fb6ed9170099ee9276ca": {
-      "size_bytes": 4335580,
-      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/7d490db324a7da7a4d166bdb03fa50d3e4abf7a6",
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-7d490db324a7da7a4d166bdb03fa50d3e4abf7a6.tar.gz"
-      ]
-    },
     "c455d86e5ef5abeb9efde991d6b44854c72e86c72d8e1f98966e0cc4f46106be": {
       "size_bytes": 277721,
       "paths": [
@@ -538,6 +531,13 @@
       "origin": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
       "paths": [
         "tests/fixtures/canonical-synthetic-canary/context/wheels/annotated_types-0.8.0-py3-none-any.whl"
+      ]
+    },
+    "f0906ccacf30efb280c0e4cd9e32aa0abb6ba7b07e6e710deeccd3867f7ec5a2": {
+      "size_bytes": 4357923,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/e2ae54ff69dee695de6d666919e1db2fcac6f1fb",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-e2ae54ff69dee695de6d666919e1db2fcac6f1fb.tar.gz"
       ]
     },
     "f2ee3ea1e9df850376f1f9e70329901824c9e9d49771a6857de98567c305a26e": {
