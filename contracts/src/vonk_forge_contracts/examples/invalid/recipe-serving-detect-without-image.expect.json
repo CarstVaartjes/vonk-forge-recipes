@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeDefinition",
+  "error_contains": "image\n  Field required"
+}

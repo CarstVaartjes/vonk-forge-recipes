@@ -553,6 +553,22 @@ def _detection_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
     )
     _write("recipe-detection.json", detection)
     _write("recipe-api-detection.json", api)
+    detect = detection["validation"]["serving"]["checks"][1]
+    for name, error, request in (
+        (
+            "recipe-serving-detect-not-v1-detect",
+            "detection checks require /v1/detect and detection.result",
+            {**detect["request"], "path": "/v1/embeddings"},
+        ),
+        (
+            "recipe-serving-detect-without-image",
+            "image\n  Field required",
+            {**detect["request"], "body": {"model": "synthetic-tiny"}},
+        ),
+    ):
+        refused = copy.deepcopy(detection)
+        refused["validation"]["serving"]["checks"][1] = {**detect, "request": request}
+        _invalid(name, "RecipeDefinition", error, refused)
     # The one exchange both repositories read: a pose request in the gateway's JSON
     # form and the answer tessera v0.7.7 writes for it (``timing_ms`` is its own).
     exchange = {

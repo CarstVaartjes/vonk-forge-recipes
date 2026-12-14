@@ -1,4 +1,4 @@
-"""A detection route: its check, its payloads, its API block and its Models."""
+"""A detection route: its example, its payloads and its API block."""
 
 from __future__ import annotations
 
@@ -7,17 +7,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from documents import model_display, recipe
 from pydantic import ValidationError
 from repo_root import ROOT
 
-from recipe_tooling.qualification.api_checks import (
-    RecipeApiError,
-    check_api_models,
-    check_recipe_api,
-    served_capabilities,
-)
-from vonk_forge_contracts import CapabilityName, RecipeApi, RecipeDefinition
+from recipe_tooling.qualification.api_checks import check_recipe_api
+from vonk_forge_contracts import RecipeApi, RecipeDefinition
 from vonk_forge_contracts.detection import DetectionRequest, DetectionResponse
 
 EXAMPLES = ROOT / "contracts/src/vonk_forge_contracts/examples"
@@ -34,29 +28,11 @@ def _example() -> tuple[dict[str, Any], dict[str, Any]]:
     )
 
 
-def _with_check(document: dict[str, Any], **request: Any) -> dict[str, Any]:
-    check = document["validation"]["serving"]["checks"][1]
-    check["request"] = {**check["request"], **request}
-    return document
-
-
 def test_the_detection_example_is_checked_like_any_recipe() -> None:
     document, api = _example()
     check_recipe_api(
         RecipeDefinition.model_validate(document), RecipeApi.model_validate(api)
     )
-
-
-def test_a_detection_check_posts_an_image_to_v1_detect() -> None:
-    document, _ = _example()
-    body = document["validation"]["serving"]["checks"][1]["request"]["body"]
-    with pytest.raises(ValidationError, match="require /v1/detect"):
-        RecipeDefinition.model_validate(_with_check(document, path="/v1/embeddings"))
-    document, _ = _example()
-    with pytest.raises(ValidationError, match="image"):
-        RecipeDefinition.model_validate(
-            _with_check(document, body={"model": body["model"]})
-        )
 
 
 def test_the_shared_exchange_parses_and_keeps_the_engine_extensions() -> None:
@@ -83,29 +59,3 @@ def test_a_detection_block_states_unique_classes_and_sizes_on_the_grid() -> None
     ):
         with pytest.raises(ValidationError):
             RecipeApi.model_validate({**raw, "api": {**raw["api"], **wrong}})
-
-
-def _model(capabilities: list[str]) -> Any:
-    slug = recipe("qwen3-8-27b-mia-tensorfold-single").models[0].model.slug
-    return model_display(slug).model_copy(
-        update={"modalities": ["image"], "capabilities": capabilities}
-    )
-
-
-def test_a_detection_route_needs_a_model_with_its_task_capability() -> None:
-    document, raw = _example()
-    recipe_model = RecipeDefinition.model_validate(document)
-    pose = RecipeApi.model_validate(raw)
-    with pytest.raises(RecipeApiError, match="pose-estimation"):
-        check_api_models(recipe_model, pose, [_model(["object-detection"])])
-    check_api_models(recipe_model, pose, [_model(["pose-estimation"])])
-    detect = RecipeApi.model_validate({**raw, "api": {**raw["api"], "task": "detect"}})
-    check_api_models(recipe_model, detect, [_model(["object-detection"])])
-
-
-def test_a_detection_route_serves_detection_not_image_understanding() -> None:
-    _, raw = _example()
-    served = served_capabilities(
-        [CapabilityName.POSE_ESTIMATION], RecipeApi.model_validate(raw)
-    )
-    assert served == (CapabilityName.POSE_ESTIMATION,)

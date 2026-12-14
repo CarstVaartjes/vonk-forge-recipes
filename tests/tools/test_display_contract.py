@@ -121,6 +121,8 @@ def test_there_are_invalid_vectors_for_each_named_failure() -> None:
         "recipe-option-memory-load-not-above-peak",
         "recipe-option-memory-on-default",
         "recipe-option-memory-unknown-role",
+        "recipe-serving-detect-not-v1-detect",
+        "recipe-serving-detect-without-image",
         "recipe-serving-multipart-for-chat",
         "recipe-serving-speech-input-not-text",
         "recipe-serving-speech-not-wav",

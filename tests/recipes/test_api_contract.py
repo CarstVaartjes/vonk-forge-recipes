@@ -621,6 +621,38 @@ def test_an_embedding_route_needs_an_embedding_model() -> None:
     check_api_models(document, api, [embedding])
 
 
+def _detection_example() -> tuple[RecipeDefinition, dict[str, Any]]:
+    return (
+        RecipeDefinition.model_validate(_json(EXAMPLES / "recipe-detection.json")),
+        _json(EXAMPLES / "recipe-api-detection.json"),
+    )
+
+
+def test_a_detection_route_needs_a_model_with_its_task_capability() -> None:
+    document, raw = _detection_example()
+    pose = RecipeApi.model_validate(raw)
+    silent = _silent_model()
+
+    def shown(capability: str) -> Any:
+        return silent.model_copy(
+            update={"modalities": ["image"], "capabilities": [capability]}
+        )
+
+    with pytest.raises(RecipeApiError, match="pose-estimation"):
+        check_api_models(document, pose, [shown("object-detection")])
+    check_api_models(document, pose, [shown("pose-estimation")])
+    detect = RecipeApi.model_validate({**raw, "api": {**raw["api"], "task": "detect"}})
+    check_api_models(document, detect, [shown("object-detection")])
+
+
+def test_a_detection_route_serves_detection_not_image_understanding() -> None:
+    _, raw = _detection_example()
+    served = served_capabilities(
+        [CapabilityName.POSE_ESTIMATION], RecipeApi.model_validate(raw)
+    )
+    assert served == (CapabilityName.POSE_ESTIMATION,)
+
+
 def test_an_audio_file_limit_stays_within_the_edge_bound() -> None:
     raw = _json(EXAMPLES / "recipe-api-transcription.json")
     with pytest.raises(ValidationError):
