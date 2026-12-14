@@ -1,0 +1,470 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "585155539dd4ff2ab653ee59d812aae81a9406a5804596d516c06e3a5719eb26",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/glm/aakaash-tfq3-tensorfold-four"
+      },
+      "dockerfile": "adapters/glm/aakaash-tfq3-tensorfold-four/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com",
+          "storage.googleapis.com",
+          "ziglang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-tfq3-uncensored-aakaash-tensorfold-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "GLM-5.3-Flash-Uncensored-Aakaash-TFQ3"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "3fc3992bd7e470441904fa73288f45b26bca722592f83829f9e5d11e2dc25f62",
+        "kind": "model",
+        "publisher": "aakaashj",
+        "slug": "glm-5-3-flash-tfq3-uncensored-aakaash-17ff688e"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "51a94c97481536cebdca5424f647653df5f7003ef875522ce9583452efc111dd",
+        "kind": "model",
+        "publisher": "incoai",
+        "slug": "glm-5-3-flash-dflash2-7d74cdd8"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Aakaash",
+      "MiaAI Lab",
+      "Ash Hart (TensorFold)",
+      "Z.AI",
+      "Dealign",
+      "IncoAI"
+    ],
+    "source_reference": "https://github.com/aakaash9/GLM-5.3-Flash-Aakaash-TFQ3/tree/28d0eb7e65fcd35d3aa2420ffaa8f192bb482ca6"
+  },
+  "release": {
+    "released_at": "2026-12-14",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "name",
+        "setting": null,
+        "value": "GLM-5.3-Flash-Uncensored-Aakaash-TFQ3"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-tokens",
+        "setting": null,
+        "value": 32768
+      },
+      {
+        "name": "kv-cache",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "no-update-check",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "thinking",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "reasoning-effort",
+        "setting": null,
+        "value": "xhigh"
+      },
+      {
+        "name": "vision",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "vision-max-images",
+        "setting": null,
+        "value": 50
+      },
+      {
+        "name": "drafter",
+        "setting": null,
+        "value": "/models/drafter"
+      },
+      {
+        "name": "drafter-bits",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "prompt-cache-gib",
+        "setting": null,
+        "value": 8
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_LIVE",
+        "value": "1"
+      },
+      {
+        "name": "CUDA_DEVICE_ORDER",
+        "value": "PCI_BUS_ID"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "6.5"
+      },
+      {
+        "name": "TF_GLM_DENSE_BITS",
+        "value": "8"
+      },
+      {
+        "name": "TF_GLM_HEAD_BITS",
+        "value": "16"
+      },
+      {
+        "name": "TF_GLM_CLEAR_THINKING",
+        "value": "1"
+      },
+      {
+        "name": "TF_KV_PAGES",
+        "value": "on"
+      },
+      {
+        "name": "TF_GLM_CE_EXCHANGE",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_ABSORB_MMA",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_W8A8",
+        "value": "0"
+      },
+      {
+        "name": "TF_GLM_HOST_CACHE_GIB",
+        "value": "0"
+      },
+      {
+        "name": "TENSORFOLD_PREFILL_SHARE",
+        "value": "0.68"
+      },
+      {
+        "name": "TF_ROCE",
+        "value": "0"
+      },
+      {
+        "name": "TF_ROCE_MAX_KB",
+        "value": "4096"
+      },
+      {
+        "name": "TF_EXTRA_EOS",
+        "value": "<|assistant|>"
+      },
+      {
+        "name": "TF_PROMPT_CACHE_FIRST",
+        "value": "1"
+      },
+      {
+        "name": "TF_GLM_PREFILL_REDUCE",
+        "value": "ring"
+      },
+      {
+        "name": "TF_GLM_EXPERT_FORM",
+        "value": "classic"
+      },
+      {
+        "name": "TF_GLM_SHARED_EXPERT",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_ALGO",
+        "value": "Ring"
+      },
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_RUNTIME_CONNECT",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_HOST_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_NET_PLUGIN",
+        "value": "none"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 169840690527,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 121536425984,
+            "reserve_bytes": 6979321856
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 169840690527,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 121536425984,
+            "reserve_bytes": 6979321856
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "GLM-5.3-Flash-Uncensored-Aakaash-TFQ3"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "GLM-5.3-Flash-Uncensored-Aakaash-TFQ3"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

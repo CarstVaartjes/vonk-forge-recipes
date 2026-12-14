@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Uncensored GLM-5.3-Flash on four DGX Sparks with TensorFold's native Zig/CUDA server (TensorFold 1.3.8 plus the creator's two engine patches: an FP8 paged KV pool and grouped, sliced TFQ3 prefill), tensor parallel over four ranks, one per Spark, with NCCL carrying every exchange over the platform's fabric (the engine's own RoCE gathers are off). Serves the creator's mixed-precision TFQ3 checkpoint (TFQ3 routed experts, Dealign's uncensored modifications, vision assets and the MTP head) with the creator's four-Spark settings: a 1,048,576-token window per request, 16 request slots sharing an FP8 KV pool of 512-row pages, an 8 GiB prompt cache a rank set aside first, a 6.5 GiB memory reserve, 8-bit dense weights with a BF16 output head, DFlash2 drafts at 4 bits, image input (up to 50 images a request; the default image has no video runtime), tool calling and a default reply budget of 32,768 tokens, thinking on by default with reasoning effort Max, and earlier turns' reasoning dropped from the prompt. The creator ran it on four Sparks cabled as a switchless RoCE ring and passes its prefill exchanges along that ring (the engine's ring prefill mode, which runs over NCCL); this recipe keeps that mode and NCCL's Ring algorithm on the platform's switched fabric, and leaves out the creator's per-link subnet routing variables, which describe the cabling. The creator publishes no image, so the recipe builds the creator's Dockerfile (CUDA 13.3.1, Zig 0.17.0, sm_121) with the creator's patches vendored and a Cortex-A725 Zig target, because the image is built on a hosted arm64 runner, and without the optional video runtime. The creator publishes no memory figure; the recipe keeps the creator's 6.5 GiB reserve and 8 GiB prompt cache, and the first hardware try decides. Licences, for information: the checkpoint is MIT; the DFlash2 drafter is CC BY-NC-ND 4.0 (non-commercial); the creator's recipe is Apache-2.0. Thinking is chosen per request: a request can set reasoning_effort or chat_template_kwargs.enable_thinking, and reasoning comes back in reasoning_content.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-tfq3-uncensored-aakaash-tensorfold-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "engine",
+    "glm-5.3",
+    "image-input",
+    "multimodal",
+    "reasoning",
+    "roce",
+    "spark",
+    "tensorfold",
+    "tfq3",
+    "tool-use",
+    "uncensored"
+  ],
+  "title": "GLM 5.3 Flash Uncensored TFQ3 TensorFold four Sparks"
+}

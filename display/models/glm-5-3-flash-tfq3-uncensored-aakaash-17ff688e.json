@@ -1,0 +1,47 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "An uncensored, mixed-precision TFQ3 derivative of Z.ai's GLM-5.3-Flash for TensorFold, with Dealign's uncensored modifications: TFQ3 routed experts as .tffpw files, the remaining weights as safetensors shards, vision assets and the MTP head; 156 GiB. MIT, as the base.",
+  "family_title": "GLM 5.3 Flash Uncensored TFQ3",
+  "identity": {
+    "publisher": "aakaashj",
+    "slug": "glm-5-3-flash-tfq3-uncensored-aakaash-17ff688e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Aakaash",
+      "Z.ai",
+      "Dealign",
+      "TensorFold"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/aakaashj/GLM-5.3-Flash-Uncensored-Aakaash-TFQ3/blob/17ff688ec555fed3649f00346791100dddea4b62/LICENSE"
+  },
+  "lineage": {
+    "base_model": "dealignai/GLM-5.3-Flash-UNCENSORED-NVFP4",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm-flash-321b",
+    "model": "glm-5-3-flash",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "GLM 5.3 Flash Uncensored TFQ3",
+  "tags": [
+    "aakaashj",
+    "glm-5-3",
+    "tfq3",
+    "uncensored",
+    "vision",
+    "mtp"
+  ]
+}

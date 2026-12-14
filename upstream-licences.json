@@ -34,6 +34,13 @@
         "adapters/minimax/a3refaat-m3-b12x-dual/LICENSE.upstream"
       ]
     },
+    "aakaash9/GLM-5.3-Flash-Aakaash-TFQ3": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE",
+        "adapters/glm/aakaash-tfq3-tensorfold-four/licenses/NOTICE.md"
+      ]
+    },
     "ajensenwaud/inkspark-2dgx": {
       "license": "BSD-3-Clause",
       "texts": [
