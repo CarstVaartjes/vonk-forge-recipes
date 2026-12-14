@@ -1,4 +1,4 @@
-# christopherowen/spark-ds41f release spark-ds41f-1209 (dd8841721b1d2f1eab130fed662d130ac3878d9c) on one to eight DGX Sparks: every shape
+# christopherowen/spark-ds41f release spark-ds41f-1214 (585cf27ce4ceaa7bc083a3b6899d7c99daf05406) on one to eight DGX Sparks: every shape
 # of the release runs this one image.
 # The creator publishes no image: `bin/spark build prepare` clones and patches every upstream on the host and `bin/spark build image` hands
 # docker/Dockerfile the exported contexts. This file is that build, from source, converted to the platform's static build policy and otherwise
@@ -6,10 +6,12 @@
 #   * a `fetch` stage clones spark-ds41f at the release commit and runs its own spark_ds41f.build preparation against its own
 #     upstreams.lock.json (each upstream at its pinned commit, its patch series applied with git am, the patch-set fingerprint, patch head and
 #     tree checked against the source manifest), and its exports replace the named build contexts;
-#   * every FROM is the literal digest of the lock's vllm_base_image (cu135-nightly: CUDA 13.5, PyTorch 2.16, Python 3.14). The lock lists
-#     no CUDA toolkit and no torch wheel set, so every stage the release starts from ${CUDA_STAGE} starts from that base. The release's
-#     image is the stage chain runtime-core-canonical, runtime-tilelang, runtime-tilelang-sparknet, which is one stage here with the same
-#     instructions in the same order; the vLLM native, CUTLASS, CUDA 13.5 and torch stages of its older locks are not built;
+#   * every FROM is the literal digest of the linux/arm64 manifest of the lock's vllm_base_image (cu135-nightly: CUDA 13.5, PyTorch 2.16,
+#     Python 3.14); the lock records the multi-architecture index (KIT_BASE_IMAGE below, which ds41f-prepare checks against the lock).
+#     The lock lists no CUDA toolkit and no torch wheel set, so every stage the release starts from ${CUDA_STAGE} starts from that base. The
+#     release's image is the stage chain runtime-core-canonical, runtime-tilelang, runtime-tilelang-sparknet, which is one stage here with the
+#     same instructions in the same order; the vLLM native, CUTLASS, CUDA 13.5 and torch stages of its older locks are not built, and
+#     TileKernels, which the lock no longer lists, is neither built nor installed (the release removes a copy the base might carry);
 #   * every heredoc body is a file under build/ (byte for byte), run as `python3 /tmp/<file>`;
 #   * the build contexts became COPY --from=fetch, and the builder stages' wheels are bind-mounted as the release mounts them;
 #   * image labels the release passes as build arguments are not set; the release's lock is copied to /opt/spark-ds41f instead, and the
@@ -20,15 +22,15 @@
 #     expert_slots build links into a mkstemp file, which leaves its helper 0711 (a non-root dlopen fails with EACCES;
 #     the image build's shared-library read check catches it).
 
-ARG BASE_IMAGE=docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d
+ARG KIT_BASE_IMAGE=docker.io/vllm/vllm-openai@sha256:3b2e7471d4c251342621a6bb03a58854cf66f5a596d04490a759485262d3b816
 ARG SPARK_DS41F_UPSTREAM=https://github.com/christopherowen/spark-ds41f
-ARG SPARK_DS41F_REVISION=dd8841721b1d2f1eab130fed662d130ac3878d9c
+ARG SPARK_DS41F_REVISION=585cf27ce4ceaa7bc083a3b6899d7c99daf05406
 # Compile parallelism: the release sizes jobs from MemAvailable. The hosted builder has 4 vCPUs and 15 GiB of RAM plus swap, so 2.
 ARG NCCL_COMPILE_JOBS=2
 ARG TILELANG_COMPILE_JOBS=2
 
 # ── fetch: spark-ds41f's own build preparation at the release commit ───────────────────────────────
-FROM docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d AS fetch
+FROM docker.io/vllm/vllm-openai@sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f AS fetch
 
 USER root
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -36,7 +38,7 @@ RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates git \
     && rm -rf /var/lib/apt/lists/*
 
-ARG BASE_IMAGE
+ARG KIT_BASE_IMAGE
 ARG SPARK_DS41F_UPSTREAM
 ARG SPARK_DS41F_REVISION
 RUN set -eux; \
@@ -58,7 +60,6 @@ RUN ds41f-prepare --check-pins
 RUN ds41f-prepare --only vllm
 RUN ds41f-prepare --only nccl
 RUN ds41f-prepare --only tilelang
-RUN ds41f-prepare --only tile_kernels
 RUN ds41f-prepare --only sparknet
 RUN set -eux; \
     ds41f-prepare --all; \
@@ -70,7 +71,7 @@ RUN set -eux; \
 # NCCL 2.32.3 (the base image's nvidia-nccl-cu13 wheel), rebuilt from the
 # pinned release tag with the release's NCCL series for SM121 only. The runtime
 # stage replaces the wheel's libnccl.so.2 with it.
-FROM docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d AS nccl-builder
+FROM docker.io/vllm/vllm-openai@sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f AS nccl-builder
 USER root
 
 COPY --from=fetch /work/build/context/nccl-source/ /workspace/nccl/
@@ -84,17 +85,14 @@ RUN set -eux; \
     sha256sum /opt/nccl/libnccl.so.2 | cut -d" " -f1 > /opt/nccl/libnccl.so.2.sha256
 
 # TileLang 0.1.16 from tile-ai/tilelang with the release's TileLang series and its
-# pinned submodules, and DeepSeek's TileKernels, as wheels for the TileLang kernel
-# backend. TileLang's CUDA stubs leave kernel compilation to run time, so no
-# GPU architecture is fixed here. The isolated build environment is held to
-# the base image's z3-solver, which TileLang links and loads at run time.
-# TileKernels takes its version from setuptools-scm, which an export without
-# Git metadata cannot supply.
-FROM docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d AS tilelang-builder
+# pinned submodules, as a wheel for the TileLang kernel backend. TileLang's CUDA
+# stubs leave kernel compilation to run time, so no GPU architecture is fixed
+# here. The isolated build environment is held to the base image's z3-solver,
+# which TileLang links and loads at run time.
+FROM docker.io/vllm/vllm-openai@sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f AS tilelang-builder
 USER root
 
 COPY --from=fetch /work/build/context/tilelang-source/ /workspace/tilelang/
-COPY --from=fetch /work/build/context/tile_kernels-source/ /workspace/tile_kernels/
 ARG TILELANG_COMPILE_JOBS
 COPY --from=fetch /work/out/versions.env /tmp/versions.env
 RUN set -eux; \
@@ -108,15 +106,12 @@ RUN set -eux; \
     NO_VERSION_LABEL=1 \
       python3 -m pip wheel --no-cache-dir --no-deps --wheel-dir /opt/tilelang \
         /workspace/tilelang; \
-    SETUPTOOLS_SCM_PRETEND_VERSION_FOR_TILE_KERNELS=${TILE_KERNELS_VERSION} \
-      python3 -m pip wheel --no-cache-dir --no-deps --wheel-dir /opt/tilelang \
-        /workspace/tile_kernels; \
-    ls /opt/tilelang/tilelang-*.whl /opt/tilelang/tile_kernels-*.whl
+    ls /opt/tilelang/tilelang-*.whl
 
 # sparknet (christopherowen/dgx-spark-networking) 0.6.0 with the release's two
 # patches: one-shot RoCE collectives, PP P2P transport, and event-driven C proxy
 # for DGX Spark.
-FROM docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d AS sparknet-builder
+FROM docker.io/vllm/vllm-openai@sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f AS sparknet-builder
 USER root
 
 COPY --from=fetch /work/build/context/sparknet-source/ /workspace/sparknet/
@@ -125,7 +120,7 @@ RUN python3 -m pip wheel --no-cache-dir --no-deps --wheel-dir /opt/sparknet /wor
 
 # spark_ds41: standalone Spark DS4.1 runtime package (TileLang kernels, DSpark,
 # direct io_uring loader, O13 pool, display carve-out, sampler/spec-decode).
-FROM docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d AS spark-ds41-builder
+FROM docker.io/vllm/vllm-openai@sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f AS spark-ds41-builder
 USER root
 
 COPY --from=fetch /work/build/context/spark_ds41-source/ /workspace/spark_ds41/
@@ -135,7 +130,7 @@ RUN python3 -m pip wheel --no-cache-dir --no-deps --wheel-dir /opt/spark_ds41 /w
 # Canonical vLLM nightly base (native CUDA 13.5, PyTorch 2.16, CuTe DSL 4.8,
 # matching prebuilt vLLM C++ extensions) plus thin vLLM seam patches, rebased
 # NCCL and the standalone spark_ds41 wheel (the release's runtime-core-canonical).
-FROM docker.io/vllm/vllm-openai@sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d AS runtime
+FROM docker.io/vllm/vllm-openai@sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f AS runtime
 
 ENV VLLM_NO_USAGE_STATS=1 DO_NOT_TRACK=1
 
@@ -190,19 +185,20 @@ COPY build/remove-b12x.py /tmp/remove-b12x.py
 RUN python3 /tmp/remove-b12x.py && rm /tmp/remove-b12x.py
 
 # The TileLang kernel backend (the release's runtime-tilelang): the patched TileLang
-# replaces the base image's tilelang, and TileKernels is added, both without
-# dependencies. Every requirement must already hold; no shared package moves
+# replaces the base image's tilelang, without dependencies; the kernels themselves are
+# spark_ds41's. Every requirement must already hold; no shared package moves
 # back to suit one consumer (docs/upstreams.md).
 
 ENV TORCH_DISABLE_NATIVE_JIT=1
 
 RUN --mount=type=bind,from=tilelang-builder,source=/opt/tilelang,target=/tmp/tilelang-wheels \
     python3 -m pip install --no-cache-dir --no-deps --force-reinstall \
-      /tmp/tilelang-wheels/tilelang-*.whl /tmp/tilelang-wheels/tile_kernels-*.whl
+      /tmp/tilelang-wheels/tilelang-*.whl && \
+    python3 -m pip uninstall --yes tile_kernels
 COPY build/check-tilelang.py /tmp/check-tilelang.py
 RUN --mount=type=bind,from=tilelang-builder,source=/opt/tilelang,target=/tmp/tilelang-wheels \
     . /tmp/versions.env \
- && TILELANG_VERSION="$TILELANG_VERSION" TILE_KERNELS_VERSION="$TILE_KERNELS_VERSION" python3 /tmp/check-tilelang.py \
+ && TILELANG_VERSION="$TILELANG_VERSION" python3 /tmp/check-tilelang.py \
  && rm /tmp/check-tilelang.py
 
 # The TileLang runtime with sparknet's collectives (the release's runtime-tilelang-sparknet). The proxy is built here, into
@@ -217,7 +213,7 @@ RUN . /tmp/versions.env \
  && rm /tmp/check-sparknet.py /tmp/versions.env
 
 LABEL org.opencontainers.image.source="https://github.com/christopherowen/spark-ds41f" \
-      org.opencontainers.image.revision="dd8841721b1d2f1eab130fed662d130ac3878d9c" \
+      org.opencontainers.image.revision="585cf27ce4ceaa7bc083a3b6899d7c99daf05406" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 

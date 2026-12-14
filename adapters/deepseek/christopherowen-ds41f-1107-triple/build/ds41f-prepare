@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ds41f-prepare --check-pins | --only PART | --all | --directory | --smoke | --versions | --export SRC DEST
 
-Drives spark-ds41f's own build preparation (spark_ds41f.build, release 1209) against its own lock. It substitutes only
+Drives spark-ds41f's own build preparation (spark_ds41f.build, release 1214) against its own lock. It substitutes only
 the configuration: the site node map is not needed, the lock is the repository's upstreams.lock.json, and the cluster is
 the release's shape tp3-triangle-4k, so the release's own label and note checks run in `--all`. Every shape of the
 release runs the one image, so the shape named here does not change what is built.
@@ -26,14 +26,14 @@ command = sys.argv[1:]
 
 def check_pins() -> None:
     inputs = spark.build_inputs(lock)  # refuses missing patches and unrecorded patch sets
-    want = os.environ["BASE_IMAGE"]
+    want = os.environ["KIT_BASE_IMAGE"]
     problems = []
     if inputs["base_image"] != want:
-        problems.append(f"base image: spark-ds41f records {inputs['base_image']!r}, the Dockerfile pins {want!r}")
+        problems.append(f"base image: spark-ds41f records {inputs['base_image']!r}, the Dockerfile declares {want!r}")
     stage = spark.runtime_stage(inputs)
     if stage != "runtime-tilelang-sparknet":
         problems.append(f"runtime stage: spark-ds41f ends on {stage!r}, this Dockerfile builds runtime-tilelang-sparknet")
-    if list(spark.build_projects(lock["sources"])) != ["vllm", "nccl", "tilelang", "tile_kernels", "sparknet"]:
+    if list(spark.build_projects(lock["sources"])) != ["vllm", "nccl", "tilelang", "sparknet"]:
         problems.append(f"projects: {list(spark.build_projects(lock['sources']))}")
     if spark.tilelang_base_stage(inputs) != "runtime-core-canonical":
         problems.append(f"core stage: spark-ds41f builds on {spark.tilelang_base_stage(inputs)!r}, this Dockerfile on "
@@ -59,7 +59,6 @@ elif command == ["--versions"]:
     sources = lock["sources"]
     for name, key in (
         ("TILELANG_VERSION", "tilelang"),
-        ("TILE_KERNELS_VERSION", "tile_kernels"),
         ("SPARKNET_VERSION", "sparknet"),
         ("SPARK_DS41_VERSION", "spark_ds41"),
     ):

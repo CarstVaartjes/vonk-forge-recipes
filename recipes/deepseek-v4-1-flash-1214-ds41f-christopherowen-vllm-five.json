@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d",
+        "digest": "8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f",
         "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
@@ -24,7 +24,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "deepseek-v4-1-flash-1017-ds41f-1107-christopherowen-vllm-triple"
+    "slug": "deepseek-v4-1-flash-1214-ds41f-christopherowen-vllm-five"
   },
   "interfaces": [
     {
@@ -52,10 +52,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "e65ca30a5c3a5dca9b771734ef268a8cb9af7192fd79be73d334212d072e9462",
+        "content_sha256": "9e98d2d1834ea5d83f60c7d2779feb17f5b6b4b02e703ccf19278a4122078d8b",
         "kind": "model",
         "publisher": "deepseek-ai",
-        "slug": "deepseek-v4-1-flash-1017-native-1bae0e10"
+        "slug": "deepseek-v4-1-flash-1214-native-8108c1f4"
       }
     }
   ],
@@ -66,11 +66,11 @@
       "DeepSeek AI",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/dd8841721b1d2f1eab130fed662d130ac3878d9c/config/cluster.json"
+    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/585cf27ce4ceaa7bc083a3b6899d7c99daf05406/config/cluster.json"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "spark-ds41f-1209"
+    "released_at": "2026-12-14",
+    "version": "spark-ds41f-1214"
   },
   "runtime": {
     "arguments": [
@@ -92,7 +92,7 @@
       {
         "name": "tensor-parallel-size",
         "setting": null,
-        "value": 3
+        "value": 5
       },
       {
         "name": "load-format",
@@ -152,12 +152,12 @@
       {
         "name": "kv-cache-memory-bytes",
         "setting": null,
-        "value": 2362232012
+        "value": 25769803776
       },
       {
         "name": "max-cudagraph-capture-size",
         "setting": null,
-        "value": 48
+        "value": 192
       },
       {
         "name": "generation-config",
@@ -192,7 +192,7 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":3,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.049,\"adaptive_verification_single_req_row_cost_scale\":1.55,\"adaptive_verification_high_row_cost_scale\":0.75,\"adaptive_verification_wide_row_cost_knee\":24,\"adaptive_verification_wide_row_cost_scale\":0.78}"
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":5,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.035,\"copy_drafts_max_drafts\":30,\"adaptive_verification_c1_concave\":true}"
       },
       {
         "name": "jit-monitor-mode",
@@ -202,17 +202,17 @@
       {
         "name": "compilation-config",
         "setting": null,
-        "value": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48]}"
+        "value": "{\"cudagraph_mode\":\"FULL_AND_PIECEWISE\",\"custom_ops\":[\"all\"],\"cudagraph_capture_sizes\":[1,2,3,4,6,8,12,16,20,24,28,32,40,48,56,64,72,80,88,96,104,112,120,128,136,144,152,160,168,176,184,192]}"
       },
       {
         "name": "prefix-cache-retention-interval",
         "setting": null,
-        "value": 512
+        "value": 8192
       },
       {
         "name": "long-prefill-token-threshold",
         "setting": null,
-        "value": 4048
+        "value": 32576
       },
       {
         "name": "async-scheduling",
@@ -268,6 +268,11 @@
         "name": "renderer-num-workers",
         "setting": null,
         "value": 8
+      },
+      {
+        "name": "additional-config",
+        "setting": null,
+        "value": "{\"ced\":{\"prefix_extend\":false,\"replay_window\":128},\"dead_rows_tau\":0.2,\"display_carveout_weights\":false,\"l2_prefetch\":{\"enabled\":true,\"ffn_mb\":12,\"grid\":2,\"next_mb\":12,\"wo_bands\":\"17-32=10\",\"wo_mb\":15},\"scheduler\":{\"idle_burst_coalesce_ms\":20,\"idle_burst_quiet_ms\":0.4,\"late_admission_layer\":30},\"sink\":{\"enabled\":true}}"
       }
     ],
     "engine": "vllm",
@@ -450,22 +455,6 @@
         "value": "10000"
       },
       {
-        "name": "SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_DEAD_ROWS_TAU",
-        "value": "0.2"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_MAIN_PROJ_TP",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_VOCAB_PARALLEL",
-        "value": "1"
-      },
-      {
         "name": "SPARK_DS41F_ENGRAM_PACKED_DIR",
         "value": "/outputs/cache/spark-ds41f/engram-264-v1"
       },
@@ -486,60 +475,12 @@
         "value": "0"
       },
       {
-        "name": "VLLM_DS41_HEAD_DTYPE",
-        "value": "float32"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_FFN_MB",
-        "value": "12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_NEXT_MB",
-        "value": "12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_WO_BANDS",
-        "value": "17-32=12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_WO_MB",
-        "value": "15"
-      },
-      {
-        "name": "VLLM_DS41_PACKED_BF16_LM_HEAD",
-        "value": "1"
-      },
-      {
-        "name": "VLLM_ENABLE_PCIE_ALLREDUCE",
-        "value": "0"
-      },
-      {
         "name": "VLLM_ENGINE_READY_TIMEOUT_S",
         "value": "3600"
       },
       {
         "name": "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS",
         "value": "900"
-      },
-      {
-        "name": "VLLM_IDLE_BURST_COALESCE_MS",
-        "value": "20"
-      },
-      {
-        "name": "VLLM_IDLE_BURST_QUIET_MS",
-        "value": "0.4"
-      },
-      {
-        "name": "VLLM_L2_PREFETCH_GRID",
-        "value": "2"
-      },
-      {
-        "name": "VLLM_L2_PREFETCH_KERNELS",
-        "value": "tilelang"
-      },
-      {
-        "name": "VLLM_LATE_ADMISSION_LAYER",
-        "value": "30"
       },
       {
         "name": "VLLM_MAX_IMAGE_PIXELS",
@@ -556,10 +497,6 @@
       {
         "name": "VLLM_USE_BREAKABLE_CUDAGRAPH",
         "value": "0"
-      },
-      {
-        "name": "VLLM_USE_V2_MODEL_RUNNER",
-        "value": "1"
       },
       {
         "name": "NCCL_IB_TC",
@@ -581,27 +518,27 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 8
+      "value": 32
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 262144
+      "value": 1048576
     },
     "kind": "generation",
     "knobs": {},
     "max_batch_tokens": {
       "change_effect": "restart",
-      "value": 4096
+      "value": 32768
     }
   },
   "topology": {
-    "name": "triple",
-    "node_count": 3,
+    "name": "five",
+    "node_count": 5,
     "parallelism": {
       "backend": "mp",
       "data": 1,
       "pipeline": 1,
-      "tensor": 3
+      "tensor": 5
     },
     "roles": [
       {
@@ -610,30 +547,30 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 510311045295,
+            "artifact_bytes": 510311319797,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
-            "working_bytes": 100000000000
+            "working_bytes": 74000000000
           },
           "memory": {
-            "peak_bytes": 122000000000,
+            "peak_bytes": 119000000000,
             "reserve_bytes": 6000000000
           }
         }
       },
       {
-        "count": 2,
+        "count": 4,
         "endpoint_owner": false,
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 510311045295,
+            "artifact_bytes": 510311319797,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
-            "working_bytes": 100000000000
+            "working_bytes": 74000000000
           },
           "memory": {
-            "peak_bytes": 121000000000,
+            "peak_bytes": 118000000000,
             "reserve_bytes": 6000000000
           }
         }

@@ -2,21 +2,21 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d",
+      "digest": "sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f",
       "kind": "digest",
-      "ref": "sha256:9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d",
+      "ref": "sha256:3b2e7471d4c251342621a6bb03a58854cf66f5a596d04490a759485262d3b816",
       "repo": "docker.io/vllm/vllm-openai"
     },
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "1bae0e1088993b9b82de08f59de5be5a34e42170",
-      "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-      "revision": "1bae0e1088993b9b82de08f59de5be5a34e42170"
+      "ref": "8108c1f477ea07125394e8be834696f6f9b13cfe",
+      "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "revision": "8108c1f477ea07125394e8be834696f6f9b13cfe"
     }
   },
   "kit": {
-    "commit": "dd8841721b1d2f1eab130fed662d130ac3878d9c",
+    "commit": "585cf27ce4ceaa7bc083a3b6899d7c99daf05406",
     "repo": "christopherowen/spark-ds41f"
   }
 }

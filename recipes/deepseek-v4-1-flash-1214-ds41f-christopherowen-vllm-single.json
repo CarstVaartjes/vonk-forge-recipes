@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "9e55ab450cb96488964eff0dbfbe366675e5a93599e54950e408f3209e13005d",
+        "digest": "8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f",
         "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
@@ -24,7 +24,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "deepseek-v4-1-flash-1017-ds41f-christopherowen-vllm-single"
+    "slug": "deepseek-v4-1-flash-1214-ds41f-christopherowen-vllm-single"
   },
   "interfaces": [
     {
@@ -51,10 +51,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "e65ca30a5c3a5dca9b771734ef268a8cb9af7192fd79be73d334212d072e9462",
+        "content_sha256": "9e98d2d1834ea5d83f60c7d2779feb17f5b6b4b02e703ccf19278a4122078d8b",
         "kind": "model",
         "publisher": "deepseek-ai",
-        "slug": "deepseek-v4-1-flash-1017-native-1bae0e10"
+        "slug": "deepseek-v4-1-flash-1214-native-8108c1f4"
       }
     }
   ],
@@ -65,11 +65,11 @@
       "DeepSeek AI",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/dd8841721b1d2f1eab130fed662d130ac3878d9c/config/cluster.json"
+    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/585cf27ce4ceaa7bc083a3b6899d7c99daf05406/config/cluster.json"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "spark-ds41f-1209"
+    "released_at": "2026-12-14",
+    "version": "spark-ds41f-1214"
   },
   "runtime": {
     "arguments": [
@@ -272,6 +272,11 @@
         "name": "renderer-num-workers",
         "setting": null,
         "value": 2
+      },
+      {
+        "name": "additional-config",
+        "setting": null,
+        "value": "{\"ced\":{\"prefix_extend\":false,\"replay_window\":128},\"dead_rows_tau\":0.45,\"display_carveout_weights\":false,\"expert_offload\":{\"dspark_slots\":96,\"global_pool\":true,\"global_slots\":5120,\"half_life\":32,\"hotlist\":\"multidomain\",\"hotlist_mode\":\"pure\",\"lookahead\":true,\"lookahead_cap\":2,\"lookahead_topk\":6,\"lru_window_frac\":0.5,\"offload_dspark\":true,\"prefill_protect_rows\":24,\"slots\":108,\"static_slots\":0},\"l2_prefetch\":{\"enabled\":true,\"ffn_mb\":12,\"grid\":2,\"next_mb\":12,\"wo_bands\":\"17-32=12\",\"wo_mb\":15},\"scheduler\":{\"idle_burst_coalesce_ms\":20,\"idle_burst_quiet_ms\":0.4,\"late_admission_layer\":30},\"sink\":{\"enabled\":true}}"
       }
     ],
     "engine": "vllm",
@@ -330,22 +335,6 @@
         "value": "1"
       },
       {
-        "name": "SPARK_DS41F_DISPLAY_CARVEOUT_WEIGHTS",
-        "value": "0"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_DEAD_ROWS_TAU",
-        "value": "0.45"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_MAIN_PROJ_TP",
-        "value": "1"
-      },
-      {
-        "name": "SPARK_DS41F_DSPARK_VOCAB_PARALLEL",
-        "value": "1"
-      },
-      {
         "name": "SPARK_DS41F_ENGRAM_PACKED_DIR",
         "value": "/outputs/cache/spark-ds41f/engram-264-v1"
       },
@@ -370,116 +359,12 @@
         "value": "0"
       },
       {
-        "name": "VLLM_DS41_DSPARK_SLOTS",
-        "value": "96"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_GLOBAL_POOL",
-        "value": "1"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_GLOBAL_SLOTS",
-        "value": "5120"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_HALF_LIFE",
-        "value": "32"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_HOTLIST",
-        "value": "multidomain"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_HOTLIST_MODE",
-        "value": "pure"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_LOOKAHEAD",
-        "value": "1"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_LOOKAHEAD_CAP",
-        "value": "2"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_LOOKAHEAD_TOPK",
-        "value": "6"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_LRU_WINDOW_FRAC",
-        "value": "0.50"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_PREFILL_PROTECT_ROWS",
-        "value": "24"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_SLOTS",
-        "value": "108"
-      },
-      {
-        "name": "VLLM_DS41_EXPERT_STATIC_SLOTS",
-        "value": "0"
-      },
-      {
-        "name": "VLLM_DS41_HEAD_DTYPE",
-        "value": "float32"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_FFN_MB",
-        "value": "12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_NEXT_MB",
-        "value": "12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_WO_BANDS",
-        "value": "17-32=12"
-      },
-      {
-        "name": "VLLM_DS41_L2_PREFETCH_WO_MB",
-        "value": "15"
-      },
-      {
-        "name": "VLLM_DS41_OFFLOAD_DSPARK",
-        "value": "1"
-      },
-      {
-        "name": "VLLM_DS41_PACKED_BF16_LM_HEAD",
-        "value": "1"
-      },
-      {
-        "name": "VLLM_ENABLE_PCIE_ALLREDUCE",
-        "value": "0"
-      },
-      {
         "name": "VLLM_ENGINE_READY_TIMEOUT_S",
         "value": "3600"
       },
       {
         "name": "VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS",
         "value": "900"
-      },
-      {
-        "name": "VLLM_IDLE_BURST_COALESCE_MS",
-        "value": "20"
-      },
-      {
-        "name": "VLLM_IDLE_BURST_QUIET_MS",
-        "value": "0.4"
-      },
-      {
-        "name": "VLLM_L2_PREFETCH_GRID",
-        "value": "2"
-      },
-      {
-        "name": "VLLM_L2_PREFETCH_KERNELS",
-        "value": "tilelang"
-      },
-      {
-        "name": "VLLM_LATE_ADMISSION_LAYER",
-        "value": "30"
       },
       {
         "name": "VLLM_MAX_IMAGE_PIXELS",
@@ -491,10 +376,6 @@
       },
       {
         "name": "VLLM_USE_BREAKABLE_CUDAGRAPH",
-        "value": "1"
-      },
-      {
-        "name": "VLLM_USE_V2_MODEL_RUNNER",
         "value": "1"
       },
       {
@@ -538,7 +419,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 510311045295,
+            "artifact_bytes": 510311319797,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 527271046144
