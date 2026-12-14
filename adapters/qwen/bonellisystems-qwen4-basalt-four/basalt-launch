@@ -21,7 +21,7 @@
 #              the set it waits for changes, so a stuck rank stops the output), then starts the kit's default front
 #              door: the Python router (router/qwen4_router.py) as the sidecar on 127.0.0.1:8085 (ROUTER_SIDECAR_PORT)
 #              and the C++ router (router-cpp/qwen4_router_cpp) on --host/--port, delegating -auto/-loop/-max/-best3/
-#              -best4/-r5 and context compaction to the sidecar (--max-per-backend 96 = MAX_PER_BACKEND, as in the kit);
+#              -best4/-r5 and context compaction to the sidecar (--max-per-backend 112 = MAX_PER_BACKEND, as in the kit);
 #              both get --backends http://<addr>:8091 for every rank. The routers' request traces and dreaming state
 #              are off: the dreaming tiers are not part of the recipe, and the traces are a daily file of
 #              240-character prompt previews and request metadata that nothing prunes.
@@ -38,7 +38,7 @@ WORKER_PORT=8091
 SIDECAR_PORT=8085
 LOAD_WAIT_S=1800
 CURL_TIMEOUT_S=5
-MAX_PER_BACKEND=96
+MAX_PER_BACKEND=112
 
 fail() {
   echo "basalt-launch: $*" >&2
