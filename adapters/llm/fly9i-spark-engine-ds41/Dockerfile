@@ -1,6 +1,6 @@
 # fly9i/spark-engine (MIT): a from-scratch Rust inference engine for DGX Spark (GB10) with its own CUDA kernels, RDMA
-# collectives and Python OpenAI front ends, serving GLM-5.3-Flash (TP2/TP3), DeepSeek-V4.1-Flash-1214 (TP2/TP3),
-# Qwen3.8-Flash-Next and Qwen4-35B-A3B (one Spark) from one binary.
+# collectives and Python OpenAI front ends, serving DeepSeek-V4.1-Flash-1214 (TP2/TP3) in this adapter; the
+# sibling adapter serves GLM-5.3-Flash, Qwen3.8-Flash-Next and Qwen4-35B-A3B from the same binary.
 #
 # The creator publishes a prebuilt release archive (bin/spark-engine, lib/libexllamav3_ext.so, the serve scripts, the
 # profiles, the assets and the deployment scripts; scripts/package.sh), built by its GitHub workflow for aarch64,

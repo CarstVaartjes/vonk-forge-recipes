@@ -94,7 +94,12 @@
     "entrypoint": [
       "/opt/vonk/bin/spark-engine-serve"
     ],
-    "environment": [],
+    "environment": [
+      {
+        "name": "DS41_MODEL_NAME",
+        "value": "DeepSeek-V4.1-Flash-1214"
+      }
+    ],
     "lifecycle": {
       "stop_timeout_seconds": 90
     }
