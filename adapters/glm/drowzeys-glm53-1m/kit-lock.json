@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:f722ec19d8260833e948d5bf46949d9ac574841860060caa24213cf550d1a41b",
+      "kind": "tag",
+      "ref": "b12x-cu130",
+      "repo": "ghcr.io/drowzeys/keys-vllm-glm53-flash-nvfp4-ablit"
+    }
+  },
+  "kit": {
+    "commit": "b4e75478aa931f5213e096e77ea939525fa1b0f8",
+    "repo": "drowzeys/keys-vLLm.0.27.1-GLM-5.3-Flash-NVFP4-NVFP4KV-1M-Context-Abliterated"
+  }
+}

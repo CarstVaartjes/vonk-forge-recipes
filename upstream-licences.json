@@ -160,6 +160,12 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/drowzeys/keys-vLLm.0.27-Qwen3.8-27B-ADay777Ablit-NVFP4-A4Q-NVFP4-KV-4M-KV-token-pool-MTP3-Single-DGX-Spark/issues/3"
     },
+    "drowzeys/keys-vLLm.0.27.1-GLM-5.3-Flash-NVFP4-NVFP4KV-1M-Context-Abliterated": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/glm/drowzeys-glm53-1m/LICENSE"
+      ]
+    },
     "drowzeys/vLLM-0.24-optimized-NVIDIA-Nemotron-Lab-Puzzle-75B-A9B-A4Q-MTP3-NVFP4-KV-2.7M-Pool-Single-DGX-Spark": {
       "license": "NOASSERTION",
       "texts": [
@@ -811,6 +817,10 @@
       ]
     },
     "tonyd2wild/GLM-5.3-Flash-NVFP4-1M-KV-4x-DGX-Spark": {
+      "license": "unlicensed-upstream",
+      "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
+    },
+    "tonyd2wild/GLM-5.3-Flash-NVFP4-DFlash2-2x-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
     },

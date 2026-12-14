@@ -1,0 +1,25 @@
+{
+  "alignment": "abliterated",
+  "description": "Drowzeys' two-Spark GLM 5.3 Flash kit (Apache-2.0): the creator's abliterated NVFP4 checkpoint (refusal directions removed on layers 15 to 43, multi-token-prediction head on layer 45) served by vLLM tensor-parallel 2 with an NVFP4 packed KV cache (B12X_MLA_SPARSE, 368 bytes per token per layer), Marlin experts, sparse attention through the kit's zero-RoPE shim and a top-k 2044 view of the checkpoint configuration, native multi-token prediction with two draft tokens, and the kit's chat template with a working thinking switch (thinking is on unless a request turns it off). Runs the creator's published image by digest with the kit's overlay files installed at the paths the kit bind-mounts. The native 1,048,576-token window is on, with up to two concurrent requests; the creator's KV pool holds 1,222,225 tokens, 1.17 full-window requests, and it retrieved a passkey at 1,043,880 tokens. Prefix caching is off, as in the creator's launch. The creator reports about 22 tokens per second single-stream decode and about 1,200 tokens per second prefill; these are the creator's figures until measured here. The creator's lowest free memory on either node during the 1M prefill was 1.24 GB, so the declared per-rank peak is the platform's idle host use less that figure and the 2 GiB platform floor, which is above what the platform admits on one Spark and is tried alone on an empty pair. The weights are gated: the publisher's responsible-use terms must be accepted on Hugging Face, and the Controller downloads with the read-only token it holds. The creators warn that ModelOpt NVFP4 builds that quantize attention can emit intermittent corrupted token IDs (vLLM issue 54150): nearly invisible in English, but a corrupted token inside a tool-call block can desynchronise the parser and send generation into a repetition loop. Their checks cleared the NVIDIA build and the Red Hat compressed-tensors build; this abliterated checkpoint was not part of them, so watch tool-call output.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-nvfp4-kv-1m-abliterated-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "abliterated",
+    "b12x",
+    "gated",
+    "glm-5.3",
+    "long-context",
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "nvfp4-kv",
+    "reasoning",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "GLM 5.3 Flash Abliterated NVFP4 KV 1M vLLM two Sparks"
+}

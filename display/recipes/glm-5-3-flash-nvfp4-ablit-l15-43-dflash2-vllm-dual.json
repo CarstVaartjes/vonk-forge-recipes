@@ -1,0 +1,27 @@
+{
+  "alignment": "abliterated",
+  "component_bindings": [
+    "dependency-glm-5-3-flash-dflash2-bf582e4e"
+  ],
+  "description": "tonyd2wild's two-Spark GLM 5.3 Flash DFlash2 launcher (the kit's previous recipe; the repository carries no licence file, recorded for information) run with the uncensored weights its README offers as a drop-in: Drowzeys' abliterated NVFP4 checkpoint with the incoai DFlash2 drafter (CC-BY-NC-ND-4.0, non-commercial, no derivatives; recorded for information). vLLM tensor-parallel 2 on the creator's published image, by digest, with the kit's SM121 sparse-indexer replacement and its draft-group prefix-cache repair installed in the image: 262,144-token window, block size 2304, Marlin experts, fp8_e4m3 KV pinned at 8 GiB per rank, 0.85 GPU memory utilisation, 8K batched tokens, eager execution, up to six sequences, images on (two per prompt) with video off, thinking off unless a request turns it on, and the kit's multimodal chat template. Options switch to the checkpoint's own multi-token-prediction head with the kit's MTP launcher values, or allow one video per prompt. The creator's measured figures (about 45 tokens per second code decode on the kit's own checkpoints) are the creator's until measured here, and the kit's own measurements did not use these weights. Its lowest free memory on this stack was 1 GiB on the tightest node at the 8 GiB KV pin, so the declared per-rank peak is the platform's idle host use less that figure and the 2 GiB platform floor, above what the platform admits on one Spark and tried alone on an empty pair. The kit's optional RoCE all-reduce bundle (built per node by the user) is not part of this recipe. The weights are gated: the publisher's responsible-use terms must be accepted on Hugging Face, and the Controller downloads with the read-only token it holds. The creators warn that ModelOpt NVFP4 builds that quantize attention can emit intermittent corrupted token IDs (vLLM issue 54150): nearly invisible in English, but a corrupted token inside a tool-call block can desynchronise the parser and send generation into a repetition loop. Their checks cleared the NVIDIA build and the Red Hat compressed-tensors build; this abliterated checkpoint was not part of them, so watch tool-call output.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-nvfp4-ablit-l15-43-dflash2-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "abliterated",
+    "dflash2",
+    "gated",
+    "glm-5.3",
+    "mtp",
+    "multimodal",
+    "non-commercial-drafter",
+    "nvfp4",
+    "spark",
+    "thinking-off",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "GLM 5.3 Flash Abliterated NVFP4 DFlash2 vLLM two Sparks"
+}

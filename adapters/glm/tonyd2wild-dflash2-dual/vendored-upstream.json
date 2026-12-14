@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "launch-glm53-vllm-tp2-dflash2.sh",
+        "pattern": "^IMAGE=\"(?P<repo>[^:\"]+):(?P<version>[^\"]+)\"$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "patch_prefix_cache_draft_group.py",
+    "peer_watch.py",
+    "verify-runtime.py",
+    "vllm-wrapper.py"
+  ],
+  "renamed": {
+    "sparse_attn_indexer_kpool_sm121.py": "docker/sparse_attn_indexer_kpool_sm121.py"
+  },
+  "source": {
+    "commit": "d061f26ad3ec5c3c04f64aad7516dbe62a8aa6af",
+    "repo": "tonyd2wild/GLM-5.3-Flash-NVFP4-DFlash2-2x-DGX-Spark"
+  }
+}

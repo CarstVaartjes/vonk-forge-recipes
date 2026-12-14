@@ -215,6 +215,8 @@ secrets/
 /adapters/glm/bizuayeu-sage-tensorfold-dual/licenses/LICENSE.tensorfold
 /adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE
 /adapters/glm/bizuayeu-xsfp4-tensorfold-native/scan-sm121.py
+/adapters/glm/drowzeys-glm53-1m/LICENSE
+/adapters/glm/drowzeys-glm53-1m/peer_watch.py
 /adapters/glm/enntity-atlas-sparkglm/peer_watch.py
 /adapters/glm/eugr-four/peer_watch.py
 /adapters/glm/eugr-four/vllm-wrapper.py
@@ -281,6 +283,7 @@ secrets/
 /adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/peer_watch.py
 /adapters/glm/sfxnz-tensorfold-native-dual/licenses/LICENSE.tensorfold
 /adapters/glm/sfxnz-tensorfold-native-dual/scan-sm121.py
+/adapters/glm/tonyd2wild-dflash2-dual/peer_watch.py
 /adapters/glm/tonyd2wild-flash-tensorfold/licenses/LICENSE
 /adapters/glm/tonyd2wild-flash-tensorfold/tensorfold-serve
 /adapters/glm/tonyd2wild-flash-tensorfold/vendor/creator-1758bc2dab8ae56bf9592b74b312b398577850cc.tar.gz
