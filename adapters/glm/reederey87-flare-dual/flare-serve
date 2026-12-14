@@ -4,7 +4,7 @@
 Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/2a51860d6b6a1d9ff40e383f622331d91a0594b3/scripts/flare_candidate.py
 (`render`: the export and serve argv) and scripts/flare_run.py (the export, acceptance and serve order), with the
 production values of recipes/flare-glm53.json and env.example. The kit's systemd units, `.env` ledger, TPS-decay power
-cycle, sudo cache flush and KV floor gate are the creator's host operations; the platform's gang supervision, recipe
+cycle, memory wait and KV floor gate are the creator's host operations; the platform's gang supervision, recipe
 arguments and admission replace them and none of them is reproduced here.
 
 Flare serves an exported core (CUDA graphs and kernels for this model, this checkpoint and two GB10 ranks), and the export
