@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-parse-exlr8-k4-kindlingai-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "c4d00c6845ea3ab624502e2db97eba0bd37c2f038eb82ca870e6b550d98e38ab",
+        "source_bundle_sha256": "c59962aa83141d6a0e02851a0e6db66f2c53b3114837c30636d3a7ce3de9ff82",
+        "runtime_image": {
+          "build_key": "973053f7d9685cd2cd536dbd5b9af324bdcd309e89684ff1f506b024368b107c",
+          "image_digest": "sha256:307868eb62b7106f6a1eb3c70df66a9a97a8ecf1f027e023265ccaeb7e831632"
+        },
+        "model_digests": [
+          "ffb56024a7d56a4e541d4fa8b2a3267336ee120698e51721b11fb46525e8bc6b"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "50d3bab7a5a7e2f3d1963983f672d3cfbe9027dbbfe98ead019c3d7518a0dd2e"
+      ],
+      "tested_at": "2026-12-14T00:44:04.411179Z",
+      "platform": {
+        "controller_source_sha": "73304e5b0cfe2032870eb8fe821f3c753fc0f5bc",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "c4d00c6845ea3ab624502e2db97eba0bd37c2f038eb82ca870e6b550d98e38ab",
+      "role": "entrypoint",
+      "steady_bytes": 6933909504
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "c4d00c6845ea3ab624502e2db97eba0bd37c2f038eb82ca870e6b550d98e38ab",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-14T00:44:25.942646Z",
+      "cold_first_request_ms": 2425.3,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 63.5,
+            "tokens_per_second": 949.43,
+            "last_token_ms": 601.7,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 52.7,
+            "tokens_per_second": 1011.61,
+            "last_token_ms": 557.8,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 8641,
+            "ttft_ms": 180.9,
+            "prefill_tokens_per_second": 47761.02,
+            "replay_ttft_ms": 147.2,
+            "replay_speedup": 1.23
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 585.9,
+            "output_tokens": 512
+          }
+        }
+      ]
+    }
+  ]
+}

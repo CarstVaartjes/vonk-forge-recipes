@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ace-music-v1-flash-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "d6c55d5f77b21ece35cd3cdf270f2a124cb1965c4599ae4734de2f61752b7ba2",
+        "source_bundle_sha256": "fe37bdf81dc68f353885ed10296c282c6c344dae745306181b9e27244e7da28a",
+        "runtime_image": {
+          "build_key": "6d8ef80dc40dc0c9e65e1dc4e1306f372d14edd54f4db32c67a8f251c92eddc2",
+          "image_digest": "sha256:408667239da0e6eabc66631bf320decc252e66919500d14e42a6aedf65c37318"
+        },
+        "model_digests": [
+          "f5b3cc8b31d761f2871a2948f1309e90677f1dbe145fb0313912cb39d72b7bae"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.job_failure",
+      "cause_summary": "Artifact job failed; needs fix",
+      "evidence_refs": [
+        "01121e81bcd143ba47331c9539a24fdae3823cefa6883decac8dd0594313da08"
+      ],
+      "tested_at": "2026-12-13T16:52:37.149563Z",
+      "platform": {
+        "controller_source_sha": "73304e5b0cfe2032870eb8fe821f3c753fc0f5bc",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
