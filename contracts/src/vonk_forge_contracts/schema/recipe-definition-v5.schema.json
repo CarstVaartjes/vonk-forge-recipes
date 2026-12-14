@@ -211,6 +211,47 @@
       "title": "RecipeDecisionSettings",
       "type": "object"
     },
+    "RecipeDetectionSettings": {
+      "additionalProperties": false,
+      "description": "A route serving ``POST /v1/detect``: no context window and no token batch.",
+      "properties": {
+        "knobs": {
+          "maxProperties": 64,
+          "patternProperties": {
+            "^[a-z][a-z0-9_-]*$": {
+              "$ref": "#/$defs/RecipeSetting"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 64,
+            "minLength": 1
+          },
+          "title": "Knobs",
+          "type": "object"
+        },
+        "kind": {
+          "const": "detection",
+          "title": "Kind",
+          "type": "string"
+        },
+        "concurrency": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecipeIntegerSetting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "RecipeDetectionSettings",
+      "type": "object"
+    },
     "RecipeDiskResources": {
       "additionalProperties": false,
       "properties": {
@@ -1736,6 +1777,7 @@
             "openai.completion",
             "openai.embedding",
             "openai.systemone",
+            "openai.detect",
             "openai.transcription",
             "openai.speech",
             "image-job.output",
@@ -1780,6 +1822,7 @@
               "completion.output-cap",
               "embedding.nonempty",
               "decision.probabilities",
+              "detection.result",
               "transcription.nonempty",
               "speech.audio",
               "inference.completed",
@@ -1898,6 +1941,7 @@
       "discriminator": {
         "mapping": {
           "decision": "#/$defs/RecipeDecisionSettings",
+          "detection": "#/$defs/RecipeDetectionSettings",
           "embedding": "#/$defs/RecipeEmbeddingSettings",
           "generation": "#/$defs/RecipeGenerationSettings",
           "job": "#/$defs/RecipeJobSettings"
@@ -1913,6 +1957,9 @@
         },
         {
           "$ref": "#/$defs/RecipeEmbeddingSettings"
+        },
+        {
+          "$ref": "#/$defs/RecipeDetectionSettings"
         },
         {
           "$ref": "#/$defs/RecipeJobSettings"
