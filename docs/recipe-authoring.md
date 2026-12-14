@@ -587,7 +587,7 @@ document cannot change).
 
 Every recipe builds its image from a digest-pinned ARM64 base image
 (`base_image.digest` is the bare 64-hex digest, without `sha256:`) and a
-recipe-owned build context, Dockerfile and patches. The build reaches
+recipe-owned build context, Dockerfile and patches. Every `FROM` line, including a later stage's, names an image with `@sha256:`; a stage name in `FROM` is refused, as the platform refuses it. The build reaches
 only the hosts in `execution.build.network.hosts`; an empty list builds
 offline (`--network=none`), so a pip/uv install that can reach an index must
 declare the index hosts. An install is exempt with `--no-index`, or when it uses
