@@ -1,0 +1,185 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "8270045c982848de8b5784e1eb71bad3cabf882db6b6be9e0230eafcbee7b74d",
+        "repository": "ghcr.io/unitvectory-labs/docker-parakeet-tdt"
+      },
+      "context": {
+        "path": "adapters/audio/unitvectory-nemo-speech"
+      },
+      "dockerfile": "adapters/audio/unitvectory-nemo-speech/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "parakeet-tdt-0-6b-v3-q8-unitvectory-nemo-cpp-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "parakeet-tdt-0.6b-v3"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "c989614e27864385588d3da5bbcd5f13b5a784a6f30283b689e297d3d43cb34d",
+        "kind": "model",
+        "publisher": "nvidia",
+        "slug": "parakeet-tdt-0-6b-v3-q8-0-gguf-541d1f99"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "NVIDIA (Parakeet TDT 0.6B v3 weights, CC-BY-4.0; NeMo-Speech.cpp, Apache-2.0)",
+      "UnitVectorY-Labs (docker-parakeet-tdt packaging and image, MIT)"
+    ],
+    "source_reference": "https://github.com/UnitVectorY-Labs/docker-parakeet-tdt/tree/176360af9fe1bef47e50893c6e509a19cfab8baa"
+  },
+  "release": {
+    "released_at": "2026-12-14",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "asr-model",
+        "setting": null,
+        "value": "/models/parakeet-tdt-0.6b-v3.q8_0.gguf"
+      },
+      {
+        "name": "gpu",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "no-ui",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "threads",
+        "setting": null,
+        "value": 1
+      },
+      {
+        "name": "max-upload-mb",
+        "setting": null,
+        "value": 32
+      }
+    ],
+    "engine": "pytorch-server",
+    "entrypoint": [
+      "/opt/vonk/bin/pytorch-server",
+      "serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 512
+    },
+    "kind": "generation",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 713975456,
+            "image_bytes": 2000000000,
+            "safety_margin_bytes": 2000000000,
+            "working_bytes": 1000000000
+          },
+          "memory": {
+            "peak_bytes": 3961696256,
+            "reserve_bytes": 1000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "transcription.nonempty"
+          ],
+          "kind": "openai.transcription",
+          "name": "transcribe",
+          "request": {
+            "fields": {
+              "language": "en",
+              "model": "parakeet-tdt-0.6b-v3",
+              "response_format": "json"
+            },
+            "file": {
+              "field": "file",
+              "fixture": "qualification/fixtures/jfk-inaugural-10s.wav",
+              "media_type": "audio/wav"
+            },
+            "method": "POST",
+            "path": "/v1/audio/transcriptions",
+            "transport": "http-multipart"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

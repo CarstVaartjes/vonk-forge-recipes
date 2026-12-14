@@ -1,0 +1,29 @@
+{
+  "api": {
+    "input_formats": [
+      "wav"
+    ],
+    "languages": [],
+    "max_audio_seconds": null,
+    "max_file_bytes": 33554432,
+    "mode": "audio_transcription",
+    "prompt": false,
+    "response_formats": [
+      "json",
+      "text",
+      "verbose_json",
+      "srt",
+      "vtt"
+    ],
+    "temperature": false,
+    "timestamp_granularities": [
+      "word"
+    ]
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "parakeet-tdt-0-6b-v3-q8-unitvectory-nemo-cpp-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}
