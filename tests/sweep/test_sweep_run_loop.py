@@ -1237,6 +1237,36 @@ def test_a_source_at_the_library_commit_never_leaves(
     assert sweep.state.recipes[STOP_KEY]["status"] == "passed"
 
 
+def test_a_failed_smoke_on_cases_older_than_the_catalog_commit_is_not_a_verdict(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    # Same content, but the library commit it was served at is newer than the source's:
+    # the smoke cases (not part of the identity) may be stale, so a failure is not recorded.
+    gateway.broken.add("a")
+    sweep, fleet, _ = _behind(tmp_path, [FakeRecipe("a")], gateway=gateway)
+    assert sweep.run() == 75
+    saved = json.loads((tmp_path / "state.json").read_text())
+    assert saved["source_refetch"] == fleet.library_commit
+    assert saved["slots"][STOP_KEY]["phase"] == "smoking"
+    assert sweep.state.recipes[STOP_KEY].get("status") != "deferred"
+    gateway.broken.clear()  # the newer source's cases fit the recipe
+    again, _, _ = _behind(
+        tmp_path, [FakeRecipe("a")], fleet=fleet, source_commit=fleet.library_commit
+    )
+    assert again.run() == 0
+    assert again.state.recipes[STOP_KEY]["status"] == "passed"
+
+
+def test_a_passing_smoke_on_an_older_source_does_not_restart_the_sweep(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    sweep, _, _ = _behind(tmp_path, [FakeRecipe("a")], gateway=gateway)
+    assert sweep.run() == 0
+    assert sweep.state.recipes[STOP_KEY]["status"] == "passed"
+    assert sweep.state.data["source_refetch"] == ""
+    assert sweep.stop_mode is StopMode.RUN
+
+
 # ----------------------------------------------------------------------------
 # Resume after a crash, Ctrl-C, owner safety, and fixes feeding back.
 

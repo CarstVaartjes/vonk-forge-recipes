@@ -374,6 +374,8 @@ class SweepSmoke:
             result = future.result()
         except CaseRenderError as error:
             # The recipe's own gap: a typed failure, never a tool crash to retry.
+            if self._smoke_cases_behind(slot):
+                return
             self._record_failure(
                 key, case_render_failure(error), slot.get("operation_id")
             )
@@ -398,7 +400,16 @@ class SweepSmoke:
         if verdict.disposition(failure) is Disposition.WAIT:
             self._smoke_wait(key, slot, failure)
             return
+        if self._smoke_cases_behind(slot):
+            return
         self._record_failure(key, failure, slot.get("operation_id"))
+
+    def _smoke_cases_behind(self: Sweep, slot: dict[str, Any]) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """A failed smoke whose cases are older than the catalog is not a verdict (see ``sweep_exit``)."""
+        accepted = AcceptedRequest.read(slot)
+        return accepted is not None and self.smoke_behind_source(
+            accepted.recipe.library_commit
+        )
 
     def _after_exit_report(
         self: Sweep,  # pyright: ignore[reportGeneralTypeIssues]
