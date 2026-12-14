@@ -68,6 +68,19 @@ if TYPE_CHECKING:
     from .run import Sweep
 
 
+# The failure facts a result row copies from its entry (``_facts``); a pass clears them all.
+FAILURE_FIELDS = (
+    "phase",
+    "failure_class",
+    "code",
+    "signature",
+    "cluster",
+    "evidence",
+    "evidence_bundle",
+    "diagnostics",
+)
+
+
 class SweepFailure:
     def run(self: Sweep) -> int:  # pyright: ignore[reportGeneralTypeIssues]
         """Run the sweep. One sweep per state directory.
@@ -632,15 +645,8 @@ class SweepFailure:
             accepted = None
         recipe = accepted.recipe if accepted else None
         facts: dict[str, Any] = {
-            "phase": entry.get("phase"),
-            "failure_class": entry.get("failure_class"),
-            "code": entry.get("code"),
-            "signature": entry.get("signature"),
-            "cluster": entry.get("cluster"),
+            **{name: entry.get(name) for name in FAILURE_FIELDS},
             "attempt": entry.get("attempts"),
-            "evidence": entry.get("evidence"),
-            "evidence_bundle": entry.get("evidence_bundle"),
-            "diagnostics": entry.get("diagnostics"),
             "content_sha256": (recipe.content_sha256 if recipe else None)
             if slot
             else entry.get("content_sha256"),
@@ -767,16 +773,7 @@ class SweepFailure:
             entry["quality"] = quality
         else:
             entry.pop("quality", None)
-        for stale in (
-            "phase",
-            "failure_class",
-            "signature",
-            "cluster",
-            "error",
-            "evidence",
-            "evidence_bundle",
-            "inherited_from",
-        ):
+        for stale in (*FAILURE_FIELDS, "error", "inherited_from"):
             entry.pop(stale, None)
         move_slot(slot, self._hold_after_pass(key, slot, recipe, result.perf))
         self.record_result(
