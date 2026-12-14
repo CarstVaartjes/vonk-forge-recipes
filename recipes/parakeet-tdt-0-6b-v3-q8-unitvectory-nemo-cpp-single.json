@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "8270045c982848de8b5784e1eb71bad3cabf882db6b6be9e0230eafcbee7b74d",
+        "digest": "967dfba6a585dc591bdd2658d8fd5b992e54b30c500af6aaeb20f96260124454",
         "repository": "ghcr.io/unitvectory-labs/docker-parakeet-tdt"
       },
       "context": {
@@ -56,7 +56,7 @@
       "NVIDIA (Parakeet TDT 0.6B v3 weights, CC-BY-4.0; NeMo-Speech.cpp, Apache-2.0)",
       "UnitVectorY-Labs (docker-parakeet-tdt packaging and image, MIT)"
     ],
-    "source_reference": "https://github.com/UnitVectorY-Labs/docker-parakeet-tdt/tree/176360af9fe1bef47e50893c6e509a19cfab8baa"
+    "source_reference": "https://github.com/UnitVectorY-Labs/docker-parakeet-tdt/tree/a4e73d94569ca6998109c47acd180a4f7fa1d686"
   },
   "release": {
     "released_at": "2026-12-14",
@@ -88,6 +88,11 @@
         "name": "max-upload-mb",
         "setting": null,
         "value": 32
+      },
+      {
+        "name": "http.chat.model-name",
+        "setting": null,
+        "value": "parakeet-tdt-0.6b-v3"
       }
     ],
     "engine": "pytorch-server",

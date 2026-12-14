@@ -1,7 +1,7 @@
 This build context runs the docker-parakeet-tdt GPU image published by UnitVectorY-Labs (packaging MIT,
 https://github.com/UnitVectorY-Labs/docker-parakeet-tdt source revision
-176360af9fe1bef47e50893c6e509a19cfab8baa), pinned by its linux/arm64 digest. It carries NVIDIA
-NeMo-Speech.cpp (Apache-2.0, https://github.com/NVIDIA/NeMo-Speech.cpp) and the CUDA runtime libraries
+a4e73d94569ca6998109c47acd180a4f7fa1d686), pinned by its linux/arm64 digest. It carries NVIDIA
+NeMo-Speech.cpp 20999cc (Apache-2.0, https://github.com/NVIDIA/NeMo-Speech.cpp) and the CUDA runtime libraries
 under their own licences, kept in the image under /opt/nemo/share/licenses. No upstream source is
 vendored. The Dockerfile only places a copy of the binary where the platform's launcher path is. The
 Parakeet TDT 0.6B v3 weights (CC-BY-4.0, NVIDIA) are mounted from the pinned Model.
