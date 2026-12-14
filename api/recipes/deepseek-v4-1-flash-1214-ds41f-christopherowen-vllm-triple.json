@@ -61,7 +61,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "deepseek-v4-1-flash-1017-ds41f-christopherowen-vllm-six"
+    "slug": "deepseek-v4-1-flash-1214-ds41f-christopherowen-vllm-triple"
   },
   "kind": "recipe-api",
   "option_choices": []

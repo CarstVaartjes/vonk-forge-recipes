@@ -1,5 +1,5 @@
 {
-  "id": "vonk-forge/deepseek-v4-1-flash-1017-ds41f-christopherowen-vllm-single",
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-ds41f-christopherowen-vllm-dual",
   "service_recipes": {
     "alias": "deepseek-v4.1-flash",
     "higher_tiers": {

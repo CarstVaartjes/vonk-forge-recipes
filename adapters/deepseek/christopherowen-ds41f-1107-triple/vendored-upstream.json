@@ -11,8 +11,8 @@
         "binds": "primary",
         "datasource": "hf-revision",
         "file": "config/cluster.json",
-        "pattern": "\"models--deepseek-ai--DeepSeek-V4\\.1-Flash-1017/snapshots/(?P<version>[0-9a-f]{40})\"",
-        "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+        "pattern": "\"models--deepseek-ai--DeepSeek-V4\\.1-Flash-1214/snapshots/(?P<version>[0-9a-f]{40})\"",
+        "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
       }
     },
     "whole": false
@@ -24,7 +24,7 @@
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "dd8841721b1d2f1eab130fed662d130ac3878d9c",
+    "commit": "585cf27ce4ceaa7bc083a3b6899d7c99daf05406",
     "repo": "christopherowen/spark-ds41f"
   }
 }
