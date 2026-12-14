@@ -26,6 +26,9 @@ NO_TORCHVISION_BASES = (
     "docker.io/library/ubuntu:",
     "debian:",
     "python:",
+    # The MiaAI-Lab dsgb10 image: Rust and CUDA stages build the engine; only the CUDA runtime stage is final, and its
+    # vision encoder and the checkpoint code import torch, numpy and PIL only.
+    "docker.io/library/rust@sha256:",
 )
 FROM_LINE = re.compile(
     r"^FROM\s+(?:--\S+\s+)?(\S+)(?:\s+AS\s+(\S+))?", re.MULTILINE | re.IGNORECASE

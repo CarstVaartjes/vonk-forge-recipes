@@ -48,6 +48,8 @@ secrets/
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/tensorfold-serve
 /adapters/deepseek/blackfold-1017-tensorfold-tp2/tensorfold-serve
+/adapters/deepseek/bonellisystems-pico-four/dsgb10-rank
+/adapters/deepseek/bonellisystems-pico-four/dsgb10-serve
 /adapters/deepseek/bonellisystems-pico-four/peer_watch.py
 /adapters/deepseek/bonellisystems-pico-four/scan-sm121.py
 /adapters/deepseek/bonellisystems-pico-four/start_gate.py
@@ -81,6 +83,11 @@ secrets/
 /adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py
 /adapters/deepseek/mia-1017-tensorfold-four/tensorfold-serve
 /adapters/deepseek/mia-1017-tensorfold-four/zig/patches/0001-dsv41-native-fp8-mxfp4-and-ring-tp4.patch
+/adapters/deepseek/mia-1214-dsgb10-four/dsgb10-rank
+/adapters/deepseek/mia-1214-dsgb10-four/dsgb10-serve
+/adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py
+/adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py
+/adapters/deepseek/mia-1214-dsgb10-four/start_gate.py
 /adapters/deepseek/mia-exl3-v41-dual/peer_watch.py
 /adapters/deepseek/mia-sparkinfer-single/overlays/sparkinfer/moe/fused_moe/_impl.py
 /adapters/deepseek/mia-vllm-vision/peer_watch.py
