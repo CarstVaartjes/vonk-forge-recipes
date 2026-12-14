@@ -8,7 +8,8 @@ flake, 2026-12-14). It covers test fakes and adapter shell launchers alike.
 Only lines added by the diff given with ``--diff FILE|-`` are checked, in ``tests/**/*.py`` and in the
 shell launchers under ``adapters/`` (files without an extension, and ``*.sh``). A hit is a line with a
 ``trap '...'`` (or ``"..."``) action containing ``kill`` of a single variable, with any options such as
-``-TERM``, ``--`` or ``-s TERM`` before it. There is no count and no allowlist.
+``-TERM``, ``--`` or ``-s TERM`` before it. A file that ``vendored-upstream.json`` classifies as a
+verbatim creator copy is not checked (a refresh cannot edit it). There is no count and no allowlist.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from pathlib import Path
 
 from recipe_tooling.added_lines import parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
+from recipe_tooling.verbatim_copies import verbatim_copy
 
 ROOT = REPO_ROOT
 
@@ -53,7 +55,7 @@ def is_judged_file(name: str) -> bool:
 def check(root: Path, diff: str) -> list[str]:
     problems: list[str] = []
     for name, lines in sorted(parse_added(diff, is_judged_file).items()):
-        if not is_judged_file(name):
+        if not is_judged_file(name) or verbatim_copy(root, name):
             continue
         source = (root / name).read_text(encoding="utf-8", errors="replace")
         problems.extend(

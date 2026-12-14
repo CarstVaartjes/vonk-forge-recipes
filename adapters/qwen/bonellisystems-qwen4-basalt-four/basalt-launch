@@ -131,7 +131,6 @@ for addr in "${addrs[@]}"; do
 done
 
 pids=()
-pin_pid=
 stop() {
   trap - TERM INT
   kill $(jobs -p) 2>/dev/null || true
@@ -143,7 +142,6 @@ trap 'stop; exit 130' INT
 engine_pid=$!
 pids+=("$engine_pid")
 pin_split_pe &
-pin_pid=$!
 
 start=$SECONDS
 pending=("${backends[@]}")
