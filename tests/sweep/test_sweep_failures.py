@@ -50,6 +50,7 @@ from spark_sweep.sweep_contract import (
     SweepWaitCode,
     WorkloadExitCause,
 )
+from spark_sweep.sweep_failure import FAILURE_FIELDS
 from spark_sweep.sweep_support import IDENTICAL_EXIT_LIMIT
 from spark_sweep.verdict import Blame, Disposition, disposition, reply_disposition
 from spark_sweep.vonkctl import Vonkctl, VonkctlTimeout
@@ -676,7 +677,7 @@ def test_a_pass_after_a_failure_carries_no_failure_code(tmp_path, gateway) -> No
     sweep.run()
     assert _status(sweep, "bad")["status"] == RecipeStatus.FAILED
     entry = _status(sweep, "bad")
-    entry.update(status="pending", attempts=0, code="job.failed")
+    entry.update(status="pending", attempts=0, diagnostics={"read": "failed"})
     fleet.recipes[recipe.key].fail_load = None
     sweep.run()
     assert _status(sweep, "bad")["status"] == RecipeStatus.PASSED
@@ -685,7 +686,7 @@ def test_a_pass_after_a_failure_carries_no_failure_code(tmp_path, gateway) -> No
         for row in reversed(sweep.log.entries())
         if row.get("recipe") == recipe.key and row.get("status") == RecipeStatus.PASSED
     )
-    assert "code" not in row
+    assert not set(FAILURE_FIELDS) & row.keys()
 
 
 def test_the_count_survives_a_sweep_restart(tmp_path, gateway) -> None:
