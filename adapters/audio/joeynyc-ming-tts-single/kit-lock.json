@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "code": {
+      "commit": "028c1eace193e7acdb256453da89b6e9207e052b",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "028c1eace193e7acdb256453da89b6e9207e052b",
+      "repo": "inclusionAI/Ming-3.0-tts"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+      "kind": "tag",
+      "ref": "26.07-py3",
+      "repo": "nvcr.io/nvidia/pytorch"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "7247f4c94a5b2e987404ed28a5cfec41b1a4ca61",
+      "repo": "inclusionAI/Ming-3.0-tts-0.5B",
+      "revision": "7247f4c94a5b2e987404ed28a5cfec41b1a4ca61"
+    }
+  },
+  "kit": {
+    "commit": "287cecbf44a9c036de905acaa2fc3bde73e37808",
+    "repo": "joeynyc/spark-voice"
+  }
+}

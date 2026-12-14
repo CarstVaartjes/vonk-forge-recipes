@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "Ming 3.0 TTS (0.5B) on one DGX Spark, in the creator's engine: NVIDIA's PyTorch 26.07 image with inclusionAI's Ming-3.0-tts code and the creator's server and torchaudio stand-in, built by us as the creator's Dockerfile does. It answers the OpenAI speech route, POST /v1/audio/speech, with the five built-in voices (US_James by default, US_Stella, US_Emma, UK_George, UK_Charlotte) and wav or pcm output; input is limited to 2000 characters. The creator's server also offers voice cloning and voice design on its own routes, which the OpenAI interface does not expose. The weights are the Model pinned by the creator's server, mounted from the Model, so nothing is downloaded at run time. Memory is the creator's figure of about 4 GB for the voices, a resident figure and an estimate until tried. MIT code and weights.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ming-3-0-tts-0-5b-joeynyc-spark-voice-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "audio",
+    "executable",
+    "ming",
+    "openai",
+    "pytorch",
+    "single",
+    "spark",
+    "speech",
+    "text-to-speech",
+    "tts"
+  ],
+  "title": "Ming 3.0 TTS 0.5B (joeynyc spark-voice, single Spark)"
+}
