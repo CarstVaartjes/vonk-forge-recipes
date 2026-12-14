@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/aakaash9",
+      "https://github.com/aakaash9/GLM-5.3-Flash-Aakaash-TFQ3",
+      "https://huggingface.co/aakaashj"
+    ],
+    "summary": "aakaash9 on GitHub and aakaashj on Hugging Face are one individual's accounts. They publish a four-DGX-Spark launch kit for running GLM-5.3-Flash with the TensorFold engine, and the matching uncensored TFQ3 checkpoint, together with the build files and engine patches that kit needs, and a compatibility port for running that model's TFQ3 checkpoints across several GPUs that TensorFold accepted into its engine."
+  },
+  "homepage": "https://github.com/aakaash9",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/aakaash9",
+    "huggingface.co/aakaashj"
+  ],
+  "slug": "aakaash",
+  "title": "aakaash"
+}

@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "7d74cdd881ed7e32c31175984a67823127b66cfe",
+      "repo": "incoai/GLM-5.3-Flash-DFlash2",
+      "revision": "7d74cdd881ed7e32c31175984a67823127b66cfe"
+    },
+    "engine": {
+      "commit": "fb00ac31e4823c7370006a51f60b2727c997a205",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "fb00ac31e4823c7370006a51f60b2727c997a205",
+      "repo": "ashhart/TensorFold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "17ff688ec555fed3649f00346791100dddea4b62",
+      "repo": "aakaashj/GLM-5.3-Flash-Uncensored-Aakaash-TFQ3",
+      "revision": "17ff688ec555fed3649f00346791100dddea4b62"
+    }
+  },
+  "kit": {
+    "commit": "28d0eb7e65fcd35d3aa2420ffaa8f192bb482ca6",
+    "repo": "aakaash9/GLM-5.3-Flash-Aakaash-TFQ3"
+  }
+}
