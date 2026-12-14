@@ -99,10 +99,6 @@
         "value": "0"
       },
       {
-        "name": "BREEZE_VOICES_DIR",
-        "value": "/tmp/breeze-voices"
-      },
-      {
         "name": "HF_HUB_OFFLINE",
         "value": "1"
       },
