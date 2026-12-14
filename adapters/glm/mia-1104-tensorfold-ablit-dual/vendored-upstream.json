@@ -1,0 +1,41 @@
+{
+  "kit": {
+    "dependencies": {
+      "drafter": {
+        "binds": "drafter",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^DFLASH2_REVISION=\"\\$\\{DFLASH2_REVISION:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^DFLASH2_ID=\"\\$\\{DFLASH2_ID:-(?P<repo>[^}\"\\s]+)\\}\""
+      },
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo": "ashhart/TensorFold"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "override": {
+          "reason": "The kit's ABLIT=1 option (scripts/config.sh) changes only MODEL_ID, the revision and the cache directory; this adapter is the standard 1104 adapter with that one dependency overridden so the recipes serve the abliterated checkpoint.",
+          "repo": "Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold-Ablit",
+          "revision": "57edefd2f5d9b371c8345883304d5af68b52fa24"
+        },
+        "pattern": "^\\s*(?P<repo>[\\w.-]+/[\\w.-]+(?<!-Ablit))\\) _rev=(?P<version>[0-9a-f]{40}) ;;$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "chat_template.jinja": "templates/glm-5.3-flash-vision.jinja",
+    "licenses/CREDITS.md": "CREDITS.md",
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE.md": "NOTICE.md"
+  }
+}
