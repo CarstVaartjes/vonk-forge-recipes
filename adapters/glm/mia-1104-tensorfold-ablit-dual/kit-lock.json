@@ -17,7 +17,6 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "overridden": "The kit's ABLIT=1 option (scripts/config.sh) changes only MODEL_ID, the revision and the cache directory; this adapter is the standard 1104 adapter with that one dependency overridden so the recipes serve the abliterated checkpoint.",
       "ref": "57edefd2f5d9b371c8345883304d5af68b52fa24",
       "repo": "Mia-AiLab/GLM-5.3-Flash-EXL3-4bpw-TensorFold-Ablit",
       "revision": "57edefd2f5d9b371c8345883304d5af68b52fa24"
