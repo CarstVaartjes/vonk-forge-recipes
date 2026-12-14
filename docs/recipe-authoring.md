@@ -1389,6 +1389,7 @@ cleanup, and any non-file entry left there fails output collection. Export only
 plain files matching signed output slots. Clean up only the scratch directory
 you created; preserve caches, other scratch and existing final output on failed
 generation, validation or rename. Retries may retain all those entries.
+Job outputs must be readable by other users (mode 0644 or wider), because the Spark agent reads them as a different uid; a file created through a temp file is 0600 and must be chmodded before it is published.
 `tests/recipes/test_adapter_output_staging.py` rejects output-root emptiness checks in our own adapter files and
 newly added output-root scratch or image working directories, and exercises
 atomic publication, killed jobs, failures and retries with retained entries.

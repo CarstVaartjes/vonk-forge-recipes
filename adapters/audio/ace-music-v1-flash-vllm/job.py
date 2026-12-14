@@ -217,7 +217,10 @@ def main(argv: list[str] | None = None) -> None:
         out = scratch / "sessions"
         out.mkdir()
         run_generation(generation_command(caption, lyrics, args, out), scratch, deadline)
-        os.replace(checked_song(out), args.output_dir / OUTPUT_NAME)
+        song = checked_song(out)
+        # The creator writes through a temp file (0600); the agent reads as another uid.
+        os.chmod(song, 0o644)
+        os.replace(song, args.output_dir / OUTPUT_NAME)
 
 
 if __name__ == "__main__":
