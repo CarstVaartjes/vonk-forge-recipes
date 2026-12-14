@@ -719,10 +719,11 @@ the durable input, read every tick):
 | detach | SIGTERM (a restart, redeploy or reboot) | left running; the state file stays as the last end-of-pass save left it (as after a crash), exit 143; the next process adopts them (`adopt_in_flight`, `ADOPTABLE_SLOT_PHASES`: loading and smoking, away time not counted; a smoking lane re-reads its launch document) | not restored |
 | cancel | SIGINT (Ctrl-C) | lane loads cancelled, recipes requeued, exit 130 | restored |
 | drain | a file named `pause` in the state directory | lanes in flight finish to their verdict, nothing new is placed, then the run exits 0 | restored |
-| refetch | `--exit-when-source-behind --source-commit SHA`: a complete library pass serves selected recipes this source does not author, the library commit is not `SHA`, and the state has not left for that library commit before (`source_refetch` in `state.json`) | as a detach, but exit 75: the supervisor fetches the newer source and starts again, and the new process adopts the work | not restored |
+| refetch | `--exit-when-source-behind --source-commit SHA`: a complete library pass serves selected recipes this source does not author, or a smoke fails on a recipe served at a library commit other than `SHA` (its cases come from this source); the library commit is not `SHA` and the state has not left for it before (`source_refetch` in `state.json`) | as a detach, but exit 75: the supervisor fetches the newer source and starts again, and the new process adopts the work | not restored |
 
 A detach makes no Controller call, writes only the status page (`status.json`, `status.md`), and skips the final evidence flush (the publisher sends
-what a run left at the next start). A refetch is decided at a pass boundary and saves the
+what a run left at the next start). A refetch is decided at a pass boundary, or when a smoke fails on an older source (that failure is not recorded; the
+next process re-smokes the run), and saves the
 library commit before it leaves, so a recipe the library serves but main no longer authors
 costs one restart per library commit, then is skipped as without the option; a drain never
 becomes a refetch. The sweep runs no git: the supervisor passes the commit it checked out. Removing the `pause` file during a drain resumes
