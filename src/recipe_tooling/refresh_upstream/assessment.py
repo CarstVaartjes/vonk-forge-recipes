@@ -35,6 +35,7 @@ from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_http import UpstreamUnanswered
+from recipe_tooling.vendored_manifest import VendoredManifest
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
 # ---------------------------------------------------------------------------
@@ -319,13 +320,26 @@ class Assessor:
         if owns_adapter:
             assert pin is not None
             patched = refresh_classification.patch_targets(pin.directory)
-            tree = vendored.fetch_tree(item.repo, item.target.sha)
+            # Every tree is fetched before the check: an upstream that does not answer
+            # reaches the handlers in assess, not check_adapter's "not checked" note. An
+            # `also` source is read at its own pin; only the creator's tree moves.
+            trees = {
+                (pin.repo, pin.commit): vendored.fetch_tree(item.repo, item.target.sha)
+            }
+            manifest = VendoredManifest.model_validate(
+                refresh_catalog_view.adapter_manifest(pin.directory)
+            )
+            for extra in manifest.also:
+                trees[(extra.repo, extra.commit)] = vendored.fetch_tree(
+                    extra.repo, extra.commit
+                )
             report = vendored.check_adapter(
                 pin.directory,
                 self.catalog.root,
-                lambda _repo, _commit: tree,
+                lambda repo, commit: trees[(repo, commit)],
                 at=item.target.sha,
             )
+            tree = trees[(pin.repo, pin.commit)]
             stale = {problem: (local, up) for problem, local, up in report.stale}
             for p in report.problems:
                 why = None
