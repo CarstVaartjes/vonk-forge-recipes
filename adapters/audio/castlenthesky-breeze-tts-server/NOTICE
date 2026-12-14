@@ -1,0 +1,12 @@
+This build context runs castlenthesky's breeze-tts-server (Apache-2.0,
+https://github.com/castlenthesky/breeze-tts-server commit 09dee0942c2e4adf690a071505f69e8ef06b18c3):
+yggdrasil_breeze_api.py, yggdrasil_breeze_fast.py, breeze_tags.json and requirements.lock are the creator's
+files, byte for byte. Its Dockerfile's other steps run here as the creator wrote them, on the same CUDA
+base image and with BreezeBlue's inference code (Apache-2.0, https://github.com/breezeblue-ai/breeze-tts
+commit 58ec70ce5fa4cc361bdebf77ec40d1365da00ab2) fetched as its archive. serve.py is a Vonk Forge launcher
+for the platform's serving flags and OpenAI's JSON speech request.
+
+The Breeze TTS 2 weights (https://huggingface.co/BreezeBlue/Breeze-TTS-2) are not part of this image. They
+are mounted from the pinned Model and are licensed by RESONIA, Inc. (BreezeBlue) under the BreezeBlue
+Research and Non-Commercial License Agreement, which also governs the audio they generate: research and
+non-commercial use only; commercial use requires a separate written license from BreezeBlue.

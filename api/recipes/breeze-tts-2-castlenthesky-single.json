@@ -1,0 +1,21 @@
+{
+  "api": {
+    "instructions": true,
+    "max_input_chars": 1000,
+    "mode": "audio_speech",
+    "response_formats": [
+      "wav",
+      "pcm"
+    ],
+    "speed": true,
+    "voices": [
+      "default"
+    ]
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "breeze-tts-2-castlenthesky-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

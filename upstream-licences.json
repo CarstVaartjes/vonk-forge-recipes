@@ -1020,6 +1020,12 @@
         "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
         "adapters/hy4/jakejharris-tensorfold-four/licenses/NOTICE"
       ]
+    },
+    "castlenthesky/breeze-tts-server": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/castlenthesky/breeze-tts-server/LICENSE"
+      ]
     }
   }
 }

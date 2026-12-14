@@ -1,0 +1,18 @@
+{
+  "id": "vonk-forge/breeze-tts-2-castlenthesky-single",
+  "service_recipes": {
+    "alias": "breeze-tts-2",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start, exact alias, and offline warm-cache restart"
+      ],
+      "stress": [
+        "A long multi-sentence input that the server splits into chunks"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "TTS_SPEECH"
+    ]
+  }
+}

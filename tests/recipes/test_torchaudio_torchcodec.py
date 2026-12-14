@@ -53,6 +53,12 @@ EXEMPT = {
         "inference_utils.py imports it unused; the job reads and writes WAV with "
         "soundfile. The creator's torchcodec 0.8.1 publishes no linux-aarch64 wheel."
     ),
+    "audio/castlenthesky-breeze-tts-server": (
+        "breeze-tts 58ec70ce (breeze_infer, models) and the creator's yggdrasil server "
+        "09dee094 never import torchaudio: audio is decoded and written with soundfile "
+        "and ffmpeg. The creator's image pins torchaudio only because upstream's "
+        "requirements.txt names it."
+    ),
     "llm/r0b0tlab-laguna-s-vllm-single": (
         "Serves Laguna-S 2.1, a text-only model (models/laguna-s-2-1-*.json: "
         "modalities text), so vLLM never decodes audio. Dockerfile.production "
