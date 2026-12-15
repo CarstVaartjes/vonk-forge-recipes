@@ -1264,6 +1264,10 @@ torch stack beside the engine and dsfront, and `dsgb10-rank` ends all three when
 16 x 1M: the declared memory is its lowest measured free memory on the first Spark (8.8 GiB under two 40-image requests) plus the
 4 GiB n-gram growth, an estimate the hardware try replaces; workers drop the encoder's 0.8 GiB (the low end of the creator's 0.8-1.3 GiB). The `DERISKED=1` weights are another
 recipe on this adapter, not an option.
+drowzeys' Keys `wo_b` overlay is such a recipe (`deepseek-v4-1-flash-1214-keys-abliterated-drowzeys-dsgb10-four`): it sets
+`KEYS_WO_B_SIDECAR` and `WEIGHTS_SUBDIR=ds41f-1214-ablit`, and `dsgb10-launch` then runs the creator's vendored `patch_dsw_wob.py`
+(with `crc32c_stdin`, built without `-march=native`) on the staged rank file right after `dsw_convert` and before the rename, so a
+killed run leaves a `.partial` that is prepared again. The variable is unset for every other recipe, whose preparation is unchanged.
 
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each

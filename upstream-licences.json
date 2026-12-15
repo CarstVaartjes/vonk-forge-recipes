@@ -129,6 +129,13 @@
         "adapters/deepseek/drowzeys-ds4-dspark-port-single/LICENSE"
       ]
     },
+    "drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo": {
+      "license": "MIT",
+      "texts": [
+        "licenses/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo/LICENSE",
+        "licenses/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo/NOTICE"
+      ]
+    },
     "drowzeys/keys-DeepSeekV4.1-Flash-TR3-Hybrid-1M-Context-8M-KV-Four-DGX-Sparks-with-abliterated-option": {
       "license": "NOASSERTION",
       "texts": [
