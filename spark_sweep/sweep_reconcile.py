@@ -31,6 +31,7 @@ from .qualification import (
     recheck_named,
     unpublishable_requeue_due,
 )
+from .rechecks import read_rechecks, recipe_names, say
 from .source_serving import (
     SourceEvent,
     SourceRowStatus,
@@ -148,6 +149,12 @@ class SweepReconcile:
             if not self.fleet.sparks:
                 return
         self.observe_source()
+        # Read fresh each pass, like the pause file: an owner's recheck needs no restart.
+        filed, notes = read_rechecks(self.cfg.state_dir, recipe_names(self.authored))
+        self.rechecks = self.cfg.recheck | filed
+        if notes != self.recheck_notes:  # once per change, not once per catalog page
+            self.recheck_notes = notes
+            say(notes)
         if self.recipe_list.passes and not self.recipe_list.in_pass:
             # A complete authoritative catalog pass can retire disappeared work.
             for key in set(self.state.recipes) - self.recipes.keys():
@@ -411,7 +418,7 @@ class SweepReconcile:
         )
         # An operator-named recipe runs once on this release, whatever its status.
         recheck = recheck_due(
-            self.cfg.recheck,
+            self.rechecks,
             recipe.key,
             recipe.content_sha256,
             evidence,
@@ -425,7 +432,7 @@ class SweepReconcile:
         held = (
             entry.get("status") == RecipeStatus.DEFERRED
             and entry.get("requeued_because") == RetestReason.OPERATOR_RECHECK
-            and recheck_named(self.cfg.recheck, recipe.key)
+            and recheck_named(self.rechecks, recipe.key)
         )
         if (
             view is not None
