@@ -316,9 +316,10 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   `adapter_mirror.declared`/`documents` (one writer). It uploads nothing (the refresh token is
   read-only): every download falls back to the `origin`, and the `adapter-source-mirror` job
   mirrors the blob on main (`tests/refresh_upstream/test_vendor_archive_move.py`). An archive
-  declared without an origin, or over the 12 MiB package source-file limit
-  (`catalog_index.MAX_SOURCE_FILE_BYTES`, so split or trimmed), stays a hand move (the refresh
-  names any adapter file named after the pinned commit that it cannot move as a review reason); and
+  declared without an origin, trimmed or split stays a hand move (the refresh names any adapter
+  file named after the pinned commit that it cannot move as a review reason); a source whose
+  archive is over the 12 MiB package source-file limit (`catalog_index.MAX_SOURCE_FILE_BYTES`) is
+  not vendored but fetched from codeload at build time with its digest, which the refresh moves; and
   `tools/recipes-cli materialize-protocol-wheel` declares the one protocol wheel for every consumer
   path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit. Each
   consumer's committed Dockerfile (and a manifest naming the wheel) is the source, with no

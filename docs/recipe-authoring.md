@@ -2248,11 +2248,13 @@ Vendor an upstream GitHub source as its pristine codeload archive
 `tools/recipes-cli refresh-upstream` moves it with the pin, with no hand step. It declares the new
 commit's archive with its codeload URL, undeclares the old path and moves every Dockerfile
 statement of the old digest (the `sha256sum` line, an archive label). It uploads nothing: the
-build falls back to the origin and the main publish run mirrors the blob. A trimmed or
-re-packed archive, one declared without an origin, or one over the package's 12 MiB
-source-file limit (which must be split into parts) is moved by hand: re-vendor it, run
-`add`, and `unshare` the old path. The refresh gives such a file (any adapter file named after
-the pinned commit that it cannot move) as a review reason, never a move that would not build. Assets are
+build falls back to the origin and the main publish run mirrors the blob. A trimmed,
+re-packed or split archive, or one declared without an origin, is moved by hand: re-vendor it,
+run `add`, and `unshare` the old path. A source whose archive exceeds the package's 12 MiB
+source-file limit is not vendored: the Dockerfile fetches the codeload archive at build time and
+checks its digest (declare `codeload.github.com` in `execution.build.network.hosts`), which the
+refresh moves with the pin (`adapters/deepseek/ds4`). The refresh gives any adapter file named
+after the pinned commit that it cannot move as a review reason, never a move that would not build. Assets are
 never replaced or deleted; a mirror asset whose digest differs from its name is reported
 and refused.
 

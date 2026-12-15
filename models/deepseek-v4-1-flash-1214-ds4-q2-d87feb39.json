@@ -3,11 +3,11 @@
   "files": [
     {
       "id": "target",
-      "path": "DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf",
+      "path": "DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf",
       "roles": [
         "target"
       ],
-      "sha256": "5296e85ff64b42ecb62c8d0c0c54e1caa07e3df8e93112f2365ebbaed62ce93a",
+      "sha256": "72090daaef7e4337a7a2800cb9cc5a4293feadac97215a7bae8746ee4bc474c9",
       "size_bytes": 365713686528
     },
     {
@@ -30,14 +30,14 @@
       "slug": "deepseek-v4-1-flash"
     },
     "publisher": "antirez",
-    "slug": "deepseek-v4-1-flash-1017-ds4-q2-9dcee516",
-    "variant": "DeepSeek V4.1 Flash 1017 DS4 Q2 (imatrix)",
-    "version": "ds4-1017-q2-9dcee516"
+    "slug": "deepseek-v4-1-flash-1214-ds4-q2-d87feb39",
+    "variant": "DeepSeek V4.1 Flash 1214 DS4 Q2 (imatrix)",
+    "version": "ds4-1214-q2-d87feb39"
   },
   "kind": "model",
   "requires_token": false,
   "source": {
     "repository": "https://huggingface.co/antirez/deepseek-v4.1-flash-gguf",
-    "revision": "9dcee51692e6540f697141fc98b097e3c96492a3"
+    "revision": "d87feb39c0e0011be15f59f6c0b528b6f796f313"
   }
 }
