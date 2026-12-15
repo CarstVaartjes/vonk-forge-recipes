@@ -7,7 +7,7 @@
     "tool-use",
     "video-understanding"
   ],
-  "description": "sojufx's Lean checkpoint of Qwen4 35B-A3B: NVIDIA's official NVFP4 routed experts, 130 attention tensors from UkisAI's Swift-Qwen4-35B-A3B fine-tune converted to MXFP8, and MXFP8 dense layers and output head. The creator built it for shorter thinking (about half as much). A natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "description": "sojufx's Lean checkpoint of Qwen4 35B-A3B: NVIDIA's official NVFP4 routed experts, 130 attention tensors derived from UkisAI's Swift-Qwen4-35B-A3B fine-tune converted to MXFP8, and MXFP8 dense layers and output head. The creator built it for shorter thinking (about half as much). A natively multimodal hybrid-attention MoE with 3B active parameters.",
   "family_title": "Qwen",
   "identity": {
     "publisher": "sojufx",
@@ -18,6 +18,7 @@
     "attribution": [
       "sojufx",
       "UkisAI",
+      "NVIDIA",
       "RadixArk",
       "Qwen"
     ],
@@ -44,6 +45,7 @@
     "multimodal",
     "mxfp8",
     "nvfp4",
+    "nvidia",
     "qwen",
     "qwen4",
     "reasoning",

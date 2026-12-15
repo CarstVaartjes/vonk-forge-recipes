@@ -74,7 +74,8 @@
     "attribution": [
       "sojufx (recipe and Lean checkpoint)",
       "UkisAI (Swift fine-tune)",
-      "RadixArk (NVFP4 checkpoint and DFlash2 drafter)",
+      "RadixArk (DFlash2 drafter)",
+      "NVIDIA (NVFP4 routed experts)",
       "Alssndr0 (hot-token drafter head and verify cutoff patches)",
       "Qwen",
       "SGLang contributors"
@@ -82,7 +83,7 @@
     "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/b2820463198448c04548c8d4e5b35d40db12854c"
   },
   "release": {
-    "released_at": "2026-12-16",
+    "released_at": "2026-12-15",
     "version": "0.1.2"
   },
   "runtime": {
