@@ -469,7 +469,8 @@ def test_the_default_layout_is_never_listed() -> None:
         RecipeApi.model_validate(api)
     del api["api"]["decision_attention_layouts"]
     block = RecipeApi.model_validate(api).api
-    assert isinstance(block, DecisionApi) and block.decision_attention_layouts == []
+    assert isinstance(block, DecisionApi)
+    assert block.decision_attention_layouts == []
 
 
 def _audio_example(name: str) -> tuple[RecipeDefinition, RecipeApi]:
