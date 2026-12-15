@@ -1,18 +1,18 @@
-# KindlingAI's Hy4-flash EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit cbd139eb, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/c7ca125443d0c2df13bca502ce566c8952969eb5/hy4-flash/dgx-spark/2x/exlr8-tessera)
+# KindlingAI's Hy4-flash EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit 9e4a77c1, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/9e4a77c171a9ff63a989c2018c47e215701ae059/hy4-flash/dgx-spark/2x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Hy4-flash at its
 # k4 manifest (revision af09847a, the prepacked MXFP8 dense files), tensor-parallel over both Sparks (--moe tp --sums arx). The kit's notes require
-# tessera v0.5.1 or newer; this pins tessera's published release image ghcr.io/kindlingai/tessera (0.6.11, the
+# tessera v0.8.0 or newer; this pins tessera's published release image ghcr.io/kindlingai/tessera (0.8.1, the
 # release the other KindlingAI tessera recipes run), which the published-image follow moves. The kit names no
 # image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
 # for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
 # platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
 # non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f
+FROM ghcr.io/kindlingai/tessera@sha256:3b467136c84d64325112b5c56d18ccd891fdaa877ea944944b5b12752c7f3aef
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="c7ca125443d0c2df13bca502ce566c8952969eb5" \
+      org.opencontainers.image.revision="9e4a77c171a9ff63a989c2018c47e215701ae059" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
