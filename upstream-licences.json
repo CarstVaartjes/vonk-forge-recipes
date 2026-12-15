@@ -249,6 +249,13 @@
         "licenses/knapcio/kimi-fast/NOTICE"
       ]
     },
+    "knapcio/kimi-fast-tp4": {
+      "license": "MIT",
+      "texts": [
+        "licenses/knapcio/kimi-fast-tp4/LICENSE",
+        "licenses/knapcio/kimi-fast-tp4/NOTICE"
+      ]
+    },
     "knapcio/MiniMax-H3-2x-DGX-Spark-TP2": {
       "license": "MIT",
       "texts": [
