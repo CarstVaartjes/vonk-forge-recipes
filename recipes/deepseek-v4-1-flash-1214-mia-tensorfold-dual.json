@@ -179,8 +179,8 @@
     ],
     "environment": [
       {
-        "name": "POOL_TOKENS",
-        "value": "2097152"
+        "name": "VONK_MODEL_REVISION",
+        "value": "d6b31baf100cc5952ca854a1111f7bbf0bf7545f"
       }
     ],
     "lifecycle": {

@@ -6,18 +6,17 @@
 #   arguments  --host H --port P --name N --context C --parallel S --max-tokens M --reasoning-effort E: the creator's
 #              `tensorfold-dsv41 serve` options. The platform appends --tp 2 --rank R --master ADDR --master-port PORT, with
 #              VONK_MASTER_ADDR and VONK_MASTER_PORT resolved from the environment. Anything else refuses.
-#   settings   the platform's values (HOST, PORT, SERVED_NAME, CONTEXT, PARALLEL, MAX_TOKENS, REASONING_EFFORT and POOL_TOKENS
-#              from the recipe's environment) are exported, then the creator's own scripts/config.sh is sourced (it reads
+#   settings   the platform's values (HOST, PORT, SERVED_NAME, CONTEXT, PARALLEL, MAX_TOKENS, REASONING_EFFORT) are exported, then the creator's own scripts/config.sh is sourced (it reads
 #              scripts/local.sh and .env only when they exist, and the image has neither), and its dsv41_engine_env gives the
 #              engine's environment as the creator composes it. Its paths /assets, /engram, /prepared, /sessions and /cache are
 #              the creator's container mounts; here they are directories of the managed cache, below.
 #   cache      $XDG_CACHE_HOME/dsv41-tensorfold, one directory per rank input, each renamed into place once complete (a
 #              stopped start leaves only a .partial directory, which the next start discards) and reused afterwards:
-#              engram-<engram fingerprint>-<engine>-r<rank>  tf-dsv41-engram-pack pack of this rank's Engram tables
-#              assets-<model fingerprint>-<engine>-<context, pool, slots, drafts, KV split>
+#              engram-<model revision>-<engine>-r<rank>  tf-dsv41-engram-pack pack of this rank's Engram tables
+#              assets-<model revision>-<engine>-<context, pool, slots, drafts, KV split>
 #                  engram-token-map.bin, rope.bin (CONTEXT + 2048 rows), sigs.json and this rank's sm_121 Triton AOT cubins
-#              prepared-, sessions-, cache-<model fingerprint>-<engine>  the engine's own prepared layers, session store and calibration
-#              A fingerprint is the creator's model_fingerprint: sha256 over config.json and model.safetensors.index.json.
+#              prepared-, sessions-, cache-<model revision>-<engine>  the engine's own prepared layers, session store and calibration
+#              The model revision is VONK_MODEL_REVISION, the recipe's pin of the primary Model; nothing reads the Model files to key it.
 #   fabric     TF_TP_ROCE_HCA is the Controller-authorized rails of NCCL_IB_HCA with the Controller's NCCL_IB_GID_INDEX
 #              (name:gid, the form TensorFold's fabric README gives); TF_TP_MASTER the rendezvous address, TF_TP_PORT one above
 #              the rendezvous port (the engine takes that port and the seven above it); TF_TP_LISTEN this host's
@@ -102,10 +101,6 @@ done
 # config.sh's IMAGE default hashes the creator's build tree (image_hash), which the image does not carry; the name is unused here.
 export IMAGE=vonk HOST=${arg[--host]} PORT=${arg[--port]} SERVED_NAME=${arg[--name]} CONTEXT=${arg[--context]} \
   PARALLEL=${arg[--parallel]} MAX_TOKENS=${arg[--max-tokens]} REASONING_EFFORT=${arg[--reasoning-effort]}
-if [ -n "${POOL_TOKENS:-}" ]; then
-  number "$POOL_TOKENS" POOL_TOKENS
-  export POOL_TOKENS
-fi
 # shellcheck source=/dev/null
 source "$KIT/scripts/config.sh"
 # config.sh defines die, log and warn of its own (exit 1); this launcher's refusals are exit 2.
@@ -116,19 +111,15 @@ die() {
 [ "$TP" = "$WORLD" ] || die "scripts/config.sh runs TP=$TP, not $WORLD ranks"
 
 # --- the cache ------------------------------------------------------------------------------------------------------------
-fingerprint() {
-  [ -s "$1/config.json" ] && [ -s "$1/model.safetensors.index.json" ] || die "$1 holds no config.json and model.safetensors.index.json"
-  (cd "$1" && sha256sum config.json model.safetensors.index.json | sha256sum | cut -c1-16)
-}
-model_fp=$(fingerprint "$MODEL")
-engram_fp=$(fingerprint "$ENGRAM")
+revision=${VONK_MODEL_REVISION:-}
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]] || die "VONK_MODEL_REVISION is not a 40-hex commit"
 engine=${TF_REF:0:12}
 cache=$XDG_CACHE_HOME/dsv41-tensorfold
-engram_dir=$cache/engram-$engram_fp-$engine-r$rank
-assets_dir=$cache/assets-$model_fp-$engine-c$CONTEXT-p$POOL_TOKENS-s$PARALLEL-d$DRAFTS-k$KV_SPLIT
-prepared_dir=$cache/prepared-$model_fp-$engine
-sessions_dir=$cache/sessions-$model_fp-$engine
-runtime_dir=$cache/cache-$model_fp-$engine
+engram_dir=$cache/engram-$revision-$engine-r$rank
+assets_dir=$cache/assets-$revision-$engine-c$CONTEXT-p$POOL_TOKENS-s$PARALLEL-d$DRAFTS-k$KV_SPLIT
+prepared_dir=$cache/prepared-$revision-$engine
+sessions_dir=$cache/sessions-$revision-$engine
+runtime_dir=$cache/cache-$revision-$engine
 mkdir -p "$HOME" "$TMPDIR" "$prepared_dir" "$sessions_dir" "$runtime_dir"
 
 # The engine's environment as the creator composes it, with the creator's container paths mapped onto the cache
@@ -229,9 +220,9 @@ if [ "$VISION" = 1 ]; then
   sidecar=$!
   waited=0
   until (exec 3<> "/dev/tcp/127.0.0.1/$VISION_PORT") 2> /dev/null; do
-    kill -0 "$sidecar" 2> /dev/null || die "the vision sidecar exited before it listened on 127.0.0.1:$VISION_PORT"
+    kill -0 "$sidecar" 2> /dev/null || { stop; die "the vision sidecar exited before it listened on 127.0.0.1:$VISION_PORT"; }
     waited=$((waited + 1))
-    [ $((waited % 30)) -ne 0 ] || echo "tensorfold-serve: waiting for the vision sidecar on 127.0.0.1:$VISION_PORT (${waited}s)" >&2
+    [ "$waited" -lt 60 ] || { stop; die "vision sidecar failed to listen on 127.0.0.1:$VISION_PORT"; }
     sleep 1
   done
 fi

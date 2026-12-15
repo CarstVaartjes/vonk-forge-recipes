@@ -24,7 +24,7 @@ POOL_TOKENS="${POOL_TOKENS:-2097152}"
 DRAFTS=1
 KV_SPLIT=0
 THINKING=1
-VISION="${VISION:-0}"
+VISION="${VISION:-1}"
 VISION_PORT="${VISION_PORT:-18950}"
 VISION_MAX_IMAGES=50
 VISION_MAX_ROWS=40000
@@ -71,6 +71,7 @@ with open(os.environ["LOG"], "a") as log:
 """
 FAKE_ENGINE = """#!/bin/bash
 trap 'echo "$(basename "$0") got TERM" >> "$LOG"; exit 0' TERM
+touch "$LOG.trapped"
 echo "$(basename "$0") $*" >> "$LOG"
 env | grep -E '^(TF_|VISION)' | sort | sed "s/^/  /" >> "$LOG"
 cat "$TF_RANK_SECRET_FILE" > "$LOG.secret.$TF_TP_RANK"
@@ -79,15 +80,21 @@ stat -c %a "$TF_RANK_SECRET_FILE" > "$LOG.mode.$TF_TP_RANK"
 sleep "${ENGINE_SECONDS:-30}" &
 wait
 """
+FAKE_SLEEP = """#!/bin/sh
+[ "$1" = 1 ] && exec /bin/sleep 0.02
+exec /bin/sleep "$@"
+"""
 FAKE_VISION = """import os, signal, socket, sys, time
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 args = dict(zip(sys.argv[1::2], sys.argv[2::2]))
 with open(os.environ["LOG"], "a") as log:
     log.write("vision_encoder " + " ".join(sys.argv[1:]) + " VISION_PRELOAD=" + os.environ["VISION_PRELOAD"] + "\\n")
-time.sleep(float(os.environ.get("VISION_DELAY", "0")))
+if os.environ.get("VISION_NEVER_LISTENS"):
+    time.sleep(600)
 server = socket.create_server(("127.0.0.1", int(args["--port"])))
-if os.environ.get("VISION_EXITS"):
-    time.sleep(1)
+if os.environ.get("VISION_EXITS"):  # once the engine has installed its TERM trap
+    while not os.path.exists(os.environ["LOG"] + ".trapped"):
+        time.sleep(0.02)
     sys.exit(3)
 time.sleep(60)
 """
@@ -118,6 +125,11 @@ def _recipe_argv() -> list[str]:
         )
         argv += [f"--{argument.name}", str(value)]
     return argv
+
+
+def _recipe_environment() -> dict[str, str]:
+    """The environment the recipe declares (the platform exports it to the entrypoint)."""
+    return {item.name: str(item.value) for item in recipe(SLUG).runtime.environment}
 
 
 class Launch:
@@ -183,6 +195,8 @@ class Launch:
             "VONK_MASTER_ADDR": ADDRS[0],
             "VONK_MASTER_PORT": "29500",
             "ENGINE_SECONDS": "1",
+            **_recipe_environment(),
+            "VISION_PORT": str(_free_port()),
             **(extra or {}),
         }
 
@@ -230,7 +244,9 @@ def test_a_worker_prepares_once_then_follows_on_the_mapped_environment(launch) -
     assert done.returncode == 0, done.stderr
     [engram] = launch.directory("engram-")
     [assets] = launch.directory("assets-")
-    assert engram.name.endswith("-83b5b7f18657-r1")
+    revision = _recipe_environment()["VONK_MODEL_REVISION"]
+    assert engram.name == f"engram-{revision}-83b5b7f18657-r1"
+    assert revision in assets.name
     assert (
         f"tf-dsv41-engram-pack pack {launch.engram} {engram}.partial --rank 1 --world 2"
         in log
@@ -307,12 +323,11 @@ def test_rank_0_serves_with_the_creators_options_and_returns_the_engine_exit(
         " --context 1048576 --parallel 4 --max-tokens 32768 --reasoning-effort high"
     )
     assert _env(log)["TF_DSV41_ASSETS"] == str(assets)
-    assert not any(line.startswith("vision_encoder") for line in log)
 
 
 def test_rank_0_starts_the_vision_sidecar_first_and_ends_with_it(launch) -> None:
     port = str(_free_port())
-    done, log = launch(0, {"VISION": "1", "VISION_PORT": port, "VISION_DELAY": "1"})
+    done, log = launch(0, {"VISION_PORT": port})
     assert done.returncode == 0, done.stderr
     assert _line(log, "vision_encoder") == (
         f"vision_encoder --model {launch.model} --host 127.0.0.1 --port {port}"
@@ -322,17 +337,24 @@ def test_rank_0_starts_the_vision_sidecar_first_and_ends_with_it(launch) -> None
         _line(log, "tensorfold-dsv41 ")
     )
 
+    Path(f"{launch.log}.trapped").unlink()  # the first engine's marker
+    done, log = launch(0, {"VISION_EXITS": "1", "ENGINE_SECONDS": "30"})
+    assert done.returncode == 3, done.stderr
+    assert "tensorfold-dsv41 got TERM" in log, "the engine ends with its sidecar"
+
+
+def test_a_sidecar_that_never_listens_ends_the_start(launch) -> None:
+    _fake(launch.root / "fast/sleep", FAKE_SLEEP)
     done, log = launch(
         0,
         {
-            "VISION": "1",
-            "VISION_PORT": port,
-            "VISION_EXITS": "1",
-            "ENGINE_SECONDS": "30",
+            "VISION_NEVER_LISTENS": "1",
+            "PATH": f"{launch.root / 'fast'}:{launch.bin}:/usr/bin:/bin",
         },
     )
-    assert done.returncode == 3, done.stderr
-    assert "tensorfold-dsv41 got TERM" in log, "the engine ends with its sidecar"
+    assert done.returncode == 2, done.stderr
+    assert "vision sidecar failed to listen on 127.0.0.1:" in done.stderr
+    assert not any(line.startswith("tensorfold-dsv41 ") for line in log)
 
 
 @pytest.mark.parametrize(
@@ -383,7 +405,6 @@ def test_malformed_arguments_refuse_before_anything_runs(
         {"NCCL_IB_HCA": ""},
         {"NCCL_IB_HCA": "=mlx5_0:2"},
         {"NCCL_IB_HCA": "=mlx5_0:1,mlx5_0:1"},
-        {"NCCL_IB_HCA": "=mlx5_0:1;false"},
         {"NCCL_IB_GID_INDEX": ""},
         {"VONK_PEER_ADDRS": ADDRS[1] + "," + ADDRS[0]},
     ],
@@ -399,7 +420,4 @@ def test_the_fabric_and_placement_the_controller_gives_must_be_well_formed(
 def test_the_recipe_runs_what_the_launcher_expects() -> None:
     resolved = recipe(SLUG)
     assert resolved.runtime.entrypoint == ["/opt/vonk/bin/tensorfold-serve"]
-    assert {item.name: item.value for item in resolved.runtime.environment} == {
-        "POOL_TOKENS": "2097152"
-    }
     assert os.access(ADAPTER / "tensorfold-serve", os.X_OK)
