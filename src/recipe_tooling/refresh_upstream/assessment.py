@@ -502,10 +502,14 @@ class Assessor:
             if owns_adapter and pin is not None
             else []
         )
-        if item.noop and (unmovable or classify()):
+        if item.noop and (
+            unmovable
+            or classify()
+            or (pin is not None and self._release_assets_stuck(pin, item, edits))
+        ):
             # Nothing it runs changed, but riding along would lose something: the pin
-            # stays with the archive it names, or with a waived script's change, which
-            # the next real move's comparison then still holds.
+            # stays with the archive or release asset it names, or with a waived
+            # script's change, which the next real move's comparison then still holds.
             return
         if unmovable:
             reasons.append(
@@ -697,6 +701,23 @@ class Assessor:
         if not path.is_file():
             return None
         return AdapterSources.model_validate_json(self._pending(path, edits))
+
+    def _release_assets_stuck(
+        self,
+        pin: refresh_catalog_view.AdapterPin,
+        item: refresh_model.Item,
+        edits: dict[str, bytes | None],
+    ) -> bool:
+        """Whether a Dockerfile's release asset cannot move to the target (it is no
+        published release): a no-op move then keeps its pin without a review."""
+        for path in adapter_dockerfiles(pin.directory):
+            try:
+                refresh_classification.retarget_release_assets(
+                    self._pending(path, edits), item, self.http
+                )
+            except refresh_classification.ReleaseAssetError:
+                return True
+        return False
 
     def _unmovable_archives(
         self,
