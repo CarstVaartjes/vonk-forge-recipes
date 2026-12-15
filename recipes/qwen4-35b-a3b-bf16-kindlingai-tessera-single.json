@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "df8169e25ae6d312bf9730f0f49543d615ce7225e3ab49258fcb90594c434c3b",
+        "digest": "3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -374,8 +374,8 @@
           ]
         },
         {
-          "file_id": "model-00031-of-00033-9e8e75e76c5a-bb8164a3b4",
-          "id": "primary-model-00031-of-00033-9e8e75e76c5a-bb8164a3b4",
+          "file_id": "model-00031-of-00033-666d902ca53b-bb8164a3b4",
+          "id": "primary-model-00031-of-00033-666d902ca53b-bb8164a3b4",
           "mount": {
             "target": "/models/target"
           },
@@ -384,8 +384,8 @@
           ]
         },
         {
-          "file_id": "model-00032-of-00033-8b1e94aea5e9-5a4880be1d",
-          "id": "primary-model-00032-of-00033-8b1e94aea5e9-5a4880be1d",
+          "file_id": "model-00032-of-00033-38bdaf8a27f1-5a4880be1d",
+          "id": "primary-model-00032-of-00033-38bdaf8a27f1-5a4880be1d",
           "mount": {
             "target": "/models/target"
           },
@@ -394,8 +394,8 @@
           ]
         },
         {
-          "file_id": "model-00033-of-00033-f0a4425c3f49-06d0d7ed05",
-          "id": "primary-model-00033-of-00033-f0a4425c3f49-06d0d7ed05",
+          "file_id": "model-00033-of-00033-2d1211f241b8-06d0d7ed05",
+          "id": "primary-model-00033-of-00033-2d1211f241b8-06d0d7ed05",
           "mount": {
             "target": "/models/target"
           },
@@ -486,10 +486,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "0e889702d9e50f2f2750e05b66bb4c65dc834da00c87e91c9f1a3de80e1f6dab",
+        "content_sha256": "d58dc784e51f6493e1e627b6453d093db0e76d6a8302fd1630c4e3c2cd0030bc",
         "kind": "model",
         "publisher": "qwen",
-        "slug": "qwen4-35b-a3b-c06f0c19"
+        "slug": "qwen4-35b-a3b-c93e56b8"
       }
     },
     {
@@ -579,7 +579,7 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default: 1,048,576-token requests on 16 slots with a 3,145,728-token FP8 KV pool shared across them; the creator's lowest MemAvailable over its RealMark run was 30.42 GiB.",
+          "help": "The creator's default: 1,048,576-token requests on 16 slots with a 3,145,728-token FP8 KV pool shared across them; the creator's lowest MemAvailable across its full certification was 28.90 GiB.",
           "label": "FP8 KV (default)",
           "value": "default"
         },
@@ -590,11 +590,11 @@
               "value": "kv6m"
             }
           ],
-          "help": "The creator's --profile kv6m: an NVFP4 KV pool of 6,291,456 tokens on the same 16 slots (+100% KV pool capacity); the creator gave only a bench.py --quick low (26.2 GiB), not comparable with the default's RealMark low, so this peak is likely optimistic.",
+          "help": "The creator's --profile kv6m: an NVFP4 KV pool of 6,291,456 tokens on the same 16 slots (+100% KV pool capacity); the creator's lowest live MemAvailable was 24.49 GiB.",
           "label": "kv6m (NVFP4 KV)",
           "memory": {
             "entrypoint": {
-              "peak_bytes": 100383712051,
+              "peak_bytes": 102219810570,
               "reserve_bytes": 8000000000
             }
           },
@@ -611,11 +611,11 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6f38844a43da1f4a3788f0b5680d06e2f277aea3/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/7082fe469da005c716f2dea212f155ed019a7320/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "0.7.7"
+    "released_at": "2026-12-15",
+    "version": "0.8.0"
   },
   "runtime": {
     "arguments": [
@@ -694,7 +694,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 95852521554,
+            "peak_bytes": 97484609126,
             "reserve_bytes": 8000000000
           }
         }

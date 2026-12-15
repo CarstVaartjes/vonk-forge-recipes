@@ -59,14 +59,15 @@ fi
 : "${VISION_MAX_IMAGES:=50}"        # max images/frames per request (up to 100)
 : "${VISION_MAX_ROWS:=55000}"       # max image tokens per request (~50 full-res images)
 : "${VISION_MAX_ROWS_IN_FLIGHT:=55000}"
+: "${VISION_CACHE_MB:=1024}"        # host-RAM cache of encoded image rows, keyed by image sha256 (0 = off)
 : "${VISION_PYTHON:=auto}"          # auto = find python with torch+PIL+safetensors, or explicit path
 
 # --- Engine optimization stack (DeepSeek-V4.1-Flash on GB10) ---------------------------------------------------------
 : "${OEA:=off}"                       # off = strictly lossless multi-user MoE; set 4,12,9 for +15-16% c16 tok/s
 : "${END_EARLY:=1}"                 # 1 = send DONE on the step a request finishes (DSGB10_END_EARLY=1, lossless)
 : "${COPY_DRAFTS:=1}"
-: "${GSAMPLE:=1}"
-: "${GCOUPLE:=0.8}"
+: "${GSAMPLE:=2}"
+: "${GCOUPLE:=0}"
 : "${CF_MLP_FILE:=~/cfmlp_cml.bin}"
 : "${ENGINE_EXTRA_ARGS:=}"
 : "${FRONT_EXTRA_ARGS:=}"

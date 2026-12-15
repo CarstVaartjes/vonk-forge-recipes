@@ -1233,7 +1233,7 @@ class KitScopeTests(unittest.TestCase):
     def test_a_mapped_subset_does_not_use_the_whole_repository(self) -> None:
         # A bare git checkout beside a mention of the repository is not a clone of it.
         text = "ARG RECIPES=https://github.com/example/recipes\ngit checkout abc\n"
-        assert self.used({"Dockerfile": text}, self.MAPPED) == []
+        assert self.used({"Dockerfile": text}, self.MAPPED) == {}
         unmapped = {"source": self.MAPPED["source"]}
         assert self.used({"Dockerfile": text}, unmapped) is None
 
@@ -1250,10 +1250,10 @@ class KitScopeTests(unittest.TestCase):
         trees = {OLD: old, NEW: new}
         files = {"recipes/r.yaml": yaml, "mods/vendored/run.sh": "x"}
         changed = self.used(files, {"source": self.MAPPED["source"]}, trees)
-        assert changed == ["mods/nemotron-nano/run.sh"]
+        assert changed == {"mods/nemotron-nano/run.sh": "b" * 40}
         # Unchanged upstream: nothing used changed; a vendored mod is not double counted.
         same = {OLD: old, NEW: old}
-        assert self.used(files, {"source": self.MAPPED["source"]}, same) == []
+        assert self.used(files, {"source": self.MAPPED["source"]}, same) == {}
         assert refresh_catalog_view.active_mods(None) == set()
 
     def test_every_spelling_of_a_mod_list_counts(self) -> None:

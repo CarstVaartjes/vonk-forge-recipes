@@ -1204,6 +1204,40 @@ class KitMoveTests(unittest.TestCase):
             "added entrypoint.sh",
         ]
 
+    def test_only_a_non_launch_script_no_adapter_names_is_no_tier(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        adapter = root / "adapters" / "kit"
+        adapter.mkdir(parents=True)
+        (adapter / "Dockerfile").write_text("# mirrors start.sh\nFROM x\n")
+        (adapter / "kit-lock.json").write_text(
+            json.dumps({"kit": {"repo": KIT, "commit": PINNED}})
+        )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        pin = {"start.sh": "1"}
+        launch = {
+            "launch/serve.sh": "2",
+            "sub/dir/launch.fragment.sh": "3",
+            "scripts/x_tp2_launch.sh": "5",
+        }
+        found = _match({**pin, **launch}, {PINNED: pin}, kit=kits[KIT])
+        assert found is not None
+        assert found.changed_files == [
+            "added launch/serve.sh",
+            "added scripts/x_tp2_launch.sh",
+            "added sub/dir/launch.fragment.sh",
+        ]
+        beside = drift_kit_moves.KitPins(
+            KIT, {PINNED: {"lib/common.sh"}}, unrun=kits[KIT].unrun
+        )
+        used = {"lib/common.sh": "1", "lib/recipe.sh": "6"}
+        found = _match(used, {PINNED: {"lib/common.sh": "1"}}, kit=beside)
+        assert found is not None
+        assert found.changed_files == ["added lib/recipe.sh"]
+        tooling = {**pin, "tools/upstream/bisect13.sh": "4"}
+        assert _match(tooling, {PINNED: pin}, kit=kits[KIT]) is None
+
     def test_only_an_uncited_whole_kit_adapter_pins_the_whole_tree(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
@@ -1351,7 +1385,7 @@ def save():
 
 if args[:2] == ["issue", "list"]:
     rows = [i for i in state["issues"] if flag("--label") in i["labels"]]
-    print(json.dumps([{{k: i[k] for k in ("number", "state", "title")}} for i in rows]))
+    print(json.dumps([{{k: i[k] for k in flag("--json").split(",")}} for i in rows]))
 elif args[:2] == ["issue", "create"]:
     if "failme" in flag("--title"):
         save()
@@ -1480,6 +1514,56 @@ class IssueWritingTests(unittest.TestCase):
         assert by_number[3]["title"].endswith("kit-moved:o/kit-2@old")
         assert by_number[4]["title"] == "[upstream-kit-moved] kit-moved:o/shut@next"
         assert len(state["issues"]) == 4
+
+    def test_a_kit_move_refiles_only_a_file_no_closed_issue_judged(self) -> None:
+        head = {"launch/tf.sh": "1", "scripts/bisect.sh": "1"}
+
+        def move(
+            target: dict[str, str], waived: str = "", pin: str = "0", pins: int = 2
+        ) -> Any:
+            commits = [PINNED, NEWER][:pins]
+            kit = drift_kit_moves.KitPins(
+                KIT, {c: set() for c in commits}, unrun=lambda path: path == waived
+            )
+            files: dict[str, dict[str, str] | None] = {
+                c: dict.fromkeys(head, pin) for c in commits
+            }
+            return _match(target, files, kit=kit)
+
+        closed = move(head)
+        # One of two pins with the same blobs went away: nothing new was judged.
+        fewer_pins = move(head, pins=1)
+        # Same commits, a rule that now waives the script: fewer files, a new key.
+        narrower = move(head, "scripts/bisect.sh")
+        changed = move({**head, "launch/tf.sh": "2"}, "scripts/bisect.sh")
+        # Our pin moved on, the creator reverted to the judged blobs: the same key.
+        reverted = move(head, pin="2")
+        assert narrower.dedupe_key != closed.dedupe_key
+        assert reverted.dedupe_key == closed.dedupe_key
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+        state_path = directory / "state.json"
+        state_path.write_text(
+            json.dumps({"log": [], "issues": [self._issue(1, closed, "CLOSED")]})
+        )
+        gh = directory / "gh"
+        gh.write_text(FAKE_GH.format(python=sys.executable, state=str(state_path)))
+        gh.chmod(0o755)
+        signals = drift_model.CreatorSignals(
+            findings=[narrower, fewer_pins, reverted, changed]
+        )
+        with mock.patch.dict(
+            "os.environ", {"PATH": f"{directory}:{os.environ['PATH']}"}
+        ):
+            assert drift_issues.file_issues(signals) == 0
+        written = [  # created, then retitled by the next finding of the kit
+            call[call.index("--title") + 1]
+            for call in json.loads(state_path.read_text())["log"]
+            if call[:1] == ["issue"] and "--title" in call
+        ]
+        assert written == [
+            f"[upstream-kit-moved] {f.dedupe_key}" for f in (reverted, changed)
+        ]
 
 
 if __name__ == "__main__":

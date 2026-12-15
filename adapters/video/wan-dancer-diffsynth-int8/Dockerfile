@@ -1,7 +1,7 @@
 FROM nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962
 
 LABEL org.opencontainers.image.source="https://github.com/modelscope/DiffSynth-Studio" \
-      org.opencontainers.image.revision="1754c046fe3229bd352b687b9a58cc0d30aa1f86" \
+      org.opencontainers.image.revision="0d2813ae496718015dd3f33a6f1ef34b7964d1b6" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -33,10 +33,10 @@ RUN apt-get update \
         --requirement /tmp/requirements.lock \
     && rm /tmp/requirements.lock
 
-COPY vendor/diffsynth-studio-1754c046fe3229bd352b687b9a58cc0d30aa1f86.tar.gz /tmp/diffsynth-studio.tar.gz
+COPY vendor/diffsynth-studio-0d2813ae496718015dd3f33a6f1ef34b7964d1b6.tar.gz /tmp/diffsynth-studio.tar.gz
 COPY patch-runtime.py /tmp/patch-runtime.py
 RUN printf '%s  %s\n' \
-        '57a7151fd4559f45a6651a59e3539a38128822aa7a3c2ba921a06a84bda82b7e' \
+        'e107bd10eabd3e7fa4a0fb03b364ea88cbc6eea5c4461580db2cb7e39c94e8cc' \
         '/tmp/diffsynth-studio.tar.gz' \
         | sha256sum --check --strict - \
     && install --directory --mode=0755 /opt/diffsynth-studio \

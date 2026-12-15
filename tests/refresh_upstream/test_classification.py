@@ -377,12 +377,28 @@ class NothingRunsTests(unittest.TestCase):
         result = self.assess(comparison(files=("README.md", "src/engine.py")))
         assert result.mechanical
 
+    def test_a_judged_move_records_the_blobs_it_judged(self) -> None:
+        # The review issue's finding keys on these blobs, never on the head.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "run.sh", "status": "modified", "sha": "b1"},
+                {"filename": "README.md", "status": "modified", "sha": "r1"},
+                {"filename": "stop.sh", "status": "removed", "sha": "s0"},
+            ],
+            False,
+            "u",
+        )
+        (item,) = self.assess(changed).items
+        assert item.judged == {"run.sh": "b1", "stop.sh": ""}
+
     def test_stale_vendored_readme_copy_alone_is_current(self) -> None:
         message = "adapters/x: upstream-README.md: differs from upstream README.md at f"
         report = vendored_upstream.Report("adapters/x")
         report.problems.append(message)
         report.stale.append((message, "upstream-README.md", "README.md"))
-        result = self.assess(comparison(files=("README.md",)), used=[], report=report)
+        result = self.assess(comparison(files=("README.md",)), used={}, report=report)
         assert not result.drifted
 
     def test_huggingface_source_reference_alone_is_current(self) -> None:
@@ -986,6 +1002,41 @@ class ReleaseAssetTests(unittest.TestCase):
         self.arg = "TF_VER"  # no VERSION in the name: the default would not move
         result = self.assess()
         assert not result.mechanical
+
+    def test_a_noop_move_to_a_non_release_keeps_its_pin_without_a_reason(self) -> None:
+        self.TARGET = refresh_model.Target(
+            "github", self.REPO, NEW, "2026-11-07", None, None, "u"
+        )
+        clones = f"git clone https://github.com/{self.REPO}\n"  # not release-only
+        docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert not docs.edits
+        real = self.assess(cmp=comparison(files=("zig/src/x.zig",)), extra=clones)
+        assert refresh_classification.RELEASE_ASSET_REVIEW in " ".join(real.reasons)
+
+    def test_a_noop_whose_archive_label_cannot_refresh_keeps_its_pin(self) -> None:
+        clones = f"git clone https://github.com/{self.REPO}\n"
+        with patch.object(
+            refresh_assessment.Assessor,
+            "_retarget_archives",
+            side_effect=RuntimeError("too large"),
+        ):
+            docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+            real = self.assess(cmp=comparison(files=("zig/src/x.zig",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert not docs.edits
+        assert "could not refresh the archive digest label" in " ".join(real.reasons)
+
+    def test_a_noop_ride_along_fetches_each_release_pair_once(self) -> None:
+        clones = f"git clone https://github.com/{self.REPO}\n"
+        with patch.object(
+            refresh_classification,
+            "published_sha256",
+            wraps=refresh_classification.published_sha256,
+        ) as fetched:
+            docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert fetched.call_count == 2  # the old and the new asset, once
 
     def test_a_release_without_its_sha256_file_is_a_review(self) -> None:
         result = self.assess(new_has_sha256=False)

@@ -19,14 +19,14 @@
       },
       "value_dim": 0
     },
-    "deepseek-v4-1-flash-1017-exl3-2-7bpw-mcg-hq-a8006e99": {
+    "deepseek-v4-1-flash-1214-exl3-2-78bpw-72eafca5": {
       "architecture": "DeepseekV41ForCausalLM",
-      "configuration_sha256": "af5a69352a19b8b0928509703068597596d231709a06a544e0b07879fb70512c",
+      "configuration_sha256": "1c078b3760f93676daf05b4b42335c1720bd4c15837bbe70dc9e8d3d5bbc9599",
       "key_dim": 512,
       "kv_heads": 1,
       "layers": 40,
       "max_context_tokens": 1048576,
-      "source": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3/resolve/a8006e99931e7d67c4d218c66543f478b521b857/config.json (HF API revision a8006e99931e7d67c4d218c66543f478b521b857); sha256 af5a69352a19b8b0928509703068597596d231709a06a544e0b07879fb70512c. Differs from the native 1017 config (deepseek-v4-1-flash-1017-native-08c8657f) only in quantization_config, so the attention geometry is the same: 40 layers, four kv_source_layer_ids and eight index_source_layer_ids sharing one compressed KV/index cache, 1 KV head, key_dim 512; bound 2048 bytes/token for FP8, 4096 for BF16, bounded SWA and replay state rounded to 64 MiB/request. The kit's README 'Memory and context' (https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark/blob/8087818b9fe2aaf8fb3dbd456f0e18d7751edb9a/README.md) reports the 4,160,749,568-byte fp8 pool with packed KV groups holding 1,471,832 tokens (2.94x) at the 500,000-token window; the 1,048,576-token window fits 1.73x. Allocation estimate, not hardware proof.",
+      "source": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3/resolve/72eafca558ce82ae241ee81e9937a64e843ce26c/config.json (HF API revision 72eafca558ce82ae241ee81e9937a64e843ce26c); sha256 1c078b3760f93676daf05b4b42335c1720bd4c15837bbe70dc9e8d3d5bbc9599. Same attention geometry as the native 1214 config (deepseek-v4-1-flash-1214-native-8108c1f4) and the 1017 packs: 40 layers, four kv_source_layer_ids and eight index_source_layer_ids sharing one compressed KV/index cache, 1 KV head, head_dim 512, max_position_embeddings 1048576; bound 2048 bytes/token for FP8, 4096 for BF16, bounded SWA and replay state rounded to 64 MiB/request. The kit's README (https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark/blob/b06a666655efaed7cd1bcf5658cd33002eeb4559/README.md) reports the 6 GiB fp8 KV pool holding 2,278,965 tokens (4.56x) at the 500,000-token window. Allocation estimate, not hardware proof.",
       "state_bytes_per_request": 67108864,
       "tensor_replicated": true,
       "token_bytes_by_dtype": {
@@ -1029,7 +1029,9 @@
     "04294ce92859d0b9b6bb2985efb04098556ffe7ec92e0d20889ee0c0d579a234": "Hy4 flash exlr8 Engram tables (layers 1, 11, 21, 31), read from the model files with pread by tessera (kindlingai/Hy4-flash-exlr8-k2-k3-k4 @ af09847a; tessera engine/engine/src/ple.rs read_exact_at @ ad0019b3).",
     "f5039426904c6ab270cf4052703ff67ec9b0eca92ed956f9da3e94deea8c5cfa": "Hy4 flash exlr8 Engram tables (layers 1, 11, 21, 31), read from the model files with pread by tessera (kindlingai/Hy4-flash-exlr8-k2-k3-k4 @ af09847a; tessera engine/engine/src/ple.rs read_exact_at @ ad0019b3).",
     "82559a685689d137b47b8546f32e23be7e2d694ed373391b60cdd63d24332ffe": "Hy4 flash exlr8 Engram tables (layers 1, 11, 21, 31), read from the model files with pread by tessera (kindlingai/Hy4-flash-exlr8-k2-k3-k4 @ af09847a; tessera engine/engine/src/ple.rs read_exact_at @ ad0019b3).",
-    "f329238de57e235fa222f04c4d11e8e95d5bcaef6f80fca288d6c153ee832c6c": "Hy4 flash exlr8 Engram tables (layers 1, 11, 21, 31), read from the model files with pread by tessera (kindlingai/Hy4-flash-exlr8-k2-k3-k4 @ af09847a; tessera engine/engine/src/ple.rs read_exact_at @ ad0019b3)."
+    "f329238de57e235fa222f04c4d11e8e95d5bcaef6f80fca288d6c153ee832c6c": "Hy4 flash exlr8 Engram tables (layers 1, 11, 21, 31), read from the model files with pread by tessera (kindlingai/Hy4-flash-exlr8-k2-k3-k4 @ af09847a; tessera engine/engine/src/ple.rs read_exact_at @ ad0019b3).",
+    "d2f2b00b1913d0c508acee1c04051c648ce9dcf4e0328702fc5f0ed4d14dc7bf": "V4.1 Flash 1214 Engram tables: shards 47/48 of the 1214 native checkpoint (8108c1f4), byte-identical in sfxnz's EXL3 2.78 bpw pack (72eafca5), where the vLLM kit reads layers.*.engram.embed.* from disk; never memory usage.",
+    "56f2a0e34e77d02ced3a9a25569283b1836dd0480faeb5c26811d9fdb70e9ead": "V4.1 Flash 1214 Engram tables: shards 47/48 of the 1214 native checkpoint (8108c1f4), byte-identical in sfxnz's EXL3 2.78 bpw pack (72eafca5), where the vLLM kit reads layers.*.engram.embed.* from disk; never memory usage."
   },
   "disk_resident_bytes": {
     "03440de56d127ff58e72963aafd0de0574b825667330c50b4441bb300dae9f06": 1575007560,

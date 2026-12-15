@@ -51,7 +51,10 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   Recipe display text never repeats the recipe's own kit or engine commit: it lives in
   `kit-lock.json` / `vendored-upstream.json` / the Dockerfile `ARG`, and a copy goes stale when a refresh moves it (`tools/recipes-cli check-display-pins`, added Recipe description lines). Model revisions, operation and evidence ids and image digests stay allowed.
   What each engine, creator and Family is lives in `display/engines/<engine>.json`, `display/creators/<slug>.json`
-  (its `owners` claim the source accounts of its recipes) and a Family's `about`; a recipe with a new engine or source
+  (its `owners` claim the source accounts of its recipes) and a Family's `about`. A recipe's creator owns the repository
+  the recipe came from: the `provenance.source_reference` account, or, when a creator publishes a recipe in their own
+  repository on another creator's kit, the account of the recipe display's `origin` (`source_reference` stays the kit
+  commit kit-pins reads). A recipe with a new engine or source
   account, or a new Family, adds its explanation in the same change (`tools/recipes-cli check-display-about`; how to write
   it: the authoring guide's Model section). `policy/creators.json` only lists accounts to watch.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`; SGLang: `SGLANG_HOST_IP`),
@@ -100,7 +103,8 @@ Controller release whatever its status, for a release proof. Any record of the
 current content on that release settles it, as `rerun_settled` does; a try that
 ended deferred stays deferred while the flag names it (investigate it). A pending
 recheck survives a restart without the flag (`STICKY_REQUEUES`), and a name that
-is no recipe stops `plan` and `run`.
+is no recipe stops `plan` and `run`. Names in `state/recheck.txt` are also
+read on each catalog reconcile; unknown ones are logged once, never refused.
 
 Evidence files keep only what the readers consult (`retained()` in
 `src/recipe_tooling/qualification/evidence_retention.py`): per identity of the current content the newest pass,
@@ -177,7 +181,7 @@ Shared `adapters/three-d/*/glb_validation.py` copies must remain byte-identical
 to the platform's 3.12 copy. `tests/recipes/test_three_d_glb_validation.py` compares
 local adapter copies; platform parity is a separate source comparison when
 changing them, not evidence supplied by that local test.
-A tessera adapter carries `adapters/_shared/tessera-serve` byte for byte, except the kit whose `recipe.toml` has a `[weights.extra]`
+A tessera adapter carries `adapters/_shared/tessera-serve` byte for byte, except kits whose `recipe.toml` has a `[weights.extra]`
 table, which carries `adapters/_shared/f7213bb6-tessera-serve` (it also reads the table);
 `tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes.
 A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
@@ -316,9 +320,10 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   `adapter_mirror.declared`/`documents` (one writer). It uploads nothing (the refresh token is
   read-only): every download falls back to the `origin`, and the `adapter-source-mirror` job
   mirrors the blob on main (`tests/refresh_upstream/test_vendor_archive_move.py`). An archive
-  declared without an origin, or over the 12 MiB package source-file limit
-  (`catalog_index.MAX_SOURCE_FILE_BYTES`, so split or trimmed), stays a hand move (the refresh
-  names any adapter file named after the pinned commit that it cannot move as a review reason); and
+  declared without an origin, trimmed or split stays a hand move (the refresh names any adapter
+  file named after the pinned commit that it cannot move as a review reason); a source whose
+  archive is over the 12 MiB package source-file limit (`catalog_index.MAX_SOURCE_FILE_BYTES`) is
+  not vendored but fetched from codeload at build time with its digest, which the refresh moves; and
   `tools/recipes-cli materialize-protocol-wheel` declares the one protocol wheel for every consumer
   path (`src/recipe_tooling/protocol_wheel.py`); neither leaves a binary to commit. Each
   consumer's committed Dockerfile (and a manifest naming the wheel) is the source, with no
@@ -749,14 +754,14 @@ fresh facts, nothing saved):
 - work is due: wait for an idle artifact-job queue (no `lifecycle.active` job on any loaded
   run, an unknown state included, two checks 5 minutes apart; a job still being prepared
   holds nothing), then `run` to completion with `--yes --restore-owner 1 --max-load-minutes 90
-  --exit-when-source-behind --source-commit SHA`, `--client-key-file`, the rechecks, then
+  --exit-when-source-behind --source-commit SHA`, `--client-key-file`, then
   any options after `--` (which override).
 
 The idle, poll and queue waits end after an hour with exit 0 and log each check; the next
 cycle logs in again if needed and waits for the queue afresh (the owner's jobs come first).
 A paused cycle does not plan: `plan` writes nothing, so it would only add Controller reads. The exit code is `run`'s: 0, 75 refetch (the supervisor
-fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. Each name in `recheck.txt` becomes a `--recheck`;
-a name no authored recipe has is logged and left out. `--admin-password-file` (first line)
+fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. `recheck.txt` is read by `run` on each catalog reconcile (every page) and by each `plan`, not at cycle start;
+a name no authored recipe has is logged once (to stderr) and left out, while `--recheck` still refuses it. `--admin-password-file` (first line)
 logs in through `vonkctl auth login --password-stdin` when there is no login, the Controller
 refuses the token, it has expired, or it is past half its 30-day life (so a run of days
 never outlives it). Only a required login that fails exits 1; a failed early renewal is
@@ -834,7 +839,7 @@ Default `--state-dir` is `~/.vonk-sweep`:
 | `report.json`, `report.md` | Summary retaining tested identities and quality notes. |
 | `evidence/<slug>-<n>.json` | Failed-operation evidence bundles; result rows also retain structured evidence and redacted excerpts. |
 | `pause` | Created by the owner (empty): drain and leave, see the stops above. Removed by the owner to resume. |
-| `recheck.txt` | Written by the owner: one recipe slug or key per line, rechecked by every `serve` cycle (`--recheck`). |
+| `recheck.txt` | Written by the owner: one recipe slug or key per line, read on each catalog reconcile (every page), like `pause`, so a mid-run edit takes effect; unknown names are logged once, judged against authored recipes (`--recheck` stays for operators and still refuses them). |
 
 Definitions contain no results and the loader does not read hardware evidence.
 Every write to `qualification/evidence/` goes through `spark_sweep.qualification.backfill`: the
@@ -974,7 +979,8 @@ scope until reconsideration, without spending recipe attempts
 Prefetch groups exact Model digests and ranks cached sets, then recipes unlocked
 per new byte; shared bytes count once. Defaults allow three model downloads and
 two image pulls. Follow existing downloads; never cancel/recreate one because
-observations stall. A never-loaded pin profile (default 13) protects
+observations stall (a stall is never a reason). A canonical `not_found` for an
+accepted operation retires it and requests again with a new key. A never-loaded pin profile (default 13) protects
 downloaded/untested sets; a pin failure is visible but cannot stop cached work.
 The Controller alone owns NAS space: a download it blocks for space is a queued
 `download_blocked` wait while LRU eviction frees unpinned model files; the sweep

@@ -5,7 +5,9 @@ same kit (another engine tier, a changed default script) is invisible to it. Thi
 compares the content of our kit-lock pins with the kit's default branch head (never a
 release: a stale release would hide the head for good) and lists every deployment file
 whose blob differs from a pin, unless a pin carries that blob inside a directory its own
-adapters use, and every file an adapter vendors or declares that changed or went away.
+adapters use or it is a shell script or Makefile no adapter names, with no launch word in
+its path and away from every file an adapter uses (a creator's test and bisect scripts
+are no tier), and every file an adapter vendors or declares that changed or went away.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -23,8 +26,10 @@ from pydantic import BaseModel, ConfigDict
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream.catalog_view import (
+    adapter_texts,
     judges_whole_kit,
     kit_citation_scope,
+    unnamed_build_files,
 )
 from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift.model import (
@@ -73,11 +78,14 @@ class KitPins:
     pins: dict[str, set[str]] = field(default_factory=dict)
     # The pins an adapter builds from whole: they cover the kit's whole tree.
     whole: set[str] = field(default_factory=set)
+    # A shell script or Makefile none of the kit's adapters names (``unnamed_build_files``).
+    unrun: Callable[[str], bool] = refresh_model.runs_all
 
 
 def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
     """Kit repository (lowercase) -> its kit-lock pins and the paths our adapters use."""
     kits: dict[str, KitPins] = {}
+    texts: dict[str, dict[str, str]] = {}
     errors: list[SignalError] = []
     for adapter in vendored.adapter_dirs(root):
         lock = adapter / vendored.KIT_LOCK
@@ -107,6 +115,11 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                         kits[repo.lower()].whole.add(commit)
                     used |= {d.file for d in manifest.kit.dependencies.values()}
                 used |= _vendored_paths(adapter, manifest, repo)
+            name = adapter.relative_to(root).as_posix()
+            texts.setdefault(repo.lower(), {}).update(
+                (f"{name}/{rel}", text)
+                for rel, text in adapter_texts(adapter, {}).items()
+            )
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(
                 SignalError(
@@ -114,6 +127,8 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     detail=str(error)[:256],
                 )
             )
+    for key, found in texts.items():
+        kits[key].unrun = unnamed_build_files(found)
     return kits, errors
 
 
@@ -177,6 +192,12 @@ def readme_added(target: str, pins: list[str]) -> list[str]:
     return added[:README_LINES]
 
 
+def _file_identity(path: str, blob: str, *old: str) -> str:
+    """One flagged file: its path and head blob, and in ``judged`` the blob of one pin
+    it differs from (none in the issue key, which predates it)."""
+    return "\0".join((path, blob, *old))
+
+
 def match_kit_move(
     kit: KitPins,
     head: str,
@@ -195,14 +216,19 @@ def match_kit_move(
     pin's adapters use (its scope): that recipe's author judged what sits beside the
     files they follow, so a tier added between two pins is not lost behind the newer
     one unless the newer pin's scope holds it; a pin an adapter builds from whole
-    (manifest ``kit.whole``, the default) has the whole tree as its scope. Blobs, not commits, decide: a mode change
+    (manifest ``kit.whole``, the default) has the whole tree as its scope. A shell
+    script or Makefile none of the kit's adapters names (``KitPins.unrun``) with no
+    launch word (launch, serve, run, start, ...) at a name-token boundary in its path,
+    and not in a directory holding a file an adapter uses, is the creator's own tooling,
+    no tier. Blobs, not commits, decide: a mode change
     or a rewritten history with the same files is no change.
     ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
     its tree at the head: always flagged, keyed on that tree.
     """
     lost = sorted(pin for pin, files in pin_files.items() if files is None)
     known = {pin: files or {} for pin, files in pin_files.items()}
-    flagged: list[tuple[str, str, str, bool]] = []  # path, status, blob, used
+    # path, status, blob, used, the blobs of the pins it differs from
+    flagged: list[tuple[str, str, str, bool, tuple[str, ...]]] = []
     differs = dict.fromkeys(known, 0)
     # A pin's scope: the directories of the files its adapters use ("" is the root);
     # a whole-kit pin's scope is the root.
@@ -210,6 +236,22 @@ def match_kit_move(
         pin: {""} if pin in kit.whole else {p.rpartition("/")[0] for p in paths}
         for pin, paths in kit.pins.items()
     }
+
+    # A script beside any file an adapter uses sits on a launch path.
+    beside = {p.rpartition("/")[0] for paths in kit.pins.values() for p in paths}
+
+    def tooling(path: str) -> bool:
+        """A script or Makefile no adapter names, with no launch word in its path and
+        away from every file an adapter uses: a creator's own test, bisect or
+        upstreaming tooling, no tier."""
+        return (
+            kit.unrun(path)
+            and path.rpartition("/")[0] not in beside
+            and not any(
+                refresh_model.LAUNCH_NAMED.search(part)
+                for part in PurePosixPath(path).parts
+            )
+        )
 
     def covered(path: str, blob: str) -> bool:
         return any(
@@ -220,9 +262,11 @@ def match_kit_move(
 
     for path, blob in sorted(head_files.items()):
         users = [pin for pin, paths in kit.pins.items() if path in paths]
-        # A file an adapter uses is judged wherever it sits; only its docs are not.
+        # A file an adapter uses is judged wherever it sits; only its docs are not. Any
+        # other deployment file is, unless it is a creator's own tooling.
         if not (
-            deployment_file(path) or (users and not refresh_model.documentation(path))
+            (users and not refresh_model.documentation(path))
+            or (deployment_file(path) and not tooling(path))
         ):
             continue
         stale = [pin for pin in users or known if known[pin].get(path) != blob]
@@ -231,20 +275,20 @@ def match_kit_move(
         for pin in stale:
             differs[pin] += 1
         added = all(path not in known[pin] for pin in stale)
-        flagged.append((path, "added" if added else "modified", blob, bool(users)))
-    flagged.extend(  # a file we use went away
-        (path, "removed", "", True)
-        for path in sorted(
-            {
-                path
-                for pin, paths in kit.pins.items()
-                for path in paths - head_files.keys()
-                if path in known[pin] and not refresh_model.documentation(path)
-            }
-        )
+        status = "added" if added else "modified"
+        olds = tuple(sorted(known[pin].get(path, "") for pin in stale))
+        flagged.append((path, status, blob, bool(users), olds))
+    gone: dict[str, set[str]] = {}  # a file we use went away -> its pins' blobs
+    for pin, paths in kit.pins.items():
+        for path in paths - head_files.keys():
+            if path in known[pin] and not refresh_model.documentation(path):
+                gone.setdefault(path, set()).add(known[pin][path])
+    flagged.extend(
+        (path, "removed", "", True, tuple(sorted(olds)))
+        for path, olds in sorted(gone.items())
     )
     flagged.extend(
-        (f"{name}/", "too large to list, review", tree, False)
+        (f"{name}/", "too large to list, review", tree, False, ())
         for name, tree in sorted((unlisted or {}).items())
     )
     if not flagged:
@@ -252,13 +296,25 @@ def match_kit_move(
     # Content identity, never the head (a noop move leaves our pin, so a head-keyed
     # issue would file again on every move): the flagged files' blobs. A closed issue
     # stays closed while later moves touch only docs or results; a changed or new
-    # deployment file files again.
-    identity = "\n".join(f"{path}\0{blob}" for path, _, blob, _ in sorted(flagged))
+    # deployment file files again. ``judged`` keeps each file with each pin blob it
+    # differs from, so a finding whose every file the closed issues of the kit
+    # together already judged (a narrower rule, a pin that caught up) files nothing
+    # (``file_issues``), while a creator revert to a judged blob past a newer pin does.
+    identity = "\n".join(_file_identity(f[0], f[2]) for f in sorted(flagged))
     digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    # One entry per stale pin blob, so a pin that catches up or a new pin with a judged
+    # blob leaves a subset.
+    judged = sorted(
+        {
+            hashlib.sha256(_file_identity(path, blob, *old).encode()).hexdigest()[:16]
+            for path, _, blob, _, olds in flagged
+            for old in ([(o,) for o in olds] or [()])
+        }
+    )
     # What an adapter uses first, so the cap never hides it.
     listed = [
         f"{status} {path}" + (" (an adapter uses it)" if used else "")
-        for path, status, _, used in sorted(flagged, key=lambda f: not f[3])
+        for path, status, _, used, _ in sorted(flagged, key=lambda f: not f[3])
     ]
     if len(listed) > MAX_LISTED_FILES:
         more = f"... and {len(listed) - MAX_LISTED_FILES} more"
@@ -283,6 +339,7 @@ def match_kit_move(
         detail=detail,
         changed_files=listed,
         readme_added=readme or [],
+        judged=judged,
     )
 
 

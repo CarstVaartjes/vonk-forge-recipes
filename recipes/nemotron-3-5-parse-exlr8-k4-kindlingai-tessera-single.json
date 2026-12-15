@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "df8169e25ae6d312bf9730f0f49543d615ce7225e3ab49258fcb90594c434c3b",
+        "digest": "3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -518,11 +518,11 @@
       "KindlingAI",
       "NVIDIA Corporation"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/e5a18360031568aa76fbd9b2469c5b1b6df56db0/nemotron-3.5-parse/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/c7ca125443d0c2df13bca502ce566c8952969eb5/nemotron-3.5-parse/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "0.7.7"
+    "released_at": "2026-12-15",
+    "version": "0.8.0"
   },
   "runtime": {
     "arguments": [
@@ -601,7 +601,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 3221225472,
+            "peak_bytes": 4786425856,
             "reserve_bytes": 8000000000
           }
         }

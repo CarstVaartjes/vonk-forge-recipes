@@ -203,6 +203,15 @@ def parse_issue_body(body: str) -> CreatorFinding:
     return CreatorFinding.model_validate_json(match.group(1))
 
 
+def _judged(issue: dict[str, Any]) -> list[str]:
+    """The file identities a closed issue judged; none when its record is unreadable."""
+    try:
+        return parse_issue_body(issue["body"]).judged
+    except ValueError as error:
+        print(f"::warning::issue #{issue['number']} record unreadable: {_why(error)}")
+        return []
+
+
 def _why(error: Exception) -> str:
     return str(getattr(error, "stderr", None) or error).strip()[:200]
 
@@ -228,7 +237,9 @@ GUIDANCE = {
         "adapter uses is a refresh, nothing relevant closes this issue. The list is "
         "every deployment file at the kit's default branch head whose content differs "
         "from one of our pins, unless a pin carries it in a directory its adapters "
-        "use, and every file an adapter uses that differs from that adapter's pin."
+        "use or it is a script or Makefile no adapter names with no "
+        "launch word (launch, serve, run, start, ...) in its path and not beside a file "
+        "an adapter uses, and every file an adapter uses that differs from that adapter's pin."
         "\n\n"
     ),
 }
@@ -237,9 +248,12 @@ GUIDANCE = {
 def file_issues(signals: CreatorSignals) -> int:
     """One issue per finding: create if absent, refresh if open, leave if closed.
 
-    A key ``<series>@<identity>`` (a kit move) has one issue per series: an open issue
-    of the series with an older identity is retitled and refreshed; once closed, a new
-    identity files a new issue.
+    A key ``<series>@<identity>`` (a kit move) has one issue per series: its open issue
+    is retitled and refreshed. With none open, a finding files unless the closed issues
+    of the series together already judged every one of its files (``judged``: a rule
+    that flags fewer files, or a pin that caught up, re-files nothing; a creator revert
+    to a judged blob past a newer pin does), or a closed issue of the same key carries
+    no per-file record (another kind, or one filed before ``judged``).
     Every write has its own outcome: a refused one is a warning, never a stop.
     Issues are never closed here; the agent that solves one closes it with its PR.
     Serial on purpose: GitHub rate-limits content creation.
@@ -266,23 +280,28 @@ def file_issues(signals: CreatorSignals) -> int:
             listed = json.loads(
                 _gh(
                     "issue", "list", "--label", finding.label, "--state", "all",
-                    "--search", f'in:title "{series}"',
-                    "--json", "number,state,title",
+                    "--search", f'in:title "{series}"', "--limit", "1000",
+                    "--json", "number,state,title,body",
                 )
             )  # fmt: skip
-            existing = [i for i in listed if i["title"] == title]
-            older = [
+            same = [
                 i
                 for i in listed
-                if i["state"] == "OPEN"
-                and i["title"].startswith(f"[{finding.label}] {series}@")
+                if i["title"] == title
+                or i["title"].startswith(f"[{finding.label}] {series}@")
             ]
-            if not existing and older:
+            closed = [(i, _judged(i)) for i in same if i["state"] == "CLOSED"]
+            seen = set[str]().union(*(judged for _, judged in closed))
+            # A closed issue with no per-file record (another kind, or filed before
+            # ``judged``) judged its own key whole.
+            whole = any(i["title"] == title and not judged for i, judged in closed)
+            opened = [i for i in same if i["state"] == "OPEN"]
+            if opened:
                 _gh(
-                    "issue", "edit", str(older[0]["number"]),
+                    "issue", "edit", str(opened[0]["number"]),
                     "--title", title, "--body", body,
                 )  # fmt: skip
-            elif not existing:
+            elif not whole and not (finding.judged and seen.issuperset(finding.judged)):
                 _gh(
                     "issue",
                     "create",
@@ -293,8 +312,6 @@ def file_issues(signals: CreatorSignals) -> int:
                     "--body",
                     body,
                 )
-            elif existing[0]["state"] == "OPEN":
-                _gh("issue", "edit", str(existing[0]["number"]), "--body", body)
         except (*GH_ERRORS, ValueError, KeyError) as error:
             failures += 1
             print(f"::warning::issue for {finding.dedupe_key}: {_why(error)}")

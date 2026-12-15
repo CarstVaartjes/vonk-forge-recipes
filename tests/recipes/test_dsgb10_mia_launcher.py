@@ -33,6 +33,7 @@ from test_dsgb10_launcher import (
 
 ADAPTER = ROOT / "adapters/deepseek/mia-1214-dsgb10-four"
 SLUG = "deepseek-v4-1-flash-1214-mia-dsgb10-four"
+KEYS_SLUG = "deepseek-v4-1-flash-1214-keys-abliterated-drowzeys-dsgb10-four"
 FAKE_VISION = """import os, signal, sys, time
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
 with open(os.environ["LOG"], "a") as log:
@@ -43,6 +44,16 @@ if os.environ.get("VISION_EXITS_AFTER_FRONT"):  # exit once the front end runs (
             sys.exit(3)
         time.sleep(0.05)
 time.sleep(60)
+"""
+# The Keys overlay's patch step: it appends to the staged rank file, as the creator's script writes into it.
+FAKE_PATCH = """import os, sys
+args = sys.argv[1:]
+with open(os.environ["LOG"], "a") as log:
+    log.write("patch_dsw_wob " + " ".join(args) + "\\n")
+if os.environ.get("PATCH_FAILS"):
+    sys.exit(9)
+with open(args[args.index("--dsw") + 1], "a") as dsw:
+    dsw.write("patched\\n")
 """
 # The front end starts once the engine and the vision encoder have (a fixed log order).
 FAKE_FRONT_AFTER_VISION = FAKE_FRONT.replace(
@@ -108,6 +119,8 @@ def launch(tmp_path: Path) -> Launch:
     (sysfs / f"dev/block/{os.major(device)}:{os.minor(device)}").symlink_to(
         disk / "nvme0n1p2"
     )
+    patch = tmp_path / "patch_dsw_wob.py"
+    _fake(patch, FAKE_PATCH)
     launcher = tmp_path / "dsgb10-launch"
     launcher.write_text(
         _moved(
@@ -115,6 +128,7 @@ def launch(tmp_path: Path) -> Launch:
             {
                 **mount,
                 "/opt/vonk/bin/start_gate.py": gate,
+                "/opt/vonk/bin/patch_dsw_wob.py": patch,
                 "/opt/mia": mia,
                 "SYSFS=/sys": f"SYSFS={sysfs}",
             },
@@ -191,6 +205,10 @@ def test_rank_0_prepares_once_then_runs_engine_vision_encoder_and_front_end(
     ):
         assert flag in " ".join(words)
 
+    assert not any(line.startswith("patch_dsw_wob") for line in log), (
+        "no overlay variable, no patch"
+    )
+
     done, log = launch(0)
     assert not any(line.startswith("dsw_convert") for line in log), (
         "a complete pack is reused"
@@ -225,3 +243,41 @@ def test_a_vision_encoder_that_exits_ends_the_rank(launch) -> None:
     assert done.returncode == 1, done.stderr
     assert "dsgb10_rank got TERM" in log
     assert "dsfront got TERM" in log
+
+
+def _keys_env() -> dict[str, str]:
+    """The Keys overlay recipe's own environment (the sidecar variable and the cache subdirectory)."""
+    return {
+        item.name: str(item.value) for item in recipe(KEYS_SLUG).runtime.environment
+    }
+
+
+def test_the_overlay_patches_the_staged_rank_file_before_it_is_renamed(launch) -> None:
+    done, log = launch(2, env=_keys_env())
+    assert done.returncode == 0, done.stderr
+    cache = launch.cache.with_name(_keys_env()["WEIGHTS_SUBDIR"])
+    staging = f"{cache}/r2.partial"
+    assert [line.split()[0] for line in log[:3]] == [
+        "dsw_convert",
+        "patch_dsw_wob",
+        "engram_pack",
+    ]
+    assert log[1].startswith(
+        f"patch_dsw_wob --dsw {staging}/weights/rank2.dsw "
+        f"--sidecar {_keys_env()['KEYS_WO_B_SIDECAR']} --rank 2 --world 4 --crc "
+    )
+    assert (cache / "r2/weights/rank2.dsw").read_text().endswith("patched\n")
+
+
+def test_a_failing_patch_leaves_no_renamed_pack(launch) -> None:
+    cache = launch.cache.with_name(_keys_env()["WEIGHTS_SUBDIR"])
+    done, log = launch(2, env={**_keys_env(), "PATCH_FAILS": "1"})
+    assert done.returncode != 0
+    assert (cache / "r2.partial").exists()
+    assert not (cache / "r2").exists()
+    assert not any(line.startswith("engram_pack") for line in log)
+    done, log = launch(2, env=_keys_env())
+    assert done.returncode == 0, done.stderr
+    assert any(line.startswith("dsw_convert") for line in log), (
+        "the leftover staging is prepared again"
+    )

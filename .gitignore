@@ -69,8 +69,6 @@ secrets/
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/_shared/kernels/w4a16/kernel.py
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/fused_moe/_impl.py
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py
-/adapters/deepseek/ds4-tp2/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz
-/adapters/deepseek/ds4/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz
 /adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator
 /adapters/deepseek/mia-1017-sglang/LICENSE
 /adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE
@@ -431,6 +429,8 @@ secrets/
 /adapters/kimi/knapcio-kimi-fast-six/start_gate.py
 /adapters/kolibri/atakann-llamacpp-single/LICENSE
 /adapters/kolibri/atakann-llamacpp-single/scan-sm121.py
+/adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE
+/adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py
 /adapters/ling/amarjeet-fin-gguf-single/llama-server
 /adapters/ling/atakann-ling3-flash-sglang/LICENSE
 /adapters/ling/atakann-nvfp4-vllm-single/LICENSE
@@ -863,7 +863,7 @@ secrets/
 /adapters/video/ltx2-sync-native/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/ltx23-sync-native-disk/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/minimax-h3-vllm-omni-dual/LICENSE
-/adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-1754c046fe3229bd352b687b9a58cc0d30aa1f86.tar.gz
+/adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-0d2813ae496718015dd3f33a6f1ef34b7964d1b6.tar.gz
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-000
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-001
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-002

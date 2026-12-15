@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "df8169e25ae6d312bf9730f0f49543d615ce7225e3ab49258fcb90594c434c3b",
+        "digest": "3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -579,7 +579,7 @@
       "choices": [
         {
           "default": true,
-          "help": "The creator's default: 1,048,576-token requests on 16 slots with a 4,194,304-token FP8 KV pool shared across them; the creator's lowest MemAvailable over its run was 19.48 GiB.",
+          "help": "The creator's default: 1,048,576-token requests on 16 slots with a 4,194,304-token FP8 KV pool shared across them; the creator's lowest MemAvailable over its run was 18.05 GiB.",
           "label": "FP8 KV (default)",
           "value": "default"
         },
@@ -590,14 +590,8 @@
               "value": "kv65m"
             }
           ],
-          "help": "The creator's --profile kv65m: an NVFP4 KV pool of 6,815,744 tokens on the same 16 slots (+62.5% KV pool capacity); the creator's lowest MemAvailable over its run was 19.83 GiB.",
+          "help": "The creator's --profile kv65m: an NVFP4 KV pool of 6,815,744 tokens on the same 16 slots (+62.5% KV pool capacity); it declares the default's soak-based memory, because the creator gives only a post-bench reading for kv65m.",
           "label": "kv65m (NVFP4 KV)",
-          "memory": {
-            "entrypoint": {
-              "peak_bytes": 107223363584,
-              "reserve_bytes": 8000000000
-            }
-          },
           "value": "kv65m"
         }
       ],
@@ -611,11 +605,11 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6f38844a43da1f4a3788f0b5680d06e2f277aea3/qwen4-35b-a3b/dgx-spark/1x/fp8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/ba5d935cced6fd318473c7efc7c440a600388deb/qwen4-35b-a3b/dgx-spark/1x/fp8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "0.7.7"
+    "released_at": "2026-12-15",
+    "version": "0.8.0"
   },
   "runtime": {
     "arguments": [
@@ -694,7 +688,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 107598753792,
+            "peak_bytes": 109134917632,
             "reserve_bytes": 8000000000
           }
         }

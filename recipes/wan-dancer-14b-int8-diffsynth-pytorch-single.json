@@ -160,11 +160,11 @@
       "Wan-Video",
       "ModelScope"
     ],
-    "source_reference": "https://github.com/modelscope/DiffSynth-Studio/tree/1754c046fe3229bd352b687b9a58cc0d30aa1f86"
+    "source_reference": "https://github.com/modelscope/DiffSynth-Studio/tree/0d2813ae496718015dd3f33a6f1ef34b7964d1b6"
   },
   "release": {
     "released_at": "2026-12-15",
-    "version": "1.1.4"
+    "version": "1.1.7"
   },
   "runtime": {
     "arguments": [

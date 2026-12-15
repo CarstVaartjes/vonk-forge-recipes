@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "df8169e25ae6d312bf9730f0f49543d615ce7225e3ab49258fcb90594c434c3b",
+        "digest": "3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -899,11 +899,11 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/e5a18360031568aa76fbd9b2469c5b1b6df56db0/inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/7082fe469da005c716f2dea212f155ed019a7320/inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "0.7.7"
+    "released_at": "2026-12-15",
+    "version": "0.8.0"
   },
   "runtime": {
     "arguments": [
@@ -950,7 +950,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 5
+      "value": 8
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -982,7 +982,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 108141191168,
+            "peak_bytes": 116852747840,
             "reserve_bytes": 8000000000
           }
         }

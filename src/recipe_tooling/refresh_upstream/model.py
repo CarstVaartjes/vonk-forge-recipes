@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
@@ -142,11 +142,13 @@ BLOCKING_NAMES = re.compile(
     r"(requirements|constraints).*\.txt)$",
     re.IGNORECASE,
 )
-LAUNCH_SCRIPT = re.compile(
-    r"^(launch|serve|server|run|start|entry|entrypoint|wrapper|deploy|vllm|sglang)"
-    r"[-_a-z0-9]*\.py$",
-    re.IGNORECASE,
+LAUNCH_WORDS = (
+    r"(launch|serve|server|run|start|entry|entrypoint|wrapper|deploy|vllm|sglang)"
 )
+LAUNCH_SCRIPT = re.compile(rf"^{LAUNCH_WORDS}[-_a-z0-9]*\.py$", re.IGNORECASE)
+# A launch word at a name-token boundary (start, or after - _ . or a digit) in a path
+# part: a shell script so named, or inside such a directory, is a launch path.
+LAUNCH_NAMED = re.compile(rf"(?:^|[-_.\d]){LAUNCH_WORDS}", re.IGNORECASE)
 LOCK_FILES = {"package-lock.json", "composer.lock", "tsconfig.json"}
 COMPARE_FILE_LIMIT = 300  # GitHub's compare lists at most this many files
 # What a recipe never runs, wherever it sits: documentation, pictures and licence texts.
@@ -245,6 +247,16 @@ def nothing_runs(
     )
 
 
+def content_digest(pairs: Iterable[tuple[str, str]]) -> str:
+    """The content identity of judged files: sha256 over their sorted ``path\\0blob``.
+
+    Never a head or a commit: an upstream move that leaves these blobs alone keeps the
+    digest, as with the kit-moved signal's key. A review issue's finding keys on it.
+    """
+    text = "\n".join(f"{path}\0{blob}" for path, blob in sorted(pairs))
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
 # ---------------------------------------------------------------------------
 # The pinning rule
 # ---------------------------------------------------------------------------
@@ -299,6 +311,11 @@ class Item:
     # An unchanged image's pin that only carries upstream's version for the recipe label:
     # it moves nothing and never has an image; it counts only when something else moves.
     version_only: bool = False
+    # What the assessment judged, by content: upstream path -> blob at the target ("" when
+    # gone), set by the GitHub assessment ({} when nothing judged changed). None: never
+    # judged file by file, so the target itself is the content (a model, an image, a
+    # comparison too large to list). The review issue's finding keys on it, never the head.
+    judged: dict[str, str] | None = None
 
     @property
     def label(self) -> str:

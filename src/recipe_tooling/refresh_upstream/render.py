@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
@@ -118,12 +119,71 @@ def issue_title(recipe_id: str) -> str:
 
 
 HEADS_MARKER = re.compile(r"<!-- refresh-heads: (.*?) -->")
+FINDING_MARKER = re.compile(r"<!-- refresh-finding: (\w+) -->")
 MOVED_LINE = re.compile(r"^> Upstream moved since the last check: (.*)$", re.MULTILINE)
 
 
 def upstream_heads(assessment: refresh_model.Assessment) -> str:
     """The upstream commits an assessment was computed from, as one stable string."""
     return ", ".join(sorted(f"{i.repo}@{i.target.sha[:12]}" for i in assessment.items))
+
+
+def judged_content(assessment: refresh_model.Assessment) -> list[tuple[str, str]]:
+    """Each item's judged content, keyed by its pin: its judged files' blobs, else its
+    target; and the digest of an image it follows."""
+    pairs: list[tuple[str, str]] = []
+    for item in assessment.items:
+        key = f"{item.kind}:{item.repo}:{item.current}"
+        if item.judged is None:
+            pairs.append((key, item.target.sha))
+        else:
+            pairs.extend((f"{key}:{path}", blob) for path, blob in item.judged.items())
+        if item.image is not None:
+            pairs.append((f"{key}:image", item.image[1]))
+    return pairs
+
+
+def without_pins(text: str, assessment: refresh_model.Assessment) -> str:
+    """``text`` without the items' own pins and targets (full and 12-character), which
+    ``judged_content`` covers; any other id a reason quotes stays part of it."""
+    ids = {
+        form
+        for item in assessment.items
+        for sha in (item.current, item.target.sha)
+        if sha
+        for form in (sha, sha[:12])
+    }
+    for sha in sorted(ids, key=len, reverse=True):
+        text = text.replace(sha, "")
+    return text
+
+
+def finding(assessment: refresh_model.Assessment) -> str:
+    """A short digest of what the reviewer judged: each item's pin and judged content
+    (``refresh_model.content_digest``, never the head alone) and every reason, the
+    items' own pins and targets left out. A move that leaves the judged files alone
+    keeps the finding."""
+    text = "\n".join(
+        [
+            refresh_model.content_digest(judged_content(assessment)),
+            *(
+                without_pins(line, assessment)
+                for line in assessment.reasons
+                + assessment.held
+                + assessment.group_outcome
+            ),
+        ]
+    )
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def same_finding(before: str | None, after: str) -> bool:
+    """Whether both bodies carry a finding marker and the two findings are equal."""
+    first = FINDING_MARKER.search(before or "")
+    second = FINDING_MARKER.search(after)
+    return (
+        first is not None and second is not None and first.group(1) == second.group(1)
+    )
 
 
 def render_heads(assessment: refresh_model.Assessment) -> str:
@@ -147,7 +207,8 @@ def issue_body(
     The body records the upstream commits it was computed from. When a later run sees
     different heads than the previous body recorded, it says so (and keeps saying so
     until the heads are stable again), so a reader of a stale issue knows the evidence
-    below was recomputed against newer upstream commits.
+    below was recomputed against newer upstream commits. The finding marker comes first
+    so ``clip`` never cuts it; a closed issue stays closed while it is unchanged.
     """
     heads = upstream_heads(assessment)
     moved: str | None = None
@@ -160,6 +221,7 @@ def issue_body(
             moved = carried.group(1)
     waiting = bool(assessment.unreachable)
     body = [
+        f"<!-- refresh-finding: {finding(assessment)} -->",
         *([f"> Upstream moved since the last check: {moved}", ""] if moved else []),
         (
             f"`{assessment.recipe_id}` waits for an upstream the refresh cannot read. "

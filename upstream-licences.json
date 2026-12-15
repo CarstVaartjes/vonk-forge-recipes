@@ -53,6 +53,12 @@
         "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "ajensenwaud/lingspark-3.2-flash-2dgx": {
+      "license": "BSD-3-Clause",
+      "texts": [
+        "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE"
+      ]
+    },
     "Alssndr0/qwen4-35b-a3b-spark-vllm": {
       "license": "Apache-2.0",
       "texts": [
@@ -121,6 +127,13 @@
       "license": "MIT",
       "texts": [
         "adapters/deepseek/drowzeys-ds4-dspark-port-single/LICENSE"
+      ]
+    },
+    "drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo": {
+      "license": "MIT",
+      "texts": [
+        "licenses/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo/LICENSE",
+        "licenses/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo/NOTICE"
       ]
     },
     "drowzeys/keys-DeepSeekV4.1-Flash-TR3-Hybrid-1M-Context-8M-KV-Four-DGX-Sparks-with-abliterated-option": {
@@ -727,7 +740,7 @@
         "adapters/deepseek/sfxnz-vllm-vision-dual/LICENSE"
       ]
     },
-    "sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark": {
+    "sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark": {
       "license": "MIT",
       "texts": [
         "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/LICENSE",
@@ -806,12 +819,6 @@
       "license": "MIT",
       "texts": [
         "licenses/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/LICENSE"
-      ]
-    },
-    "tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark": {
-      "license": "MIT",
-      "texts": [
-        "licenses/tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark/LICENSE"
       ]
     },
     "tonyd2wild/DS4-Jasl-Sparkrun-GB10-Fix": {

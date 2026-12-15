@@ -12,8 +12,8 @@ step's verify output (`sampled_token_ids`), resident on the GPU BEFORE the
 draft graph launches. This patch snapshots those tokens (plus the chunk
 ids/positions and lookback window) with a side-stream async D2H at that
 moment, then a background thread computes the next chunk's n-gram hashes on
-CPU — an exact port of `_hash_ids_kernel`'s rolling
-`rolling ^= value * multiplier`, `rolling % prime + offset` — and issues
+CPU - an exact port of `_hash_ids_kernel`'s rolling
+`rolling ^= value * multiplier`, `rolling % prime + offset` - and issues
 POSIX_FADV_WILLNEED for the covering rows of both tables. Kernel readahead
 then overlaps the draft graph; the staging gather finds the pages hot.
 

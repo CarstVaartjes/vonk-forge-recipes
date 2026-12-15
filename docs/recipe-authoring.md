@@ -125,7 +125,12 @@ rewritten history, a mode-only change, a move of more than 300 files or a huge
 experiments tree needs no special case; a changed directory GitHub cannot list whole
 is listed itself, keyed on its tree. It lists every deployment file (scripts, service
 units, compose and image files, patches, YAML/TOML/env configs, launch-named Python)
-whose blob differs from any of the kit's pins, and every runtime file an adapter vendors
+whose blob differs from any of the kit's pins, except a shell script or Makefile none of
+the kit's adapters names (`catalog_view.unnamed_build_files`) with no launch
+word (launch, serve, run, start, ...) at a name-token boundary anywhere in its path and
+not beside a file an adapter uses: a creator's test, bisect or upstreaming script is no
+tier, while any launch-named script, named by an adapter or not, is judged.
+And it lists every runtime file an adapter vendors
 or declares (marked "an adapter uses it", listed first) that differs from the pin of that
 adapter or went away. A pin's scope is the directories of the files its adapters use
 (the root when one is a top-level file, and for a pin whose adapter builds from the whole
@@ -148,7 +153,10 @@ recipe), a changed default of a tier we carry is a refresh, nothing relevant clo
 Its key is the kit plus a digest of the flagged files' blobs: a closed issue stays
 closed while later moves touch only docs or results, a changed or new deployment file
 files again, and an open issue of the same kit is retitled and refreshed instead of
-duplicated. Vendored copies count under their upstream names (`renamed`,
+duplicated. The record keeps one digest per flagged file, head blob and pin blob it
+differs from (`judged`). A finding whose every file the
+closed issues of the kit together already judged (a narrower rule, a pin that caught
+up) files nothing; a creator revert to a judged blob past a newer pin files again. Vendored copies count under their upstream names (`renamed`,
 `renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream` maps them).
 
 GitHub drops scheduled runs, so the daily cron of the drift audit and the hourly one of
@@ -172,7 +180,7 @@ published-document readers to bypass producer validation (`tests/tools/test_cont
 | --- | --- |
 | Model | `identity`, `dependencies`, `source`, `format`, `files`. |
 | Recipe | `identity`, `models`, `execution`, `runtime`, `topology`, `interfaces`, `validation`, `provenance`, `settings`, `release`; `options` is optional. |
-| Recipe display | `identity` (the Recipe's), `title`, `description`, `tags`; `alignment`, `knobs` and `component_bindings` are optional. |
+| Recipe display | `identity` (the Recipe's), `title`, `description`, `tags`; `alignment`, `knobs`, `component_bindings` and `origin` are optional. |
 | Model display | `identity` (the Model's own `publisher`/`slug`), `family_title`, `model_title`, `description`, `tags`, and the Model's declared facts: `modalities`, `capabilities`, `license`; `lineage` (its place in the catalog hierarchy) is required for a Model a recipe serves first and absent for a helper. |
 | Family display | `slug`, `title`, `lines` (each `slug`, `title`, `models` oldest first, optional `about`), `about`. |
 | Engine display | `slug` (the `runtime.engine` word), `title`, `homepage`, `about`; `spdx` when the word is one project. |
@@ -466,9 +474,15 @@ index: `about` on every Family (and on a Line only where it differs meaningfully
 from the Family's other Lines), `display/engines/<engine>.json` for every
 `runtime.engine` word, and `display/creators/<slug>.json` for every creator. A
 creator's `owners` lists the source accounts it claims (`github.com/<owner>` or
-`huggingface.co/<owner>`, lower case: the account of a recipe's
-`provenance.source_reference`); one organisation's or person's accounts on both
-hosts are one creator, and the index names each recipe's `creator`. An `About`
+`huggingface.co/<owner>`, lower case: the account of the repository a recipe
+came from); one organisation's or person's accounts on both hosts are one
+creator, and the index names each recipe's `creator`. That repository is the
+recipe's `provenance.source_reference`, unless a creator publishes the recipe in
+their own repository on another creator's kit: then the recipe display's
+`origin` names their repository (`https://github.com/<owner>/<repo>`) and its
+account is the creator, while `source_reference` stays the kit commit that
+kit-pins and the drift watcher read. `origin` is display only, so no digest
+moves. An `About`
 holds `summary` (what it is; for a creator, who they are and what they publish),
 optional `trade_offs` and `differs` (how it differs from the alternatives), and
 the `sources` every claim was read from. Write plain words for a non-expert, in
@@ -479,8 +493,8 @@ nothing that goes stale with the catalog (counts, "newest"), only what a
 creator's own profile says about them, and names as handles only: organisations
 by their org name, no personal real names. By convention (not checked) creators
 get no `trade_offs`, and the text uses British spelling.
-`tools/recipes-cli check-display-about` fails an added or changed recipe whose
-engine or source account has no display, an account two creators claim, and an
+`tools/recipes-cli check-display-about` fails an added or changed recipe (its
+recipe or display file) whose engine or creator account has no display, an account two creators claim, and an
 added or changed Family without `about` (`--all` judges the whole library).
 
 Resolve an immutable source identity and enumerate the files needed to load
@@ -1195,7 +1209,7 @@ repository (a drafter or a speech codec, given as a one-line inline table `extra
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
-`recipe.toml` uses the `[weights.extra]` table (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, vendored byte
+`recipe.toml` uses the `[weights.extra]` table (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B 2x tier, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual` and `-small-dual`, vendored byte
 for byte, so it cannot be rewritten) ships `adapters/_shared/<hash>-tessera-serve` instead, a copy that reads both forms into the
 same map (the way tesserax does) and is otherwise identical. Edit the shared wrapper only for a change every tessera image should
 take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
@@ -1264,6 +1278,10 @@ torch stack beside the engine and dsfront, and `dsgb10-rank` ends all three when
 16 x 1M: the declared memory is its lowest measured free memory on the first Spark (8.8 GiB under two 40-image requests) plus the
 4 GiB n-gram growth, an estimate the hardware try replaces; workers drop the encoder's 0.8 GiB (the low end of the creator's 0.8-1.3 GiB). The `DERISKED=1` weights are another
 recipe on this adapter, not an option.
+drowzeys' Keys `wo_b` overlay is such a recipe (`deepseek-v4-1-flash-1214-keys-abliterated-drowzeys-dsgb10-four`): it sets
+`KEYS_WO_B_SIDECAR` and `WEIGHTS_SUBDIR=ds41f-1214-ablit`, and `dsgb10-launch` then runs the creator's vendored `patch_dsw_wob.py`
+(with `crc32c_stdin`, built without `-march=native`) on the staged rank file right after `dsw_convert` and before the rename, so a
+killed run leaves a `.partial` that is prepared again. The variable is unset for every other recipe, whose preparation is unchanged.
 
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
@@ -1734,7 +1752,9 @@ patches or mods) is judged by the
 release: diverged or truncated history and changed source files are not reasons, and
 the move is never a no-op. These go to review ("re-pin by hand"): a missing
 asset or `.sha256`, a disagreement, a target that is not a release, or a Dockerfile
-that does not pin the old asset by sha256. The refresh never leaves a declared
+that does not pin the old asset by sha256. A no-op move (nothing the recipe runs changed) whose adapter
+ride-along would add any such reason, or fail to refresh an archive digest label,
+keeps its pin without a reason; the next real move raises the review again. The refresh never leaves a declared
 `source.line`; it only notes that a newer line exists. Moving to another line is a
 hand change (engine work) with its own hardware proof.
 A proven recipe moves too: the refresh rewrites its entry in
@@ -1943,7 +1963,15 @@ repository's newest revision or an image repository's newest tag.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued
-  one only in metadata files (a README edit) is not a move.
+  one only in metadata files (a README edit) is not a move. A review issue closed as not planned
+  stays closed while its finding is unchanged: each pin with the content it judged, and the
+  reasons it lists without the pins' own commits. That content is the blobs of the changed files
+  judged (a kit's tier subfolder, the files an adapter uses or vendors); the subfolder's tree, or
+  else the head, when GitHub cannot list the comparison; and a Model revision or image digest as
+  such. A head that moves without changing that content keeps it closed; a changed judged file, a
+  moved pin, or a new reason or id in one (an image digest, a kit's declared commit) reopens it.
+  The kit-moved signal keys on blobs too; one shared helper (`refresh_model.content_digest`)
+  follows once PR #4416 lands.
 
 ## 5. Validate and exercise the result
 
@@ -2226,11 +2254,13 @@ Vendor an upstream GitHub source as its pristine codeload archive
 `tools/recipes-cli refresh-upstream` moves it with the pin, with no hand step. It declares the new
 commit's archive with its codeload URL, undeclares the old path and moves every Dockerfile
 statement of the old digest (the `sha256sum` line, an archive label). It uploads nothing: the
-build falls back to the origin and the main publish run mirrors the blob. A trimmed or
-re-packed archive, one declared without an origin, or one over the package's 12 MiB
-source-file limit (which must be split into parts) is moved by hand: re-vendor it, run
-`add`, and `unshare` the old path. The refresh gives such a file (any adapter file named after
-the pinned commit that it cannot move) as a review reason, never a move that would not build. Assets are
+build falls back to the origin and the main publish run mirrors the blob. A trimmed,
+re-packed or split archive, or one declared without an origin, is moved by hand: re-vendor it,
+run `add`, and `unshare` the old path. A source whose archive exceeds the package's 12 MiB
+source-file limit is not vendored: the Dockerfile fetches the codeload archive at build time and
+checks its digest (declare `codeload.github.com` in `execution.build.network.hosts`), which the
+refresh moves with the pin (`adapters/deepseek/ds4`). The refresh gives any adapter file named
+after the pinned commit that it cannot move as a review reason, never a move that would not build. Assets are
 never replaced or deleted; a mirror asset whose digest differs from its name is reported
 and refused.
 
