@@ -119,11 +119,11 @@
     "attribution": [
       "ACE-Music"
     ],
-    "source_reference": "https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/d51f48d9be1702b4ce6c01e91276eb4918281b09"
+    "source_reference": "https://github.com/ACE-Music/ACE-Music-V1-Flash/tree/5ea44b700136fdbc12cf75cfc3f2048c5efa942f"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "0.1.2"
+    "released_at": "2026-12-15",
+    "version": "0.2.1"
   },
   "runtime": {
     "arguments": [

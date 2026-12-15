@@ -1,5 +1,5 @@
 This image runs ACE Music V1 Flash (https://github.com/ACE-Music/ACE-Music-V1-Flash) at commit
-d51f48d9be1702b4ce6c01e91276eb4918281b09. The Docker build downloads that commit's codeload archive,
+5ea44b700136fdbc12cf75cfc3f2048c5efa942f. The Docker build downloads that commit's codeload archive,
 checks its SHA-256 and installs the Python environment from the creator's uv.lock. The source code
 is licensed under the Apache License 2.0; third-party components keep their own licences, listed in
 the repository's docs/ACKNOWLEDGEMENTS.md.
