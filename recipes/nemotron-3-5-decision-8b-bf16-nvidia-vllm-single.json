@@ -1,0 +1,205 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "8e173ec0c0918def2fd7d651d5ab4cf5c19ed1c3c560acf3b9e23205963a6fb0",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/nvidia/nemotron-3-5-decision-8b-vllm"
+      },
+      "dockerfile": "adapters/nvidia/nemotron-3-5-decision-8b-vllm/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-decision-8b-bf16-nvidia-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "nemotron-3-5-decision-8b-bf16-nvidia-vllm-single"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "491cd9bfc3783fa64c8e1ac0d554b4c3a92b28390891d0bde0fe95f193d17463",
+        "kind": "model",
+        "publisher": "nvidia",
+        "slug": "nemotron-3-5-decision-8b-bf16-23d5cfcf"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "NVIDIA Corporation",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/tree/23d5cfcfa6df559b92b1d4be81c7d980055f829e"
+  },
+  "release": {
+    "released_at": "2026-12-15",
+    "version": "1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "value": "nemotron-3-5-decision-8b-bf16-nvidia-vllm-single"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 131073
+    },
+    "kind": "decision",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 131073
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 16996490438,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 12000000000
+          },
+          "memory": {
+            "peak_bytes": 42000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "decision.probabilities"
+          ],
+          "kind": "openai.systemone",
+          "name": "decision_text",
+          "request": {
+            "body": {
+              "model": "nemotron-3-5-decision-8b-bf16-nvidia-vllm-single",
+              "questions": {
+                "difficulty": {
+                  "criteria": [
+                    "easy",
+                    "medium",
+                    "hard"
+                  ],
+                  "instructions": "How difficult is this task?",
+                  "type": "score"
+                },
+                "kind": {
+                  "criteria": {
+                    "chat": "Anything else",
+                    "code": "Writing or fixing code",
+                    "math": "Mathematics"
+                  },
+                  "instructions": "What kind of work is this?",
+                  "type": "choice"
+                },
+                "reasoning": {
+                  "instructions": "Does answering this need multiple reasoning steps?",
+                  "type": "noul"
+                }
+              },
+              "state": "Write a Python function that merges two sorted lists."
+            },
+            "method": "POST",
+            "path": "/v1/systemone",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

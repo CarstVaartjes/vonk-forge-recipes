@@ -2052,6 +2052,64 @@
         }
       ]
     },
+    "NEM_DECISION_TEXT": {
+      "method": "POST",
+      "path": "/systemone",
+      "body": {
+        "model": "$ALIAS",
+        "state": "Write a Python function that merges two sorted lists.",
+        "questions": {
+          "kind": {
+            "type": "choice",
+            "instructions": "What kind of work is this?",
+            "criteria": {
+              "code": "Writing or fixing code",
+              "math": "Mathematics",
+              "chat": "Anything else"
+            }
+          },
+          "reasoning": {
+            "type": "noul",
+            "instructions": "Does answering this need multiple reasoning steps?"
+          },
+          "difficulty": {
+            "type": "score",
+            "instructions": "How difficult is this task?",
+            "criteria": [
+              "easy",
+              "medium",
+              "hard"
+            ]
+          }
+        }
+      },
+      "timeout_seconds": 300,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "object",
+          "value": "structured_decision"
+        },
+        {
+          "kind": "path.count",
+          "path": "answers",
+          "value": 3
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "answers.kind.probabilities"
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "answers.reasoning.probabilities"
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "answers.difficulty.probabilities"
+        }
+      ]
+    },
     "ASR_TRANSCRIPTION_JFK": {
       "method": "POST",
       "path": "/audio/transcriptions",
