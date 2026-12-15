@@ -34,8 +34,8 @@
     {
       "files": [
         {
-          "file_id": "readme-308656d8b26f-b335630551",
-          "id": "primary-readme-308656d8b26f-b335630551",
+          "file_id": "readme-5eff111408e2-b335630551",
+          "id": "primary-readme-5eff111408e2-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -1216,10 +1216,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "537aed4113158a5db221e1db63f5b6f932592037da223541eb9cc8098445e480",
+        "content_sha256": "aa2773536fcb8c5ebd691d5536830f39d371415be05739579d01cc82a9e4b776",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "inkling-2-mini-exlr8-k2-k3-k4-a29a38d9"
+        "slug": "inkling-2-mini-exlr8-k2-k3-k4-8f6cef15"
       }
     }
   ],
@@ -1229,11 +1229,11 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/c7ca125443d0c2df13bca502ce566c8952969eb5/inkling-2-mini/dgx-spark/1x/exlr8-bit325-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/ce07b9b37eb9a86665ca0d1c067ec58b54fb800a/inkling-2-mini/dgx-spark/1x/exlr8-bit325-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-15",
-    "version": "0.8.0"
+    "version": "0.8.1"
   },
   "runtime": {
     "arguments": [
@@ -1284,7 +1284,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 131072
+      "value": 1048576
     },
     "kind": "generation",
     "knobs": {},
@@ -1306,13 +1306,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 32438789086,
+            "artifact_bytes": 32438789775,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 64312549376,
+            "peak_bytes": 102251747840,
             "reserve_bytes": 8000000000
           }
         }
