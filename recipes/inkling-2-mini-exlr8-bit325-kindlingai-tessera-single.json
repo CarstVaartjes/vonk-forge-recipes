@@ -1216,7 +1216,7 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "aa2773536fcb8c5ebd691d5536830f39d371415be05739579d01cc82a9e4b776",
+        "content_sha256": "16d584f99f9b875bd3689df2ceec569ec332465c4880c309c26c0e7e6df414de",
         "kind": "model",
         "publisher": "kindlingai",
         "slug": "inkling-2-mini-exlr8-k2-k3-k4-8f6cef15"
