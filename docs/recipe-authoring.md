@@ -153,8 +153,8 @@ recipe), a changed default of a tier we carry is a refresh, nothing relevant clo
 Its key is the kit plus a digest of the flagged files' blobs: a closed issue stays
 closed while later moves touch only docs or results, a changed or new deployment file
 files again, and an open issue of the same kit is retitled and refreshed instead of
-duplicated. The record keeps one digest per flagged file: its path, its head blob
-and the blobs of the pins it differs from (`judged`). A finding whose every file the
+duplicated. The record keeps one digest per flagged file, head blob and pin blob it
+differs from (`judged`). A finding whose every file the
 closed issues of the kit together already judged (a narrower rule, a pin that caught
 up) files nothing; a creator revert to a judged blob past a newer pin files again. Vendored copies count under their upstream names (`renamed`,
 `renamed_dirs`, `upstream-`/`.upstream`, as `check-vendored-upstream` maps them).

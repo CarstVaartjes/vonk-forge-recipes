@@ -1518,13 +1518,21 @@ class IssueWritingTests(unittest.TestCase):
     def test_a_kit_move_refiles_only_a_file_no_closed_issue_judged(self) -> None:
         head = {"launch/tf.sh": "1", "scripts/bisect.sh": "1"}
 
-        def move(target: dict[str, str], waived: str = "", pin: str = "0") -> Any:
+        def move(
+            target: dict[str, str], waived: str = "", pin: str = "0", pins: int = 2
+        ) -> Any:
+            commits = [PINNED, NEWER][:pins]
             kit = drift_kit_moves.KitPins(
-                KIT, {PINNED: set()}, unrun=lambda path: path == waived
+                KIT, {c: set() for c in commits}, unrun=lambda path: path == waived
             )
-            return _match(target, {PINNED: dict.fromkeys(head, pin)}, kit=kit)
+            files: dict[str, dict[str, str] | None] = {
+                c: dict.fromkeys(head, pin) for c in commits
+            }
+            return _match(target, files, kit=kit)
 
         closed = move(head)
+        # One of two pins with the same blobs went away: nothing new was judged.
+        fewer_pins = move(head, pins=1)
         # Same commits, a rule that now waives the script: fewer files, a new key.
         narrower = move(head, "scripts/bisect.sh")
         changed = move({**head, "launch/tf.sh": "2"}, "scripts/bisect.sh")
@@ -1541,7 +1549,9 @@ class IssueWritingTests(unittest.TestCase):
         gh = directory / "gh"
         gh.write_text(FAKE_GH.format(python=sys.executable, state=str(state_path)))
         gh.chmod(0o755)
-        signals = drift_model.CreatorSignals(findings=[narrower, reverted, changed])
+        signals = drift_model.CreatorSignals(
+            findings=[narrower, fewer_pins, reverted, changed]
+        )
         with mock.patch.dict(
             "os.environ", {"PATH": f"{directory}:{os.environ['PATH']}"}
         ):

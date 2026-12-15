@@ -192,10 +192,10 @@ def readme_added(target: str, pins: list[str]) -> list[str]:
     return added[:README_LINES]
 
 
-def _file_identity(path: str, blob: str, olds: tuple[str, ...] = ()) -> str:
-    """One flagged file: its path and head blob, then the blobs of the pins it differs
-    from (none in the issue key, which predates them)."""
-    return "\0".join((path, blob, *olds))
+def _file_identity(path: str, blob: str, *old: str) -> str:
+    """One flagged file: its path and head blob, and in ``judged`` the blob of one pin
+    it differs from (none in the issue key, which predates it)."""
+    return "\0".join((path, blob, *old))
 
 
 def match_kit_move(
@@ -296,15 +296,20 @@ def match_kit_move(
     # Content identity, never the head (a noop move leaves our pin, so a head-keyed
     # issue would file again on every move): the flagged files' blobs. A closed issue
     # stays closed while later moves touch only docs or results; a changed or new
-    # deployment file files again. ``judged`` keeps each file's identity with the pin
-    # blobs it differs from, so a finding whose every file the closed issues of the kit
+    # deployment file files again. ``judged`` keeps each file with each pin blob it
+    # differs from, so a finding whose every file the closed issues of the kit
     # together already judged (a narrower rule, a pin that caught up) files nothing
     # (``file_issues``), while a creator revert to a judged blob past a newer pin does.
     identity = "\n".join(_file_identity(f[0], f[2]) for f in sorted(flagged))
     digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    # One entry per stale pin blob, so a pin that catches up or a new pin with a judged
+    # blob leaves a subset.
     judged = sorted(
-        hashlib.sha256(_file_identity(path, blob, olds).encode()).hexdigest()[:16]
-        for path, _, blob, _, olds in flagged
+        {
+            hashlib.sha256(_file_identity(path, blob, *old).encode()).hexdigest()[:16]
+            for path, _, blob, _, olds in flagged
+            for old in ([(o,) for o in olds] or [()])
+        }
     )
     # What an adapter uses first, so the cap never hides it.
     listed = [

@@ -125,7 +125,8 @@ class CreatorFinding(_Finding):
     kit-moved: the kit repository a recipe is built from differs at linked_commit (its
     default branch head) from source_commit (our pin) in deployment files or files an
     adapter uses; changed_files lists them, readme_added the README lines it added,
-    judged one digest per flagged file and its blob, uncapped (what closing judged).
+    judged one digest per flagged file, head blob and pin blob it differs from,
+    uncapped (what closing judged).
     """
 
     kind: Literal["supersession", "new-repo", "kit-moved", "renamed"]
