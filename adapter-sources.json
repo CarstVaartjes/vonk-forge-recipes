@@ -233,6 +233,13 @@
         "adapters/qwen/flash-next-nvfp4-tensorfold-single/vendor/tensorfold-cb2ebf0540f42604e2759b2ddef497861e928248.tar.gz"
       ]
     },
+    "57a7151fd4559f45a6651a59e3539a38128822aa7a3c2ba921a06a84bda82b7e": {
+      "size_bytes": 4364852,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/1754c046fe3229bd352b687b9a58cc0d30aa1f86",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-1754c046fe3229bd352b687b9a58cc0d30aa1f86.tar.gz"
+      ]
+    },
     "5a4bec90b8dc8c9266558ae583f41e33ba770297bcbde031a6e868db8a4bc5a9": {
       "size_bytes": 2505620,
       "paths": [
@@ -531,13 +538,6 @@
       "origin": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
       "paths": [
         "tests/fixtures/canonical-synthetic-canary/context/wheels/annotated_types-0.8.0-py3-none-any.whl"
-      ]
-    },
-    "f0906ccacf30efb280c0e4cd9e32aa0abb6ba7b07e6e710deeccd3867f7ec5a2": {
-      "size_bytes": 4357923,
-      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/e2ae54ff69dee695de6d666919e1db2fcac6f1fb",
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-e2ae54ff69dee695de6d666919e1db2fcac6f1fb.tar.gz"
       ]
     },
     "f2ee3ea1e9df850376f1f9e70329901824c9e9d49771a6857de98567c305a26e": {
