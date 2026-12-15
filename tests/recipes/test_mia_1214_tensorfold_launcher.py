@@ -282,10 +282,18 @@ def test_a_worker_prepares_once_then_follows_on_the_mapped_environment(launch) -
     before = len(log)
     done, log = launch(1)
     assert done.returncode == 0, done.stderr
-    assert [line.split()[0] for line in log[before:]][:2] == [
-        "start_gate",
-        "start_gate",
-    ], "a complete pack and complete assets are reused: nothing is prepared again"
+    # The gate's open and wait run concurrently, so the order of their lines is not fixed; what ran is.
+    ran = [line.split()[0] for line in log[before:]]
+    assert ran.count("start_gate") == 2
+    assert not {
+        "tf-dsv41-engram-pack",
+        "tf-dsv41-token-map",
+        "tf-dsv41-assets",
+        "rope",
+        "triton_fill",
+    } & set(ran), (
+        "a complete pack and complete assets are reused: nothing is prepared again"
+    )
 
 
 def test_both_ranks_derive_the_same_key(launch) -> None:
