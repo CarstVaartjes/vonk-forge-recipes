@@ -1204,6 +1204,40 @@ class KitMoveTests(unittest.TestCase):
             "added entrypoint.sh",
         ]
 
+    def test_only_a_non_launch_script_no_adapter_names_is_no_tier(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        adapter = root / "adapters" / "kit"
+        adapter.mkdir(parents=True)
+        (adapter / "Dockerfile").write_text("# mirrors start.sh\nFROM x\n")
+        (adapter / "kit-lock.json").write_text(
+            json.dumps({"kit": {"repo": KIT, "commit": PINNED}})
+        )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        pin = {"start.sh": "1"}
+        launch = {
+            "launch/serve.sh": "2",
+            "sub/dir/launch.fragment.sh": "3",
+            "scripts/x_tp2_launch.sh": "5",
+        }
+        found = _match({**pin, **launch}, {PINNED: pin}, kit=kits[KIT])
+        assert found is not None
+        assert found.changed_files == [
+            "added launch/serve.sh",
+            "added scripts/x_tp2_launch.sh",
+            "added sub/dir/launch.fragment.sh",
+        ]
+        beside = drift_kit_moves.KitPins(
+            KIT, {PINNED: {"lib/common.sh"}}, unrun=kits[KIT].unrun
+        )
+        used = {"lib/common.sh": "1", "lib/recipe.sh": "6"}
+        found = _match(used, {PINNED: {"lib/common.sh": "1"}}, kit=beside)
+        assert found is not None
+        assert found.changed_files == ["added lib/recipe.sh"]
+        tooling = {**pin, "tools/upstream/bisect13.sh": "4"}
+        assert _match(tooling, {PINNED: pin}, kit=kits[KIT]) is None
+
     def test_only_an_uncited_whole_kit_adapter_pins_the_whole_tree(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
