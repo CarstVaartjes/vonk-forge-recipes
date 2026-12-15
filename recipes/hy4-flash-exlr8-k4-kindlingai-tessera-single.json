@@ -1208,7 +1208,7 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/c7ca125443d0c2df13bca502ce566c8952969eb5/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/7082fe469da005c716f2dea212f155ed019a7320/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-15",
@@ -1259,7 +1259,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 5
+      "value": 8
     },
     "context_tokens": {
       "change_effect": "restart",
