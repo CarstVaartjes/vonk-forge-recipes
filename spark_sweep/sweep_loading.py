@@ -591,7 +591,7 @@ class SweepLoading:
         stall = slot.get("stall_watch")
         if stall is not None and (
             progress is Progress.PROGRESSING
-            or float(slot["watch"].get("wait_started_at", 0))
+            or float((slot.get("watch") or {}).get("wait_started_at", 0))
             > float(stall["wait_started_at"])
         ):
             # Only the load's own forward progress (a rising mark renews the shared
