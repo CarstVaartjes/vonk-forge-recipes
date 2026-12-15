@@ -1,0 +1,46 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Mia AI Lab's EXL3 mul1 quantization (about 2.9 bits per weight on average) of DeepSeek V4.1 Flash 1214, built with ExLlamaV3 and sized for two DGX Sparks. It includes the vision and drafter (multi-token prediction) tensors. The Engram tables are supplied separately from the original checkpoint.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "mia-ailab",
+    "slug": "deepseek-v4-1-flash-1214-mia-exl3-v3-2-9bpw-d6b31baf"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Mia-AiLab",
+      "DeepSeek-AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw/blob/d6b31baf100cc5952ca854a1111f7bbf0bf7545f/LICENSE"
+  },
+  "lineage": {
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text",
+    "video"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek",
+    "1214",
+    "exl3",
+    "mia"
+  ]
+}

@@ -73,12 +73,6 @@ secrets/
 /adapters/deepseek/ds4/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz
 /adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator
 /adapters/deepseek/mia-1017-sglang/LICENSE
-/adapters/deepseek/mia-1017-tensorfold-dual/tensorfold-serve
-/adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0013-core-spill-store.patch
-/adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0015-dsv41-kv-shard-attn.patch
-/adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0016-dsv41-spill-blocks.patch
-/adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0019-dsv41-spill-kv-shard.patch
-/adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0065-dsml-value-holds-closer.patch
 /adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE
 /adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py
 /adapters/deepseek/mia-1017-tensorfold-four/tensorfold-serve
@@ -88,6 +82,8 @@ secrets/
 /adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py
 /adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py
 /adapters/deepseek/mia-1214-dsgb10-four/start_gate.py
+/adapters/deepseek/mia-1214-tensorfold-dual/scan-sm121.py
+/adapters/deepseek/mia-1214-tensorfold-dual/start_gate.py
 /adapters/deepseek/mia-exl3-v41-dual/peer_watch.py
 /adapters/deepseek/mia-sparkinfer-single/overlays/sparkinfer/moe/fused_moe/_impl.py
 /adapters/deepseek/mia-vllm-vision/peer_watch.py
@@ -427,6 +423,9 @@ secrets/
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.recipes
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.tessera
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/tessera-serve
+/adapters/kimi/knapcio-kimi-fast-four/peer_watch.py
+/adapters/kimi/knapcio-kimi-fast-four/scan-sm121.py
+/adapters/kimi/knapcio-kimi-fast-four/start_gate.py
 /adapters/kimi/knapcio-kimi-fast-six/peer_watch.py
 /adapters/kimi/knapcio-kimi-fast-six/scan-sm121.py
 /adapters/kimi/knapcio-kimi-fast-six/start_gate.py

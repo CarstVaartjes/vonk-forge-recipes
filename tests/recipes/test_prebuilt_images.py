@@ -395,7 +395,7 @@ def test_new_contract_publication_reconciles_both_unresolved_tensorfold_keys(
     # Run 39667637833: 2.5.0 has no publication tag. Both images were missing,
     # but select produced zero builds because the default baseline was empty.
     keys = {
-        "deepseek-v4-1-flash-1017-mia-tensorfold-dual": "05af95ff114943f8d37c3401cbd0ce5febbf5b1c7eb9c3f6256e1bbd664d42f8",
+        "deepseek-v4-1-flash-1214-mia-tensorfold-dual": "05af95ff114943f8d37c3401cbd0ce5febbf5b1c7eb9c3f6256e1bbd664d42f8",
         "deepseek-v4-1-flash-1017-exl3-2-9bpw-tonyd2wild-tensorfold-dual": "cfd0ced0fee052a50f415790bd090b701c49a3ac14ecfc16604f585660012eeb",
     }
     plan = {

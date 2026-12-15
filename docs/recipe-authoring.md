@@ -1296,6 +1296,15 @@ comma. The alias is kimi-serve's `--model-id` (else the model directory's name),
 `KIMI_FAST_MAX_CONCURRENCY`, which the engine reads; kimi-serve has no flag for it. It enforces neither `tool_choice`
 nor `response_format`, so the API lists `auto` only and no structured output.
 
+The four-Spark port (`adapters/kimi/knapcio-kimi-fast-four`, `knapcio/kimi-fast-tp4`,
+`tests/recipes/test_kimi_fast_tp4_launcher.py`) is its own recipe and adapter, because its source tree, engine flag set
+and Spark count differ. The engine is built with the creator's TP4 `EXTRA_CXXFLAGS` list from `docs/running.md`
+section 3. `kimi-fast-launch` packs the rank's TP4 shard with `kimi_pack_v6 --world-size 4 --rank <r>` and the
+`tp4_boot_meta.bin` sidecar of the same pass (`--boot-meta`; the sidecar holds per-expert scales and sign masks, the
+same on every rank) into `$XDG_CACHE_HOME/kimi-fast-tp4/r<rank>`, passes the drafter to `kimi-serve` with `--draft`
+(not packed in) and exports the creator's 512k lossless environment from `scripts/tp4_cluster_start.sh`. Its options
+`--turbo` and `--preset 1m` are not offered.
+
 drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
 `tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
 installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
