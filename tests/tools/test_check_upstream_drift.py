@@ -1516,22 +1516,22 @@ class IssueWritingTests(unittest.TestCase):
         assert len(state["issues"]) == 4
 
     def test_a_kit_move_refiles_only_a_file_no_closed_issue_judged(self) -> None:
-        pins: dict[str, dict[str, str] | None] = {
-            PINNED: {"launch/tf.sh": "0", "scripts/bisect.sh": "0"}
-        }
         head = {"launch/tf.sh": "1", "scripts/bisect.sh": "1"}
 
-        def move(target: dict[str, str], waived: str = "") -> Any:
+        def move(target: dict[str, str], waived: str = "", pin: str = "0") -> Any:
             kit = drift_kit_moves.KitPins(
                 KIT, {PINNED: set()}, unrun=lambda path: path == waived
             )
-            return _match(target, pins, kit=kit)
+            return _match(target, {PINNED: dict.fromkeys(head, pin)}, kit=kit)
 
         closed = move(head)
         # Same commits, a rule that now waives the script: fewer files, a new key.
         narrower = move(head, "scripts/bisect.sh")
         changed = move({**head, "launch/tf.sh": "2"}, "scripts/bisect.sh")
+        # Our pin moved on, the creator reverted to the judged blobs: the same key.
+        reverted = move(head, pin="2")
         assert narrower.dedupe_key != closed.dedupe_key
+        assert reverted.dedupe_key == closed.dedupe_key
         directory = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
         state_path = directory / "state.json"
@@ -1541,17 +1541,19 @@ class IssueWritingTests(unittest.TestCase):
         gh = directory / "gh"
         gh.write_text(FAKE_GH.format(python=sys.executable, state=str(state_path)))
         gh.chmod(0o755)
-        signals = drift_model.CreatorSignals(findings=[narrower, changed])
+        signals = drift_model.CreatorSignals(findings=[narrower, reverted, changed])
         with mock.patch.dict(
             "os.environ", {"PATH": f"{directory}:{os.environ['PATH']}"}
         ):
             assert drift_issues.file_issues(signals) == 0
-        created = [
+        written = [  # created, then retitled by the next finding of the kit
             call[call.index("--title") + 1]
             for call in json.loads(state_path.read_text())["log"]
-            if call[:2] == ["issue", "create"]
+            if call[:1] == ["issue"] and "--title" in call
         ]
-        assert created == [f"[upstream-kit-moved] {changed.dedupe_key}"]
+        assert written == [
+            f"[upstream-kit-moved] {f.dedupe_key}" for f in (reverted, changed)
+        ]
 
 
 if __name__ == "__main__":
