@@ -344,6 +344,26 @@ def _decision_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
                     },
                     "assertions": ["decision.probabilities"],
                 },
+                {
+                    "name": "decide-packed",
+                    "kind": "openai.systemone",
+                    "request": {
+                        "transport": "http",
+                        "method": "POST",
+                        "path": "/v1/systemone",
+                        "body": {
+                            "model": "synthetic-tiny",
+                            "state": "Is this easy?",
+                            "questions": {
+                                "easy": {"type": "noul", "instructions": "Easy?"}
+                            },
+                            "read_kwargs": {
+                                "decision_attention_layout": "state_sees_no_questions"
+                            },
+                        },
+                    },
+                    "assertions": ["decision.probabilities"],
+                },
             ],
         }
     }
@@ -359,6 +379,7 @@ def _decision_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
                 "audio": False,
                 "pdf": False,
             },
+            "decision_attention_layouts": ["state_sees_no_questions"],
         },
     }
     recipe_model = RecipeDefinition.model_validate(decision)

@@ -10,6 +10,7 @@ from pydantic import ValidationError
 from repo_root import ROOT
 
 from vonk_forge_contracts import RecipeDefinition
+from vonk_forge_contracts.shown import DecisionAttentionLayout
 from vonk_forge_contracts.systemone import (
     SystemOneRequest,
     SystemOneResponse,
@@ -153,3 +154,23 @@ def test_recipe_roundtrip_preserves_decision_settings_and_native_probe() -> None
     )
     with pytest.raises(ValidationError, match="systemone"):
         RecipeDefinition.model_validate_json(json.dumps(document))
+
+
+def test_the_attention_layout_is_typed_and_a_producer_refuses_an_unknown_one() -> None:
+    body: dict[str, object] = {
+        "state": "A customer asks for an invoice copy.",
+        "questions": {"urgent": {"type": "noul"}},
+        "read_kwargs": {"decision_attention_layout": "state_sees_no_questions"},
+    }
+    for request in (
+        SystemOneRequest.model_validate(body),
+        SystemOneRequest.model_validate_json(json.dumps(body)),
+    ):
+        assert request.read_kwargs is not None
+        assert (
+            request.read_kwargs.decision_attention_layout
+            is DecisionAttentionLayout.STATE_SEES_NO_QUESTIONS
+        )
+    body["read_kwargs"] = {"decision_attention_layout": "state_sees_all_questions"}
+    with pytest.raises(ValidationError):
+        SystemOneRequest.model_validate(body)
