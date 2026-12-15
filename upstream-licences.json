@@ -740,7 +740,7 @@
         "adapters/deepseek/sfxnz-vllm-vision-dual/LICENSE"
       ]
     },
-    "sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark": {
+    "sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark": {
       "license": "MIT",
       "texts": [
         "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/LICENSE",

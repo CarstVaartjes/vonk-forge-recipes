@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PF-G8 loader re-index — STAGED, DORMANT (do not add to a Dockerfile yet).
+"""PF-G8 loader re-index - STAGED, DORMANT (do not add to a Dockerfile yet).
 
 Applies to the vllm-exl3 plugin loader (kernel_study/cb2_vllm_exl3/exl3.py is
 the reference copy; the image path is
@@ -8,7 +8,7 @@ env-gated by DSV41_LOAD_PF_G8 (default "0" = exact stock):
 
   DSV41_LOAD_PF_G8=1 + a G8 pack (trellis [NT/8][KT][256], i.e. trailing dim
   8*16*K instead of 16*K) shards on the G8 dims and hands the G8 trellis to
-  LinearEXL3 UNCHANGED — the serving GEMM/GEMV kernels must already be
+  LinearEXL3 UNCHANGED - the serving GEMM/GEMV kernels must already be
   G8-aware (the exl3_gemm pf_g8 remap proven bit-exact by
   kernel_study/gemv_bench on 2026-09-21, plus the p2b decode G8 reader).
 
@@ -71,8 +71,8 @@ ROW_NEW = '''def shard_exl3_row(loaded: torch.Tensor, suffix: str, tp_rank: int,
 #   RuntimeError: EXL3 load shape mismatch ... w13_trellis
 #   dest (320, 72, 32) != loaded (9, 320, 256)
 # Phase 2 allocates the G8 shapes under the same env flag:
-#   w13: [E, 2, NT_local/8, KT, 8W]   (n-groups on dim 2 — matches col narrow dim 0 of fold)
-#   w2:  [E, NT/8, KT_local, 8W]      (n-groups on dim 1 — matches row narrow dim 1 of fold)
+#   w13: [E, 2, NT_local/8, KT, 8W]   (n-groups on dim 2 - matches col narrow dim 0 of fold)
+#   w2:  [E, NT/8, KT_local, 8W]      (n-groups on dim 1 - matches row narrow dim 1 of fold)
 MARKER2 = "# --- pfg8-loader-reindex-alloc ---"
 
 ALLOC_W13_OLD = '''        w13_trellis = Parameter(

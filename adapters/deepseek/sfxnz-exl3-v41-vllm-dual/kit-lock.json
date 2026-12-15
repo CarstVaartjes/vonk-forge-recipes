@@ -2,14 +2,14 @@
   "dependencies": {
     "model": {
       "datasource": "hf-revision",
-      "kind": "branch",
-      "ref": "2.7bpw-mcg-hq",
-      "repo": "sfxnz/DeepSeek-V4.1-Flash-1017-EXL3",
-      "revision": "a8006e99931e7d67c4d218c66543f478b521b857"
+      "kind": "commit",
+      "ref": "72eafca558ce82ae241ee81e9937a64e843ce26c",
+      "repo": "sfxnz/DeepSeek-V4.1-Flash-1214-EXL3",
+      "revision": "72eafca558ce82ae241ee81e9937a64e843ce26c"
     }
   },
   "kit": {
-    "commit": "98341aa40deb8fc67e7b9179d4e0f7977f9e91bd",
-    "repo": "sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark"
+    "commit": "b06a666655efaed7cd1bcf5658cd33002eeb4559",
+    "repo": "sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark"
   }
 }

@@ -1,18 +1,18 @@
 NOTICE: Third-Party Software, Weights, and Attribution
 
 This repository (MIT License; see LICENSE) packages scripts, patches, and
-evaluation harnesses for serving DeepSeek-V4.1-Flash-1017 EXL3 on 2x NVIDIA
+evaluation harnesses for serving DeepSeek-V4.1-Flash-1214 EXL3 on 2x NVIDIA
 DGX Spark (GB10, sm_121). It builds upon and adapts the following pinned
 third-party components and upstream contributions:
 
-1. DeepSeek-V4.1-Flash-1017 (source model weights)
-   - Source: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017
-   - Pinned revision: 1bae0e1088993b9b82de08f59de5be5a34e42170
+1. DeepSeek-V4.1-Flash-1214 (source model weights and encoding reference)
+   - Source: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214
+   - Pinned revision: 8108c1f477ea07125394e8be834696f6f9b13cfe
    - License: MIT License (Copyright (c) DeepSeek)
 
-2. DeepSeek-V4.1-Flash-1017-EXL3 (quantized 2.70 bpw pack)
-   - Source: https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3
-   - Pinned revision: 2.7bpw-mcg-hq
+2. DeepSeek-V4.1-Flash-1214-EXL3 (quantized 2.780 bpw per-expert mixed-K pack)
+   - Source: https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3
+   - Pinned revision: 72eafca558ce82ae241ee81e9937a64e843ce26c (main)
    - License: MIT License
 
 3. vLLM base container and upstream vLLM backports
@@ -22,8 +22,9 @@ third-party components and upstream contributions:
    - Upstream repo: https://github.com/vllm-project/vllm
    - Adapted backports: PR #60996 (packed KV cache groups and batched SWA
      metadata), v0.32rc1 ragged indexer decode guard, CED decoder replay
-     (#58132 / #59532 / #59894), and fused_inv_rope_fp8_quant.py math adapted
-     in docker/patch/prefill_mxfp8_cudnn.py and mla_prefill_fused_f8.
+     (#58132 / #59532 / #59894), PR #74276 (commit 3c1f1a8afc, DeepSeek-V4.1-Flash
+     1214 opt-in variant notes and encoding alignment), and fused_inv_rope_fp8_quant.py
+     math adapted in docker/patch/prefill_mxfp8_cudnn.py and mla_prefill_fused_f8.
    - License: Apache License 2.0 (vLLM) + NVIDIA CUDA EULA (container CUDA
      runtime components).
 
@@ -39,7 +40,7 @@ third-party components and upstream contributions:
 5. ExLlamaV3 (trellis quantization, exl3_moe kernels, and headers)
    - Source: https://github.com/turboderp-org/exllamav3
    - Pinned commits: 5be886578ec80324c2c715269387be2058724b6e (serve image),
-     958ec933 (quant151 image)
+     813d9d3f13 (v1.7.4 quant174 image), 958ec933 (v1.5.1 quant151 image)
    - License: MIT License (Copyright (c) 2025 Turboderp)
 
 6. deepseek-recipe (DeepSeek API front-end library for gateway/dsv41_gateway.py)
