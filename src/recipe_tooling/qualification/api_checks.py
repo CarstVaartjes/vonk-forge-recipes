@@ -44,6 +44,7 @@ from vonk_forge_contracts.recipe import (
 )
 from vonk_forge_contracts.shown import CapabilityName
 from vonk_forge_contracts.systemone import SystemOneRequest
+from vonk_forge_contracts.unrecognised import UnrecognisedWord
 
 # The argument each engine takes its context window from; the one table, also
 # used by the memory estimator. The authored launch must bind it to the recipe's
@@ -562,7 +563,11 @@ def _problems(
 
 
 def _unsent_layouts(recipe: RecipeDefinition, block: DecisionApi) -> list[str]:
-    """Declared layouts no serving check sends, so no hardware run proves them."""
+    """Declared layouts no serving check sends, so no hardware run proves them.
+
+    A word a newer contract added (``UnrecognisedWord``, kept only by a consumer
+    read) is the newer producer's to prove, never this reader's.
+    """
 
     sent = set()
     for check in recipe.validation.serving.checks:
@@ -577,7 +582,7 @@ def _unsent_layouts(recipe: RecipeDefinition, block: DecisionApi) -> list[str]:
     return [
         f"decision_attention_layouts lists {layout}, but no serving check sends it"
         for layout in block.decision_attention_layouts
-        if layout not in sent
+        if not isinstance(layout, UnrecognisedWord) and layout not in sent
     ]
 
 
