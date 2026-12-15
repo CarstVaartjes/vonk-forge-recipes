@@ -289,9 +289,15 @@ def match_kit_move(
     # Content identity, never the head (a noop move leaves our pin, so a head-keyed
     # issue would file again on every move): the flagged files' blobs. A closed issue
     # stays closed while later moves touch only docs or results; a changed or new
-    # deployment file files again.
+    # deployment file files again. ``judged`` keeps each file's identity, so a finding
+    # whose every file a closed issue already judged (a narrower rule, a pin that
+    # caught up) files nothing (``file_issues``).
     identity = "\n".join(f"{path}\0{blob}" for path, _, blob, _ in sorted(flagged))
     digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    judged = sorted(
+        hashlib.sha256(f"{path}\0{blob}".encode()).hexdigest()[:16]
+        for path, _, blob, _ in flagged
+    )
     # What an adapter uses first, so the cap never hides it.
     listed = [
         f"{status} {path}" + (" (an adapter uses it)" if used else "")
@@ -320,6 +326,7 @@ def match_kit_move(
         detail=detail,
         changed_files=listed,
         readme_added=readme or [],
+        judged=judged,
     )
 
 

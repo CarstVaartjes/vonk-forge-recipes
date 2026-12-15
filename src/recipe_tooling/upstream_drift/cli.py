@@ -203,6 +203,14 @@ def parse_issue_body(body: str) -> CreatorFinding:
     return CreatorFinding.model_validate_json(match.group(1))
 
 
+def _judged(body: str) -> list[str]:
+    """The file identities a closed issue judged; none when its record is unreadable."""
+    try:
+        return parse_issue_body(body).judged
+    except ValueError:
+        return []
+
+
 def _why(error: Exception) -> str:
     return str(getattr(error, "stderr", None) or error).strip()[:200]
 
@@ -241,7 +249,9 @@ def file_issues(signals: CreatorSignals) -> int:
 
     A key ``<series>@<identity>`` (a kit move) has one issue per series: an open issue
     of the series with an older identity is retitled and refreshed; once closed, a new
-    identity files a new issue.
+    identity files a new issue unless the closed issues of the series already judged
+    every one of its files (``judged``): a rule that flags fewer files, or a pin that
+    caught up, re-files nothing.
     Every write has its own outcome: a refused one is a warning, never a stop.
     Issues are never closed here; the agent that solves one closes it with its PR.
     Serial on purpose: GitHub rate-limits content creation.
@@ -268,23 +278,29 @@ def file_issues(signals: CreatorSignals) -> int:
             listed = json.loads(
                 _gh(
                     "issue", "list", "--label", finding.label, "--state", "all",
-                    "--search", f'in:title "{series}"',
-                    "--json", "number,state,title",
+                    "--search", f'in:title "{series}"', "--limit", "1000",
+                    "--json", "number,state,title,body",
                 )
             )  # fmt: skip
             existing = [i for i in listed if i["title"] == title]
-            older = [
+            same = [
                 i
                 for i in listed
-                if i["state"] == "OPEN"
-                and i["title"].startswith(f"[{finding.label}] {series}@")
+                if i["title"].startswith(f"[{finding.label}] {series}@")
             ]
-            if not existing and older:
+            older = [i for i in same if i["state"] == "OPEN"]
+            seen = set[str]().union(
+                *(_judged(i["body"]) for i in same if i["state"] == "CLOSED")
+            )
+            if existing:
+                if existing[0]["state"] == "OPEN":
+                    _gh("issue", "edit", str(existing[0]["number"]), "--body", body)
+            elif older:
                 _gh(
                     "issue", "edit", str(older[0]["number"]),
                     "--title", title, "--body", body,
                 )  # fmt: skip
-            elif not existing:
+            elif not finding.judged or not seen.issuperset(finding.judged):
                 _gh(
                     "issue",
                     "create",
@@ -295,8 +311,6 @@ def file_issues(signals: CreatorSignals) -> int:
                     "--body",
                     body,
                 )
-            elif existing[0]["state"] == "OPEN":
-                _gh("issue", "edit", str(existing[0]["number"]), "--body", body)
         except (*GH_ERRORS, ValueError, KeyError) as error:
             failures += 1
             print(f"::warning::issue for {finding.dedupe_key}: {_why(error)}")
