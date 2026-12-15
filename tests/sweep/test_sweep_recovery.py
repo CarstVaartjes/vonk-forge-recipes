@@ -269,6 +269,12 @@ def test_a_controller_hold_releases_the_local_lane_without_ending_remote_work(
             (("profile", "progress"), 0, {"id": load["app_id"], **held})
         )
         sweep.advance_slots(clock.now())
+        # The alarm gets its own observation window; its end releases the lane.
+        clock.t = sweep.state.slots["vonk-forge/a"]["stall_watch"]["wait_deadline"] + 1
+        fleet.observations.append(
+            (("profile", "progress"), 0, {"id": load["app_id"], **held})
+        )
+        sweep.advance_slots(clock.now())
     assert load["request_key"] in sweep.state.data["loads"]
     sweep.enqueue_finished_cleanup()
     assert "vonk-forge/a" not in sweep.state.slots

@@ -181,7 +181,8 @@ def test_a_held_receipt_ends_on_the_controllers_stall_alarm(
     until_alarm(sweep, clock, alarm, slot)
     assert slot["phase"] == "finished"
     # The alarm comes one stall window after the wait last moved, never earlier.
-    (since,) = {at for at, app in alarm.alarmed if app == application}
+    # The lane observes the alarm for its own window, so the alarm repeats: the first counts.
+    since = min(at for at, app in alarm.alarmed if app == application)
     assert since - slot["started_at"] > PROGRESS_STALL_WINDOW
     assert sweep.controller_wait_holds()[a.key].live
     assert sweep.state.entry(a.key).get("attempts", 0) == 0
