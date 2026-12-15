@@ -821,12 +821,6 @@
         "licenses/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/LICENSE"
       ]
     },
-    "tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark": {
-      "license": "MIT",
-      "texts": [
-        "licenses/tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark/LICENSE"
-      ]
-    },
     "tonyd2wild/DS4-Jasl-Sparkrun-GB10-Fix": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/tonyd2wild/Hy3-295B-NVFP4-MTP-2x-DGX-Spark/issues/3"
