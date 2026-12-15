@@ -53,6 +53,12 @@
         "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "ajensenwaud/lingspark-3.2-flash-2dgx": {
+      "license": "BSD-3-Clause",
+      "texts": [
+        "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE"
+      ]
+    },
     "Alssndr0/qwen4-35b-a3b-spark-vllm": {
       "license": "Apache-2.0",
       "texts": [
