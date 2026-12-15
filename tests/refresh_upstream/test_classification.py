@@ -377,12 +377,28 @@ class NothingRunsTests(unittest.TestCase):
         result = self.assess(comparison(files=("README.md", "src/engine.py")))
         assert result.mechanical
 
+    def test_a_judged_move_records_the_blobs_it_judged(self) -> None:
+        # The review issue's finding keys on these blobs, never on the head.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "run.sh", "status": "modified", "sha": "b1"},
+                {"filename": "README.md", "status": "modified", "sha": "r1"},
+                {"filename": "stop.sh", "status": "removed", "sha": "s0"},
+            ],
+            False,
+            "u",
+        )
+        (item,) = self.assess(changed).items
+        assert item.judged == {"run.sh": "b1", "stop.sh": ""}
+
     def test_stale_vendored_readme_copy_alone_is_current(self) -> None:
         message = "adapters/x: upstream-README.md: differs from upstream README.md at f"
         report = vendored_upstream.Report("adapters/x")
         report.problems.append(message)
         report.stale.append((message, "upstream-README.md", "README.md"))
-        result = self.assess(comparison(files=("README.md",)), used=[], report=report)
+        result = self.assess(comparison(files=("README.md",)), used={}, report=report)
         assert not result.drifted
 
     def test_huggingface_source_reference_alone_is_current(self) -> None:

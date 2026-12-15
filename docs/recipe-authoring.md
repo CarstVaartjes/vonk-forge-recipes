@@ -1958,8 +1958,14 @@ repository's newest revision or an image repository's newest tag.
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued
   one only in metadata files (a README edit) is not a move. A review issue closed as not planned
-  stays closed while its finding (those heads and the reasons it lists) is unchanged; a new
-  head or reason reopens it.
+  stays closed while its finding is unchanged: each pin with the content it judged, and the
+  reasons it lists without the pins' own commits. That content is the blobs of the changed files
+  judged (a kit's tier subfolder, the files an adapter uses or vendors); the subfolder's tree, or
+  else the head, when GitHub cannot list the comparison; and a Model revision or image digest as
+  such. A head that moves without changing that content keeps it closed; a changed judged file, a
+  moved pin, or a new reason or id in one (an image digest, a kit's declared commit) reopens it.
+  The kit-moved signal keys on blobs too; one shared helper (`refresh_model.content_digest`)
+  follows once PR #4416 lands.
 
 ## 5. Validate and exercise the result
 

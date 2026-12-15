@@ -752,7 +752,7 @@ def sync_titled_issue(
 
     A subject has one issue for life: when it needs attention again, its closed issue
     is reopened with the new body rather than a second issue opened, unless the owner closed it
-    as not planned and its finding (the upstream heads and reasons) or body is unchanged. ``create=False``
+    as not planned and its finding (the judged content and reasons, ``render.finding``) or body is unchanged. ``create=False``
     only updates an open issue. ``fresh()`` is asked just before anything is written;
     when it says no, the issue stays as it is.
     """
