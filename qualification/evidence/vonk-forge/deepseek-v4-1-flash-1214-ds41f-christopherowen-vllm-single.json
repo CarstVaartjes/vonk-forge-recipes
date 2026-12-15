@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/deepseek-v4-1-flash-1214-ds41f-christopherowen-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "fbf557a662d06ede5e129d3ab76012d4b63fa64638a0bd9029f6fe111a67f983",
+        "source_bundle_sha256": "b90a7d7894d63ec7ce6d0e9eb2a75156ddf4bc46cfb2068f9700417fc9a50901",
+        "runtime_image": {
+          "build_key": "fd0b65556d527d38baaad167806ec8df3d10e76e581d52ca2a24485398e2109f",
+          "image_digest": "sha256:a45f68c3f8a14467614ff80ba7eff658ce78ee92a2d63608d561a90a4b8ecb81"
+        },
+        "model_digests": [
+          "9e98d2d1834ea5d83f60c7d2779feb17f5b6b4b02e703ccf19278a4122078d8b"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "eef962768e95221d2b6956eced487ab4460aea50041385e679b9610e6498f8fd"
+      ],
+      "tested_at": "2026-12-15T00:25:24.576905Z",
+      "platform": {
+        "controller_source_sha": "2ff70333ced5f5b71c01873cf0c14db1862fdf6e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
