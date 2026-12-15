@@ -247,7 +247,7 @@
   },
   "release": {
     "released_at": "2026-12-15",
-    "version": "0.33.11"
+    "version": "0.33.12"
   },
   "runtime": {
     "arguments": [
@@ -430,7 +430,7 @@
             "working_bytes": 10788713599
           },
           "memory": {
-            "peak_bytes": 96458518528,
+            "peak_bytes": 96957812736,
             "reserve_bytes": 6000000000
           }
         }
