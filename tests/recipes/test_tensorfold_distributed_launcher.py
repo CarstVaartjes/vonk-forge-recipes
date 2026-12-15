@@ -425,3 +425,22 @@ def test_lingspark_without_a_two_rank_placement_never_executes_engine(
     result, ran = _lingspark(tmp_path, args, VONK_MASTER_ADDR=address)
     assert result.returncode != 0
     assert ran is None
+
+
+def test_lingspark_ranks_write_identical_key_bytes(tmp_path: Path) -> None:
+    keys = []
+    for rank in ("0", "1"):
+        placement = _placement("2", "VONK_MASTER_PORT")
+        placement[3] = rank
+        directory = tmp_path / f"rank{rank}"
+        directory.mkdir()
+        result, ran = _lingspark(
+            directory,
+            ["--vision", *placement],
+            VONK_MASTER_ADDR="192.0.2.10",
+            VONK_MASTER_PORT="29591",
+        )
+        assert result.returncode == 0, result.stderr
+        assert ran is not None
+        keys.append(Path(ran[1]["TF_RANK_SECRET_FILE"]).read_bytes())
+    assert keys[0] == keys[1]

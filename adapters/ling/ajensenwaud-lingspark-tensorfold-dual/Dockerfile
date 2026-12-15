@@ -52,22 +52,25 @@ RUN cd /tensorfold \
  && git add -A && test "$(git write-tree)" = "$tree" \
  && test "$(/opt/zig/zig version)" = "$(cat .zig-version)"
 # build-image.sh step 2: FFmpeg for video input, static and decode-only, built with the patched tree's own script
-# (it downloads ffmpeg-9.0.2.tar.xz from ffmpeg.org and checks its sha256).
+# (it downloads the FFmpeg release it names, `version=` in the script, from ffmpeg.org and checks its sha256;
+# the version is read from the script as build-image.sh does).
 RUN /tensorfold/tools/zig/build_ffmpeg.sh /ffmpeg \
  && test -f /ffmpeg/lib/libavcodec.a && test -f /ffmpeg/lib/tfvideo-encoders.txt \
- && test -f /ffmpeg/src/ffmpeg-9.0.2/COPYING.LGPLv2.1 && test -f /ffmpeg/src/ffmpeg-9.0.2/LICENSE.md
+ && ff=$(sed -n 's/^version=//p' /tensorfold/tools/zig/build_ffmpeg.sh) && test -n "$ff" \
+ && test -f "/ffmpeg/src/ffmpeg-$ff/COPYING.LGPLv2.1" && test -f "/ffmpeg/src/ffmpeg-$ff/LICENSE.md"
 # docker/Dockerfile.build: the server and the video library for sm_121 with the image's nvcc, offline. The `fatbins` step
 # is added to the kit's build line for the scan below only: it installs the kernels the Zig build embeds.
-RUN cd /tensorfold && NVCC=$(command -v nvcc) && ZIG_GLOBAL_CACHE_DIR=/tmp/zig-cache \
+RUN ff=$(sed -n 's/^version=//p' /tensorfold/tools/zig/build_ffmpeg.sh) && test -n "$ff" \
+ && cd /tensorfold && NVCC=$(command -v nvcc) && ZIG_GLOBAL_CACHE_DIR=/tmp/zig-cache \
       /opt/zig/zig build fatbins native video -Dnvcc="$NVCC" -Dtp-nvcc="$NVCC" -Dsm=121 -Dffmpeg=/ffmpeg \
       --prefix /opt/tensorfold --summary failures \
  && for f in native/bin/tensorfold-native native/lib/libtfvideo.so; do test -e "/opt/tensorfold/$f" || exit 1; done \
  && test -x /opt/tensorfold/native/bin/tensorfold-native \
  && mkdir -p /opt/tensorfold/share/doc/tensorfold /opt/tensorfold/licenses/ffmpeg \
  && for f in LICENSE NOTICE LICENSES THIRD_PARTY_NOTICES.md; do if [ -e "$f" ]; then cp -a "$f" /opt/tensorfold/share/doc/tensorfold/ || exit 1; fi; done \
- && cp /ffmpeg/src/ffmpeg-9.0.2/COPYING.LGPLv2.1 /ffmpeg/src/ffmpeg-9.0.2/LICENSE.md /opt/tensorfold/licenses/ffmpeg/ \
+ && cp "/ffmpeg/src/ffmpeg-$ff/COPYING.LGPLv2.1" "/ffmpeg/src/ffmpeg-$ff/LICENSE.md" /opt/tensorfold/licenses/ffmpeg/ \
  && rm -rf /tmp/zig-cache
-# The kit's NOTICE (FFmpeg 9.0.2, LGPL 2.1 or later, linked statically into libtfvideo.so) goes with FFmpeg's licence, as in the kit's image.
+# The kit's NOTICE (FFmpeg, LGPL 2.1 or later, linked statically into libtfvideo.so) goes with FFmpeg's licence, as in the kit's image.
 COPY licenses/NOTICE /opt/tensorfold/licenses/ffmpeg/NOTICE
 # Build-time sm_121 kernel scan (scan-sm121.py: cubins sm_121[af] / sm_120[f], PTX not arch-specific and <= 121, or sm_121a;
 # every file with device code needs a loadable image; each file's listing is echoed). The creator publishes no image, so this

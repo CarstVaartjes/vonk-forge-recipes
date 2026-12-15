@@ -69,7 +69,7 @@
     "source_reference": "https://github.com/ajensenwaud/lingspark-3.2-flash-2dgx/tree/41b704659bc7c8cbc0ea821dc87cec43b9d1ec26"
   },
   "release": {
-    "released_at": "2026-12-14",
+    "released_at": "2026-12-15",
     "version": "1.0.0"
   },
   "runtime": {
@@ -112,14 +112,6 @@
       "/opt/vonk/bin/tensorfold-serve"
     ],
     "environment": [
-      {
-        "name": "HF_HUB_OFFLINE",
-        "value": "1"
-      },
-      {
-        "name": "TENSORFOLD_NO_UPDATE_CHECK",
-        "value": "1"
-      },
       {
         "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
         "value": "6"
