@@ -81,6 +81,13 @@
         "adapters/nvidia/gpt-oss-20b-nvidia-vllm-single/harmony-reqs/cl100k_base.tiktoken"
       ]
     },
+    "24594b8f50f60e4241884e36e54cf290bc0b9f2c4e214eca1d10a613a71e07fe": {
+      "size_bytes": 4364997,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/996c757fa8241a88614494b4c448dba619bb425a",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-996c757fa8241a88614494b4c448dba619bb425a.tar.gz"
+      ]
+    },
     "2afaf90f477b1e428540820e1e7775d884e4eb557fd3d887cb132ed0d395a9b4": {
       "size_bytes": 121617,
       "paths": [
@@ -213,13 +220,6 @@
       "paths": [
         "adapters/qwen/flash-next-exl3-tensorfold-single/vendor/tensorfold-cb2ebf0540f42604e2759b2ddef497861e928248.tar.gz",
         "adapters/qwen/flash-next-nvfp4-tensorfold-single/vendor/tensorfold-cb2ebf0540f42604e2759b2ddef497861e928248.tar.gz"
-      ]
-    },
-    "57a7151fd4559f45a6651a59e3539a38128822aa7a3c2ba921a06a84bda82b7e": {
-      "size_bytes": 4364852,
-      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/1754c046fe3229bd352b687b9a58cc0d30aa1f86",
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-1754c046fe3229bd352b687b9a58cc0d30aa1f86.tar.gz"
       ]
     },
     "5a4bec90b8dc8c9266558ae583f41e33ba770297bcbde031a6e868db8a4bc5a9": {
