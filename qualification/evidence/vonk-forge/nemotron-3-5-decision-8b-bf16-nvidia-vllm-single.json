@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-decision-8b-bf16-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "a3fd262b865e10e8c425cd5e8062f73c6c352e886421eb2e16452a3b321f8110",
+        "source_bundle_sha256": "04a9d61b45d5a115b9e2c3589cea7f2e3f11ffa520982ab4d2659fc5b5b474a5",
+        "runtime_image": {
+          "build_key": "db9edcff444091b8c8bdc14b4ad21b59b81de7fc7c2634a5068c1270ff98e8c4",
+          "image_digest": "sha256:652782760418c5cb6dc99176919f3bc016fab18e3a1b53b4b8c7bcafea82ba48"
+        },
+        "model_digests": [
+          "491cd9bfc3783fa64c8e1ac0d554b4c3a92b28390891d0bde0fe95f193d17463"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "81c47ee2f4dc5cc4cb916729e9cb52a9e2e247b88e6b9e0dd3c04cc4d64b2f66"
+      ],
+      "tested_at": "2026-12-15T22:10:26.747208Z",
+      "platform": {
+        "controller_source_sha": "bb70898380e9960a708fdf34f1986a7681769ab4",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "a3fd262b865e10e8c425cd5e8062f73c6c352e886421eb2e16452a3b321f8110",
+      "role": "entrypoint",
+      "steady_bytes": 27254394880,
+      "budget_bytes": 117596908340
+    }
+  ]
+}

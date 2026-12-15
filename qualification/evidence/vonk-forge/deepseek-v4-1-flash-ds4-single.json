@@ -34,14 +34,14 @@
     },
     {
       "identity": {
-        "content_sha256": "6b90bda9a24f2f3af7532b0b1ce04c39a8cf33969a892614e60e089e18a41eb4",
-        "source_bundle_sha256": "c18d7675e646f60bfd9936cc6905ad03af945c5f9ec77558ac82161df064bcdf",
+        "content_sha256": "ea6a4587c03af11b503303b40441e2c0855447f39524937e81d28ab84c5693fa",
+        "source_bundle_sha256": "daf911ee018fde32275bcb6fd6fd3d30f26808f943f4c54c4bfc44baf34e0327",
         "runtime_image": {
-          "build_key": "29d187acafdc09a17bb6f732a887ff458fa412e0ae990322040fa4702b010f9d",
-          "image_digest": "sha256:5763448e5a05fc273e2503ba8cb28d52097c74a8b81fb6698ebf574be21f3c6f"
+          "build_key": "bf0078e072fb59996994422632b596d520bce73343defb69955b07bd8d7c588f",
+          "image_digest": "sha256:7976d5e89d3ccaa8275fdeb03dae3965899987abf6bb0febfedd856de1d69c00"
         },
         "model_digests": [
-          "4a0a7938cf5806781ae24757c7181b00209b35be0f226b1ce0dfd9350aef39c1"
+          "ca06d760dcbce312593b200a9a147f58b6d13b9852dae79179334add4317d271"
         ],
         "required_sparks": 1,
         "models_resolved": true
@@ -50,11 +50,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "e351e1a0312b3bb11b760455d0593c5b91164c3f0f3d3d2871db555e66cf895c"
+        "471f6006eecae118d533352ab979978f06f8d57a4133f866203b9c10c6d70376"
       ],
-      "tested_at": "2026-12-10T20:08:09.328843Z",
+      "tested_at": "2026-12-15T22:19:15.032177Z",
       "platform": {
-        "controller_source_sha": "d6a3ad7b0803565bd2e502179a5d9ac672882f8b",
+        "controller_source_sha": "bb70898380e9960a708fdf34f1986a7681769ab4",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -64,31 +64,31 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "6b90bda9a24f2f3af7532b0b1ce04c39a8cf33969a892614e60e089e18a41eb4",
+      "content_sha256": "ea6a4587c03af11b503303b40441e2c0855447f39524937e81d28ab84c5693fa",
       "role": "entrypoint",
-      "steady_bytes": 118954459136
+      "steady_bytes": 119041671168
     }
   ],
   "quick_probe": [
     {
-      "content_sha256": "6b90bda9a24f2f3af7532b0b1ce04c39a8cf33969a892614e60e089e18a41eb4",
+      "content_sha256": "ea6a4587c03af11b503303b40441e2c0855447f39524937e81d28ab84c5693fa",
       "suite": "quick-1",
       "option_choices": {
         "kernels": "fast",
         "warm-weights": "lazy"
       },
-      "measured_at": "2026-12-10T20:10:42.314685Z",
-      "cold_first_request_ms": 11494.0,
+      "measured_at": "2026-12-15T22:21:54.893872Z",
+      "cold_first_request_ms": 11743.5,
       "lanes": [
         {
           "lane": "decode-code",
           "measure": {
             "kind": "decode",
             "output_tokens": 512,
-            "reasoning_tokens": 503,
-            "ttft_ms": 9194.7,
-            "tokens_per_second": 11.27,
-            "last_token_ms": 54545.6,
+            "reasoning_tokens": 500,
+            "ttft_ms": 8958.7,
+            "tokens_per_second": 10.87,
+            "last_token_ms": 55987.3,
             "temperature": 0.0
           }
         },
@@ -98,9 +98,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 512,
-            "ttft_ms": 5563.4,
-            "tokens_per_second": 11.49,
-            "last_token_ms": 50054.6,
+            "ttft_ms": 5728.7,
+            "tokens_per_second": 11.45,
+            "last_token_ms": 50374.5,
             "temperature": 0.0
           }
         },
@@ -108,11 +108,11 @@
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 7586,
-            "ttft_ms": 25895.1,
-            "prefill_tokens_per_second": 292.95,
-            "replay_ttft_ms": 17728.8,
-            "replay_speedup": 1.46
+            "prompt_tokens": 7585,
+            "ttft_ms": 25965.7,
+            "prefill_tokens_per_second": 292.12,
+            "replay_ttft_ms": 17614.6,
+            "replay_speedup": 1.47
           }
         }
       ]
