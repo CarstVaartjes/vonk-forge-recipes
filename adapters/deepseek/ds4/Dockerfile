@@ -1,21 +1,28 @@
 FROM nvcr.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37 AS build
 
+# curl fetches GitHub's archive of the pinned commit below; the CUDA base image ships without it.
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /opt/src
-# Upstream commit archive with gguf-tools/imatrix, gguf-tools/quality-testing/data and speed-bench removed (unused by make cuda-spark; keeps the bundle small).
-COPY vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz /tmp/ds4.tar.gz
+# GitHub's archive of the pinned commit, verified by digest: the refresh moves the commit and the digest together.
 RUN test "$(uname -m)" = aarch64 \
-    && echo "a08d8a15e8ba57c2e730330303f3b4fe0814991a3c85494639b572a9b1aad63a  /tmp/ds4.tar.gz" | sha256sum -c - \
+    && curl --fail --location --retry 5 \
+        https://codeload.github.com/antirez/ds4/tar.gz/2c2efbae63e174619c8a5122666f075d78992153 \
+        --output /tmp/ds4.tar.gz \
+    && echo "3e5b9693c9c0679908dc90c7c3caa4e2db0edad1de130ef613aa1f3212511fde  /tmp/ds4.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/ds4.tar.gz \
-    && mv "ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12" ds4 \
+    && mv "ds4-2c2efbae63e174619c8a5122666f075d78992153" ds4 \
     && make -C ds4 cuda-spark \
     && test -x ds4/ds4-server
 
 FROM nvcr.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962
 
 LABEL org.opencontainers.image.source="https://github.com/antirez/ds4" \
-      org.opencontainers.image.revision="68112aaa8e8edefd8657d7f7a648c8f98666ed12" \
+      org.opencontainers.image.revision="2c2efbae63e174619c8a5122666f075d78992153" \
       org.opencontainers.image.licenses="MIT" \
-      io.vonk.source-archive-sha256="a08d8a15e8ba57c2e730330303f3b4fe0814991a3c85494639b572a9b1aad63a"
+      io.vonk.source-archive-sha256="3e5b9693c9c0679908dc90c7c3caa4e2db0edad1de130ef613aa1f3212511fde"
 
 RUN groupadd --gid 10001 vonk \
     && useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home \
