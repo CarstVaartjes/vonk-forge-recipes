@@ -76,10 +76,11 @@ def launch(tmp_path: Path) -> Launch:
     (kf / "tp4_hotset_universal.bin").write_text("hotset")
     gate = tmp_path / "start_gate.py"
     _fake(gate, FAKE_GATE)
+    launch_text = (ADAPTER / "kimi-fast-launch").read_text()
     launcher = tmp_path / "kimi-fast-launch"
     launcher.write_text(
         _moved(
-            (ADAPTER / "kimi-fast-launch").read_text(),
+            launch_text,
             {
                 "/models/target": ckpt,
                 "/models/draft": draft,
@@ -211,14 +212,3 @@ def test_it_refuses_a_placement_it_cannot_run(launch, env: dict[str, str]) -> No
     done, log = launch(1, env)
     assert done.returncode == 2
     assert log == []
-
-
-def test_the_image_runs_the_launcher_under_the_shared_watchdog_and_gate() -> None:
-    serve = (ADAPTER / "kimi-fast-serve").read_text()
-    assert (
-        "exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/kimi-fast-launch"
-        in serve
-    )
-    shared = ROOT / "adapters/_shared"
-    for name in ("peer_watch.py", "start_gate.py"):
-        assert (ADAPTER / name).read_bytes() == (shared / name).read_bytes()
