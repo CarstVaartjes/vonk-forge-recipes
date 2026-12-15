@@ -590,14 +590,8 @@
               "value": "kv65m"
             }
           ],
-          "help": "The creator's --profile kv65m: an NVFP4 KV pool of 6,815,744 tokens on the same 16 slots (+62.5% KV pool capacity); the creator's lowest MemAvailable over its run was 20.53 GiB.",
+          "help": "The creator's --profile kv65m: an NVFP4 KV pool of 6,815,744 tokens on the same 16 slots (+62.5% KV pool capacity); it declares the default's soak-based memory, because the creator gives only a post-bench reading for kv65m.",
           "label": "kv65m (NVFP4 KV)",
-          "memory": {
-            "entrypoint": {
-              "peak_bytes": 106467340288,
-              "reserve_bytes": 8000000000
-            }
-          },
           "value": "kv65m"
         }
       ],
