@@ -358,6 +358,7 @@ def test_a_sidecar_that_never_listens_ends_the_start(launch) -> None:
         0,
         {
             "VISION_NEVER_LISTENS": "1",
+            "VISION_WAIT": "3",
             "PATH": f"{launch.root / 'fast'}:{launch.bin}:/usr/bin:/bin",
         },
     )
