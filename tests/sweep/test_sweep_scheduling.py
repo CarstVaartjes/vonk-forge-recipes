@@ -999,6 +999,17 @@ def test_boosted_dual_holds_the_free_lane_for_itself(tmp_path: Path) -> None:
     assert dual.key in build_status(sweep)["dual_reservation"]
 
 
+def test_boosted_dual_goes_before_a_boosted_single_when_both_lanes_are_free(
+    tmp_path: Path,
+) -> None:
+    single = FakeRecipe("fav-single", ("m1",), local="cached", load_seconds=5000)
+    dual = FakeRecipe("fav-dual", ("m2",), local="cached", node_count=2)
+    sweep, _ = _sweep(tmp_path, [single, dual], boost=("fav",))
+    sweep._tick()
+    assert dual.key in sweep.state.slots
+    assert single.key not in sweep.state.slots
+
+
 def test_recent_update_alone_leaves_a_free_lane_to_the_single(tmp_path: Path) -> None:
     busy = FakeRecipe("busy", ("m1",), local="cached", load_seconds=5000)
     dual = FakeRecipe(
