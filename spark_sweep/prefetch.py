@@ -206,6 +206,12 @@ class Prefetcher:
         )
         for key, record in polling:
             reply = reads[key].result()
+            if reply.is_not_found and record.get("operation_id"):
+                # The accepted operation no longer exists: it did not land, so it
+                # is ours to ask for again.
+                del self.state.downloads[key]
+                self.state.event(f"download operation gone, will re-request: {key}")
+                continue
             if reply.is_not_found and not record.get("operation_id"):
                 # Only a canonical absence before any accepted parent permits
                 # replay. Keep the persisted intent and request UUID unchanged.
@@ -913,6 +919,8 @@ class Prefetcher:
                     record["terminal_receipt"] = dict(document)
                     record["terminal_verified_at"] = now
                     return True
+                if reply.is_not_found:
+                    return True  # the old request is gone; nothing left to supersede
             return False
         if record.get("state") == DOWNLOAD_RETIRED:
             if record.get("request_key"):

@@ -491,7 +491,7 @@ def test_download_reconnect_preserves_the_original_request(
     assert calls[0][-1] == before["request_key"]
 
 
-def test_accepted_download_absence_keeps_unknown_parent_without_replay(
+def test_accepted_download_absence_drops_the_record_without_replay(
     tmp_path: Path,
 ) -> None:
     sweep, fleet, _clock = make_sweep(
@@ -509,10 +509,8 @@ def test_accepted_download_absence_keeps_unknown_parent_without_replay(
         )
     )
     sweep.prefetcher._poll()
-    after = sweep.state.downloads[recipe.key]
-    assert after["operation_id"] == before["operation_id"]
-    assert after["request_key"] == before["request_key"]
-    assert after["attempt"] == before["attempt"]
+    assert recipe.key not in sweep.state.downloads  # asked for again by the next tick
+    assert before["operation_id"]
     assert (
         len([call for _, call in fleet.calls if call[:2] == ("recipe", "download")])
         == 1
