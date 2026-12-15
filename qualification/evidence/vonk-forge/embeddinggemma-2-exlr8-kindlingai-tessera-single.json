@@ -38,5 +38,24 @@
       "role": "entrypoint",
       "steady_bytes": 4917899264
     }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "d4f62b86cc06696c030889aecf810251f18bbae6720ad31a7ca63c7292bd13ca",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-15T21:46:14.935689Z",
+      "lanes": [
+        {
+          "lane": "embedding",
+          "measure": {
+            "kind": "throughput",
+            "items": 32,
+            "items_per_second": 4.57,
+            "latency_ms": 6995.0
+          }
+        }
+      ]
+    }
   ]
 }
