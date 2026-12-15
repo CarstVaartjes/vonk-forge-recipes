@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Entrypoint for one rank of ajensenwaud's LingSpark recipe (Ling-3.2-flash on two Sparks, TensorFold).
+
+The recipe passes the kit's `tensorfold-native serve` options. The platform appends `--tp`, `--rank`,
+`--master VONK_MASTER_ADDR` and `--master-port VONK_MASTER_PORT`. The kit's start.sh places a rank through the
+environment instead (TF_LING_RANK, TF_LING_WORLD=2 and NCCL_COMM_ID=<rank 0's address>:<port>) and passes no rank flags,
+so this wrapper moves the four flags into those variables, resolving the two placeholders from the platform's
+environment, and fails closed when any is missing or malformed. Both ranks run the same serve command, as start.sh does.
+Like start.sh, rank 0 leaves one more GiB free when it serves pictures (--vision): TENSORFOLD_MEMORY_RESERVE_GIB
+(the recipe's 6) plus the kit's VISION_RESERVE_GIB of 1 at its one-stream shape. The Controller supplies
+NCCL_SOCKET_IFNAME, NCCL_IB_HCA and NCCL_IB_GID_INDEX for the link. The kit's secret file for the two ranks'
+proof of each other (TF_RANK_SECRET_FILE) is derived here from the rendezvous, as the other multi-host TensorFold
+launchers do (a pairing token over the fabric-only link, not a credential). The pack is mounted at /models/target.
+"""
+
+import hashlib
+import os
+import sys
+from ipaddress import IPv4Address, ip_address
+
+PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
+VISION_RESERVE_GIB = 1
+
+
+def fail(message):
+    raise SystemExit(f"tensorfold-serve: {message}")
+
+
+def split(arguments):
+    """The serve options, and the platform's placement flags by name."""
+    serve, placement, index = [], {}, 0
+    while index < len(arguments):
+        name = arguments[index]
+        if name in PLACEMENT:
+            if name in placement or index + 1 == len(arguments):
+                fail(f"{name} needs exactly one value")
+            placement[name] = arguments[index + 1]
+            index += 2
+        else:
+            serve.append(name)
+            index += 1
+    return serve, placement
+
+
+def resolve(value, name):
+    return os.environ.get(name, "") if value == name else value
+
+
+def rendezvous(placement):
+    """(rank, rank 0's address, rendezvous port) of this rank."""
+    if set(placement) != set(PLACEMENT):
+        fail("the LingSpark engine runs on exactly two ranks placed by the platform (--tp, --rank, --master, --master-port)")
+    world, rank = placement["--tp"], placement["--rank"]
+    if world != "2" or rank not in ("0", "1"):
+        fail(f"the LingSpark engine runs rank 0 or 1 of two, not rank {rank} of {world}")
+    address = resolve(placement["--master"], "VONK_MASTER_ADDR")
+    port = resolve(placement["--master-port"], "VONK_MASTER_PORT")
+    try:
+        if not isinstance(ip_address(address), IPv4Address):
+            raise ValueError(address)
+    except ValueError:
+        fail("the LingSpark engine needs rank 0's IPv4 rendezvous address")
+    # the engine's liveness lines use the next port
+    if not (port.isascii() and port.isdigit() and 1024 <= int(port) <= 65534):
+        fail("the LingSpark engine needs a valid rendezvous port")
+    return int(rank), address, int(port)
+
+
+def write_key(path, address, port):
+    token = hashlib.sha256(f"vonk-forge tensorfold rank key {address}:{port}".encode()).hexdigest()  # 64 bytes
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+    try:
+        os.fchmod(descriptor, 0o600)  # a file left by an earlier start may carry another mode
+        os.write(descriptor, token.encode())
+    finally:
+        os.close(descriptor)
+
+
+def place(serve, placement, environ):
+    """The environment of this rank: the kit's start.sh rank variables, the rank key and the memory reserve."""
+    rank, address, port = rendezvous(placement)
+    for name in ("NCCL_SOCKET_IFNAME", "NCCL_IB_HCA"):
+        if not environ.get(name):
+            fail(f"{name} is not set")
+    reserve = environ.get("TENSORFOLD_MEMORY_RESERVE_GIB", "")
+    if not (reserve.isascii() and reserve.isdigit()):
+        fail("TENSORFOLD_MEMORY_RESERVE_GIB is not a whole number of GiB")
+    if rank == 0 and "--vision" in serve:
+        reserve = str(int(reserve) + VISION_RESERVE_GIB)
+    key = os.path.join(environ["TMPDIR"], "tensorfold-rank.key")
+    write_key(key, address, port)
+    return dict(
+        environ,
+        TF_LING_RANK=str(rank),
+        TF_LING_WORLD="2",
+        NCCL_COMM_ID=f"{address}:{port}",
+        TF_RANK_SECRET_FILE=key,
+        TENSORFOLD_MEMORY_RESERVE_GIB=reserve,
+    )
+
+
+def main(arguments):
+    for name in ("HOME", "TMPDIR"):
+        if not os.environ.get(name):
+            fail(f"{name} is not set")
+    serve, placement = split(arguments)
+    # The platform binds /outputs/cache; the engine's cache and temporary directories below it are created here
+    # (nothing else is writable). The key file is written into TMPDIR, so it exists first.
+    for path in (os.path.join(os.environ["HOME"], ".cache", "tensorfold"), os.environ["TMPDIR"]):
+        os.makedirs(path, exist_ok=True)
+    environ = place(serve, placement, os.environ)
+    os.execvpe("tensorfold-native", ["tensorfold-native", "serve", "/models/target", *serve], environ)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

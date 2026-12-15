@@ -1,0 +1,48 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "ajensenwaud's LingSpark TFQ6 quantization of inclusionAI/Ling-3.2-flash at about 2.61 bits per weight, with the MTP layer fine-tuned and the vision tower included; 187 GB, made for two DGX Sparks with tensor parallelism. Requires LingSpark's TensorFold patches (the ling family): stock TensorFold cannot load it.",
+  "family_title": "Ling",
+  "identity": {
+    "publisher": "ajensenwaud",
+    "slug": "ling-3-2-flash-tfq6-2-61bpw-8a7dcb66"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ajensenwaud",
+      "inclusionAI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/ajensenwaud/Ling-3.2-flash-TFQ6-2.61bpw/blob/8a7dcb6660d4a596aa5c8ce90e43393a035705a0/README.md"
+  },
+  "lineage": {
+    "base_model": "inclusionAI/Ling-3.2-flash",
+    "family": "ling",
+    "generation": "Ling 3.2",
+    "line": "ling-flash-560b",
+    "model": "ling-3-2-flash",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Ling 3.2 Flash",
+  "tags": [
+    "ajensenwaud",
+    "ling",
+    "multimodal",
+    "reasoning",
+    "tfq6",
+    "tool-use",
+    "vision"
+  ]
+}
