@@ -1,6 +1,6 @@
-# Qwen4-35B-A3B Official FP8 -> MXFP8 + DFlash2 (official 56 GB FP8 checkpoint with native 20 GB FP8 PLE + Blackwell MXFP8 3D MoE experts & lm_head, BF16 compute, 4.0M FP8 KV, 16 slots, max_batch_rows=4096, spec:suffix_max=128, prefix reuse, Vision) for 1x DGX Spark (GB10, 128 GB unified).
+# Qwen4-35B-A3B Official FP8 -> MXFP8 + DFlash2 (official 56 GB FP8 checkpoint with native 20 GB FP8 PLE + Blackwell MXFP8 3D MoE experts & lm_head, BF16 compute, 4.0M FP8 KV, 16 slots, max_batch_rows=4096, scoped sm_121 decode/verify knobs, prefix reuse, Vision) for 1x DGX Spark (GB10, 128 GB unified).
 name = "qwen4-35b-a3b-fp8-spark"
-about = "Qwen4-35B-A3B from official FP8 weights (56 GB download, native 20 GB FP8 PLE, Blackwell MXFP8 3D MoE experts & lm_head) with DFlash2 speculative decoding, 4.0M pooled FP8 KV (16 slots), optional 6.5M NVFP4 KV profile, max_batch_rows=4096, spec:suffix_max=128, model sampling defaults, guided FSM, and prefix reuse on 1x DGX Spark (GB10, 128 GB unified, tesserax >=0.7.2)"
+about = "Qwen4-35B-A3B from official FP8 weights (56 GB download, native 20 GB FP8 PLE, Blackwell MXFP8 3D MoE experts & lm_head) with DFlash2 speculative decoding, 4.0M pooled FP8 KV (16 slots), optional 6.5M NVFP4 KV profile, max_batch_rows=4096, scoped sm_121 decode/verify launch knobs, model sampling defaults, guided FSM, and prefix reuse on 1x DGX Spark (GB10, 128 GB unified, tesserax >=0.8.0)"
 
 [weights]
 hf = "Qwen/Qwen4-35B-A3B-FP8@96ea0a8503cae69ab63ba4710bce595e50d2998e"
@@ -9,7 +9,10 @@ extra = { draft = "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a
 [lower]
 compute = "bf16"
 shape = [
-  ["spec:suffix_max", 128],
+  ["cuda_picked_bf16:grp_min_rows,rows=1..256,chip=sm_121", 8],
+  ["cuda_mxfp8_verify:m16_min_blocks,rows=1..256,chip=sm_121", 2],
+  ["cuda_mxfp8_verify:min_groups,rows=1..256,chip=sm_121", 48],
+  ["conv_span_cuda:rtile,rows=9..64,chip=sm_121", 4],
 ]
 
 [serve]
@@ -27,7 +30,7 @@ guided = true
 sampling_defaults = "model"
 
 # Applied automatically when requests omit sampling parameters via sampling_defaults = "model" (tesserax >=0.6.4).
-# Non-thinking T=0.7, top_p=0.95, top_k=20, min_p=0.15 scored 1.0000 composite (n=24: 100% pass, 100% JSON, 0% loops) on MXFP8 head via sampling-sweep.py (qwen4 preset); think_temperature=1.0 is not separately swept by sampling-sweep.py.
+# Non-thinking T=0.7, top_p=0.95, top_k=20, min_p=0.15 verified via sampling-sweep.py (qwen4 preset) on MXFP8 head; think_temperature=1.0 applies during thinking blocks.
 [config."generation_config.json"]
 temperature = 0.7
 think_temperature = 1.0
