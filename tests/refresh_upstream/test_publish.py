@@ -259,13 +259,14 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
     def test_a_closed_issue_stays_closed_until_its_finding_changes(self) -> None:
         title = refresh_render.issue_title("recipe")
 
-        def sync(closed_for, result):
+        def sync(closed_for, result, reason="NOT_PLANNED"):
             issues = {
                 "open": [],
                 "closed": [
                     {
                         "number": 9,
                         "title": title,
+                        "stateReason": reason,
                         "body": refresh_render.issue_body(closed_for),
                     }
                 ],
@@ -281,6 +282,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         base = self.assessment("recipe", item=True, reason="run.sh changed")
         same = self.assessment("recipe", item=True, reason="run.sh changed")
         assert sync(base, same) == []
+        assert sync(base, same, "COMPLETED")[0] == ("issue", "reopen", "9")
         newer = self.assessment("recipe", item=True, reason="run.sh changed")
         newer.items[0].target = refresh_model.Target(
             "github", "o/r", OLD, "2026-10-01", None, None, "u"

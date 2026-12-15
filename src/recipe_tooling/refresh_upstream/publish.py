@@ -734,7 +734,7 @@ def review_issue(
         "--limit",
         "1000",
         "--json",
-        "number,title,body",
+        "number,title,body,stateReason",
     )
     found = [i for i in issues if i["title"] == title]
     return max(found, key=lambda i: int(i["number"])) if found else None
@@ -751,8 +751,8 @@ def sync_titled_issue(
     """Keep the one issue titled ``title`` showing ``render(previous body)``.
 
     A subject has one issue for life: when it needs attention again, its closed issue
-    is reopened with the new body rather than a second issue opened, unless its finding
-    (the upstream heads and reasons) is the one the owner closed it on. ``create=False``
+    is reopened with the new body rather than a second issue opened, unless the owner closed it
+    as not planned and its finding (the upstream heads and reasons) or body is unchanged. ``create=False``
     only updates an open issue. ``fresh()`` is asked just before anything is written;
     when it says no, the issue stays as it is.
     """
@@ -764,7 +764,11 @@ def sync_titled_issue(
         return
     body = render(None if existing is None else existing["body"])
     changed = existing is None or (existing["body"] or "").strip() != body.strip()
-    if closed is not None and refresh_render.same_finding(closed["body"], body):
+    if (
+        closed is not None
+        and closed.get("stateReason") == "NOT_PLANNED"
+        and (not changed or refresh_render.same_finding(closed["body"], body))
+    ):
         return
     if not (closed or changed) or not fresh():
         return

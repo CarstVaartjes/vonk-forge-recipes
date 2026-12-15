@@ -133,7 +133,6 @@ def finding(assessment: refresh_model.Assessment) -> str:
     text = "\n".join(
         [
             upstream_heads(assessment),
-            *assessment.unreachable,
             *assessment.reasons,
             *assessment.held,
             *assessment.group_outcome,
