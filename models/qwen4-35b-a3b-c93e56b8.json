@@ -29,13 +29,13 @@
       "size_bytes": 7431
     },
     {
-      "id": "readme-e26127a64e21-b335630551",
+      "id": "readme-eed00fb5a379-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "e26127a64e215d79d31f2f6db034e536f6758e127a7b96035a3ceef5290def93",
-      "size_bytes": 16256
+      "sha256": "eed00fb5a379276532f6441312e56ef0d80d1c51d429e72a1438cec40048db42",
+      "size_bytes": 16181
     },
     {
       "id": "config-14f1a7430d1a-587cb980af",
@@ -344,30 +344,30 @@
       "size_bytes": 3221242576
     },
     {
-      "id": "model-00031-of-00033-9e8e75e76c5a-bb8164a3b4",
+      "id": "model-00031-of-00033-666d902ca53b-bb8164a3b4",
       "path": "model-00031-of-00033.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "9e8e75e76c5ab79ead919ca3cf76d81490caa8f1efef5fe6e6ecf4f0794b5b2c",
+      "sha256": "666d902ca53b8fe0be9053cb79a30337ded64a500432c16094e75c77c9e0f0b3",
       "size_bytes": 3990681344
     },
     {
-      "id": "model-00032-of-00033-8b1e94aea5e9-5a4880be1d",
+      "id": "model-00032-of-00033-38bdaf8a27f1-5a4880be1d",
       "path": "model-00032-of-00033.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "8b1e94aea5e9092801b0fa849c2d49bf81392c9afc783a76ba04667f459cd2ca",
+      "sha256": "38bdaf8a27f15e6d82ae29932db913535edf8cff958e08f18d55a12726930a24",
       "size_bytes": 3983571640
     },
     {
-      "id": "model-00033-of-00033-f0a4425c3f49-06d0d7ed05",
+      "id": "model-00033-of-00033-2d1211f241b8-06d0d7ed05",
       "path": "model-00033-of-00033.safetensors",
       "roles": [
         "weights"
       ],
-      "sha256": "f0a4425c3f49eeae2ef8c75f4f9b9be314281f179d9f09af378951cb9c7f8089",
+      "sha256": "2d1211f241b8887c6b9cd19a67b52e0ddb8d5d23dc33d9fbb9e6dd9e09c1de6e",
       "size_bytes": 1775812056
     },
     {
@@ -507,13 +507,13 @@
       "slug": "qwen4-35b-a3b"
     },
     "publisher": "qwen",
-    "slug": "qwen4-35b-a3b-c06f0c19",
-    "variant": "BF16 c06f0c19",
-    "version": "BF16 c06f0c19"
+    "slug": "qwen4-35b-a3b-c93e56b8",
+    "variant": "BF16 c93e56b8",
+    "version": "BF16 c93e56b8"
   },
   "kind": "model",
   "source": {
     "repository": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
-    "revision": "c06f0c19d9411aba77f8d5948f69ae825c7161cb"
+    "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
   }
 }

@@ -17,8 +17,8 @@
 # Bases: rust:1.100.0-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (kimi-fast-serve, kimi-fast-launch), the start gate, the peer watchdog, the licence texts and the non-root user.
-ARG KIMI_FAST_COMMIT=39ad29e1861f14856b31feb8888c877784c3a082
-ARG KIMI_FAST_ARCHIVE_SHA256=b0621ee1f558756ad740bb874fe1b4cf19bffe9c71ddc2ee834dd6553f051871
+ARG KIMI_FAST_COMMIT=97bd6d1e6ad7cb9c882990788a81faf0893e7aea
+ARG KIMI_FAST_ARCHIVE_SHA256=5c9e7a27d53570948f3c74c6c7a1e2b21f2a0a78a7de8600b2cd1a1e2d919a3b
 
 FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS sources
 ARG KIMI_FAST_COMMIT
