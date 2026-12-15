@@ -998,6 +998,30 @@ class ReleaseAssetTests(unittest.TestCase):
         real = self.assess(cmp=comparison(files=("zig/src/x.zig",)), extra=clones)
         assert refresh_classification.RELEASE_ASSET_REVIEW in " ".join(real.reasons)
 
+    def test_a_noop_whose_archive_label_cannot_refresh_keeps_its_pin(self) -> None:
+        clones = f"git clone https://github.com/{self.REPO}\n"
+        with patch.object(
+            refresh_assessment.Assessor,
+            "_retarget_archives",
+            side_effect=RuntimeError("too large"),
+        ):
+            docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+            real = self.assess(cmp=comparison(files=("zig/src/x.zig",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert not docs.edits
+        assert "could not refresh the archive digest label" in " ".join(real.reasons)
+
+    def test_a_noop_ride_along_fetches_each_release_pair_once(self) -> None:
+        clones = f"git clone https://github.com/{self.REPO}\n"
+        with patch.object(
+            refresh_classification,
+            "published_sha256",
+            wraps=refresh_classification.published_sha256,
+        ) as fetched:
+            docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert fetched.call_count == 2  # the old and the new asset, once
+
     def test_a_release_without_its_sha256_file_is_a_review(self) -> None:
         result = self.assess(new_has_sha256=False)
         assert not result.mechanical
