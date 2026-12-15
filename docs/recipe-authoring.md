@@ -172,7 +172,7 @@ published-document readers to bypass producer validation (`tests/tools/test_cont
 | --- | --- |
 | Model | `identity`, `dependencies`, `source`, `format`, `files`. |
 | Recipe | `identity`, `models`, `execution`, `runtime`, `topology`, `interfaces`, `validation`, `provenance`, `settings`, `release`; `options` is optional. |
-| Recipe display | `identity` (the Recipe's), `title`, `description`, `tags`; `alignment`, `knobs` and `component_bindings` are optional. |
+| Recipe display | `identity` (the Recipe's), `title`, `description`, `tags`; `alignment`, `knobs`, `component_bindings` and `origin` are optional. |
 | Model display | `identity` (the Model's own `publisher`/`slug`), `family_title`, `model_title`, `description`, `tags`, and the Model's declared facts: `modalities`, `capabilities`, `license`; `lineage` (its place in the catalog hierarchy) is required for a Model a recipe serves first and absent for a helper. |
 | Family display | `slug`, `title`, `lines` (each `slug`, `title`, `models` oldest first, optional `about`), `about`. |
 | Engine display | `slug` (the `runtime.engine` word), `title`, `homepage`, `about`; `spdx` when the word is one project. |
