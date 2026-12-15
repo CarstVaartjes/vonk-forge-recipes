@@ -385,12 +385,13 @@ class NothingRunsTests(unittest.TestCase):
             [
                 {"filename": "run.sh", "status": "modified", "sha": "b1"},
                 {"filename": "README.md", "status": "modified", "sha": "r1"},
+                {"filename": "stop.sh", "status": "removed", "sha": "s0"},
             ],
             False,
             "u",
         )
         (item,) = self.assess(changed).items
-        assert item.judged == {"run.sh": "b1"}
+        assert item.judged == {"run.sh": "b1", "stop.sh": ""}
 
     def test_stale_vendored_readme_copy_alone_is_current(self) -> None:
         message = "adapters/x: upstream-README.md: differs from upstream README.md at f"

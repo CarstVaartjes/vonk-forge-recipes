@@ -295,11 +295,12 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
     def test_a_closed_issue_keys_on_the_judged_blobs_not_the_head(self) -> None:
         title = refresh_render.issue_title("recipe")
 
-        def judged(head: str, blob: str, *reasons: str):
+        def judged(head: str, blob: str, *reasons: str, pin: str = OLD):
             result = self.assessment(
                 "recipe", item=True, reason=f"tier/run.sh differs at {head[:12]}"
             )
             result.reasons.extend(reasons)
+            result.items[0].current = pin
             result.items[0].target = refresh_model.Target(
                 "github", "o/r", head, "d", None, None, "u"
             )
@@ -326,14 +327,18 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
                 [],
             )
 
-        base = judged(NEW, "b1")
-        assert sync(base, judged(OLD, "b1")) == []  # only the head moved
-        assert sync(base, judged(OLD, "b2"))[0] == ("issue", "reopen", "9")
-        assert sync(base, judged(OLD, "b1", "new reason"))[0] == (
-            "issue",
-            "reopen",
-            "9",
-        )
+        reopen = ("issue", "reopen", "9")
+        moved = "2" * 40
+        image = "image moves to sha256:" + "c" * 64
+        base = judged(NEW, "b1", image)
+        assert sync(base, judged(moved, "b1", image)) == []  # only the head moved
+        assert sync(base, judged(moved, "b2", image))[0] == reopen
+        assert sync(base, judged(moved, "b1", image, "new reason"))[0] == reopen
+        # An id only a reason carries (an image digest) is part of the finding.
+        other = "image moves to sha256:" + "d" * 64
+        assert sync(base, judged(moved, "b1", other))[0] == reopen
+        # The creator reverted past a newer pin of ours: same blobs, another pin.
+        assert sync(base, judged(NEW, "b1", image, pin="3" * 40))[0] == reopen
 
     def test_a_recipe_that_needs_review_again_reopens_its_issue(self) -> None:
         title = refresh_render.issue_title("recipe")

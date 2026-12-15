@@ -128,16 +128,12 @@ def upstream_heads(assessment: refresh_model.Assessment) -> str:
     return ", ".join(sorted(f"{i.repo}@{i.target.sha[:12]}" for i in assessment.items))
 
 
-# A commit id or digest a reason quotes (12 to 64 hex digits): never part of a finding.
-HEX_ID = re.compile(r"\b[0-9a-f]{12,64}\b")
-
-
 def judged_content(assessment: refresh_model.Assessment) -> list[tuple[str, str]]:
-    """Each item's judged content: its judged files' blobs, else its target commit; and
-    the digest of an image it follows."""
+    """Each item's judged content, keyed by its pin: its judged files' blobs, else its
+    target; and the digest of an image it follows."""
     pairs: list[tuple[str, str]] = []
     for item in assessment.items:
-        key = f"{item.kind}:{item.repo}"
+        key = f"{item.kind}:{item.repo}:{item.current}"
         if item.judged is None:
             pairs.append((key, item.target.sha))
         else:
@@ -147,15 +143,31 @@ def judged_content(assessment: refresh_model.Assessment) -> list[tuple[str, str]
     return pairs
 
 
+def without_pins(text: str, assessment: refresh_model.Assessment) -> str:
+    """``text`` without the items' own pins and targets (full and 12-character), which
+    ``judged_content`` covers; any other id a reason quotes stays part of it."""
+    ids = {
+        form
+        for item in assessment.items
+        for sha in (item.current, item.target.sha)
+        if sha
+        for form in (sha, sha[:12])
+    }
+    for sha in sorted(ids, key=len, reverse=True):
+        text = text.replace(sha, "")
+    return text
+
+
 def finding(assessment: refresh_model.Assessment) -> str:
-    """A short digest of what the reviewer judged: the content of the judged files
-    (``refresh_model.content_digest``, never the head) and every reason, its commit ids
-    left out. A move that leaves the judged files alone keeps the finding."""
+    """A short digest of what the reviewer judged: each item's pin and judged content
+    (``refresh_model.content_digest``, never the head alone) and every reason, the
+    items' own pins and targets left out. A move that leaves the judged files alone
+    keeps the finding."""
     text = "\n".join(
         [
             refresh_model.content_digest(judged_content(assessment)),
             *(
-                HEX_ID.sub("", line)
+                without_pins(line, assessment)
                 for line in assessment.reasons
                 + assessment.held
                 + assessment.group_outcome
