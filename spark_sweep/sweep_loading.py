@@ -588,10 +588,16 @@ class SweepLoading:
         load.pop("stall_released", None)
         slot.pop("waiting_on", None)
         progress = self._observe_load(slot, now, held=held)
-        if progress is Progress.PROGRESSING:
-            # Only the load's own forward progress ends a stall's budget; an alarm that
-            # clears and returns with nothing moving keeps the one it started.
-            slot.pop("stall_watch", None)
+        stall = slot.get("stall_watch")
+        if stall is not None and (
+            progress is Progress.PROGRESSING
+            or float(slot["watch"].get("wait_started_at", 0))
+            > float(stall["wait_started_at"])
+        ):
+            # Only the load's own forward progress (a rising mark renews the shared
+            # watch's ``wait_started_at``) ends a stall's budget; an alarm that clears
+            # and returns with nothing moving keeps the one it started.
+            slot.pop("stall_watch")
         # A held receipt suspends the engine window only, never the no-progress bound: a wait
         # whose forward marks stopped rising for ``held_stall_seconds`` ends like an expired
         # one. An engine start raises no mark; there the Controller's own stall alarm decides.

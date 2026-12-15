@@ -547,6 +547,26 @@ def test_a_returning_stall_alarm_does_not_renew_its_budget(
     assert slot["phase"] == "finished"
 
 
+def test_a_stall_budget_ends_when_marks_rise(tmp_path, monkeypatch) -> None:
+    sweep, _, clock, _ = prepare(tmp_path, monkeypatch)
+    slot = sweep.state.slots["vonk-forge/a"]
+    load = sweep.state.data["loads"][slot["request_key"]]
+    load["signal"]["wait"]["controller"].pop("dependency_deadline", None)
+    load["signal"]["marks"] = [100, 1]
+    sweep._advance_loading("vonk-forge/a", slot, clock.now())
+    load["stalled"] = verdict.STALLED_CODE
+    sweep._advance_loading("vonk-forge/a", slot, clock.now())
+    first = slot["stall_watch"]["wait_deadline"]
+    del load["stalled"]
+    clock.t = first + 100  # past the old budget, while bytes keep rising
+    load["signal"]["marks"] = [200, 2]
+    sweep._advance_loading("vonk-forge/a", slot, clock.now())
+    assert "stall_watch" not in slot
+    load["stalled"] = verdict.STALLED_CODE  # a second alarm gets its own budget
+    sweep._advance_loading("vonk-forge/a", slot, clock.now())
+    assert slot["phase"] == "loading"
+
+
 def test_a_dependency_wait_on_a_running_load_still_counts_as_waited(
     tmp_path, monkeypatch
 ) -> None:
