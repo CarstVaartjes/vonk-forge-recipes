@@ -1,0 +1,96 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "ablit-95d0ee934e9c-fccee5a959",
+      "path": "ABLIT.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "95d0ee934e9c54a74b7a658fdccaadf2cd9db98a7809ff4c1a19794e2c5b84d6",
+      "size_bytes": 1869
+    },
+    {
+      "id": "ablit-meta-ba5833b7cde8-1fa4e00b06",
+      "path": "ABLIT_META.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ba5833b7cde8032543098009ce0f435c58c44af1bb3120eb65ee41919d49b22d",
+      "size_bytes": 1082
+    },
+    {
+      "id": "dsgb10-fe1e87f416c2-427d20e3ea",
+      "path": "DSGB10.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "fe1e87f416c29b377d6e7b9f0eb422972b370a1fec6f88b18874ca3db4f48146",
+      "size_bytes": 1724
+    },
+    {
+      "id": "install-a30290561015-09b140a43e",
+      "path": "INSTALL.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a302905610150bbad51d38e23142abb0dcb57efa8a3cb7a1a3a07823ab063c2d",
+      "size_bytes": 2317
+    },
+    {
+      "id": "readme-327e4ab0d0b9-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "327e4ab0d0b99e71efefacfb3d62a479f55bac865e41f712e1e3ea3bf7a04167",
+      "size_bytes": 6783
+    },
+    {
+      "id": "responsible-use-3626f5f7897b-ffd3004b00",
+      "path": "RESPONSIBLE_USE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "3626f5f7897b6eb0bad63e0707957ca1da11f75571f68abf9393c55a0e363e2b",
+      "size_bytes": 3635
+    },
+    {
+      "id": "wo-b-l10-35-1214-5aa90a52eda6-b52ab19bec",
+      "path": "wo_b_l10_35_1214.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "5aa90a52eda65946585a73ca5838c781277a3ca2f6b0ea944dd06dda29253431",
+      "size_bytes": 1091589280
+    }
+  ],
+  "format": {
+    "precision": "fp8",
+    "quantization": "fp8"
+  },
+  "identity": {
+    "model": {
+      "publisher": "deepseek-ai",
+      "slug": "deepseek-v4-1-flash-1214"
+    },
+    "publisher": "drowzeys",
+    "slug": "deepseek-v4-1-flash-1214-keys-wo-b-overlay-1a12e48d",
+    "variant": "1214-1a12e48d",
+    "version": "1214-1a12e48d"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo",
+    "revision": "1a12e48df741b3a8033b467319e720c1f51794f0"
+  }
+}
