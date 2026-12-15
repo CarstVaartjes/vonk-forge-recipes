@@ -684,7 +684,7 @@ def test_a_timeout_is_a_failed_reply_for_reads_and_an_error_for_calls() -> None:
 _BASE = "agents-a1-nvfp4-r0b0tlab-vllm-single"
 
 
-_ARGUMENT = "deepseek-v4-1-flash-1017-mia-tensorfold-dual"  # --max-tokens 32768
+_ARGUMENT = "deepseek-v4-1-flash-1214-mia-tensorfold-dual"  # --max-tokens 32768
 
 
 _OPTION = (

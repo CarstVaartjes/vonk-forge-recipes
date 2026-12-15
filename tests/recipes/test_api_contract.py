@@ -62,7 +62,7 @@ def _json(path: Path) -> Any:
 def test_the_backfill_proves_each_shape() -> None:
     assert {path.stem for path in APIS} >= {
         "glm-5-3-flash-exl3-dflash2-tensorfold-mia-dual",
-        "deepseek-v4-1-flash-1017-mia-tensorfold-dual",
+        "deepseek-v4-1-flash-1214-mia-tensorfold-dual",
         "qwen3-8-27b-exl3-dflash2-mia-single",
         "llama-3-1-8b-instruct-fp8-nvidia-trtllm-single",
     }

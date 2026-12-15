@@ -3084,7 +3084,7 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/d515172b0abe40d482cda09f795df605d37102b9/glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/c7ca125443d0c2df13bca502ce566c8952969eb5/glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-15",

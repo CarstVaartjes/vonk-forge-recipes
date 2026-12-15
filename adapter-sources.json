@@ -13,12 +13,6 @@
         "adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-002"
       ]
     },
-    "098a286bac4f67579c6ef62c73d0682ac545bb74e8607cae143f72c7e9ebc94a": {
-      "size_bytes": 359538,
-      "paths": [
-        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0019-dsv41-spill-kv-shard.patch"
-      ]
-    },
     "0aa0cc7a62b187799a35216360726022645bccb4192ba7f5fbe6140f13835dde": {
       "size_bytes": 7923710,
       "paths": [
@@ -182,12 +176,6 @@
         "tests/fixtures/canonical-synthetic-canary/context/wheels/typing_extensions-4.16.0-py3-none-any.whl"
       ]
     },
-    "4a6592555e638d433e9c40fc5eebfc8593bd64eda46a6b3f8da83c6f11f52ebe": {
-      "size_bytes": 786956,
-      "paths": [
-        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0065-dsml-value-holds-closer.patch"
-      ]
-    },
     "4af92f148fc0b1768ea3f3582fa001c52aab560edf5f56a433c087ca893b0ba5": {
       "size_bytes": 8000000,
       "paths": [
@@ -205,12 +193,6 @@
       "origin": "https://files.pythonhosted.org/packages/dc/9b/47798a6c91d8bdb567fe2698fe81e0c6b7cb7ef4d13da4114b41d239f65d/typing_inspection-0.4.2-py3-none-any.whl",
       "paths": [
         "tests/fixtures/canonical-synthetic-canary/context/wheels/typing_inspection-0.4.2-py3-none-any.whl"
-      ]
-    },
-    "51b872d08f92790acce08b9c2c8de1b9cbc4398eea36002e9b039e3993a2b564": {
-      "size_bytes": 339703,
-      "paths": [
-        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0015-dsv41-kv-shard-attn.patch"
       ]
     },
     "535a797b89585aa31554f995f5bbbec25b849687a22431b07e1da212efdaf706": {
@@ -303,12 +285,6 @@
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/attention/paged/forward_extend_generic.py"
       ]
     },
-    "7e43ba98d1c3bf4ae76ee1a524095bfa0598d9e670d43ff59dceaed40f4cb70d": {
-      "size_bytes": 477411,
-      "paths": [
-        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0016-dsv41-spill-blocks.patch"
-      ]
-    },
     "8233f2947cf85404441fd7e0085f53b10c93e0ee78611099b5c7237e36aacbf7": {
       "size_bytes": 1975742,
       "origin": "https://files.pythonhosted.org/packages/8e/bc/f47d1ff9cbb1620e1b5b697eef06010035735f07820180e74178226b27b3/pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
@@ -345,12 +321,6 @@
       "size_bytes": 237793,
       "paths": [
         "adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/moe/fused/w4a16/kernel.py"
-      ]
-    },
-    "8f7569d94caecb6b7fb78a40b6f022808194713c18a80b6bfe23e9a9cd1d3324": {
-      "size_bytes": 283961,
-      "paths": [
-        "adapters/deepseek/mia-1017-tensorfold-dual/zig/patches/0013-core-spill-store.patch"
       ]
     },
     "90ee2cdf50f168382a7dd7e9c88b118298aba0aca4b72022080c89c4bab0ceb2": {
@@ -623,7 +593,6 @@
     "adapters/_shared/179ea1b0-tensorfold-serve": [
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/tensorfold-serve",
       "adapters/deepseek/blackfold-1017-tensorfold-tp2/tensorfold-serve",
-      "adapters/deepseek/mia-1017-tensorfold-dual/tensorfold-serve",
       "adapters/deepseek/mia-1017-tensorfold-four/tensorfold-serve",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp2/tensorfold-serve",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/tensorfold-serve"
@@ -1305,6 +1274,7 @@
       "adapters/hy4/zacksample-fp8-vllm-dual/peer_watch.py",
       "adapters/inkling/tonyd2wild-dspark-dual/peer_watch.py",
       "adapters/inkling/tonyd2wild-mtp-dual/peer_watch.py",
+      "adapters/kimi/knapcio-kimi-fast-four/peer_watch.py",
       "adapters/kimi/knapcio-kimi-fast-six/peer_watch.py",
       "adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py",
       "adapters/llm/fly9i-spark-engine-ds41/peer_watch.py",
@@ -1355,6 +1325,7 @@
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
       "adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py",
       "adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py",
+      "adapters/deepseek/mia-1214-tensorfold-dual/scan-sm121.py",
       "adapters/deepseek/neko-legends-ds41f-looped-four/scan-sm121.py",
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
@@ -1378,6 +1349,7 @@
       "adapters/inkling/mia-tensorfold-single/scan-sm121.py",
       "adapters/inkling/sfxnz-tensorfold-single/scan-sm121.py",
       "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/scan-sm121.py",
+      "adapters/kimi/knapcio-kimi-fast-four/scan-sm121.py",
       "adapters/kimi/knapcio-kimi-fast-six/scan-sm121.py",
       "adapters/kolibri/atakann-llamacpp-single/scan-sm121.py",
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/scan-sm121.py",
@@ -1411,6 +1383,8 @@
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
       "adapters/deepseek/mia-1214-dsgb10-four/start_gate.py",
+      "adapters/deepseek/mia-1214-tensorfold-dual/start_gate.py",
+      "adapters/kimi/knapcio-kimi-fast-four/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-six/start_gate.py",
       "adapters/llm/fly9i-spark-engine-ds41/start_gate.py",
       "adapters/llm/fly9i-spark-engine/start_gate.py"

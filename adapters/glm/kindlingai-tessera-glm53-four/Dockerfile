@@ -1,5 +1,5 @@
 # KindlingAI's GLM-5.3 EXLR8 bit387 recipe for four DGX Sparks (kindlingai/recipes at commit a1d1831b, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/d515172b0abe40d482cda09f795df605d37102b9/glm-5.3/dgx-spark/4x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/c7ca125443d0c2df13bca502ce566c8952969eb5/glm-5.3/dgx-spark/4x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of GLM-5.3 at its
 # bit387 manifest, with KindlingAI's KFly drafter (its target-vocabulary overlay paired by sha256) and KindlingAI's GLM-5.3
 # vision tower, tensor-parallel over four Sparks (--moe tp --sums arx --sum-wire fp8). The kit needs tesserax 0.6.12 or
@@ -13,7 +13,7 @@
 FROM ghcr.io/kindlingai/tessera@sha256:3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="d515172b0abe40d482cda09f795df605d37102b9" \
+      org.opencontainers.image.revision="c7ca125443d0c2df13bca502ce566c8952969eb5" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
