@@ -82,8 +82,8 @@ if [ ! -s "$pack" ]; then
   mkdir -p "$staging"
   echo "basalt-launch: splicing the Q8_0 PLE table from $CKPT into $pack (first start of this installation)" >&2
   splice=
-  trap 'kill "$splice" 2>/dev/null; exit 143' TERM
-  trap 'kill "$splice" 2>/dev/null; exit 130' INT
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
   "$BASALT/.venv/bin/python" "$KIT/scripts/splice_ple_q8.py" --basalt-dir "$BASALT" --src "$SOURCE_PACK" \
     --checkpoint "$CKPT" --out "$staging/$PACK_NAME.basalt" &
   splice=$!
@@ -131,11 +131,10 @@ for addr in "${addrs[@]}"; do
 done
 
 pids=()
-pin_pid=
 stop() {
   trap - TERM INT
-  kill "${pids[@]}" ${pin_pid:+"$pin_pid"} 2>/dev/null || true
-  wait "${pids[@]}" 2>/dev/null || true
+  kill $(jobs -p) 2>/dev/null || true
+  wait 2>/dev/null || true
 }
 trap 'stop; exit 143' TERM
 trap 'stop; exit 130' INT
@@ -143,7 +142,6 @@ trap 'stop; exit 130' INT
 engine_pid=$!
 pids+=("$engine_pid")
 pin_split_pe &
-pin_pid=$!
 
 start=$SECONDS
 pending=("${backends[@]}")
