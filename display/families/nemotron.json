@@ -157,6 +157,25 @@
       ],
       "slug": "nemotron-parse",
       "title": "Nemotron Parse"
+    },
+    {
+      "about": {
+        "differs": "It does not write text: it answers typed questions (pick an option, yes or no, a score on a scale) with probabilities in one pass, so it suits fast routing, triage and gating next to a larger chat model. Unlike the hybrid Mamba Lines it is a dense 8B model built on Mistral's Ministral 3 with attention in both directions.",
+        "sources": [
+          "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+          "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
+          "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-decision-brings-fast-accurate-decisions-to-ai-agents/"
+        ],
+        "summary": "Nemotron 3.5 Decision 8B is NVIDIA's decision model for AI agents: given some evidence and a set of named questions, it returns a choice among supplied options, a probability that a condition holds, or an expected level on a rubric, with confidence values. A request can read the evidence once per question (the default, more accurate) or once for all questions (faster)."
+      },
+      "models": [
+        {
+          "slug": "nemotron-3-5-decision-8b",
+          "title": "Nemotron 3.5 Decision 8B"
+        }
+      ],
+      "slug": "nemotron-decision-8b",
+      "title": "Nemotron Decision 8B"
     }
   ],
   "slug": "nemotron",
