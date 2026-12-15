@@ -255,7 +255,15 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   "parallel_calls": bool}`; an empty `tool_choice` means the field is only a
   prompt nudge.
 - `decision` (the `/v1/systemone` recipes): `max_input_tokens` and
-  `input_modalities` only. A synthetic example is `recipe-api-decision.json`.
+  `input_modalities`, plus the born-optional `decision_attention_layouts`: the
+  `read_kwargs.decision_attention_layout` values the launch serves besides the
+  default `state_sees_own_question` (never listed), such as
+  `state_sees_no_questions`, the packed read of vLLM's NemotronForDecision. List
+  one only when the engine reads it (an engine without `read_kwargs`, such as
+  the D3 recipes' vLLM, ignores it), and add a serving check that sends it
+  (`check-recipe-api` refuses a listed layout no check sends). The gateway
+  answers any unlisted layout with HTTP 400. A synthetic example is
+  `recipe-api-decision.json`.
 - `audio_transcription` and `audio_speech` are LiteLLM's own `model_info.mode`
   names, one block and one endpoint per mode, so an audio block has no
   `endpoints` and no token or modality fields: the consumer derives

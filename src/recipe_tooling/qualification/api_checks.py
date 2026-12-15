@@ -40,8 +40,11 @@ from vonk_forge_contracts.recipe import (
     RecipeDecisionSettings,
     RecipeDefinition,
     RecipeGenerationSettings,
+    RecipeHttpServingRequest,
 )
 from vonk_forge_contracts.shown import CapabilityName
+from vonk_forge_contracts.systemone import SystemOneRequest
+from vonk_forge_contracts.unrecognised import UnrecognisedWord
 
 # The argument each engine takes its context window from; the one table, also
 # used by the memory estimator. The authored launch must bind it to the recipe's
@@ -511,6 +514,8 @@ def _problems(
             found.append(f"{modality} input conflicts with --language-model-only")
         if engine == "vllm" and _mm_limits(recipe).get(modality) == 0:
             found.append(f"{modality} input conflicts with --limit-mm-per-prompt 0")
+    if isinstance(block, DecisionApi):
+        found.extend(_unsent_layouts(recipe, block))
     if not isinstance(block, ChatApi):
         return found
     if (
@@ -555,6 +560,30 @@ def _problems(
                     "max_input_tokens must say so"
                 )
     return found
+
+
+def _unsent_layouts(recipe: RecipeDefinition, block: DecisionApi) -> list[str]:
+    """Declared layouts no serving check sends, so no hardware run proves them.
+
+    A word a newer contract added (``UnrecognisedWord``, kept only by a consumer
+    read) is the newer producer's to prove, never this reader's.
+    """
+
+    sent = set()
+    for check in recipe.validation.serving.checks:
+        if isinstance(check.request, RecipeHttpServingRequest) and (
+            check.kind == "openai.systemone"
+        ):
+            request = SystemOneRequest.model_validate_json(
+                json.dumps(check.request.body)
+            )
+            if request.read_kwargs is not None:
+                sent.add(request.read_kwargs.decision_attention_layout)
+    return [
+        f"decision_attention_layouts lists {layout}, but no serving check sends it"
+        for layout in block.decision_attention_layouts
+        if not isinstance(layout, UnrecognisedWord) and layout not in sent
+    ]
 
 
 def check_recipe_api(recipe: RecipeDefinition, api: RecipeApi) -> None:
