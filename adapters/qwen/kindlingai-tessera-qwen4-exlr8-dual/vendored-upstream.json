@@ -5,7 +5,7 @@
         "binds": "drafter",
         "datasource": "hf-revision",
         "file": "qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml",
-        "pattern": "^extra = \\{ draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\" \\}\\s*$"
+        "pattern": "^\\[weights\\.extra\\]\\ndraft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "model": {
         "binds": "primary",
@@ -21,7 +21,7 @@
     "licenses/"
   ],
   "source": {
-    "commit": "c7ca125443d0c2df13bca502ce566c8952969eb5",
+    "commit": "02adcc5e3f01b4aa60688b66df6d0c2dcdf0c0c7",
     "repo": "kindlingai/recipes"
   }
 }
