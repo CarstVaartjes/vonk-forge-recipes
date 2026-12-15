@@ -1,5 +1,5 @@
 # bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark (no licence declared) at
-# https://github.com/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/tree/c16e43168b1831b66f937820fa79d0bab270aa17: the kit's
+# https://github.com/bonellisystems/Qwen4-35B-A3B-4x-DGX-Spark/tree/cb615a1fc7d05b9423679d586c4ddbc9d3959129: the kit's
 # Basalt DP=4 tier, four independent Basalt engines (jesdga95/basalt, MIT) behind the kit's default front door, its C++
 # router, with its Python router as the loopback sidecar.
 #
@@ -18,12 +18,13 @@
 # Python router (router/, standard library only) and splice_ple_q8.py run as the kit runs them. The kit's C++ router
 # (router-cpp) is built with its Makefile's flags except -mcpu=native: the image is built off the Spark that runs it,
 # so the binary targets generic arm64 (the router only proxies HTTP). The RDMA benchmark, the router's SSE benchmark,
-# the dreaming tiers and the benchmarks are not built. Bases: rust:1.99.1-bookworm and nvcr.io/nvidia/cuda 13.0.2
+# the dreaming tiers, the benchmarks and the patch's optional native HTTP bridge (serve/fast_bridge.cpp, which the
+# kit's build script does not compile; Basalt's server falls back to Python without it) are not built. Bases: rust:1.99.1-bookworm and nvcr.io/nvidia/cuda 13.0.2
 # devel/runtime (ubuntu24.04), each its linux/arm64 image by digest. A build-time sm_121 kernel scan follows
 # (scan-sm121.py). Thin layer on top: the Vonk placement wrapper (basalt-serve, basalt-launch), the peer watchdog,
 # the licence texts and the non-root user.
-ARG KIT_COMMIT=c16e43168b1831b66f937820fa79d0bab270aa17
-ARG KIT_ARCHIVE_SHA256=b10972c8c2d9113da350fdd8d74cebcb6bc94f06c5e08b54cb2fc64c3e463b7b
+ARG KIT_COMMIT=cb615a1fc7d05b9423679d586c4ddbc9d3959129
+ARG KIT_ARCHIVE_SHA256=9347a4756df30c0ae311c8e42fcb53f156ee9c970abeb9fffff5368e1fa19db4
 ARG BASALT_COMMIT=ed381d20abdf0fc5a2edab29a1495b9e787f38e5
 ARG BASALT_ARCHIVE_SHA256=921ef3b51504b636aa62bf76b89d17af1afd5300900532bc91431e16ab77b2f6
 ARG CUBIT_COMMIT=888986e8c8cc316e88480f76417d6a3687335467
