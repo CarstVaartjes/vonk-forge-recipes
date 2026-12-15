@@ -20,12 +20,13 @@ SLUG = "deepseek-v4-1-flash-1214-mia-tensorfold-dual"
 ADDRS = ["192.168.100.11", "192.168.100.12"]
 FAKE_CONFIG = """TP=2
 TF_REF=83b5b7f186570f74066f31454b43f499d54a8628
-POOL_TOKENS="${POOL_TOKENS:-2097152}"
+POOL_TOKENS="${POOL_TOKENS:-1572864}"
 DRAFTS=1
 KV_SPLIT=0
 THINKING=1
 VISION="${VISION:-1}"
 VISION_PORT="${VISION_PORT:-18950}"
+VISION_WAIT="${VISION_WAIT:-300}"
 VISION_MAX_IMAGES=50
 VISION_MAX_ROWS=40000
 dsv41_engine_env() {
@@ -270,7 +271,7 @@ def test_a_worker_prepares_once_then_follows_on_the_mapped_environment(launch) -
     assert env["TF_DSV41_SESSION_DISK"].startswith(str(launch.cache))
     assert env["TF_DSV41_CALIB_DIR"].endswith("/calib")
     assert env["TF_TP_KERNEL_IMAGE"] == "/opt/tensorfold/share/tp_mailbox.fatbin"
-    assert env["TF_DSV41_POOL_TOKENS"] == "2097152"
+    assert env["TF_DSV41_POOL_TOKENS"] == "1572864"
     assert env["TF_DSV41_CONTEXT"] == "1048576"
     assert env["TF_TP_RANK"] == "1"
     assert env["TF_TP_MASTER"] == ADDRS[0]
@@ -357,6 +358,7 @@ def test_a_sidecar_that_never_listens_ends_the_start(launch) -> None:
         0,
         {
             "VISION_NEVER_LISTENS": "1",
+            "VISION_WAIT": "3",
             "PATH": f"{launch.root / 'fast'}:{launch.bin}:/usr/bin:/bin",
         },
     )
@@ -371,7 +373,7 @@ def test_a_sidecar_that_never_listens_ends_the_start(launch) -> None:
         ({"--tp": "4"}, "two ranks"),
         ({"--rank": "2"}, "--rank is 0 or 1"),
         ({"--context": "2097152"}, "at most 1048576"),
-        ({"--reasoning-effort": "max"}, "--reasoning-effort must be"),
+        ({"--reasoning-effort": "minimal"}, "--reasoning-effort must be"),
         ({"--master-port": "70000"}, "rendezvous port"),
     ],
 )
