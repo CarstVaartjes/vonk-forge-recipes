@@ -1,0 +1,310 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/deepseek/mia-1214-dsgb10-four"
+      },
+      "dockerfile": "adapters/deepseek/mia-1214-dsgb10-four/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com",
+          "index.crates.io",
+          "static.crates.io",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-keys-abliterated-drowzeys-dsgb10-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "DeepSeek-V4.1-Flash-1214"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "9e98d2d1834ea5d83f60c7d2779feb17f5b6b4b02e703ccf19278a4122078d8b",
+        "kind": "model",
+        "publisher": "deepseek-ai",
+        "slug": "deepseek-v4-1-flash-1214-native-8108c1f4"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "wo-b-l10-35-1214-5aa90a52eda6-b52ab19bec",
+          "id": "overlay-wo-b-l10-35-1214-5aa90a52eda6-b52ab19bec",
+          "mount": {
+            "target": "/models/overlay"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "overlay",
+      "model": {
+        "content_sha256": "5823e3d11a6f9e19ee85929e1ed921f16bf85de1909cb700784c39f2264446c3",
+        "kind": "model",
+        "publisher": "drowzeys",
+        "slug": "deepseek-v4-1-flash-1214-keys-wo-b-overlay-1a12e48d"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The creator's default: strictly lossless multi-user mixture-of-experts decoding.",
+          "label": "Off",
+          "value": "off"
+        },
+        {
+          "env": {
+            "OEA": "4,12,9"
+          },
+          "help": "The creator's opt-in OEA setting 4,12,9. The creator reports about 15-16% more tokens a second at 16 concurrent streams (MATH-500 Level 5 225.2 to 258.9 tok/s, HumanEval 271.1 to 294.7, bench.py distinct 16 352.0 to 408.4) with no measured accuracy drop across 298 paired tasks; it never acts for a single user.",
+          "label": "On (4,12,9)",
+          "value": "on"
+        }
+      ],
+      "help": "The creator's OEA setting for multi-user serving.",
+      "label": "OEA",
+      "name": "oea"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "DeepSeek-AI",
+      "blaesus (Andy Shu)",
+      "Picom-code (Pico)",
+      "MiaAI-Lab",
+      "drowzeys (Keys)"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/40a4ec17277f056b11dd9ce03a4fcc30a20fb364"
+  },
+  "release": {
+    "released_at": "2026-12-15",
+    "version": "1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "model-name",
+        "setting": null,
+        "value": "DeepSeek-V4.1-Flash-1214"
+      },
+      {
+        "name": "max-ctx",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      }
+    ],
+    "engine": "dsgb10",
+    "entrypoint": [
+      "/opt/vonk/bin/dsgb10-serve"
+    ],
+    "environment": [
+      {
+        "name": "WEIGHTS_SUBDIR",
+        "value": "ds41f-1214-ablit"
+      },
+      {
+        "name": "KEYS_WO_B_SIDECAR",
+        "value": "/models/overlay/wo_b_l10_35_1214.safetensors"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 90
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 511402909077,
+            "image_bytes": 14000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 165000000000
+          },
+          "memory": {
+            "peak_bytes": 123361787085,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 511402909077,
+            "image_bytes": 14000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 165000000000
+          },
+          "memory": {
+            "peak_bytes": 122502793626,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "DeepSeek-V4.1-Flash-1214"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "DeepSeek-V4.1-Flash-1214"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

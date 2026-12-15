@@ -17,6 +17,12 @@
 #              check a conversion and a transfer between hosts (the file is rsynced from rank 0 upstream), and here each rank
 #              converts its own file on its own host from the checkpoint the platform verified at ingress and renames it into
 #              place only once complete (the platform hashes a model once, never again).
+#   keys       KEYS_WO_B_SIDECAR (set by the one recipe that serves the Keys wo_b overlay; unset for every other recipe, whose
+#              preparation stays exactly the above) names the overlay file. Right after dsw_convert, still in the staging directory,
+#              the creator's patch_dsw_wob.py writes the overlay's 52 wo_b tensors (blocks 10-35) into the freshly converted rank
+#              file and updates its checksums (with the creator's crc32c_stdin). A run killed between the two leaves a
+#              staging directory that is prepared again, never a renamed file of stock weights. The creator patches a copy of
+#              the stock file; here each rank converts its own file, so there is no stock file to keep apart.
 #   creator    load_config and build_service_env give the engine's and the front end's arguments exactly as start.sh composes
 #              them: API_KEY_FILE is none (the platform's gateway authenticates), LISTEN_ADDRS is auto (loopback and this host's
 #              private IPv4 addresses; a multi-Spark workload shares the host network), CF_MLP_FILE is the confidence-gate
@@ -32,6 +38,8 @@
 set -euo pipefail
 
 CKPT=/models/target
+PATCH=/opt/vonk/bin/patch_dsw_wob.py
+CRC=/opt/vonk/bin/crc32c_stdin
 MIA=/opt/mia
 SRC=$MIA/ds41f-4xgx10-switchless
 GATE=/opt/vonk/bin/start_gate.py
@@ -104,6 +112,9 @@ if ! complete "$pack"; then
   }
   # One step after the other, in prepare-weights.sh's order: all three read the same checkpoint from one NVMe.
   step "$ENGINE_DIR/engine/build/weights/dsw_convert" --ckpt "$CKPT" --rank "$rank" --out "$staging/weights/rank$rank.dsw"
+  if [ -n "${KEYS_WO_B_SIDECAR:-}" ]; then
+    step python3 "$PATCH" --dsw "$staging/weights/rank$rank.dsw" --sidecar "$KEYS_WO_B_SIDECAR" --rank "$rank" --world 4 --crc "$CRC"
+  fi
   step "$ENGINE_DIR/engine/build/engram/engram_pack" "$CKPT" "$staging/engram" "$rank"
   step python3 "$ENGINE_DIR/engine/engram/py/make_hashmap_stdlib.py" "$CKPT" "$staging/engram/engram_hashmap.bin"
   trap - TERM INT

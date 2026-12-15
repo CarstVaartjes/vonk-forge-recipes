@@ -20,6 +20,11 @@
 # (requirements.lock; the creator pins no versions, so these are the catalog's common ones). Thin layer on top: the Vonk
 # placement wrapper (dsgb10-serve, dsgb10-launch, dsgb10-rank), the start gate, the peer watchdog, the licence texts and the
 # non-root user.
+# Two files of drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo (MIT, vendored byte for byte, see vendored-upstream.json) serve the one
+# recipe that overlays the Keys wo_b tensors on Mia's weights: patch_dsw_wob.py (the creator's patch of a rank's .dsw) and
+# crc32c_stdin.cpp, built here with g++ -O2 and without the creator's -march=native (the image is built on a host
+# that is not the Spark that runs it, and the source carries its own `target("+crc")`). dsgb10-launch runs them only when
+# KEYS_WO_B_SIDECAR is set; every other recipe on this adapter never reaches them.
 ARG MIA_COMMIT=40a4ec17277f056b11dd9ce03a4fcc30a20fb364
 ARG MIA_ARCHIVE_SHA256=e5fcb37a904ee8de603a41f60a790252866ba1d1310afd002a4bcea09ee56285
 
@@ -77,6 +82,10 @@ RUN test -x /usr/local/cuda-13.0/bin/nvcc \
 # device code must carry an image a GB10 loads (the creator builds sm_121a cubins).
 COPY scan-sm121.py /opt/vonk-build/scan-sm121.py
 RUN python3 /opt/vonk-build/scan-sm121.py --require engine/build/server/dsgb10_rank --require engine/build/weights/dsw_convert
+COPY crc32c_stdin.cpp /opt/vonk-build/crc32c_stdin.cpp
+RUN test "$(uname -m)" = aarch64 \
+    && g++ -O2 -o /opt/vonk-build/crc32c_stdin /opt/vonk-build/crc32c_stdin.cpp \
+    && test -x /opt/vonk-build/crc32c_stdin
 
 FROM nvcr.io/nvidia/cuda:13.0.2-runtime-ubuntu24.04@sha256:bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6
 ARG MIA_COMMIT
@@ -113,15 +122,18 @@ COPY --from=engine --chmod=0755 /opt/mia/ds41f-4xgx10-switchless/engine/build/se
 COPY --from=engine --chmod=0755 /opt/mia/ds41f-4xgx10-switchless/engine/build/weights/dsw_convert /opt/mia/ds41f-4xgx10-switchless/engine/build/weights/dsw_convert
 COPY --from=engine --chmod=0755 /opt/mia/ds41f-4xgx10-switchless/engine/build/engram/engram_pack /opt/mia/ds41f-4xgx10-switchless/engine/build/engram/engram_pack
 COPY --from=frontend --chmod=0755 /opt/mia/ds41f-4xgx10-switchless/frontend/target/release/dsfront /opt/mia/ds41f-4xgx10-switchless/frontend/target/release/dsfront
+COPY --from=engine --chmod=0755 /opt/vonk-build/crc32c_stdin /opt/vonk/bin/crc32c_stdin
 COPY --from=frontend /opt/crate-licenses /opt/mia/licenses/crates
 # libcuda (CUDA::cuda_driver) comes from the host driver at run time.
 RUN ! ldd /opt/mia/ds41f-4xgx10-switchless/engine/build/server/dsgb10_rank \
           /opt/mia/ds41f-4xgx10-switchless/engine/build/weights/dsw_convert \
           /opt/mia/ds41f-4xgx10-switchless/engine/build/engram/engram_pack \
-          /opt/mia/ds41f-4xgx10-switchless/frontend/target/release/dsfront | grep "not found" | grep -v -e libcuda.so -e libnvidia
+          /opt/mia/ds41f-4xgx10-switchless/frontend/target/release/dsfront \
+          /opt/vonk/bin/crc32c_stdin | grep "not found" | grep -v -e libcuda.so -e libnvidia
 COPY --chmod=0755 dsgb10-rank /opt/mia/ds41f-4xgx10-switchless/engine/server/service.sh
 COPY --chmod=0755 dsgb10-serve /opt/vonk/bin/dsgb10-serve
 COPY --chmod=0755 dsgb10-launch /opt/vonk/bin/dsgb10-launch
+COPY --chmod=0755 patch_dsw_wob.py /opt/vonk/bin/patch_dsw_wob.py
 COPY start_gate.py /opt/vonk/bin/start_gate.py
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py
 
