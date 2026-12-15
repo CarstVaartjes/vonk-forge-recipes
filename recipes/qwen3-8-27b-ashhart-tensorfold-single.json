@@ -148,11 +148,11 @@
       "z-lab",
       "IncoAI"
     ],
-    "source_reference": "https://github.com/ashhart/TensorFold/tree/4781e2836f6fe6b01ac423480585fc4cad151317"
+    "source_reference": "https://github.com/ashhart/TensorFold/tree/d3229b7fd64c3769e53cc522c8f2124f96a31712"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "1.4.2"
+    "released_at": "2026-12-14",
+    "version": "1.4.3"
   },
   "runtime": {
     "arguments": [
