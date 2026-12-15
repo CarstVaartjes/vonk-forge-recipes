@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/clef-2-exlr8-k4-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "clef-2",
+    "smoke_cases": [
+      "M0",
+      "D3_TEXT"
+    ]
+  }
+}

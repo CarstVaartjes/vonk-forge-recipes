@@ -370,6 +370,12 @@ OpenAI-compatible HTTP or filesystem job interface. Native decision models use
 `POST /v1/systemone`, `openai.systemone` and `decision.probabilities`; use the
 `systemone.py` typed requests/responses, preserving native result shapes and
 extensions (`tests/recipes/test_systemone_contract.py`).
+An engine that answers in Cloudflare's native SystemOne shape (no `id`, `object` or
+`diagnostics`; a `noul` answer without `probabilities`) is completed in the recipe's own
+container by the one shared `adapters/_shared/decision_response.py`, never by a contract or
+gateway change: clef-flash-fp8-transformers-single wraps the creator's server with it, and
+clef-2-exlr8-k4-kindlingai-tessera-single runs a front (`systemone_front.py`) that relays
+tessera and completes its `/v1/systemone` answers.
 Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
 check's body is a `DetectionRequest` (a small inline `data:` image is enough) and the
 answer must be a `DetectionResponse` (`tests/recipes/test_detection_contract.py`); finding
