@@ -10,13 +10,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "c06f0c19d9411aba77f8d5948f69ae825c7161cb",
+      "ref": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
       "repo": "Qwen/Qwen4-35B-A3B",
-      "revision": "c06f0c19d9411aba77f8d5948f69ae825c7161cb"
+      "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
     }
   },
   "kit": {
-    "commit": "6f38844a43da1f4a3788f0b5680d06e2f277aea3",
+    "commit": "7082fe469da005c716f2dea212f155ed019a7320",
     "repo": "kindlingai/recipes"
   }
 }
