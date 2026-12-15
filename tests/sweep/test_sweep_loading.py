@@ -297,10 +297,7 @@ def test_copy_ticks_are_not_also_counted_as_waited(tmp_path: Path) -> None:
         "last_tick": clock.now(),
         "deadline": clock.now() + 10_000,
     }
-    wait = SweepWait(
-        reason=SweepWaitReason.CONTROLLER_RETRY,
-        controller=ControllerWait(reason="receipt-missing"),
-    ).model_dump(mode="json")
+    wait = SweepWait(reason=SweepWaitReason.ADMISSION).model_dump(mode="json")
     load = {
         "copying": True,
         "state": LifecycleState.RUNNING,
@@ -320,6 +317,34 @@ def test_copy_ticks_are_not_also_counted_as_waited(tmp_path: Path) -> None:
     assert slot["waited_seconds"] == 100
     # The engine's own load time, as the sweep learns it, is positive.
     assert sweep._engine_load_seconds(slot, clock.now()) == 50
+
+
+def test_a_note_on_a_running_child_is_engine_load_time(tmp_path: Path) -> None:
+    # The Controller's receipt-missing note rides every running load; it holds nothing,
+    # so a 510 GB load must not learn a few seconds.
+    sweep, _, clock = make_sweep(tmp_path, [FakeRecipe("run")], [FakeModel("m1")])
+    key = "owned-run"
+    slot = {
+        "request_key": key,
+        "phase": "loading",
+        "alias": "run",
+        "node_ids": [],
+        "started_at": clock.now(),
+        "last_tick": clock.now(),
+        "deadline": clock.now() + 10_000,
+    }
+    note = SweepWait(
+        reason=SweepWaitReason.CONTROLLER_WAIT,
+        controller=ControllerWait(reason="receipt-missing"),
+    ).model_dump(mode="json")
+    sweep.state.data["loads"][key] = {
+        "state": LifecycleState.RUNNING,
+        "signal": {"signature": [1], "wait": note},
+    }
+    clock.sleep(900)
+    sweep._observe_load(slot, clock.now())
+    assert slot.get("waited_seconds", 0) == 0
+    assert sweep._engine_load_seconds(slot, clock.now()) == 900
 
 
 # ----------------------------------------------------------------------------

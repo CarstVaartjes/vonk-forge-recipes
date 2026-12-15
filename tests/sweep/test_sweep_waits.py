@@ -199,6 +199,10 @@ def expire(sweep, clock):
         assert slot["phase"] == "loading"
         sweep.state.data["loads"][slot["request_key"]]["stalled"] = verdict.STALLED_CODE
         sweep._advance_loading(key, slot, clock.now())
+        if slot["phase"] == "loading":
+            # The stall alarm starts its own budget (the Controller's deadline may cap it).
+            clock.t = slot["watch"]["wait_deadline"] + 1
+            sweep._advance_loading(key, slot, clock.now())
         assert slot["phase"] == "finished"
     sweep.enqueue_finished_cleanup()
 
@@ -503,6 +507,21 @@ def test_stalled_alarm_cannot_replace_a_declared_dependency(
     clock.t = slot["watch"]["wait_deadline"] + 1
     sweep._advance_loading("vonk-forge/a", slot, clock.now())
     assert sweep.controller_wait_holds()
+    assert sweep.state.entry("vonk-forge/a").get("attempts", 0) == 0
+
+
+def test_stall_alarm_observes_from_when_it_was_seen_not_from_the_lane_start(
+    tmp_path, monkeypatch
+) -> None:
+    sweep, _, clock, _ = prepare(tmp_path, monkeypatch)
+    slot = sweep.state.slots["vonk-forge/a"]
+    load = sweep.state.data["loads"][slot["request_key"]]
+    load["signal"]["wait"]["controller"].pop("dependency_deadline", None)
+    clock.t = slot["started_at"] + 10 * (slot["deadline"] - slot["started_at"])
+    load["stalled"] = verdict.STALLED_CODE
+    sweep._advance_loading("vonk-forge/a", slot, clock.now())
+    assert slot["phase"] == "loading"  # long after the lane's start, the wait is not spent
+    assert slot["watch"]["wait_deadline"] > clock.now()
     assert sweep.state.entry("vonk-forge/a").get("attempts", 0) == 0
 
 
