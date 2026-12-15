@@ -43,6 +43,7 @@ from vonk_forge_contracts.api import (
     ApiTokenArgument,
     AudioTranscriptionApi,
     ChatApi,
+    DecisionApi,
 )
 from vonk_forge_contracts.resolver import (
     ContractResolutionError,
@@ -446,6 +447,30 @@ def test_the_synthetic_decision_example_is_checked_like_any_recipe() -> None:
     api = RecipeApi.model_validate(_json(EXAMPLES / "recipe-api-decision.json"))
     assert api.api.mode == "decision"
     check_recipe_api(document, api)
+
+
+def test_a_declared_layout_needs_a_serving_check_that_sends_it() -> None:
+    document = _json(EXAMPLES / "recipe-decision.json")
+    api = RecipeApi.model_validate(_json(EXAMPLES / "recipe-api-decision.json"))
+    checks = document["validation"]["serving"]["checks"]
+    document["validation"]["serving"]["checks"] = [
+        check
+        for check in checks
+        if "read_kwargs" not in check["request"].get("body", {})
+    ]
+    with pytest.raises(RecipeApiError, match="no serving check sends it"):
+        check_recipe_api(RecipeDefinition.model_validate(document), api)
+
+
+def test_the_default_layout_is_never_listed() -> None:
+    api = _json(EXAMPLES / "recipe-api-decision.json")
+    api["api"]["decision_attention_layouts"] = ["state_sees_own_question"]
+    with pytest.raises(ValidationError, match="never listed"):
+        RecipeApi.model_validate(api)
+    del api["api"]["decision_attention_layouts"]
+    block = RecipeApi.model_validate(api).api
+    assert isinstance(block, DecisionApi)
+    assert block.decision_attention_layouts == []
 
 
 def _audio_example(name: str) -> tuple[RecipeDefinition, RecipeApi]:

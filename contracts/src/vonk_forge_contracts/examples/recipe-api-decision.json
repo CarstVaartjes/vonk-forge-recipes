@@ -1,5 +1,8 @@
 {
   "api": {
+    "decision_attention_layouts": [
+      "state_sees_no_questions"
+    ],
     "input_modalities": {
       "audio": false,
       "image": true,

@@ -416,7 +416,8 @@ until it upgrades. Shown words are never gated. A new capability is one recipes 
 procedure is in the authoring guide's contract version policy); nothing waits. A new API
 mode (such as `embedding` or `detection`) is an executed word: forge ships it first, then recipes use it.
 `tools/recipes-cli check-recipe-api` requires an API document for every generation, decision, embedding or detection recipe,
-and every non-chat mode needs a smoke case on its endpoint (`MODE_ENDPOINTS`).
+and every non-chat mode needs a smoke case on its endpoint (`MODE_ENDPOINTS`); a decision block's
+`decision_attention_layouts` entry needs a serving check that sends that layout.
 A contracts **major** bump is deployed consumer-first: the same tool refuses, on every
 channel, a `CONTRACT_MAJOR` newer than the channel's `contract_major`. Pin the recipes commit in
 vonk-forge and release it (the Controller waits visibly for the new major), then merge

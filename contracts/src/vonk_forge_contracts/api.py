@@ -17,8 +17,10 @@ A block is named by the LiteLLM ``model_info.mode`` its route publishes
 audio, embedding or detection mode has exactly one endpoint, so its block
 carries no ``endpoints`` field: the consumer derives it from the mode.
 
-Every field of a block is required: "not applicable" is written down (``false``,
-``{"kind": "none"}``, ``null``), never left out. A block is discriminated by
+Every field a block was born with is required: "not applicable" is written down
+(``false``, ``{"kind": "none"}``, ``null``), never left out. A field added later is
+born optional and absent when unset (``DecisionApi.decision_attention_layouts``),
+so documents written before it stay valid. A block is discriminated by
 ``mode``. An option choice that changes any API fact carries its own complete
 block in ``option_choices``; it replaces the base block as a whole, the way the
 choice's runtime arguments replace base arguments (``RecipeApi.for_choices``).
@@ -64,6 +66,7 @@ from vonk_forge_contracts.recipe import (
 from vonk_forge_contracts.shown import (
     AudioInputFormat,
     ContextBasis,
+    DecisionAttentionLayout,
     DetectionTask,
     EmbeddingEncodingFormat,
     Endpoint,
@@ -74,6 +77,7 @@ from vonk_forge_contracts.shown import (
     ToolChoice,
     TranscriptionResponseFormat,
 )
+from vonk_forge_contracts.systemone import DecisionAttentionLayoutWord
 from vonk_forge_contracts.unrecognised import (
     KeepUnrecognised,
     UnrecognisedWord,
@@ -290,16 +294,29 @@ class ChatApi(_ApiContract):
 
 
 class DecisionApi(_ApiContract):
-    """A route serving ``POST /v1/systemone``; it has no chat-shaped facts."""
+    """A route serving ``POST /v1/systemone``; it has no chat-shaped facts.
+
+    ``decision_attention_layouts`` lists the layouts the route serves besides the
+    default ``state_sees_own_question``, which every decision route serves and
+    none lists. The gateway refuses a request that names an unlisted layout.
+    """
 
     mode: Literal["decision"]
     max_input_tokens: StrictInt | None = Field(ge=1)
     input_modalities: ApiInputModalities
+    decision_attention_layouts: list[DecisionAttentionLayoutWord] = Field(
+        default_factory=list
+    )
 
     @model_validator(mode="after")
-    def text_in(self) -> DecisionApi:
+    def consistent(self) -> DecisionApi:
         if not self.input_modalities.text:
             raise ValueError("a decision route takes text input")
+        _unique(list(self.decision_attention_layouts), "decision_attention_layouts")
+        if DecisionAttentionLayout.STATE_SEES_OWN_QUESTION in (
+            self.decision_attention_layouts
+        ):
+            raise ValueError("the default layout is always served and never listed")
         return self
 
 
