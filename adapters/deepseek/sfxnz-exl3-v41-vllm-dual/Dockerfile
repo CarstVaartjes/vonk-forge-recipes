@@ -32,8 +32,7 @@ RUN python3 /opt/dsv41-patch/apply_engram_disk.py \
 # coop/dataflow at K 2/3/4 and K_gu != K_d, expert_bits in the plugin, exl3_moe_kmix) is the
 # stage docker/Dockerfile.e15 layers on canonical-e14 as e15-kbits; rows (perf2: the native
 # decode MoE for 9..24 rows, p2b_coop_dfw_kernel) is the stage docker/Dockerfile.e16 layers on
-# e15-kbits as e16-rows; rmix (per-expert mixed-K routed experts, p2b_fused_moe_rmix, which needs
-# DSV41_P2B_COOP=2) is the stage widen_p2b_rmix.py adds. This file applies the same chain from scratch and builds e23-1214
+# e15-kbits as e16-rows. This file applies the same chain from scratch and builds e16-rows
 # (tests/test_widen_p2b_dataflow.py and tests/test_widen_p2b_rows.py keep them in sync).
 ARG VLLM_EXL3_REF=d3cfd394920360d69f820d2dc96f8292a9e10283
 ARG EXLLAMAV3_REF=5be886578ec80324c2c715269387be2058724b6e
@@ -73,7 +72,7 @@ RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/moe_prefill_t
  && find /opt/dsv41-moe-prefill-tc -name '*.o' -delete
 
 # Prebuild dense_gemv, dspark_mxfp4_moe, engram_native (O_DIRECT + Linux AIO), direct_loader C++17,
-# mla_prefill_fused_f8, mhc_det + dspark_fused_markov cubins, the Engram CUDA-graph wait cubin, and mhc_prefill cubin.
+# mla_prefill_fused_f8, mhc_det + dspark_fused_markov cubins, and mhc_prefill cubin.
 RUN TORCH_CUDA_ARCH_LIST=12.1a MAX_JOBS=4 python3 /opt/dsv41-patch/dense_gemv.py \
       --prebuild /opt/dsv41-dense-gemv --arch 121a \
  && find /opt/dsv41-dense-gemv -name '*.o' -delete \
