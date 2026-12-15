@@ -228,9 +228,9 @@ GUIDANCE = {
         "adapter uses is a refresh, nothing relevant closes this issue. The list is "
         "every deployment file at the kit's default branch head whose content differs "
         "from one of our pins, unless a pin carries it in a directory its adapters "
-        "use or it is a script or Makefile no adapter names whose name and "
-        "directories start with no launch word (launch, serve, run, start, ...), and every file an "
-        "adapter uses that differs from that adapter's pin."
+        "use or it is a script or Makefile no adapter names with no "
+        "launch word (launch, serve, run, start, ...) in its path and not beside a file "
+        "an adapter uses, and every file an adapter uses that differs from that adapter's pin."
         "\n\n"
     ),
 }

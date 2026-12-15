@@ -5,8 +5,9 @@ same kit (another engine tier, a changed default script) is invisible to it. Thi
 compares the content of our kit-lock pins with the kit's default branch head (never a
 release: a stale release would hide the head for good) and lists every deployment file
 whose blob differs from a pin, unless a pin carries that blob inside a directory its own
-adapters use or it is a shell script or Makefile no adapter names and no launch word
-starts its name or a directory (a creator's test and bisect scripts are no tier), and every file an adapter vendors or declares that changed or went away.
+adapters use or it is a shell script or Makefile no adapter names, with no launch word in
+its path and away from every file an adapter uses (a creator's test and bisect scripts
+are no tier), and every file an adapter vendors or declares that changed or went away.
 """
 
 from __future__ import annotations
@@ -210,9 +211,10 @@ def match_kit_move(
     files they follow, so a tier added between two pins is not lost behind the newer
     one unless the newer pin's scope holds it; a pin an adapter builds from whole
     (manifest ``kit.whole``, the default) has the whole tree as its scope. A shell
-    script or Makefile none of the kit's adapters names (``KitPins.unrun``) and whose
-    name and directories start with no launch word (launch, serve, run, start, ...) is
-    the creator's own tooling, no tier. Blobs, not commits, decide: a mode change
+    script or Makefile none of the kit's adapters names (``KitPins.unrun``) with no
+    launch word (launch, serve, run, start, ...) at a name-token boundary in its path,
+    and not in a directory holding a file an adapter uses, is the creator's own tooling,
+    no tier. Blobs, not commits, decide: a mode change
     or a rewritten history with the same files is no change.
     ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
     its tree at the head: always flagged, keyed on that tree.
@@ -228,12 +230,20 @@ def match_kit_move(
         for pin, paths in kit.pins.items()
     }
 
+    # A script beside any file an adapter uses sits on a launch path.
+    beside = {p.rpartition("/")[0] for paths in kit.pins.values() for p in paths}
+
     def tooling(path: str) -> bool:
-        """A script or Makefile no adapter names that is no launch script by name: a
-        creator's own test, bisect or upstreaming tooling, no tier."""
-        parts = PurePosixPath(path).parts
-        return kit.unrun(path) and not any(
-            refresh_model.LAUNCH_NAMED.match(part) for part in parts
+        """A script or Makefile no adapter names, with no launch word in its path and
+        away from every file an adapter uses: a creator's own test, bisect or
+        upstreaming tooling, no tier."""
+        return (
+            kit.unrun(path)
+            and path.rpartition("/")[0] not in beside
+            and not any(
+                refresh_model.LAUNCH_NAMED.search(part)
+                for part in PurePosixPath(path).parts
+            )
         )
 
     def covered(path: str, blob: str) -> bool:

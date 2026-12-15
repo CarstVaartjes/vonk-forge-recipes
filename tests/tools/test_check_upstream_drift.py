@@ -1216,13 +1216,25 @@ class KitMoveTests(unittest.TestCase):
         kits, errors = drift_kit_moves.adapter_kits(root)
         assert errors == []
         pin = {"start.sh": "1"}
-        launch = {"launch/serve.sh": "2", "sub/dir/launch.fragment.sh": "3"}
+        launch = {
+            "launch/serve.sh": "2",
+            "sub/dir/launch.fragment.sh": "3",
+            "scripts/x_tp2_launch.sh": "5",
+        }
         found = _match({**pin, **launch}, {PINNED: pin}, kit=kits[KIT])
         assert found is not None
         assert found.changed_files == [
             "added launch/serve.sh",
+            "added scripts/x_tp2_launch.sh",
             "added sub/dir/launch.fragment.sh",
         ]
+        beside = drift_kit_moves.KitPins(
+            KIT, {PINNED: {"lib/common.sh"}}, unrun=kits[KIT].unrun
+        )
+        used = {"lib/common.sh": "1", "lib/recipe.sh": "6"}
+        found = _match(used, {PINNED: {"lib/common.sh": "1"}}, kit=beside)
+        assert found is not None
+        assert found.changed_files == ["added lib/recipe.sh"]
         tooling = {**pin, "tools/upstream/bisect13.sh": "4"}
         assert _match(tooling, {PINNED: pin}, kit=kits[KIT]) is None
 
