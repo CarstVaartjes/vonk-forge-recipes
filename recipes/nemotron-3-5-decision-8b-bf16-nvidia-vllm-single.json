@@ -69,6 +69,10 @@
         "value": "nemotron-3-5-decision-8b-bf16-nvidia-vllm-single"
       },
       {
+        "name": "dtype",
+        "value": "bfloat16"
+      },
+      {
         "name": "max-model-len",
         "setting": "context_tokens",
         "value": null
@@ -133,7 +137,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 42000000000,
+            "peak_bytes": 123796908340,
             "reserve_bytes": 8000000000
           }
         }
