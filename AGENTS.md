@@ -51,7 +51,10 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   Recipe display text never repeats the recipe's own kit or engine commit: it lives in
   `kit-lock.json` / `vendored-upstream.json` / the Dockerfile `ARG`, and a copy goes stale when a refresh moves it (`tools/recipes-cli check-display-pins`, added Recipe description lines). Model revisions, operation and evidence ids and image digests stay allowed.
   What each engine, creator and Family is lives in `display/engines/<engine>.json`, `display/creators/<slug>.json`
-  (its `owners` claim the source accounts of its recipes) and a Family's `about`; a recipe with a new engine or source
+  (its `owners` claim the source accounts of its recipes) and a Family's `about`. A recipe's creator owns the repository
+  the recipe came from: the `provenance.source_reference` account, or, when a creator publishes a recipe in their own
+  repository on another creator's kit, the account of the recipe display's `origin` (`source_reference` stays the kit
+  commit kit-pins reads). A recipe with a new engine or source
   account, or a new Family, adds its explanation in the same change (`tools/recipes-cli check-display-about`; how to write
   it: the authoring guide's Model section). `policy/creators.json` only lists accounts to watch.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`; SGLang: `SGLANG_HOST_IP`),

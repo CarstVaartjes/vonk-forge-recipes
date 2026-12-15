@@ -822,7 +822,9 @@ def build(
                 recipe_apis.get(slug),
             )
         ]
-        creator = recipe_creator(recipe_by_slug[slug], creator_claims)
+        creator = recipe_creator(
+            recipe_by_slug[slug], recipe_displays[slug], creator_claims
+        )
         if creator is not None:
             entry["creator"] = creator
         if not entry["served_capabilities"]:
