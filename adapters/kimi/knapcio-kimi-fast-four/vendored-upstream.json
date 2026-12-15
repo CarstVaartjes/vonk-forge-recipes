@@ -1,0 +1,13 @@
+{
+  "ours": [
+    "kimi-fast-launch",
+    "kimi-fast-serve",
+    "peer_watch.py",
+    "scan-sm121.py",
+    "start_gate.py"
+  ],
+  "source": {
+    "commit": "5f1e6246c0a3b55a843ed1f4e1a1d9af0358480e",
+    "repo": "knapcio/kimi-fast-tp4"
+  }
+}
