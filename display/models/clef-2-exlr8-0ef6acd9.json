@@ -1,0 +1,38 @@
+{
+  "capabilities": [
+    "decision"
+  ],
+  "description": "KindlingAI's EXLR8 release of Cloudflare's Clef 2: a 56.8B-A3.1B typed-decision model (a Qwen4-35B-A3B mixture-of-experts backbone with a joint schema head) whose routed experts come in K2, K2.5, K3, K4 and K4.5 widths, one manifest each, with the dense backbone, embedding table and joint head in BF16. It reads a state and typed questions (choice, true or false, score) and returns a probability for every allowed answer, with no generated text. The release targets text input; it carries the upstream vision files, which its card says do not mean image or video support. Each recipe mounts the width files its manifest reads.",
+  "family_title": "Clef",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "clef-2-exlr8-0ef6acd9"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Cloudflare",
+      "KindlingAI"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/kindlingai/clef-2-exlr8/blob/0ef6acd9184038f641a74d91151bd54fd01ba25e/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Cloudflare/clef-2",
+    "family": "clef",
+    "generation": "Clef 2",
+    "line": "clef-2",
+    "model": "clef-2",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Clef 2",
+  "tags": [
+    "kindlingai",
+    "cloudflare",
+    "clef",
+    "exlr8"
+  ]
+}

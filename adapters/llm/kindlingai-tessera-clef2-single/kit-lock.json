@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "0ef6acd9184038f641a74d91151bd54fd01ba25e",
+      "repo": "kindlingai/clef-2-exlr8",
+      "revision": "0ef6acd9184038f641a74d91151bd54fd01ba25e"
+    }
+  },
+  "kit": {
+    "commit": "44b33491e0af6540e461aeb6df6cfe11e31646ec",
+    "repo": "kindlingai/recipes"
+  }
+}

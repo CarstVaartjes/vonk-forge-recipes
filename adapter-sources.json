@@ -810,6 +810,7 @@
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.recipes",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.recipes",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.recipes",
+      "adapters/llm/kindlingai-tessera-clef2-single/licenses/LICENSE.recipes",
       "adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.recipes",
       "adapters/llm/kindlingai-tessera-hy4-flash-single/licenses/LICENSE.recipes",
       "adapters/nemotron/kindlingai-tessera-parse-k4-single/licenses/LICENSE.recipes",
@@ -857,6 +858,7 @@
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.tessera",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.tessera",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.tessera",
+      "adapters/llm/kindlingai-tessera-clef2-single/licenses/LICENSE.tessera",
       "adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.tessera",
       "adapters/llm/kindlingai-tessera-hy4-flash-single/licenses/LICENSE.tessera",
       "adapters/llm/kindlingai-tessera/licenses/LICENSE.creator",
@@ -1084,6 +1086,10 @@
       "adapters/october-2026/lightonocr-3-1b-vllm-single/launcher",
       "adapters/october-2026/lightonocr-3-4b-vllm-single/launcher",
       "adapters/october-2026/mellum2-1-12b-thinking-vllm-single/launcher"
+    ],
+    "adapters/_shared/decision_response.py": [
+      "adapters/llm/clef-flash-transformers/decision_response.py",
+      "adapters/llm/kindlingai-tessera-clef2-single/decision_response.py"
     ],
     "adapters/_shared/dsgb10-rank": [
       "adapters/deepseek/bonellisystems-pico-four/dsgb10-rank",
@@ -1396,6 +1402,7 @@
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/tessera-serve",
+      "adapters/llm/kindlingai-tessera-clef2-single/tessera-serve",
       "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
       "adapters/llm/kindlingai-tessera-hy4-flash-single/tessera-serve",
       "adapters/llm/kindlingai-tessera/tessera-serve",
