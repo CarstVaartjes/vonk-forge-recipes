@@ -64,7 +64,7 @@ def test_every_rank_runs_the_served_settings_on_the_controller_fabric(modules, r
     recipe, arguments = recipe_arguments(rank)
     _, cache, command, env = launcher.launch(arguments, ENVIRON)
     pool = next(a.value for a in recipe.runtime.arguments if a.name == "pool")
-    # tonyd2wild's dedicated-node pool (run README at 74ac0136), the owner's rule
+    # tonyd2wild's dedicated-node pool (run README at f8f2ecd6, under archive/), the owner's rule
     assert pool == 29_360_128
     assert env["TF_DS_WINDOW"] == str(pool)
     assert env["TF_DS_STREAMS"] == "32"
