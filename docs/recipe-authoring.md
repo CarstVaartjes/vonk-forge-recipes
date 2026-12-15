@@ -1738,7 +1738,9 @@ patches or mods) is judged by the
 release: diverged or truncated history and changed source files are not reasons, and
 the move is never a no-op. These go to review ("re-pin by hand"): a missing
 asset or `.sha256`, a disagreement, a target that is not a release, or a Dockerfile
-that does not pin the old asset by sha256. The refresh never leaves a declared
+that does not pin the old asset by sha256. A no-op move (nothing the recipe runs changed) whose adapter
+ride-along would add any such reason, or fail to refresh an archive digest label,
+keeps its pin without a reason; the next real move raises the review again. The refresh never leaves a declared
 `source.line`; it only notes that a newer line exists. Moving to another line is a
 hand change (engine work) with its own hardware proof.
 A proven recipe moves too: the refresh rewrites its entry in

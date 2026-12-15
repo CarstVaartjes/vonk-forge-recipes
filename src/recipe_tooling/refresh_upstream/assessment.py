@@ -507,6 +507,17 @@ class Assessor:
             # stays with the archive it names, or with a waived script's change, which
             # the next real move's comparison then still holds.
             return
+        # An owning no-op item's ride-along is tried once on a copy: any reason it adds
+        # (a release asset or archive label that cannot move) keeps the pin with no
+        # reason; the next real move raises the review again.
+        ridden: dict[str, bytes | None] | None = None
+        if item.noop and owns_adapter:
+            assert pin is not None
+            ridden = dict(edits)
+            scratch = refresh_model.Assessment(result.recipe_id)
+            self._retarget_adapter(pin, item, ridden, scratch, sources)
+            if scratch.reasons:
+                return
         if unmovable:
             reasons.append(
                 ", ".join(f"`{path}`" for path in unmovable)
@@ -516,7 +527,9 @@ class Assessor:
             )
         result.reasons.extend(reasons)
         self._retarget_reference(new_recipe, item)
-        if owns_adapter:
+        if ridden is not None:
+            edits.update(ridden)
+        elif owns_adapter:
             assert pin is not None
             self._retarget_adapter(pin, item, edits, result, sources)
         elif is_kit:
