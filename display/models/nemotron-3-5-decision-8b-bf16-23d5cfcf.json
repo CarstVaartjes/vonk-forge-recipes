@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "decision"
+  ],
+  "description": "NVIDIA's BF16 checkpoint of Nemotron 3.5 Decision 8B, a bidirectional Ministral 3 text model that answers choice, yes/no and score questions about supplied evidence with probabilities, without generated text. The full-precision release, also the starting point for fine-tuning; about 17 GB of weights.",
+  "family_title": "Nemotron",
+  "identity": {
+    "publisher": "nvidia",
+    "slug": "nemotron-3-5-decision-8b-bf16-23d5cfcf"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA Corporation"
+    ],
+    "spdx": "LicenseRef-OpenMDW-1.1",
+    "url": "https://openmdw.ai/license/1-1/"
+  },
+  "lineage": {
+    "base_model": "nvidia/Nemotron-Labs-Diffusion-8B",
+    "family": "nemotron",
+    "generation": "Nemotron 3.5",
+    "line": "nemotron-decision-8b",
+    "model": "nemotron-3-5-decision-8b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Nemotron 3.5 Decision 8B",
+  "tags": [
+    "nvidia",
+    "nemotron",
+    "decision",
+    "bf16"
+  ]
+}
