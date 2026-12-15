@@ -494,10 +494,23 @@ def unrun_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
     if not texts:
         return refresh_model.runs_all
     own = {PurePosixPath(name).name for name in texts if name}
-    text = "\n".join(texts.values())
-    named = set(SCRIPT_NAME.findall(text))
-    if named - own or SCRIPT_GLOB.search(text):
+    if set(SCRIPT_NAME.findall("\n".join(texts.values()))) - own:
         return refresh_model.runs_all
+    return unnamed_build_files(texts)
+
+
+def unnamed_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
+    """Whether a shell script or Makefile is one these texts never name.
+
+    A script is named by its file name (a script glob names every script); a Makefile
+    when a text runs ``make``. The kit-moved signal waives exactly these: a kit adapter
+    names the kit scripts it mirrors or runs, and a creator's own test, bisect or
+    upstreaming scripts beside them are no launch path we carry.
+    """
+    text = "\n".join(texts.values())
+    if SCRIPT_GLOB.search(text):
+        return refresh_model.runs_all
+    named = set(SCRIPT_NAME.findall(text))
     makes = RUNS_MAKE.search(text) is not None
 
     def unrun(name: str) -> bool:
