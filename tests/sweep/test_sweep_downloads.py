@@ -1294,16 +1294,48 @@ def test_download_whose_operation_is_gone_is_requested_again(tmp_path: Path) -> 
     sweep.refresh_catalog()
     recipe = sweep.recipes[fake.key]
     sweep.prefetcher._request(recipe, "model")
-    old = sweep.state.downloads[fake.key]
-    old_key = old["request_key"]
+    old = dict(sweep.state.downloads[fake.key])
     del fleet.ops[old["operation_id"]]  # the Controller forgot the operation
-    fleet.by_request.pop(old_key)
     clock.sleep(sweep.prefetcher.config.retry_cooldown)
     sweep.prefetcher._poll()
-    assert fake.key not in sweep.state.downloads
+    ended = sweep.state.downloads[fake.key]
+    assert ended["previous_request_key"] == old["request_key"]
+    assert "request_key" not in ended
+    assert not sweep.prefetcher._can_request(recipe, clock.now())  # backoff
+    clock.sleep(ended["retry_at"] - clock.now())
     assert sweep.prefetcher._can_request(recipe, clock.now())
     sweep.prefetcher._request(recipe, "model")
-    assert sweep.state.downloads[fake.key]["operation_id"] in fleet.ops
+    new = sweep.state.downloads[fake.key]
+    assert new["attempt"] == old["attempt"] + 1
+    assert new["request_key"] != old["request_key"]
+    assert new["operation_id"] in fleet.ops
+
+
+def test_a_failed_record_with_a_gone_operation_is_requested_again(
+    tmp_path: Path,
+) -> None:
+    fake = FakeRecipe("gone-failed")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [fake], [FakeModel("m1")], prefetch=PrefetchConfig(pin_profile=None)
+    )
+    sweep.refresh_catalog()
+    recipe = sweep.recipes[fake.key]
+    sweep.prefetcher._request(recipe, "model")
+    old = dict(sweep.state.downloads[fake.key])
+    del fleet.ops[old["operation_id"]]
+    sweep.state.downloads[fake.key].update(
+        state=LifecycleState.FAILED, retry_at=clock.now() + 10
+    )
+    clock.sleep(11)
+    sweep.prefetcher._can_request(recipe, clock.now())  # ends the gone intent
+    ended = sweep.state.downloads[fake.key]
+    assert ended["previous_request_key"] == old["request_key"]
+    clock.sleep(ended["retry_at"] - clock.now())
+    assert sweep.prefetcher._can_request(recipe, clock.now())
+    sweep.prefetcher._request(recipe, "model")
+    new = sweep.state.downloads[fake.key]
+    assert new["request_key"] != old["request_key"]
+    assert new["operation_id"] in fleet.ops
 
 
 def test_changed_content_with_a_gone_operation_is_requested_again(
@@ -1316,7 +1348,12 @@ def test_changed_content_with_a_gone_operation_is_requested_again(
     sweep.refresh_catalog()
     recipe = sweep.recipes[fake.key]
     sweep.prefetcher._request(recipe, "model")
+    old_key = sweep.state.downloads[fake.key]["request_key"]
     del fleet.ops[sweep.state.downloads[fake.key]["operation_id"]]
     sweep.state.downloads[fake.key]["state"] = LifecycleState.FAILED
     changed = replace(recipe, content_sha256="c2", model_digests=("m2",))
     assert sweep.prefetcher._can_request(changed, clock.now())
+    sweep.prefetcher._request(changed, "model")
+    new = sweep.state.downloads[fake.key]
+    assert new["request_key"] != old_key
+    assert new["operation_id"] in fleet.ops

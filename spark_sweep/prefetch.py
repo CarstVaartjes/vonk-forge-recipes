@@ -207,14 +207,12 @@ class Prefetcher:
         for key, record in polling:
             reply = reads[key].result()
             if reply.is_not_found and record.get("operation_id"):
-                # The accepted operation no longer exists: it did not land, so it
-                # is ours to ask for again.
-                del self.state.downloads[key]
-                self.state.event(f"download operation gone, will re-request: {key}")
+                # The accepted operation no longer exists: end that intent, ask again.
+                self._end_intent(key, record, now)
                 continue
             if reply.is_not_found and not record.get("operation_id"):
-                # Only a canonical absence before any accepted parent permits
-                # replay. Keep the persisted intent and request UUID unchanged.
+                # No accepted operation yet: a canonical absence permits replaying the
+                # same intent and request UUID (an accepted one ends above instead).
                 if record.get("refusal"):
                     refusal = record["refusal"]
                     record.update(
@@ -368,15 +366,7 @@ class Prefetcher:
                 # identity for audit, but never reconnect a new intent to this key.
                 record["terminal_receipt"] = dict(document)
                 record["terminal_verified_at"] = now
-                record["previous_request_key"] = record.pop("request_key")
-                self._retire(key, record, str(record["state"]))
-                record["retry_at"] = now + min(
-                    self.config.retry_cooldown
-                    * 2 ** min(int(record.get("attempt", 1)) - 1, 5),
-                    PIN_RETRY_MAX_SECONDS,
-                )
-                self.state.event(f"download intent ended: {key}")
-                self.state.save()
+                self._end_intent(key, record, now)
                 if (cancelled := terminal_outcome(document)) is not None:
                     # An observed outcome (not a verdict): the sweep's bound on identical
                     # outcomes ends a repeat; the retry above stands until then.
@@ -414,6 +404,21 @@ class Prefetcher:
         """Keep what a finished download produced, for the next re-request to compare."""
         if result := result_identity(document):
             record["result_id"] = result
+
+    def _end_intent(self, key: str, record: dict[str, Any], now: float) -> None:
+        """End an accepted request that is over (cancelled, superseded or gone).
+
+        Its key is kept for audit, never reconnected; the next request is fresh
+        (same attempt chain, new key) after a bounded backoff.
+        """
+        record["previous_request_key"] = record.pop("request_key")
+        self._retire(key, record, str(record["state"]))
+        record["retry_at"] = now + min(
+            self.config.retry_cooldown * 2 ** min(int(record.get("attempt", 1)) - 1, 5),
+            PIN_RETRY_MAX_SECONDS,
+        )
+        self.state.event(f"download intent ended: {key}")
+        self.state.save()
 
     def _retire(self, key: str, record: dict[str, Any], reason: str) -> None:
         if record.get("request_key"):
@@ -920,6 +925,7 @@ class Prefetcher:
                     record["terminal_verified_at"] = now
                     return True
                 if reply.is_not_found:
+                    self._end_intent(recipe.key, record, now)
                     return True  # the old request is gone; nothing left to supersede
             return False
         if record.get("state") == DOWNLOAD_RETIRED:
@@ -993,11 +999,14 @@ class Prefetcher:
         ):
             return False
         # A request lookup binds the saved UUID to its actual terminal receipt.
-        # Absence, permission errors, client timeouts and active states cannot
-        # authorize a replacement request or erase its cache/ownership history.
+        # Permission errors, client timeouts and active states cannot authorize a
+        # replacement request; only a canonical absence ends the intent (new key).
         reply = self.vk.run(
             "recipe", "progress", "--request-key", str(record["request_key"])
         )
+        if reply.is_not_found:
+            self._end_intent(recipe.key, record, now)
+            return False
         document = reply.document
         if (
             not reply.ok

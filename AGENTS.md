@@ -977,7 +977,8 @@ scope until reconsideration, without spending recipe attempts
 Prefetch groups exact Model digests and ranks cached sets, then recipes unlocked
 per new byte; shared bytes count once. Defaults allow three model downloads and
 two image pulls. Follow existing downloads; never cancel/recreate one because
-observations stall. A never-loaded pin profile (default 13) protects
+observations stall (a stall is never a reason). A canonical `not_found` for an
+accepted operation retires it and requests again with a new key. A never-loaded pin profile (default 13) protects
 downloaded/untested sets; a pin failure is visible but cannot stop cached work.
 The Controller alone owns NAS space: a download it blocks for space is a queued
 `download_blocked` wait while LRU eviction frees unpinned model files; the sweep
