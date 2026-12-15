@@ -26,8 +26,8 @@ Dispatch map (why this is a runtime swap and not a quant-config entry):
   names fully into the wrapper namespace before AutoWeightsLoader strips the
   "language_model." prefix and delegates to the child
   (DeepseekV41LLMForCausalLM), whose own mapper is a NO-OP (vl_model.py:177
-  — the suffix rules are not idempotent). The wrapper's suffix rule
-  "head.weight" -> "language_model.lm_head.weight" (key.rsplit — prefix
+  - the suffix rules are not idempotent). The wrapper's suffix rule
+  "head.weight" -> "language_model.lm_head.weight" (key.rsplit - prefix
   preserved) corrupted our staged "lm_head.weight" key to
   "lm_language_model.lm_head.weight" (garbage), while
   "lm_head.weight_scale" matched nothing at all (the "\.scale$" regex wants
@@ -37,7 +37,7 @@ Dispatch map (why this is a runtime swap and not a quant-config entry):
   key's arrival point, which is why the weight key's corruption went
   unnoticed until the Round-30 integration test).
   Fix (this module, _install_scale_suffix_rule): prepend REGEX rules to
-  both mapper makers — "^lm_head\.weight$" -> "head.weight" (the stock
+  both mapper makers - "^lm_head\.weight$" -> "head.weight" (the stock
   suffix rule then performs the canonical rename) and
   "^lm_head\.weight_scale$" -> the fully-qualified param name. Regexes are
   required, not suffix rules: regexes apply BEFORE the suffix pass, and any
@@ -217,13 +217,13 @@ def _install_scale_suffix_rule() -> bool:
 # ---------------------------------------------------------------------------
 
 def install() -> bool:
-    # Round-30 fix: checkpoint-key routing FIRST (see module docstring) —
+    # Round-30 fix: checkpoint-key routing FIRST (see module docstring) -
     # without the suffix rule the load dies at the first
     # ``lm_head.weight_scale`` key regardless of the swap below.
     _install_scale_suffix_rule()
     # Round-29 fix: this vllm build keeps the model classes under
     # vllm.models.deepseek_v4_1 (NOT vllm.model_executor.models.deepseek_v4_1
-    # as the c32be56 draft assumed) — the old import raised ModuleNotFoundError
+    # as the c32be56 draft assumed) - the old import raised ModuleNotFoundError
     # in sitecustomize and the hook silently never installed.
     from vllm.models.deepseek_v4_1.nvidia.model import (
         DeepseekV41LLMForCausalLM,
@@ -236,7 +236,7 @@ def install() -> bool:
         swizzle_mxfp8_scale,
     )
     # Round-29 fix: this build has no vllm.utils.flashinfer.vllm_flashinfer
-    # wrapper — flashinfer.mm_mxfp8 is imported directly (present, verified).
+    # wrapper - flashinfer.mm_mxfp8 is imported directly (present, verified).
     import flashinfer as _flashinfer
     vllm_flashinfer = _flashinfer
     try:  # dsv41 dense_gemv (DSV41_DENSE_GEMV=1): bit-exact small-M decode GEMV
@@ -328,7 +328,7 @@ def install() -> bool:
                 return  # PP non-last rank: PPMissingLayer, stock path
             model_config = vllm_config.model_config
             # Round-30 fix: head_dtype is a PROPERTY in this build
-            # (config/model.py:1970) that always returns a dtype — the model
+            # (config/model.py:1970) that always returns a dtype - the model
             # dtype for generation models (bfloat16 here), never None. The
             # real branch is in LogitsProcessor._apply_head
             # (logits_processor.py:143): quant_method.apply() runs whenever
@@ -347,9 +347,41 @@ def install() -> bool:
                 return
             snap = _model_snapshot_dir(model_config)
             if snap is None or not snapshot_has_lmhead_mxfp8(snap):
+                # 1214 keeps source BF16 head.weight on disk; when DSV41_LMHEAD_MXFP8=1,
+                # quantize BF16 -> MXFP8 online inside process_weights_after_loading.
+                orig_qm = lm_head.quant_method
+                orig_pwl = getattr(orig_qm, "process_weights_after_loading", None)
+
+                class _OnlineMxfp8Wrap(QuantizeMethodBase):
+                    def __getattr__(self, name):
+                        return getattr(orig_qm, name)
+
+                    def create_weights(self, *a, **k):
+                        return orig_qm.create_weights(*a, **k)
+
+                    def apply(self, layer, x, bias=None):
+                        return orig_qm.apply(layer, x, bias)
+
+                    def process_weights_after_loading(self, layer) -> None:
+                        if callable(orig_pwl):
+                            orig_pwl(layer)
+                        w_bf16 = layer.weight.data
+                        N, K = w_bf16.shape
+                        q_w, sc_2d = quantize_weight_mxfp8(w_bf16)
+                        layer.weight = Parameter(q_w.contiguous(), requires_grad=False)
+                        layer.weight_scale = Parameter(
+                            swizzle_mxfp8_scale(sc_2d, M=N, K=K).contiguous(),
+                            requires_grad=False,
+                        )
+                        mxfp8_qm = Mxfp8LMHeadMethod()
+                        layer.quant_method = mxfp8_qm
+                        print(f"dsv41: lm_head online BF16->MXFP8 quantized {tuple(q_w.shape)}", flush=True)
+                        if _gemv_prepare is not None:
+                            _gemv_prepare(mxfp8_qm, layer, sc_2d)
+
+                lm_head.quant_method = _OnlineMxfp8Wrap()
                 print(
-                    "dsv41: lm_head mxfp8 self-disarmed "
-                    f"(no {CKPT_SCALE_KEY} under {snap})",
+                    f"dsv41: lm_head mxfp8 enabled (online BF16->MXFP8, b12x, {tuple(lm_head.weight.shape)})",
                     flush=True,
                 )
                 return

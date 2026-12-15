@@ -463,10 +463,10 @@ def _p_indexer_ragged_decode():
 _patch("indexer_ragged_decode", _p_indexer_ragged_decode, required=True)
 
 # PF-G8 loader re-index (results/2026-09-21-pfg8/BOOT-CHAIN-AUDIT.md):
-# DSV41_LOAD_PF_G8=1 serves a G8 pack (trellis [NT/8][KT][8W]) — the loader
+# DSV41_LOAD_PF_G8=1 serves a G8 pack (trellis [NT/8][KT][8W]) - the loader
 # must narrow the G8 dims (gate/up dim0, down dim1) or TP sharding reads the
 # pack wrong. Install is idempotent; failure here means the image's
-# vllm_exl3/exl3.py no longer matches the patch anchors — serving on would
+# vllm_exl3/exl3.py no longer matches the patch anchors - serving on would
 # produce garbage, so abort the boot instead of falling back silently.
 if not _SKIP_MP_HELPER:
     try:
@@ -605,7 +605,7 @@ def _p_cudagraph_worker_stub():
 _on_import("vllm.v1.worker.gpu_worker", "cudagraph_worker_stub", _p_cudagraph_worker_stub)
 
 # mem-hygiene bundle (env-guarded no-ops when their envs are unset):
-# 1) fadvise DONTNEED on shard files after weight load — the GB10 driver
+# 1) fadvise DONTNEED on shard files after weight load - the GB10 driver
 #    allocates from MemFree and does not reclaim clean page cache
 #    (DSV41_DROP_PAGE_CACHE=1).
 # 2) torch.cuda.empty_cache() after long prefill chunks while MemAvailable is
@@ -826,10 +826,10 @@ _patch(
     _sm120_rewrite("models/deepseek_v4_1/attention.py", "patch_indexer_short_context_source"),
 )
 
-# DeepSeek-V4.1-Flash-1017 chat-encoder parity (docker/patch/chat_encoder_1017.py): tool-result-only
-# user turns do not start a turn, content_blocks passthrough, placeholder check before merging, 1017
-# reasoning-effort budgets. Rewrites the image's vllm/tokenizers/deepseek_v41{,_encoding}.py.
-_patch("chat_encoder_1017", lambda: __import__("chat_encoder_1017").install(_VLLM, _rewrite), required=True)
+# DeepSeek-V4.1-Flash-1214 chat-encoder parity (docker/patch/chat_encoder_1214.py): tool-result-only
+# user turns do not start a turn, content_blocks passthrough, placeholder check before merging, 1214
+# reasoning-effort budgets, and span-aware tokenize_prompt. Rewrites vllm/tokenizers/deepseek_v41{,_encoding}.py.
+_patch("chat_encoder_1214", lambda: __import__("chat_encoder_1214").install(_VLLM, _rewrite), required=True)
 
 # lm_head MXFP8 (b12x): DSV41_LMHEAD_MXFP8=1 + quantized tensor in the
 # snapshot. Default-off; self-disarms (one line, never a crash) when the
@@ -1434,7 +1434,7 @@ if not _SKIP_MP_HELPER:
     except Exception as _defer_err:
         print(f"dsv41: engram defer skipped: {_defer_err!r}", flush=True)
 
-# G8 stream feed (g8final r31): env-gated DSV41_LOAD_PF_G8=1 — drain the VL
+# G8 stream feed (g8final r31): env-gated DSV41_LOAD_PF_G8=1 - drain the VL
 # wrapper's sorted mapped list in place during load_weights so per-tensor H2D
 # page pins are released as consumed (G8 boot OOM root cause; see
 # docker/patch/g8_stream_feed.py). DSV41_STREAM_FEED=1 engages it on stock
