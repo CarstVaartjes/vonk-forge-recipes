@@ -393,6 +393,21 @@ class NothingRunsTests(unittest.TestCase):
         (item,) = self.assess(changed).items
         assert item.judged == {"run.sh": "b1", "stop.sh": ""}
 
+    def test_a_judged_move_records_only_the_blocking_blobs(self) -> None:
+        # A changed source file blocks nothing, so it is not in the finding.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "run.sh", "status": "modified", "sha": "b1"},
+                {"filename": "src/engine.c", "status": "modified", "sha": "c1"},
+            ],
+            False,
+            "u",
+        )
+        (item,) = self.assess(changed).items
+        assert item.judged == {"run.sh": "b1"}
+
     def test_stale_vendored_readme_copy_alone_is_current(self) -> None:
         message = "adapters/x: upstream-README.md: differs from upstream README.md at f"
         report = vendored_upstream.Report("adapters/x")

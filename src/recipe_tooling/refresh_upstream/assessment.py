@@ -434,6 +434,23 @@ class Assessor:
         else:
             used = self._used_changes(item, recipe, pin, patched, result)
             used_changes = None if used is None else sorted(used)
+        # What the adapter and recipe say, read once for both questions below.
+        texts = refresh_catalog_view.adapter_texts(context, recipe)
+        library = (
+            refresh_model.LIBRARY_HARMLESS_DIRS
+            if refresh_catalog_view.installs_library(texts, item.repo)
+            else frozenset()
+        )
+        # Not for a kit, declared or cited, owned or not: its scripts are what the
+        # recipe mirrors.
+        unrun = (
+            refresh_catalog_view.unrun_build_files(texts)
+            if used_changes is None
+            and declared_kit is None
+            and not refresh_catalog_view.cites_kit(context, item.repo)
+            else refresh_model.runs_all
+        )
+
         # What a reviewer judges, by content (the review issue's finding): the used
         # files, else the judged comparison's files, and every stale vendored copy. A
         # release-only move is judged by its release (the target).
@@ -451,23 +468,18 @@ class Assessor:
                     self.http, item.repo, item.target.sha, directory
                 ),
             )
+        if content is not None and used_changes is None:
+            # Only what needs review is in the finding: a changed runtime file that
+            # blocks nothing (a source file) must not reopen a closed review.
+            blocking = set(
+                refresh_classification.blocking_paths(judged, mirrored, library)
+            )
+            content = {
+                path: blob
+                for path, blob in content.items()
+                if path in blocking or path.endswith("/")
+            }
         item.judged = None if content is None else content | vendored_blobs
-        # What the adapter and recipe say, read once for both questions below.
-        texts = refresh_catalog_view.adapter_texts(context, recipe)
-        library = (
-            refresh_model.LIBRARY_HARMLESS_DIRS
-            if refresh_catalog_view.installs_library(texts, item.repo)
-            else frozenset()
-        )
-        # Not for a kit, declared or cited, owned or not: its scripts are what the
-        # recipe mirrors.
-        unrun = (
-            refresh_catalog_view.unrun_build_files(texts)
-            if used_changes is None
-            and declared_kit is None
-            and not refresh_catalog_view.cites_kit(context, item.repo)
-            else refresh_model.runs_all
-        )
 
         def classify(
             waived: Callable[[str], bool] = refresh_model.runs_all,
