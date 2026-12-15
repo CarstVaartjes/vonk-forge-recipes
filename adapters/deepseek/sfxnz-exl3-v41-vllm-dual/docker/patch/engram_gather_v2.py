@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Engram disk gather v2 — preadv run batching (Round 22 attribution fix).
+"""Engram disk gather v2 - preadv run batching (Round 22 attribution fix).
 
 Round-22 trace on the engaged 30.10 serve: residual GPU idle ~9.9 ms/step,
-of which ~7.5 ms/step is HOST EXECUTION of the stage gather loop —
+of which ~7.5 ms/step is HOST EXECUTION of the stage gather loop -
 51 rows/call x (per-row preadv syscall + chunk-pool submit/result +
 per-call alloc/dequant chain), called from prepare_inputs
 (engram.stage <- model_state.py:85). Data is page-cached (census read_w
@@ -20,19 +20,19 @@ This patch adds an env-gated path inside DiskEngramTable.gather_dequant
       same table file (scatter iovecs land each row directly in its output
       slot; duplicate row ids are preadv'd once then copied in memory;
       partial preadv resumes row-aligned). Hash rows are ~uniform over a
-      384M-row space so runs are typically length 1 — preadv(1 iov) is then
+      384M-row space so runs are typically length 1 - preadv(1 iov) is then
       exactly one pread syscall, same count, minus the pool hop.
   (b) the stock dequant chain VERBATIM (torch fp8_e4m3->f32 *
-      ue8m0-as-f32 exponent, bf16 round at the end) — bit-exact by
+      ue8m0-as-f32 exponent, bf16 round at the end) - bit-exact by
       construction; validated offline tensor-for-tensor anyway.
   (c) H2D stays ONE pinned-buffer copy per table per step (the existing
-      stage() contract — dest.copy_(staged) on the calling thread; the
+      stage() contract - dest.copy_(staged) on the calling thread; the
       round-11 parallel per-table workers are untouched and v2 runs inside
       them).
 
 Safety: first v2 call ALSO runs the stock path and torch.equal's the two
 outputs (self-check, one line); ANY error disarms v2 permanently with one
-warning line and falls through to the stock body — the serve never crashes.
+warning line and falls through to the stock body - the serve never crashes.
 Adds a [gv2-census] line (when DSV41_ENGRAM_CENSUS=1) reporting
 runs/call + preads/call so engagement (pread count drop) is observable,
 plus fadv/call and pf_hit (prefetch-v3 predicted rows consumed).
@@ -304,7 +304,7 @@ GV2_METHODS = (
             ref = self.gather_dequant(rel, owned)
             # bitwise compare: fp8 data can hold NaN patterns (0x7F/0xFF
             # bytes) and torch.equal(NaN, NaN) is False even for identical
-            # bits — bit-exactness must be judged on the raw bf16 bits.
+            # bits - bit-exactness must be judged on the raw bf16 bits.
             if not torch.equal(
                 out.view(torch.int16), ref.view(torch.int16)
             ):

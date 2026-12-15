@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PF-G8 kernel port — exllamav3 side (components 6 + the LinearEXL3 reader).
+"""PF-G8 kernel port - exllamav3 side (components 6 + the LinearEXL3 reader).
 
 Applies to a fresh clone of exllamav3 @ EXLLAMAV3_REF (the canonical-e12 pin;
 repo layout /opt/exllamav3 with package exllamav3/exllamav3_ext, per the
@@ -11,13 +11,13 @@ no symbol writes ever happen on a stock boot).
 What it patches (repo root argument):
 
   exllamav3/exllamav3_ext/quant/pf_g8_host.h        NEW header-only host registry
-  exllamav3/exllamav3_ext/quant/exl3_gemm_inner.cuh PREFILL GEMM B-load remap — the exact
+  exllamav3/exllamav3_ext/quant/exl3_gemm_inner.cuh PREFILL GEMM B-load remap - the exact
       substitutions proven bit-exact 20/20 by the harness twin
       (kernel_study/gemv_bench/build_prefill/exl3_gemm_inner_pf.cuh, generated
       from this same file; k-stride fix 9f71b6e included). Covers exl3_gemm,
       exl3_mgemm (non-sliced) and exl3_moe: all include this header.
   exllamav3_ext/quant/exl3_gemv_kernel.cuh QTIP small-m GEMV reader (K=2 is
-      always eligible at m<=8, so this is a real decode reader) — DEC5
+      always eligible at m<=8, so this is a real decode reader) - DEC5
       group-major addressing adapted to 8-tile pack groups.
   exllamav3_ext/quant/exl3_gemm.cu        host: G8 dims branch (K/size_n from
       [NG][KT][128*K] instead of [KT][NT][16*K]), pf_g8 apply, mgemm n-slice
@@ -48,7 +48,7 @@ PF_G8_HOST_H = '''#pragma once
 // registers a setter lambda here at static init. Host side: DSV41_LOAD_PF_G8
 // is read ONCE per process (cached); pfg8::apply() (call_once, first kernel
 // dispatch) writes the value into every registered TU constant on the current
-// device. When the env is unset the value is 0 and nothing is ever written —
+// device. When the env is unset the value is 0 and nothing is ever written -
 // the constant is initialized to 0 at module load, so the stock arithmetic
 // path is bit-identical to the unpatched build.
 #include <cstdlib>
@@ -235,7 +235,7 @@ GEMV_KERNEL_BP_NEW = """        // --- pfg8-kernel-port ---
         // PF-G8: trellis stored [group of 8 tiles][k-slice][8*TWORDS uint32].
         // This block's run of WNT tiles (WNT in {2,4}; 8 % WNT == 0) lives in
         // pack group group/(8/WNT) at tile offset (group % (8/WNT))*WNT; a
-        // k-slice row of a pack group is 8*TWORDS contiguous uint32 — the
+        // k-slice row of a pack group is 8*TWORDS contiguous uint32 - the
         // same word stream as stock, so the prefetch ring, fragment math and
         // reduction order are untouched (bench5.cu DEC5 pattern, G8 adapted).
         const size_t g8_krow = (size_t) 8 * TWORDS;

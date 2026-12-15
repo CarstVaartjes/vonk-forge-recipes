@@ -7,7 +7,7 @@ slightly smaller blocks: reserved memory grows with the square of the
 prompt. On a Spark that is host memory (her 100k prefill took the head from
 4.9 GiB free to the 1.5 GiB guard, 2026-09-12). After any prefill step whose
 longest sequence is >= DSV41_PREFILL_EMPTY_CACHE_TOKENS, release the unused
-cached blocks — but only while the node's MemAvailable after the step is
+cached blocks - but only while the node's MemAvailable after the step is
 below DSV41_PREFILL_EMPTY_CACHE_MEMAVAIL_GIB (releasing every chunk cost
 ~20% prefill throughput at 50k tokens on her box, so the release is
 adaptive: keep the blocks while there is headroom).
@@ -20,8 +20,8 @@ Env guard: DSV41_PREFILL_EMPTY_CACHE_TOKENS (default 0 = no-op, our opt-in
 convention; her default was 8192). Set both:
   DSV41_PREFILL_EMPTY_CACHE_TOKENS=8192
   DSV41_PREFILL_EMPTY_CACHE_MEMAVAIL_GIB=2.5
-(DSV41_PREFILL_END_EMPTY_CACHE — one extra release at prefill->decode handover
-— measured no decode gain by mia and is intentionally NOT ported.)
+(DSV41_PREFILL_END_EMPTY_CACHE - one extra release at prefill->decode handover
+- measured no decode gain by mia and is intentionally NOT ported.)
 Never breaks a step: all hook errors are swallowed after first report.
 
 Hold while a prompt is in flight (DSV41_PREFILL_EMPTY_CACHE_HOLD=1, perf2).

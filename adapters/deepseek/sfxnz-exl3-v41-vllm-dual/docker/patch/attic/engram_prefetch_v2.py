@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prefetch Engram disk rows for the next decode step — v2 (pf_hit pairing fix).
+"""Prefetch Engram disk rows for the next decode step - v2 (pf_hit pairing fix).
 
 v1 (docker/patch/engram_prefetch.py) verified the CPU hash port offline
 (predicted rows intersect actual staged rows) but measured pf_hit ~0% and no
@@ -7,7 +7,7 @@ read-time drop. Root causes found by line-audit (see
 experiments/dsv41-opt/patches/ENGRAAM-PREFETCH-V2.md for the full ranking):
 
 1. PUBLISH-TOO-LATE (dominant). v1's worker set `e_disk._pf_expected = rows`
-   (v1 :251) only AFTER hashing ALL tables for ALL requests — a pure-Python
+   (v1 :251) only AFTER hashing ALL tables for ALL requests - a pure-Python
    big-int loop over ngram x heads x tokens x tables that takes longer than
    the ~15-17 ms (draft 3-4 ms + gap tail) before the next step's
    `EngramDiskStager.stage` gathers. The gather found `_pf_expected = None`
@@ -20,13 +20,13 @@ experiments/dsv41-opt/patches/ENGRAAM-PREFETCH-V2.md for the full ranking):
 
 2. SUPERSEDED-GEN SILENT DROP (v1 :166-167). `if gen != self._pf_gen:
    return` skipped BOTH fadvise and publish whenever a newer enqueue landed
-   first — under back-to-back decode steps that dropped whole predictions.
+   first - under back-to-back decode steps that dropped whole predictions.
    v2 processes every generation and publishes gen-stamped (newest wins).
 
 3. FADVISE WINDOW OVERSHOOT (v1 :263-268). Real table geometry is
    [384006168, 256] F8_E4M3 (dim=256 B/row) and scale [., 8]: v1 advised
    8192 B (32 rows) on the weight fd and 4096 B on the scale fd per row.
-   Pages do land (reads should have warmed) — this cannot explain pf_hit ~0%
+   Pages do land (reads should have warmed) - this cannot explain pf_hit ~0%
    (the accounting bug does) but wastes readahead across unrelated rows.
    v2 fadviseS the exact page-aligned row span.
 
@@ -190,7 +190,7 @@ STAGER_METHODS = MARKER + '''
 
     def _fadvise_row(self, fd: int, base: int, row: int, row_bytes: int) -> None:
         # Exact page-aligned span covering just this row (real geometry:
-        # weight rows are dim bytes, scale rows sb bytes — NOT 8192/4096).
+        # weight rows are dim bytes, scale rows sb bytes - NOT 8192/4096).
         import os as _os
 
         start = base + row * row_bytes
@@ -250,7 +250,7 @@ STAGER_METHODS = MARKER + '''
             # New generation -> reset the per-table row accumulators so a
             # stale worker can never pollute a newer prediction (pool is a
             # single thread, but stay safe). The publish is a UNION of all
-            # requests' rows for this generation — v1 overwrote per request
+            # requests' rows for this generation - v1 overwrote per request
             # (last request won), which starved the hit numerator whenever
             # more than one request was in flight.
             if gen != getattr(self, "_pf_acc_gen", 0):
