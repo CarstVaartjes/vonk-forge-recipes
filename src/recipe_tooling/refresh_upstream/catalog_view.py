@@ -247,6 +247,28 @@ def scoped(
     return replace(comparison, files=files, truncated=truncated)
 
 
+def judged_content(
+    comparison: refresh_model.Comparison,
+    scope: tuple[str, ...],
+    mirrored: set[str] | frozenset[str],
+    tree: Callable[[str], str | None],
+) -> dict[str, str] | None:
+    """What a judged (scoped) comparison holds, by content: changed path -> blob.
+
+    Docs and what never runs are left out, unless the adapter mirrors them. A list
+    GitHub cut or could not make (a rewritten history) is no content: the scope
+    directories' trees at the target (``tree``) are, and with no scope the target
+    itself (None).
+    """
+    if not (comparison.truncated or comparison.rewritten):
+        return {
+            f["filename"]: str(f.get("sha", ""))
+            for f in comparison.files
+            if refresh_model.runs(f["filename"]) or f["filename"] in mirrored
+        }
+    return {f"{s}/": tree(s) or "" for s in scope} if scope else None
+
+
 MOD_PATH = re.compile(r"(?<![\w-])(mods/[\w.-]+)")
 
 

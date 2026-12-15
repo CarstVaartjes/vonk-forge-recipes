@@ -292,6 +292,49 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         more.reasons.append("PR #5 checks failed")
         assert sync(base, more)[0] == ("issue", "reopen", "9")
 
+    def test_a_closed_issue_keys_on_the_judged_blobs_not_the_head(self) -> None:
+        title = refresh_render.issue_title("recipe")
+
+        def judged(head: str, blob: str, *reasons: str):
+            result = self.assessment(
+                "recipe", item=True, reason=f"tier/run.sh differs at {head[:12]}"
+            )
+            result.reasons.extend(reasons)
+            result.items[0].target = refresh_model.Target(
+                "github", "o/r", head, "d", None, None, "u"
+            )
+            result.items[0].judged = {"tier/run.sh": blob}
+            return result
+
+        def sync(closed_for, result):
+            issues = {
+                "open": [],
+                "closed": [
+                    {
+                        "number": 9,
+                        "title": title,
+                        "stateReason": "NOT_PLANNED",
+                        "body": refresh_render.issue_body(closed_for),
+                    }
+                ],
+            }
+            return self.run_gh(
+                issues,
+                refresh_publish.sync_issue,
+                result,
+                refresh_publish.Summary(),
+                [],
+            )
+
+        base = judged(NEW, "b1")
+        assert sync(base, judged(OLD, "b1")) == []  # only the head moved
+        assert sync(base, judged(OLD, "b2"))[0] == ("issue", "reopen", "9")
+        assert sync(base, judged(OLD, "b1", "new reason"))[0] == (
+            "issue",
+            "reopen",
+            "9",
+        )
+
     def test_a_recipe_that_needs_review_again_reopens_its_issue(self) -> None:
         title = refresh_render.issue_title("recipe")
         issues = {

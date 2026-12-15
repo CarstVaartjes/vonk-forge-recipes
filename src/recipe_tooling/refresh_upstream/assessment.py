@@ -317,6 +317,9 @@ class Assessor:
         patched: set[str] = set()
         problems: list[str] = []
         stale_docs: list[str] = []  # vendored copies of files no recipe runs (a README)
+        vendored_blobs: dict[
+            str, str
+        ] = {}  # stale vendored upstream path -> its new blob
         if owns_adapter:
             assert pin is not None
             patched = refresh_classification.patch_targets(pin.directory)
@@ -345,6 +348,7 @@ class Assessor:
                 why = None
                 if p in stale:
                     local, upstream = stale[p]
+                    vendored_blobs[upstream] = tree.blobs[upstream]
                     why = self._review_vendored(
                         pin,
                         item,
@@ -386,6 +390,9 @@ class Assessor:
         )
         mirrored: set[str] = set()
         judged = comparison
+        used: dict[str, str] | None = (
+            None  # used upstream path -> its blob at the target
+        )
         release_only = (
             owns_adapter
             and pin is not None
@@ -425,7 +432,26 @@ class Assessor:
                 "changes.\n"
             )
         else:
-            used_changes = self._used_changes(item, recipe, pin, patched, result)
+            used = self._used_changes(item, recipe, pin, patched, result)
+            used_changes = None if used is None else sorted(used)
+        # What a reviewer judges, by content (the review issue's finding): the used
+        # files, else the judged comparison's files, and every stale vendored copy. A
+        # release-only move is judged by its release (the target).
+        content: dict[str, str] | None
+        if release_only:
+            content = None
+        elif used is not None:
+            content = used
+        else:
+            content = refresh_catalog_view.judged_content(
+                judged,
+                scope if is_kit else (),
+                mirrored,
+                lambda directory: refresh_items.tree_entry(
+                    self.http, item.repo, item.target.sha, directory
+                ),
+            )
+        item.judged = None if content is None else content | vendored_blobs
         # What the adapter and recipe say, read once for both questions below.
         texts = refresh_catalog_view.adapter_texts(context, recipe)
         library = (
@@ -560,8 +586,9 @@ class Assessor:
         pin: refresh_catalog_view.AdapterPin | None,
         patched: set[str],
         result: refresh_model.Assessment,
-    ) -> list[str] | None:
-        """Used upstream files that differ between the pin and the target.
+    ) -> dict[str, str] | None:
+        """Used upstream files that differ between the pin and the target, each with its
+        blob at the target ("" when gone).
 
         ``None`` means the whole repository is used (or a tree is unavailable) and the
         caller falls back to judging every changed file.
@@ -583,7 +610,7 @@ class Assessor:
             return None
         mods = refresh_catalog_view.active_mods(directory)
         used = named | patched | mods
-        changed: list[str] = []
+        changed: dict[str, str] = {}
         if used:  # nothing named needs no upstream tree to know nothing changed
             try:
                 old = vendored.fetch_tree(item.repo, item.current)
@@ -596,12 +623,12 @@ class Assessor:
                 return None
             under = [m + "/" for m in mods]
             names = set(old.blobs) | set(new.blobs)
-            changed = sorted(
-                p
-                for p in names
+            changed = {
+                p: new.blobs.get(p, "")
+                for p in sorted(names)
                 if (p in used or p.startswith(tuple(under)))
                 and old.blobs.get(p) != new.blobs.get(p)
-            )
+            }
         result.evidence.append(
             f"- {item.label}: {len(used)} referenced upstream file(s) checked by blob, "
             f"{len(changed)} changed; vendored files are compared byte for byte; other "
