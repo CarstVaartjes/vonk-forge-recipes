@@ -19,8 +19,8 @@
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (kimi-fast-serve, kimi-fast-launch), the start gate, the peer watchdog, the creator's universal hot-set and its
 # boot-meta script, the licence texts and the non-root user.
-ARG KIMI_FAST_COMMIT=5f1e6246c0a3b55a843ed1f4e1a1d9af0358480e
-ARG KIMI_FAST_ARCHIVE_SHA256=6912491ee937d8b0af9ca05d63436d9041ebfe3c700c52d2750e4d6cf86808ce
+ARG KIMI_FAST_COMMIT=7546b0ffc923e13a3cc467197c41656e47e9c066
+ARG KIMI_FAST_ARCHIVE_SHA256=97f69ca0ad381510eb865eb24c40f7ab95ba57f770331fbcc9fc762944eb0868
 
 FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS sources
 ARG KIMI_FAST_COMMIT
