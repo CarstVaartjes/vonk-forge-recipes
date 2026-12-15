@@ -388,11 +388,15 @@ class SweepLoading:
             # or phases restart its window; a retry timestamp cannot keep a lane
             # forever. The existing stalled-copy path releases and observes it.
             signal = replace(signal, wait=None)
-        if verdict.holds_load(signal, load.get("state")) and not copying:
+        if (
+            signal.wait is not None
+            and not copying
+            and not policy.engine_starting(self.documents.get(slot["request_key"]))
+        ):
             # A copying tick is already counted in copy_seconds; counting it again
-            # made learn() subtract it twice and learn a load time of zero. The
-            # Controller's note on a child that is running (receipt-missing) holds
-            # nothing: that time is the engine's own load.
+            # made learn() subtract it twice and learn a load time of zero. While
+            # the child starts the engine, the Controller's note is the engine's own
+            # load time (final_verify is part of that start phase).
             slot["waited_seconds"] = float(slot.get("waited_seconds", 0)) + elapsed
         window = (
             float(slot["deadline"]) - float(slot["started_at"])
@@ -445,7 +449,6 @@ class SweepLoading:
             slot.setdefault("ready_watch", {}),
             window=float(slot["deadline"]) - float(slot["started_at"]),
             now=now,
-            started_at=float(slot["started_at"]),
         )
 
     def _advance_loading(
@@ -584,8 +587,11 @@ class SweepLoading:
             return
         load.pop("stall_released", None)
         slot.pop("waiting_on", None)
-        slot.pop("stalled_since", None)
         progress = self._observe_load(slot, now, held=held)
+        if progress is Progress.PROGRESSING:
+            # Only the load's own forward progress ends a stall's budget; an alarm that
+            # clears and returns with nothing moving keeps the one it started.
+            slot.pop("stall_watch", None)
         # A held receipt suspends the engine window only, never the no-progress bound: a wait
         # whose forward marks stopped rising for ``held_stall_seconds`` ends like an expired
         # one. An engine start raises no mark; there the Controller's own stall alarm decides.
@@ -616,12 +622,8 @@ class SweepLoading:
         without asserting a remote ending or spending a recipe attempt.
         """
         declared = (load.get("signal") or {}).get("wait")
-        # The budget runs from when the stall was first seen, not from the lane's start.
-        if "stalled_since" not in slot:
-            slot["stalled_since"] = self.clock.now()
-            for name in ("wait_started_at", "wait_deadline"):
-                slot.setdefault("watch", {}).pop(name, None)
-        since = float(slot["stalled_since"])
+        # The stall has its own watch: its budget starts at first sight and only the
+        # clearing of the alarm ends it; the lane's shared watch is never renewed.
         wait = SweepWait.model_validate(declared) if declared is not None else None
         if self._wait_slot(
             key,
@@ -632,8 +634,8 @@ class SweepLoading:
                 reason=SweepWaitReason.CONTROLLER_STALLED,
                 detail=f"application {load.get('app_id')}: {load['stalled']}",
             ),
-            watch_name="watch",
-            started_at=since,
+            watch_name="stall_watch",
+            started_at=self.clock.now(),
         ):
             return
         if load.get("stall_released"):

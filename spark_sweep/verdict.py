@@ -222,21 +222,6 @@ class Signal:
         return self.wait.description if self.wait else None
 
 
-def holds_load(signal: Signal, state: str | None) -> bool:
-    """Whether a reported wait really holds the load back from the engine.
-
-    The Controller's own declared wait on a load whose child is running (``receipt-missing``,
-    ``observation-unavailable``) is a note, not a hold: that time is the engine's load time.
-    """
-    wait = signal.wait
-    if wait is None:
-        return False
-    return not (
-        wait.reason == SweepWaitReason.CONTROLLER_WAIT
-        and state == LifecycleState.RUNNING
-    )
-
-
 def _blocker_codes(document: Mapping[str, Any], *, holding: bool = False) -> list[str]:
     """The blocker codes; ``holding`` keeps only error severity (a warning is a brief hold)."""
     progress = document.get("progress")
