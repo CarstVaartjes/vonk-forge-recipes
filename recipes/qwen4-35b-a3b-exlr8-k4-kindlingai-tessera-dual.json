@@ -1280,7 +1280,7 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/c7ca125443d0c2df13bca502ce566c8952969eb5/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/02adcc5e3f01b4aa60688b66df6d0c2dcdf0c0c7/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-15",
@@ -1363,7 +1363,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 71972503388,
+            "peak_bytes": 77652597637,
             "reserve_bytes": 8000000000
           }
         }
@@ -1380,7 +1380,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 71961765970,
+            "peak_bytes": 76890240942,
             "reserve_bytes": 8000000000
           }
         }

@@ -4,7 +4,7 @@ It also binds each recipe to its vendored creator recipe.toml: the recipe names 
 recipe, the build context vendors the recipe.toml by its Dockerfile install path, its ``[weights] hf`` pin is the
 Model the recipe mounts at /models/target and each ``[weights] extra`` pin the Model it mounts at
 /models/<name> (the kit declares no image, so the tessera recipes carry no kit lock that would
-check this). Every tessera adapter ships the same wrapper, or the one copy that also reads a ``[weights.extra]`` table.
+check this). Every tessera adapter ships the same wrapper, or the copy that also reads a ``[weights.extra]`` table.
 """
 
 import os
@@ -21,7 +21,7 @@ from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
 ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
-# The copy of the wrapper that also reads the [weights.extra] table, for the one kit whose recipe.toml uses it.
+# The copy of the wrapper that also reads the [weights.extra] table, for the kits whose recipe.toml uses it.
 TABLE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single"
 TABLE_WRAPPER = "f7213bb6-tessera-serve"
 IMAGE_RECIPES = PurePosixPath("/opt/vonk/tessera/examples/recipes")
