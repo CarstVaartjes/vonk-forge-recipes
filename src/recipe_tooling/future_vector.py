@@ -387,7 +387,8 @@ def _renamed(
         if isinstance(extra.get(block), dict):
             extra[block]["identity"]["slug"] = slug
     digest = document_sha256(document)
-    extra["content_sha256"] = digest
+    # Blocks bound to the old content (a quick probe) follow it, as _rebind does.
+    _replace_strings(extra, {extra["content_sha256"]: digest})
     extra["package"]["recipe_content_sha256"] = digest
     extra["source_path"] = f"recipes/{slug}.json"
     extra["package"]["path"] = f"packages/{slug}.tar.gz"
@@ -511,7 +512,13 @@ def _real_entry(vector: dict[str, Any], example_slugs: set[str]) -> dict[str, An
     ]
     if not entries:
         raise NoRealEntryError("no library recipe states a chat API block")
-    return max(entries, key=lambda entry: bool(entry["api"]["option_choices"]))
+    return max(
+        entries,
+        key=lambda entry: (
+            bool(entry["api"]["option_choices"]),
+            bool(entry.get("quick_probe")),
+        ),
+    )
 
 
 def _unknown_mode(pristine: dict[str, Any], opened: Schema) -> dict[str, Any]:
@@ -618,7 +625,9 @@ def _check(
         or skipped[0].reason is not FaultReason.UNKNOWN_WORD
         or others
     ):
-        detail = json.dumps([problem.model_dump(mode="json") for problem in problems])
+        # Real failures first, so the cut-off never hides them behind word reports.
+        ordered = others + [problem for problem in problems if problem not in others]
+        detail = json.dumps([problem.model_dump(mode="json") for problem in ordered])
         raise ValueError(f"the vector is not read as designed: {detail[:2000]}")
     reported = {
         problem.field

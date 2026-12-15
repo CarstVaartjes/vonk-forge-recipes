@@ -1,0 +1,4 @@
+NVIDIA Nemotron 3.5 Decision 8B (NVFP4 and BF16) served as the model cards document, with vLLM's native NemotronForDecision and POST /v1/systemone.
+Model cards: https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4/tree/ef1a265d1bb1cf78685ef48cf249a9e3e0b28535 and https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16/tree/23d5cfcfa6df559b92b1d4be81c7d980055f829e (OpenMDW-1.1).
+Runtime https://github.com/vllm-project/vllm/tree/910d7541d864bc0c637d19e4561fb54c2a25393b (Apache-2.0), the arm64 build of vllm/vllm-openai:nemotron-3.5-decision-8b.
+No upstream source files are vendored. The launcher and image smoke are authored here. The model's own Python files are not used: vLLM loads the architecture natively without trust-remote-code.
