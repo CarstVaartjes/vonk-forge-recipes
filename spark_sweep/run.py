@@ -116,7 +116,8 @@ class Sweep(
         authored: Mapping[str, str],
     ) -> None:
         self.cfg = config
-        self.rechecks = config.recheck  # plus recheck.txt, read each reconcile pass
+        self.rechecks = config.recheck  # plus recheck.txt, read on each reconcile
+        self.recheck_notes: tuple[str, ...] = ()  # the last recheck.txt notes logged
         # The recipe content this sweep's source authored (key to document digest).
         self.authored = dict(authored)
         self.source_serving = SourceServing.UNREAD

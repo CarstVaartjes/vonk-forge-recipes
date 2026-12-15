@@ -25,7 +25,7 @@ from .issues import file_issues
 from .job_media import ffprobe
 from .plan import make_plan, render_plan, retesting
 from .prefetch import PrefetchConfig
-from .rechecks import read_rechecks, recipe_names
+from .rechecks import read_rechecks, recipe_names, say
 from .report import build_report, render_report, saved_qualification
 from .run import Sweep
 from .serve import Serve, dispatch_upstream, gh_runner, vonkctl_login
@@ -342,8 +342,7 @@ def _seed(args: argparse.Namespace) -> frozenset[str]:
 
 def _refuse_unknown_rechecks(names: Iterable[str], keys: Iterable[str]) -> bool:
     """``--recheck`` names that are no recipe refuse: a typo must not leave a gate unrun."""
-    known = {name for key in keys for name in (key, key.partition("/")[2])}
-    unknown = sorted(set(names) - known)
+    unknown = sorted(set(names) - recipe_names(keys))
     if unknown:
         print(
             f"sweep-recipes: --recheck names no recipe: {', '.join(unknown)}",
@@ -478,6 +477,8 @@ def _plan(
     enrolled = len(fleet.sparks) if not args.spark else len(args.spark)
     state = State.load(args.state_dir / "state.json")
     rate = args.rate_mb_s * 1e6 or float(state.data["rate"].get("ema", 0.0))
+    filed, notes = read_rechecks(args.state_dir, recipe_names(source))
+    say(notes)
     return make_plan(
         recipes,
         reads["models"].result(),
@@ -490,10 +491,7 @@ def _plan(
             enrolled,
             state.data,
             SOURCE_ROOT,
-            recheck={
-                *args.recheck,
-                *read_rechecks(args.state_dir, recipe_names(source)),
-            },
+            recheck={*args.recheck, *filed},
             deployed=api.source_sha if api else None,
         ),
         authored=source.keys(),
