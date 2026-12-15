@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "Ling 3.2 Flash (inclusionAI/Ling-3.2-flash, 560B total and 25B active hybrid KDA + gated MLA mixture of experts with a vision encoder and a built-in MTP layer, MIT) on two DGX Sparks through TensorFold's Zig engine (tensorfold-native) as ajensenwaud's LingSpark kit builds and runs it: TensorFold main plus the kit's 63 patches (the ling family: TFQ6 packs, two-rank tensor parallelism over NCCL and RoCE, YaRN to a 1M window, MTP drafts, CUDA graphs, the picture and video path), compiled for sm_121 on the kit's base image (Mia AI Lab's GLM-5.3 TensorFold image: NVIDIA PyTorch 26.07, CUDA 13.3, NCCL 2.30.7) with Zig 0.17.0, the libjpeg-turbo 3.1.4.1 and libwebp 1.6.0 decoders and a static decode-only FFmpeg 9.0.2 for video. The creator publishes no image, so this recipe builds the kit's own build. Weights: ajensenwaud's TFQ6 pack of Ling-3.2-flash at about 2.61 bits per weight with a fine-tuned MTP layer and the vision tower, 187 GB (about 87 GiB per Spark). Settings are the kit's default shape (SHAPE=1m): one stream with the full 1,048,576-token window (YaRN switches on by itself past the native 262,144), picture and video input on, two MTP draft tokens a round, CUDA graphs, an 8-bit latent cache, replies of up to 32,768 tokens without max_tokens, decode given half the time beside a long prompt read, and a 6 GiB memory reserve per rank (7 GiB on rank 0, which also holds the vision tower). The kit's eight-stream 131,072-token shape (SHAPE=8x128k) is not offered here. Thinking is the model's and on by default (enable_thinking in chat_template_kwargs turns it off; the reasoning comes back in reasoning_content); tool_choice auto is the one claimed. The creator reports, on two Sparks at the 1M window with one stream and short prompts, 42.8 tok/s drafted (40.1 to 46.1) and 25.7 tok/s without drafts, and 97.0% on GSM8K (485 of 500). Memory: the declared per-rank peak is derived from the creator's lowest free memory at the 1M window (9.0 GiB and 5.4 GiB on its two Sparks, which the kit does not map to ranks, so the lower figure applies to both) less the platform's 2 GiB floor, as an estimate the sweep measures. The kit's own 4 GiB memory guard is the creator's host tool; the platform's guard covers it. Licences (information only): the checkpoint is MIT; the kit is BSD-3-Clause and its TensorFold patches Apache-2.0; TensorFold is Apache-2.0; FFmpeg is LGPL 2.1 or later; the image carries NVIDIA's container terms and the libjpeg-turbo and libwebp licences.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-2-flash-tfq6-2-61bpw-ajensenwaud-tensorfold-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual",
+    "image-input",
+    "ling",
+    "mtp",
+    "multimodal",
+    "reasoning",
+    "spark",
+    "tensorfold",
+    "tfq6",
+    "tool-use",
+    "video-input"
+  ],
+  "title": "Ling 3.2 Flash TFQ6 2.61bpw TensorFold two Sparks (ajensenwaud)"
+}

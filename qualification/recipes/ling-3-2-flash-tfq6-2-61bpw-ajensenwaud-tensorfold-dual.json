@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/ling-3-2-flash-tfq6-2-61bpw-ajensenwaud-tensorfold-dual",
+  "service_recipes": {
+    "alias": "ling-3.2-flash",
+    "higher_tiers": {
+      "recovery": [
+        "Controller-only rank loss and restart: both ranks start again from the read-only pack, no rank cache to rebuild"
+      ],
+      "stress": [
+        "Long-context canary toward the 1,048,576-token window, with MemAvailable watched against each rank's reserve on both ranks"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_PRODUCT",
+      "V_RED"
+    ]
+  }
+}

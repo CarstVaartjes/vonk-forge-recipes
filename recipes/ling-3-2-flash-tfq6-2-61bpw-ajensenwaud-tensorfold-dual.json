@@ -1,0 +1,320 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+        "repository": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+      },
+      "context": {
+        "path": "adapters/ling/ajensenwaud-lingspark-tensorfold-dual"
+      },
+      "dockerfile": "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "ziglang.org",
+          "github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "storage.googleapis.com",
+          "ffmpeg.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ling-3-2-flash-tfq6-2-61bpw-ajensenwaud-tensorfold-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Ling-3.2-flash"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "4f58425d855e046d4dc414ec0f4d5c4dbad80ff7b52890094b8732d7c1f8a8f2",
+        "kind": "model",
+        "publisher": "ajensenwaud",
+        "slug": "ling-3-2-flash-tfq6-2-61bpw-8a7dcb66"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "ajensenwaud",
+      "Ash Hart / TensorFold",
+      "MiaAI-Lab",
+      "inclusionAI"
+    ],
+    "source_reference": "https://github.com/ajensenwaud/lingspark-3.2-flash-2dgx/tree/41b704659bc7c8cbc0ea821dc87cec43b9d1ec26"
+  },
+  "release": {
+    "released_at": "2026-12-14",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8888
+      },
+      {
+        "name": "name",
+        "value": "Ling-3.2-flash"
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "max-tokens",
+        "value": 32768
+      },
+      {
+        "name": "vision",
+        "value": true
+      },
+      {
+        "name": "decode-share",
+        "value": 0.5
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_NO_UPDATE_CHECK",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "6"
+      },
+      {
+        "name": "TF_LING_MTP_DRAFTS",
+        "value": "2"
+      },
+      {
+        "name": "TF_LING_GRAPHS",
+        "value": "1"
+      },
+      {
+        "name": "TF_LING_MTP_WINDOW",
+        "value": "8192"
+      },
+      {
+        "name": "TF_LING_TFQ6_WINDOW",
+        "value": "group"
+      },
+      {
+        "name": "TF_LING_KV8",
+        "value": "on"
+      },
+      {
+        "name": "TF_LING_KV_SPLIT",
+        "value": "off"
+      },
+      {
+        "name": "TF_LING_MULTI",
+        "value": "draft"
+      },
+      {
+        "name": "TF_LING_MULTI_GRAPHS",
+        "value": "on"
+      },
+      {
+        "name": "TF_LING_MTP_DRAFTS_BUSY",
+        "value": "4"
+      },
+      {
+        "name": "TF_LING_PAIR_ROWS",
+        "value": "on"
+      },
+      {
+        "name": "TF_LING_KEEP_ROWS",
+        "value": "slot"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 186700476942,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 122717541990,
+            "reserve_bytes": 7516192768
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 186700476942,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 122717541990,
+            "reserve_bytes": 6442450944
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Ling-3.2-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "Ling-3.2-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
