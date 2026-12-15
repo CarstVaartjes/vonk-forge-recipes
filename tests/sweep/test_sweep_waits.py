@@ -520,7 +520,9 @@ def test_stall_alarm_observes_from_when_it_was_seen_not_from_the_lane_start(
     clock.t = slot["started_at"] + 10 * (slot["deadline"] - slot["started_at"])
     load["stalled"] = verdict.STALLED_CODE
     sweep._advance_loading("vonk-forge/a", slot, clock.now())
-    assert slot["phase"] == "loading"  # long after the lane's start, the wait is not spent
+    assert (
+        slot["phase"] == "loading"
+    )  # long after the lane's start, the wait is not spent
     assert slot["watch"]["wait_deadline"] > clock.now()
     assert sweep.state.entry("vonk-forge/a").get("attempts", 0) == 0
 
