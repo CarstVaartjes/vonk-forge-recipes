@@ -178,6 +178,22 @@ ReasoningDefault = Literal["on", "off", "model"]
 RequestPlacement = Literal["chat_template_kwargs", "top_level"]
 
 
+class DecisionAttentionLayout(StrEnum):
+    """How a decision engine reads the state against the questions.
+
+    The request names it at ``read_kwargs.decision_attention_layout``, as vLLM's
+    NemotronForDecision does. A route serves the default and the layouts its API
+    block lists (``DecisionApi.decision_attention_layouts``).
+    """
+
+    # The default, accurate read: the context is read once per question, the
+    # state and its question attending to each other. Every decision route serves it.
+    STATE_SEES_OWN_QUESTION = "state_sees_own_question"
+    # The fast, packed read: the context is read once for all questions (the state
+    # attends to itself, each question to the state and itself).
+    STATE_SEES_NO_QUESTIONS = "state_sees_no_questions"
+
+
 class QualificationStatus(StrEnum):
     WORKING = "Working"
     RECHECK = "Re-check: worked before"

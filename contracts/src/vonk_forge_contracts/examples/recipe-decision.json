@@ -176,6 +176,31 @@
             "path": "/v1/systemone",
             "transport": "http"
           }
+        },
+        {
+          "assertions": [
+            "decision.probabilities"
+          ],
+          "kind": "openai.systemone",
+          "name": "decide-packed",
+          "request": {
+            "body": {
+              "model": "synthetic-tiny",
+              "questions": {
+                "easy": {
+                  "instructions": "Easy?",
+                  "type": "noul"
+                }
+              },
+              "read_kwargs": {
+                "decision_attention_layout": "state_sees_no_questions"
+              },
+              "state": "Is this easy?"
+            },
+            "method": "POST",
+            "path": "/v1/systemone",
+            "transport": "http"
+          }
         }
       ],
       "interface": "openai"

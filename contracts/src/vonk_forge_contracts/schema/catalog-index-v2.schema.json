@@ -1301,7 +1301,7 @@
       },
       "DecisionApi": {
         "additionalProperties": false,
-        "description": "A route serving ``POST /v1/systemone``; it has no chat-shaped facts.",
+        "description": "A route serving ``POST /v1/systemone``; it has no chat-shaped facts.\n\n``decision_attention_layouts`` lists the layouts the route serves besides the\ndefault ``state_sees_own_question``, which every decision route serves and\nnone lists. The gateway refuses a request that names an unlisted layout.",
         "properties": {
           "mode": {
             "const": "decision",
@@ -1322,6 +1322,13 @@
           },
           "input_modalities": {
             "$ref": "#/components/schemas/ApiInputModalities"
+          },
+          "decision_attention_layouts": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionAttentionLayout"
+            },
+            "title": "Decision Attention Layouts",
+            "type": "array"
           }
         },
         "required": [
@@ -1331,6 +1338,15 @@
         ],
         "title": "DecisionApi",
         "type": "object"
+      },
+      "DecisionAttentionLayout": {
+        "description": "How a decision engine reads the state against the questions.\n\nThe request names it at ``read_kwargs.decision_attention_layout``, as vLLM's\nNemotronForDecision does. A route serves the default and the layouts its API\nblock lists (``DecisionApi.decision_attention_layouts``).",
+        "enum": [
+          "state_sees_own_question",
+          "state_sees_no_questions"
+        ],
+        "title": "DecisionAttentionLayout",
+        "type": "string"
       },
       "DecodeMeasure": {
         "additionalProperties": false,
