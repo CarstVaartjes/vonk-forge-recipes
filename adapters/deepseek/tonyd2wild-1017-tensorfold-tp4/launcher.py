@@ -1,4 +1,4 @@
-"""Bind one rank of tonyd2wild's 4x DGX Spark TensorFold launch (archive/runs/2026-10-17-1017-tensorfold and archive/runs/2026-10-26-1017-tensorfold-max-pool, f8f2ecd6) to the Controller's model, cache and fabric."""
+"""Bind one rank of tonyd2wild's 4x DGX Spark TensorFold launch (runs/2026-10-17-1017-tensorfold and runs/2026-10-26-1017-tensorfold-max-pool, 74ac0136) to the Controller's model, cache and fabric."""
 import argparse
 import fcntl
 from ipaddress import ip_address

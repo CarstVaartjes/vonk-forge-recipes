@@ -1,6 +1,6 @@
 FROM nvcr.io/nvidia/pytorch@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
-LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks" \
-      org.opencontainers.image.revision="f8f2ecd6d8c0d0580c3772637cdf4395624a8d7b" \
+LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-vLLM-DGX-Spark" \
+      org.opencontainers.image.revision="9fa230d3eb119f588e690bf9b87ce41ed902db60" \
       org.opencontainers.image.licenses="Apache-2.0 AND MIT" \
       ai.vonkforge.runtime-interface="v1"
 COPY vendor /tmp/source

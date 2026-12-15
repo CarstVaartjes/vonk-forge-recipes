@@ -1,13 +1,13 @@
 # tonyd2wild's DeepSeek-V4.1-Flash-1017 TensorFold TP4 lane on four DGX Sparks with LibertAI's 3.5 bpw EXL3 pack
-# (tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks f8f2ecd6, archive/runs/2026-10-17-1017-tensorfold and
-# archive/runs/2026-10-26-1017-tensorfold-max-pool). The creator publishes no image: his launch/setup.sh and launch/build.sh build
+# (tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks 74ac0136, runs/2026-10-17-1017-tensorfold and
+# runs/2026-10-26-1017-tensorfold-max-pool). The creator publishes no image: his launch/setup.sh and launch/build.sh build
 # bertholomus/TensorFold deepseek-v41-zig-tp4 at 59402086 with his four patches (patches/, `git am`; applied here with
 # patch --fuzz=0) in nvcr.io/nvidia/pytorch:26.07-py3 with Zig 0.17.0 for aarch64 + sm_121, and run bertholomus's
 # deepseek-v4.1-tensorfold-tp4-4xgb10 v0.1.1 (6033ea48; its ENGINE_COMMIT is the same engine commit) scripts/serve.sh and kernel kit.
 # This file is that build, pinned, with a build-time sm_121 kernel scan after.
 FROM nvcr.io/nvidia/pytorch@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks" \
-      org.opencontainers.image.revision="f8f2ecd6d8c0d0580c3772637cdf4395624a8d7b" \
+      org.opencontainers.image.revision="74ac01362e96c1dc72df96737354ce408dceb272" \
       org.opencontainers.image.licenses="Apache-2.0 AND MIT" \
       ai.vonkforge.runtime-interface="v1"
 COPY patches /tmp/patches
