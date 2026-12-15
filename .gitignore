@@ -431,6 +431,8 @@ secrets/
 /adapters/kimi/knapcio-kimi-fast-six/start_gate.py
 /adapters/kolibri/atakann-llamacpp-single/LICENSE
 /adapters/kolibri/atakann-llamacpp-single/scan-sm121.py
+/adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE
+/adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py
 /adapters/ling/amarjeet-fin-gguf-single/llama-server
 /adapters/ling/atakann-ling3-flash-sglang/LICENSE
 /adapters/ling/atakann-nvfp4-vllm-single/LICENSE
