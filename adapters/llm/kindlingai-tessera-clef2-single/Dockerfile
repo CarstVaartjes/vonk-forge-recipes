@@ -10,7 +10,9 @@
 # answer holds only its probability; no id, object or diagnostics), so systemone_front.py listens on the served port,
 # runs the wrapper on a loopback port, relays every route untouched and completes a 200 /v1/systemone answer into the
 # platform's decision response with decision_response.py, the completion clef-flash-fp8-transformers-single uses. The
-# image has no Python, so Ubuntu's python3 is added (the front uses its standard library only).
+# front's launcher is the platform's tessera launcher path, /opt/vonk/bin/tessera-serve; the wrapper it runs sits at
+# /opt/vonk/libexec/tessera-serve. The image has no Python, so Ubuntu's python3 is added (the front uses its standard
+# library only).
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f
 
@@ -25,12 +27,13 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 COPY licenses /opt/vonk/licenses
 COPY clef-2/dgx-spark/1x/exlr8-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/clef-2-exlr8-gb10x1/recipe.toml
-COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
+COPY --chmod=0755 tessera-serve /opt/vonk/libexec/tessera-serve
 COPY decision_response.py systemone_front.py /opt/vonk/source/
 RUN test -x /usr/local/bin/tesserax \
     && python3 -m py_compile /opt/vonk/source/decision_response.py /opt/vonk/source/systemone_front.py \
-    && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/systemone_front.py "$@"' > /opt/vonk/bin/tessera-decide \
-    && chmod 0755 /opt/vonk/bin/tessera-decide \
+    && install --directory --mode=0755 /opt/vonk/bin \
+    && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/systemone_front.py "$@"' > /opt/vonk/bin/tessera-serve \
+    && chmod 0755 /opt/vonk/bin/tessera-serve \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi

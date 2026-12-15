@@ -12,9 +12,11 @@ same completion here.
 The front listens on the served address and runs the creator's launch (the
 unchanged ``tessera-serve`` wrapper, with every other argument) on a loopback
 port. It relays every request and answer byte for byte; only a 200 answer to
-``POST /v1/systemone`` is completed. While tesserax loads, the relay answers 503,
-so ``/health`` stays unhealthy until tessera is up. The front exits with
-tesserax's exit status, and passes SIGTERM and SIGINT on to it.
+``POST /v1/systemone`` is completed, and a chunked request body (the gateway
+sends a Content-Length) is refused with 411. While tesserax loads, the relay
+answers 503, so ``/health`` stays unhealthy until tessera is up; every refusal
+(411, 502, 503, 504) is logged with its reason. The front exits with tesserax's
+exit status, and passes SIGTERM and SIGINT on to it.
 """
 
 from __future__ import annotations
@@ -29,7 +31,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from decision_response import platform_response
 
-WRAPPER = "/opt/vonk/bin/tessera-serve"
+# The creator's launch, the unchanged placement wrapper; this front owns /opt/vonk/bin/tessera-serve.
+WRAPPER = "/opt/vonk/libexec/tessera-serve"
 SYSTEMONE = "/v1/systemone"
 UPSTREAM = ("127.0.0.1", 18080)
 # A decision on the longest prompt takes seconds; this only bounds a hung upstream.
@@ -92,6 +95,7 @@ class Relay(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def _refuse(self, status: int, message: str) -> None:
+        self.log_error("%s %s: %d %s", self.command, self.path, status, message)
         self._answer(status, _error(message), [("Content-Type", "application/json")])
 
     def _relay(self) -> None:
@@ -125,15 +129,14 @@ class Relay(BaseHTTPRequestHandler):
             try:
                 payload = complete(body, payload)
             except (ValueError, KeyError, TypeError, AttributeError) as error:
-                print(f"systemone-front: incomplete decision answer: {error!r}", file=sys.stderr)
                 self._refuse(502, f"tessera decision answer could not be completed: {error!r}")
                 return
         self._answer(status, payload, answer_headers)
 
     do_GET = do_POST = do_PUT = do_PATCH = do_DELETE = do_OPTIONS = _relay
 
-    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
-        """tesserax logs each request; the relay adds nothing per request."""
+    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
+        """tesserax logs each request; the relay keeps no access log of its own."""
 
 
 class Front(ThreadingHTTPServer):

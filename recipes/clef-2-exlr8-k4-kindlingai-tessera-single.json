@@ -1503,8 +1503,14 @@
               "value": "bf16-dense"
             }
           ],
-          "help": "The creator's --profile bf16-dense: the same k4 manifest with the dense projections kept in BF16 (mean field KL 0.00218 against the BF16 reference, the creator's figure; a tesserax size of 24.29 GB). It declares the default's memory, because the creator gives a live reading for the default only.",
+          "help": "The creator's --profile bf16-dense: the same k4 manifest with the dense projections kept in BF16 (mean field KL 0.00218 against the BF16 reference, the creator's figure). Its memory is the default's peak plus the creator's stated tesserax size difference (24.29 GB against 22.69 GB), an estimate until the hardware try.",
           "label": "bf16-dense",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 66617014129,
+              "reserve_bytes": 8000000000
+            }
+          },
           "value": "bf16-dense"
         },
         {
@@ -1514,8 +1520,14 @@
               "value": "k4p5"
             }
           ],
-          "help": "The creator's --profile k4p5: the k4p5 manifest (K4.5 routed experts, shared experts K4) with BF16 dense projections, the creator's highest-precision preset (81 of 86 fields exact, mean field KL 0.00241). It declares the default's memory, because the creator gives a live reading for the default only.",
+          "help": "The creator's --profile k4p5: the k4p5 manifest (K4.5 routed experts, shared experts K4) with BF16 dense projections, the creator's highest-precision preset (81 of 86 fields exact, mean field KL 0.00241). Its memory is the default's peak plus the bf16-dense size difference and the extra bytes of the K4.5 expert files over the K4 ones, an estimate until the hardware try.",
           "label": "k4p5",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 68567365489,
+              "reserve_bytes": 8000000000
+            }
+          },
           "value": "k4p5"
         }
       ],
@@ -1570,7 +1582,7 @@
     ],
     "engine": "tessera",
     "entrypoint": [
-      "/opt/vonk/bin/tessera-decide"
+      "/opt/vonk/bin/tessera-serve"
     ],
     "environment": [],
     "lifecycle": {
