@@ -5,7 +5,9 @@ same kit (another engine tier, a changed default script) is invisible to it. Thi
 compares the content of our kit-lock pins with the kit's default branch head (never a
 release: a stale release would hide the head for good) and lists every deployment file
 whose blob differs from a pin, unless a pin carries that blob inside a directory its own
-adapters use, and every file an adapter vendors or declares that changed or went away.
+adapters use or it is a shell script or Makefile no adapter names below the top level
+and away from every file an adapter uses (a creator's test and bisect scripts are no
+tier), and every file an adapter vendors or declares that changed or went away.
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -23,8 +26,10 @@ from pydantic import BaseModel, ConfigDict
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream.catalog_view import (
+    adapter_texts,
     judges_whole_kit,
     kit_citation_scope,
+    unnamed_build_files,
 )
 from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift.model import (
@@ -73,11 +78,14 @@ class KitPins:
     pins: dict[str, set[str]] = field(default_factory=dict)
     # The pins an adapter builds from whole: they cover the kit's whole tree.
     whole: set[str] = field(default_factory=set)
+    # A shell script or Makefile none of the kit's adapters names (``unnamed_build_files``).
+    unrun: Callable[[str], bool] = refresh_model.runs_all
 
 
 def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
     """Kit repository (lowercase) -> its kit-lock pins and the paths our adapters use."""
     kits: dict[str, KitPins] = {}
+    texts: dict[str, dict[str, str]] = {}
     errors: list[SignalError] = []
     for adapter in vendored.adapter_dirs(root):
         lock = adapter / vendored.KIT_LOCK
@@ -107,6 +115,11 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                         kits[repo.lower()].whole.add(commit)
                     used |= {d.file for d in manifest.kit.dependencies.values()}
                 used |= _vendored_paths(adapter, manifest, repo)
+            name = adapter.relative_to(root).as_posix()
+            texts.setdefault(repo.lower(), {}).update(
+                (f"{name}/{rel}", text)
+                for rel, text in adapter_texts(adapter, {}).items()
+            )
         except (OSError, ValueError, KeyError, TypeError) as error:
             errors.append(
                 SignalError(
@@ -114,6 +127,8 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     detail=str(error)[:256],
                 )
             )
+    for key, found in texts.items():
+        kits[key].unrun = unnamed_build_files(found)
     return kits, errors
 
 
@@ -195,7 +210,10 @@ def match_kit_move(
     pin's adapters use (its scope): that recipe's author judged what sits beside the
     files they follow, so a tier added between two pins is not lost behind the newer
     one unless the newer pin's scope holds it; a pin an adapter builds from whole
-    (manifest ``kit.whole``, the default) has the whole tree as its scope. Blobs, not commits, decide: a mode change
+    (manifest ``kit.whole``, the default) has the whole tree as its scope. A shell
+    script or Makefile none of the kit's adapters names (``KitPins.unrun``) counts only
+    at the kit's top level or beside a file an adapter uses: deeper down it is the
+    creator's own tooling. Blobs, not commits, decide: a mode change
     or a rewritten history with the same files is no change.
     ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
     its tree at the head: always flagged, keyed on that tree.
@@ -211,6 +229,14 @@ def match_kit_move(
         for pin, paths in kit.pins.items()
     }
 
+    # Where a launch path sits: the kit's top level and beside a file an adapter uses.
+    beside = {""} | {p.rpartition("/")[0] for paths in kit.pins.values() for p in paths}
+
+    def tooling(path: str) -> bool:
+        """A script or Makefile no adapter names, away from every launch path: a
+        creator's own test, bisect or upstreaming tooling, no tier."""
+        return kit.unrun(path) and path.rpartition("/")[0] not in beside
+
     def covered(path: str, blob: str) -> bool:
         return any(
             known[pin].get(path) == blob
@@ -220,9 +246,11 @@ def match_kit_move(
 
     for path, blob in sorted(head_files.items()):
         users = [pin for pin, paths in kit.pins.items() if path in paths]
-        # A file an adapter uses is judged wherever it sits; only its docs are not.
+        # A file an adapter uses is judged wherever it sits; only its docs are not. Any
+        # other deployment file is, unless it is a creator's own tooling.
         if not (
-            deployment_file(path) or (users and not refresh_model.documentation(path))
+            (users and not refresh_model.documentation(path))
+            or (deployment_file(path) and not tooling(path))
         ):
             continue
         stale = [pin for pin in users or known if known[pin].get(path) != blob]

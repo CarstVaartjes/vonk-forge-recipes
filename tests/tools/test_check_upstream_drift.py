@@ -1204,6 +1204,30 @@ class KitMoveTests(unittest.TestCase):
             "added entrypoint.sh",
         ]
 
+    def test_a_script_no_adapter_names_is_no_tier(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        adapter = root / "adapters" / "kit"
+        adapter.mkdir(parents=True)
+        (adapter / "Dockerfile").write_text("# mirrors start.sh\nFROM x\n")
+        (adapter / "kit-lock.json").write_text(
+            json.dumps({"kit": {"repo": KIT, "commit": PINNED}})
+        )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        pin = {"start.sh": "1", "tools/pr12.sh": "2"}
+        head = {"start.sh": "3", "tools/pr12.sh": "4", "tools/bisect.sh": "5"}
+        tiers = {"start-tp4.sh": "6", "tp4/recipe.toml": "7"}
+        found = _match({**head, **tiers}, {PINNED: pin}, kit=kits[KIT])
+        assert found is not None
+        assert found.changed_files == [
+            "added start-tp4.sh",
+            "modified start.sh",
+            "added tp4/recipe.toml",
+        ]
+        tools_only = {**pin, "tools/pr12.sh": "4", "tools/bisect.sh": "5"}
+        assert _match(tools_only, {PINNED: pin}, kit=kits[KIT]) is None
+
     def test_only_an_uncited_whole_kit_adapter_pins_the_whole_tree(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
@@ -1281,11 +1305,11 @@ class KitMoveTests(unittest.TestCase):
                     "content": base64.b64encode(b"# Kit").decode()
                 },
                 f"{base}/git/blobs/r2": {
-                    "content": base64.b64encode(b"# Kit\nDefault: tier.sh").decode()
+                    "content": base64.b64encode(b"# Kit\nDefault: tier.yaml").decode()
                 },
             }
 
-        tier = _tree(("tier.sh", "blob", "2"))
+        tier = _tree(("tier.yaml", "blob", "2"))
         too_large = RuntimeError("provider response exceeds 4194304 bytes")
         too_large.__cause__ = ProviderTooLarge("too large")
         client = FakeClient(
@@ -1305,11 +1329,11 @@ class KitMoveTests(unittest.TestCase):
             for f in signals.findings
         ] == [
             ("creator/huge", OBSERVED, [], ["too large to list, review launch/"]),
-            (KIT, OBSERVED, ["qwen"], ["added launch/tier.sh"]),
-            ("creator/released", OBSERVED, [], ["added launch/tier.sh"]),
+            (KIT, OBSERVED, ["qwen"], ["added launch/tier.yaml"]),
+            ("creator/released", OBSERVED, [], ["added launch/tier.yaml"]),
             ("creator/vast", OBSERVED, [], ["too large to list, review launch/"]),
         ]
-        assert signals.findings[1].readme_added == ["Default: tier.sh"]
+        assert signals.findings[1].readme_added == ["Default: tier.yaml"]
         assert [e.subject for e in signals.signal_errors] == ["creator/gone"]
         requested = [url for url, _ in client.requests]
         assert not any(

@@ -125,7 +125,10 @@ rewritten history, a mode-only change, a move of more than 300 files or a huge
 experiments tree needs no special case; a changed directory GitHub cannot list whole
 is listed itself, keyed on its tree. It lists every deployment file (scripts, service
 units, compose and image files, patches, YAML/TOML/env configs, launch-named Python)
-whose blob differs from any of the kit's pins, and every runtime file an adapter vendors
+whose blob differs from any of the kit's pins, except a shell script or Makefile none of
+the kit's adapters names (`catalog_view.unnamed_build_files`) below the kit's top level and
+away from every file an adapter uses: a creator's test, bisect or upstreaming scripts are
+no tier, while a new top-level `start-tp4.sh` still is. And it lists every runtime file an adapter vendors
 or declares (marked "an adapter uses it", listed first) that differs from the pin of that
 adapter or went away. A pin's scope is the directories of the files its adapters use
 (the root when one is a top-level file, and for a pin whose adapter builds from the whole
