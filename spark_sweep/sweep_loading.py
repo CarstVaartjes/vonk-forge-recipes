@@ -628,8 +628,7 @@ class SweepLoading:
         without asserting a remote ending or spending a recipe attempt.
         """
         declared = (load.get("signal") or {}).get("wait")
-        # The stall has its own watch: its budget starts at first sight and only the
-        # clearing of the alarm ends it; the lane's shared watch is never renewed.
+        # The stall has its own watch; the lane's shared watch is never renewed.
         wait = SweepWait.model_validate(declared) if declared is not None else None
         if self._wait_slot(
             key,
@@ -641,7 +640,14 @@ class SweepLoading:
                 detail=f"application {load.get('app_id')}: {load['stalled']}",
             ),
             watch_name="stall_watch",
-            started_at=self.clock.now(),
+            # Only an engine start (and its final_verify) raises no mark, so only there
+            # does the alarm get a full window of its own; elsewhere the wait the lane
+            # already spent counts and a rising mark ends the stall (see the caller).
+            started_at=self.clock.now()
+            if policy.engine_starting(self.documents.get(slot["request_key"]))
+            else float(
+                (slot.get("watch") or {}).get("wait_started_at", slot["started_at"])
+            ),
         ):
             return
         if load.get("stall_released"):

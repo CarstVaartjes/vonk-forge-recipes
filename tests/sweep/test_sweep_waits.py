@@ -517,6 +517,9 @@ def test_stall_alarm_observes_from_when_it_was_seen_not_from_the_lane_start(
     sweep, _, clock, _ = prepare(tmp_path, monkeypatch)
     slot = sweep.state.slots["vonk-forge/a"]
     load = sweep.state.data["loads"][slot["request_key"]]
+    sweep.documents[slot["request_key"]] = {
+        "progress": {"child_progress": {"phase": "start"}}
+    }
     load["signal"]["wait"]["controller"].pop("dependency_deadline", None)
     clock.t = slot["started_at"] + 10 * (slot["deadline"] - slot["started_at"])
     load["stalled"] = verdict.STALLED_CODE
@@ -534,6 +537,9 @@ def test_a_returning_stall_alarm_does_not_renew_its_budget(
     sweep, _, clock, _ = prepare(tmp_path, monkeypatch)
     slot = sweep.state.slots["vonk-forge/a"]
     load = sweep.state.data["loads"][slot["request_key"]]
+    sweep.documents[slot["request_key"]] = {
+        "progress": {"child_progress": {"phase": "start"}}
+    }
     load["signal"]["wait"]["controller"].pop("dependency_deadline", None)
     load["stalled"] = verdict.STALLED_CODE
     sweep._advance_loading("vonk-forge/a", slot, clock.now())
@@ -551,6 +557,9 @@ def test_a_stall_budget_ends_when_marks_rise(tmp_path, monkeypatch) -> None:
     sweep, _, clock, _ = prepare(tmp_path, monkeypatch)
     slot = sweep.state.slots["vonk-forge/a"]
     load = sweep.state.data["loads"][slot["request_key"]]
+    sweep.documents[slot["request_key"]] = {
+        "progress": {"child_progress": {"phase": "start"}}
+    }
     load["signal"]["wait"]["controller"].pop("dependency_deadline", None)
     load["signal"]["marks"] = [100, 1]
     sweep._advance_loading("vonk-forge/a", slot, clock.now())
