@@ -76,11 +76,14 @@ COPY licenses/NOTICE /opt/tensorfold/licenses/ffmpeg/NOTICE
 # every file with device code needs a loadable image; each file's listing is echoed). The creator publishes no image, so this
 # build is checked as Mia's Inkling 2 Mini kit build is. Covered: tensorfold-native, whose kernels the Zig build embeds as
 # fatbins (the `fatbins` step above, added to the kit's build line for this scan only, installs those exact images to
-# /opt/tensorfold/fatbin, and every one is required to carry a loadable image), and the other shared libraries of the install.
+# /opt/tensorfold/fatbin, and every one but the two named below is required to carry a loadable image), and the other shared libraries of the install.
 # Not covered: a runtime JIT of kernels the binaries do not embed.
+# Left out of the scan, by name: prefill_attention_volta and qmm_volta. TensorFold declares both for sm_70 only
+# (zig/build/cuda_kernels.zig: min_sm = max_sm = 70), so a -Dsm=121 build installs empty files with no CUDA image
+# (cuobjdump: "Invalid fatbin header"); the engine loads them only on Volta, never on GB10. Every other fatbin stays required.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN ls /opt/tensorfold/fatbin/*.fatbin >/dev/null \
- && python3 /opt/scan-sm121.py $(for f in /opt/tensorfold/fatbin/*.fatbin; do echo --require $f; done) \
+ && python3 /opt/scan-sm121.py $(for f in /opt/tensorfold/fatbin/*.fatbin; do case "$(basename "$f")" in prefill_attention_volta.fatbin|qmm_volta.fatbin) ;; *) echo --require "$f" ;; esac; done) \
       $(find /opt/tensorfold/native -type f \( -name '*.so*' -o -name tensorfold-native \))
 
 FROM ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold@sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529
