@@ -1,7 +1,7 @@
 DiffSynth-Studio runtime source
 Copyright ModelScope contributors
 Source: https://github.com/modelscope/DiffSynth-Studio
-Revision: 1754c046fe3229bd352b687b9a58cc0d30aa1f86
+Revision: 996c757fa8241a88614494b4c448dba619bb425a
 License: Apache-2.0 (see /opt/diffsynth-studio/LICENSE)
 
 This adapter runs DiffSynth-Studio's pinned Wan-Dancer low-VRAM inference
