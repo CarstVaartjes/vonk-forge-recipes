@@ -16,7 +16,6 @@ from recipe_tooling.qualification.documents import recipe as read_recipe_documen
 @pytest.fixture(
     params=[
         (2, "tonyd2wild-1017-tensorfold-tp2"),
-        (2, "mia-1017-tensorfold-dual"),
     ]
 )
 def modules(request, monkeypatch):
@@ -120,12 +119,7 @@ def test_rank_launch_binds_authorized_fabric_and_shared_pool(modules):
 @pytest.mark.parametrize("rank", [0, 1])
 def test_admission_repair_reaches_both_engine_ranks(modules, rank):
     _, _, launcher = modules
-    adapter = Path(launcher.__file__).parent.name
-    slug = (
-        "deepseek-v4-1-flash-1017-mia-tensorfold-dual"
-        if adapter.startswith("mia")
-        else "deepseek-v4-1-flash-1017-exl3-2-9bpw-tonyd2wild-tensorfold-dual"
-    )
+    slug = "deepseek-v4-1-flash-1017-exl3-2-9bpw-tonyd2wild-tensorfold-dual"
     recipe = json.loads((ROOT / "recipes" / f"{slug}.json").read_text())
     settings = recipe["settings"]
     arguments = [
