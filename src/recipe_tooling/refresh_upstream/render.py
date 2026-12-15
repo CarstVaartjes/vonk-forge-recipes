@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 
 from recipe_tooling.refresh_upstream import evidence as refresh_evidence
@@ -118,12 +119,36 @@ def issue_title(recipe_id: str) -> str:
 
 
 HEADS_MARKER = re.compile(r"<!-- refresh-heads: (.*?) -->")
+FINDING_MARKER = re.compile(r"<!-- refresh-finding: (\w+) -->")
 MOVED_LINE = re.compile(r"^> Upstream moved since the last check: (.*)$", re.MULTILINE)
 
 
 def upstream_heads(assessment: refresh_model.Assessment) -> str:
     """The upstream commits an assessment was computed from, as one stable string."""
     return ", ".join(sorted(f"{i.repo}@{i.target.sha[:12]}" for i in assessment.items))
+
+
+def finding(assessment: refresh_model.Assessment) -> str:
+    """A short digest of what the issue says: the upstream heads and every reason."""
+    text = "\n".join(
+        [
+            upstream_heads(assessment),
+            *assessment.unreachable,
+            *assessment.reasons,
+            *assessment.held,
+            *assessment.group_outcome,
+        ]
+    )
+    return hashlib.sha256(text.encode()).hexdigest()[:16]
+
+
+def same_finding(before: str | None, after: str) -> bool:
+    """Whether both bodies carry a finding marker and the two findings are equal."""
+    first = FINDING_MARKER.search(before or "")
+    second = FINDING_MARKER.search(after)
+    return (
+        first is not None and second is not None and first.group(1) == second.group(1)
+    )
 
 
 def render_heads(assessment: refresh_model.Assessment) -> str:
@@ -147,7 +172,8 @@ def issue_body(
     The body records the upstream commits it was computed from. When a later run sees
     different heads than the previous body recorded, it says so (and keeps saying so
     until the heads are stable again), so a reader of a stale issue knows the evidence
-    below was recomputed against newer upstream commits.
+    below was recomputed against newer upstream commits. The finding marker comes first
+    so ``clip`` never cuts it; a closed issue stays closed while it is unchanged.
     """
     heads = upstream_heads(assessment)
     moved: str | None = None
@@ -160,6 +186,7 @@ def issue_body(
             moved = carried.group(1)
     waiting = bool(assessment.unreachable)
     body = [
+        f"<!-- refresh-finding: {finding(assessment)} -->",
         *([f"> Upstream moved since the last check: {moved}", ""] if moved else []),
         (
             f"`{assessment.recipe_id}` waits for an upstream the refresh cannot read. "

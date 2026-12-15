@@ -256,6 +256,40 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         assert [c[2] for c in closes] == ["1563"]
         assert "#1714" in closes[0][-1]
 
+    def test_a_closed_issue_stays_closed_until_its_finding_changes(self) -> None:
+        title = refresh_render.issue_title("recipe")
+
+        def sync(closed_for, result):
+            issues = {
+                "open": [],
+                "closed": [
+                    {
+                        "number": 9,
+                        "title": title,
+                        "body": refresh_render.issue_body(closed_for),
+                    }
+                ],
+            }
+            return self.run_gh(
+                issues,
+                refresh_publish.sync_issue,
+                result,
+                refresh_publish.Summary(),
+                [],
+            )
+
+        base = self.assessment("recipe", item=True, reason="run.sh changed")
+        same = self.assessment("recipe", item=True, reason="run.sh changed")
+        assert sync(base, same) == []
+        newer = self.assessment("recipe", item=True, reason="run.sh changed")
+        newer.items[0].target = refresh_model.Target(
+            "github", "o/r", OLD, "2026-10-01", None, None, "u"
+        )
+        assert sync(base, newer)[0] == ("issue", "reopen", "9")
+        more = self.assessment("recipe", item=True, reason="run.sh changed")
+        more.reasons.append("PR #5 checks failed")
+        assert sync(base, more)[0] == ("issue", "reopen", "9")
+
     def test_a_recipe_that_needs_review_again_reopens_its_issue(self) -> None:
         title = refresh_render.issue_title("recipe")
         issues = {

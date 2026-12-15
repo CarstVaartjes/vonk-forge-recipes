@@ -751,7 +751,8 @@ def sync_titled_issue(
     """Keep the one issue titled ``title`` showing ``render(previous body)``.
 
     A subject has one issue for life: when it needs attention again, its closed issue
-    is reopened with the new body rather than a second issue opened. ``create=False``
+    is reopened with the new body rather than a second issue opened, unless its finding
+    (the upstream heads and reasons) is the one the owner closed it on. ``create=False``
     only updates an open issue. ``fresh()`` is asked just before anything is written;
     when it says no, the issue stays as it is.
     """
@@ -763,6 +764,8 @@ def sync_titled_issue(
         return
     body = render(None if existing is None else existing["body"])
     changed = existing is None or (existing["body"] or "").strip() != body.strip()
+    if closed is not None and refresh_render.same_finding(closed["body"], body):
+        return
     if not (closed or changed) or not fresh():
         return
     if closed is not None:

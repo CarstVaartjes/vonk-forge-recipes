@@ -1943,7 +1943,9 @@ repository's newest revision or an image repository's newest tag.
 - **Review issues** record the upstream heads (commit and timestamp) they were computed
   from; when a later run sees newer heads the body says "Upstream moved since the last
   check" with the old and new heads. A Model revision that differs from the catalogued
-  one only in metadata files (a README edit) is not a move.
+  one only in metadata files (a README edit) is not a move. A closed review issue stays
+  closed while its finding (those heads and the reasons it lists) is unchanged; a new
+  head or reason reopens it.
 
 ## 5. Validate and exercise the result
 
