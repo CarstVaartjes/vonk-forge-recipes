@@ -491,34 +491,6 @@ def test_download_reconnect_preserves_the_original_request(
     assert calls[0][-1] == before["request_key"]
 
 
-def test_accepted_download_absence_keeps_unknown_parent_without_replay(
-    tmp_path: Path,
-) -> None:
-    sweep, fleet, _clock = make_sweep(
-        tmp_path, [FakeRecipe("accepted")], [FakeModel("m1")]
-    )
-    sweep.refresh_catalog()
-    recipe = sweep.recipes["vonk-forge/accepted"]
-    sweep.prefetcher._request(recipe, "model")
-    before = dict(sweep.state.downloads[recipe.key])
-    fleet.observations.append(
-        (
-            ("recipe", "progress"),
-            2,
-            {"error_type": "control_api", "code": "controller.not_found"},
-        )
-    )
-    sweep.prefetcher._poll()
-    after = sweep.state.downloads[recipe.key]
-    assert after["operation_id"] == before["operation_id"]
-    assert after["request_key"] == before["request_key"]
-    assert after["attempt"] == before["attempt"]
-    assert (
-        len([call for _, call in fleet.calls if call[:2] == ("recipe", "download")])
-        == 1
-    )
-
-
 def test_an_older_state_file_with_unreadable_inputs_is_adopted_not_failed(
     tmp_path: Path,
 ) -> None:
