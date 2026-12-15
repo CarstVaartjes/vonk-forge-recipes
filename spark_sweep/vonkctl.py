@@ -101,6 +101,9 @@ class VonkctlTransportError(VonkctlError):
     """No authoritative JSON reply; observe or retry without spending an attempt."""
 
 
+CONTROLLER_NOT_FOUND = "controller.not_found"
+
+
 @dataclass(frozen=True)
 class Reply:
     argv: tuple[str, ...]
@@ -161,7 +164,7 @@ class Reply:
             self.exit_code != 0
             and isinstance(document, dict)
             and document.get("error_type") == "control_api"
-            and document.get("code") == "controller.not_found"
+            and document.get("code") == CONTROLLER_NOT_FOUND
         )
 
     @property

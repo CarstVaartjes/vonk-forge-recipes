@@ -64,7 +64,13 @@ from .verdict import (
     wait_expiry,
     watch_expired,
 )
-from .vonkctl import Reply, Vonkctl, VonkctlError, request_key
+from .vonkctl import (
+    CONTROLLER_NOT_FOUND,
+    Reply,
+    Vonkctl,
+    VonkctlError,
+    request_key,
+)
 
 # The stall window of a download: no bytes, items, phase or last-progress change for this long.
 DOWNLOAD_STALL_SECONDS = 3600.0
@@ -208,7 +214,7 @@ class Prefetcher:
             reply = reads[key].result()
             if reply.is_not_found and record.get("operation_id"):
                 # The accepted operation no longer exists: end that intent, ask again.
-                self._end_intent(key, record, now)
+                self._end_intent(key, record, now, CONTROLLER_NOT_FOUND)
                 continue
             if reply.is_not_found and not record.get("operation_id"):
                 # No accepted operation yet: a canonical absence permits replaying the
@@ -366,7 +372,7 @@ class Prefetcher:
                 # identity for audit, but never reconnect a new intent to this key.
                 record["terminal_receipt"] = dict(document)
                 record["terminal_verified_at"] = now
-                self._end_intent(key, record, now)
+                self._end_intent(key, record, now, str(record["state"]))
                 if (cancelled := terminal_outcome(document)) is not None:
                     # An observed outcome (not a verdict): the sweep's bound on identical
                     # outcomes ends a repeat; the retry above stands until then.
@@ -405,14 +411,17 @@ class Prefetcher:
         if result := result_identity(document):
             record["result_id"] = result
 
-    def _end_intent(self, key: str, record: dict[str, Any], now: float) -> None:
+    def _end_intent(
+        self, key: str, record: dict[str, Any], now: float, reason: str
+    ) -> None:
         """End an accepted request that is over (cancelled, superseded or gone).
 
         Its key is kept for audit, never reconnected; the next request is fresh
         (same attempt chain, new key) after a bounded backoff.
         """
-        record["previous_request_key"] = record.pop("request_key")
-        self._retire(key, record, str(record["state"]))
+        if request_key := record.pop("request_key", None):
+            record["previous_request_key"] = request_key
+        self._retire(key, record, reason)
         record["retry_at"] = now + min(
             self.config.retry_cooldown * 2 ** min(int(record.get("attempt", 1)) - 1, 5),
             PIN_RETRY_MAX_SECONDS,
@@ -907,6 +916,8 @@ class Prefetcher:
             # A new document needs a new selector request, never a retry of the old parent.
             if record.get("state") == LifecycleState.SUCCEEDED:
                 return True
+            if not record.get("request_key"):
+                return True  # the old intent already ended
             if record.get("operation_id") and accepted.request_key:
                 reply = self.vk.run(
                     "recipe", "progress", "--request-key", accepted.request_key
@@ -925,7 +936,7 @@ class Prefetcher:
                     record["terminal_verified_at"] = now
                     return True
                 if reply.is_not_found:
-                    self._end_intent(recipe.key, record, now)
+                    self._end_intent(recipe.key, record, now, CONTROLLER_NOT_FOUND)
                     return True  # the old request is gone; nothing left to supersede
             return False
         if record.get("state") == DOWNLOAD_RETIRED:
@@ -1005,7 +1016,7 @@ class Prefetcher:
             "recipe", "progress", "--request-key", str(record["request_key"])
         )
         if reply.is_not_found:
-            self._end_intent(recipe.key, record, now)
+            self._end_intent(recipe.key, record, now, CONTROLLER_NOT_FOUND)
             return False
         document = reply.document
         if (
