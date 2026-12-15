@@ -11,7 +11,7 @@
   "family_title": "Qwen",
   "identity": {
     "publisher": "qwen",
-    "slug": "qwen4-35b-a3b-c06f0c19"
+    "slug": "qwen4-35b-a3b-c93e56b8"
   },
   "kind": "model-display",
   "license": {
@@ -19,7 +19,7 @@
       "Qwen"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c06f0c19d9411aba77f8d5948f69ae825c7161cb/LICENSE"
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/c93e56b88723044caa5fb44d752795e41f7a0cc8/LICENSE"
   },
   "lineage": {
     "family": "qwen",
