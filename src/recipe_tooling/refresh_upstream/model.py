@@ -142,11 +142,12 @@ BLOCKING_NAMES = re.compile(
     r"(requirements|constraints).*\.txt)$",
     re.IGNORECASE,
 )
-LAUNCH_SCRIPT = re.compile(
-    r"^(launch|serve|server|run|start|entry|entrypoint|wrapper|deploy|vllm|sglang)"
-    r"[-_a-z0-9]*\.py$",
-    re.IGNORECASE,
+LAUNCH_WORDS = (
+    r"(launch|serve|server|run|start|entry|entrypoint|wrapper|deploy|vllm|sglang)"
 )
+LAUNCH_SCRIPT = re.compile(rf"^{LAUNCH_WORDS}[-_a-z0-9]*\.py$", re.IGNORECASE)
+# Any file whose name begins with a launch word: a shell script so named is a launch path.
+LAUNCH_NAMED = re.compile(rf"^{LAUNCH_WORDS}", re.IGNORECASE)
 LOCK_FILES = {"package-lock.json", "composer.lock", "tsconfig.json"}
 COMPARE_FILE_LIMIT = 300  # GitHub's compare lists at most this many files
 # What a recipe never runs, wherever it sits: documentation, pictures and licence texts.
