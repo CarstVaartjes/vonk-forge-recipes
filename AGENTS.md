@@ -752,13 +752,13 @@ fresh facts, nothing saved):
 - work is due: wait for an idle artifact-job queue (no `lifecycle.active` job on any loaded
   run, an unknown state included, two checks 5 minutes apart; a job still being prepared
   holds nothing), then `run` to completion with `--yes --restore-owner 1 --max-load-minutes 90
-  --exit-when-source-behind --source-commit SHA`, `--client-key-file`, the rechecks, then
+  --exit-when-source-behind --source-commit SHA`, `--client-key-file`, then
   any options after `--` (which override).
 
 The idle, poll and queue waits end after an hour with exit 0 and log each check; the next
 cycle logs in again if needed and waits for the queue afresh (the owner's jobs come first).
 A paused cycle does not plan: `plan` writes nothing, so it would only add Controller reads. The exit code is `run`'s: 0, 75 refetch (the supervisor
-fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. Each name in `recheck.txt` becomes a `--recheck`;
+fetches the source and starts again), 143 detach, 130 cancel; 1 a failed login, 2 a refusal. `recheck.txt` is read by `run` on every reconcile pass (and by each `plan`), not at cycle start;
 a name no authored recipe has is logged and left out. `--admin-password-file` (first line)
 logs in through `vonkctl auth login --password-stdin` when there is no login, the Controller
 refuses the token, it has expired, or it is past half its 30-day life (so a run of days
@@ -837,7 +837,7 @@ Default `--state-dir` is `~/.vonk-sweep`:
 | `report.json`, `report.md` | Summary retaining tested identities and quality notes. |
 | `evidence/<slug>-<n>.json` | Failed-operation evidence bundles; result rows also retain structured evidence and redacted excerpts. |
 | `pause` | Created by the owner (empty): drain and leave, see the stops above. Removed by the owner to resume. |
-| `recheck.txt` | Written by the owner: one recipe slug or key per line, rechecked by every `serve` cycle (`--recheck`). |
+| `recheck.txt` | Written by the owner: one recipe slug or key per line, read on every reconcile pass, like `pause`, so a mid-run edit takes effect (`--recheck` stays for operators). |
 
 Definitions contain no results and the loader does not read hardware evidence.
 Every write to `qualification/evidence/` goes through `spark_sweep.qualification.backfill`: the

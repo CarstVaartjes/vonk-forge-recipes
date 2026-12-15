@@ -25,6 +25,7 @@ from .issues import file_issues
 from .job_media import ffprobe
 from .plan import make_plan, render_plan, retesting
 from .prefetch import PrefetchConfig
+from .rechecks import read_rechecks, recipe_names
 from .report import build_report, render_report, saved_qualification
 from .run import Sweep
 from .serve import Serve, dispatch_upstream, gh_runner, vonkctl_login
@@ -489,7 +490,10 @@ def _plan(
             enrolled,
             state.data,
             SOURCE_ROOT,
-            recheck=args.recheck,
+            recheck={
+                *args.recheck,
+                *read_rechecks(args.state_dir, recipe_names(source)),
+            },
             deployed=api.source_sha if api else None,
         ),
         authored=source.keys(),
@@ -517,10 +521,10 @@ def _serve(
         ),
     ]
 
-    def plan_due(rechecks: Sequence[str]) -> bool:
+    def plan_due() -> bool:
         try:
             plan = _plan(
-                _parser().parse_args(["plan", *where, *rechecks]),
+                _parser().parse_args(["plan", *where]),
                 vk,
                 fetch_recipes(vk)[0],
                 source,
@@ -531,8 +535,8 @@ def _serve(
             return False
         return plan["pending_recipes"] > 0
 
-    def run(rechecks: Sequence[str]) -> int:
-        argv = ["run", *where, *owned, *rechecks, *passed]
+    def run() -> int:
+        argv = ["run", *where, *owned, *passed]
         return main(
             argv,
             vonkctl_factory=vonkctl_factory,
@@ -548,7 +552,6 @@ def _serve(
         clock=clock,
         plan_due=plan_due,
         run=run,
-        known={name for key in source for name in (key, key.partition("/")[2])},
         login=(lambda: vonkctl_login(args.vonkctl, password)) if password else None,
         dispatch=None
         if args.no_dispatch
