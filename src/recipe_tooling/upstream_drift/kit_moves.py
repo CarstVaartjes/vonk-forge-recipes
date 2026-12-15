@@ -192,6 +192,12 @@ def readme_added(target: str, pins: list[str]) -> list[str]:
     return added[:README_LINES]
 
 
+def _file_identity(path: str, blob: str, *old: str) -> str:
+    """One flagged file: its path and head blob, and in ``judged`` the blob of one pin
+    it differs from (none in the issue key, which predates it)."""
+    return "\0".join((path, blob, *old))
+
+
 def match_kit_move(
     kit: KitPins,
     head: str,
@@ -221,7 +227,8 @@ def match_kit_move(
     """
     lost = sorted(pin for pin, files in pin_files.items() if files is None)
     known = {pin: files or {} for pin, files in pin_files.items()}
-    flagged: list[tuple[str, str, str, bool]] = []  # path, status, blob, used
+    # path, status, blob, used, the blobs of the pins it differs from
+    flagged: list[tuple[str, str, str, bool, tuple[str, ...]]] = []
     differs = dict.fromkeys(known, 0)
     # A pin's scope: the directories of the files its adapters use ("" is the root);
     # a whole-kit pin's scope is the root.
@@ -268,20 +275,20 @@ def match_kit_move(
         for pin in stale:
             differs[pin] += 1
         added = all(path not in known[pin] for pin in stale)
-        flagged.append((path, "added" if added else "modified", blob, bool(users)))
-    flagged.extend(  # a file we use went away
-        (path, "removed", "", True)
-        for path in sorted(
-            {
-                path
-                for pin, paths in kit.pins.items()
-                for path in paths - head_files.keys()
-                if path in known[pin] and not refresh_model.documentation(path)
-            }
-        )
+        status = "added" if added else "modified"
+        olds = tuple(sorted(known[pin].get(path, "") for pin in stale))
+        flagged.append((path, status, blob, bool(users), olds))
+    gone: dict[str, set[str]] = {}  # a file we use went away -> its pins' blobs
+    for pin, paths in kit.pins.items():
+        for path in paths - head_files.keys():
+            if path in known[pin] and not refresh_model.documentation(path):
+                gone.setdefault(path, set()).add(known[pin][path])
+    flagged.extend(
+        (path, "removed", "", True, tuple(sorted(olds)))
+        for path, olds in sorted(gone.items())
     )
     flagged.extend(
-        (f"{name}/", "too large to list, review", tree, False)
+        (f"{name}/", "too large to list, review", tree, False, ())
         for name, tree in sorted((unlisted or {}).items())
     )
     if not flagged:
@@ -289,13 +296,25 @@ def match_kit_move(
     # Content identity, never the head (a noop move leaves our pin, so a head-keyed
     # issue would file again on every move): the flagged files' blobs. A closed issue
     # stays closed while later moves touch only docs or results; a changed or new
-    # deployment file files again.
-    identity = "\n".join(f"{path}\0{blob}" for path, _, blob, _ in sorted(flagged))
+    # deployment file files again. ``judged`` keeps each file with each pin blob it
+    # differs from, so a finding whose every file the closed issues of the kit
+    # together already judged (a narrower rule, a pin that caught up) files nothing
+    # (``file_issues``), while a creator revert to a judged blob past a newer pin does.
+    identity = "\n".join(_file_identity(f[0], f[2]) for f in sorted(flagged))
     digest = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    # One entry per stale pin blob, so a pin that catches up or a new pin with a judged
+    # blob leaves a subset.
+    judged = sorted(
+        {
+            hashlib.sha256(_file_identity(path, blob, *old).encode()).hexdigest()[:16]
+            for path, _, blob, _, olds in flagged
+            for old in ([(o,) for o in olds] or [()])
+        }
+    )
     # What an adapter uses first, so the cap never hides it.
     listed = [
         f"{status} {path}" + (" (an adapter uses it)" if used else "")
-        for path, status, _, used in sorted(flagged, key=lambda f: not f[3])
+        for path, status, _, used, _ in sorted(flagged, key=lambda f: not f[3])
     ]
     if len(listed) > MAX_LISTED_FILES:
         more = f"... and {len(listed) - MAX_LISTED_FILES} more"
@@ -320,6 +339,7 @@ def match_kit_move(
         detail=detail,
         changed_files=listed,
         readme_added=readme or [],
+        judged=judged,
     )
 
 

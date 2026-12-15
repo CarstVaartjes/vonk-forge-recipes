@@ -124,7 +124,9 @@ class CreatorFinding(_Finding):
     transferred); recipe_slugs are the recipes pinned to source_repo.
     kit-moved: the kit repository a recipe is built from differs at linked_commit (its
     default branch head) from source_commit (our pin) in deployment files or files an
-    adapter uses; changed_files lists them, readme_added the README lines it added.
+    adapter uses; changed_files lists them, readme_added the README lines it added,
+    judged one digest per flagged file, head blob and pin blob it differs from,
+    uncapped (what closing judged).
     """
 
     kind: Literal["supersession", "new-repo", "kit-moved", "renamed"]
@@ -144,6 +146,7 @@ class CreatorFinding(_Finding):
     detail: str
     changed_files: list[str] = []
     readme_added: list[str] = []
+    judged: list[str] = []
 
     @model_validator(mode="before")
     @classmethod
