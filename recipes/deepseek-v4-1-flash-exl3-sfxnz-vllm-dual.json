@@ -1773,7 +1773,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 1048576
+      "value": 500000
     },
     "kind": "generation",
     "knobs": {},
