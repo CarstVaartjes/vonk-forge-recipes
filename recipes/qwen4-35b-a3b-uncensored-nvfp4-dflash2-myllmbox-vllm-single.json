@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "42a9986fac656309cc009fee1557a81162fb28aaee32b9987526a050ba97661d",
+        "content_sha256": "b66f33b0bc77c7741babff3ec95df1fad6366853ed78a12045e92c1b27f1c1db",
         "kind": "model",
         "publisher": "benthecarman",
-        "slug": "qwen4-35b-a3b-uncensored-nvfp4-benthecarman-13a63869"
+        "slug": "qwen4-35b-a3b-uncensored-nvfp4-benthecarman-2a585b78"
       }
     },
     {
@@ -81,8 +81,8 @@
     "source_reference": "https://github.com/myllmbox/qwen4-35B-A3B-recipe/tree/4cac689bd50e211fd4ccd1f8a648549e52092d14"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "1.0.0"
+    "released_at": "2026-12-15",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -305,7 +305,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 47710849030,
+            "artifact_bytes": 47710851952,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 30000000000
