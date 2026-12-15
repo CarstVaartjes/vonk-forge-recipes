@@ -17,6 +17,22 @@
       ],
       "slug": "clef-flash",
       "title": "Clef Flash"
+    },
+    {
+      "models": [
+        {
+          "slug": "clef-2",
+          "title": "Clef 2"
+        }
+      ],
+      "slug": "clef-2",
+      "title": "Clef 2",
+      "about": {
+        "summary": "Clef 2 is Cloudflare's larger Clef model: a Qwen4-35B-A3B mixture-of-experts backbone (about 3 billion parameters active per token) with the same kind of joint schema head, answering the same three question types through the same SystemOne interface.",
+        "sources": [
+          "https://huggingface.co/Cloudflare/clef-2"
+        ]
+      }
     }
   ],
   "slug": "clef",
