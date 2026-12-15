@@ -1,0 +1,297 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+        "repository": "nvcr.io/nvidia/pytorch"
+      },
+      "context": {
+        "path": "adapters/deepseek/mia-1214-tensorfold-dual"
+      },
+      "dockerfile": "adapters/deepseek/mia-1214-tensorfold-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "github.com",
+          "codeload.github.com",
+          "objects.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "storage.googleapis.com",
+          "ziglang.org",
+          "ports.ubuntu.com",
+          "pypi.org",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-mia-tensorfold-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "DeepSeek-V4.1-Flash-1214"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "432f3c577b2561c65580daaa9c19ef6d49ccc0898c2a9a42f2c6d65645b8e0bd",
+        "kind": "model",
+        "publisher": "mia-ailab",
+        "slug": "deepseek-v4-1-flash-1214-mia-exl3-v3-2-9bpw-d6b31baf"
+      }
+    },
+    {
+      "files": [
+        {
+          "file_id": "license-f2c6c6028156-c693279643",
+          "id": "engram-license-f2c6c6028156-c693279643",
+          "mount": {
+            "target": "/models/engram"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "config-8be45ce04760-587cb980af",
+          "id": "engram-config-8be45ce04760-587cb980af",
+          "mount": {
+            "target": "/models/engram"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-defec104573a-0a05be8238",
+          "id": "engram-model-safetensors-index-defec104573a-0a05be8238",
+          "mount": {
+            "target": "/models/engram"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00047-of-00048-d2f2b00b1913-a8608c02bd",
+          "id": "engram-model-00047-of-00048-d2f2b00b1913-a8608c02bd",
+          "mount": {
+            "target": "/models/engram"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00048-of-00048-56f2a0e34e77-aff6c0ae41",
+          "id": "engram-model-00048-of-00048-56f2a0e34e77-aff6c0ae41",
+          "mount": {
+            "target": "/models/engram"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        }
+      ],
+      "id": "engram",
+      "model": {
+        "content_sha256": "0050bd74faa52f86915a9bba2b2b5bd0bffd7e8cd8f32b9ad9eedd1109a161f9",
+        "kind": "model",
+        "publisher": "deepseek-ai",
+        "slug": "deepseek-v4-1-flash-1214-native-1589ebaa"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "Mia AI Lab",
+      "Ash Hart / TensorFold",
+      "DeepSeek-AI",
+      "turboderp (exllamav3)"
+    ],
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks/tree/f740dc9de257266fe952ec2173fe01d8b4baa88d"
+  },
+  "release": {
+    "released_at": "2026-12-15",
+    "version": "1214"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8000
+      },
+      {
+        "name": "name",
+        "value": "DeepSeek-V4.1-Flash-1214"
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "max-tokens",
+        "value": 32768
+      },
+      {
+        "name": "reasoning-effort",
+        "value": "high"
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "POOL_TOKENS",
+        "value": "2097152"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 416031478224,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 278099132416
+          },
+          "memory": {
+            "peak_bytes": 122717541990,
+            "reserve_bytes": 6000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 416031478224,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 278099132416
+          },
+          "memory": {
+            "peak_bytes": 122717541990,
+            "reserve_bytes": 6000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "DeepSeek-V4.1-Flash-1214"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
