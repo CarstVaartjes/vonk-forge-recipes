@@ -382,13 +382,6 @@
         "adapters/deepseek/ds4/vendor/ds4-68112aaa8e8edefd8657d7f7a648c8f98666ed12.tar.gz"
       ]
     },
-    "a15b4da799fbe8d669ab6ea594ae1490d4babb4ee110c525f596d97af8875e79": {
-      "size_bytes": 4364951,
-      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/9cc859179b00fb3a991fc3dceefe7522f746d309",
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-9cc859179b00fb3a991fc3dceefe7522f746d309.tar.gz"
-      ]
-    },
     "a5bf579c38fe3ab300a6781ec246c85340e4fb968b2808a7a5b22828422d5e02": {
       "size_bytes": 222768,
       "paths": [
@@ -488,6 +481,13 @@
       "size_bytes": 220649,
       "paths": [
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py"
+      ]
+    },
+    "e107bd10eabd3e7fa4a0fb03b364ea88cbc6eea5c4461580db2cb7e39c94e8cc": {
+      "size_bytes": 4380694,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/0d2813ae496718015dd3f33a6f1ef34b7964d1b6",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-0d2813ae496718015dd3f33a6f1ef34b7964d1b6.tar.gz"
       ]
     },
     "ee819d2560b52ba1351acdd1c4a0244b77bb60694a7660c6363097a482b0afb5": {
