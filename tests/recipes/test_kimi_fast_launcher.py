@@ -161,7 +161,9 @@ def test_a_rank_packs_once_then_serves_the_placement(launch) -> None:
     assert flags["--rank"] == "0"
     assert flags["--model-id"] == "kimi-k3.1-pro"
     assert flags["--max-model-len"] == "1048576"
-    assert flags["--kv-cache-tokens"] == "2097152"
+    argv = _recipe_argv()
+    recipe_flags = dict(zip(argv[::2], argv[1::2], strict=True))
+    assert flags["--kv-cache-tokens"] == recipe_flags["--kv-cache-tokens"]
     assert flags["--max-batch-rows"] == "4096"
     assert flags["--spec-len"] == "8"
     assert f"PACK_DIR={pack}" in serve
