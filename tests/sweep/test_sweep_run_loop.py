@@ -680,6 +680,35 @@ def test_a_recheck_that_ended_deferred_stays_deferred_while_named(tmp_path, gate
     )  # Working by evidence
 
 
+def test_a_recheck_written_mid_run_requeues_on_the_next_pass(tmp_path, gateway):
+    sweep, key = _named_working(tmp_path, gateway, frozenset())
+    older_pass = q.evidence(
+        q.record().model_copy(update={"platform": OLDER})
+    ).model_copy(update={"recipe_key": key})
+    sweep.qualification_evidence[key] = older_pass
+    sweep.state.entry(key).update(status=RecipeStatus.PASSED)
+    sweep.refresh_catalog()
+    assert sweep.state.entry(key)["status"] == RecipeStatus.PASSED
+    (tmp_path / "recheck.txt").write_text("named\nno-such-recipe\n")
+    sweep.refresh_catalog()  # the next pass reads the file; the unknown name is skipped
+    assert sweep.state.entry(key)["status"] == RecipeStatus.PENDING
+
+
+def test_a_bad_recheck_file_does_not_stop_the_pass_and_a_typo_logs_once(
+    tmp_path, gateway, capsys
+):
+    sweep, _ = _named_working(tmp_path, gateway, frozenset())
+    (tmp_path / "recheck.txt").write_bytes(b"named\n\xff\n")
+    sweep.refresh_catalog()  # undecodable: no rechecks, the pass completes
+    assert sweep.rechecks == frozenset()
+    (tmp_path / "recheck.txt").write_text("named\ntypo\n")
+    capsys.readouterr()
+    sweep.refresh_catalog()
+    sweep.refresh_catalog()
+    assert sweep.rechecks == {"named"}
+    assert capsys.readouterr().err.count("names no recipe: typo") == 1
+
+
 def test_a_pending_recheck_survives_a_relaunch_without_the_flag(tmp_path, gateway):
     sweep, key = _named_working(tmp_path, gateway, frozenset({KEY}))
     older_pass = q.evidence(

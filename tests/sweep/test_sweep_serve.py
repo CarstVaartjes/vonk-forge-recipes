@@ -198,10 +198,10 @@ class _Fixed:
     """A cycle whose plan and run are stubs: login and rechecks only."""
 
     def __init__(self) -> None:
-        self.runs: list[list[str]] = []
+        self.runs = 0
 
-    def run(self, flags: Sequence[str]) -> int:
-        self.runs.append(list(flags))
+    def run(self) -> int:
+        self.runs += 1
         return 0
 
 
@@ -222,9 +222,8 @@ def _cycle(
         state_dir=tmp_path,
         vk=Vonkctl("vonkctl", runner=runner or fleet.runner),
         clock=fleet.clock,
-        plan_due=lambda _flags: True,
+        plan_due=lambda: True,
         run=stub.run,
-        known={A, "a"},
         **overrides,
     )
     return serve.cycle(), stub
@@ -245,7 +244,7 @@ def test_only_a_required_login_that_fails_ends_the_cycle(
 
     code, stub = _cycle(tmp_path, fleet, login=refused)
     assert len(tried) == 1
-    assert (code, stub.runs) == ((1, []) if required else (0, [[]]))
+    assert (code, stub.runs) == ((1, 0) if required else (0, 1))
 
 
 def test_a_queue_that_stays_unreadable_ends_the_cycle_at_its_bound(
@@ -265,7 +264,7 @@ def test_a_queue_that_stays_unreadable_ends_the_cycle_at_its_bound(
 
     start = fleet.clock.now()
     code, stub = _cycle(tmp_path, fleet, holds=False, runner=refused)
-    assert (code, stub.runs) == (0, [])  # the next cycle logs in again
+    assert (code, stub.runs) == (0, 0)  # the next cycle logs in again
     assert fleet.clock.now() - start >= POLL_BOUND_SECONDS
 
 
@@ -277,14 +276,6 @@ def test_an_unknown_job_state_holds_the_sweep_and_a_draft_does_not() -> None:
     assert active_jobs(vk) == 0
     fleet.jobs["newer"] = {"id": "job-2", "run_id": "run-owner", "state": "throttled"}
     assert active_jobs(vk) == 1
-
-
-def test_rechecks_come_from_the_file_and_unknown_names_are_left_out(
-    tmp_path: Path,
-) -> None:
-    (tmp_path / "recheck.txt").write_text("a\nno-such-recipe\n\n")
-    _, stub = _cycle(tmp_path, FakeFleet(FakeClock(), [], []))
-    assert stub.runs == [["--recheck", "a"]]
 
 
 DAY = 86400.0

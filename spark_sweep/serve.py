@@ -32,7 +32,7 @@ import os
 import random
 import subprocess
 import threading
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
@@ -50,7 +50,6 @@ from .stop import PAUSE_FILE
 from .sweep_support import Clock
 from .vonkctl import LOGIN_CODES, Reply, Vonkctl, VonkctlError
 
-RECHECK_FILE = "recheck.txt"
 POLL_SECONDS = (
     600.0,
     1800.0,
@@ -120,9 +119,8 @@ class Serve:
     state_dir: Path
     vk: Vonkctl
     clock: Clock
-    plan_due: Callable[[Sequence[str]], bool]  # the recheck flags -> anything due
-    run: Callable[[Sequence[str]], int]  # the recheck flags -> run's exit code
-    known: Collection[str]  # recipe keys and slugs a recheck may name
+    plan_due: Callable[[], bool]  # anything due
+    run: Callable[[], int]  # run's exit code
     login: Callable[[], str | None] | None = None  # None: no password file
     dispatch: Callable[[], None] | None = None
     jitter: Callable[[float, float], float] = random.uniform
@@ -150,7 +148,6 @@ class Serve:
                 return LOGIN_FAILED_EXIT
             else:
                 _say(f"early renewal failed, the token still works: {error}")
-        flags = recheck_flags(self.state_dir, self.known)
         holds = holds_fleet(self.state_dir / "state.json")
         start = self.clock.now()
         due = False
@@ -159,7 +156,7 @@ class Serve:
         while step not in CYCLE_ENDS:
             paused = (self.state_dir / PAUSE_FILE).exists()
             if not (holds or paused or due):
-                due = self.plan_due(flags)
+                due = self.plan_due()
             elapsed = self.clock.now() - start
             step = decide(
                 Facts(holds, paused, due, idle, elapsed >= POLL_BOUND_SECONDS)
@@ -186,7 +183,7 @@ class Serve:
                 self.clock.sleep(min(self.jitter(*POLL_SECONDS), left))
         if step is ServeStep.RUN:
             _say("running" + (": resuming the fleet it holds" if holds else ""))
-            return self.run(flags)
+            return self.run()
         _say("nothing to run within the bound: ending the cycle")
         return 0
 
@@ -204,24 +201,6 @@ def holds_fleet(state_path: Path) -> bool:
     return bool(
         state.slots or state.data.get("dirty") or state.data.get("finalization")
     )
-
-
-def recheck_flags(state_dir: Path, known: Collection[str]) -> list[str]:
-    """``--recheck`` for each name in ``recheck.txt`` (one per line) that names a recipe.
-
-    An unknown name is logged and left out: unattended, refusing it would stop every cycle.
-    """
-    try:
-        names = (state_dir / RECHECK_FILE).read_text(encoding="utf-8").split()
-    except FileNotFoundError:
-        return []
-    except OSError as error:
-        _say(f"{RECHECK_FILE} unreadable ({type(error).__name__}): no rechecks")
-        return []
-    unknown = sorted({name for name in names if name not in known})
-    if unknown:
-        _say(f"{RECHECK_FILE} names no recipe: {', '.join(unknown)}")
-    return [flag for name in names if name in known for flag in ("--recheck", name)]
 
 
 def login_need(vk: Vonkctl, now: float) -> LoginNeed:
