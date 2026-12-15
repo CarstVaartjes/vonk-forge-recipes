@@ -427,6 +427,9 @@ secrets/
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.recipes
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.tessera
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/tessera-serve
+/adapters/kimi/knapcio-kimi-fast-four/peer_watch.py
+/adapters/kimi/knapcio-kimi-fast-four/scan-sm121.py
+/adapters/kimi/knapcio-kimi-fast-four/start_gate.py
 /adapters/kimi/knapcio-kimi-fast-six/peer_watch.py
 /adapters/kimi/knapcio-kimi-fast-six/scan-sm121.py
 /adapters/kimi/knapcio-kimi-fast-six/start_gate.py
