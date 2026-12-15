@@ -199,7 +199,11 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
             (slot.get("exit_watch") or slot.get("smoke_watch") or {})
             if smoking
             else max(
-                (slot.get("watch") or {}, slot.get("ready_watch") or {}),
+                (
+                    slot.get("watch") or {},
+                    slot.get("ready_watch") or {},
+                    slot.get("stall_watch") or {},
+                ),
                 key=lambda item: float(
                     item.get("observed_at", item.get("progressed_at", 0))
                 ),
