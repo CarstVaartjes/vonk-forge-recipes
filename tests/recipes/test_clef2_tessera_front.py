@@ -23,7 +23,11 @@ REQUEST = {
     "questions": {
         "kind": {
             "type": "choice",
-            "criteria": {"code": "Writing or fixing code", "math": "Mathematics", "chat": "Else"},
+            "criteria": {
+                "code": "Writing or fixing code",
+                "math": "Mathematics",
+                "chat": "Else",
+            },
         },
         "reasoning": {"type": "noul", "instructions": "Does this need several steps?"},
         "difficulty": {"type": "score", "criteria": ["easy", "medium", "hard"]},
@@ -54,7 +58,9 @@ NATIVE = {
 }
 
 
-def test_tessera_answer_completes_to_a_valid_decision(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_tessera_answer_completes_to_a_valid_decision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     # The front imports the shared completion by name, as it does in the image.
     monkeypatch.syspath_prepend(str(ROOT / "adapters/_shared"))
     spec = importlib.util.spec_from_file_location("clef2_systemone_front", FRONT)
