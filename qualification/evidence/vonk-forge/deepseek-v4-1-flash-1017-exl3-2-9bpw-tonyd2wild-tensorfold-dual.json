@@ -4,15 +4,15 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "074b0d175c821131d6c7d45cb3dd61caef3df24d8803d0a5c46db69fdd39c5da",
+        "content_sha256": "673caea81a608b5c7629188d7938d23eb5139979cc3103edc29e8539a878ed3a",
         "source_bundle_sha256": "bef092778a20eb78e3c9a82860da63e6d29ada172bc3dba1078c7cc61def4d21",
         "runtime_image": {
           "build_key": "cfd0ced0fee052a50f415790bd090b701c49a3ac14ecfc16604f585660012eeb",
           "image_digest": "sha256:72af67d09be1016d9b6fa029b9528ce57c7145dde3fc9a89ff811217a9e0681a"
         },
         "model_digests": [
-          "dfdc41c1d5ca8c8812766ad74d6438036cbe33a989557ad46809fef6fac7806e",
-          "e65ca30a5c3a5dca9b771734ef268a8cb9af7192fd79be73d334212d072e9462"
+          "8b0708fe4c10d746f2e0c65394329b0d113d23cdad61909b3f37abd3404900ec",
+          "ec2b8163755981b0b332e45c4bc2d722805c434542ef5bccaa997840236ae26e"
         ],
         "required_sparks": 2,
         "models_resolved": true
@@ -32,8 +32,7 @@
       },
       "quality_notes": [
         "Carried from the identical document before the display split",
-        "Carried from the identical execution document before the Model facts split",
-        "Carried from the identical execution document"
+        "Carried from the identical execution document before the Model facts split"
       ]
     }
   ]
