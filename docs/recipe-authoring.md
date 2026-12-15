@@ -466,9 +466,15 @@ index: `about` on every Family (and on a Line only where it differs meaningfully
 from the Family's other Lines), `display/engines/<engine>.json` for every
 `runtime.engine` word, and `display/creators/<slug>.json` for every creator. A
 creator's `owners` lists the source accounts it claims (`github.com/<owner>` or
-`huggingface.co/<owner>`, lower case: the account of a recipe's
-`provenance.source_reference`); one organisation's or person's accounts on both
-hosts are one creator, and the index names each recipe's `creator`. An `About`
+`huggingface.co/<owner>`, lower case: the account of the repository a recipe
+came from); one organisation's or person's accounts on both hosts are one
+creator, and the index names each recipe's `creator`. That repository is the
+recipe's `provenance.source_reference`, unless a creator publishes the recipe in
+their own repository on another creator's kit: then the recipe display's
+`origin` names their repository (`https://github.com/<owner>/<repo>`) and its
+account is the creator, while `source_reference` stays the kit commit that
+kit-pins and the drift watcher read. `origin` is display only, so no digest
+moves. An `About`
 holds `summary` (what it is; for a creator, who they are and what they publish),
 optional `trade_offs` and `differs` (how it differs from the alternatives), and
 the `sources` every claim was read from. Write plain words for a non-expert, in
@@ -479,8 +485,8 @@ nothing that goes stale with the catalog (counts, "newest"), only what a
 creator's own profile says about them, and names as handles only: organisations
 by their org name, no personal real names. By convention (not checked) creators
 get no `trade_offs`, and the text uses British spelling.
-`tools/recipes-cli check-display-about` fails an added or changed recipe whose
-engine or source account has no display, an account two creators claim, and an
+`tools/recipes-cli check-display-about` fails an added or changed recipe (its
+recipe or display file) whose engine or creator account has no display, an account two creators claim, and an
 added or changed Family without `about` (`--all` judges the whole library).
 
 Resolve an immutable source identity and enumerate the files needed to load

@@ -3903,6 +3903,20 @@
             "maxItems": 64,
             "title": "Component Bindings",
             "type": "array"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "pattern": "^https://[A-Za-z0-9.-]+(?:/\\S*)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Origin"
           }
         },
         "required": [

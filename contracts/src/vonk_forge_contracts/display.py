@@ -224,6 +224,11 @@ class RecipeDisplay(_DisplayContract):
     # their capabilities never count as served. Absent: every binding is an
     # endpoint. The library check refuses an id the recipe does not bind.
     component_bindings: list[Identifier] = Field(default_factory=list, max_length=64)
+    # The repository the recipe came from, when that is not the kit repository
+    # ``provenance.source_reference`` pins (a creator publishes a recipe in
+    # their own repository on another creator's kit). Its account names the
+    # catalog creator. Absent: the recipe came from the kit repository.
+    origin: SourceUrl | None = None
 
     @model_validator(mode="after")
     def unique_component_bindings(self) -> RecipeDisplay:
