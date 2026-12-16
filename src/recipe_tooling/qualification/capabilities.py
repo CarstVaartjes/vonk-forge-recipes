@@ -71,6 +71,7 @@ MODE_ENDPOINTS: dict[str, str] = {
     "audio_speech": "/audio/speech",
     "embedding": "/embeddings",
     "detection": "/detect",
+    "realtime": "/realtime",
 }
 
 _TOOL_PARSER = re.compile(r"(?<![\w-])--?tool[-_](?:call[-_])?parser\b")

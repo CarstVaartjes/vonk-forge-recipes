@@ -88,6 +88,20 @@ def test_producer_test_environment_has_one_owner() -> None:
                 rf"['\" ]{copied}[\w-]*\s*(==|>=|<=|~=|<|>)", text, re.IGNORECASE
             )
             assert pin is None, f"{path.name} pins {pin and pin.group(0)} itself"
+    locked = {
+        package["name"]: package["version"]
+        for package in tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))[
+            "package"
+        ]
+        if "version" in package
+    }
+    shebang = (
+        (ROOT / "tools" / "sweep-recipes").read_text(encoding="utf-8").splitlines()[0]
+    )
+    pins = re.findall(r"--with ([\w.-]+)==(\S+)", shebang)
+    assert pins, "tools/sweep-recipes pins nothing"
+    for package, version in pins:
+        assert locked[package] == version, f"{package}: shebang {version}"
     for name in ("validate.yml", "refresh-upstream.yml", "publish.yml"):
         text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
         assert "uv sync --frozen" in text, name
