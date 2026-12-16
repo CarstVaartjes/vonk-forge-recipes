@@ -139,8 +139,8 @@
     "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks/tree/b8e638da979d767adabb9e89083cbf26eeb20e1f"
   },
   "release": {
-    "released_at": "2026-12-15",
-    "version": "1214"
+    "released_at": "2026-12-16",
+    "version": "1.4"
   },
   "runtime": {
     "arguments": [
@@ -238,7 +238,7 @@
             "working_bytes": 278099132416
           },
           "memory": {
-            "peak_bytes": 123355152384,
+            "peak_bytes": 122932290355,
             "reserve_bytes": 6000000000
           }
         }
