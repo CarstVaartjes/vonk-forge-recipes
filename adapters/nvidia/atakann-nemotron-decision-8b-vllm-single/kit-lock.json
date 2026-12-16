@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:8e173ec0c0918def2fd7d651d5ab4cf5c19ed1c3c560acf3b9e23205963a6fb0",
+      "kind": "digest",
+      "ref": "sha256:8e173ec0c0918def2fd7d651d5ab4cf5c19ed1c3c560acf3b9e23205963a6fb0",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "ef1a265d1bb1cf78685ef48cf249a9e3e0b28535",
+      "repo": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
+      "revision": "ef1a265d1bb1cf78685ef48cf249a9e3e0b28535"
+    }
+  },
+  "kit": {
+    "commit": "52a3a5129cfc70bb7f37b6ec52690197637c9507",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}
