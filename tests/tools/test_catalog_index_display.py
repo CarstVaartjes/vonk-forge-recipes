@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from documents import model_document, recipe_document
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 
 from vonk_forge_contracts import (
     ModelDefinition,
@@ -18,11 +18,11 @@ from vonk_forge_contracts import (
     require_display_of,
 )
 
-INDEX = GENERATED / "catalog-index.json"
-
 
 def _index() -> dict[str, Any]:
-    return json.loads(INDEX.read_text(encoding="utf-8"))
+    return json.loads(
+        (generated_root() / "catalog-index.json").read_text(encoding="utf-8")
+    )
 
 
 def test_every_recipe_entry_carries_its_display() -> None:

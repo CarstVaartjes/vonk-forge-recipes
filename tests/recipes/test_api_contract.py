@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from documents import model_display, recipe, recipe_api, recipe_display
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 from repo_root import ROOT
@@ -261,7 +261,7 @@ def test_llama_cpp_slots_divide_the_context_unless_the_kv_pool_is_unified(
 
 def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:
 
-    entries = _json(GENERATED / "catalog-index.json")["recipes"]
+    entries = _json(generated_root() / "catalog-index.json")["recipes"]
     with_api = {
         entry["document"]["identity"]["slug"]: entry["api"]
         for entry in entries
@@ -890,7 +890,7 @@ def test_a_component_bindings_capabilities_are_not_served() -> None:
 def test_every_catalog_entry_serves_a_capability() -> None:
     blank = [
         entry["document"]["identity"]["slug"]
-        for entry in _json(GENERATED / "catalog-index.json")["recipes"]
+        for entry in _json(generated_root() / "catalog-index.json")["recipes"]
         if not entry["served_capabilities"]
     ]
     assert blank == []
@@ -899,7 +899,7 @@ def test_every_catalog_entry_serves_a_capability() -> None:
 def test_the_catalog_index_entries_carry_served_capabilities() -> None:
     entries = {
         entry["document"]["identity"]["slug"]: entry
-        for entry in _json(GENERATED / "catalog-index.json")["recipes"]
+        for entry in _json(generated_root() / "catalog-index.json")["recipes"]
     }
     # The API is wired: no tools, no reasoning.
     assert entries["qwen3-14b-fp8-nvidia-vllm-single"]["served_capabilities"] == [

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from sweep_fakes import record_swallowed_pass_errors
 
 from recipe_tooling.protocol_wheel import selection
@@ -45,6 +45,10 @@ def forbid_sweep_evidence_publication(request, monkeypatch):
 
 
 def pytest_configure(config):
+    # Under xdist the controller builds the catalog once, before its workers start, so
+    # every worker inherits it; a serial run builds lazily when a test first reads it.
+    if config.getoption("numprocesses", None) and not hasattr(config, "workerinput"):
+        generated_root()
     config.addinivalue_line(
         "markers",
         "live_evidence: read the committed qualification evidence in memory checks",
@@ -103,5 +107,7 @@ def built_catalog() -> tuple[dict[str, Any], Path]:
     outputs; the cases that exercise the archive validators consume the
     produced bytes without writing to the package directory.
     """
-    catalog = json.loads((GENERATED / "catalog-index.json").read_text(encoding="utf-8"))
-    return catalog, GENERATED / "packages"
+    catalog = json.loads(
+        (generated_root() / "catalog-index.json").read_text(encoding="utf-8")
+    )
+    return catalog, generated_root() / "packages"

@@ -1,4 +1,8 @@
-"""The catalog build outputs, generated once per test process.
+"""The catalog build outputs, generated once per test process, on first use.
+
+Importing this module builds nothing: a targeted test run that never reads the
+outputs never pays for the build. ``generated_root()`` builds on its first call
+(under pytest-xdist the controller makes that call in ``pytest_configure``).
 
 ``catalog-index.json``, ``qualification/qualification-index.json`` and
 ``packages/`` are build outputs of the recipe sources and are not committed.
@@ -29,6 +33,8 @@ from repo_root import ROOT
 SOURCE_COMMIT = "0" * 40
 SOURCE_DATE_EPOCH = 0
 SHARED_ENV = "VONK_RECIPES_GENERATED_DIR"
+# The build normally takes a few minutes; a hung build fails loudly instead.
+BUILD_TIMEOUT_SECONDS = 900
 
 
 GIT_MARKER = "git-was-called"
@@ -55,6 +61,7 @@ def build_generated(directory: Path) -> None:
             ],
             cwd=ROOT,
             check=True,
+            timeout=BUILD_TIMEOUT_SECONDS,
             stdout=subprocess.DEVNULL,
             env={**os.environ, "PATH": f"{stub_dir}{os.pathsep}{os.environ['PATH']}"},
         )
@@ -62,25 +69,36 @@ def build_generated(directory: Path) -> None:
         shutil.rmtree(stub_dir, ignore_errors=True)
 
 
+_failures: list[BaseException] = []  # the first build failure, once
+
+
 @cache
 def generated_root() -> Path:
-    """Build once per test run: pytest-xdist workers reuse the controller's.
+    """Build on first use, once per test run; a failed build fails once.
 
-    The controller imports this module before it starts its workers, so the
-    directory it exports is inherited by every worker. Tests only read it.
+    A serial run builds when the first test reads the outputs. Under pytest-xdist
+    the controller calls this in ``pytest_configure`` before it starts its
+    workers, so the directory it exports is inherited by every worker. The first
+    build failure or timeout is remembered and re-raised on every later call,
+    never retried. Tests only read the result.
     """
+    if _failures:
+        raise _failures[0]
     shared = os.environ.get(SHARED_ENV)
     if shared and Path(shared).is_dir():
         return Path(shared)
     directory = Path(tempfile.mkdtemp(prefix="vonk-recipes-generated-"))
-    os.environ[SHARED_ENV] = str(directory)
     atexit.register(shutil.rmtree, directory, ignore_errors=True)
-    build_generated(directory)
+    try:
+        print(f"building the generated catalog into {directory}", file=sys.stderr)
+        build_generated(directory)
+    except BaseException as error:
+        _failures.append(error)
+        raise
+    os.environ[SHARED_ENV] = str(directory)
     return directory
 
 
 if __name__ == "__main__":
     build_generated(Path(sys.argv[1]))
     raise SystemExit(0)
-
-GENERATED = generated_root()

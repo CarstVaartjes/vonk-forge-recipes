@@ -6,7 +6,7 @@ import json
 from typing import Any
 
 import pytest
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from pydantic import ValidationError
 from repo_root import ROOT
 from test_admission_maximum_cap import record
@@ -49,7 +49,7 @@ GB = 1_000_000_000
 
 
 def catalog_entries() -> list[dict[str, Any]]:
-    catalog = json.loads((GENERATED / "catalog-index.json").read_text())
+    catalog = json.loads((generated_root() / "catalog-index.json").read_text())
     return catalog["recipes"]
 
 
