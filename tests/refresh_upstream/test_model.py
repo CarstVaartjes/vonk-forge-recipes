@@ -12,7 +12,7 @@ from typing import Any, ClassVar
 from unittest.mock import patch
 
 import pytest
-from documents import json_document
+from documents import json_document, shipped_recipes
 from refresh_helpers import NEW, OLD, classify, comparison, files, model_with
 
 from recipe_tooling import catalog_hf_model, vendored_upstream
@@ -1273,3 +1273,52 @@ class KitScopeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "r.yaml").write_text("mods: []\n")
             assert refresh_catalog_view.active_mods(Path(tmp)) == set()
+
+
+def test_a_vendored_kit_pins_the_newest_its_model_may_take(tmp_path: Path) -> None:
+    # The Hugging Face head is ahead of the kit's pin: a Model follows its
+    # creator's vendored recipe.toml and moves only when that moves.
+    head = "c" * 40
+    context = tmp_path / "adapters/x"
+    kit = context / "examples/recipes/kit"
+    kit.mkdir(parents=True)
+    (context / "Dockerfile").write_text("COPY examples /opt/vonk/tessera/examples\n")
+    (kit / "recipe.toml").write_text(f'[weights]\nhf = "example/model@{OLD}"\n')
+    model = model_with(("model.safetensors",))
+    model["source"] = {
+        "repository": "https://huggingface.co/example/model",
+        "revision": OLD,
+    }
+    slug = model["identity"]["slug"]
+    recipe = shipped_recipes()[
+        "glm-5-3-exlr8-bit280-kindlingai-tessera-four"
+    ].model_dump(mode="json")
+    recipe["models"][0]["model"]["slug"] = slug
+    recipe["execution"]["build"]["context"]["path"] = "adapters/x"
+    recipe["execution"]["build"]["dockerfile"] = "adapters/x/Dockerfile"
+    for argument in recipe["runtime"]["arguments"]:
+        if argument["name"] == "recipe":
+            argument["value"] = "kit"
+    catalog = refresh_catalog_view.Catalog(
+        tmp_path, recipes={"recipe": recipe}, models={slug: model}
+    )
+    ahead = refresh_model.Target(
+        "huggingface", "example/model", head, "2026-12-08", None, None, "u"
+    )
+
+    def github(*_a: object, **_k: object) -> None:
+        raise RuntimeError("not asked")
+
+    http = SimpleNamespace(
+        json=lambda *_a, **_k: {"lastModified": "2026-12-09"}, github=github
+    )
+
+    result = refresh_items.collect_items(
+        catalog,
+        "recipe",
+        http,  # pyright: ignore[reportArgumentType]
+        lambda _provider, _repo: ahead,
+    )
+
+    models = [item for item in result.items if item.kind == "model"]
+    assert not models
