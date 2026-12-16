@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "717a9e1b25409d811111dc8b73852798a645ad88ad16f6446424cae146fcac03",
+        "digest": "c162a91991d64dad82725cfc3f1bc9ef5fe91b45077b99c8dcf27e096f15092f",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1208,11 +1208,11 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/9e4a77c171a9ff63a989c2018c47e215701ae059/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/10bec97ac71d1bc7b001fb4a64288bd9d4352b78/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-16",
-    "version": "0.8.2"
+    "version": "0.8.3"
   },
   "runtime": {
     "arguments": [
