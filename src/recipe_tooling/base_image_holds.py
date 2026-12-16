@@ -24,6 +24,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, ValidationError
 
+from recipe_tooling.kit_pins.consumers import split_image
+from recipe_tooling.kit_pins.image_scan import image_name
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification import documents
 from recipe_tooling.refresh_upstream import catalog_view
@@ -126,7 +128,7 @@ def problems(root: Path) -> list[str]:
         build = recipe.execution.build
         recorded = build.base_image
         if (
-            recorded.repository.lower() != repository.lower()
+            image_name(recorded.repository) != image_name(repository)
             or recorded.digest != digest
         ):
             found.append(
@@ -138,9 +140,10 @@ def problems(root: Path) -> list[str]:
         if dockerfile.is_file():
             for match in FROM.finditer(dockerfile.read_text(encoding="utf-8")):
                 name, _, pinned = match["image"].partition("@")
-                if ":" in name.rsplit("/", 1)[-1]:
-                    name = name.rsplit(":", 1)[0]  # a tag beside the digest
-                if name.lower() == repository.lower() and pinned != f"sha256:{digest}":
+                if (
+                    image_name(split_image(name)[0]) == image_name(repository)
+                    and pinned != f"sha256:{digest}"
+                ):
                     found.append(
                         f"{where}: {dockerfile.relative_to(root)} builds FROM "
                         f"{match['image']}, but {describe(hold)}"

@@ -343,3 +343,18 @@ class CheckTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_image_name_is_one_canonical_spelling() -> None:
+    hub = "docker.io/vllm/vllm-openai"
+    for spelling in (
+        "vllm/vllm-openai",
+        hub,
+        "index.docker.io/vllm/vllm-openai",
+        "VLLM/vllm-openai",
+    ):
+        assert kit_image_scan.image_name(spelling) == hub
+    assert kit_image_scan.image_name("ubuntu") == "docker.io/ubuntu"
+    assert kit_image_scan.image_name("docker.io/library/ubuntu") == "docker.io/ubuntu"
+    assert kit_image_scan.image_name("ghcr.io/o/n") == "ghcr.io/o/n"
+    assert kit_image_scan.image_name("localhost:5000/n") == "localhost:5000/n"

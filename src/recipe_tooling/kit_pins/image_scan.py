@@ -69,11 +69,22 @@ _NOT_AN_IMAGE_SUFFIX = re.compile(
 )
 
 
+_HUB_HOSTS = ("docker.io", "index.docker.io", "registry-1.docker.io")
+
+
 def image_name(name: str) -> str:
-    """The canonical repository of an image name: a registry host, lower case."""
+    """The canonical repository of an image name, as Docker resolves it: lower case,
+    with a registry host (Docker Hub is ``docker.io``, ``library/`` implied for
+    single-name images). The one place image names are compared."""
     lowered = name.lower()
-    first = lowered.split("/", 1)[0]
-    return lowered if "." in first or ":" in first else f"docker.io/{lowered}"
+    first, _, rest = lowered.partition("/")
+    if rest and first in _HUB_HOSTS:
+        lowered = rest
+    elif "." in first or ":" in first:
+        return lowered  # another registry host
+    if "/" not in lowered:
+        return f"docker.io/{lowered}"
+    return f"docker.io/{lowered.removeprefix('library/')}"
 
 
 def _candidates(line: str, *, markdown: bool) -> Iterable[str]:

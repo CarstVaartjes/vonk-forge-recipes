@@ -18,6 +18,8 @@ from typing import Any
 
 from recipe_tooling.adapter_sources import materialize_or_exit
 from recipe_tooling.future_vector import build_future_vector
+from recipe_tooling.kit_pins.consumers import split_image
+from recipe_tooling.kit_pins.image_scan import image_name
 from recipe_tooling.library_checks import (
     creator_by_owner,
     recipe_creator,
@@ -589,16 +591,9 @@ def validate_recipe_archive(
         if manifest_inputs != inputs:
             raise SystemExit("recipe package build inputs are stale")
 
-        def image_name(repository: str) -> str:
-            parent, leaf = (
-                repository.rsplit("/", 1) if "/" in repository else ("", repository)
-            )
-            leaf = leaf.split(":", 1)[0]
-            return f"{parent}/{leaf}" if parent else leaf
-
         def matches_base(item: dict[str, str]) -> bool:
             repository, digest = item["reference"].rsplit("@sha256:", 1)
-            return image_name(repository) == image_name(
+            return image_name(split_image(repository)[0]) == image_name(
                 build.base_image.repository
             ) and (digest == build.base_image.digest)
 
