@@ -986,57 +986,6 @@
         "publisher": "kindlingai",
         "slug": "qwen-image-2-1-exlr8-d17cf4c5"
       }
-    },
-    {
-      "files": [
-        {
-          "file_id": "config-ee65bb901c87-587cb980af",
-          "id": "codec-config-ee65bb901c87-587cb980af",
-          "mount": {
-            "target": "/models/codec_path"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "configuration-6bc26d64eb50-761e16ca02",
-          "id": "codec-configuration-6bc26d64eb50-761e16ca02",
-          "mount": {
-            "target": "/models/codec_path"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "model-836b7b357f5e-9d75c1098f",
-          "id": "codec-model-836b7b357f5e-9d75c1098f",
-          "mount": {
-            "target": "/models/codec_path"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        },
-        {
-          "file_id": "preprocessor-config-fcb3805e597e-36afccab5d",
-          "id": "codec-preprocessor-config-fcb3805e597e-36afccab5d",
-          "mount": {
-            "target": "/models/codec_path"
-          },
-          "roles": [
-            "entrypoint"
-          ]
-        }
-      ],
-      "id": "codec",
-      "model": {
-        "content_sha256": "bb8e8d5f35c02c71aa208b3c06fab770214c71948d73848f7864b44db40ff976",
-        "kind": "model",
-        "publisher": "qwen",
-        "slug": "qwen3-tts-tokenizer-12hz-7dd38ad4"
-      }
     }
   ],
   "provenance": {
