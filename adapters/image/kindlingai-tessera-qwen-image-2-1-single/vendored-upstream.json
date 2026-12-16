@@ -1,0 +1,26 @@
+{
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "qwen-image-2.1/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "job.py",
+    "launcher",
+    "licenses/",
+    "requirements.in",
+    "requirements.lock",
+    "tessera-serve",
+    "vonk_agent_protocol-4.1.0-py3-none-any.whl"
+  ],
+  "source": {
+    "commit": "9e4a77c171a9ff63a989c2018c47e215701ae059",
+    "repo": "kindlingai/recipes"
+  }
+}
