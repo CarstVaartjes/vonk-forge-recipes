@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
-from generated_catalog import generated_root
+from generated_catalog import generated_root, xdist_shared_dir
 from sweep_fakes import record_swallowed_pass_errors
 
 from recipe_tooling.protocol_wheel import selection
@@ -44,10 +45,15 @@ def forbid_sweep_evidence_publication(request, monkeypatch):
     monkeypatch.setattr(EvidencePublisher, "tick", forbidden)
 
 
+def pytest_sessionfinish(session):
+    """The xdist controller removes the catalog its workers shared."""
+    shared = xdist_shared_dir()
+    if shared and not hasattr(session.config, "workerinput"):
+        shutil.rmtree(shared, ignore_errors=True)
+        Path(f"{shared}.lock").unlink(missing_ok=True)
+
+
 def pytest_configure(config):
-    # Under xdist the controller builds the catalog once so every worker inherits it.
-    if config.getoption("numprocesses", None) and not hasattr(config, "workerinput"):
-        generated_root()
     config.addinivalue_line(
         "markers",
         "live_evidence: read the committed qualification evidence in memory checks",
