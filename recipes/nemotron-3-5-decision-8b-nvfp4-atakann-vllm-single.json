@@ -3,7 +3,7 @@
     "build": {
       "base_image": {
         "digest": "8e173ec0c0918def2fd7d651d5ab4cf5c19ed1c3c560acf3b9e23205963a6fb0",
-        "repository": "docker.io/vllm/vllm-openai"
+        "repository": "vllm/vllm-openai"
       },
       "context": {
         "path": "adapters/nvidia/atakann-nemotron-decision-8b-vllm-single"
