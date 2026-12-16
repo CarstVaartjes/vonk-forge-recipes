@@ -3433,6 +3433,134 @@
         "title": "RealTimeMeasure",
         "type": "object"
       },
+      "RealtimeApi": {
+        "additionalProperties": false,
+        "description": "A route serving the OpenAI Realtime WebSocket at ``GET /v1/realtime``.\n\nThe mode fixes the endpoint, so the block has no ``endpoints``. The session\ncount is the recipe's ``concurrency`` setting and is not copied here. A\nmanual ``input_audio_buffer.commit`` is always served; ``turn_detection``\nlists the server-side kinds. ``conversation`` false: transcription sessions\nonly (no replies, so no audio output and no tools). ``input_formats`` and\n``output_formats`` are OpenAI's names: ``pcm16`` is 24 kHz PCM16LE mono.\n``voices`` hold the ``voice`` values, the first the default. Reasoning is a\nper-request choice, not a fact of the route. ``echo_cancellation`` is a\npublished fact for clients and never gates the recipe.",
+        "properties": {
+          "mode": {
+            "const": "realtime",
+            "title": "Mode",
+            "type": "string"
+          },
+          "max_context_tokens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiTokenValue"
+              },
+              {
+                "$ref": "#/components/schemas/ApiTokenSetting"
+              }
+            ],
+            "title": "Max Context Tokens"
+          },
+          "conversation": {
+            "title": "Conversation",
+            "type": "boolean"
+          },
+          "input_formats": {
+            "items": {
+              "enum": [
+                "pcm16",
+                "g711_ulaw",
+                "g711_alaw"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Input Formats",
+            "type": "array"
+          },
+          "audio_output": {
+            "title": "Audio Output",
+            "type": "boolean"
+          },
+          "output_formats": {
+            "items": {
+              "enum": [
+                "pcm16",
+                "g711_ulaw",
+                "g711_alaw"
+              ],
+              "type": "string"
+            },
+            "title": "Output Formats",
+            "type": "array"
+          },
+          "voices": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 256,
+            "title": "Voices",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "pattern": "^[a-z]{2}$",
+              "type": "string"
+            },
+            "maxItems": 256,
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "turn_detection": {
+            "items": {
+              "enum": [
+                "server_vad",
+                "semantic_vad"
+              ],
+              "type": "string"
+            },
+            "title": "Turn Detection",
+            "type": "array"
+          },
+          "tools": {
+            "discriminator": {
+              "mapping": {
+                "none": "#/components/schemas/ApiToolsNone",
+                "supported": "#/components/schemas/ApiToolsSupported"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiToolsNone"
+              },
+              {
+                "$ref": "#/components/schemas/ApiToolsSupported"
+              }
+            ],
+            "title": "Tools"
+          },
+          "interruptions": {
+            "title": "Interruptions",
+            "type": "boolean"
+          },
+          "echo_cancellation": {
+            "title": "Echo Cancellation",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "max_context_tokens",
+          "conversation",
+          "input_formats",
+          "audio_output",
+          "output_formats",
+          "voices",
+          "languages",
+          "turn_detection",
+          "tools",
+          "interruptions",
+          "echo_cancellation"
+        ],
+        "title": "RealtimeApi",
+        "type": "object"
+      },
       "RecipeApi": {
         "additionalProperties": false,
         "properties": {
@@ -3453,7 +3581,8 @@
                 "chat": "#/components/schemas/ChatApi",
                 "decision": "#/components/schemas/DecisionApi",
                 "detection": "#/components/schemas/DetectionApi",
-                "embedding": "#/components/schemas/EmbeddingApi"
+                "embedding": "#/components/schemas/EmbeddingApi",
+                "realtime": "#/components/schemas/RealtimeApi"
               },
               "propertyName": "mode"
             },
@@ -3475,6 +3604,9 @@
               },
               {
                 "$ref": "#/components/schemas/DetectionApi"
+              },
+              {
+                "$ref": "#/components/schemas/RealtimeApi"
               }
             ],
             "title": "Api"
@@ -3522,7 +3654,8 @@
                 "chat": "#/components/schemas/ChatApi",
                 "decision": "#/components/schemas/DecisionApi",
                 "detection": "#/components/schemas/DetectionApi",
-                "embedding": "#/components/schemas/EmbeddingApi"
+                "embedding": "#/components/schemas/EmbeddingApi",
+                "realtime": "#/components/schemas/RealtimeApi"
               },
               "propertyName": "mode"
             },
@@ -3544,6 +3677,9 @@
               },
               {
                 "$ref": "#/components/schemas/DetectionApi"
+              },
+              {
+                "$ref": "#/components/schemas/RealtimeApi"
               }
             ],
             "title": "Api"

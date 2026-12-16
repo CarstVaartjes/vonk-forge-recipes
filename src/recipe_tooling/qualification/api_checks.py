@@ -24,6 +24,7 @@ from vonk_forge_contracts.api import (
     ApiBlock,
     ApiInputModalities,
     ApiTokenArgument,
+    ApiTokenSetting,
     ApiTokenValue,
     AudioSpeechApi,
     AudioTranscriptionApi,
@@ -31,6 +32,7 @@ from vonk_forge_contracts.api import (
     DecisionApi,
     DetectionApi,
     EmbeddingApi,
+    RealtimeApi,
     RecipeApi,
     UnrecognisedApiBlock,
     require_api_of,
@@ -180,17 +182,24 @@ def served_capabilities(
         if any(getattr(accepted_modalities(block), modality) for block in understood):
             capabilities.add(capability)
     # Only a chat route states tools and reasoning; one that any route serves counts.
+    # A realtime route states tools too, and never serves reasoning: its replies
+    # are rendered with thinking off, so the Model's reasoning does not reach it.
     chat = [block for block in blocks if isinstance(block, ChatApi)]
-    if chat and all(block.tools.kind == "none" for block in chat):
+    realtime = [block for block in blocks if isinstance(block, RealtimeApi)]
+    if (chat or realtime) and all(
+        block.tools.kind == "none" for block in [*chat, *realtime]
+    ):
         capabilities.discard(CapabilityName.TOOL_USE)
-    if chat and all(block.reasoning.kind == "none" for block in chat):
+    if (chat or realtime) and all(block.reasoning.kind == "none" for block in chat):
         capabilities.discard(CapabilityName.REASONING)
     return tuple(sorted(capabilities))
 
 
 # The API modes each settings kind serves: the one table the kind/mode check reads.
 KIND_MODES: dict[str, frozenset[str]] = {
-    "generation": frozenset({"chat", "audio_transcription", "audio_speech"}),
+    "generation": frozenset(
+        {"chat", "audio_transcription", "audio_speech", "realtime"}
+    ),
     "decision": frozenset({"decision"}),
     "embedding": frozenset({"embedding"}),
     "detection": frozenset({"detection"}),
@@ -215,6 +224,9 @@ _AUDIO_IN = ApiInputModalities(
 _TEXT_IN = ApiInputModalities(
     text=True, image=False, video=False, audio=False, pdf=False
 )
+_AUDIO_TEXT_IN = ApiInputModalities(
+    text=True, image=False, video=False, audio=True, pdf=False
+)
 _IMAGE_IN = ApiInputModalities(
     text=False, image=True, video=False, audio=False, pdf=False
 )
@@ -231,6 +243,8 @@ def accepted_modalities(block: ApiBlock) -> ApiInputModalities:
         return _AUDIO_IN
     if isinstance(block, DetectionApi):
         return _IMAGE_IN
+    if isinstance(block, RealtimeApi):
+        return _AUDIO_TEXT_IN if block.conversation else _AUDIO_IN
     if isinstance(block, AudioSpeechApi):
         return _TEXT_IN
     return block.input_modalities
@@ -463,6 +477,8 @@ def _problems(
         return _audio_problems(recipe, block)
     if isinstance(block, EmbeddingApi | DetectionApi):
         return []
+    if isinstance(block, RealtimeApi):
+        return _realtime_problems(block)
     if not isinstance(settings, RecipeGenerationSettings | RecipeDecisionSettings):
         return ["the recipe does not serve a generation or decision route"]
     engine = recipe.runtime.engine
@@ -560,6 +576,18 @@ def _problems(
                     "max_input_tokens must say so"
                 )
     return found
+
+
+def _realtime_problems(block: RealtimeApi) -> list[str]:
+    """A realtime route's context is the recipe's own ``context_tokens``.
+
+    The setting binds the engine's context argument, so the block names the
+    setting and never repeats a number that could drift from the launch.
+    """
+
+    if not isinstance(block.max_context_tokens, ApiTokenSetting):
+        return ["max_context_tokens must be bound to the context_tokens setting"]
+    return []
 
 
 def _unsent_layouts(recipe: RecipeDefinition, block: DecisionApi) -> list[str]:
@@ -673,6 +701,19 @@ def check_api_models(
                 f"and the {CapabilityName.EMBEDDING} capability",
                 [],
             ).append(label)
+        if isinstance(block, RealtimeApi):
+            needed = {CapabilityName.SPEECH_RECOGNITION: "streaming transcription"}
+            if block.audio_output:
+                needed[CapabilityName.TEXT_TO_SPEECH] = "audio output"
+            if block.conversation:
+                needed[CapabilityName.CHAT] = "a conversation"
+            for capability, why in needed.items():
+                if not any(capability in m.capabilities for m in selected):
+                    found.setdefault(
+                        f"a realtime route with {why} needs a Model with the "
+                        f"{capability} capability",
+                        [],
+                    ).append(label)
         if isinstance(block, DetectionApi):
             wanted_capability = DETECTION_TASK_CAPABILITIES[block.task]
             if not any(

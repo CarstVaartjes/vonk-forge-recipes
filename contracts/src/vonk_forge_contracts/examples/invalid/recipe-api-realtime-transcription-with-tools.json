@@ -1,0 +1,37 @@
+{
+  "api": {
+    "audio_output": false,
+    "conversation": false,
+    "echo_cancellation": false,
+    "input_formats": [
+      "pcm16",
+      "g711_ulaw",
+      "g711_alaw"
+    ],
+    "interruptions": true,
+    "languages": [
+      "en",
+      "nl"
+    ],
+    "max_context_tokens": {
+      "setting": "context_tokens"
+    },
+    "mode": "realtime",
+    "output_formats": [],
+    "tools": {
+      "kind": "supported",
+      "parallel_calls": true,
+      "tool_choice": []
+    },
+    "turn_detection": [
+      "server_vad"
+    ],
+    "voices": []
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "synthetic-tiny-build-realtime"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

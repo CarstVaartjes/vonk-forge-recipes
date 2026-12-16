@@ -12,10 +12,11 @@ record keyed by it stay as they are. A document is optional at contract level;
 a route without one publishes no gateway facts.
 
 A block is named by the LiteLLM ``model_info.mode`` its route publishes
-(``chat``, ``audio_transcription``, ``audio_speech``, ``embedding``;
-``decision`` and ``detection`` are ours, as LiteLLM has no equivalent). An
-audio, embedding or detection mode has exactly one endpoint, so its block
-carries no ``endpoints`` field: the consumer derives it from the mode.
+(``chat``, ``audio_transcription``, ``audio_speech``, ``embedding``,
+``realtime``; ``decision`` and ``detection`` are ours, as LiteLLM has no
+equivalent). An audio, embedding, detection or realtime mode has exactly one
+endpoint, so its block carries no ``endpoints`` field: the consumer derives it
+from the mode.
 
 Every field a block was born with is required: "not applicable" is written down
 (``false``, ``{"kind": "none"}``, ``null``), never left out. A field added later is
@@ -70,12 +71,14 @@ from vonk_forge_contracts.shown import (
     DetectionTask,
     EmbeddingEncodingFormat,
     Endpoint,
+    RealtimeAudioFormat,
     ReasoningDefault,
     RequestPlacement,
     SpeechResponseFormat,
     TimestampGranularity,
     ToolChoice,
     TranscriptionResponseFormat,
+    TurnDetectionKind,
 )
 from vonk_forge_contracts.systemone import DecisionAttentionLayoutWord
 from vonk_forge_contracts.unrecognised import (
@@ -112,6 +115,10 @@ _EmbeddingFormatWord = Annotated[
     EmbeddingEncodingFormat | UnrecognisedWord, KeepUnrecognised
 ]
 _DetectionTaskWord = Annotated[DetectionTask | UnrecognisedWord, KeepUnrecognised]
+_RealtimeFormatWord = Annotated[
+    RealtimeAudioFormat | UnrecognisedWord, KeepUnrecognised
+]
+_TurnDetectionWord = Annotated[TurnDetectionKind | UnrecognisedWord, KeepUnrecognised]
 _ToolChoiceWord = Annotated[ToolChoice | UnrecognisedWord, KeepUnrecognised]
 _ReasoningDefaultWord = Annotated[ReasoningDefault | UnrecognisedWord, KeepUnrecognised]
 _PlacementWord = Annotated[RequestPlacement | UnrecognisedWord, KeepUnrecognised]
@@ -437,13 +444,61 @@ class DetectionApi(_ApiContract):
         return self
 
 
+class RealtimeApi(_ApiContract):
+    """A route serving the OpenAI Realtime WebSocket at ``GET /v1/realtime``.
+
+    The mode fixes the endpoint, so the block has no ``endpoints``. The session
+    count is the recipe's ``concurrency`` setting and is not copied here. A
+    manual ``input_audio_buffer.commit`` is always served; ``turn_detection``
+    lists the server-side kinds. ``conversation`` false: transcription sessions
+    only (no replies, so no audio output and no tools). ``input_formats`` and
+    ``output_formats`` are OpenAI's names: ``pcm16`` is 24 kHz PCM16LE mono.
+    ``voices`` hold the ``voice`` values, the first the default. Reasoning is a
+    per-request choice, not a fact of the route. ``echo_cancellation`` is a
+    published fact for clients and never gates the recipe.
+    """
+
+    mode: Literal["realtime"]
+    max_context_tokens: ApiTokenBound
+    conversation: StrictBool
+    input_formats: list[_RealtimeFormatWord] = Field(min_length=1)
+    audio_output: StrictBool
+    output_formats: list[_RealtimeFormatWord]
+    voices: list[VoiceName] = Field(max_length=256)
+    languages: list[Iso639_1] = Field(min_length=1, max_length=256)
+    turn_detection: list[_TurnDetectionWord]
+    tools: ApiTools
+    interruptions: StrictBool
+    echo_cancellation: StrictBool
+
+    @model_validator(mode="after")
+    def consistent(self) -> RealtimeApi:
+        if not self.conversation and (self.audio_output or self.tools.kind != "none"):
+            raise ValueError(
+                "a transcription-only realtime route has no audio output or tools"
+            )
+        if self.audio_output != bool(self.voices) or self.audio_output != bool(
+            self.output_formats
+        ):
+            raise ValueError(
+                "voices and output_formats are listed exactly when audio_output is true"
+            )
+        _unique(list(self.input_formats), "input_formats")
+        _unique(list(self.output_formats), "output_formats")
+        _unique(self.voices, "voices")
+        _unique(self.languages, "languages")
+        _unique(list(self.turn_detection), "turn_detection")
+        return self
+
+
 ApiBlock = Annotated[
     ChatApi
     | DecisionApi
     | AudioTranscriptionApi
     | AudioSpeechApi
     | EmbeddingApi
-    | DetectionApi,
+    | DetectionApi
+    | RealtimeApi,
     Field(discriminator="mode"),
 ]
 
@@ -531,6 +586,7 @@ ReadApiBlock = Annotated[
     | Annotated[AudioSpeechApi, Tag(_mode_of(AudioSpeechApi))]
     | Annotated[EmbeddingApi, Tag(_mode_of(EmbeddingApi))]
     | Annotated[DetectionApi, Tag(_mode_of(DetectionApi))]
+    | Annotated[RealtimeApi, Tag(_mode_of(RealtimeApi))]
     | Annotated[UnrecognisedApiBlock, Tag("unrecognised")],
     Discriminator(_mode_tag),
     _PublishedAsKnownModes(),

@@ -185,7 +185,7 @@ published-document readers to bypass producer validation (`tests/tools/test_cont
 | Family display | `slug`, `title`, `lines` (each `slug`, `title`, `models` oldest first, optional `about`), `about`. |
 | Engine display | `slug` (the `runtime.engine` word), `title`, `homepage`, `about`; `spdx` when the word is one project. |
 | Creator display | `slug`, `title`, `homepage`, `owners` (the source accounts it claims), `about`. |
-| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription`, `audio_speech`, `embedding` or `detection` block, every field required), `option_choices`. |
+| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription`, `audio_speech`, `embedding`, `detection` or `realtime` block, every field required), `option_choices`. |
 
 A document holds execution data only. What a person or a filter reads about it
 (titles, description, tags, and a Model's `modalities`, `capabilities` and
@@ -319,6 +319,31 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   that calls `/detect`: `DET_PERSON` (`detect`), `DET_POSE` (`pose`, 17 keypoints)
   or `DET_PROMPT` (`open_vocab`, `classes: ["person"]`), all on the CC0 frame
   `detect-person-jpg`.
+- `realtime` is LiteLLM's own `model_info.mode` word: the OpenAI Realtime WebSocket
+  at `GET /v1/realtime`, served by a recipe of `settings.kind: generation`. The block
+  has no `endpoints`; `max_context_tokens` is `{"setting": "context_tokens"}` (the
+  check requires it, so the number cannot drift from the launch). The session count
+  is the `concurrency` setting, never a field of the block. `conversation` says
+  whether `intent=conversation` is served (false: transcription only, which has no
+  audio output and no tools). `input_formats` and `output_formats` are OpenAI's
+  names (`pcm16` is PCM16LE mono at 24 kHz; `g711_ulaw` and `g711_alaw` run at
+  8 kHz); `voices` (the `voice` values, the first the default) and `output_formats`
+  are listed exactly when `audio_output` is true. `turn_detection` lists the
+  server-side kinds the route offers (`server_vad`, `semantic_vad`); a manual
+  `input_audio_buffer.commit` is always served and never replies by itself, so a
+  client sends `response.create` after the transcript. `tools` is stated as for
+  chat; `interruptions` is barge-in with `conversation.item.truncate`.
+  `echo_cancellation` is a published fact for clients (false: use a headset or an
+  echo-cancelling client) and never gates the recipe. Thinking and sampling are
+  per-request, not fields. The Model set needs `speech-recognition`, plus
+  `text-to-speech` when `audio_output` and `chat` when `conversation`
+  (`check_api_models`); the route accepts audio, plus text when `conversation`, and
+  `served_capabilities` keeps `tool-use` only when `tools` is supported and always
+  drops `reasoning` (the replies are rendered with thinking off). The mode is an
+  executed word, as `embedding` is. The shared exchange both repositories read is
+  `api-vectors/realtime-exchange.json` (one manual-commit session in OpenAI's GA
+  event names); the repository keeps no model of the protocol. Example:
+  `recipe-api-realtime.json`.
 
 A newer minor may add an API mode. A consumer reader (`read_catalog`) keeps the entry and holds the block as `UnrecognisedApiBlock`, a marker that carries the word and no facts (`RecipeApi.for_choices` raises `TypeError` for it); producers' strict validation still refuses an unknown mode. The future vector holds one such entry.
 
@@ -345,20 +370,20 @@ argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
 block's `max_file_bytes` or `max_audio_seconds`. An audio block takes no token
-checks, and a settings kind serves only its own modes (`KIND_MODES`: generation serves chat and the audio
-modes, decision serves `decision`, embedding serves `embedding`, detection serves
-`detection`); an embedding or detection block takes no context checks. `check_api_models` requires a
+checks, and a settings kind serves only its own modes (`KIND_MODES`: generation serves chat, the audio
+modes and `realtime`, decision serves `decision`, embedding serves `embedding`, detection serves
+`detection`); an embedding or detection block takes no context checks, a realtime block only the `context_tokens` binding. `check_api_models` requires a
 selected Model whose display declares each accepted modality together with its
 `*-understanding` capability (`INPUT_MODALITY_CAPABILITIES`; `accepted_modalities`
 says audio for a transcription block and text for a speech block); a speech block
 also needs a Model with the `audio` modality and the `audio-generation`
 capability; an embedding block needs one with the `embeddings` modality and the `embedding`
-capability; a detection block needs one with the `image` modality and its task's capability.
+capability; a detection block needs one with the `image` modality and its task's capability; a realtime block needs the capabilities listed above.
 
 Every service recipe whose API mode is not `chat` lists a smoke case on its mode's
 endpoint (`MODE_ENDPOINTS` in `qualification/capabilities.py`: `decision` `/systemone`,
 `audio_transcription` `/audio/transcriptions`, `audio_speech` `/audio/speech`, `embedding`
-`/embeddings`, `detection` `/detect`), or it would pass on `GET /models` alone;
+`/embeddings`, `detection` `/detect`; `realtime`'s WebSocket smoke case arrives with its own change), or it would pass on `GET /models` alone;
 `tests/qualification/test_recipe_capabilities.py` checks it from the API documents. The reverse holds on vLLM: an image, video or audio input the served
 Model (the first selection) takes, as modality plus understanding capability,
 must be declared unless the launch switches it off (`--language-model-only`, or
