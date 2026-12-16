@@ -1,9 +1,9 @@
-FROM docker.io/eugr/spark-vllm@sha256:431593a0a7064bd41d9b2720ca5d00185540ce0fdf1e893adf85af9c07dc7175
+FROM docker.io/eugr/spark-vllm@sha256:83f09707a22e0933dc0dec4e38b01b940eada28ca8c9407f11c41ddc03028a89
 
 # NVIDIA local-ai-inference-recipes v0.71: this tier runs the image the kit measured (its performance.yaml
 # runtime_revision), pinned by the linux/arm64 manifest; only the licence, the Vonk launcher and the runtime user are added.
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA/local-ai-inference-recipes" \
-      org.opencontainers.image.revision="acef2a320c22eb3e1b530e5315253c0dc8932d25"
+      org.opencontainers.image.revision="9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85"
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY --chmod=0755 vllm-wrapper /opt/vonk/bin/vllm
 RUN python3 -c "import vllm" \
