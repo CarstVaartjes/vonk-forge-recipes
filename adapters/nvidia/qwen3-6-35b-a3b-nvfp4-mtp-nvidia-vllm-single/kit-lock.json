@@ -2,9 +2,9 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:d661e4dc3972b9a3529f195fc404831e9e140863875b57a4e9013fac575f2ec9",
+      "digest": "sha256:abf8ed313e7b5175c2fd58f8707fdf3be3df0e7aa6560565588fa8215326f5e4",
       "kind": "digest",
-      "ref": "sha256:cb38bbefdbc3e9fe045f931dd72cbd58cd48985c7e09916bcc6c15c10f39b929",
+      "ref": "sha256:d773319054eae41f5eea626da6fd72bbdb747b39deaabcae36f62cae9453a0ae",
       "repo": "nvcr.io/nvidia/vllm"
     },
     "model": {
@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "commit": "9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85",
     "repo": "NVIDIA/local-ai-inference-recipes"
   }
 }
