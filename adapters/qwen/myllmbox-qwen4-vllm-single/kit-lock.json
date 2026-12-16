@@ -2,7 +2,7 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:443444dbcad426d9d6384216d4d91957c9b697f8576cdf338138a2d95456c883",
+      "digest": "sha256:b2c464fd722f5c441c7b8378b0af701564c072b1cbd807763f057339087c2c61",
       "kind": "tag",
       "ref": "v1.2",
       "repo": "myllmbox/qwen4-35b-a3b-vllm"
