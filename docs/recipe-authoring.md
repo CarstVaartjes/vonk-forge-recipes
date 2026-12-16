@@ -344,7 +344,16 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   executed word, as `embedding` is. The shared exchange both repositories read is
   `api-vectors/realtime-exchange.json` (one manual-commit session in OpenAI's GA
   event names); the repository keeps no model of the protocol. Example:
-  `recipe-api-realtime.json`.
+  `recipe-api-realtime.json`. A realtime recipe lists `RT_VOICE_JFK`, the one
+  `transport: websocket` smoke case: the sweep opens `ws(s)://<gateway>/v1/realtime?model=<alias>`
+  with its client key, sends `session.update {turn_detection: null}`, the 24 kHz PCM16
+  JFK clip (`service-speech-jfk-pcm24`, the 16 kHz clip resampled once) in about 100 ms
+  `input_audio_buffer.append` chunks and `commit`, then `response.create` once the input
+  transcript arrived (a manual commit never replies by itself). It passes on a non-empty
+  input transcript, `response.done` status `completed`, at least 0.5 s of output audio and
+  no `error` event; the JFK regexes and the time to the first audio delta (`perf.ttft_ms`)
+  are information. A close or `error` before `session.created` is the route being
+  unavailable (a transport failure that asks again), never a verdict.
 
 A newer minor may add an API mode. A consumer reader (`read_catalog`) keeps the entry and holds the block as `UnrecognisedApiBlock`, a marker that carries the word and no facts (`RecipeApi.for_choices` raises `TypeError` for it); producers' strict validation still refuses an unknown mode. The future vector holds one such entry.
 
@@ -384,7 +393,7 @@ capability; a detection block needs one with the `image` modality and its task's
 Every service recipe whose API mode is not `chat` lists a smoke case on its mode's
 endpoint (`MODE_ENDPOINTS` in `qualification/capabilities.py`: `decision` `/systemone`,
 `audio_transcription` `/audio/transcriptions`, `audio_speech` `/audio/speech`, `embedding`
-`/embeddings`, `detection` `/detect`; `realtime`'s WebSocket smoke case arrives with its own change), or it would pass on `GET /models` alone;
+`/embeddings`, `detection` `/detect`, `realtime` `/realtime`), or it would pass on `GET /models` alone;
 `tests/qualification/test_recipe_capabilities.py` checks it from the API documents. The reverse holds on vLLM: an image, video or audio input the served
 Model (the first selection) takes, as modality plus understanding capability,
 must be declared unless the launch switches it off (`--language-model-only`, or

@@ -271,6 +271,21 @@
         "attribution": "10.4 s excerpt (815.4 s to 825.8 s, mono, 16 kHz, 16-bit PCM WAV) of John F. Kennedy's inaugural address, 20 January 1961, from the John F. Kennedy Presidential Library and Museum recording; Wikimedia Commons marks the file Public domain (PD-USGov; credit: John F. Kennedy Presidential Library and Museum). source_revision is the sha256 of the full JFK_inaugural_address.ogg the excerpt was cut from."
       }
     },
+    "service-speech-jfk-pcm24": {
+      "path": "fixtures/jfk-inaugural-10s-24k.pcm",
+      "encoding": "identity",
+      "name": "speech-24k.pcm",
+      "media_type": "audio/l16",
+      "size_bytes": 499200,
+      "sha256": "790cc2b4a2ae72f342b3eeca8a684174b18e4eaca60b27155ca71008819fefdc",
+      "provenance": {
+        "origin": "upstream",
+        "source_url": "https://commons.wikimedia.org/wiki/File:JFK_inaugural_address.ogg",
+        "source_revision": "a257580da6eda796ed1c703e545865005753f7cb20cc042e0db3c44de82274fc",
+        "license_spdx": "LicenseRef-PD-USGov",
+        "attribution": "The same 10.4 s excerpt as service-speech-jfk-wav (fixtures/jfk-inaugural-10s.wav), resampled once from 16 kHz to 24 kHz mono 16-bit little-endian raw PCM (no header) by linear interpolation with the Python standard library, because realtime clients send 24 kHz PCM16; public domain (PD-USGov; credit: John F. Kennedy Presidential Library and Museum)."
+      }
+    },
     "wan-dancer-music-1s": {
       "path": "fixtures/music-1s.wav.b64",
       "encoding": "base64",
@@ -2142,6 +2157,51 @@
         {
           "kind": "path.regex",
           "path": "text",
+          "value": "[\\s\\S]*(?i:land we love)[\\s\\S]*",
+          "expected": "land we love"
+        }
+      ]
+    },
+    "RT_VOICE_JFK": {
+      "method": "GET",
+      "transport": "websocket",
+      "path": "/realtime",
+      "body": null,
+      "model": "$ALIAS",
+      "audio": {
+        "$fixture_base64": "service-speech-jfk-pcm24"
+      },
+      "timeout_seconds": 300,
+      "assertions": [
+        {
+          "kind": "path.nonempty",
+          "path": "transcript"
+        },
+        {
+          "kind": "path.equals",
+          "path": "status",
+          "value": "completed"
+        },
+        {
+          "kind": "speech.audio",
+          "min_seconds": 0.5
+        },
+        {
+          "kind": "path.count",
+          "path": "errors",
+          "value": 0
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "transcript",
+          "value": "[\\s\\S]*(?i:final judge)[\\s\\S]*",
+          "expected": "final judge"
+        },
+        {
+          "kind": "path.regex",
+          "path": "transcript",
           "value": "[\\s\\S]*(?i:land we love)[\\s\\S]*",
           "expected": "land we love"
         }
