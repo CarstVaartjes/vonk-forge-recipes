@@ -23,6 +23,7 @@ import time
 import urllib.error
 import urllib.parse
 from dataclasses import dataclass, field
+from email.message import Message
 from enum import StrEnum
 from io import BytesIO
 from typing import Any
@@ -145,7 +146,7 @@ def _handshake_refusal(url: str, error: InvalidStatus) -> urllib.error.HTTPError
         url,
         response.status_code,
         response.reason_phrase,
-        None,
+        Message(),
         BytesIO(response.body or b""),
     )
 

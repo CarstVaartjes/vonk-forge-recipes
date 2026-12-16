@@ -6,7 +6,7 @@ import base64
 import copy
 import json
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from typing import Any
 
@@ -51,7 +51,7 @@ def _replay(steps: list[dict[str, Any]]) -> Callable[[ServerConnection], None]:
 
 
 @contextmanager
-def _gateway(handler: Callable[[ServerConnection], None]) -> Iterator[str]:
+def _gateway(handler: Callable[[ServerConnection], None]) -> Generator[str]:
     with serve(handler, "127.0.0.1", 0) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
