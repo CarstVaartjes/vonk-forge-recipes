@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from recipe_tooling import vendored_kit_recipe
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -21,6 +23,7 @@ from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_http import UpstreamUnanswered
+from vonk_forge_contracts import read_recipe
 
 
 def kit_declared_models(
@@ -44,6 +47,28 @@ def kit_declared_models(
         )
         if reference is not None:
             found[reference["model"]["slug"]] = declaration
+    return found
+
+
+def vendored_kit_models(
+    root: Path, context: Path, document: dict[str, Any]
+) -> dict[str, str]:
+    """Slug of each Model a vendored creator recipe.toml pins -> the revision it pins.
+
+    The creator's kit is the newest the recipe may take (``vendored_kit_recipe``): a Model
+    moves when the kit moves, never to the repository's head.
+    """
+    if not any(context.rglob("recipe.toml")):
+        return {}
+    typed = read_recipe(document)
+    weights = vendored_kit_recipe.pinned_weights(root, typed)
+    if weights is None:
+        return {}
+    found: dict[str, str] = {}
+    for selection in typed.models:
+        spec = weights.get(selection.files[0].mount.target)
+        if spec is not None:
+            found[selection.model.slug] = spec.split("@")[1]
     return found
 
 
@@ -571,9 +596,10 @@ def collect_items(
         current: str,
         slug: str | None = None,
         line: str | None = None,
+        pinned: str | None = None,
     ) -> None:
         try:
-            _consider(kind, provider, repo, current, slug, line)
+            _consider(kind, provider, repo, current, slug, line, pinned)
         # not checked this run, asked again next run
         except UpstreamUnanswered as error:
             result.unreachable.append(f"{provider}:{repo}: {str(error)[:200]}")
@@ -585,13 +611,23 @@ def collect_items(
         current: str,
         slug: str | None,
         line: str | None,
+        pinned: str | None = None,
     ) -> None:
         key = (provider, repo.lower())
         if (kind != "model" and key in seen) or not refresh_model.SHA.match(current):
             return
         seen.add(key) if kind != "model" else None
         try:
-            target = refresh_pinning.detailed(http, targets(provider, repo), current)
+            target = targets(provider, repo)
+            if pinned is not None:
+                # The vendored kit's pin is the newest the Model may take, not the head.
+                target = replace(
+                    target,
+                    sha=pinned,
+                    detailed=False,
+                    url=f"https://huggingface.co/{repo}/tree/{pinned}",
+                )
+            target = refresh_pinning.detailed(http, target, current)
             if line is not None:
                 note = refresh_pinning.newer_line_note(repo, line, target)
                 if note is not None:
@@ -634,7 +670,7 @@ def collect_items(
         if target.sha == current:
             return
         compared: refresh_model.Comparison | None = None
-        if provider == "huggingface":
+        if provider == "huggingface" and pinned is None:
             followed = refresh_pinning.follow_huggingface_branch(
                 http, repo, current, target
             )
@@ -785,6 +821,7 @@ def collect_items(
     elif pin is not None and not refresh_catalog_view.declares_adapter_source(kit_dir):
         consider("adapter", "github", pin.repo, pin.commit, line=line)
     kit_models = kit_declared_models(recipe, kit_dir)
+    vendored_pins = vendored_kit_models(catalog_.root, context, recipe)
     for reference in recipe["models"]:
         slug = reference["model"]["slug"]
         document = catalog_.models.get(slug)
@@ -818,6 +855,7 @@ def collect_items(
                 location.repository,
                 model_source["revision"],
                 slug,
+                pinned=vendored_pins.get(slug),
             )
     return result
 
