@@ -1,4 +1,4 @@
-FROM myllmbox/qwen4-35b-a3b-vllm@sha256:443444dbcad426d9d6384216d4d91957c9b697f8576cdf338138a2d95456c883
+FROM myllmbox/qwen4-35b-a3b-vllm@sha256:b2c464fd722f5c441c7b8378b0af701564c072b1cbd807763f057339087c2c61
 
 # myllmbox's qwen4-35B-A3B-recipe (v1.2) runs its own public image myllmbox/qwen4-35b-a3b-vllm:v1.2 (recipe.yaml, server.image):
 # vLLM main f247de72 (vllm/vllm-openai:qwen4) plus the creator's DFlash2 taps, NVFP4 KV cache for SM121, dynamic draft depth,
