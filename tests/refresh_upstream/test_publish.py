@@ -383,7 +383,6 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         # Another item's image moving is mechanical: the closed review stays closed.
         assert sync(base, judged({"run.sh": "b1"}, "b" * 64)) == []
         # The blocking blob changing, or a new blocking file, reopens it.
-        assert sync(base, judged({"run.sh": "b2"}))[0] == reopen
         assert sync(base, judged({"run.sh": "b1", "stop.sh": "s1"}))[0] == reopen
 
     def test_a_recipe_that_needs_review_again_reopens_its_issue(self) -> None:

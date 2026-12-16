@@ -470,14 +470,15 @@ class Assessor:
             )
         if content is not None and used_changes is None:
             # Only what needs review is in the finding: a changed runtime file that
-            # blocks nothing (a source file) must not reopen a closed review.
+            # blocks nothing (a source file) must not reopen a closed review. A
+            # patch's target file is a reason of its own, so it stays.
             blocking = set(
                 refresh_classification.blocking_paths(judged, mirrored, library)
             )
             content = {
                 path: blob
                 for path, blob in content.items()
-                if path in blocking or path.endswith("/")
+                if path in blocking or path in patched or path.endswith("/")
             }
         item.judged = None if content is None else content | vendored_blobs
 

@@ -130,8 +130,7 @@ def upstream_heads(assessment: refresh_model.Assessment) -> str:
 
 def judged_content(assessment: refresh_model.Assessment) -> list[tuple[str, str]]:
     """Each item's judged content, keyed by its pin: its judged files' blobs, else its
-    target; and the digest of an image it follows, only when the image itself is under
-    review."""
+    target. An image's digest is part of the held text the finding already covers."""
     pairs: list[tuple[str, str]] = []
     for item in assessment.items:
         key = f"{item.kind}:{item.repo}:{item.current}"
@@ -139,8 +138,6 @@ def judged_content(assessment: refresh_model.Assessment) -> list[tuple[str, str]
             pairs.append((key, item.target.sha))
         else:
             pairs.extend((f"{key}:{path}", blob) for path, blob in item.judged.items())
-        if item.image is not None and assessment.for_review:
-            pairs.append((f"{key}:image", item.image[1]))
     return pairs
 
 
