@@ -129,8 +129,10 @@ def test_a_refused_upgrade_keeps_its_http_class(status: int, klass: str) -> None
     def refuse(connection: ServerConnection, request: Any) -> Response:
         return connection.respond(status, "refused\n")
 
-    with _gateway(_replay([]), refuse) as base:
-        with pytest.raises(smoke.TRANSPORT_ERRORS) as refused:
-            smoke.run_case(base, _case(), HttpConfig())
+    with (
+        _gateway(_replay([]), refuse) as base,
+        pytest.raises(smoke.TRANSPORT_ERRORS) as refused,
+    ):
+        smoke.run_case(base, _case(), HttpConfig())
     failure = smoke._transport_failure(refused.value, "RT_VOICE_JFK", HttpConfig())
     assert failure.klass == klass

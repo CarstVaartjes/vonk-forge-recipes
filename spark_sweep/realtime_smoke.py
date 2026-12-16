@@ -221,11 +221,10 @@ def run_session(
             open_timeout=timeout,
             max_size=MAX_FRAME_BYTES,
         ) as connection:
-            while (
-                session.phase is not Phase.DONE
-                and (left := deadline - time.monotonic()) > 0
-            ):
+            left = deadline - time.monotonic()
+            while session.phase is not Phase.DONE and left > 0:
                 _step(connection, session, left)
+                left = deadline - time.monotonic()
             if session.phase is not Phase.DONE:
                 raise TimeoutError("the realtime session ran past its case timeout")
     except InvalidStatus as error:
