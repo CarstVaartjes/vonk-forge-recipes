@@ -12,9 +12,8 @@ from typing import Any, ClassVar
 from unittest.mock import patch
 
 import pytest
-from documents import json_document
+from documents import json_document, shipped_recipes
 from refresh_helpers import NEW, OLD, classify, comparison, files, model_with
-from repo_root import ROOT
 
 from recipe_tooling import catalog_hf_model, vendored_upstream
 from recipe_tooling.catalog_model import file_id
@@ -1294,9 +1293,9 @@ def test_a_vendored_kit_pins_the_newest_its_model_may_take(
         "revision": OLD,
     }
     slug = model["identity"]["slug"]
-    recipe = json.loads(
-        (ROOT / "recipes/glm-5-3-exlr8-bit280-kindlingai-tessera-four.json").read_text()
-    )
+    recipe = shipped_recipes()[
+        "glm-5-3-exlr8-bit280-kindlingai-tessera-four"
+    ].model_dump(mode="json")
     recipe["models"][0]["model"]["slug"] = slug
     recipe["execution"]["build"]["context"]["path"] = "adapters/x"
     recipe["execution"]["build"]["dockerfile"] = "adapters/x/Dockerfile"
