@@ -42,7 +42,7 @@
         "kind": "video-metadata",
         "media_type": "video/mp4",
         "width": 480,
-        "height": 136,
+        "height": 134,
         "fps": 30.0,
         "fps_tolerance": 1e-06,
         "frame_count": 60,
