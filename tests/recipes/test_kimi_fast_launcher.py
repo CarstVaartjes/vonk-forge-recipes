@@ -199,14 +199,15 @@ def test_a_failed_pack_starts_nothing_and_is_redone(launch) -> None:
     assert log[0].startswith("kimi_pack_v6")
 
 
-def test_a_failed_serve_discards_the_pack_and_the_next_start_repacks(launch) -> None:
-    done, _ = launch(0, {"SERVE_DIES": "1"})
+def test_a_worker_whose_serve_fails_keeps_its_pack_and_reuses_it(launch) -> None:
+    # A stop of rank 0 ends every worker's serve non-zero; the pack stays valid.
+    done, _ = launch(2, {"SERVE_DIES": "1"})
     assert done.returncode == 7
-    assert not (launch.cache / "r0").exists()
+    assert (launch.cache / "r2").is_dir()
 
-    done, log = launch(0)
+    done, log = launch(2)
     assert done.returncode == 0, done.stderr
-    assert log[0].startswith("kimi_pack_v6")
+    assert not any(line.startswith("kimi_pack_v6") for line in log)
 
 
 @pytest.mark.parametrize(
