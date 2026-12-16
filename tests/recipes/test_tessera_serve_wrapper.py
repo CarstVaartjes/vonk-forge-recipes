@@ -11,12 +11,13 @@ import os
 import re
 import subprocess
 import tomllib
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 import pytest
 from documents import model, recipe
 from repo_root import ROOT
 
+from recipe_tooling import vendored_kit_recipe
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
@@ -24,7 +25,6 @@ ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
 # The copy of the wrapper that also reads the [weights.extra] table, for the kits whose recipe.toml uses it.
 TABLE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single"
 TABLE_WRAPPER = "f7213bb6-tessera-serve"
-IMAGE_RECIPES = PurePosixPath("/opt/vonk/tessera/examples/recipes")
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -169,22 +169,6 @@ def test_unknown_input_is_refused(run, args):
     assert argv is None
 
 
-def installed_paths(context: Path, file: Path) -> set[PurePosixPath]:
-    """Where the context's Dockerfile COPY lines put ``file`` in the image."""
-    relative = PurePosixPath(file.relative_to(context).as_posix())
-    paths = set()
-    for line in (context / "Dockerfile").read_text().splitlines():
-        words = [w for w in line.split() if not w.startswith("--")]
-        if len(words) != 3 or words[0] != "COPY":
-            continue
-        source, target = PurePosixPath(words[1]), PurePosixPath(words[2])
-        if relative == source:
-            paths.add(target)
-        elif source in relative.parents:
-            paths.add(target / relative.relative_to(source))
-    return paths
-
-
 def recipe_name(document: RecipeDefinition) -> str:
     """The image recipe directory ``document``'s ``recipe`` argument names."""
 
@@ -198,13 +182,7 @@ def kit_recipe(document: RecipeDefinition) -> Path:
     """
 
     context = ROOT / document.execution.build.context.path
-    wanted = IMAGE_RECIPES / recipe_name(document) / "recipe.toml"
-    named = [
-        path
-        for path in sorted(context.rglob("recipe.toml"))
-        if wanted in installed_paths(context, path)
-    ]
-    (kit_file,) = named
+    (kit_file,) = vendored_kit_recipe.kit_recipe_files(context, recipe_name(document))
     return kit_file
 
 
@@ -338,21 +316,12 @@ def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
 def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
     arguments = {a.name: a.value for a in document.runtime.arguments}
     context = ROOT / document.execution.build.context.path
-    kit_file = kit_recipe(document)
-    # The wrapper reads IMAGE_RECIPES/<name>/recipe.toml: the Dockerfile installs it there.
-    assert IMAGE_RECIPES / str(arguments["recipe"]) / "recipe.toml" in installed_paths(
-        context, kit_file
-    )
-    pinned = tomllib.loads(kit_file.read_text())
     # [weights] hf is the Model at /models/target; each extra the Model at /models/<name>.
     # A passed profile's own [profile.<name>.weights] replaces what it names.
-    weights = dict(pinned["weights"])
-    chosen = arguments.get("profile")
-    if chosen is not None:
-        weights |= pinned["profile"][chosen].get("weights", {})
-    wanted = {"/models/target": weights["hf"]}
-    for name, spec in weights.get("extra", {}).items():
-        wanted[f"/models/{name}"] = spec
+    wanted = vendored_kit_recipe.pinned_weights(
+        context, recipe_name(document), arguments.get("profile")
+    )
+    assert wanted is not None
     mounted = {}
     for selection in document.models:
         (target,) = {f.mount.target for f in selection.files}

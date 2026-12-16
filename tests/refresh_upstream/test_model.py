@@ -1273,3 +1273,54 @@ class KitScopeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "r.yaml").write_text("mods: []\n")
             assert refresh_catalog_view.active_mods(Path(tmp)) == set()
+
+
+@pytest.mark.parametrize(("kit_pin", "moves"), [(OLD, False), (NEW, True)])
+def test_a_vendored_kit_pins_the_newest_its_model_may_take(
+    tmp_path: Path, kit_pin: str, moves: bool
+) -> None:
+    # The Hugging Face head is README-only ahead of the kit's pin: a Model follows its
+    # creator's vendored recipe.toml and moves only when that moves.
+    head = "c" * 40
+    context = tmp_path / "adapters/x"
+    kit = context / "examples/recipes/kit"
+    kit.mkdir(parents=True)
+    (context / "Dockerfile").write_text("COPY examples /opt/vonk/tessera/examples\n")
+    (kit / "recipe.toml").write_text(f'[weights]\nhf = "example/model@{kit_pin}"\n')
+    model = model_with(("model.safetensors",))
+    model["source"] = {
+        "repository": "https://huggingface.co/example/model",
+        "revision": OLD,
+    }
+    slug = model["identity"]["slug"]
+    recipe = {
+        "identity": {"slug": "recipe"},
+        "models": [
+            {
+                "id": "target",
+                "model": {"slug": slug},
+                "files": [{"mount": {"target": "/models/target"}}],
+            }
+        ],
+        "runtime": {
+            "engine": "tessera",
+            "arguments": [{"name": "recipe", "value": "kit"}],
+        },
+        "execution": {"build": {"context": {"path": "adapters/x"}}},
+    }
+    catalog = refresh_catalog_view.Catalog(
+        tmp_path, recipes={"recipe": recipe}, models={slug: model}
+    )
+    ahead = refresh_model.Target(
+        "huggingface", "example/model", head, "2026-12-08", None, None, "u"
+    )
+    http = SimpleNamespace(json=lambda *_a, **_k: {"lastModified": "2026-12-09"})
+
+    result = refresh_items.collect_items(
+        catalog,
+        "recipe",
+        http,  # pyright: ignore[reportArgumentType]
+        lambda _provider, _repo: ahead,
+    )
+
+    assert [item.target.sha for item in result.items] == ([NEW] if moves else [])
