@@ -72,6 +72,7 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "qwengb10": ("max-seq",),
     "dsgb10": ("max-ctx",),
     "kimi-fast": ("max-model-len",),
+    "ds41-fast": ("max-model-len",),
     "basalt": ("max-context",),
 }
 # The argument each engine takes its concurrency (requests in flight) from. Where a
@@ -90,6 +91,7 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
     "dsgb10": "slots",
     "flare": "max-concurrency",
     "kimi-fast": "max-concurrency",
+    "ds41-fast": "max-slots",
     "gr8": "sess",
     "ds4": "batched-session",
     "basalt": "max-running",
