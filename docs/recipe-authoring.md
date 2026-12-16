@@ -1980,10 +1980,13 @@ repository's newest revision or an image repository's newest tag.
   one only in metadata files (a README edit) is not a move. A review issue closed as not planned
   stays closed while its finding is unchanged: each pin with the content it judged, and the
   reasons it lists without the pins' own commits. That content is the blobs of the changed files
-  judged (a kit's tier subfolder, the files an adapter uses or vendors); the subfolder's tree, or
-  else the head, when GitHub cannot list the comparison; and a Model revision or image digest as
-  such. A head that moves without changing that content keeps it closed; a changed judged file, a
-  moved pin, or a new reason or id in one (an image digest, a kit's declared commit) reopens it.
+  judged: of a whole repository or a kit's tier subfolder only the blocking ones (the files that
+  make the move need review, `classification.blocking_paths`, the same predicate as the reasons)
+  plus a patch's target files, and the files an adapter uses or vendors; the subfolder's tree, or
+  else the head, when GitHub cannot list the comparison; and a Model revision. An image digest
+  is not in that content: it is part of the held text the finding already covers. A head that
+  moves without changing that content keeps it closed; a changed judged file, a moved pin, or a
+  new reason or id in one (an image digest, a kit's declared commit) reopens it.
   The kit-moved signal keys on blobs too; one shared helper (`refresh_model.content_digest`)
   follows once PR #4416 lands.
 

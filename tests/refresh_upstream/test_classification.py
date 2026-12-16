@@ -173,7 +173,14 @@ class NothingRunsTests(unittest.TestCase):
         )
 
     def assess(
-        self, comparison_, *, used=None, report=None, engine=None, document=None
+        self,
+        comparison_,
+        *,
+        used=None,
+        report=None,
+        engine=None,
+        document=None,
+        patched=None,
     ):
         catalog = single_recipe_catalog(f"https://github.com/example/recipe/tree/{OLD}")
         if document is not None:
@@ -204,7 +211,7 @@ class NothingRunsTests(unittest.TestCase):
                 ),
                 patch(
                     "recipe_tooling.refresh_upstream.classification.patch_targets",
-                    return_value=set(),
+                    return_value=patched or set(),
                 ),
                 patch.object(
                     vendored_upstream,
@@ -392,6 +399,37 @@ class NothingRunsTests(unittest.TestCase):
         )
         (item,) = self.assess(changed).items
         assert item.judged == {"run.sh": "b1", "stop.sh": ""}
+
+    def test_a_judged_move_records_only_the_blocking_blobs(self) -> None:
+        # A changed source file blocks nothing, so it is not in the finding.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "run.sh", "status": "modified", "sha": "b1"},
+                {"filename": "src/engine.c", "status": "modified", "sha": "c1"},
+            ],
+            False,
+            "u",
+        )
+        (item,) = self.assess(changed).items
+        assert item.judged == {"run.sh": "b1"}
+
+    def test_a_changed_patch_target_stays_in_the_finding(self) -> None:
+        # A patch's target blocks nothing by its name, yet its change is a reason.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "pkg/setup.py", "status": "modified", "sha": "p1"},
+                {"filename": "src/engine.c", "status": "modified", "sha": "c1"},
+            ],
+            False,
+            "u",
+        )
+        report = vendored_upstream.Report("adapters/x")
+        (item,) = self.assess(changed, report=report, patched={"pkg/setup.py"}).items
+        assert item.judged == {"pkg/setup.py": "p1"}
 
     def test_stale_vendored_readme_copy_alone_is_current(self) -> None:
         message = "adapters/x: upstream-README.md: differs from upstream README.md at f"
