@@ -31,14 +31,136 @@
         "topology": "single"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "97c43815f10ddd066be7787a23693af4fc94de422eaa2facd26f94265c5dd6ac",
+        "source_bundle_sha256": "06b1e7c2af3aba1c9755f4cffe515da2a30c21497fc7159261d34559c8a67ecd",
+        "runtime_image": {
+          "build_key": "a97ffb824b81ca53edf94043c4795fb74a19079a5ee523d5be0bc8e233d67f87",
+          "image_digest": "sha256:6833d56cb4e9e6719aa1683d5d5aa73e70dd814e712bead741f522c51f413623"
+        },
+        "model_digests": [
+          "7744438f0f6c824fc902fba811ec247dd54888062c8b40362f760a3444c43c74",
+          "de9dbe3837694c2829cb87870996f7fc5c38c1b5584ea91d35ca522ad83b69bd"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "40bc5e98af0f63a761ad68995f54eed032a138b09063c265bccedd12cfe323c3"
+      ],
+      "tested_at": "2026-12-16T20:11:02.935646Z",
+      "platform": {
+        "controller_source_sha": "7068e56b55804ea6d7dd8626d4cd764b669dbce6",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [
+    {
+      "content_sha256": "97c43815f10ddd066be7787a23693af4fc94de422eaa2facd26f94265c5dd6ac",
+      "role": "entrypoint",
+      "steady_bytes": 111697457152,
+      "budget_bytes": 104530585191
+    },
     {
       "content_sha256": "aadfa17bb0b937495e6a30fd05d3a2b499bd682be8826d76a04ec5460614d946",
       "role": "entrypoint",
       "steady_bytes": 112158085120,
       "budget_bytes": 104530585191
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "97c43815f10ddd066be7787a23693af4fc94de422eaa2facd26f94265c5dd6ac",
+      "suite": "quick-1",
+      "option_choices": {
+        "kit-tier": "tier-128gb"
+      },
+      "measured_at": "2026-12-16T20:12:44.577441Z",
+      "cold_first_request_ms": 3316.7,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 342.0,
+            "tokens_per_second": 24.91,
+            "last_token_ms": 20855.1,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 0,
+            "ttft_ms": 332.0,
+            "tokens_per_second": 14.05,
+            "last_token_ms": 36707.7,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 6883,
+            "ttft_ms": 4196.6,
+            "prefill_tokens_per_second": 1640.13,
+            "replay_ttft_ms": 375.7,
+            "replay_speedup": 11.17
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 27457,
+            "ttft_ms": 21727.8,
+            "prefill_tokens_per_second": 1263.68,
+            "replay_ttft_ms": 414.6,
+            "replay_speedup": 52.4
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 22060.2
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 361,
+            "aggregate_tokens_per_second": 31.98,
+            "max_gap_ms": 1123.0,
+            "last_token_ms": 11289.2
+          }
+        },
+        {
+          "lane": "vision",
+          "measure": {
+            "kind": "latency",
+            "latency_ms": 465.7,
+            "output_tokens": 2
+          }
+        }
+      ]
     }
   ]
 }
