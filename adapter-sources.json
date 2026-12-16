@@ -403,6 +403,13 @@
         "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/b12x/_lib/dense_gemm.py"
       ]
     },
+    "b1f4c019cddf8b0d228f78325e701968598a24d75ef689f50588c942e4a92846": {
+      "size_bytes": 4381131,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/e640674b8fab31fff2d8c048903ddec66a009fa8",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-e640674b8fab31fff2d8c048903ddec66a009fa8.tar.gz"
+      ]
+    },
     "b2ba24077400d8b310d6638d3a5a8ccd132d3af4004b86a18c78d0f5ee8d96a8": {
       "size_bytes": 8629638,
       "paths": [
@@ -475,13 +482,6 @@
       "size_bytes": 220649,
       "paths": [
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py"
-      ]
-    },
-    "e107bd10eabd3e7fa4a0fb03b364ea88cbc6eea5c4461580db2cb7e39c94e8cc": {
-      "size_bytes": 4380694,
-      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/0d2813ae496718015dd3f33a6f1ef34b7964d1b6",
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-0d2813ae496718015dd3f33a6f1ef34b7964d1b6.tar.gz"
       ]
     },
     "ee819d2560b52ba1351acdd1c4a0244b77bb60694a7660c6363097a482b0afb5": {
