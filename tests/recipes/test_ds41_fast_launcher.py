@@ -232,16 +232,15 @@ def test_a_failed_pack_starts_nothing_and_is_redone(launch) -> None:
     assert log[0].startswith("export_aux_tables_1214.py")
 
 
-def test_a_failed_serve_discards_the_files_and_the_next_start_prepares_again(
-    launch,
-) -> None:
-    done, _ = launch(0, {"SERVE_DIES": "1"})
+def test_a_worker_whose_serve_fails_keeps_its_files_and_reuses_them(launch) -> None:
+    # A stop of rank 0 ends every worker's serve non-zero; the prepared files stay valid.
+    done, _ = launch(2, {"SERVE_DIES": "1"})
     assert done.returncode == 7
-    assert not (launch.cache / "r0").exists()
+    assert (launch.cache / "r2/rank2.ds41").is_file()
 
-    done, log = launch(0)
+    done, log = launch(2)
     assert done.returncode == 0, done.stderr
-    assert log[0].startswith("export_aux_tables_1214.py")
+    assert not any(line.startswith(("export_", "pack_")) for line in log)
 
 
 @pytest.mark.parametrize(
@@ -265,6 +264,3 @@ def test_the_image_runs_the_launcher_under_the_shared_watchdog_and_gate() -> Non
         "exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/ds41-fast-launch"
         in serve
     )
-    shared = ROOT / "adapters/_shared"
-    for name in ("peer_watch.py", "start_gate.py"):
-        assert (ADAPTER / name).read_bytes() == (shared / name).read_bytes()

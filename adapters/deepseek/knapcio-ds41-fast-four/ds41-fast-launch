@@ -137,20 +137,7 @@ if [ "$rank" = 0 ]; then
 else
   role=(--worker)
 fi
-# A child, not exec, so that a failed run can discard the files: the engine refuses to start on present but invalid ones and
-# never falls back, and they are reused whenever all are non-empty. A stop (TERM/INT) is forwarded and exits as a stop; any
-# other non-zero exit removes this rank's files (the next start prepares again) and keeps ds41-serve's exit code.
-stopped=
-trap 'stopped=1; kill $(jobs -p) 2>/dev/null' TERM INT
-"$DS/ds41-serve" --lib "$DS/libds41_fast.so" --rank "$rank" --world-size 4 --pack "$pack/rank$rank.ds41" --max-slots "$slots" \
-  --peers "$peers" --verbs "$verbs" "${role[@]}" &
-child=$!
-rc=0
-wait "$child" || rc=$?
-while [ -n "$stopped" ] && kill -0 "$child" 2>/dev/null; do wait "$child" || rc=$?; done
-[ -z "$stopped" ] || exit "$rc"
-if [ "$rc" -ne 0 ]; then
-  echo "ds41-fast-launch: ds41-serve exited $rc; discarding $pack so the next start prepares again" >&2
-  rm -rf "$pack"
-fi
-exit "$rc"
+# The creator's launch: exec, so a stop reaches ds41-serve directly. The files are complete by construction (staged, then
+# renamed into place), so a failed or stopped run keeps them and the next start reuses them.
+exec "$DS/ds41-serve" --lib "$DS/libds41_fast.so" --rank "$rank" --world-size 4 --pack "$pack/rank$rank.ds41" \
+  --max-slots "$slots" --peers "$peers" --verbs "$verbs" "${role[@]}"
