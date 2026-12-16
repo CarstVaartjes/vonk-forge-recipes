@@ -746,8 +746,41 @@ def _realtime_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
     realtime["runtime"]["arguments"] += [
         {"name": "max-model-len", "setting": "context_tokens"}
     ]
-    # The contract refuses a health-only check list and has no WebSocket serving
-    # kind, so the example keeps the seed's chat check (the live process answers it).
+    # The contract refuses a health-only check list and no WebSocket serving kind
+    # exists yet, so the checks are health plus a plain text chat: tessera's live
+    # process also answers chat.
+    realtime["validation"] = {
+        "serving": {
+            "interface": "openai",
+            "checks": [
+                {
+                    "name": "health",
+                    "kind": "openai.health",
+                    "request": {
+                        "transport": "http",
+                        "method": "GET",
+                        "path": "/v1/models",
+                    },
+                    "assertions": ["endpoint.healthy"],
+                },
+                {
+                    "name": "chat",
+                    "kind": "openai.chat",
+                    "request": {
+                        "transport": "http",
+                        "method": "POST",
+                        "path": "/v1/chat/completions",
+                        "body": {
+                            "model": "$MODEL",
+                            "max_tokens": 16,
+                            "messages": [{"role": "user", "content": "Say hello."}],
+                        },
+                    },
+                    "assertions": ["chat.nonempty", "chat.output-cap"],
+                },
+            ],
+        }
+    }
     block = {
         "mode": "realtime",
         "max_context_tokens": {"setting": "context_tokens"},

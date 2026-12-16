@@ -145,28 +145,29 @@
       "checks": [
         {
           "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
             "chat.nonempty",
             "chat.output-cap"
           ],
-          "kind": "openai.vision",
+          "kind": "openai.chat",
           "name": "chat",
           "request": {
             "body": {
               "max_tokens": 16,
               "messages": [
                 {
-                  "content": [
-                    {
-                      "text": "Describe this synthetic image.",
-                      "type": "text"
-                    },
-                    {
-                      "image_url": {
-                        "url": "data:image/png;base64,iVBORw0KGgo="
-                      },
-                      "type": "image_url"
-                    }
-                  ],
+                  "content": "Say hello.",
                   "role": "user"
                 }
               ],
