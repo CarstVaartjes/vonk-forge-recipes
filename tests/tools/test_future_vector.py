@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from pydantic import ValidationError
 from repo_root import ROOT
 
@@ -166,7 +166,7 @@ def test_the_tool_writes_the_same_bytes(vector: FutureVector, tmp_path: Path) ->
             sys.executable,
             str(ROOT / "tools/build-future-vector"),
             "--index",
-            str(GENERATED / "catalog-index.json"),
+            str(generated_root() / "catalog-index.json"),
             "--schema",
             str(SCHEMA_PATH),
             "--examples",
