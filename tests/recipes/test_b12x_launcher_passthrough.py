@@ -19,7 +19,6 @@ RECIPES = (
     "deepseek-v4-flash-0731-eugr-vllm-dual",
     "deepseek-v4-flash-vision-exp-eugr-vllm-dual",
     "glm-5-3-flash-nvfp4-spark-eugr-vllm-dual",
-    "glm-5-3-flash-fp4-b12x-reederey87-vllm-dual",
     "qwen3-8-flash-next-nvfp4-eugr-vllm-single",
     "qwen3-8-flash-next-nvfp4-eugr-vllm-dual",
 )
