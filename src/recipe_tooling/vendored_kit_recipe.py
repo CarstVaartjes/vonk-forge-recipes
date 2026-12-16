@@ -12,15 +12,17 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path, PurePosixPath
 
+from vonk_forge_contracts import RecipeDefinition
+
 INSTALL_ROOT = PurePosixPath("/opt/vonk/tessera/examples/recipes")
 MAIN_TARGET = "/models/target"
 
 
-def installed_paths(context: Path, file: Path) -> set[PurePosixPath]:
-    """Where the context's Dockerfile COPY lines put ``file`` in the image."""
+def installed_paths(context: Path, dockerfile: Path, file: Path) -> set[PurePosixPath]:
+    """Where the Dockerfile's COPY lines put ``file`` (a path in ``context``) in the image."""
     relative = PurePosixPath(file.relative_to(context).as_posix())
     paths = set()
-    for line in (context / "Dockerfile").read_text().splitlines():
+    for line in dockerfile.read_text().splitlines():
         words = [w for w in line.split() if not w.startswith("--")]
         if len(words) != 3 or words[0] != "COPY":
             continue
@@ -32,25 +34,33 @@ def installed_paths(context: Path, file: Path) -> set[PurePosixPath]:
     return paths
 
 
-def kit_recipe_files(context: Path, name: str) -> list[Path]:
-    """The vendored recipe.toml files the Dockerfile installs as kit recipe ``name``."""
-    wanted = INSTALL_ROOT / name / "recipe.toml"
+def recipe_argument(document: RecipeDefinition, name: str) -> object | None:
+    """The fixed value of the runtime argument ``name`` (None: absent, or set by a setting)."""
+    return next((a.value for a in document.runtime.arguments if a.name == name), None)
+
+
+def kit_recipe_files(root: Path, document: RecipeDefinition) -> list[Path]:
+    """The vendored recipe.toml files the Dockerfile installs as the kit recipe ``document`` names."""
+    build = document.execution.build
+    context, dockerfile = root / build.context.path, root / build.dockerfile
+    wanted = INSTALL_ROOT / str(recipe_argument(document, "recipe")) / "recipe.toml"
     return [
         path
         for path in sorted(context.rglob("recipe.toml"))
-        if wanted in installed_paths(context, path)
+        if wanted in installed_paths(context, dockerfile, path)
     ]
 
 
-def pinned_weights(
-    context: Path, name: str, profile: str | None
-) -> dict[str, str] | None:
-    """Mount target -> ``repo@revision`` the kit recipe ``name`` pins (None: no such vendored kit)."""
-    files = kit_recipe_files(context, name)
+def pinned_weights(root: Path, document: RecipeDefinition) -> dict[str, str] | None:
+    """Mount target -> ``repo@revision`` the vendored kit recipe pins (None: no vendored kit)."""
+    if recipe_argument(document, "recipe") is None:
+        return None
+    files = kit_recipe_files(root, document)
     if len(files) != 1:
         return None
     pinned = tomllib.loads(files[0].read_text())
     weights = dict(pinned["weights"])
+    profile = recipe_argument(document, "profile")
     if profile is not None:
         weights |= pinned["profile"][profile].get("weights", {})
     found = {MAIN_TARGET: weights["hf"]}

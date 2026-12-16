@@ -14,6 +14,7 @@ from unittest.mock import patch
 import pytest
 from documents import json_document
 from refresh_helpers import NEW, OLD, classify, comparison, files, model_with
+from repo_root import ROOT
 
 from recipe_tooling import catalog_hf_model, vendored_upstream
 from recipe_tooling.catalog_model import file_id
@@ -1293,28 +1294,28 @@ def test_a_vendored_kit_pins_the_newest_its_model_may_take(
         "revision": OLD,
     }
     slug = model["identity"]["slug"]
-    recipe = {
-        "identity": {"slug": "recipe"},
-        "models": [
-            {
-                "id": "target",
-                "model": {"slug": slug},
-                "files": [{"mount": {"target": "/models/target"}}],
-            }
-        ],
-        "runtime": {
-            "engine": "tessera",
-            "arguments": [{"name": "recipe", "value": "kit"}],
-        },
-        "execution": {"build": {"context": {"path": "adapters/x"}}},
-    }
+    recipe = json.loads(
+        (ROOT / "recipes/glm-5-3-exlr8-bit280-kindlingai-tessera-four.json").read_text()
+    )
+    recipe["models"][0]["model"]["slug"] = slug
+    recipe["execution"]["build"]["context"]["path"] = "adapters/x"
+    recipe["execution"]["build"]["dockerfile"] = "adapters/x/Dockerfile"
+    for argument in recipe["runtime"]["arguments"]:
+        if argument["name"] == "recipe":
+            argument["value"] = "kit"
     catalog = refresh_catalog_view.Catalog(
         tmp_path, recipes={"recipe": recipe}, models={slug: model}
     )
     ahead = refresh_model.Target(
         "huggingface", "example/model", head, "2026-12-08", None, None, "u"
     )
-    http = SimpleNamespace(json=lambda *_a, **_k: {"lastModified": "2026-12-09"})
+
+    def github(*_a: object, **_k: object) -> None:
+        raise RuntimeError("not asked")
+
+    http = SimpleNamespace(
+        json=lambda *_a, **_k: {"lastModified": "2026-12-09"}, github=github
+    )
 
     result = refresh_items.collect_items(
         catalog,
@@ -1323,4 +1324,5 @@ def test_a_vendored_kit_pins_the_newest_its_model_may_take(
         lambda _provider, _repo: ahead,
     )
 
-    assert [item.target.sha for item in result.items] == ([NEW] if moves else [])
+    models = [item for item in result.items if item.kind == "model"]
+    assert [item.target.sha for item in models] == ([NEW] if moves else [])

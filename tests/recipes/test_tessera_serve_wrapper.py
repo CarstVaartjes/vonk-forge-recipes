@@ -181,8 +181,7 @@ def kit_recipe(document: RecipeDefinition) -> Path:
     The directory is ours: a creator's ``name`` the wrapper refuses (GLM-5.3's ``glm-5.3``) is installed under another.
     """
 
-    context = ROOT / document.execution.build.context.path
-    (kit_file,) = vendored_kit_recipe.kit_recipe_files(context, recipe_name(document))
+    (kit_file,) = vendored_kit_recipe.kit_recipe_files(ROOT, document)
     return kit_file
 
 
@@ -314,13 +313,9 @@ def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
 def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
-    arguments = {a.name: a.value for a in document.runtime.arguments}
-    context = ROOT / document.execution.build.context.path
     # [weights] hf is the Model at /models/target; each extra the Model at /models/<name>.
     # A passed profile's own [profile.<name>.weights] replaces what it names.
-    wanted = vendored_kit_recipe.pinned_weights(
-        context, recipe_name(document), arguments.get("profile")
-    )
+    wanted = vendored_kit_recipe.pinned_weights(ROOT, document)
     assert wanted is not None
     mounted = {}
     for selection in document.models:

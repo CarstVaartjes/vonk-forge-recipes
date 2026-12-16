@@ -9,6 +9,8 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from pydantic import ValidationError
+
 from recipe_tooling import vendored_kit_recipe
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
@@ -23,6 +25,7 @@ from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_drift import inventory as drift_inventory
 from recipe_tooling.upstream_http import UpstreamUnanswered
+from vonk_forge_contracts import read_recipe
 
 
 def kit_declared_models(
@@ -49,29 +52,25 @@ def kit_declared_models(
     return found
 
 
-def vendored_kit_models(recipe: dict[str, Any], context: Path) -> dict[str, str]:
+def vendored_kit_models(root: Path, document: dict[str, Any]) -> dict[str, str]:
     """Slug of each Model a vendored creator recipe.toml pins -> the revision it pins.
 
     The creator's kit is the newest the recipe may take (``vendored_kit_recipe``): a Model
-    moves when the kit moves, never to the repository's head.
+    moves when the kit moves, never to the repository's head. A document the contract
+    cannot read pins nothing here.
     """
-    arguments = {
-        a["name"]: a.get("value")
-        for a in recipe.get("runtime", {}).get("arguments", [])
-    }
-    name = arguments.get("recipe")
-    if name is None:
+    try:
+        typed = read_recipe(document)
+    except ValidationError:
         return {}
-    weights = vendored_kit_recipe.pinned_weights(
-        context, str(name), arguments.get("profile")
-    )
+    weights = vendored_kit_recipe.pinned_weights(root, typed)
     if weights is None:
         return {}
     found: dict[str, str] = {}
-    for reference in recipe["models"]:
-        spec = weights.get(reference["files"][0]["mount"]["target"])
+    for selection in typed.models:
+        spec = weights.get(selection.files[0].mount.target)
         if spec is not None:
-            found[reference["model"]["slug"]] = spec.split("@")[1]
+            found[selection.model.slug] = spec.split("@")[1]
     return found
 
 
@@ -819,7 +818,7 @@ def collect_items(
     elif pin is not None and not refresh_catalog_view.declares_adapter_source(kit_dir):
         consider("adapter", "github", pin.repo, pin.commit, line=line)
     kit_models = kit_declared_models(recipe, kit_dir)
-    vendored_pins = vendored_kit_models(recipe, context)
+    vendored_pins = vendored_kit_models(catalog_.root, recipe)
     for reference in recipe["models"]:
         slug = reference["model"]["slug"]
         document = catalog_.models.get(slug)
