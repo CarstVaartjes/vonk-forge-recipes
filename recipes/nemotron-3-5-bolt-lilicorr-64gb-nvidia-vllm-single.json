@@ -2,8 +2,8 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "431593a0a7064bd41d9b2720ca5d00185540ce0fdf1e893adf85af9c07dc7175",
-        "repository": "docker.io/eugr/spark-vllm"
+        "digest": "e40eb98263fa13418dda684147d73e8ec4a2b0e056a37e955dc189cd1b11dd16",
+        "repository": "docker.io/vllm/vllm-openai"
       },
       "context": {
         "path": "adapters/nvidia/nemotron-3-5-bolt-lilicorr-64gb-nvidia-vllm-single"
@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "09a885b3e4ca97bb96027369464e127f4d2f33e8c35ef480080665979d411afc",
+        "content_sha256": "746d699b85f46e03e3d0b2b91258c022f45c9abf4427df099abf78f901367d65",
         "kind": "model",
         "publisher": "nvidia",
-        "slug": "nemotron-3-5-bolt-24gb-c6cc2e8f"
+        "slug": "nemotron-3-5-bolt-24gb-e0590ed2"
       }
     },
     {
@@ -99,14 +99,14 @@
   "provenance": {
     "attribution": [
       "NVIDIA",
-      "eugr",
+      "vLLM contributors",
       "Qwen"
     ],
-    "source_reference": "https://github.com/NVIDIA/local-ai-inference-recipes/tree/acef2a320c22eb3e1b530e5315253c0dc8932d25"
+    "source_reference": "https://github.com/NVIDIA/local-ai-inference-recipes/tree/9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85"
   },
   "release": {
-    "released_at": "2026-12-05",
-    "version": "0.71"
+    "released_at": "2026-12-16",
+    "version": "0.78"
   },
   "runtime": {
     "arguments": [
@@ -226,7 +226,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 25082874590,
+            "artifact_bytes": 25082874596,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 16000000000

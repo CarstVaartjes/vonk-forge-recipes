@@ -79,7 +79,7 @@
   },
   "release": {
     "released_at": "2026-12-16",
-    "version": "0.71"
+    "version": "0.78"
   },
   "runtime": {
     "arguments": [
@@ -132,11 +132,6 @@
         "name": "mamba-backend",
         "setting": null,
         "value": "flashinfer"
-      },
-      {
-        "name": "mamba-cache-mode",
-        "setting": null,
-        "value": "align"
       },
       {
         "name": "mamba-ssm-cache-dtype",

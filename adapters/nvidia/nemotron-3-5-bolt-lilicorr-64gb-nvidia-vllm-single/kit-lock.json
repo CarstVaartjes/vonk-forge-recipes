@@ -2,21 +2,21 @@
   "dependencies": {
     "image": {
       "datasource": "oci-image",
-      "digest": "sha256:431593a0a7064bd41d9b2720ca5d00185540ce0fdf1e893adf85af9c07dc7175",
+      "digest": "sha256:e40eb98263fa13418dda684147d73e8ec4a2b0e056a37e955dc189cd1b11dd16",
       "kind": "digest",
-      "ref": "sha256:431593a0a7064bd41d9b2720ca5d00185540ce0fdf1e893adf85af9c07dc7175",
-      "repo": "docker.io/eugr/spark-vllm"
+      "ref": "sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1",
+      "repo": "docker.io/vllm/vllm-openai"
     },
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "c6cc2e8ffa353403213d6b9b18aaf8eb684d705a",
+      "ref": "e0590ed2f3a564fd99725d9d891cb09deb7cc201",
       "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB",
-      "revision": "c6cc2e8ffa353403213d6b9b18aaf8eb684d705a"
+      "revision": "e0590ed2f3a564fd99725d9d891cb09deb7cc201"
     }
   },
   "kit": {
-    "commit": "acef2a320c22eb3e1b530e5315253c0dc8932d25",
+    "commit": "9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85",
     "repo": "NVIDIA/local-ai-inference-recipes"
   }
 }
