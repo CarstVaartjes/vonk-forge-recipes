@@ -1937,7 +1937,10 @@ repository's newest revision or an image repository's newest tag.
 - **Monorepo kits.** A kit that is one directory of a creator's repository, of which the
   recipe uses only the declared values (NVIDIA's playbooks name their TensorRT-LLM image in a
   README), sets `"whole": false` on the `kit` block: only the declarations are checked, and
-  the repository's other changes are judged as for any source. A kit whose citation
+  the repository's other changes are judged as for any source. The refresh never judges such a
+  kit's tier launch files (`recipe.yaml`), so it does not move the kit commit on its own: a
+  move of the commit that touches none of the used files keeps the pin, and a move that comes
+  with a new declared image or model is a review (see Refresh). A kit whose citation
   (`.../tree/<commit>/<directory>`) names a subdirectory is scoped to it either way: every
   change inside that directory is judged and nothing outside it.
 - **Archived kit repository.** Archived is evidence, not a review reason: an archived
@@ -1947,14 +1950,17 @@ repository's newest revision or an image repository's newest tag.
   `tools/recipes-cli check-upstream-drift` still lists the archived status as report evidence.
 - **Refresh.** The scanner watches the kit and what it declares, never the dependency's own
   channel. A kit move that changes a declared value is a review (the patches were rebased,
-  the image is another build; run `tools/recipes-cli kit-pins lock`), except one case: a kit that moves a
+  the image is another build; run `tools/recipes-cli kit-pins lock`), except one case (not for a `whole: false` kit): a kit that moves a
   declared model to another revision of the same Hugging Face repository whose files, apart
   from metadata, are the catalogued bytes (weights, configuration and tokenizer) moves the
   recipe's Model, its lock and the kit commit together. A different repository, different
-  weights, a changed configuration or tokenizer is a review. A kit that moves its image, or
-  a declared tag that now names another digest, of the same image repository moves the
-  recipe mechanically (the lock, the Dockerfile's `FROM` and `base_image` digest; the thin
-  layer on top is rebuilt on it); another image repository is a review. A kit move that keeps every declared value moves the recipe's
+  weights, a changed configuration or tokenizer is a review. A declared tag that now names
+  another digest of the same image repository, at the same kit commit, moves the recipe
+  mechanically (the lock, the Dockerfile's `FROM` and `base_image` digest; the thin layer on
+  top is rebuilt on it); another image repository is a review. So is a `whole: false` kit
+  that moves its declared image or model with a new commit: its launch values are not judged,
+  so the move is never mirrored partially (review the tier's launch files, then run
+  `tools/recipes-cli kit-pins lock`). A kit move that keeps every declared value moves the recipe's
   source reference, the Dockerfile's kit label and the lock together. Recipes whose kit
   declares nothing machine-readable (or only a floating tag such as `latest`) keep explicit
   pins in the manifest or the Dockerfile and the scanner's newest-upstream rule: there is no
