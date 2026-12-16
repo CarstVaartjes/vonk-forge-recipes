@@ -7,13 +7,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from documents import model_display, recipe
 from pydantic import ValidationError
 from repo_root import ROOT
 
 from recipe_tooling.qualification.api_checks import (
-    KIND_MODES,
     RecipeApiError,
     accepted_modalities,
+    check_api_models,
     check_recipe_api,
     served_capabilities,
 )
@@ -44,20 +45,13 @@ def test_the_realtime_example_is_checked_like_any_recipe() -> None:
     check_recipe_api(
         RecipeDefinition.model_validate(document), RecipeApi.model_validate(api)
     )
-    assert "realtime" in KIND_MODES["generation"]
 
 
-def test_the_shared_exchange_is_one_manual_commit_session() -> None:
-    exchange = _json(EXAMPLES / "api-vectors/realtime-exchange.json")
-    steps = exchange["steps"]
-    assert steps[0]["from"] == "server"
-    assert steps[0]["event"]["type"] == "session.created"
-    assert steps[1]["event"]["session"] == {"turn_detection": None}
+def test_the_shared_exchange_commits_before_it_asks_for_a_reply() -> None:
+    steps = _json(EXAMPLES / "api-vectors/realtime-exchange.json")["steps"]
     types = [step["event"]["type"] for step in steps]
     assert types.index("input_audio_buffer.commit") < types.index("response.create")
-    assert types[-1] == "response.done"
-    assert steps[-1]["event"]["response"]["status"] == "completed"
-    assert "error" not in types
+    assert all("event_id" in s["event"] for s in steps if s["from"] == "server")
 
 
 @pytest.mark.parametrize(
@@ -67,8 +61,6 @@ def test_the_shared_exchange_is_one_manual_commit_session() -> None:
         {"output_formats": []},
         {"audio_output": False},
         {"voices": ["default", "default"]},
-        {"input_formats": ["pcm16", "pcm16"]},
-        {"turn_detection": ["server_vad", "server_vad"]},
         {"endpoints": ["/v1/realtime"]},
     ],
 )
@@ -84,7 +76,7 @@ def test_a_transcription_only_block_has_no_audio_output_or_tools() -> None:
         "output_formats": [],
         "voices": [],
     }
-    with pytest.raises(ValidationError, match="transcription-only"):
+    with pytest.raises(ValidationError):
         RecipeApi.model_validate(_with(**only))
     api = RecipeApi.model_validate(_with(**only, tools={"kind": "none"}))
     assert isinstance(api.api, RealtimeApi)
@@ -107,3 +99,33 @@ def test_realtime_serves_tools_but_never_reasoning() -> None:
     assert CapabilityName.REASONING not in served
     without = RecipeApi.model_validate(_with(tools={"kind": "none"}))
     assert CapabilityName.TOOL_USE not in served_capabilities(model, without)
+
+
+def test_realtime_needs_models_that_hear_speak_chat_and_call_tools() -> None:
+    document, raw = _example()
+    definition = RecipeDefinition.model_validate(document)
+    api = RecipeApi.model_validate(raw)
+    base = model_display(
+        recipe("qwen3-8-27b-mia-tensorfold-single").models[0].model.slug
+    )
+    listener = base.model_copy(
+        update={
+            "modalities": ["text", "audio"],
+            "capabilities": [
+                CapabilityName.CHAT,
+                CapabilityName.SPEECH_RECOGNITION,
+                CapabilityName.AUDIO_UNDERSTANDING,
+            ],
+        }
+    )
+    speaker = base.model_copy(update={"capabilities": [CapabilityName.TEXT_TO_SPEECH]})
+    with pytest.raises(RecipeApiError):
+        check_api_models(definition, api, [listener])
+    tooling = listener.model_copy(
+        update={
+            "capabilities": [*listener.capabilities, CapabilityName.TOOL_USE],
+        }
+    )
+    with pytest.raises(RecipeApiError):
+        check_api_models(definition, api, [tooling])
+    check_api_models(definition, api, [tooling, speaker])

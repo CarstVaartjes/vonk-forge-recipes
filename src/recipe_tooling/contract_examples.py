@@ -655,7 +655,7 @@ def _realtime_exchange() -> list[dict[str, Any]]:
     """
 
     heard = _tone(480, 220)
-    spoken = _tone(480, 440)
+    spoken = _tone(12_000, 440)  # 0.5 s
     session = {"id": "sess_synthetic", "object": "realtime.session"}
     item = "item_synthetic"
     response = {"id": "resp_synthetic", "object": "realtime.response"}
@@ -670,6 +670,15 @@ def _realtime_exchange() -> list[dict[str, Any]]:
         ("client", {"type": "input_audio_buffer.append", "audio": heard}),
         ("client", {"type": "input_audio_buffer.commit"}),
         ("server", {"type": "input_audio_buffer.committed", "item_id": item}),
+        (
+            "server",
+            {
+                "type": "conversation.item.input_audio_transcription.delta",
+                "item_id": item,
+                "content_index": 0,
+                "delta": "hello",
+            },
+        ),
         (
             "server",
             {
@@ -717,7 +726,15 @@ def _realtime_exchange() -> list[dict[str, Any]]:
             },
         ),
     ]
-    return [{"from": origin, "event": event} for origin, event in steps]
+    return [
+        {
+            "from": origin,
+            "event": {**event, "event_id": f"event_{n}"}
+            if origin == "server"
+            else event,
+        }
+        for n, (origin, event) in enumerate(steps)
+    ]
 
 
 def _realtime_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
@@ -726,6 +743,11 @@ def _realtime_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
     realtime = copy.deepcopy(build)
     realtime["identity"]["slug"] = "synthetic-tiny-build-realtime"
     realtime["runtime"]["engine"] = "tessera"
+    realtime["runtime"]["arguments"] += [
+        {"name": "max-model-len", "setting": "context_tokens"}
+    ]
+    # The contract refuses a health-only check list and has no WebSocket serving
+    # kind, so the example keeps the seed's chat check (the live process answers it).
     block = {
         "mode": "realtime",
         "max_context_tokens": {"setting": "context_tokens"},

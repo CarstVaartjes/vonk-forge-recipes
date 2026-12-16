@@ -79,6 +79,10 @@
             0.25
           ]
         }
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens"
       }
     ],
     "engine": "tessera",

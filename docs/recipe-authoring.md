@@ -321,8 +321,9 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   `detect-person-jpg`.
 - `realtime` is LiteLLM's own `model_info.mode` word: the OpenAI Realtime WebSocket
   at `GET /v1/realtime`, served by a recipe of `settings.kind: generation`. The block
-  has no `endpoints`; `max_context_tokens` is `{"setting": "context_tokens"}` (the
-  check requires it, so the number cannot drift from the launch). The session count
+  has no `endpoints`; `max_context_tokens` is `{"setting": "context_tokens"}` and the
+  launch binds the engine's context argument to that setting (both are checked, as
+  for chat, so the number cannot drift from the launch). The session count
   is the `concurrency` setting, never a field of the block. `conversation` says
   whether `intent=conversation` is served (false: transcription only, which has no
   audio output and no tools). `input_formats` and `output_formats` are OpenAI's
@@ -336,8 +337,8 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   `echo_cancellation` is a published fact for clients (false: use a headset or an
   echo-cancelling client) and never gates the recipe. Thinking and sampling are
   per-request, not fields. The Model set needs `speech-recognition`, plus
-  `text-to-speech` when `audio_output` and `chat` when `conversation`
-  (`check_api_models`); the route accepts audio, plus text when `conversation`, and
+  `text-to-speech` when `audio_output`, `chat` when `conversation` and `tool-use`
+  when `tools` is supported (`check_api_models`); the route accepts audio, plus text when `conversation`, and
   `served_capabilities` keeps `tool-use` only when `tools` is supported and always
   drops `reasoning` (the replies are rendered with thinking off). The mode is an
   executed word, as `embedding` is. The shared exchange both repositories read is

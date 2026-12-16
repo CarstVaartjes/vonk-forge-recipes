@@ -459,6 +459,39 @@ def _audio_problems(
     return found
 
 
+def _context_argument_problems(
+    authored: RecipeDefinition, recipe: RecipeDefinition, *, capped: bool
+) -> list[str]:
+    """The engine's context argument must be bound to ``context_tokens``.
+
+    ``capped``: the block states its own prompt limit, which stands in for an
+    engine with no such argument in this launch.
+    """
+
+    names = CONTEXT_ARGUMENTS.get(recipe.runtime.engine, ())
+    present = [a for a in recipe.runtime.arguments if a.name in names]
+    bound = {
+        a.name for a in authored.runtime.arguments if a.setting == "context_tokens"
+    }
+    # A choice may replace the bound argument with its own window (an integer).
+    found = [
+        f"--{argument.name} must be bound to the context_tokens setting"
+        for argument in present
+        if argument.setting != "context_tokens"
+        and not (
+            argument.name in bound
+            and isinstance(argument.value, int)
+            and not isinstance(argument.value, bool)
+        )
+    ]
+    if names and not present and not capped:
+        found.append(
+            f"no context argument (--{names[0]}) is bound to context_tokens; "
+            "bind one or declare max_input_tokens"
+        )
+    return found
+
+
 def _problems(
     authored: RecipeDefinition, recipe: RecipeDefinition, block: ApiBlock
 ) -> list[str]:
@@ -478,32 +511,13 @@ def _problems(
     if isinstance(block, EmbeddingApi | DetectionApi):
         return []
     if isinstance(block, RealtimeApi):
-        return _realtime_problems(block)
+        return _realtime_problems(authored, recipe, block)
     if not isinstance(settings, RecipeGenerationSettings | RecipeDecisionSettings):
         return ["the recipe does not serve a generation or decision route"]
     engine = recipe.runtime.engine
-    found: list[str] = []
-    names = CONTEXT_ARGUMENTS.get(engine, ())
-    present = [a for a in recipe.runtime.arguments if a.name in names]
-    bound = {
-        a.name for a in authored.runtime.arguments if a.setting == "context_tokens"
-    }
-    # A choice may replace the bound argument with its own window (an integer).
-    found.extend(
-        f"--{argument.name} must be bound to the context_tokens setting"
-        for argument in present
-        if argument.setting != "context_tokens"
-        and not (
-            argument.name in bound
-            and isinstance(argument.value, int)
-            and not isinstance(argument.value, bool)
-        )
+    found = _context_argument_problems(
+        authored, recipe, capped=block.max_input_tokens is not None
     )
-    if names and not present and block.max_input_tokens is None:
-        found.append(
-            f"no context argument (--{names[0]}) is bound to context_tokens; "
-            "bind one or declare max_input_tokens"
-        )
     context = served_context(recipe)
     if block.max_input_tokens is not None and block.max_input_tokens > context:
         found.append(
@@ -578,16 +592,19 @@ def _problems(
     return found
 
 
-def _realtime_problems(block: RealtimeApi) -> list[str]:
+def _realtime_problems(
+    authored: RecipeDefinition, recipe: RecipeDefinition, block: RealtimeApi
+) -> list[str]:
     """A realtime route's context is the recipe's own ``context_tokens``.
 
-    The setting binds the engine's context argument, so the block names the
-    setting and never repeats a number that could drift from the launch.
+    The block names the setting, and the launch binds the engine's context
+    argument to it, so no number can drift from what is served.
     """
 
+    found = _context_argument_problems(authored, recipe, capped=False)
     if not isinstance(block.max_context_tokens, ApiTokenSetting):
-        return ["max_context_tokens must be bound to the context_tokens setting"]
-    return []
+        found.append("max_context_tokens must be bound to the context_tokens setting")
+    return found
 
 
 def _unsent_layouts(recipe: RecipeDefinition, block: DecisionApi) -> list[str]:
@@ -707,6 +724,8 @@ def check_api_models(
                 needed[CapabilityName.TEXT_TO_SPEECH] = "audio output"
             if block.conversation:
                 needed[CapabilityName.CHAT] = "a conversation"
+            if block.tools.kind == "supported":
+                needed[CapabilityName.TOOL_USE] = "tools"
             for capability, why in needed.items():
                 if not any(capability in m.capabilities for m in selected):
                     found.setdefault(
