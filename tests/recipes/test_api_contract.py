@@ -147,6 +147,8 @@ def test_there_are_invalid_vectors_for_each_named_failure() -> None:
         "recipe-api-identity-mismatch",
         "recipe-api-image-with-language-model-only",
         "recipe-api-missing-field",
+        "recipe-api-realtime-transcription-with-tools",
+        "recipe-api-realtime-voices-without-audio-output",
         "recipe-api-speech-no-voices",
         "recipe-api-transcription-duplicate-format",
         "recipe-api-transcription-file-limit-differs",

@@ -414,7 +414,7 @@ reports such a word (`--report-words`, a warning), and its bundle validator runs
 `continue-on-error`: a stable Controller withholds a recipe whose executed word it lacks
 until it upgrades. Shown words are never gated. A new capability is one recipes PR (the
 procedure is in the authoring guide's contract version policy); nothing waits. A new API
-mode (such as `embedding` or `detection`) is an executed word: forge ships it first, then recipes use it.
+mode (such as `embedding`, `detection` or `realtime`) is an executed word: forge ships it first, then recipes use it.
 `tools/recipes-cli check-recipe-api` requires an API document for every generation, decision, embedding or detection recipe,
 and every non-chat mode needs a smoke case on its endpoint (`MODE_ENDPOINTS`); a decision block's
 `decision_attention_layouts` entry needs a serving check that sends that layout.
