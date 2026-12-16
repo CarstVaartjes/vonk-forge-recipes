@@ -1,0 +1,17 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Nemotron 3.5 Decision 8B tier on one Spark: NVIDIA's mixed NVFP4/FP8 checkpoint, served by vLLM's native NemotronForDecision on the image the model card names, through POST /v1/systemone as the model card documents: choice, noul and score questions about text or JSON evidence answered with probabilities, without generated text. The kit's flags: reads of 32,768 tokens and GPU memory utilization 0.35; text only, and the model takes no top-level instructions. Each question is read together with the evidence, the creator's default layout. About 7.1 GB of weights. Memory: the declared peak is an estimate, 0.35 of the Spark's memory plus the vLLM margin, until the hardware try measures it; the creator states no measured free memory. Weights under the OpenMDW 1.1 licence; the model was developed from Nemotron-Labs-Diffusion-8B (NVIDIA Nemotron Open Model License) and Ministral 3 8B (Apache-2.0). Licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-decision-8b-nvfp4-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "decision",
+    "executable",
+    "spark",
+    "vllm"
+  ],
+  "title": "Nemotron 3.5 Decision 8B NVFP4 vLLM single Spark (atakann)"
+}

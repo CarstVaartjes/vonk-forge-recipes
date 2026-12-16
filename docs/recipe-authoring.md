@@ -951,7 +951,8 @@ The informative workload estimator (not declaration admission) uses
 108,470,788,096 bytes**. The 16 GiB headroom is this estimator's own planning
 rule, a leftover of the host memory guard's removed per-sample MemAvailable bar;
 the runtime backstop is the swap-aware guard (vonk-forge
-`host_memory_guard_policy.rs`, rules R1–R5). Idle use is from one Spark's
+`host_memory_guard_policy.rs`, rules R1–R6; the sweep reads R6's `memory_stall` kill as the recipe's own
+memory exhaustion, like `nvidia_allocation_failure`). Idle use is from one Spark's
 2026-10-15/16 incident telemetry, **125,650,657,280 bytes idle MemAvailable**,
 retained in the calculator's historical source. Runtime
 overhead currently uses an **8,000,000,000-byte estimate**, not a measurement. A vLLM

@@ -29,6 +29,7 @@ class WorkloadMemoryTrigger(StrEnum):
     MEMORY_AND_SWAP_EXHAUSTED = "memory_and_swap_exhausted"
     SWAP_NEARLY_FULL_AND_FILLING = "swap_nearly_full_and_filling"
     SWAP_AND_REFAULT_THRASHING = "swap_and_refault_thrashing"
+    MEMORY_STALL = "memory_stall"
 
 
 class WorkloadExitFacts(BaseModel):
