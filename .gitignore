@@ -329,6 +329,11 @@ secrets/
 /adapters/image/atakann-qwen-image-diffusers/launcher
 /adapters/image/atakann-qwen-image-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/birefnet-pytorch/vonk_agent_protocol-4.1.0-py3-none-any.whl
+/adapters/image/kindlingai-tessera-qwen-image-2-1-single/launcher
+/adapters/image/kindlingai-tessera-qwen-image-2-1-single/licenses/LICENSE.recipes
+/adapters/image/kindlingai-tessera-qwen-image-2-1-single/licenses/LICENSE.tessera
+/adapters/image/kindlingai-tessera-qwen-image-2-1-single/tessera-serve
+/adapters/image/kindlingai-tessera-qwen-image-2-1-single/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/marigold-diffusers/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/image/minimax-h3-image-sglang/launcher
 /adapters/image/minimax-h3-image-sglang/vonk_agent_protocol-4.1.0-py3-none-any.whl

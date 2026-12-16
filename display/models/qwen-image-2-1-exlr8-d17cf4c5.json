@@ -1,0 +1,36 @@
+{
+  "capabilities": [
+    "image-generation"
+  ],
+  "description": "Exact public KindlingAI EXLR8 K4 release of Qwen Image 2.1: the quantized image transformer, text encoder and VAE, quantized from Qwen/Qwen-Image-2.1. Text to image, with native RGBA transparency.",
+  "family_title": "Qwen Image 2.1 EXLR8",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "qwen-image-2-1-exlr8-d17cf4c5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Qwen"
+    ],
+    "spdx": "LicenseRef-Qwen-Research-License",
+    "url": "https://huggingface.co/kindlingai/qwen-image-2.1-exlr8/blob/d17cf4c5cb7b8f6d812064c4c531cee51b6af1d1/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen-Image-2.1",
+    "family": "qwen",
+    "generation": "Qwen Image 2",
+    "line": "qwen-image-7b",
+    "model": "qwen-image-2-1",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "Qwen Image 2.1 EXLR8 K4",
+  "tags": [
+    "qwen",
+    "qwen-image-2-1-exlr8"
+  ]
+}
