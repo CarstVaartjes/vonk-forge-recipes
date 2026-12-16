@@ -45,7 +45,8 @@ def forbid_sweep_evidence_publication(request, monkeypatch):
 
 
 def pytest_configure(config):
-    # Under xdist the controller builds the catalog once so every worker inherits it.
+    # Under xdist the controller builds the catalog once, before its workers start, so
+    # every worker inherits it; a serial run builds lazily when a test first reads it.
     if config.getoption("numprocesses", None) and not hasattr(config, "workerinput"):
         generated_root()
     config.addinivalue_line(

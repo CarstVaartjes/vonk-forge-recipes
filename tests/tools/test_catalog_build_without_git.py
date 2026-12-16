@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from tests.generated_catalog import GIT_MARKER, SOURCE_COMMIT, generated_root
+from generated_catalog import GIT_MARKER, SOURCE_COMMIT, generated_root
 
 
 def test_the_session_build_ran_with_a_failing_git_first_on_path() -> None:
