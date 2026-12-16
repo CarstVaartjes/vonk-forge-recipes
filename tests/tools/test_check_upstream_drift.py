@@ -151,16 +151,6 @@ class DiscoveryTests(unittest.TestCase):
         assert len(watches) == len(expected)
         assert all(watch.policy != "manual" for watch in watches)
 
-    def test_a_model_a_vendored_kit_pins_is_watched_at_the_kit_pin(self) -> None:
-        defaults, overrides = drift_inventory.load_manifest(
-            ROOT / "policy/upstream-watch.json"
-        )
-        watches = drift_inventory.discover_watches(ROOT, defaults, overrides)
-        (watch,) = (
-            w for w in watches if w.entity.endswith("/glm-5-3-exlr8-k2-k3-k4-9e25c28a")
-        )
-        assert watch.ref == watch.pinned_revision
-
     def test_rejects_watch_policy_for_an_absent_document(self) -> None:
         defaults, _ = drift_inventory.load_manifest(ROOT / "policy/upstream-watch.json")
         with pytest.raises(drift_model.DriftInputError, match="unknown entity"):

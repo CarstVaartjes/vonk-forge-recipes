@@ -8,7 +8,6 @@ from dataclasses import replace
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from recipe_tooling import vendored_kit_recipe
 from recipe_tooling.qualification.documents import model_display
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.upstream_drift.model import (
@@ -229,7 +228,6 @@ def discover_watches(
                 display.lineage.family
             )
     models_of: dict[str, tuple[str, ...]] = {}
-    kit_pins: dict[str, str] = {}
     for directory, expected_kind in ENTITY_DIRECTORIES.items():
         for path in sorted((root / directory).glob("*.json")):
             document = json.loads(path.read_text(encoding="utf-8"))
@@ -305,13 +303,6 @@ def discover_watches(
             f"model/{selection.model.publisher}/{selection.model.slug}"
             for selection in validated_recipe.models
         )
-        weights = vendored_kit_recipe.pinned_weights(root, validated_recipe)
-        for selection in validated_recipe.models:
-            spec = (weights or {}).get(selection.files[0].mount.target)
-            if spec is not None:
-                kit_pins[
-                    f"model/{selection.model.publisher}/{selection.model.slug}"
-                ] = spec.split("@")[1]
         provenance = document.get("provenance")
         reference = (
             provenance.get("source_reference") if isinstance(provenance, dict) else None
@@ -331,15 +322,6 @@ def discover_watches(
                 overrides=overrides,
             )
         )
-    # A Model a vendored creator kit pins is watched at the kit's pin, not the head.
-    for entity, pin in kit_pins.items():
-        for index, watch in enumerate(watches):
-            if (
-                watch.entity == entity
-                and watch.provider == "huggingface"
-                and watch.ref is None
-            ):
-                watches[index] = replace(watch, ref=pin)
     unknown_overrides = sorted(set(overrides) - discovered_entities)
     if unknown_overrides:
         raise DriftInputError(
