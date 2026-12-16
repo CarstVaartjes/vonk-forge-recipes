@@ -542,7 +542,13 @@ class Assessor:
             if owns_adapter and pin is not None
             else []
         )
-        if item.noop and declared_kit is not None and not is_kit and not whole_kit:
+        if (
+            item.noop
+            and item.kind == "source"
+            and declared_kit is not None
+            and not is_kit
+            and not whole_kit
+        ):
             # A whole:false kit's launch values (its tier files) are not judged here, so
             # a commit move that touched none of the used files is not mirrored alone.
             return

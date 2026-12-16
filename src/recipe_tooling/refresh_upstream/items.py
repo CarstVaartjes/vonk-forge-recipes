@@ -73,8 +73,9 @@ def vendored_kit_models(
 
 
 KIT_MOVED_REVIEW = (
-    "the kit moved its declared image or model with its commit; a whole:false kit's launch "
-    "values are not judged; review, then run `tools/recipes-cli kit-pins lock {slug}`"
+    "the kit changed its declared image or model; a whole:false kit's launch values are "
+    "not judged, so review the tier's launch files, then move `source_reference` to the "
+    "held kit commit and run `tools/recipes-cli kit-pins lock {slug}`"
 )
 
 
@@ -123,12 +124,17 @@ def check_kit_dependencies(
         )
         return
     declared = {d.name: d for d in wanted}
-    # a whole:false kit's launch values are not judged, so its commit never moves with them
-    kit_moved = kit_head != lock.get("kit", {}).get(
-        "commit"
-    ) and not refresh_catalog_view.whole_kit(directory)
+    manifest = refresh_catalog_view.adapter_manifest(directory)
+    owns = (manifest.get("source") or {}).get("repo", "").lower() == kit[0].lower()
+    # a whole:false kit's launch values are not judged: a changed declaration is a review
+    judged_whole = refresh_catalog_view.judges_whole_kit(
+        refresh_catalog_view.kit_citation_scope(directory, kit[0]),
+        owns_adapter=owns,
+        declared_whole=refresh_catalog_view.whole_kit(directory),
+    )
     for pin in pins:
         locked = lock.get("dependencies", {}).get(pin.name) or {}
+        kit_moved = not judged_whole and locked.get("ref") != pin.ref
         try:
             newest = kit_resolve.newest_information(kit_source, pin)
         # information only: a provider that does not answer is not a failure
@@ -217,8 +223,9 @@ def kit_image_moved(
     it (a moved tag, or a kit that pins a newer digest) moves the recipe to the new digest
     of the same repository mechanically: the lock, the Dockerfile's ``FROM`` and the
     recipe's ``base_image`` follow, and the thin layer on top is rebuilt on it. Another
-    repository is a review, and so is any move that comes with a new kit commit: a
-    ``whole: false`` kit's launch values are not judged, so the image is not moved alone.
+    repository is a review, and so is a changed declaration (not a re-resolved tag) of
+    a ``whole: false`` kit: its launch values are not judged, so the image is not moved
+    alone and the kit commit stays held.
     """
     slug = recipe["identity"]["slug"]
     result.evidence.append(
