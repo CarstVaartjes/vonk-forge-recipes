@@ -608,6 +608,8 @@ secrets/
 /adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/LICENSE
 /adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/vllm-wrapper
 /adapters/nvidia/nemotron-3-5-lightning-30b-a3b-q4-0-nvidia-llamacpp-single/llama-server
+/adapters/nvidia/nemotron-3-5-lightning-nvfp4-dspark-128gb-nvidia-vllm-single/LICENSE
+/adapters/nvidia/nemotron-3-5-lightning-nvfp4-dspark-128gb-nvidia-vllm-single/vllm-wrapper
 /adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/LICENSE
 /adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/vllm-wrapper
 /adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/vllm

@@ -1,6 +1,6 @@
 FROM nvcr.io/nvidia/vllm@sha256:abf8ed313e7b5175c2fd58f8707fdf3be3df0e7aa6560565588fa8215326f5e4
 
-# NVIDIA local-ai-inference-recipes v0.71: this tier runs the image the kit measured (its performance.yaml
+# NVIDIA local-ai-inference-recipes v0.78: this tier runs the image the kit measured (its performance.yaml
 # runtime_revision), pinned by the linux/arm64 manifest; only the licence, the Vonk launcher and the runtime user are added.
 # The launcher sources the image's /etc/shinit_v2 (CUDA forward compat), as the kit's bash shell does; see vllm-wrapper.
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA/local-ai-inference-recipes" \
