@@ -1,9 +1,9 @@
 FROM docker.io/vllm/vllm-openai@sha256:e40eb98263fa13418dda684147d73e8ec4a2b0e056a37e955dc189cd1b11dd16
 
-# NVIDIA local-ai-inference-recipes v0.71: this tier runs the image the kit measured (its performance.yaml
+# NVIDIA local-ai-inference-recipes v0.78: this tier runs the image the kit measured (its performance.yaml
 # runtime_revision), pinned by the linux/arm64 manifest; only the licence, the Vonk launcher and the runtime user are added.
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA/local-ai-inference-recipes" \
-      org.opencontainers.image.revision="acef2a320c22eb3e1b530e5315253c0dc8932d25"
+      org.opencontainers.image.revision="9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85"
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY --chmod=0755 vllm-wrapper /opt/vonk/bin/vllm
 RUN python3 -c "import vllm" \
