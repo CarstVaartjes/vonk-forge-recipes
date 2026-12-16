@@ -1,11 +1,11 @@
-FROM myllmbox/qwen4-35b-a3b-vllm@sha256:1165ebc90b8e0b4aadcf381649a51fc00723a58168e7f31b7bd1373b69ee9e6b
+FROM myllmbox/qwen4-35b-a3b-vllm@sha256:6b63f776b885f3dfcd47bbf660550dad4645e0054b416c6a3f06b0a1585ac4e3
 
-# myllmbox's qwen4-35B-A3B-recipe (v1.1) runs its own public image myllmbox/qwen4-35b-a3b-vllm:v1.1 (recipe.yaml, server.image):
+# myllmbox's qwen4-35B-A3B-recipe (v1.2) runs its own public image myllmbox/qwen4-35b-a3b-vllm:v1.2 (recipe.yaml, server.image):
 # vLLM main f247de72 (vllm/vllm-openai:qwen4) plus the creator's DFlash2 taps, NVFP4 KV cache for SM121, dynamic draft depth,
 # GB10 GEMM plans and fused hyper-connection kernel. We pin that image's linux/arm64 manifest (kit-lock.json) and patch
 # nothing. We add the Vonk launcher, the writable cache paths and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/myllmbox/qwen4-35B-A3B-recipe" \
-      org.opencontainers.image.revision="4cac689bd50e211fd4ccd1f8a648549e52092d14" \
+      org.opencontainers.image.revision="c0e4a405b3aa2d59a8996956f8b954203d9253b1" \
       io.vonk.vllm.build-commit="f247de72ba79b767ef778ec3b8ae042f77f56c13"
 
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
