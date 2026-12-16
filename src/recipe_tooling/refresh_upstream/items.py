@@ -50,13 +50,14 @@ def kit_declared_models(
     return found
 
 
-def vendored_kit_models(root: Path, document: dict[str, Any]) -> dict[str, str]:
+def vendored_kit_models(
+    root: Path, context: Path, document: dict[str, Any]
+) -> dict[str, str]:
     """Slug of each Model a vendored creator recipe.toml pins -> the revision it pins.
 
     The creator's kit is the newest the recipe may take (``vendored_kit_recipe``): a Model
     moves when the kit moves, never to the repository's head.
     """
-    context = root / document["execution"]["build"]["context"]["path"]
     if not any(context.rglob("recipe.toml")):
         return {}
     typed = read_recipe(document)
@@ -820,7 +821,7 @@ def collect_items(
     elif pin is not None and not refresh_catalog_view.declares_adapter_source(kit_dir):
         consider("adapter", "github", pin.repo, pin.commit, line=line)
     kit_models = kit_declared_models(recipe, kit_dir)
-    vendored_pins = vendored_kit_models(catalog_.root, recipe)
+    vendored_pins = vendored_kit_models(catalog_.root, context, recipe)
     for reference in recipe["models"]:
         slug = reference["model"]["slug"]
         document = catalog_.models.get(slug)
