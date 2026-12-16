@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 import copy
+import hashlib
 import http.server
 import io
 import json
@@ -34,6 +36,7 @@ from recipe_tooling import (
 )
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import consumers as kit_consumers
+from recipe_tooling.kit_pins import upstream as kit_upstream
 from recipe_tooling.qualification import documents as qualification_documents
 from recipe_tooling.qualification.memory_need.evidence import load_inputs
 from recipe_tooling.qualification.memory_need.warnings import (
@@ -1025,3 +1028,189 @@ class TensorFoldImageRankKeyTests(unittest.TestCase):
         assert self.reasons(nodes=2, launcher="export TF_RANK_SECRET_FILE=/k") == []
         assert self.reasons(nodes=1, launcher="tensorfold serve") == []
         assert self.reasons(nodes=2, launcher="x", engine="vllm") == []
+
+
+class WholeFalseKitMoveTests(unittest.TestCase):
+    """A whole:false kit that moves its image with its commit is a review, never a mirror.
+
+    The refresh judges only the values the kit declares; the tier's other launch files
+    (here ``recipe.yaml``, which dropped a flag at the new commit) are not judged, so
+    moving the image alone would run the old flags on the new image.
+    """
+
+    KIT = "kit/recipes"
+    IMAGE = "docker.io/eugr/spark-vllm"
+    OLD_KIT, NEW_KIT = "a" * 40, "b" * 40
+    PERFORMANCE = "tier/performance.yaml"
+
+    @staticmethod
+    def manifest_body(name: str) -> bytes:
+        return json.dumps({"schemaVersion": 2, "name": name}).encode()
+
+    def digest(self, name: str) -> str:
+        return "sha256:" + hashlib.sha256(self.manifest_body(name)).hexdigest()
+
+    def registry(self, url: str, _headers: dict[str, str]) -> Any:
+        if url.endswith("/latest"):  # the tag was re-pushed to the new image
+            url = self.digest("new")
+        for name in ("old", "new"):
+            if url.endswith(self.digest(name)):
+                body = self.manifest_body(name)
+                return 200, {"docker-content-digest": self.digest(name)}, body
+        return 404, {}, b""
+
+    def api(self, declared: tuple[str, str], kit_head: str) -> Any:
+        files = {
+            (self.OLD_KIT, self.PERFORMANCE): f"image: {declared[0]}\n",
+            (kit_head, self.PERFORMANCE): f"image: {declared[1]}\n",
+        }
+
+        def read(path: str) -> Any:
+            route, _, ref = path.partition("?ref=")
+            name = route.split("/contents/")[1]
+            text = files.get((ref, name))
+            if text is None:
+                raise RuntimeError(f"HTTP 404 for {path}")
+            return {
+                "encoding": "base64",
+                "content": base64.b64encode(text.encode()).decode(),
+            }
+
+        return read
+
+    def assess(self, kit_head: str, tag: str | None = None) -> refresh_model.Assessment:
+        """The kit moves to ``kit_head``; it declares a digest, or ``tag`` when given."""
+        old = self.digest("old")
+        declared = (tag, tag) if tag else (old, self.digest("new"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            adapter = root / "adapters/nvidia/x"
+            adapter.mkdir(parents=True)
+            (adapter / "Dockerfile").write_text(
+                f"FROM {self.IMAGE}@{old}\n"
+                f'LABEL org.opencontainers.image.source="https://github.com/{self.KIT}"\n'
+            )
+            (adapter / "vendored-upstream.json").write_text(
+                json.dumps(
+                    {
+                        "ours": [],
+                        "kit": {
+                            "whole": False,
+                            "dependencies": {
+                                "image": {
+                                    "datasource": "oci-image",
+                                    "file": self.PERFORMANCE,
+                                    "pattern": "^image: (?P<version>\\S+)$",
+                                    "repo": self.IMAGE,
+                                }
+                            },
+                        },
+                    }
+                )
+            )
+            (adapter / "kit-lock.json").write_text(
+                json.dumps(
+                    {
+                        "dependencies": {
+                            "image": {
+                                "datasource": "oci-image",
+                                "digest": old,
+                                "kind": "tag" if tag else "digest",
+                                "ref": tag or old,
+                                "repo": self.IMAGE,
+                            }
+                        },
+                        "kit": {"commit": self.OLD_KIT, "repo": self.KIT},
+                    }
+                )
+            )
+            (root / "recipes").mkdir()
+            (root / "recipes/recipe.json").write_text(
+                json.dumps(
+                    {
+                        "identity": {"slug": "recipe"},
+                        "provenance": {
+                            "attribution": ["nvidia"],
+                            "source_reference": f"https://github.com/{self.KIT}/tree/{self.OLD_KIT}",
+                        },
+                        "release": {"version": "v1", "released_at": "2026-12-01"},
+                        "models": [],
+                        "execution": {
+                            "build": {
+                                "base_image": {
+                                    "repository": self.IMAGE,
+                                    "digest": old.removeprefix("sha256:"),
+                                },
+                                "context": {"path": "adapters/nvidia/x"},
+                            }
+                        },
+                    }
+                )
+            )
+            assessor = refresh_assessment.Assessor(
+                refresh_catalog_view.Catalog.load(root),
+                object(),  # pyright: ignore[reportArgumentType]
+                None,
+                {"recipes": []},
+            )
+            assessor.target = lambda *_: refresh_model.Target(  # pyright: ignore[reportAttributeAccessIssue]
+                "github", self.KIT, kit_head, "d", None, None, "u"
+            )
+            source = kit_upstream.Upstream(
+                kit_upstream.GitHub(self.api(declared, kit_head)),
+                None,
+                kit_upstream.Registry(self.registry),
+            )
+
+            def tree(_repo: str, commit: str) -> vendored_upstream.Tree:
+                # at the new commit the tier's recipe.yaml dropped a launch flag
+                flags = "old" if commit == self.OLD_KIT else "new"
+                text = declared[0 if commit == self.OLD_KIT else 1]
+                return vendored_upstream.Tree(
+                    {self.PERFORMANCE: text, "tier/recipe.yaml": flags}, True
+                )
+
+            with (
+                patch.object(refresh_http, "kit_upstream", lambda _http: source),
+                patch.object(
+                    refresh_items,
+                    "compare_commits",
+                    lambda *_: refresh_model.Comparison(
+                        "ahead",
+                        [],
+                        [
+                            {"filename": name, "status": "modified", "sha": "1" * 40}
+                            for name in ("tier/recipe.yaml", self.PERFORMANCE)
+                        ],
+                        False,
+                        "u",
+                    ),
+                ),
+                patch.object(vendored_upstream, "fetch_tree", tree),
+            ):
+                return assessor.assess("recipe")
+
+    def test_a_kit_commit_move_with_a_new_image_is_a_review_not_a_mirror(self) -> None:
+        result = self.assess(self.NEW_KIT)
+        assert result.reasons
+        assert result.edits == {}
+
+    def test_a_re_pushed_tag_moves_the_image_while_an_unrelated_kit_commit_is_held(
+        self,
+    ) -> None:
+        # The declaring file is identical at both commits: only the tag's digest and an
+        # unrelated kit commit moved, so the image follows and the kit commit stays.
+        result = self.assess(self.NEW_KIT, tag="latest")
+        assert not result.reasons, result.reasons
+        dockerfile = result.edits["adapters/nvidia/x/Dockerfile"] or b""
+        assert f"FROM {self.IMAGE}@{self.digest('new')}" in dockerfile.decode()
+        lock = result.edits.get("adapters/nvidia/x/kit-lock.json")
+        assert not lock or json.loads(lock)["kit"]["commit"] == self.OLD_KIT
+        recipe = result.edits.get("recipes/recipe.json")
+        assert self.NEW_KIT not in (recipe or b"").decode()
+
+    def test_the_same_commit_with_a_new_digest_moves_the_image(self) -> None:
+        result = self.assess(self.OLD_KIT, tag="latest")
+        assert not result.reasons, result.reasons
+        dockerfile = result.edits["adapters/nvidia/x/Dockerfile"] or b""
+        assert f"FROM {self.IMAGE}@{self.digest('new')}" in dockerfile.decode()

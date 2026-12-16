@@ -378,6 +378,7 @@ class Assessor:
         )
         scope = cited or ()
         # Only a citation naming a subdirectory widens an owning kit's judging.
+        whole_kit = refresh_catalog_view.whole_kit(declared_kit)
         is_kit = item.kind == "source" and (
             bool(cited)
             or refresh_catalog_view.judges_whole_kit(
@@ -541,6 +542,16 @@ class Assessor:
             if owns_adapter and pin is not None
             else []
         )
+        if (
+            item.noop
+            and item.kind == "source"
+            and declared_kit is not None
+            and not is_kit
+            and not whole_kit
+        ):
+            # A whole:false kit's launch values (its tier files) are not judged here, so
+            # a commit move that touched none of the used files is not mirrored alone.
+            return
         if item.noop and (unmovable or classify()):
             # Nothing it runs changed, but riding along would lose something: the pin
             # stays with the archive it names, or with a waived script's change, which
