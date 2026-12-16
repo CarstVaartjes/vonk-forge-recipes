@@ -37,6 +37,10 @@
       "wheel_directory": ""
     },
     {
+      "context": "adapters/image/kindlingai-tessera-qwen-image-2-1-single",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/image/marigold-diffusers",
       "wheel_directory": ""
     },
