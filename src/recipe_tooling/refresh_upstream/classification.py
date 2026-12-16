@@ -354,6 +354,36 @@ def version_only_bump(entry: dict[str, Any]) -> bool:
     return changed > 0
 
 
+def changed_paths(comparison: refresh_model.Comparison) -> set[str]:
+    """Every path a comparison changed, a rename's old name included."""
+    changed = {f["filename"] for f in comparison.files}
+    changed |= {
+        f["previous_filename"] for f in comparison.files if "previous_filename" in f
+    }
+    return changed
+
+
+def blocking_paths(
+    comparison: refresh_model.Comparison,
+    mirrored: set[str] | frozenset[str] = frozenset(),
+    harmless: frozenset[str] = frozenset(),
+    unrun: Callable[[str], bool] = refresh_model.runs_all,
+) -> list[str]:
+    """The changed paths that need review: blocking and not a version-only bump, or
+    mirrored by the adapter. The one predicate behind the reason and the finding."""
+    bumps = {f["filename"] for f in comparison.files if version_only_bump(f)}
+    return sorted(
+        name
+        for name in changed_paths(comparison)
+        if (
+            refresh_model.is_blocking(name, harmless)
+            and name not in bumps
+            and not unrun(name)
+        )
+        or name in mirrored
+    )
+
+
 def classify_changes(
     comparison: refresh_model.Comparison,
     *,
@@ -423,21 +453,8 @@ def classify_changes(
         reasons.append(f"upstream comparison reported '{comparison.status}'")
     if comparison.truncated:
         reasons.append("too many upstream changes to inspect (300+ files)")
-    changed = {f["filename"] for f in comparison.files}
-    changed |= {
-        f["previous_filename"] for f in comparison.files if "previous_filename" in f
-    }
-    bumps = {f["filename"] for f in comparison.files if version_only_bump(f)}
-    blocking = sorted(
-        name
-        for name in changed
-        if (
-            refresh_model.is_blocking(name, harmless)
-            and name not in bumps
-            and not unrun(name)
-        )
-        or name in mirrored
-    )
+    changed = changed_paths(comparison)
+    blocking = blocking_paths(comparison, mirrored, harmless, unrun)
     if blocking:
         reasons.append(
             "launch scripts, configuration, patches or the README changed: "

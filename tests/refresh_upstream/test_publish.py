@@ -340,6 +340,51 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         # The creator reverted past a newer pin of ours: same blobs, another pin.
         assert sync(base, judged(NEW, "b1", image, pin="3" * 40))[0] == reopen
 
+    def test_a_closed_issue_follows_only_what_needs_review(self) -> None:
+        title = refresh_render.issue_title("recipe")
+
+        def judged(blobs: dict[str, str], other_image: str = "a" * 64):
+            result = self.assessment("recipe", item=True, reason="run.sh changed")
+            result.items[0].judged = blobs
+            result.items.append(
+                refresh_model.Item(
+                    "image",
+                    "image",
+                    "o/img",
+                    "x",
+                    self.TARGET,
+                    image=("o/img", other_image),
+                )
+            )
+            return result
+
+        def sync(closed_for, result):
+            issues = {
+                "open": [],
+                "closed": [
+                    {
+                        "number": 9,
+                        "title": title,
+                        "stateReason": "NOT_PLANNED",
+                        "body": refresh_render.issue_body(closed_for),
+                    }
+                ],
+            }
+            return self.run_gh(
+                issues,
+                refresh_publish.sync_issue,
+                result,
+                refresh_publish.Summary(),
+                [],
+            )
+
+        reopen = ("issue", "reopen", "9")
+        base = judged({"run.sh": "b1"})
+        # Another item's image moving is mechanical: the closed review stays closed.
+        assert sync(base, judged({"run.sh": "b1"}, "b" * 64)) == []
+        # The blocking blob changing, or a new blocking file, reopens it.
+        assert sync(base, judged({"run.sh": "b1", "stop.sh": "s1"}))[0] == reopen
+
     def test_a_recipe_that_needs_review_again_reopens_its_issue(self) -> None:
         title = refresh_render.issue_title("recipe")
         issues = {
