@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from documents import model_display, recipe
 from pydantic import ValidationError
 from repo_root import ROOT
 
@@ -18,7 +17,7 @@ from recipe_tooling.qualification.api_checks import (
     check_recipe_api,
     served_capabilities,
 )
-from vonk_forge_contracts import RealtimeApi, RecipeApi, RecipeDefinition
+from vonk_forge_contracts import ModelDisplay, RealtimeApi, RecipeApi, RecipeDefinition
 from vonk_forge_contracts.shown import CapabilityName
 
 EXAMPLES = ROOT / "contracts/src/vonk_forge_contracts/examples"
@@ -105,9 +104,7 @@ def test_realtime_needs_models_that_hear_speak_chat_and_call_tools() -> None:
     document, raw = _example()
     definition = RecipeDefinition.model_validate(document)
     api = RecipeApi.model_validate(raw)
-    base = model_display(
-        recipe("qwen3-8-27b-mia-tensorfold-single").models[0].model.slug
-    )
+    base = ModelDisplay.model_validate(_json(EXAMPLES / "model-display.json"))
     listener = base.model_copy(
         update={
             "modalities": ["text", "audio"],
@@ -128,4 +125,6 @@ def test_realtime_needs_models_that_hear_speak_chat_and_call_tools() -> None:
     )
     with pytest.raises(RecipeApiError):
         check_api_models(definition, api, [tooling])
+    with pytest.raises(RecipeApiError):
+        check_api_models(definition, api, [listener, speaker])
     check_api_models(definition, api, [tooling, speaker])

@@ -669,16 +669,16 @@ def _realtime_exchange() -> list[dict[str, Any]]:
         ("client", {"type": "input_audio_buffer.append", "audio": heard}),
         ("client", {"type": "input_audio_buffer.append", "audio": heard}),
         ("client", {"type": "input_audio_buffer.commit"}),
-        ("server", {"type": "input_audio_buffer.committed", "item_id": item}),
         (
             "server",
             {
                 "type": "conversation.item.input_audio_transcription.delta",
                 "item_id": item,
                 "content_index": 0,
-                "delta": "hello",
+                "delta": "hello there",
             },
         ),
+        ("server", {"type": "input_audio_buffer.committed", "item_id": item}),
         (
             "server",
             {

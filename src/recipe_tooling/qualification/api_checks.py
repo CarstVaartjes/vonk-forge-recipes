@@ -460,7 +460,11 @@ def _audio_problems(
 
 
 def _context_argument_problems(
-    authored: RecipeDefinition, recipe: RecipeDefinition, *, capped: bool
+    authored: RecipeDefinition,
+    recipe: RecipeDefinition,
+    *,
+    capped: bool,
+    declarable: bool = True,
 ) -> list[str]:
     """The engine's context argument must be bound to ``context_tokens``.
 
@@ -487,7 +491,7 @@ def _context_argument_problems(
     if names and not present and not capped:
         found.append(
             f"no context argument (--{names[0]}) is bound to context_tokens; "
-            "bind one or declare max_input_tokens"
+            "bind one" + (" or declare max_input_tokens" if declarable else "")
         )
     return found
 
@@ -601,7 +605,7 @@ def _realtime_problems(
     argument to it, so no number can drift from what is served.
     """
 
-    found = _context_argument_problems(authored, recipe, capped=False)
+    found = _context_argument_problems(authored, recipe, capped=False, declarable=False)
     if not isinstance(block.max_context_tokens, ApiTokenSetting):
         found.append("max_context_tokens must be bound to the context_tokens setting")
     return found

@@ -53,19 +53,19 @@
     },
     {
       "event": {
+        "content_index": 0,
+        "delta": "hello there",
         "event_id": "event_6",
         "item_id": "item_synthetic",
-        "type": "input_audio_buffer.committed"
+        "type": "conversation.item.input_audio_transcription.delta"
       },
       "from": "server"
     },
     {
       "event": {
-        "content_index": 0,
-        "delta": "hello",
         "event_id": "event_7",
         "item_id": "item_synthetic",
-        "type": "conversation.item.input_audio_transcription.delta"
+        "type": "input_audio_buffer.committed"
       },
       "from": "server"
     },
