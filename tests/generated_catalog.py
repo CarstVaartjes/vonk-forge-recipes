@@ -1,4 +1,7 @@
-"""The catalog build outputs, generated once per test process.
+"""The catalog build outputs, generated once per test process, on first use.
+
+Importing this module builds nothing: a targeted test run that never reads the
+outputs never pays for the build. ``generated_root()`` builds on its first call.
 
 ``catalog-index.json``, ``qualification/qualification-index.json`` and
 ``packages/`` are build outputs of the recipe sources and are not committed.
@@ -29,6 +32,8 @@ from repo_root import ROOT
 SOURCE_COMMIT = "0" * 40
 SOURCE_DATE_EPOCH = 0
 SHARED_ENV = "VONK_RECIPES_GENERATED_DIR"
+# The build normally takes a few minutes; a hung build fails loudly instead.
+BUILD_TIMEOUT_SECONDS = 900
 
 
 GIT_MARKER = "git-was-called"
@@ -55,6 +60,7 @@ def build_generated(directory: Path) -> None:
             ],
             cwd=ROOT,
             check=True,
+            timeout=BUILD_TIMEOUT_SECONDS,
             stdout=subprocess.DEVNULL,
             env={**os.environ, "PATH": f"{stub_dir}{os.pathsep}{os.environ['PATH']}"},
         )
@@ -66,8 +72,9 @@ def build_generated(directory: Path) -> None:
 def generated_root() -> Path:
     """Build once per test run: pytest-xdist workers reuse the controller's.
 
-    The controller imports this module before it starts its workers, so the
-    directory it exports is inherited by every worker. Tests only read it.
+    Under pytest-xdist the controller calls this before it starts its workers
+    (``pytest_configure``), so the directory it exports is inherited by every
+    worker. Tests only read it.
     """
     shared = os.environ.get(SHARED_ENV)
     if shared and Path(shared).is_dir():
@@ -82,5 +89,3 @@ def generated_root() -> Path:
 if __name__ == "__main__":
     build_generated(Path(sys.argv[1]))
     raise SystemExit(0)
-
-GENERATED = generated_root()

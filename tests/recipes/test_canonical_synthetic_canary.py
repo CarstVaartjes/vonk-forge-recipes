@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from pydantic import ValidationError
 from repo_root import ROOT
 
@@ -73,7 +73,7 @@ def test_canonical_canary_is_valid_and_excluded_from_public_catalog() -> None:
     assert recipe.execution.build.base_image.digest != "f" * 64
 
     public_index = json.loads(
-        (GENERATED / "catalog-index.json").read_text(encoding="utf-8")
+        (generated_root() / "catalog-index.json").read_text(encoding="utf-8")
     )
     public_recipes = {
         row["document"]["identity"]["slug"] for row in public_index["recipes"]

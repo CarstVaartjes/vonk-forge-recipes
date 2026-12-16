@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from repo_root import ROOT
 
 from recipe_tooling import qualification_authority
@@ -42,7 +42,9 @@ def _bindings(document: dict[str, object]) -> dict[str, dict[str, object]]:
 
 def test_recipe_digests_are_generated_locally_and_cover_supported_topologies() -> None:
     definitions = load_definitions(QUALIFICATION_ROOT)
-    generated = _document(GENERATED / "qualification" / "qualification-index.json")
+    generated = _document(
+        generated_root() / "qualification" / "qualification-index.json"
+    )
     source_bindings = _bindings(definitions)
     generated_bindings = _bindings(generated)
 
@@ -120,7 +122,7 @@ def test_authority_requires_the_generated_catalog(tmp_path: Path) -> None:
 def test_authority_is_derived_from_the_catalog_and_covers_every_recipe() -> None:
     """Adding a recipe needs no edit to any list, count or generated file."""
 
-    outputs = AUTHORITY_TOOL["build"](GENERATED)
+    outputs = AUTHORITY_TOOL["build"](generated_root())
     authority = json.loads(
         outputs[f"authorities/{AUTHORITY_TOOL['AUTHORITY_ID']}.json"]
     )
