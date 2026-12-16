@@ -1,0 +1,143 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for knapcio/ds41-fast (docs/running.md): the creator's offline packing of this rank's
+# share of the checkpoint, then his four-rank ds41-serve launch (scripts/cluster_4x_start.sh with scripts/cluster.conf.example:
+# the v0.6 lossless recipe, 1M context, 64 slots), one rank per Spark.
+#
+#   arguments  --host H --port P (rank 0's HTTP bind; the Controller binds the port to the host endpoint), --max-model-len N
+#              (DS41_MAX_MODEL_LEN, the per-request cap), --kv-tokens N (DS41_KV_TOKENS, the lossless KV pool per rank, which
+#              the four ranks share), --max-slots N (ds41-serve's --max-slots and DS41_MAX_SLOTS). Anything else refuses.
+#   prepare    the creator's docs/running.md section 2 for this rank alone, from the read-only checkpoint (/models/target) into
+#              $XDG_CACHE_HOME/ds41-fast/r<rank>: export_aux_tables_1214.py --split-engram --cert-int8 (it has no --rank:
+#              it writes every rank's Engram tables and certified INT8 head, so the other ranks' files are deleted at once and
+#              the staging directory never holds more than this rank's share plus one pass), pack_model_1214.py --rank <r>
+#              (rank<r>.ds41), and export_engram_hash_1214.py (engram_hash_meta_1214.bin, the same on every rank). They are
+#              written into a staging directory renamed into place once complete, so a run killed mid-way prepares again and
+#              a complete one is reused (the cache belongs to this installation, whose engine and checkpoint never change). A
+#              stop (TERM) during it ends it at once. pack_model_1214.py writes no pack_manifest.json for one rank (only its
+#              --all-ranks pass does) and the engine reads none, so none is made; tokenizer.json is read from the checkpoint.
+#   placement  four Sparks, the rank from VONK_RANK. --peers is every VONK_PEER_ADDRS entry (rank order) at VONK_MASTER_PORT:
+#              rank 0 listens on its own entry and each rank binds its RoCE handshake listeners to its own. --verbs is the
+#              platform's RDMA devices and GID index (read, never set): the first two NCCL_IB_HCA entries (the two devices of the
+#              fabric port; the first again when it names one), each without the "=" prefix and ":port" suffix, as
+#              dev0:NCCL_IB_GID_INDEX,dev1:NCCL_IB_GID_INDEX (the creator's format; the engine uses the first index for both).
+#              Rank 0 gets --tokenizer and --bind HOST:PORT with --allow-remote-bind (the creator binds loopback and reaches it
+#              through SSH; here the Controller binds the port), ranks 1-3 get --worker.
+#   environment the creator's cluster.conf.example: DS41_ENV byte for byte, DS41_ENGRAM_SAFETY_FLOOR_MIB 4096 and
+#              DS41_MIN_FREE_MIB 3072 (the engine's free-memory floor). DS41_PREBOOT_COMPACT is left out (it needs sudo), and so
+#              is the launcher's MemAvailable watchdog (the platform guards host memory).
+#   start gate before ds41-serve, every rank waits until every rank's files are prepared (start_gate.py, at VONK_MASTER_PORT +
+#              4: the engine takes +1..+3, +6, +7 and +11 for its rank pairs and +101..+103 for its control sockets): each rank
+#              loads its pack before its TCP bootstrap, which waits for the others, so a rank still preparing would time every
+#              other rank out.
+set -euo pipefail
+
+CKPT=/models/target
+DS=/opt/ds41-fast
+PY=$DS/venv/bin/python
+GATE=/opt/vonk/bin/start_gate.py
+
+fail() {
+  echo "ds41-fast-launch: $*" >&2
+  exit 2
+}
+
+host= port= max_len= kv= slots=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host=$2; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --max-model-len) max_len=$2; shift 2 ;;
+    --kv-tokens) kv=$2; shift 2 ;;
+    --max-slots) slots=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$host" ] && [ -n "$port" ] && [ -n "$max_len" ] && [ -n "$kv" ] && [ -n "$slots" ] ||
+  fail "--host, --port, --max-model-len, --kv-tokens and --max-slots are required"
+
+# --- placement --------------------------------------------------------------------------------------------------------
+[ "${VONK_WORLD_SIZE:-}" = 4 ] || fail "ds41-fast runs on four Sparks (TP4), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+rank=${VONK_RANK:?ds41-fast-launch: VONK_RANK is not set}
+case "$rank" in 0 | 1 | 2 | 3) ;; *) fail "VONK_RANK must be 0-3" ;; esac
+local_addr=${VONK_LOCAL_ADDR:?ds41-fast-launch: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?ds41-fast-launch: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?ds41-fast-launch: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = 4 ] || fail "VONK_PEER_ADDRS must name four ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+peers=
+for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$master_port; done
+hca=${NCCL_IB_HCA:?ds41-fast-launch: NCCL_IB_HCA is not set; the RoCE mesh needs its RDMA devices}
+hca=${hca#=}
+devices=()
+IFS=, read -r -a entries <<< "$hca"
+for entry in "${entries[@]}"; do
+  [ -z "$entry" ] || devices+=("${entry%%:*}")
+done
+[ "${#devices[@]}" -ge 1 ] && [ -n "${devices[0]}" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+gid=${NCCL_IB_GID_INDEX:?ds41-fast-launch: NCCL_IB_GID_INDEX is not set}
+verbs=${devices[0]}:$gid,${devices[1]:-${devices[0]}}:$gid
+
+# --- prepare: this rank's files ---------------------------------------------------------------------------------------
+[ -f "$CKPT/tokenizer.json" ] && [ -f "$CKPT/model.safetensors.index.json" ] || fail "no checkpoint at $CKPT"
+root=${XDG_CACHE_HOME:-/outputs/cache}/ds41-fast
+pack=$root/r$rank
+files=("rank$rank.ds41" "engram_L1_rank$rank.bin" "engram_L14_rank$rank.bin" "ds41_cert_int8_head_rank$rank.bin"
+  engram_hash_meta_1214.bin)
+
+complete() {
+  local file
+  for file in "${files[@]}"; do [ -s "$1/$file" ] || return 1; done
+}
+
+# A packer runs as a child, so that a stop (TERM) ends it at once.
+run() {
+  "$@" &
+  child=$!
+  wait "$child"
+}
+
+mkdir -p "$root"
+if ! complete "$pack"; then
+  staging=$pack.partial
+  rm -rf "$staging" "$pack"
+  mkdir -p "$staging"
+  echo "ds41-fast-launch: preparing rank $rank's files from $CKPT into $pack (first start of this checkpoint and rank)" >&2
+  child=
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
+  run "$PY" "$DS/pack/export_aux_tables_1214.py" --model-dir "$CKPT" --world-size 4 --out-dir "$staging" \
+    --split-engram --cert-int8
+  for other in 0 1 2 3; do
+    [ "$other" = "$rank" ] || rm -f "$staging/engram_L1_rank$other.bin" "$staging/engram_L14_rank$other.bin" \
+      "$staging/ds41_cert_int8_head_rank$other.bin"
+  done
+  run "$PY" "$DS/pack/pack_model_1214.py" --model-dir "$CKPT" --world-size 4 --rank "$rank" --out "$staging/rank$rank.ds41"
+  run "$PY" "$DS/pack/export_engram_hash_1214.py" --tokenizer "$CKPT/tokenizer.json" --out-dir "$staging"
+  trap - TERM INT
+  complete "$staging" || fail "the packers did not write all of ${files[*]} into $staging"
+  (cd "$staging" && sync "${files[@]}")
+  mv "$staging" "$pack"
+fi
+
+# --- start gate: every rank prepared ----------------------------------------------------------------------------------
+gate_port=$((master_port + 4))
+python3 "$GATE" open "$local_addr" "$gate_port" &
+python3 "$GATE" wait "$gate_port" "${addrs[@]}"
+
+# --- ds41-serve -------------------------------------------------------------------------------------------------------
+# scripts/cluster.conf.example, DS41_ENV on one line as the creator keeps it.
+DS41_ENV=(DS41_BATCH_INVARIANT_EXACT=1 DS41_KV_PACKED_ONLY=1 DS41_CDFP16_RS=0 DS41_W2_DIRECT_MR_CDFP16=0 DS41_ENGRAM_CACHE_MIB=8192 DS41_SPEC_MEM=0 DS41_PREFIX_PARK=0 DS41_C64_K0_MIN_SLOTS=48 DS41_P41B_DENSE=2 DS41_DSPARK_HEAD_PACKED5=1 DS41_INLINE_W2_SCALES=1 DS41_C1_GPU_PIPELINE=1 DS41_C1_ROUTING_TREE=1 DS41_C1_TREE_MAX_FORKS=4 DS41_C1_ROUTING_HURDLE_TPS=90 DS41_YTREE_FORK_CONT=1 DS41_DSPARK_INGRAPH_YCONT=1 DS41_C1_P43D=1 DS41_CED_P42D_FUSE_SHARED=1 DS41_CED_W2_P24B_MIN_M=320 DS41_PP_M1_P24B=1 DS41_PP_W1W3_P43A=1 DS41_PP_FUSE_P43B=1 DS41_W2_P24A_WEIGHT_REUSE=1 DS41_LONGCTX_CERT_PRUNE=1 DS41_ENGRAM_DRAFT_PREFETCH_FORKS=1 DS41_DRIVER_BURST_CAP_US=12000 DS41_B18_BUDGET_C4=20 DS41_B18_BUDGET_C8=24 DS41_B18_CUTOFF_C4=0.55 DS41_B18_CUTOFF_C8=0.60 DS41_B18_CUTOFF_C16=0.62 DS41_MOE_TETRIS_BASE_MS=13.5 DS41_ENGRAM_PRIO_L1=2 DS41_SPEC_K=5 DS41_SPEC_VERIFY_MODE=gumbel DS41_PB_CERT_BV=0 DS41_GSAMPLE_TOP8=1 DS41_BAYES_TOP16=1 DS41_HYBRID_TOPRACE=0 DS41_PREFILL_CHUNK=16384 DS41_PREFILL_HYBRID_16K_W1W3=1 DS41_C1_W1W3=1 DS41_C1_W2=1 DS41_ROUTER_SHARED_LDG256=1 DS41_PROFILE_STEP=0 DS41_PROFILE_OPS=0 DS41_PROFILE_SKEW=0)
+for entry in "${DS41_ENV[@]}"; do export "$entry"; done
+# cluster_4x_start.sh adds this one to DS41_ENV when it is absent (cluster.conf.example sets it to 4096).
+export DS41_ENGRAM_SAFETY_FLOOR_MIB=4096
+export DS41_RANK=$rank DS41_WORLD_SIZE=4 DS41_PEERS=$peers DS41_VERBS=$verbs DS41_MAX_SLOTS=$slots DS41_KV_TOKENS=$kv
+export DS41_MAX_MODEL_LEN=$max_len DS41_MIN_FREE_MIB=3072
+if [ "$rank" = 0 ]; then
+  role=(--tokenizer "$CKPT/tokenizer.json" --bind "$host:$port" --allow-remote-bind)
+else
+  role=(--worker)
+fi
+# The creator's launch: exec, so a stop reaches ds41-serve directly. The files are complete by construction (staged, then
+# renamed into place), so a failed or stopped run keeps them and the next start reuses them.
+exec "$DS/ds41-serve" --lib "$DS/libds41_fast.so" --rank "$rank" --world-size 4 --pack "$pack/rank$rank.ds41" \
+  --max-slots "$slots" --peers "$peers" --verbs "$verbs" "${role[@]}"
