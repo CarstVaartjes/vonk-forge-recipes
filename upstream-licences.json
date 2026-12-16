@@ -232,6 +232,12 @@
         "licenses/kindlingai/tessera/LICENSE"
       ]
     },
+    "knapcio/ds41-fast": {
+      "license": "MIT",
+      "texts": [
+        "licenses/knapcio/ds41-fast/LICENSE"
+      ]
+    },
     "knapcio/GLM-5.3-Flash-4x-DGX-Spark-TP4": {
       "license": "NOASSERTION",
       "texts": [

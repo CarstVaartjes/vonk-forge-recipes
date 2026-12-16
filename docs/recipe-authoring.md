@@ -1375,6 +1375,26 @@ same on every rank) into `$XDG_CACHE_HOME/kimi-fast-tp4/r<rank>`, passes the dra
 (not packed in) and exports the creator's 512k lossless environment from `scripts/tp4_cluster_start.sh`. Its options
 `--turbo` and `--preset 1m` are not offered.
 
+knapcio's ds41-fast recipe (`runtime.engine: ds41-fast`, `adapters/deepseek/knapcio-ds41-fast-four`,
+`tests/recipes/test_ds41_fast_launcher.py`) is his own engine for DeepSeek-V4.1-Flash-1214 on four Sparks (not a fork of
+christopherowen's spark-ds41f): `libds41_fast.so` from `make -B lib-cuda` (CUDA 13.0, nvcc 13.0.88) and the zero-crate
+`ds41-serve` from `cargo build --locked --release`, from the commit and archive digest the Dockerfile pins. The kit names no
+weights revision (it takes the Hugging Face head), so the recipe binds the catalogued head. `ds41-fast-launch` prepares this
+rank's files into `$XDG_CACHE_HOME/ds41-fast/r<rank>` once (a staging directory renamed into place): the creator's
+`export_aux_tables_1214.py --split-engram --cert-int8` has no `--rank` and writes every rank's Engram tables and INT8 head, so
+it runs first and the other ranks' files are deleted at once (the peak is about 210 GB and the steady state about 150 GB;
+`working_bytes` declares the peak), then `pack_model_1214.py --rank <r>` and `export_engram_hash_1214.py` (the packers run in a venv
+from `requirements.lock`; the hash exporter imports the creator's `tools/golden_teacher_1214.py`, so `pack/` and `tools/` keep
+their layout). No `pack_manifest.json` is made (only the packer's all-ranks pass writes one and the engine reads none).
+`--peers` is each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the
+engine takes, so the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from the first two
+`NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others `--worker`. The
+creator's `DS41_ENV` is exported byte for byte; `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
+offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are bound to the recipe's settings. The server
+answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes `tool_choice` only as prompt text and ignores
+`response_format`, so the API lists `auto` only and no structured output. The four Sparks need a 200G RoCE switch, so
+`fabric_ring` stays unset.
+
 drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
 `tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
 installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
