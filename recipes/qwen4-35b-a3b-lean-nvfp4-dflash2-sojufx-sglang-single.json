@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "e817c045de31af72af827cf5c7f72331f9610d5f22dfbbc3bbce0a7df40e9708",
+        "content_sha256": "c076c26e5faeb72a3e73a77b7169cb8f2a8577a762fd8823c69939a629796453",
         "kind": "model",
         "publisher": "sojufx",
-        "slug": "qwen4-35b-a3b-lean-nvfp4-sojufx-9b3d62ba"
+        "slug": "qwen4-35b-a3b-lean-nvfp4-sojufx-7f0279e5"
       }
     },
     {
@@ -74,16 +74,17 @@
     "attribution": [
       "sojufx (recipe and Lean checkpoint)",
       "UkisAI (Swift fine-tune)",
-      "RadixArk (NVFP4 checkpoint and DFlash2 drafter)",
+      "RadixArk (DFlash2 drafter)",
+      "NVIDIA (NVFP4 routed experts)",
       "Alssndr0 (hot-token drafter head and verify cutoff patches)",
       "Qwen",
       "SGLang contributors"
     ],
-    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/050e38f0de1096d6f6e9b46acc0fbdc5818babaa"
+    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/b2820463198448c04548c8d4e5b35d40db12854c"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "0.1.1"
+    "released_at": "2026-12-15",
+    "version": "0.1.2"
   },
   "runtime": {
     "arguments": [
@@ -314,7 +315,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 45857127342,
+            "artifact_bytes": 45857129851,
             "image_bytes": 38000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 20000000000
