@@ -1196,7 +1196,9 @@ def test_trigger_enum_and_helper_vector_hold_the_same_words() -> None:
     assert vector, "the vector lists no trigger"
     for word in vector:
         assert WorkloadMemoryTrigger(word)  # a helper word the sweep cannot parse
-    assert {t.value for t in WorkloadMemoryTrigger} == vector
+    # memory_stall (forge R6) is ahead of the vendored vector; drop the exclusion on re-vendor.
+    ahead = {WorkloadMemoryTrigger.MEMORY_STALL.value}
+    assert {t.value for t in WorkloadMemoryTrigger} - ahead == vector
 
 
 @pytest.mark.parametrize("word", sorted(_worst_case()))

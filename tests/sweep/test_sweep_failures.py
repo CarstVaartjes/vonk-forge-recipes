@@ -49,6 +49,7 @@ from spark_sweep.sweep_contract import (
     SweepFailureClass,
     SweepWaitCode,
     WorkloadExitCause,
+    WorkloadMemoryTrigger,
 )
 from spark_sweep.sweep_failure import FAILURE_FIELDS
 from spark_sweep.sweep_support import IDENTICAL_EXIT_LIMIT
@@ -460,6 +461,13 @@ def test_an_application_failure_names_the_failing_assignment(tmp_path, gateway) 
             ),
             Code.RUNTIME_OOM,
         ),
+        (
+            (
+                "reason=workload.host_memory_exhausted exit_cause=host_memory_exhausted "
+                "mem_available_bytes=1 memory_full_avg10=99 trigger=memory_stall"
+            ),
+            Code.RUNTIME_OOM,
+        ),
     ],
 )
 def test_controller_exit_summary_blames_only_its_recipe(
@@ -731,6 +739,10 @@ def test_identity_change_restarts_the_count(tmp_path, gateway) -> None:
         ("exit_code=1 exit_cause=python_exception", Code.RUNTIME_EXIT),
         (
             "exit_cause=host_memory_exhausted trigger=nvidia_allocation_failure",
+            Code.RUNTIME_OOM,
+        ),
+        (
+            "exit_cause=host_memory_exhausted trigger=memory_stall",
             Code.RUNTIME_OOM,
         ),
     ],
@@ -1441,6 +1453,17 @@ def test_a_rank_killed_from_outside_decides_over_another_ranks_engine_exit() -> 
     failure = workload_exit.smoke_exit_failure(request, [engine, guard])
     assert failure is not None
     assert failure.klass == SweepFailureClass.PLATFORM_EXIT
+
+
+def test_a_memory_stall_run_exit_validates_and_is_the_recipes_oom() -> None:
+    stalled = RunExit.model_validate(
+        {
+            **_vector_exit("host_memory_exhausted"),
+            "trigger": "memory_stall",
+        }
+    )
+    assert stalled.trigger == WorkloadMemoryTrigger.MEMORY_STALL
+    assert workload_exit.recipe_code(stalled.facts) == Code.RUNTIME_OOM
 
 
 def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:

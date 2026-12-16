@@ -43,6 +43,13 @@ ENGINE_EXIT_CAUSES = frozenset(
         WorkloadExitCause.IMAGE_ARCH_MISMATCH,
     }
 )
+# Triggers where the recipe's own memory use exhausted the host.
+_RECIPE_MEMORY_TRIGGERS = frozenset(
+    {
+        WorkloadMemoryTrigger.NVIDIA_ALLOCATION_FAILURE,
+        WorkloadMemoryTrigger.MEMORY_STALL,
+    }
+)
 _FACT = re.compile(r"(?:^|\s)(exit_cause|trigger)=([a-z_]+)(?=\s|$)")
 
 
@@ -54,7 +61,7 @@ def recipe_code(facts: WorkloadExitFacts | None) -> QualificationCauseCode | Non
         return QualificationCauseCode.RUNTIME_EXIT
     if facts.exit_cause == WorkloadExitCause.OOM_KILLED or (
         facts.exit_cause == WorkloadExitCause.HOST_MEMORY_EXHAUSTED
-        and facts.trigger == WorkloadMemoryTrigger.NVIDIA_ALLOCATION_FAILURE
+        and facts.trigger in _RECIPE_MEMORY_TRIGGERS
     ):
         return QualificationCauseCode.RUNTIME_OOM
     return None
