@@ -803,11 +803,7 @@ def _realtime_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
     _write("recipe-api-realtime.json", api)
     _write(
         "api-vectors/realtime-exchange.json",
-        {
-            "transport": "websocket",
-            "path": "/v1/realtime",
-            "steps": _realtime_exchange(),
-        },
+        {"steps": _realtime_exchange()},
     )
     _invalid(
         "recipe-api-realtime-voices-without-audio-output",

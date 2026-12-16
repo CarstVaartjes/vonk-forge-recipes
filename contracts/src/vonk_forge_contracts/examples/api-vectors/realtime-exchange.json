@@ -1,5 +1,4 @@
 {
-  "path": "/v1/realtime",
   "steps": [
     {
       "event": {
@@ -144,6 +143,5 @@
       },
       "from": "server"
     }
-  ],
-  "transport": "websocket"
+  ]
 }
