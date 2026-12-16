@@ -418,7 +418,7 @@ mode (such as `embedding`, `detection` or `realtime`) is an executed word: forge
 `tools/recipes-cli check-recipe-api` requires an API document for every generation, decision, embedding or detection recipe,
 and every non-chat mode needs a smoke case on its endpoint (`MODE_ENDPOINTS`); the `realtime` case (`RT_VOICE_JFK`,
 `transport: websocket`) runs in `spark_sweep/realtime_smoke.py` with the `websockets` sync client (pinned in `pyproject.toml`'s
-`producer-tests` group and in `tools/sweep-recipes`' shebang), judged by the ordinary case assertions; a decision block's
+`producer-tests` group and in `tools/sweep-recipes`' shebang), judged by the ordinary case assertions (a close before the reply is done is a transport failure, never a verdict; its phases are the `EDGES` table); a decision block's
 `decision_attention_layouts` entry needs a serving check that sends that layout.
 A contracts **major** bump is deployed consumer-first: the same tool refuses, on every
 channel, a `CONTRACT_MAJOR` newer than the channel's `contract_major`. Pin the recipes commit in

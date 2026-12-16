@@ -7,10 +7,12 @@ and, once the input transcript has arrived, ``response.create``. The protocol is
 is not modelled here: the reader looks at ``type``, ``delta``, ``transcript`` and
 ``response.status`` only, and keeps every ``error`` event as it came.
 
-The session is a small explicit state machine (``Phase``); ``RealtimeSession.take`` is its one
-transition function. Before ``session.created`` the route has not answered yet: an ``error`` event
-or a close there (the gateway's busy answer is an error event, then close 1011) is the route
-being unavailable, never a verdict on the recipe, and raises ``RealtimeUnavailable``.
+The session is a small explicit state machine (``Phase``, ``EDGES``); ``RealtimeSession.take``
+is its one transition function and returns the edge it took. An ``error`` event after
+``session.created`` is the route's answer and is judged. A close before ``DONE`` (also a drain,
+a gateway redeploy or a proxy drop after ``session.created``) and an ``error`` event before
+``session.created`` (the gateway's busy answer, then close 1011) are the route being
+unavailable, never a verdict on the recipe: ``RealtimeUnavailable``.
 """
 
 from __future__ import annotations
@@ -26,9 +28,9 @@ from dataclasses import dataclass, field
 from email.message import Message
 from enum import StrEnum
 from io import BytesIO
-from typing import Any
+from typing import Any, NamedTuple
 
-from websockets.exceptions import ConnectionClosed, InvalidStatus, WebSocketException
+from websockets.exceptions import InvalidStatus, WebSocketException
 from websockets.sync.client import ClientConnection, connect
 
 #: Realtime clients send 24 kHz mono PCM16LE (the vector's and the fixture's format).
@@ -40,7 +42,7 @@ MAX_FRAME_BYTES = 32 * 1024 * 1024
 
 
 class RealtimeUnavailable(OSError):
-    """The route closed, or answered an ``error``, before ``session.created``."""
+    """The route closed before the session was done, or answered an ``error`` before ``session.created``."""
 
 
 class Phase(StrEnum):
@@ -75,8 +77,32 @@ class RealtimeOutcome:
         }
 
 
+class Edge(NamedTuple):
+    """One taken transition: the phase it left and the server event that moved it."""
+
+    source: Phase
+    event: str
+
+
+TRANSCRIBED = "conversation.item.input_audio_transcription.completed"
+AUDIO_DELTA = "response.output_audio.delta"
+
+#: The edges: ``{phase: {server event type: next phase}}``. An event with no edge from the
+#: phase is ignored. ``DONE`` ends the session, so nothing leaves it.
+EDGES: dict[Phase, dict[str, Phase]] = {
+    Phase.AWAITING_SESSION: {"session.created": Phase.TRANSCRIBING},
+    Phase.TRANSCRIBING: {TRANSCRIBED: Phase.RESPONDING, "error": Phase.DONE},
+    Phase.RESPONDING: {
+        AUDIO_DELTA: Phase.RESPONDING,
+        "response.done": Phase.DONE,
+        "error": Phase.DONE,
+    },
+    Phase.DONE: {},
+}
+
+
 class RealtimeSession:
-    """The transition function of one session; it sends nothing itself."""
+    """The one transition function of a session; it sends nothing itself."""
 
     def __init__(self, pcm: bytes) -> None:
         self.pcm = pcm
@@ -84,32 +110,28 @@ class RealtimeSession:
         self.outcome = RealtimeOutcome()
         self.create_sent_at: float | None = None
 
-    def take(self, event: dict[str, Any], now: float) -> None:
-        """Move on one server event. An ``error`` ends the session; so does ``response.done``."""
+    def take(self, event: dict[str, Any], now: float) -> Edge | None:
+        """Move on one server event; the edge taken, or ``None`` when the event has none."""
         kind = event.get("type")
-        if self.phase is Phase.AWAITING_SESSION:
-            if kind == "error":
-                raise RealtimeUnavailable("an error event before session.created")
-            if kind == "session.created":
-                self.phase = Phase.TRANSCRIBING
-            return
+        if self.phase is Phase.AWAITING_SESSION and kind == "error":
+            raise RealtimeUnavailable("an error event before session.created")
+        if not isinstance(kind, str) or kind not in EDGES[self.phase]:
+            return None
+        edge = Edge(self.phase, kind)
+        target = EDGES[self.phase][kind]
+        self.phase = target
         if kind == "error":
             self.outcome.errors.append(event)
-            self.phase = Phase.DONE
-        elif (
-            self.phase is Phase.TRANSCRIBING
-            and kind == "conversation.item.input_audio_transcription.completed"
-        ):
+        elif kind == TRANSCRIBED:
             transcript = event.get("transcript")
             self.outcome.transcript = transcript if isinstance(transcript, str) else ""
-            self.phase = Phase.RESPONDING
-        elif self.phase is Phase.RESPONDING and kind == "response.output_audio.delta":
+        elif kind == AUDIO_DELTA:
             self._audio(event, now)
-        elif self.phase is Phase.RESPONDING and kind == "response.done":
+        elif kind == "response.done":
             response = event.get("response")
             status = response.get("status") if isinstance(response, dict) else None
             self.outcome.status = status if isinstance(status, str) else None
-            self.phase = Phase.DONE
+        return edge
 
     def _audio(self, event: dict[str, Any], now: float) -> None:
         delta = event.get("delta")
@@ -151,30 +173,31 @@ def _handshake_refusal(url: str, error: InvalidStatus) -> urllib.error.HTTPError
     )
 
 
+def _send_script(connection: ClientConnection, pcm: bytes) -> None:
+    _send(connection, {"type": "session.update", "session": {"turn_detection": None}})
+    for chunk in audio_chunks(pcm):
+        _send(
+            connection,
+            {
+                "type": "input_audio_buffer.append",
+                "audio": base64.b64encode(chunk).decode("ascii"),
+            },
+        )
+    _send(connection, {"type": "input_audio_buffer.commit"})
+
+
 def _step(connection: ClientConnection, session: RealtimeSession, wait: float) -> None:
-    """Read one server event, move the session, and send what the new phase asks for."""
+    """Read one server event, move the session, and send what the edge taken asks for."""
     message = connection.recv(timeout=wait)
     if isinstance(message, bytes):
         return
     event = json.loads(message)
     if not isinstance(event, dict):
         return
-    before = session.phase
-    session.take(event, time.monotonic())
-    if before is Phase.AWAITING_SESSION and session.phase is Phase.TRANSCRIBING:
-        _send(
-            connection, {"type": "session.update", "session": {"turn_detection": None}}
-        )
-        for chunk in audio_chunks(session.pcm):
-            _send(
-                connection,
-                {
-                    "type": "input_audio_buffer.append",
-                    "audio": base64.b64encode(chunk).decode("ascii"),
-                },
-            )
-        _send(connection, {"type": "input_audio_buffer.commit"})
-    elif before is Phase.TRANSCRIBING and session.phase is Phase.RESPONDING:
+    edge = session.take(event, time.monotonic())
+    if edge == Edge(Phase.AWAITING_SESSION, "session.created"):
+        _send_script(connection, session.pcm)
+    elif edge == Edge(Phase.TRANSCRIBING, TRANSCRIBED):
         session.create_sent_at = time.monotonic()
         _send(connection, {"type": "response.create"})
 
@@ -189,12 +212,6 @@ def run_session(
     """Play the script; ``timeout`` bounds the whole session, handshake included."""
     deadline = time.monotonic() + timeout
 
-    def remaining() -> float:
-        left = deadline - time.monotonic()
-        if left <= 0:
-            raise TimeoutError("the realtime session ran past its case timeout")
-        return left
-
     session = RealtimeSession(pcm)
     try:
         with connect(
@@ -204,15 +221,13 @@ def run_session(
             open_timeout=timeout,
             max_size=MAX_FRAME_BYTES,
         ) as connection:
-            while session.phase is not Phase.DONE:
-                try:
-                    _step(connection, session, remaining())
-                except ConnectionClosed as closed:
-                    if session.phase is Phase.AWAITING_SESSION:
-                        raise RealtimeUnavailable(
-                            "closed before session.created"
-                        ) from closed
-                    break  # the route's own answer: the outcome says what it gave
+            while (
+                session.phase is not Phase.DONE
+                and (left := deadline - time.monotonic()) > 0
+            ):
+                _step(connection, session, left)
+            if session.phase is not Phase.DONE:
+                raise TimeoutError("the realtime session ran past its case timeout")
     except InvalidStatus as error:
         raise _handshake_refusal(url, error) from error
     except WebSocketException as error:

@@ -352,8 +352,10 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   transcript arrived (a manual commit never replies by itself). It passes on a non-empty
   input transcript, `response.done` status `completed`, at least 0.5 s of output audio and
   no `error` event; the JFK regexes and the time to the first audio delta (`perf.ttft_ms`)
-  are information. A close or `error` before `session.created` is the route being
-  unavailable (a transport failure that asks again), never a verdict.
+  are information. An `error` event after `session.created` is the route's answer and fails the
+  case. A close at any point before the reply is done (a drain, a gateway redeploy, a proxy
+  drop), a close or `error` before `session.created`, and a refused upgrade are the route being
+  unavailable: a transport failure that asks again, never a verdict.
 
 A newer minor may add an API mode. A consumer reader (`read_catalog`) keeps the entry and holds the block as `UnrecognisedApiBlock`, a marker that carries the word and no facts (`RecipeApi.for_choices` raises `TypeError` for it); producers' strict validation still refuses an unknown mode. The future vector holds one such entry.
 

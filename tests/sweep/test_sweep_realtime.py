@@ -12,6 +12,7 @@ from typing import Any
 
 import pytest
 from repo_root import ROOT
+from websockets.http11 import Response
 from websockets.sync.server import ServerConnection, serve
 
 from spark_sweep import smoke
@@ -51,8 +52,11 @@ def _replay(steps: list[dict[str, Any]]) -> Callable[[ServerConnection], None]:
 
 
 @contextmanager
-def _gateway(handler: Callable[[ServerConnection], None]) -> Generator[str]:
-    with serve(handler, "127.0.0.1", 0) as server:
+def _gateway(
+    handler: Callable[[ServerConnection], None],
+    process_request: Callable[[ServerConnection, Any], Response | None] | None = None,
+) -> Generator[str]:
+    with serve(handler, "127.0.0.1", 0, process_request=process_request) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
@@ -101,5 +105,32 @@ def test_a_close_before_session_created_is_transport_not_a_verdict() -> None:
     with pytest.raises(smoke.TRANSPORT_ERRORS) as closed:
         _run(lambda connection: connection.close(1011))
     failure = smoke._transport_failure(closed.value, "RT_VOICE_JFK", HttpConfig())
-    assert failure.klass != "smoke-assertion"
+    assert failure.klass == "smoke-timeout"
     assert failure.evidence["case"] == "RT_VOICE_JFK"
+
+
+def test_a_close_after_session_created_is_transport_not_a_verdict() -> None:
+    def drain(connection: ServerConnection) -> None:
+        connection.send(json.dumps(VECTOR["steps"][0]["event"]))
+        connection.recv(timeout=5)
+        connection.close(1001)
+
+    with pytest.raises(smoke.TRANSPORT_ERRORS) as closed:
+        _run(drain)
+    failure = smoke._transport_failure(closed.value, "RT_VOICE_JFK", HttpConfig())
+    assert failure.klass == "smoke-timeout"
+
+
+@pytest.mark.parametrize(
+    ("status", "klass"),
+    [(503, "smoke-busy"), (401, "client-authorization-refusal")],
+)
+def test_a_refused_upgrade_keeps_its_http_class(status: int, klass: str) -> None:
+    def refuse(connection: ServerConnection, request: Any) -> Response:
+        return connection.respond(status, "refused\n")
+
+    with _gateway(_replay([]), refuse) as base:
+        with pytest.raises(smoke.TRANSPORT_ERRORS) as refused:
+            smoke.run_case(base, _case(), HttpConfig())
+    failure = smoke._transport_failure(refused.value, "RT_VOICE_JFK", HttpConfig())
+    assert failure.klass == klass
