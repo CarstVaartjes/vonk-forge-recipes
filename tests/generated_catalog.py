@@ -18,7 +18,6 @@ directory, so the suite reuses that build: ``generated_catalog.py <directory>``.
 from __future__ import annotations
 
 import atexit
-import fcntl
 import os
 import shutil
 import subprocess
@@ -69,47 +68,21 @@ def build_generated(directory: Path) -> None:
         shutil.rmtree(stub_dir, ignore_errors=True)
 
 
-XDIST_RUN_ENV = (
-    "PYTEST_XDIST_TESTRUNUID"  # one value for the controller and its workers
-)
-COMPLETE_MARKER = "build-complete"
-
-
-def xdist_shared_dir() -> Path | None:
-    """The directory every worker of one xdist run shares, or None outside xdist."""
-    run = os.environ.get(XDIST_RUN_ENV)
-    return (
-        Path(tempfile.gettempdir()) / f"vonk-recipes-generated-{run}" if run else None
-    )
-
-
 @cache
 def generated_root() -> Path:
-    """Build on first use, once per test run.
+    """Build once per test run: pytest-xdist workers reuse the controller's.
 
-    Nothing builds at configure time. Under pytest-xdist the first worker that
-    needs the outputs builds them into a directory shared by the run, under an
-    exclusive file lock; the others wait on the lock and reuse the finished build
-    (``COMPLETE_MARKER``). The controller removes the directory at session end.
-    Tests only read it.
+    Under pytest-xdist the controller calls this before it starts its workers
+    (``pytest_configure``), so the directory it exports is inherited by every
+    worker. Tests only read it.
     """
     shared = os.environ.get(SHARED_ENV)
     if shared and Path(shared).is_dir():
         return Path(shared)
-    directory = xdist_shared_dir()
-    if directory is None:
-        directory = Path(tempfile.mkdtemp(prefix="vonk-recipes-generated-"))
-        atexit.register(shutil.rmtree, directory, ignore_errors=True)
-        build_generated(directory)
-        return directory
-    directory.parent.mkdir(parents=True, exist_ok=True)
-    with Path(f"{directory}.lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)  # held while building; released on close
-        if not (directory / COMPLETE_MARKER).exists():
-            shutil.rmtree(directory, ignore_errors=True)  # a killed build's leftovers
-            print(f"building the generated catalog into {directory}", file=sys.stderr)
-            build_generated(directory)
-            (directory / COMPLETE_MARKER).touch()
+    directory = Path(tempfile.mkdtemp(prefix="vonk-recipes-generated-"))
+    os.environ[SHARED_ENV] = str(directory)
+    atexit.register(shutil.rmtree, directory, ignore_errors=True)
+    build_generated(directory)
     return directory
 
 
