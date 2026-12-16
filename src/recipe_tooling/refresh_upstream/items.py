@@ -72,6 +72,13 @@ def vendored_kit_models(
     return found
 
 
+KIT_MOVED_REVIEW = (
+    "the kit changed its declared image or model; a whole:false kit's launch values are "
+    "not judged, so review the tier's launch files, then move `source_reference` to the "
+    "held kit commit and run `tools/recipes-cli kit-pins lock {slug}`"
+)
+
+
 def check_kit_dependencies(
     catalog_: refresh_catalog_view.Catalog,
     recipe: dict[str, Any],
@@ -117,8 +124,17 @@ def check_kit_dependencies(
         )
         return
     declared = {d.name: d for d in wanted}
+    manifest = refresh_catalog_view.adapter_manifest(directory)
+    owns = (manifest.get("source") or {}).get("repo", "").lower() == kit[0].lower()
+    # a whole:false kit's launch values are not judged: a changed declaration is a review
+    judged_whole = refresh_catalog_view.judges_whole_kit(
+        refresh_catalog_view.kit_citation_scope(directory, kit[0]),
+        owns_adapter=owns,
+        declared_whole=refresh_catalog_view.whole_kit(directory),
+    )
     for pin in pins:
         locked = lock.get("dependencies", {}).get(pin.name) or {}
+        kit_moved = not judged_whole and locked.get("ref") != pin.ref
         try:
             newest = kit_resolve.newest_information(kit_source, pin)
         # information only: a provider that does not answer is not a failure
@@ -149,11 +165,18 @@ def check_kit_dependencies(
             continue
         if pin.datasource == "hf-revision":
             kit_model_moved(
-                catalog_, recipe, declared[pin.name], pin, locked, info, result
+                catalog_,
+                recipe,
+                declared[pin.name],
+                pin,
+                locked,
+                info,
+                result,
+                kit_moved=kit_moved,
             )
             continue
         if pin.datasource == "oci-image":
-            kit_image_moved(recipe, pin, locked, info, result)
+            kit_image_moved(recipe, pin, locked, info, result, kit_moved=kit_moved)
             continue
         if pin.kind == "branch" and locked.get("ref") == pin.ref:
             # the kit still names the same branch; its head moved since the lock
@@ -191,6 +214,8 @@ def kit_image_moved(
     locked: dict[str, Any],
     info: str,
     result: refresh_model.Assessment,
+    *,
+    kit_moved: bool,
 ) -> None:
     """The image the kit declares is another digest than the lock holds.
 
@@ -198,7 +223,9 @@ def kit_image_moved(
     it (a moved tag, or a kit that pins a newer digest) moves the recipe to the new digest
     of the same repository mechanically: the lock, the Dockerfile's ``FROM`` and the
     recipe's ``base_image`` follow, and the thin layer on top is rebuilt on it. Another
-    repository is a review.
+    repository is a review, and so is a changed declaration (not a re-resolved tag) of
+    a ``whole: false`` kit: its launch values are not judged, so the image is not moved
+    alone and the kit commit stays held.
     """
     slug = recipe["identity"]["slug"]
     result.evidence.append(
@@ -211,6 +238,9 @@ def kit_image_moved(
             f"the kit now runs the image {pin.repo} instead of {locked.get('repo', '?')}: "
             f"another image repository is a review, then run `tools/recipes-cli kit-pins lock {slug}`"
         )
+        return
+    if kit_moved:
+        result.reasons.append(KIT_MOVED_REVIEW.format(slug=slug))
         return
     result.items.append(
         refresh_model.Item(
@@ -240,6 +270,8 @@ def kit_model_moved(
     locked: dict[str, Any],
     info: str,
     result: refresh_model.Assessment,
+    *,
+    kit_moved: bool,
 ) -> None:
     """The kit declares another model repository or revision than the lock holds.
 
@@ -266,6 +298,9 @@ def kit_model_moved(
         result.reasons.append(
             f"the recipe's Model '{declaration.binds}' for the kit's {pin.name} is not catalogued"
         )
+        return
+    if kit_moved:
+        result.reasons.append(KIT_MOVED_REVIEW.format(slug=slug))
         return
     document = found[1]
     result.items.append(
