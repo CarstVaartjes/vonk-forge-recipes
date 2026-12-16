@@ -9,8 +9,6 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from pydantic import ValidationError
-
 from recipe_tooling import vendored_kit_recipe
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
@@ -56,13 +54,12 @@ def vendored_kit_models(root: Path, document: dict[str, Any]) -> dict[str, str]:
     """Slug of each Model a vendored creator recipe.toml pins -> the revision it pins.
 
     The creator's kit is the newest the recipe may take (``vendored_kit_recipe``): a Model
-    moves when the kit moves, never to the repository's head. A document the contract
-    cannot read pins nothing here.
+    moves when the kit moves, never to the repository's head.
     """
-    try:
-        typed = read_recipe(document)
-    except ValidationError:
+    context = root / document["execution"]["build"]["context"]["path"]
+    if not any(context.rglob("recipe.toml")):
         return {}
+    typed = read_recipe(document)
     weights = vendored_kit_recipe.pinned_weights(root, typed)
     if weights is None:
         return {}
@@ -623,7 +620,12 @@ def collect_items(
             target = targets(provider, repo)
             if pinned is not None:
                 # The vendored kit's pin is the newest the Model may take, not the head.
-                target = replace(target, sha=pinned, detailed=False)
+                target = replace(
+                    target,
+                    sha=pinned,
+                    detailed=False,
+                    url=f"https://huggingface.co/{repo}/tree/{pinned}",
+                )
             target = refresh_pinning.detailed(http, target, current)
             if line is not None:
                 note = refresh_pinning.newer_line_note(repo, line, target)

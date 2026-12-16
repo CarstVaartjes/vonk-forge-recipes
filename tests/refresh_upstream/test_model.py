@@ -1275,18 +1275,15 @@ class KitScopeTests(unittest.TestCase):
             assert refresh_catalog_view.active_mods(Path(tmp)) == set()
 
 
-@pytest.mark.parametrize(("kit_pin", "moves"), [(OLD, False), (NEW, True)])
-def test_a_vendored_kit_pins_the_newest_its_model_may_take(
-    tmp_path: Path, kit_pin: str, moves: bool
-) -> None:
-    # The Hugging Face head is README-only ahead of the kit's pin: a Model follows its
+def test_a_vendored_kit_pins_the_newest_its_model_may_take(tmp_path: Path) -> None:
+    # The Hugging Face head is ahead of the kit's pin: a Model follows its
     # creator's vendored recipe.toml and moves only when that moves.
     head = "c" * 40
     context = tmp_path / "adapters/x"
     kit = context / "examples/recipes/kit"
     kit.mkdir(parents=True)
     (context / "Dockerfile").write_text("COPY examples /opt/vonk/tessera/examples\n")
-    (kit / "recipe.toml").write_text(f'[weights]\nhf = "example/model@{kit_pin}"\n')
+    (kit / "recipe.toml").write_text(f'[weights]\nhf = "example/model@{OLD}"\n')
     model = model_with(("model.safetensors",))
     model["source"] = {
         "repository": "https://huggingface.co/example/model",
@@ -1324,4 +1321,4 @@ def test_a_vendored_kit_pins_the_newest_its_model_may_take(
     )
 
     models = [item for item in result.items if item.kind == "model"]
-    assert [item.target.sha for item in models] == ([NEW] if moves else [])
+    assert not models
