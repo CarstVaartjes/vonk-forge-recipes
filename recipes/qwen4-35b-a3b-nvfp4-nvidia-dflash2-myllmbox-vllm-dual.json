@@ -45,10 +45,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "a880e084f7e4c9d1956c5d671929e1877267302a0f85da786f79ed03275194d4",
+        "content_sha256": "c2cde8fae6719d7fc5f627ea8e279d19b0e34fc448878d8ef790b103c27536f2",
         "kind": "model",
         "publisher": "nvidia",
-        "slug": "qwen4-35b-a3b-nvfp4-nvidia-3f0746aa"
+        "slug": "qwen4-35b-a3b-nvfp4-nvidia-00b1f612"
       }
     },
     {
