@@ -1,0 +1,58 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      },
+      "engram": {
+        "binds": "engram",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "&& _erev=(?P<version>[0-9a-f]{40})",
+        "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/config.sh",
+        "pattern": "^BASE_IMAGE=\"\\$\\{BASE_IMAGE:-nvcr\\.io/nvidia/pytorch:(?P<version>[^}\"]+)\\}\"",
+        "repo": "nvcr.io/nvidia/pytorch"
+      },
+      "ref_patches": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^REF_PATCHES_REV=\"\\$\\{REF_PATCHES_REV:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^REF_RECIPE_REPO=\"\\$\\{REF_RECIPE_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      },
+      "ref_tensorfold": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^REF_TF_REV=\"\\$\\{REF_TF_REV:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      },
+      "ref_tools": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^REF_RECIPE_REV=\"\\$\\{REF_RECIPE_REV:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^REF_RECIPE_REPO=\"\\$\\{REF_RECIPE_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "reason": {
+    "tensorfold-serve": "the creator's start.sh and scripts/prepare-tp1.sh are a host Docker supervisor (image build, weight download, preparation containers, memguard); this launcher does their steps inside the one container the platform places (Engram pack for world 1, runtime assets, then the engine) and sources the creator's own scripts/config.sh for the engine's environment"
+  },
+  "renamed": {
+    "licenses/CREDITS.md": "CREDITS.md",
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE": "NOTICE"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "engram"
+  ],
+  "description": "Mia AI Lab's one-Spark TensorFold kit for DeepSeek V4.1 Flash 1214, built from upstream TensorFold with the kit's 102 patches (the pins live in the recipe's source reference and kit lock): an adaptive 1.55-bit EXL3 checkpoint on a single Spark, the model's full one-million-token window, a shared one-million-token pool, four streams with prompt prefix caching, draft-model decoding, thinking on by default with a reasoning-effort setting, tool calls, structured output, and images (up to 50 per request) through the engine's built-in GPU vision encoder; video frames need the creator's separate vision helper, which this recipe does not run. Serves the OpenAI and Anthropic Messages APIs. The Engram tables stay on SSD and are packed once from the original checkpoint at the first start, together with the runtime assets and GPU kernels; later starts reuse them. The creator reports about 34 tokens per second for a single stream and about 60 tokens per second across four streams, and about 98.8 percent of the two-Spark 2.9-bit build's benchmark accuracy. Memory is the creator's measured lowest free RAM under load (about 3.8 GiB), plus the 2 GiB the creator lends from the GPU's display reservation with the spark-attic host daemon, which Vonk Forge does not run: the creator calls that daemon and a headless Spark with nothing else running required for this setup to fit.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-mia-tensorfold-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "1214",
+    "tensorfold",
+    "exl3",
+    "vision",
+    "mia",
+    "spark"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 EXL3 1.55bpw TensorFold Single (Mia)"
+}
