@@ -110,13 +110,13 @@
       "size_bytes": 28129897
     },
     {
-      "id": "tokenizer-config-781e6c74f571-94d5c6ba8f",
+      "id": "tokenizer-config-e72d21f5db53-94d5c6ba8f",
       "path": "tokenizer_config.json",
       "roles": [
         "tokenizer"
       ],
-      "sha256": "781e6c74f571642c71202167b67d9255b28cc439bdda1582ff31346182f5a9c5",
-      "size_bytes": 79936
+      "sha256": "e72d21f5db53b54cc5b197b6e0f30958258948a8158db6ba9dce0f8574e1c0b7",
+      "size_bytes": 79966
     }
   ],
   "format": {
@@ -129,14 +129,13 @@
       "slug": "muse-glimmer-30b"
     },
     "publisher": "meta",
-    "slug": "muse-glimmer-30b-bf16-1297fd7d",
-    "variant": "Muse Glimmer 30B BF16 1297fd7d",
-    "version": "Muse Glimmer 30B BF16 1297fd7d"
+    "slug": "muse-glimmer-30b-bf16-1b461a26",
+    "variant": "Muse Glimmer 30B BF16 1b461a26",
+    "version": "Muse Glimmer 30B BF16 1b461a26"
   },
   "kind": "model",
-  "requires_token": false,
   "source": {
     "repository": "https://huggingface.co/meta-models/Muse-Glimmer-30B",
-    "revision": "1297fd7dfeac4598948a5d15886968435c81c2b7"
+    "revision": "1b461a261934254dc8f8a1cdce71687c72498b50"
   }
 }
