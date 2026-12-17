@@ -36,7 +36,7 @@
         "id_prefix": "primary-",
         "include": "*",
         "mount": {
-          "target": "/models"
+          "target": "/models/Qwen4-35B-A3B-NVFP4"
         },
         "roles": [
           "entrypoint"
@@ -55,7 +55,7 @@
         "id_prefix": "drafter-",
         "include": "*",
         "mount": {
-          "target": "/models/drafter"
+          "target": "/models/Qwen4-35B-A3B-Dflash2"
         },
         "roles": [
           "entrypoint"
@@ -331,14 +331,14 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"dflash\",\"model\":\"/models/drafter\",\"num_speculative_tokens\":7,\"rejection_sample_method\":\"block\",\"draft_sample_method\":\"probabilistic\",\"kv_cache_dtype\":\"bfloat16\"}"
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/Qwen4-35B-A3B-Dflash2\",\"num_speculative_tokens\":7,\"rejection_sample_method\":\"block\",\"draft_sample_method\":\"probabilistic\",\"kv_cache_dtype\":\"bfloat16\"}"
       }
     ],
     "engine": "vllm",
     "entrypoint": [
       "/opt/vonk/bin/vllm",
       "serve",
-      "/models"
+      "/models/Qwen4-35B-A3B-NVFP4"
     ],
     "environment": [
       {
