@@ -33,6 +33,7 @@ from test_dsgb10_launcher import (
 
 ADAPTER = ROOT / "adapters/deepseek/sybil-solutions-pico-four"
 SLUG = "deepseek-v4-1-flash-1214-sybil-solutions-dsgb10-four"
+CHECKPOINT_MOUNT = "/models/target"
 SETTINGS = (
     "PICO_RANK",
     "PICO_FLEET",
@@ -45,15 +46,16 @@ SETTINGS = (
 )
 # The creator's entrypoint, faked: it logs its step, its arguments and the settings it reads, then runs the fake engine
 # (`rank`) or front end (`front`).
-FAKE_ENTRYPOINT = """#!/bin/bash
+LOGGED = "".join(f" {name}=${name}" for name in SETTINGS)
+FAKE_ENTRYPOINT = f"""#!/bin/bash
 step=$1; shift
-echo "entrypoint $step $* |%s" >> "$LOG"
+echo "entrypoint $step $* |{LOGGED}" >> "$LOG"
 case "$step" in
   rank) exec "$(dirname "$0")/bin/dsgb10_rank" --rank "$PICO_RANK" ;;
   front) exec "$(dirname "$0")/bin/dsfront" --listen "$PICO_LISTEN" "$@" ;;
 esac
 exit 2
-""" % "".join(f' {name}=${name}' for name in SETTINGS)
+"""
 
 
 def _recipe_argv_and_env() -> tuple[list[str], dict[str, str]]:
@@ -108,7 +110,7 @@ def launch(tmp_path: Path) -> Launch:
         _moved(
             (ADAPTER / "dsgb10-launch").read_text(),
             {
-                "/models/target": ckpt,
+                CHECKPOINT_MOUNT: ckpt,
                 "/opt/vonk/bin/start_gate.py": gate,
                 "/opt/vonk/bin/make_hashmap_stdlib.py": hashmap,
                 "/opt/pico": pico,
