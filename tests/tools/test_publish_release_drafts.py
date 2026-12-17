@@ -10,7 +10,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shutil
 import subprocess
 import textwrap
 from pathlib import Path
@@ -54,7 +53,9 @@ def emit(value):
 
 
 def not_found():
-    print("HTTP 404: Not Found", file=sys.stderr)
+    # Real gh prints the error body on stdout, --jq or not, and exits 1.
+    print(json.dumps({"message": "Not Found", "status": "404"}))
+    print("gh: Not Found (HTTP 404)", file=sys.stderr)
     sys.exit(1)
 
 
@@ -74,9 +75,10 @@ if args[0] == "api":
         sys.exit(0)
     if path == prefix + "/latest":
         published = [r for r in state["releases"] if not r["draft"]]
+        marked = [r for r in published if r["tag_name"] == state.get("latest")]
         if not published:
             not_found()
-        emit(published[-1])
+        emit((marked or published)[-1])
     if path.startswith("repos/" + os.environ["GITHUB_REPOSITORY"] + "/compare/"):
         base, head = path.rsplit("/", 1)[1].split("...")
         main = state.get("main", [])
@@ -88,8 +90,7 @@ if args[0] == "api":
         tag = path.rsplit("/", 1)[1]
         found = [r for r in state["releases"] if r["tag_name"] == tag and not r["draft"]]
         if not found:
-            print("HTTP 404: Not Found", file=sys.stderr)
-            sys.exit(1)
+            not_found()
         print(json.dumps(found[0]))
         sys.exit(0)
     if path == prefix:
@@ -112,6 +113,7 @@ elif args[:2] == ["release", "create"]:
     state["releases"].append({
         "id": state["next_id"], "tag_name": tag, "draft": "--draft" in args,
         "target_commitish": option("--target"), "name": option("--title"),
+        "body": option("--notes"),
         "assets": [Path(a).name for a in args[3:] if a.startswith("/")],
     })
     save()
@@ -126,6 +128,10 @@ elif args[:2] == ["release", "edit"]:
         state["tags"].setdefault(release["tag_name"], release["target_commitish"])
     if "--title" in args:
         release["name"] = option("--title")
+    if "--notes" in args:
+        release["body"] = option("--notes")
+    if "--latest" in args:
+        state["latest"] = release["tag_name"]
     save()
     sys.exit(0)
 print("unexpected gh call: " + " ".join(args), file=sys.stderr)
@@ -160,31 +166,55 @@ def run_step(name: str, tmp_path: Path, env: dict[str, str]) -> None:
     assert result.returncode == 0, result.stderr
 
 
-def publish(
-    tmp_path: Path, releases: list[dict[str, object]], wheel: str = ""
-) -> dict[str, Any]:
-    (tmp_path / "bin").mkdir()
-    for name, body in (("gh", FAKE_GH), ("release-python", FAKE_PYTHON)):
-        (tmp_path / "bin" / name).write_text(body)
-        (tmp_path / "bin" / name).chmod(0o755)
-    state = tmp_path / "state.json"
-    tags = {r["tag_name"]: r["target_commitish"] for r in releases if not r["draft"]}
-    state.write_text(json.dumps({"releases": releases, "tags": tags, "next_id": 10}))
-    (tmp_path / "release").mkdir()
-    (tmp_path / "attestation.json").write_text("{}")
-    output = tmp_path / "output"
+def environment(tmp_path: Path, sha: str) -> dict[str, str]:
+    output = tmp_path / f"output-{sha[0]}"
     output.write_text("")
-    env = {
-        "FAKE_GH_STATE": str(state),
+    return {
+        "FAKE_GH_STATE": str(tmp_path / "state.json"),
         "GITHUB_REPOSITORY": REPOSITORY,
-        "GITHUB_SHA": SHA,
+        "GITHUB_SHA": sha,
         "GITHUB_OUTPUT": str(output),
         "RUNNER_TEMP": str(tmp_path),
         "RELEASE_TAG": TAG,
         "RELEASE_TEST_PYTHON": "/usr/bin/false",
     }
+
+
+def install(
+    tmp_path: Path, releases: list[dict[str, object]], main: list[str] | None = None
+) -> None:
+    """Fake gh and release Python on PATH; ``main`` lists main's commits, oldest first."""
+
+    (tmp_path / "bin").mkdir()
+    for name, body in (("gh", FAKE_GH), ("release-python", FAKE_PYTHON)):
+        (tmp_path / "bin" / name).write_text(body)
+        (tmp_path / "bin" / name).chmod(0o755)
+    tags = {r["tag_name"]: r["target_commitish"] for r in releases if not r["draft"]}
+    state = {"releases": releases, "tags": tags, "next_id": 10, "main": main or []}
+    (tmp_path / "state.json").write_text(json.dumps(state))
+    (tmp_path / "release").mkdir()
+    (tmp_path / "attestation.json").write_text("{}")
+
+
+def compare_step(tmp_path: Path, sha: str) -> dict[str, str]:
+    """The outputs of the publish job's compare step for a run on ``sha``."""
+
+    env = environment(tmp_path, sha)
     run_step("Compare with the published release", tmp_path, env)
-    outputs = dict(line.split("=", 1) for line in output.read_text().splitlines())
+    lines = Path(env["GITHUB_OUTPUT"]).read_text().splitlines()
+    return dict(line.split("=", 1) for line in lines)
+
+
+def publish(
+    tmp_path: Path,
+    releases: list[dict[str, object]],
+    wheel: str = "",
+    main: list[str] | None = None,
+) -> dict[str, Any]:
+    install(tmp_path, releases, main)
+    outputs = compare_step(tmp_path, SHA)
+    assert outputs.get("skip") != "true"
+    env = environment(tmp_path, SHA)
     run_step(
         "Publish or update the contract-version release",
         tmp_path,
@@ -197,7 +227,7 @@ def publish(
             "WHEEL": wheel,
         },
     )
-    return json.loads(state.read_text())
+    return json.loads((tmp_path / "state.json").read_text())
 
 
 def draft(release_id: int) -> dict[str, object]:
@@ -211,7 +241,6 @@ def draft(release_id: int) -> dict[str, object]:
     }
 
 
-@pytest.mark.skipif(shutil.which("jq") is None, reason="gh's --jq is emulated with jq")
 @pytest.mark.parametrize("stranded", [[], [draft(1)], [draft(1), draft(2)]])
 def test_a_stranded_draft_is_replaced_by_a_published_release(
     tmp_path: Path, stranded: list[dict[str, object]]
@@ -227,7 +256,6 @@ def test_a_stranded_draft_is_replaced_by_a_published_release(
     assert other in state["releases"]
 
 
-@pytest.mark.skipif(shutil.which("jq") is None, reason="gh's --jq is emulated with jq")
 def test_a_new_version_is_undrafted_only_with_its_wheel(tmp_path: Path) -> None:
     wheel = tmp_path / "contracts-3.0.0-py3-none-any.whl"
     wheel.write_bytes(b"wheel")
@@ -250,36 +278,28 @@ def published_from(commit: str) -> dict[str, object]:
     return {**draft(1), "draft": False, "body": notes}
 
 
-@pytest.mark.skipif(shutil.which("jq") is None, reason="gh's --jq is emulated with jq")
+# Main is OLD_SHA -> SHA -> NEWER_SHA: a run on SHA is no longer at its head.
+MAIN = [OLD_SHA, SHA, NEWER_SHA]
+
+
 @pytest.mark.parametrize(
-    ("releases", "publishes"),
+    ("releases", "skips"),
     [
-        ([published_from(OLD_SHA)], True),  # main moved on since: still progress
-        ([published_from(SHA)], True),  # a rerun heals its own release
-        ([published_from(NEWER_SHA)], False),  # never back over newer content
-        ([published_from("c" * 40)], True),  # a commit compare cannot find
-        ([], True),  # no release yet
+        ([published_from(OLD_SHA)], False),  # main moved on since: still progress
+        ([published_from(SHA)], False),  # a rerun heals its own release
+        ([published_from(NEWER_SHA)], True),  # never back over newer content
+        ([published_from("c" * 40)], False),  # a commit compare cannot find (404)
+        ([], False),  # no release yet (404)
     ],
 )
 def test_a_run_publishes_unless_the_release_holds_newer_content(
-    tmp_path: Path, releases: list[dict[str, object]], publishes: bool
+    tmp_path: Path, releases: list[dict[str, object]], skips: bool
 ) -> None:
-    # Main is OLD_SHA -> SHA -> NEWER_SHA: this run's commit is no longer its head.
-    (tmp_path / "bin").mkdir()
-    (tmp_path / "bin" / "gh").write_text(FAKE_GH)
-    (tmp_path / "bin" / "gh").chmod(0o755)
-    state = {"releases": releases, "tags": {}, "main": [OLD_SHA, SHA, NEWER_SHA]}
-    (tmp_path / "state.json").write_text(json.dumps(state))
-    output = tmp_path / "output"
-    output.write_text("")
-    run_step(
-        "Order this commit against the published release",
-        tmp_path,
-        {
-            "FAKE_GH_STATE": str(tmp_path / "state.json"),
-            "GITHUB_REPOSITORY": REPOSITORY,
-            "GITHUB_SHA": SHA,
-            "GITHUB_OUTPUT": str(output),
-        },
-    )
-    assert output.read_text() == f"publish={str(publishes).lower()}\n"
+    install(tmp_path, releases, MAIN)
+    assert (compare_step(tmp_path, SHA).get("skip") == "true") is skips
+
+
+def test_the_gate_reads_the_commit_the_publish_step_records(tmp_path: Path) -> None:
+    publish(tmp_path, [published_from(OLD_SHA)], main=MAIN)  # updated in place
+    assert compare_step(tmp_path, OLD_SHA).get("skip") == "true"
+    assert compare_step(tmp_path, NEWER_SHA).get("skip") != "true"
