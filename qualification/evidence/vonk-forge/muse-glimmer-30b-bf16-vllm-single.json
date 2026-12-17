@@ -54,14 +54,83 @@
         "topology": "single"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "035f9b9e39dfcf8401741e16a162e96ea560cda68bdd272fdc9a9d58474eac90",
+        "source_bundle_sha256": "53952c32261c23f376adae2819875327a65ab512fd50f0a939ced7a03166f0dc",
+        "runtime_image": {
+          "build_key": "1ed790f7c20d7806caec513bd89c1eaf0a9d3ef3a316dc79b70599144baec6d4",
+          "image_digest": "sha256:b61e0f123563ab4c57b41e1c4aad65a51cc09dbd77dd012a401e21535bb04eb4"
+        },
+        "model_digests": [
+          "f046c1de3e34421589ed605dbc3881b797869669e4ec4df5633447aa3c0c9a43"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "476e05999f149427d563c13e499385887733d02e67cbdf0673324ca80c8a64dc"
+      ],
+      "tested_at": "2026-12-17T06:38:34.225422Z",
+      "platform": {
+        "controller_source_sha": "492d7d9affc25578587c745c6fbbeb0bc2c8dc2f",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [
+    {
+      "content_sha256": "035f9b9e39dfcf8401741e16a162e96ea560cda68bdd272fdc9a9d58474eac90",
+      "role": "entrypoint",
+      "steady_bytes": 115012665344,
+      "budget_bytes": 107143849821
+    },
     {
       "content_sha256": "a92017bf34907775ba2fabd521bc8c32b6d374fad03458579af1ea00e1ed54c0",
       "role": "entrypoint",
       "steady_bytes": 114875437056,
       "budget_bytes": 107143849821
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "035f9b9e39dfcf8401741e16a162e96ea560cda68bdd272fdc9a9d58474eac90",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-17T06:41:40.144636Z",
+      "cold_first_request_ms": 16832.3,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "gap": "no-answer"
+        },
+        {
+          "lane": "decode-prose",
+          "gap": "budget"
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 8013,
+            "ttft_ms": 6370.5,
+            "prefill_tokens_per_second": 1257.83,
+            "replay_ttft_ms": 1042.5,
+            "replay_speedup": 6.11
+          }
+        },
+        {
+          "lane": "vision",
+          "gap": "budget"
+        }
+      ]
     }
   ]
 }

@@ -30,6 +30,35 @@
         "topology": "multi"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "b431f44ba862cbf043014865e05992e045545465a9635d8b48d8b5aef07eca9b",
+        "source_bundle_sha256": "02399f84260601fa6c832fcb06e58200b57c33ea869e264779298379b6c81acb",
+        "runtime_image": {
+          "build_key": "4f6c29045582aa7e6397a54169af9ef499322d8f4d59c26276dc2780ee720d87",
+          "image_digest": "sha256:ca589e54d561a7a200a28f9b287e888395f93e11e5cf1957e73eaf3d8e0dcc37"
+        },
+        "model_digests": [
+          "f4cef86fe24d0c6598e059eaa6614d5fdd22a9274f52937aad67aba0eaeaa50e"
+        ],
+        "required_sparks": 2,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "e4d76adb93b53166f4d556a7607518a217db542297c3c3d685b4bd5a591f11e9"
+      ],
+      "tested_at": "2026-12-17T05:32:18.368858Z",
+      "platform": {
+        "controller_source_sha": "492d7d9affc25578587c745c6fbbeb0bc2c8dc2f",
+        "hardware_class": "GB10",
+        "spark_count": 2,
+        "topology": "multi"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [
@@ -44,6 +73,102 @@
       "role": "worker",
       "steady_bytes": 117728206848,
       "budget_bytes": 111063746765
+    },
+    {
+      "content_sha256": "b431f44ba862cbf043014865e05992e045545465a9635d8b48d8b5aef07eca9b",
+      "role": "entrypoint",
+      "steady_bytes": 118582161408,
+      "budget_bytes": 111063746765
+    },
+    {
+      "content_sha256": "b431f44ba862cbf043014865e05992e045545465a9635d8b48d8b5aef07eca9b",
+      "role": "worker",
+      "steady_bytes": 118013476864,
+      "budget_bytes": 111063746765
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "b431f44ba862cbf043014865e05992e045545465a9635d8b48d8b5aef07eca9b",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-17T05:33:27.809685Z",
+      "cold_first_request_ms": 1266.9,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 327.9,
+            "tokens_per_second": 52.54,
+            "last_token_ms": 10053.3,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 311.0,
+            "tokens_per_second": 30.68,
+            "last_token_ms": 16968.1,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7639,
+            "ttft_ms": 3201.1,
+            "prefill_tokens_per_second": 2386.35,
+            "replay_ttft_ms": 327.8,
+            "replay_speedup": 9.76
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 30332,
+            "ttft_ms": 12494.7,
+            "prefill_tokens_per_second": 2427.6,
+            "replay_ttft_ms": 344.6,
+            "replay_speedup": 36.26
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 12557.6
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 891,
+            "aggregate_tokens_per_second": 66.15,
+            "max_gap_ms": 937.2,
+            "last_token_ms": 13470.1
+          }
+        },
+        {
+          "lane": "tool-call",
+          "measure": {
+            "kind": "check",
+            "passed": true,
+            "latency_ms": 946.7
+          }
+        }
+      ]
     }
   ]
 }

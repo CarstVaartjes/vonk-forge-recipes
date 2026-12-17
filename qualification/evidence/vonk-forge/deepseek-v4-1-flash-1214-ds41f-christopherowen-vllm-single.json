@@ -50,11 +50,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "4c57309379cdb9b804b3e78ad9d6c7a7e434cbf3ddf7d31826050293b12ce696"
+        "ce8987acb15b4d4a9ff6ffc0487de7c92d2e3f3365ee379fe70ff05be3f04e59"
       ],
-      "tested_at": "2026-12-16T20:51:35.334736Z",
+      "tested_at": "2026-12-17T09:38:33.741139Z",
       "platform": {
-        "controller_source_sha": "7068e56b55804ea6d7dd8626d4cd764b669dbce6",
+        "controller_source_sha": "b8d24e641925a92c93d37d6dc4976c6986824f07",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -66,7 +66,7 @@
     {
       "content_sha256": "fbf557a662d06ede5e129d3ab76012d4b63fa64638a0bd9029f6fe111a67f983",
       "role": "entrypoint",
-      "steady_bytes": 123442696192
+      "steady_bytes": 123458609152
     }
   ],
   "quick_probe": [
@@ -74,8 +74,8 @@
       "content_sha256": "fbf557a662d06ede5e129d3ab76012d4b63fa64638a0bd9029f6fe111a67f983",
       "suite": "quick-1",
       "option_choices": {},
-      "measured_at": "2026-12-16T20:54:20.505047Z",
-      "cold_first_request_ms": 3534.9,
+      "measured_at": "2026-12-17T09:41:26.127393Z",
+      "cold_first_request_ms": 3903.3,
       "lanes": [
         {
           "lane": "decode-code",
@@ -83,9 +83,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 512,
-            "ttft_ms": 5739.6,
-            "tokens_per_second": 19.6,
-            "last_token_ms": 31814.8,
+            "ttft_ms": 5741.7,
+            "tokens_per_second": 19.58,
+            "last_token_ms": 31836.9,
             "temperature": 0.0
           }
         },
@@ -95,9 +95,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 512,
-            "ttft_ms": 5094.3,
-            "tokens_per_second": 15.38,
-            "last_token_ms": 38322.5,
+            "ttft_ms": 5090.5,
+            "tokens_per_second": 15.22,
+            "last_token_ms": 38653.8,
             "temperature": 0.0
           }
         },
@@ -105,22 +105,22 @@
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 7585,
-            "ttft_ms": 8981.9,
-            "prefill_tokens_per_second": 844.48,
-            "replay_ttft_ms": 2238.3,
-            "replay_speedup": 4.01
+            "prompt_tokens": 7587,
+            "ttft_ms": 8926.4,
+            "prefill_tokens_per_second": 849.95,
+            "replay_ttft_ms": 2231.1,
+            "replay_speedup": 4.0
           }
         },
         {
           "lane": "prefill-32k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 30331,
-            "ttft_ms": 20796.2,
-            "prefill_tokens_per_second": 1458.49,
-            "replay_ttft_ms": 1909.6,
-            "replay_speedup": 10.89
+            "prompt_tokens": 30333,
+            "ttft_ms": 20933.3,
+            "prefill_tokens_per_second": 1449.03,
+            "replay_ttft_ms": 1863.8,
+            "replay_speedup": 11.23
           }
         },
         {
@@ -128,7 +128,7 @@
           "measure": {
             "kind": "check",
             "passed": true,
-            "latency_ms": 20796.2
+            "latency_ms": 20933.3
           }
         },
         {
@@ -137,9 +137,9 @@
             "kind": "burst",
             "requests": 4,
             "output_tokens": 1024,
-            "aggregate_tokens_per_second": 22.91,
-            "max_gap_ms": 617.5,
-            "last_token_ms": 44691.2
+            "aggregate_tokens_per_second": 24.33,
+            "max_gap_ms": 521.8,
+            "last_token_ms": 42086.7
           }
         },
         {
@@ -147,14 +147,14 @@
           "measure": {
             "kind": "check",
             "passed": true,
-            "latency_ms": 10279.1
+            "latency_ms": 10491.4
           }
         },
         {
           "lane": "vision",
           "measure": {
             "kind": "latency",
-            "latency_ms": 4464.6,
+            "latency_ms": 4500.4,
             "output_tokens": 2
           }
         }
