@@ -88,11 +88,11 @@
       "Qwen",
       "fly9i (zhengfei)"
     ],
-    "source_reference": "https://github.com/fly9i/spark-engine/tree/0f0d81b1836e9f33f8e8f9a70dc3352e6a1d1da8"
+    "source_reference": "https://github.com/fly9i/spark-engine/tree/737573dfcaf851415b61dcf27b114b3a9bc349cf"
   },
   "release": {
     "released_at": "2026-12-17",
-    "version": "0.3.30"
+    "version": "0.3.31"
   },
   "runtime": {
     "arguments": [
