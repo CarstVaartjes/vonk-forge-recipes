@@ -11,12 +11,10 @@
       "dockerfile": "adapters/llm/ashhart-tensorfold-single/Dockerfile",
       "network": {
         "hosts": [
-          "archive.ubuntu.com",
           "github.com",
           "objects.githubusercontent.com",
           "ports.ubuntu.com",
           "release-assets.githubusercontent.com",
-          "security.ubuntu.com",
           "storage.googleapis.com"
         ]
       },

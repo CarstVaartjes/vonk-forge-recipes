@@ -637,14 +637,16 @@ LOOPBACK_MARKERS = ("tensorfold-loopback", "TENSORFOLD_API_KEY", "--api-key")
 def passes_loopback_bind(context: Path) -> bool:
     """Whether the adapter's launcher serves TensorFold on loopback or with a key.
 
-    The sources are the top-level files of the build context except
-    ``vendored-upstream.json``, as for :func:`passes_rank_key`; the one predicate for
-    the refresh rule and the launcher guard test.
+    The sources are the launchers: the top-level files of the build context except
+    ``vendored-upstream.json``, the Dockerfile and the shared ``tensorfold-loopback``
+    itself (which names the markers whether or not a launcher runs it); the one
+    predicate for the refresh rule and the launcher guard test.
     """
+    skipped = {vendored.MANIFEST, "Dockerfile", "tensorfold-loopback"}
     return any(
         marker in path.read_text(errors="ignore")
         for path in context.iterdir()
-        if path.is_file() and path.name != vendored.MANIFEST
+        if path.is_file() and path.name not in skipped
         for marker in LOOPBACK_MARKERS
     )
 

@@ -1491,13 +1491,16 @@ and write it to `$TMPDIR/tensorfold-rank.key`; the link is fabric-only, so this 
 (`adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-serve`, `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`,
 which also checks every adapter whose Dockerfile pins a TensorFold release (`TF_VERSION`) at 1.3.8 or later).
 
-TensorFold 1.4.5 and later refuse to serve a non-loopback `--host` without an API key, and on a loopback bind answer
-only a request whose `Host` is loopback or named by `--allowed-host` (HTTP 403 otherwise). The platform reaches the
-engine with no key at the run's endpoint address, so a launcher at such a release runs the engine through the shared
-`adapters/_shared/tensorfold-loopback` (`/opt/vonk/bin/tensorfold-loopback ENGINE serve MODEL ARG...`; the image
-installs socat): the engine gets a free loopback port and the endpoint address from `$VONK_RUNTIME_SPEC` as
-`--allowed-host`, socat listens on the recipe's `--host` and `--port` and forwards each connection unchanged, and
-either process ending ends the other. Ranks above 0 serve no HTTP and only take `--host 127.0.0.1`. Every caller
+TensorFold 1.4.5 and later refuse to serve a non-loopback `--host` without an API key (a keyless `--unix-socket` is
+allowed), and on a loopback or Unix-socket bind answer only a request whose `Host` is loopback or named by
+`--allowed-host` (HTTP 403 otherwise). The platform reaches the engine with no key at the run's endpoint address, so a
+launcher at such a release runs the engine through the shared `adapters/_shared/tensorfold-loopback`
+(`/opt/vonk/bin/tensorfold-loopback ENGINE serve MODEL ARG...`; the image installs socat): the engine serves on a new
+socket in `$TMPDIR/tensorfold-http` (mode 0700; the engine refuses a directory others can write) with the endpoint
+address from `$VONK_RUNTIME_SPEC` as `--allowed-host`, socat listens on the recipe's `--host` and `--port` and forwards
+each connection unchanged, and either process ending ends the other. socat's output is discarded: during the load each
+readiness probe is a refused connection, and a line per probe would count as load progress for the start-stall guard;
+the supervisor writes one line only when socat ends first. Ranks above 0 serve no HTTP and only take `--host 127.0.0.1`. Every caller
 reaches the engine as a loopback peer, so the routes it keeps for a local caller when it has no key (request cancel,
 prompt-cache flush, deleting saved state) accept them; the display text says so (`adapters/llm/ashhart-tensorfold-single`, `adapters/glm/bizuayeu-sage-tensorfold-dual`,
 `tests/recipes/test_tensorfold_loopback.py`, which fails a TensorFold adapter on such a release whose launcher neither

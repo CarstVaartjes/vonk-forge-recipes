@@ -74,7 +74,7 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
 - A multi-host TensorFold launcher at release 1.3.8 or later exports `TF_RANK_SECRET_FILE` (a 0600 file, identical on every rank);
   `tests/recipes/test_sfxnz_glm_tensorfold_launcher.py::test_multi_node_tensorfold_adapters_at_1_3_8_or_later_export_the_rank_key` guards it.
 - A TensorFold launcher at release 1.4.5 or later runs the engine through `adapters/_shared/tensorfold-loopback` (engine on
-  loopback, socat on the recipe's port) or passes a key; `tests/recipes/test_tensorfold_loopback.py` guards it, and the
+  a Unix socket, socat on the recipe's port, socat's output discarded) or passes a key; `tests/recipes/test_tensorfold_loopback.py` guards it, and the
   refresh makes a release move without either a review reason (authoring guide, TensorFold).
 - Use contract models and enums for structures, states, reasons and codes we
   control. External wire extensions are distinct from locally owned structures.

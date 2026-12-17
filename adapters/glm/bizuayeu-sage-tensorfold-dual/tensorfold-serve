@@ -9,9 +9,9 @@ NCCL_IB_HCA and TF_ROCE_HCA stay environment. Both ranks get the same serve opti
 Controller supplies the rendezvous, the interface and the RoCE rails; this launcher fails closed when any is missing or
 malformed. TensorFold 1.3.8 also makes ranks on more than one host prove a shared key, so the launcher writes one from
 the rendezvous (a pairing token over the fabric-only link, not a credential) and exports TF_RANK_SECRET_FILE.
-The engine serves an unkeyed listener only on loopback (1.4.5 refuses another --host without an API key), so every
-rank gets --host 127.0.0.1 and rank 0, the only rank that serves HTTP, runs behind tensorfold-loopback: socat on the
-recipe's --host and --port, forwarding to the engine.
+The engine serves an unkeyed listener only locally (1.4.5 refuses another --host without an API key), so rank 0, the
+only rank that serves HTTP, runs behind tensorfold-loopback (the engine on a Unix socket, socat on the recipe's --host
+and --port), and the other ranks, which the same check refuses, get --host 127.0.0.1.
 """
 
 import hashlib
