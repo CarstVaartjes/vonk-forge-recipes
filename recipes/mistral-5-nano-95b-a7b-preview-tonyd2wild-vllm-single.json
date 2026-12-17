@@ -1,0 +1,329 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "1d7eac304a83716f29254befd22426305bc4b34cec471f865507982d070014fe",
+        "repository": "vllm/vllm-omni"
+      },
+      "context": {
+        "path": "adapters/mistral/tonyd2wild-nemochonk-nano-single"
+      },
+      "dockerfile": "adapters/mistral/tonyd2wild-nemochonk-nano-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "wheels.vllm.ai",
+          "pypi.org",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-tonyd2wild-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "nemochonk-nano"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "9a9d8b02b5aa49855dae6793411576006fb6cf17eb759a03ec62b80ecf10363b",
+        "kind": "model",
+        "publisher": "mistralai",
+        "slug": "mistral-5-nano-95b-a7b-preview-9cd610c3"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The checkpoint as shipped on the fork's default kernels (scripts/start.sh). The creator reports 29.3 tok/s for one user at temperature 0 with MTP 3, a 4,257,355-token KV pool, GSM8K-50 49 of 50 and 17 of 17 functional checks.",
+          "label": "Stock (default)",
+          "value": "stock"
+        },
+        {
+          "env": {
+            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel"
+          },
+          "help": "VARIANT=S2: stock weights, only the MXFP8 trunk moved from FlashInfer CUTLASS to b12x. The creator reports 32.7 tok/s for one user, a 4,202,528-token pool, logit agreement on the stock run-to-run floor, GSM8K-50 49 of 50 and 17 of 17 checks.",
+          "label": "Stock weights, b12x kernel",
+          "value": "s2"
+        },
+        {
+          "env": {
+            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel",
+            "VLLM_ML5_ONLINE_MXFP8": "1"
+          },
+          "help": "VARIANT=A: S2 plus the BF16 linear-attention and latent MoE projections quantized to MXFP8 at load. The creator reports 38.5 tok/s for one user, a 4,526,010-token pool, about twice the stock mean KL (0.0092), GSM8K-50 49 of 50 and 17 of 17 checks; it meets the creator's quality bar.",
+          "label": "8-bit variant A",
+          "value": "a"
+        },
+        {
+          "env": {
+            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel",
+            "VLLM_ML5_MXFP8_LM_HEAD": "1",
+            "VLLM_ML5_ONLINE_MXFP8": "1"
+          },
+          "help": "VARIANT=B, start_fp8.sh's own default and what the creator serves: A plus an MXFP8 copy of the lm_head (logits in BF16, the BF16 head stays loaded, about 0.83 GB more). The creator reports 52.0 tok/s for one user, a 4,161,407-token pool, mean KL 0.0101 and GSM8K-50 48 of 50, which the creator counts below its quality bar until a larger eval says otherwise.",
+          "label": "8-bit variant B",
+          "value": "b"
+        }
+      ],
+      "help": "Which of the creator's launches runs. Stock is the kit's default start.sh (the checkpoint as shipped, its rollback). The other three are start_fp8.sh variants: every MXFP8 linear on FlashInfer's SM12x-native b12x kernel, and A and B also quantize the checkpoint's BF16 layers to MXFP8 at load (the kit's opt-in patch switches, built into the image). All keep MTP 3, the 1,048,576-token context and gpu-memory-utilization 0.75.",
+      "label": "Weights and kernels",
+      "name": "variant"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
+      "Mistral AI (NemoChonk vLLM fork, Apache-2.0)",
+      "tonyd2wild (DGX Spark recipe and vLLM patches, Apache-2.0)",
+      "vLLM contributors (precompiled kernels and the vllm-omni nightly image, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/tree/dd7db585d3792ea690f74102d1bfedcf3579e5ac"
+  },
+  "release": {
+    "released_at": "2026-12-17",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "nemochonk-nano"
+      },
+      {
+        "name": "tokenizer-mode",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "config-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mm-encoder-attn-backend",
+        "setting": null,
+        "value": "TORCH_SDPA"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.75"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 63329304190,
+            "image_bytes": 55000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 31664652095
+          },
+          "memory": {
+            "peak_bytes": 104197423616,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk-nano",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk-nano",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

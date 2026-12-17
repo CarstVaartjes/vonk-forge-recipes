@@ -1,0 +1,28 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/common.sh",
+        "pattern": "^FORK_COMMIT=(?P<version>[0-9a-f]{40})\\s",
+        "repo": "mistral/Mistral5-NemoChonk-Preview"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/common.sh",
+        "pattern": "^IMAGE=\\$\\{IMAGE:-(?P<repo>vllm/vllm-omni):(?P<version>[A-Za-z0-9_][\\w.-]*)\\}\\s"
+      },
+      "precompiled": {
+        "datasource": "git-ref",
+        "file": "scripts/common.sh",
+        "pattern": "^PRECOMPILED_COMMIT=(?P<version>[0-9a-f]{40})\\s",
+        "repo": "vllm-project/vllm"
+      }
+    }
+  },
+  "ours": [
+    "verify-runtime.py",
+    "vllm",
+    "vonk-constraints.txt"
+  ]
+}
