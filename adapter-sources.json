@@ -1019,6 +1019,7 @@
     "adapters/_shared/cfc7749b-LICENSE": [
       "adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE",
       "adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE",
+      "adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE",
       "adapters/deepseek/mia-1214-tensorfold-single/licenses/LICENSE",
       "adapters/deepseek/sfxnz-v41-tensorfold-dual/licenses/LICENSE.tensorfold",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE",
