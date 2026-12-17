@@ -926,6 +926,13 @@
         "adapters/minimax/tonyd2wild-m31-flash-tp4/LICENSE"
       ]
     },
+    "tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/LICENSE",
+        "licenses/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/NOTICE"
+      ]
+    },
     "tonyd2wild/Qwen3.8-Flash-Next-NVFP4-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [
