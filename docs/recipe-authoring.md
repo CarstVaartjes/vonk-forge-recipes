@@ -1335,6 +1335,18 @@ drowzeys' Keys `wo_b` overlay is such a recipe (`deepseek-v4-1-flash-1214-keys-a
 (with `crc32c_stdin`, built without `-march=native`) on the staged rank file right after `dsw_convert` and before the rename, so a
 killed run leaves a `.partial` that is prepared again. The variable is unset for every other recipe, whose preparation is unchanged.
 
+Sybil Solutions' Pico recipe (`runtime.engine: dsgb10`, `adapters/deepseek/sybil-solutions-pico-four`,
+`tests/recipes/test_dsgb10_sybil_launcher.py`) follows one launch file of the creator's registry
+(`registry/launches/*.json`, cited by blob URL, `whole: true`), which pins the creator's published image (an `oci-image`
+dependency) and the checkpoint (`hf-revision`); its `env` block, less the placement keys, is the recipe's environment. The
+image is the engine of Picom-code/pico-dgx-ds4 with the creator's patch, built by the creator, so the adapter is `FROM` it
+plus the thin layer. `dsgb10-launch` does the same preparation, fleet file and start gate as the other dsgb10 recipes, with the
+image's `dsw_convert` and `engram_pack` and the engine repository's `make_hashmap_stdlib.py` (vendored as an `also` file
+at the image's engine commit, because the image does not carry it), then hands the creator's `/opt/pico/entrypoint.sh` its
+settings (`PICO_RANK`, `PICO_FLEET`, `PICO_TOKENIZER`, `PICO_MODEL_NAME`, `PICO_MAX_CTX`, `PICO_SLOTS`, `PICO_LISTEN`). Ranks
+1-3 exec its `rank` step; rank 0 runs `rank` and `front` side by side, as its `serve` step does, with `front` also given a
+`--listen` for each host IPv4 address (`serve` passes only `PICO_LISTEN`), and exits 1 when either ends.
+
 bonellisystems' Basalt DP=4 recipe (`runtime.engine: basalt`, `adapters/qwen/bonellisystems-qwen4-basalt-four`,
 `tests/recipes/test_basalt_launcher.py`) is the first with `parallelism.data` above 1: four independent engines, each
 holding the whole model, behind the kit's default front door (its C++ router, with its Python router as the loopback

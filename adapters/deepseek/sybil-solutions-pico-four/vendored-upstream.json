@@ -1,0 +1,42 @@
+{
+  "also": [
+    {
+      "commit": "922dddb1a35e521148022ee11264632da1f0ddc0",
+      "files": [
+        "ds41f-4xgx10-switchless/"
+      ],
+      "repo": "Picom-code/pico-dgx-ds4"
+    }
+  ],
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "registry/launches/pico-dgx-ds4-deepseek-v4.1-flash-1214-1024k-4x.json",
+        "pattern": "^  \"image\": \"ghcr\\.io/sybil-solutions/pico-dgx-ds4-spark@(?P<version>sha256:[0-9a-f]{64})\",$",
+        "repo": "ghcr.io/sybil-solutions/pico-dgx-ds4-spark"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "registry/launches/pico-dgx-ds4-deepseek-v4.1-flash-1214-1024k-4x.json",
+        "pattern": "^      \"repo\": \"(?P<repo>deepseek-ai/DeepSeek-V4\\.1-Flash-1214)\",\\n      \"revision\": \"(?P<version>[0-9a-f]{40})\",$"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "dsgb10-launch",
+    "dsgb10-serve",
+    "peer_watch.py",
+    "start_gate.py"
+  ],
+  "reason": {
+    "dsgb10-launch": "the launch's setup (convert each rank's files, write fleet.conf, check the ring) and its four docker runs are done by hand on each Spark; this per-rank launcher prepares the rank's files, writes the fleet file from the platform's placement and runs the creator's entrypoint.sh, whose rank and front steps compose the engine's and the front end's arguments",
+    "ds41f-4xgx10-switchless/engine/engram/py/make_hashmap_stdlib.py": "vendored byte for byte from the engine repository at the commit the image's pico.upstream.commit label names (MIT): the engine README's step that writes the Engram hash map the engine reads (RANK<r>_HASHMAP); the creator's image does not carry it"
+  },
+  "source": {
+    "commit": "e1fc3e2d67206992d8b0b69f269442d974eeaeb4",
+    "repo": "sybil-solutions/local-ai-registry"
+  }
+}
