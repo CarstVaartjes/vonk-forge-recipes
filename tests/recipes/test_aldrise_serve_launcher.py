@@ -62,7 +62,7 @@ time.sleep(float(os.environ.get("ENGINE_SECONDS", "30")))
 sys.exit(5)
 """
 FAKE_HTTP = """#!/bin/bash
-trap 'echo "q4_http TERM" >> "$LOG"; exit 0' TERM
+trap 'echo "q4_http TERM" >> "$LOG"; kill $(jobs -p) 2>/dev/null; exit 0' TERM
 echo "q4_http $*" >> "$LOG"
 sleep "${HTTP_SECONDS:-0.3}" &
 wait
@@ -137,15 +137,24 @@ def test_the_engine_starts_with_the_creator_settings_then_the_server(launch) -> 
     assert isinstance(argv, list)
     sock = argv[argv.index("--ipc-sock") + 1]
     cache = argv[argv.index("--cache-dir") + 1]
-    assert Path(cache).parent == tmp and sock == f"{cache}/engine.sock"
+    assert Path(cache).parent == tmp
+    assert sock == f"{cache}/engine.sock"
     assert engine["algos_writable"] is True
-    for flag, value in (("--max-ctx", "1048576"), ("--max-batch", "8"), ("--kv-dtype", "fp8"), ("--moe-decode-topk", "12")):
+    for flag, value in (
+        ("--max-ctx", "1048576"),
+        ("--max-batch", "8"),
+        ("--kv-dtype", "fp8"),
+        ("--moe-decode-topk", "12"),
+    ):
         assert argv[argv.index(flag) + 1] == value
     assert "--moe-decode-thinking-only" in argv
-    assert argv[argv.index("--moe-qtip-w13") + 1].endswith("/cal/q4_qtip_w13_osaq295_tp1.bin")
+    assert argv[argv.index("--moe-qtip-w13") + 1].endswith(
+        "/cal/q4_qtip_w13_osaq295_tp1.bin"
+    )
     env = engine["env"]
     assert isinstance(env, dict)
-    assert env["Q4_RC20_FP8_QSA"] == "0" and env["Q4_W82_FUSED_SHORTLIST"] == "1"
+    assert env["Q4_RC20_FP8_QSA"] == "0"
+    assert env["Q4_W82_FUSED_SHORTLIST"] == "1"
     assert env["Q4_ATTN_SPLIT_PV"] == "1"
     assert env["Q4_W11_WEIGHTS"].endswith("/cal/models/mix12.bin")
     assert env["Q4_PCTREE"] == "0"  # the caller's Q4_* wins over the settings file
