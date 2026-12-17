@@ -45,8 +45,9 @@ def publication_healthy(runs: list[dict[str, Any]]) -> bool:
     """The newest finished publish.yml run on main succeeded (newest first).
 
     Cancelled runs are replaced pending runs, not failures. In-flight publications do
-    not block arming: publish.yml queues them and builds from the newest main, so
-    gating on an exact-head receipt would serialise merges (each merge moves main).
+    not block arming: publish.yml queues them, and each run publishes its own commit
+    unless the release already holds a newer one, so gating on an exact-head receipt
+    would serialise merges (each merge moves main).
     """
     for run in runs:
         if run.get("status") == "completed" and run.get("conclusion") != "cancelled":

@@ -50,7 +50,8 @@ FAILED_CONCLUSIONS = {"FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ERROR"}
 # this many new or updated PRs; the rest wait for the next run, which the publish
 # workflow chains. Arming is not bounded: every prepared PR is armed and GitHub merges
 # each one when its required checks pass. Publication keeps up because publish.yml
-# serialises on one concurrency group and every release is built from the newest main.
+# serialises on one concurrency group, a newer push replaces the queued run, and each
+# run publishes its own commit unless the release already holds a newer one.
 MAX_MECHANICAL_PER_RUN = 6
 # A refresh chained from a finished publication is skipped when the last window already
 # held this many successful refresh runs (a loop). A single recent run must never skip
