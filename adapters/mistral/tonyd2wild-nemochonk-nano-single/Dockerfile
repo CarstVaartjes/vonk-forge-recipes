@@ -5,14 +5,15 @@ FROM vllm/vllm-omni@sha256:1d7eac304a83716f29254befd22426305bc4b34cec471f8655079
 # digest) for its torch 2.14.0+cu132 and FlashInfer 0.7.6.post1 with the sm121a JIT cache; Mistral's
 # NemoChonk vLLM fork at the commit the kit's patches are made against (FORK_COMMIT=), taken as a
 # digest-checked codeload archive instead of a git clone, so setuptools-scm is given the version a clone of
-# that one-commit, untagged fork has; the kit's patches/all_patches.diff (GB10 on the Hopper MoE route and
-# sparse MQA on sm_12x, plus the opt-in MXFP8 switches); a venv over the image's packages
+# that one-commit, untagged fork has; the kit's patches/all_patches.diff (GB10 on the Hopper MoE route,
+# sparse MQA on sm_12x with the fused MTP draft graph, the Triton MoE activation, the smaller prompt-logprob
+# chunk, and the online INT4/MXFP8/NVFP4 switches the launch sets); a venv over the image's packages
 # (--system-site-packages); and the fork installed editable on vLLM's precompiled aarch64 CUDA 13.2
 # kernels of the commit the model card pins (PRECOMPILED_COMMIT=), the wheel the cu132 index names for it,
 # downloaded and sha256-checked first, with the kit's scripts/constraints.txt so pip keeps the image's
 # versions. Nothing is compiled. We add the Vonk launcher and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark" \
-      org.opencontainers.image.revision="dd7db585d3792ea690f74102d1bfedcf3579e5ac" \
+      org.opencontainers.image.revision="dec2f58386269ba17d8b434a5ef7ed9596d71df9" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ARG NEMOCHONK_COMMIT=16916ca8d880553d3fa46e40715654c1b6d2f2c3

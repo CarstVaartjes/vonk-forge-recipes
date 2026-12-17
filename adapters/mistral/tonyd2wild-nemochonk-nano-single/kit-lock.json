@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "dd7db585d3792ea690f74102d1bfedcf3579e5ac",
+    "commit": "dec2f58386269ba17d8b434a5ef7ed9596d71df9",
     "repo": "tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark"
   }
 }
