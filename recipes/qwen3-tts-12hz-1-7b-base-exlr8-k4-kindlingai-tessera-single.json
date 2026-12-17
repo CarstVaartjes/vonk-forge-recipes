@@ -489,7 +489,7 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/1254d3502cd80faf53db1508fa6afdbd958dbede/qwen3-tts-1.7b-base/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/cc315d7b5a036920ac38218beb34b59cc478e09c/qwen3-tts-1.7b-base/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-17",

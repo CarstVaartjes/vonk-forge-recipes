@@ -1,5 +1,5 @@
 # KindlingAI's Qwen3-TTS 12Hz 1.7B Base EXLR8 K4 recipe for one DGX Spark (kindlingai/recipes at commit 0537b04a, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/1254d3502cd80faf53db1508fa6afdbd958dbede/qwen3-tts-1.7b-base/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/cc315d7b5a036920ac38218beb34b59cc478e09c/qwen3-tts-1.7b-base/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's EXLR8 release of Qwen3-TTS Base (manifest k4)
 # and Qwen's 12Hz speech tokenizer (the recipe's [weights.extra] codec_path). The kit requires tesserax 0.7.1 or newer.
 # This pins tessera's promoted release image ghcr.io/kindlingai/tessera (:latest, v0.7.2), which the published-image follow moves; the kit's
@@ -12,7 +12,7 @@
 FROM ghcr.io/kindlingai/tessera@sha256:033f75bbd301df84d795981106c00d574bea19e9141892e4b65c60937cb4ea07
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="1254d3502cd80faf53db1508fa6afdbd958dbede" \
+      org.opencontainers.image.revision="cc315d7b5a036920ac38218beb34b59cc478e09c" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 

@@ -1,5 +1,5 @@
 # KindlingAI's Qwen-Image 2.1 EXLR8 K4 recipe for one DGX Spark (kindlingai/recipes, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/d186c5807d2916e51d77a024a7f1008307c79332/qwen-image-2.1/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/1254d3502cd80faf53db1508fa6afdbd958dbede/qwen-image-2.1/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml (task image, 1024 px) on KindlingAI's EXLR8 release of
 # Qwen-Image 2.1. The creator's kit answers POST /v1/images/generations; a Vonk image job starts that server on loopback through
 # the placement wrapper (job.py), sends one request and writes the PNG. The kit requires tesserax 0.8.0 or newer.
@@ -9,10 +9,10 @@
 # wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>; the creator's name has dots, which the wrapper's --recipe
 # refuses, so the directory is qwen-image-2-1-exlr8-gb10x1), with the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:c162a91991d64dad82725cfc3f1bc9ef5fe91b45077b99c8dcf27e096f15092f
+FROM ghcr.io/kindlingai/tessera@sha256:033f75bbd301df84d795981106c00d574bea19e9141892e4b65c60937cb4ea07
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="d186c5807d2916e51d77a024a7f1008307c79332" \
+      org.opencontainers.image.revision="1254d3502cd80faf53db1508fa6afdbd958dbede" \
       org.opencontainers.image.licenses="MIT" \
       io.vonk.agent-protocol.wheel-sha256="9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625"
 
