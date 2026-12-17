@@ -1,0 +1,69 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-233865af62bb-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "233865af62bb52d7674c43c1478f1744c9022aee9561085296fdfbc7d1b384ea",
+      "size_bytes": 11539
+    },
+    {
+      "id": "readme-326c15966794-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "326c15966794cc99291f2d9236fdd29912b8cea5ef6c1b1098c8bac00447ce13",
+      "size_bytes": 3950
+    },
+    {
+      "id": "config-62812584d0cb-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+      "size_bytes": 2072
+    },
+    {
+      "id": "model-50dd263ecee4-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "50dd263ecee4e8e8ec26c1a7c3d3b9630450305483c35cad2f4b60cb7ad3dc9d",
+      "size_bytes": 790326352
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "radixark",
+      "slug": "qwen4-35b-a3b-dflash2"
+    },
+    "publisher": "radixark",
+    "slug": "qwen4-35b-a3b-dflash2-radixark-162f0a55",
+    "variant": "Qwen4 35B-A3B DFlash2 RadixArk 162f0a55",
+    "version": "Qwen4 35B-A3B DFlash2 RadixArk 162f0a55"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2",
+    "revision": "162f0a55c9d0649a91eaf7d4514df15f6c5c95c8"
+  }
+}
