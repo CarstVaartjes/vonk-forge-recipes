@@ -980,6 +980,18 @@ class ReleaseAssetTests(unittest.TestCase):
         assert "v${TF_VERSION}/tensorfold-${TF_VERSION}-linux" in moved
         assert self.OLD_SHA256 not in moved
 
+    def test_a_release_that_refuses_an_open_bind_moves_only_behind_loopback(
+        self,
+    ) -> None:
+        # The target (1.2.4) stands for the first release that serves an unkeyed listener only on loopback.
+        with patch.object(refresh_catalog_view, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
+            open_bind = self.assess()
+            behind = self.assess(
+                extra='exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native "$@"\n',
+            )
+        assert not open_bind.mechanical
+        assert behind.mechanical, behind.reasons
+
     DIVERGED = comparison(
         status="diverged",
         files=("tools/zig/drama3_compact_gb10.sh", "web/x/native-version.json"),

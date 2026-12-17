@@ -1403,6 +1403,10 @@
       "adapters/llm/fly9i-spark-engine-ds41/start_gate.py",
       "adapters/llm/fly9i-spark-engine/start_gate.py"
     ],
+    "adapters/_shared/tensorfold-loopback": [
+      "adapters/glm/bizuayeu-sage-tensorfold-dual/tensorfold-loopback",
+      "adapters/llm/ashhart-tensorfold-single/tensorfold-loopback"
+    ],
     "adapters/_shared/tessera-serve": [
       "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/tessera-serve",
