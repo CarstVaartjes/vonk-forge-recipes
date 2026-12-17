@@ -194,7 +194,7 @@
             "artifact_bytes": 510311319797,
             "image_bytes": 1000000000,
             "safety_margin_bytes": 20000000000,
-            "working_bytes": 155000000000
+            "working_bytes": 170000000000
           },
           "memory": {
             "peak_bytes": 122073296896,
@@ -211,7 +211,7 @@
             "artifact_bytes": 510311319797,
             "image_bytes": 1000000000,
             "safety_margin_bytes": 20000000000,
-            "working_bytes": 155000000000
+            "working_bytes": 170000000000
           },
           "memory": {
             "peak_bytes": 122073296896,
