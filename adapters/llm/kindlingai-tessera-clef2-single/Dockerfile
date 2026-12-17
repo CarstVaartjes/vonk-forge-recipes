@@ -1,5 +1,5 @@
 # KindlingAI's Clef-2 EXLR8 k4 recipe for one DGX Spark (kindlingai/recipes at commit 44b33491, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/44b33491e0af6540e461aeb6df6cfe11e31646ec/clef-2/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/eefc7f75bb29e00f1ed31cb5da810beeae5fb3df/clef-2/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "decide") on KindlingAI's exlr8 release of
 # Cloudflare's Clef-2 at its k4 manifest, answering POST /v1/systemone. The kit requires tesserax 0.8.0 or newer; this
 # pins tessera's v0.8.0 release image ghcr.io/kindlingai/tessera, by digest. The kit names no image (its README installs
@@ -14,10 +14,10 @@
 # /opt/vonk/libexec/tessera-serve. The image has no Python, so Ubuntu's python3 is added (the front uses its standard
 # library only).
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:3dba820e88dfd73a052cb7bcfe8a9b5a44574282e586df311b51f24d7fefdd5f
+FROM ghcr.io/kindlingai/tessera@sha256:c162a91991d64dad82725cfc3f1bc9ef5fe91b45077b99c8dcf27e096f15092f
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="44b33491e0af6540e461aeb6df6cfe11e31646ec" \
+      org.opencontainers.image.revision="eefc7f75bb29e00f1ed31cb5da810beeae5fb3df" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
