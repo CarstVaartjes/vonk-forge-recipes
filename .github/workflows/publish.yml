@@ -22,7 +22,8 @@ on:
     paths-ignore: ["**.md"]
   workflow_dispatch:
 
-# One publication at a time, in merge order, so release updates never race.
+# One publication at a time, so release updates never race. A newer push
+# replaces a queued run, never the running one (cancel-in-progress: false).
 concurrency:
   group: publish-recipe-library
   cancel-in-progress: false
@@ -168,11 +169,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: '"$MIRROR_PYTHON" tools/adapter-sources reconcile'
 
-  # Runs are queued in merge order. When main has moved on, the newer run
-  # publishes (it contains this commit), so this one skips instead of
-  # publishing older content over a newer release.
-  head-of-main:
-    name: Check this commit is still the head of main
+  # Main moves faster than a run takes (merges, refresh and evidence commits), so
+  # waiting for a run at the head of main starves publication. Any commit not
+  # older than the published one is progress: refuse only a commit the latest
+  # release's recorded commit (the "from <sha>" its notes carry, written by the
+  # publish step below) already contains. Runs are serialised by the concurrency
+  # group, so the release never moves backwards; an unreadable record publishes.
+  not-older:
+    name: Check this commit is not older than the published release
     needs: [validate, producer-contracts, images]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
@@ -180,26 +184,33 @@ jobs:
     permissions:
       contents: read
     outputs:
-      current: ${{ steps.head.outputs.current }}
+      publish: ${{ steps.order.outputs.publish }}
     steps:
-      - name: Compare with the head of main
-        id: head
+      - name: Order this commit against the published release
+        id: order
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          if [ "$head" = "$GITHUB_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
+          published=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+            --jq '.body | capture(" from (?<commit>[0-9a-f]{40})") | .commit' || true)
+          order=unknown
+          if [ -n "$published" ]; then
+            order=$(gh api "repos/$GITHUB_REPOSITORY/compare/$published...$GITHUB_SHA" \
+              --jq .status || echo unknown)
+          fi
+          if [ "$order" = behind ]; then
+            echo "the latest release holds $published, which contains $GITHUB_SHA; skipping"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
           else
-            echo "main moved to $head; the newer run publishes, skipping $GITHUB_SHA"
-            echo "current=false" >> "$GITHUB_OUTPUT"
+            echo "$GITHUB_SHA is $order against the published ${published:-commit}; publishing"
+            echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
   publish:
     name: Create signed library release
-    needs: [contract-version, validate, producer-contracts, images, head-of-main]
+    needs: [contract-version, validate, producer-contracts, images, not-older]
     # Image promotion or fallback builds must complete before signing.
     if: >-
       ${{ !cancelled() && github.ref == 'refs/heads/main'
@@ -207,7 +218,7 @@ jobs:
       && needs.validate.result == 'success'
       && needs.producer-contracts.result == 'success'
       && needs.images.result == 'success'
-      && needs.head-of-main.outputs.current == 'true' }}
+      && needs.not-older.outputs.publish == 'true' }}
     runs-on: ubuntu-24.04
     environment: recipe-release
     outputs:

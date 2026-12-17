@@ -241,8 +241,12 @@ anything fails. Provider URLs open only through `recipe_tooling.upstream_http`
 
 ## CI and publication
 
-The publish job runs only while its commit is still the head of main (job `head-of-main`);
-when main has moved on, the newer run publishes.
+Every publish run on main publishes unless its commit is older than the latest release's
+recorded commit (job `not-older`: the `from <sha>` of the release notes, ordered with the
+compare API; only `behind` skips, an unreadable record publishes). Main moves faster
+than a run takes, so waiting for a run at the head of main starved publication; the
+concurrency group serialises runs, so the release never moves backwards, and a newer
+push replaces only a queued run, never the running one.
 
 No workflow pins a vonk-forge commit. The platform of each channel (`dev`, `stable`)
 validates the library from the signed recipe-tools bundle that forge's release publishes

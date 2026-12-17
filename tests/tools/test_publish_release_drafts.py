@@ -1,8 +1,8 @@
-"""Fault injection: a draft stranded before undrafting never blocks publication.
+"""Fault injection: neither a stranded draft nor a moving main blocks publication.
 
 The publish steps run as written against a fake ``gh`` that keeps GitHub's
-release semantics: the tags endpoint never returns a draft, and a draft's
-tag is created only when it is undrafted.
+release semantics: the tags endpoint never returns a draft, a draft's tag is
+created only when it is undrafted, and compare orders commits of a linear main.
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ REPOSITORY = "owner/recipes"
 TAG = "v3.0.0"
 SHA = "a" * 40
 OLD_SHA = "b" * 40
+NEWER_SHA = "d" * 40
 
 FAKE_GH = r"""#!/usr/bin/env python3
 import json, os, subprocess, sys
@@ -42,6 +43,21 @@ def option(name, default=None):
     return args[args.index(name) + 1] if name in args else default
 
 
+def emit(value):
+    payload = json.dumps(value)
+    jq = option("--jq")
+    if jq is not None:
+        payload = subprocess.run(["jq", "-r", jq], input=payload, text=True,
+                                 check=True, capture_output=True).stdout
+    sys.stdout.write(payload)
+    sys.exit(0)
+
+
+def not_found():
+    print("HTTP 404: Not Found", file=sys.stderr)
+    sys.exit(1)
+
+
 def by_tag(tag):
     # gh resolves a tag to its published release, else falls back to a draft.
     published = [r for r in state["releases"] if r["tag_name"] == tag and not r["draft"]]
@@ -56,6 +72,18 @@ if args[0] == "api":
         state["releases"] = [r for r in state["releases"] if r["id"] != release_id]
         save()
         sys.exit(0)
+    if path == prefix + "/latest":
+        published = [r for r in state["releases"] if not r["draft"]]
+        if not published:
+            not_found()
+        emit(published[-1])
+    if path.startswith("repos/" + os.environ["GITHUB_REPOSITORY"] + "/compare/"):
+        base, head = path.rsplit("/", 1)[1].split("...")
+        main = state.get("main", [])
+        if base not in main or head not in main:
+            not_found()
+        order = main.index(head) - main.index(base)
+        emit({"status": "ahead" if order > 0 else "behind" if order < 0 else "identical"})
     if path.startswith(prefix + "/tags/"):
         tag = path.rsplit("/", 1)[1]
         found = [r for r in state["releases"] if r["tag_name"] == tag and not r["draft"]]
@@ -215,3 +243,43 @@ def test_a_published_release_is_updated_in_place(tmp_path: Path) -> None:
     assert [r["id"] for r in state["releases"]] == [1]
     assert state["releases"][0]["name"].startswith(f"Vonk Forge recipes {TAG}")
     assert state["tags"] == {TAG: OLD_SHA}
+
+
+def published_from(commit: str) -> dict[str, object]:
+    notes = f"Recipe library for contract 3.0.0, updated 2026-11-02T00:00:00Z from {commit}."
+    return {**draft(1), "draft": False, "body": notes}
+
+
+@pytest.mark.skipif(shutil.which("jq") is None, reason="gh's --jq is emulated with jq")
+@pytest.mark.parametrize(
+    ("releases", "publishes"),
+    [
+        ([published_from(OLD_SHA)], True),  # main moved on since: still progress
+        ([published_from(SHA)], True),  # a rerun heals its own release
+        ([published_from(NEWER_SHA)], False),  # never back over newer content
+        ([published_from("c" * 40)], True),  # a commit compare cannot find
+        ([], True),  # no release yet
+    ],
+)
+def test_a_run_publishes_unless_the_release_holds_newer_content(
+    tmp_path: Path, releases: list[dict[str, object]], publishes: bool
+) -> None:
+    # Main is OLD_SHA -> SHA -> NEWER_SHA: this run's commit is no longer its head.
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin" / "gh").write_text(FAKE_GH)
+    (tmp_path / "bin" / "gh").chmod(0o755)
+    state = {"releases": releases, "tags": {}, "main": [OLD_SHA, SHA, NEWER_SHA]}
+    (tmp_path / "state.json").write_text(json.dumps(state))
+    output = tmp_path / "output"
+    output.write_text("")
+    run_step(
+        "Order this commit against the published release",
+        tmp_path,
+        {
+            "FAKE_GH_STATE": str(tmp_path / "state.json"),
+            "GITHUB_REPOSITORY": REPOSITORY,
+            "GITHUB_SHA": SHA,
+            "GITHUB_OUTPUT": str(output),
+        },
+    )
+    assert output.read_text() == f"publish={str(publishes).lower()}\n"
