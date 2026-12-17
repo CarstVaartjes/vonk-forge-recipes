@@ -182,10 +182,11 @@ def test_prepares_once_for_world_1_then_serves_with_the_creators_options(
     assert (assets / "rope.bin").stat().st_size == 16 + 2 * (1048576 + 2048) * 64 * 4
     [needs] = [line for line in log if line.startswith("tf-dsv41-assets ")]
     assert needs.endswith(f"TF_DSV41_ASSETS={assets}.partial TF_TP_RANK=0")
-    assert [line for line in log if line.startswith("tensorfold-dsv41 ")] == [
+    serve = (
         f"tensorfold-dsv41 serve {launch.model} --host 0.0.0.0 --port 8000 --name DeepSeek-V4.1-Flash-1214"
         " --context 1048576 --parallel 4 --max-tokens 131072 --reasoning-effort high"
-    ]
+    )
+    assert [line for line in log if line.startswith("tensorfold-dsv41 ")] == [serve]
     env = _env(log)
     assert env["TF_DSV41_ASSETS"] == str(assets)
     assert env["TF_DSV41_ENGRAM_DIR"] == str(engram)
