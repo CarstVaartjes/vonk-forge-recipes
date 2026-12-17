@@ -19,6 +19,23 @@ WORKFLOW = ROOT / ".github/workflows/recipe-images.yml"
 KEY = "a" * 64
 
 
+PROVEN_SKIPS = "env.PROVEN != 'true'"
+STEPS = (
+    "Reuse a candidate proven since planning",
+    "Build the recipe image with the Spark build flags",
+    "Push to every recipe that uses this image",
+)
+
+
+def _condition(name: str) -> str:
+    """The ``if:`` of the build job's step ``name``."""
+    job = WORKFLOW.read_text().split("\n  build:\n", 1)[1]
+    step = job.split(f"      - name: {name}\n", 1)[1]
+    step = step.split("\n      - name: ", 1)[0]
+    found = re.search(r"^        if: (.+)$", step, re.MULTILINE)
+    return found.group(1) if found else ""
+
+
 def _step(name: str) -> str:
     step = WORKFLOW.read_text().split(f"      - name: {name}\n", 1)[1]
     body = step.split("        run: |\n", 1)[1]
@@ -143,11 +160,9 @@ def test_required_check_rejects_every_non_success_image_or_catalog_result(
     assert (checked.returncode == 0) == (result == catalog == "success")
 
 
-@pytest.mark.parametrize("event", ["pull_request", "push"])
-@pytest.mark.parametrize("fault", ["", "native", "remote"])
-def test_build_or_smoke_failure_cannot_publish_an_image(
-    tmp_path: Path, fault: str, event: str
-):
+def _run_build_job(
+    tmp_path: Path, *, fault: str, event: str, candidate: str = ""
+) -> tuple[subprocess.CompletedProcess[str], str]:
     directory = tmp_path / "plan" / KEY
     directory.mkdir(parents=True)
     (directory / "remote-code-smoke.py").touch()
@@ -202,6 +217,19 @@ if 'inspect' in args:
         path.write_text("#!/bin/sh\nexit 0\n")
         path.chmod(0o755)
     log = tmp_path / "commands"
+    # The registry lookup of an already proven candidate (CANDIDATE: its tag).
+    expected = (
+        f"{ROOT}/tools/prebuilt-images candidate --key {KEY} "
+        "--repository ghcr.io/o/recipe"
+    )
+    python = binary / "python3"
+    python.write_text(
+        '#!/bin/sh\ncase "$*" in\n'
+        f'  "{expected}") [ -n "$CANDIDATE" ] || exit 1; echo "$CANDIDATE"; exit 0;;\n'
+        f'  *prebuilt-images*) echo "unexpected python3 $*" >> "{log}"; exit 97;;\n'
+        f'esac\nexec {sys.executable} "$@"\n'
+    )
+    python.chmod(0o755)
     environment = {
         **os.environ,
         "PATH": f"{binary}:{os.environ['PATH']}",
@@ -221,14 +249,14 @@ if 'inspect' in args:
         ),
         "COMMAND_LOG": str(log),
         "FAULT": fault,
+        "CANDIDATE": candidate,
         # The shared-library check script defaults to "sudo podman"; use the fake.
         "PODMAN": "podman",
     }
     result = None
-    for name in (
-        "Build the recipe image with the Spark build flags",
-        "Push to every recipe that uses this image",
-    ):
+    for name in STEPS:
+        if environment.get("PROVEN") == "true" and _condition(name) == PROVEN_SKIPS:
+            continue
         script = _step(name).replace("sudo ", "env ")
         script = script.replace("${{ github.actor }}", "test").replace(
             "${{ github.repository }}", "o/repo"
@@ -243,12 +271,22 @@ if 'inspect' in args:
         )
         if result.returncode:
             break
-        for line in (tmp_path / "env").read_text().splitlines():
+        written = tmp_path / "env"
+        for line in written.read_text().splitlines() if written.exists() else []:
             variable, value = line.split("=", 1)
             environment[variable] = value
     assert result is not None
+    return result, log.read_text() if log.exists() else ""
+
+
+@pytest.mark.parametrize("event", ["pull_request", "push"])
+@pytest.mark.parametrize("fault", ["", "native", "remote"])
+def test_build_or_smoke_failure_cannot_publish_an_image(
+    tmp_path: Path, fault: str, event: str
+):
+    result, commands = _run_build_job(tmp_path, fault=fault, event=event)
     assert (result.returncode == 0) == (not fault), result.stderr
-    commands = log.read_text()
+    assert "unexpected python3" not in commands
     assert ("push --digestfile" in commands) == (not fault)
     if not fault:
         prefix = "candidate-v2" if event == "pull_request" else "build-v2"
@@ -256,3 +294,29 @@ if 'inspect' in args:
         assert f"ai.vonkforge.recipes-revision={'0' * 40}" in commands
         summary = (tmp_path / "summary").read_text()
         assert ("built at publish: no PR candidate" in summary) == (event == "push")
+
+
+@pytest.mark.parametrize("event", ["pull_request", "push"])
+def test_a_key_proven_after_planning_is_not_built_again_for_a_pull_request(
+    tmp_path: Path, event: str
+):
+    # Another PR wrote the candidate while this run's plan was already made.
+    candidate = f"ghcr.io/o/other:candidate-v2-{KEY}"
+    result, commands = _run_build_job(
+        tmp_path, fault="native", event=event, candidate=candidate
+    )
+    # GitHub skips every later step of the job by this condition.
+    for name in (
+        "Free disk and add swap",
+        "Set up tooling and current CA certificates",
+        *STEPS[1:],
+    ):
+        assert _condition(name) == PROVEN_SKIPS
+    if event == "pull_request":
+        assert result.returncode == 0, result.stderr
+        assert candidate in result.stdout
+        assert commands == ""  # no login, pull, build, smoke or push
+    else:
+        # Publication writes build-v2 and version tags: it builds as planned.
+        assert result.returncode != 0
+        assert "build" in commands
