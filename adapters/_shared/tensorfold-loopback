@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Serve a TensorFold engine on loopback behind socat: tensorfold-loopback ENGINE ARG... (ARG holds --host and --port).
+
+TensorFold 1.4.5 and later refuse to serve a non-loopback --host without an API key, and on a loopback bind answer
+only a request whose Host is loopback or a name given with --allowed-host (HTTP 403 otherwise). The platform reaches
+the engine with no key at the run's endpoint address, which is the Host its readiness probe and the gateway send. So
+the engine gets a free loopback port and the endpoint address (from the platform's runtime spec) as --allowed-host,
+and socat listens on the recipe's --host and --port and forwards each connection to the engine unchanged (streams
+included). Either process ending ends the other, and the exit status is the first one's; TERM or INT is passed to both.
+The engine opens its port only after the load, so the platform's start stall window judges the start, as before.
+Standard library only.
+"""
+
+import ipaddress
+import json
+import os
+import signal
+import socket
+import subprocess
+import sys
+
+
+def fail(message):
+    raise SystemExit(f"tensorfold-loopback: {message}")
+
+
+def take(arguments, name):
+    if arguments.count(name) != 1:
+        fail(f"expected one {name}")
+    index = arguments.index(name)
+    if index + 1 >= len(arguments):
+        fail(f"{name} has no value")
+    value = arguments[index + 1]
+    del arguments[index : index + 2]
+    return value
+
+
+def endpoint_host():
+    """The run's endpoint address as --allowed-host takes it (an IPv6 address in brackets)."""
+    try:
+        with open(os.environ["VONK_RUNTIME_SPEC"], encoding="utf-8") as spec:
+            address = ipaddress.ip_address(json.load(spec)["runtime"]["placement"]["endpoint_address"])
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        fail(f"the platform's runtime spec names no endpoint address ({error!r})")
+    return f"[{address}]" if address.version == 6 else str(address)
+
+
+def free_loopback_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def main():
+    if len(sys.argv) < 2:
+        fail("usage: tensorfold-loopback ENGINE ARG...")
+    command = sys.argv[1:]
+    try:
+        host = ipaddress.ip_address(take(command, "--host"))
+    except ValueError:
+        fail("--host is not an IP address")
+    port = take(command, "--port")
+    if not (port.isascii() and port.isdigit() and 1 <= int(port) <= 65535):
+        fail("--port is not a port number")
+    inner = free_loopback_port()
+    command += ["--host", "127.0.0.1", "--port", str(inner), "--allowed-host", endpoint_host()]
+    listen = f"TCP6-LISTEN:{port},bind=[{host}]" if host.version == 6 else f"TCP4-LISTEN:{port},bind={host}"
+    forwarder = ["socat", f"{listen},fork,reuseaddr,nodelay", f"TCP4:127.0.0.1:{inner},nodelay"]
+    children = []
+
+    def stop(signum=signal.SIGTERM, _frame=None):
+        for child in children:
+            if child.returncode is None:
+                child.send_signal(signum)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    children.append(subprocess.Popen(forwarder))
+    children.append(subprocess.Popen(command))
+    first = None
+    while first is None:  # as PID 1 this also reaps orphans reparented to it, such as socat's connection forks
+        pid, status = os.wait()
+        first = next((child for child in children if child.pid == pid), None)
+    first.returncode = os.waitstatus_to_exitcode(status)
+    stop()
+    for child in children:
+        child.wait()
+    code = first.returncode
+    sys.exit(code if code >= 0 else 128 - code)
+
+
+if __name__ == "__main__":
+    main()

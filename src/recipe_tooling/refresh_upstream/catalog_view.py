@@ -629,6 +629,36 @@ def passes_rank_key(context: Path) -> bool:
     )
 
 
+# TensorFold 1.4.5 and later refuse to serve a non-loopback --host without an API key.
+LOOPBACK_ONLY_SINCE = (1, 4, 5)
+LOOPBACK_MARKERS = ("tensorfold-loopback", "TENSORFOLD_API_KEY", "--api-key")
+
+
+def passes_loopback_bind(context: Path) -> bool:
+    """Whether the adapter's launcher serves TensorFold on loopback or with a key.
+
+    The sources are the top-level files of the build context except
+    ``vendored-upstream.json``, as for :func:`passes_rank_key`; the one predicate for
+    the refresh rule and the launcher guard test.
+    """
+    return any(
+        marker in path.read_text(errors="ignore")
+        for path in context.iterdir()
+        if path.is_file() and path.name != vendored.MANIFEST
+        for marker in LOOPBACK_MARKERS
+    )
+
+
+def refuses_open_bind(repo: str, version: str | None) -> bool:
+    """Whether release ``version`` of the GitHub ``repo`` is a TensorFold that refuses an unkeyed open bind."""
+    if repo.rsplit("/", 1)[-1].lower() != "tensorfold":
+        return False
+    parts = (version or "").split(".")
+    if len(parts) != 3 or not all(part.isdigit() for part in parts):
+        return False
+    return tuple(int(part) for part in parts) >= LOOPBACK_ONLY_SINCE
+
+
 def source_pin(recipe: dict[str, Any]) -> tuple[str, str, str] | None:
     """(provider, repository, commit) of ``provenance.source_reference``."""
     reference = recipe.get("provenance", {}).get("source_reference")

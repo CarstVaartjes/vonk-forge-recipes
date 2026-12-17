@@ -1,10 +1,11 @@
 #!/bin/sh
 # Entrypoint for the single-Spark TensorFold (native 1.x) recipes. The recipe passes
 # only named `tensorfold-native serve` options; the served checkpoint is always
-# mounted at /models/target.
+# mounted at /models/target. The engine serves only on loopback without an
+# API key, so tensorfold-loopback runs it there behind socat on the recipe's port.
 set -eu
 : "${HOME:?}" "${CUDA_CACHE_PATH:?}" "${TMPDIR:?}"
 # The platform binds /outputs/cache; the cache and temporary directories below
 # it are created here (nothing else is writable).
 mkdir -p "$HOME/.cache/tensorfold" "$CUDA_CACHE_PATH" "$TMPDIR"
-exec /opt/tensorfold/bin/tensorfold-native serve /models/target "$@"
+exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native serve /models/target "$@"

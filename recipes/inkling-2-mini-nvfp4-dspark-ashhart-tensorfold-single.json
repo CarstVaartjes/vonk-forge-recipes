@@ -11,9 +11,12 @@
       "dockerfile": "adapters/llm/ashhart-tensorfold-single/Dockerfile",
       "network": {
         "hosts": [
+          "archive.ubuntu.com",
           "github.com",
           "objects.githubusercontent.com",
+          "ports.ubuntu.com",
           "release-assets.githubusercontent.com",
+          "security.ubuntu.com",
           "storage.googleapis.com"
         ]
       },
@@ -62,11 +65,11 @@
       "Jürgen Schmied (Inkling 2 Mini CUDA engine)",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/ashhart/TensorFold/tree/ede0ee294dd58f0739f7677efad5aa563c0bd299"
+    "source_reference": "https://github.com/ashhart/TensorFold/tree/c922e1398255155c76f7ea2505e6ff5b188db2cb"
   },
   "release": {
-    "released_at": "2026-12-15",
-    "version": "1.4.4"
+    "released_at": "2026-12-17",
+    "version": "1.4.5"
   },
   "runtime": {
     "arguments": [
@@ -150,7 +153,7 @@
             "working_bytes": 8000000000
           },
           "memory": {
-            "peak_bytes": 98796240896,
+            "peak_bytes": 98842497024,
             "reserve_bytes": 9663676416
           }
         }
