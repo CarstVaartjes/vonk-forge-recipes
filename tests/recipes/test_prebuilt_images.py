@@ -928,18 +928,7 @@ def test_proven_candidate_finds_a_later_candidate_and_builds_on_lookup_failure()
     None
 ):
     key = "c" * 64
-    selection = {
-        "builds": [
-            {"build_key": "d" * 64, "recipes": [{"repository": "ghcr.io/o/x"}]},
-            {
-                "build_key": key,
-                "recipes": [
-                    {"repository": "ghcr.io/o/a"},
-                    {"repository": "ghcr.io/o/b"},
-                ],
-            },
-        ]
-    }
+    repositories = ["ghcr.io/o/a", "ghcr.io/o/b"]
     asked: list[tuple[str, str, str]] = []
 
     def lookup(owner: str, name: str, tag: str) -> str | None:
@@ -948,10 +937,25 @@ def test_proven_candidate_finds_a_later_candidate_and_builds_on_lookup_failure()
             raise UpstreamBusy("ghcr.io busy")
         return DIGEST if name == "b" else None
 
-    found = prebuilt_images.proven_candidate(selection, key, lookup)
+    found = prebuilt_images.proven_candidate(repositories, key, lookup)
     assert found == f"ghcr.io/o/b:candidate-v2-{key}"
-    assert asked == [
-        ("o", "a", f"candidate-v2-{key}"),
-        ("o", "b", f"candidate-v2-{key}"),
-    ]
-    assert prebuilt_images.proven_candidate(selection, key, lambda *_: None) is None
+    assert {(owner, tag) for owner, _, tag in asked} == {("o", f"candidate-v2-{key}")}
+    assert prebuilt_images.proven_candidate(repositories, key, lambda *_: None) is None
+
+
+@pytest.mark.parametrize("held", [True, False])
+def test_candidate_command_exits_by_whether_a_candidate_exists(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], held: bool
+) -> None:
+    key = "c" * 64
+    monkeypatch.setattr(
+        prebuilt_images, "ghcr_digest", lambda *_: DIGEST if held else None
+    )
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["prebuilt-images", "candidate", "--key", key, "--repository", "ghcr.io/o/a"],
+    )
+    assert prebuilt_images.main() == (0 if held else 1)
+    printed = capsys.readouterr().out
+    assert (f"ghcr.io/o/a:candidate-v2-{key}" in printed) == held

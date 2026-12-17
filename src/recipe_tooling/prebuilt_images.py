@@ -21,6 +21,10 @@ digest; the Controller runs that digest and never derives a key.
             (counted in the summary), whatever its key: the pin names the exact
             bytes that ran, and status is judged on that digest.
 
+``candidate`` prints the ``candidate-v2-<key>`` tag one of the given repositories
+            already holds (exit 1: none, or not looked up), so a PR build job
+            skips a key another PR or an earlier attempt proved after planning.
+
 ``published`` lists the distinct images (by digest) the current release pins, for
             published-images-check.yml, which runs the shared-library read check on each.
 ``report``  turns what the shards left (unreadable paths per digest, images not
@@ -274,26 +278,24 @@ def _select_image(
 
 
 def proven_candidate(
-    selection: Mapping[str, Any], key: str, lookup: Lookup = ghcr_digest
+    repositories: Iterable[str], key: str, lookup: Lookup = ghcr_digest
 ) -> str | None:
-    """The ``candidate-v2-<key>`` tag a recipe of the planned ``key`` already holds.
+    """The ``candidate-v2-<key>`` tag one of the key's ``repositories`` already holds.
 
     The plan is a snapshot: another PR's build, or an earlier attempt of the same
     run, may have proven the key since. A failed lookup answers ``None``: the job
     builds as planned.
     """
 
-    for build in selection.get("builds", []):
-        if build["build_key"] != key:
-            continue
-        for recipe in build["recipes"]:
-            reference = str(recipe["repository"])
-            _, owner, name = reference.split("/", 2)
-            try:
-                if lookup(owner, name, candidate_tag(key)):
-                    return f"{reference}:{candidate_tag(key)}"
-            except (OSError, RuntimeError) as error:  # incl. UpstreamBusy
-                print(f"{reference}: candidate not looked up: {error}", file=sys.stderr)
+    tag = candidate_tag(key)
+    # Sequential on purpose: a key has a few recipes and ghcr.io rate-limits.
+    for reference in repositories:
+        _, owner, name = reference.split("/", 2)
+        try:
+            if lookup(owner, name, tag):
+                return f"{reference}:{tag}"
+        except (OSError, RuntimeError) as error:  # incl. UpstreamBusy
+            print(f"{reference}: candidate not looked up: {error}", file=sys.stderr)
     return None
 
 
@@ -654,8 +656,8 @@ def main() -> int:
         help="owner/name whose current release supplies pins to carry forward",
     )
     proven = commands.add_parser("candidate")
-    proven.add_argument("--selection", type=Path, required=True)
     proven.add_argument("--key", required=True)
+    proven.add_argument("--repository", nargs="+", required=True)
     listing = commands.add_parser("published")
     listing.add_argument("--repository", required=True)
     listing.add_argument("--output", type=Path, required=True)
@@ -667,8 +669,7 @@ def main() -> int:
     reporting.add_argument("--run-url", default="")
     arguments = parser.parse_args()
     if arguments.command == "candidate":
-        selection = json.loads(arguments.selection.read_text(encoding="utf-8"))
-        found = proven_candidate(selection, arguments.key)
+        found = proven_candidate(arguments.repository, arguments.key, ghcr_digest)
         if found is None:
             return 1
         print(found)
