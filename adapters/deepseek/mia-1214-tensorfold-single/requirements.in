@@ -1,4 +1,0 @@
-# PyAV for the vision sidecar's video frames (tools/vision/video_frames.py). The creator's zig/Dockerfile runs an unpinned
-# `pip install av` on the NGC PyTorch image, which already ships torch, numpy, Pillow and safetensors; this is the newest
-# release as of the refresh, hash-locked.
-av==19.1.0

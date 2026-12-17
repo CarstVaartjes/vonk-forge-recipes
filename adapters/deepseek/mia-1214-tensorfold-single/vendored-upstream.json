@@ -42,8 +42,6 @@
     "whole": true
   },
   "ours": [
-    "requirements.in",
-    "requirements.lock",
     "scan-sm121.py",
     "tensorfold-serve"
   ],

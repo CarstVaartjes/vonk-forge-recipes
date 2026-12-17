@@ -16,15 +16,11 @@ LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/DeepSeek-V4.
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
-# zig/Dockerfile: build tools, RDMA providers and ffmpeg (for the kit's optional Python vision sidecar); PyAV from the hash lock (the
-# creator runs an unpinned `pip install av`).
+# zig/Dockerfile: build tools and RDMA providers. Its ffmpeg and `pip install av` serve only the kit's optional Python vision sidecar
+# (video frames), which this image does not carry.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      cmake make libibverbs1 ibverbs-providers rdma-core ffmpeg \
+      cmake make libibverbs1 ibverbs-providers rdma-core \
     && rm -rf /var/lib/apt/lists/*
-COPY requirements.lock /tmp/requirements.lock
-RUN PIP_CONSTRAINT= python3 -m pip install --no-cache-dir --no-deps --require-hashes -r /tmp/requirements.lock \
-    && python3 -c 'import av' \
-    && rm /tmp/requirements.lock
 
 # zig/Dockerfile's ZIG_VERSION and ZIG_SHA256 (its first mirror is left out; ziglang.org is its second source).
 RUN curl -fsSL --retry 3 -o /tmp/zig.tar.xz https://ziglang.org/download/0.17.0/zig-aarch64-linux-0.17.0.tar.xz \
