@@ -537,6 +537,13 @@
         "adapters/three-d/motionbricks/LICENSE"
       ]
     },
+    "Picom-code/pico-dgx-ds4": {
+      "license": "MIT",
+      "texts": [
+        "licenses/Picom-code/pico-dgx-ds4/LICENSE",
+        "licenses/Picom-code/pico-dgx-ds4/NOTICE"
+      ]
+    },
     "prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark/issues/3"

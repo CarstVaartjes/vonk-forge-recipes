@@ -1,0 +1,274 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "134672c0fff5f4a6f6f01dd83201d859a0601a4edd6fbfb33dfa4ed06d5677ae",
+        "repository": "ghcr.io/sybil-solutions/pico-dgx-ds4-spark"
+      },
+      "context": {
+        "path": "adapters/deepseek/sybil-solutions-pico-four"
+      },
+      "dockerfile": "adapters/deepseek/sybil-solutions-pico-four/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-sybil-solutions-dsgb10-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "deepseek-v4.1-flash-1214"
+      ],
+      "port": 18893
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "9e98d2d1834ea5d83f60c7d2779feb17f5b6b4b02e703ccf19278a4122078d8b",
+        "kind": "model",
+        "publisher": "deepseek-ai",
+        "slug": "deepseek-v4-1-flash-1214-native-8108c1f4"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "DeepSeek-AI",
+      "blaesus (Andy Shu)",
+      "Picom-code (Pico)",
+      "Sybil Solutions"
+    ],
+    "source_reference": "https://github.com/sybil-solutions/local-ai-registry/blob/e1fc3e2d67206992d8b0b69f269442d974eeaeb4/registry/launches/pico-dgx-ds4-deepseek-v4.1-flash-1214-1024k-4x.json"
+  },
+  "release": {
+    "released_at": "2026-12-17",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "port",
+        "setting": null,
+        "value": 18893
+      },
+      {
+        "name": "model-name",
+        "setting": null,
+        "value": "deepseek-v4.1-flash-1214"
+      },
+      {
+        "name": "max-ctx",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      }
+    ],
+    "engine": "dsgb10",
+    "entrypoint": [
+      "/opt/vonk/bin/dsgb10-serve"
+    ],
+    "environment": [
+      {
+        "name": "PICO_TRACK",
+        "value": "kld64"
+      },
+      {
+        "name": "PICO_THINKING",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_COPY",
+        "value": "0"
+      },
+      {
+        "name": "DSGB10_COPY_SHARED",
+        "value": "0"
+      },
+      {
+        "name": "DSGB10_WIDE",
+        "value": "256"
+      },
+      {
+        "name": "DSGB10_ATTN_WIDE_SPLIT",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_MIXED_PREFILL",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_MIXED_OVERLAP",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_AR_BULK_OPT",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_TOP3",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_OEA_CAP",
+        "value": "32"
+      },
+      {
+        "name": "DSGB10_HEADG_256",
+        "value": "1"
+      },
+      {
+        "name": "DSGB10_DRAFT_HI_S",
+        "value": "3"
+      },
+      {
+        "name": "DSGB10_DRAFT_MAXB",
+        "value": "7"
+      },
+      {
+        "name": "DSGB10_DRAFT_OEA_HARD",
+        "value": "0"
+      },
+      {
+        "name": "DSGB10_OEA_CAP_PROFILE",
+        "value": "72,72,56,56,56,56,53,53,53,53,53,56,56,56,56,56,61,61,61,61,61,61,61,61,61,57,57,57,57,57,60,60,60,60,60,73,73,73,85,85"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 90
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 32
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 510311319797,
+            "image_bytes": 1000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 155000000000
+          },
+          "memory": {
+            "peak_bytes": 122073296896,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 510311319797,
+            "image_bytes": 1000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 155000000000
+          },
+          "memory": {
+            "peak_bytes": 122073296896,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "deepseek-v4.1-flash-1214"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
