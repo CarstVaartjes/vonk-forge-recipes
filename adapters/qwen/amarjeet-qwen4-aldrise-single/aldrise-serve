@@ -1,7 +1,7 @@
 #!/bin/bash
 # Entrypoint of amarjeet's Qwen4-35B-A3B-Aldrise recipe, native (text) profile: the ALDRISE engine (q4_engine) and its
 # C++ OpenAI server (q4_http) as two processes, as recipes/Qwen4-35B-A3B-Aldrise/start.sh starts them. The engine flags,
-# the CPU set, the settings file handling and the 600 s load bound are that start.sh's and profiles.sh's defaults
+# the CPU set and the settings file handling are that start.sh's and profiles.sh's defaults
 # (MOE_VARIANT osaq295, KV_DTYPE fp8, MOE_DECODE_TOPK 12 with --moe-decode-thinking-only, DENSE_KEEP_OUT 0, MIRROR 0).
 # The recipe passes --served-model-name, --host, --port, --max-ctx and --max-batch.
 #
@@ -14,7 +14,6 @@ SETTINGS_FILE=/opt/aldrise/unified_decode.env
 MODEL=/models/target
 CAL=/models/sidecars
 CPUS=5-9,15-19                          # profiles.sh CPUS: the Cortex-X925 cores, upstream's choice
-WAIT_TIMEOUT="${WAIT_TIMEOUT:-600}"     # profiles.sh WAIT_TIMEOUT
 
 die() { echo "aldrise-serve: $*" >&2; exit 1; }
 
@@ -86,20 +85,12 @@ http=(taskset -c "${CPUS}" "${BIN}/q4_http"
 env "${settings[@]}" "${engine[@]}" &
 engine_pid=$!
 began=${SECONDS}
-echo "aldrise-serve: loading the engine (at most ${WAIT_TIMEOUT}s)" >&2
+echo "aldrise-serve: loading the engine" >&2
 until [ -S "${sock}" ]; do
   if ! kill -0 "${engine_pid}" 2>/dev/null; then
     wait "${engine_pid}" && status=0 || status=$?
     rm -rf "${run}"
     die "the engine exited (status ${status}) before its socket appeared"
-  fi
-  waited=$(( SECONDS - began ))
-  if [ "${waited}" -ge "${WAIT_TIMEOUT}" ]; then
-    stop_all
-    die "the engine socket did not appear within ${WAIT_TIMEOUT}s"
-  fi
-  if [ "${waited}" -gt 0 ] && [ $(( waited % 30 )) -eq 0 ]; then
-    echo "aldrise-serve: still loading after ${waited}s" >&2
   fi
   sleep 1
 done

@@ -1,7 +1,7 @@
 """amarjeet's ALDRISE wrapper (``aldrise-serve``), run with a fake ``taskset``, ``q4_engine`` and ``q4_http``.
 
 The wrapper starts the engine with the creator's flags and settings (``unified_decode.env`` with ``/release/`` pointed at
-the sidecars, start.sh's two settings, the caller's ``Q4_*`` last), waits a bounded time for its socket in a run directory
+the sidecars, start.sh's two settings, the caller's ``Q4_*`` last), waits for its socket in a run directory
 under ``$TMPDIR`` (which also holds a writable copy of the cuBLASLt plan table), then serves ``q4_http``; either process
 exiting ends the other and the wrapper.
 """
@@ -34,8 +34,8 @@ echo "taskset $1 $2" >> "$LOG"
 shift 2
 exec "$@"
 """
-# Logs its argv and Q4_* environment as one JSON line; ENGINE_MODE exit (before its socket), hang (no socket), or
-# serve: binds the socket (relative to its directory, so a long test path stays under the socket path limit), then
+# Logs its argv and Q4_* environment as one JSON line; ENGINE_MODE exit (before its socket) or serve:
+# binds the socket (relative to its directory, so a long test path stays under the socket path limit), then
 # lives ENGINE_SECONDS. ENGINE_IGNORES_TERM makes it ignore TERM.
 FAKE_ENGINE = """import json, os, signal, socket, sys, time
 argv = sys.argv[1:]
@@ -173,14 +173,6 @@ def test_an_engine_that_exits_while_loading_ends_the_wrapper(launch) -> None:
     done, lines, _ = launch({"ENGINE_MODE": "exit"})
     assert done.returncode != 0
     assert not any(line.startswith("q4_http ") for line in lines)
-
-
-def test_the_wait_for_the_engine_socket_is_bounded(launch) -> None:
-    done, lines, tmp = launch({"ENGINE_MODE": "hang", "WAIT_TIMEOUT": "1"})
-    assert done.returncode != 0
-    assert not any(line.startswith("q4_http ") for line in lines)
-    assert "q4_engine TERM" in lines
-    assert list(tmp.iterdir()) == []
 
 
 def test_an_engine_exit_after_start_ends_the_server(launch) -> None:
