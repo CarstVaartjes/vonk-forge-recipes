@@ -1,0 +1,12 @@
+# The creator's offline packers (pack/pack_model_1214.py, pack/export_aux_tables_1214.py and
+# pack/export_engram_hash_1214.py, run by ds41-fast-launch) need numpy; the Engram hash exporter also imports
+# tools/golden_teacher_1214.py, which imports torch, safetensors and (for the tokenizer) tokenizers. The creator pins
+# no versions (docs/running.md installs huggingface_hub numpy torch safetensors tokenizers unpinned), so these are the
+# catalog's common ones; no packer imports huggingface_hub. torch is the CPU build (a hash computation needs no GPU,
+# and the CUDA build would add several GB of NVIDIA libraries to the image).
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+numpy==2.5.3
+safetensors==0.8.0
+tokenizers==0.23.3
+torch==2.14.0+cpu

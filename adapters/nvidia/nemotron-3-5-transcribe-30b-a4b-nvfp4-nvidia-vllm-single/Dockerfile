@@ -1,9 +1,9 @@
 FROM vllm/vllm-openai@sha256:d825baf9ce4b1b6bfc5ecc7b79880c7e6748c65a72d697ce3d47607aafa84c6e
 
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA-NeMo/Speech" \
-      org.opencontainers.image.revision="be7ebea577969321a5c1d05f13b2994d8faeb1f5" \
+      org.opencontainers.image.revision="901801453c4f72559e27ae29a6cc96a17a4b6127" \
       org.opencontainers.image.version="vllm 0.33.0" \
-      io.vonk.source-archive-sha256="24e3840d440cb999cef3b1a9891f7b6bef6c51a96edadaba8870da22dedd6f44" \
+      io.vonk.source-archive-sha256="fdfdc19eb256a196cd4a563c0802b5bc4a448bbebc79a9a71dc1ff40099a6a8d" \
       io.vonk.upstream-image="vllm/vllm-openai:v0.33.0 (named by NeMo Speech main a12deb91: pyproject vllm==0.33.0, docs/source/speechlm2/nemotron_transcribe.rst)"
 
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm
@@ -14,8 +14,8 @@ COPY verify-runtime.py /opt/vonk/verify-runtime.py
 COPY requirements-nemo.lock /opt/vonk/requirements-nemo.lock
 RUN pip install --no-cache-dir --no-deps --require-hashes -r /opt/vonk/requirements-nemo.lock
 # NeMo Speech main, pinned by commit and archive digest; it provides the nemo_speechlm vLLM plugin.
-RUN curl -fsSL -o /tmp/nemo-speech.tar.gz https://codeload.github.com/NVIDIA-NeMo/Speech/tar.gz/be7ebea577969321a5c1d05f13b2994d8faeb1f5 \
-    && echo "24e3840d440cb999cef3b1a9891f7b6bef6c51a96edadaba8870da22dedd6f44  /tmp/nemo-speech.tar.gz" | sha256sum --check --strict - \
+RUN curl -fsSL -o /tmp/nemo-speech.tar.gz https://codeload.github.com/NVIDIA-NeMo/Speech/tar.gz/901801453c4f72559e27ae29a6cc96a17a4b6127 \
+    && echo "fdfdc19eb256a196cd4a563c0802b5bc4a448bbebc79a9a71dc1ff40099a6a8d  /tmp/nemo-speech.tar.gz" | sha256sum --check --strict - \
     && mkdir /tmp/nemo-speech \
     && tar -xzf /tmp/nemo-speech.tar.gz -C /tmp/nemo-speech --strip-components=1 \
     && pip install --no-cache-dir --no-deps /tmp/nemo-speech \

@@ -322,6 +322,13 @@
         "adapters/three-d/kimodo/kimodo/assets/skeletons/somaskel77/skin_standard.npz"
       ]
     },
+    "95b3c8aba5fa0005c0c1f948b8726e3122bb79e77e0d34cb5d85076d83a98923": {
+      "size_bytes": 4381468,
+      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/4c785bbee1a3f0e8317761c3841e7da74aff275b",
+      "paths": [
+        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-4c785bbee1a3f0e8317761c3841e7da74aff275b.tar.gz"
+      ]
+    },
     "97b1f9b02efdaf6304c05ac9a13bfd9062571292fa11973bc6fca47a744d8b24": {
       "size_bytes": 136794,
       "paths": [
@@ -475,13 +482,6 @@
       "size_bytes": 220649,
       "paths": [
         "adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py"
-      ]
-    },
-    "e107bd10eabd3e7fa4a0fb03b364ea88cbc6eea5c4461580db2cb7e39c94e8cc": {
-      "size_bytes": 4380694,
-      "origin": "https://codeload.github.com/modelscope/DiffSynth-Studio/tar.gz/0d2813ae496718015dd3f33a6f1ef34b7964d1b6",
-      "paths": [
-        "adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-0d2813ae496718015dd3f33a6f1ef34b7964d1b6.tar.gz"
       ]
     },
     "ee819d2560b52ba1351acdd1c4a0244b77bb60694a7660c6363097a482b0afb5": {
@@ -991,14 +991,12 @@
       "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
       "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
-      "adapters/glm/reederey87-fp4-b12x-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE",
       "adapters/glm/reederey87-flare-dual/LICENSE",
-      "adapters/glm/reederey87-fp4-b12x-dual/LICENSE",
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/LICENSE",
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/dflash2/LICENSE",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38"
@@ -1126,6 +1124,7 @@
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-64gb-nvidia-vllm-single/LICENSE",
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-nvidia-vllm-single/LICENSE",
       "adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/LICENSE",
+      "adapters/nvidia/nemotron-3-5-lightning-nvfp4-dspark-128gb-nvidia-vllm-single/LICENSE",
       "adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/LICENSE",
       "adapters/nvidia/nemotron-3-super-120b-a12b-nvfp4-mtp-nvidia-vllm-single/LICENSE",
       "adapters/nvidia/nemotron-labs-3-puzzle-75b-a9b-nvfp4-nvidia-vllm-single/LICENSE",
@@ -1152,6 +1151,7 @@
       "adapters/nvidia/gemma-4-31b-it-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
       "adapters/nvidia/inkling-2-mini-nvfp4-dspark-nvidia-vllm-single/vllm-wrapper",
       "adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/vllm-wrapper",
+      "adapters/nvidia/nemotron-3-5-lightning-nvfp4-dspark-128gb-nvidia-vllm-single/vllm-wrapper",
       "adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/vllm-wrapper",
       "adapters/nvidia/nemotron-3-super-120b-a12b-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
       "adapters/nvidia/nemotron-labs-3-puzzle-75b-a9b-nvfp4-nvidia-vllm-single/vllm-wrapper",
@@ -1219,6 +1219,7 @@
       "adapters/deepseek/christopherowen-ds41f-1107-triple/peer_watch.py",
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/peer_watch.py",
       "adapters/deepseek/drowzeys-tr3-hybrid-four/peer_watch.py",
+      "adapters/deepseek/knapcio-ds41-fast-four/peer_watch.py",
       "adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py",
       "adapters/deepseek/mia-exl3-v41-dual/peer_watch.py",
       "adapters/deepseek/mia-vllm-vision/peer_watch.py",
@@ -1267,7 +1268,6 @@
       "adapters/glm/neko-legends-glm53-fp4-four/peer_watch.py",
       "adapters/glm/r0b0tlab-nvfp4-dflash2-dual/peer_watch.py",
       "adapters/glm/reederey87-exl3-dflash2-dual/peer_watch.py",
-      "adapters/glm/reederey87-fp4-b12x-dual/peer_watch.py",
       "adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/peer_watch.py",
       "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/peer_watch.py",
@@ -1329,6 +1329,7 @@
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
+      "adapters/deepseek/knapcio-ds41-fast-four/scan-sm121.py",
       "adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py",
       "adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py",
       "adapters/deepseek/mia-1214-tensorfold-dual/scan-sm121.py",
@@ -1389,6 +1390,7 @@
       "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/start_gate.py",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/start_gate.py",
       "adapters/deepseek/bonellisystems-pico-four/start_gate.py",
+      "adapters/deepseek/knapcio-ds41-fast-four/start_gate.py",
       "adapters/deepseek/mia-1214-dsgb10-four/start_gate.py",
       "adapters/deepseek/mia-1214-tensorfold-dual/start_gate.py",
       "adapters/kimi/knapcio-kimi-fast-four/start_gate.py",

@@ -1,5 +1,5 @@
 # KindlingAI's Hy4-flash EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit 9e4a77c1, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/9e4a77c171a9ff63a989c2018c47e215701ae059/hy4-flash/dgx-spark/2x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/10bec97ac71d1bc7b001fb4a64288bd9d4352b78/hy4-flash/dgx-spark/2x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Hy4-flash at its
 # k4 manifest (revision af09847a, the prepacked MXFP8 dense files), tensor-parallel over both Sparks (--moe tp --sums arx). The kit's notes require
 # tessera v0.8.0 or newer; this pins tessera's published release image ghcr.io/kindlingai/tessera (0.8.1, the
@@ -9,10 +9,10 @@
 # platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
 # non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:717a9e1b25409d811111dc8b73852798a645ad88ad16f6446424cae146fcac03
+FROM ghcr.io/kindlingai/tessera@sha256:c162a91991d64dad82725cfc3f1bc9ef5fe91b45077b99c8dcf27e096f15092f
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="9e4a77c171a9ff63a989c2018c47e215701ae059" \
+      org.opencontainers.image.revision="10bec97ac71d1bc7b001fb4a64288bd9d4352b78" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 

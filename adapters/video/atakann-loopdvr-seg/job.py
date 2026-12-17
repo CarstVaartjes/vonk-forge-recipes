@@ -5,7 +5,7 @@ The kit's script runs both models on every frame of one video at 640x640 in FP16
 warm-up frames, and writes the two annotated frames side by side (LoopSeg-X left, YOLO26x-seg right) as
 H.264 plus one result line. Here the video comes from the job's declared ``video`` slot, the two checkpoints are
 the mounted Models, and the comparison video and the result line go to the output directory. A video of 20
-frames or fewer is timed on all its frames, and ffmpeg pads an odd frame size to an even one for H.264.
+frames or fewer is timed on all its frames.
 Also different from the kit: the input manifest is read and checked, the job deadline is checked on every
 frame, the ``--frames`` option is dropped, and the result line (no timestamp or source name) is written to
 ``result.txt`` instead of being appended to ``loopdvr-seg.txt``.
@@ -157,7 +157,7 @@ def main() -> None:
             raise SystemExit("the video has no decodable frames")
         writer.release()
         subprocess.run(
-            ["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw), "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",
+            ["ffmpeg", "-loglevel", "error", "-y", "-i", str(raw),
              "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", str(out)],
             check=True,
             cwd=scratch,

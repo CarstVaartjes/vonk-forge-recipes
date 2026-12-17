@@ -102,13 +102,13 @@
   "settings": {
     "context_tokens": {
       "change_effect": "restart",
-      "value": 131073
+      "value": 32768
     },
     "kind": "decision",
     "knobs": {},
     "max_batch_tokens": {
       "change_effect": "restart",
-      "value": 131073
+      "value": 32768
     }
   },
   "topology": {

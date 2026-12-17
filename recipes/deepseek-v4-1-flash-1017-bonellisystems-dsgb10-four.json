@@ -1052,11 +1052,11 @@
       "Picom-code (Pico)",
       "bonellisystems"
     ],
-    "source_reference": "https://github.com/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark/tree/3448989b4fb78aaf6139077846be719c1f7491a7"
+    "source_reference": "https://github.com/bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark/tree/f839c39ab26b61fbdc1350f8db9c865a712b49b6"
   },
   "release": {
-    "released_at": "2026-12-05",
-    "version": "1.0.0"
+    "released_at": "2026-12-16",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [

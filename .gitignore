@@ -70,6 +70,9 @@ secrets/
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/fused_moe/_impl.py
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py
 /adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator
+/adapters/deepseek/knapcio-ds41-fast-four/peer_watch.py
+/adapters/deepseek/knapcio-ds41-fast-four/scan-sm121.py
+/adapters/deepseek/knapcio-ds41-fast-four/start_gate.py
 /adapters/deepseek/mia-1017-sglang/LICENSE
 /adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE
 /adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py
@@ -280,9 +283,6 @@ secrets/
 /adapters/glm/reederey87-exl3-dflash2-dual/LICENSE
 /adapters/glm/reederey87-exl3-dflash2-dual/peer_watch.py
 /adapters/glm/reederey87-flare-dual/LICENSE
-/adapters/glm/reederey87-fp4-b12x-dual/LICENSE
-/adapters/glm/reederey87-fp4-b12x-dual/peer_watch.py
-/adapters/glm/reederey87-fp4-b12x-dual/vllm-wrapper.py
 /adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/LICENSE
 /adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/peer_watch.py
 /adapters/glm/sfxnz-tensorfold-native-dual/licenses/LICENSE.tensorfold
@@ -608,6 +608,8 @@ secrets/
 /adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/LICENSE
 /adapters/nvidia/nemotron-3-5-lightning-30b-a3b-nvfp4-dspark-nvidia-vllm-single/vllm-wrapper
 /adapters/nvidia/nemotron-3-5-lightning-30b-a3b-q4-0-nvidia-llamacpp-single/llama-server
+/adapters/nvidia/nemotron-3-5-lightning-nvfp4-dspark-128gb-nvidia-vllm-single/LICENSE
+/adapters/nvidia/nemotron-3-5-lightning-nvfp4-dspark-128gb-nvidia-vllm-single/vllm-wrapper
 /adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/LICENSE
 /adapters/nvidia/nemotron-3-5-super-vl-nvfp4-lilicorr-nvidia-vllm-single/vllm-wrapper
 /adapters/nvidia/nemotron-3-5-transcribe-30b-a4b-nvfp4-nvidia-vllm-single/vllm
@@ -873,7 +875,7 @@ secrets/
 /adapters/video/ltx2-sync-native/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/ltx23-sync-native-disk/wheels/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/video/minimax-h3-vllm-omni-dual/LICENSE
-/adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-0d2813ae496718015dd3f33a6f1ef34b7964d1b6.tar.gz
+/adapters/video/wan-dancer-diffsynth-int8/vendor/diffsynth-studio-4c785bbee1a3f0e8317761c3841e7da74aff275b.tar.gz
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-000
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-001
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-002

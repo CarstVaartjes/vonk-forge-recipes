@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [],
+  "description": "DeepSeek V4.1 Flash 1214 (DeepSeek AI) on four DGX Sparks with knapcio's ds41-fast: an engine written for this one model and this one cluster, a C++17 and CUDA library compiled for the GB10 (sm_121a), its own RDMA mesh over raw libibverbs on the two ConnectX devices the platform names (no NCCL, no vLLM, no PyTorch at run time), and a small Rust server with no third-party crates, ds41-serve. It runs the original weights at tensor parallel 4, one rank per Spark, with the model's own DSpark speculative decoding in the creator's lossless mode (the output matches plain decoding), batch-invariant execution, a shared lossless KV pool of 20,971,520 tokens, requests of up to 1,048,576 tokens (the model's full window), up to 64 concurrent sequences, and an 8 GiB Engram cache on each Spark (the Engram tables themselves stay on the local SSD). The four Sparks must be linked through a 200G RoCE switch: the engine meshes all six rank pairs, and the creator's switchless ring is not yet released, so the recipe leaves the ring unset. On the first start each Spark prepares its share once from the original checkpoint with the creator's packers (about 150 GB: its weight pack, its two Engram tables, its certified INT8 output head and the Engram hash table, in the run's writable state; the Engram step briefly writes every Spark's tables before the others are deleted, so up to about 210 GB are in use while it runs), then all four load and meet over RDMA; later starts reuse the files. Each Spark mounts the whole checkpoint (about 510 GB), so it needs roughly 720 GB of disk. Speed, from the creator (knapcio) on four Sparks with the same launch and a 200G switch: a median of 92.0 tokens a second for one stream with thinking on (116.6 ms to first token), 344 tokens a second in total across 16 streams, 547 across 64, and 13,500 to 15,700 tokens a second of prompt processing from 8K to 256K tokens; your own figures will differ. Memory: the creator reports 4.68 to 5.25 GiB of free memory on each Spark after his heaviest test (64 streams plus 256K and 457K prompts); the recipe declares the worst case, 4.68 GiB free, an estimate until a hardware try measures it, and it is tried on idle Sparks. The creator's own launcher also compacts memory before the start (a step that needs root, not offered) and runs a free-memory watchdog (the platform guards host memory instead). Serves the OpenAI chat API and the Anthropic Messages API (including token counting), with streaming (tool calls stream as they are produced), and stop sequences (stop, stop_sequences); any model name in a request is accepted and the server reports itself as deepseek-v4.1-flash-1214. Text input only (the creator's opt-in native vision is not enabled, so image requests are refused). Thinking is on by default and a request turns it off with enable_thinking or thinking set to false (in the request or in chat_template_kwargs), or reasoning_effort none; reasoning_effort takes minimal, low, medium, high, xhigh or max (high is the default; minimal and low are one engine setting, medium, high and xhigh another, and max a third). Tool calls are served in DeepSeek's DSML format; tool_choice values other than auto only steer the model through the prompt (naming one tool shows the model just that tool) and nothing forces a call, so only automatic tool choice is offered, and response_format is ignored, so structured output is off. A reply is at most 32,768 tokens and 8,192 by default. Not offered: the creator's optional GLP steering (it needs a vector file the recipe does not carry). Licences, for information: the engine MIT, the weights MIT (DeepSeek AI).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-knapcio-ds41-fast-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "deepseek",
+    "1214",
+    "ds41-fast",
+    "engine",
+    "four-spark",
+    "knapcio",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tool-use"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 ds41-fast four Sparks (knapcio)"
+}

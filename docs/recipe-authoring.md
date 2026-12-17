@@ -185,7 +185,7 @@ published-document readers to bypass producer validation (`tests/tools/test_cont
 | Family display | `slug`, `title`, `lines` (each `slug`, `title`, `models` oldest first, optional `about`), `about`. |
 | Engine display | `slug` (the `runtime.engine` word), `title`, `homepage`, `about`; `spdx` when the word is one project. |
 | Creator display | `slug`, `title`, `homepage`, `owners` (the source accounts it claims), `about`. |
-| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription`, `audio_speech`, `embedding` or `detection` block, every field required), `option_choices`. |
+| Recipe API | `identity` (the Recipe's), `api` (a `chat`, `decision`, `audio_transcription`, `audio_speech`, `embedding`, `detection` or `realtime` block, every field required), `option_choices`. |
 
 A document holds execution data only. What a person or a filter reads about it
 (titles, description, tags, and a Model's `modalities`, `capabilities` and
@@ -319,6 +319,43 @@ by `mode`, and every field is written down, "not applicable" included (`false`,
   that calls `/detect`: `DET_PERSON` (`detect`), `DET_POSE` (`pose`, 17 keypoints)
   or `DET_PROMPT` (`open_vocab`, `classes: ["person"]`), all on the CC0 frame
   `detect-person-jpg`.
+- `realtime` is LiteLLM's own `model_info.mode` word: the OpenAI Realtime WebSocket
+  at `GET /v1/realtime`, served by a recipe of `settings.kind: generation`. The block
+  has no `endpoints`; `max_context_tokens` is `{"setting": "context_tokens"}` and the
+  launch binds the engine's context argument to that setting (both are checked, as
+  for chat, so the number cannot drift from the launch). The session count
+  is the `concurrency` setting, never a field of the block. `conversation` says
+  whether `intent=conversation` is served (false: transcription only, which has no
+  audio output and no tools). `input_formats` and `output_formats` are OpenAI's
+  names (`pcm16` is PCM16LE mono at 24 kHz; `g711_ulaw` and `g711_alaw` run at
+  8 kHz); `voices` (the `voice` values, the first the default) and `output_formats`
+  are listed exactly when `audio_output` is true. `turn_detection` lists the
+  server-side kinds the route offers (`server_vad`, `semantic_vad`); a manual
+  `input_audio_buffer.commit` is always served and never replies by itself, so a
+  client sends `response.create` after the transcript. `tools` is stated as for
+  chat; `interruptions` is barge-in with `conversation.item.truncate`.
+  `echo_cancellation` is a published fact for clients (false: use a headset or an
+  echo-cancelling client) and never gates the recipe. Thinking and sampling are
+  per-request, not fields. The Model set needs `speech-recognition`, plus
+  `text-to-speech` when `audio_output`, `chat` when `conversation` and `tool-use`
+  when `tools` is supported (`check_api_models`); the route accepts audio, plus text when `conversation`, and
+  `served_capabilities` keeps `tool-use` only when `tools` is supported and always
+  drops `reasoning` (the replies are rendered with thinking off). The mode is an
+  executed word, as `embedding` is. The shared exchange both repositories read is
+  `api-vectors/realtime-exchange.json` (one manual-commit session in OpenAI's GA
+  event names); the repository keeps no model of the protocol. Example:
+  `recipe-api-realtime.json`. A realtime recipe lists `RT_VOICE_JFK`, the one
+  `transport: websocket` smoke case: the sweep opens `ws(s)://<gateway>/v1/realtime?model=<alias>`
+  with its client key, sends `session.update {turn_detection: null}`, the 24 kHz PCM16
+  JFK clip (`service-speech-jfk-pcm24`, the 16 kHz clip resampled once) in about 100 ms
+  `input_audio_buffer.append` chunks and `commit`, then `response.create` once the input
+  transcript arrived (a manual commit never replies by itself). It passes on a non-empty
+  input transcript, `response.done` status `completed`, at least 0.5 s of output audio and
+  no `error` event; the JFK regexes and the time to the first audio delta (`perf.ttft_ms`)
+  are information. An `error` event after `session.created` is the route's answer and fails the
+  case. A close at any point before the reply is done (a drain, a gateway redeploy, a proxy
+  drop), a close or `error` before `session.created`, and a refused upgrade are the route being
+  unavailable: a transport failure that asks again, never a verdict.
 
 A newer minor may add an API mode. A consumer reader (`read_catalog`) keeps the entry and holds the block as `UnrecognisedApiBlock`, a marker that carries the word and no facts (`RecipeApi.for_choices` raises `TypeError` for it); producers' strict validation still refuses an unknown mode. The future vector holds one such entry.
 
@@ -345,20 +382,20 @@ argument must exist with an integer value; llama.cpp `--parallel` gives each
 request only its slot's share; on vLLM a `VLLM_MAX_AUDIO_CLIP_FILESIZE_MB` (MiB)
 or `VLLM_MAX_AUDIO_DECODE_DURATION_S` the recipe sets must equal a transcription
 block's `max_file_bytes` or `max_audio_seconds`. An audio block takes no token
-checks, and a settings kind serves only its own modes (`KIND_MODES`: generation serves chat and the audio
-modes, decision serves `decision`, embedding serves `embedding`, detection serves
-`detection`); an embedding or detection block takes no context checks. `check_api_models` requires a
+checks, and a settings kind serves only its own modes (`KIND_MODES`: generation serves chat, the audio
+modes and `realtime`, decision serves `decision`, embedding serves `embedding`, detection serves
+`detection`); an embedding or detection block takes no context checks, a realtime block only the `context_tokens` binding. `check_api_models` requires a
 selected Model whose display declares each accepted modality together with its
 `*-understanding` capability (`INPUT_MODALITY_CAPABILITIES`; `accepted_modalities`
 says audio for a transcription block and text for a speech block); a speech block
 also needs a Model with the `audio` modality and the `audio-generation`
 capability; an embedding block needs one with the `embeddings` modality and the `embedding`
-capability; a detection block needs one with the `image` modality and its task's capability.
+capability; a detection block needs one with the `image` modality and its task's capability; a realtime block needs the capabilities listed above.
 
 Every service recipe whose API mode is not `chat` lists a smoke case on its mode's
 endpoint (`MODE_ENDPOINTS` in `qualification/capabilities.py`: `decision` `/systemone`,
 `audio_transcription` `/audio/transcriptions`, `audio_speech` `/audio/speech`, `embedding`
-`/embeddings`, `detection` `/detect`), or it would pass on `GET /models` alone;
+`/embeddings`, `detection` `/detect`, `realtime` `/realtime`), or it would pass on `GET /models` alone;
 `tests/qualification/test_recipe_capabilities.py` checks it from the API documents. The reverse holds on vLLM: an image, video or audio input the served
 Model (the first selection) takes, as modality plus understanding capability,
 must be declared unless the launch switches it off (`--language-model-only`, or
@@ -914,7 +951,8 @@ The informative workload estimator (not declaration admission) uses
 108,470,788,096 bytes**. The 16 GiB headroom is this estimator's own planning
 rule, a leftover of the host memory guard's removed per-sample MemAvailable bar;
 the runtime backstop is the swap-aware guard (vonk-forge
-`host_memory_guard_policy.rs`, rules R1–R5). Idle use is from one Spark's
+`host_memory_guard_policy.rs`, rules R1–R6; the sweep reads R6's `memory_stall` kill as the recipe's own
+memory exhaustion, like `nvidia_allocation_failure`). Idle use is from one Spark's
 2026-10-15/16 incident telemetry, **125,650,657,280 bytes idle MemAvailable**,
 retained in the calculator's historical source. Runtime
 overhead currently uses an **8,000,000,000-byte estimate**, not a measurement. A vLLM
@@ -1337,6 +1375,27 @@ same on every rank) into `$XDG_CACHE_HOME/kimi-fast-tp4/r<rank>`, passes the dra
 (not packed in) and exports the creator's 512k lossless environment from `scripts/tp4_cluster_start.sh`. Its options
 `--turbo` and `--preset 1m` are not offered.
 
+knapcio's ds41-fast recipe (`runtime.engine: ds41-fast`, `adapters/deepseek/knapcio-ds41-fast-four`,
+`tests/recipes/test_ds41_fast_launcher.py`) is his own engine for DeepSeek-V4.1-Flash-1214 on four Sparks (not a fork of
+christopherowen's spark-ds41f): `libds41_fast.so` from `make -B lib-cuda` (CUDA 13.0, nvcc 13.0.88) and the zero-crate
+`ds41-serve` from `cargo build --locked --release`, from the commit and archive digest the Dockerfile pins. The kit names no
+weights revision (it takes the Hugging Face head), so the recipe binds the catalogued head. `ds41-fast-launch` prepares this
+rank's files into `$XDG_CACHE_HOME/ds41-fast/r<rank>` once (a staging directory renamed into place): the creator's
+`export_aux_tables_1214.py --split-engram --cert-int8` has no `--rank` and writes every rank's Engram tables and INT8 head, so
+it runs first and the other ranks' files are deleted at once (the peak is about 210 GB and the steady state about 150 GB;
+`working_bytes` declares the peak), then `pack_model_1214.py --rank <r>` and `export_engram_hash_1214.py` (the packers run in a venv
+from `requirements.lock`; the hash exporter imports the creator's `tools/golden_teacher_1214.py`, so `pack/` and `tools/` keep
+their layout). No `pack_manifest.json` is made (only the packer's all-ranks pass writes one and the engine reads none).
+`--peers` is each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the
+engine takes, so the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from the first two
+`NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others `--worker`. The
+creator's `DS41_ENV` is exported byte for byte (since v0.7 the three operational overrides; the lossless TP4 settings are the
+engine's built-in defaults); `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
+offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are bound to the recipe's settings. The server
+answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes `tool_choice` only as prompt text and ignores
+`response_format`, so the API lists `auto` only and no structured output. The four Sparks need a 200G RoCE switch, so
+`fabric_ring` stays unset.
+
 drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
 `tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
 installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
@@ -1736,7 +1795,7 @@ launch names, complete selected Model files and passing producer checks. Changes
 to patched runtime files or missing selected files need review; metadata-only
 changes do not independently justify rebuilding identical content. A file counts as metadata only when both its stored roles and `roles_for` say so
 (`classification.is_metadata`, the one rule for payload comparison and curation). Shared build
-contexts refresh together. While every catalogued non-metadata file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`classification.curate`; an already-catalogued newest revision that differs from the Model only by a sibling is no move either). A re-shard or rename of the catalogued checkpoint removes a catalogued file and takes the added files; a kit-declared Model takes them for review. Human repairs may intentionally diverge with evidence.
+contexts refresh together. While every catalogued non-metadata file of a Model that is not kit-declared is still present, a weights file the repository adds is a sibling checkpoint (another quant or encoder) and not part of the Model (`classification.curate`; an already-catalogued newest revision that differs from the Model only by a sibling is no move either). A re-shard or rename of the catalogued checkpoint removes a catalogued file and takes the added files; a kit-declared Model takes them for review. Human repairs may intentionally diverge with evidence. A Model a vendored creator `recipe.toml` pins (a tessera recipe: `[weights] hf`, `[weights.extra]`, a passed profile's weights; `recipe_tooling.vendored_kit_recipe`, the one reader the refresh and `test_tessera_serve_wrapper` share) follows the kit: the kit's pin is the newest it may take, so a head the kit does not pin is no drift in the refresh. A person's kit-refresh PR carries the Model to the new pin, enforced by the creator-pin guard (`test_each_recipe_mounts_the_models_its_creator_recipe_pins`), not by the refresher.
 TensorFold 1.3.8 and later refuse a multi-host group without a shared rank key. The refresh
 tool covers it so: a `TF_VERSION` release pin is caught by the launcher guard test
 (`tests/recipes/test_sfxnz_glm_tensorfold_launcher.py`) failing the pre-publish test run; a
@@ -1899,7 +1958,10 @@ repository's newest revision or an image repository's newest tag.
 - **Monorepo kits.** A kit that is one directory of a creator's repository, of which the
   recipe uses only the declared values (NVIDIA's playbooks name their TensorRT-LLM image in a
   README), sets `"whole": false` on the `kit` block: only the declarations are checked, and
-  the repository's other changes are judged as for any source. A kit whose citation
+  the repository's other changes are judged as for any source. The refresh never judges such a
+  kit's tier launch files (`recipe.yaml`), so it never moves the kit commit on its own: a kit
+  commit that moves while the declarations stay the same is held (the pin stays), and a
+  changed declared image or model is a review (see Refresh). A kit whose citation
   (`.../tree/<commit>/<directory>`) names a subdirectory is scoped to it either way: every
   change inside that directory is judged and nothing outside it.
 - **Archived kit repository.** Archived is evidence, not a review reason: an archived
@@ -1909,15 +1971,23 @@ repository's newest revision or an image repository's newest tag.
   `tools/recipes-cli check-upstream-drift` still lists the archived status as report evidence.
 - **Refresh.** The scanner watches the kit and what it declares, never the dependency's own
   channel. A kit move that changes a declared value is a review (the patches were rebased,
-  the image is another build; run `tools/recipes-cli kit-pins lock`), except one case: a kit that moves a
+  the image is another build; run `tools/recipes-cli kit-pins lock`), except one case (not for a
+  `whole: false` kit): a kit that moves a
   declared model to another revision of the same Hugging Face repository whose files, apart
   from metadata, are the catalogued bytes (weights, configuration and tokenizer) moves the
   recipe's Model, its lock and the kit commit together. A different repository, different
-  weights, a changed configuration or tokenizer is a review. A kit that moves its image, or
-  a declared tag that now names another digest, of the same image repository moves the
-  recipe mechanically (the lock, the Dockerfile's `FROM` and `base_image` digest; the thin
-  layer on top is rebuilt on it); another image repository is a review. A kit move that keeps every declared value moves the recipe's
-  source reference, the Dockerfile's kit label and the lock together. Recipes whose kit
+  weights, a changed configuration or tokenizer is a review. A declared tag that now names
+  another digest of the same image repository moves the recipe mechanically (the lock, the
+  Dockerfile's `FROM` and `base_image` digest; the thin layer on top is rebuilt on it), also
+  when the kit commit moved with it; another image repository is a review. For a `whole: true`
+  kit a changed declared image at a new commit moves mechanically too. A `whole: false` kit
+  whose declaration changed (another image or model) is a review, because its launch values
+  are not judged and mirroring the image alone would run the old flags on it: the owner
+  reviews the tier's launch files, moves `source_reference` to the held kit commit, then runs
+  `tools/recipes-cli kit-pins lock` (the lock derives from `source_reference`). A kit move that
+  keeps every declared value moves the recipe's source reference, the Dockerfile's kit label
+  and the lock together, except for a `whole: false` kit, whose commit is held until its
+  declaration changes and is reviewed. Recipes whose kit
   declares nothing machine-readable (or only a floating tag such as `latest`) keep explicit
   pins in the manifest or the Dockerfile and the scanner's newest-upstream rule: there is no
   duplicate to derive.

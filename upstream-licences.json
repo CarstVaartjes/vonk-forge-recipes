@@ -232,6 +232,12 @@
         "licenses/kindlingai/tessera/LICENSE"
       ]
     },
+    "knapcio/ds41-fast": {
+      "license": "MIT",
+      "texts": [
+        "licenses/knapcio/ds41-fast/LICENSE"
+      ]
+    },
     "knapcio/GLM-5.3-Flash-4x-DGX-Spark-TP4": {
       "license": "NOASSERTION",
       "texts": [
@@ -722,8 +728,6 @@
     "Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark": {
       "license": "Apache-2.0",
       "texts": [
-        "adapters/glm/reederey87-fp4-b12x-dual/LICENSE",
-        "adapters/glm/reederey87-fp4-b12x-dual/NOTICE",
         "adapters/glm/reederey87-flare-dual/LICENSE",
         "adapters/glm/reederey87-flare-dual/NOTICE"
       ]

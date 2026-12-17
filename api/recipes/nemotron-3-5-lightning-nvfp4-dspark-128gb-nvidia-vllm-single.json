@@ -12,10 +12,10 @@
     ],
     "input_modalities": {
       "audio": false,
-      "image": true,
+      "image": false,
       "pdf": false,
       "text": true,
-      "video": true
+      "video": false
     },
     "max_input_tokens": null,
     "max_output_tokens": {
@@ -23,18 +23,15 @@
     },
     "mode": "chat",
     "reasoning": {
-      "effort": {
-        "default": "max",
-        "key": "reasoning_effort",
-        "kind": "levels",
-        "levels": [
-          "low",
-          "high",
-          "max"
-        ],
-        "via": "top_level"
-      },
-      "kind": "always-on"
+      "default": "on",
+      "effort": null,
+      "keys": [
+        "enable_thinking"
+      ],
+      "kind": "switch",
+      "off": false,
+      "on": true,
+      "via": "chat_template_kwargs"
     },
     "streaming": true,
     "structured_output": true,
@@ -51,7 +48,7 @@
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "glm-5-3-flash-fp4-b12x-reederey87-vllm-dual"
+    "slug": "nemotron-3-5-lightning-nvfp4-dspark-128gb-nvidia-vllm-single"
   },
   "kind": "recipe-api",
   "option_choices": []

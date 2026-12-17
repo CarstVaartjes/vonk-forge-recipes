@@ -361,7 +361,11 @@ build_service_env() {
   local addrs
   addrs=$(detect_listen_addrs)
 
-  local eargs="--max-ctx $MAX_CTX --slots $SLOTS --big-slots $BIG_SLOTS"
+  local margin_gib="${SESSION_MARGIN_GIB:-}"
+  if [[ -z "$margin_gib" ]]; then
+    margin_gib=$([[ "$VISION" == 1 ]] && echo 6 || echo 4)
+  fi
+  local eargs="--max-ctx $MAX_CTX --slots $SLOTS --big-slots $BIG_SLOTS --session-margin-gib $margin_gib"
   eargs+=" --setenv DSGB10_BUDGET=1"
   if [[ "$OEA" != off && -n "$OEA" ]]; then
     eargs+=" --setenv DSGB10_OEA=$OEA"
@@ -396,6 +400,11 @@ build_service_env() {
     eargs+=" --setenv DSGB10_COPY_SHARED=0 --setenv DSGB10_COPY_ROWS=64"
     eargs+=" --setenv DSGB10_NORM_EXACT=1 --setenv DSGB10_WIDE_EXACT=95 --setenv DSGB10_WIDE_EXACT_MT=2 --setenv DSGB10_BATCH_EXACT=1"
     eargs+=" --setenv DSGB10_EXACT_SOLO=136 --setenv DSGB10_COPY_SW=1 --setenv DSGB10_COPY_DELTA=1"
+  fi
+  if [[ "$ATTIC" == 0 || "$ATTIC" == off || "$ATTIC" == false ]]; then
+    eargs+=" --setenv SPARK_ATTIC=0"
+  else
+    eargs+=" --setenv SPARK_ATTIC=1 --setenv SPARK_ATTIC_SOCK=$SPARK_ATTIC_SOCK --setenv SPARK_ATTIC_KEY_FILE=$SPARK_ATTIC_KEY_FILE"
   fi
   [[ -z "$ENGINE_EXTRA_ARGS" ]] || eargs+=" $ENGINE_EXTRA_ARGS"
 

@@ -10,13 +10,13 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "7d83fac3c8f038eebf69d6373e332853fb5001a7",
+      "ref": "b5e5f103d0413640b83981af5b9cb932fd0e6d53",
       "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
-      "revision": "7d83fac3c8f038eebf69d6373e332853fb5001a7"
+      "revision": "b5e5f103d0413640b83981af5b9cb932fd0e6d53"
     }
   },
   "kit": {
-    "commit": "92e96d1c2c99ef403017f0e8517d352913e87675",
+    "commit": "d947b27b81002755d7d990ac08c48ef065f1a9f8",
     "repo": "amarjeet/dgx-spark-recipes"
   }
 }

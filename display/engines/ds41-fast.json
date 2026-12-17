@@ -1,0 +1,17 @@
+{
+  "about": {
+    "differs": "Like dsgb10, qwengb10 and kimi-fast, ds41-fast is a from-scratch engine for a single model and a fixed number of Sparks. It is not a fork of dsgb10 or of christopherowen's spark-ds41f, which also serve DeepSeek-V4.1-Flash on four Sparks; its own credits list them among the prior work it learned from. It loads the original DeepSeek weights, unlike the engines that run a compressed copy of the model. Compared with general servers such as vLLM or SGLang, it gives up all other models for an engine shaped around this one.",
+    "sources": [
+      "https://github.com/knapcio/ds41-fast",
+      "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "https://github.com/knapcio/kimi-fast"
+    ],
+    "summary": "ds41-fast is knapcio's purpose-built engine for a single setup: DeepSeek-V4.1-Flash-1214 spread over four DGX Sparks, one tensor-parallel rank on each. The whole stack is the author's own: GPU code in C++ and CUDA, the Sparks exchange data directly over their high-speed network links (RDMA) rather than through a general library, and a compact Rust front end with no third-party crates answers OpenAI-style and Anthropic-style requests. It uses the model's own draft head for speculative decoding (a small helper that guesses a few words ahead for the large model to check in one go) in a mode that keeps the output identical to plain decoding.",
+    "trade_offs": "Being built for exactly this model and layout, it supports streaming, reasoning and tool calls for it, and its creator publishes quality and speed measurements. It needs exactly four Sparks joined by a 200G RoCE switch (a switchless ring is planned by the creator, not released), a large amount of free disk on each (the weights plus a packed copy of each Spark's share) and nearly all of each Spark's memory, and it runs no other model. The recipe here does not enforce tool_choice or structured JSON output."
+  },
+  "homepage": "https://github.com/knapcio/ds41-fast",
+  "kind": "engine-display",
+  "slug": "ds41-fast",
+  "spdx": "MIT",
+  "title": "ds41-fast"
+}

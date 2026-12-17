@@ -255,6 +255,7 @@ def _coverage_group(engine: str, interface: str, signals: list[str]) -> str:
         "atlas",
         "basalt",
         "ds4",
+        "ds41-fast",
         "dsgb10",
         "exllamav3",
         "flare",

@@ -35,7 +35,7 @@ KIT_FLAGS = QUALIFICATION_DIR / "kit-engine-flags.json"
 FLAG_ENGINES = frozenset({"vllm", "sglang", "tensorrt-llm"})
 # Engines whose server always parses (llama.cpp through its chat template,
 # TensorFold, the exllamav3 OpenAI server, ds4, gr8, tessera, flare, qwengb10's qwenfront, dsgb10's dsfront,
-# kimi-fast's kimi-serve, spark-engine's front ends, Atlas's spark server, Basalt's serve):
+# kimi-fast's kimi-serve, ds41-fast's ds41-serve, spark-engine's front ends, Atlas's spark server, Basalt's serve):
 # no flag decides.
 NATIVE_ENGINES = frozenset(
     {
@@ -51,6 +51,7 @@ NATIVE_ENGINES = frozenset(
         "qwengb10",
         "dsgb10",
         "kimi-fast",
+        "ds41-fast",
         "spark-engine",
     }
 )
@@ -71,6 +72,7 @@ MODE_ENDPOINTS: dict[str, str] = {
     "audio_speech": "/audio/speech",
     "embedding": "/embeddings",
     "detection": "/detect",
+    "realtime": "/realtime",
 }
 
 _TOOL_PARSER = re.compile(r"(?<![\w-])--?tool[-_](?:call[-_])?parser\b")

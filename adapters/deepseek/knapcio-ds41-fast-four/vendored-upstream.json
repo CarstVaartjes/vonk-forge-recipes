@@ -1,0 +1,15 @@
+{
+  "ours": [
+    "ds41-fast-launch",
+    "ds41-fast-serve",
+    "peer_watch.py",
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py",
+    "start_gate.py"
+  ],
+  "source": {
+    "commit": "11cff6869ffecd6421d42231ac1f0d2683111844",
+    "repo": "knapcio/ds41-fast"
+  }
+}

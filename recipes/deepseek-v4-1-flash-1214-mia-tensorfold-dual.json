@@ -136,11 +136,11 @@
       "DeepSeek-AI",
       "turboderp (exllamav3)"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks/tree/67f7fe4b014efc6c3b8cde50aacdd0ced9df83c7"
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks/tree/e3eaf5b8cb457a5b75f7026ab5e35ddb33951dc6"
   },
   "release": {
-    "released_at": "2026-12-15",
-    "version": "1214"
+    "released_at": "2026-12-17",
+    "version": "1.4.2"
   },
   "runtime": {
     "arguments": [
@@ -221,7 +221,7 @@
             "working_bytes": 278099132416
           },
           "memory": {
-            "peak_bytes": 122932290355,
+            "peak_bytes": 123645161472,
             "reserve_bytes": 6000000000
           }
         }

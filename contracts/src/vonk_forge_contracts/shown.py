@@ -169,6 +169,16 @@ EmbeddingEncodingFormat = Literal["float", "base64"]
 DetectionTask = Literal["detect", "pose", "open_vocab"]
 
 
+# The audio formats of OpenAI's Realtime WebSocket: ``pcm16`` is PCM16LE mono at
+# 24 kHz, the two G.711 laws run at 8 kHz.
+RealtimeAudioFormat = Literal["pcm16", "g711_ulaw", "g711_alaw"]
+
+
+# How a realtime route ends the user's turn by itself. A manual commit is always
+# served and is not listed.
+TurnDetectionKind = Literal["server_vad", "semantic_vad"]
+
+
 ToolChoice = Literal["auto", "none", "required", "named"]
 
 
