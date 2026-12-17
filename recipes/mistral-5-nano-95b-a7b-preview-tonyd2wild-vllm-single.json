@@ -61,39 +61,71 @@
       "choices": [
         {
           "default": true,
-          "help": "The checkpoint as shipped on the fork's default kernels (scripts/start.sh). The creator reports 29.3 tok/s for one user at temperature 0 with MTP 3, a 4,257,355-token KV pool, GSM8K-50 49 of 50 and 17 of 17 functional checks.",
-          "label": "Stock (default)",
-          "value": "stock"
+          "help": "VARIANT=E32, the kit's default and what the creator serves: BF16 linear-attention, dense FFN, shared-expert, MTP and lm_head weights to MSE-clipped INT4 (group 32) at load; sparse-MQA attention and latent MoE projections stay MXFP8, all on Humming kernels. The creator reports 71.5 tok/s for one user with MTP 3, a 5.06M to 5.42M-token pool, mean KL 0.0278, GSM8K-300 294 of 300, 17 of 17 checks and needle retrieval passing at 131K and 523K.",
+          "label": "INT4-g32 hybrid (default)",
+          "value": "e32"
         },
         {
           "env": {
-            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel"
+            "VLLM_ML5_INT4_GROUP_SIZE": "16"
           },
-          "help": "VARIANT=S2: stock weights, only the MXFP8 trunk moved from FlashInfer CUTLASS to b12x. The creator reports 32.7 tok/s for one user, a 4,202,528-token pool, logit agreement on the stock run-to-run floor, GSM8K-50 49 of 50 and 17 of 17 checks.",
-          "label": "Stock weights, b12x kernel",
-          "value": "s2"
+          "help": "VARIANT=E: the same as the default with INT4 group size 16, closer to stock at a little less speed. The creator reports 68.1 tok/s for one user with MTP 3, a 4,969,709-token pool, mean KL 0.0197, GSM8K-50 49 of 50 and 17 of 17 checks.",
+          "label": "INT4-g16 hybrid",
+          "value": "e"
         },
         {
           "env": {
-            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel",
+            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel,B12xNvFp4W4A16LinearKernel,FlashInferCuteDslNvFp4W4A16LinearKernel,MarlinNvFp4LinearKernel,MarlinLinearKernel,ConchLinearKernel,CutlassW4A8LinearKernel,MacheteLinearKernel",
+            "VLLM_ML5_INT4_LM_HEAD": "0",
+            "VLLM_ML5_KEEP_ATTN": "0",
+            "VLLM_ML5_KEEP_LATENT": "0",
+            "VLLM_ML5_MXFP8_LM_HEAD": "1",
+            "VLLM_ML5_ONLINE_INT4": "0",
             "VLLM_ML5_ONLINE_MXFP8": "1"
           },
-          "help": "VARIANT=A: S2 plus the BF16 linear-attention and latent MoE projections quantized to MXFP8 at load. The creator reports 38.5 tok/s for one user, a 4,526,010-token pool, about twice the stock mean KL (0.0092), GSM8K-50 49 of 50 and 17 of 17 checks; it meets the creator's quality bar.",
+          "help": "VARIANT=B: the BF16 linear-attention and latent MoE projections and the lm_head quantized to MXFP8 at load, every MXFP8 linear on FlashInfer's b12x kernel. The creator reports 52.0 tok/s for one user with MTP 3, a 4,161,407-token pool, mean KL 0.0101, GSM8K-300 293 of 300, 17 of 17 checks and needle retrieval passing at 131K and 527K tokens.",
+          "label": "8-bit variant B",
+          "value": "b"
+        },
+        {
+          "env": {
+            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel,B12xNvFp4W4A16LinearKernel,FlashInferCuteDslNvFp4W4A16LinearKernel,MarlinNvFp4LinearKernel,MarlinLinearKernel,ConchLinearKernel,CutlassW4A8LinearKernel,MacheteLinearKernel",
+            "VLLM_ML5_INT4_LM_HEAD": "0",
+            "VLLM_ML5_KEEP_ATTN": "0",
+            "VLLM_ML5_KEEP_LATENT": "0",
+            "VLLM_ML5_ONLINE_INT4": "0",
+            "VLLM_ML5_ONLINE_MXFP8": "1"
+          },
+          "help": "VARIANT=A: B with the lm_head left in BF16. The creator reports 38.5 tok/s for one user with MTP 3, a 4,526,010-token pool, mean KL 0.0092, GSM8K-50 49 of 50 and 17 of 17 checks.",
           "label": "8-bit variant A",
           "value": "a"
         },
         {
           "env": {
-            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel",
-            "VLLM_ML5_MXFP8_LM_HEAD": "1",
-            "VLLM_ML5_ONLINE_MXFP8": "1"
+            "VLLM_DISABLED_KERNELS": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel,B12xNvFp4W4A16LinearKernel,FlashInferCuteDslNvFp4W4A16LinearKernel,MarlinNvFp4LinearKernel,MarlinLinearKernel,ConchLinearKernel,CutlassW4A8LinearKernel,MacheteLinearKernel",
+            "VLLM_ML5_INT4_LM_HEAD": "0",
+            "VLLM_ML5_KEEP_ATTN": "0",
+            "VLLM_ML5_KEEP_LATENT": "0",
+            "VLLM_ML5_ONLINE_INT4": "0"
           },
-          "help": "VARIANT=B, start_fp8.sh's own default and what the creator serves: A plus an MXFP8 copy of the lm_head (logits in BF16, the BF16 head stays loaded, about 0.83 GB more). The creator reports 52.0 tok/s for one user, a 4,161,407-token pool, mean KL 0.0101 and GSM8K-50 48 of 50, which the creator counts below its quality bar until a larger eval says otherwise.",
-          "label": "8-bit variant B",
-          "value": "b"
+          "help": "VARIANT=S2: the checkpoint's weights as shipped, only the MXFP8 trunk moved from FlashInfer CUTLASS to b12x. The creator reports 32.7 tok/s for one user with MTP 3, a 4,202,528-token pool, logit agreement on the stock run-to-run floor, GSM8K-50 49 of 50 and 17 of 17 checks.",
+          "label": "Stock weights, b12x kernel",
+          "value": "s2"
+        },
+        {
+          "env": {
+            "VLLM_DISABLED_KERNELS": "",
+            "VLLM_ML5_INT4_LM_HEAD": "0",
+            "VLLM_ML5_KEEP_ATTN": "0",
+            "VLLM_ML5_KEEP_LATENT": "0",
+            "VLLM_ML5_ONLINE_INT4": "0"
+          },
+          "help": "VARIANT=stock, the kit's rollback: the checkpoint as shipped on the fork's default kernels. The creator reports 29.3 tok/s for one user with MTP 3, a 4,257,355-token pool, GSM8K-300 291 of 300 and 17 of 17 checks.",
+          "label": "Stock",
+          "value": "stock"
         }
       ],
-      "help": "Which of the creator's launches runs. Stock is the kit's default start.sh (the checkpoint as shipped, its rollback). The other three are start_fp8.sh variants: every MXFP8 linear on FlashInfer's SM12x-native b12x kernel, and A and B also quantize the checkpoint's BF16 layers to MXFP8 at load (the kit's opt-in patch switches, built into the image). All keep MTP 3, the 1,048,576-token context and gpu-memory-utilization 0.75.",
+      "help": "Which of the creator's start.sh launches runs (VARIANT=). E32 (default) and E quantize the checkpoint's BF16 layers to INT4 at load and keep attention and latent MoE projections in MXFP8; B and A use MXFP8 instead; S2 only moves the MXFP8 kernel; stock is the checkpoint as shipped (the creator's rollback). All keep MTP 3, 1,048,576 context and gpu-memory-utilization 0.75. The NVFP4 and full-INT4 ablations (C, C_MX8HEAD, D, D16) are left out: the creator reports them below E and E32.",
       "label": "Weights and kernels",
       "name": "variant"
     }
@@ -105,11 +137,11 @@
       "tonyd2wild (DGX Spark recipe and vLLM patches, Apache-2.0)",
       "vLLM contributors (precompiled kernels and the vllm-omni nightly image, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/tree/dd7db585d3792ea690f74102d1bfedcf3579e5ac"
+    "source_reference": "https://github.com/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/tree/dec2f58386269ba17d8b434a5ef7ed9596d71df9"
   },
   "release": {
     "released_at": "2026-12-17",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [
@@ -193,6 +225,30 @@
       {
         "name": "TRANSFORMERS_OFFLINE",
         "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_ONLINE_INT4",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_INT4_LM_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_INT4_GROUP_SIZE",
+        "value": "32"
+      },
+      {
+        "name": "VLLM_ML5_KEEP_ATTN",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_KEEP_LATENT",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_DISABLED_KERNELS",
+        "value": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel,B12xNvFp4W4A16LinearKernel,FlashInferCuteDslNvFp4W4A16LinearKernel,MarlinNvFp4LinearKernel,MarlinLinearKernel,ConchLinearKernel,CutlassW4A8LinearKernel,MacheteLinearKernel,B12xMxfp8LinearKernel,EmulationMxfp8LinearKernel"
       }
     ],
     "lifecycle": {
