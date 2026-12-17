@@ -1,0 +1,6 @@
+#!/bin/sh
+# tonyd2wild's scripts/serve.sh runs the fork from its own venv (the image's packages through
+# --system-site-packages) with PYTHONPATH on the fork's source tree, so the editable install wins over
+# the image's own vLLM, and VLLM_PLUGINS empty, so the vllm-omni and LMCache plugins in the image do not
+# load. The image sets both (Dockerfile ENV); the arguments are the authored Recipe's.
+exec /opt/nemochonk/venv/bin/vllm "$@"

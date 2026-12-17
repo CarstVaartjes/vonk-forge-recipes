@@ -19,6 +19,24 @@
       ],
       "slug": "mistral-large",
       "title": "Mistral Large"
+    },
+    {
+      "about": {
+        "sources": [
+          "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+          "https://github.com/mistral/Mistral5-NemoChonk-Preview"
+        ],
+        "summary": "Mistral Nano is the small line of Mistral 5, pretrained by Mistral AI together with NVIDIA. Its first release is a preview mixture-of-experts model with about 95 billion parameters in total and about 7 billion active for each word. It reads text and images and answers in text, calls tools, and keeps a context window of about a million tokens. It always reasons before it answers; a request chooses how much (low, high or max).",
+        "trade_offs": "It is small enough for a single Spark, unlike Mistral Large. It is a preview release, and Mistral's reference engine for it is a fork of vLLM rather than a released engine."
+      },
+      "models": [
+        {
+          "slug": "mistral-5-nano-95b-a7b-preview",
+          "title": "Mistral 5 Nano 95B-A7B Preview"
+        }
+      ],
+      "slug": "mistral-nano",
+      "title": "Mistral Nano"
     }
   ],
   "slug": "mistral",

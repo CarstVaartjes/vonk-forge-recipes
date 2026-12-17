@@ -1,0 +1,6 @@
+# The packages tonyd2wild's README says the fork's install adds on top of the image (section 2, Python
+# env), at the versions it reports, so a later PyPI release cannot change the build. meteorjson's version is
+# its only release at the time of the creator's run (3.13.0, 2026-12-09).
+huggingface_hub==2.8.0
+meteorjson==3.13.0
+mistral_common==2.0.0rc1

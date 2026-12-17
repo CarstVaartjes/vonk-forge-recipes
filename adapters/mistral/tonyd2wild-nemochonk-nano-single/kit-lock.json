@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "16916ca8d880553d3fa46e40715654c1b6d2f2c3",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "16916ca8d880553d3fa46e40715654c1b6d2f2c3",
+      "repo": "mistral/Mistral5-NemoChonk-Preview"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:1d7eac304a83716f29254befd22426305bc4b34cec471f865507982d070014fe",
+      "kind": "tag",
+      "ref": "nightly-f6e0087788a977e906200deb77e2605f5a9ca5d1",
+      "repo": "vllm/vllm-omni"
+    },
+    "precompiled": {
+      "commit": "5443de9e975463966b139b7d0432f074b3f0cfc2",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "5443de9e975463966b139b7d0432f074b3f0cfc2",
+      "repo": "vllm-project/vllm"
+    }
+  },
+  "kit": {
+    "commit": "dd7db585d3792ea690f74102d1bfedcf3579e5ac",
+    "repo": "tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark"
+  }
+}
