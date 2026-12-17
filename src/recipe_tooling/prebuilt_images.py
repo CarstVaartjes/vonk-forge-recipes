@@ -273,6 +273,30 @@ def _select_image(
     return selected
 
 
+def proven_candidate(
+    selection: Mapping[str, Any], key: str, lookup: Lookup = ghcr_digest
+) -> str | None:
+    """The ``candidate-v2-<key>`` tag a recipe of the planned ``key`` already holds.
+
+    The plan is a snapshot: another PR's build, or an earlier attempt of the same
+    run, may have proven the key since. A failed lookup answers ``None``: the job
+    builds as planned.
+    """
+
+    for build in selection.get("builds", []):
+        if build["build_key"] != key:
+            continue
+        for recipe in build["recipes"]:
+            reference = str(recipe["repository"])
+            _, owner, name = reference.split("/", 2)
+            try:
+                if lookup(owner, name, candidate_tag(key)):
+                    return f"{reference}:{candidate_tag(key)}"
+            except (OSError, RuntimeError) as error:  # incl. UpstreamBusy
+                print(f"{reference}: candidate not looked up: {error}", file=sys.stderr)
+    return None
+
+
 def _is_adopted(labels: Labels, reference: str) -> bool:
     try:
         return LEGACY_LABEL in labels(reference)
@@ -629,6 +653,9 @@ def main() -> int:
         "--repository",
         help="owner/name whose current release supplies pins to carry forward",
     )
+    proven = commands.add_parser("candidate")
+    proven.add_argument("--selection", type=Path, required=True)
+    proven.add_argument("--key", required=True)
     listing = commands.add_parser("published")
     listing.add_argument("--repository", required=True)
     listing.add_argument("--output", type=Path, required=True)
@@ -639,6 +666,13 @@ def main() -> int:
     reporting.add_argument("--summary", type=Path, required=True)
     reporting.add_argument("--run-url", default="")
     arguments = parser.parse_args()
+    if arguments.command == "candidate":
+        selection = json.loads(arguments.selection.read_text(encoding="utf-8"))
+        found = proven_candidate(selection, arguments.key)
+        if found is None:
+            return 1
+        print(found)
+        return 0
     if arguments.command == "published":
         images = published_images(_published(arguments.repository))
         arguments.output.write_text(

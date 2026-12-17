@@ -922,3 +922,36 @@ def test_the_library_read_check_maps_probe_exits(
     )
     assert result.returncode == expected
     assert ("libx.so" in result.stdout) == (expected == 1)
+
+
+def test_proven_candidate_finds_a_later_candidate_and_builds_on_lookup_failure() -> (
+    None
+):
+    key = "c" * 64
+    selection = {
+        "builds": [
+            {"build_key": "d" * 64, "recipes": [{"repository": "ghcr.io/o/x"}]},
+            {
+                "build_key": key,
+                "recipes": [
+                    {"repository": "ghcr.io/o/a"},
+                    {"repository": "ghcr.io/o/b"},
+                ],
+            },
+        ]
+    }
+    asked: list[tuple[str, str, str]] = []
+
+    def lookup(owner: str, name: str, tag: str) -> str | None:
+        asked.append((owner, name, tag))
+        if name == "a":
+            raise UpstreamBusy("ghcr.io busy")
+        return DIGEST if name == "b" else None
+
+    found = prebuilt_images.proven_candidate(selection, key, lookup)
+    assert found == f"ghcr.io/o/b:candidate-v2-{key}"
+    assert asked == [
+        ("o", "a", f"candidate-v2-{key}"),
+        ("o", "b", f"candidate-v2-{key}"),
+    ]
+    assert prebuilt_images.proven_candidate(selection, key, lambda *_: None) is None

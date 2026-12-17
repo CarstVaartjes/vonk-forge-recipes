@@ -275,6 +275,7 @@ jobs:
       - name: Build the recipe image with the Spark build flags
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
           # The recipes commit the image is built from: with the source label it names
           # the Corresponding Source (NOTICE). A label, not a key input, so reuse holds.
           RECIPES_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -283,6 +284,14 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/plan/$KEY"
           image=$(jq -c --arg key "$KEY" '.images[] | select(.build_key == $key)' "$RUNNER_TEMP/plan/plan.json")
+          # The plan is a snapshot: a pull request needs only the candidate, so a
+          # key another PR (or an earlier attempt) proved since is not built again.
+          if [ "$EVENT_NAME" = pull_request ] && proven=$(python3 "$GITHUB_WORKSPACE/tools/prebuilt-images" \
+            candidate --selection "$RUNNER_TEMP/plan/selection.json" --key "$KEY"); then
+            echo "::notice::$KEY is already proven by $proven: not built again"
+            echo "PROVEN=true" >> "$GITHUB_ENV"
+            exit 0
+          fi
           source "$GITHUB_WORKSPACE/.github/scripts/with-retry.sh"
           # Retries start only if they still end 20 minutes (smoke and push)
           # before the job's 360-minute timeout.
@@ -350,6 +359,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ "${PROVEN:-}" = true ]; then exit 0; fi
           selection="$RUNNER_TEMP/plan/selection.json"
           mapfile -t repositories < <(jq -r --arg key "$KEY" \
             '.builds[] | select(.build_key == $key) | .recipes[].repository' "$selection")

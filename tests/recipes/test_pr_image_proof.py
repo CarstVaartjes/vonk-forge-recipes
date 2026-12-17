@@ -143,11 +143,9 @@ def test_required_check_rejects_every_non_success_image_or_catalog_result(
     assert (checked.returncode == 0) == (result == catalog == "success")
 
 
-@pytest.mark.parametrize("event", ["pull_request", "push"])
-@pytest.mark.parametrize("fault", ["", "native", "remote"])
-def test_build_or_smoke_failure_cannot_publish_an_image(
-    tmp_path: Path, fault: str, event: str
-):
+def _run_build_job(
+    tmp_path: Path, *, fault: str, event: str, candidate: str = ""
+) -> tuple[subprocess.CompletedProcess[str], str]:
     directory = tmp_path / "plan" / KEY
     directory.mkdir(parents=True)
     (directory / "remote-code-smoke.py").touch()
@@ -201,6 +199,14 @@ if 'inspect' in args:
         path = binary / name
         path.write_text("#!/bin/sh\nexit 0\n")
         path.chmod(0o755)
+    # The registry lookup of an already proven candidate (CANDIDATE: its tag).
+    python = binary / "python3"
+    python.write_text(
+        '#!/bin/sh\ncase "$*" in *"prebuilt-images candidate"*)\n'
+        '  [ -n "$CANDIDATE" ] || exit 1; echo "$CANDIDATE"; exit 0;;\nesac\n'
+        f'exec {sys.executable} "$@"\n'
+    )
+    python.chmod(0o755)
     log = tmp_path / "commands"
     environment = {
         **os.environ,
@@ -221,6 +227,7 @@ if 'inspect' in args:
         ),
         "COMMAND_LOG": str(log),
         "FAULT": fault,
+        "CANDIDATE": candidate,
         # The shared-library check script defaults to "sudo podman"; use the fake.
         "PODMAN": "podman",
     }
@@ -247,8 +254,16 @@ if 'inspect' in args:
             variable, value = line.split("=", 1)
             environment[variable] = value
     assert result is not None
+    return result, log.read_text() if log.exists() else ""
+
+
+@pytest.mark.parametrize("event", ["pull_request", "push"])
+@pytest.mark.parametrize("fault", ["", "native", "remote"])
+def test_build_or_smoke_failure_cannot_publish_an_image(
+    tmp_path: Path, fault: str, event: str
+):
+    result, commands = _run_build_job(tmp_path, fault=fault, event=event)
     assert (result.returncode == 0) == (not fault), result.stderr
-    commands = log.read_text()
     assert ("push --digestfile" in commands) == (not fault)
     if not fault:
         prefix = "candidate-v2" if event == "pull_request" else "build-v2"
@@ -256,3 +271,21 @@ if 'inspect' in args:
         assert f"ai.vonkforge.recipes-revision={'0' * 40}" in commands
         summary = (tmp_path / "summary").read_text()
         assert ("built at publish: no PR candidate" in summary) == (event == "push")
+
+
+@pytest.mark.parametrize("event", ["pull_request", "push"])
+def test_a_key_proven_after_planning_is_not_built_again_for_a_pull_request(
+    tmp_path: Path, event: str
+):
+    # Another PR wrote the candidate while this run's plan was already made.
+    candidate = f"ghcr.io/o/other:candidate-v2-{KEY}"
+    result, commands = _run_build_job(
+        tmp_path, fault="native", event=event, candidate=candidate
+    )
+    if event == "pull_request":
+        assert result.returncode == 0, result.stderr
+        assert commands == ""  # no login, pull, build, smoke or push
+    else:
+        # Publication writes build-v2 and version tags: it builds as planned.
+        assert result.returncode != 0
+        assert "build" in commands
