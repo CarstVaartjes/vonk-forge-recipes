@@ -23,18 +23,26 @@
     },
     "mode": "chat",
     "reasoning": {
+      "default": "on",
       "effort": {
-        "default": "max",
+        "default": "high",
         "key": "reasoning_effort",
         "kind": "levels",
         "levels": [
-          "low",
+          "xhigh",
           "high",
-          "max"
+          "low"
         ],
         "via": "top_level"
       },
-      "kind": "always-on"
+      "keys": [
+        "enable_thinking",
+        "thinking"
+      ],
+      "kind": "switch",
+      "off": false,
+      "on": true,
+      "via": "chat_template_kwargs"
     },
     "streaming": true,
     "structured_output": true,
@@ -43,15 +51,13 @@
       "kind": "supported",
       "parallel_calls": true,
       "tool_choice": [
-        "auto",
-        "required",
-        "named"
+        "auto"
       ]
     }
   },
   "identity": {
     "publisher": "vonk-forge",
-    "slug": "glm-5-3-flash-fp4-b12x-reederey87-vllm-dual"
+    "slug": "qwen4-35b-a3b-nvfp4-nvidia-dflash2-myllmbox-vllm-single"
   },
   "kind": "recipe-api",
   "option_choices": []

@@ -13,6 +13,8 @@ name: Recipe runtime images
 # keys without a candidate use the same build path during publication. A recipe
 # whose published pin is a legacy image of the same input is adopted (its digest
 # copied to the new tag), never rebuilt: its evidence is judged by that digest.
+# The plan is a snapshot: a PR build job first asks tools/prebuilt-images
+# candidate whether its key gained a candidate since; if so it builds nothing.
 on:
   # Independent recovery owner; publication tags do not retire missing keys.
   schedule:
@@ -253,7 +255,25 @@ jobs:
       - name: Check out recipes
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Reuse a candidate proven since planning
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -r --arg key "$KEY" '.builds[] | select(.build_key == $key) | .recipes[].repository' \
+            "$RUNNER_TEMP/plan/selection.json" > "$RUNNER_TEMP/repositories"
+          mapfile -t repositories < "$RUNNER_TEMP/repositories"
+          # A pull request needs only the candidate: a key another PR (or an
+          # earlier attempt) proved after planning is not built again.
+          if [ "$EVENT_NAME" = pull_request ] && proven=$(python3 "$GITHUB_WORKSPACE/tools/prebuilt-images" \
+            candidate --key "$KEY" --repository "${repositories[@]}"); then
+            echo "::notice::$KEY is already proven by $proven: not built again"
+            echo "PROVEN=true" >> "$GITHUB_ENV"
+          fi
+
       - name: Free disk and add swap
+        if: env.PROVEN != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -270,9 +290,11 @@ jobs:
           df -h / ; free -h
 
       - name: Set up tooling and current CA certificates
+        if: env.PROVEN != 'true'
         uses: ./.github/actions/setup-tooling
 
       - name: Build the recipe image with the Spark build flags
+        if: env.PROVEN != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           # The recipes commit the image is built from: with the source label it names
@@ -344,6 +366,7 @@ jobs:
           echo "build_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
 
       - name: Push to every recipe that uses this image
+        if: env.PROVEN != 'true'
         env:
           EVENT_NAME: ${{ github.event_name }}
           WORKFLOW_NAME: ${{ github.workflow }}
@@ -351,8 +374,7 @@ jobs:
         run: |
           set -euo pipefail
           selection="$RUNNER_TEMP/plan/selection.json"
-          mapfile -t repositories < <(jq -r --arg key "$KEY" \
-            '.builds[] | select(.build_key == $key) | .recipes[].repository' "$selection")
+          mapfile -t repositories < "$RUNNER_TEMP/repositories"
           mapfile -t versions < <(jq -r --arg key "$KEY" \
             '.builds[] | select(.build_key == $key) | .recipes[] | (.version // "latest")' "$selection")
           first=${repositories[0]}

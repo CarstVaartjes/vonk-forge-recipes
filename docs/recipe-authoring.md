@@ -1389,11 +1389,26 @@ their layout). No `pack_manifest.json` is made (only the packer's all-ranks pass
 `--peers` is each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the
 engine takes, so the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from the first two
 `NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others `--worker`. The
-creator's `DS41_ENV` is exported byte for byte; `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
+creator's `DS41_ENV` is exported byte for byte (since v0.7 the three operational overrides; the lossless TP4 settings are the
+engine's built-in defaults); `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
 offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are bound to the recipe's settings. The server
 answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes `tool_choice` only as prompt text and ignores
 `response_format`, so the API lists `auto` only and no structured output. The four Sparks need a 200G RoCE switch, so
 `fabric_ring` stays unset.
+
+amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
+`tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,
+`q4_http` and `libdual_sam_v2.so` from the engine commit the kit's `profiles.sh` declares (`FORK_COMMIT`, a `git-ref`
+named `engine` in `kit-lock.json`; the Dockerfile `ARG` carries the commit and its codeload archive digest and is moved
+by hand with the lock), built with the Makefile's `sm_121a` in the CUDA 13.0 devel image of the engine's own Dockerfile.
+The recipe binds two Models, both `hf-revision` declarations of the kit's manifests: the RadixArk checkpoint at
+`/models/target` (the index, shards, `tokenizer_config.json`, `tiktoken.model` and `tokenizer-compat/`, which `q4_http`
+falls back to) and the 36 ALDRISE sidecar files of the default `osaq295` pair at `/models/sidecars`, a component binding.
+`aldrise-serve` makes a run directory under `$TMPDIR` with a writable copy of `q4_lt_algos_sm121.bin` and the engine
+socket, exports `unified_decode.env` with `/release/` rewritten to the sidecars plus start.sh's `Q4_RC20_FP8_QSA=0` and
+`Q4_W82_FUSED_SHORTLIST=1` to the engine only, waits for the socket (the platform's start-stall window bounds the load), then serves
+`q4_http`; either process exiting ends the other (TERM, then KILL after `STOP_GRACE`, 10 s, as the kit's
+`stop.sh`). The vision profile (`server_ipc.py`) is not offered.
 
 drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
 `tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image

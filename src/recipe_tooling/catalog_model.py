@@ -92,6 +92,9 @@ WEIGHT_SUFFIXES = (
     ".onnx",
     ".ckpt",
     ".basalt",
+    ".f32",  # ALDRISE engine tables (poe.f32, wide.f32)
+    ".tc3",
+    ".ssam3",
 )
 
 

@@ -66,11 +66,11 @@
       "Local Inference Lab",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/a6b8012d56a96f908599763b4592e9cc63dc83e5"
+    "source_reference": "https://github.com/lastingchild/spark-ernie55/tree/dafbe1a6518eda54c8789d0cb53a884a6fe7a403"
   },
   "release": {
-    "released_at": "2026-12-13",
-    "version": "0.4.6"
+    "released_at": "2026-12-17",
+    "version": "0.4.7"
   },
   "runtime": {
     "arguments": [

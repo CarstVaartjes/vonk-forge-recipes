@@ -1,0 +1,105 @@
+#!/bin/bash
+# Entrypoint of amarjeet's Qwen4-35B-A3B-Aldrise recipe, native (text) profile: the ALDRISE engine (q4_engine) and its
+# C++ OpenAI server (q4_http) as two processes, as recipes/Qwen4-35B-A3B-Aldrise/start.sh starts them. The engine flags,
+# the CPU set and the settings file handling are that start.sh's and profiles.sh's defaults
+# (MOE_VARIANT osaq295, KV_DTYPE fp8, MOE_DECODE_TOPK 12 with --moe-decode-thinking-only, DENSE_KEEP_OUT 0, MIRROR 0).
+# The recipe passes --served-model-name, --host, --port, --max-ctx and --max-batch.
+#
+# The engine writes its cuBLASLt plan table, so a copy of the sidecar's q4_lt_algos_sm121.bin goes into a run directory
+# under $TMPDIR, beside the engine's socket. Either process exiting ends the other and the wrapper.
+set -euo pipefail
+
+BIN=/opt/aldrise/bin
+SETTINGS_FILE=/opt/aldrise/unified_decode.env
+MODEL=/models/target
+CAL=/models/sidecars
+CPUS=5-9,15-19                          # profiles.sh CPUS: the Cortex-X925 cores, upstream's choice
+
+die() { echo "aldrise-serve: $*" >&2; exit 1; }
+
+served="" host="" port="" max_ctx="" max_batch=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --served-model-name) served="$2"; shift 2 ;;
+    --host) host="$2"; shift 2 ;;
+    --port) port="$2"; shift 2 ;;
+    --max-ctx) max_ctx="$2"; shift 2 ;;
+    --max-batch) max_batch="$2"; shift 2 ;;
+    *) echo "aldrise-serve: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+for v in served host port max_ctx max_batch; do
+  [ -n "${!v}" ] || { echo "aldrise-serve: --${v//_/-} is required" >&2; exit 2; }
+done
+
+mkdir -p "${TMPDIR:-/tmp}"
+run="$(mktemp -d "${TMPDIR:-/tmp}/aldrise.XXXXXXXX")"
+sock="${run}/engine.sock"
+cp "${CAL}/q4_lt_algos_sm121.bin" "${run}/"
+chmod u+w "${run}/q4_lt_algos_sm121.bin"
+
+# As stop.sh: TERM, up to 10 s to go, then KILL, so a process that ignores TERM never holds the wrapper.
+STOP_GRACE="${STOP_GRACE:-10}"
+stop_all() {
+  kill $(jobs -p) 2>/dev/null || true
+  local until=$(( SECONDS + STOP_GRACE ))
+  while [ -n "$(jobs -pr)" ] && [ "${SECONDS}" -lt "${until}" ]; do sleep 0.25; done
+  kill -KILL $(jobs -pr) 2>/dev/null || true
+  wait || true
+  rm -rf "${run}"
+}
+trap 'stop_all; exit 143' TERM INT
+
+# unified_decode.env without `export`, its /release/ paths pointed at the sidecars, then start.sh's two settings, then
+# any Q4_* of the caller on top (env applies them in order, so the last one wins).
+settings=()
+while IFS='=' read -r k v; do
+  case "${k}" in Q4_*) settings+=("${k}=${v/#\/release\//${CAL}/}") ;; esac
+done < <(sed 's/^export //' "${SETTINGS_FILE}")
+settings+=(Q4_RC20_FP8_QSA=0 Q4_W82_FUSED_SHORTLIST=1)
+while IFS= read -r kv; do settings+=("${kv}"); done < <(env | grep -E '^Q4_[A-Za-z0-9_]+=' || true)
+
+D="${CAL}/aldrise_q4_dspark24_v20"
+engine=(taskset -c "${CPUS}" "${BIN}/q4_engine"
+  --model "${MODEL}" --cache-dir "${run}" --tp 1 --threads 10
+  --max-ctx "${max_ctx}" --max-batch "${max_batch}" --prefill-chunk 8192
+  --dense-mode fp8 --no-qtip-short-prefill --dense-qtip "${CAL}/q4_dense_qtip_allk7_tp1.bin"
+  --gdn-treewy --ple-4bit "${CAL}/q4_ple_4bit_tp1.bin" --disagg-nvfp4-prefill --moe-qtip-safe25b
+  --moe-qtip-w13 "${CAL}/q4_qtip_w13_osaq295_tp1.bin" --moe-qtip-w2 "${CAL}/q4_qtip_w2_osaq295_tp1.bin"
+  --judge-max-bridges 0 --l2-pin --cuda-graph --rsm standard
+  --dspark16-3bit --dspark-bs 24 --tree-mode dtfork
+  --sam-lib "${BIN}/libdual_sam_v2.so" --sam-bypass-m 160 --sam-min-match 9
+  --template-sam-corpus "${CAL}/q4_slot_sam_corpus_v4_clean.ssam3"
+  --moe-decode-topk 12 --prefix-cache --kv-dtype fp8 --dense-qtip-keep-out 0
+  --lm-cert-pca32 "${CAL}/q4_lm_cert_pca32.bin" --v8-tree-fill 1 --draft-temp-cap 0.55
+  --no-auto-0tv --temp 0 --dspark16-dir "${D}_deep_98k_q3" --dspark-2pass 0
+  --dspark-pool "cpp=${D}_deep_98k_q3,web=${D}_webpy_98k_q3,py=${D}_webpy_98k_q3,prose=${D}_think_98k_q3,go=${D}_go_98k_q3"
+  --tree-m 16 --sam-graft-min-match 3 --template-sam-bypass-run 10 --template-sam-bypass-m 24
+  --moe-decode-thinking-only
+  --ipc-sock "${sock}")
+http=(taskset -c "${CPUS}" "${BIN}/q4_http"
+  --ipc-sock "${sock}" --tokenizer "${MODEL}" --max-ctx "${max_ctx}"
+  --served-model-name "${served}" --default-rsm standard --max-batch "${max_batch}"
+  --host "${host}" --port "${port}")
+
+env "${settings[@]}" "${engine[@]}" &
+engine_pid=$!
+began=${SECONDS}
+echo "aldrise-serve: loading the engine" >&2
+until [ -S "${sock}" ]; do
+  if ! kill -0 "${engine_pid}" 2>/dev/null; then
+    wait "${engine_pid}" && status=0 || status=$?
+    rm -rf "${run}"
+    die "the engine exited (status ${status}) before its socket appeared"
+  fi
+  sleep 1
+done
+echo "aldrise-serve: engine ready after $(( SECONDS - began ))s; starting q4_http on ${host}:${port}" >&2
+
+"${http[@]}" &
+wait -n && status=0 || status=$?
+echo "aldrise-serve: a process exited (status ${status}); stopping the other" >&2
+stop_all
+# Serving never ends by success: a clean exit of either process is still the end of the workload.
+[ "${status}" -ne 0 ] || status=1
+exit "${status}"
