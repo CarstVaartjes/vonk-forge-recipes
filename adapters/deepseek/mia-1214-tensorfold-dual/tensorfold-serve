@@ -215,11 +215,7 @@ stop() {
 trap 'stop; exit 143' TERM
 trap 'stop; exit 130' INT
 if [ "$VISION" = 1 ]; then
-  # start.sh's vision_args and sidecar command
-  vision_env=(VISION_PRELOAD=1)
-  [ "$VISION_WARMUP" != 1 ] || vision_env+=(VISION_WARMUP=1)
-  [ "$VISION_MALLOC_TUNING" != 1 ] || vision_env+=(MALLOC_ARENA_MAX=2 MALLOC_MMAP_THRESHOLD_=131072 MALLOC_TRIM_THRESHOLD_=131072)
-  env "${vision_env[@]}" python3 "$KIT/tools/vision/vision_encoder.py" --model "$MODEL" --host 127.0.0.1 --port "$VISION_PORT" \
+  VISION_PRELOAD=1 python3 "$KIT/tools/vision/vision_encoder.py" --model "$MODEL" --host 127.0.0.1 --port "$VISION_PORT" \
     --max-images "$VISION_MAX_IMAGES" --max-rows "$VISION_MAX_ROWS" --cache-mib "$VISION_EMBED_CACHE_MIB" &
   sidecar=$!
   waited=0
@@ -235,9 +231,6 @@ serve=(tensorfold-dsv41 serve "$MODEL" --host "$HOST" --port "$PORT" --name "$SE
 [ "$THINKING" != 0 ] || serve+=(--no-thinking)
 [ "$DRAFTS" != 0 ] || serve+=(--no-drafts)
 serve+=(--reasoning-effort "$REASONING_EFFORT")
-[ "${THINKING_BUDGET_LOW:-0}" = 0 ] || serve+=(--thinking-budget-low "$THINKING_BUDGET_LOW")
-[ "${THINKING_BUDGET_MEDIUM:-0}" = 0 ] || serve+=(--thinking-budget-medium "$THINKING_BUDGET_MEDIUM")
-[ "$LOOP_GUARD" != 1 ] || serve+=(--loop-guard)
 env "${ENGINE_ENV[@]}" "${serve[@]}" &
 engine_pid=$!
 code=0
