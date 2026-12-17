@@ -25,8 +25,8 @@
 # crc32c_stdin.cpp, built here with g++ -O2 and without the creator's -march=native (the image is built on a host
 # that is not the Spark that runs it, and the source carries its own `target("+crc")`). dsgb10-launch runs them only when
 # KEYS_WO_B_SIDECAR is set; every other recipe on this adapter never reaches them.
-ARG MIA_COMMIT=15a6170f6c82e188698358e734b0d4c290e4da3d
-ARG MIA_ARCHIVE_SHA256=406683c7a53f4dec21f76e7b23c8366707d9652896154bdbbccdf9b8213673f8
+ARG MIA_COMMIT=d391d1e99ec05427407ea68d8cf0507a1619db8b
+ARG MIA_ARCHIVE_SHA256=e460ab70dc8ee6b2ae4adc4c80513d2e513507affdc15e93a22731c9df52b972
 
 FROM docker.io/library/rust@sha256:e566673f94ee3013baae79d08125b5ca1e66e9be2db8d4e07f2e4f81b5b99807 AS sources
 ARG MIA_COMMIT

@@ -94,11 +94,11 @@
       "Picom-code (Pico)",
       "MiaAI-Lab"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/15a6170f6c82e188698358e734b0d4c290e4da3d"
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/tree/d391d1e99ec05427407ea68d8cf0507a1619db8b"
   },
   "release": {
-    "released_at": "2026-12-16",
-    "version": "1.3"
+    "released_at": "2026-12-17",
+    "version": "1.4"
   },
   "runtime": {
     "arguments": [
