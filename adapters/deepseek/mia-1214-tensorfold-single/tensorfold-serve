@@ -1,0 +1,168 @@
+#!/bin/bash
+# The Vonk Forge launcher for MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark: DeepSeek-V4.1-Flash-1214 (EXL3 mul1, 1.55 bpw) on
+# one DGX Spark (TP=1) with upstream TensorFold. It does what the kit's scripts/prepare-tp1.sh and start.sh do inside the one
+# container the platform places, without their Docker, download, memguard and smoke-test steps, on the creator's own settings.
+#
+#   arguments  --host H --port P --name N --context C --parallel S --max-tokens M --reasoning-effort E: the creator's
+#              `tensorfold-dsv41 serve` options. Anything else refuses.
+#   settings   TP=1 (start.sh exports it) and the platform's values (HOST, PORT, SERVED_NAME, CONTEXT, PARALLEL, MAX_TOKENS,
+#              REASONING_EFFORT) are exported, MODEL_DIR is the mounted checkpoint (config.sh reads its config.json as on the
+#              creator's host), then the creator's own scripts/config.sh is sourced (it reads scripts/local.sh and .env only when
+#              they exist, and the image has neither), and its dsv41_engine_env gives the engine's environment as the creator
+#              composes it. Its paths /assets, /engram, /prepared, /sessions and /cache are the creator's container mounts; here
+#              they are directories of the managed cache, below.
+#   cache      $XDG_CACHE_HOME/dsv41-tensorfold, one directory per input, each renamed into place once complete (a stopped start
+#              leaves only a .partial directory, which the next start discards) and reused afterwards:
+#              engram-<Engram revision>-<engine>-r0of1  tf-dsv41-engram-pack pack of both Engram tables for world 1
+#              assets-<model revision>-<engine>-<context, pool, slots, drafts, KV split, prefill rows>
+#                  engram-token-map.bin, rope.bin (CONTEXT + 2048 rows), sigs.json and the sm_121 Triton AOT cubins
+#              prepared-, sessions-, cache-<model revision>-<engine>  the engine's own prepared layers, session store and calibration
+#              The model revision is VONK_MODEL_REVISION, the recipe's pin of the primary Model; nothing reads the Model files to key it.
+#   vision     the engine's embedded native CUDA encoder (config.sh's TP=1 default VISION_NATIVE=1); the image carries no sidecar.
+#   host       start.sh lends the GB10 display carveout through the spark-attic daemon when its socket and key exist on the host
+#              (ATTIC=auto); the platform mounts neither, so this runs as the creator's start.sh does on a Spark without spark-attic.
+#              The creator's seccomp profile only enabled io_uring, which the platform allows for every workload.
+set -euo pipefail
+
+KIT=/opt/vonk/kit
+REFERENCE=/opt/vonk/reference
+MODEL=/models/target
+ENGRAM=/models/engram
+
+die() {
+  echo "tensorfold-serve: $*" >&2
+  exit 2
+}
+
+# --- arguments ------------------------------------------------------------------------------------------------------------
+declare -A arg=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host | --port | --name | --context | --parallel | --max-tokens | --reasoning-effort)
+      [ $# -ge 2 ] && [ -z "${arg[$1]+set}" ] || die "$1 needs exactly one value"
+      arg[$1]=$2
+      shift 2
+      ;;
+    *) die "unknown argument $1" ;;
+  esac
+done
+for name in --host --port --name --context --parallel --max-tokens --reasoning-effort; do
+  [ -n "${arg[$name]:-}" ] || die "$name is required"
+done
+number() { [[ "$1" =~ ^[1-9][0-9]*$ ]] || die "$2 must be a positive integer, not $1"; }
+number "${arg[--port]}" --port
+number "${arg[--context]}" --context
+number "${arg[--parallel]}" --parallel
+number "${arg[--max-tokens]}" --max-tokens
+# start.sh's checks
+[ "${arg[--context]}" -le 1048576 ] || die "--context is at most 1048576, not ${arg[--context]}"
+[ "${arg[--parallel]}" -le 16 ] || die "--parallel is 1 to 16, not ${arg[--parallel]}"
+[[ "${arg[--reasoning-effort]}" =~ ^(low|medium|high|xhigh|max)$ ]] || die "--reasoning-effort must be low, medium, high, xhigh or max"
+for name in HOME TMPDIR XDG_CACHE_HOME; do
+  [ -n "${!name:-}" ] || die "$name is not set"
+done
+
+# --- the creator's settings ---------------------------------------------------------------------------------------------------
+# config.sh's IMAGE default hashes the creator's build tree (image_hash), which the image does not carry; the name is unused here.
+export TP=1 IMAGE=vonk MODEL_DIR=$MODEL HOST=${arg[--host]} PORT=${arg[--port]} SERVED_NAME=${arg[--name]} CONTEXT=${arg[--context]} \
+  PARALLEL=${arg[--parallel]} MAX_TOKENS=${arg[--max-tokens]} REASONING_EFFORT=${arg[--reasoning-effort]}
+# shellcheck source=/dev/null
+source "$KIT/scripts/config.sh"
+# config.sh defines die, log and warn of its own (exit 1); this launcher's refusals are exit 2.
+die() {
+  echo "tensorfold-serve: $*" >&2
+  exit 2
+}
+[ "$TP" = 1 ] || die "scripts/config.sh runs TP=$TP, not one rank"
+if [ "$VISION" = 1 ] && { [ "${VISION_NATIVE:-0}" != 1 ] || [ -n "${VISION_ADDR:-}" ]; }; then
+  die "scripts/config.sh asks for the Python vision sidecar (VISION_NATIVE=${VISION_NATIVE:-0}), which this image does not carry"
+fi
+
+# --- the cache ------------------------------------------------------------------------------------------------------------
+revision=${VONK_MODEL_REVISION:-}
+[[ "$revision" =~ ^[0-9a-f]{40}$ ]] || die "VONK_MODEL_REVISION is not a 40-hex commit"
+[[ "$ENGRAM_REVISION" =~ ^[0-9a-f]{40}$ ]] || die "scripts/config.sh pins no 40-hex ENGRAM_REVISION"
+engine=${TF_REF:0:12}
+cache=$XDG_CACHE_HOME/dsv41-tensorfold
+engram_dir=$cache/engram-$ENGRAM_REVISION-$engine-r0of1
+assets_dir=$cache/assets-$revision-$engine-c$CONTEXT-p$POOL_TOKENS-s$PARALLEL-d$DRAFTS-k$KV_SPLIT-pf${PREFILL_ROWS:-2048}
+prepared_dir=$cache/prepared-$revision-$engine
+sessions_dir=$cache/sessions-$revision-$engine
+runtime_dir=$cache/cache-$revision-$engine
+mkdir -p "$HOME" "$TMPDIR" "$prepared_dir" "$sessions_dir" "$runtime_dir"
+
+# The engine's environment as the creator composes it, with the creator's container paths mapped onto the cache
+# (ENGINE_ENV for the assets directory given), then start.sh's rank and device.
+engine_env() {
+  local assets=$1 entry value key i
+  dsv41_engine_env ENGINE_ENV
+  for i in "${!ENGINE_ENV[@]}"; do
+    entry=${ENGINE_ENV[$i]}
+    key=${entry%%=*}
+    value=${entry#*=}
+    case "$value" in
+      /assets | /assets/*) value=$assets${value#/assets} ;;
+      /engram | /engram/*) value=$engram_dir${value#/engram} ;;
+      /prepared | /prepared/*) value=$prepared_dir${value#/prepared} ;;
+      /sessions | /sessions/*) value=$sessions_dir${value#/sessions} ;;
+      /cache | /cache/*) value=$runtime_dir${value#/cache} ;;
+    esac
+    ENGINE_ENV[$i]=$key=$value
+  done
+  ENGINE_ENV+=("TF_TP_DEVICE=0" "TF_TP_RANK=0")
+}
+
+# Directory $1 is renamed into place from $1.partial once its steps have run; a complete $1 is reused as it is.
+publish() {
+  sync -f "$1.partial"
+  mv "$1.partial" "$1"
+}
+
+# scripts/prepare-tp1.sh step 4: both Engram tables packed for world 1.
+prepare_engram() {
+  complete() { [ -s "$1/engram-l1-r0of1.bin" ] && [ -s "$1/engram-l14-r0of1.bin" ]; }
+  ! complete "$engram_dir" || return 0
+  rm -rf "$engram_dir" "$engram_dir.partial"
+  mkdir -p "$engram_dir.partial"
+  echo "tensorfold-serve: packing the Engram tables into $engram_dir (about 189 GiB; first start of this checkpoint)" >&2
+  tf-dsv41-engram-pack pack "$ENGRAM" "$engram_dir.partial" --rank 0 --world 1
+  complete "$engram_dir.partial" || die "the Engram pack left an incomplete $engram_dir.partial"
+  publish "$engram_dir"
+}
+
+# scripts/generate_assets.sh: token map, RoPE tables, kernel signatures and the AOT cubins. The AOT cubins need the GPU, which is
+# why this runs at the first start and not in the image build.
+prepare_assets() {
+  local work=$assets_dir.partial rows=$((CONTEXT + 2048)) want
+  [ ! -d "$assets_dir" ] || return 0
+  rm -rf "$work"
+  mkdir -p "$work/aot"
+  echo "tensorfold-serve: generating the runtime assets into $assets_dir (first start of this checkpoint and context)" >&2
+  tf-dsv41-token-map --tokenizer "$MODEL/tokenizer.json" --config "$MODEL/config.json" --output "$work/engram-token-map.bin"
+  want=$((16 + 2 * rows * 64 * 4))
+  PYTHONPATH=$REFERENCE/src python3 "$REFERENCE/tools/dsv41_rope_tables.py" --config "$MODEL/config.json" --rows "$rows" --out "$work/rope.bin"
+  [ "$(stat -c %s "$work/rope.bin")" = "$want" ] || die "rope.bin is not $want bytes"
+  python3 "$REFERENCE/tools/triton_fill.py" sigs --py "$REFERENCE/src" --out "$work/sigs.json"
+  engine_env "$work"
+  env "${ENGINE_ENV[@]}" tf-dsv41-assets aot-needs "$work/sigs.json" "$work/needs-r0.json"
+  python3 "$REFERENCE/tools/triton_fill.py" compile --py "$REFERENCE/src" --needs "$work/needs-r0.json" \
+    --options "$REFERENCE/tools/dsv41_triton_options.json" --arch 121 --have "$work/aot" --out "$work/aot"
+  [ -s "$work/engram-token-map.bin" ] && [ -s "$work/rope.bin" ] && [ -s "$work/aot/aot.json" ] ||
+    die "the asset generation left an incomplete $work"
+  publish "$assets_dir"
+}
+
+prepare_engram
+prepare_assets
+engine_env "$assets_dir"
+
+# start.sh's RUN_ARGS: --ulimit stack=67108864 (memlock is unlimited on the platform)
+ulimit -s 65536 || echo "tensorfold-serve: could not raise the stack limit to 64 MiB" >&2
+
+# --- start.sh's rank 0 command --------------------------------------------------------------------------------------------
+serve=(tensorfold-dsv41 serve "$MODEL" --host "$HOST" --port "$PORT" --name "$SERVED_NAME" --context "$CONTEXT" --parallel "$PARALLEL"
+  --max-tokens "$MAX_TOKENS")
+[ "$THINKING" != 0 ] || serve+=(--no-thinking)
+[ "$DRAFTS" != 0 ] || serve+=(--no-drafts)
+serve+=(--reasoning-effort "$REASONING_EFFORT")
+exec env "${ENGINE_ENV[@]}" "${serve[@]}"
