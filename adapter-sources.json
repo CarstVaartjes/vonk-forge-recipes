@@ -991,14 +991,12 @@
       "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
       "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
-      "adapters/glm/reederey87-fp4-b12x-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",
       "adapters/glm/bizuayeu-xsfp4-tensorfold-native/LICENSE",
       "adapters/glm/reederey87-flare-dual/LICENSE",
-      "adapters/glm/reederey87-fp4-b12x-dual/LICENSE",
       "adapters/glm/tonyd2wild-knapcio-tp2-dual/roce/b12x/LICENSE",
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/dflash2/LICENSE",
       "adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.pico-dgx-qwen38"
@@ -1270,7 +1268,6 @@
       "adapters/glm/neko-legends-glm53-fp4-four/peer_watch.py",
       "adapters/glm/r0b0tlab-nvfp4-dflash2-dual/peer_watch.py",
       "adapters/glm/reederey87-exl3-dflash2-dual/peer_watch.py",
-      "adapters/glm/reederey87-fp4-b12x-dual/peer_watch.py",
       "adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/peer_watch.py",
       "adapters/glm/tonyd2wild-glm52-nvfp4kv-four/peer_watch.py",
       "adapters/glm/tonyd2wild-glm52-quanttrio-four/peer_watch.py",

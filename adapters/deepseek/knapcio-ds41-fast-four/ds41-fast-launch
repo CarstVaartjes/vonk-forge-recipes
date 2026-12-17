@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The Vonk Forge placement wrapper for knapcio/ds41-fast (docs/running.md): the creator's offline packing of this rank's
 # share of the checkpoint, then his four-rank ds41-serve launch (scripts/cluster_4x_start.sh with scripts/cluster.conf.example:
-# the v0.6 lossless recipe, 1M context, 64 slots), one rank per Spark.
+# the v0.7 lossless defaults, 1M context, 64 slots), one rank per Spark.
 #
 #   arguments  --host H --port P (rank 0's HTTP bind; the Controller binds the port to the host endpoint), --max-model-len N
 #              (DS41_MAX_MODEL_LEN, the per-request cap), --kv-tokens N (DS41_KV_TOKENS, the lossless KV pool per rank, which
@@ -22,7 +22,7 @@
 #              dev0:NCCL_IB_GID_INDEX,dev1:NCCL_IB_GID_INDEX (the creator's format; the engine uses the first index for both).
 #              Rank 0 gets --tokenizer and --bind HOST:PORT with --allow-remote-bind (the creator binds loopback and reaches it
 #              through SSH; here the Controller binds the port), ranks 1-3 get --worker.
-#   environment the creator's cluster.conf.example: DS41_ENV byte for byte, DS41_ENGRAM_SAFETY_FLOOR_MIB 4096 and
+#   environment the creator's cluster.conf.example: DS41_ENV byte for byte (the engine's own defaults carry the rest), DS41_ENGRAM_SAFETY_FLOOR_MIB 4096 and
 #              DS41_MIN_FREE_MIB 3072 (the engine's free-memory floor). DS41_PREBOOT_COMPACT is left out (it needs sudo), and so
 #              is the launcher's MemAvailable watchdog (the platform guards host memory).
 #   start gate before ds41-serve, every rank waits until every rank's files are prepared (start_gate.py, at VONK_MASTER_PORT +
@@ -125,8 +125,9 @@ python3 "$GATE" open "$local_addr" "$gate_port" &
 python3 "$GATE" wait "$gate_port" "${addrs[@]}"
 
 # --- ds41-serve -------------------------------------------------------------------------------------------------------
-# scripts/cluster.conf.example, DS41_ENV on one line as the creator keeps it.
-DS41_ENV=(DS41_BATCH_INVARIANT_EXACT=1 DS41_KV_PACKED_ONLY=1 DS41_CDFP16_RS=0 DS41_W2_DIRECT_MR_CDFP16=0 DS41_ENGRAM_CACHE_MIB=8192 DS41_SPEC_MEM=0 DS41_PREFIX_PARK=0 DS41_C64_K0_MIN_SLOTS=48 DS41_P41B_DENSE=2 DS41_DSPARK_HEAD_PACKED5=1 DS41_INLINE_W2_SCALES=1 DS41_C1_GPU_PIPELINE=1 DS41_C1_ROUTING_TREE=1 DS41_C1_TREE_MAX_FORKS=4 DS41_C1_ROUTING_HURDLE_TPS=90 DS41_YTREE_FORK_CONT=1 DS41_DSPARK_INGRAPH_YCONT=1 DS41_C1_P43D=1 DS41_CED_P42D_FUSE_SHARED=1 DS41_CED_W2_P24B_MIN_M=320 DS41_PP_M1_P24B=1 DS41_PP_W1W3_P43A=1 DS41_PP_FUSE_P43B=1 DS41_W2_P24A_WEIGHT_REUSE=1 DS41_LONGCTX_CERT_PRUNE=1 DS41_ENGRAM_DRAFT_PREFETCH_FORKS=1 DS41_DRIVER_BURST_CAP_US=12000 DS41_B18_BUDGET_C4=20 DS41_B18_BUDGET_C8=24 DS41_B18_CUTOFF_C4=0.55 DS41_B18_CUTOFF_C8=0.60 DS41_B18_CUTOFF_C16=0.62 DS41_MOE_TETRIS_BASE_MS=13.5 DS41_ENGRAM_PRIO_L1=2 DS41_SPEC_K=5 DS41_SPEC_VERIFY_MODE=gumbel DS41_PB_CERT_BV=0 DS41_GSAMPLE_TOP8=1 DS41_BAYES_TOP16=1 DS41_HYBRID_TOPRACE=0 DS41_PREFILL_CHUNK=16384 DS41_PREFILL_HYBRID_16K_W1W3=1 DS41_C1_W1W3=1 DS41_C1_W2=1 DS41_ROUTER_SHARED_LDG256=1 DS41_PROFILE_STEP=0 DS41_PROFILE_OPS=0 DS41_PROFILE_SKEW=0)
+# scripts/cluster.conf.example, DS41_ENV on one line as the creator keeps it (v0.7: the three operational overrides; the
+# lossless TP4 settings the v0.6 list spelled out are the engine's built-in defaults, docs/tuning.md).
+DS41_ENV=(DS41_SPEC_K=5 DS41_ENGRAM_CACHE_MIB=8192 DS41_DRIVER_BURST_CAP_US=12000)
 for entry in "${DS41_ENV[@]}"; do export "$entry"; done
 # cluster_4x_start.sh adds this one to DS41_ENV when it is absent (cluster.conf.example sets it to 4096).
 export DS41_ENGRAM_SAFETY_FLOOR_MIB=4096
