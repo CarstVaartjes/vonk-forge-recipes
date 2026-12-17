@@ -1,5 +1,5 @@
 # MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks (Apache-2.0): upstream TensorFold (ashhart, Apache-2.0) with the kit's
-# patches-upstream 0001 to 0087, for DeepSeek-V4.1-Flash-1214 (EXL3 mul1) on two DGX Sparks (sm_121).
+# patches-upstream 0001 to 0093 (92 files), for DeepSeek-V4.1-Flash-1214 (EXL3 mul1) on two DGX Sparks (sm_121).
 # The kit publishes no image (its scripts/config.sh names no GHCR_IMAGE; scripts/prepare.sh builds zig/Dockerfile on the host), so
 # this is that build: zig/Dockerfile's steps in its order, on the kit's BASE_IMAGE (NVIDIA PyTorch 26.07, which ships CUDA 13, nvcc,
 # NCCL, libibverbs, PyTorch and Triton), with every pin read from kit-lock.json (written by tools/recipes-cli kit-pins lock from the
@@ -11,7 +11,7 @@
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks" \
-      org.opencontainers.image.revision="3f1096ca3ca9349a0058b26f87c24fbee4c54e06" \
+      org.opencontainers.image.revision="e3eaf5b8cb457a5b75f7026ab5e35ddb33951dc6" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
