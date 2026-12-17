@@ -83,6 +83,7 @@ secrets/
 /adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py
 /adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py
 /adapters/deepseek/mia-1214-dsgb10-four/start_gate.py
+/adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE
 /adapters/deepseek/mia-1214-tensorfold-dual/scan-sm121.py
 /adapters/deepseek/mia-1214-tensorfold-dual/start_gate.py
 /adapters/deepseek/mia-1214-tensorfold-single/licenses/LICENSE
