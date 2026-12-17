@@ -308,7 +308,7 @@
         "licenses/MiaAI-Lab/DeepSeek-v4-Flash-One-DGX-Spark/LICENSE"
       ]
     },
-    "MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks": {
+    "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks": {
       "license": "Apache-2.0",
       "texts": [
         "adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE",
