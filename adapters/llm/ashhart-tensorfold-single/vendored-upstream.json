@@ -1,9 +1,10 @@
 {
   "ours": [
+    "tensorfold-loopback",
     "tensorfold-serve"
   ],
   "source": {
-    "commit": "ede0ee294dd58f0739f7677efad5aa563c0bd299",
+    "commit": "c922e1398255155c76f7ea2505e6ff5b188db2cb",
     "line": "1",
     "repo": "ashhart/TensorFold"
   }

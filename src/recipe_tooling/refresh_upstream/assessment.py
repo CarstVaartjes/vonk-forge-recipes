@@ -432,6 +432,15 @@ class Assessor:
                 "release downloads; the move is judged by the release, not by source "
                 "changes.\n"
             )
+            if refresh_catalog_view.refuses_open_bind(
+                item.repo, item.target.version
+            ) and not refresh_catalog_view.passes_loopback_bind(context):
+                result.reasons.append(
+                    f"{item.label}: TensorFold {item.target.version} refuses to serve a "
+                    "non-loopback --host without an API key, and this recipe's launcher "
+                    "neither runs it behind tensorfold-loopback nor passes a key: add "
+                    "one, then move the release"
+                )
         else:
             used = self._used_changes(item, recipe, pin, patched, result)
             used_changes = None if used is None else sorted(used)
