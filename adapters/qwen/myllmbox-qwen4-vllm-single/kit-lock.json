@@ -4,12 +4,12 @@
       "datasource": "oci-image",
       "digest": "sha256:b2c464fd722f5c441c7b8378b0af701564c072b1cbd807763f057339087c2c61",
       "kind": "tag",
-      "ref": "v1.2",
+      "ref": "v1.3",
       "repo": "myllmbox/qwen4-35b-a3b-vllm"
     }
   },
   "kit": {
-    "commit": "c60e9756e159341e4fd4aaad76d2fef7a2a48c82",
+    "commit": "7f6019e9176300b5ff9ed2a09322cacbcc974ad1",
     "repo": "myllmbox/qwen4-35B-A3B-recipe"
   }
 }
