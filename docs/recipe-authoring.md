@@ -1389,7 +1389,8 @@ their layout). No `pack_manifest.json` is made (only the packer's all-ranks pass
 `--peers` is each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`, whose `+1`..`+3`, `+6`, `+7`, `+11` and `+101`..`+103` the
 engine takes, so the start gate sits at `VONK_MASTER_PORT + 4`; `--verbs` is `dev0:gid,dev1:gid` from the first two
 `NCCL_IB_HCA` devices. Rank 0 gets `--tokenizer` and `--bind <host>:<port> --allow-remote-bind`, the others `--worker`. The
-creator's `DS41_ENV` is exported byte for byte; `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
+creator's `DS41_ENV` is exported byte for byte (since v0.7 the three operational overrides; the lossless TP4 settings are the
+engine's built-in defaults); `DS41_PREBOOT_COMPACT` (it needs sudo) and his MemAvailable watchdog are not
 offered. The context (`DS41_MAX_MODEL_LEN`) and concurrency (`--max-slots`) are bound to the recipe's settings. The server
 answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes `tool_choice` only as prompt text and ignores
 `response_format`, so the API lists `auto` only and no structured output. The four Sparks need a 200G RoCE switch, so

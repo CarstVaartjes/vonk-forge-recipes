@@ -44,7 +44,7 @@ esac
 """
 FAKE_SERVE = """#!/bin/bash
 echo "ds41-serve $* ENV $DS41_MAX_SLOTS $DS41_KV_TOKENS $DS41_MAX_MODEL_LEN $DS41_MIN_FREE_MIB $DS41_RANK $DS41_WORLD_SIZE" \
-  "$DS41_ENGRAM_SAFETY_FLOOR_MIB $DS41_SPEC_K $DS41_PREFILL_CHUNK $DS41_BATCH_INVARIANT_EXACT $DS41_KV_PACKED_ONLY" >> "$LOG"
+  "$DS41_ENGRAM_SAFETY_FLOOR_MIB $DS41_SPEC_K $DS41_ENGRAM_CACHE_MIB $DS41_DRIVER_BURST_CAP_US" >> "$LOG"
 [ -z "${SERVE_DIES:-}" ] || exit 7
 """
 
@@ -178,9 +178,9 @@ def test_a_rank_prepares_once_then_serves_the_creators_launch(launch) -> None:
     assert "--allow-remote-bind" in serve
     assert "--worker" not in serve
     # DS41_MAX_SLOTS, KV_TOKENS, MAX_MODEL_LEN, MIN_FREE_MIB, RANK, WORLD_SIZE, ENGRAM_SAFETY_FLOOR_MIB, SPEC_K,
-    # PREFILL_CHUNK, BATCH_INVARIANT_EXACT, KV_PACKED_ONLY.
+    # ENGRAM_CACHE_MIB, DRIVER_BURST_CAP_US (the three DS41_ENV entries of the creator's v0.7 example).
     assert serve[serve.index("ENV") + 1 :] == (
-        ["64", "20971520", "1048576", "3072", "0", "4", "4096", "5", "16384", "1", "1"]
+        ["64", "20971520", "1048576", "3072", "0", "4", "4096", "5", "8192", "12000"]
     )
 
     done, log = launch(0)
