@@ -59,6 +59,13 @@
         "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE"
       ]
     },
+    "Aldrise/aldrise-qwen4-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/Aldrise/aldrise-qwen4-spark/LICENSE",
+        "licenses/Aldrise/aldrise-qwen4-spark/NOTICE"
+      ]
+    },
     "Alssndr0/qwen4-35b-a3b-spark-vllm": {
       "license": "Apache-2.0",
       "texts": [

@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "4879161e17368b2859dd166d37a1252c521b864a",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "4879161e17368b2859dd166d37a1252c521b864a",
+      "repo": "Aldrise/aldrise-qwen4-spark"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "b5e5f103d0413640b83981af5b9cb932fd0e6d53",
+      "repo": "RadixArk/Qwen4-35B-A3B-NVFP4",
+      "revision": "b5e5f103d0413640b83981af5b9cb932fd0e6d53"
+    },
+    "sidecars": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "c3ec3195aad055550da53d7508ea34936b79fd0b",
+      "repo": "ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121",
+      "revision": "c3ec3195aad055550da53d7508ea34936b79fd0b"
+    }
+  },
+  "kit": {
+    "commit": "6fb127ad90425254a89175f3cad11172e7f5fddd",
+    "repo": "amarjeet/dgx-spark-recipes"
+  }
+}
