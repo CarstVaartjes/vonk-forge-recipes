@@ -1,0 +1,18 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-mia-tensorfold-single",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-flash-1214-mia-tensorfold-one",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start reuses the completed Engram pack, runtime assets and AOT cubins",
+        "An interrupted first-start preparation leaves only a partial directory, which the next start discards and repeats"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_REPORT",
+      "V_RED"
+    ]
+  }
+}

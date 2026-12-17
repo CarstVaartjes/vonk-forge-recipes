@@ -1019,6 +1019,7 @@
     "adapters/_shared/cfc7749b-LICENSE": [
       "adapters/amazon/mia-ergo-tensorfold-four/licenses/LICENSE",
       "adapters/deepseek/mia-1017-tensorfold-four/licenses/LICENSE",
+      "adapters/deepseek/mia-1214-tensorfold-single/licenses/LICENSE",
       "adapters/deepseek/sfxnz-v41-tensorfold-dual/licenses/LICENSE.tensorfold",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE",
       "adapters/glm/aakaash-tfq3-tensorfold-four/licenses/LICENSE",
@@ -1333,6 +1334,7 @@
       "adapters/deepseek/mia-1017-tensorfold-four/scan-sm121.py",
       "adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py",
       "adapters/deepseek/mia-1214-tensorfold-dual/scan-sm121.py",
+      "adapters/deepseek/mia-1214-tensorfold-single/scan-sm121.py",
       "adapters/deepseek/neko-legends-ds41f-looped-four/scan-sm121.py",
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",

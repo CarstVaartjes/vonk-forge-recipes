@@ -322,6 +322,13 @@
         "licenses/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks/NOTICE"
       ]
     },
+    "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/deepseek/mia-1214-tensorfold-single/licenses/LICENSE",
+        "adapters/deepseek/mia-1214-tensorfold-single/licenses/NOTICE"
+      ]
+    },
     "MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks": {
       "license": "AGPL-3.0",
       "texts": [
