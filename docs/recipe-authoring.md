@@ -1407,7 +1407,8 @@ falls back to) and the 36 ALDRISE sidecar files of the default `osaq295` pair at
 `aldrise-serve` makes a run directory under `$TMPDIR` with a writable copy of `q4_lt_algos_sm121.bin` and the engine
 socket, exports `unified_decode.env` with `/release/` rewritten to the sidecars plus start.sh's `Q4_RC20_FP8_QSA=0` and
 `Q4_W82_FUSED_SHORTLIST=1` to the engine only, waits at most `WAIT_TIMEOUT` (600 s) for the socket, then serves
-`q4_http`; either process exiting ends the other. The vision profile (`server_ipc.py`) is not offered.
+`q4_http`; either process exiting ends the other (TERM, then KILL after `STOP_GRACE`, 10 s, as the kit's
+`stop.sh`). The vision profile (`server_ipc.py`) is not offered.
 
 drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
 `tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image

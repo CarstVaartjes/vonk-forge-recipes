@@ -39,8 +39,13 @@ sock="${run}/engine.sock"
 cp "${CAL}/q4_lt_algos_sm121.bin" "${run}/"
 chmod u+w "${run}/q4_lt_algos_sm121.bin"
 
+# As stop.sh: TERM, up to 10 s to go, then KILL, so a process that ignores TERM never holds the wrapper.
+STOP_GRACE="${STOP_GRACE:-10}"
 stop_all() {
   kill $(jobs -p) 2>/dev/null || true
+  local until=$(( SECONDS + STOP_GRACE ))
+  while [ -n "$(jobs -pr)" ] && [ "${SECONDS}" -lt "${until}" ]; do sleep 0.25; done
+  kill -KILL $(jobs -pr) 2>/dev/null || true
   wait || true
   rm -rf "${run}"
 }

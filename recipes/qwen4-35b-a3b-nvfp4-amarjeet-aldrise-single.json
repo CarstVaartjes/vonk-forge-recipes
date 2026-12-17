@@ -260,7 +260,7 @@
       },
       "id": "sidecars",
       "model": {
-        "content_sha256": "66181da5e5c505856d898068d5870eead39ad5fd71dac9bf6d801b16fcb594e9",
+        "content_sha256": "1d6074172588da913603f84db8ff0a706d58eeaff8ff829a05fbf4ed62088155",
         "kind": "model",
         "publisher": "aldrise",
         "slug": "qwen4-35b-a3b-aldrise-sm121-c3ec3195"

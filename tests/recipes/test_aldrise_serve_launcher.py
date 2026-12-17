@@ -36,7 +36,7 @@ exec "$@"
 """
 # Logs its argv and Q4_* environment as one JSON line; ENGINE_MODE exit (before its socket), hang (no socket), or
 # serve: binds the socket (relative to its directory, so a long test path stays under the socket path limit), then
-# lives ENGINE_SECONDS.
+# lives ENGINE_SECONDS. ENGINE_IGNORES_TERM makes it ignore TERM.
 FAKE_ENGINE = """import json, os, signal, socket, sys, time
 argv = sys.argv[1:]
 cache = argv[argv.index("--cache-dir") + 1]
@@ -48,7 +48,7 @@ def stop(*_):
     with open(os.environ["LOG"], "a") as log:
         log.write("q4_engine TERM\\n")
     sys.exit(0)
-signal.signal(signal.SIGTERM, stop)
+signal.signal(signal.SIGTERM, signal.SIG_IGN if os.environ.get("ENGINE_IGNORES_TERM") else stop)
 mode = os.environ.get("ENGINE_MODE", "serve")
 if mode == "exit":
     sys.exit(7)
@@ -187,3 +187,11 @@ def test_an_engine_exit_after_start_ends_the_server(launch) -> None:
     done, lines, _ = launch({"ENGINE_SECONDS": "2", "HTTP_SECONDS": "30"})
     assert done.returncode == 5, done.stderr
     assert "q4_http TERM" in lines
+
+
+def test_an_engine_that_ignores_term_is_killed(launch) -> None:
+    done, _, tmp = launch(
+        {"ENGINE_IGNORES_TERM": "1", "ENGINE_SECONDS": "120", "STOP_GRACE": "1"}
+    )
+    assert done.returncode == 3, done.stderr
+    assert list(tmp.iterdir()) == []

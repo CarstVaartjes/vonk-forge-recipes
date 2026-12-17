@@ -230,7 +230,7 @@
       "id": "poe-30289938a0c1-b931f71202",
       "path": "poe.f32",
       "roles": [
-        "metadata"
+        "weights"
       ],
       "sha256": "30289938a0c119857d6008d359f12725988930e5fb9fe84d1f908c1dbc49ba50",
       "size_bytes": 156
@@ -293,7 +293,7 @@
       "id": "q4-slot-sam-corpus-v4-clean-5d6cb8aebdd3-06be69098e",
       "path": "q4_slot_sam_corpus_v4_clean.ssam3",
       "roles": [
-        "metadata"
+        "weights"
       ],
       "sha256": "5d6cb8aebdd3314a14430e2d28e21692a9166aef629d370b643fa060d4f20b8c",
       "size_bytes": 28896765
@@ -302,7 +302,7 @@
       "id": "spancast-v28-4016c01f9bec-6955b237ad",
       "path": "spancast_v28.tc3",
       "roles": [
-        "metadata"
+        "weights"
       ],
       "sha256": "4016c01f9bec66fa4421b50b09b2cb5cdb7eeaf0b906a114784f889b602f5baa",
       "size_bytes": 3194880
@@ -320,7 +320,7 @@
       "id": "wide-9d413edd7c47-299f0b576d",
       "path": "wide.f32",
       "roles": [
-        "metadata"
+        "weights"
       ],
       "sha256": "9d413edd7c4748d56819d135043959483dd3b8f9f87063fa03c594d5943cfbe6",
       "size_bytes": 160
