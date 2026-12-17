@@ -1,0 +1,132 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-a1533fad1fb4-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a1533fad1fb49e1230aff61a60028ea63bc924b4cc4501447351b50b9c840683",
+      "size_bytes": 1567
+    },
+    {
+      "id": "license-6fe2ba6703c7-4673a3aba0",
+      "path": "LICENSE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6fe2ba6703c7530629e338d7e6cbb5e31a3bce8140872798fd75f21f2f70d38b",
+      "size_bytes": 3010
+    },
+    {
+      "id": "readme-57ff84fd855e-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "57ff84fd855eb4f475d4df6032dbf24b75104cfb8def30590aa2a634b4453fc7",
+      "size_bytes": 6979
+    },
+    {
+      "id": "readme-upstream-e0154e6d46ea-c1baad95e6",
+      "path": "README.upstream.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e0154e6d46eaadeaeb678c11364ee9ca4e4741974ba978ea6de687a3ef592208",
+      "size_bytes": 15278
+    },
+    {
+      "id": "consolidated-00001-of-00004-dc358c2357f2-a3ded364e3",
+      "path": "consolidated-00001-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "dc358c2357f23b83a63eb28472ce6c4497450c8c0688b14a41b16a2fe7f3b155",
+      "size_bytes": 20918893634
+    },
+    {
+      "id": "consolidated-00002-of-00004-25b0c048553b-1ac8ec2748",
+      "path": "consolidated-00002-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "25b0c048553ba82135fb36aaef3b0fe75568f15863fa110da05e25cf3ab8483e",
+      "size_bytes": 21073996074
+    },
+    {
+      "id": "consolidated-00003-of-00004-42bcdaeca000-9cbd38a151",
+      "path": "consolidated-00003-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "42bcdaeca000e7f4d53e35e329b936fcfbd435b90368fc55a3f091ca5d55c80a",
+      "size_bytes": 20806175212
+    },
+    {
+      "id": "consolidated-00004-of-00004-f9947a9df0a8-4d16057d31",
+      "path": "consolidated-00004-of-00004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f9947a9df0a8281142dcb728bd4bf7243daf1fd887a0dae45a43eff160b7c135",
+      "size_bytes": 3414290414
+    },
+    {
+      "id": "consolidated-safetensors-index-825d2216ea3f-b6dac7997a",
+      "path": "consolidated.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "825d2216ea3fe82ff2a698cc4997d8e7c0e1168cf6475e10624c9d332d31a3b2",
+      "size_bytes": 7835730
+    },
+    {
+      "id": "params-6adf0b5db1e5-7b631c57f5",
+      "path": "params.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "6adf0b5db1e58074b1eb878c3e177563ad305bb883ad408e1e14ac8fedad683b",
+      "size_bytes": 4187
+    },
+    {
+      "id": "tekken-27aeaa4a09f0-1750e96afb",
+      "path": "tekken.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "27aeaa4a09f008272de4fb4636d39e11822ac0fe6b6c7431344a191d8f1bb70c",
+      "size_bytes": 33528416
+    },
+    {
+      "id": "verification-1fb462ba3818-03b0144b4c",
+      "path": "verification.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "1fb462ba3818fb25df64d3065a50b5ca9f702c4c4627183d7f13f7dcc0d293a9",
+      "size_bytes": 1765990
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4-experts-mxfp8-bf16-trunk"
+  },
+  "identity": {
+    "model": {
+      "publisher": "mistralai",
+      "slug": "mistral-5-nano-95b-a7b-preview"
+    },
+    "publisher": "sojufx",
+    "slug": "mistral-5-nano-95b-a7b-preview-nvfp4-sojufx-5d2bd225",
+    "variant": "Mistral 5 Nano 95B-A7B Preview NVFP4 sojufx 5d2bd225",
+    "version": "Mistral 5 Nano 95B-A7B Preview NVFP4 sojufx 5d2bd225"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/sojufx/NemoChonk-Nano-95B-A7B-Preview-NVFP4",
+    "revision": "5d2bd225d8166ca954b4a6f949d3394c51673505"
+  }
+}

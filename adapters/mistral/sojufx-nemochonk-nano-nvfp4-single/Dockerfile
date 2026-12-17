@@ -1,0 +1,64 @@
+FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf
+
+# sojufx's Mistral 5 Nano NVFP4 kit for one DGX Spark (build.sh + docker/Dockerfile), done once at image build: the
+# public lmsysorg/sglang arm64 image its Dockerfile names (BASE_IMAGE, by digest) for its CUDA 13.0 toolkit and
+# Python environment (/opt/sglang); PyTorch 2.14.0+cu132 and the fork's requirements/cuda.txt; the aarch64 vLLM
+# wheel the model card pins (WHEEL_COMMIT; sha256-checked here); Mistral's NemoChonk vLLM fork at the commit
+# build.sh checks out (FORK_COMMIT; a digest-checked codeload archive instead of a git clone) with the kit's
+# patches/nemochonk-sm121.diff applied and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
+# scripts/patch-flashinfer.py and its CUTLASS fused-MoE module prebuilt for sm_121a with the kit's environment; and
+# tuning/fp4-modules.json at /tuning, where the patched model reads it. The kit builds and serves as root, so the
+# prebuilt module lands in root's FlashInfer cache; prebuild-moe.py places it at FlashInfer's packaged AOT path, which
+# FlashInfer loads before any cache, so the non-root runtime on a read-only root loads it instead of compiling it on
+# its first start. We add the Vonk launcher and the runtime user.
+LABEL org.opencontainers.image.source="https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark" \
+      org.opencontainers.image.revision="354e904aefd3199fabe2256cf8b43ddded04148d" \
+      org.opencontainers.image.licenses="Apache-2.0"
+
+ENV VIRTUAL_ENV=/opt/sglang PATH=/opt/sglang/bin:$PATH
+
+ARG NEMOCHONK_COMMIT=16916ca8d880553d3fa46e40715654c1b6d2f2c3
+ARG NEMOCHONK_ARCHIVE_SHA256=0dec3ad4ea08560fcd8283fc4952249267978dc712033d2f99f2f1d0f07729ea
+ARG WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2
+ARG VLLM_WHEEL=vllm-0.35.0rc1.dev1031+g5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl
+ARG VLLM_WHEEL_SHA256=580cdc7b90b56f04fa707fa7a9bd03b9415faa99655034de06d788d24af5f65a
+
+COPY patches/nemochonk-sm121.diff /opt/vonk/build/nemochonk-sm121.diff
+RUN mkdir -p /opt/vonk/build/engine \
+    && curl -fsSL "https://codeload.github.com/mistral/Mistral5-NemoChonk-Preview/tar.gz/${NEMOCHONK_COMMIT}" -o /tmp/nemochonk.tar.gz \
+    && echo "${NEMOCHONK_ARCHIVE_SHA256}  /tmp/nemochonk.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/nemochonk.tar.gz --strip-components=1 -C /opt/vonk/build/engine \
+    && rm /tmp/nemochonk.tar.gz \
+    && cd /opt/vonk/build/engine \
+    && git apply /opt/vonk/build/nemochonk-sm121.diff \
+    && curl -fsSL "https://wheels.vllm.ai/${WHEEL_COMMIT}/vllm-0.35.0rc1.dev1031%2Bg5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl" -o "/tmp/${VLLM_WHEEL}" \
+    && echo "${VLLM_WHEEL_SHA256}  /tmp/${VLLM_WHEEL}" | sha256sum -c - \
+    && uv pip install --python /opt/sglang/bin/python \
+         --index https://download.pytorch.org/whl/cu132 --index-strategy unsafe-best-match \
+         'torch==2.14.0+cu132' 'torchvision==0.29.2' 'torchaudio==2.11.1' \
+    && uv pip install --python /opt/sglang/bin/python \
+         -r /opt/vonk/build/engine/requirements/cuda.txt \
+         "/tmp/${VLLM_WHEEL}" \
+    && rm "/tmp/${VLLM_WHEEL}" \
+    && cp -a /opt/vonk/build/engine/vllm/. "$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/vllm/" \
+    && rm -rf /opt/vonk/build/engine
+
+# FlashInfer CUTLASS NVFP4 fused MoE for sm_121a, with Mistral's clamped squared-ReLU activation added.
+COPY scripts/patch-flashinfer.py /opt/vonk/build/patch-flashinfer.py
+COPY prebuild-moe.py /opt/vonk/build/prebuild-moe.py
+COPY scan-sm121.py /opt/vonk/build/scan-sm121.py
+ENV CUDA_HOME=/usr/local/cuda-13.0 TORCH_CUDA_ARCH_LIST=12.1 FLASHINFER_CUDA_ARCH_LIST=12.1a MAX_JOBS=2
+RUN python /opt/vonk/build/patch-flashinfer.py \
+    && python /opt/vonk/build/prebuild-moe.py \
+    && python /opt/vonk/build/scan-sm121.py --require "$(cat /opt/vonk/build/moe-module-path)"
+COPY tuning/fp4-modules.json /tuning/fp4-modules.json
+
+COPY verify-runtime.py /opt/vonk/build/verify-runtime.py
+COPY --chmod=0755 vllm /opt/vonk/bin/vllm
+RUN python /opt/vonk/build/verify-runtime.py \
+    && rm -rf /opt/vonk/build /root/.cache/flashinfer \
+    && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
+    && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /state --no-create-home --shell /usr/sbin/nologin vonk; fi
+
+USER 10001:10001
+ENTRYPOINT []
