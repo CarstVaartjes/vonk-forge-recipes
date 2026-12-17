@@ -432,7 +432,8 @@ PR validation calls the same image workflow at the PR head, compares base/head
 build keys and builds only changed, unpublished keys (including native checks,
 the remote-code smoke and the runtime user's shared-library read check); every key builds in CI, within one 360-minute job
 timeout. Successful builds write `candidate-v2-<key>` tags;
-publication promotes their digests without rebuilding. Keys without a candidate
+a PR build job whose key gained a candidate after planning (another PR, an
+earlier attempt) skips its build; publication promotes their digests without rebuilding. Keys without a candidate
 use the same build and smoke path at publication; scheduled/manual runs also
 recover historical missing keys.
 **Images and keys (D3).** The build key is recipe-owned: `tools/build-plan`
