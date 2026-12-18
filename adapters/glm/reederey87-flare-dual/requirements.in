@@ -1,27 +1,28 @@
-# The Python stack of the creator's Flare export environment (kit scripts/flare_prepare_recipes_env.sh):
-# `uv sync --extra test` in hyperflare-recipes 339ca580 with ignition and flare-heliopause from flare 571a4471 and
-# flashinfer-python from flashinfer e34540cc7. The creator's uv.lock was left unlocked (uv re-resolved on its host),
-# so this is our own resolution of the same declared inputs for Python 3.12 on linux/aarch64.
+# The Python stack of the creator's Flare export environment (the kit's stack-075, recipes/flare-075/uv.lock):
+# `uv sync --extra test` in hyperflare-recipes ba577682 with ignition and flare-heliopause from flare a0df39ba and
+# flashinfer-python from flashinfer 2a609f33. This is our own resolution of the same declared inputs for Python 3.12 on
+# linux/aarch64, held to the versions the creator's lock selects (requirements.constraints) and its cuBLAS override
+# (requirements.overrides).
 # The three source trees are installed from their pinned commits with --no-deps (see the Dockerfile).
-# requirements.constraints holds the versions hyperflare-recipes 339ca580 locks for the packages it shares.
 # Regenerate: see the header of requirements.lock.
 
-# ignition[prepare] (flare 571a4471 pyproject.toml)
+# ignition[prepare] (flare a0df39ba pyproject.toml)
 cryptography>=46,<52
 torch==2.14.1+cu132
 torchvision==0.29.1+cu132
 transformers[torch,vision,chat_template]==5.23.0
+nvidia-cutlass-dsl[cu13]==4.8.1
 cuda-python==13.3.1
 cuda-tile[tileiras]==1.6.0
 safetensors==0.8.0
 tokenizers==0.23.2
 huggingface-hub==1.33.0
 accelerate==1.14.0
-Pillow==12.3.0
+Pillow==13.0.0
 protobuf>=7.36.2,<8
 rich>=13
 
-# flashinfer-python[b12x] and its requirements.txt (flashinfer e34540cc7)
+# flashinfer-python[b12x] and its requirements.txt (flashinfer 2a609f33)
 nvidia-cutlass-dsl[cu13]>=4.8.0
 apache-tvm-ffi>=0.1.11,<0.2
 click

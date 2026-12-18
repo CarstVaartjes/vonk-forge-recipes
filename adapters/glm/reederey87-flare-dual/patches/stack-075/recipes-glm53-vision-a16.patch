@@ -1,0 +1,12 @@
+--- a/hyperflare_recipes/recipes/glm53/vision.py
++++ b/hyperflare_recipes/recipes/glm53/vision.py
+@@ -191,3 +191,3 @@
+                     session=session, name=f"{name}.{prefix}.mlp.{key}",
+-                    activation_mode="auto", bias=original.bias, workspace=projection_workspace)))
++                    activation_mode="a16", bias=original.bias, workspace=projection_workspace)))
+         self.downsample = _Linear(UnquantizedProjection(scratch.hidden.view(-1, 4096),
+@@ -202,3 +202,3 @@
+                 session=session, name=f"{name}.merger.{key}",
+-                activation_mode="auto", bias=original.bias, workspace=projection_workspace)))
++                activation_mode="a16", bias=original.bias, workspace=projection_workspace)))
+         self.capacity = capacity
