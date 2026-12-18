@@ -1,4 +1,13 @@
 {
+  "also": [
+    {
+      "commit": "dec2f58386269ba17d8b434a5ef7ed9596d71df9",
+      "files": [
+        "scripts/constraints.txt"
+      ],
+      "repo": "tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark"
+    }
+  ],
   "kit": {
     "dependencies": {
       "engine": {
@@ -21,7 +30,6 @@
   },
   "ours": [
     "flash-syslib.sh",
-    "nano-constraints.txt",
     "peer_watch.py",
     "verify-runtime.py",
     "vllm",

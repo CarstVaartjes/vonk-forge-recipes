@@ -12,7 +12,7 @@ SOURCE = Path("/opt/nemochonk/src")
 SITE = Path("/usr/local/lib/python3.12/dist-packages")
 SYSLIB = Path("/opt/flash-syslib")
 EXPECTED = {
-    # nano-constraints.txt (the Nano kit's scripts/constraints.txt): the omni image's packages the fork keeps
+    # scripts/constraints.txt (the Nano kit's, vendored at dec2f58): the omni image's packages the fork keeps
     "torch": "2.14.0+cu132",
     "flashinfer-python": "0.7.6.post1",
     "humming-kernels": "0.1.20",

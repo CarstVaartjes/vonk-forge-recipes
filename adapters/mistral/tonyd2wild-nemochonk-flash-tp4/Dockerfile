@@ -11,10 +11,10 @@
 # chunk, the online MXFP8 trunk and TP4 MXFP8 lm_head, the ROCE_1SHOT all-reduce backend); a venv over the image's
 # packages (--system-site-packages); the fork installed editable on vLLM's precompiled aarch64 CUDA 13.2 kernels of
 # the commit the Nano kit's scripts/common.sh pins (PRECOMPILED_COMMIT=), downloaded and sha256-checked first, with
-# the Nano kit's scripts/constraints.txt (nano-constraints.txt) so pip keeps the image's versions; then
-# src/roce_1shot_all_reduce.py copied into the fork (README section 3, step 4). Nothing is compiled. pip resolves the
-# fork's open ranges against PyPI as it was at this kit's commit (--uploaded-prior-to), so a later release cannot
-# change the build.
+# the Nano kit's scripts/constraints.txt (vendored at that commit) so pip keeps the image's versions; then
+# src/roce_1shot_all_reduce.py copied into the fork (README section 3, step 4). Nothing is compiled. The venv's seeded
+# pip (uv venv --seed under UV_EXCLUDE_NEWER) and pip's resolution of the fork's open ranges (--uploaded-prior-to)
+# both see PyPI as it was at this kit's commit, so a later release cannot change the build.
 #
 # The final stage is the NGC image with what the kit mounts copied in at the same paths: the omni dist-packages in
 # place of NGC's own, /usr/local/cuda-13.0 and /opt/vllm-omni-cudnn, and /opt/flash-syslib holding
@@ -33,7 +33,7 @@ ARG PYPI_UPLOADED_PRIOR_TO=2026-12-18T02:00:16Z
 
 COPY patches/flash_00_all_combined.diff /opt/vonk/build/flash_00_all_combined.diff
 COPY src/roce_1shot_all_reduce.py /opt/vonk/build/roce_1shot_all_reduce.py
-COPY nano-constraints.txt /opt/vonk/build/constraints.txt
+COPY scripts/constraints.txt /opt/vonk/build/constraints.txt
 COPY vonk-constraints.txt /opt/vonk/build/vonk-constraints.txt
 COPY flash-syslib.sh /opt/vonk/build/flash-syslib.sh
 
@@ -46,8 +46,7 @@ RUN mkdir -p /opt/nemochonk/src \
     && git apply /opt/vonk/build/flash_00_all_combined.diff \
     && curl -fsSL "https://wheels.vllm.ai/${VLLM_PRECOMPILED_COMMIT}/vllm-0.35.0rc1.dev1031%2Bg5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl" -o "/tmp/${VLLM_PRECOMPILED_WHEEL}" \
     && echo "${VLLM_PRECOMPILED_WHEEL_SHA256}  /tmp/${VLLM_PRECOMPILED_WHEEL}" | sha256sum -c - \
-    && if command -v uv >/dev/null; then uv venv --seed --system-site-packages --python /usr/bin/python3 /opt/nemochonk/venv; \
-       else python3 -m venv --system-site-packages /opt/nemochonk/venv; fi \
+    && UV_EXCLUDE_NEWER="${PYPI_UPLOADED_PRIOR_TO}" uv venv --seed --system-site-packages --python /usr/bin/python3 /opt/nemochonk/venv \
     && /opt/nemochonk/venv/bin/pip install --no-cache-dir --uploaded-prior-to "${PYPI_UPLOADED_PRIOR_TO}" \
            "setuptools>=78.1.1,<81.0.0" "setuptools-rust>=1.9.0,<1.14" "setuptools-scm>=8" \
     && SETUPTOOLS_SCM_PRETEND_VERSION=0.1.dev1+g16916ca8d \

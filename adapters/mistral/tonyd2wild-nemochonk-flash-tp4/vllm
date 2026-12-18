@@ -32,7 +32,8 @@ hca="${NCCL_IB_HCA:?the 1-shot all-reduce needs the platform RDMA devices (NCCL_
 hca="${hca#=}"
 hca="${hca%%,*}"
 export VLLM_ROCE_1SHOT_DEV="${hca%%:*}"
-export MN_IF_NAME="${NCCL_SOCKET_IFNAME:?the platform fabric interface (NCCL_SOCKET_IFNAME) is required}"
+iface="${NCCL_SOCKET_IFNAME:?the platform fabric interface (NCCL_SOCKET_IFNAME) is required}"
+export MN_IF_NAME="${iface#=}"
 
 # peer_watch.py (next to this launcher) execs the fork's vllm, under the peer watchdog on several Sparks.
 exec python3 "$(dirname "$0")/peer_watch.py" /opt/nemochonk/venv/bin/vllm "$@" \
