@@ -7,7 +7,8 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # build.sh checks out (FORK_COMMIT; a digest-checked codeload archive instead of a git clone) with the kit's
 # patches/nemochonk-sm121.diff applied and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
 # scripts/patch-flashinfer.py and its CUTLASS fused-MoE module prebuilt for sm_121a with the kit's environment; and
-# tuning/fp4-modules.json at /tuning, where the patched model reads it. The kit builds and serves as root, so the
+# tuning/fp4-modules.json at /tuning, where the patched model reads it. The requirements resolve against PyPI as of the
+# kit commit's time (uv --exclude-newer), so later releases cannot change the build. The kit builds and serves as root, so the
 # prebuilt module lands in root's FlashInfer cache; prebuild-moe.py places it at FlashInfer's packaged AOT path, which
 # FlashInfer loads before any cache, so the non-root runtime on a read-only root loads it instead of compiling it on
 # its first start. We add the Vonk launcher and the runtime user.
@@ -36,7 +37,7 @@ RUN mkdir -p /opt/vonk/build/engine \
     && uv pip install --python /opt/sglang/bin/python \
          --index https://download.pytorch.org/whl/cu132 --index-strategy unsafe-best-match \
          'torch==2.14.0+cu132' 'torchvision==0.29.2' 'torchaudio==2.11.1' \
-    && uv pip install --python /opt/sglang/bin/python \
+    && uv pip install --python /opt/sglang/bin/python --exclude-newer 2026-12-17T21:47:25Z \
          -r /opt/vonk/build/engine/requirements/cuda.txt \
          "/tmp/${VLLM_WHEEL}" \
     && rm "/tmp/${VLLM_WHEEL}" \
