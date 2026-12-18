@@ -4,6 +4,7 @@
     "alias": "nemochonk-nano",
     "smoke_cases": [
       "M0",
+      "MIS_A391",
       "MIS_LOW_A391",
       "MIS_LOW_T_REPORT"
     ]
