@@ -812,6 +812,7 @@
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/licenses/LICENSE.recipes",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.recipes",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.recipes",
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/licenses/LICENSE.recipes",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.recipes",
       "adapters/llm/kindlingai-tessera-clef2-single/licenses/LICENSE.recipes",
       "adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.recipes",
@@ -832,7 +833,9 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.recipes",
-      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes"
+      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes",
+      "adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.recipes",
+      "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.recipes"
     ],
     "adapters/_shared/LICENSE.mia-tensorfold-recipe": [
       "adapters/llm/mia-ornith-122b-tensorfold-single/licenses/LICENSE",
@@ -864,6 +867,7 @@
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/licenses/LICENSE.tessera",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/licenses/LICENSE.tessera",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/licenses/LICENSE.tessera",
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/licenses/LICENSE.tessera",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/licenses/LICENSE.tessera",
       "adapters/llm/kindlingai-tessera-clef2-single/licenses/LICENSE.tessera",
       "adapters/llm/kindlingai-tessera-hy4-flash-dual/licenses/LICENSE.tessera",
@@ -881,7 +885,9 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.tessera",
-      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera"
+      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera",
+      "adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.tessera",
+      "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.tessera"
     ],
     "adapters/_shared/a0539c89-sglang-serve": [
       "adapters/nvidia/deepseek-v2-lite-nvidia-sglang-single/sglang-serve",
@@ -1083,11 +1089,13 @@
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
       "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve"
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
+      "adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve"
     ],
     "adapters/_shared/dacf4766-spark-engine-serve": [
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
@@ -1439,7 +1447,8 @@
       "adapters/qwen/kindlingai-tessera-embed-2b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-8b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve"
+      "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve",
+      "adapters/yolo/kindlingai-tessera-yolo26-single/tessera-serve"
     ],
     "adapters/_shared/trtllm-serve": [
       "adapters/nvidia/gpt-oss-120b-eagle3-nvidia-trtllm-single/trtllm-serve",

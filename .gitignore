@@ -901,6 +901,12 @@ secrets/
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-001
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-002
 /adapters/video/wan-dancer-native/vendor/wan-dancer-e6c87a94ec733230dac15b924c015f6e6501e618.tar.gz.part-003
+/adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.recipes
+/adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.tessera
+/adapters/yolo/kindlingai-tessera-yolo26-single/tessera-serve
+/adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.recipes
+/adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.tessera
+/adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve
 /tests/fixtures/canonical-synthetic-canary/context/wheels/annotated_types-0.8.0-py3-none-any.whl
 /tests/fixtures/canonical-synthetic-canary/context/wheels/pydantic-2.13.4-py3-none-any.whl
 /tests/fixtures/canonical-synthetic-canary/context/wheels/pydantic_core-2.46.4-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl

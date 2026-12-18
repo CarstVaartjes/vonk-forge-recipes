@@ -1,0 +1,74 @@
+{
+  "about": {
+    "differs": "The detection and pose checkpoints find objects or people with a fixed list of classes (the 80 everyday classes of the COCO dataset); the open-vocabulary YOLOE checkpoint finds whatever objects a request names in free text.",
+    "sources": [
+      "https://huggingface.co/Ultralytics/YOLO26",
+      "https://github.com/ultralytics/ultralytics"
+    ],
+    "summary": "YOLO26 is Ultralytics' family of real-time computer-vision models. Each model reads one image and answers with labelled boxes around the objects it finds, and the pose checkpoints add the body keypoints of each person. The models come in five sizes, nano to extra large: the small ones run on almost anything, the large ones are more accurate. The weights are licensed under the AGPL-3.0, with a commercial licence available from Ultralytics."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "yolo26n",
+          "title": "YOLO26n"
+        },
+        {
+          "slug": "yolo26s",
+          "title": "YOLO26s"
+        },
+        {
+          "slug": "yolo26m",
+          "title": "YOLO26m"
+        },
+        {
+          "slug": "yolo26l",
+          "title": "YOLO26l"
+        },
+        {
+          "slug": "yolo26x",
+          "title": "YOLO26x"
+        }
+      ],
+      "slug": "yolo26-detect",
+      "title": "YOLO26 object detection"
+    },
+    {
+      "about": {
+        "sources": [
+          "https://huggingface.co/Ultralytics/YOLO26"
+        ],
+        "summary": "The pose line finds every person in an image and also marks 17 body keypoints on each one (nose, eyes, ears, shoulders, elbows, wrists, hips, knees and ankles), the COCO-Pose layout."
+      },
+      "models": [
+        {
+          "slug": "yolo26s-pose",
+          "title": "YOLO26s-Pose"
+        }
+      ],
+      "slug": "yolo26-pose",
+      "title": "YOLO26 pose estimation"
+    },
+    {
+      "about": {
+        "sources": [
+          "https://huggingface.co/kindlingai/yoloe-26",
+          "https://huggingface.co/kindlingai/mobileclip2-b-text"
+        ],
+        "summary": "YOLOE-26 is the open-vocabulary YOLO26: instead of a fixed class list it finds the objects a request describes in plain words (for example a wheelie bin or a paper bag), by comparing the image with text prompts encoded by a MobileCLIP2 text encoder."
+      },
+      "models": [
+        {
+          "slug": "yoloe-26l",
+          "title": "YOLOE-26L"
+        }
+      ],
+      "slug": "yoloe-26",
+      "title": "YOLOE-26 open vocabulary"
+    }
+  ],
+  "slug": "yolo26",
+  "title": "YOLO26"
+}

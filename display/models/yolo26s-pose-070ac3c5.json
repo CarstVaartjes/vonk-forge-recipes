@@ -1,0 +1,35 @@
+{
+  "capabilities": [
+    "person-detection",
+    "pose-estimation"
+  ],
+  "description": "Ultralytics YOLO26s-Pose human pose checkpoint (10.4M parameters, 17 COCO-Pose keypoints per person), the file yolo26s-pose.pt of the Ultralytics/YOLO26 repository.",
+  "family_title": "YOLO26",
+  "identity": {
+    "publisher": "ultralytics",
+    "slug": "yolo26s-pose-070ac3c5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ultralytics"
+    ],
+    "spdx": "AGPL-3.0-only",
+    "url": "https://github.com/ultralytics/ultralytics/blob/main/LICENSE"
+  },
+  "lineage": {
+    "family": "yolo26",
+    "generation": "YOLO26",
+    "line": "yolo26-pose",
+    "model": "yolo26s-pose",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "YOLO26s-Pose",
+  "tags": [
+    "ultralytics",
+    "yolo26"
+  ]
+}

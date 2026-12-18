@@ -1,0 +1,33 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "yolo26x-9fdd44a31c50-5e091e72f5",
+      "path": "yolo26x.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+      "size_bytes": 118667365
+    }
+  ],
+  "format": {
+    "precision": "fp16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ultralytics",
+      "slug": "yolo26x"
+    },
+    "publisher": "ultralytics",
+    "slug": "yolo26x-070ac3c5",
+    "variant": "070ac3c5",
+    "version": "070ac3c5"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Ultralytics/YOLO26",
+    "revision": "070ac3c51435984d992ba92eb3f234daf4e4500d"
+  }
+}

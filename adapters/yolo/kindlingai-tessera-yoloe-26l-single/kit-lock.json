@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "clip": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "b71eaaba4eb2b77c83a3ef4d7bb2d808b10bb458",
+      "repo": "kindlingai/mobileclip2-b-text",
+      "revision": "b71eaaba4eb2b77c83a3ef4d7bb2d808b10bb458"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "94f650b12c648dc8e438a69db337ece92f90d31e",
+      "repo": "kindlingai/yoloe-26",
+      "revision": "94f650b12c648dc8e438a69db337ece92f90d31e"
+    }
+  },
+  "kit": {
+    "commit": "7b2326aa60d236748325c91538e0a267ea8c0d49",
+    "repo": "kindlingai/recipes"
+  }
+}
