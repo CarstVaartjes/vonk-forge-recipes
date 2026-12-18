@@ -37,6 +37,24 @@
       ],
       "slug": "mistral-nano",
       "title": "Mistral Nano"
+    },
+    {
+      "about": {
+        "sources": [
+          "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+          "https://github.com/mistral/Mistral5-NemoChonk-Preview"
+        ],
+        "summary": "Mistral Flash is a larger line of Mistral 5 than Nano, pretrained by Mistral AI together with NVIDIA. Its first release is a preview mixture-of-experts model with about 422 billion parameters in total and about 24 billion active for each word. It reads text and images and answers in text, calls tools, and keeps a context window of about a million tokens. It always reasons before it answers; a request chooses how much (low, high or max).",
+        "trade_offs": "It is much larger than Mistral Nano: its 258 GB checkpoint needs four Sparks working as one. It is a preview release, and Mistral's reference engine for it is a fork of vLLM rather than a released engine."
+      },
+      "models": [
+        {
+          "slug": "mistral-5-flash-422b-a24b-preview",
+          "title": "Mistral 5 Flash 422B-A24B Preview"
+        }
+      ],
+      "slug": "mistral-flash",
+      "title": "Mistral Flash"
     }
   ],
   "slug": "mistral",

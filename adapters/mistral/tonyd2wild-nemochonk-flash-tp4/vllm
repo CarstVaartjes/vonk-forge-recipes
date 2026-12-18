@@ -1,0 +1,39 @@
+#!/bin/sh
+# tonyd2wild's scripts/flash_node.sh starts each rank's container under env -i with its own clean environment (the
+# image sets that environment, Dockerfile ENV), so nothing the NGC image sets reaches the engine: NCCL_NET_PLUGIN=spcx,
+# the compat-driver hooks, the CUDA 13.3 tool paths for Triton, TF32 and protobuf overrides. Drop them here.
+unset GDRCOPY_VERSION HPCX_VERSION MOFED_VERSION OPENUCX_VERSION OPENMPI_VERSION RDMACORE_VERSION EFA_VERSION \
+  NCCL_NET_PLUGIN OPAL_PREFIX OMPI_MCA_coll_hcoll_enable CUDA_DRIVER_VERSION NVVM_VERSION DOCA_VERSION \
+  _CUDA_COMPAT_PATH ENV BASH_ENV SHELL NVIDIA_REQUIRE_CUDA NCCL_VERSION CCCL_VERSION CUBLAS_VERSION CUFFT_VERSION \
+  CURAND_VERSION CUSPARSE_VERSION CUSPARSELT_VERSION CUSOLVER_VERSION NPP_VERSION NVJPEG_VERSION CUFILE_VERSION \
+  NVJITLINK_VERSION NVFATBIN_VERSION CUBLASMP_VERSION CUSOLVERMP_VERSION NVSHMEM_VERSION CUDLA_VERSION \
+  NVPTXCOMPILER_VERSION CUDNN_VERSION CUDNN_FRONTEND_VERSION TRT_VERSION TRTOSS_VERSION NSIGHT_SYSTEMS_VERSION \
+  NSIGHT_COMPUTE_VERSION DALI_VERSION DALI_BUILD DALI_URL_SUFFIX POLYGRAPHY_VERSION TRANSFORMER_ENGINE_VERSION \
+  MODEL_OPT_VERSION CUDA_ARCH_LIST MAXSMVER NVRX_VERSION NIXL_VERSION CUTILE_PYTHON_VERSION CUTLASS_DSL_VERSION \
+  NVIDIA_PRODUCT_NAME CUDA_COMPONENT_LIST LIBRARY_PATH PYTORCH_BUILD_VERSION PYTORCH_VERSION PYTORCH_BUILD_NUMBER \
+  NVIDIA_PYTORCH_VERSION NVFUSER_BUILD_VERSION NVFUSER_VERSION TORCHAO_BUILD_VERSION TORCHTITAN_BUILD_VERSION \
+  PIP_BREAK_SYSTEM_PACKAGES PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION PIP_CONSTRAINT NVPL_LAPACK_MATH_MODE \
+  PYTHONIOENCODING LC_ALL PIP_DEFAULT_TIMEOUT JUPYTER_PORT TENSORBOARD_PORT UCC_CL_BASIC_TLS \
+  UCC_EC_CUDA_EXEC_NUM_THREADS PYTORCH_HOME TORCH_ALLOW_TF32_CUBLAS_OVERRIDE TORCHINDUCTOR_CUTLASS_DIR \
+  TRITON_PTXAS_PATH TRITON_CUOBJDUMP_PATH TRITON_NVDISASM_PATH TRITON_CUDACRT_PATH TRITON_CUDART_PATH \
+  TRITON_CUPTI_LIB_PATH TRITON_CUPTI_INCLUDE_PATH COCOAPI_VERSION CUDA_BINARY_LOADER_THREAD_COUNT \
+  CUDA_MODULE_LOADING TORCH_NCCL_USE_COMM_NONBLOCKING TORCHINDUCTOR_LOOP_ORDERING_AFTER_FUSION NVIDIA_BUILD_ID
+
+# The platform renders --nnodes/--node-rank/--headless and passes the rendezvous only as environment: this rank's
+# fabric address is VLLM_HOST_IP, rank 0's is --master-addr/--master-port (the kit's MASTER_ADDR, MASTER_PORT).
+export VLLM_HOST_IP="${VONK_LOCAL_ADDR:?Controller placement required}"
+master_addr="${VONK_MASTER_ADDR:?Controller rendezvous required}"
+master_port="${VONK_MASTER_PORT:?Controller rendezvous required}"
+
+# The kit gives the 1-shot all-reduce the RDMA device NCCL uses ($HCA: VLLM_ROCE_1SHOT_DEV) and the fabric netdev
+# ($NIC: MN_IF_NAME). Here both are the platform's: the first device of NCCL_IB_HCA (=dev:port,...) and
+# NCCL_SOCKET_IFNAME. NCCL_IB_GID_INDEX, which the all-reduce also reads, is the platform's as it is.
+hca="${NCCL_IB_HCA:?the 1-shot all-reduce needs the platform RDMA devices (NCCL_IB_HCA)}"
+hca="${hca#=}"
+hca="${hca%%,*}"
+export VLLM_ROCE_1SHOT_DEV="${hca%%:*}"
+export MN_IF_NAME="${NCCL_SOCKET_IFNAME:?the platform fabric interface (NCCL_SOCKET_IFNAME) is required}"
+
+# peer_watch.py (next to this launcher) execs the fork's vllm, under the peer watchdog on several Sparks.
+exec python3 "$(dirname "$0")/peer_watch.py" /opt/nemochonk/venv/bin/vllm "$@" \
+  --master-addr "$master_addr" --master-port "$master_port"

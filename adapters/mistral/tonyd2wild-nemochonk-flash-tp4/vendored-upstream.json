@@ -1,0 +1,30 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "patches/BASE_COMMIT",
+        "pattern": "^(?P<version>[0-9a-f]{40})$",
+        "repo": "mistral/Mistral5-NemoChonk-Preview"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/common.sh",
+        "pattern": "^IMAGE=\\$\\{IMAGE:-(?P<repo>nvcr\\.io/nvidia/pytorch):(?P<version>[A-Za-z0-9_][\\w.-]*)\\}\\s"
+      },
+      "omni": {
+        "datasource": "oci-image",
+        "file": "README.md",
+        "pattern": "^\\s*docker pull (?P<repo>vllm/vllm-omni):(?P<version>[A-Za-z0-9_][\\w.-]*)$"
+      }
+    }
+  },
+  "ours": [
+    "flash-syslib.sh",
+    "nano-constraints.txt",
+    "peer_watch.py",
+    "verify-runtime.py",
+    "vllm",
+    "vonk-constraints.txt"
+  ]
+}

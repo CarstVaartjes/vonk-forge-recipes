@@ -1295,6 +1295,7 @@
       "adapters/minimax/a3refaat-m3-b12x-dual/peer_watch.py",
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/peer_watch.py",
       "adapters/minimax/tonyd2wild-m31-flash-tp4/peer_watch.py",
+      "adapters/mistral/tonyd2wild-nemochonk-flash-tp4/peer_watch.py",
       "adapters/nemotron/kindlingai-vllm-super-vl/peer_watch.py",
       "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/peer_watch.py",
       "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-dual/peer_watch.py",

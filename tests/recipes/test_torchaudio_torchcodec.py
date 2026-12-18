@@ -70,6 +70,12 @@ EXEMPT = {
         "decodes audio. scripts/constraints.txt is vendored byte-identical from "
         "the kit (vendored-upstream.json); it pins the image's torchaudio."
     ),
+    "mistral/tonyd2wild-nemochonk-flash-tp4": (
+        "Serves Mistral 5 Flash, text and image input only "
+        "(models/mistral-5-flash-*.json: modalities text, image), so vLLM never "
+        "decodes audio. nano-constraints.txt is the creator's Nano kit "
+        "scripts/constraints.txt byte for byte; it pins the image's torchaudio."
+    ),
     "mistral/sojufx-nemochonk-nano-nvfp4-single": (
         "Serves Mistral 5 Nano, text and image input only "
         "(models/mistral-5-nano-*.json: modalities text, image), so vLLM never "
