@@ -47,7 +47,8 @@ ready = sys.argv[sys.argv.index("--ready-file") + 1]
 while not os.path.exists(ready):
     time.sleep(0.05)
 with open(os.environ["LOG"], "a") as log:
-    log.write("ds41_server " + " ".join(sys.argv[1:]) + " ready=" + open(ready).read().strip() + "\\n")
+    log.write("ds41_server " + " ".join(sys.argv[1:]) + " ready=" + open(ready).read().strip()
+              + " seqs=" + os.environ["GLM53_SERVE_MAX_SEQS"] + "\\n")
 """
 FAKE_STOP = """#!/bin/bash
 echo "$(basename "$0") $*" >> "$LOG"
@@ -259,8 +260,20 @@ def test_rank_0_writes_the_ready_file_from_the_engine_and_stops_when_the_front_e
     assert done.returncode == 1
     front = next(line for line in log if line.startswith("ds41_server"))
     assert "--port 8888" in front
-    assert front.endswith("ready=1048576")
+    assert front.endswith("ready=1048576 seqs=8")
     assert log[-1].strip() == "stop-ds41.sh"
+
+
+def test_the_front_end_serves_the_creators_default_sequences_per_topology(
+    launch,
+) -> None:
+    (launch.cache / "ds41-tp2/rank0").mkdir(parents=True)
+    (launch.cache / "ds41-tp2/rank0/experts_mx_s2.json").write_text("{}")
+    (launch.cache / "ds41-engram-hash.json").write_text("{}")
+    done, log = launch(DS41_DUAL, 0)
+    assert done.returncode == 1
+    front = next(line for line in log if line.startswith("ds41_server"))
+    assert front.endswith("ready=1048576 seqs=4")
 
 
 @pytest.mark.parametrize(
