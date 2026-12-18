@@ -19,6 +19,7 @@ from spark_sweep import policy, verdict, workload_exit
 from spark_sweep.evidence_publisher import EvidencePublisher, SweepEvidenceExit
 from spark_sweep.lifecycle import ACTIVE, STATES, TERMINAL, WAITING, RecipeStatus
 from spark_sweep.sweep_contract import (
+    MEMORY_FRAGMENTED_WARNING,
     SweepFailureClass,
     SweepStorageCode,
     SweepWait,
@@ -569,6 +570,7 @@ def test_verdict_codes_match_the_published_enums() -> None:
         *verdict.CLIENT_WAIT_DECISIONS,
         verdict.CLIENT_EXIT_DECISION,
         CLIENT_CONTRACT_MISMATCH,
+        MEMORY_FRAGMENTED_WARNING,
     }
     assert used <= words, sorted(used - words)
 

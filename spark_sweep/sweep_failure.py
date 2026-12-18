@@ -14,7 +14,7 @@ from vonk_forge_contracts import (
     RecipeDefinition,
 )
 
-from . import memory, policy, recovery, verdict
+from . import memory, policy, recovery, verdict, workload_exit
 from .catalog import (
     Recipe,
 )
@@ -369,6 +369,10 @@ class SweepFailure:
             else (None if slot or from_download else self._unplaced_recipe(key))
         )
         failure = self._skewed(key, failure, accepted)
+        if slot is not None and accepted is not None:
+            failure = workload_exit.unless_host_fault(
+                failure, (s for s in self.fleet.sparks if s.id in slot["node_ids"])
+            )
         outcome = verdict.disposition(failure)
         if slot is not None and accepted is None and outcome is not Disposition.SKIP:
             self.requeue(key, IdentityReason.UNBOUND)
