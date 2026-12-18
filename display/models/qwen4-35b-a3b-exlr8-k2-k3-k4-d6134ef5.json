@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "KindlingAI's exlr8 v2 release of Qwen's Qwen4-35B-A3B, as pinned by the default tier of KindlingAI's tessera recipe for one DGX Spark: the dense and attention weights, the native MTP weights and the vision tower, every routed expert stored at the K2, K2.5, K3, K4, K4.5, K5 and K6 trellis widths with the serving width chosen by one of 16 calibrated manifests (bit555 is 5.55 bpw, mixing K4.5, K5 and K6 per projection), and the 20B-parameter n-gram (PLE) table in BF16 (40.96 GB), FP8 and compact NF4 forms, which tessera reads from the model files and which is not memory. The creator's card reports full-vocabulary KL against BF16 and held-out results for every manifest.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-d6134ef5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4/blob/d6134ef55ec96d81ea226208105d63dbee8b08f8/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Qwen4 35B-A3B EXLR8 v2 K2-K6",
+  "tags": [
+    "qwen",
+    "qwen4"
+  ]
+}
