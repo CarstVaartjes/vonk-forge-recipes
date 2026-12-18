@@ -4324,7 +4324,7 @@
           },
           "memory": {
             "load_peak_bytes": 137030520505,
-            "minimum_swap_bytes": 8654359102,
+            "minimum_swap_bytes": 11811160064,
             "peak_bytes": 128376161403,
             "reserve_bytes": 8000000000
           }
@@ -4343,7 +4343,7 @@
           },
           "memory": {
             "load_peak_bytes": 137030520505,
-            "minimum_swap_bytes": 8654359102,
+            "minimum_swap_bytes": 11811160064,
             "peak_bytes": 128376161403,
             "reserve_bytes": 8000000000
           }
