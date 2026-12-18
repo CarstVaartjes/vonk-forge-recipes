@@ -1,5 +1,5 @@
 #!/bin/bash
-# The Vonk Forge launcher for one rank of MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks (kit head 7a7a9e38): DeepSeek-V4.1-Flash-1214
+# The Vonk Forge launcher for one rank of MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks (kit head e3571c7a): DeepSeek-V4.1-Flash-1214
 # (EXL3 mul1) on two DGX Sparks with upstream TensorFold. It does what the kit's scripts/prepare.sh and start.sh do for this
 # rank, without their SSH, Docker, rsync, download and smoke-test steps, on the creator's own settings.
 #
