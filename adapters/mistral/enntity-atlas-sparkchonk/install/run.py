@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 import completions
+import sessions
 import tool_calls
 import vision
 from mistral_common.protocol.instruct.request import ChatCompletionRequest
@@ -48,6 +49,7 @@ class Runner:
             env["NANO_PREFILL"] = str(args.prefill)
         env["NANO_W8A8"] = "0"
         env.pop("NANO_TILED", None)
+        sessions.configure(env, args)
         self.child = subprocess.Popen(
             [args.binary, args.weights, str(args.context), args.engine_mode, profile],
             env=env,
@@ -75,7 +77,7 @@ class Runner:
     def close(self):
         self.child.stdin.close()
         try:
-            self.child.wait(timeout=15)
+            self.child.wait(timeout=300 if self.args.prefix_cache_dir else 15)
         except subprocess.TimeoutExpired:
             self.child.terminate()
             self.child.wait()
@@ -133,7 +135,9 @@ class Runner:
             tokenizer = self.tok.instruct_tokenizer.tokenizer
             return {
                 "ids": tokenizer.encode(
-                    request["prompt"], bos=request.get("add_special_tokens", False), eos=False
+                    request["prompt"],
+                    bos=request.get("add_special_tokens", False),
+                    eos=False,
                 )
             }
         if not raw and set(request) - {
@@ -151,6 +155,8 @@ class Runner:
             "tool_choice",
             "ignore_eos",
             "chat_template_kwargs",
+            "session_id",
+            "cache_salt",
         }:
             raise ValueError("Unsupported request fields")
         if request.get("model", MODEL) not in (MODEL, "nemochonk-nano"):
@@ -185,11 +191,13 @@ class Runner:
             raise ValueError("min_p requires a positive temperature")
         messages = request.get("messages")
         tools = request.get("tools")
-        if request.get("tool_choice", "auto") != "auto" or ("tool_choice" in request and not tools):
+        if request.get("tool_choice", "auto") != "auto" or (
+            "tool_choice" in request and not tools
+        ):
             raise ValueError("Only automatic tool choice is supported")
         if tools is not None:
-            if stream or not isinstance(tools, list) or not tools:
-                raise ValueError("Supply nonempty tools without streaming")
+            if not isinstance(tools, list) or not tools:
+                raise ValueError("Supply a nonempty tool list")
             tool_calls.messages_ok(messages)
             count = 0
         else:
@@ -206,7 +214,9 @@ class Runner:
             raise ValueError("Invalid reasoning_effort")
         try:
             if tools:
-                req = ChatCompletionRequest(messages=messages, tools=tools, reasoning_effort=effort)
+                req = ChatCompletionRequest(
+                    messages=messages, tools=tools, reasoning_effort=effort
+                )
                 ids = self.tok.encode_chat_completion(req).tokens
             elif count:
                 req = ChatCompletionRequest(messages=messages, reasoning_effort=effort)
@@ -222,7 +232,9 @@ class Runner:
         # empty think block starts generation in the assistant answer channel.
         if not kwargs.get("enable_thinking", True):
             ids = [*ids, 34, 35]
-        if not tokenize and (type(n) is not int or n < 1 or len(ids) + n > self.args.context):
+        if not tokenize and (
+            type(n) is not int or n < 1 or len(ids) + n > self.args.context
+        ):
             raise ValueError("Prompt and output must fit the configured context")
         body = {
             "ids": ids,
@@ -234,6 +246,16 @@ class Runner:
             "mtp": self.args.mtp,
             "stream": stream,
         }
+        if "session_id" in request and "cache_salt" in request:
+            raise ValueError("Use either session_id or cache_salt")
+        if "session_id" in request or "cache_salt" in request:
+            scope = request.get("session_id", request.get("cache_salt"))
+            if not isinstance(scope, str) or not 1 <= len(scope.encode()) <= 256:
+                raise ValueError("Session key must contain 1 to 256 UTF-8 bytes")
+            if not getattr(self.args, "sessions", False):
+                raise ValueError("Session caching requires the Spark session profile")
+            if not count:
+                body["scope"] = scope
         if count and not tokenize:
             body["cache"] = False
             body["images"] = [vision.pack(image) for image in encoded.images]
@@ -245,6 +267,8 @@ class Runner:
         if isinstance(request, dict) and request.get("stream"):
             raise ValueError("Use HTTP for streaming")
         body = self.prepare(request)
+        if "scope" in body:
+            raise ValueError("Use the HTTP session dispatcher for scoped requests")
         self.child.stdin.write(json.dumps(body) + "\n")
         self.child.stdin.flush()
         return self.response(self.read(), request.get("model", MODEL), request)
@@ -254,7 +278,11 @@ class Runner:
         tokens = result.pop("ids")
         request = request or {}
         message = {"role": "assistant", "content": answer(self.tok, tokens)}
-        reason = "stop" if not request.get("ignore_eos") and tokens[-1] == self.eos else "length"
+        reason = (
+            "stop"
+            if not request.get("ignore_eos") and tokens[-1] == self.eos
+            else "length"
+        )
         if request.get("tools") and reason == "stop":
             content, calls = tool_calls.parse(self.tok, tokens)
             if calls:
@@ -287,13 +315,17 @@ def arguments():
     p.add_argument("--binary", type=Path, required=True)
     p.add_argument("--weights", type=Path, required=True)
     p.add_argument("--context", type=int)
-    p.add_argument("--mode", choices=["strict", "spark"], default=os.getenv("MODE", "spark"))
+    p.add_argument(
+        "--mode", choices=["strict", "spark"], default=os.getenv("MODE", "spark")
+    )
     p.add_argument(
         "--profile",
-        choices=["1x32k", "1x128k", "1x1m", "4x64k"],
-        default=os.getenv("PROFILE", "1x32k"),
+        choices=["auto", "1x32k", "1x128k", "1x1m", "4x64k"],
+        default=os.getenv("PROFILE", "auto"),
     )
-    p.add_argument("--prefill", type=int, help="maximum prompt rows per batch, 8 or 128..32768")
+    p.add_argument(
+        "--prefill", type=int, help="maximum prompt rows per batch, 8 or 128..32768"
+    )
     p.add_argument("--effort", choices=["low", "high", "max"], default="low")
     p.add_argument("--max-tokens", type=int, default=256)
     p.add_argument("--screen", action=argparse.BooleanOptionalAction)
@@ -304,8 +336,32 @@ def arguments():
     p.add_argument("--port", type=int, default=int(os.getenv("PORT", "8893")))
     p.add_argument("--prompt")
     p.add_argument("--lanes", type=int, choices=range(1, 5))
+    p.add_argument(
+        "--kv-pool-tokens",
+        type=int,
+        default=0,
+        help="Shared mapped KV budget, 0 for device sizing",
+    )
+    p.add_argument(
+        "--prefix-cache-dir", type=Path, default=os.getenv("PREFIX_CACHE_DIR") or None
+    )
+    p.add_argument(
+        "--prefix-cache-gb", type=int, default=os.getenv("PREFIX_CACHE_GB") or None
+    )
+    p.add_argument(
+        "--session-slots",
+        type=int,
+        help="Resident session count including idle prompts, up to 32",
+    )
     args = p.parse_args()
+    compatible = (
+        args.mode == "spark"
+        and not args.cache
+        and args.screen is not False
+        and args.mtp is not False
+    )
     profiles = {
+        "auto": (4, 1048576) if compatible else (1, 32768),
         "1x32k": (1, 32768),
         "1x128k": (1, 131072),
         "1x1m": (1, 1048576),
@@ -327,7 +383,9 @@ def arguments():
         args.screen = spark
     if not spark and (args.screen or args.mtp):
         p.error("strict requires the full head and no speculation")
-    if args.lanes > 1 and not (spark and args.mtp and args.screen and args.context >= 8):
+    if args.lanes > 1 and not (
+        spark and args.mtp and args.screen and args.context >= 8
+    ):
         p.error("multiple lanes require spark with MTP and screening")
     if args.prefill is None:
         args.prefill = (16384 if args.context > 131072 else 32768) if spark else 8
@@ -337,6 +395,30 @@ def arguments():
         p.error("strict uses 8-row prefill")
     if args.mtp and args.cache:
         p.error("--mtp cannot be combined with --cache")
+    args.sessions = compatible and args.context >= 8
+    if args.session_slots is None:
+        args.session_slots = (
+            8 if args.sessions and args.profile == "auto" else args.lanes
+        )
+    elif not args.sessions or not args.lanes <= args.session_slots <= 32:
+        p.error(
+            "--session-slots requires Spark sessions and a count from --lanes through 32"
+        )
+    if args.kv_pool_tokens and (
+        not args.sessions
+        or args.kv_pool_tokens < args.context
+        or args.kv_pool_tokens % 16384
+    ):
+        p.error(
+            "--kv-pool-tokens requires Spark sessions and a multiple of 16384 covering --context"
+        )
+    if args.prefix_cache_dir:
+        if args.prefix_cache_gb is None:
+            args.prefix_cache_gb = 32
+        if not args.sessions or not 1 <= args.prefix_cache_gb <= 1024:
+            p.error("NVMe offload requires Spark sessions and 1 to 1024 GiB")
+    elif args.prefix_cache_gb is not None:
+        p.error("--prefix-cache-gb requires --prefix-cache-dir")
     if args.image and (not args.vision or args.prompt is None or len(args.image) > 4):
         p.error("--image requires ask with vision and up to four images")
     return args
@@ -347,6 +429,10 @@ if __name__ == "__main__":
     content = vision.prompt(opts.prompt, opts.image)
     with contextlib.closing(Runner(opts)) as runner:
         if opts.prompt is not None:
-            print(json.dumps(runner.chat({"messages": [{"role": "user", "content": content}]})))
+            print(
+                json.dumps(
+                    runner.chat({"messages": [{"role": "user", "content": content}]})
+                )
+            )
         else:
             serve(runner)
