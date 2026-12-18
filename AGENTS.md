@@ -1133,6 +1133,14 @@ the lane keeps the finished smoke and waits up to `SweepConfig.exit_report_secon
 the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. With no
 known exit (none reported, a cause this sweep does not know, or a Controller without the field
 before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
+A workload exit (typed exit facts, or a failed job) while a Spark of the run shows a host fault is
+no strike, whatever its cause: it is the platform's `host-fault`, recorded `deferred` with the exit
+as evidence, never counted towards the identical-exit bound or a model failure, and every run
+reopens it (`workload_exit.unless_host_fault`, `verdict.uncertain_outcome`), so a fault that stays
+costs one load per run and a healed host gives the exit its verdict. The host faults are what the
+fleet view reports, never log text: free disk below the recipe's declared `safety_margin_bytes`
+(`disk_full`), or the Controller's `host.memory-fragmented` warning (`memory_fragmented`). An
+unreported disk is no fault.
 An exit the run had already reported when it became ready (a rank recovered during the load) is not
 the smoke's; exits are told apart by identity (run, rank, collected time), never by comparing clocks. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
 `tests/fixtures/fleet-run-exits-v1.json`, which vonk-forge `control/tests/test_vonkctl_json_contract.py`

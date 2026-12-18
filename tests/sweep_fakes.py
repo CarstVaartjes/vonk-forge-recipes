@@ -555,6 +555,9 @@ class FakeFleet:
         self.offline_nodes: set[str] = set()
         # node id -> the rank exits the Controller reports for it (``nodes[].run_exits``).
         self.run_exits: dict[str, list[dict[str, Any]]] = {}
+        # node id -> what its inventory and warnings report (``disk_free_bytes``, ``warnings``).
+        self.disk_free: dict[str, int] = {}
+        self.warnings: dict[str, list[dict[str, Any]]] = {}
         # The Controller's connection facts of an offline node (offline_reason, last_seen_at).
         self.offline_facts: dict[str, dict[str, Any]] = {}
         self.cleanup_stop_seconds: dict[str, float] = {}
@@ -1146,7 +1149,10 @@ class FakeFleet:
                     "roles": [
                         {
                             "resources": {
-                                "disk": {"artifact_bytes": 20 * GB},
+                                "disk": {
+                                    "artifact_bytes": 20 * GB,
+                                    "safety_margin_bytes": 10 * GB,
+                                },
                                 "memory": {
                                     "peak_bytes": r.memory,
                                     "load_peak_bytes": r.load_peak,
@@ -1427,7 +1433,7 @@ class FakeFleet:
                     },
                     "inventory": {
                         "host_memory_total_bytes": SPARK_MEMORY,
-                        "disk_free_bytes": 10**12,
+                        "disk_free_bytes": self.disk_free.get(node_id, 10**12),
                         **(
                             {
                                 "host_settings": {
@@ -1443,6 +1449,7 @@ class FakeFleet:
                     },
                     "loaded": loaded,
                     "run_exits": self.run_exits.get(node_id, []),
+                    "warnings": self.warnings.get(node_id, []),
                     "telemetry": {
                         "sample": {
                             "memory_total_bytes": SPARK_MEMORY,

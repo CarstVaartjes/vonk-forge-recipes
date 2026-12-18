@@ -45,6 +45,8 @@ from spark_sweep.smoke import (
 )
 from spark_sweep.smoke_job import _tail
 from spark_sweep.sweep_contract import (
+    MEMORY_FRAGMENTED_WARNING,
+    HostFault,
     RunExit,
     SweepFailureClass,
     SweepWaitCode,
@@ -1464,6 +1466,124 @@ def test_a_memory_stall_run_exit_validates_and_is_the_recipes_oom() -> None:
     )
     assert stalled.trigger == WorkloadMemoryTrigger.MEMORY_STALL
     assert workload_exit.recipe_code(stalled.facts) == Code.RUNTIME_OOM
+
+
+FRAGMENTED = {"code": MEMORY_FRAGMENTED_WARNING, "detail": "x", "severity": "warning"}
+
+
+def _fault(fleet: Any, kind: HostFault) -> None:
+    for node, _name in fleet.sparks:
+        if kind is HostFault.DISK_FULL:
+            fleet.disk_free[node] = 0
+        else:
+            fleet.warnings[node] = [FRAGMENTED]
+
+
+def _crashing(summary: str) -> FakeRecipe:
+    return FakeRecipe(
+        "bad",
+        ("a" * 64,),
+        fail_load=f"runtime_process_exited: {summary}",
+        fail_phase="start",
+    )
+
+
+@pytest.mark.parametrize("kind", list(HostFault))
+@pytest.mark.parametrize(
+    "summary",
+    [
+        "exit_code=1 oom_killed=false exit_cause=python_exception",
+        "exit_code=139 exit_cause=crashed_by_signal",
+    ],
+)
+def test_a_start_exit_on_a_faulted_host_is_the_platforms(
+    tmp_path, gateway, kind, summary
+) -> None:
+    """ds41f 1214 single (2026-12-15) died of ENOSPC packing Engram and was failed; an exit on a
+    fragmented Spark is no strike either (owner 2026-12-18). A fault that stays costs one load
+    per run, never the recipe's verdict."""
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [_crashing(summary)],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    _fault(fleet, kind)
+    sweep.run()
+    entry = _entry(sweep, "bad")
+    assert (entry["status"], entry["failure_class"], entry["code"]) == (
+        RecipeStatus.DEFERRED,
+        SweepFailureClass.HOST_FAULT,
+        kind,
+    )
+    assert entry["attempts"] == 1
+    assert "exit_repeat" not in entry
+    assert not sweep.state.data["model_failures"]
+
+
+def test_a_healed_host_gives_the_exit_its_verdict_on_the_next_run(
+    tmp_path, gateway
+) -> None:
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [_crashing("exit_code=1 oom_killed=false exit_cause=python_exception")],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    _fault(fleet, HostFault.DISK_FULL)
+    sweep.run()
+    fleet.disk_free.clear()
+    sweep.run()
+    entry = _entry(sweep, "bad")
+    assert (entry["status"], entry["code"]) == (
+        RecipeStatus.FAILED,
+        QualificationCauseCode.RUNTIME_EXIT,
+    )
+
+
+def test_a_smoke_exit_on_a_full_disk_is_the_platforms(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    gateway.broken.add("crash")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
+    )
+    crashed = _vector_exit("python_exception")
+
+    def agent_reports(_now: float) -> None:
+        # The engine wrote the disk full and died mid-smoke.
+        if gateway.requests and not fleet.run_exits:
+            for run in fleet.runs:
+                for node in run["node_ids"]:
+                    fleet.run_exits[node] = [{**crashed, "run_id": run["run_id"]}]
+                    fleet.disk_free[node] = 0
+
+    clock.hooks.append(agent_reports)
+    sweep.run()
+    entry = _entry(sweep, "crash")
+    assert (entry["status"], entry["code"]) == (
+        RecipeStatus.DEFERRED,
+        HostFault.DISK_FULL,
+    )
+    assert entry["evidence"]["exit_cause"] == WorkloadExitCause.PYTHON_EXCEPTION
+
+
+def test_a_host_fault_is_what_the_fleet_reports_and_unknown_is_none() -> None:
+    fleet = parse_fleet(
+        {
+            "nodes": [
+                {"id": "a", "inventory": {"disk_free_bytes": 5}},
+                {"id": "b", "inventory": {}, "warnings": [FRAGMENTED]},
+                {"id": "c"},
+            ]
+        },
+        0,
+    )
+    a, b, c = fleet.sparks
+    assert workload_exit.host_fault([a], 6) == HostFault.DISK_FULL
+    assert workload_exit.host_fault([a], 5) is None
+    assert workload_exit.host_fault([b], 6) == HostFault.MEMORY_FRAGMENTED
+    assert workload_exit.host_fault([c], 6) is None
 
 
 def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:

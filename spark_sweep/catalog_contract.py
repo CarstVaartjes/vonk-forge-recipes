@@ -21,6 +21,7 @@ class Interface(Projection):
 
 class Disk(Projection):
     artifact_bytes: int = 0
+    safety_margin_bytes: int = 0
 
 
 class RoleMemory(Projection):

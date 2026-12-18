@@ -20,7 +20,7 @@ from recipe_tooling.qualification.tolerant import (
 )
 
 from .catalog_contract import ModelRow, RecipeRow, RuntimeImageIdentity
-from .sweep_contract import RunExit
+from .sweep_contract import MEMORY_FRAGMENTED_WARNING, RunExit
 from .vonkctl import Reply, Vonkctl
 
 if TYPE_CHECKING:
@@ -86,6 +86,7 @@ class Recipe:
     source_bundle_sha256: str | None = None
     load_peak_bytes: int | None = None  # the largest declared load peak over roles
     minimum_swap_bytes: int = 0  # the largest declared minimum swap over roles
+    disk_margin_bytes: int = 0  # the largest declared disk safety margin over roles
 
     @property
     def model_set(self) -> frozenset[str]:
@@ -179,6 +180,13 @@ def parse_recipe(row: dict[str, Any], library_commit: str = "") -> Recipe | None
         minimum_swap_bytes=max(
             (
                 role.resources.memory.minimum_swap_bytes
+                for role in projected.projected.topology.roles
+            ),
+            default=0,
+        ),
+        disk_margin_bytes=max(
+            (
+                role.resources.disk.safety_margin_bytes
                 for role in projected.projected.topology.roles
             ),
             default=0,
@@ -331,13 +339,15 @@ class Spark:
     id: str
     name: str
     memory_total: int
-    disk_free: int
+    disk_free: int | None  # None: not reported
     online: bool
     # The Controller's own words when it is not online: evidence for the lane's wait.
     offline_reason: str = ""
     last_seen_at: str = ""
     # Only complete single-node installs supply whole-recipe local-asset hints.
     installed_revisions: frozenset[str] = frozenset()
+    # The Controller warns this Spark's memory is fragmented (``MEMORY_FRAGMENTED_WARNING``).
+    memory_fragmented: bool = False
 
 
 @dataclass(frozen=True)
@@ -387,7 +397,9 @@ def parse_fleet(document: Any, default_memory: int) -> Fleet:
                 memory_total=as_int(
                     dig(node, "inventory", "host_memory_total_bytes"), default_memory
                 ),
-                disk_free=as_int(dig(node, "inventory", "disk_free_bytes")),
+                disk_free=free
+                if isinstance(free := dig(node, "inventory", "disk_free_bytes"), int)
+                else None,
                 online=online,
                 offline_reason=""
                 if online
@@ -405,6 +417,11 @@ def parse_fleet(document: Any, default_memory: int) -> Fleet:
                     and item.get("expected_rank_count") == 1
                     and isinstance(revision := item.get("recipe_revision_id"), str)
                     and revision
+                ),
+                memory_fragmented=any(
+                    isinstance(item, dict)
+                    and item.get("code") == MEMORY_FRAGMENTED_WARNING
+                    for item in node.get("warnings") or []
                 ),
             )
         )

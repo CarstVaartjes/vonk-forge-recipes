@@ -178,6 +178,7 @@ RECORDED_CLASSES = frozenset(
         "smoke-request",
         "timeout",
         "model-integrity",
+        SweepFailureClass.HOST_FAULT,
         SKEWED,
         FIT,
         SmokeAuthClass.REFUSAL,
@@ -656,6 +657,8 @@ def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
         entry.get("failure_class") in OBSERVE_CLASSES
         # Skew is per process: a restart re-reads the authored source.
         or entry.get("failure_class") == SKEWED
+        # A host fault heals with the host (retention frees disk, a reboot defragments).
+        or entry.get("failure_class") == SweepFailureClass.HOST_FAULT
         # A review refusal the sweep once ended as a fit verdict: only the
         # Controller's final words still do (the rest are its waits). A
         # review capacity refusal is never a verdict (stored rows are stale).
