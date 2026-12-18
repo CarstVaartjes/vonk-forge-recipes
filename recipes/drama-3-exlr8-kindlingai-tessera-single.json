@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "5c1c1aed0532e7e287df1de824a4e6b151440e821845d8aa129f608ff0edf8e7",
+        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1938,11 +1938,11 @@
       "KindlingAI",
       "Fish Audio"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/d83c36af0b50928c0c9ef42c5dab314ff80778c3/drama-3/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/7b2326aa60d236748325c91538e0a267ea8c0d49/drama-3/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-18",
-    "version": "0.8.7"
+    "version": "0.8.8"
   },
   "runtime": {
     "arguments": [
