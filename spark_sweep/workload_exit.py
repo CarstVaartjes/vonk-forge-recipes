@@ -8,6 +8,9 @@ the platform's ``platform-exit``, and three identical ones on one identity end i
 The facts are the Controller's typed ones only: a start failure's assignment reason, or the
 fleet view's ``nodes[].run_exits`` for a workload that exited after its start
 (``smoke_exit_failure``). Workload output never is a fact, even when it reads ``exit_cause=``.
+
+A Spark that shows a host fault (``host_fault``) gives its workload no fair run: an exit on it that
+the fault can cause is the platform's ``host-fault``, never a strike (``unless_host_fault``).
 """
 
 from __future__ import annotations
@@ -20,8 +23,10 @@ from pydantic import ValidationError
 
 from vonk_forge_contracts import QualificationCauseCode
 
+from .catalog import Spark
 from .policy import Failure, classify
 from .sweep_contract import (
+    HostFault,
     RunExit,
     SweepFailureClass,
     WorkloadExitCause,
@@ -29,7 +34,7 @@ from .sweep_contract import (
     WorkloadFailureCode,
     WorkloadMemoryTrigger,
 )
-from .verdict import SMOKE_BUSY, SMOKE_TIMEOUT
+from .verdict import JOB_FAILED, SMOKE_BUSY, SMOKE_TIMEOUT
 
 #: A smoke request that got no answer: the engine behind the gateway may have died.
 SMOKE_TRANSPORT_CLASSES = frozenset({"smoke-request", SMOKE_BUSY, SMOKE_TIMEOUT})
@@ -50,6 +55,15 @@ _RECIPE_MEMORY_TRIGGERS = frozenset(
         WorkloadMemoryTrigger.MEMORY_STALL,
     }
 )
+#: Causes a host fault cannot produce: the exit keeps its own verdict on any Spark.
+DETERMINISTIC_EXIT_CAUSES = frozenset(
+    {
+        WorkloadExitCause.BAD_ARGUMENTS,
+        WorkloadExitCause.MISSING_FILE,
+        WorkloadExitCause.UNSUPPORTED_GPU_ARCH,
+        WorkloadExitCause.IMAGE_ARCH_MISMATCH,
+    }
+)
 _FACT = re.compile(r"(?:^|\s)(exit_cause|trigger)=([a-z_]+)(?=\s|$)")
 
 
@@ -65,6 +79,49 @@ def recipe_code(facts: WorkloadExitFacts | None) -> QualificationCauseCode | Non
     ):
         return QualificationCauseCode.RUNTIME_OOM
     return None
+
+
+def faultable(failure: Failure) -> bool:
+    """A workload's end a host fault can cause: a failed job, or typed exit facts
+    (``exit_failure``) whose cause is not deterministic."""
+    cause = failure.evidence.get("exit_cause")
+    if cause is None:
+        return failure.klass == JOB_FAILED
+    return cause not in DETERMINISTIC_EXIT_CAUSES
+
+
+def host_fault(sparks: Iterable[Spark]) -> HostFault | None:
+    """The fault one of the run's Sparks shows now; None when none shows."""
+    if any(spark.memory_fragmented for spark in sparks):
+        return HostFault.MEMORY_FRAGMENTED
+    return None
+
+
+def _reclassified(failure: Failure) -> dict[str, Any]:
+    """Its evidence for a new class and code: the first class and code it had are kept."""
+    return {
+        "failure_class": failure.klass,
+        "failure_code": failure.code,
+        **{k: v for k, v in failure.evidence.items() if k != "code"},
+    }
+
+
+def unless_host_fault(failure: Failure, sparks: Iterable[Spark]) -> Failure:
+    """A workload's end a host fault can cause, on a Spark that shows one, is the platform's.
+
+    It is recorded deferred and every run reopens it (``verdict.uncertain_outcome``): the
+    retry gets a fair run once the host heals. Any other failure is returned unchanged.
+    """
+    fault = host_fault(sparks) if faultable(failure) else None
+    if fault is None:
+        return failure
+    return classify(
+        failure.phase,
+        fault,
+        failure.detail,
+        klass=SweepFailureClass.HOST_FAULT,
+        evidence=_reclassified(failure),
+    )
 
 
 def exit_failure(
@@ -109,13 +166,12 @@ def smoke_exit_failure(failure: Failure, exits: Iterable[RunExit]) -> Failure | 
     if failure.klass not in SMOKE_TRANSPORT_CLASSES or not ordered:
         return None
     # ``classify`` names the new code itself; the one the failure had stays as failure_code.
-    evidence = {
-        **{k: v for k, v in failure.evidence.items() if k != "code"},
-        "failure_class": failure.klass,
-        "failure_code": failure.code,
-    }
     return exit_failure(
-        failure.phase, failure.code, failure.detail, ordered[0].facts, evidence
+        failure.phase,
+        failure.code,
+        failure.detail,
+        ordered[0].facts,
+        _reclassified(failure),
     )
 
 

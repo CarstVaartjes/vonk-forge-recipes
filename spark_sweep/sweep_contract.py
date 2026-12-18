@@ -32,6 +32,21 @@ class WorkloadMemoryTrigger(StrEnum):
     MEMORY_STALL = "memory_stall"
 
 
+#: vonk-forge ``ProjectionCode.HOST_MEMORY_FRAGMENTED``: a fleet node's ``warnings[].code`` while
+#: kernel page tables left by exited workloads fragment its memory (vendored:
+#: ``tests/fixtures/sweep-vocabulary.json``).
+MEMORY_FRAGMENTED_WARNING = "host.memory-fragmented"
+
+
+class HostFault(StrEnum):
+    """A fault a Spark of the run shows that no recipe causes (``workload_exit.host_fault``).
+
+    The word is the ``host-fault`` failure's code."""
+
+    #: The Controller warns its memory is fragmented (``MEMORY_FRAGMENTED_WARNING``).
+    MEMORY_FRAGMENTED = "memory_fragmented"
+
+
 class WorkloadExitFacts(BaseModel):
     """Only fixed summary facts, never the exception/log text that follows them."""
 
@@ -76,6 +91,8 @@ class WorkloadFailureCode(StrEnum):
 
 class SweepFailureClass(StrEnum):
     PLATFORM_EXIT = "platform-exit"
+    #: A workload ended on a Spark that shows a ``HostFault``: the platform's, never a strike.
+    HOST_FAULT = "host-fault"
 
 
 class CliObservationStatus(StrEnum):
