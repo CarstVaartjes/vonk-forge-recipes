@@ -1,8 +1,10 @@
 {
   "capabilities": [
     "chat",
+    "code-generation",
     "image-understanding",
     "reasoning",
+    "speculative-decoding",
     "text-generation",
     "tool-use"
   ],
