@@ -49,12 +49,18 @@ def creator_argv(args: argparse.Namespace) -> list[str]:
     """run.py's command line for the recipe's launch (its own flags; prefill and the rest keep its defaults)."""
     return [
         os.path.join(INSTALL, "run.py"),
-        "--binary", BINARY,
-        "--weights", WEIGHTS,
-        "--mode", args.mode,
-        "--context", str(args.max_seq_len),
-        "--lanes", str(args.lanes),
-        "--port", str(args.port),
+        "--binary",
+        BINARY,
+        "--weights",
+        WEIGHTS,
+        "--mode",
+        args.mode,
+        "--context",
+        str(args.max_seq_len),
+        "--lanes",
+        str(args.lanes),
+        "--port",
+        str(args.port),
     ]
 
 
@@ -65,7 +71,9 @@ def front_end() -> types.ModuleType:
     import serving
 
     if CREATOR_BIND not in inspect.getsource(serving.serve):
-        raise Refused(f"serving.serve() no longer binds {CREATOR_BIND}; the bind this wrapper replaces is gone")
+        raise Refused(
+            f"serving.serve() no longer binds {CREATOR_BIND}; the bind this wrapper replaces is gone"
+        )
     return serving
 
 
@@ -76,7 +84,9 @@ def bind(serving: types.ModuleType, host: str) -> None:
     class PlatformBind(creator_server):
         def __init__(self, address, *rest, **options):
             if address[0] != LOOPBACK:
-                raise Refused(f"the creator's server binds {address[0]}, not {LOOPBACK}")
+                raise Refused(
+                    f"the creator's server binds {address[0]}, not {LOOPBACK}"
+                )
             super().__init__((host, address[1]), *rest, **options)
 
     serving.ThreadingHTTPServer = PlatformBind
@@ -95,15 +105,38 @@ def serve(argv: list[str]) -> None:
 
 def check() -> None:
     """The creator's front end parses the recipe's launch as intended (the image build's guard)."""
-    front_end()
-    args = arguments(["--mode", "spark", "--max-seq-len", "1048576", "--lanes", "1", "--host", "0.0.0.0", "--port", "8893"])
+    bind(front_end(), "0.0.0.0")
+    args = arguments(
+        [
+            "--mode",
+            "spark",
+            "--max-seq-len",
+            "1048576",
+            "--lanes",
+            "1",
+            "--host",
+            "0.0.0.0",
+            "--port",
+            "8893",
+        ]
+    )
     run = runpy.run_path(os.path.join(INSTALL, "run.py"), run_name="sparkchonk_check")
     with contextlib.ExitStack() as stack:
         stack.callback(setattr, sys, "argv", sys.argv)
         sys.argv = creator_argv(args)
         parsed = run["arguments"]()
-    launched = (parsed.mode, parsed.context, parsed.lanes, parsed.engine_mode, parsed.mtp, parsed.screen, parsed.prefill)
-    print(f"atlas-serve --check: {' '.join(creator_argv(args))} -> {launched}", flush=True)
+    launched = (
+        parsed.mode,
+        parsed.context,
+        parsed.lanes,
+        parsed.engine_mode,
+        parsed.mtp,
+        parsed.screen,
+        parsed.prefill,
+    )
+    print(
+        f"atlas-serve --check: {' '.join(creator_argv(args))} -> {launched}", flush=True
+    )
     if launched[:3] != ("spark", 1048576, 1):
         raise Refused(f"run.py parses the launch as {launched}")
 
