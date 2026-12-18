@@ -3,26 +3,26 @@
     "dependencies": {
       "flare": {
         "datasource": "git-ref",
-        "file": "recipes/flare-glm53.json",
+        "file": "receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json",
         "pattern": "^  \"flare_revision\": \"(?P<version>[0-9a-f]{40})\",$",
         "repo": "NVIDIA/hyperflare-inference"
       },
       "flashinfer": {
         "datasource": "git-ref",
-        "file": "recipes/flare-glm53.json",
+        "file": "receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json",
         "pattern": "^  \"flashinfer_revision\": \"(?P<version>[0-9a-f]{40})\",$",
         "repo": "local-inference-lab/flashinfer"
       },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "recipes/flare-glm53.json",
+        "file": "receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json",
         "pattern": "^  \"checkpoint_revision\": \"(?P<version>[0-9a-f]{40})\",$",
         "repo_pattern": "^  \"model\": \"(?P<repo>[^\\s\"'`}),;\\]:]+/[^\\s\"'`}),;\\]:]+)\",$"
       },
       "recipes": {
         "datasource": "git-ref",
-        "file": "recipes/flare-glm53.json",
+        "file": "receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json",
         "pattern": "^  \"hyperflare_recipes_revision\": \"(?P<version>[0-9a-f]{40})\",$",
         "repo": "local-inference-lab/hyperflare-recipes"
       }
@@ -33,10 +33,11 @@
     "flare-serve",
     "requirements.constraints",
     "requirements.in",
-    "requirements.lock"
+    "requirements.lock",
+    "requirements.overrides"
   ],
   "source": {
-    "commit": "0507c3a24554ab3d899cecd2655d997696aed68e",
+    "commit": "773e213ad6d3d7790eb427ffd8849994ba4d672e",
     "repo": "Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark"
   }
 }

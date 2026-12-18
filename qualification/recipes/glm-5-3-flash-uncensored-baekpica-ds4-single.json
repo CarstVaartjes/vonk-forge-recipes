@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/glm-5-3-flash-uncensored-baekpica-ds4-single",
+  "service_recipes": {
+    "alias": "glm-5.3-flash-uncensored",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ]
+  }
+}

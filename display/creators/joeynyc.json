@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/joeynyc",
+      "https://github.com/joeynyc/spark-voice"
+    ],
+    "summary": "joeynyc publishes Spark Voice on GitHub, a voice assistant, voice studio and podcast maker for the NVIDIA DGX Spark. It runs speech output (Ming 3.0 TTS), speech input (Ming 3.0 ASR) and a language model on one or two Sparks, and ships the Docker engines that serve those speech models."
+  },
+  "homepage": "https://github.com/joeynyc",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/joeynyc"
+  ],
+  "slug": "joeynyc",
+  "title": "joeynyc"
+}

@@ -1,0 +1,22 @@
+{
+  "api": {
+    "decision_attention_layouts": [
+      "state_sees_no_questions"
+    ],
+    "input_modalities": {
+      "audio": false,
+      "image": false,
+      "pdf": false,
+      "text": true,
+      "video": false
+    },
+    "max_input_tokens": 32767,
+    "mode": "decision"
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-3-5-decision-8b-nvfp4-atakann-vllm-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

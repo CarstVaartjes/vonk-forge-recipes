@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
@@ -50,7 +50,8 @@ FAILED_CONCLUSIONS = {"FAILURE", "TIMED_OUT", "STARTUP_FAILURE", "ERROR"}
 # this many new or updated PRs; the rest wait for the next run, which the publish
 # workflow chains. Arming is not bounded: every prepared PR is armed and GitHub merges
 # each one when its required checks pass. Publication keeps up because publish.yml
-# serialises on one concurrency group and every release is built from the newest main.
+# serialises on one concurrency group, a newer push replaces the queued run, and each
+# run publishes its own commit unless the release already holds a newer one.
 MAX_MECHANICAL_PER_RUN = 6
 # A refresh chained from a finished publication is skipped when the last window already
 # held this many successful refresh runs (a loop). A single recent run must never skip
@@ -87,8 +88,8 @@ HARMLESS_DIRS = {
 }
 # Never what a recipe runs, at any depth: tests, measurements and their logs, a creator's
 # experiments, qualification runs, monitoring, receipts, host service units and Windows
-# builds, and the tiers of other hardware (RTX, GeForce, DGX Station, Mac, Strix Halo
-# directories; RTX Spark is a GB10, so its Linux tiers count).
+# builds, and the tiers of other hardware (RTX, GeForce, DGX Station or Station, Mac,
+# Strix Halo and V100 directories; RTX Spark is a GB10, so its Linux tiers count).
 NEVER_RUNS_DIRS = frozenset(
     {
         "tests",
@@ -105,7 +106,8 @@ NEVER_RUNS_DIRS = frozenset(
     }
 )
 OTHER_HARDWARE = re.compile(
-    r"^(rtx(?!-spark)|geforce|dgx-station|mac|strix)([-_]|$)", re.IGNORECASE
+    r"^(rtx(?!-spark)|geforce|dgx-station|station|mac|strix|v100)([-_]|$)",
+    re.IGNORECASE,
 )
 # Nor a script that ports patches to a newer engine (scripts/port.sh) or a measured
 # performance record (performance.yaml).
@@ -141,11 +143,13 @@ BLOCKING_NAMES = re.compile(
     r"(requirements|constraints).*\.txt)$",
     re.IGNORECASE,
 )
-LAUNCH_SCRIPT = re.compile(
-    r"^(launch|serve|server|run|start|entry|entrypoint|wrapper|deploy|vllm|sglang)"
-    r"[-_a-z0-9]*\.py$",
-    re.IGNORECASE,
+LAUNCH_WORDS = (
+    r"(launch|serve|server|run|start|entry|entrypoint|wrapper|deploy|vllm|sglang)"
 )
+LAUNCH_SCRIPT = re.compile(rf"^{LAUNCH_WORDS}[-_a-z0-9]*\.py$", re.IGNORECASE)
+# A launch word at a name-token boundary (start, or after - _ . or a digit) in a path
+# part: a shell script so named, or inside such a directory, is a launch path.
+LAUNCH_NAMED = re.compile(rf"(?:^|[-_.\d]){LAUNCH_WORDS}", re.IGNORECASE)
 LOCK_FILES = {"package-lock.json", "composer.lock", "tsconfig.json"}
 COMPARE_FILE_LIMIT = 300  # GitHub's compare lists at most this many files
 # What a recipe never runs, wherever it sits: documentation, pictures and licence texts.
@@ -197,6 +201,15 @@ def is_blocking(path: str, harmless: frozenset[str] = frozenset()) -> bool:
     )
 
 
+def needs_look(path: str, mirrored: set[str] | frozenset[str] = frozenset()) -> bool:
+    """Whether a changed path could matter to a recipe, judged from its name alone.
+
+    The untruncated comparison also weighs the library, unrun-script and version-bump
+    waivers; a tree walk has no file contents, so it keeps every path these could waive.
+    """
+    return runs(path) or is_blocking(path) or path in mirrored
+
+
 def _in_dirs(path: str, directories: frozenset[str]) -> bool:
     parts = PurePosixPath(path).parts
     return bool(parts) and parts[0].lower() in directories
@@ -242,6 +255,16 @@ def nothing_runs(
         or name in mirrored
         for name in names
     )
+
+
+def content_digest(pairs: Iterable[tuple[str, str]]) -> str:
+    """The content identity of judged files: sha256 over their sorted ``path\\0blob``.
+
+    Never a head or a commit: an upstream move that leaves these blobs alone keeps the
+    digest, as with the kit-moved signal's key. A review issue's finding keys on it.
+    """
+    text = "\n".join(f"{path}\0{blob}" for path, blob in sorted(pairs))
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -298,6 +321,11 @@ class Item:
     # An unchanged image's pin that only carries upstream's version for the recipe label:
     # it moves nothing and never has an image; it counts only when something else moves.
     version_only: bool = False
+    # What the assessment judged, by content: upstream path -> blob at the target ("" when
+    # gone), set by the GitHub assessment ({} when nothing judged changed). None: never
+    # judged file by file, so the target itself is the content (a model, an image, a
+    # comparison too large to list). The review issue's finding keys on it, never the head.
+    judged: dict[str, str] | None = None
 
     @property
     def label(self) -> str:

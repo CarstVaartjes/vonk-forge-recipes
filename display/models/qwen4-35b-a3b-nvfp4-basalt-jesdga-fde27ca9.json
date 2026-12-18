@@ -1,0 +1,49 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "jesdga's Basalt engine pack of Qwen4 35B-A3B: routed experts in NVFP4 rounded with error feedback against each expert's input statistics, int8 dense projections, FP8 hyper-connections and an IQ4_NL n-gram (PLE) table, with the vision tower, the MTP drafter and RadixArk's DFlash 2 drafter inside one .basalt file that only the Basalt engine reads.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "jesdga",
+    "slug": "qwen4-35b-a3b-nvfp4-basalt-jesdga-fde27ca9"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "jesdga",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt/blob/fde27ca96fb02865c677d689a453ae23e826ddfb/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "jesdga Qwen4 35B-A3B NVFP4 Basalt",
+  "tags": [
+    "qwen",
+    "qwen4",
+    "jesdga",
+    "basalt",
+    "nvfp4",
+    "multimodal",
+    "reasoning",
+    "moe"
+  ]
+}

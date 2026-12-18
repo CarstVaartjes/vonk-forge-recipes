@@ -1,15 +1,22 @@
 {
   "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "ec4c13c2345b646b92a2dcff0f6715f6da517fb8",
+      "repo": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4",
+      "revision": "ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+    },
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "c06f0c19d9411aba77f8d5948f69ae825c7161cb",
+      "ref": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
       "repo": "Qwen/Qwen4-35B-A3B",
-      "revision": "c06f0c19d9411aba77f8d5948f69ae825c7161cb"
+      "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8"
     }
   },
   "kit": {
-    "commit": "bcb228d598b0d981e3f11115f07fed0a761f8abc",
+    "commit": "d83c36af0b50928c0c9ef42c5dab314ff80778c3",
     "repo": "kindlingai/recipes"
   }
 }

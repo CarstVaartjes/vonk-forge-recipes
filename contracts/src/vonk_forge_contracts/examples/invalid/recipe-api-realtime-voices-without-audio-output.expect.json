@@ -1,0 +1,4 @@
+{
+  "contract": "RecipeApi",
+  "error_contains": "voices and output_formats are listed exactly when audio_output is true"
+}

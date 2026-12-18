@@ -1,7 +1,8 @@
 """Typed System One HTTP payloads and decision-result validation.
 
-Based on vLLM e68efc685ab1e6f1eda004ced7157e3ca411da2f. The endpoint
-retains engine-owned extensions and JSON state, including meaningful nulls.
+Based on vLLM e68efc685ab1e6f1eda004ced7157e3ca411da2f; ``read_kwargs`` is from
+vLLM 910d7541d864bc0c637d19e4561fb54c2a25393b. The endpoint retains engine-owned
+extensions and JSON state, including meaningful nulls.
 """
 
 from __future__ import annotations
@@ -14,10 +15,14 @@ from pydantic import (
     ConfigDict,
     Field,
     JsonValue,
+    Strict,
     StrictBool,
     StrictInt,
     StrictStr,
 )
+
+from vonk_forge_contracts.shown import DecisionAttentionLayout
+from vonk_forge_contracts.unrecognised import KeepUnrecognised, UnrecognisedWord
 
 
 class _Payload(BaseModel):
@@ -25,12 +30,28 @@ class _Payload(BaseModel):
 
 
 Probability = Annotated[float, Field(ge=0, le=1)]
+# A layout a newer minor may add: a consumer reader keeps it and does not act on it.
+DecisionAttentionLayoutWord = Annotated[
+    Annotated[DecisionAttentionLayout, Strict(False)] | UnrecognisedWord,
+    KeepUnrecognised,
+]
 
 
 class SystemOneQuestion(_Payload):
     type: StrictStr
     instructions: JsonValue = ""
     criteria: JsonValue = None
+
+
+class SystemOneReadKwargs(_Payload):
+    """Options of the engine's read strategy (vLLM's ``read_kwargs``).
+
+    A request without ``read_kwargs`` gets the default read. A route takes a
+    named layout only when its API block lists it (the default always); the
+    gateway refuses any other with HTTP 400.
+    """
+
+    decision_attention_layout: DecisionAttentionLayoutWord
 
 
 class SystemOneRequest(_Payload):
@@ -42,6 +63,7 @@ class SystemOneRequest(_Payload):
     audio: list[StrictStr] | None = None
     videos: list[StrictStr] | None = None
     chat_template_kwargs: dict[StrictStr, JsonValue] | None = None
+    read_kwargs: SystemOneReadKwargs | None = None
     cache_salt: StrictStr | None = None
     priority: StrictInt = Field(default=0, ge=-(2**63), le=2**63 - 1)
     request_id: StrictStr | None = None

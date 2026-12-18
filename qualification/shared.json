@@ -271,6 +271,21 @@
         "attribution": "10.4 s excerpt (815.4 s to 825.8 s, mono, 16 kHz, 16-bit PCM WAV) of John F. Kennedy's inaugural address, 20 January 1961, from the John F. Kennedy Presidential Library and Museum recording; Wikimedia Commons marks the file Public domain (PD-USGov; credit: John F. Kennedy Presidential Library and Museum). source_revision is the sha256 of the full JFK_inaugural_address.ogg the excerpt was cut from."
       }
     },
+    "service-speech-jfk-pcm24": {
+      "path": "fixtures/jfk-inaugural-10s-24k.pcm",
+      "encoding": "identity",
+      "name": "speech-24k.pcm",
+      "media_type": "audio/l16",
+      "size_bytes": 499200,
+      "sha256": "790cc2b4a2ae72f342b3eeca8a684174b18e4eaca60b27155ca71008819fefdc",
+      "provenance": {
+        "origin": "upstream",
+        "source_url": "https://commons.wikimedia.org/wiki/File:JFK_inaugural_address.ogg",
+        "source_revision": "a257580da6eda796ed1c703e545865005753f7cb20cc042e0db3c44de82274fc",
+        "license_spdx": "LicenseRef-PD-USGov",
+        "attribution": "The same 10.4 s excerpt as service-speech-jfk-wav (fixtures/jfk-inaugural-10s.wav), resampled once from 16 kHz to 24 kHz mono 16-bit little-endian raw PCM (no header) by linear interpolation with the Python standard library, because realtime clients send 24 kHz PCM16; public domain (PD-USGov; credit: John F. Kennedy Presidential Library and Museum)."
+      }
+    },
     "wan-dancer-music-1s": {
       "path": "fixtures/music-1s.wav.b64",
       "encoding": "base64",
@@ -480,6 +495,21 @@
         "license_spdx": "CC0-1.0",
         "attribution": "A real person, so that GEM-X's person detector finds one: seconds 1.0 to 3.0 of \"TPowell tricking.ogv\" (T Powell tricking in Ohio, May 2010; Kixxx, own work, CC0 1.0, Wikimedia Commons, file SHA-1 751d0b57), scaled to 480x270 at 30 fps and re-encoded as H.264 (ffmpeg -ss 1.0 -t 2.0 -an -vf fps=30,scale=480:270 -c:v libx264 -preset slow -crf 28 -pix_fmt yuv420p -profile:v main -fflags +bitexact -flags:v +bitexact)."
       }
+    },
+    "detect-person-jpg": {
+      "path": "fixtures/detect-person.jpg",
+      "encoding": "identity",
+      "name": "detect-person.jpg",
+      "media_type": "image/jpeg",
+      "size_bytes": 13818,
+      "sha256": "bef6630083e797c53bf1d9e360ad2fcd79ce62e68a49056623bb7ef11d74f207",
+      "provenance": {
+        "origin": "upstream",
+        "source_url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/TPowell_tricking.ogv",
+        "source_revision": "751d0b5706f31ea9854cbba210f64551659c19a2",
+        "license_spdx": "CC0-1.0",
+        "attribution": "A real person for the detection smoke cases: the frame at second 1.0 of the gemx-person-video-v1 fixture (fixtures/gemx-person-2s.mp4: \"TPowell tricking.ogv\", Kixxx, own work, CC0 1.0, Wikimedia Commons, file SHA-1 751d0b57), 480x270, as a JPEG (ffmpeg -ss 1.0 -i gemx-person-2s.mp4 -frames:v 1 -q:v 3 -fflags +bitexact -flags:v +bitexact -map_metadata -1)."
+      }
     }
   },
   "special_fixtures": {},
@@ -580,6 +610,64 @@
         "max_tokens": 256,
         "stream": false,
         "reasoning_effort": "none"
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "model",
+          "value": "$ALIAS"
+        },
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        },
+        {
+          "kind": "raw.not-contains",
+          "values": [
+            "<|channel>",
+            "<|tool_call>",
+            "<think>",
+            "</think>"
+          ]
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "[\\s\\S]*(?<![-0-9])391(?![0-9])[\\s\\S]*",
+          "expected": "391"
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "^\\s*-?[0-9]+\\s*$",
+          "expected": "only the integer in content"
+        }
+      ]
+    },
+    "MIS_LOW_A391": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Return only the decimal integer equal to 17 multiplied by 23. No words or punctuation."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 2048,
+        "stream": false,
+        "reasoning_effort": "low"
       },
       "timeout_seconds": 180,
       "max_response_bytes": 262144,
@@ -1012,6 +1100,93 @@
         }
       ]
     },
+    "MIS_LOW_T_REPORT": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Call report_temperature exactly once for Amsterdam. Do not answer in prose."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 2048,
+        "stream": false,
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "report_temperature",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "report_temperature"
+          }
+        },
+        "reasoning_effort": "low"
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "model",
+          "value": "$ALIAS"
+        },
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.count",
+          "path": "choices.0.message.tool_calls",
+          "value": 1
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.message.tool_calls.0.function.name",
+          "value": "report_temperature"
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.tool_calls.0.function.arguments",
+          "value": "^\\s*\\{[\\s\\S]*\"city\"\\s*:\\s*\"[^\"]+\"[\\s\\S]*\\}\\s*$"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "tool_calls"
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.json-equals",
+          "path": "choices.0.message.tool_calls.0.function.arguments",
+          "value": {
+            "city": "Amsterdam"
+          },
+          "expected": "{\"city\": \"Amsterdam\"}"
+        }
+      ]
+    },
     "T_PRODUCT": {
       "method": "POST",
       "path": "/chat/completions",
@@ -1201,6 +1376,68 @@
         "max_tokens": 256,
         "stream": false,
         "reasoning_effort": "none"
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "model",
+          "value": "$ALIAS"
+        },
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "[\\s\\S]*\\bred\\b[\\s\\S]*",
+          "expected": "red"
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "^\\s*[A-Za-z]+[.!]?\\s*$",
+          "expected": "only one word in content"
+        }
+      ]
+    },
+    "MIS_LOW_V_RED": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": {
+                    "$fixture_data_uri": "generic-image-png"
+                  }
+                }
+              },
+              {
+                "type": "text",
+                "text": "What color fills this image? Reply with one lowercase color word."
+              }
+            ]
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 2048,
+        "stream": false,
+        "reasoning_effort": "low"
       },
       "timeout_seconds": 180,
       "max_response_bytes": 262144,
@@ -1827,6 +2064,62 @@
       ],
       "timeout_seconds": 300
     },
+    "NEMOPARSE_OCR": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "</s><s><predict_bbox><predict_classes><output_markdown><predict_text_in_pic>"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": {
+                    "$fixture_data_uri": "service-digit7-png"
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "skip_special_tokens": false,
+        "stream": false
+      },
+      "timeout_seconds": 300,
+      "max_response_bytes": 131072,
+      "assertions": [
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        },
+        {
+          "kind": "path.lte",
+          "path": "usage.completion_tokens",
+          "value": 256
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "(?s)(?:.*>)?[^<>]*(?<![-0-9.])7(?![0-9])[^<>]*(?:<.*)?",
+          "expected": "7 in the page text"
+        }
+      ]
+    },
     "D3_TEXT": {
       "method": "POST",
       "path": "/systemone",
@@ -1981,6 +2274,64 @@
         }
       ]
     },
+    "NEM_DECISION_TEXT": {
+      "method": "POST",
+      "path": "/systemone",
+      "body": {
+        "model": "$ALIAS",
+        "state": "Write a Python function that merges two sorted lists.",
+        "questions": {
+          "kind": {
+            "type": "choice",
+            "instructions": "What kind of work is this?",
+            "criteria": {
+              "code": "Writing or fixing code",
+              "math": "Mathematics",
+              "chat": "Anything else"
+            }
+          },
+          "reasoning": {
+            "type": "noul",
+            "instructions": "Does answering this need multiple reasoning steps?"
+          },
+          "difficulty": {
+            "type": "score",
+            "instructions": "How difficult is this task?",
+            "criteria": [
+              "easy",
+              "medium",
+              "hard"
+            ]
+          }
+        }
+      },
+      "timeout_seconds": 300,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "object",
+          "value": "structured_decision"
+        },
+        {
+          "kind": "path.count",
+          "path": "answers",
+          "value": 3
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "answers.kind.probabilities"
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "answers.reasoning.probabilities"
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "answers.difficulty.probabilities"
+        }
+      ]
+    },
     "ASR_TRANSCRIPTION_JFK": {
       "method": "POST",
       "path": "/audio/transcriptions",
@@ -2013,6 +2364,51 @@
         {
           "kind": "path.regex",
           "path": "text",
+          "value": "[\\s\\S]*(?i:land we love)[\\s\\S]*",
+          "expected": "land we love"
+        }
+      ]
+    },
+    "RT_VOICE_JFK": {
+      "method": "GET",
+      "transport": "websocket",
+      "path": "/realtime",
+      "body": null,
+      "model": "$ALIAS",
+      "audio": {
+        "$fixture_base64": "service-speech-jfk-pcm24"
+      },
+      "timeout_seconds": 300,
+      "assertions": [
+        {
+          "kind": "path.nonempty",
+          "path": "transcript"
+        },
+        {
+          "kind": "path.equals",
+          "path": "status",
+          "value": "completed"
+        },
+        {
+          "kind": "speech.audio",
+          "min_seconds": 0.5
+        },
+        {
+          "kind": "path.count",
+          "path": "errors",
+          "value": 0
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "transcript",
+          "value": "[\\s\\S]*(?i:final judge)[\\s\\S]*",
+          "expected": "final judge"
+        },
+        {
+          "kind": "path.regex",
+          "path": "transcript",
           "value": "[\\s\\S]*(?i:land we love)[\\s\\S]*",
           "expected": "land we love"
         }
@@ -2088,6 +2484,119 @@
           "kind": "path.count",
           "path": "data.0.embedding",
           "value": 256
+        }
+      ]
+    },
+    "DET_PERSON": {
+      "method": "POST",
+      "path": "/detect",
+      "body": {
+        "model": "$ALIAS",
+        "image": {
+          "$fixture_data_uri": "detect-person-jpg"
+        }
+      },
+      "timeout_seconds": 120,
+      "max_response_bytes": 1048576,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "image.width",
+          "value": 480
+        },
+        {
+          "kind": "path.equals",
+          "path": "image.height",
+          "value": 270
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "detections"
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.equals",
+          "path": "detections.0.label",
+          "value": "person",
+          "expected": "person"
+        }
+      ]
+    },
+    "DET_POSE": {
+      "method": "POST",
+      "path": "/detect",
+      "body": {
+        "model": "$ALIAS",
+        "image": {
+          "$fixture_data_uri": "detect-person-jpg"
+        }
+      },
+      "timeout_seconds": 120,
+      "max_response_bytes": 1048576,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "image.width",
+          "value": 480
+        },
+        {
+          "kind": "path.equals",
+          "path": "image.height",
+          "value": 270
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "detections"
+        },
+        {
+          "kind": "path.count",
+          "path": "detections.0.keypoints",
+          "value": 17
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.equals",
+          "path": "detections.0.label",
+          "value": "person",
+          "expected": "person"
+        }
+      ]
+    },
+    "DET_PROMPT": {
+      "method": "POST",
+      "path": "/detect",
+      "body": {
+        "model": "$ALIAS",
+        "image": {
+          "$fixture_data_uri": "detect-person-jpg"
+        },
+        "classes": [
+          "person"
+        ]
+      },
+      "timeout_seconds": 120,
+      "max_response_bytes": 1048576,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "image.width",
+          "value": 480
+        },
+        {
+          "kind": "path.equals",
+          "path": "image.height",
+          "value": 270
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "detections"
+        },
+        {
+          "kind": "path.equals",
+          "path": "detections.0.label",
+          "value": "person"
         }
       ]
     }

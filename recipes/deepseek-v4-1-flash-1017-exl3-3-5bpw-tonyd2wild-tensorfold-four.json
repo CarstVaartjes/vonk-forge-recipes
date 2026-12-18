@@ -110,11 +110,11 @@
       "DeepSeek-AI",
       "LibertAI"
     ],
-    "source_reference": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/tree/74ac01362e96c1dc72df96737354ce408dceb272/runs/2026-10-17-1017-tensorfold"
+    "source_reference": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/tree/f8f2ecd6d8c0d0580c3772637cdf4395624a8d7b/archive/runs/2026-10-17-1017-tensorfold"
   },
   "release": {
-    "released_at": "2026-10-26",
-    "version": "1.0.0"
+    "released_at": "2026-12-15",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [

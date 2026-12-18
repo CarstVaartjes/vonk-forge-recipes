@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "ALDRISE's sidecar files for its ALDRISE engine running RadixArk's NVFP4 Qwen4 35B-A3B on one DGX Spark: the routed experts re-quantized to about 2.96 bits a weight (OSAQ-295, the engine's default pair), the dense projections, a 4-bit n-gram (PLE) table, a certified output-head projector, the GB10 cuBLASLt plan table, four 3-bit domain drafters (code, web and Python, prose, Go) and the small template and span drafters. A helper: the engine loads it beside the RadixArk checkpoint, which supplies the rest of the model and the tokenizer; it is not served on its own. The repository's other expert pairs (OSAQ-10, MIP-1), the BF16 dense base and the older drafter are not part of the Model.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "aldrise",
+    "slug": "qwen4-35b-a3b-aldrise-sm121-c3ec3195"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ALDRISE",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121/blob/c3ec3195aad055550da53d7508ea34936b79fd0b/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "ALDRISE Qwen4 35B-A3B sidecars (SM121)",
+  "tags": [
+    "aldrise",
+    "qwen4"
+  ]
+}

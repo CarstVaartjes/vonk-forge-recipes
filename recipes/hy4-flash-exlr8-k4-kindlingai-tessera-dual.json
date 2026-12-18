@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "2b6fa1561c97d5a224c555dd7099752f23f34703a90cbb67091312205b084495",
+        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1324,11 +1324,11 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/cbd139ebb7620e4c927d700bdd26d86142dd02d9/hy4-flash/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/d83c36af0b50928c0c9ef42c5dab314ff80778c3/hy4-flash/dgx-spark/2x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "0.6.11"
+    "released_at": "2026-12-18",
+    "version": "0.8.8"
   },
   "runtime": {
     "arguments": [
@@ -1407,7 +1407,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 122943438848,
+            "peak_bytes": 125047561748,
             "reserve_bytes": 8000000000
           }
         }
@@ -1424,7 +1424,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 123903246336,
+            "peak_bytes": 123844970906,
             "reserve_bytes": 8000000000
           }
         }

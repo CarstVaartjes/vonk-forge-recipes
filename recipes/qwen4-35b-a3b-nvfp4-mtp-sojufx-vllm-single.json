@@ -90,11 +90,11 @@
       "Qwen",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/2b4040ac2a0350c902c62c04aca0ff794a99e11d"
+    "source_reference": "https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe/tree/c0c1b6015ba013240f8fdf4e3228e567feb7f4f6"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "0.1.0"
+    "released_at": "2026-12-13",
+    "version": "0.1.1"
   },
   "runtime": {
     "arguments": [

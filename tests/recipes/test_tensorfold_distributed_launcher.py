@@ -203,7 +203,7 @@ def test_inkspark_without_a_two_rank_placement_never_executes_engine(
     assert ran is None
 
 
-MIA_SMALL = ROOT / "adapters/inkling/mia-small-tensorfold/tensorfold-serve"
+MIA_SMALL = ROOT / "adapters/inkling/mia-small-tensorfold/place_rank.py"
 
 
 @pytest.mark.parametrize("world", ["2", "4"])
@@ -276,7 +276,7 @@ NEKO_FABRIC = {
     "VONK_MASTER_PORT": "29650",
     "NCCL_IB_HCA": "=roceP2p1s0f1:1",
     "NCCL_IB_GID_INDEX": "3",
-    "NCCL_SOCKET_IFNAME": "enP2p1s0f1np1",
+    "NCCL_SOCKET_IFNAME": "=enP2p1s0f1np1",
 }
 
 
@@ -340,3 +340,107 @@ def test_neko_nemotron_without_a_four_rank_fabric_placement_never_executes_engin
     result, ran = _neko_nemotron(tmp_path, args, **{**NEKO_FABRIC, **bad})
     assert result.returncode != 0
     assert ran is None
+
+
+LINGSPARK = (
+    ROOT / "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/tensorfold-serve"
+)
+
+
+def _lingspark(tmp_path: Path, args: list[str], **extra: str):
+    marker = tmp_path / "engine.json"
+    executable = tmp_path / "tensorfold-native"
+    names = (
+        "TF_LING_RANK",
+        "TF_LING_WORLD",
+        "NCCL_COMM_ID",
+        "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "TF_RANK_SECRET_FILE",
+    )
+    executable.write_text(
+        f"#!{sys.executable}\nimport json, os, sys\n"
+        f"open({str(marker)!r}, 'w').write(json.dumps([sys.argv[1:], "
+        f"{{k: os.environ.get(k) for k in {names!r}}}]))\n"
+    )
+    executable.chmod(0o755)
+    env = dict(
+        os.environ,
+        PATH=f"{tmp_path}:{os.environ['PATH']}",
+        NCCL_SOCKET_IFNAME="=enp1s0f0np0",
+        NCCL_IB_HCA="=rocep1s0f0:1",
+        TENSORFOLD_MEMORY_RESERVE_GIB="6",
+        **extra,
+    )
+    for name in ("HOME", "TMPDIR"):
+        env[name] = str(tmp_path / name)
+    result = subprocess.run(
+        [sys.executable, str(LINGSPARK), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ran = json.loads(marker.read_text()) if marker.exists() else None
+    return result, ran
+
+
+@pytest.mark.parametrize(("rank", "reserve"), [("0", "7"), ("1", "6")])
+def test_lingspark_places_the_rank_and_reserves_for_the_vision_tower_on_rank_0(
+    tmp_path: Path, rank: str, reserve: str
+) -> None:
+    serve = ["--name", "Ling-3.2-flash", "--context", "1048576", "--vision"]
+    placement = _placement("2", "VONK_MASTER_PORT")
+    placement[3] = rank
+    result, ran = _lingspark(
+        tmp_path,
+        serve + placement,
+        VONK_MASTER_ADDR="192.0.2.10",
+        VONK_MASTER_PORT="29591",
+    )
+    assert result.returncode == 0, result.stderr
+    assert ran is not None
+    argv, env = ran
+    assert argv == ["serve", "/models/target", *serve]
+    assert env["TF_LING_RANK"] == rank
+    assert env["TF_LING_WORLD"] == "2"
+    assert env["NCCL_COMM_ID"] == "192.0.2.10:29591"
+    assert env["TENSORFOLD_MEMORY_RESERVE_GIB"] == reserve
+    key = Path(env["TF_RANK_SECRET_FILE"])
+    assert key.stat().st_mode & 0o777 == 0o600
+    assert 32 <= key.stat().st_size <= 4096
+
+
+@pytest.mark.parametrize(
+    ("args", "address"),
+    [
+        (["--name", "x"], "192.0.2.10"),
+        (_placement("4", "29591"), "192.0.2.10"),
+        (_placement("2", "29591"), "fe80::1"),
+        (_placement("2", "65535"), "192.0.2.10"),
+    ],
+)
+def test_lingspark_without_a_two_rank_placement_never_executes_engine(
+    tmp_path: Path, args: list[str], address: str
+) -> None:
+    result, ran = _lingspark(tmp_path, args, VONK_MASTER_ADDR=address)
+    assert result.returncode != 0
+    assert ran is None
+
+
+def test_lingspark_ranks_write_identical_key_bytes(tmp_path: Path) -> None:
+    keys = []
+    for rank in ("0", "1"):
+        placement = _placement("2", "VONK_MASTER_PORT")
+        placement[3] = rank
+        directory = tmp_path / f"rank{rank}"
+        directory.mkdir()
+        result, ran = _lingspark(
+            directory,
+            ["--vision", *placement],
+            VONK_MASTER_ADDR="192.0.2.10",
+            VONK_MASTER_PORT="29591",
+        )
+        assert result.returncode == 0, result.stderr
+        assert ran is not None
+        keys.append(Path(ran[1]["TF_RANK_SECRET_FILE"]).read_bytes())
+    assert keys[0] == keys[1]

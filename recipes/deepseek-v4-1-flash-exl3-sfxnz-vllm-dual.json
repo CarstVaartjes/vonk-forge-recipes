@@ -34,7 +34,7 @@
       "adapter": "openai",
       "health_path": "/v1/models",
       "model_aliases": [
-        "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+        "deepseek-ai/DeepSeek-V4.1-Flash-1214"
       ],
       "port": 8000
     }
@@ -55,8 +55,8 @@
           ]
         },
         {
-          "file_id": "config-af5a69352a19-587cb980af",
-          "id": "config-af5a69352a19-587cb980af",
+          "file_id": "build-1214-manifest-079d300437af-f10df12598",
+          "id": "build-1214-manifest-079d300437af-f10df12598",
           "mount": {
             "target": "/models"
           },
@@ -66,8 +66,8 @@
           ]
         },
         {
-          "file_id": "model-00001-of-00048-13bd121075f0-7503e94149",
-          "id": "model-00001-of-00048-13bd121075f0-7503e94149",
+          "file_id": "chat-template-fdcec095c496-00824420d1",
+          "id": "chat-template-fdcec095c496-00824420d1",
           "mount": {
             "target": "/models"
           },
@@ -77,8 +77,8 @@
           ]
         },
         {
-          "file_id": "model-00002-of-00048-43616eebd88d-3129ab801a",
-          "id": "model-00002-of-00048-43616eebd88d-3129ab801a",
+          "file_id": "config-1c078b3760f9-587cb980af",
+          "id": "config-1c078b3760f9-587cb980af",
           "mount": {
             "target": "/models"
           },
@@ -88,8 +88,8 @@
           ]
         },
         {
-          "file_id": "model-00003-of-00048-dd095f88526c-9dce6062d8",
-          "id": "model-00003-of-00048-dd095f88526c-9dce6062d8",
+          "file_id": "readme-f1d7b98f9968-5728b2733a",
+          "id": "readme-f1d7b98f9968-5728b2733a",
           "mount": {
             "target": "/models"
           },
@@ -99,8 +99,8 @@
           ]
         },
         {
-          "file_id": "model-00004-of-00048-09254cf44129-de51bb7f11",
-          "id": "model-00004-of-00048-09254cf44129-de51bb7f11",
+          "file_id": "encoding-bd194ea0bb5f-498d5dc375",
+          "id": "encoding-bd194ea0bb5f-498d5dc375",
           "mount": {
             "target": "/models"
           },
@@ -110,8 +110,8 @@
           ]
         },
         {
-          "file_id": "model-00005-of-00048-8b23ab25b8fb-f4aed197f1",
-          "id": "model-00005-of-00048-8b23ab25b8fb-f4aed197f1",
+          "file_id": "test-encoding-df2ac146c17a-d3add5cc1f",
+          "id": "test-encoding-df2ac146c17a-d3add5cc1f",
           "mount": {
             "target": "/models"
           },
@@ -121,8 +121,8 @@
           ]
         },
         {
-          "file_id": "model-00006-of-00048-34860c834e73-4aa3071889",
-          "id": "model-00006-of-00048-34860c834e73-4aa3071889",
+          "file_id": "test-input-1-6a5a86694e47-c2c0cf1c63",
+          "id": "test-input-1-6a5a86694e47-c2c0cf1c63",
           "mount": {
             "target": "/models"
           },
@@ -132,8 +132,8 @@
           ]
         },
         {
-          "file_id": "model-00007-of-00048-255d83237a3f-b313c363ec",
-          "id": "model-00007-of-00048-255d83237a3f-b313c363ec",
+          "file_id": "test-input-2-fd985cda88e8-1e915f673a",
+          "id": "test-input-2-fd985cda88e8-1e915f673a",
           "mount": {
             "target": "/models"
           },
@@ -143,8 +143,8 @@
           ]
         },
         {
-          "file_id": "model-00008-of-00048-cee3c2f676ab-b1e9247c4c",
-          "id": "model-00008-of-00048-cee3c2f676ab-b1e9247c4c",
+          "file_id": "test-input-3-4207613f15c7-a9bea918ca",
+          "id": "test-input-3-4207613f15c7-a9bea918ca",
           "mount": {
             "target": "/models"
           },
@@ -154,8 +154,8 @@
           ]
         },
         {
-          "file_id": "model-00009-of-00048-fa4c47065966-9778952f4f",
-          "id": "model-00009-of-00048-fa4c47065966-9778952f4f",
+          "file_id": "test-input-4-4c3890a7bc04-8eeffe20fa",
+          "id": "test-input-4-4c3890a7bc04-8eeffe20fa",
           "mount": {
             "target": "/models"
           },
@@ -165,8 +165,8 @@
           ]
         },
         {
-          "file_id": "model-00010-of-00048-1c91cd49da6f-afedcb2470",
-          "id": "model-00010-of-00048-1c91cd49da6f-afedcb2470",
+          "file_id": "test-input-5-88289b0aac8d-b4b029e5d9",
+          "id": "test-input-5-88289b0aac8d-b4b029e5d9",
           "mount": {
             "target": "/models"
           },
@@ -176,8 +176,8 @@
           ]
         },
         {
-          "file_id": "model-00011-of-00048-d4ff199c5c2d-402f6b34e5",
-          "id": "model-00011-of-00048-d4ff199c5c2d-402f6b34e5",
+          "file_id": "test-output-1-91f79aa95571-61eeac8704",
+          "id": "test-output-1-91f79aa95571-61eeac8704",
           "mount": {
             "target": "/models"
           },
@@ -187,8 +187,8 @@
           ]
         },
         {
-          "file_id": "model-00012-of-00048-343e45fb5aff-816565fe3c",
-          "id": "model-00012-of-00048-343e45fb5aff-816565fe3c",
+          "file_id": "test-output-2-9fa162587b73-5cee9cd964",
+          "id": "test-output-2-9fa162587b73-5cee9cd964",
           "mount": {
             "target": "/models"
           },
@@ -198,8 +198,8 @@
           ]
         },
         {
-          "file_id": "model-00013-of-00048-f3c634bc97cf-c418f94e02",
-          "id": "model-00013-of-00048-f3c634bc97cf-c418f94e02",
+          "file_id": "test-output-3-cf2b801d0738-8f31f9617b",
+          "id": "test-output-3-cf2b801d0738-8f31f9617b",
           "mount": {
             "target": "/models"
           },
@@ -209,8 +209,8 @@
           ]
         },
         {
-          "file_id": "model-00014-of-00048-780fa8070730-06c36c01d2",
-          "id": "model-00014-of-00048-780fa8070730-06c36c01d2",
+          "file_id": "test-output-4-94433b68370d-11e6eaf31c",
+          "id": "test-output-4-94433b68370d-11e6eaf31c",
           "mount": {
             "target": "/models"
           },
@@ -220,8 +220,8 @@
           ]
         },
         {
-          "file_id": "model-00015-of-00048-45e8e6c3021d-6db0eca0da",
-          "id": "model-00015-of-00048-45e8e6c3021d-6db0eca0da",
+          "file_id": "test-output-5-4d6730917465-dcf742ed02",
+          "id": "test-output-5-4d6730917465-dcf742ed02",
           "mount": {
             "target": "/models"
           },
@@ -231,8 +231,8 @@
           ]
         },
         {
-          "file_id": "model-00016-of-00048-4c6d67d96f08-6f452915bf",
-          "id": "model-00016-of-00048-4c6d67d96f08-6f452915bf",
+          "file_id": "model-00001-of-00048-17a6baca72a6-7503e94149",
+          "id": "model-00001-of-00048-17a6baca72a6-7503e94149",
           "mount": {
             "target": "/models"
           },
@@ -242,8 +242,8 @@
           ]
         },
         {
-          "file_id": "model-00017-of-00048-61bb988a5c28-919276ec38",
-          "id": "model-00017-of-00048-61bb988a5c28-919276ec38",
+          "file_id": "model-00002-of-00048-c388fc7b24d9-3129ab801a",
+          "id": "model-00002-of-00048-c388fc7b24d9-3129ab801a",
           "mount": {
             "target": "/models"
           },
@@ -253,8 +253,8 @@
           ]
         },
         {
-          "file_id": "model-00018-of-00048-78469c98210d-77ad887f88",
-          "id": "model-00018-of-00048-78469c98210d-77ad887f88",
+          "file_id": "model-00003-of-00048-bafb5aac3646-9dce6062d8",
+          "id": "model-00003-of-00048-bafb5aac3646-9dce6062d8",
           "mount": {
             "target": "/models"
           },
@@ -264,8 +264,8 @@
           ]
         },
         {
-          "file_id": "model-00019-of-00048-5d5fcda8758a-791959afb0",
-          "id": "model-00019-of-00048-5d5fcda8758a-791959afb0",
+          "file_id": "model-00004-of-00048-346bb0e574b9-de51bb7f11",
+          "id": "model-00004-of-00048-346bb0e574b9-de51bb7f11",
           "mount": {
             "target": "/models"
           },
@@ -275,8 +275,8 @@
           ]
         },
         {
-          "file_id": "model-00020-of-00048-56141ecd6c32-448bd8d570",
-          "id": "model-00020-of-00048-56141ecd6c32-448bd8d570",
+          "file_id": "model-00005-of-00048-17597e3fe53c-f4aed197f1",
+          "id": "model-00005-of-00048-17597e3fe53c-f4aed197f1",
           "mount": {
             "target": "/models"
           },
@@ -286,8 +286,8 @@
           ]
         },
         {
-          "file_id": "model-00021-of-00048-f969ea29b48d-7092987a96",
-          "id": "model-00021-of-00048-f969ea29b48d-7092987a96",
+          "file_id": "model-00006-of-00048-86e918fdaefa-4aa3071889",
+          "id": "model-00006-of-00048-86e918fdaefa-4aa3071889",
           "mount": {
             "target": "/models"
           },
@@ -297,8 +297,8 @@
           ]
         },
         {
-          "file_id": "model-00022-of-00048-45952e56a818-3ec9491126",
-          "id": "model-00022-of-00048-45952e56a818-3ec9491126",
+          "file_id": "model-00007-of-00048-8786da305770-b313c363ec",
+          "id": "model-00007-of-00048-8786da305770-b313c363ec",
           "mount": {
             "target": "/models"
           },
@@ -308,8 +308,8 @@
           ]
         },
         {
-          "file_id": "model-00023-of-00048-a48be993a6ad-3d230147a1",
-          "id": "model-00023-of-00048-a48be993a6ad-3d230147a1",
+          "file_id": "model-00008-of-00048-8ef5931aa4b3-b1e9247c4c",
+          "id": "model-00008-of-00048-8ef5931aa4b3-b1e9247c4c",
           "mount": {
             "target": "/models"
           },
@@ -319,8 +319,8 @@
           ]
         },
         {
-          "file_id": "model-00024-of-00048-a3df85be066b-5cd6f2c0a1",
-          "id": "model-00024-of-00048-a3df85be066b-5cd6f2c0a1",
+          "file_id": "model-00009-of-00048-eabbc8d1abaa-9778952f4f",
+          "id": "model-00009-of-00048-eabbc8d1abaa-9778952f4f",
           "mount": {
             "target": "/models"
           },
@@ -330,8 +330,8 @@
           ]
         },
         {
-          "file_id": "model-00025-of-00048-0115f65b3824-f5a206308a",
-          "id": "model-00025-of-00048-0115f65b3824-f5a206308a",
+          "file_id": "model-00010-of-00048-41a7ec3797bc-afedcb2470",
+          "id": "model-00010-of-00048-41a7ec3797bc-afedcb2470",
           "mount": {
             "target": "/models"
           },
@@ -341,8 +341,8 @@
           ]
         },
         {
-          "file_id": "model-00026-of-00048-8398340f5358-1eae34d6f4",
-          "id": "model-00026-of-00048-8398340f5358-1eae34d6f4",
+          "file_id": "model-00011-of-00048-a710ee42778c-402f6b34e5",
+          "id": "model-00011-of-00048-a710ee42778c-402f6b34e5",
           "mount": {
             "target": "/models"
           },
@@ -352,8 +352,8 @@
           ]
         },
         {
-          "file_id": "model-00027-of-00048-aaebd61f819f-c320f0d9b9",
-          "id": "model-00027-of-00048-aaebd61f819f-c320f0d9b9",
+          "file_id": "model-00012-of-00048-f3d2d6d81639-816565fe3c",
+          "id": "model-00012-of-00048-f3d2d6d81639-816565fe3c",
           "mount": {
             "target": "/models"
           },
@@ -363,8 +363,8 @@
           ]
         },
         {
-          "file_id": "model-00028-of-00048-5941ba20fb87-8e5061611f",
-          "id": "model-00028-of-00048-5941ba20fb87-8e5061611f",
+          "file_id": "model-00013-of-00048-2a9d27c0e0a5-c418f94e02",
+          "id": "model-00013-of-00048-2a9d27c0e0a5-c418f94e02",
           "mount": {
             "target": "/models"
           },
@@ -374,8 +374,8 @@
           ]
         },
         {
-          "file_id": "model-00029-of-00048-a53b1740115b-e9124db7b0",
-          "id": "model-00029-of-00048-a53b1740115b-e9124db7b0",
+          "file_id": "model-00014-of-00048-b64e580b244a-06c36c01d2",
+          "id": "model-00014-of-00048-b64e580b244a-06c36c01d2",
           "mount": {
             "target": "/models"
           },
@@ -385,8 +385,8 @@
           ]
         },
         {
-          "file_id": "model-00030-of-00048-969277b0ee9a-e5e9dcc777",
-          "id": "model-00030-of-00048-969277b0ee9a-e5e9dcc777",
+          "file_id": "model-00015-of-00048-b0e82347dd4d-6db0eca0da",
+          "id": "model-00015-of-00048-b0e82347dd4d-6db0eca0da",
           "mount": {
             "target": "/models"
           },
@@ -396,8 +396,8 @@
           ]
         },
         {
-          "file_id": "model-00031-of-00048-f3aba5dc7c8f-5e29ac41c6",
-          "id": "model-00031-of-00048-f3aba5dc7c8f-5e29ac41c6",
+          "file_id": "model-00016-of-00048-3539a5b11383-6f452915bf",
+          "id": "model-00016-of-00048-3539a5b11383-6f452915bf",
           "mount": {
             "target": "/models"
           },
@@ -407,8 +407,8 @@
           ]
         },
         {
-          "file_id": "model-00032-of-00048-409df698f914-08ffad6e53",
-          "id": "model-00032-of-00048-409df698f914-08ffad6e53",
+          "file_id": "model-00017-of-00048-e9fc61b1bf34-919276ec38",
+          "id": "model-00017-of-00048-e9fc61b1bf34-919276ec38",
           "mount": {
             "target": "/models"
           },
@@ -418,8 +418,8 @@
           ]
         },
         {
-          "file_id": "model-00033-of-00048-cc148accce2f-cf17d9fd38",
-          "id": "model-00033-of-00048-cc148accce2f-cf17d9fd38",
+          "file_id": "model-00018-of-00048-15496277dc04-77ad887f88",
+          "id": "model-00018-of-00048-15496277dc04-77ad887f88",
           "mount": {
             "target": "/models"
           },
@@ -429,8 +429,8 @@
           ]
         },
         {
-          "file_id": "model-00034-of-00048-7f5af7f1639f-37b7920bb2",
-          "id": "model-00034-of-00048-7f5af7f1639f-37b7920bb2",
+          "file_id": "model-00019-of-00048-500dc82b055e-791959afb0",
+          "id": "model-00019-of-00048-500dc82b055e-791959afb0",
           "mount": {
             "target": "/models"
           },
@@ -440,8 +440,8 @@
           ]
         },
         {
-          "file_id": "model-00035-of-00048-a9ac94ff71fe-c4628b9b35",
-          "id": "model-00035-of-00048-a9ac94ff71fe-c4628b9b35",
+          "file_id": "model-00020-of-00048-aa0f6ade8eed-448bd8d570",
+          "id": "model-00020-of-00048-aa0f6ade8eed-448bd8d570",
           "mount": {
             "target": "/models"
           },
@@ -451,8 +451,8 @@
           ]
         },
         {
-          "file_id": "model-00036-of-00048-e343097915cd-00f0b500e5",
-          "id": "model-00036-of-00048-e343097915cd-00f0b500e5",
+          "file_id": "model-00021-of-00048-f633e2969922-7092987a96",
+          "id": "model-00021-of-00048-f633e2969922-7092987a96",
           "mount": {
             "target": "/models"
           },
@@ -462,8 +462,8 @@
           ]
         },
         {
-          "file_id": "model-00037-of-00048-ba41ef623ce7-3a963e436b",
-          "id": "model-00037-of-00048-ba41ef623ce7-3a963e436b",
+          "file_id": "model-00022-of-00048-830e17a942fa-3ec9491126",
+          "id": "model-00022-of-00048-830e17a942fa-3ec9491126",
           "mount": {
             "target": "/models"
           },
@@ -473,8 +473,8 @@
           ]
         },
         {
-          "file_id": "model-00038-of-00048-ec12dc1a2a06-d9b93682b0",
-          "id": "model-00038-of-00048-ec12dc1a2a06-d9b93682b0",
+          "file_id": "model-00023-of-00048-a133e63bb64c-3d230147a1",
+          "id": "model-00023-of-00048-a133e63bb64c-3d230147a1",
           "mount": {
             "target": "/models"
           },
@@ -484,8 +484,8 @@
           ]
         },
         {
-          "file_id": "model-00039-of-00048-d56d526fcc02-ce14a411ca",
-          "id": "model-00039-of-00048-d56d526fcc02-ce14a411ca",
+          "file_id": "model-00024-of-00048-76d7d458ee12-5cd6f2c0a1",
+          "id": "model-00024-of-00048-76d7d458ee12-5cd6f2c0a1",
           "mount": {
             "target": "/models"
           },
@@ -495,8 +495,8 @@
           ]
         },
         {
-          "file_id": "model-00040-of-00048-0a26dccd759a-c54b06dae5",
-          "id": "model-00040-of-00048-0a26dccd759a-c54b06dae5",
+          "file_id": "model-00025-of-00048-b72f7f949b4d-f5a206308a",
+          "id": "model-00025-of-00048-b72f7f949b4d-f5a206308a",
           "mount": {
             "target": "/models"
           },
@@ -506,8 +506,8 @@
           ]
         },
         {
-          "file_id": "model-00041-of-00048-fb8eb265bc85-430b34d049",
-          "id": "model-00041-of-00048-fb8eb265bc85-430b34d049",
+          "file_id": "model-00026-of-00048-5ef826984435-1eae34d6f4",
+          "id": "model-00026-of-00048-5ef826984435-1eae34d6f4",
           "mount": {
             "target": "/models"
           },
@@ -517,8 +517,8 @@
           ]
         },
         {
-          "file_id": "model-00042-of-00048-3644284ddc74-bb5eb54519",
-          "id": "model-00042-of-00048-3644284ddc74-bb5eb54519",
+          "file_id": "model-00027-of-00048-5c2208228d3b-c320f0d9b9",
+          "id": "model-00027-of-00048-5c2208228d3b-c320f0d9b9",
           "mount": {
             "target": "/models"
           },
@@ -528,8 +528,8 @@
           ]
         },
         {
-          "file_id": "model-00043-of-00048-e9bceaa6f923-1d4f26e371",
-          "id": "model-00043-of-00048-e9bceaa6f923-1d4f26e371",
+          "file_id": "model-00028-of-00048-2b5e42bd39d7-8e5061611f",
+          "id": "model-00028-of-00048-2b5e42bd39d7-8e5061611f",
           "mount": {
             "target": "/models"
           },
@@ -539,8 +539,8 @@
           ]
         },
         {
-          "file_id": "model-00044-of-00048-3e8ac315c2bc-7d0adfa649",
-          "id": "model-00044-of-00048-3e8ac315c2bc-7d0adfa649",
+          "file_id": "model-00029-of-00048-8912b08cd40b-e9124db7b0",
+          "id": "model-00029-of-00048-8912b08cd40b-e9124db7b0",
           "mount": {
             "target": "/models"
           },
@@ -550,8 +550,8 @@
           ]
         },
         {
-          "file_id": "model-00045-of-00048-9c73b27c4343-b3fd5b3f76",
-          "id": "model-00045-of-00048-9c73b27c4343-b3fd5b3f76",
+          "file_id": "model-00030-of-00048-2d458342a9ae-e5e9dcc777",
+          "id": "model-00030-of-00048-2d458342a9ae-e5e9dcc777",
           "mount": {
             "target": "/models"
           },
@@ -561,8 +561,8 @@
           ]
         },
         {
-          "file_id": "model-00046-of-00048-1dccc19a3741-12e46b941b",
-          "id": "model-00046-of-00048-1dccc19a3741-12e46b941b",
+          "file_id": "model-00031-of-00048-8ac4414fd231-5e29ac41c6",
+          "id": "model-00031-of-00048-8ac4414fd231-5e29ac41c6",
           "mount": {
             "target": "/models"
           },
@@ -572,8 +572,8 @@
           ]
         },
         {
-          "file_id": "model-00047-of-00048-76a05106ece2-a8608c02bd",
-          "id": "model-00047-of-00048-76a05106ece2-a8608c02bd",
+          "file_id": "model-00032-of-00048-38bcea566408-08ffad6e53",
+          "id": "model-00032-of-00048-38bcea566408-08ffad6e53",
           "mount": {
             "target": "/models"
           },
@@ -583,8 +583,8 @@
           ]
         },
         {
-          "file_id": "model-00048-of-00048-9dc51433e195-aff6c0ae41",
-          "id": "model-00048-of-00048-9dc51433e195-aff6c0ae41",
+          "file_id": "model-00033-of-00048-149e541d9a03-cf17d9fd38",
+          "id": "model-00033-of-00048-149e541d9a03-cf17d9fd38",
           "mount": {
             "target": "/models"
           },
@@ -594,8 +594,173 @@
           ]
         },
         {
-          "file_id": "model-safetensors-index-383d7bf8788c-0a05be8238",
-          "id": "model-safetensors-index-383d7bf8788c-0a05be8238",
+          "file_id": "model-00034-of-00048-3f6e56cf2f1b-37b7920bb2",
+          "id": "model-00034-of-00048-3f6e56cf2f1b-37b7920bb2",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00035-of-00048-65c32671adba-c4628b9b35",
+          "id": "model-00035-of-00048-65c32671adba-c4628b9b35",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00036-of-00048-cd1198d3b368-00f0b500e5",
+          "id": "model-00036-of-00048-cd1198d3b368-00f0b500e5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00037-of-00048-c076cd83d31a-3a963e436b",
+          "id": "model-00037-of-00048-c076cd83d31a-3a963e436b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00038-of-00048-b03db459c80b-d9b93682b0",
+          "id": "model-00038-of-00048-b03db459c80b-d9b93682b0",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00039-of-00048-9a2d22e82194-ce14a411ca",
+          "id": "model-00039-of-00048-9a2d22e82194-ce14a411ca",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00040-of-00048-0f5983b5ffbb-c54b06dae5",
+          "id": "model-00040-of-00048-0f5983b5ffbb-c54b06dae5",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00041-of-00048-b2cba2853cd8-430b34d049",
+          "id": "model-00041-of-00048-b2cba2853cd8-430b34d049",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00042-of-00048-9f39a3f6c2e9-bb5eb54519",
+          "id": "model-00042-of-00048-9f39a3f6c2e9-bb5eb54519",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00043-of-00048-e9de22078362-1d4f26e371",
+          "id": "model-00043-of-00048-e9de22078362-1d4f26e371",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00044-of-00048-bcd15715bae3-7d0adfa649",
+          "id": "model-00044-of-00048-bcd15715bae3-7d0adfa649",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00045-of-00048-03776448a589-b3fd5b3f76",
+          "id": "model-00045-of-00048-03776448a589-b3fd5b3f76",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00046-of-00048-2e165d944b2c-12e46b941b",
+          "id": "model-00046-of-00048-2e165d944b2c-12e46b941b",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00047-of-00048-d2f2b00b1913-a8608c02bd",
+          "id": "model-00047-of-00048-d2f2b00b1913-a8608c02bd",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-00048-of-00048-56f2a0e34e77-aff6c0ae41",
+          "id": "model-00048-of-00048-56f2a0e34e77-aff6c0ae41",
+          "mount": {
+            "target": "/models"
+          },
+          "roles": [
+            "entrypoint",
+            "worker"
+          ]
+        },
+        {
+          "file_id": "model-safetensors-index-8ba6a451b79b-0a05be8238",
+          "id": "model-safetensors-index-8ba6a451b79b-0a05be8238",
           "mount": {
             "target": "/models"
           },
@@ -629,10 +794,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "c3f7e27564e28dd0eb75d3124565b8ddedd95299d6e5c38d4ccc26b9f259b809",
+        "content_sha256": "ef5cb8de89b0239c17c79f9ed45070507e4ee2416cf604833332bdea08de0f41",
         "kind": "model",
         "publisher": "sfxnz",
-        "slug": "deepseek-v4-1-flash-1017-exl3-2-7bpw-mcg-hq-a8006e99"
+        "slug": "deepseek-v4-1-flash-1214-exl3-2-78bpw-72eafca5"
       }
     }
   ],
@@ -762,35 +927,6 @@
       "help": "Chunked-prefill token budget per step (upstream MAX_NUM_BATCHED_TOKENS).",
       "label": "Prefill chunk size",
       "name": "prefill"
-    },
-    {
-      "choices": [
-        {
-          "default": true,
-          "help": "DSV41_P2B_COOP=2, the upstream launcher default since round 35.",
-          "label": "Dataflow (default)",
-          "value": "dataflow"
-        },
-        {
-          "env": {
-            "DSV41_P2B_COOP": "1"
-          },
-          "help": "DSV41_P2B_COOP=1 selects the compiled cooperative P2B kernel.",
-          "label": "Cooperative",
-          "value": "cooperative"
-        },
-        {
-          "env": {
-            "DSV41_P2B_COOP": "0"
-          },
-          "help": "DSV41_P2B_COOP=0 uses the existing SORT=0/1 kernels, byte-identical to the canonical-e13 baseline.",
-          "label": "Off",
-          "value": "off"
-        }
-      ],
-      "help": "Select the compiled P2B kernel implementation. This changes DSV41_P2B_COOP on every rank; the default remains the upstream dataflow mode.",
-      "label": "P2B MoE kernel mode",
-      "name": "p2b_moe"
     }
   ],
   "provenance": {
@@ -800,11 +936,11 @@
       "Turboderp",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1017-EXL3-2.7bpw-vLLM-2x-DGX-Spark/tree/98341aa40deb8fc67e7b9179d4e0f7977f9e91bd"
+    "source_reference": "https://github.com/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3-2.78bpw-vLLM-2x-DGX-Spark/tree/b06a666655efaed7cd1bcf5658cd33002eeb4559"
   },
   "release": {
-    "released_at": "2026-12-04",
-    "version": "1.5.0"
+    "released_at": "2026-12-15",
+    "version": "2.0.0"
   },
   "runtime": {
     "arguments": [
@@ -836,7 +972,7 @@
       {
         "name": "kv-cache-memory",
         "setting": null,
-        "value": 8589934592
+        "value": 6442450944
       },
       {
         "name": "gpu-memory-utilization",
@@ -936,7 +1072,7 @@
       {
         "name": "served-model-name",
         "setting": null,
-        "value": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+        "value": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
       },
       {
         "name": "trust-remote-code",
@@ -1290,6 +1426,10 @@
         "value": "1"
       },
       {
+        "name": "DSV41_ENGRAM_CG_OVERLAP",
+        "value": "1"
+      },
+      {
         "name": "DSV41_DROP_PAGE_CACHE",
         "value": "1"
       },
@@ -1395,7 +1535,7 @@
       },
       {
         "name": "DSV41_VISION_RANK0_ONLY",
-        "value": "1"
+        "value": "0"
       },
       {
         "name": "DSV41_VISION_LAZY_LOAD",
@@ -1655,13 +1795,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 405050209290,
+            "artifact_bytes": 411144641627,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 124452516352,
+            "peak_bytes": 123576535450,
             "reserve_bytes": 4000000000
           }
         }
@@ -1672,13 +1812,13 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 405050209290,
+            "artifact_bytes": 411144641627,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 124336865280,
+            "peak_bytes": 123576535450,
             "reserve_bytes": 4000000000
           }
         }
@@ -1721,7 +1861,7 @@
                   "role": "user"
                 }
               ],
-              "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+              "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
             },
             "method": "POST",
             "path": "/v1/chat/completions",
@@ -1755,7 +1895,7 @@
                   "role": "user"
                 }
               ],
-              "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+              "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214"
             },
             "method": "POST",
             "path": "/v1/chat/completions",

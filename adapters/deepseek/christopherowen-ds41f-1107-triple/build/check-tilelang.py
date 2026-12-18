@@ -2,6 +2,7 @@ import base64
 import csv
 import hashlib
 import importlib.metadata as metadata
+import importlib.util
 import io
 import os
 import zipfile
@@ -12,8 +13,9 @@ from packaging.utils import canonicalize_name
 
 built = {
     "tilelang": os.environ["TILELANG_VERSION"],
-    "tile_kernels": os.environ["TILE_KERNELS_VERSION"],
 }
+# The kernels are spark_ds41's: TileKernels is not part of the image.
+assert importlib.util.find_spec("tile_kernels") is None, "tile_kernels is installed"
 for name, version in built.items():
     installed = metadata.version(name)
     assert installed == version, f"{name} {installed} is installed, expected {version}"
@@ -53,10 +55,9 @@ for name in built:
     for raw in metadata.requires(name) or ():
         check(name, raw)
 
-# TileLang and CuTe DSL share apache-tvm-ffi, and TileKernels
-# needs TileLang: every consumer must accept the installed versions. The
-# serving vLLM is the candidate source, so its requirements/cuda.txt pins
-# apply rather than the base image's vLLM metadata.
+# TileLang and CuTe DSL share apache-tvm-ffi: every consumer must accept the
+# installed versions. The serving vLLM is the candidate source, so its
+# requirements/cuda.txt pins apply rather than the base image's vLLM metadata.
 SHARED = {"apache-tvm-ffi", "tilelang"}
 for dist in metadata.distributions():
     consumer = canonicalize_name(dist.metadata["Name"] or "")

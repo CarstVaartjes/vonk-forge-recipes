@@ -1,0 +1,213 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+        "repository": "nvcr.io/nvidia/pytorch"
+      },
+      "context": {
+        "path": "adapters/qwen/atakann-qwen4-exl3-tabby-single"
+      },
+      "dockerfile": "adapters/qwen/atakann-qwen4-exl3-tabby-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "github.com",
+          "codeload.github.com",
+          "files.pythonhosted.org",
+          "pypi.org",
+          "download.pytorch.org",
+          "pypi.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-exl3-8bpw-atakann-tabbyapi-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Qwen4-35B-A3B-EXL3-8.0bpw"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "90fa7746f0b6788349af65a21d96270542219b7a9d932f5713f437110393464c",
+        "kind": "model",
+        "publisher": "atakans",
+        "slug": "qwen4-35b-a3b-exl3-8-0bpw-atakans-3a2e1948"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "atakann (recipe, MIT)",
+      "Qwen contributors (Qwen4-35B-A3B, Apache-2.0)",
+      "ExLlamaV3 contributors (MIT)",
+      "TabbyAPI contributors (AGPL-3.0)"
+    ],
+    "source_reference": "https://github.com/atakann/dgx-spark-recipes/tree/e84bc60172024aea72382f5a71844ae9fdbe5042"
+  },
+  "release": {
+    "released_at": "2026-12-14",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-name",
+        "setting": null,
+        "value": "Qwen4-35B-A3B-EXL3-8.0bpw"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "disable-auth",
+        "setting": null,
+        "value": "true"
+      },
+      {
+        "name": "max-seq-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "cache-size",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "draft-mode",
+        "setting": null,
+        "value": "mtp"
+      }
+    ],
+    "engine": "exllamav3",
+    "entrypoint": [
+      "/opt/vonk/bin/exllamav3-serve"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 32768
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 58009965496,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 8000000000
+          },
+          "memory": {
+            "peak_bytes": 45837627392,
+            "reserve_bytes": 10000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Qwen4-35B-A3B-EXL3-8.0bpw"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

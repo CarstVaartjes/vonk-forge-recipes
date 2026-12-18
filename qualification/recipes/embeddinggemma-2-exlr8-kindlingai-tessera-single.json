@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/embeddinggemma-2-exlr8-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "embeddinggemma-2",
+    "smoke_cases": [
+      "M0",
+      "EMB_TEXT",
+      "EMB_DIMS"
+    ]
+  }
+}

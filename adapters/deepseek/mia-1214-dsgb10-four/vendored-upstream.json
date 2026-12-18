@@ -1,0 +1,41 @@
+{
+  "also": [
+    {
+      "commit": "a2f88339e0a59a4bb54e4e1a2a95d45930eb1481",
+      "files": [
+        "crc32c_stdin.cpp",
+        "patch_dsw_wob.py"
+      ],
+      "repo": "drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo"
+    }
+  ],
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^  : \"\\$\\{HF_REPO:=(?P<repo>deepseek-ai/DeepSeek-V4\\.1-Flash-1214)\\}\"\\n  : \"\\$\\{HF_REVISION:=(?P<version>[0-9a-f]{40})\\}\""
+      }
+    }
+  },
+  "ours": [
+    "dsgb10-launch",
+    "dsgb10-rank",
+    "dsgb10-serve",
+    "peer_watch.py",
+    "requirements.in",
+    "requirements.lock",
+    "scan-sm121.py",
+    "start_gate.py"
+  ],
+  "reason": {
+    "dsgb10-launch": "the creator's start.sh is an SSH fleet supervisor (fleet checks, build, download, distribution, smoke test); this per-rank launcher prepares the rank's files and runs the creator's load_config and build_service_env from its vendored scripts/common.sh and scripts/config.sh",
+    "dsgb10-rank": "the creator's engine/server/service.sh is an SSH supervisor on rank 0 that starts ranks 1-3 itself; on the platform each Spark runs its own rank, so the image puts this per-rank launcher at that path, where the creator's service step runs it",
+    "patch_dsw_wob.py": "vendored byte for byte from the Keys overlay repository (MIT): the creator's own step that patches the wo_b tensors of a Mia dsgb10 rank file; it runs only in a recipe that sets KEYS_WO_B_SIDECAR"
+  },
+  "source": {
+    "commit": "b338f887fa36a5d562d135f04c4b956a63e9d636",
+    "repo": "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/loopdvr-seg-atakann-pytorch-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "c62ad1309c969a0688ebed04b6ff739f115555586d1533b3f214551684286f0d",
+        "source_bundle_sha256": "b253aa3f7e38b91b8a822f796658d70ada189b5ac800375e8d5ca023ca4e1767",
+        "runtime_image": {
+          "build_key": "a68e5237865a816965fd78da7c23f6e1d2fee4f12673f82cb83b57c7894a208d",
+          "image_digest": "sha256:b32f327132ada2c2c32a42c3dce1918d0bed805173388312571a600122fca6b6"
+        },
+        "model_digests": [
+          "3193cbbec7afdaa6c4a15623f1c220f31cdd97b76f2ba8be67d5d6abc96d1adf",
+          "d63c4f93cbeee77e379ef3c2187b4bbe1094fae022f6db3b59c4b2547f706f5f"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.serving_assertion",
+      "cause_summary": "Serving checks failed; needs fix",
+      "evidence_refs": [
+        "5f72ffe79bf7347bb6c4e41f8d9827f505909aa7a6f3be391b52ba76ccce317e"
+      ],
+      "tested_at": "2026-12-15T22:00:40.301960Z",
+      "platform": {
+        "controller_source_sha": "bb70898380e9960a708fdf34f1986a7681769ab4",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "c62ad1309c969a0688ebed04b6ff739f115555586d1533b3f214551684286f0d",
+        "source_bundle_sha256": "2ed0855b158d455339af66ee8f2b8ecd0514a4caf21a634edc7c6f55c0be550d",
+        "runtime_image": {
+          "build_key": "abdcd13ef88c5febbc1ce1bc1e2129160c806824fddd836c08d494fad923ea42",
+          "image_digest": "sha256:b45134298d155814f83c17fb5ddf18c567fe5da431cfde1fef78c752fd6c2cad"
+        },
+        "model_digests": [
+          "3193cbbec7afdaa6c4a15623f1c220f31cdd97b76f2ba8be67d5d6abc96d1adf",
+          "d63c4f93cbeee77e379ef3c2187b4bbe1094fae022f6db3b59c4b2547f706f5f"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "2d5ec2881c461ffc46c6af23542484e1b4fcbea7167ed360e8943f114e2877c5"
+      ],
+      "tested_at": "2026-12-16T12:56:12.378702Z",
+      "platform": {
+        "controller_source_sha": "308904db7fac1039435bc53aee7aecf2daba5c68",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

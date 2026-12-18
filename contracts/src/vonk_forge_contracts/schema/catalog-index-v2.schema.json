@@ -765,11 +765,14 @@
           "material-estimation",
           "motion-capture",
           "motion-generation",
+          "object-detection",
           "ocr",
           "parametric-body-model",
           "person-detection",
+          "pose-estimation",
           "reasoning",
           "retopology",
+          "segmentation",
           "speculative-decoding",
           "speech-recognition",
           "text-generation",
@@ -1298,7 +1301,7 @@
       },
       "DecisionApi": {
         "additionalProperties": false,
-        "description": "A route serving ``POST /v1/systemone``; it has no chat-shaped facts.",
+        "description": "A route serving ``POST /v1/systemone``; it has no chat-shaped facts.\n\n``decision_attention_layouts`` lists the layouts the route serves besides the\ndefault ``state_sees_own_question``, which every decision route serves and\nnone lists. The gateway refuses a request that names an unlisted layout.",
         "properties": {
           "mode": {
             "const": "decision",
@@ -1319,6 +1322,13 @@
           },
           "input_modalities": {
             "$ref": "#/components/schemas/ApiInputModalities"
+          },
+          "decision_attention_layouts": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionAttentionLayout"
+            },
+            "title": "Decision Attention Layouts",
+            "type": "array"
           }
         },
         "required": [
@@ -1328,6 +1338,15 @@
         ],
         "title": "DecisionApi",
         "type": "object"
+      },
+      "DecisionAttentionLayout": {
+        "description": "How a decision engine reads the state against the questions.\n\nThe request names it at ``read_kwargs.decision_attention_layout``, as vLLM's\nNemotronForDecision does. A route serves the default and the layouts its API\nblock lists (``DecisionApi.decision_attention_layouts``).",
+        "enum": [
+          "state_sees_own_question",
+          "state_sees_no_questions"
+        ],
+        "title": "DecisionAttentionLayout",
+        "type": "string"
       },
       "DecodeMeasure": {
         "additionalProperties": false,
@@ -1400,6 +1419,58 @@
           "last_token_ms"
         ],
         "title": "DecodeMeasure",
+        "type": "object"
+      },
+      "DetectionApi": {
+        "additionalProperties": false,
+        "description": "A route serving ``POST /v1/detect``: one image in, labelled boxes out.\n\nThe mode fixes the endpoint and the input (one image, JSON with a ``data:``\nURI: ``vonk_forge_contracts.detection``). ``task`` is what the route finds\n(``pose`` adds body keypoints; ``open_vocab`` finds the classes a request\nnames in free text). ``image_size`` is the square letterbox side the engine\nuses when a request names none; ``max_image_size`` the largest a request's\n``imgsz`` may name (a multiple of 32). ``classes`` are the labels the route\nfinds, for ``open_vocab`` the ones it finds when a request names none.",
+        "properties": {
+          "mode": {
+            "const": "detection",
+            "title": "Mode",
+            "type": "string"
+          },
+          "task": {
+            "enum": [
+              "detect",
+              "pose",
+              "open_vocab"
+            ],
+            "title": "Task",
+            "type": "string"
+          },
+          "image_size": {
+            "minimum": 32,
+            "multipleOf": 32,
+            "title": "Image Size",
+            "type": "integer"
+          },
+          "max_image_size": {
+            "minimum": 32,
+            "multipleOf": 32,
+            "title": "Max Image Size",
+            "type": "integer"
+          },
+          "classes": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 4096,
+            "minItems": 1,
+            "title": "Classes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "mode",
+          "task",
+          "image_size",
+          "max_image_size",
+          "classes"
+        ],
+        "title": "DetectionApi",
         "type": "object"
       },
       "EmbeddingApi": {
@@ -3362,6 +3433,134 @@
         "title": "RealTimeMeasure",
         "type": "object"
       },
+      "RealtimeApi": {
+        "additionalProperties": false,
+        "description": "A route serving the OpenAI Realtime WebSocket at ``GET /v1/realtime``.\n\nThe mode fixes the endpoint, so the block has no ``endpoints``. The session\ncount is the recipe's ``concurrency`` setting and is not copied here. A\nmanual ``input_audio_buffer.commit`` is always served; ``turn_detection``\nlists the server-side kinds. ``conversation`` false: transcription sessions\nonly (no replies, so no audio output and no tools). ``input_formats`` and\n``output_formats`` are OpenAI's names: ``pcm16`` is 24 kHz PCM16LE mono.\n``voices`` hold the ``voice`` values, the first the default. Reasoning is a\nper-request choice, not a fact of the route. ``echo_cancellation`` is a\npublished fact for clients and never gates the recipe.",
+        "properties": {
+          "mode": {
+            "const": "realtime",
+            "title": "Mode",
+            "type": "string"
+          },
+          "max_context_tokens": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiTokenValue"
+              },
+              {
+                "$ref": "#/components/schemas/ApiTokenSetting"
+              }
+            ],
+            "title": "Max Context Tokens"
+          },
+          "conversation": {
+            "title": "Conversation",
+            "type": "boolean"
+          },
+          "input_formats": {
+            "items": {
+              "enum": [
+                "pcm16",
+                "g711_ulaw",
+                "g711_alaw"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Input Formats",
+            "type": "array"
+          },
+          "audio_output": {
+            "title": "Audio Output",
+            "type": "boolean"
+          },
+          "output_formats": {
+            "items": {
+              "enum": [
+                "pcm16",
+                "g711_ulaw",
+                "g711_alaw"
+              ],
+              "type": "string"
+            },
+            "title": "Output Formats",
+            "type": "array"
+          },
+          "voices": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 256,
+            "title": "Voices",
+            "type": "array"
+          },
+          "languages": {
+            "items": {
+              "pattern": "^[a-z]{2}$",
+              "type": "string"
+            },
+            "maxItems": 256,
+            "minItems": 1,
+            "title": "Languages",
+            "type": "array"
+          },
+          "turn_detection": {
+            "items": {
+              "enum": [
+                "server_vad",
+                "semantic_vad"
+              ],
+              "type": "string"
+            },
+            "title": "Turn Detection",
+            "type": "array"
+          },
+          "tools": {
+            "discriminator": {
+              "mapping": {
+                "none": "#/components/schemas/ApiToolsNone",
+                "supported": "#/components/schemas/ApiToolsSupported"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ApiToolsNone"
+              },
+              {
+                "$ref": "#/components/schemas/ApiToolsSupported"
+              }
+            ],
+            "title": "Tools"
+          },
+          "interruptions": {
+            "title": "Interruptions",
+            "type": "boolean"
+          },
+          "echo_cancellation": {
+            "title": "Echo Cancellation",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "max_context_tokens",
+          "conversation",
+          "input_formats",
+          "audio_output",
+          "output_formats",
+          "voices",
+          "languages",
+          "turn_detection",
+          "tools",
+          "interruptions",
+          "echo_cancellation"
+        ],
+        "title": "RealtimeApi",
+        "type": "object"
+      },
       "RecipeApi": {
         "additionalProperties": false,
         "properties": {
@@ -3381,7 +3580,9 @@
                 "audio_transcription": "#/components/schemas/AudioTranscriptionApi",
                 "chat": "#/components/schemas/ChatApi",
                 "decision": "#/components/schemas/DecisionApi",
-                "embedding": "#/components/schemas/EmbeddingApi"
+                "detection": "#/components/schemas/DetectionApi",
+                "embedding": "#/components/schemas/EmbeddingApi",
+                "realtime": "#/components/schemas/RealtimeApi"
               },
               "propertyName": "mode"
             },
@@ -3400,6 +3601,12 @@
               },
               {
                 "$ref": "#/components/schemas/EmbeddingApi"
+              },
+              {
+                "$ref": "#/components/schemas/DetectionApi"
+              },
+              {
+                "$ref": "#/components/schemas/RealtimeApi"
               }
             ],
             "title": "Api"
@@ -3446,7 +3653,9 @@
                 "audio_transcription": "#/components/schemas/AudioTranscriptionApi",
                 "chat": "#/components/schemas/ChatApi",
                 "decision": "#/components/schemas/DecisionApi",
-                "embedding": "#/components/schemas/EmbeddingApi"
+                "detection": "#/components/schemas/DetectionApi",
+                "embedding": "#/components/schemas/EmbeddingApi",
+                "realtime": "#/components/schemas/RealtimeApi"
               },
               "propertyName": "mode"
             },
@@ -3465,6 +3674,12 @@
               },
               {
                 "$ref": "#/components/schemas/EmbeddingApi"
+              },
+              {
+                "$ref": "#/components/schemas/DetectionApi"
+              },
+              {
+                "$ref": "#/components/schemas/RealtimeApi"
               }
             ],
             "title": "Api"
@@ -3638,6 +3853,7 @@
             "discriminator": {
               "mapping": {
                 "decision": "#/components/schemas/RecipeDecisionSettings",
+                "detection": "#/components/schemas/RecipeDetectionSettings",
                 "embedding": "#/components/schemas/RecipeEmbeddingSettings",
                 "generation": "#/components/schemas/RecipeGenerationSettings",
                 "job": "#/components/schemas/RecipeJobSettings"
@@ -3653,6 +3869,9 @@
               },
               {
                 "$ref": "#/components/schemas/RecipeEmbeddingSettings"
+              },
+              {
+                "$ref": "#/components/schemas/RecipeDetectionSettings"
               },
               {
                 "$ref": "#/components/schemas/RecipeJobSettings"
@@ -3685,6 +3904,47 @@
           "release"
         ],
         "title": "RecipeDefinition",
+        "type": "object"
+      },
+      "RecipeDetectionSettings": {
+        "additionalProperties": false,
+        "description": "A route serving ``POST /v1/detect``: no context window and no token batch.",
+        "properties": {
+          "knobs": {
+            "maxProperties": 64,
+            "patternProperties": {
+              "^[a-z][a-z0-9_-]*$": {
+                "$ref": "#/components/schemas/RecipeSetting"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64,
+              "minLength": 1
+            },
+            "title": "Knobs",
+            "type": "object"
+          },
+          "kind": {
+            "const": "detection",
+            "title": "Kind",
+            "type": "string"
+          },
+          "concurrency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecipeIntegerSetting"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "RecipeDetectionSettings",
         "type": "object"
       },
       "RecipeDiskResources": {
@@ -3795,6 +4055,20 @@
             "maxItems": 64,
             "title": "Component Bindings",
             "type": "array"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "maxLength": 512,
+                "pattern": "^https://[A-Za-z0-9.-]+(?:/\\S*)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Origin"
           }
         },
         "required": [
@@ -5298,6 +5572,7 @@
               "openai.completion",
               "openai.embedding",
               "openai.systemone",
+              "openai.detect",
               "openai.transcription",
               "openai.speech",
               "image-job.output",
@@ -5342,6 +5617,7 @@
                 "completion.output-cap",
                 "embedding.nonempty",
                 "decision.probabilities",
+                "detection.result",
                 "transcription.nonempty",
                 "speech.audio",
                 "inference.completed",

@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "b9d4e020c0a7e71e512d237857a86b488e7f529bac8362dd0e0f6f8420cd7208",
+        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -44,8 +44,8 @@
           ]
         },
         {
-          "file_id": "readme-421c07ad8c71-b335630551",
-          "id": "primary-readme-421c07ad8c71-b335630551",
+          "file_id": "readme-00340507bd6d-b335630551",
+          "id": "primary-readme-00340507bd6d-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -54,8 +54,8 @@
           ]
         },
         {
-          "file_id": "sha256sums-075184dccb20-e6351d3766",
-          "id": "primary-sha256sums-075184dccb20-e6351d3766",
+          "file_id": "sha256sums-e7f511177c1f-e6351d3766",
+          "id": "primary-sha256sums-e7f511177c1f-e6351d3766",
           "mount": {
             "target": "/models/target"
           },
@@ -74,8 +74,8 @@
           ]
         },
         {
-          "file_id": "exlr8-dense-1ab94666f501-b19ead4ee2",
-          "id": "primary-exlr8-dense-1ab94666f501-b19ead4ee2",
+          "file_id": "exlr8-dense-a0485a5d88c4-b19ead4ee2",
+          "id": "primary-exlr8-dense-a0485a5d88c4-b19ead4ee2",
           "mount": {
             "target": "/models/target"
           },
@@ -84,8 +84,8 @@
           ]
         },
         {
-          "file_id": "exlr8-extra-vision-6419ec62625a-56edcc7e86",
-          "id": "primary-exlr8-extra-vision-6419ec62625a-56edcc7e86",
+          "file_id": "exlr8-extra-vision-efe77bef653e-56edcc7e86",
+          "id": "primary-exlr8-extra-vision-efe77bef653e-56edcc7e86",
           "mount": {
             "target": "/models/target"
           },
@@ -94,8 +94,8 @@
           ]
         },
         {
-          "file_id": "exlr8-mtp-a2e932c173a5-a7d4168af2",
-          "id": "primary-exlr8-mtp-a2e932c173a5-a7d4168af2",
+          "file_id": "exlr8-mtp-46e4946e1641-a7d4168af2",
+          "id": "primary-exlr8-mtp-46e4946e1641-a7d4168af2",
           "mount": {
             "target": "/models/target"
           },
@@ -104,8 +104,8 @@
           ]
         },
         {
-          "file_id": "exlr8-vocab-aeb3f0d96e0a-979774f613",
-          "id": "primary-exlr8-vocab-aeb3f0d96e0a-979774f613",
+          "file_id": "exlr8-vocab-4565dce35f97-979774f613",
+          "id": "primary-exlr8-vocab-4565dce35f97-979774f613",
           "mount": {
             "target": "/models/target"
           },
@@ -1076,10 +1076,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "b10635a431395270085556202005807698e8bdbc70d181f698aa84b14137c754",
+        "content_sha256": "ac2f46dfbfe90caa485e3573ef50a9b1a24d6982d791fe6ea475b82632c4722a",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-1466d791"
+        "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-d3642c14"
       }
     },
     {
@@ -1170,11 +1170,11 @@
       "Qwen",
       "RadixArk"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/143d147a5a681fb94be6ccd466a23c27b5605d87/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/7b2326aa60d236748325c91538e0a267ea8c0d49/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-11",
-    "version": "0.7.0"
+    "released_at": "2026-12-18",
+    "version": "0.8.8"
   },
   "runtime": {
     "arguments": [
@@ -1252,13 +1252,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 35865177610,
+            "artifact_bytes": 32561383070,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 111400303165,
+            "peak_bytes": 96636353085,
             "reserve_bytes": 8000000000
           }
         }

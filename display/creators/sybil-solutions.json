@@ -1,0 +1,17 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/sybil-solutions",
+      "https://github.com/sybil-solutions/local-ai-registry",
+      "https://github.com/sybil-solutions/local-ai-images"
+    ],
+    "summary": "Sybil Solutions is a GitHub organisation that keeps a registry of local inference recipes: one launch per model and machine, each frozen as it was validated, with the measurements of the run attached, from single consumer GPUs to several DGX Sparks. A companion repository builds the container images those launches pin, with build attestations. For DGX Spark it publishes, among others, a four-Spark launch of DeepSeek-V4.1-Flash-1214 on the Pico engine (Picom-code's pico-dgx-ds4) with its own patch for serving many requests at once. It also publishes desktop tooling that starts registry recipes, and engine and offload work for other hardware."
+  },
+  "homepage": "https://github.com/sybil-solutions",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/sybil-solutions"
+  ],
+  "slug": "sybil-solutions",
+  "title": "Sybil Solutions"
+}

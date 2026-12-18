@@ -1,0 +1,27 @@
+{
+  "about": {
+    "differs": "Comfy Tatami uses one Qwen-Image-Edit-2509 transformer with a separate LoRA per map, each started from the Marigold v2 LoRA of a related task (albedo, depth or normals) and run with that task's VAE and stored conditioning, so each map is a single step with no text prompt. It does not make the texture itself; Comfy Org's text-to-material workflow first generates a tileable texture with another image model.",
+    "sources": [
+      "https://huggingface.co/Comfy-Org/Comfy-Tatami",
+      "https://huggingface.co/huawei-bayerlab/marigold-v2-0",
+      "https://github.com/Comfy-Org/workflow_templates/blob/3cc915de39c40d759e110dcb68d148ed9250c990/templates/image_tatami_i2mat.json"
+    ],
+    "summary": "Comfy Tatami is a set of five LoRAs from Comfy Org that turn one texture image into a PBR material, the set of maps renderers in games and films use to show how a surface looks under light: basecolor, normal, height, roughness and ambient occlusion. Comfy Org fine-tuned each LoRA for Qwen-Image-Edit-2509 from a Marigold v2 LoRA, on free Quixel Megascans and MatSynth materials.",
+    "trade_offs": "It is trained on flat, top-down, evenly lit surfaces, from 1024 px crops of 2048 px renders, and works best on similar square textures. The maps are estimates from a single image, not measurements."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "comfy-tatami",
+          "title": "Comfy Tatami"
+        }
+      ],
+      "slug": "comfy-tatami",
+      "title": "Comfy Tatami"
+    }
+  ],
+  "slug": "comfy-tatami",
+  "title": "Comfy Tatami"
+}

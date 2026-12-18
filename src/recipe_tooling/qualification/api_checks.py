@@ -24,12 +24,15 @@ from vonk_forge_contracts.api import (
     ApiBlock,
     ApiInputModalities,
     ApiTokenArgument,
+    ApiTokenSetting,
     ApiTokenValue,
     AudioSpeechApi,
     AudioTranscriptionApi,
     ChatApi,
     DecisionApi,
+    DetectionApi,
     EmbeddingApi,
+    RealtimeApi,
     RecipeApi,
     UnrecognisedApiBlock,
     require_api_of,
@@ -39,8 +42,11 @@ from vonk_forge_contracts.recipe import (
     RecipeDecisionSettings,
     RecipeDefinition,
     RecipeGenerationSettings,
+    RecipeHttpServingRequest,
 )
 from vonk_forge_contracts.shown import CapabilityName
+from vonk_forge_contracts.systemone import SystemOneRequest
+from vonk_forge_contracts.unrecognised import UnrecognisedWord
 
 # The argument each engine takes its context window from; the one table, also
 # used by the memory estimator. The authored launch must bind it to the recipe's
@@ -66,6 +72,9 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "qwengb10": ("max-seq",),
     "dsgb10": ("max-ctx",),
     "kimi-fast": ("max-model-len",),
+    "ds41-fast": ("max-model-len",),
+    "basalt": ("max-context",),
+    "aldrise": ("max-ctx",),
 }
 # The argument each engine takes its concurrency (requests in flight) from. Where a
 # launch names it, it is bound to the recipe's ``concurrency`` setting, so the
@@ -83,8 +92,11 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
     "dsgb10": "slots",
     "flare": "max-concurrency",
     "kimi-fast": "max-concurrency",
+    "ds41-fast": "max-slots",
     "gr8": "sess",
     "ds4": "batched-session",
+    "basalt": "max-running",
+    "aldrise": "max-batch",
 }
 
 
@@ -166,24 +178,41 @@ def served_capabilities(
     if len(known) != len(blocks):
         return tuple(sorted(capabilities))  # a newer mode: no usable facts
     blocks = known
+    # A detection route's image is its task's input, not understanding: what it
+    # finds is the Models' own detection capability.
+    understood = [block for block in blocks if not isinstance(block, DetectionApi)]
     for modality, capability in INPUT_MODALITY_CAPABILITIES.items():
         capabilities.discard(capability)
-        if any(getattr(accepted_modalities(block), modality) for block in blocks):
+        if any(getattr(accepted_modalities(block), modality) for block in understood):
             capabilities.add(capability)
     # Only a chat route states tools and reasoning; one that any route serves counts.
+    # A realtime route states tools too, and never serves reasoning: its replies
+    # are rendered with thinking off, so the Model's reasoning does not reach it.
     chat = [block for block in blocks if isinstance(block, ChatApi)]
-    if chat and all(block.tools.kind == "none" for block in chat):
+    realtime = [block for block in blocks if isinstance(block, RealtimeApi)]
+    if (chat or realtime) and all(
+        block.tools.kind == "none" for block in [*chat, *realtime]
+    ):
         capabilities.discard(CapabilityName.TOOL_USE)
-    if chat and all(block.reasoning.kind == "none" for block in chat):
+    if (chat or realtime) and all(block.reasoning.kind == "none" for block in chat):
         capabilities.discard(CapabilityName.REASONING)
     return tuple(sorted(capabilities))
 
 
 # The API modes each settings kind serves: the one table the kind/mode check reads.
 KIND_MODES: dict[str, frozenset[str]] = {
-    "generation": frozenset({"chat", "audio_transcription", "audio_speech"}),
+    "generation": frozenset(
+        {"chat", "audio_transcription", "audio_speech", "realtime"}
+    ),
     "decision": frozenset({"decision"}),
     "embedding": frozenset({"embedding"}),
+    "detection": frozenset({"detection"}),
+}
+# The capability a Model needs for each detection task its route serves.
+DETECTION_TASK_CAPABILITIES: dict[str, CapabilityName] = {
+    "detect": CapabilityName.OBJECT_DETECTION,
+    "pose": CapabilityName.POSE_ESTIMATION,
+    "open_vocab": CapabilityName.OBJECT_DETECTION,
 }
 # vLLM's own transcription upload and decode limits (environment variables,
 # in MiB and seconds). A recipe that sets one states the same limit in its block;
@@ -199,6 +228,12 @@ _AUDIO_IN = ApiInputModalities(
 _TEXT_IN = ApiInputModalities(
     text=True, image=False, video=False, audio=False, pdf=False
 )
+_AUDIO_TEXT_IN = ApiInputModalities(
+    text=True, image=False, video=False, audio=True, pdf=False
+)
+_IMAGE_IN = ApiInputModalities(
+    text=False, image=True, video=False, audio=False, pdf=False
+)
 
 
 class RecipeApiError(ValueError):
@@ -206,10 +241,14 @@ class RecipeApiError(ValueError):
 
 
 def accepted_modalities(block: ApiBlock) -> ApiInputModalities:
-    """What the route takes in; an audio mode fixes it by the endpoint."""
+    """What the route takes in; an audio or detection mode fixes it by the endpoint."""
 
     if isinstance(block, AudioTranscriptionApi):
         return _AUDIO_IN
+    if isinstance(block, DetectionApi):
+        return _IMAGE_IN
+    if isinstance(block, RealtimeApi):
+        return _AUDIO_TEXT_IN if block.conversation else _AUDIO_IN
     if isinstance(block, AudioSpeechApi):
         return _TEXT_IN
     return block.input_modalities
@@ -424,6 +463,43 @@ def _audio_problems(
     return found
 
 
+def _context_argument_problems(
+    authored: RecipeDefinition,
+    recipe: RecipeDefinition,
+    *,
+    capped: bool,
+    declarable: bool = True,
+) -> list[str]:
+    """The engine's context argument must be bound to ``context_tokens``.
+
+    ``capped``: the block states its own prompt limit, which stands in for an
+    engine with no such argument in this launch.
+    """
+
+    names = CONTEXT_ARGUMENTS.get(recipe.runtime.engine, ())
+    present = [a for a in recipe.runtime.arguments if a.name in names]
+    bound = {
+        a.name for a in authored.runtime.arguments if a.setting == "context_tokens"
+    }
+    # A choice may replace the bound argument with its own window (an integer).
+    found = [
+        f"--{argument.name} must be bound to the context_tokens setting"
+        for argument in present
+        if argument.setting != "context_tokens"
+        and not (
+            argument.name in bound
+            and isinstance(argument.value, int)
+            and not isinstance(argument.value, bool)
+        )
+    ]
+    if names and not present and not capped:
+        found.append(
+            f"no context argument (--{names[0]}) is bound to context_tokens; "
+            "bind one" + (" or declare max_input_tokens" if declarable else "")
+        )
+    return found
+
+
 def _problems(
     authored: RecipeDefinition, recipe: RecipeDefinition, block: ApiBlock
 ) -> list[str]:
@@ -433,38 +509,23 @@ def _problems(
     settings = recipe.settings
     modes = KIND_MODES.get(settings.kind)
     if modes is None:
-        return ["the recipe does not serve a generation, decision or embedding route"]
+        return [
+            "the recipe does not serve a generation, decision, embedding or detection route"
+        ]
     if block.mode not in modes:
         return [f"a {settings.kind} recipe cannot serve a {block.mode} block"]
     if isinstance(block, AudioTranscriptionApi | AudioSpeechApi):
         return _audio_problems(recipe, block)
-    if isinstance(block, EmbeddingApi):
+    if isinstance(block, EmbeddingApi | DetectionApi):
         return []
+    if isinstance(block, RealtimeApi):
+        return _realtime_problems(authored, recipe, block)
     if not isinstance(settings, RecipeGenerationSettings | RecipeDecisionSettings):
         return ["the recipe does not serve a generation or decision route"]
     engine = recipe.runtime.engine
-    found: list[str] = []
-    names = CONTEXT_ARGUMENTS.get(engine, ())
-    present = [a for a in recipe.runtime.arguments if a.name in names]
-    bound = {
-        a.name for a in authored.runtime.arguments if a.setting == "context_tokens"
-    }
-    # A choice may replace the bound argument with its own window (an integer).
-    found.extend(
-        f"--{argument.name} must be bound to the context_tokens setting"
-        for argument in present
-        if argument.setting != "context_tokens"
-        and not (
-            argument.name in bound
-            and isinstance(argument.value, int)
-            and not isinstance(argument.value, bool)
-        )
+    found = _context_argument_problems(
+        authored, recipe, capped=block.max_input_tokens is not None
     )
-    if names and not present and block.max_input_tokens is None:
-        found.append(
-            f"no context argument (--{names[0]}) is bound to context_tokens; "
-            "bind one or declare max_input_tokens"
-        )
     context = served_context(recipe)
     if block.max_input_tokens is not None and block.max_input_tokens > context:
         found.append(
@@ -491,6 +552,8 @@ def _problems(
             found.append(f"{modality} input conflicts with --language-model-only")
         if engine == "vllm" and _mm_limits(recipe).get(modality) == 0:
             found.append(f"{modality} input conflicts with --limit-mm-per-prompt 0")
+    if isinstance(block, DecisionApi):
+        found.extend(_unsent_layouts(recipe, block))
     if not isinstance(block, ChatApi):
         return found
     if (
@@ -535,6 +598,45 @@ def _problems(
                     "max_input_tokens must say so"
                 )
     return found
+
+
+def _realtime_problems(
+    authored: RecipeDefinition, recipe: RecipeDefinition, block: RealtimeApi
+) -> list[str]:
+    """A realtime route's context is the recipe's own ``context_tokens``.
+
+    The block names the setting, and the launch binds the engine's context
+    argument to it, so no number can drift from what is served.
+    """
+
+    found = _context_argument_problems(authored, recipe, capped=False, declarable=False)
+    if not isinstance(block.max_context_tokens, ApiTokenSetting):
+        found.append("max_context_tokens must be bound to the context_tokens setting")
+    return found
+
+
+def _unsent_layouts(recipe: RecipeDefinition, block: DecisionApi) -> list[str]:
+    """Declared layouts no serving check sends, so no hardware run proves them.
+
+    A word a newer contract added (``UnrecognisedWord``, kept only by a consumer
+    read) is the newer producer's to prove, never this reader's.
+    """
+
+    sent = set()
+    for check in recipe.validation.serving.checks:
+        if isinstance(check.request, RecipeHttpServingRequest) and (
+            check.kind == "openai.systemone"
+        ):
+            request = SystemOneRequest.model_validate_json(
+                json.dumps(check.request.body)
+            )
+            if request.read_kwargs is not None:
+                sent.add(request.read_kwargs.decision_attention_layout)
+    return [
+        f"decision_attention_layouts lists {layout}, but no serving check sends it"
+        for layout in block.decision_attention_layouts
+        if not isinstance(layout, UnrecognisedWord) and layout not in sent
+    ]
 
 
 def check_recipe_api(recipe: RecipeDefinition, api: RecipeApi) -> None:
@@ -624,6 +726,33 @@ def check_api_models(
                 f"and the {CapabilityName.EMBEDDING} capability",
                 [],
             ).append(label)
+        if isinstance(block, RealtimeApi):
+            needed = {CapabilityName.SPEECH_RECOGNITION: "streaming transcription"}
+            if block.audio_output:
+                needed[CapabilityName.TEXT_TO_SPEECH] = "audio output"
+            if block.conversation:
+                needed[CapabilityName.CHAT] = "a conversation"
+            if block.tools.kind == "supported":
+                needed[CapabilityName.TOOL_USE] = "tools"
+            for capability, why in needed.items():
+                if not any(capability in m.capabilities for m in selected):
+                    found.setdefault(
+                        f"a realtime route with {why} needs a Model with the "
+                        f"{capability} capability",
+                        [],
+                    ).append(label)
+        if isinstance(block, DetectionApi):
+            wanted_capability = DETECTION_TASK_CAPABILITIES[block.task]
+            if not any(
+                "image" in m.modalities and wanted_capability in m.capabilities
+                for m in selected
+            ):
+                found.setdefault(
+                    f"a {block.task} detection route needs a Model with the image "
+                    f"modality and the {wanted_capability} capability",
+                    [],
+                ).append(label)
+            continue  # the image is the task's input, not understanding
         for modality, capability in INPUT_MODALITY_CAPABILITIES.items():
             if getattr(wanted, modality) and not any(
                 modality in m.modalities and capability in m.capabilities

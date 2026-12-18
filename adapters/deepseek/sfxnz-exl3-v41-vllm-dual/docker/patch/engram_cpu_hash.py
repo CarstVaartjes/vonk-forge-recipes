@@ -2,7 +2,7 @@
 """CPU-side Engram hashes: delete the prepare_inputs D2H + event sync.
 
 Round-18 trace attribution (results/2026-09-21-trace-attribution/
-ATTRIBUTION.md): 99.9% of the ~14.2 ms/step GPU-idle pool is ONE stack —
+ATTRIBUTION.md): 99.9% of the ~14.2 ms/step GPU-idle pool is ONE stack -
 EngramDiskStager.stage -> hashes_ready.synchronize(), a hard
 cudaEventSynchronize waiting on a tiny D2H hash copy queued BEHIND the
 previous step's graph. The hash data ultimately depends on the sampler
@@ -10,7 +10,7 @@ output, so any D2H of it queues behind the graph; the only way out is to
 have the NEXT step's hashes already on host before prepare_inputs.
 
 Premise correction (verified against the canonical-e12 image): the next
-step's input_ids are NOT host-resident — input_batch.input_ids is a GPU
+step's input_ids are NOT host-resident - input_batch.input_ids is a GPU
 buffer filled by combine_sampled_and_draft_tokens from GPU-only
 last_sampled_tokens / draft_tokens. But at post-propose time the next
 chunk is fully determined: chunk_r = [s_{A-1}] + draft_r at S_r+A_r..,
@@ -23,7 +23,7 @@ warmup below). So:
     thread, never the main thread), then a worker reconstructs the next
     chunk, mirrors _hash_ids_kernel bit-exactly with numpy int64, writes
     hash_host, and preads+dequants all tables into rows_host (reusing
-    the fast-stage thread pool) — all while the main thread runs engine
+    the fast-stage thread pool) - all while the main thread runs engine
     python.
   * commit hook (host-only, no GPU): record this step's batch signature
     (num_tokens, req_ids, query_start_loc_np, has_prefill).
@@ -562,7 +562,7 @@ STAGER_METHODS = MARKER + '''\
             }
         except Exception as exc:  # noqa: BLE001
             # Anchor-level surprise (e.g. a run path without a sampler):
-            # fall back to stock for this step; do NOT disarm — the warmup
+            # fall back to stock for this step; do NOT disarm - the warmup
             # bit-exact check and the canary own that decision.
             self._ch_drain()
             st["err_n"] = st.get("err_n", 0) + 1
@@ -957,7 +957,7 @@ STAGER_METHODS = MARKER + '''\
 
         # Order the canary hash after this step's main-stream work (see
         # enqueue: wait_stream must be issued while the MAIN stream is
-        # current — inside the with-block it would self-wait, a no-op).
+        # current - inside the with-block it would self-wait, a no-op).
         st["stream"].wait_stream(_torch.cuda.current_stream())
         with _torch.cuda.stream(st["stream"]):
             hashes = self.hash_state(

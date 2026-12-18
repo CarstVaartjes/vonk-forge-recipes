@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Unsloth's Q8_0 GGUF of Qwen4-35B-A3B (60 GB in two files; the creator's kit reads Qwen's 12-07 MTP head from the file itself). Only this quant is cataloged.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "unsloth",
+    "slug": "qwen4-35b-a3b-q8-0-gguf-3260a77d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Unsloth",
+      "Alibaba Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/blob/3260a77d6f04ad2a5b227b1915b6a1d148140fad/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B GGUF",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "qwen4",
+    "unsloth"
+  ]
+}

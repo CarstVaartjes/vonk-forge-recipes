@@ -35,8 +35,9 @@ from .evidence_contract import read_result
 from .identity import recorded_identity
 from .lifecycle import ACTIVE, LifecycleState
 from .qualification import current_identity
-from .removal_contract import RecipeVerdict, RemovalWait
+from .record_contract import RecipeVerdict
 from .source_serving import describe_missing
+from .status_page import render_status_page
 from .sweep_contract import HOLD_SLOT_PHASES, SweepSlotPhase, SweepWaitReason
 
 if TYPE_CHECKING:
@@ -198,7 +199,11 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
             (slot.get("exit_watch") or slot.get("smoke_watch") or {})
             if smoking
             else max(
-                (slot.get("watch") or {}, slot.get("ready_watch") or {}),
+                (
+                    slot.get("watch") or {},
+                    slot.get("ready_watch") or {},
+                    slot.get("stall_watch") or {},
+                ),
                 key=lambda item: float(
                     item.get("observed_at", item.get("progressed_at", 0))
                 ),
@@ -283,14 +288,6 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
         "mode": data["mode"],
         "counts": counts(data["recipes"]),
         "catalog_diagnostics": data.get("catalog_diagnostics", []),
-        "model_removals": {
-            digest: {
-                field: record.get(field)
-                for field in ("outcome", "message", "next_check", "request_key")
-            }
-            for digest, record in data.get("model_removals", {}).items()
-        },
-        "model_removal_wait": data.get("model_removal_wait"),
         "quality_notes": {
             key: len(notes) for key, notes in quality_notes(data["recipes"]).items()
         },
@@ -355,6 +352,7 @@ def build_status(sweep: Sweep) -> dict[str, Any]:
                     "done": r.get("bytes_done"),
                     "total": r.get("bytes_total"),
                     "bps": r.get("bps"),
+                    "reason": r.get("reason"),
                     # A Controller wait (e.g. NAS space): bounded by its wait_deadline.
                     "waiting_on": (r.get("watch") or {}).get("waiting_on"),
                 }
@@ -439,25 +437,6 @@ def render_status(status: Mapping[str, Any]) -> str:
         lines[2] = _qualification_summary(status["qualification"].values())
     if status.get("alerts"):
         lines += ["## ALERTS", *(f"- {a}" for a in status["alerts"]), ""]
-    if status.get("model_removal_wait"):
-        wait = RemovalWait.model_validate(status["model_removal_wait"])
-        age = max(0, status["updated_at"] - wait.since)
-        retry = max(0, wait.next_check - status["updated_at"])
-        lines += [
-            (
-                f"Fleet model removal: {wait.reason}: {wait.detail}"
-                f"; age {_duration(age)}; next observation in {_duration(retry)}"
-            ),
-            "",
-        ]
-    if status.get("model_removals"):
-        lines += ["## Fleet model removal"]
-        for digest, item in status["model_removals"].items():
-            lines.append(
-                f"- {digest}: {item['outcome']}: {item['message']}"
-                f"; next check {item['next_check']}; request {item['request_key'] or 'none'}"
-            )
-        lines.append("")
     lines.append("## Lanes")
     for spark, items in status["lanes"].items():
         text = ", ".join(
@@ -771,11 +750,14 @@ def write_status(sweep: Sweep, *, final: bool = False) -> None:
             and sweep.state.slots[key].get("phase") != SweepSlotPhase.FINISHED,
         ).model_dump(mode="json", exclude_none=True)
     sweep.state.data["qualification_inputs"] = inputs
-    write_atomic(
-        directory / "status.json",
-        json.dumps(status, indent=1, sort_keys=True, default=str),
-    )
+    document = json.dumps(status, indent=1, sort_keys=True, default=str)
+    write_atomic(directory / "status.json", document)
     write_atomic(directory / "status.md", render_status(status))
+    if sweep.catalog_loaded:
+        # The tailnet copy, served read-only from public/ once the deploy bundle lands.
+        public = directory / "public"
+        write_atomic(public / "status.json", document)
+        write_atomic(public / "status.html", render_status_page(status, sweep.recipes))
     if final:
         report = build_report(sweep.state.recipes, status.get("qualification"))
         write_atomic(

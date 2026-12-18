@@ -53,10 +53,28 @@ EXEMPT = {
         "inference_utils.py imports it unused; the job reads and writes WAV with "
         "soundfile. The creator's torchcodec 0.8.1 publishes no linux-aarch64 wheel."
     ),
+    "audio/castlenthesky-breeze-tts-server": (
+        "breeze-tts 58ec70ce (breeze_infer, models) and the creator's yggdrasil server "
+        "09dee094 never import torchaudio: audio is decoded and written with soundfile "
+        "and ffmpeg. The creator's image pins torchaudio only because upstream's "
+        "requirements.txt names it."
+    ),
     "llm/r0b0tlab-laguna-s-vllm-single": (
         "Serves Laguna-S 2.1, a text-only model (models/laguna-s-2-1-*.json: "
         "modalities text), so vLLM never decodes audio. Dockerfile.production "
         "is vendored byte-identical from upstream (vendored-upstream.json)."
+    ),
+    "mistral/tonyd2wild-nemochonk-nano-single": (
+        "Serves Mistral 5 Nano, text and image input only "
+        "(models/mistral-5-nano-*.json: modalities text, image), so vLLM never "
+        "decodes audio. scripts/constraints.txt is vendored byte-identical from "
+        "the kit (vendored-upstream.json); it pins the image's torchaudio."
+    ),
+    "mistral/sojufx-nemochonk-nano-nvfp4-single": (
+        "Serves Mistral 5 Nano, text and image input only "
+        "(models/mistral-5-nano-*.json: modalities text, image), so vLLM never "
+        "decodes audio. The Dockerfile pins torchaudio as the kit's "
+        "docker/Dockerfile does, beside the torch it installs."
     ),
     "minimax/a3refaat-m3-b12x-dual": (
         "Serves MiniMax-M3, a text-only model (models/minimax-m3-*.json: "

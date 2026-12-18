@@ -21,7 +21,7 @@ from enum import StrEnum
 from typing import Any
 
 from .auth_contract import SmokeAuthClass
-from .lifecycle import ACTIVE, LifecycleState
+from .lifecycle import ACTIVE, LifecycleState, RecipeStatus
 from .policy import (
     CLIENT_CONTRACT,
     CLIENT_CREDENTIAL,
@@ -178,6 +178,7 @@ RECORDED_CLASSES = frozenset(
         "smoke-request",
         "timeout",
         "model-integrity",
+        SweepFailureClass.HOST_FAULT,
         SKEWED,
         FIT,
         SmokeAuthClass.REFUSAL,
@@ -399,7 +400,23 @@ def bounded_wait(
         waiting_on=wait.description,
         wait_deadline=deadline,
     )
-    return Progress.WAIT_EXPIRED if now > deadline else Progress.WAITING
+    return (
+        Progress.WAIT_EXPIRED
+        if watch_expired(watch, now, window=window)
+        else Progress.WAITING
+    )
+
+
+def watch_expired(watch: Mapping[str, Any], now: float, *, window: float) -> bool:
+    """The one stall predicate on the window a watch keeps.
+
+    A shown wait is out of time past its ``wait_deadline``; with no wait the work's own
+    silence (``progressed_at``) is out of time after ``window``. Renewals are
+    ``progress_verdict``'s alone, so every caller agrees on what a stalled watch is.
+    """
+    if "wait" in watch:
+        return float(watch["wait_deadline"]) < now
+    return now - float(watch.get("progressed_at", now)) > window
 
 
 def stalled_wait_expiry(failure: Failure) -> bool:
@@ -501,7 +518,7 @@ def progress_verdict(
         watch["signature"] = signature
         watch["progressed_at"] = now
         return Progress.PROGRESSING
-    if now - float(watch["progressed_at"]) > window:
+    if watch_expired(watch, now, window=window):
         return Progress.STALLED
     return Progress.PROGRESSING
 
@@ -632,6 +649,26 @@ def preparation_blockers(
     blockers: Sequence[Mapping[str, Any]],
 ) -> list[Mapping[str, Any]]:
     return [b for b in blockers if str(b.get("code") or "") in PREPARATION_CODES]
+
+
+def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
+    """A deferral whose evidence no longer justifies a terminal result: every run reopens it."""
+    return entry.get("status") == RecipeStatus.DEFERRED and (
+        entry.get("failure_class") in OBSERVE_CLASSES
+        # Skew is per process: a restart re-reads the authored source.
+        or entry.get("failure_class") == SKEWED
+        # A host fault heals with the host (a reboot defragments its memory).
+        or entry.get("failure_class") == SweepFailureClass.HOST_FAULT
+        # A review refusal the sweep once ended as a fit verdict: only the
+        # Controller's final words still do (the rest are its waits). A
+        # review capacity refusal is never a verdict (stored rows are stale).
+        or (entry.get("phase") == "review" and entry.get("failure_class") == "capacity")
+        or (
+            entry.get("phase") == "review"
+            and entry.get("failure_class") == FIT
+            and entry.get("code") not in REVIEW_VERDICT_CODES
+        )
+    )
 
 
 def retry_delay(base: float, attempts: int) -> float:

@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for Sybil Solutions' four-Spark Pico launch (sybil-solutions/local-ai-registry,
+# registry/launches/pico-dgx-ds4-deepseek-v4.1-flash-1214-1024k-4x.json): the launch's setup steps for this rank, then the
+# creator's own /opt/pico/entrypoint.sh, which composes the engine's and the front end's arguments.
+#
+#   arguments  --port P (the front end's port; the Controller binds it to the host endpoint port), --model-name NAME
+#              (PICO_MODEL_NAME: the one name dsfront serves), --max-ctx N (PICO_MAX_CTX), --slots N (PICO_SLOTS). Anything
+#              else refuses. The launch's other settings (PICO_TRACK, PICO_THINKING and its DSGB10_* variables) are the
+#              recipe's environment, which the entrypoint reads as it reads the container's.
+#   prepare    the setup's conversion for this rank alone, from the read-only checkpoint (/models/target) into
+#              $XDG_CACHE_HOME/dsgb10/ds41f-1214/r<rank>: weights/rank<r>.dsw (the image's dsw_convert with its defaults),
+#              engram/engram-l1-r<r>of4.bin and engram-l14-r<r>of4.bin (the image's engram_pack) and engram/engram_hashmap.bin
+#              (the engine's make_hashmap_stdlib.py, which checks the map's digest itself; the engine reads it from
+#              RANK<r>_HASHMAP). They are written into a staging directory renamed into place once complete, so a run killed
+#              mid-way prepares again and a complete one is reused (the cache belongs to this installation, whose engine and
+#              checkpoint never change). A stop (TERM) during it ends it at once. The setup's ring_test check is not run.
+#   placement  four Sparks, the rank from VONK_RANK. The fleet file gives each rank's four ring addresses as its fabric
+#              address (VONK_PEER_ADDRS, in rank order), on the platform's one addressed RDMA device (the first NCCL_IB_HCA
+#              entry, without "=" and ":port") for both PCI domains and both neighbours, with NCCL_IB_GID_INDEX. This rank's
+#              ENGRAM_READ_BATCH follows the engine's fleet example by the model of the drive holding its cache.
+#   start gate before the engine, every rank waits until every rank's files are prepared (start_gate.py, at
+#              VONK_MASTER_PORT + 1), so no ring bootstrap (600 s) times out behind a peer's first conversion.
+#   creator    the entrypoint gets PICO_RANK, PICO_FLEET, PICO_TOKENIZER (the checkpoint's), PICO_MODEL_NAME, PICO_MAX_CTX,
+#              PICO_SLOTS and PICO_LISTEN (loopback at the port) and no PICO_API_KEY_FILE (the platform's gateway
+#              authenticates). Ranks 1-3 exec its `rank` step. Rank 0 runs what its `serve` step runs, `rank` and `front`
+#              side by side, with `front` also listening on this host's other IPv4 addresses (dsfront refuses 0.0.0.0, the
+#              entrypoint passes one address, and a multi-Spark workload shares the host network); when either exits, the
+#              other is ended and this exits 1, so the platform restarts the group.
+set -euo pipefail
+
+CKPT=/models/target
+PICO=/opt/pico
+ENTRY=$PICO/entrypoint.sh
+HASHMAP=/opt/vonk/bin/make_hashmap_stdlib.py
+GATE=/opt/vonk/bin/start_gate.py
+SYSFS=/sys
+
+fail() {
+  echo "dsgb10-launch: $*" >&2
+  exit 2
+}
+
+port= name= max_ctx= slots=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) port=$2; shift 2 ;;
+    --model-name) name=$2; shift 2 ;;
+    --max-ctx) max_ctx=$2; shift 2 ;;
+    --slots) slots=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$port" ] && [ -n "$name" ] && [ -n "$max_ctx" ] && [ -n "$slots" ] ||
+  fail "--port, --model-name, --max-ctx and --slots are required"
+
+# --- placement --------------------------------------------------------------------------------------------------------
+[ "${VONK_WORLD_SIZE:-}" = 4 ] || fail "dsgb10 runs on four Sparks (TP=4), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+rank=${VONK_RANK:?dsgb10-launch: VONK_RANK is not set}
+case "$rank" in 0 | 1 | 2 | 3) ;; *) fail "VONK_RANK must be 0-3" ;; esac
+local_addr=${VONK_LOCAL_ADDR:?dsgb10-launch: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?dsgb10-launch: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?dsgb10-launch: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = 4 ] || fail "VONK_PEER_ADDRS must name four ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+hca=${NCCL_IB_HCA:?dsgb10-launch: NCCL_IB_HCA is not set; the ring needs its RDMA device}
+hca=${hca#=}
+dev=${hca%%,*}
+dev=${dev%%:*}
+[ -n "$dev" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+gid=${NCCL_IB_GID_INDEX:?dsgb10-launch: NCCL_IB_GID_INDEX is not set}
+
+# --- prepare: this rank's files ---------------------------------------------------------------------------------------
+[ -f "$CKPT/config.json" ] || fail "no checkpoint at $CKPT"
+root=${XDG_CACHE_HOME:-/outputs/cache}/dsgb10/ds41f-1214
+pack=$root/r$rank
+complete() {
+  [ -s "$1/weights/rank$rank.dsw" ] && [ -s "$1/engram/engram-l1-r${rank}of4.bin" ] &&
+    [ -s "$1/engram/engram-l14-r${rank}of4.bin" ] && [ -s "$1/engram/engram_hashmap.bin" ]
+}
+mkdir -p "$root"
+if ! complete "$pack"; then
+  staging=$pack.partial
+  rm -rf "$staging" "$pack"
+  mkdir -p "$staging/weights" "$staging/engram"
+  echo "dsgb10-launch: preparing rank $rank's files from $CKPT into $pack (first start of this checkpoint and rank)" >&2
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
+  step() {
+    "$@" &
+    wait $!
+  }
+  # One step after the other, in the engine README's order: all three read the same checkpoint from one NVMe.
+  step "$PICO/bin/dsw_convert" --ckpt "$CKPT" --rank "$rank" --out "$staging/weights/rank$rank.dsw"
+  step "$PICO/bin/engram_pack" "$CKPT" "$staging/engram" "$rank"
+  step python3 "$HASHMAP" "$CKPT" "$staging/engram/engram_hashmap.bin"
+  trap - TERM INT
+  complete "$staging" || fail "the preparation left an incomplete $staging"
+  sync "$staging"/weights/* "$staging"/engram/*
+  mv "$staging" "$pack"
+fi
+mkdir -p -m 700 "$pack/spill"
+
+# --- the fleet file ---------------------------------------------------------------------------------------------------
+# The engine's fleet example's ENGRAM_READ_BATCH: 8 for the Samsung MZALC4T0HBL1, 1 for other NVMe SKUs, by the model of
+# the drive that holds this rank's Engram shards (read from sysfs; a drive sysfs does not name gets 1). The engine reads
+# only its own rank's value.
+read_batch=$(python3 -c '
+import os, sys
+st = os.stat(sys.argv[1])
+node = os.path.realpath(f"{sys.argv[2]}/dev/block/{os.major(st.st_dev)}:{os.minor(st.st_dev)}")
+for directory in (node, os.path.dirname(node)):
+    try:
+        model = open(f"{directory}/device/model").read()
+        break
+    except OSError:
+        model = ""
+print(8 if "MZALC4T0HBL1" in model else 1)
+' "$pack/engram" "$SYSFS")
+fleet=$root/fleet.conf
+{
+  echo "NEXT_DEV0=$dev"
+  echo "NEXT_DEV1=$dev"
+  echo "PREV_DEV0=$dev"
+  echo "PREV_DEV1=$dev"
+  echo "GID_INDEX=$gid"
+  for r in 0 1 2 3; do
+    echo "RANK${r}_NAME=rank$r"
+    for key in NEXT_IP0 NEXT_IP1 PREV_IP0 PREV_IP1; do echo "RANK${r}_$key=${addrs[$r]}"; done
+    echo "RANK${r}_WEIGHTS=$root/r$r/weights/rank$r.dsw"
+    echo "RANK${r}_HASHMAP=$root/r$r/engram/engram_hashmap.bin"
+    echo "RANK${r}_ENGRAM=$root/r$r/engram"
+    [ "$r" != "$rank" ] || echo "RANK${r}_ENGRAM_READ_BATCH=$read_batch"
+    echo "RANK${r}_SPILL=$root/r$r/spill"
+  done
+} > "$fleet.new"
+mv "$fleet.new" "$fleet"
+
+# --- start gate: every rank prepared -----------------------------------------------------------------------------------
+python3 "$GATE" open "$local_addr" "$((master_port + 1))" &
+python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
+
+# --- the creator's entrypoint ----------------------------------------------------------------------------------------
+# On GB10 a CUDA allocation sees only free pages, and the preparation filled the page cache: drop this rank's files'
+# clean pages and the checkpoint's (the image's evict_cache.py; best effort, as the engine's service step does).
+python3 "$PICO/tools/evict_cache.py" "$pack" "$CKPT" > /dev/null || echo "dsgb10-launch: the page-cache eviction failed" >&2
+export PICO_RANK=$rank PICO_FLEET=$fleet PICO_TOKENIZER=$CKPT/tokenizer.json PICO_MODEL_NAME=$name \
+  PICO_MAX_CTX=$max_ctx PICO_SLOTS=$slots PICO_LISTEN=127.0.0.1:$port
+[ "$rank" = 0 ] || exec "$ENTRY" rank
+
+listen=()
+declare -A seen=([127.0.0.1]=1)
+for addr in $(hostname -I); do
+  case "$addr" in *:*) continue ;; esac
+  [ -z "${seen[$addr]:-}" ] || continue
+  seen[$addr]=1
+  listen+=(--listen "$addr:$port")
+done
+stop() {
+  trap - TERM INT
+  kill $(jobs -p) 2>/dev/null || true
+  wait 2>/dev/null || true
+}
+trap 'stop; exit 143' TERM
+trap 'stop; exit 130' INT
+"$ENTRY" rank &
+engine=$!
+"$ENTRY" front "${listen[@]}" &
+front=$!
+code=0
+wait -n "$engine" "$front" || code=$?
+echo "dsgb10-launch: a process exited (code $code); ending the other" >&2
+stop
+exit 1

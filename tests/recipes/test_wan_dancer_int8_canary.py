@@ -18,7 +18,7 @@ from unittest import mock
 
 import pytest
 from documents import recipe_display, repository_bytes
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from PIL import Image
 from repo_root import ROOT
 
@@ -40,7 +40,7 @@ ARCHIVE = ADAPTER / f"vendor/diffsynth-studio-{DIFFSYNTH_REVISION}.tar.gz"
 ARCHIVE_SHA256 = load_adapter_sources(ROOT).declarations()[
     ARCHIVE.relative_to(ROOT).as_posix()
 ]
-PACKAGE = GENERATED / "packages/wan-dancer-14b-int8-diffsynth-pytorch-single.tar.gz"
+PACKAGE_NAME = "packages/wan-dancer-14b-int8-diffsynth-pytorch-single.tar.gz"
 BASE_IMAGE = {
     "repository": "nvcr.io/nvidia/cuda",
     "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
@@ -61,8 +61,12 @@ def canonical_digest(path: Path) -> str:
     return document_sha256(json.loads(path.read_text(encoding="utf-8")))
 
 
+def _package_bytes() -> bytes:
+    return (generated_root() / PACKAGE_NAME).read_bytes()
+
+
 def package_manifest() -> dict[str, object]:
-    with tarfile.open(fileobj=io.BytesIO(PACKAGE.read_bytes()), mode="r:gz") as archive:
+    with tarfile.open(fileobj=io.BytesIO(_package_bytes()), mode="r:gz") as archive:
         return json.load(archive.extractfile("manifest.json"))  # pyright: ignore[reportArgumentType]
 
 
@@ -135,9 +139,7 @@ class WanDancerInt8AuthorityTests(unittest.TestCase):
             "models/wan-dancer-14b.json",
             "recipe.json",
         } <= package_paths
-        with tarfile.open(
-            fileobj=io.BytesIO(PACKAGE.read_bytes()), mode="r:gz"
-        ) as archive:
+        with tarfile.open(fileobj=io.BytesIO(_package_bytes()), mode="r:gz") as archive:
             for path in (
                 build["dockerfile"],
                 build["patches"][0]["path"],

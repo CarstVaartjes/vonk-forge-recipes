@@ -1,10 +1,10 @@
 #!/opt/flare/venv/bin/python
 """Run NVIDIA Flare's two-Spark GLM-5.3-Flash-FP4-Local core the way the creator's kit does.
 
-Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/0507c3a24554ab3d899cecd2655d997696aed68e/scripts/flare_candidate.py
+Creator: https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/773e213ad6d3d7790eb427ffd8849994ba4d672e/scripts/flare_candidate.py
 (`render`: the export and serve argv) and scripts/flare_run.py (the export, acceptance and serve order), with the
-production values of recipes/flare-glm53.json and env.example. The kit's systemd units, `.env` ledger, TPS-decay power
-cycle, sudo cache flush and KV floor gate are the creator's host operations; the platform's gang supervision, recipe
+production values of its v0.7.5 vision deployment (receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json, recipes/flare-production-decision-20261217.json) and env.example. The kit's systemd units, `.env` ledger, TPS-decay power
+cycle, memory wait and KV floor gate are the creator's host operations; the platform's gang supervision, recipe
 arguments and admission replace them and none of them is reproduced here.
 
 Flare serves an exported core (CUDA graphs and kernels for this model, this checkpoint and two GB10 ranks), and the export
@@ -66,15 +66,18 @@ NAMESPACE = "local-development"
 SIGNING_DOMAIN = "vonk-forge flare local-development signing v1"
 PREPARATION_DOMAIN = "vonk-forge flare local-development preparation v1"
 
-# The creator's export (recipes/flare-glm53.json): the recipe's concurrency, prefill chunk 4096, MTP-3 fixed, context parallel
-# (the default), row-shard prefill and attention, native dense activations, two compile workers, reserve 4 GiB.
+# The creator's production export (receipts/flare-vision-075-20261217/live/recipe-flare-glm53.json, rendered by
+# scripts/flare_candidate.py `render`): the recipe's concurrency, prefill chunk 4096, MTP-3 fixed, context parallel (the
+# default), image input with one image slot (--image-concurrency 1, where the text core has --language-model-only), row-shard
+# prefill and attention, native dense activations, two compile workers, reserve 4 GiB.
 EXPORT_ARGUMENTS = (
     "--prefill-chunk-size",
     "4096",
     "--mtp-draft-tokens",
     "3",
     "--no-mtp-adaptive-verification",
-    "--language-model-only",
+    "--image-concurrency",
+    "1",
     "--compile-workers",
     "2",
     "--native-dense-activations",

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Vonk entrypoint for atakann's TabbyAPI launch (the kit runs `python3 main.py <flags>`).
+# `--served-name NAME` is ours: TabbyAPI lists every directory under its model directory, so serve one isolated
+# view holding a single symlink named NAME to the read-only model mount. Every other flag is TabbyAPI's own and
+# is passed through unchanged. TabbyAPI writes logs/ and api_tokens.yml relative to its working directory, so run
+# from a writable state directory that links the pinned read-only template resources.
+set -eu
+if [ "${1:-}" != "--served-name" ] || [ -z "${2:-}" ]; then
+    echo "exllamav3-serve: the first argument must be --served-name NAME" >&2
+    exit 2
+fi
+name=$2
+shift 2
+state="${XDG_CACHE_HOME:?XDG_CACHE_HOME is not set}/tabby"
+rm -rf "$state/models"
+mkdir -p "$state/models"
+ln -s /models/target "$state/models/$name"
+for resource in templates sampler_overrides; do
+    ln -sfn "/opt/tabbyapi/$resource" "$state/$resource"
+done
+cd "$state"
+exec python3 -u /opt/tabbyapi/main.py --model-dir "$state/models" --model-name "$name" "$@"

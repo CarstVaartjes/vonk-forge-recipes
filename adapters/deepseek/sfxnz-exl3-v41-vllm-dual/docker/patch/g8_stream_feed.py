@@ -14,7 +14,7 @@ tensor free. With the full list retained, pins accumulate linearly: measured
 (diag_v5, full 40-layer topology on spark2 GPU) stock peaks ≈27.6 GiB anon+swap
 (survives), G8 ≈53.3 GiB (dies at 59.4 GiB in the real boot, ×3 deterministic).
 
-Fix: drain the sorted list IN PLACE while AutoWeightsLoader consumes it — each
+Fix: drain the sorted list IN PLACE while AutoWeightsLoader consumes it - each
 item slot is set to None right after it is yielded, so each source tensor (and
 its pinned pages) is dropped as soon as the child loader moves past it. diag_v6
 A/B: G8 consume-phase anon peak 39.3 GiB → 1.9 GiB (flat), swap 14.0 → 0.6.

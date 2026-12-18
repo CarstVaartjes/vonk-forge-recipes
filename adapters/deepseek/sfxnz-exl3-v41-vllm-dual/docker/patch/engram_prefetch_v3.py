@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prefetch Engram disk rows for the next decode step — v3 (prediction fix).
+"""Prefetch Engram disk rows for the next decode step - v3 (prediction fix).
 
 v2 fixed DELIVERY (per-table immediate publish; [pf-pub] now precedes
 [pf-pair] every generation on both ranks) but the measured pf_hit stayed
@@ -9,11 +9,11 @@ token stream is not the stream the gather hashes.
 Root cause (see ENGRAAM-PREFETCH-V3.md, cited lines): under dspark spec
 decode the step's verify chunk is [bonus, d_1..d_k] at S..S+k, the
 sampler emits A=num_sampled samples s_0..s_{A-1} (s_j commits at S+1+j),
-and the NEXT step's chunk is [s_{A-1}, d'_1..d'_k] at S+A..S+A+k — the
+and the NEXT step's chunk is [s_{A-1}, d'_1..d'_k] at S+A..S+A+k - the
 bonus is RE-FED as row 0 and 5 of 6 tokens are NEW drafts produced by
 speculator.propose() AFTER v2's postprocess hook
 (v1/worker/gpu/model_runner.py:1941-1975). v2 hashed [s_0..s_{A-1}] at
-pos[0]+1.. (engram_prefetch_v2.py:265-282) — a stream no gather ever
+pos[0]+1.. (engram_prefetch_v2.py:265-282) - a stream no gather ever
 hashes; only the last element s_{A-1} lands on the true next-chunk start
 (Q+A), giving the recorded boundary-gen partials of exactly 12 rows (one
 token x 12 owned hash columns) and 0 on lagged mid-run pairs.
@@ -188,7 +188,7 @@ STAGER_METHODS = MARKER + '''
             # out read a buffer no newer enqueue had touched (seqlock).
             self._pf_gen += 1
             # Order the side stream behind main-stream work queued so far.
-            # MUST be issued while the MAIN stream is current — inside the
+            # MUST be issued while the MAIN stream is current - inside the
             # with-block below current_stream() IS the side stream and
             # wait_stream(self) is a no-op (stale-read bug, fixed round 20).
             self._pf_stream.wait_stream(_torch.cuda.current_stream())
@@ -496,7 +496,7 @@ STAGER_METHODS = MARKER + '''
 
 STAGE_DEF_ANCHOR = "    @torch.inference_mode()\n    def stage("
 
-# v2's runner hook (postprocess_sampled anchor + v2 marker) — removed and
+# v2's runner hook (postprocess_sampled anchor + v2 marker) - removed and
 # relocated post-propose when upgrading a v2-patched tree. v2's marker line
 # is `MARKER + "\\n"` inserted right after the anchor text.
 V2_RUNNER_BLOCK = """# --- engram-prefetch-v2 ---
@@ -680,7 +680,7 @@ def apply(model_root: Path, runner: Path, vllm_root: Path | None = None) -> None
         if V3_MARKER not in rtext:
             if V1_MARKER in rtext:
                 raise SystemExit(
-                    "engram_prefetch_v3: v1 runner hook present — apply v2 "
+                    "engram_prefetch_v3: v1 runner hook present - apply v2 "
                     "first or clean the tree"
                 )
             if RUNNER_ANCHOR not in rtext:

@@ -1,0 +1,33 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "parakeet-tdt-0-6b-v3-q8-0-e3880d0aaaaf-b5813a1005",
+      "path": "parakeet-tdt-0.6b-v3.q8_0.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e3880d0aaaaf2c308ea2c35016b2b895c423eb3fda924c1b463d1c19b7f4d32e",
+      "size_bytes": 713975456
+    }
+  ],
+  "format": {
+    "precision": "int8",
+    "quantization": "gguf-q8-0"
+  },
+  "identity": {
+    "model": {
+      "publisher": "nvidia",
+      "slug": "parakeet-tdt-0-6b-v3"
+    },
+    "publisher": "nvidia",
+    "slug": "parakeet-tdt-0-6b-v3-q8-0-gguf-541d1f99",
+    "variant": "Parakeet TDT 0.6B v3 Q8_0 GGUF 541d1f99",
+    "version": "Parakeet TDT 0.6B v3 Q8_0 GGUF 541d1f99"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3",
+    "revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b"
+  }
+}

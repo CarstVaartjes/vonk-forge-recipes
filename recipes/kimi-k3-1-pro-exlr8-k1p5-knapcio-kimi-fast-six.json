@@ -4337,11 +4337,11 @@
       "Moonshot AI",
       "knapcio"
     ],
-    "source_reference": "https://github.com/knapcio/kimi-fast/blob/7dc6340e72f1b5113a8aaf25eba94152b9ccb7b0/docs/running.md"
+    "source_reference": "https://github.com/knapcio/kimi-fast/blob/97bd6d1e6ad7cb9c882990788a81faf0893e7aea/docs/running.md"
   },
   "release": {
-    "released_at": "2026-12-11",
-    "version": "1.5.2"
+    "released_at": "2026-12-14",
+    "version": "1.8.0"
   },
   "runtime": {
     "arguments": [
@@ -4368,7 +4368,7 @@
       {
         "name": "kv-cache-tokens",
         "setting": null,
-        "value": 2097152
+        "value": 1835008
       },
       {
         "name": "max-batch-rows",

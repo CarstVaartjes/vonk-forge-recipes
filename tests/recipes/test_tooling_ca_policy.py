@@ -61,7 +61,7 @@ def test_uv_has_one_exact_owner() -> None:
     sources = [
         (name, (ROOT / name).read_text())
         for name in paths
-        if name.startswith((".github/", "tools/", "scripts/", "contracts/"))
+        if name.startswith((".github/", "tools/", "scripts/", "contracts/", "deploy/"))
         and (ROOT / name).is_file()
         and (ROOT / name).suffix not in {".png", ".whl", ".pyc"}
     ]

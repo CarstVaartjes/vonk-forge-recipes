@@ -47,6 +47,12 @@ FROM registry.example/base:runtime@sha256:%s
             + b" AS later\n",
             "digest pinned",
         ),
+        (
+            b"FROM registry.example/base@sha256:"
+            + b"a" * 64
+            + b" AS creator\nFROM creator\n",
+            "digest pinned",
+        ),
     ],
 )
 def test_build_inputs_reject_unsafe_external_from(content: bytes, message: str) -> None:

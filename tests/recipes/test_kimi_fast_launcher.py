@@ -161,7 +161,9 @@ def test_a_rank_packs_once_then_serves_the_placement(launch) -> None:
     assert flags["--rank"] == "0"
     assert flags["--model-id"] == "kimi-k3.1-pro"
     assert flags["--max-model-len"] == "1048576"
-    assert flags["--kv-cache-tokens"] == "2097152"
+    argv = _recipe_argv()
+    recipe_flags = dict(zip(argv[::2], argv[1::2], strict=True))
+    assert flags["--kv-cache-tokens"] == recipe_flags["--kv-cache-tokens"]
     assert flags["--max-batch-rows"] == "4096"
     assert flags["--spec-len"] == "8"
     assert f"PACK_DIR={pack}" in serve
@@ -177,7 +179,7 @@ def test_a_rank_packs_once_then_serves_the_placement(launch) -> None:
 def test_a_worker_packs_its_own_shard_and_one_device_serves_both_rails(
     launch,
 ) -> None:
-    done, log = launch(4, {"NCCL_IB_HCA": "rocep1s0f1:1"})
+    done, log = launch(4, {"NCCL_IB_HCA": "=rocep1s0f1:1"})
     assert done.returncode == 0, done.stderr
     assert log[0].endswith("/r4.partial/rank4.kimi --rank 4")
     serve = _line(log, "kimi-serve").split()
@@ -197,14 +199,15 @@ def test_a_failed_pack_starts_nothing_and_is_redone(launch) -> None:
     assert log[0].startswith("kimi_pack_v6")
 
 
-def test_a_failed_serve_discards_the_pack_and_the_next_start_repacks(launch) -> None:
-    done, _ = launch(0, {"SERVE_DIES": "1"})
+def test_a_worker_whose_serve_fails_keeps_its_pack_and_reuses_it(launch) -> None:
+    # A stop of rank 0 ends every worker's serve non-zero; the pack stays valid.
+    done, _ = launch(2, {"SERVE_DIES": "1"})
     assert done.returncode == 7
-    assert not (launch.cache / "r0").exists()
+    assert (launch.cache / "r2").is_dir()
 
-    done, log = launch(0)
+    done, log = launch(2)
     assert done.returncode == 0, done.stderr
-    assert log[0].startswith("kimi_pack_v6")
+    assert not any(line.startswith("kimi_pack_v6") for line in log)
 
 
 @pytest.mark.parametrize(

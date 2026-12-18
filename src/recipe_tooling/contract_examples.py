@@ -10,8 +10,11 @@ each with its display.
 from __future__ import annotations
 
 import argparse
+import base64
 import copy
 import json
+import math
+import struct
 from typing import Any
 
 from recipe_tooling.paths import REPO_ROOT
@@ -28,6 +31,7 @@ from vonk_forge_contracts import (
     require_api_of,
     require_display_of,
 )
+from vonk_forge_contracts.detection import DetectionRequest, DetectionResponse
 
 ROOT = REPO_ROOT
 
@@ -343,6 +347,26 @@ def _decision_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
                     },
                     "assertions": ["decision.probabilities"],
                 },
+                {
+                    "name": "decide-packed",
+                    "kind": "openai.systemone",
+                    "request": {
+                        "transport": "http",
+                        "method": "POST",
+                        "path": "/v1/systemone",
+                        "body": {
+                            "model": "synthetic-tiny",
+                            "state": "Is this easy?",
+                            "questions": {
+                                "easy": {"type": "noul", "instructions": "Easy?"}
+                            },
+                            "read_kwargs": {
+                                "decision_attention_layout": "state_sees_no_questions"
+                            },
+                        },
+                    },
+                    "assertions": ["decision.probabilities"],
+                },
             ],
         }
     }
@@ -358,6 +382,7 @@ def _decision_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
                 "audio": False,
                 "pdf": False,
             },
+            "decision_attention_layouts": ["state_sees_no_questions"],
         },
     }
     recipe_model = RecipeDefinition.model_validate(decision)
@@ -500,6 +525,309 @@ def _embedding_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
     )
 
 
+# The 64x64 PNG of the qualification fixture ``generic-image-png``.
+_TINY_PNG_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+
+
+def _detection_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
+    """A synthetic ``/v1/detect`` recipe, its API document and a refusal."""
+
+    detection = copy.deepcopy(build)
+    detection["identity"]["slug"] = "synthetic-tiny-build-detection"
+    detection["runtime"]["engine"] = "tessera"
+    detection["settings"] = {"kind": "detection", "knobs": {}}
+    detection["validation"] = {
+        "serving": {
+            "interface": "openai",
+            "checks": [
+                {
+                    "name": "health",
+                    "kind": "openai.health",
+                    "request": {
+                        "transport": "http",
+                        "method": "GET",
+                        "path": "/v1/models",
+                    },
+                    "assertions": ["endpoint.healthy"],
+                },
+                {
+                    "name": "detect",
+                    "kind": "openai.detect",
+                    "request": {
+                        "transport": "http",
+                        "method": "POST",
+                        "path": "/v1/detect",
+                        "body": {"model": "synthetic-tiny", "image": _TINY_PNG_URI},
+                    },
+                    "assertions": ["detection.result"],
+                },
+            ],
+        }
+    }
+    block = {
+        "mode": "detection",
+        "task": "pose",
+        "image_size": 640,
+        "max_image_size": 2048,
+        "classes": ["person"],
+    }
+    api = {**_api_for(detection, seed), "api": block}
+    check_recipe_api(
+        RecipeDefinition.model_validate(detection), RecipeApi.model_validate(api)
+    )
+    _write("recipe-detection.json", detection)
+    _write("recipe-api-detection.json", api)
+    detect = detection["validation"]["serving"]["checks"][1]
+    for name, error, request in (
+        (
+            "recipe-serving-detect-not-v1-detect",
+            "detection checks require /v1/detect and detection.result",
+            {**detect["request"], "path": "/v1/embeddings"},
+        ),
+        (
+            "recipe-serving-detect-without-image",
+            "image\n  Field required",
+            {**detect["request"], "body": {"model": "synthetic-tiny"}},
+        ),
+    ):
+        refused = copy.deepcopy(detection)
+        refused["validation"]["serving"]["checks"][1] = {**detect, "request": request}
+        _invalid(name, "RecipeDefinition", error, refused)
+    # The one exchange both repositories read: a pose request in the gateway's JSON
+    # form and the answer tessera v0.7.7 writes for it (``timing_ms`` is its own).
+    exchange = {
+        "request": {
+            "model": "synthetic-tiny",
+            "image": _TINY_PNG_URI,
+            "conf": 0.25,
+            "classes": ["person"],
+        },
+        "response": {
+            "model": "synthetic-tiny",
+            "image": {"width": 64, "height": 64},
+            "detections": [
+                {
+                    "label": "person",
+                    "class_id": 0,
+                    "confidence": 0.875,
+                    "box": {"x1": 8.5, "y1": 4.0, "x2": 40.25, "y2": 60.0},
+                    "keypoints": [[24.0, 10.5, 0.9375]] * 17,
+                }
+            ],
+            "timing_ms": {
+                "decode": 0.25,
+                "preprocess": 0.5,
+                "inference": 3.5,
+                "postprocess": 0.25,
+                "total": 4.5,
+            },
+        },
+    }
+    DetectionRequest.model_validate(exchange["request"])
+    DetectionResponse.model_validate(exchange["response"])
+    _write("api-vectors/detection-exchange.json", exchange)
+    _invalid(
+        "recipe-api-detection-image-size-above-max",
+        "RecipeApi",
+        "image_size exceeds max_image_size",
+        {**api, "api": {**block, "image_size": 4096}},
+    )
+
+
+def _tone(samples: int, hertz: int) -> str:
+    """Base64 PCM16LE mono at 24 kHz: a short sine, the same bytes every run."""
+
+    frames = (
+        round(8192 * math.sin(2 * math.pi * hertz * n / 24_000)) for n in range(samples)
+    )
+    return base64.b64encode(
+        b"".join(struct.pack("<h", frame) for frame in frames)
+    ).decode("ascii")
+
+
+def _realtime_exchange() -> list[dict[str, Any]]:
+    """One manual-commit session as tessera v0.8.1 answers it, in order.
+
+    Every event is OpenAI's own Realtime shape (GA names), so this repository
+    keeps no model of the protocol: a reader looks at ``type`` and the few
+    fields it names. A manual commit never replies by itself, so the client
+    sends ``response.create`` after the transcript: no pacing, no VAD timing.
+    """
+
+    heard = _tone(480, 220)
+    spoken = _tone(12_000, 440)  # 0.5 s
+    session = {"id": "sess_synthetic", "object": "realtime.session"}
+    item = "item_synthetic"
+    response = {"id": "resp_synthetic", "object": "realtime.response"}
+    steps: list[tuple[str, dict[str, Any]]] = [
+        ("server", {"type": "session.created", "session": session}),
+        (
+            "client",
+            {"type": "session.update", "session": {"turn_detection": None}},
+        ),
+        ("server", {"type": "session.updated", "session": session}),
+        ("client", {"type": "input_audio_buffer.append", "audio": heard}),
+        ("client", {"type": "input_audio_buffer.append", "audio": heard}),
+        ("client", {"type": "input_audio_buffer.commit"}),
+        (
+            "server",
+            {
+                "type": "conversation.item.input_audio_transcription.delta",
+                "item_id": item,
+                "content_index": 0,
+                "delta": "hello there",
+            },
+        ),
+        ("server", {"type": "input_audio_buffer.committed", "item_id": item}),
+        (
+            "server",
+            {
+                "type": "conversation.item.input_audio_transcription.completed",
+                "item_id": item,
+                "content_index": 0,
+                "transcript": "hello there",
+            },
+        ),
+        ("client", {"type": "response.create"}),
+        ("server", {"type": "response.created", "response": response}),
+        (
+            "server",
+            {
+                "type": "response.output_audio_transcript.delta",
+                "response_id": response["id"],
+                "delta": "Hi",
+            },
+        ),
+        (
+            "server",
+            {
+                "type": "response.output_audio.delta",
+                "response_id": response["id"],
+                "delta": spoken,
+            },
+        ),
+        (
+            "server",
+            {
+                "type": "response.output_audio_transcript.done",
+                "response_id": response["id"],
+                "transcript": "Hi",
+            },
+        ),
+        (
+            "server",
+            {"type": "response.output_audio.done", "response_id": response["id"]},
+        ),
+        (
+            "server",
+            {
+                "type": "response.done",
+                "response": {**response, "status": "completed"},
+            },
+        ),
+    ]
+    return [
+        {
+            "from": origin,
+            "event": {**event, "event_id": f"event_{n}"}
+            if origin == "server"
+            else event,
+        }
+        for n, (origin, event) in enumerate(steps)
+    ]
+
+
+def _realtime_example(build: dict[str, Any], seed: dict[str, Any]) -> None:
+    """A synthetic ``/v1/realtime`` recipe, its API document, the shared exchange."""
+
+    realtime = copy.deepcopy(build)
+    realtime["identity"]["slug"] = "synthetic-tiny-build-realtime"
+    realtime["runtime"]["engine"] = "tessera"
+    realtime["runtime"]["arguments"] += [
+        {"name": "max-model-len", "setting": "context_tokens"}
+    ]
+    # The contract refuses a health-only check list and no WebSocket serving kind
+    # exists yet, so the checks are health plus a plain text chat: tessera's live
+    # process also answers chat.
+    realtime["validation"] = {
+        "serving": {
+            "interface": "openai",
+            "checks": [
+                {
+                    "name": "health",
+                    "kind": "openai.health",
+                    "request": {
+                        "transport": "http",
+                        "method": "GET",
+                        "path": "/v1/models",
+                    },
+                    "assertions": ["endpoint.healthy"],
+                },
+                {
+                    "name": "chat",
+                    "kind": "openai.chat",
+                    "request": {
+                        "transport": "http",
+                        "method": "POST",
+                        "path": "/v1/chat/completions",
+                        "body": {
+                            "model": "$MODEL",
+                            "max_tokens": 16,
+                            "messages": [{"role": "user", "content": "Say hello."}],
+                        },
+                    },
+                    "assertions": ["chat.nonempty", "chat.output-cap"],
+                },
+            ],
+        }
+    }
+    block = {
+        "mode": "realtime",
+        "max_context_tokens": {"setting": "context_tokens"},
+        "conversation": True,
+        "input_formats": ["pcm16", "g711_ulaw", "g711_alaw"],
+        "audio_output": True,
+        "output_formats": ["pcm16"],
+        "voices": ["default"],
+        "languages": ["en", "nl"],
+        "turn_detection": ["server_vad"],
+        "tools": {"kind": "supported", "tool_choice": [], "parallel_calls": True},
+        "interruptions": True,
+        "echo_cancellation": False,
+    }
+    api = {**_api_for(realtime, seed), "api": block}
+    check_recipe_api(
+        RecipeDefinition.model_validate(realtime), RecipeApi.model_validate(api)
+    )
+    _write("recipe-realtime.json", realtime)
+    _write("recipe-api-realtime.json", api)
+    _write(
+        "api-vectors/realtime-exchange.json",
+        {"steps": _realtime_exchange()},
+    )
+    _invalid(
+        "recipe-api-realtime-voices-without-audio-output",
+        "RecipeApi",
+        "voices and output_formats are listed exactly when audio_output is true",
+        {**api, "api": {**block, "audio_output": False}},
+    )
+    _invalid(
+        "recipe-api-realtime-transcription-with-tools",
+        "RecipeApi",
+        "a transcription-only realtime route has no audio output or tools",
+        {
+            **api,
+            "api": {
+                **block,
+                "conversation": False,
+                "audio_output": False,
+                "output_formats": [],
+                "voices": [],
+            },
+        },
+    )
+
+
 def _api_vectors(
     build: dict[str, Any], options: dict[str, Any], seed: dict[str, Any]
 ) -> None:
@@ -524,6 +852,8 @@ def _api_vectors(
     _decision_example(build, seed)
     _audio_examples(build, seed)
     _embedding_example(build, seed)
+    _detection_example(build, seed)
+    _realtime_example(build, seed)
     options_model = RecipeDefinition.model_validate(options)
     options_api = RecipeApi.model_validate(api_options)
     vectors = []

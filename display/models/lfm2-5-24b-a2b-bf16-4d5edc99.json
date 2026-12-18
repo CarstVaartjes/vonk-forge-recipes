@@ -1,0 +1,38 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "LFM2.5-24B-A2B immutable upstream checkpoint. Physical Spark qualification pending.",
+  "family_title": "LiquidAI LFM2.5",
+  "identity": {
+    "publisher": "liquidai",
+    "slug": "lfm2-5-24b-a2b-bf16-4d5edc99"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "LiquidAI"
+    ],
+    "spdx": "LicenseRef-LFM-1.0",
+    "url": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B/blob/1769516ac588c4c558089c94f27d96b0dc67b183/LICENSE"
+  },
+  "lineage": {
+    "family": "lfm",
+    "flavor": "instruct",
+    "generation": "LFM2.5",
+    "line": "lfm-24b-a2b",
+    "model": "lfm2-5-24b-a2b",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "LFM2.5-24B-A2B",
+  "tags": [
+    "candidate",
+    "lfm2-5"
+  ]
+}

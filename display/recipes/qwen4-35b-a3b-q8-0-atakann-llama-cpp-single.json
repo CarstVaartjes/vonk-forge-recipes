@@ -1,0 +1,20 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's Qwen4-35B-A3B llama.cpp tier on one Spark: unsloth's Q8_0 GGUF of Qwen4-35B-A3B (60.0 GB in two files), on llama.cpp b13043 built for sm_121 with CUDA 13.0.3 as the kit's images/llama-cpp-b13043 does. Qwen's 12-07 MTP head is read from inside the GGUF (the kit passes no separate draft file): multi-token prediction drafts three tokens (spec-type draft-mtp, spec-draft-n-max 3). The kit's command: all layers on the GPU, a 262,144-token window (the creator's own measured setting; the model's native maximum is 1,048,576 tokens) in one slot, flash attention, the GGUF's Jinja chat template and metrics. Text only (no vision projector). Thinking is on by default; turn it off per request with enable_thinking false in chat_template_kwargs. The image is built here from the same llama.cpp commit (a digest-checked archive, without the web UI). The creator reports, with three drafts, one user, thinking off and Qwen's non-thinking sampling, a median of five runs on 2026-12-11: 79.6 tok/s on code, 85.5 on JSON, 75.3 on a rewrite, 69.3 on an explanation and 48.2 on a story (about 50 on every prompt without drafts), and, from an earlier run with two drafts, 52 tok/s after a 128K prompt and 44 tok/s after a 250K prompt. Memory: the declared peak is the creator's measured use (lowest free memory 51 GiB on a clean start, so about 70.7 GiB used). Weights Apache-2.0, kit MIT; licences are information only.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-q8-0-atakann-llama-cpp-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "gguf",
+    "llama-cpp",
+    "mtp",
+    "q8-0",
+    "qwen4",
+    "reasoning",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B Q8_0 llama.cpp single Spark (atakann)"
+}

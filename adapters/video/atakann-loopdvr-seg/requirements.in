@@ -1,0 +1,3 @@
+# The Vonk job-input contract (vonk_agent_protocol, installed --no-deps) needs pydantic>=2.13.5; the Ultralytics image
+# ships 2.13.4. Only the packages the image has at an older version are locked here.
+pydantic==2.13.5

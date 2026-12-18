@@ -2,13 +2,14 @@
 
 People choose between models, engines and creators; the site, the Controller and
 vonkctl show what each is from one display per choice: ``display/engines/<engine>.json``
-for every ``runtime.engine`` word, ``display/creators/<slug>.json`` claiming the source
-account (``owners``) of every recipe's ``provenance.source_reference``, and ``about`` on
-every ``display/families/<slug>.json`` (``library_checks.about_problems``). A source
-account claimed by two creators fails too. Display only: nothing here touches a digest.
+for every ``runtime.engine`` word, ``display/creators/<slug>.json`` claiming the account
+(``owners``) of the repository every recipe came from (its display's ``origin``, else its
+``provenance.source_reference``), and ``about`` on every ``display/families/<slug>.json``
+(``library_checks.about_problems``). A source account claimed by two creators fails too.
+Display only: nothing here touches a digest.
 
-Only the recipes and Family files the change adds or changes are judged
-(``--paths-from``); ``--all`` judges the whole library.
+Only the recipes (their recipe or display file) and Family files the change adds or
+changes are judged (``--paths-from``); ``--all`` judges the whole library.
 """
 
 from __future__ import annotations
@@ -20,7 +21,13 @@ from pathlib import Path, PurePosixPath
 
 from recipe_tooling.library_checks import about_problems
 from recipe_tooling.paths import REPO_ROOT
-from recipe_tooling.qualification.documents import creators, engines, families, recipe
+from recipe_tooling.qualification.documents import (
+    creators,
+    engines,
+    families,
+    recipe,
+    recipe_display,
+)
 
 ROOT = REPO_ROOT
 
@@ -44,7 +51,10 @@ def check(root: Path, paths: Iterable[str] | None = None) -> list[str]:
             for path in (root / folder).glob("*.json")
         ]
     paths = list(paths)
-    recipes = [recipe(stem, root) for stem in _stems(paths, "recipes")]
+    slugs = sorted(
+        set(_stems(paths, "recipes")) | set(_stems(paths, "display/recipes"))
+    )
+    recipes = [(recipe(slug, root), recipe_display(slug, root)) for slug in slugs]
     changed = set(_stems(paths, "display/families"))
     judged = {slug: f for slug, f in families(root).items() if slug in changed}
     return about_problems(recipes, engines(root), creators(root), judged)

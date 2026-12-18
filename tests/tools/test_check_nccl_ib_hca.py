@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -64,3 +65,21 @@ def test_only_added_lines_of_adapter_code_are_judged(tmp_path: Path) -> None:
     )
     problems = guard.check(tmp_path, diff)
     assert [p.split(":")[:2] for p in problems] == [["adapters/a/run.sh", "2"]]
+
+
+def test_a_creator_copy_keeps_its_own_value_and_our_launcher_is_judged(
+    tmp_path: Path,
+) -> None:
+    adapter = tmp_path / "adapters/a/b"
+    adapter.mkdir(parents=True)
+    source = {"repo": "creator/recipe", "commit": "a" * 40}
+    manifest = {"source": source, "ours": ["serve.sh"]}
+    (adapter / "vendored-upstream.json").write_text(json.dumps(manifest))
+    (adapter / "serve.sh").write_text("export NCCL_IB_HCA=rocep1s0f1\n")
+    (adapter / "launch.sh").write_text("export NCCL_IB_HCA=rocep1s0f1\n")
+    diff = (
+        "+++ b/adapters/a/b/serve.sh\n@@ -0,0 +1 @@\n+export NCCL_IB_HCA=rocep1s0f1\n"
+        "+++ b/adapters/a/b/launch.sh\n@@ -0,0 +1 @@\n+export NCCL_IB_HCA=rocep1s0f1\n"
+    )
+    problems = guard.check(tmp_path, diff)
+    assert [p.split(":")[:2] for p in problems] == [["adapters/a/b/serve.sh", "1"]]

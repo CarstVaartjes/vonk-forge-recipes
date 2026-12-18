@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/castlenthesky",
+      "https://github.com/castlenthesky/breeze-tts-server"
+    ],
+    "summary": "castlenthesky publishes breeze-tts-server on GitHub, a self-hosted server for BreezeBlue's Breeze TTS 2 speech model. It runs BreezeBlue's inference code unmodified inside a Docker image and adds an HTTP API on top: speech generation with voice design, cloning and direction, saved voices, a voice changer, a description of the server's capabilities, and CUDA-graph fast modes. The repository includes a compose file with settings for the NVIDIA DGX Spark."
+  },
+  "homepage": "https://github.com/castlenthesky",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/castlenthesky"
+  ],
+  "slug": "castlenthesky",
+  "title": "castlenthesky"
+}

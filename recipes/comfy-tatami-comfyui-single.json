@@ -1,0 +1,331 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/media/comfyui-tatami"
+      },
+      "dockerfile": "adapters/media/comfyui-tatami/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "comfy-tatami-comfyui-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "image-job",
+      "input": {
+        "max_bytes": 16777216,
+        "media_types": [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ],
+        "required": true,
+        "slots": [
+          {
+            "description": "One flat, top-down, evenly lit texture image. Its size is kept: the maps come out at the input's size, and the creator trained on 1024 px crops of 2048 px material renders.",
+            "extensions": [
+              ".jpg",
+              ".jpeg",
+              ".png",
+              ".webp"
+            ],
+            "id": "image",
+            "label": "Texture image",
+            "max_file_bytes": 16777216,
+            "max_files": 1,
+            "max_total_bytes": 16777216,
+            "media_types": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ],
+            "min_files": 1
+          }
+        ]
+      },
+      "output": {
+        "max_total_bytes": 268435456,
+        "slots": [
+          {
+            "description": "The five PBR maps at the input's size, named by the creator's workflow: tatami_basecolor.png (8-bit sRGB), tatami_normal.png (8-bit RGB), tatami_height.png (16-bit grayscale), tatami_roughness.png and tatami_ao.png (8-bit grayscale).",
+            "extensions": [
+              ".png"
+            ],
+            "id": "maps",
+            "label": "PBR maps",
+            "max_file_bytes": 67108864,
+            "max_files": 5,
+            "max_total_bytes": 268435456,
+            "media_types": [
+              "image/png"
+            ],
+            "min_files": 5
+          }
+        ]
+      }
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "files": [
+        {
+          "file_id": "transformer",
+          "id": "primary-transformer",
+          "mount": {
+            "target": "/models/transformer"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "conditioning-albedo",
+          "id": "primary-conditioning-albedo",
+          "mount": {
+            "target": "/models/conditioning-albedo"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "conditioning-depth",
+          "id": "primary-conditioning-depth",
+          "mount": {
+            "target": "/models/conditioning-depth"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "conditioning-normals",
+          "id": "primary-conditioning-normals",
+          "mount": {
+            "target": "/models/conditioning-normals"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "lora-ao",
+          "id": "primary-lora-ao",
+          "mount": {
+            "target": "/models/lora-ao"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "lora-basecolor",
+          "id": "primary-lora-basecolor",
+          "mount": {
+            "target": "/models/lora-basecolor"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "lora-height",
+          "id": "primary-lora-height",
+          "mount": {
+            "target": "/models/lora-height"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "lora-normal",
+          "id": "primary-lora-normal",
+          "mount": {
+            "target": "/models/lora-normal"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "lora-roughness",
+          "id": "primary-lora-roughness",
+          "mount": {
+            "target": "/models/lora-roughness"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vae-albedo",
+          "id": "primary-vae-albedo",
+          "mount": {
+            "target": "/models/vae-albedo"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vae-depth",
+          "id": "primary-vae-depth",
+          "mount": {
+            "target": "/models/vae-depth"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        },
+        {
+          "file_id": "vae-normals",
+          "id": "primary-vae-normals",
+          "mount": {
+            "target": "/models/vae-normals"
+          },
+          "roles": [
+            "entrypoint"
+          ]
+        }
+      ],
+      "id": "primary",
+      "model": {
+        "content_sha256": "c16e02fbbeb6c2a0d7e08ca38c89b8ac234dd9f121fcabd3c4cbdcc24e4e3eb0",
+        "kind": "model",
+        "publisher": "comfy-org",
+        "slug": "comfy-tatami-a7ebbdc4"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Comfy-Org",
+      "huawei-bayerlab",
+      "Qwen"
+    ],
+    "source_reference": "https://huggingface.co/Comfy-Org/Comfy-Tatami/tree/a7ebbdc4d2d4374b4823a2b07a563cfc7be071c1"
+  },
+  "release": {
+    "released_at": "2026-12-18",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "workflow",
+        "setting": null,
+        "value": "/opt/vonk/source/workflows/comfy-tatami-i2mat.json"
+      },
+      {
+        "name": "workflow-sha256",
+        "setting": null,
+        "value": "8bb65f5edabffaaae50f9d23c47dd92fe8fc557eda43faedb5f1b2283e0cfb28"
+      },
+      {
+        "name": "output-mime",
+        "setting": null,
+        "value": "image/png"
+      },
+      {
+        "name": "seed",
+        "setting": null,
+        "value": 0
+      }
+    ],
+    "engine": "comfyui",
+    "entrypoint": [
+      "/opt/vonk/bin/comfyui-job"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": null,
+    "kind": "job",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 29786859674,
+            "image_bytes": 5000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 48000000000
+          },
+          "memory": {
+            "peak_bytes": 100000000000,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "inference.completed",
+            "artifact.output"
+          ],
+          "kind": "image-job.output",
+          "name": "job-output",
+          "request": {
+            "fixture": "qualification/fixtures/tiny.png",
+            "input_slots": {
+              "image": "qualification/fixtures/tiny.png"
+            },
+            "output_slot": "maps",
+            "transport": "job"
+          }
+        }
+      ],
+      "interface": "image-job"
+    }
+  }
+}

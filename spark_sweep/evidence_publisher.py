@@ -832,7 +832,7 @@ class EvidencePublisher:
             alerts.append(
                 f"evidence publisher: {len(record.refused)} records refused and left "
                 f"out of the publication (red twice: {record.refused_because}); "
-                "they return when their content changes"
+                "they are released when main moves and a publishing batch runs"
             )
         elif record.state == PublisherState.REFUSED:
             alerts.append(f"evidence publisher: failing repeatedly: {record.signature}")

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/ace-music-v1-flash-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "d6c55d5f77b21ece35cd3cdf270f2a124cb1965c4599ae4734de2f61752b7ba2",
+        "source_bundle_sha256": "fe37bdf81dc68f353885ed10296c282c6c344dae745306181b9e27244e7da28a",
+        "runtime_image": {
+          "build_key": "6d8ef80dc40dc0c9e65e1dc4e1306f372d14edd54f4db32c67a8f251c92eddc2",
+          "image_digest": "sha256:408667239da0e6eabc66631bf320decc252e66919500d14e42a6aedf65c37318"
+        },
+        "model_digests": [
+          "f5b3cc8b31d761f2871a2948f1309e90677f1dbe145fb0313912cb39d72b7bae"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.job_failure",
+      "cause_summary": "Artifact job failed; needs fix",
+      "evidence_refs": [
+        "01121e81bcd143ba47331c9539a24fdae3823cefa6883decac8dd0594313da08"
+      ],
+      "tested_at": "2026-12-13T16:52:37.149563Z",
+      "platform": {
+        "controller_source_sha": "73304e5b0cfe2032870eb8fe821f3c753fc0f5bc",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "12f8c2a2daecf7c6be18d2eec5c24d8b5ec8873428e8359680f2f35c2069ace7",
+        "source_bundle_sha256": "e627b59b35ba8d2256b55c8050bb222d72550e170840f2b84e6c1a0990ca9890",
+        "runtime_image": {
+          "build_key": "ae287bd11b2502add918fa520362d45f3551dc94d5c3d353c40929d00bec44f3",
+          "image_digest": "sha256:4686bb98a62214c5002519bca5a6284682d8e68da54c038795970f25fd490713"
+        },
+        "model_digests": [
+          "f5b3cc8b31d761f2871a2948f1309e90677f1dbe145fb0313912cb39d72b7bae"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "08b1cfa3cdf419bd8e5c5e89dfc18f24011374e616b309651df7b46d8b7f5c12"
+      ],
+      "tested_at": "2026-12-16T10:40:49.370217Z",
+      "platform": {
+        "controller_source_sha": "308904db7fac1039435bc53aee7aecf2daba5c68",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

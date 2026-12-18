@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "418a9eb0f9a6393148ac516a1226ad960f07cd590f37d6017f3f46831cddd650",
+        "content_sha256": "b506cf194c9be4bba5089ea7aa02feec5bacf704c35c50d4674ea5600fbdb4e4",
         "kind": "model",
         "publisher": "local-inference-lab",
-        "slug": "qwen4-35b-a3b-nvfp4-qad-local-inference-lab-ec22828e"
+        "slug": "qwen4-35b-a3b-nvfp4-qad-local-inference-lab-79ff2f57"
       }
     },
     {
@@ -196,8 +196,8 @@
     "source_reference": "https://github.com/WIVEB/qwen4-35b-a3b-dgx-spark/tree/0be63a6ff35fa3396459948edfe0cc8c15bac462"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "1.0.0"
+    "released_at": "2026-12-11",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -361,7 +361,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 35156872351,
+            "artifact_bytes": 35156872831,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 30000000000

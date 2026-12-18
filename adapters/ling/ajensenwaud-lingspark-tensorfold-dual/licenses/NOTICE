@@ -1,0 +1,7 @@
+LingSpark 3.2 engine image: third-party notices
+
+FFmpeg 9.0.2 (https://ffmpeg.org) is in the image, built without GPL parts and linked statically into
+/opt/tensorfold/native/lib/libtfvideo.so to decode video input. FFmpeg is licensed under the GNU LGPL 2.1 or later.
+Its licence is in the image at /opt/tensorfold/licenses/ffmpeg/. Its source is
+https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz, and TensorFold's tools/zig/build_ffmpeg.sh and `zig build video
+-Dffmpeg=PREFIX` rebuild the library against it or any other FFmpeg build.

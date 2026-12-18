@@ -1,0 +1,39 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_COMMIT=\"(?P<version>[0-9a-f]{40})\"",
+        "repo_pattern": "^TF_REPO=\"\\$\\{TF_REPO:-https://github\\.com/(?P<repo>[^}\"]+)\\}\""
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/config.sh",
+        "override": {
+          "digest": "sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+          "reason": "the kit names the local tag qwen4spark-zig:0.17.0, which ajensenwaud/qwen4spark-1dgx@b981535e docker/Dockerfile.build builds on this image plus Zig 0.17.0 and the two decoders; the adapter rebuilds those stages"
+        },
+        "pattern": "^BASE_IMAGE=\"\\$\\{BASE_IMAGE:-(?P<version>[^}\"]+)\\}\"",
+        "repo": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "scripts/config.sh",
+        "pattern": "^PACK_REV=\"\\$\\{PACK_REV:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^PACK_REPO=\"\\$\\{PACK_REPO:-(?P<repo>[^}\"]+)\\}\""
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "licenses/CREDITS.md": "CREDITS.md",
+    "licenses/LICENSE": "LICENSE",
+    "licenses/NOTICE": "NOTICE"
+  }
+}

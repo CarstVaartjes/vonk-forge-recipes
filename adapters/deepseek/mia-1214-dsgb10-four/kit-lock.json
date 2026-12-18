@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "8108c1f477ea07125394e8be834696f6f9b13cfe",
+      "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "revision": "8108c1f477ea07125394e8be834696f6f9b13cfe"
+    }
+  },
+  "kit": {
+    "commit": "b338f887fa36a5d562d135f04c4b956a63e9d636",
+    "repo": "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "f2661fd53a99f4bf042cfc24c1f581150023ce65",
+      "repo": "kindlingai/Nemotron-3.5-Parse-exlr8-k4",
+      "revision": "f2661fd53a99f4bf042cfc24c1f581150023ce65"
+    }
+  },
+  "kit": {
+    "commit": "d83c36af0b50928c0c9ef42c5dab314ff80778c3",
+    "repo": "kindlingai/recipes"
+  }
+}

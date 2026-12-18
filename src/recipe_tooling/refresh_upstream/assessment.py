@@ -35,6 +35,7 @@ from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_http import UpstreamUnanswered
+from recipe_tooling.vendored_manifest import VendoredManifest
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
 # ---------------------------------------------------------------------------
@@ -316,21 +317,38 @@ class Assessor:
         patched: set[str] = set()
         problems: list[str] = []
         stale_docs: list[str] = []  # vendored copies of files no recipe runs (a README)
+        vendored_blobs: dict[
+            str, str
+        ] = {}  # stale vendored upstream path -> its new blob
         if owns_adapter:
             assert pin is not None
             patched = refresh_classification.patch_targets(pin.directory)
-            tree = vendored.fetch_tree(item.repo, item.target.sha)
+            # Every tree is fetched before the check: an upstream that does not answer
+            # reaches the handlers in assess, not check_adapter's "not checked" note. An
+            # `also` source is read at its own pin; only the creator's tree moves.
+            trees = {
+                (pin.repo, pin.commit): vendored.fetch_tree(item.repo, item.target.sha)
+            }
+            manifest = VendoredManifest.model_validate(
+                refresh_catalog_view.adapter_manifest(pin.directory)
+            )
+            for extra in manifest.also:
+                trees[(extra.repo, extra.commit)] = vendored.fetch_tree(
+                    extra.repo, extra.commit
+                )
             report = vendored.check_adapter(
                 pin.directory,
                 self.catalog.root,
-                lambda _repo, _commit: tree,
+                lambda repo, commit: trees[(repo, commit)],
                 at=item.target.sha,
             )
+            tree = trees[(pin.repo, pin.commit)]
             stale = {problem: (local, up) for problem, local, up in report.stale}
             for p in report.problems:
                 why = None
                 if p in stale:
                     local, upstream = stale[p]
+                    vendored_blobs[upstream] = tree.blobs[upstream]
                     why = self._review_vendored(
                         pin,
                         item,
@@ -360,19 +378,22 @@ class Assessor:
         )
         scope = cited or ()
         # Only a citation naming a subdirectory widens an owning kit's judging.
+        whole_kit = refresh_catalog_view.whole_kit(declared_kit)
         is_kit = item.kind == "source" and (
             bool(cited)
-            or (
-                not owns_adapter
-                and (
-                    refresh_catalog_view.whole_kit(declared_kit)
-                    if declared_kit is not None
-                    else cited is not None
-                )
+            or refresh_catalog_view.judges_whole_kit(
+                cited,
+                owns_adapter=owns_adapter,
+                declared_whole=refresh_catalog_view.whole_kit(declared_kit)
+                if declared_kit is not None
+                else None,
             )
         )
         mirrored: set[str] = set()
         judged = comparison
+        used: dict[str, str] | None = (
+            None  # used upstream path -> its blob at the target
+        )
         release_only = (
             owns_adapter
             and pin is not None
@@ -388,8 +409,8 @@ class Assessor:
             judged = refresh_catalog_view.scoped(
                 comparison,
                 scope,
-                refresh_items.unchanged(
-                    self.http, item.repo, item.current, item.target.sha
+                refresh_items.moves_nothing_that_runs(
+                    self.http, item.repo, item.current, item.target.sha, mirrored
                 ),
             )
             result.evidence.append(
@@ -411,8 +432,18 @@ class Assessor:
                 "release downloads; the move is judged by the release, not by source "
                 "changes.\n"
             )
+            if refresh_catalog_view.refuses_open_bind(
+                item.repo, item.target.version
+            ) and not refresh_catalog_view.passes_loopback_bind(context):
+                result.reasons.append(
+                    f"{item.label}: TensorFold {item.target.version} refuses to serve a "
+                    "non-loopback --host without an API key, and this recipe's launcher "
+                    "neither runs it behind tensorfold-loopback nor passes a key: add "
+                    "one, then move the release"
+                )
         else:
-            used_changes = self._used_changes(item, recipe, pin, patched, result)
+            used = self._used_changes(item, recipe, pin, patched, result)
+            used_changes = None if used is None else sorted(used)
         # What the adapter and recipe say, read once for both questions below.
         texts = refresh_catalog_view.adapter_texts(context, recipe)
         library = (
@@ -429,6 +460,37 @@ class Assessor:
             and not refresh_catalog_view.cites_kit(context, item.repo)
             else refresh_model.runs_all
         )
+
+        # What a reviewer judges, by content (the review issue's finding): the used
+        # files, else the judged comparison's files, and every stale vendored copy. A
+        # release-only move is judged by its release (the target).
+        content: dict[str, str] | None
+        if release_only:
+            content = None
+        elif used is not None:
+            content = used
+        else:
+            content = refresh_catalog_view.judged_content(
+                judged,
+                scope if is_kit else (),
+                mirrored,
+                lambda directory: refresh_items.tree_entry(
+                    self.http, item.repo, item.target.sha, directory
+                ),
+            )
+        if content is not None and used_changes is None:
+            # Only what needs review is in the finding: a changed runtime file that
+            # blocks nothing (a source file) must not reopen a closed review. A
+            # patch's target file is a reason of its own, so it stays.
+            blocking = set(
+                refresh_classification.blocking_paths(judged, mirrored, library)
+            )
+            content = {
+                path: blob
+                for path, blob in content.items()
+                if path in blocking or path in patched or path.endswith("/")
+            }
+        item.judged = None if content is None else content | vendored_blobs
 
         def classify(
             waived: Callable[[str], bool] = refresh_model.runs_all,
@@ -489,11 +551,32 @@ class Assessor:
             if owns_adapter and pin is not None
             else []
         )
+        if (
+            item.noop
+            and item.kind == "source"
+            and declared_kit is not None
+            and not is_kit
+            and not whole_kit
+        ):
+            # A whole:false kit's launch values (its tier files) are not judged here, so
+            # a commit move that touched none of the used files is not mirrored alone.
+            return
         if item.noop and (unmovable or classify()):
             # Nothing it runs changed, but riding along would lose something: the pin
             # stays with the archive it names, or with a waived script's change, which
             # the next real move's comparison then still holds.
             return
+        # An owning no-op item's ride-along is tried once on a copy: any reason it adds
+        # (a release asset or archive label that cannot move) keeps the pin with no
+        # reason; the next real move raises the review again.
+        ridden: dict[str, bytes | None] | None = None
+        if item.noop and owns_adapter:
+            assert pin is not None
+            ridden = dict(edits)
+            scratch = refresh_model.Assessment(result.recipe_id)
+            self._retarget_adapter(pin, item, ridden, scratch, sources)
+            if scratch.reasons:
+                return
         if unmovable:
             reasons.append(
                 ", ".join(f"`{path}`" for path in unmovable)
@@ -503,7 +586,9 @@ class Assessor:
             )
         result.reasons.extend(reasons)
         self._retarget_reference(new_recipe, item)
-        if owns_adapter:
+        if ridden is not None:
+            edits.update(ridden)
+        elif owns_adapter:
             assert pin is not None
             self._retarget_adapter(pin, item, edits, result, sources)
         elif is_kit:
@@ -534,8 +619,9 @@ class Assessor:
         pin: refresh_catalog_view.AdapterPin | None,
         patched: set[str],
         result: refresh_model.Assessment,
-    ) -> list[str] | None:
-        """Used upstream files that differ between the pin and the target.
+    ) -> dict[str, str] | None:
+        """Used upstream files that differ between the pin and the target, each with its
+        blob at the target ("" when gone).
 
         ``None`` means the whole repository is used (or a tree is unavailable) and the
         caller falls back to judging every changed file.
@@ -557,7 +643,7 @@ class Assessor:
             return None
         mods = refresh_catalog_view.active_mods(directory)
         used = named | patched | mods
-        changed: list[str] = []
+        changed: dict[str, str] = {}
         if used:  # nothing named needs no upstream tree to know nothing changed
             try:
                 old = vendored.fetch_tree(item.repo, item.current)
@@ -570,12 +656,12 @@ class Assessor:
                 return None
             under = [m + "/" for m in mods]
             names = set(old.blobs) | set(new.blobs)
-            changed = sorted(
-                p
-                for p in names
+            changed = {
+                p: new.blobs.get(p, "")
+                for p in sorted(names)
                 if (p in used or p.startswith(tuple(under)))
                 and old.blobs.get(p) != new.blobs.get(p)
-            )
+            }
         result.evidence.append(
             f"- {item.label}: {len(used)} referenced upstream file(s) checked by blob, "
             f"{len(changed)} changed; vendored files are compared byte for byte; other "

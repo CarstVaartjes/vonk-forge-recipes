@@ -1,0 +1,41 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "images/exllamav3-tabby/Dockerfile",
+        "pattern": "^ARG EXL3=(?P<version>[0-9a-f]{40})$",
+        "repo": "turboderp-org/exllamav3"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "images/exllamav3-tabby/Dockerfile",
+        "pattern": "^FROM nvcr.io/nvidia/pytorch@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "nvcr.io/nvidia/pytorch"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/qwen4-35b-a3b-exl3-8bpw-tabbyapi.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      },
+      "server": {
+        "datasource": "git-ref",
+        "file": "images/exllamav3-tabby/Dockerfile",
+        "pattern": "^ARG TABBY=(?P<version>[0-9a-f]{40})$",
+        "repo": "theroyallab/tabbyAPI"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "scan-sm121.py",
+    "tabby-serve"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "e84bc60172024aea72382f5a71844ae9fdbe5042",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

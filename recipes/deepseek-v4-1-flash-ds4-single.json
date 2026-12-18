@@ -10,7 +10,12 @@
       },
       "dockerfile": "adapters/deepseek/ds4/Dockerfile",
       "network": {
-        "hosts": []
+        "hosts": [
+          "codeload.github.com",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
       },
       "patches": []
     }
@@ -46,10 +51,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "4a0a7938cf5806781ae24757c7181b00209b35be0f226b1ce0dfd9350aef39c1",
+        "content_sha256": "ca06d760dcbce312593b200a9a147f58b6d13b9852dae79179334add4317d271",
         "kind": "model",
         "publisher": "antirez",
-        "slug": "deepseek-v4-1-flash-1017-ds4-q2-9dcee516"
+        "slug": "deepseek-v4-1-flash-1214-ds4-q2-d87feb39"
       }
     }
   ],
@@ -108,18 +113,18 @@
       "DeepSeek AI",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/68112aaa8e8edefd8657d7f7a648c8f98666ed12"
+    "source_reference": "https://github.com/antirez/ds4/tree/f9d70f7b2b962523c4d93624d1ff1651153031df"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "1.0.7"
+    "released_at": "2026-12-18",
+    "version": "1.0.10"
   },
   "runtime": {
     "arguments": [
       {
         "name": "model",
         "setting": null,
-        "value": "/models/DeepSeek-V4.1-Flash-1017-IQ2_XXS-Q2_K-imatrix.gguf"
+        "value": "/models/DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf"
       },
       {
         "name": "ssd-streaming",

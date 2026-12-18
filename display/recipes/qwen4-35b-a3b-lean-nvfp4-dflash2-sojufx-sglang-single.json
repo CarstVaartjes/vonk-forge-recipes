@@ -1,0 +1,30 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "draft"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with sojufx's lean SGLang profile (Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe): the creator's own Lean checkpoint (NVIDIA's official NVFP4 routed experts, 130 attention tensors derived from UkisAI's Swift fine-tune and converted to MXFP8, MXFP8 dense layers and output head; the head of its repository, which the creator's download script fetches unpinned) with RadixArk's DFlash2 drafter, on SGLang's Qwen4 day-0 image (SGLang 0.5.24.dev1, lmsysorg/sglang pinned by its linux/arm64 digest). Mirrors start.sh with PROFILE=lean, the creator's fastest profile on that checkpoint: a 262,144-token context, 4 concurrent requests with decode CUDA graphs up to batch 4, 0.65 static memory fraction, BF16 KV for target and drafter, 8,192-token prefill chunks, the FP8 sparse-attention indexer, the prefix (radix) cache with the linear-attention state checkpointed every 1,024 tokens at level 3 for hybrid caches, ReplaySSM verify, DFlash with 8-token blocks and block verification, the n-gram table kept in memory, FlashInfer linear-attention backends with a BF16 state, sleep when idle, strict thinking budgets (a request can cap its thinking with custom_params thinking_budget), cache reports, and the qwen4 reasoning and tool-call parsers, plus what makes it the fastest profile: the mixed ModelOpt quantization with an unquantized drafter, every SGLang file the creator patches (the MXFP8 drafter loader, a smaller hot-token draft vocabulary and a learned verify cutoff from Alssndr0, two GB10 kernel tiles) baked into the image at the same paths, the creator's GB10 kernel-tactic file seeded into SGLang's cache on every start, and the drafter's gate and up weights converted to MXFP8 once by the creator's own script on the first start (a copy of the 0.8 GB drafter is read and the result kept in the installation's cache). The image also carries the creator's one-line start fix that drops the literal <image> text alias from the Qwen VL processor. Accepts images (the creator's canary checks image turns). Thinking is on by default; per request, enable_thinking false in chat_template_kwargs turns it off and reasoning_effort (xhigh, high, low) sets its effort. Not carried: the creator's lossless, fast and fastest profiles, which serve other checkpoints, and its vLLM launcher; the creator's launcher also pulls the image and models itself and its memory guard watches MemAvailable (the platform does both). The creator reports 259.5 tok/s for one code stream and 112.0 for prose (694.6 and 245.5 at four requests) with this profile on its sparkDash decode bench, and about 49% less thinking. Memory: an estimate, not a measurement: the declared peak is a Spark's 130,663,231,488 bytes minus the creator's lowest MemAvailable during its benchmark (about 32 GiB at this fraction, published for its lossless profile) minus the 2 GiB platform floor; the hardware try measures ours. Licences (information only): the recipe Apache-2.0, SGLang Apache-2.0, the Lean checkpoint Apache-2.0, NVIDIA's NVFP4 weights Apache-2.0, RadixArk's drafter Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-lean-nvfp4-dflash2-sojufx-sglang-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "efficient-thinking",
+    "image-input",
+    "lean",
+    "moe",
+    "mxfp8",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "sglang",
+    "single",
+    "sojufx",
+    "spark",
+    "speculative-decoding",
+    "tool-use"
+  ],
+  "title": "Qwen4 35B-A3B Lean NVFP4 DFlash2 SGLang one Spark (sojufx)"
+}

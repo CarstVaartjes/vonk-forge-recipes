@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen3-vl-embedding-2b-exlr8-kindlingai-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "bab034ec0db558e4f3d32aa10a210c1b087d61c934bd0641ac19ede1dc093a5f",
+        "source_bundle_sha256": "0f18d48b43763d056421f341fa106041abd044a69f90a528a44c29a6e6541503",
+        "runtime_image": {
+          "build_key": "3a281770ffaf887b7ce7de38c1b4f61b4e676b85f68518351e0df4b3ae021fec",
+          "image_digest": "sha256:e718f23d3e9053e4db10af75e4ae87e0a9d923f8b69997b67b8cb81ac34c9718"
+        },
+        "model_digests": [
+          "59ea8355eb0773020cab9b93496aaeeea7b43de67d9040974d0af389b1fa2033"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "2609e7564ddae6f604f564d878d82e3f0e318b1ff6dee9ef56220f9c397b281c"
+      ],
+      "tested_at": "2026-12-18T07:19:53.942614Z",
+      "platform": {
+        "controller_source_sha": "803d22d6edd0ff6ba64eea5cb6248e8be734f3dd",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "bab034ec0db558e4f3d32aa10a210c1b087d61c934bd0641ac19ede1dc093a5f",
+      "role": "entrypoint",
+      "steady_bytes": 6069460992
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "bab034ec0db558e4f3d32aa10a210c1b087d61c934bd0641ac19ede1dc093a5f",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-18T07:20:16.143654Z",
+      "lanes": [
+        {
+          "lane": "embedding",
+          "measure": {
+            "kind": "throughput",
+            "items": 32,
+            "items_per_second": 4.99,
+            "latency_ms": 6416.4
+          }
+        }
+      ]
+    }
+  ]
+}

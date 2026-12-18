@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "One-DGX Spark GLM 5.3 Flash, an uncensored edit, in the creator's mixed-precision GGUF (IQ2_XXS/IQ2_XS routed experts, Q8_0 dense paths, about 88 GiB resident) on ds4-dfm-rs, the Rust-host continuation of DwarfStar (antirez ds4), built from the creator's current repository head. It runs the creator's verified resident launch: one raw weight owner (87.46 GiB logical weights, 87.50 GiB device allocation) and one worker at the native 1,048,576-token context (the creator verified it on this path, without Vision), one request at a time, embedded MTP at depth 3, partial prefix reuse, KV snapshots on local disk (8 GiB), and text input. Text only at 1M is the default; the Image input option adds the BF16 vision encoder at a 16,384-token context, because in this resident launch (SSD streaming off) the engine's memory planner cannot fit 1M context with Vision on one Spark (hardware sweep 2026-12-14: quote_overflow, then chunk_past_native) and the creator measured each configuration separately. The creator's own host memory guard (systemd cgroup scope with its 104 GiB owner and 16 GiB worker ceilings) is the platform's host memory guard here. The memory peak follows the creator's own raw-owner run on GB10 at that context, whose lowest MemAvailable was 13.33 GiB of 130.66 GB (docs/models/glm53-uncensored.md), less the 2 GiB system floor. That run had no vision; the Image input option adds the vision encoder's 1,127,280,960 bytes to the peak as an estimate until the first hardware try measures it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "glm-5-3-flash-uncensored-baekpica-ds4-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "ds4",
+    "gguf",
+    "glm",
+    "glm-5-3",
+    "openai",
+    "reasoning",
+    "single",
+    "spark",
+    "vision",
+    "mtp",
+    "uncensored"
+  ],
+  "title": "GLM 5.3 Flash Uncensored Mixed GGUF ds4-dfm-rs single Spark"
+}

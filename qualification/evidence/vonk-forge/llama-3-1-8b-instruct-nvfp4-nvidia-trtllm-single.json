@@ -77,11 +77,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "222047e4c43a104d25f165b401a148b6341b1809e4fd69fd04bc148c1eeaadc7"
+        "a5d3b6d1203b79e179244e3883e0683326e6ffeb4108bd6c30a4c696b750b892"
       ],
-      "tested_at": "2026-11-29T03:10:49.096840Z",
+      "tested_at": "2026-12-14T23:47:27.892831Z",
       "platform": {
-        "controller_source_sha": "67d8d30032ee35ba7542ffaba32aff9f71d1ca8f",
+        "controller_source_sha": "2ff70333ced5f5b71c01873cf0c14db1862fdf6e",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -96,6 +96,50 @@
       "content_sha256": "8ac81eefa1367ce8196bd5612f9806e9be109cc82e984e029ced4b2f693879f4",
       "role": "entrypoint",
       "steady_bytes": 120942456832
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "8ac81eefa1367ce8196bd5612f9806e9be109cc82e984e029ced4b2f693879f4",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-14T23:49:11.042969Z",
+      "cold_first_request_ms": 46713.1,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 326,
+            "ttft_ms": 6050.6,
+            "tokens_per_second": 20.11,
+            "last_token_ms": 22208.9,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "ttft_ms": 5949.0,
+            "tokens_per_second": 19.5,
+            "last_token_ms": 32151.3,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "burst-c4",
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 536,
+            "aggregate_tokens_per_second": 44.03,
+            "max_gap_ms": 2045.2,
+            "last_token_ms": 12174.6
+          }
+        }
+      ]
     }
   ]
 }

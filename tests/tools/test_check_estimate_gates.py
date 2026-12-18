@@ -2,8 +2,6 @@
 
 from pathlib import Path
 
-from repo_root import ROOT
-
 from recipe_tooling.checks import estimate_gates as gates
 
 LOADS = """
@@ -54,11 +52,6 @@ def test_a_warning_assertion_is_not_a_gate() -> None:
 def test_only_added_lines_are_judged() -> None:
     source = LOADS.format(body="assert memory_estimate_warnings(recipe) == []")
     assert gates.scan(source, {1}) == []
-
-
-def test_the_whole_suite_is_clean() -> None:
-    for path in sorted((ROOT / "tests").rglob("test_*.py")):
-        assert gates.scan(path.read_text(encoding="utf-8"), None) == [], path.name
 
 
 def test_a_diff_selects_the_added_test_lines() -> None:

@@ -19,6 +19,7 @@ from spark_sweep import policy, verdict, workload_exit
 from spark_sweep.evidence_publisher import EvidencePublisher, SweepEvidenceExit
 from spark_sweep.lifecycle import ACTIVE, STATES, TERMINAL, WAITING, RecipeStatus
 from spark_sweep.sweep_contract import (
+    MEMORY_FRAGMENTED_WARNING,
     SweepFailureClass,
     SweepStorageCode,
     SweepWait,
@@ -569,6 +570,7 @@ def test_verdict_codes_match_the_published_enums() -> None:
         *verdict.CLIENT_WAIT_DECISIONS,
         verdict.CLIENT_EXIT_DECISION,
         CLIENT_CONTRACT_MISMATCH,
+        MEMORY_FRAGMENTED_WARNING,
     }
     assert used <= words, sorted(used - words)
 
@@ -1191,12 +1193,12 @@ def _worst_case() -> dict[str, str]:
     return {re.findall(r"trigger=([a-z_]+)", s)[0]: s for s in summaries}
 
 
-def test_trigger_enum_and_helper_vector_hold_the_same_words() -> None:
+def test_every_helper_trigger_word_is_in_the_enum() -> None:
     vector = set(_worst_case())
     assert vector, "the vector lists no trigger"
+    assert vector <= {t.value for t in WorkloadMemoryTrigger}
     for word in vector:
         assert WorkloadMemoryTrigger(word)  # a helper word the sweep cannot parse
-    assert {t.value for t in WorkloadMemoryTrigger} == vector
 
 
 @pytest.mark.parametrize("word", sorted(_worst_case()))

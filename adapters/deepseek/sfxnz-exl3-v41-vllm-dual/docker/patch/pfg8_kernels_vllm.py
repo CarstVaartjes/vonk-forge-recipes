@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PF-G8 kernel port — vllm-exl3 side (components 7 + 8).
+"""PF-G8 kernel port - vllm-exl3 side (components 7 + 8).
 
 Applies to a fresh clone of vllm-exl3 @ VLLM_EXL3_REF (the canonical-e12 pin,
 d3cfd39) AFTER the repo's widen chain AND after exllamav3 has been patched
@@ -7,8 +7,8 @@ d3cfd39) AFTER the repo's widen chain AND after exllamav3 has been patched
 exllamav3_ext headers via EXL3_EXT_INCLUDE/include_dirs, so `pf_g8` and the
 `pfg8::` host registry (pf_g8_host.h in exllamav3_ext/quant/) are already in
 scope in every TU that includes quant/exl3_gemv_kernel.cuh. ONE pf_g8_host.h
-per .so — no duplicate-definition hazard. Building against an unpatched
-exllamav3 fails to compile (loud) — the desired guard.
+per .so - no duplicate-definition hazard. Building against an unpatched
+exllamav3 fails to compile (loud) - the desired guard.
 
 Runtime behavior is env-gated by DSV41_LOAD_PF_G8 (default off = exact stock
 arithmetic; the TU-local __constant__ stays 0 when the env is unset).
@@ -18,7 +18,7 @@ CFG=1 WNT=4 -> pack group = group>>1) + apply-once; p2b_batched.cu
 p2b_run_gemv_tile_2 (WNT=2 -> group>>2) + apply-once; exl3_gemv.cu /
 exl3_gemm.cu host G8 dims branches (test/tool entries); exl3_fat_gemm.cu
 fail-loud G8 guards (audit R3; loader also gates fat routing OFF via
-VLLM_EXL3_FAT_THRESHOLD — belt and braces); bindings.cpp pf_g8_set/pf_g8_get
+VLLM_EXL3_FAT_THRESHOLD - belt and braces); bindings.cpp pf_g8_set/pf_g8_get
 exports + build marker (boot-g8.sh strings guard).
 
 Idempotent: re-running on a patched tree is a no-op (marker check per file).
@@ -44,7 +44,7 @@ MOE_BP_NEW = """    // --- pfg8-kernel-port ---
     // PF-G8: trellis stored [group of 8 tiles][k-slice][8*TWORDS uint32].
     // This block's run of WNT tiles (CFG=1 -> WNT=4; 8 % WNT == 0) lives in
     // pack group group/(8/WNT) at tile offset (group % (8/WNT))*WNT; a
-    // k-slice row of a pack group is 8*TWORDS contiguous uint32 — the same
+    // k-slice row of a pack group is 8*TWORDS contiguous uint32 - the same
     // word stream as stock, so prefetch ring, fragment math and reduction
     // order are untouched (bench5.cu DEC5 pattern, G8 adapted).
     const size_t g8_krow = (size_t) 8 * TWORDS;

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/glm-5-3-flash-uncensored-baekpica-ds4-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "ea81d0c329eec4b64a8978e0e85f46542b2ee6fd39e860d63f7d99ccd84928ff",
+        "source_bundle_sha256": "6a7d24ab37d239b6a58c443a18fe146a1e118b5765dd8f04159246f5b772bdc6",
+        "runtime_image": {
+          "build_key": "a55ba44655b8d61f3487a673e34324e4e7359bb9b0e111ba04051838ad606e82",
+          "image_digest": "sha256:e3f90ab209c513276db16f7135c7dfef9e0c6827eae97edd84e756190c343ade"
+        },
+        "model_digests": [
+          "21c33bbdf6eb5c42d27a46e5f60dba207d406ecf7e23d90fbb16c00a3f8a7624"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.recipe_failure",
+      "cause_summary": "Recipe checks failed; needs fix",
+      "evidence_refs": [
+        "1c3564e1283b7a495295fbc049cf3f4df53a5c93902133620eea88bc9546721a"
+      ],
+      "tested_at": "2026-12-14T12:52:28.552159Z",
+      "platform": {
+        "controller_source_sha": "3d007246ac8fb02d3667a5ad45edbb4bdc893dfb",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "ea81d0c329eec4b64a8978e0e85f46542b2ee6fd39e860d63f7d99ccd84928ff",
+        "source_bundle_sha256": "6a7d24ab37d239b6a58c443a18fe146a1e118b5765dd8f04159246f5b772bdc6",
+        "runtime_image": {
+          "build_key": "a55ba44655b8d61f3487a673e34324e4e7359bb9b0e111ba04051838ad606e82",
+          "image_digest": "sha256:e3f90ab209c513276db16f7135c7dfef9e0c6827eae97edd84e756190c343ade"
+        },
+        "model_digests": [
+          "21c33bbdf6eb5c42d27a46e5f60dba207d406ecf7e23d90fbb16c00a3f8a7624"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "7ca55fc9839934591cc0687e65b9bae97ff423eef70b17c9e9eee6d512015797"
+      ],
+      "tested_at": "2026-12-14T23:13:14.530756Z",
+      "platform": {
+        "controller_source_sha": "2ff70333ced5f5b71c01873cf0c14db1862fdf6e",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "ea81d0c329eec4b64a8978e0e85f46542b2ee6fd39e860d63f7d99ccd84928ff",
+      "role": "entrypoint",
+      "steady_bytes": 116420349952
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "ea81d0c329eec4b64a8978e0e85f46542b2ee6fd39e860d63f7d99ccd84928ff",
+      "suite": "quick-1",
+      "option_choices": {
+        "images_video": "text-only"
+      },
+      "measured_at": "2026-12-14T23:16:19.398376Z",
+      "cold_first_request_ms": 6356.0,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 996.0,
+            "tokens_per_second": 8.0,
+            "last_token_ms": 64888.4,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "gap": "budget"
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 7791,
+            "ttft_ms": 33621.6,
+            "prefill_tokens_per_second": 231.73,
+            "replay_ttft_ms": 33087.7,
+            "replay_speedup": 1.02
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "gap": "budget"
+        },
+        {
+          "lane": "needle-32k",
+          "gap": "budget"
+        }
+      ]
+    }
+  ]
+}

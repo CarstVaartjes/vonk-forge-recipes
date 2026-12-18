@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/drama-3-exlr8-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "drama-3",
+    "smoke_cases": [
+      "M0",
+      "TTS_SPEECH"
+    ]
+  }
+}

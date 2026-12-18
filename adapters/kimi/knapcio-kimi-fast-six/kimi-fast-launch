@@ -17,9 +17,7 @@
 #              complete pack is reused (the cache belongs to this installation, whose engine and checkpoint never
 #              change). A stop (TERM) during it ends it at once. libkimi_fast.so finds the pack through
 #              KIMI_FAST_PACK_DIR; with no pack file it streams the checkpoint's safetensors, and a pack file that
-#              fails to validate stops that rank (v1.5.2 does not fall back). kimi-serve runs as a child here: a
-#              failed run (non-zero exit that was not a stop forwarded to it) discards this rank's pack and exits
-#              with its code, so the next start packs again.
+#              fails to validate stops that rank (v1.5.2 does not fall back). kimi-serve is exec'd and a failed or stopped run keeps the pack.
 #   placement  six Sparks, the rank from VONK_RANK. --peers is every VONK_PEER_ADDRS entry (rank order) at
 #              VONK_MASTER_PORT: rank 0 listens there on its own fabric address (no beacon holds that port on rank 0)
 #              and checks that each peer connects from its listed address, so a rank's entry must be VONK_LOCAL_ADDR.
@@ -96,8 +94,8 @@ if [ ! -s "$pack/rank$rank.kimi" ]; then
   mkdir -p "$staging"
   echo "kimi-fast-launch: packing rank $rank's shard of $CKPT into $pack (first start of this checkpoint and rank)" >&2
   child=
-  trap 'kill "$child" 2>/dev/null; exit 143' TERM
-  trap 'kill "$child" 2>/dev/null; exit 130' INT
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
   "$KF/kimi_pack_v6" --model "$CKPT" --dspark "$DRAFT" --out "$staging/rank$rank.kimi" --rank "$rank" &
   child=$!
   wait "$child"
@@ -113,21 +111,8 @@ python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
 
 # --- kimi-serve -------------------------------------------------------------------------------------------------------
 export KIMI_FAST_PACK_DIR=$pack KIMI_FAST_MAX_CONCURRENCY=$conc
-# A child, not exec, so that a failed run can discard the pack: the engine refuses to start on a present but invalid
-# pack and never falls back, and the pack is reused whenever it is non-empty. A stop (TERM/INT) is forwarded and exits
-# as a stop; any other non-zero exit removes the pack (the next start repacks) and keeps kimi-serve's exit code.
-stopped=
-trap 'stopped=1; kill "$child" 2>/dev/null' TERM INT
-"$KF/kimi-serve" --model "$CKPT" --draft "$DRAFT" --lib "$KF/libkimi_fast.so" --model-id "$name" \
+# The creator's launch: exec, so a stop reaches kimi-serve directly. The pack is complete by construction (staged, then
+# renamed into place), so a failed or stopped run keeps it and the next start reuses it.
+exec "$KF/kimi-serve" --model "$CKPT" --draft "$DRAFT" --lib "$KF/libkimi_fast.so" --model-id "$name" \
   --host "$host" --port "$port" --rank "$rank" --peers "$peers" --verbs "$verbs" \
-  --max-model-len "$max_len" --kv-cache-tokens "$kv" --max-batch-rows "$rows" --spec-len "$spec" &
-child=$!
-rc=0
-wait "$child" || rc=$?
-while [ -n "$stopped" ] && kill -0 "$child" 2>/dev/null; do wait "$child" || rc=$?; done
-[ -z "$stopped" ] || exit "$rc"
-if [ "$rc" -ne 0 ]; then
-  echo "kimi-fast-launch: kimi-serve exited $rc; discarding $pack so the next start packs again" >&2
-  rm -rf "$pack"
-fi
-exit "$rc"
+  --max-model-len "$max_len" --kv-cache-tokens "$kv" --max-batch-rows "$rows" --spec-len "$spec"

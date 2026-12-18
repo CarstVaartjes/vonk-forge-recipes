@@ -180,7 +180,7 @@ def test_real_cli_observation_envelope_is_not_a_controller_reply(
     """Captured GET remove-review output from cli_outcome.Observation.document()."""
 
     document = json.loads(
-        (ROOT / "tests/fixtures/sweep-removal/observation.json").read_text()
+        (ROOT / "tests/fixtures/sweep-model-remove-cli/observation.json").read_text()
     )
     # Even a retained successful receipt is stale observation evidence, not a
     # fresh response that can authorize effects or settle an outstanding request.
@@ -684,7 +684,7 @@ def test_a_timeout_is_a_failed_reply_for_reads_and_an_error_for_calls() -> None:
 _BASE = "agents-a1-nvfp4-r0b0tlab-vllm-single"
 
 
-_ARGUMENT = "deepseek-v4-1-flash-1017-mia-tensorfold-dual"  # --max-tokens 32768
+_ARGUMENT = "deepseek-v4-1-flash-1214-mia-tensorfold-dual"  # --max-tokens 32768
 
 
 _OPTION = (

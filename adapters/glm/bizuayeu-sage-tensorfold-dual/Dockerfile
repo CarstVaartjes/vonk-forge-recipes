@@ -1,10 +1,12 @@
-# Bizuayeu's Sage-S2.1-Flash Mixed NVFP4 (HF 32063d6b): the stock TensorFold 1.4.2 release (fb00ac31e4), no fork and no
+# Bizuayeu's Sage-S2.1-Flash Mixed NVFP4 (HF 32063d6b): the stock TensorFold 1.4.5 release (c922e1398), no fork and no
 # patches. The creator publishes no image and no kit; its card verified release 1.2.9 (tag 6b9de69510) and main 077998f7d9,
 # which 1.3.5 contains, and serves the checkpoint unchanged. The image is the same stock-release build as the sfxnz GLM recipe's (NVIDIA's CUDA 13.0 base, the checksummed
 # release archive, the exact JPEG/WebP codecs the engine insists on), at 1.3.8. python3 is installed for the Controller
-# launcher and the final user is numeric. The release archive carries the CUDA kernels it embeds.
-ARG TF_VERSION=1.4.2
-ARG TF_SHA256=f14e25a7c26db823379115b0b23a490da3e302991dce3c6b03144e8cd32211a3
+# launcher and tensorfold-loopback, and socat for the latter: the engine serves an unkeyed listener only on loopback, so
+# rank 0 runs it there behind socat on the recipe's port. The final user is numeric. The release archive carries the CUDA
+# kernels it embeds.
+ARG TF_VERSION=1.4.5
+ARG TF_SHA256=8b15235b9871328ed28ee6f6407d3f99994317af108ea4491bd75bfb80f308c5
 
 # Every FROM pins the digest (the recipe source policy checks each one).
 # TensorFold refuses any JPEG/WebP decoder whose embedded version is not exactly libjpeg-turbo 3.1.4.1 / libwebp 1.6.0,
@@ -28,12 +30,12 @@ FROM docker.io/nvidia/cuda:13.0.0-base-ubuntu24.04@sha256:6e43a6b02e5f16e4a71595
 ARG TF_VERSION
 ARG TF_SHA256
 LABEL org.opencontainers.image.source="https://github.com/ashhart/TensorFold" \
-      org.opencontainers.image.revision="4781e2836f6fe6b01ac423480585fc4cad151317" \
+      org.opencontainers.image.revision="c922e1398255155c76f7ea2505e6ff5b188db2cb" \
       org.opencontainers.image.licenses="Apache-2.0"
 # NCCL 2.30.7 is the version upstream's GLM TP receipts ran; ibverbs-providers carries the mlx5 provider for RoCE gathers.
 # curl only fetches the release archive and leaves with the apt lists.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      libcublas-13-0=13.1.1.3-1 libnccl2=2.30.7-1+cuda13.3 libibverbs1 ibverbs-providers python3-minimal ca-certificates curl \
+      libcublas-13-0=13.1.1.3-1 libnccl2=2.30.7-1+cuda13.3 libibverbs1 ibverbs-providers python3 socat ca-certificates curl \
  && mkdir /opt/tensorfold \
  && curl -fsSL -o /tmp/tensorfold.tar.gz https://github.com/ashhart/TensorFold/releases/download/v${TF_VERSION}/tensorfold-${TF_VERSION}-linux-aarch64.tar.gz \
  && echo "${TF_SHA256}  /tmp/tensorfold.tar.gz" | sha256sum -c - \
@@ -49,7 +51,7 @@ LABEL tensorfold.version=${TF_VERSION} \
       tensorfold.archive.sha256=${TF_SHA256}
 
 COPY licenses /opt/vonk/licenses
-COPY --chmod=0755 tensorfold-serve /opt/vonk/bin/tensorfold-serve
+COPY --chmod=0755 tensorfold-serve tensorfold-loopback /opt/vonk/bin/
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 

@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-decision-8b-nvfp4-nvidia-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "9e8ddb3e3b5b168e4b9a6c92ff436c4e8009865924d7ffc1ab2eb018ea2ba890",
+        "source_bundle_sha256": "04a9d61b45d5a115b9e2c3589cea7f2e3f11ffa520982ab4d2659fc5b5b474a5",
+        "runtime_image": {
+          "build_key": "db9edcff444091b8c8bdc14b4ad21b59b81de7fc7c2634a5068c1270ff98e8c4",
+          "image_digest": "sha256:652782760418c5cb6dc99176919f3bc016fab18e3a1b53b4b8c7bcafea82ba48"
+        },
+        "model_digests": [
+          "a7f1393d7865669c38f49da17a9f7c3a1d4218146d7377c3fe58c6e4198d3952"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_oom",
+      "cause_summary": "Recipe runtime exceeded available memory; needs fix",
+      "evidence_refs": [
+        "b27dc08e909d9a6eb7ec2a522f15b2535509e4069856c515b4c28ca4fc36b00b"
+      ],
+      "tested_at": "2026-12-15T22:58:22.056991Z",
+      "platform": {
+        "controller_source_sha": "bb70898380e9960a708fdf34f1986a7681769ab4",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "470e77eb67a234edabe5a8076b92fa26ee174242b911927d21faa7b6e28d9a24",
+        "source_bundle_sha256": "04a9d61b45d5a115b9e2c3589cea7f2e3f11ffa520982ab4d2659fc5b5b474a5",
+        "runtime_image": {
+          "build_key": "db9edcff444091b8c8bdc14b4ad21b59b81de7fc7c2634a5068c1270ff98e8c4",
+          "image_digest": "sha256:652782760418c5cb6dc99176919f3bc016fab18e3a1b53b4b8c7bcafea82ba48"
+        },
+        "model_digests": [
+          "a7f1393d7865669c38f49da17a9f7c3a1d4218146d7377c3fe58c6e4198d3952"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "49450b813708938130b75ac78e28b175b533f6ce2e09b26659f7c45450678cc6"
+      ],
+      "tested_at": "2026-12-16T13:19:19.647524Z",
+      "platform": {
+        "controller_source_sha": "ef65dbeb886dc82c0297186358542483f42eb92f",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "470e77eb67a234edabe5a8076b92fa26ee174242b911927d21faa7b6e28d9a24",
+      "role": "entrypoint",
+      "steady_bytes": 18252820480,
+      "budget_bytes": 117596908340
+    }
+  ]
+}

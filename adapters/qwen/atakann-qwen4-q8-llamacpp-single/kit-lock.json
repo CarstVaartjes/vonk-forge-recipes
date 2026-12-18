@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "6606b17dd38199a6320ea788536ab14007ebe60c",
+      "datasource": "git-ref",
+      "kind": "tag",
+      "ref": "b13043",
+      "repo": "ggml-org/llama.cpp"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+      "kind": "tag",
+      "ref": "13.0.3-devel-ubuntu24.04",
+      "repo": "docker.io/nvidia/cuda"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "3260a77d6f04ad2a5b227b1915b6a1d148140fad",
+      "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+      "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+    }
+  },
+  "kit": {
+    "commit": "d4a86e93099cfb8105dd4a786751c99a8c8b5a0f",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

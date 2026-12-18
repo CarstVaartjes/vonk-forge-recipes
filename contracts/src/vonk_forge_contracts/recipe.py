@@ -26,6 +26,7 @@ from pydantic import (
     model_validator,
 )
 
+from vonk_forge_contracts.detection import DetectionRequest
 from vonk_forge_contracts.executed import (
     ChangeEffect,
     HttpMethod,
@@ -281,6 +282,14 @@ class RecipeEmbeddingSettings(_RecipeSettings):
     max_batch_tokens: RecipeIntegerSetting | None = None
 
 
+class RecipeDetectionSettings(_RecipeSettings):
+    """A route serving ``POST /v1/detect``: no context window and no token batch."""
+
+    knobs: dict[Identifier, RecipeSetting] = Field(default_factory=dict, max_length=64)
+    kind: Literal["detection"]
+    concurrency: RecipeIntegerSetting | None = None
+
+
 class RecipeJobKnob(RecipeSetting):
     """A job option: the default plus the type and limits a form and a check read.
 
@@ -351,6 +360,7 @@ RecipeSettings = Annotated[
     RecipeGenerationSettings
     | RecipeDecisionSettings
     | RecipeEmbeddingSettings
+    | RecipeDetectionSettings
     | RecipeJobSettings,
     Field(discriminator="kind"),
 ]
@@ -747,6 +757,7 @@ _ASSERTIONS_BY_KIND: dict[str, frozenset[str]] = {
     "openai.completion": frozenset({"completion.nonempty", "completion.output-cap"}),
     "openai.embedding": frozenset({"embedding.nonempty"}),
     "openai.systemone": frozenset({"decision.probabilities"}),
+    "openai.detect": frozenset({"detection.result"}),
     "openai.transcription": frozenset({"transcription.nonempty"}),
     "openai.speech": frozenset({"speech.audio"}),
     "image-job.output": frozenset({"inference.completed", "artifact.output"}),
@@ -916,6 +927,15 @@ class RecipeValidationCheck(_RecipeContract):
                         "decision checks require /v1/systemone and decision.probabilities"
                     )
                 SystemOneRequest.model_validate_json(json.dumps(body))
+            elif self.kind == "openai.detect":
+                if (
+                    self.request.path != "/v1/detect"
+                    or "detection.result" not in self.assertions
+                ):
+                    raise ValueError(
+                        "detection checks require /v1/detect and detection.result"
+                    )
+                DetectionRequest.model_validate_json(json.dumps(body))
             elif self.kind == "openai.speech":
                 if (
                     self.request.path != "/v1/audio/speech"
@@ -1126,7 +1146,9 @@ class RecipeDefinition(_RecipeContract):
             raise ValueError("recipe references must be unique")
         settings_kind = self.settings.kind
         has_openai = any(interface.adapter == "openai" for interface in self.interfaces)
-        if has_openai != (settings_kind in {"generation", "decision", "embedding"}):
+        if has_openai != (
+            settings_kind in {"generation", "decision", "embedding", "detection"}
+        ):
             raise ValueError("settings kind must match the serving interface")
         role_names = [role.name for role in self.topology.roles]
         if (

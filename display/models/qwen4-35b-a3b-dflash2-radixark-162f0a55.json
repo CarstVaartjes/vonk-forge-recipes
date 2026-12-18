@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "RadixArk's DFlash2 speculative drafter for Qwen4 35B-A3B (DFlash2DraftModel, 5 causal GQA layers, BF16, block 8, trained with SpecForge). A helper: it drafts tokens the target verifies and borrows the target's embedding, output head and tokenizer; it is not served on its own.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "radixark",
+    "slug": "qwen4-35b-a3b-dflash2-radixark-162f0a55"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2/blob/162f0a55c9d0649a91eaf7d4514df15f6c5c95c8/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen4 35B-A3B DFlash2 draft",
+  "tags": [
+    "radixark",
+    "qwen4"
+  ]
+}

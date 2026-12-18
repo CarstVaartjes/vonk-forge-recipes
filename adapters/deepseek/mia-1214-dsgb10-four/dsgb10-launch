@@ -1,0 +1,172 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks: scripts/prepare-weights.sh's steps for
+# this rank, then the creator's own configuration (scripts/config.sh, scripts/common.sh: load_config and build_service_env) and
+# its service step, without the SSH fleet checks, the build, the download, the distribution over SSH and the smoke test.
+#
+#   arguments  --port P (PORT; the Controller binds it to the host endpoint port), --model-name NAME (MODEL_NAME: the one
+#              name dsfront serves), --max-ctx N (MAX_CTX), --slots N (SLOTS). Anything else refuses. Every other setting
+#              (BIG_SLOTS, ENCODING, FABRIC_MODE, DERISKED, VISION, OEA) is the recipe's environment, which load_config reads as
+#              it reads the exported variables of a shell.
+#   prepare    prepare-weights.sh's steps for this rank alone, from the read-only checkpoint (/models/target) into
+#              $XDG_CACHE_HOME/dsgb10/<WEIGHTS_SUBDIR>/r<rank>, laid out as its DATA_DIR: weights/rank<r>.dsw (dsw_convert with
+#              its defaults), engram/engram-l1-r<r>of4.bin and engram-l14-r<r>of4.bin (engram_pack), and
+#              engram/engram_hashmap.bin (make_hashmap_stdlib.py, which checks the map's digest itself). They are written into
+#              a staging directory renamed into place once complete, so a run killed mid-way prepares again and a complete one
+#              is reused (the cache belongs to this installation, whose engine and checkpoint never change). A stop (TERM)
+#              during it ends it at once. The creator's dsw_convert --plan, dsw_verify and dsw_load --verify-crc steps are left out: they
+#              check a conversion and a transfer between hosts (the file is rsynced from rank 0 upstream), and here each rank
+#              converts its own file on its own host from the checkpoint the platform verified at ingress and renames it into
+#              place only once complete (the platform hashes a model once, never again).
+#   keys       KEYS_WO_B_SIDECAR (set by the one recipe that serves the Keys wo_b overlay; unset for every other recipe, whose
+#              preparation stays exactly the above) names the overlay file. Right after dsw_convert, still in the staging directory,
+#              the creator's patch_dsw_wob.py writes the overlay's 52 wo_b tensors (blocks 10-35) into the freshly converted rank
+#              file and updates its checksums (with the creator's crc32c_stdin). A run killed between the two leaves a
+#              staging directory that is prepared again, never a renamed file of stock weights. The creator patches a copy of
+#              the stock file; here each rank converts its own file, so there is no stock file to keep apart.
+#   creator    load_config and build_service_env give the engine's and the front end's arguments exactly as start.sh composes
+#              them: API_KEY_FILE is none (the platform's gateway authenticates), LISTEN_ADDRS is auto (loopback and this host's
+#              private IPv4 addresses; a multi-Spark workload shares the host network), CF_MLP_FILE is the confidence-gate
+#              file in the image, CHECKPOINT_DIR is the checkpoint mount (its tokenizer).
+#   placement  four Sparks, the rank from VONK_RANK. The fleet file gives each rank's four ring addresses as its fabric
+#              address (VONK_PEER_ADDRS, in rank order), on the platform's one addressed RDMA device (the first NCCL_IB_HCA entry,
+#              without "=" and ":port") for both PCI domains and both neighbours, with NCCL_IB_GID_INDEX; the creator's switch
+#              mode gives every device entry one device the same way. This rank's ENGRAM_READ_BATCH follows the fleet example by
+#              the model of the drive holding its cache. Its weight paths contain the creator's WEIGHTS_SUBDIR, which
+#              resolve_fleet_file requires to keep the file as written.
+#   start gate before the service step, every rank waits until every rank's files are prepared (start_gate.py, at
+#              VONK_MASTER_PORT + 1), so no ring bootstrap (600 s) times out behind a peer's first conversion.
+set -euo pipefail
+
+CKPT=/models/target
+PATCH=/opt/vonk/bin/patch_dsw_wob.py
+CRC=/opt/vonk/bin/crc32c_stdin
+MIA=/opt/mia
+SRC=$MIA/ds41f-4xgx10-switchless
+GATE=/opt/vonk/bin/start_gate.py
+SYSFS=/sys
+
+# common.sh defines fail, log and warn of its own, so this launcher's refusals are die.
+die() {
+  echo "dsgb10-launch: $*" >&2
+  exit 2
+}
+
+port= name= max_ctx= slots=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --port) port=$2; shift 2 ;;
+    --model-name) name=$2; shift 2 ;;
+    --max-ctx) max_ctx=$2; shift 2 ;;
+    --slots) slots=$2; shift 2 ;;
+    *) die "unknown argument $1" ;;
+  esac
+done
+[ -n "$port" ] && [ -n "$name" ] && [ -n "$max_ctx" ] && [ -n "$slots" ] ||
+  die "--port, --model-name, --max-ctx and --slots are required"
+
+# --- placement --------------------------------------------------------------------------------------------------------
+[ "${VONK_WORLD_SIZE:-}" = 4 ] || die "dsgb10 runs on four Sparks (TP=4), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+rank=${VONK_RANK:?dsgb10-launch: VONK_RANK is not set}
+case "$rank" in 0 | 1 | 2 | 3) ;; *) die "VONK_RANK must be 0-3" ;; esac
+local_addr=${VONK_LOCAL_ADDR:?dsgb10-launch: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?dsgb10-launch: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?dsgb10-launch: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = 4 ] || die "VONK_PEER_ADDRS must name four ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || die "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+hca=${NCCL_IB_HCA:?dsgb10-launch: NCCL_IB_HCA is not set; the ring needs its RDMA device}
+hca=${hca#=}
+dev=${hca%%,*}
+dev=${dev%%:*}
+[ -n "$dev" ] || die "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+gid=${NCCL_IB_GID_INDEX:?dsgb10-launch: NCCL_IB_GID_INDEX is not set}
+[ -f "$CKPT/config.json" ] || die "no checkpoint at $CKPT"
+
+# --- the creator's configuration ---------------------------------------------------------------------------------------
+# Exported variables win over config.sh's defaults (load_config), so the recipe's arguments and environment are the settings.
+# shellcheck source=/dev/null
+source "$MIA/scripts/common.sh"
+export PORT=$port MODEL_NAME=$name MAX_CTX=$max_ctx SLOTS=$slots CHECKPOINT_DIR=$CKPT API_KEY_FILE=none \
+  CF_MLP_FILE=$SRC/tools/stack4/cfmlp_cml.bin
+load_config
+
+# --- prepare: this rank's files ---------------------------------------------------------------------------------------
+root=${XDG_CACHE_HOME:-/outputs/cache}/dsgb10/$WEIGHTS_SUBDIR
+pack=$root/r$rank
+complete() {
+  [ -s "$1/weights/rank$rank.dsw" ] && [ -s "$1/engram/engram-l1-r${rank}of4.bin" ] &&
+    [ -s "$1/engram/engram-l14-r${rank}of4.bin" ] && [ -s "$1/engram/engram_hashmap.bin" ]
+}
+mkdir -p "$root"
+if ! complete "$pack"; then
+  staging=$pack.partial
+  rm -rf "$staging" "$pack"
+  mkdir -p "$staging/weights" "$staging/engram"
+  echo "dsgb10-launch: preparing rank $rank's files from $CKPT into $pack (first start of this checkpoint and rank)" >&2
+  child=
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
+  step() {
+    "$@" &
+    child=$!
+    wait "$child"
+  }
+  # One step after the other, in prepare-weights.sh's order: all three read the same checkpoint from one NVMe.
+  step "$ENGINE_DIR/engine/build/weights/dsw_convert" --ckpt "$CKPT" --rank "$rank" --out "$staging/weights/rank$rank.dsw"
+  if [ -n "${KEYS_WO_B_SIDECAR:-}" ]; then
+    step python3 "$PATCH" --dsw "$staging/weights/rank$rank.dsw" --sidecar "$KEYS_WO_B_SIDECAR" --rank "$rank" --world 4 --crc "$CRC"
+  fi
+  step "$ENGINE_DIR/engine/build/engram/engram_pack" "$CKPT" "$staging/engram" "$rank"
+  step python3 "$ENGINE_DIR/engine/engram/py/make_hashmap_stdlib.py" "$CKPT" "$staging/engram/engram_hashmap.bin"
+  trap - TERM INT
+  complete "$staging" || die "the preparation left an incomplete $staging"
+  sync "$staging"/weights/* "$staging"/engram/*
+  mv "$staging" "$pack"
+fi
+mkdir -p -m 700 "$pack/spill"
+
+# --- the fleet file ---------------------------------------------------------------------------------------------------
+# The fleet example's ENGRAM_READ_BATCH: 8 for the Samsung MZALC4T0HBL1, 1 for other NVMe SKUs, by the model of the
+# drive that holds this rank's Engram shards (read from sysfs; a drive sysfs does not name gets 1). The engine reads
+# only its own rank's value.
+read_batch=$(python3 -c '
+import os, sys
+st = os.stat(sys.argv[1])
+node = os.path.realpath(f"{sys.argv[2]}/dev/block/{os.major(st.st_dev)}:{os.minor(st.st_dev)}")
+for directory in (node, os.path.dirname(node)):
+    try:
+        model = open(f"{directory}/device/model").read()
+        break
+    except OSError:
+        model = ""
+print(8 if "MZALC4T0HBL1" in model else 1)
+' "$pack/engram" "$SYSFS")
+fleet=$root/fleet.conf
+{
+  echo "NEXT_DEV0=$dev"
+  echo "NEXT_DEV1=$dev"
+  echo "PREV_DEV0=$dev"
+  echo "PREV_DEV1=$dev"
+  echo "GID_INDEX=$gid"
+  for r in 0 1 2 3; do
+    echo "RANK${r}_NAME=rank$r"
+    for key in NEXT_IP0 NEXT_IP1 PREV_IP0 PREV_IP1; do echo "RANK${r}_$key=${addrs[$r]}"; done
+    echo "RANK${r}_WEIGHTS=$root/r$r/weights/rank$r.dsw"
+    echo "RANK${r}_HASHMAP=$root/r$r/engram/engram_hashmap.bin"
+    echo "RANK${r}_ENGRAM=$root/r$r/engram"
+    [ "$r" != "$rank" ] || echo "RANK${r}_ENGRAM_READ_BATCH=$read_batch"
+    echo "RANK${r}_SPILL=$root/r$r/spill"
+  done
+} > "$fleet.new"
+mv "$fleet.new" "$fleet"
+
+# --- start gate: every rank prepared -----------------------------------------------------------------------------------
+python3 "$GATE" open "$local_addr" "$((master_port + 1))" &
+python3 "$GATE" wait "$((master_port + 1))" "${addrs[@]}"
+
+# --- the creator's service step ---------------------------------------------------------------------------------------
+# build_service_env exports FLEET, DSGB10_ADDR, DSGB10_PORT, DSGB10_ENGINE_ARGS and DSGB10_FRONT_ARGS; the service step is
+# dsgb10-rank at the path of the creator's service.sh. The vision settings go to it as they are.
+FLEET_FILE=$fleet
+build_service_env
+export VISION VISION_PORT VISION_MAX_IMAGES VISION_MAX_ROWS
+exec "$SERVICE_SH" start

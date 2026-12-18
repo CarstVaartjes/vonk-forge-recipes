@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Engram stage defer — off-thread next-step gather, event-wait at replay.
+"""Engram stage defer - off-thread next-step gather, event-wait at replay.
 
 Round-22/23 attribution: after gather v2 the residual GPU idle is still
 anchored at `engram.stage` on the prepare_inputs critical path (post-v2
-smaller — v2 recovered ~1.3 ms/step of host execution — but stage
+smaller - v2 recovered ~1.3 ms/step of host execution - but stage
 remains the single blocking owner, plus ~2.4 ms sub-1-ms fragments).
 Round 18 named the fix (option 2): move the ENTIRE next-step gather off
 the critical path. It became safe when the side-stream ordering bugs
@@ -23,16 +23,16 @@ Design (ONE persistent worker thread per rank):
     this step's sampler/draft outputs to pinned mirrors on a side stream
     ordered behind ALL main-stream work queued so far (wait issued while
     the MAIN stream is current), records `snap_ev`, submits the worker,
-    and returns — zero blocking on the main thread.
+    and returns - zero blocking on the main thread.
   * The worker (off-thread; preadv/memcpy/numpy release the GIL) waits
-    snap_ev, reconstructs the next step's chunk (the prefetch-v3 rule —
+    snap_ev, reconstructs the next step's chunk (the prefetch-v3 rule -
     bit-exact, proven Rounds 20/21 on live data, pf_hit 100%), CPU-hashes
     it with the cpu-hash mirror, gathers+dequants every table via the v2
     path into a DOUBLE-BUFFERED per-table pinned staging area (its own
-    buffers — the critical-path hash_host/rows_host are never touched),
+    buffers - the critical-path hash_host/rows_host are never touched),
     waits `h2d_ev` (bounds pinned-slot reuse), issues the H2D on the
     side stream (ordered behind main via wait_stream BEFORE entering the
-    with-block — the 35e05fd lesson), records `h2d_ev`, publishes a
+    with-block - the 35e05fd lesson), records `h2d_ev`, publishes a
     ready record {gen, slot, n, req/qsl signature}.
   * stage(): after the stock GPU hash+sync, if the ready record's
     generation+batch signature matches this step's batch, the main
@@ -44,7 +44,7 @@ Design (ONE persistent worker thread per rank):
     and the worker re-syncs at the next enqueue.
 
 Warmup: the first warm_n predicted steps ALSO run the sync gather and
-bit-compare the predicted pinned slot against it (int16 bitview — fp8
+bit-compare the predicted pinned slot against it (int16 bitview - fp8
 NaN patterns make float equality lie). Any mismatch self-disarms.
 
 Fallback contract: ANY anomaly (worker error, signature mismatch, late
@@ -66,7 +66,7 @@ from pathlib import Path
 MARKER = "# --- engram-defer ---"
 
 # ---------------------------------------------------------------------------
-# engram.py: stager init — arm defer right after the stock init tail.
+# engram.py: stager init - arm defer right after the stock init tail.
 # ---------------------------------------------------------------------------
 
 STAGER_INIT_TAIL = (
@@ -454,7 +454,7 @@ STAGER_METHODS = MARKER + '''
         return out[:, :, h0 : h0 + ncol]
 
     def _defer_worker(self, gen, num_reqs, num_tokens, k, slot):
-        # OFF the main thread. All waits live here — the main thread only
+        # OFF the main thread. All waits live here - the main thread only
         # ever reads published state or joins a done future. preadv /
         # numpy release the GIL; the only torch ops are cheap pinned
         # copy_ calls at the end.
@@ -520,7 +520,7 @@ STAGER_METHODS = MARKER + '''
             # slot two generations back) must have completed GPU-side.
             self._df_h2d_ev.synchronize()
             # H2D on the side stream, ordered behind ALL main-stream work
-            # queued so far — this also orders the _df_dev overwrite
+            # queued so far - this also orders the _df_dev overwrite
             # after any main-stream DtoD that reads it. wait BEFORE
             # entering the with-block (35e05fd lesson).
             self._df_stream.wait_stream(_torch.cuda.current_stream())
@@ -662,7 +662,7 @@ STAGER_METHODS = MARKER + '''
     def _defer_check_warm(self, n):
         # Called by stage() AFTER the sync gather filled rows_host on a
         # warm step: the predicted slot must be bit-identical to the
-        # sync rows (int16 bitview — fp8-dequanted bf16 can hold NaN
+        # sync rows (int16 bitview - fp8-dequanted bf16 can hold NaN
         # patterns where float equality lies).
         try:
             import torch as _torch
@@ -693,7 +693,7 @@ STAGER_METHODS = MARKER + '''
 
     def _defer_apply(self, n):
         # Main thread, MAIN stream: wait the worker's H2D event (already
-        # signaled in the common case — the join guaranteed the H2D was
+        # signaled in the common case - the join guaranteed the H2D was
         # enqueued; the wait is bounded because the GPU is idle here and
         # the copies are KiB-scale) then ONE DtoD per table into the
         # persistent staged_rows the graph reads.
@@ -706,7 +706,7 @@ STAGER_METHODS = MARKER + '''
 '''
 
 # ---------------------------------------------------------------------------
-# engram.py: stage() rewire (cpu-hash chain — the live sitecustomize text).
+# engram.py: stage() rewire (cpu-hash chain - the live sitecustomize text).
 # ---------------------------------------------------------------------------
 
 CH_STAGE_OLD = """        _ch_fast = self._ch_try_stage(

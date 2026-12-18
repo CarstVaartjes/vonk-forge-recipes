@@ -8,11 +8,13 @@ import pytest
 from repo_root import ROOT
 
 from recipe_tooling.checks import display_about
-from recipe_tooling.library_checks import source_owner
+from recipe_tooling.library_checks import recipe_creator, source_owner
+from vonk_forge_contracts import RecipeDefinition, RecipeDisplay
 
 EXAMPLES = ROOT / "contracts/src/vonk_forge_contracts/examples"
 # The example recipe's own slug: its file is named after it, as in the library.
 RECIPE = "recipes/synthetic-tiny-build.json"
+DISPLAY = "display/recipes/synthetic-tiny-build.json"
 ABOUT = {
     "summary": "A plain explanation of what this choice is, for a person choosing.",
     "sources": ["https://example.org/readme"],
@@ -35,14 +37,20 @@ def _write(root: Path, name: str, document: dict[str, Any]) -> None:
     path.write_text(json.dumps(document), encoding="utf-8")
 
 
+def _example(name: str) -> dict[str, Any]:
+    document: dict[str, Any] = json.loads((EXAMPLES / name).read_text())
+    return document
+
+
 def _library(tmp_path: Path) -> Path:
     """One vLLM recipe from github.com/demo, explained completely."""
 
-    recipe = json.loads((EXAMPLES / "recipe-source-build.json").read_text())
+    recipe = _example("recipe-source-build.json")
     recipe["provenance"]["source_reference"] = (
         "https://github.com/Demo/recipes/tree/main"
     )
     _write(tmp_path, RECIPE, recipe)
+    _write(tmp_path, DISPLAY, _example("recipe-display-source-build.json"))
     _write(
         tmp_path,
         "display/engines/vllm.json",
@@ -83,6 +91,42 @@ def test_only_the_changed_recipes_and_families_are_judged(tmp_path: Path) -> Non
 
     assert display_about.check(root, ["README.md"]) == []
     assert display_about.check(root, [RECIPE]) != []
+
+
+def test_a_display_origin_names_the_account_its_creator_must_claim(
+    tmp_path: Path,
+) -> None:
+    root = _library(tmp_path)
+    display = {**_example("recipe-display-source-build.json"),
+               "origin": "https://github.com/Other/recipe"}  # fmt: skip
+    _write(root, DISPLAY, display)
+
+    (problem,) = display_about.check(root, [DISPLAY])
+
+    assert RECIPE in problem
+    assert "github.com/other" in problem
+
+
+@pytest.mark.parametrize(
+    ("origin", "creator"),
+    [(None, "demo"), ("https://github.com/Other/recipe", "other")],
+)
+def test_the_creator_claims_the_origin_else_the_source_reference_account(
+    origin: str | None, creator: str
+) -> None:
+    recipe = _example("recipe-source-build.json")
+    recipe["provenance"]["source_reference"] = "https://github.com/Demo/kit/tree/abc"
+    display = {**_example("recipe-display-source-build.json"), "origin": origin}
+    claims = {"github.com/demo": "demo", "github.com/other": "other"}
+
+    assert (
+        recipe_creator(
+            RecipeDefinition.model_validate(recipe),
+            RecipeDisplay.model_validate(display),
+            claims,
+        )
+        == creator
+    )
 
 
 def test_a_family_without_about_fails(tmp_path: Path) -> None:

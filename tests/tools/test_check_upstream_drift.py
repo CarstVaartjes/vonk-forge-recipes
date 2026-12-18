@@ -315,6 +315,31 @@ class ObservationTests(unittest.TestCase):
             ref=None,
         )
 
+    def test_a_renamed_kit_still_observes_through_the_redirect(self) -> None:
+        renamed = dataclasses.replace(
+            head_facts("example/runtime", PINNED), repository="example/runtime-new"
+        )
+        found = drift_observe.observe(
+            self.watch(provider="github", policy="default-branch"),
+            FakeClient({}, {"example/runtime": renamed}),  # pyright: ignore[reportArgumentType]
+        )
+        assert (found.status, found.observed_revision) == ("current", PINNED)
+
+    def test_a_renamed_model_repository_is_missing_not_current(self) -> None:
+        # GitHub answers the old name with the new name's facts.
+        renamed = dataclasses.replace(
+            head_facts("example/runtime", PINNED), repository="example/runtime-new"
+        )
+        client = FakeClient({}, {"example/runtime": renamed})
+        found = drift_observe.observe(
+            dataclasses.replace(
+                self.watch(provider="github", policy="default-branch"),
+                entity="model/example/runtime",
+            ),
+            client,  # pyright: ignore[reportArgumentType]
+        )
+        assert found.status == "missing"
+
     def test_github_latest_release_reports_advanced(self) -> None:
         pinned_url = f"https://api.github.com/repos/example/runtime/commits/{PINNED}"
         client = FakeClient(
@@ -566,6 +591,22 @@ class ReleaseAssetWatchTests(unittest.TestCase):
         assert watch.pinned_revision == "264676230"
         assert watch.policy == "latest-release"
         assert watch.release_source.assets[0].asset_id == 320107386  # pyright: ignore[reportOptionalMemberAccess]
+
+    def test_a_renamed_release_repository_is_missing_not_current(self) -> None:
+        renamed = dataclasses.replace(
+            head_facts("valeoai/NAF", OBSERVED),
+            repository="valeoai/NAF-new",
+            latest_release=github_facts.Release(
+                264676230, "model", "2025-11-24T12:00:00Z", None, "https://x", None
+            ),
+        )
+        base = "https://api.github.com/repos/valeoai/NAF/releases"
+        client = FakeClient(
+            {f"{base}/264676230": {"id": 264676230, "assets": [{"id": 320107386}]}},
+            {"valeoai/NAF": renamed},
+        )
+        found = drift_observe.observe(self.watch(), client)  # pyright: ignore[reportArgumentType]
+        assert found.status == "missing"
 
     def test_release_observation_uses_ids_without_git_commit_lookups(self) -> None:
         watch = self.watch()
@@ -886,6 +927,47 @@ class CreatorSignalTests(unittest.TestCase):
             "creator_signals"
         ] == signals.model_dump(mode="json")
 
+    def test_scan_reports_a_renamed_model_repository_only(self) -> None:
+        root = self._scan_root('{"_comment": "c", "creators": []}')
+
+        def watch(entity: str, repository: str, **fields: Any) -> Any:
+            return drift_model.Watch(
+                entity=entity,
+                source_path="x.json",
+                provider="github",
+                repository=repository,
+                pinned_revision=PINNED,
+                pinned_version="1.0",
+                policy="default-branch",
+                ref=None,
+                **fields,
+            )
+
+        watches = [
+            watch("model/example/weights", "example/weights"),
+            watch(
+                "recipe/example/uses-weights",
+                "example/kit",
+                models=("model/example/weights",),
+            ),
+            watch("recipe/example/other", "example/kit"),
+        ]
+        facts = {
+            repository: dataclasses.replace(
+                head_facts(repository, PINNED), repository=f"{repository}-new"
+            )
+            for repository in ("example/weights", "example/kit")
+        }
+        client = QuietClient({}, facts)
+        signals = drift_signals.scan_creator_signals(root, watches, client, NOW)  # pyright: ignore[reportArgumentType]
+        (found,) = signals.findings  # the renamed kit files nothing
+        assert (found.kind, found.label) == ("renamed", "upstream-renamed")
+        assert (found.source_repo, found.linked_repo) == (
+            "example/weights",
+            "example/weights-new",
+        )
+        assert found.recipe_slugs == ["uses-weights"]
+
     def test_bad_creators_file_is_a_signal_error_not_a_lost_scan(self) -> None:
         root = self._scan_root(
             '{"_comment": "c", "creators": [{"name": "x", "extra": 1}]}'
@@ -963,6 +1045,8 @@ class KitMoveTests(unittest.TestCase):
             ("models/q/dgx-station-2gpu/linux/vllm/recipe.yaml", False),
             ("qwen/mac-studio/1x/recipe.toml", False),
             ("qwen/strix-halo/1x/recipe.toml", False),
+            ("qwen/v100/4x/exlr8-tessera/recipe.toml", False),
+            ("nvidia/station-vllm/assets/run.sh", False),
             ("models/q/rtx-spark/linux/vllm/recipe.yaml", True),
             ("models/q/rtx-spark/windows/llama.cpp/recipe.yaml", False),
         ):
@@ -1044,6 +1128,18 @@ class KitMoveTests(unittest.TestCase):
         assert found is not None
         assert found.changed_files == ["added b/new.sh"]
 
+    def test_a_whole_kit_pin_covers_its_whole_tree(self) -> None:
+        pin = {"scripts/vllm.sh": "1"}
+        head = {**pin, "configs/a.env.example": "2", "rdma/Makefile": "3"}
+        kit = drift_kit_moves.KitPins(
+            KIT, {PINNED: {"scripts/vllm.sh"}, NEWER: set()}, whole={NEWER}
+        )
+        assert _match(head, {PINNED: pin, NEWER: head}, kit=kit) is None
+        moved = {**head, "rdma/Makefile": "4"}
+        found = _match(moved, {PINNED: pin, NEWER: head}, kit=kit)
+        assert found is not None
+        assert found.changed_files == ["modified rdma/Makefile"]
+
     def test_key_follows_the_flagged_content_not_the_head(self) -> None:
         pin = {"launch/context.sh": "1", "README.md": "2"}
 
@@ -1107,6 +1203,60 @@ class KitMoveTests(unittest.TestCase):
             "modified recipe/launch.sh (an adapter uses it)",
             "added entrypoint.sh",
         ]
+
+    def test_only_a_non_launch_script_no_adapter_names_is_no_tier(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        adapter = root / "adapters" / "kit"
+        adapter.mkdir(parents=True)
+        (adapter / "Dockerfile").write_text("# mirrors start.sh\nFROM x\n")
+        (adapter / "kit-lock.json").write_text(
+            json.dumps({"kit": {"repo": KIT, "commit": PINNED}})
+        )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        pin = {"start.sh": "1"}
+        launch = {
+            "launch/serve.sh": "2",
+            "sub/dir/launch.fragment.sh": "3",
+            "scripts/x_tp2_launch.sh": "5",
+        }
+        found = _match({**pin, **launch}, {PINNED: pin}, kit=kits[KIT])
+        assert found is not None
+        assert found.changed_files == [
+            "added launch/serve.sh",
+            "added scripts/x_tp2_launch.sh",
+            "added sub/dir/launch.fragment.sh",
+        ]
+        beside = drift_kit_moves.KitPins(
+            KIT, {PINNED: {"lib/common.sh"}}, unrun=kits[KIT].unrun
+        )
+        used = {"lib/common.sh": "1", "lib/recipe.sh": "6"}
+        found = _match(used, {PINNED: {"lib/common.sh": "1"}}, kit=beside)
+        assert found is not None
+        assert found.changed_files == ["added lib/recipe.sh"]
+        tooling = {**pin, "tools/upstream/bisect13.sh": "4"}
+        assert _match(tooling, {PINNED: pin}, kit=kits[KIT]) is None
+
+    def test_only_an_uncited_whole_kit_adapter_pins_the_whole_tree(self) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        pins = {"uncited": (PINNED, ""), "cited": (NEWER, "/models/a")}
+        for name, (commit, sub) in pins.items():
+            adapter = root / "adapters" / name
+            adapter.mkdir(parents=True)
+            (adapter / "Dockerfile").write_text("FROM x\n")
+            (adapter / "kit-lock.json").write_text(
+                json.dumps({"kit": {"repo": KIT, "commit": commit}})
+            )
+            (adapter / "NOTICE").write_text(f"github.com/{KIT}/tree/{commit}{sub}\n")
+            (adapter / "vendored-upstream.json").write_text(
+                json.dumps({"kit": {"dependencies": {}, "whole": True}})
+            )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        # Both cite their pin, but only the uncited one has the root as its scope.
+        assert kits[KIT].whole == {PINNED}
 
     def test_scan_judges_every_kit_at_its_head_and_isolates_failures(self) -> None:
         root = Path(tempfile.mkdtemp())
@@ -1235,7 +1385,7 @@ def save():
 
 if args[:2] == ["issue", "list"]:
     rows = [i for i in state["issues"] if flag("--label") in i["labels"]]
-    print(json.dumps([{{k: i[k] for k in ("number", "state", "title")}} for i in rows]))
+    print(json.dumps([{{k: i[k] for k in flag("--json").split(",")}} for i in rows]))
 elif args[:2] == ["issue", "create"]:
     if "failme" in flag("--title"):
         save()
@@ -1364,6 +1514,56 @@ class IssueWritingTests(unittest.TestCase):
         assert by_number[3]["title"].endswith("kit-moved:o/kit-2@old")
         assert by_number[4]["title"] == "[upstream-kit-moved] kit-moved:o/shut@next"
         assert len(state["issues"]) == 4
+
+    def test_a_kit_move_refiles_only_a_file_no_closed_issue_judged(self) -> None:
+        head = {"launch/tf.sh": "1", "scripts/bisect.sh": "1"}
+
+        def move(
+            target: dict[str, str], waived: str = "", pin: str = "0", pins: int = 2
+        ) -> Any:
+            commits = [PINNED, NEWER][:pins]
+            kit = drift_kit_moves.KitPins(
+                KIT, {c: set() for c in commits}, unrun=lambda path: path == waived
+            )
+            files: dict[str, dict[str, str] | None] = {
+                c: dict.fromkeys(head, pin) for c in commits
+            }
+            return _match(target, files, kit=kit)
+
+        closed = move(head)
+        # One of two pins with the same blobs went away: nothing new was judged.
+        fewer_pins = move(head, pins=1)
+        # Same commits, a rule that now waives the script: fewer files, a new key.
+        narrower = move(head, "scripts/bisect.sh")
+        changed = move({**head, "launch/tf.sh": "2"}, "scripts/bisect.sh")
+        # Our pin moved on, the creator reverted to the judged blobs: the same key.
+        reverted = move(head, pin="2")
+        assert narrower.dedupe_key != closed.dedupe_key
+        assert reverted.dedupe_key == closed.dedupe_key
+        directory = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, directory, ignore_errors=True)
+        state_path = directory / "state.json"
+        state_path.write_text(
+            json.dumps({"log": [], "issues": [self._issue(1, closed, "CLOSED")]})
+        )
+        gh = directory / "gh"
+        gh.write_text(FAKE_GH.format(python=sys.executable, state=str(state_path)))
+        gh.chmod(0o755)
+        signals = drift_model.CreatorSignals(
+            findings=[narrower, fewer_pins, reverted, changed]
+        )
+        with mock.patch.dict(
+            "os.environ", {"PATH": f"{directory}:{os.environ['PATH']}"}
+        ):
+            assert drift_issues.file_issues(signals) == 0
+        written = [  # created, then retitled by the next finding of the kit
+            call[call.index("--title") + 1]
+            for call in json.loads(state_path.read_text())["log"]
+            if call[:1] == ["issue"] and "--title" in call
+        ]
+        assert written == [
+            f"[upstream-kit-moved] {f.dedupe_key}" for f in (reverted, changed)
+        ]
 
 
 if __name__ == "__main__":

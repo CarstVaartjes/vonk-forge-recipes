@@ -1,9 +1,9 @@
 FROM vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67
 
-# sojufx's vLLM launcher (vllm/start-vllm.sh in Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe at 2b4040ac) runs vLLM's Qwen4 day-0 image (vllm/vllm-openai by
+# sojufx's vLLM launcher (vllm/start-vllm.sh in Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe at c0c1b601) runs vLLM's Qwen4 day-0 image (vllm/vllm-openai by
 # digest) unchanged. We add only the Vonk launcher, the writable cache paths and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/sojufx/Qwen4-35B-A3B-NVFP4-DGX-Spark-Recipe" \
-      org.opencontainers.image.revision="2b4040ac2a0350c902c62c04aca0ff794a99e11d" \
+      org.opencontainers.image.revision="c0c1b6015ba013240f8fdf4e3228e567feb7f4f6" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

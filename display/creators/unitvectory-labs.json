@@ -1,0 +1,16 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/UnitVectorY-Labs",
+      "https://github.com/UnitVectorY-Labs/docker-parakeet-tdt"
+    ],
+    "summary": "UnitVectorY Labs is a GitHub organisation that publishes open-source Java libraries, Go command-line tools and Google Cloud utilities. For local AI it also publishes container images that run speech models on NVIDIA GPUs including the DGX Spark. Its Parakeet transcription image packages NVIDIA's NeMo-Speech.cpp runtime as a small container with no Python, runs it as a non-root user, and leaves the model weights outside the image."
+  },
+  "homepage": "https://github.com/UnitVectorY-Labs",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/unitvectory-labs"
+  ],
+  "slug": "unitvectory-labs",
+  "title": "UnitVectorY Labs"
+}

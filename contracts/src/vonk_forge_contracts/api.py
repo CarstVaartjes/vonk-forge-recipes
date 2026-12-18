@@ -12,13 +12,16 @@ record keyed by it stay as they are. A document is optional at contract level;
 a route without one publishes no gateway facts.
 
 A block is named by the LiteLLM ``model_info.mode`` its route publishes
-(``chat``, ``audio_transcription``, ``audio_speech``, ``embedding``;
-``decision`` is ours, as LiteLLM has no equivalent). An audio or embedding mode
-has exactly one endpoint, so its block carries no ``endpoints`` field: the
-consumer derives it from the mode.
+(``chat``, ``audio_transcription``, ``audio_speech``, ``embedding``,
+``realtime``; ``decision`` and ``detection`` are ours, as LiteLLM has no
+equivalent). An audio, embedding, detection or realtime mode has exactly one
+endpoint, so its block carries no ``endpoints`` field: the consumer derives it
+from the mode.
 
-Every field of a block is required: "not applicable" is written down (``false``,
-``{"kind": "none"}``, ``null``), never left out. A block is discriminated by
+Every field a block was born with is required: "not applicable" is written down
+(``false``, ``{"kind": "none"}``, ``null``), never left out. A field added later is
+born optional and absent when unset (``DecisionApi.decision_attention_layouts``),
+so documents written before it stay valid. A block is discriminated by
 ``mode``. An option choice that changes any API fact carries its own complete
 block in ``option_choices``; it replaces the base block as a whole, the way the
 choice's runtime arguments replace base arguments (``RecipeApi.for_choices``).
@@ -64,15 +67,20 @@ from vonk_forge_contracts.recipe import (
 from vonk_forge_contracts.shown import (
     AudioInputFormat,
     ContextBasis,
+    DecisionAttentionLayout,
+    DetectionTask,
     EmbeddingEncodingFormat,
     Endpoint,
+    RealtimeAudioFormat,
     ReasoningDefault,
     RequestPlacement,
     SpeechResponseFormat,
     TimestampGranularity,
     ToolChoice,
     TranscriptionResponseFormat,
+    TurnDetectionKind,
 )
+from vonk_forge_contracts.systemone import DecisionAttentionLayoutWord
 from vonk_forge_contracts.unrecognised import (
     KeepUnrecognised,
     UnrecognisedWord,
@@ -106,6 +114,11 @@ _GranularityWord = Annotated[TimestampGranularity | UnrecognisedWord, KeepUnreco
 _EmbeddingFormatWord = Annotated[
     EmbeddingEncodingFormat | UnrecognisedWord, KeepUnrecognised
 ]
+_DetectionTaskWord = Annotated[DetectionTask | UnrecognisedWord, KeepUnrecognised]
+_RealtimeFormatWord = Annotated[
+    RealtimeAudioFormat | UnrecognisedWord, KeepUnrecognised
+]
+_TurnDetectionWord = Annotated[TurnDetectionKind | UnrecognisedWord, KeepUnrecognised]
 _ToolChoiceWord = Annotated[ToolChoice | UnrecognisedWord, KeepUnrecognised]
 _ReasoningDefaultWord = Annotated[ReasoningDefault | UnrecognisedWord, KeepUnrecognised]
 _PlacementWord = Annotated[RequestPlacement | UnrecognisedWord, KeepUnrecognised]
@@ -288,16 +301,29 @@ class ChatApi(_ApiContract):
 
 
 class DecisionApi(_ApiContract):
-    """A route serving ``POST /v1/systemone``; it has no chat-shaped facts."""
+    """A route serving ``POST /v1/systemone``; it has no chat-shaped facts.
+
+    ``decision_attention_layouts`` lists the layouts the route serves besides the
+    default ``state_sees_own_question``, which every decision route serves and
+    none lists. The gateway refuses a request that names an unlisted layout.
+    """
 
     mode: Literal["decision"]
     max_input_tokens: StrictInt | None = Field(ge=1)
     input_modalities: ApiInputModalities
+    decision_attention_layouts: list[DecisionAttentionLayoutWord] = Field(
+        default_factory=list
+    )
 
     @model_validator(mode="after")
-    def text_in(self) -> DecisionApi:
+    def consistent(self) -> DecisionApi:
         if not self.input_modalities.text:
             raise ValueError("a decision route takes text input")
+        _unique(list(self.decision_attention_layouts), "decision_attention_layouts")
+        if DecisionAttentionLayout.STATE_SEES_OWN_QUESTION in (
+            self.decision_attention_layouts
+        ):
+            raise ValueError("the default layout is always served and never listed")
         return self
 
 
@@ -390,8 +416,89 @@ class EmbeddingApi(_ApiContract):
         return self
 
 
+class DetectionApi(_ApiContract):
+    """A route serving ``POST /v1/detect``: one image in, labelled boxes out.
+
+    The mode fixes the endpoint and the input (one image, JSON with a ``data:``
+    URI: ``vonk_forge_contracts.detection``). ``task`` is what the route finds
+    (``pose`` adds body keypoints; ``open_vocab`` finds the classes a request
+    names in free text). ``image_size`` is the square letterbox side the engine
+    uses when a request names none; ``max_image_size`` the largest a request's
+    ``imgsz`` may name (a multiple of 32). ``classes`` are the labels the route
+    finds, for ``open_vocab`` the ones it finds when a request names none.
+    """
+
+    mode: Literal["detection"]
+    task: _DetectionTaskWord
+    image_size: StrictInt = Field(ge=32, multiple_of=32)
+    max_image_size: StrictInt = Field(ge=32, multiple_of=32)
+    classes: list[Annotated[StrictStr, Field(min_length=1, max_length=128)]] = Field(
+        min_length=1, max_length=4096
+    )
+
+    @model_validator(mode="after")
+    def consistent(self) -> DetectionApi:
+        if self.image_size > self.max_image_size:
+            raise ValueError("image_size exceeds max_image_size")
+        _unique(self.classes, "classes")
+        return self
+
+
+class RealtimeApi(_ApiContract):
+    """A route serving the OpenAI Realtime WebSocket at ``GET /v1/realtime``.
+
+    The mode fixes the endpoint, so the block has no ``endpoints``. The session
+    count is the recipe's ``concurrency`` setting and is not copied here. A
+    manual ``input_audio_buffer.commit`` is always served; ``turn_detection``
+    lists the server-side kinds. ``conversation`` false: transcription sessions
+    only (no replies, so no audio output and no tools). ``input_formats`` and
+    ``output_formats`` are OpenAI's names: ``pcm16`` is 24 kHz PCM16LE mono.
+    ``voices`` hold the ``voice`` values, the first the default. Reasoning is a
+    per-request choice, not a fact of the route. ``echo_cancellation`` is a
+    published fact for clients and never gates the recipe.
+    """
+
+    mode: Literal["realtime"]
+    max_context_tokens: ApiTokenBound
+    conversation: StrictBool
+    input_formats: list[_RealtimeFormatWord] = Field(min_length=1)
+    audio_output: StrictBool
+    output_formats: list[_RealtimeFormatWord]
+    voices: list[VoiceName] = Field(max_length=256)
+    languages: list[Iso639_1] = Field(min_length=1, max_length=256)
+    turn_detection: list[_TurnDetectionWord]
+    tools: ApiTools
+    interruptions: StrictBool
+    echo_cancellation: StrictBool
+
+    @model_validator(mode="after")
+    def consistent(self) -> RealtimeApi:
+        if not self.conversation and (self.audio_output or self.tools.kind != "none"):
+            raise ValueError(
+                "a transcription-only realtime route has no audio output or tools"
+            )
+        if self.audio_output != bool(self.voices) or self.audio_output != bool(
+            self.output_formats
+        ):
+            raise ValueError(
+                "voices and output_formats are listed exactly when audio_output is true"
+            )
+        _unique(list(self.input_formats), "input_formats")
+        _unique(list(self.output_formats), "output_formats")
+        _unique(self.voices, "voices")
+        _unique(self.languages, "languages")
+        _unique(list(self.turn_detection), "turn_detection")
+        return self
+
+
 ApiBlock = Annotated[
-    ChatApi | DecisionApi | AudioTranscriptionApi | AudioSpeechApi | EmbeddingApi,
+    ChatApi
+    | DecisionApi
+    | AudioTranscriptionApi
+    | AudioSpeechApi
+    | EmbeddingApi
+    | DetectionApi
+    | RealtimeApi,
     Field(discriminator="mode"),
 ]
 
@@ -478,6 +585,8 @@ ReadApiBlock = Annotated[
     | Annotated[AudioTranscriptionApi, Tag(_mode_of(AudioTranscriptionApi))]
     | Annotated[AudioSpeechApi, Tag(_mode_of(AudioSpeechApi))]
     | Annotated[EmbeddingApi, Tag(_mode_of(EmbeddingApi))]
+    | Annotated[DetectionApi, Tag(_mode_of(DetectionApi))]
+    | Annotated[RealtimeApi, Tag(_mode_of(RealtimeApi))]
     | Annotated[UnrecognisedApiBlock, Tag("unrecognised")],
     Discriminator(_mode_tag),
     _PublishedAsKnownModes(),

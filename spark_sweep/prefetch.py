@@ -62,8 +62,15 @@ from .verdict import (
     request_refused,
     retry_delay,
     wait_expiry,
+    watch_expired,
 )
-from .vonkctl import Reply, Vonkctl, VonkctlError, request_key
+from .vonkctl import (
+    CONTROLLER_NOT_FOUND,
+    Reply,
+    Vonkctl,
+    VonkctlError,
+    request_key,
+)
 
 # The stall window of a download: no bytes, items, phase or last-progress change for this long.
 DOWNLOAD_STALL_SECONDS = 3600.0
@@ -205,9 +212,13 @@ class Prefetcher:
         )
         for key, record in polling:
             reply = reads[key].result()
+            if reply.is_not_found and record.get("operation_id"):
+                # The accepted operation no longer exists: end that intent, ask again.
+                self._end_intent(key, record, now, CONTROLLER_NOT_FOUND)
+                continue
             if reply.is_not_found and not record.get("operation_id"):
-                # Only a canonical absence before any accepted parent permits
-                # replay. Keep the persisted intent and request UUID unchanged.
+                # No accepted operation yet: a canonical absence permits replaying the
+                # same intent and request UUID (an accepted one ends above instead).
                 if record.get("refusal"):
                     refusal = record["refusal"]
                     record.update(
@@ -303,7 +314,7 @@ class Prefetcher:
             record["next_check"] = (
                 now  # normal polling cadence; backoff is for unreadable replies
             )
-            old_bytes = record.get("bytes_done")
+            record.pop("reason", None)  # only a retire in this poll states one
             record["operation_id"] = document.get("id", record.get("operation_id"))
             observed_state = document.get("state")
             record["state"] = (
@@ -312,8 +323,6 @@ class Prefetcher:
             progress = document.get("progress") or {}
             record["bytes_done"] = progress.get("completed_bytes", 0)
             record["bytes_total"] = progress.get("total_bytes")
-            if record["bytes_done"] != old_bytes:
-                record["progress_at"] = now
             signal = download_signal(document)
             window = dict(watch)  # the wait window before this observation
             moving = progress_verdict(
@@ -363,15 +372,7 @@ class Prefetcher:
                 # identity for audit, but never reconnect a new intent to this key.
                 record["terminal_receipt"] = dict(document)
                 record["terminal_verified_at"] = now
-                record["previous_request_key"] = record.pop("request_key")
-                self._retire(key, record, str(record["state"]))
-                record["retry_at"] = now + min(
-                    self.config.retry_cooldown
-                    * 2 ** min(int(record.get("attempt", 1)) - 1, 5),
-                    PIN_RETRY_MAX_SECONDS,
-                )
-                self.state.event(f"download intent ended: {key}")
-                self.state.save()
+                self._end_intent(key, record, now, str(record["state"]))
                 if (cancelled := terminal_outcome(document)) is not None:
                     # An observed outcome (not a verdict): the sweep's bound on identical
                     # outcomes ends a repeat; the retry above stands until then.
@@ -410,6 +411,24 @@ class Prefetcher:
         if result := result_identity(document):
             record["result_id"] = result
 
+    def _end_intent(
+        self, key: str, record: dict[str, Any], now: float, reason: str
+    ) -> None:
+        """End an accepted request that is over (cancelled, superseded or gone).
+
+        Its key is kept for audit, never reconnected; the next request is fresh
+        (same attempt chain, new key) after a bounded backoff.
+        """
+        if request_key := record.pop("request_key", None):
+            record["previous_request_key"] = request_key
+        self._retire(key, record, reason)
+        record["retry_at"] = now + min(
+            self.config.retry_cooldown * 2 ** min(int(record.get("attempt", 1)) - 1, 5),
+            PIN_RETRY_MAX_SECONDS,
+        )
+        self.state.event(f"download intent ended: {key}")
+        self.state.save()
+
     def _retire(self, key: str, record: dict[str, Any], reason: str) -> None:
         if record.get("request_key"):
             # A read budget or waiting condition is not terminal proof. Preserve
@@ -419,7 +438,6 @@ class Prefetcher:
                 reason=reason,
                 next_check=self.clock() + self.config.retry_cooldown,
             )
-            self.on_infra("download", f"{key}: {reason}; observing original request")
             self.state.event(f"download observation deferred: {key}: {reason}")
             return
         record.update(
@@ -427,7 +445,6 @@ class Prefetcher:
             reason=reason,
             retry_at=self.clock() + self.config.retry_cooldown,
         )
-        self.on_infra("download", f"{key}: {reason}; observing and retrying")
         self.state.event(f"download released: {key}: {reason}")
 
     def _track_external(self, recipes: Mapping[str, Recipe], now: float) -> None:
@@ -667,6 +684,7 @@ class Prefetcher:
     def _in_flight(
         self, recipes: Mapping[str, Recipe], models: Mapping[str, Model]
     ) -> tuple[int, int]:
+        now = self.clock()
         model_ops = image_ops = 0
         counted: set[str] = set()
         downloading: set[str] = set()
@@ -676,8 +694,11 @@ class Prefetcher:
             ):
                 counted.add(key)
                 if record.get("kind") == "model":
-                    # A gated download waits on the owner, not on a download slot.
-                    if not _waits_for_owner(record):
+                    # A gated download waits on the owner, and one whose window ran out
+                    # is shown as stalled: neither holds a download slot.
+                    if not _waits_for_owner(record) and not watch_expired(
+                        record.get("watch") or {}, now, window=DOWNLOAD_STALL_SECONDS
+                    ):
                         model_ops += 1
                     accepted = AcceptedRequest.read(record)
                     if accepted is not None:
@@ -895,6 +916,8 @@ class Prefetcher:
             # A new document needs a new selector request, never a retry of the old parent.
             if record.get("state") == LifecycleState.SUCCEEDED:
                 return True
+            if not record.get("request_key"):
+                return True  # the old intent already ended
             if record.get("operation_id") and accepted.request_key:
                 reply = self.vk.run(
                     "recipe", "progress", "--request-key", accepted.request_key
@@ -912,6 +935,9 @@ class Prefetcher:
                     record["terminal_receipt"] = dict(document)
                     record["terminal_verified_at"] = now
                     return True
+                if reply.is_not_found:
+                    self._end_intent(recipe.key, record, now, CONTROLLER_NOT_FOUND)
+                    return True  # the old request is gone; nothing left to supersede
             return False
         if record.get("state") == DOWNLOAD_RETIRED:
             if record.get("request_key"):
@@ -984,11 +1010,14 @@ class Prefetcher:
         ):
             return False
         # A request lookup binds the saved UUID to its actual terminal receipt.
-        # Absence, permission errors, client timeouts and active states cannot
-        # authorize a replacement request or erase its cache/ownership history.
+        # Permission errors, client timeouts and active states cannot authorize a
+        # replacement request; only a canonical absence ends the intent (new key).
         reply = self.vk.run(
             "recipe", "progress", "--request-key", str(record["request_key"])
         )
+        if reply.is_not_found:
+            self._end_intent(recipe.key, record, now, CONTROLLER_NOT_FOUND)
+            return False
         document = reply.document
         if (
             not reply.ok

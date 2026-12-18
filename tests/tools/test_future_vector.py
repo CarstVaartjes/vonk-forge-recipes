@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import subprocess
 import sys
@@ -9,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from pydantic import ValidationError
 from repo_root import ROOT
 
@@ -21,6 +22,8 @@ from recipe_tooling.future_vector import (
     MODE_SLUG,
     SLUG,
     FutureVector,
+    _quick_probe_example,
+    _replace_strings,
     build_future_vector,
     missing_fields,
     words_in,
@@ -48,6 +51,24 @@ def vector(built_catalog: tuple[dict[str, Any], Path]) -> FutureVector:
 
 
 SCHEMAS = SCHEMA["components"]["schemas"]
+
+
+def test_a_quick_probe_on_the_copied_chat_entry_follows_its_new_content(
+    built_catalog: tuple[dict[str, Any], Path],
+) -> None:
+    index = copy.deepcopy(built_catalog[0])
+    for entry in index["recipes"]:
+        entry.pop("quick_probe", None)
+    example = _quick_probe_example(index)[0]
+    for entry in index["recipes"]:
+        if isinstance(entry.get("api"), dict) and entry["api"]["api"]["mode"] == "chat":
+            probe = copy.deepcopy(example["quick_probe"])
+            _replace_strings(
+                probe, {example["content_sha256"]: entry["content_sha256"]}
+            )
+            entry["quick_probe"] = probe
+    built = build_future_vector(index, SCHEMA, EXAMPLES)
+    assert built.withheld.endswith(SLUG)
 
 
 def _words(node: dict[str, Any]) -> bool:
@@ -145,7 +166,7 @@ def test_the_tool_writes_the_same_bytes(vector: FutureVector, tmp_path: Path) ->
             sys.executable,
             str(ROOT / "tools/build-future-vector"),
             "--index",
-            str(GENERATED / "catalog-index.json"),
+            str(generated_root() / "catalog-index.json"),
             "--schema",
             str(SCHEMA_PATH),
             "--examples",

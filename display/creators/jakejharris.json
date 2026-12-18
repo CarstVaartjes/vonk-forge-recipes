@@ -1,0 +1,18 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/jakejharris",
+      "https://github.com/jakejharris/jjh-hy4-dgx-spark",
+      "https://huggingface.co/jakejharris/jjh-hy4-exl3"
+    ],
+    "summary": "jakejharris is an individual's account on GitHub and Hugging Face whose profile describes a software engineer working through a small company. It publishes a release kit and the matching quantised weights for running Tencent's Hy4 on four NVIDIA DGX Spark machines cabled in a ring: the quantisation recipes, the patch that ports the model to the TensorFold engine, the launch scripts, and the measurements and notes behind them."
+  },
+  "homepage": "https://github.com/jakejharris",
+  "kind": "creator-display",
+  "owners": [
+    "github.com/jakejharris",
+    "huggingface.co/jakejharris"
+  ],
+  "slug": "jakejharris",
+  "title": "jakejharris"
+}

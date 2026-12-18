@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Serve a TensorFold engine on a Unix socket behind socat: tensorfold-loopback ENGINE ARG... (ARG holds --host, --port).
+
+TensorFold 1.4.5 and later refuse to serve a non-loopback --host without an API key; a keyless --unix-socket PATH is
+allowed (its peers count as loopback). On either local bind the engine answers only a request whose Host is loopback or
+a name given with --allowed-host (HTTP 403 otherwise), and the platform reaches the engine with no key at the run's
+endpoint address, which is the Host its readiness probe and the gateway send. So the engine serves on a new owner-only
+socket in $TMPDIR/tensorfold-http (mode 0700, as the engine requires of its directory) with the endpoint address from
+the platform's runtime spec as --allowed-host, and socat listens on the recipe's --host and --port and forwards each
+connection to it unchanged (streams included).
+
+socat's errors go nowhere: while the engine loads, every probe is a refused connection, and a line per probe would read
+as load progress to the platform's start-stall guard. Only the engine writes the log; this supervisor adds one line if
+socat ends first. Either process ending ends the other, with the first one's exit status; TERM or INT reaches both.
+Standard library only.
+"""
+
+import ipaddress
+import json
+import os
+import signal
+import subprocess
+import sys
+
+
+def fail(message):
+    raise SystemExit(f"tensorfold-loopback: {message}")
+
+
+def take(arguments, name):
+    if arguments.count(name) != 1:
+        fail(f"expected one {name}")
+    index = arguments.index(name)
+    if index + 1 >= len(arguments):
+        fail(f"{name} has no value")
+    value = arguments[index + 1]
+    del arguments[index : index + 2]
+    return value
+
+
+def endpoint_host():
+    """The run's endpoint address as --allowed-host takes it (an IPv6 address in brackets)."""
+    try:
+        with open(os.environ["VONK_RUNTIME_SPEC"], encoding="utf-8") as spec:
+            address = ipaddress.ip_address(json.load(spec)["runtime"]["placement"]["endpoint_address"])
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        fail(f"the platform's runtime spec names no endpoint address ({error!r})")
+    return f"[{address}]" if address.version == 6 else str(address)
+
+
+def engine_socket():
+    """A fresh socket path in a directory only this user can write (the engine refuses an existing path)."""
+    directory = os.path.join(os.environ.get("TMPDIR") or fail("TMPDIR is not set"), "tensorfold-http")
+    os.makedirs(directory, exist_ok=True)
+    os.chmod(directory, 0o700)
+    path = os.path.join(directory, "engine.sock")
+    if os.path.lexists(path):
+        os.unlink(path)  # left by an earlier start
+    return path
+
+
+def main():
+    if len(sys.argv) < 2:
+        fail("usage: tensorfold-loopback ENGINE ARG...")
+    command = sys.argv[1:]
+    try:
+        host = ipaddress.ip_address(take(command, "--host"))
+    except ValueError:
+        fail("--host is not an IP address")
+    port = take(command, "--port")
+    if not (port.isascii() and port.isdigit() and 1 <= int(port) <= 65535):
+        fail("--port is not a port number")
+    path = engine_socket()
+    command += ["--unix-socket", path, "--allowed-host", endpoint_host()]
+    listen = f"TCP6-LISTEN:{port},bind=[{host}]" if host.version == 6 else f"TCP4-LISTEN:{port},bind={host}"
+    forwarder = ["socat", f"{listen},fork,reuseaddr,nodelay", f"UNIX-CONNECT:{path}"]
+    children = []
+
+    def stop(signum=signal.SIGTERM, _frame=None):
+        for child in children:
+            if child.returncode is None:
+                child.send_signal(signum)
+
+    signal.signal(signal.SIGTERM, stop)
+    signal.signal(signal.SIGINT, stop)
+    quiet = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
+    children.append(subprocess.Popen(forwarder, **quiet))
+    children.append(subprocess.Popen(command))
+    pid, status = os.wait()
+    first = next(child for child in children if child.pid == pid)
+    first.returncode = os.waitstatus_to_exitcode(status)
+    if first is children[0]:
+        print(f"tensorfold-loopback: socat ended with status {first.returncode}", file=sys.stderr, flush=True)
+    stop()
+    for child in children:
+        child.wait()
+    code = first.returncode
+    sys.exit(code if code >= 0 else 128 - code)
+
+
+if __name__ == "__main__":
+    main()

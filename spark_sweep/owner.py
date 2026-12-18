@@ -23,7 +23,7 @@ from pydantic import ValidationError
 from . import verdict
 from .fanout import Outcome
 from .lifecycle import ACTIVE
-from .removal_contract import ProfileList
+from .record_contract import ProfileList
 from .state import State
 from .sweep_contract import (
     InfrastructureIncident,

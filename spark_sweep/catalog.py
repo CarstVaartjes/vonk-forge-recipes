@@ -20,7 +20,7 @@ from recipe_tooling.qualification.tolerant import (
 )
 
 from .catalog_contract import ModelRow, RecipeRow, RuntimeImageIdentity
-from .sweep_contract import RunExit
+from .sweep_contract import MEMORY_FRAGMENTED_WARNING, RunExit
 from .vonkctl import Reply, Vonkctl
 
 if TYPE_CHECKING:
@@ -338,6 +338,8 @@ class Spark:
     last_seen_at: str = ""
     # Only complete single-node installs supply whole-recipe local-asset hints.
     installed_revisions: frozenset[str] = frozenset()
+    # The Controller warns this Spark's memory is fragmented (``MEMORY_FRAGMENTED_WARNING``).
+    memory_fragmented: bool = False
 
 
 @dataclass(frozen=True)
@@ -405,6 +407,11 @@ def parse_fleet(document: Any, default_memory: int) -> Fleet:
                     and item.get("expected_rank_count") == 1
                     and isinstance(revision := item.get("recipe_revision_id"), str)
                     and revision
+                ),
+                memory_fragmented=any(
+                    isinstance(item, dict)
+                    and item.get("code") == MEMORY_FRAGMENTED_WARNING
+                    for item in node.get("warnings") or []
                 ),
             )
         )

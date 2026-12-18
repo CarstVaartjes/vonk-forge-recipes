@@ -3,7 +3,7 @@ name = "amazon-ergo-gb10x4"
 about = "Amazon Ergo EXLR8 2.5 for 4x DGX Spark (EP over RoCE, MXFP8/BF16, FP8 KV & wire) with co-located adaptive DFlash drafter, 10 slots at 128K"
 
 [weights]
-hf = "kindlingai/amazon-ergo-exlr8-k2-k3-k4@bea3476608623dd7b089842d7b1eb17557299d22"
+hf = "kindlingai/amazon-ergo-exlr8-k2-k3-k4@a721509ad2bd0180d6727d3f7552eb4549ddaa24"
 
 [lower.pins]
 activations = "bf16"

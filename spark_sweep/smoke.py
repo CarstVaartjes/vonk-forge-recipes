@@ -38,6 +38,7 @@ from .catalog import Recipe
 from .chat_probe import ChatFacts, bounded_chat_body
 from .definitions import CaseRenderError, Definitions
 from .policy import CLIENT_CREDENTIAL, Failure, classify, excerpt
+from .realtime_smoke import realtime_url, run_session
 from .verdict import SMOKE_BUSY, SMOKE_REFUSED, http_wait
 
 PERF_PROMPT = "Count from one to twenty in words, separated by commas."
@@ -772,7 +773,55 @@ def _fallback_cases(
     return cases
 
 
+def run_realtime_case(
+    base: str, case: dict[str, Any], config: HttpConfig
+) -> dict[str, Any]:
+    """A ``transport: websocket`` case: one scripted realtime session, judged like any other.
+
+    The session's outcome is a small document the case's assertions read; the time from
+    ``response.create`` to the first audio delta is the run's ``perf.ttft_ms``.
+    """
+    timeout = min(float(case.get("timeout_seconds", 180)), config.case_timeout)
+    headers = {
+        name: value
+        for name, value in config.headers().items()
+        if name == "Authorization"
+    }
+    started = time.monotonic()
+    outcome = run_session(
+        realtime_url(base, str(case["model"])),
+        headers,
+        config.context(),
+        base64.b64decode(case["audio"]),
+        timeout,
+    )
+    document = outcome.document()
+    text = json.dumps(document)
+    try:
+        check_assertions(document, text, list(case.get("assertions", [])))
+    except AssertionFailed as error:
+        error.body = text  # type: ignore[attr-defined]  # evidence for the result row
+        raise
+    record: dict[str, Any] = {
+        "case_id": case.get("id"),
+        "method": "GET",
+        "path": case["path"],
+        "latency_ms": round((time.monotonic() - started) * 1000, 1),
+        "audio_seconds": round(outcome.audio_seconds, 2),
+    }
+    if outcome.first_audio_ms is not None:
+        record["perf"] = {"ttft_ms": outcome.first_audio_ms}
+    quality = check_quality(
+        str(case.get("id")), document, text, list(case.get("quality_assertions", []))
+    )
+    if quality:
+        record["quality"] = quality
+    return record
+
+
 def run_case(base: str, case: dict[str, Any], config: HttpConfig) -> dict[str, Any]:
+    if case.get("transport") == "websocket":
+        return run_realtime_case(base, case, config)
     body = case.get("body")
     method = str(case.get("method", "GET"))
     headers = dict(config.headers())
@@ -981,6 +1030,8 @@ def smoke_service(
             try:
                 record = run_case(base, case, config)
                 result.quality.extend(record.pop("quality", []))
+                if "perf" in record:
+                    result.perf = {**(result.perf or {}), **record.pop("perf")}
                 result.cases.append(record)
                 if case.get("method") == "POST":
                     served = functools.partial(run_case, base, case, config)

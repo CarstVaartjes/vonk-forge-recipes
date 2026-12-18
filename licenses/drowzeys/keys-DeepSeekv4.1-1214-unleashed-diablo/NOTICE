@@ -1,0 +1,9 @@
+# Notices
+
+This repository contains **overlay scripts and documentation only**. No model weights are included.
+
+- **DeepSeek-V4.1-Flash-1214** weights, reference inference, DSpark, Engram, and encoding: MIT, Copyright (c) DeepSeek. Get them from [`deepseek-ai/DeepSeek-V4.1-Flash-1214`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214).
+- **4× DGX Spark serve recipe:** [`MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks) (MIT). Clone that repo for `dsgb10` / `start.sh`. See their `NOTICE` and `CREDITS.md` for Andy Shu (`dsgx10`), Pico (`pico-dgx-ds4`), and DeepSeek reference code vendored there.
+- Overlay scripts in this tree (`apply_wo_b_*.py`, `patch_dsw_wob.py`, `crc32c_stdin.cpp`, `mac/`): MIT, see `LICENSE`.
+- **Mac runtime:** TensorFold (`ashhart/TensorFold`, Apache-2.0). Clone or brew-install that engine; this repo does not vendor it.
+- Sidecar tensors live on the gated Hugging Face repo [`drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo`](https://huggingface.co/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo) (`gated=auto`).

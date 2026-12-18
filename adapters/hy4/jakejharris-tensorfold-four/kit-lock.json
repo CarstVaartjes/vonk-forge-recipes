@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "2cee7d938a5f72f89ce2062c69e705b4dd74c7ce",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "2cee7d938a5f72f89ce2062c69e705b4dd74c7ce",
+      "repo": "ashhart/TensorFold"
+    }
+  },
+  "kit": {
+    "commit": "356028cbb708f5a858a6934c252e2404a673cd72",
+    "repo": "jakejharris/jjh-hy4-dgx-spark"
+  }
+}
