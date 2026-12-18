@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/mistral-5-nano-95b-a7b-preview-ds4-mxfp4-single",
+  "service_recipes": {
+    "alias": "mistral-5-nano",
+    "higher_tiers": {
+      "stress": [
+        "Optional bounded streaming and declared concurrency canaries"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "MIS_LOW_T_REPORT",
+      "MIS_LOW_V_RED"
+    ]
+  }
+}
