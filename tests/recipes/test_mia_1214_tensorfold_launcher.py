@@ -189,7 +189,7 @@ class Launch:
             "HOME": str(self.root / "cache/home"),
             "TMPDIR": str(self.root / "cache/tmp"),
             "XDG_CACHE_HOME": str(self.cache),
-            "NCCL_SOCKET_IFNAME": "roce0",
+            "NCCL_SOCKET_IFNAME": "=roce0",
             "NCCL_IB_HCA": "=rocep1s0:1,roceP2p1s0:1",
             "NCCL_IB_GID_INDEX": "3",
             "VONK_LOCAL_ADDR": ADDRS[rank],
