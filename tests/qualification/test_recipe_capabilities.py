@@ -22,6 +22,7 @@ from recipe_tooling.qualification.capabilities import (
     UNPARSED_ARITHMETIC,
     Capabilities,
     generic_case_problems,
+    image_smoke_problems,
     mode_case_problems,
     multimodal,
     serving_capabilities,
@@ -361,3 +362,17 @@ def test_every_kit_flag_entry_cites_its_source_and_names_a_recipe() -> None:
         assert (ROOT / "recipes" / f"{slug}.json").exists(), slug
         assert entry["source"]
         assert entry.get("tool_parser") or entry.get("reasoning_parser")
+
+
+def test_a_recipe_that_takes_images_needs_a_smoke_case_that_sends_one() -> None:
+    templates = DEFINITIONS["service_case_templates"]
+    assert image_smoke_problems("x", ["M0", "A323"], templates, declares_image=True)
+    assert not image_smoke_problems(
+        "x", ["M0", "V_RED"], templates, declares_image=True
+    )
+    assert not image_smoke_problems(
+        "x", ["M0", "LFM_OCR"], templates, declares_image=True
+    )
+    assert not image_smoke_problems(
+        "x", ["M0", "A323"], templates, declares_image=False
+    )

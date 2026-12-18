@@ -60,6 +60,7 @@ from recipe_tooling.checks import (
     git_in_tests,
     identity_compare,
     image_provenance,
+    image_smoke_case,
     model_construction_device,
     model_families,
     model_modalities,
@@ -107,6 +108,7 @@ COMMANDS: dict[str, Main] = {
     "check-final-stage-ldd": final_stage_ldd.main,
     "check-identity-compare": identity_compare.main,
     "check-image-provenance": image_provenance.main,
+    "check-image-smoke-case": image_smoke_case.main,
     "check-model-construction-device": model_construction_device.main,
     "check-model-families": model_families.main,
     "check-model-modalities": model_modalities.main,
@@ -202,6 +204,7 @@ PHASE: tuple[PhaseCheck, ...] = (
     PhaseCheck("check-display-licences", ("--diff", "{diff}")),
     PhaseCheck("check-display-pins", ("--diff", "{diff}")),
     PhaseCheck("check-estimate-gates", ("--diff", "{diff}")),
+    PhaseCheck("check-image-smoke-case", ("--paths-from", "{paths}")),
 )
 
 

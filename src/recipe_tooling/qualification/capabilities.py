@@ -373,3 +373,43 @@ def generic_case_problems(
     if cases & VISION_CASES and not caps.vision:
         problems.append(f"{slug}: image cases but the recipe is not multimodal")
     return problems
+
+
+def _sends_image(node: Any) -> bool:
+    if isinstance(node, Mapping):
+        return (
+            node.get("type") == "image_url"
+            or "image" in node
+            or "images" in node
+            or any(_sends_image(value) for value in node.values())
+        )
+    if isinstance(node, list):
+        return any(_sends_image(item) for item in node)
+    return False
+
+
+def image_cases(templates: Mapping[str, Any]) -> frozenset[str]:
+    """The smoke cases whose request carries an image: chat, OCR, detection, decision."""
+    return frozenset(
+        case
+        for case, template in templates.items()
+        if _sends_image(template.get("body"))
+    )
+
+
+def image_smoke_problems(
+    slug: str,
+    smoke_cases: Iterable[str],
+    templates: Mapping[str, Any],
+    *,
+    declares_image: bool,
+) -> list[str]:
+    """A recipe whose API takes image input must smoke-test an image."""
+    if declares_image and not set(smoke_cases) & image_cases(templates):
+        message = (
+            f"{slug}: the api document declares image input but no smoke case "
+            "sends an image; add one (for chat, one of "
+            f"{sorted(VISION_CASES)})"
+        )
+        return [message]
+    return []
