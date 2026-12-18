@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "clip"
+  ],
+  "description": "YOLOE-26L open-vocabulary object detection (25M parameters), which finds the objects a request names in free text on one DGX Spark with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM or PyTorch), with the creator's recipe.toml byte for byte (FP16 weights and FP16 activations, 640 px input), answering POST /v1/detect (the task open_vocab); a request's classes field names what to find, and the 14 labels of the creator's recipe are the default when it names none. The recipe runs tessera's release image (ghcr.io/kindlingai/tessera, by digest), newer than the 0.7.6 the kit needs; the checkpoint is used in place from the read-only mount, with the MobileCLIP2-B text encoder from its own mount, and kernels compile at run time, so the first start is slower. The request's image is a data: URI or bare base64 in JSON, up to 2,048 px a side. Memory: the creator measured 400 MiB of GPU memory and 583 MiB of process memory on a GB10 and published its tesserax size need; the declared peak is those two figures plus 3 GB of engine overhead (the measured excess of the other tessera recipes on this image), an estimate until the hardware try measures it. The creator published latency and throughput figures for it; they are not repeated here. Licences, for information: the weights AGPL-3.0 (Ultralytics), with a commercial licence available from Ultralytics; the text encoder Apple's AMLR licence; the engine and recipe MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "yoloe-26l-fp16-kindlingai-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "detection",
+    "engine",
+    "fp16",
+    "object-detection",
+    "open-vocabulary",
+    "single",
+    "spark",
+    "tessera",
+    "yolo26"
+  ],
+  "title": "YOLOE-26L FP16 tessera one Spark (KindlingAI)"
+}

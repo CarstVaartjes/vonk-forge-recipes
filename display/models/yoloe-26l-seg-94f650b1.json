@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "object-detection",
+    "person-detection",
+    "segmentation"
+  ],
+  "description": "Open-vocabulary YOLOE-26L checkpoint (25M parameters plus the open-vocabulary heads), the file yoloe-26l-seg.pt of KindlingAI's mirror of the Ultralytics release, for pinned loading. It finds the objects a request names in free text, with the MobileCLIP2-B text encoder.",
+  "family_title": "YOLOE-26",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "yoloe-26l-seg-94f650b1"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ultralytics",
+      "KindlingAI"
+    ],
+    "spdx": "AGPL-3.0-only",
+    "url": "https://github.com/ultralytics/ultralytics/blob/main/LICENSE"
+  },
+  "lineage": {
+    "family": "yolo26",
+    "generation": "YOLO26",
+    "line": "yoloe-26",
+    "model": "yoloe-26l",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "YOLOE-26L",
+  "tags": [
+    "ultralytics",
+    "yoloe-26"
+  ]
+}

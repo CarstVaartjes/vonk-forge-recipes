@@ -1,0 +1,42 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "model-a43f10ca6708-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a43f10ca6708f98dd28c6c6d745ed21ef9373ff735d117c91cb47ee17537b1a0",
+      "size_bytes": 253729448
+    },
+    {
+      "id": "tokenizer-43d4281659ce-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "43d4281659ce30b6aca2c7485944b3d73925bb7f87c7234daf3b6b094a6d618c",
+      "size_bytes": 3642035
+    }
+  ],
+  "format": {
+    "precision": "fp32",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "apple",
+      "slug": "mobileclip2-b-text"
+    },
+    "publisher": "kindlingai",
+    "slug": "mobileclip2-b-text-b71eaaba",
+    "variant": "b71eaaba",
+    "version": "b71eaaba"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/kindlingai/mobileclip2-b-text",
+    "revision": "b71eaaba4eb2b77c83a3ef4d7bb2d808b10bb458"
+  }
+}

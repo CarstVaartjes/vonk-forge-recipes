@@ -1,0 +1,33 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "yolo26s-pose-a083adb42303-47428b1e06",
+      "path": "yolo26s-pose.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a083adb42303728ae14c4bd6bd56d80da46f82fb2564dbd6f31dcc92ea321646",
+      "size_bytes": 24151790
+    }
+  ],
+  "format": {
+    "precision": "fp16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ultralytics",
+      "slug": "yolo26s-pose"
+    },
+    "publisher": "ultralytics",
+    "slug": "yolo26s-pose-070ac3c5",
+    "variant": "070ac3c5",
+    "version": "070ac3c5"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/Ultralytics/YOLO26",
+    "revision": "070ac3c51435984d992ba92eb3f234daf4e4500d"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "yoloe-26l-seg-a612d2d505f2-b711b17478",
+      "path": "yoloe-26l-seg.pt",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a612d2d505f24e14d87ec82d688b823b6cb600646664f16125ce6c84ce360da9",
+      "size_bytes": 79417413
+    }
+  ],
+  "format": {
+    "precision": "fp16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ultralytics",
+      "slug": "yoloe-26l"
+    },
+    "publisher": "kindlingai",
+    "slug": "yoloe-26l-seg-94f650b1",
+    "variant": "94f650b1",
+    "version": "94f650b1"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/kindlingai/yoloe-26",
+    "revision": "94f650b12c648dc8e438a69db337ece92f90d31e"
+  }
+}

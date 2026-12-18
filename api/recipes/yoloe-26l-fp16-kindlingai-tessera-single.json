@@ -1,0 +1,30 @@
+{
+  "api": {
+    "classes": [
+      "person",
+      "car",
+      "truck",
+      "bicycle",
+      "motorcycle",
+      "dog",
+      "cat",
+      "bird",
+      "package",
+      "paper bag",
+      "wheelie bin",
+      "backpack",
+      "ball",
+      "toy"
+    ],
+    "image_size": 640,
+    "max_image_size": 2048,
+    "mode": "detection",
+    "task": "open_vocab"
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "yoloe-26l-fp16-kindlingai-tessera-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

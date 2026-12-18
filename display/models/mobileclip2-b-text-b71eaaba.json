@@ -1,0 +1,26 @@
+{
+  "capabilities": [],
+  "description": "The text half of Apple's MobileCLIP2-B as a safetensors file with its CLIP tokenizer, which the open-vocabulary YOLOE-26 checkpoint uses to turn the class names a request gives into prompts.",
+  "family_title": "MobileCLIP2",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "mobileclip2-b-text-b71eaaba"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Apple",
+      "KindlingAI"
+    ],
+    "spdx": "LicenseRef-Apple-AMLR",
+    "url": "https://github.com/apple/ml-mobileclip/blob/main/LICENSE_MODEL"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "MobileCLIP2-B text encoder",
+  "tags": [
+    "apple",
+    "mobileclip2"
+  ]
+}

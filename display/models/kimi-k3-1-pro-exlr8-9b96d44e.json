@@ -1,0 +1,39 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "KindlingAI's exlr8 release of Moonshot AI's Kimi-K3.1-Pro (2.8T total, 104B active parameters), as pinned by KindlingAI's tessera recipe for four DGX Sparks: routed experts at K1.0 (1 bit a weight) and shared experts at K3 trellis widths behind the k1 manifest, with MXINT8 dense layers and a BF16 head. The text model only: the release carries no vision tower. The creator's card reports logit KL against the upstream reference.",
+  "family_title": "Kimi",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "kimi-k3-1-pro-exlr8-9b96d44e"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "KindlingAI",
+      "Moonshot AI"
+    ],
+    "spdx": "LicenseRef-Kimi-K3.1-Pro",
+    "url": "https://huggingface.co/kindlingai/kimi-k3.1-pro-exlr8/blob/9b96d44e1ed37694ae227dfb8a804061b25933cd/LICENSE"
+  },
+  "lineage": {
+    "base_model": "moonshotai/Kimi-K3.1-Pro",
+    "family": "kimi",
+    "generation": "Kimi K3.1",
+    "line": "kimi-k3",
+    "model": "kimi-k3-1-pro",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Kimi K3.1 Pro EXLR8 K1",
+  "tags": [
+    "moonshotai",
+    "kimi-k3-1-pro"
+  ]
+}
