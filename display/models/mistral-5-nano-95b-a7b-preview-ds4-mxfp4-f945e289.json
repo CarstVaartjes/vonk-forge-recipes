@@ -1,0 +1,46 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "DwarfStar (antirez/ds4) GGUF of Mistral 5 Nano Preview (NemoChonk 95B-A7B, 95.2B total and 6.7B active parameters): the dense weights are Q8_0 and both routed-expert matrices stay in Mistral's own MXFP4, the file antirez recommends for a 128 GB machine. The 54.49 GiB file also holds the MTP predictor for speculative decoding and the model's BF16 image encoder (about 3.11 GiB), so no separate projector is needed; ds4 loads the built-in encoder on start and accepts images. Same Mistral-format model as the base checkpoint (text and image in, text out, tool calls, reasoning effort low, high or max, 1,048,576-token context window). Original weights: Mistral AI, pretrained jointly with NVIDIA; conversion and quantisation: antirez. Weights are under the Mistral 5 Ecosystem Open-Weight License, a modified MIT licence (see its LICENSE.md); the licence is information, not a gate.",
+  "family_title": "Mistral",
+  "identity": {
+    "publisher": "antirez",
+    "slug": "mistral-5-nano-95b-a7b-preview-ds4-mxfp4-f945e289"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Mistral AI (pretrained jointly with NVIDIA)",
+      "Salvatore Sanfilippo (antirez)"
+    ],
+    "spdx": "LicenseRef-Mistral-5-Ecosystem-Open-Weight-License",
+    "url": "https://huggingface.co/antirez/mistral-5-nano-gguf/blob/f945e289c70ea361978573377000f3b740b55923/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "family": "mistral",
+    "generation": "Mistral 5",
+    "line": "mistral-nano",
+    "model": "mistral-5-nano-95b-a7b-preview",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Mistral 5 Nano 95B-A7B Preview DS4 MXFP4",
+  "tags": [
+    "ds4",
+    "gguf",
+    "mistral",
+    "mistral-5",
+    "mxfp4",
+    "nemochonk",
+    "spark"
+  ]
+}

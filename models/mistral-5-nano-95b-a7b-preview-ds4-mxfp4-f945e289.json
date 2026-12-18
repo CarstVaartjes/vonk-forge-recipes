@@ -1,0 +1,42 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "license-6fe2ba6703c7",
+      "path": "LICENSE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6fe2ba6703c7530629e338d7e6cbb5e31a3bce8140872798fd75f21f2f70d38b",
+      "size_bytes": 3010
+    },
+    {
+      "id": "target",
+      "path": "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf",
+      "roles": [
+        "target"
+      ],
+      "sha256": "e48b54426894d4eb86e13927a19609d6bfef94aacf197681c86a90a049e66d6b",
+      "size_bytes": 58510837120
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "ds4-q8-0-mxfp4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "mistralai",
+      "slug": "mistral-5-nano-95b-a7b-preview"
+    },
+    "publisher": "antirez",
+    "slug": "mistral-5-nano-95b-a7b-preview-ds4-mxfp4-f945e289",
+    "variant": "Mistral 5 Nano 95B-A7B Preview DS4 MXFP4",
+    "version": "ds4-mxfp4-f945e289"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/antirez/mistral-5-nano-gguf",
+    "revision": "f945e289c70ea361978573377000f3b740b55923"
+  }
+}
