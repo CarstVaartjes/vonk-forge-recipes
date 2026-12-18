@@ -442,7 +442,8 @@ def test_a_drafter_is_charged_inside_the_vllm_budget() -> None:
             recipe, models, INPUTS, document_digest="", touched=True
         )
 
-    assert touched() == []
+    # The drafter's geometry is not in the inputs: the KV term is reported unknown.
+    assert [w for w in touched() if "KV term unknown" not in w] == []
     target_only = recipe.model_copy(deep=True)
     target_only.models = target_only.models[:1]
     target_only.runtime.arguments = [

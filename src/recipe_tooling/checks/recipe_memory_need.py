@@ -154,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
             print(
                 f"{key}: hardware-proven={hardware_proven(recipe, digest)}; unchanged={unchanged}"
             )
+        else:
+            print(f"{key}: engine outside estimator scope")
         for note in memory_notes(recipe, models, inputs):
             print(note)
     if args.calibrate:

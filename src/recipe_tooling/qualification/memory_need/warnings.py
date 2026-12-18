@@ -321,14 +321,13 @@ def bounded_kv_warnings(
         return warnings  # Multi-Spark SGLang uses sglang_rank_budget_warnings.
     share = Decimal(str(fraction)) if fraction is not None else VLLM_DEFAULT_UTILIZATION
     weights = mn_args.rank_weight_bytes(recipe, models, inputs) if vllm else 0
-    primary = recipe.models[0]
-    pinned = mn_args.applicable_geometry(
-        recipe,
-        primary.model.slug,
-        models[primary.model.content_sha256],
-        inputs,
-    )
-    context = mn_vllm.absolute_kv_need(recipe, models, inputs) if vllm and pinned else 0
+    context = 0
+    if vllm:
+        try:
+            context = mn_vllm.absolute_kv_need(recipe, models, inputs)
+        except MissingEstimateInput as error:
+            # The weights check below still holds; the KV term is unknown.
+            warnings.append(f"{key}: full-context KV term unknown: {error}")
     if vllm and share * TOTAL_BYTES < weights + OVERHEAD_BYTES + context:
         request = (
             f" and one full-context request ({context} bytes/rank)" if context else ""
