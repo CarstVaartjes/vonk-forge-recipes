@@ -407,7 +407,7 @@ def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp
     )
     for name in ("asr", "draft"):
         (tmp_path / "mounts" / name).mkdir(parents=True)
-        (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
+        (tmp_path / "mounts" / name / "weights.bin").write_text(name)
     kit_file = tmp_path / "recipe.toml"
     kit_file.write_text(toml)
     image = image_with(tmp_path, kit_file, "kit")
@@ -418,4 +418,4 @@ def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp
     assert (hub / asr.replace("@", "/") / ".complete.k4").is_file()
     assert not (hub / asr.replace("@", "/") / ".complete").exists()
     assert (hub / plain.replace("@", "/") / ".complete").is_file()
-    assert (hub / asr.replace("@", "/") / "model.safetensors").read_text() == "asr"
+    assert (hub / asr.replace("@", "/") / "weights.bin").is_symlink()
