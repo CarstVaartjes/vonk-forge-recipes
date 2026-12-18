@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "Mistral 5 Nano Preview (NemoChonk 95B-A7B: 95.2B total and 6.7B active parameters, MXFP4 routed experts) on two DGX Sparks with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), at tensor parallel 2 (routed experts split by tensor parallelism, ARX sums over RDMA on the ConnectX ports the platform names, FP8 on the wire), running the creator's recipe.toml for two Sparks byte for byte: MXFP8 dense weights and head over the native MXFP4 experts, a lossless BF16 KV pool of 7,340,032 tokens shared by 16 slots of up to 1,048,576 tokens each, prefix reuse, guided decoding for structured output, the native Tekken v15 chat format with reasoning and tool calls, and the model's recommended sampling defaults when a request omits them (temperature 1.0, top_p 1.0, min_p 0.005). The creator's tesserax size is 107.50 GB a Spark (26.86 GB of weights, 75.43 GB of KV pool, 4.33 GB of scratch) with 17.56 GiB of headroom, and it was ready in 52 seconds. Each Spark mounts the whole checkpoint, 63.33 GB. It runs tessera's release image (ghcr.io/kindlingai/tessera, by digest), which meets the kit's tesserax floor of 0.8.7; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator's lowest MemAvailable was 11.46 GiB on rank 0 (the entrypoint) and 11.48 GiB on rank 1 (the worker); each declared peak is a Spark's 130,663,231,488 bytes less that rank's lowest figure less the platform's 2 GiB OS floor, the creator's measurement rather than ours. They are estimates until the hardware try measures them. Creator claims, unmeasured here: 59.27 tok/s for one request and 162.44 tok/s aggregate at four streams, a cold 7,742-token prefill at 2,411.4 tok/s, and 7 of 7 live checks passing (multi-turn recall, strict JSON, a tool call, a tool-result round trip, reasoning_effort none with no reasoning tokens, 97.34 percent prefix-cache reuse and a long generation with no loops). Text in, text out: tessera serves no image input for this model. Reasoning is on unless a request sets chat_template_kwargs enable_thinking (or thinking) to false or reasoning_effort to none; reasoning_effort takes low, high (the default) or max. Tool calls are served. The kit's status is experimental. Licences, for information: the weights under the Mistral 5 Ecosystem Open-Weight License (a modified MIT licence), the engine MIT, the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-mxfp8-kindlingai-tessera-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "guided",
+    "kindlingai",
+    "mistral",
+    "mistral-5",
+    "mxfp8",
+    "nemochonk",
+    "reasoning",
+    "roce",
+    "spark",
+    "tessera",
+    "tool-use",
+    "two-spark"
+  ],
+  "title": "Mistral 5 Nano 95B-A7B Preview MXFP8 tessera two Sparks (KindlingAI)"
+}

@@ -516,6 +516,15 @@ secrets/
 /adapters/minimax/tonyd2wild-m31-flash-tp4/peer_watch.py
 /adapters/minimax/vcruz-m31-flash-exl3-single/LICENSE
 /adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py
+/adapters/mistral/kindlingai-tessera-flash-four/licenses/LICENSE.recipes
+/adapters/mistral/kindlingai-tessera-flash-four/licenses/LICENSE.tessera
+/adapters/mistral/kindlingai-tessera-flash-four/tessera-serve
+/adapters/mistral/kindlingai-tessera-nano-dual/licenses/LICENSE.recipes
+/adapters/mistral/kindlingai-tessera-nano-dual/licenses/LICENSE.tessera
+/adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve
+/adapters/mistral/kindlingai-tessera-nano-single/licenses/LICENSE.recipes
+/adapters/mistral/kindlingai-tessera-nano-single/licenses/LICENSE.tessera
+/adapters/mistral/kindlingai-tessera-nano-single/tessera-serve
 /adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scan-sm121.py
 /adapters/mistral/voxtral-mini-4b-realtime-vllm-single/vllm
 /adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher

@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/mistral-5-flash-422b-a24b-preview-mxfp8-kindlingai-tessera-four",
+  "service_recipes": {
+    "alias": "nemochonk-flash",
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "MIS_LOW_T_REPORT"
+    ]
+  }
+}
