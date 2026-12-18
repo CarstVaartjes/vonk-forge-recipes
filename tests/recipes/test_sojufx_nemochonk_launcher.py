@@ -59,10 +59,11 @@ def test_stopped_first_start_heals(tmp_path: Path) -> None:
     start(tmp_path, stop=True)
     target = tmp_path / "cache/nemochonk/q2-head-g64-v1.pt"
     assert not target.exists()
-    target.with_suffix(".tmp").write_text("")
+    target.with_name(target.name + ".build").write_text("half")
     lines = start(tmp_path)
     assert builds(lines) == 2
-    assert target.is_file()
+    assert target.read_text() == "screen\n"
+    assert not target.with_name(target.name + ".build").exists()
 
 
 def test_screen_off_builds_nothing(tmp_path: Path) -> None:
