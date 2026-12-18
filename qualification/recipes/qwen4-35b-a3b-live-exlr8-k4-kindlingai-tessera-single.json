@@ -1,0 +1,9 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-live-exlr8-k4-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-live",
+    "smoke_cases": [
+      "RT_VOICE_JFK"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "asr": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "0f935a2bf06653f2fa7e31000c612144d0dcf394",
+      "repo": "kindlingai/nemotron-3.5-asr-streaming-0.6b-exlr8",
+      "revision": "0f935a2bf06653f2fa7e31000c612144d0dcf394"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "73fae1d0c5861237fa3f8b046edf25f8b27bdb4f",
+      "repo": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4",
+      "revision": "73fae1d0c5861237fa3f8b046edf25f8b27bdb4f"
+    },
+    "tts": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "95b21251662a72d6d0b10864c536d9bd4d627982",
+      "repo": "kindlingai/drama-3-exlr8",
+      "revision": "95b21251662a72d6d0b10864c536d9bd4d627982"
+    }
+  },
+  "kit": {
+    "commit": "7b2326aa60d236748325c91538e0a267ea8c0d49",
+    "repo": "kindlingai/recipes"
+  }
+}

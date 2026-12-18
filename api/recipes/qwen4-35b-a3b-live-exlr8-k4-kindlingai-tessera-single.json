@@ -1,0 +1,64 @@
+{
+  "api": {
+    "audio_output": true,
+    "conversation": true,
+    "echo_cancellation": false,
+    "input_formats": [
+      "pcm16",
+      "g711_ulaw",
+      "g711_alaw"
+    ],
+    "interruptions": true,
+    "languages": [
+      "en",
+      "es",
+      "fr",
+      "it",
+      "pt",
+      "nl",
+      "de",
+      "tr",
+      "ru",
+      "ar",
+      "hi",
+      "ko",
+      "uk",
+      "pl",
+      "sv",
+      "cs",
+      "nb",
+      "da",
+      "bg",
+      "fi",
+      "hr",
+      "sk",
+      "hu",
+      "ro",
+      "et"
+    ],
+    "max_context_tokens": {
+      "setting": "context_tokens"
+    },
+    "mode": "realtime",
+    "output_formats": [
+      "pcm16"
+    ],
+    "tools": {
+      "kind": "supported",
+      "parallel_calls": true,
+      "tool_choice": []
+    },
+    "turn_detection": [
+      "server_vad"
+    ],
+    "voices": [
+      "default"
+    ]
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-live-exlr8-k4-kindlingai-tessera-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}
