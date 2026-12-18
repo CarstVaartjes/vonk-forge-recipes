@@ -404,7 +404,11 @@ class ComfyUIWorkflowControlTests(unittest.TestCase):
             _prompt(adapter, workflow, {**arguments, "width": 1000})
 
 
-NAMED_OUTPUTS = {"mime": "image/png", "count": 2, "names": ["tatami_ao", "tatami_height"]}
+NAMED_OUTPUTS = {
+    "mime": "image/png",
+    "count": 2,
+    "names": ["tatami_ao", "tatami_height"],
+}
 
 
 @pytest.mark.parametrize(
