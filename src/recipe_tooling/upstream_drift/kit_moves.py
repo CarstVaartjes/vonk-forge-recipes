@@ -130,7 +130,7 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                 )
             )
     for adapter in lockless:
-        _add_vendored_tiers(root, adapter, kits, texts, errors)
+        _add_vendored_tiers(root, adapter, kits, errors)
     for key, found in texts.items():
         kits[key].unrun = unnamed_build_files(found)
     return kits, errors
@@ -140,7 +140,6 @@ def _add_vendored_tiers(
     root: Path,
     adapter: Path,
     kits: dict[str, KitPins],
-    texts: dict[str, dict[str, str]],
     errors: list[SignalError],
 ) -> None:
     """An adapter with no kit-lock that vendors tier dirs of a kit another adapter locks.
@@ -163,9 +162,6 @@ def _add_vendored_tiers(
         repo = manifest.source.repo
         kits[repo.lower()].pins.setdefault(manifest.source.commit, set()).update(
             _vendored_paths(adapter, manifest, repo)
-        )
-        texts.setdefault(repo.lower(), {}).update(
-            (f"{name}/{rel}", text) for rel, text in adapter_texts(adapter, {}).items()
         )
     except (OSError, ValueError, KeyError, TypeError) as error:
         errors.append(SignalError(subject=name, detail=str(error)[:256]))

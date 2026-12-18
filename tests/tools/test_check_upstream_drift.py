@@ -1220,11 +1220,17 @@ class KitMoveTests(unittest.TestCase):
             (tiers / f"yolo26{tier}").mkdir(parents=True)
             (tiers / f"yolo26{tier}" / "recipe.toml").write_text(tier)
         (tiers / "Dockerfile").write_text("FROM x\n")
+        other = root / "adapters" / "other"
+        other.mkdir()
+        (other / "vendored-upstream.json").write_text(
+            json.dumps({"source": {"repo": "creator/plain", "commit": PINNED}})
+        )
         (tiers / "vendored-upstream.json").write_text(
             json.dumps({"source": {"repo": KIT, "commit": PINNED}})
         )
         kits, errors = drift_kit_moves.adapter_kits(root)
         assert errors == []
+        assert "creator/plain" not in kits
         assert kits[KIT].pins[PINNED] == {"yolo26n/recipe.toml", "yolo26s/recipe.toml"}
         pin = {"yolo26n/recipe.toml": "1", "yolo26s/recipe.toml": "2"}
         assert _match(pin, {PINNED: pin, NEWER: {}}, kit=kits[KIT]) is None
