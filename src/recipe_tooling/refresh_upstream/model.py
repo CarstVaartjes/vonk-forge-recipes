@@ -201,6 +201,15 @@ def is_blocking(path: str, harmless: frozenset[str] = frozenset()) -> bool:
     )
 
 
+def needs_look(path: str, mirrored: set[str] | frozenset[str] = frozenset()) -> bool:
+    """Whether a changed path could matter to a recipe, judged from its name alone.
+
+    The untruncated comparison also weighs the library, unrun-script and version-bump
+    waivers; a tree walk has no file contents, so it keeps every path these could waive.
+    """
+    return runs(path) or is_blocking(path) or path in mirrored
+
+
 def _in_dirs(path: str, directories: frozenset[str]) -> bool:
     parts = PurePosixPath(path).parts
     return bool(parts) and parts[0].lower() in directories
