@@ -4,7 +4,7 @@
 #
 # The creator publishes a prebuilt release archive (bin/spark-engine, lib/libexllamav3_ext.so, the serve scripts, the
 # profiles, the assets and the deployment scripts; scripts/package.sh), built by its GitHub workflow for aarch64,
-# CUDA 13.0 and sm_121. This installs that archive of v0.3.29 at /opt/spark-engine, pinned by the
+# CUDA 13.0 and sm_121. This installs that archive of v0.3.31 at /opt/spark-engine, pinned by the
 # SHA-256 the release's .sha256 asset states; the build fails closed if it differs. The runtime is what the creator's
 # README installs: a Python 3.12 venv in /opt/spark-engine/.venv with torch 2.13.0 from the cu130 index (the engine links
 # libtorch from it through scripts/env.sh) and the front ends' packages, from the hash lock (requirements.in), plus
@@ -12,8 +12,8 @@
 # compiled with the creator's command (g++ -O3 -pthread) into bin/. Bases: nvcr.io/nvidia/cuda 13.0.2 devel/runtime
 # (ubuntu24.04), each its linux/arm64 image by digest. Thin layer on top: the Vonk placement wrapper (spark-engine-serve,
 # spark-engine-launch), the start gate, the peer watchdog, the licence texts and the non-root user.
-ARG SPARK_ENGINE_VERSION=v0.3.29
-ARG SPARK_ENGINE_ARCHIVE_SHA256=fc3b865ad865c7e626193b3a1f235cbaf5788160cb4c0f1659ed4cdc90f22388
+ARG SPARK_ENGINE_VERSION=v0.3.31
+ARG SPARK_ENGINE_ARCHIVE_SHA256=9253eab16cf28be540c1d59cb771b6b717efb6eef04b892189ae522fe9a610d8
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS release
 ARG SPARK_ENGINE_VERSION
@@ -33,15 +33,6 @@ RUN test "$(uname -m)" = aarch64 \
     && test -f /opt/spark-engine/engine-rs/serve/start-qwen.sh \
     && test -f /opt/spark-engine/scripts/env.sh \
     && g++ -O3 -pthread /opt/spark-engine/scripts/ds41_experts_s2.cpp -o /opt/spark-engine/bin/ds41_experts_s2
-# The creator's script-only DeepSeek-V4.1-Flash-1214 update (docs/ds41-1214.md, section 1: the updater at 1561eb91, pinned
-# by its SHA-256, which fetches and verifies the five scripts it replaces): the front end's 256K default output budget at
-# max reasoning effort over the v0.3.29 archive's 128K. It changes no binary.
-RUN curl -fsSL -o /tmp/update-ds41-1214.sh \
-        https://raw.githubusercontent.com/fly9i/spark-engine/1561eb91cee53f87afd6afa5b3edcbea8946adb5/scripts/update-ds41-1214.sh \
-    && echo "9a578ef433b83e38c31a0de10f832836a206a5c0f8ed69fa13bc4de6aa37eb0b  /tmp/update-ds41-1214.sh" | sha256sum -c - \
-    && bash /tmp/update-ds41-1214.sh /opt/spark-engine \
-    && rm -rf /tmp/update-ds41-1214.sh /opt/spark-engine/backup-ds41.*
-
 FROM nvcr.io/nvidia/cuda:13.0.2-runtime-ubuntu24.04@sha256:bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6
 ARG SPARK_ENGINE_VERSION
 ARG SPARK_ENGINE_ARCHIVE_SHA256
