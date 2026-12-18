@@ -66,11 +66,11 @@
       "knapcio",
       "DeepSeek AI"
     ],
-    "source_reference": "https://github.com/knapcio/ds41-fast/blob/1b24858af3a533623fbf26c3f2b7edb2471ad75c/docs/running.md"
+    "source_reference": "https://github.com/knapcio/ds41-fast/blob/cb9b77adfa0adaa602c4f34aa4275d465fa2bcb2/docs/running.md"
   },
   "release": {
     "released_at": "2026-12-18",
-    "version": "0.7.8"
+    "version": "0.7.9"
   },
   "runtime": {
     "arguments": [
@@ -144,7 +144,7 @@
             "working_bytes": 215000000000
           },
           "memory": {
-            "peak_bytes": 123490636104,
+            "peak_bytes": 123351049667,
             "reserve_bytes": 8000000000
           }
         }
@@ -161,7 +161,7 @@
             "working_bytes": 215000000000
           },
           "memory": {
-            "peak_bytes": 123490636104,
+            "peak_bytes": 123351049667,
             "reserve_bytes": 8000000000
           }
         }
