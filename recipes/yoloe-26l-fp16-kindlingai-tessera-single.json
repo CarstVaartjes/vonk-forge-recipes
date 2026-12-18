@@ -44,7 +44,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "7314daa143699fee421ddd6cdaa1476997dcfc40211c113003b434bf59142ac7",
+        "content_sha256": "a0e76a6dd0e3253dd61501ee8c2868f629b341ada5cfaf257862bbfbc9e14d94",
         "kind": "model",
         "publisher": "kindlingai",
         "slug": "yoloe-26l-seg-94f650b1"

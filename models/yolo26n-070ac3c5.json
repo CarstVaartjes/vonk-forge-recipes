@@ -12,7 +12,7 @@
     }
   ],
   "format": {
-    "precision": "fp32",
+    "precision": "fp16",
     "quantization": "none"
   },
   "identity": {

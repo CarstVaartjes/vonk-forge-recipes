@@ -44,7 +44,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "f7a02cf27d89b1e6b928d98adddf1af3459d23e9f814f6ddb73f47ab19332189",
+        "content_sha256": "173b9df72fd562cf9be243982d8d95780e203f18bf0f2b4cb15be8b9003cc8d6",
         "kind": "model",
         "publisher": "ultralytics",
         "slug": "yolo26s-070ac3c5"

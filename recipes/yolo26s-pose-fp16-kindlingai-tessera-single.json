@@ -44,7 +44,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "32cb5e98116539471e871618f4735adab8c220e640a531ac47cad7f19667f9ae",
+        "content_sha256": "d3770d014e67a007b641fdfdf51540efeaa36eb7f51eba4a01fe4656afe268fc",
         "kind": "model",
         "publisher": "ultralytics",
         "slug": "yolo26s-pose-070ac3c5"

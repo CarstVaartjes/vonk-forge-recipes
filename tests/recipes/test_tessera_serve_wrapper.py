@@ -354,6 +354,12 @@ def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
         assert re.fullmatch(r"[0-9a-f]{40}", revision)
         assert str(source.repository) == f"https://huggingface.co/{repo}"
         assert source.revision == revision
+    # A kit that names one [weights] file is served from that file alone: the wrapper's
+    # --model /models/target replaces the file, so the Model holds exactly it.
+    file = tomllib.loads(kit_recipe(document).read_text())["weights"].get("file")
+    if file is not None:
+        target = next(s for s in document.models if s.id == "primary")
+        assert [str(f.path) for f in model(target.model.slug).files] == [file]
 
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
