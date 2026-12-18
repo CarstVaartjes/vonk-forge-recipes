@@ -276,7 +276,7 @@ NEKO_FABRIC = {
     "VONK_MASTER_PORT": "29650",
     "NCCL_IB_HCA": "=roceP2p1s0f1:1",
     "NCCL_IB_GID_INDEX": "3",
-    "NCCL_SOCKET_IFNAME": "enP2p1s0f1np1",
+    "NCCL_SOCKET_IFNAME": "=enP2p1s0f1np1",
 }
 
 
@@ -366,7 +366,7 @@ def _lingspark(tmp_path: Path, args: list[str], **extra: str):
     env = dict(
         os.environ,
         PATH=f"{tmp_path}:{os.environ['PATH']}",
-        NCCL_SOCKET_IFNAME="enp1s0f0np0",
+        NCCL_SOCKET_IFNAME="=enp1s0f0np0",
         NCCL_IB_HCA="=rocep1s0f0:1",
         TENSORFOLD_MEMORY_RESERVE_GIB="6",
         **extra,

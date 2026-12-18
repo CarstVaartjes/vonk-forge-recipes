@@ -18,16 +18,13 @@ ARGS = [
     "--nnodes",
     "4",
 ]
-FABRIC = dict.fromkeys(
-    (
-        "NCCL_SOCKET_IFNAME",
-        "NCCL_IB_HCA",
-        "NCCL_IB_GID_INDEX",
-        "TP_SOCKET_IFNAME",
-        "GLOO_SOCKET_IFNAME",
-    ),
-    "x",
-)
+FABRIC = {
+    "NCCL_SOCKET_IFNAME": "=x",
+    "NCCL_IB_HCA": "=x:1",
+    "NCCL_IB_GID_INDEX": "3",
+    "TP_SOCKET_IFNAME": "x",
+    "GLOO_SOCKET_IFNAME": "x",
+}
 
 
 @pytest.fixture

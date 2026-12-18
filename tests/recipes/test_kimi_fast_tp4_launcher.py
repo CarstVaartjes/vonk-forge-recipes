@@ -157,7 +157,7 @@ def test_a_rank_packs_once_then_serves_the_creators_512k_launch(launch) -> None:
 def test_a_worker_packs_its_own_shard_and_one_device_serves_both_rails(
     launch,
 ) -> None:
-    done, log = launch(3, {"NCCL_IB_HCA": "rocep1s0f1:1"})
+    done, log = launch(3, {"NCCL_IB_HCA": "=rocep1s0f1:1"})
     assert done.returncode == 0, done.stderr
     assert log[0].startswith("kimi_pack_v6 --world-size 4 --rank 3 ")
     assert "/r3.partial/rank3.kimi" in log[0]

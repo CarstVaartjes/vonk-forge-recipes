@@ -28,7 +28,7 @@ def test_placement_becomes_the_kit_rank_environment(rank, monkeypatch, tmp_path)
     environ = {
         "VONK_MASTER_ADDR": "192.0.2.1",
         "VONK_MASTER_PORT": "29500",
-        "NCCL_SOCKET_IFNAME": "enp1s0f1np1",
+        "NCCL_SOCKET_IFNAME": "=enp1s0f1np1",
         "HOME": str(tmp_path / "home"),
         "TMPDIR": str(tmp_path / "tmp"),
     }

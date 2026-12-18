@@ -18,7 +18,7 @@ FABRIC = {
     "VONK_MASTER_PORT": "29583",
     "NCCL_IB_HCA": "=rocep1s0f1:1,roceP2p1s0f1:1",
     "NCCL_IB_GID_INDEX": "3",
-    "NCCL_SOCKET_IFNAME": "enp1s0f1np1",
+    "NCCL_SOCKET_IFNAME": "=enp1s0f1np1",
 }
 SERVE = ["--host", "0.0.0.0", "--port", "8888", "--vision", "--parallel", "16"]
 
