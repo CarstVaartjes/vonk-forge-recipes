@@ -47,6 +47,11 @@ def cache_need_for_context(
     return needed + context * replicated_bytes
 
 
+HALF_KV_DTYPES = ("auto", "bfloat16", "float16")
+BYTE_KV_DTYPES = ("fp8", "fp8_e4m3", "fp8_e5m2")
+FP4_KV_DTYPES = ("nvfp4", "fp4_mx_block16")
+
+
 def attention_token_bytes(
     recipe: RecipeDefinition, geometry: CacheGeometry
 ) -> tuple[int, int]:
@@ -59,16 +64,11 @@ def attention_token_bytes(
         if geometry.tensor_replicated
         else (geometry.kv_heads + parallel.tensor - 1) // parallel.tensor
     )
-    if dtype not in geometry.token_bytes_by_dtype and dtype not in {
-        "auto",
-        "bfloat16",
-        "float16",
-        "fp8",
-        "fp8_e4m3",
-        "fp8_e5m2",
-        "nvfp4",
-        "fp4_mx_block16",
-    }:
+    if dtype not in geometry.token_bytes_by_dtype and dtype not in (
+        *HALF_KV_DTYPES,
+        *BYTE_KV_DTYPES,
+        *FP4_KV_DTYPES,
+    ):
         raise MissingEstimateInput(
             f"{recipe.identity.slug}: supply cache layout calibration for dtype {dtype}"
         )
@@ -80,11 +80,11 @@ def attention_token_bytes(
         token_bytes = (
             geometry.token_bytes * layers + geometry.layers - 1
         ) // geometry.layers
-    elif dtype in ("auto", "bfloat16", "float16"):
+    elif dtype in HALF_KV_DTYPES:
         token_bytes = layers * heads * (geometry.key_dim + geometry.value_dim) * 2
-    elif dtype in ("fp8", "fp8_e4m3", "fp8_e5m2"):
+    elif dtype in BYTE_KV_DTYPES:
         token_bytes = layers * heads * (geometry.key_dim + geometry.value_dim)
-    elif dtype in ("nvfp4", "fp4_mx_block16"):
+    elif dtype in FP4_KV_DTYPES:
         # Packed data plus one scale byte per 16 elements, separately for K/V.
         # fp4_mx_block16 is the triton lane's layout: packed e2m1 plus a uint8
         # biased-exponent scale per 16 elements, 0.5625 bytes/element

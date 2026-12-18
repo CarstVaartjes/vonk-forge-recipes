@@ -28,13 +28,14 @@ from recipe_tooling.qualification.memory_need.constants import (
     budget_margin_bytes,
 )
 from recipe_tooling.qualification.memory_need.evidence import load_inputs
+from recipe_tooling.qualification.memory_need.records import EstimateFindingKind
 from recipe_tooling.qualification.memory_need.sglang import (
     sglang_demand,
     sglang_rank_budget_warnings,
 )
 from recipe_tooling.qualification.memory_need.vllm import attention_token_bytes
 from recipe_tooling.qualification.memory_need.warnings import (
-    memory_estimate_warnings,
+    memory_estimate_findings,
     memory_warnings,
 )
 from recipe_tooling.qualification.recipe_source import read_recipe_document
@@ -259,12 +260,15 @@ def _rank_budget_error(path: str = DUAL, **changes: object) -> str | None:
             arguments[:] = [item for item in arguments if item["name"] != name]
         else:
             next(item for item in arguments if item["name"] == name)["value"] = value
-    warnings = memory_estimate_warnings(
+    findings = memory_estimate_findings(
         RecipeDefinition.model_validate(document),
         catalog_models(),
         load_inputs(),
         document_digest="",
     )
+    warnings = [
+        item.text for item in findings if item.kind is EstimateFindingKind.DISAGREEMENT
+    ]
     return "; ".join(warnings) or None
 
 
@@ -592,3 +596,22 @@ class InklingTonyd2wildLauncherEnvironmentTests(unittest.TestCase):
         "recipes/inkling-small-nvfp4-dspark-tonyd2wild-vllm-dual.json",
         "recipes/inkling-small-nvfp4-mtp-tonyd2wild-vllm-dual.json",
     )
+
+
+def test_a_drafter_without_geometry_is_one_unavailable_finding() -> None:
+    document = read_recipe_document(
+        ROOT / "recipes/inkling-2-mini-nvfp4-dflash2-knapcio-sglang-four.json"
+    )
+    found = memory_estimate_findings(
+        RecipeDefinition.model_validate(document),
+        catalog_models(),
+        load_inputs(),
+        document_digest="",
+    )
+    unavailable = [
+        item.text for item in found if item.kind is EstimateFindingKind.UNAVAILABLE
+    ]
+    drafter = [
+        item for item in unavailable if "inkling-2-mini-dflash2-incoai-4f9088ea" in item
+    ]
+    assert len(drafter) == 1, unavailable

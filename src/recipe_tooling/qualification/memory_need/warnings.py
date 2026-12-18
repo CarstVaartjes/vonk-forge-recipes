@@ -81,6 +81,36 @@ def estimate_problems(
         return [EstimateFinding(kind, f"{label}: estimate unavailable: {error}")]
 
 
+def missing_geometry_findings(
+    variant: RecipeDefinition,
+    models: Mapping[str, ModelDefinition],
+    inputs: MemoryInputs,
+    key: str,
+) -> list[EstimateFinding]:
+    """One finding per selected Model without geometry pinned to this launch.
+
+    Several estimate rules treat a missing geometry as a zero term and go on;
+    this net makes every such gap visible, so the term is unknown, never silent.
+    """
+    findings: list[EstimateFinding] = []
+    for selection in variant.models:
+        model = models.get(selection.model.content_sha256)
+        if model is None:
+            continue  # not in the catalog: nothing to pin geometry to
+        try:
+            mn_args.pinned_geometry(
+                variant, selection.model.slug, model, inputs.geometries
+            )
+        except MissingEstimateInput as error:
+            findings.append(
+                EstimateFinding(
+                    EstimateFindingKind.UNAVAILABLE,
+                    f"{key}: estimate unavailable: {error}",
+                )
+            )
+    return findings
+
+
 def memory_estimate_warnings(
     recipe: RecipeDefinition,
     models: Mapping[str, ModelDefinition],
@@ -132,6 +162,7 @@ def memory_estimate_findings(
     ]
     if unchanged:  # unproven here: the proven case returned above
         for variant in multi_sglang:
+            warnings += missing_geometry_findings(variant, models, inputs, key)
             warnings += estimate_problems(
                 key,
                 lambda variant=variant: mn_sglang.sglang_rank_budget_warnings(
@@ -148,6 +179,7 @@ def memory_estimate_findings(
     single = recipe.topology.node_count == 1
     measured = mn_evidence.measured_budget(recipe)
     for variant in mn_args.memory_variants(recipe):
+        warnings += missing_geometry_findings(variant, models, inputs, key)
         warnings += estimate_problems(
             key,
             lambda variant=variant: variant_estimate_warnings(
@@ -163,7 +195,7 @@ def memory_estimate_findings(
                 and not mn_args.declares_own_memory(recipe, variant),
             ),
         )
-    return warnings
+    return list(dict.fromkeys(warnings))
 
 
 def variant_estimate_warnings(
