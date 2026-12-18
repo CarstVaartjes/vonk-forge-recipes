@@ -450,10 +450,7 @@ def main() -> int:
     replacements = workflow_replacements(document, inputs, args.seed, manifest)
     prompt = substitute(document["prompt"], replacements)
 
-    # Scratch under the platform-owned tmp/ shares the output root's filesystem.
-    scratch_root = Path(args.output_dir) / "tmp"
-    scratch_root.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="vonk-comfyui-", dir=scratch_root) as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="vonk-comfyui-") as temp_dir:
         temporary = Path(temp_dir)
         model_root = temporary / "models"
         comfy_output = temporary / "output"

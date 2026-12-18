@@ -415,7 +415,7 @@ NAMED_OUTPUTS = {
     "rendered",
     [
         ("tatami_ao_00001.png",),
-        ("tatami_ao_00001.png", "tatami_ao_00002.png"),
+        ("tatami_ao_00001.png", "tatami_ao_00002.png", "tatami_height_00001.png"),
         ("tatami_ao_00001.png", "tatami_height_00001.png", "preview_00001.png"),
     ],
     ids=["missing", "duplicate", "unexpected"],
