@@ -597,6 +597,9 @@
       "adapters/inkling/knapcio-tp4/LICENSE.upstream",
       "adapters/video/minimax-h3-vllm-omni-dual/LICENSE"
     ],
+    "adapters/_shared/1e7199d2-tessera-serve": [
+      "adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve"
+    ],
     "adapters/_shared/21ebed7a-tensorfold-serve": [
       "adapters/qwen/flash-next-exl3-tensorfold-single/tensorfold-serve",
       "adapters/qwen/flash-next-nvfp4-tensorfold-single/tensorfold-serve"
@@ -698,9 +701,6 @@
     "adapters/_shared/68831c21-gr8-serve": [
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/gr8-serve",
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/gr8-serve"
-    ],
-    "adapters/_shared/70f74691-tessera-serve": [
-      "adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve"
     ],
     "adapters/_shared/808957bc-LICENSE.upstream": [
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",

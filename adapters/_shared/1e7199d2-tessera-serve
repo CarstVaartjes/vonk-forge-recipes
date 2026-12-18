@@ -14,9 +14,10 @@
 #                tesserax fetches an extra into its recipes cache (TESSERA_RECIPES, else ~/.cache/tessera/recipes) at
 #                hf/<owner>/<repo>/<commit> unless that directory holds its marker, so the wrapper links the
 #                mounted files there and writes the marker: nothing is fetched, and tesserax passes that directory as
-#                --<name>. The marker is .complete, or .complete.<manifest> when the recipe's [serve] table sets
-#                <name>_manifest (a live recipe's asr_manifest and tts_manifest): tesserax asks for the extra with
-#                that manifest and looks for that marker (tessera frontend/recipe hub.rs, snapshot).
+#                --<name>. The marker is .complete.<manifest> for asr and tts when the recipe's [serve] table sets
+#                asr_manifest or tts_manifest (tessera frontend/recipe live.rs, companion_manifest: tesserax asks for
+#                those two with their manifest and looks for that marker, hub.rs snapshot), and plain .complete for
+#                every other extra, which tesserax fetches without a manifest.
 #   placement    a run on more than one Spark adds --rank VONK_RANK and --peers, every VONK_PEER_ADDRS entry (rank
 #                order) at VONK_MASTER_PORT, which each rank binds on its own address. The arx sums need RDMA ports:
 #                --verbs takes the devices of the platform's NCCL_IB_HCA (=dev:port,...) with the "=" prefix and the
@@ -100,8 +101,9 @@ if [ "${#entries[@]}" -gt 0 ]; then
     staged=$hub/$repo/$commit
     mkdir -p "$staged"
     for file in "$mounts/$name"/*; do ln -sfn "$file" "$staged/"; done
-    # tesserax asks for the extra with the recipe's [serve] <name>_manifest and looks for that manifest's marker.
-    manifest=$(sed -n '/^\[serve\][[:space:]]*$/,/^\[/{s/^'"$name"'_manifest[[:space:]]*=[[:space:]]*"\([A-Za-z0-9._-]*\)"[[:space:]]*$/\1/p;}' "$toml")
+    # Only asr and tts are paired with a manifest, as tesserax's companion_manifest (frontend/recipe/src/live.rs) does.
+    manifest=
+    [ "$name" != asr ] && [ "$name" != tts ] || manifest=$(sed -n '/^\[serve\][[:space:]]*$/,/^\[/{s/^'"$name"'_manifest[[:space:]]*=[[:space:]]*"\([A-Za-z0-9._-]*\)"[[:space:]]*$/\1/p;}' "$toml")
     : > "$staged/.complete${manifest:+.$manifest}"
   done
 fi

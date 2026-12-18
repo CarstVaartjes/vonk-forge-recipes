@@ -27,7 +27,7 @@ TABLE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single"
 TABLE_WRAPPER = "d969ab4b-tessera-serve"
 # The copy that also writes ``.complete.<manifest>`` for an extra the recipe's [serve] table names a manifest for.
 MANIFEST_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-live-single"
-MANIFEST_WRAPPER = "70f74691-tessera-serve"
+MANIFEST_WRAPPER = "1e7199d2-tessera-serve"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -341,7 +341,9 @@ def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
     )
     serve = tomllib.loads(kit_recipe(document).read_text()).get("serve", {})
     extras = tomllib.loads(kit_recipe(document).read_text())["weights"].get("extra", {})
-    manifest = any(f"{name}_manifest" in serve for name in extras)
+    manifest = any(
+        f"{name}_manifest" in serve for name in extras if name in ("asr", "tts")
+    )
     wrapper = (
         MANIFEST_WRAPPER if manifest else TABLE_WRAPPER if table else "tessera-serve"
     )
@@ -397,15 +399,16 @@ def test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe(document
 def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp_path):
     # tesserax asks for an extra with its [serve] <name>_manifest and finds it offline only under
     # <cache>/hf/<owner>/<repo>/<commit>/.complete.<manifest> (the shape hub.rs `snapshot` checks);
-    # an extra with no manifest keeps the plain .complete.
-    plain = f"kindlingai/draft@{'a' * 40}"
+    # only asr and tts are paired with a manifest (live.rs companion_manifest), so any other extra, even one
+    # with a <name>_manifest key, keeps the plain .complete.
+    plain = f"kindlingai/diarizer@{'a' * 40}"
     asr = f"kindlingai/asr@{'b' * 40}"
     toml = (
         f'[weights]\nhf = "o/r@{"c" * 40}"\n\n[weights.extra]\nasr = "{asr}"\n'
-        f'draft = "{plain}"\n\n[serve]\ntask = "live"\nasr_manifest = "k4"\n'
-        'tts_manifest = "bit300"\n\n[config."generation_config.json"]\nasr_manifest = "no"\n'
+        f'diarizer = "{plain}"\n\n[serve]\ntask = "live"\nasr_manifest = "k4"\n'
+        'diarizer_manifest = "k4"\ntts_manifest = "bit300"\n\n[config."generation_config.json"]\nasr_manifest = "no"\n'
     )
-    for name in ("asr", "draft"):
+    for name in ("asr", "diarizer"):
         (tmp_path / "mounts" / name).mkdir(parents=True)
         (tmp_path / "mounts" / name / "weights.bin").write_text(name)
     kit_file = tmp_path / "recipe.toml"

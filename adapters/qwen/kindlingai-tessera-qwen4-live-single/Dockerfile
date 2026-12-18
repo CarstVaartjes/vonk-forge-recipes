@@ -6,7 +6,7 @@
 # tessera's v0.8.10 release image ghcr.io/kindlingai/tessera, by digest. The kit names no image (its README installs tessera with
 # install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte, at the path the placement wrapper reads
 # (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (the copy that also reads a
-# [weights.extra] table, which this kit's recipe.toml uses: adapters/_shared/d969ab4b-tessera-serve), the licence texts and the
+# [weights.extra] table, which this kit's recipe.toml uses: adapters/_shared/1e7199d2-tessera-serve), the licence texts and the
 # non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670
