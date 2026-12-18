@@ -1471,12 +1471,9 @@ def test_a_memory_stall_run_exit_validates_and_is_the_recipes_oom() -> None:
 FRAGMENTED = {"code": MEMORY_FRAGMENTED_WARNING, "detail": "x", "severity": "warning"}
 
 
-def _fault(fleet: Any, kind: HostFault) -> None:
+def _fragment(fleet: Any) -> None:
     for node, _name in fleet.sparks:
-        if kind is HostFault.DISK_FULL:
-            fleet.disk_free[node] = 0
-        else:
-            fleet.warnings[node] = [FRAGMENTED]
+        fleet.warnings[node] = [FRAGMENTED]
 
 
 def _crashing(summary: str) -> FakeRecipe:
@@ -1488,35 +1485,33 @@ def _crashing(summary: str) -> FakeRecipe:
     )
 
 
-@pytest.mark.parametrize("kind", list(HostFault))
-@pytest.mark.parametrize(
-    "summary",
-    [
-        "exit_code=1 oom_killed=false exit_cause=python_exception",
-        "exit_code=139 exit_cause=crashed_by_signal",
-    ],
-)
-def test_a_start_exit_on_a_faulted_host_is_the_platforms(
-    tmp_path, gateway, kind, summary
+@pytest.mark.parametrize("cause", list(WorkloadExitCause))
+def test_a_start_exit_on_a_fragmented_host_is_the_platforms_unless_deterministic(
+    tmp_path, gateway, cause
 ) -> None:
-    """ds41f 1214 single (2026-12-15) died of ENOSPC packing Engram and was failed; an exit on a
-    fragmented Spark is no strike either (owner 2026-12-18). A fault that stays costs one load
-    per run, never the recipe's verdict."""
+    """An exit on a fragmented Spark is no strike (owner 2026-12-18), unless its cause is one
+    fragmented memory cannot produce: that keeps its own verdict."""
+    trigger = " trigger=memory_stall" if cause == "host_memory_exhausted" else ""
     sweep, fleet, _ = make_sweep(
         tmp_path,
-        [_crashing(summary)],
+        [_crashing(f"exit_code=1 exit_cause={cause}{trigger}")],
         [FakeModel("a" * 64, local="cached")],
         gateway=gateway,
     )
-    _fault(fleet, kind)
+    _fragment(fleet)
     sweep.run()
     entry = _entry(sweep, "bad")
+    if cause in workload_exit.DETERMINISTIC_EXIT_CAUSES:
+        assert (entry["status"], entry["code"]) == (
+            RecipeStatus.FAILED,
+            QualificationCauseCode.RUNTIME_EXIT,
+        )
+        return
     assert (entry["status"], entry["failure_class"], entry["code"]) == (
         RecipeStatus.DEFERRED,
         SweepFailureClass.HOST_FAULT,
-        kind,
+        HostFault.MEMORY_FRAGMENTED,
     )
-    assert entry["attempts"] == 1
     assert "exit_repeat" not in entry
     assert not sweep.state.data["model_failures"]
 
@@ -1530,9 +1525,9 @@ def test_a_healed_host_gives_the_exit_its_verdict_on_the_next_run(
         [FakeModel("a" * 64, local="cached")],
         gateway=gateway,
     )
-    _fault(fleet, HostFault.DISK_FULL)
+    _fragment(fleet)
     sweep.run()
-    fleet.disk_free.clear()
+    fleet.warnings.clear()  # the owner rebooted
     sweep.run()
     entry = _entry(sweep, "bad")
     assert (entry["status"], entry["code"]) == (
@@ -1541,49 +1536,65 @@ def test_a_healed_host_gives_the_exit_its_verdict_on_the_next_run(
     )
 
 
-def test_a_smoke_exit_on_a_full_disk_is_the_platforms(
+def test_a_smoke_exit_on_a_fragmented_host_is_the_platforms(
     tmp_path: Path, gateway: Gateway
 ) -> None:
     gateway.broken.add("crash")
     sweep, fleet, clock = make_sweep(
         tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
     )
+    _fragment(fleet)
     crashed = _vector_exit("python_exception")
 
     def agent_reports(_now: float) -> None:
-        # The engine wrote the disk full and died mid-smoke.
         if gateway.requests and not fleet.run_exits:
             for run in fleet.runs:
                 for node in run["node_ids"]:
                     fleet.run_exits[node] = [{**crashed, "run_id": run["run_id"]}]
-                    fleet.disk_free[node] = 0
 
     clock.hooks.append(agent_reports)
     sweep.run()
     entry = _entry(sweep, "crash")
     assert (entry["status"], entry["code"]) == (
         RecipeStatus.DEFERRED,
-        HostFault.DISK_FULL,
+        HostFault.MEMORY_FRAGMENTED,
     )
+    # The class the request first failed with stays in the evidence.
+    assert entry["evidence"]["failure_class"] == "smoke-request"
     assert entry["evidence"]["exit_cause"] == WorkloadExitCause.PYTHON_EXCEPTION
 
 
-def test_a_host_fault_is_what_the_fleet_reports_and_unknown_is_none() -> None:
-    fleet = parse_fleet(
-        {
-            "nodes": [
-                {"id": "a", "inventory": {"disk_free_bytes": 5}},
-                {"id": "b", "inventory": {}, "warnings": [FRAGMENTED]},
-                {"id": "c"},
-            ]
-        },
-        0,
+def test_a_job_that_fails_on_a_fragmented_host_is_the_platforms(
+    tmp_path: Path,
+) -> None:
+    job = FakeRecipe("ocr", adapter="artifact-job")
+    sweep, fleet, _ = make_sweep(tmp_path, [job], [FakeModel("m1")])
+    _fragment(fleet)
+    real = fleet._recipe_job
+
+    def fail_on_submit(a: list[str]) -> tuple[int, Any]:
+        code, job_doc = real(a)
+        if a[0] == "submit":
+            job_doc.update(state="failed", status_reason="exit", output_files=[])
+        return code, job_doc
+
+    fleet._recipe_job = fail_on_submit
+    sweep.run()
+    entry = sweep.state.recipes[job.key]
+    assert (entry["status"], entry["failure_class"]) == (
+        RecipeStatus.DEFERRED,
+        SweepFailureClass.HOST_FAULT,
     )
-    a, b, c = fleet.sparks
-    assert workload_exit.host_fault([a], 6) == HostFault.DISK_FULL
-    assert workload_exit.host_fault([a], 5) is None
-    assert workload_exit.host_fault([b], 6) == HostFault.MEMORY_FRAGMENTED
-    assert workload_exit.host_fault([c], 6) is None
+    assert entry["evidence"]["failure_class"] == verdict.JOB_FAILED
+
+
+def test_a_host_fault_is_what_the_fleet_reports() -> None:
+    fleet = parse_fleet(
+        {"nodes": [{"id": "a", "warnings": [FRAGMENTED]}, {"id": "b"}]}, 0
+    )
+    a, b = fleet.sparks
+    assert workload_exit.host_fault([b, a]) == HostFault.MEMORY_FRAGMENTED
+    assert workload_exit.host_fault([b]) is None
 
 
 def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:

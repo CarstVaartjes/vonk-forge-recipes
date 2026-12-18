@@ -86,7 +86,6 @@ class Recipe:
     source_bundle_sha256: str | None = None
     load_peak_bytes: int | None = None  # the largest declared load peak over roles
     minimum_swap_bytes: int = 0  # the largest declared minimum swap over roles
-    disk_margin_bytes: int = 0  # the largest declared disk safety margin over roles
 
     @property
     def model_set(self) -> frozenset[str]:
@@ -180,13 +179,6 @@ def parse_recipe(row: dict[str, Any], library_commit: str = "") -> Recipe | None
         minimum_swap_bytes=max(
             (
                 role.resources.memory.minimum_swap_bytes
-                for role in projected.projected.topology.roles
-            ),
-            default=0,
-        ),
-        disk_margin_bytes=max(
-            (
-                role.resources.disk.safety_margin_bytes
                 for role in projected.projected.topology.roles
             ),
             default=0,
@@ -339,7 +331,7 @@ class Spark:
     id: str
     name: str
     memory_total: int
-    disk_free: int | None  # None: not reported
+    disk_free: int
     online: bool
     # The Controller's own words when it is not online: evidence for the lane's wait.
     offline_reason: str = ""
@@ -397,9 +389,7 @@ def parse_fleet(document: Any, default_memory: int) -> Fleet:
                 memory_total=as_int(
                     dig(node, "inventory", "host_memory_total_bytes"), default_memory
                 ),
-                disk_free=free
-                if isinstance(free := dig(node, "inventory", "disk_free_bytes"), int)
-                else None,
+                disk_free=as_int(dig(node, "inventory", "disk_free_bytes")),
                 online=online,
                 offline_reason=""
                 if online

@@ -43,8 +43,6 @@ class HostFault(StrEnum):
 
     The word is the ``host-fault`` failure's code."""
 
-    #: Its free disk is below the recipe's declared safety margin.
-    DISK_FULL = "disk_full"
     #: The Controller warns its memory is fragmented (``MEMORY_FRAGMENTED_WARNING``).
     MEMORY_FRAGMENTED = "memory_fragmented"
 

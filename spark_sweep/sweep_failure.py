@@ -371,9 +371,7 @@ class SweepFailure:
         failure = self._skewed(key, failure, accepted)
         if slot is not None and accepted is not None:
             failure = workload_exit.unless_host_fault(
-                failure,
-                (s for s in self.fleet.sparks if s.id in slot["node_ids"]),
-                accepted.recipe.disk_margin_bytes,
+                failure, (s for s in self.fleet.sparks if s.id in slot["node_ids"])
             )
         outcome = verdict.disposition(failure)
         if slot is not None and accepted is None and outcome is not Disposition.SKIP:

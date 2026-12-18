@@ -9,8 +9,8 @@ The facts are the Controller's typed ones only: a start failure's assignment rea
 fleet view's ``nodes[].run_exits`` for a workload that exited after its start
 (``smoke_exit_failure``). Workload output never is a fact, even when it reads ``exit_cause=``.
 
-A Spark that shows a host fault (``host_fault``) gives its workload no fair run: an exit on it is
-the platform's ``host-fault``, never a strike, whatever its cause (``unless_host_fault``).
+A Spark that shows a host fault (``host_fault``) gives its workload no fair run: an exit on it that
+the fault can cause is the platform's ``host-fault``, never a strike (``unless_host_fault``).
 """
 
 from __future__ import annotations
@@ -55,6 +55,15 @@ _RECIPE_MEMORY_TRIGGERS = frozenset(
         WorkloadMemoryTrigger.MEMORY_STALL,
     }
 )
+#: Causes a host fault cannot produce: the exit keeps its own verdict on any Spark.
+DETERMINISTIC_EXIT_CAUSES = frozenset(
+    {
+        WorkloadExitCause.BAD_ARGUMENTS,
+        WorkloadExitCause.MISSING_FILE,
+        WorkloadExitCause.UNSUPPORTED_GPU_ARCH,
+        WorkloadExitCause.IMAGE_ARCH_MISMATCH,
+    }
+)
 _FACT = re.compile(r"(?:^|\s)(exit_cause|trigger)=([a-z_]+)(?=\s|$)")
 
 
@@ -72,43 +81,46 @@ def recipe_code(facts: WorkloadExitFacts | None) -> QualificationCauseCode | Non
     return None
 
 
-def exited(failure: Failure) -> bool:
-    """The failure is a workload's end: typed exit facts (``exit_failure``) or a failed job."""
-    return "exit_cause" in failure.evidence or failure.klass == JOB_FAILED
+def faultable(failure: Failure) -> bool:
+    """A workload's end a host fault can cause: a failed job, or typed exit facts
+    (``exit_failure``) whose cause is not deterministic."""
+    cause = failure.evidence.get("exit_cause")
+    if cause is None:
+        return failure.klass == JOB_FAILED
+    return cause not in DETERMINISTIC_EXIT_CAUSES
 
 
-def host_fault(sparks: Iterable[Spark], disk_margin_bytes: int) -> HostFault | None:
-    """The fault one of the run's Sparks shows now; None when none shows or nothing is known."""
-    for spark in sparks:
-        if spark.memory_fragmented:
-            return HostFault.MEMORY_FRAGMENTED
-        if spark.disk_free is not None and spark.disk_free < disk_margin_bytes:
-            return HostFault.DISK_FULL
+def host_fault(sparks: Iterable[Spark]) -> HostFault | None:
+    """The fault one of the run's Sparks shows now; None when none shows."""
+    if any(spark.memory_fragmented for spark in sparks):
+        return HostFault.MEMORY_FRAGMENTED
     return None
 
 
-def unless_host_fault(
-    failure: Failure, sparks: Iterable[Spark], disk_margin_bytes: int
-) -> Failure:
-    """A workload's end on a Spark that shows a host fault is the platform's, never a strike.
+def _reclassified(failure: Failure) -> dict[str, Any]:
+    """Its evidence for a new class and code: the first class and code it had are kept."""
+    return {
+        "failure_class": failure.klass,
+        "failure_code": failure.code,
+        **{k: v for k, v in failure.evidence.items() if k != "code"},
+    }
+
+
+def unless_host_fault(failure: Failure, sparks: Iterable[Spark]) -> Failure:
+    """A workload's end a host fault can cause, on a Spark that shows one, is the platform's.
 
     It is recorded deferred and every run reopens it (``verdict.uncertain_outcome``): the
     retry gets a fair run once the host heals. Any other failure is returned unchanged.
     """
-    fault = host_fault(sparks, disk_margin_bytes) if exited(failure) else None
+    fault = host_fault(sparks) if faultable(failure) else None
     if fault is None:
         return failure
-    evidence = {
-        **{k: v for k, v in failure.evidence.items() if k != "code"},
-        "failure_class": failure.klass,
-        "failure_code": failure.code,
-    }
     return classify(
         failure.phase,
         fault,
         failure.detail,
         klass=SweepFailureClass.HOST_FAULT,
-        evidence=evidence,
+        evidence=_reclassified(failure),
     )
 
 
@@ -154,13 +166,12 @@ def smoke_exit_failure(failure: Failure, exits: Iterable[RunExit]) -> Failure | 
     if failure.klass not in SMOKE_TRANSPORT_CLASSES or not ordered:
         return None
     # ``classify`` names the new code itself; the one the failure had stays as failure_code.
-    evidence = {
-        **{k: v for k, v in failure.evidence.items() if k != "code"},
-        "failure_class": failure.klass,
-        "failure_code": failure.code,
-    }
     return exit_failure(
-        failure.phase, failure.code, failure.detail, ordered[0].facts, evidence
+        failure.phase,
+        failure.code,
+        failure.detail,
+        ordered[0].facts,
+        _reclassified(failure),
     )
 
 
