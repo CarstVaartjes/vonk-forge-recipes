@@ -87,9 +87,11 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
     kits: dict[str, KitPins] = {}
     texts: dict[str, dict[str, str]] = {}
     errors: list[SignalError] = []
+    lockless: list[Path] = []
     for adapter in vendored.adapter_dirs(root):
         lock = adapter / vendored.KIT_LOCK
         if not lock.is_file():
+            lockless.append(adapter)
             continue
         try:
             kit = json.loads(lock.read_text(encoding="utf-8"))["kit"]
@@ -127,9 +129,42 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                     detail=str(error)[:256],
                 )
             )
+    for adapter in lockless:
+        _add_vendored_tiers(root, adapter, kits, errors)
     for key, found in texts.items():
         kits[key].unrun = unnamed_build_files(found)
     return kits, errors
+
+
+def _add_vendored_tiers(
+    root: Path,
+    adapter: Path,
+    kits: dict[str, KitPins],
+    errors: list[SignalError],
+) -> None:
+    """An adapter with no kit-lock that vendors tier dirs of a kit another adapter locks.
+
+    One kit can serve several recipes from one adapter (a kit-lock binds one primary
+    Model by repo and revision, so it cannot): the manifest's ``source`` is then the pin
+    and its vendored files are the paths we carry at it. Only a repository a kit-lock
+    already names counts, so no plain vendored upstream becomes a kit.
+    """
+    manifest_path = adapter / vendored.MANIFEST
+    name = adapter.relative_to(root).as_posix()
+    try:
+        if not manifest_path.is_file():
+            return
+        manifest = VendoredManifest.model_validate_json(
+            manifest_path.read_text(encoding="utf-8")
+        )
+        if manifest.source is None or manifest.source.repo.lower() not in kits:
+            return
+        repo = manifest.source.repo
+        kits[repo.lower()].pins.setdefault(manifest.source.commit, set()).update(
+            _vendored_paths(adapter, manifest, repo)
+        )
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        errors.append(SignalError(subject=name, detail=str(error)[:256]))
 
 
 class TreeEntry(BaseModel):
