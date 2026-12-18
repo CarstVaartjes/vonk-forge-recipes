@@ -1261,7 +1261,7 @@ repository (a drafter or a speech codec, given as a one-line inline table `extra
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
-`recipe.toml` uses the `[weights.extra]` table (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B 2x tier, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual` and `-small-dual`, and the GLM-5.3-Flash 2x tier, `adapters/glm/kindlingai-tessera-glm53f-dual`, vendored byte
+`recipe.toml` uses the `[weights.extra]` table or a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats) (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B tiers, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual`, `-small-dual`, `-single` and `-small-single`, and the GLM-5.3-Flash 2x tier, `adapters/glm/kindlingai-tessera-glm53f-dual`, vendored byte
 for byte, so it cannot be rewritten) ships `adapters/_shared/<hash>-tessera-serve` instead, a copy that reads both forms into the
 same map (the way tesserax does) and is otherwise identical. Edit the shared wrapper only for a change every tessera image should
 take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
@@ -1276,7 +1276,7 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>` (a directory of ours when the creator's name has a character the
 wrapper's `--recipe` refuses: GLM-5.3's `glm-5.3` is installed as `glm53-exlr8-gb10x4`; the test finds the vendored file by
 that install path), where the wrapper reads it, and the context carries the
-`tessera-serve` wrapper byte for byte (the shared one, or the copy for a `[weights.extra]` table; `test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
+`tessera-serve` wrapper byte for byte (the shared one, or the copy for a `[weights.extra]` or `[profile.NAME.weights.extra]` table; `test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
@@ -1484,7 +1484,7 @@ fault. Atlas serves `atlas_*` metrics the agent has no parser for, so the recipe
 SparkChonk (`adapters/mistral/enntity-atlas-sparkchonk`, `tests/recipes/test_sparkchonk_atlas_serve.py`) publishes no
 image (its `start.sh` builds the runner on the host), so its image is built from the kit's pins: the Atlas commit of
 `install/atlas-source.json` fetched as its codeload archive by sha256 and built as `start.sh` builds it, the kit's
-front end (`install/run.py`, `serving.py`, `completions.py`, `tool_calls.py`, `vision.py`) vendored byte for byte, its `requirements.txt` closure hash-locked at the kit commit's time.
+front end (`install/run.py`, `serving.py`, `sessions.py`, `completions.py`, `tool_calls.py`, `vision.py`) vendored byte for byte, its `requirements.txt` closure hash-locked at the kit commit's time.
 Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and revisions (NOTICE: Corresponding Source).
 `atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
 with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
