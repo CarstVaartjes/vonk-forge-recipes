@@ -107,7 +107,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 4
+      "value": 8
     },
     "context_tokens": {
       "change_effect": "restart",

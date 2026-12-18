@@ -1079,7 +1079,7 @@
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
     ],
-    "adapters/_shared/dbb2ecba-spark-engine-launch": [
+    "adapters/_shared/3be8d874-spark-engine-launch": [
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-launch",
       "adapters/llm/fly9i-spark-engine/spark-engine-launch"
     ],
