@@ -207,6 +207,13 @@
         "adapters/eugr/deepseek-v4-flash/LICENSE"
       ]
     },
+    "Enntity/sparkchonk": {
+      "license": "AGPL-3.0",
+      "texts": [
+        "adapters/mistral/enntity-atlas-sparkchonk/LICENSE",
+        "adapters/mistral/enntity-atlas-sparkchonk/NOTICE"
+      ]
+    },
     "Enntity/sparkglm": {
       "license": "AGPL-3.0",
       "texts": [

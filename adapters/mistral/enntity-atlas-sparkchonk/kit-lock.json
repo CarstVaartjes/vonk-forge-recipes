@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "0e143154bbef734174f620f4f27ad1e9fd406294",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "0e143154bbef734174f620f4f27ad1e9fd406294",
+      "repo": "Enntity/atlas"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "734979ee6f2e51b194a223139ce58b00f7a6dde2",
+      "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "revision": "734979ee6f2e51b194a223139ce58b00f7a6dde2"
+    }
+  },
+  "kit": {
+    "commit": "a0d0e4341fbd64fa4b5b3c30bd5a0e7f785124c7",
+    "repo": "Enntity/sparkchonk"
+  }
+}

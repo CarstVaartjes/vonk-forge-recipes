@@ -1,0 +1,15 @@
+SparkChonk uses Atlas under AGPL-3.0-only. The exact engine commit
+and Git tree are listed in install/atlas-source.json. The source is at
+https://github.com/Enntity/atlas and the upstream project is
+https://github.com/Atlas-Inf/atlas.
+
+The architecture and tensor layout follow Mistral and NVIDIA's work.
+https://github.com/mistral/Mistral5-NemoChonk-Preview/tree/16916ca8d880553d3fa46e40715654c1b6d2f2c3
+https://github.com/vllm-project/vllm/blob/main/vllm/model_executor/models/pixtral.py
+
+Mistral distributes the checkpoint and tokenizer separately under their own terms.
+https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview
+No model files are included in this repository.
+
+The release cards use Enntity branding, an original pixel-art rendition
+of the orange cat, Press Start 2P by CodeMan38 and Chakra Petch by Cadson Demak.
