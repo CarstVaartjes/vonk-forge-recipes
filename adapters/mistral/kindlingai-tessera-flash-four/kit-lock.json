@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "418b84aa0a1f4c912fe220f544f515a44b259389",
+      "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+      "revision": "418b84aa0a1f4c912fe220f544f515a44b259389"
+    }
+  },
+  "kit": {
+    "commit": "7b2326aa60d236748325c91538e0a267ea8c0d49",
+    "repo": "kindlingai/recipes"
+  }
+}
