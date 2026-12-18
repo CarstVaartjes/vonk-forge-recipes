@@ -1,0 +1,444 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+        "repository": "nvcr.io/nvidia/pytorch"
+      },
+      "context": {
+        "path": "adapters/mistral/tonyd2wild-nemochonk-flash-tp4"
+      },
+      "dockerfile": "adapters/mistral/tonyd2wild-nemochonk-flash-tp4/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "wheels.vllm.ai",
+          "pypi.org",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-flash-422b-a24b-preview-tonyd2wild-vllm-four"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "nemochonk-flash"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "6bdca068e26eb3a1db0889570de10001ea522b54cedf0c4a52592f35528140a1",
+        "kind": "model",
+        "publisher": "mistralai",
+        "slug": "mistral-5-flash-422b-a24b-preview-418b84aa"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The kit's default launch (start_flash.sh): MXFP8 trunk and TP4 MXFP8 lm_head on FlashInfer's b12x kernel, the 1-shot RoCE all-reduce for small messages, the creator's CUDA graph sizes, MTP with three draft tokens. The creator reports 55.3 tok/s for one user at temperature 0 and 38.6 per user, 71.5 in total for four users.",
+          "label": "MTP 3 (default)",
+          "value": "mtp3"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "setting": null,
+              "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":4}"
+            }
+          ],
+          "help": "MTP_TOKENS=4, the kit's optional launch: the default with four draft tokens. The creator reports 57.7 tok/s for one user at temperature 0 and 38.7 per user, 69.8 in total for four users, and one missed forced tool call in its smoke test.",
+          "label": "MTP 4",
+          "value": "mtp4"
+        },
+        {
+          "args": [
+            {
+              "name": "compilation-config",
+              "setting": null,
+              "value": "{}"
+            }
+          ],
+          "env": {
+            "VLLM_DISABLED_KERNELS": "",
+            "VLLM_ML5_MXFP8_LM_HEAD": "0",
+            "VLLM_ML5_ONLINE_MXFP8": "0",
+            "VLLM_ROCE_1SHOT_ALLREDUCE": "0"
+          },
+          "help": "The kit's rollback (ONLINE_MXFP8=0 MXFP8_LM_HEAD=0 ROCE_1SHOT=0 CG_SIZES=0): BF16 trunk and lm_head on the stock kernels, NCCL for every all-reduce, vLLM's default CUDA graph sizes, MTP 3. The creator measured 36.8 tok/s for one user at temperature 0 on its first boot, at gpu-memory-utilization 0.82 and without the warmup fix.",
+          "label": "Stock code path",
+          "value": "stock"
+        }
+      ],
+      "help": "Which of the creator's start_flash.sh launches runs. All serve the full 1,048,576-token context at gpu-memory-utilization 0.79 with tensor parallel 4.",
+      "label": "Launch",
+      "name": "launch"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
+      "Mistral AI (NemoChonk vLLM fork, Apache-2.0)",
+      "tonyd2wild (DGX Spark TP4 recipe, vLLM patches and RoCE all-reduce, Apache-2.0)",
+      "vLLM contributors (precompiled kernels and the vllm-omni nightly image, Apache-2.0)",
+      "NVIDIA (NGC PyTorch container)"
+    ],
+    "source_reference": "https://github.com/tonyd2wild/Mistral5-NemoChonk-Flash-4x-DGX-Spark/tree/c2eea77dec6f58d5666a6ed379365092c1af4ec3"
+  },
+  "release": {
+    "released_at": "2026-12-18",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "nemochonk-flash"
+      },
+      {
+        "name": "tokenizer-mode",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "config-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mm-encoder-attn-backend",
+        "setting": null,
+        "value": "TORCH_SDPA"
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 4
+      },
+      {
+        "name": "disable-custom-all-reduce",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.79"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"cudagraph_capture_sizes\":[1,2,3,4,5,6,8,10,12,15,16,20,24,25,30,32,40,48,64,80,96,128]}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      },
+      {
+        "name": "VLLM_MISTRAL_FUSED_AR_WIDE_RESIDUAL",
+        "value": "0"
+      },
+      {
+        "name": "VLLM_ALLREDUCE_USE_SYMM_MEM",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "TORCH_NCCL_ASYNC_ERROR_HANDLING",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_ONLINE_MXFP8",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_MXFP8_LM_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ROCE_1SHOT_ALLREDUCE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_DISABLED_KERNELS",
+        "value": "FlashInferCutedslMxfp8LinearKernel,FlashInferCutlassMxfp8LinearKernel,MarlinMxfp8LinearKernel"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 32
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
+  },
+  "topology": {
+    "name": "four",
+    "node_count": 4,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 4
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 258306156645,
+            "image_bytes": 60000000000,
+            "safety_margin_bytes": 30000000000,
+            "working_bytes": 40000000000
+          },
+          "memory": {
+            "peak_bytes": 118712484987,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 3,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 258306156645,
+            "image_bytes": 60000000000,
+            "safety_margin_bytes": 30000000000,
+            "working_bytes": 40000000000
+          },
+          "memory": {
+            "peak_bytes": 117069659996,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk-flash",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk-flash",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

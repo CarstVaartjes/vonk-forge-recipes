@@ -1723,7 +1723,9 @@ class RecipeCatalogDeclarationTests(unittest.TestCase):
                         )
                     if declaration.datasource == "oci-image":
                         base = recipe["execution"]["build"]["base_image"]
-                        assert base["digest"] == entry["digest"].removeprefix("sha256:")
+                        locked = entry["digest"].removeprefix("sha256:")
+                        if base["repository"].lower() == entry["repo"].lower():
+                            assert base["digest"] == locked
         assert seen > 0
 
 

@@ -517,6 +517,7 @@ secrets/
 /adapters/minimax/vcruz-m31-flash-exl3-single/LICENSE
 /adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py
 /adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scan-sm121.py
+/adapters/mistral/tonyd2wild-nemochonk-flash-tp4/peer_watch.py
 /adapters/mistral/voxtral-mini-4b-realtime-vllm-single/vllm
 /adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher
 /adapters/nemotron/atakann-bolt-vllm-single/LICENSE

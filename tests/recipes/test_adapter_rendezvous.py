@@ -185,6 +185,7 @@ def test_launcher_uses_available_loopback_port_without_hostname_lookup(
 
 PLACEMENT = ("VONK_MASTER_ADDR", "VONK_MASTER_PORT")
 LLAMA_405B = "llama-3-1-405b-instruct-awq-int4-nvidia-vllm-four"
+MISTRAL_FLASH = "mistral-5-flash-422b-a24b-preview-tonyd2wild-vllm-four"
 
 
 def _binds_placement(slug: str) -> bool:
@@ -228,7 +229,7 @@ FABRIC_ENV = {
     "GLOO_SOCKET_IFNAME": "eth0",
 }
 # Shell launchers run in their own behavioural test (the llama wrapper above).
-SHELL_LAUNCHERS = {LLAMA_405B}
+SHELL_LAUNCHERS = {LLAMA_405B, MISTRAL_FLASH}
 
 
 class _Stop(BaseException):
@@ -524,6 +525,67 @@ def test_llama_405b_wrapper_refuses_to_launch_without_placement(
     _, result = _run_llama_405b_wrapper(tmp_path, {"VONK_LOCAL_ADDR": "192.0.2.2"})
     assert result.returncode != 0
     assert "Controller rendezvous required" in result.stderr
+    assert result.stdout == ""
+
+
+def _run_mistral_flash_launcher(tmp_path: Path, env: dict[str, str]):
+    stub = tmp_path / "python3"
+    stub.write_text(
+        '#!/bin/sh\nprintf "%s\\n" "$VLLM_HOST_IP" "$VLLM_ROCE_1SHOT_DEV" "$MN_IF_NAME" '
+        '"${NCCL_NET_PLUGIN-unset}" "${TORCH_ALLOW_TF32_CUBLAS_OVERRIDE-unset}" "$@"\n'
+    )
+    stub.chmod(0o755)
+    wrapper = ROOT / "adapters/mistral/tonyd2wild-nemochonk-flash-tp4/vllm"
+    argv = ["serve", "/models", "--nnodes", "4", "--node-rank", "2", "--headless"]
+    result = subprocess.run(
+        ["/bin/sh", str(wrapper), *argv],
+        env={"PATH": f"{tmp_path}:/usr/bin:/bin", **env},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return wrapper, argv, result
+
+
+MISTRAL_FLASH_PLACEMENT = {
+    "VONK_LOCAL_ADDR": "192.0.2.3",
+    "VONK_MASTER_ADDR": "192.0.2.1",
+    "VONK_MASTER_PORT": "29500",
+    "NCCL_IB_HCA": "=rocep1s0f0:1,roceP2p1s0f0:1",
+    "NCCL_SOCKET_IFNAME": "=enp1s0f0np0",
+}
+
+
+def test_mistral_flash_launcher_binds_placement_and_the_all_reduce_device(
+    tmp_path: Path,
+) -> None:
+    # The kit's flash_node.sh runs the container under env -i: what the NGC image sets
+    # (NCCL_NET_PLUGIN=spcx, TF32 override) never reaches the engine.
+    wrapper, argv, result = _run_mistral_flash_launcher(
+        tmp_path,
+        {
+            **MISTRAL_FLASH_PLACEMENT,
+            "NCCL_NET_PLUGIN": "spcx",
+            "TORCH_ALLOW_TF32_CUBLAS_OVERRIDE": "1",
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    host, device, interface, plugin, tf32, module, engine, *seen = (
+        result.stdout.splitlines()
+    )
+    assert (host, device, interface) == ("192.0.2.3", "rocep1s0f0", "enp1s0f0np0")
+    assert (plugin, tf32) == ("unset", "unset")
+    assert Path(module) == wrapper.parent / "peer_watch.py"
+    assert engine == "/opt/nemochonk/venv/bin/vllm"
+    assert seen == [*argv, "--master-addr", "192.0.2.1", "--master-port", "29500"]
+
+
+def test_mistral_flash_launcher_refuses_without_the_rdma_devices(
+    tmp_path: Path,
+) -> None:
+    env = {k: v for k, v in MISTRAL_FLASH_PLACEMENT.items() if k != "NCCL_IB_HCA"}
+    _, _, result = _run_mistral_flash_launcher(tmp_path, env)
+    assert result.returncode != 0
     assert result.stdout == ""
 
 

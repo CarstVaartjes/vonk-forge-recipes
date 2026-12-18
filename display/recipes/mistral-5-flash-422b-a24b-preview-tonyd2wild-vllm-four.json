@@ -1,0 +1,26 @@
+{
+  "alignment": "standard",
+  "description": "Mistral 5 Flash Preview (NemoChonk 422B-A24B: 422.1B total and 24.1B active parameters, MXFP4 routed experts and a BF16 trunk, text and image input) on four DGX Sparks with tensor parallel 4, with the creator's recipe: Mistral's NemoChonk vLLM fork (the model's reference engine, for Hopper and datacenter Blackwell only), patched by the creator so the GB10 runs its experts on Humming's SM12x MXFP4 kernels and its sparse-MQA attention on sm_12x, with a lower warmup memory peak, the BF16 trunk quantized to MXFP8 at load on FlashInfer's b12x kernel, an MXFP8 lm_head sharded over the four ranks, and the creator's own 1-shot RoCE RDMA all-reduce, which sends contiguous BF16 all-reduces up to 512 KiB straight over the fabric instead of through NCCL. The image follows the creator's setup: the NGC PyTorch container with the vllm-omni nightly image's Python packages (torch 2.14, FlashInfer 0.7.6), CUDA 13.0 and cuDNN in place of its own, as the creator mounts them; the patched fork installed editable on vLLM's precompiled CUDA 13.2 kernels (sha256-checked) with the creator's version constraints and PyPI as it was when the recipe was published; the all-reduce's verbs library built from the creator's source. The launch is the creator's start_flash.sh default: Mistral formats, BF16, the mistral reasoning and tool-call parsers with automatic tool choice, TORCH_SDPA for vision, the model's full 1,048,576-token context, up to 32 sequences, 8,192 batched tokens, gpu-memory-utilization 0.79, vLLM's custom and fused all-reduce paths off (no NVLink between Sparks), the creator's CUDA graph sizes and NCCL settings, and MTP with three draft tokens. Option launch picks the creator's MTP 4 launch or its rollback to the stock code path (BF16 trunk and lm_head, NCCL only, vLLM's default graph sizes). The creator reports, on four Sparks over one 200 GbE RoCE link with MTP 3: 55.3 tokens a second for one user at temperature 0 (36.8 on its first boot on the stock code path, at utilization 0.82 without the warmup fix) and 57.3 at temperature 0.3, 38.6 per user and 71.5 in total for four users, a first token after 0.49 s, a 3,392,153-token KV pool (3.24 full-context requests), 60.92 GiB of weights per rank, at least 9.13 GiB of memory still available on the head and 10.66 GiB on each worker while serving, 49 of 50 on GSM8K-50, 17 of 17 functional checks (tools, reasoning efforts, vision), and a 1-shot all-reduce 2.6 to 9.1 times faster than NCCL at decode sizes. These are the creator's figures; your own will differ. The creator has not yet tried retrieval near the full 1M context, more than four users, or logit agreement against the stock path. Reasoning cannot be switched off: a request picks reasoning_effort low, high (the default) or max, none is refused with HTTP 400, and chat_template_kwargs is refused. Mistral recommends temperature 1.0, top_p 1.0 and min_p 0.005 per request. Memory: each role's declared peak is the Spark's memory less the creator's lowest available memory on that role while serving, less the 2 GiB platform floor. Differences from the creator's setup: the creator's bind-mounted runtime, venv and syslib directory on a shared NFS export become one image on every Spark; the fork comes from its codeload archive rather than a git clone; the platform supplies the fabric (rendezvous, RDMA devices, GID index, interface), and the all-reduce uses the first RDMA device it gives NCCL; the creator's host preflight, page-cache flusher and container flags are left to the platform. Licences, for information: weights under the Mistral 5 Ecosystem Open-Weight License (a modified MIT licence); the fork and vLLM Apache-2.0; the creator's patches, all-reduce and scripts Apache-2.0; the NGC container under NVIDIA's container licence.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-flash-422b-a24b-preview-tonyd2wild-vllm-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "four",
+    "mistral",
+    "mistral-5",
+    "mtp",
+    "multimodal",
+    "mxfp4",
+    "mxfp8",
+    "nemochonk",
+    "reasoning",
+    "rdma",
+    "spark",
+    "tensor-parallel",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Mistral 5 Flash 422B-A24B Preview MTP vLLM four Sparks (tonyd2wild)"
+}
