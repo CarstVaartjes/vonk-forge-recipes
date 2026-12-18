@@ -160,6 +160,23 @@
     },
     {
       "about": {
+        "differs": "It listens to audio as it arrives and writes words while someone is still talking, where the Transcribe Line works on finished recordings. It is small enough to run next to other services, for example as the listening half of a voice assistant.",
+        "sources": [
+          "https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"
+        ],
+        "summary": "Nemotron 3.5 ASR Streaming is NVIDIA's speech recognition model for live audio: it turns speech into text in short chunks as it is spoken, and also transcribes finished clips. It lists 40 language-locales (32 usable without fine-tuning) and has about 600 million parameters."
+      },
+      "models": [
+        {
+          "slug": "nemotron-3-5-asr-streaming-0-6b",
+          "title": "Nemotron 3.5 ASR Streaming 0.6B"
+        }
+      ],
+      "slug": "nemotron-asr-streaming-0-6b",
+      "title": "Nemotron ASR Streaming 0.6B"
+    },
+    {
+      "about": {
         "differs": "It does not write text: it answers typed questions (pick an option, yes or no, a score on a scale) with probabilities in one pass, so it suits fast routing, triage and gating next to a larger chat model. Unlike the hybrid Mamba Lines it is a dense 8B model built on Mistral's Ministral 3 with attention in both directions.",
         "sources": [
           "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",

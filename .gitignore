@@ -830,6 +830,9 @@ secrets/
 /adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.recipes
 /adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.tessera
 /adapters/qwen/kindlingai-tessera-qwen4-fp8-single/tessera-serve
+/adapters/qwen/kindlingai-tessera-qwen4-live-single/licenses/LICENSE.recipes
+/adapters/qwen/kindlingai-tessera-qwen4-live-single/licenses/LICENSE.tessera
+/adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve
 /adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes
 /adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera
 /adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve

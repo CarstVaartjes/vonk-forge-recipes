@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "audio-understanding",
+    "speech-recognition"
+  ],
+  "description": "KindlingAI's exlr8 release of NVIDIA's Nemotron 3.5 ASR Streaming 0.6B: a 600-million-parameter FastConformer speech recogniser with an RNN-T decoder that transcribes speech as it arrives, in chunks of 80 ms to 1.12 s. NVIDIA lists 40 language-locales, 32 of which it transcribes out of the box and 8 that need fine-tuning. The encoder is quantized to 3 or 4 bits a weight (about 0.76 GB on disk for both widths). Its card reports word error rates against the FP32 original.",
+  "family_title": "NVIDIA Nemotron",
+  "identity": {
+    "publisher": "kindlingai",
+    "slug": "nemotron-3-5-asr-streaming-0-6b-exlr8-0f935a2b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA Corporation",
+      "KindlingAI"
+    ],
+    "spdx": "LicenseRef-OpenMDW-1.1",
+    "url": "https://openmdw.ai/license/1-1/"
+  },
+  "lineage": {
+    "base_model": "nvidia/nemotron-3.5-asr-streaming-0.6b",
+    "family": "nemotron",
+    "generation": "Nemotron 3.5",
+    "line": "nemotron-asr-streaming-0-6b",
+    "model": "nemotron-3-5-asr-streaming-0-6b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "audio",
+    "text"
+  ],
+  "model_title": "Nemotron 3.5 ASR Streaming 0.6B",
+  "tags": [
+    "kindlingai",
+    "nvidia",
+    "nemotron",
+    "speech-to-text",
+    "streaming",
+    "exlr8"
+  ]
+}

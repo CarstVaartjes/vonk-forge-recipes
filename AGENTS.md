@@ -186,7 +186,7 @@ to the platform's 3.12 copy. `tests/recipes/test_three_d_glb_validation.py` comp
 local adapter copies; platform parity is a separate source comparison when
 changing them, not evidence supplied by that local test.
 A tessera adapter carries `adapters/_shared/tessera-serve` byte for byte, except kits whose `recipe.toml` has a `[weights.extra]`
-or `[profile.NAME.weights.extra]` table, which carries `adapters/_shared/d969ab4b-tessera-serve` (it also reads the table);
+or `[profile.NAME.weights.extra]` table, which carries `adapters/_shared/d969ab4b-tessera-serve` (it also reads the table), and those whose `[serve]` sets `asr_manifest` or `tts_manifest` for an `asr` or `tts` extra (a live kit), which carry `adapters/_shared/1e7199d2-tessera-serve` (it stages that extra as `.complete.<manifest>`, the marker tesserax looks for; every other extra keeps `.complete`);
 `tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes.
 A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
 `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.
@@ -366,6 +366,8 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   are the same digests). `tools/recipes-cli check-added-file-size` (validate.yml and the
   pre-commit hook) refuses any added or changed file over 1 MiB, repository-wide, with no
   waiver; files already in the tree are not re-flagged (`tests/tools/test_check_added_file_size.py`).
+  `tools/recipes-cli check-image-smoke-case` refuses an added recipe whose default launch takes image input but whose
+  smoke cases send no image (edits and refreshes of existing recipes are never judged) (the other direction of the multimodal rule in `capabilities.py`; `tests/qualification/test_recipe_capabilities.py`).
   Each tool that reads those paths places them itself
   first, from the cache or the mirror (network): `tools/build-catalog-index`,
   `tools/recipes-cli check-build-context-sources`, `tools/recipes-cli check-vendored-upstream`, `tools/recipes-cli check-recipe-api`

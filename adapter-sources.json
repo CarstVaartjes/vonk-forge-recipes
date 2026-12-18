@@ -597,6 +597,9 @@
       "adapters/inkling/knapcio-tp4/LICENSE.upstream",
       "adapters/video/minimax-h3-vllm-omni-dual/LICENSE"
     ],
+    "adapters/_shared/1e7199d2-tessera-serve": [
+      "adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve"
+    ],
     "adapters/_shared/21ebed7a-tensorfold-serve": [
       "adapters/qwen/flash-next-exl3-tensorfold-single/tensorfold-serve",
       "adapters/qwen/flash-next-nvfp4-tensorfold-single/tensorfold-serve"
@@ -669,6 +672,10 @@
     "adapters/_shared/2d2eb207-launcher": [
       "adapters/qwen/amarjeet-pi-lora-bf16-single/launcher",
       "adapters/qwen/amarjeet-pi-lora-nvfp4-single/launcher"
+    ],
+    "adapters/_shared/3be8d874-spark-engine-launch": [
+      "adapters/llm/fly9i-spark-engine-ds41/spark-engine-launch",
+      "adapters/llm/fly9i-spark-engine/spark-engine-launch"
     ],
     "adapters/_shared/3c6ba814-tensorfold-serve": [
       "adapters/nemotron/mia-bolt-tensorfold-single/tensorfold-serve",
@@ -833,6 +840,7 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.recipes",
+      "adapters/qwen/kindlingai-tessera-qwen4-live-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes",
       "adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.recipes",
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.recipes"
@@ -885,6 +893,7 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.tessera",
+      "adapters/qwen/kindlingai-tessera-qwen4-live-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera",
       "adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.tessera",
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.tessera"
@@ -1100,10 +1109,6 @@
     "adapters/_shared/dacf4766-spark-engine-serve": [
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
-    ],
-    "adapters/_shared/3be8d874-spark-engine-launch": [
-      "adapters/llm/fly9i-spark-engine-ds41/spark-engine-launch",
-      "adapters/llm/fly9i-spark-engine/spark-engine-launch"
     ],
     "adapters/_shared/de77f5ac-launcher": [
       "adapters/october-2026/hy-memory-30b-a3b-vllm-single/launcher",
