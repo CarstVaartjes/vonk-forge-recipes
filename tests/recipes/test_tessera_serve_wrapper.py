@@ -278,6 +278,28 @@ def test_both_forms_of_extra_stage_each_repository_from_its_mount(run, tmp_path,
     assert linked.read_text() == "codec_path"
 
 
+def test_a_passed_profiles_extra_table_is_staged_from_its_mount(run, tmp_path):
+    toml = (
+        f'[weights]\nhf = "o/r@{"b" * 40}"\n\n[profile.small]\nabout = "x"\n\n'
+        f'[profile.small.weights.extra]\ndraft = "{DRAFT}"\n\n[serve]\ntask = "generate"\n'
+    )
+    for name in ("codec_path", "draft"):
+        (tmp_path / "mounts" / name).mkdir(parents=True, exist_ok=True)
+        (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
+    kit_file = tmp_path / "recipe.toml"
+    kit_file.write_text(toml)
+    image = image_with(tmp_path, kit_file, "kit")
+    done, argv = run(
+        {}, "--recipe", "kit", "--profile", "small", image=image, context=TABLE_ADAPTER
+    )
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    hub = tmp_path / "home/.cache/tessera/recipes/hf"
+    staged = sorted(p.parent.relative_to(hub) for p in hub.rglob(".complete"))
+    assert staged == [Path(DRAFT.replace("@", "/"))]
+    assert (hub / DRAFT.replace("@", "/") / "model.safetensors").read_text() == "draft"
+
+
 @pytest.mark.parametrize(
     "toml",
     [
@@ -302,9 +324,11 @@ def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
 def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
-    # A kit whose recipe.toml has a [weights.extra] table ships the copy that reads it; every other kit the shared one.
+    # A kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table ships the copy that reads it; every other kit the shared one.
     table = re.search(
-        r"^\[weights\.extra\]", kit_recipe(document).read_text(), re.MULTILINE
+        r"^\[(profile\.[\w-]+\.)?weights\.extra\]",
+        kit_recipe(document).read_text(),
+        re.MULTILINE,
     )
     wanted = ROOT / "adapters/_shared" / (TABLE_WRAPPER if table else "tessera-serve")
     context = ROOT / document.execution.build.context.path

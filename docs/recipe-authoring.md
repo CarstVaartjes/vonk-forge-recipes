@@ -1261,7 +1261,7 @@ repository (a drafter or a speech codec, given as a one-line inline table `extra
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
-`recipe.toml` uses the `[weights.extra]` table (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B 2x tier, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual` and `-small-dual`, vendored byte
+`recipe.toml` uses the `[weights.extra]` table or a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats) (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B tiers, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual`, `-small-dual`, `-single` and `-small-single`, vendored byte
 for byte, so it cannot be rewritten) ships `adapters/_shared/<hash>-tessera-serve` instead, a copy that reads both forms into the
 same map (the way tesserax does) and is otherwise identical. Edit the shared wrapper only for a change every tessera image should
 take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`

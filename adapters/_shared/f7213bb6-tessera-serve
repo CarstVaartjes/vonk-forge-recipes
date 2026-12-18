@@ -8,7 +8,8 @@
 #                --model /models/target (the release used in place: Origin::Paired, nothing is fetched), then serve
 #                with --host, --port, --max-model-len, --slots and --served-model-name, which tesserax applies after
 #                the recipe's own values.
-#   extras       each repository of the recipe's [weights] extra (an inline table, or the [weights.extra] table; name =
+#   extras       each repository of the recipe's [weights] extra (an inline table, or the [weights.extra] table, and a passed
+#                profile's [profile.NAME.weights.extra] table, which adds to it and replaces a name it repeats; name =
 #                "owner/repo@commit", e.g. a drafter or a speech codec) is mounted read-only at /models/<name>.
 #                tesserax fetches an extra into its recipes cache (TESSERA_RECIPES, else ~/.cache/tessera/recipes) at
 #                hf/<owner>/<repo>/<commit> unless that directory holds a .complete marker, so the wrapper links the
@@ -70,6 +71,22 @@ if [ -n "$extra" ]; then
   IFS=, read -r -a entries <<< "${BASH_REMATCH[1]}"
 elif [ -n "$table" ]; then
   while IFS= read -r line; do entries+=("$line"); done <<< "$table"
+fi
+# A passed profile's own [profile.NAME.weights.extra] table (name = "o/r@c" lines) adds to, and by name replaces, the base's.
+if [ -n "$profile" ]; then
+  ptable=$(sed -n "/^\[profile\.$profile\.weights\.extra\][[:space:]]*\$/,/^\[/{/^\[/d;/^[[:space:]]*\(#.*\)\{0,1\}\$/d;p;}" "$toml")
+  if [ -n "$ptable" ]; then
+    kept=()
+    while IFS= read -r line; do
+      pname=${line%%=*}; pname=${pname//[[:space:]]/}
+      for entry in ${entries[@]+"${entries[@]}"}; do
+        ename=${entry%%=*}; ename=${ename//[[:space:]]/}
+        [ "$ename" = "$pname" ] || kept+=("$entry")
+      done
+      entries=(${kept[@]+"${kept[@]}"}); kept=()
+      entries+=("$line")
+    done <<< "$ptable"
+  fi
 fi
 if [ "${#entries[@]}" -gt 0 ]; then
   pair='^[[:space:]]*([a-z][a-z0-9_]*)[[:space:]]*=[[:space:]]*"([A-Za-z0-9._-]+/[A-Za-z0-9._-]+)@([0-9a-f]{40})"[[:space:]]*$'

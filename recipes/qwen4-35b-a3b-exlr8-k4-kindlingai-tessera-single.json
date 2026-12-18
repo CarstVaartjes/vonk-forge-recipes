@@ -1456,8 +1456,7 @@
   "provenance": {
     "attribution": [
       "KindlingAI",
-      "Qwen",
-      "RadixArk"
+      "Qwen"
     ],
     "source_reference": "https://github.com/kindlingai/recipes/blob/7b2326aa60d236748325c91538e0a267ea8c0d49/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
