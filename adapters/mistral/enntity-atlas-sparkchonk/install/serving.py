@@ -4,12 +4,16 @@
 import codecs
 import json
 import queue
+import signal
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import completions
+import sessions
+import tool_calls
 
 
 @dataclass
@@ -32,6 +36,8 @@ class Dispatch:
         self.worker.join()
 
     def work(self):
+        if getattr(self.runner.args, "sessions", False):
+            return sessions.run(self)
         while (first := self.jobs.get()) is not None:
             group = [first]
             deadline = time.monotonic() + self.window
@@ -48,7 +54,8 @@ class Dispatch:
             try:
                 # The raw completion and scoring paths have no draft state.
                 if len(group) > 1 and any(
-                    item.body.get("cache") or item.body.get("logprobs") for item in group
+                    item.body.get("cache") or item.body.get("logprobs")
+                    for item in group
                 ):
                     for item in group:
                         self.execute([item])
@@ -82,11 +89,12 @@ class Dispatch:
             j.events.put(row)
 
 
-def pieces(tokenizer, eos, events, limit, raw=False):
+def pieces(tokenizer, eos, events, limit, raw=False, tools=None):
     """Emit complete Unicode from Tekken byte tokens. Never mix thought and answer."""
     decoder = codecs.getincrementaldecoder("utf8")("replace")
     field_name = "content"
     seen = 0
+    tool_ids = []
     while True:
         part = events.get()
         if isinstance(part, Exception):
@@ -98,8 +106,41 @@ def pieces(tokenizer, eos, events, limit, raw=False):
         for token in part:
             seen += 1
             final = token == eos or seen == limit
+            if tools is not None and (
+                tool_ids or (field_name == "content" and token == 9)
+            ):
+                # Never emit executable fragments of incomplete calls. Only
+                # release the name and arguments once the whole call validates.
+                if not tool_ids:
+                    tail = decoder.decode(b"", final=True)
+                    if tail:
+                        yield {"content": tail}, seen, None
+                tool_ids.append(token)
+                if not final:
+                    continue
+                text, calls = tool_calls.parse(tools, tool_ids)
+                if token == eos and calls:
+                    yield (
+                        {
+                            "tool_calls": [
+                                {"index": i, **c} for i, c in enumerate(calls)
+                            ]
+                        },
+                        seen,
+                        None,
+                    )
+                    yield {}, seen, "tool_calls"
+                else:
+                    if text:
+                        yield {"content": text}, seen, None
+                    yield {}, seen, "stop" if token == eos else "length"
+                return
             control = not raw and token in (34, 35)
-            data = b"" if control or token in (eos, 2) else tokenizer.id_to_byte_piece(token)
+            data = (
+                b""
+                if control or token in (eos, 2)
+                else tokenizer.id_to_byte_piece(token)
+            )
             text = decoder.decode(data, final=control or final)
             if text:
                 yield {field_name: text}, seen, None
@@ -127,7 +168,9 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/health":
             self.send(200, r.info)
         elif self.path == "/v1/models":
-            self.send(200, {"object": "list", "data": [{"id": r.model, "object": "model"}]})
+            self.send(
+                200, {"object": "list", "data": [{"id": r.model, "object": "model"}]}
+            )
         else:
             self.send(404, {})
 
@@ -147,13 +190,27 @@ class Handler(BaseHTTPRequestHandler):
         r = self.server.runner
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 8388608:
-                raise ValueError("Expected a JSON request up to 8 MiB")
+            if not 0 < size <= 16777216:
+                raise ValueError("Expected a JSON request up to 16 MiB")
             req = json.loads(self.rfile.read(size))
             raw = self.path == "/v1/completions"
+            if (
+                not raw
+                and self.path == "/v1/chat/completions"
+                and "X-Session-Id" in self.headers
+            ):
+                if (
+                    not isinstance(req, dict)
+                    or "session_id" in req
+                    or "cache_salt" in req
+                ):
+                    raise ValueError("Use one session identifier")
+                req["session_id"] = self.headers["X-Session-Id"]
             body = r.prepare(req, tokenize=self.path == "/tokenize", raw=raw)
             if self.path == "/tokenize":
-                return self.send(200, {"count": len(body["ids"]), "tokens": body["ids"]})
+                return self.send(
+                    200, {"count": len(body["ids"]), "tokens": body["ids"]}
+                )
             job = Job(body)
             self.server.dispatch.jobs.put_nowait(job)
         except queue.Full:
@@ -196,13 +253,20 @@ class Handler(BaseHTTPRequestHandler):
 
         def send(delta, finish=None):
             payload = {"text": delta.get("content", "")} if raw else {"delta": delta}
-            self.event(dict(header, choices=[{"index": 0, **payload, "finish_reason": finish}]))
+            self.event(
+                dict(header, choices=[{"index": 0, **payload, "finish_reason": finish}])
+            )
 
         if not raw:
             send({"role": "assistant"})
         t = r.tok.instruct_tokenizer.tokenizer
         for delta, count, finish in pieces(
-            t, job.body.get("eos", r.eos), job.events, job.body["max_tokens"], raw
+            t,
+            job.body.get("eos", r.eos),
+            job.events,
+            job.body["max_tokens"],
+            raw,
+            r.tok if req.get("tools") else None,
         ):
             send(delta, finish)
         if req.get("stream_options", {}).get("include_usage"):
@@ -212,16 +276,27 @@ class Handler(BaseHTTPRequestHandler):
                 if isinstance(receipt, Exception):
                     raise receipt
                 self.event(
-                    dict(header, choices=[], usage=completions.usage(n, count, receipt["cached"]))
+                    dict(
+                        header,
+                        choices=[],
+                        usage=completions.usage(n, count, receipt["cached"]),
+                    )
                 )
                 self.wfile.write(b"data: [DONE]\n\n")
                 self.wfile.flush()
                 return
+            extra = {}
+            if getattr(getattr(r, "args", None), "sessions", False):
+                receipt = job.events.get()
+                if isinstance(receipt, Exception):
+                    raise receipt
+                extra["prompt_tokens_details"] = {"cached_tokens": receipt["cached"]}
             self.event(
                 dict(
                     header,
                     choices=[],
                     usage={
+                        **extra,
                         "prompt_tokens": n,
                         "completion_tokens": count,
                         "total_tokens": n + count,
@@ -237,6 +312,8 @@ def serve(runner):
         server.runner = runner
         server.slots = threading.BoundedSemaphore(8)
         server.dispatch = Dispatch(runner)
+        if threading.current_thread() is threading.main_thread():
+            signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
         try:
             server.serve_forever()
         finally:

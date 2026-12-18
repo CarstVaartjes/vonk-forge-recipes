@@ -10,7 +10,7 @@
     ],
     "higher_tiers": {
       "stress": [
-        "Bounded long-context canaries; reasoning_effort low for short probes (none is refused); temperature 0 only (Spark mode refuses sampling); tool calls with tool_choice auto and without streaming"
+        "Bounded long-context canaries; reasoning_effort low for short probes (none is refused); temperature 0 only (Spark mode refuses sampling); tool calls with tool_choice auto, streamed or not"
       ]
     }
   }
