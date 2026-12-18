@@ -1,7 +1,9 @@
 # Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark, Apache-2.0): NVIDIA's Flare
 # (NVIDIA/hyperflare-inference a0df39ba, v0.7.5) serving a core that Ignition exports on the two Sparks. The creator publishes no
 # image of this path (its scripts/flare_build_binary_arm.sh, flare_native_deps.sh and the stack-075 window kit build on the Spark),
-# so this builds the same pieces, pinned the way its v0.7.5 vision production pins them (scripts/flare_refresh_stack.py, stack-075):
+# so this builds the same pieces, pinned the way its v0.7.5 vision production pins them (stack-075, RELEASES of
+# https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/773e213ad6d3d7790eb427ffd8849994ba4d672e/scripts/flare_refresh_stack.py
+# and the launch of .../scripts/flare_candidate.py at the same commit; a change to that RELEASES list is a reason to review this recipe):
 #   - the serving binary: flare a0df39ba with the creator's patches/stack-075/flare-mixed-prefill-cap.patch (a decode-aware cap on
 #     prefill tokens per step; the kit's native arm 1b719af9), `cargo build --release --locked --manifest-path flare-cli/Cargo.toml`;
 #   - the export stack, Python 3.12: hyperflare-recipes ba577682, ignition and flare-heliopause from flare a0df39ba, flashinfer
