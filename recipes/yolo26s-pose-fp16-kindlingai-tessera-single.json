@@ -1,0 +1,169 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
+        "repository": "ghcr.io/kindlingai/tessera"
+      },
+      "context": {
+        "path": "adapters/yolo/kindlingai-tessera-yolo26-single"
+      },
+      "dockerfile": "adapters/yolo/kindlingai-tessera-yolo26-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "yolo26s-pose-fp16-kindlingai-tessera-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "yolo26s-pose"
+      ],
+      "port": 8080
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "32cb5e98116539471e871618f4735adab8c220e640a531ac47cad7f19667f9ae",
+        "kind": "model",
+        "publisher": "ultralytics",
+        "slug": "yolo26s-pose-070ac3c5"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "KindlingAI",
+      "Ultralytics"
+    ],
+    "source_reference": "https://github.com/kindlingai/recipes/blob/7b2326aa60d236748325c91538e0a267ea8c0d49/yolo26s-pose/dgx-spark/1x/fp16-tessera/recipe.toml"
+  },
+  "release": {
+    "released_at": "2026-12-18",
+    "version": "0.8.8"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "recipe",
+        "setting": null,
+        "value": "yolo26s-pose-dgx-spark"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8080
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "yolo26s-pose"
+      }
+    ],
+    "engine": "tessera",
+    "entrypoint": [
+      "/opt/vonk/bin/tessera-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "kind": "detection",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "single",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 24151790,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 3680000000,
+            "reserve_bytes": 2000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "detection.result"
+          ],
+          "kind": "openai.detect",
+          "name": "detect",
+          "request": {
+            "body": {
+              "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC",
+              "model": "yolo26s-pose"
+            },
+            "method": "POST",
+            "path": "/v1/detect",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "capabilities": [
+    "object-detection",
+    "person-detection"
+  ],
+  "description": "Ultralytics YOLO26s object detection checkpoint (9.5M parameters, 80 COCO classes), the file yolo26s.pt of the Ultralytics/YOLO26 repository.",
+  "family_title": "YOLO26",
+  "identity": {
+    "publisher": "ultralytics",
+    "slug": "yolo26s-070ac3c5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ultralytics"
+    ],
+    "spdx": "AGPL-3.0-only",
+    "url": "https://github.com/ultralytics/ultralytics/blob/main/LICENSE"
+  },
+  "lineage": {
+    "family": "yolo26",
+    "generation": "YOLO26",
+    "line": "yolo26-detect",
+    "model": "yolo26s",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "YOLO26s",
+  "tags": [
+    "ultralytics",
+    "yolo26"
+  ]
+}

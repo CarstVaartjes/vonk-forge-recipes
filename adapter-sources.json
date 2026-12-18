@@ -829,7 +829,9 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.recipes",
-      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes"
+      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.recipes",
+      "adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.recipes",
+      "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.recipes"
     ],
     "adapters/_shared/LICENSE.mia-tensorfold-recipe": [
       "adapters/llm/mia-ornith-122b-tensorfold-single/licenses/LICENSE",
@@ -875,7 +877,9 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/licenses/LICENSE.tessera",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/licenses/LICENSE.tessera",
-      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera"
+      "adapters/qwen/kindlingai-tessera-qwen4-single/licenses/LICENSE.tessera",
+      "adapters/yolo/kindlingai-tessera-yolo26-single/licenses/LICENSE.tessera",
+      "adapters/yolo/kindlingai-tessera-yoloe-26l-single/licenses/LICENSE.tessera"
     ],
     "adapters/_shared/a0539c89-sglang-serve": [
       "adapters/nvidia/deepseek-v2-lite-nvidia-sglang-single/sglang-serve",
@@ -1075,6 +1079,15 @@
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-nvidia-vllm-single/vllm-wrapper",
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single/vllm-wrapper"
     ],
+    "adapters/_shared/d969ab4b-tessera-serve": [
+      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
+      "adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve"
+    ],
     "adapters/_shared/dacf4766-spark-engine-serve": [
       "adapters/llm/fly9i-spark-engine-ds41/spark-engine-serve",
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
@@ -1184,14 +1197,6 @@
       "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/tensorfold-serve",
       "adapters/amazon/drowzeys-ergo-exlr8-k25-tensorfold-four/tensorfold-serve",
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/tensorfold-serve"
-    ],
-    "adapters/_shared/d969ab4b-tessera-serve": [
-      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve"
     ],
     "adapters/_shared/fad7310e-requirements.in": [
       "adapters/llm/fly9i-spark-engine-ds41/requirements.in",
@@ -1430,7 +1435,8 @@
       "adapters/qwen/kindlingai-tessera-embed-2b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-8b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve"
+      "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve",
+      "adapters/yolo/kindlingai-tessera-yolo26-single/tessera-serve"
     ],
     "adapters/_shared/trtllm-serve": [
       "adapters/nvidia/gpt-oss-120b-eagle3-nvidia-trtllm-single/trtllm-serve",

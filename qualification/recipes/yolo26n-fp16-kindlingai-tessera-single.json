@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/yolo26n-fp16-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "yolo26n",
+    "smoke_cases": [
+      "M0",
+      "DET_PERSON"
+    ]
+  }
+}
