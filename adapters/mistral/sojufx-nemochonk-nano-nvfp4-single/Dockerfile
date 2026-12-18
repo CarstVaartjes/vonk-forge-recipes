@@ -9,8 +9,9 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # scripts/patch-flashinfer.py and its CUTLASS fused-MoE module prebuilt for sm_121a with the kit's environment; the b12x
 # decode MoE kernel patched by scripts/patch-flashinfer-b12x.py; and tuning/fp4-modules.json and
 # tuning/draft-vocab-32768.json at /tuning, where the patched model reads them. The kit's 2-bit head screen (q2head/)
-# is not built: its screening weights come from the checkpoint at first start, which a read-only image cannot do. The requirements resolve against PyPI as of the
-# kit commit's time (uv --exclude-newer), so later releases cannot change the build. The kit builds and serves as root, so the
+# is built (screen.so), and its screening weights are made from the checkpoint at the first start into /outputs/cache by
+# the launcher, where /tuning/q2-head-g64-v1.pt links to them. The requirements resolve against PyPI as of
+# 2026-12-17T21:47:25Z, the time of the kit commit that first pinned them (uv --exclude-newer), so later releases cannot change the build. The kit builds and serves as root, so the
 # prebuilt module lands in root's FlashInfer cache; prebuild-moe.py places it at FlashInfer's packaged AOT path, which
 # FlashInfer loads before any cache, so the non-root runtime on a read-only root loads it instead of compiling it on
 # its first start. We add the Vonk launcher and the runtime user.
@@ -56,7 +57,13 @@ RUN python /opt/vonk/build/patch-flashinfer.py \
     && python /opt/vonk/build/scan-sm121.py --require "$(cat /opt/vonk/build/moe-module-path)"
 COPY scripts/patch-flashinfer-b12x.py /opt/vonk/build/patch-flashinfer-b12x.py
 RUN python /opt/vonk/build/patch-flashinfer-b12x.py
+COPY q2head /opt/vonk/build/q2head
+RUN dest="$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/nemo_q2_head" \
+    && mkdir -p "$dest" && cp /opt/vonk/build/q2head/*.py "$dest/" \
+    && "$CUDA_HOME/bin/nvcc" -O3 -std=c++17 -arch=sm_121a -shared -Xcompiler -fPIC /opt/vonk/build/q2head/screen.cu -o "$dest/screen.so" \
+    && python /opt/vonk/build/scan-sm121.py --require "$dest/screen.so"
 COPY tuning/fp4-modules.json tuning/draft-vocab-32768.json /tuning/
+RUN ln -s /outputs/cache/nemochonk/q2-head-g64-v1.pt /tuning/q2-head-g64-v1.pt
 
 COPY verify-runtime.py /opt/vonk/build/verify-runtime.py
 COPY --chmod=0755 vllm /opt/vonk/bin/vllm

@@ -64,7 +64,7 @@
       "choices": [
         {
           "default": true,
-          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 56.4 tok/s for one user and 137.2 for four users (code prompts, without its 2-bit head screen), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659).",
+          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 59.9 tok/s for one user and 139.4 for four users (code prompts), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659).",
           "label": "Mixed NVFP4/FP8 (default)",
           "value": "nvfp4"
         },
@@ -77,7 +77,7 @@
           "value": "fp8"
         }
       ],
-      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 32K-vocab drafter head, b12x decode MoE, the 1,048,576-token context and gpu-memory-utilization 0.80.",
+      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 32K-vocab drafter head, b12x decode MoE, the 2-bit head screen, the 1,048,576-token context and gpu-memory-utilization 0.80.",
       "label": "Trunk precision",
       "name": "trunk"
     }
@@ -188,6 +188,14 @@
       {
         "name": "NEMO_CALIBRATE",
         "value": "0"
+      },
+      {
+        "name": "NEMO_Q2_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_Q2_MARGIN",
+        "value": "10"
       },
       {
         "name": "NEMO_B12X_DECODE",
