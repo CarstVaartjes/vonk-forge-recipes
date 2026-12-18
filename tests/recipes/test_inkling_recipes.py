@@ -265,7 +265,8 @@ def _rank_budget_error(path: str = DUAL, **changes: object) -> str | None:
         load_inputs(),
         document_digest="",
     )
-    return "; ".join(warnings) or None
+    # A Model without recorded geometry is reported unknown, not a budget error.
+    return "; ".join(w for w in warnings if "geometry unknown" not in w) or None
 
 
 def test_rank_budget_guard_accepts_the_new_settings() -> None:

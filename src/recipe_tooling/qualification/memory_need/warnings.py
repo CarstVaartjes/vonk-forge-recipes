@@ -134,9 +134,12 @@ def memory_estimate_findings(
         for variant in multi_sglang:
             warnings += estimate_problems(
                 key,
-                lambda variant=variant: mn_sglang.sglang_rank_budget_warnings(
-                    variant, models, inputs, key
-                ),
+                lambda variant=variant: [
+                    *mn_sglang.sglang_rank_budget_warnings(
+                        variant, models, inputs, key
+                    ),
+                    *mn_sglang.unknown_geometry_warnings(variant, models, inputs, key),
+                ],
             )
         return warnings
     warnings += [
@@ -222,6 +225,7 @@ def variant_estimate_warnings(
     warnings = [f"{key}: " + "; ".join(problems)] if problems else []
     if not single and variant.runtime.engine == "sglang":
         warnings += mn_sglang.sglang_rank_budget_warnings(variant, models, inputs, key)
+        warnings += mn_sglang.unknown_geometry_warnings(variant, models, inputs, key)
     elif touched and not envelope_exception(recipe.identity.slug, document_digest):
         warnings += bounded_kv_warnings(variant, models, inputs, key)
     if not single:
@@ -289,6 +293,7 @@ def bounded_kv_warnings(
         resident = mn_sglang.sglang_static_need(
             recipe, models, inputs, key, pinned=False
         )
+        warnings += mn_sglang.unknown_geometry_warnings(recipe, models, inputs, key)
         base = mn_sglang.sglang_preload_free_bytes(recipe, models, inputs)
         if share * base < resident:
             warnings.append(
@@ -338,19 +343,20 @@ def bounded_kv_warnings(
             f"overhead{request}, leaving vLLM no memory for KV cache blocks; raise "
             f"it within admission, shorten the context or set absolute {pools[0]}"
         )
-    budget = (mn_evidence.vllm_utilization_envelope(recipe) or 0) + sum(
-        geometry.resident_expansion_bytes
-        for selection in recipe.models
-        if (
-            geometry := mn_args.applicable_geometry(
+    try:
+        budget = (mn_evidence.vllm_utilization_envelope(recipe) or 0) + sum(
+            mn_args.pinned_geometry(
                 recipe,
                 selection.model.slug,
                 models[selection.model.content_sha256],
-                inputs,
-            )
+                inputs.geometries,
+            ).resident_expansion_bytes
+            for selection in recipe.models
         )
-        is not None
-    )
+    except MissingEstimateInput as error:
+        # The weights check above still holds; the expansion term is unknown.
+        unknown = f"{key}: resident expansion term unknown: {error}"
+        return [*warnings, unknown]
     bounded = evaluate_memory_admission(
         budget, SPARK_MEMORY_BYTES, occupied_bytes=ADMISSION_IDLE_USE_BYTES
     ).admissible

@@ -20,6 +20,7 @@ from recipe_tooling.qualification.memory_need.geometry import (
     CacheGeometry,
     MemoryInputs,
 )
+from recipe_tooling.qualification.memory_need.records import MissingEstimateInput
 from vonk_forge_contracts import (
     ModelDefinition,
     RecipeDefinition,
@@ -185,6 +186,27 @@ def sglang_demand(recipe: RecipeDefinition, capped_need: int | None) -> Decimal 
     if capped_need is not None:
         return Decimal(capped_need + OVERHEAD_BYTES)
     return Decimal(str(fraction)) * TOTAL_BYTES + budget_margin_bytes(recipe)
+
+
+def unknown_geometry_warnings(
+    recipe: RecipeDefinition,
+    models: Mapping[str, ModelDefinition],
+    inputs: MemoryInputs,
+    key: str,
+) -> list[str]:
+    """One warning per Model whose geometry is missing: its terms are unknown, not zero."""
+    unknown: list[str] = []
+    for selection in recipe.models:
+        try:
+            mn_args.pinned_geometry(
+                recipe,
+                selection.model.slug,
+                models[selection.model.content_sha256],
+                inputs.geometries,
+            )
+        except MissingEstimateInput as error:
+            unknown.append(f"{key}: geometry unknown, estimate incomplete: {error}")
+    return unknown
 
 
 def sglang_rank_budget_warnings(
