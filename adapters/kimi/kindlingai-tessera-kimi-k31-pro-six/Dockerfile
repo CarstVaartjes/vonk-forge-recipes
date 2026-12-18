@@ -1,5 +1,5 @@
 # KindlingAI's Kimi-K3.1-Pro EXLR8 k1p5 recipe for six DGX Sparks (kindlingai/recipes, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/1254d3502cd80faf53db1508fa6afdbd958dbede/kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/d83c36af0b50928c0c9ef42c5dab314ff80778c3/kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Kimi-K3.1-Pro at
 # its k1p5 manifest and Inferact's DSpark drafter, tensor-parallel over six Sparks (--moe tp --sums arx --sum-wire fp8).
 # The kit needs tesserax 0.6.3 or newer (the creator measured on v0.6.3, 1422f559).
@@ -9,10 +9,10 @@
 # platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
 # non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:033f75bbd301df84d795981106c00d574bea19e9141892e4b65c60937cb4ea07
+FROM ghcr.io/kindlingai/tessera@sha256:d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="1254d3502cd80faf53db1508fa6afdbd958dbede" \
+      org.opencontainers.image.revision="d83c36af0b50928c0c9ef42c5dab314ff80778c3" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
