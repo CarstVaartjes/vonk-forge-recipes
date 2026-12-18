@@ -952,16 +952,62 @@ def tree_entry(
     return sha
 
 
-def unchanged(
-    http: refresh_http.Http, repo: str, old: str, new: str
+def moves_nothing_that_runs(
+    http: refresh_http.Http,
+    repo: str,
+    old: str,
+    new: str,
+    mirrored: set[str] | frozenset[str],
 ) -> Callable[[str], bool]:
-    """Whether a path's content is the same at ``old`` and ``new`` (its tree or blob SHA)."""
+    """Whether a directory differs between ``old`` and ``new`` only in files nothing runs.
+
+    The same answer an untruncated comparison gives: a changed file counts when
+    ``refresh_model.needs_look`` says so. Only the subtrees whose SHA
+    differs are listed, each answer cached for good.
+    """
+
+    class Unknown(Exception):
+        """A tree GitHub does not list: not known to be harmless."""
+
+    def trees(sha: str | None) -> dict[str, dict[str, str]]:
+        if sha is None:
+            return {}
+        try:
+            listing = http.github(f"repos/{repo}/git/trees/{sha}")
+        except refresh_http.NotFound:
+            raise Unknown from None
+        return {e["path"]: e for e in listing.get("tree", [])}
+
+    def runs_between(before: str | None, after: str | None, prefix: str) -> bool:
+        left, right = trees(before), trees(after)
+        for name in sorted(left.keys() | right.keys()):
+            old_entry, new_entry = left.get(name), right.get(name)
+            if old_entry and new_entry and old_entry["sha"] == new_entry["sha"]:
+                continue
+            path = f"{prefix}/{name}"
+            if any(e and e.get("type") != "tree" for e in (old_entry, new_entry)) and (
+                refresh_model.needs_look(path, mirrored)
+            ):
+                return True
+            subtrees = [
+                e["sha"] if e and e.get("type") == "tree" else None
+                for e in (old_entry, new_entry)
+            ]
+            if any(subtrees) and runs_between(subtrees[0], subtrees[1], path):
+                return True
+        return False
 
     def same(path: str) -> bool:
         # Serial on purpose: asked only for a truncated comparison, every answer is cached
         # for good, one rate-limited token serves the run, and recipes already fan out.
         before = tree_entry(http, repo, old, path)
-        return before is not None and before == tree_entry(http, repo, new, path)
+        after = tree_entry(http, repo, new, path)
+        if before is None:
+            return False
+        try:
+            return before == after or not runs_between(before, after, path)
+        except Unknown:
+            return False
 
     return same
 

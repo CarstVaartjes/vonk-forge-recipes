@@ -231,9 +231,10 @@ def scoped(
     """The comparison restricted to the kit's subdirectories.
 
     GitHub's file list stops at 300 files (``truncated``); the files of a subdirectory
-    may be among those it left out. ``unchanged(directory)`` reads whether a directory is
-    the same at both commits (its git tree): when every scope directory is, nothing in the
-    scope changed and the scoped comparison is complete. Otherwise it stays truncated.
+    may be among those it left out. ``unchanged(directory)`` reads from git trees whether
+    a directory differs between the commits only in files nothing runs: when every scope
+    directory does not, nothing that matters changed and the scoped comparison is complete.
+    Otherwise it stays truncated.
     """
     if not scope:
         return comparison

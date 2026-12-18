@@ -409,8 +409,8 @@ class Assessor:
             judged = refresh_catalog_view.scoped(
                 comparison,
                 scope,
-                refresh_items.unchanged(
-                    self.http, item.repo, item.current, item.target.sha
+                refresh_items.moves_nothing_that_runs(
+                    self.http, item.repo, item.current, item.target.sha, mirrored
                 ),
             )
             result.evidence.append(
