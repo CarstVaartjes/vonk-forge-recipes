@@ -1,17 +1,17 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for one DGX Spark (kindlingai/recipes at commit 899fb7a4, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/d186c5807d2916e51d77a024a7f1008307c79332/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
+# KindlingAI's Qwen4-35B-A3B EXLR8 recipe for one DGX Spark (kindlingai/recipes at commit 7b2326aa, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/7b2326aa60d236748325c91538e0a267ea8c0d49/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
-# k4 manifest (the Full PLE revision of the kit's [weights], native Q8_0 dense linears and LM head) and KindlingAI's EXLR8 k4 DFlash2 drafter. The kit
-# requires tesserax 0.7.7 or newer (the creator verified it on the tagged v0.7.7). This pins tessera's v0.8.0 release image ghcr.io/kindlingai/tessera. The kit names no
+# bit555 manifest (the EXLR8 v2 revision of the kit's [weights]: 5.55 bits a weight, MXFP8 weights and head, BF16 KV, the checkpoint's own MTP=3 speculation, no drafter). The kit
+# requires tesserax 0.8.2 or newer (the creator verified it on the tagged v0.8.2). This pins tessera's v0.8.8 release image ghcr.io/kindlingai/tessera. The kit names no
 # image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
 # for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
 # platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
 # non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:c162a91991d64dad82725cfc3f1bc9ef5fe91b45077b99c8dcf27e096f15092f
+FROM ghcr.io/kindlingai/tessera@sha256:d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="d186c5807d2916e51d77a024a7f1008307c79332" \
+      org.opencontainers.image.revision="7b2326aa60d236748325c91538e0a267ea8c0d49" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
