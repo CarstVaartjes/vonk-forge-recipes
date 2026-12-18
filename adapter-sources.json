@@ -1367,6 +1367,7 @@
       "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py",
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/scan-sm121.py",
       "adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py",
+      "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scan-sm121.py",
       "adapters/nemotron/mia-bolt-tensorfold-single/scan-sm121.py",
       "adapters/nemotron/neko-legends-super-vl-tensorfold-four/scan-sm121.py",
       "adapters/nvidia/atakann-nemotron-transcribe/scan-sm121.py",
