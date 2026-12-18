@@ -1,0 +1,3 @@
+# The creator's [tool.uv] override-dependencies (flare a0df39ba and hyperflare-recipes ba577682 pyproject.toml):
+# Linux cuBLAS past cuda-toolkit's 13.4.1.3 constraint.
+nvidia-cublas==13.11.0.59

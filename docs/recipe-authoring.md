@@ -1261,16 +1261,15 @@ repository (a drafter or a speech codec, given as a one-line inline table `extra
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
 extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
-`recipe.toml` uses the `[weights.extra]` table or a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats) (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B tiers, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual`, `-small-dual`, `-single` and `-small-single`, vendored byte
+`recipe.toml` uses the `[weights.extra]` table or a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats) (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B tiers, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual`, `-small-dual`, `-single` and `-small-single`, and the GLM-5.3-Flash 2x tier, `adapters/glm/kindlingai-tessera-glm53f-dual`, vendored byte
 for byte, so it cannot be rewritten) ships `adapters/_shared/<hash>-tessera-serve` instead, a copy that reads both forms into the
 same map (the way tesserax does) and is otherwise identical. Edit the shared wrapper only for a change every tessera image should
 take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
 and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
 weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
-option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: speculation over ranks,
-batched DFly or MTP-plus-DFlash speculation (`--mtp` with slots > 1, `frontend/serve/src/task/mtp.rs`) and a launch without
+option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: batched DFly or MTP-plus-DFlash speculation (`--mtp` with slots > 1, `frontend/serve/src/task/mtp.rs`) and a launch without
 `--guided` refuse `response_format`, so `structured_output` is false there (single-rank native MTP or `--draft` DFlash,
-batched too since tessera #2376, with `--guided` serves it); a forced
+batched too since tessera #2376, with `--guided` serves it, and with `--guided` so does speculation over ranks with a draft, as the GLM-5.3-Flash 2x tier launches); a forced
 `tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
 A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-single`) gets its own adapter context
 with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf-revision`); its Dockerfile copies that

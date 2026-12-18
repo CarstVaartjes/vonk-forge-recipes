@@ -1186,6 +1186,7 @@
       "adapters/amazon/drowzeys-ergo-tfq-tensorfold-four/tensorfold-serve"
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
+      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
@@ -1415,7 +1416,6 @@
       "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53-four/tessera-serve",
-      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
       "adapters/google/kindlingai-tessera-embeddinggemma-single/tessera-serve",
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/tessera-serve",
