@@ -17,6 +17,7 @@ from typing import Any
 import pytest
 from documents import model_display, recipe_api, recipe_display
 
+from recipe_tooling.checks.image_smoke_case import judged_slugs
 from recipe_tooling.qualification.capabilities import (
     ROOT,
     UNPARSED_ARITHMETIC,
@@ -376,3 +377,13 @@ def test_a_recipe_that_takes_images_needs_a_smoke_case_that_sends_one() -> None:
     assert not image_smoke_problems(
         "x", ["M0", "A323"], templates, declares_image=False
     )
+
+
+def test_only_an_added_recipe_or_a_changed_image_input_or_smoke_list_is_judged() -> (
+    None
+):
+    refresh = ["recipes/old.json", "display/recipes/old.json"]
+    assert judged_slugs(refresh, []) == []
+    assert judged_slugs(["recipes/new.json"], ["recipes/new.json"]) == ["new"]
+    assert judged_slugs(["api/recipes/old.json"], []) == ["old"]
+    assert judged_slugs(["qualification/recipes/old.json"], []) == ["old"]

@@ -1598,9 +1598,9 @@ because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
 assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
-multimodal recipe, and the other way round: a changed recipe whose api document declares
+multimodal recipe, and the other way round: a recipe that is added, or whose api document or smoke list changes, and whose api document declares
 `image` input (in any option variant) needs a smoke case whose request sends an image (`V_RED`, an OCR,
-detection or decision image case); `tools/recipes-cli check-image-smoke-case` judges the change's recipes only. When a kit's or base image's entrypoint injects the flags from
+detection or decision image case); `tools/recipes-cli check-image-smoke-case` judges only those; a plain pin or digest refresh of an existing recipe passes. When a kit's or base image's entrypoint injects the flags from
 inside the image, or the engine enables a parser by itself for the model type (gpt-oss
 on vLLM and TensorRT-LLM), record them with their source in
 `qualification/kit-engine-flags.json`.

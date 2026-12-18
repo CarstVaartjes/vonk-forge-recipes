@@ -1,16 +1,18 @@
-"""A changed recipe whose API takes image input must smoke-test an image.
+"""A new recipe, or one whose image input or smoke list changes, must smoke-test an image.
 
 ``qualification.capabilities.generic_case_problems`` refuses an image case on a recipe
-that is not multimodal; this is the other direction. A recipe, its ``api/recipes``
-document or its ``qualification/recipes`` entry named by ``--paths-from FILE`` (the
-change's paths) is judged: if any option variant of its API declares ``image`` input,
-its ``smoke_cases`` must hold a case whose request sends an image (``image_cases``). Recipes the change does not
-touch are not judged.
+that is not multimodal; this is the other direction. Judged against ``--base``: a recipe
+whose ``recipes/`` file is added, and a recipe whose ``api/recipes`` document (its
+declared image input) or ``qualification/recipes`` entry (its smoke list) is changed.
+If any option variant of its API declares ``image`` input, its ``smoke_cases`` must hold
+a case whose request sends an image (``image_cases``). A plain pin or digest refresh of
+an existing recipe is not judged, so the check never blocks a refresh.
 """
 
 from __future__ import annotations
 
 import argparse
+import subprocess
 from pathlib import Path
 
 from recipe_tooling.paths import REPO_ROOT
@@ -19,17 +21,25 @@ from recipe_tooling.qualification.capabilities import image_smoke_problems
 from recipe_tooling.qualification.definitions_loader import load_definitions
 from recipe_tooling.qualification.documents import has_recipe_api, recipe, recipe_api
 
-FOLDERS = ("recipes/", "api/recipes/", "qualification/recipes/")
+DECLARED = ("api/recipes/", "qualification/recipes/")
 
 
-def changed_slugs(names: list[str]) -> list[str]:
+def judged_slugs(names: list[str], added: list[str]) -> list[str]:
+    """Slugs of added recipes and of changed api documents or smoke lists."""
+    declared = [name for name in names if name.startswith(DECLARED)]
+    new = [name for name in added if name.startswith("recipes/")]
     return sorted(
-        {
-            Path(name).stem
-            for name in names
-            if name.endswith(".json") and name.startswith(FOLDERS)
-        }
+        {Path(name).stem for name in [*declared, *new] if name.endswith(".json")}
     )
+
+
+def _git_names(root: Path, base: str, *arguments: str) -> list[str]:
+    return subprocess.run(
+        ["git", "-C", str(root), "diff", "--name-only", *arguments, f"{base}...HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
 
 
 def problems(slugs: list[str], root: Path) -> list[str]:
@@ -62,10 +72,11 @@ def problems(slugs: list[str], root: Path) -> list[str]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("--paths-from", type=Path, required=True)
+    parser.add_argument("--base", required=True)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     arguments = parser.parse_args(argv)
-    names = arguments.paths_from.read_text(encoding="utf-8").splitlines()
-    found = problems(changed_slugs(names), arguments.root)
+    names = _git_names(arguments.root, arguments.base, "--diff-filter=AMR")
+    added = _git_names(arguments.root, arguments.base, "--diff-filter=A")
+    found = problems(judged_slugs(names, added), arguments.root)
     print("\n".join(found))
     return 1 if found else 0

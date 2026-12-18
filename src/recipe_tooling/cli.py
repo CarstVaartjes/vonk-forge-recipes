@@ -204,7 +204,7 @@ PHASE: tuple[PhaseCheck, ...] = (
     PhaseCheck("check-display-licences", ("--diff", "{diff}")),
     PhaseCheck("check-display-pins", ("--diff", "{diff}")),
     PhaseCheck("check-estimate-gates", ("--diff", "{diff}")),
-    PhaseCheck("check-image-smoke-case", ("--paths-from", "{paths}")),
+    PhaseCheck("check-image-smoke-case", ("--base", "{base}")),
 )
 
 

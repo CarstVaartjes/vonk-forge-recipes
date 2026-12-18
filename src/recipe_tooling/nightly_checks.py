@@ -104,7 +104,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-concurrency-binding": "judges a change against its base",
     "check-upstream-licences": "informative: a missing entry fails only for an added adapter",
     "check-image-provenance": "a claim heals when the recipe's image next moves",
-    "check-image-smoke-case": "judges the change's recipes only; proven recipes are not changed pre-emptively",
+    "check-image-smoke-case": "judges a change against its base; a refresh of an existing recipe passes",
     "check-platform-contracts": "whole library on every validation, per channel bundle",
     "check-published-images": "judges one release's plan and index",
     "check-upstream-drift": "its own scheduled workflow and issues",
