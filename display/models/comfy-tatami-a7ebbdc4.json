@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "material-estimation"
+  ],
+  "description": "Exact Comfy-Org/Comfy-Tatami snapshot: the INT8 tensorwise ConvRot Qwen-Image-Edit-2509 transformer, the five Comfy Tatami LoRAs (ambient occlusion, basecolor, height, normal, roughness), and the Marigold v2 albedo, depth and normals VAEs and precomputed conditioning they run with (about 29.8 GB). The example images are left out. Apache-2.0, as are Marigold v2 and Qwen-Image-Edit-2509; the licence is shown for information and nothing here gates on it.",
+  "family_title": "Comfy Tatami",
+  "identity": {
+    "publisher": "comfy-org",
+    "slug": "comfy-tatami-a7ebbdc4"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Comfy-Org",
+      "huawei-bayerlab",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Comfy-Org/Comfy-Tatami/blob/a7ebbdc4d2d4374b4823a2b07a563cfc7be071c1/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen-Image-Edit-2509",
+    "family": "comfy-tatami",
+    "generation": "Comfy Tatami",
+    "line": "comfy-tatami",
+    "model": "comfy-tatami",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "image"
+  ],
+  "model_title": "Comfy Tatami",
+  "tags": [
+    "comfy-org",
+    "comfy-tatami",
+    "pbr",
+    "material",
+    "image",
+    "comfyui",
+    "int8",
+    "convrot",
+    "lora"
+  ]
+}
