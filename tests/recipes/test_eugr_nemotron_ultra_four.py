@@ -74,13 +74,13 @@ def run_wrapper(monkeypatch, arguments):
     monkeypatch.setenv("VONK_LOCAL_ADDR", "192.0.2.2")
     monkeypatch.setenv("VONK_MASTER_ADDR", "192.0.2.1")
     monkeypatch.setenv("VONK_MASTER_PORT", "29500")
-    for name in (
-        "NCCL_SOCKET_IFNAME",
-        "NCCL_IB_HCA",
-        "TP_SOCKET_IFNAME",
-        "GLOO_SOCKET_IFNAME",
+    for name, value in (
+        ("NCCL_SOCKET_IFNAME", "=x"),
+        ("NCCL_IB_HCA", "=x:1"),
+        ("TP_SOCKET_IFNAME", "x"),
+        ("GLOO_SOCKET_IFNAME", "x"),
     ):
-        monkeypatch.setenv(name, "x")
+        monkeypatch.setenv(name, value)
     monkeypatch.setenv("NCCL_IB_GID_INDEX", "3")
     started = []
     monkeypatch.setattr("os.execv", lambda path, argv: started.append(argv))

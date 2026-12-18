@@ -193,7 +193,7 @@ def test_a_rank_prepares_once_then_serves_the_creators_launch(launch) -> None:
 def test_a_worker_prepares_its_own_share_and_one_device_serves_both_rails(
     launch,
 ) -> None:
-    done, log = launch(3, {"NCCL_IB_HCA": "rocep1s0f1:1"})
+    done, log = launch(3, {"NCCL_IB_HCA": "=rocep1s0f1:1"})
     assert done.returncode == 0, done.stderr
     pack = launch.cache / "r3"
     assert f"--rank 3 --out {pack}.partial/rank3.ds41" in log[1]
