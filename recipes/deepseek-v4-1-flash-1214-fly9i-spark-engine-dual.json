@@ -96,6 +96,10 @@
     ],
     "environment": [
       {
+        "name": "DS41_HOT_SEED",
+        "value": "/opt/spark-engine/engine-rs/serve/seed/hot_experts_1214.bin"
+      },
+      {
         "name": "DS41_MODEL_NAME",
         "value": "DeepSeek-V4.1-Flash-1214"
       }
