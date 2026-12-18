@@ -1277,7 +1277,7 @@ with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>` (a directory of ours when the creator's name has a character the
 wrapper's `--recipe` refuses: GLM-5.3's `glm-5.3` is installed as `glm53-exlr8-gb10x4`; the test finds the vendored file by
 that install path), where the wrapper reads it, and the context carries the
-`tessera-serve` wrapper byte for byte (the shared one, or the copy for a `[weights.extra]` table; `test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
+`tessera-serve` wrapper byte for byte (the shared one, or the copy for a `[weights.extra]` or `[profile.NAME.weights.extra]` table; `test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`

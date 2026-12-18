@@ -5,8 +5,8 @@
 # requires tesserax 0.8.2 or newer (the creator verified it on the tagged v0.8.2). This pins tessera's v0.8.8 release image ghcr.io/kindlingai/tessera. The kit names no
 # image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
 # for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
-# platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
-# non-root user.
+# platform's launcher path (the copy that also reads a [profile.small.weights.extra] table, which this kit's recipe.toml
+# uses: adapters/_shared/d969ab4b-tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b
 
@@ -25,8 +25,7 @@ RUN test -x /usr/local/bin/tesserax \
          useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 
 # tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
-# /outputs/cache, the platform's writable state. The model and the drafter are used in place from the read-only /models
-# mounts (the wrapper links the drafter into tessera's recipes cache, so nothing is fetched).
+# /outputs/cache, the platform's writable state. The model is used in place from the read-only /models mount.
 ENV HOME=/outputs/cache/home \
     XDG_CACHE_HOME=/outputs/cache \
     TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels

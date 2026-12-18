@@ -186,7 +186,7 @@ to the platform's 3.12 copy. `tests/recipes/test_three_d_glb_validation.py` comp
 local adapter copies; platform parity is a separate source comparison when
 changing them, not evidence supplied by that local test.
 A tessera adapter carries `adapters/_shared/tessera-serve` byte for byte, except kits whose `recipe.toml` has a `[weights.extra]`
-table, which carries `adapters/_shared/f7213bb6-tessera-serve` (it also reads the table);
+or `[profile.NAME.weights.extra]` table, which carries `adapters/_shared/d969ab4b-tessera-serve` (it also reads the table);
 `tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes.
 A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
 `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.

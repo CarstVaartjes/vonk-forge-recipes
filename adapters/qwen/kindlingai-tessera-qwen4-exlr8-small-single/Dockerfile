@@ -2,11 +2,11 @@
 # https://github.com/kindlingai/recipes/tree/7b2326aa60d236748325c91538e0a267ea8c0d49/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
 # k4 manifest (the small-PLE revision of the kit's [profile.small.weights], run with --profile small; the profile's other weights file is the 10.56 GB nf4_row n-gram table instead of the 40.96 GB BF16 one; native Q8_0 dense linears and LM head) and KindlingAI's EXLR8 k4 DFlash2 drafter. The kit
-# requires tesserax 0.8.2 or newer (the creator verified it on the tagged v0.8.2). This pins tessera's v0.8.8 release image ghcr.io/kindlingai/tessera. The kit names no
+# requires tesserax 0.8.2 or newer (the creator certified the small profile on an older launch). This pins tessera's v0.8.8 release image ghcr.io/kindlingai/tessera. The kit names no
 # image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte
 # for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the
-# platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the
-# non-root user.
+# platform's launcher path (the copy that also reads a [profile.small.weights.extra] table, which this kit's recipe.toml
+# uses: adapters/_shared/d969ab4b-tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b
 
