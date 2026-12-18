@@ -374,8 +374,8 @@ def publish_outputs(
     ComfyUI saves a prefix ``p`` as ``p_<counter>.png``; the result contract names
     every prefix the workflow saves, and each becomes ``<prefix>.png``. Anything
     else ComfyUI wrote, a missing name or a second file for one name fails the job.
-    ComfyUI's output directory lies in the job's scratch under ``TMPDIR``, on the
-    output root's filesystem, so each final file arrives by one rename."""
+    ComfyUI's output directory lies in the job's scratch under the output
+    root's platform-owned ``tmp/``, so each final file arrives by one rename."""
 
     names = contract.get("names")
     if (
@@ -450,7 +450,10 @@ def main() -> int:
     replacements = workflow_replacements(document, inputs, args.seed, manifest)
     prompt = substitute(document["prompt"], replacements)
 
-    with tempfile.TemporaryDirectory(prefix="vonk-comfyui-") as temp_dir:
+    # Scratch under the platform-owned tmp/ shares the output root's filesystem.
+    scratch_root = Path(args.output_dir) / "tmp"
+    scratch_root.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="vonk-comfyui-", dir=scratch_root) as temp_dir:
         temporary = Path(temp_dir)
         model_root = temporary / "models"
         comfy_output = temporary / "output"
