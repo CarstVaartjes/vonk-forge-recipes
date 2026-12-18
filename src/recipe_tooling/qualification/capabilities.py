@@ -408,8 +408,8 @@ def image_smoke_problems(
     if declares_image and not set(smoke_cases) & image_cases(templates):
         message = (
             f"{slug}: the api document declares image input but no smoke case "
-            "sends an image; add one (for chat, one of "
-            f"{sorted(VISION_CASES)})"
+            "sends an image; add one of "
+            f"{sorted(image_cases(templates))}"
         )
         return [message]
     return []

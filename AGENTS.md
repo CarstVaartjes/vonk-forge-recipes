@@ -366,8 +366,8 @@ forge (its release acceptance runs the bundle against the recipes pin first);
   are the same digests). `tools/recipes-cli check-added-file-size` (validate.yml and the
   pre-commit hook) refuses any added or changed file over 1 MiB, repository-wide, with no
   waiver; files already in the tree are not re-flagged (`tests/tools/test_check_added_file_size.py`).
-  `tools/recipes-cli check-image-smoke-case` refuses an added recipe, or one whose api document or smoke list changes, that declares image input but whose
-  smoke cases send no image (a plain pin or digest refresh passes) (the other direction of the multimodal rule in `capabilities.py`; `tests/qualification/test_recipe_capabilities.py`).
+  `tools/recipes-cli check-image-smoke-case` refuses an added recipe whose default launch takes image input but whose
+  smoke cases send no image (edits and refreshes of existing recipes are never judged) (the other direction of the multimodal rule in `capabilities.py`; `tests/qualification/test_recipe_capabilities.py`).
   Each tool that reads those paths places them itself
   first, from the cache or the mirror (network): `tools/build-catalog-index`,
   `tools/recipes-cli check-build-context-sources`, `tools/recipes-cli check-vendored-upstream`, `tools/recipes-cli check-recipe-api`

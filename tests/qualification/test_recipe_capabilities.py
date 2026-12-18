@@ -16,8 +16,9 @@ from typing import Any
 
 import pytest
 from documents import model_display, recipe_api, recipe_display
+from documents import recipe as load_recipe
 
-from recipe_tooling.checks.image_smoke_case import judged_slugs
+from recipe_tooling.checks.image_smoke_case import added_slugs, base_route_takes_image
 from recipe_tooling.qualification.capabilities import (
     ROOT,
     UNPARSED_ARITHMETIC,
@@ -379,11 +380,14 @@ def test_a_recipe_that_takes_images_needs_a_smoke_case_that_sends_one() -> None:
     )
 
 
-def test_only_an_added_recipe_or_a_changed_image_input_or_smoke_list_is_judged() -> (
-    None
-):
-    refresh = ["recipes/old.json", "display/recipes/old.json"]
-    assert judged_slugs(refresh, []) == []
-    assert judged_slugs(["recipes/new.json"], ["recipes/new.json"]) == ["new"]
-    assert judged_slugs(["api/recipes/old.json"], []) == ["old"]
-    assert judged_slugs(["qualification/recipes/old.json"], []) == ["old"]
+def test_only_an_added_recipe_is_judged() -> None:
+    assert added_slugs(["recipes/new.json", "api/recipes/new.json"]) == ["new"]
+    assert added_slugs(["api/recipes/old.json", "display/recipes/old.json"]) == []
+
+
+def test_only_the_default_launch_decides_whether_a_recipe_takes_images() -> None:
+    def takes(slug: str) -> bool:
+        return base_route_takes_image(load_recipe(slug), recipe_api(slug))
+
+    assert takes("qwen3-6-35b-a3b-nvfp4-r0b0tlab-vllm-single") is False
+    assert takes("lightonocr-3-1b-vllm-single") is True
