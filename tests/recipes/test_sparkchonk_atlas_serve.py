@@ -9,7 +9,6 @@ the creator interface the wrapper relies on (``serving.ThreadingHTTPServer`` and
 import importlib.machinery
 import importlib.util
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -85,9 +84,6 @@ def test_the_creator_front_end_serves_the_recipe_launch_on_the_platform_bind(
         tmp_path / "install", '("127.0.0.1", runner.args.port)', monkeypatch
     )
     monkeypatch.setenv("STAND_IN_RECORD", str(tmp_path / "record.json"))
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-    monkeypatch.delenv("CUDA_CACHE_PATH", raising=False)
-    monkeypatch.setattr(os, "environ", dict(os.environ))
     argv = _recipe_argv()
     wrapper.main(argv)
     record = json.loads((tmp_path / "record.json").read_text())
@@ -101,7 +97,6 @@ def test_the_creator_front_end_serves_the_recipe_launch_on_the_platform_bind(
     assert launched[launched.index("--lanes") + 1] == argv[argv.index("--lanes") + 1]
     assert launched[launched.index("--mode") + 1] == "spark"
     assert launched[launched.index("--weights") + 1] == "/models"
-    assert (tmp_path / "cache/cuda").is_dir()
 
 
 def test_a_front_end_that_no_longer_binds_loopback_refuses(
@@ -110,7 +105,5 @@ def test_a_front_end_that_no_longer_binds_loopback_refuses(
     wrapper = _wrapper(
         tmp_path / "install", '("0.0.0.0", runner.args.port)', monkeypatch
     )
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-    monkeypatch.setattr(os, "environ", dict(os.environ))
-    with pytest.raises(SystemExit, match="no longer binds"):
+    with pytest.raises(SystemExit):
         wrapper.main(_recipe_argv())

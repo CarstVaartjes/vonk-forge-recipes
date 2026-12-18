@@ -69,7 +69,7 @@ COPY install/ /opt/sparkchonk/install/
 COPY LICENSE NOTICE /opt/vonk/licenses/sparkchonk/
 COPY --chmod=0755 atlas-serve /opt/vonk/bin/atlas-serve
 
-ENV PATH="/opt/sparkchonk/venv/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1 CUDA_CACHE_MAXSIZE=4294967296
+ENV PATH="/opt/sparkchonk/venv/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1
 RUN cd / && python3 /opt/vonk/bin/atlas-serve --check \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then \

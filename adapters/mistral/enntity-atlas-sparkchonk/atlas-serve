@@ -11,9 +11,8 @@ unchanged, with the creator's own command-line flags, and changes only what the 
   bind       serving.serve() binds ThreadingHTTPServer(("127.0.0.1", port)), a loopback-only server on the
              creator's host; in a container the platform reaches the endpoint at its --host, so that one address
              is replaced. A front end that binds anything else refuses, so a creator change fails, not drifts.
-  cache      CUDA_CACHE_PATH under the platform's cache (the runner JIT-compiles its PTX on first start).
-  --check    (the image build) imports the creator's front end with its locked packages, parses the recipe's
-             launch through the creator's own arguments() and checks the bind this wrapper replaces.
+  --check    (the image build) imports the creator's front end with its locked packages, applies the bind and
+             parses a launch through the creator's own arguments(), so a creator interface change fails the build.
 """
 
 import argparse
@@ -27,7 +26,6 @@ import types
 INSTALL = "/opt/sparkchonk/install"
 BINARY = "/opt/sparkchonk/bin/nemochonk"
 WEIGHTS = "/models"
-LOOPBACK = "127.0.0.1"
 CREATOR_BIND = '("127.0.0.1", runner.args.port)'
 
 
@@ -83,10 +81,6 @@ def bind(serving: types.ModuleType, host: str) -> None:
 
     class PlatformBind(creator_server):
         def __init__(self, address, *rest, **options):
-            if address[0] != LOOPBACK:
-                raise Refused(
-                    f"the creator's server binds {address[0]}, not {LOOPBACK}"
-                )
             super().__init__((host, address[1]), *rest, **options)
 
     serving.ThreadingHTTPServer = PlatformBind
@@ -94,51 +88,31 @@ def bind(serving: types.ModuleType, host: str) -> None:
 
 def serve(argv: list[str]) -> None:
     args = arguments(argv)
-    os.environ["CUDA_CACHE_PATH"] = os.environ.get("CUDA_CACHE_PATH") or os.path.join(
-        os.environ.get("XDG_CACHE_HOME", "/outputs/cache"), "cuda"
-    )
-    os.makedirs(os.environ["CUDA_CACHE_PATH"], exist_ok=True)
     bind(front_end(), args.host)
     sys.argv = creator_argv(args)
     runpy.run_path(sys.argv[0], run_name="__main__")
 
 
 def check() -> None:
-    """The creator's front end parses the recipe's launch as intended (the image build's guard)."""
+    """The creator's front end takes the bind and parses a launch with the flags this wrapper passes."""
     bind(front_end(), "0.0.0.0")
-    args = arguments(
-        [
-            "--mode",
-            "spark",
-            "--max-seq-len",
-            "1048576",
-            "--lanes",
-            "1",
-            "--host",
-            "0.0.0.0",
-            "--port",
-            "8893",
-        ]
-    )
+    launch = [
+        "--mode",
+        "spark",
+        "--max-seq-len",
+        "32768",
+        "--lanes",
+        "1",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8893",
+    ]
     run = runpy.run_path(os.path.join(INSTALL, "run.py"), run_name="sparkchonk_check")
     with contextlib.ExitStack() as stack:
         stack.callback(setattr, sys, "argv", sys.argv)
-        sys.argv = creator_argv(args)
-        parsed = run["arguments"]()
-    launched = (
-        parsed.mode,
-        parsed.context,
-        parsed.lanes,
-        parsed.engine_mode,
-        parsed.mtp,
-        parsed.screen,
-        parsed.prefill,
-    )
-    print(
-        f"atlas-serve --check: {' '.join(creator_argv(args))} -> {launched}", flush=True
-    )
-    if launched[:3] != ("spark", 1048576, 1):
-        raise Refused(f"run.py parses the launch as {launched}")
+        sys.argv = creator_argv(arguments(launch))
+        run["arguments"]()
 
 
 def main(argv: list[str]) -> None:

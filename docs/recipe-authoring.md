@@ -1459,8 +1459,9 @@ Enntity's Atlas recipes (`runtime.engine: atlas`, `adapters/glm/enntity-atlas-sp
 `tests/recipes/test_atlas_serve_launcher.py`) run the creator's published image of a kit when it has one (SparkGLM:
 `ghcr.io/enntity/atlas-sparkglm`, by digest) as it is, and the layer adds only `atlas-serve`, `peer_watch.py` and the
 non-root user. Each kit pins its own
-engine commit, so each kit is its own adapter and image; the kit lock binds the Models to the checkpoint and drafter
-pins of the kit's `start.sh`. The image's entrypoint, the creator's `/opt/atlas/serve.py`, stays the launcher:
+engine commit, so each kit is its own adapter and image. For SparkGLM the kit lock binds the Models to the checkpoint
+and drafter pins of the kit's `start.sh`, and the image's entrypoint, the creator's `/opt/atlas/serve.py`, stays the
+launcher:
 `atlas-serve` sets its managed-container contract from the platform (`NODE_RANK`, `MASTER_ADDR`, `MASTER_PORT` from
 `VONK_*`; `FABRIC_INTERFACE` and `FABRIC_HCA` from the platform's `NCCL_SOCKET_IFNAME` and `NCCL_IB_HCA` without
 NCCL's `=` and `:port`, every rail listed with `FABRIC_SIBLINGS=0` as `start.sh` passes; the Models at
@@ -1484,7 +1485,7 @@ fault. Atlas serves `atlas_*` metrics the agent has no parser for, so the recipe
 SparkChonk (`adapters/mistral/enntity-atlas-sparkchonk`, `tests/recipes/test_sparkchonk_atlas_serve.py`) publishes no
 image (its `start.sh` builds the runner on the host), so its image is built from the kit's pins: the Atlas commit of
 `install/atlas-source.json` fetched as its codeload archive by sha256 and built as `start.sh` builds it, the kit's
-front end (`install/*.py`) vendored byte for byte, its `requirements.txt` closure hash-locked at the kit commit's time.
+front end (`install/run.py`, `serving.py`, `completions.py`, `tool_calls.py`, `vision.py`) vendored byte for byte, its `requirements.txt` closure hash-locked at the kit commit's time.
 Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and revisions (NOTICE: Corresponding Source).
 `atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
 with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
