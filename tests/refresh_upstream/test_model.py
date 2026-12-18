@@ -940,6 +940,29 @@ class KitScopeTests(unittest.TestCase):
         assert changed.drifted
         assert not changed.mechanical
 
+    def test_a_truncated_comparison_ignores_changes_to_files_nothing_runs(self) -> None:
+        def assess(changed: str):
+            # the tier differs between the commits only in the one named file
+            return self.assess(
+                ("models/other/serve.yaml",),
+                notice=self.cite("/models/vllm-sr"),
+                truncated=True,
+                trees={
+                    OLD: {"models": "m-old"},
+                    NEW: {"models": "m-new"},
+                    "m-old": {"vllm-sr": "t-old"},
+                    "m-new": {"vllm-sr": "t-new"},
+                    "t-old": {"docs": "d-old", changed: "a"},
+                    "t-new": {"docs": "d-new", changed: "b"},
+                    "d-old": {"card.png": "a"},
+                    "d-new": {"card.png": "b"},
+                },
+            )
+
+        assert not assess("README.md").drifted
+        assert assess("recipe.toml").drifted
+        assert assess("compose.yaml").drifted
+
     def test_changes_inside_the_cited_subdirectory_need_review(self) -> None:
         result = self.assess(
             ("models/other/serve.yaml", "models/vllm-sr/serve.yaml"),
