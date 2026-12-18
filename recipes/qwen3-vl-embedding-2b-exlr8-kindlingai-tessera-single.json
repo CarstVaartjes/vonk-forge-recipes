@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "033f75bbd301df84d795981106c00d574bea19e9141892e4b65c60937cb4ea07",
+        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -718,11 +718,11 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/cc315d7b5a036920ac38218beb34b59cc478e09c/qwen3-vl-embedding-2b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/d83c36af0b50928c0c9ef42c5dab314ff80778c3/qwen3-vl-embedding-2b/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-17",
-    "version": "0.8.6"
+    "released_at": "2026-12-18",
+    "version": "0.8.8"
   },
   "runtime": {
     "arguments": [
