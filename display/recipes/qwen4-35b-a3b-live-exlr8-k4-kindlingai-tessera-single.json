@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen4 35B-A3B as a spoken conversation on one DGX Spark with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL). One process keeps three KindlingAI exlr8 releases resident: Nemotron 3.5 ASR Streaming (read at its k4 manifest) to hear the caller, Qwen4 35B-A3B (its k4 manifest, MXFP8 dense weights, 4-bit head, FP8 KV cache, 32,768 tokens of context) to answer, and Fish Audio Drama 3 (its bit300 manifest) to speak, with the creator's recipe.toml byte for byte, two voice sessions at once and a replying voice that starts about 100 ms ahead of the text. It serves the OpenAI Realtime WebSocket, GET /v1/realtime, through the gateway as the realtime mode: the client streams microphone audio in, the server detects the end of the turn (server VAD, the only turn detector offered) and streams the reply as audio and text back. Input is 24 kHz 16-bit PCM (pcm16), or 8 kHz G.711 sent as audio/pcmu or audio/pcma (not the older g711_ulaw and g711_alaw words); output is 24 kHz PCM with the one built-in voice, \"default\". Speaking over a reply interrupts it, and conversation.item.truncate cuts the history to what was played. Function tools work, several calls in one reply; tool_choice, sampling settings and reasoning are not request fields (replies are rendered with thinking off, and the creator's sampling defaults apply). A client that turns server VAD off commits the buffer itself and must send response.create after the transcript, because a manual commit never starts a reply. A third session is refused while two are open. Context beyond 32,768 tokens is refused with an error event, and a session ends when the route is republished or the server drains. The server does not cancel speaker echo: use a headset or a client that cancels echo, or the model hears itself. Creator status: experimental. The recipe needs tesserax 0.8.0 or newer and runs tessera's release image (ghcr.io/kindlingai/tessera, by digest). Kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. Memory: the creator measured a boot peak of 40.77 GB on one Spark, taken here as an estimate until the hardware try measures it. The three repositories hold about 96 GB of model files, which must be on the Spark's disk before the first start. Licences, for information: Qwen4 under Apache-2.0, Nemotron 3.5 ASR under the OpenMDW licence, Drama 3 under the Fish Audio Community License (research and non-commercial use free; commercial use below a revenue threshold; no hosted-service rights without a separate licence; Built with Fish Audio); the engine and kit are MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-live-exlr8-k4-kindlingai-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "asr",
+    "audio",
+    "engine",
+    "exlr8",
+    "experimental",
+    "fish-audio",
+    "nemotron",
+    "qwen4",
+    "realtime",
+    "spark",
+    "speech-to-speech",
+    "tessera",
+    "text-to-speech",
+    "tool-use",
+    "voice"
+  ],
+  "title": "Qwen4 35B-A3B Live Voice EXLR8 tessera one Spark (KindlingAI)"
+}
