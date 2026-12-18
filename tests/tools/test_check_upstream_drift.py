@@ -1204,6 +1204,38 @@ class KitMoveTests(unittest.TestCase):
             "added entrypoint.sh",
         ]
 
+    def test_tier_dirs_vendored_without_a_kit_lock_are_carried_at_their_pin(
+        self,
+    ) -> None:
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        locked = root / "adapters" / "locked"
+        locked.mkdir(parents=True)
+        (locked / "Dockerfile").write_text("FROM x\n")
+        (locked / "kit-lock.json").write_text(
+            json.dumps({"kit": {"repo": KIT, "commit": NEWER}})
+        )
+        tiers = root / "adapters" / "tiers"
+        for tier in ("n", "s"):
+            (tiers / f"yolo26{tier}").mkdir(parents=True)
+            (tiers / f"yolo26{tier}" / "recipe.toml").write_text(tier)
+        (tiers / "Dockerfile").write_text("FROM x\n")
+        (tiers / "vendored-upstream.json").write_text(
+            json.dumps({"source": {"repo": KIT, "commit": PINNED}})
+        )
+        kits, errors = drift_kit_moves.adapter_kits(root)
+        assert errors == []
+        assert kits[KIT].pins[PINNED] == {"yolo26n/recipe.toml", "yolo26s/recipe.toml"}
+        pin = {"yolo26n/recipe.toml": "1", "yolo26s/recipe.toml": "2"}
+        assert _match(pin, {PINNED: pin, NEWER: {}}, kit=kits[KIT]) is None
+        found = _match(
+            {**pin, "yolo26s/recipe.toml": "3"}, {PINNED: pin, NEWER: {}}, kit=kits[KIT]
+        )
+        assert found is not None
+        assert found.changed_files == [
+            "modified yolo26s/recipe.toml (an adapter uses it)"
+        ]
+
     def test_only_a_non_launch_script_no_adapter_names_is_no_tier(self) -> None:
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)

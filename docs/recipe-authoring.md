@@ -130,6 +130,7 @@ the kit's adapters names (`catalog_view.unnamed_build_files`) with no launch
 word (launch, serve, run, start, ...) at a name-token boundary anywhere in its path and
 not beside a file an adapter uses: a creator's test, bisect or upstreaming script is no
 tier, while any launch-named script, named by an adapter or not, is judged.
+An adapter with no `kit-lock.json` that vendors several tier dirs of one kit (a lock binds one primary Model) is carried at its manifest `source` pin, when another adapter's lock names that repository.
 And it lists every runtime file an adapter vendors
 or declares (marked "an adapter uses it", listed first) that differs from the pin of that
 adapter or went away. A pin's scope is the directories of the files its adapters use
