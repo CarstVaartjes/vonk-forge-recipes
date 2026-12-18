@@ -26,6 +26,11 @@ PATCHED = {
     "vllm/models/mistral/mistral_large5/nvidia/fp8_scales.py": "VLLM_ML5_ONLINE_MXFP8",
     "vllm/models/mistral/mistral_large5/nvidia/model.py": "def online_mxfp8_block_scale(",
     "vllm/model_executor/layers/logits_processor.py": "_mxfp8_head",
+    "vllm/model_executor/kernels/linear/__init__.py": "envs.VLLM_DISABLED_KERNELS or []",
+    "vllm/model_executor/layers/fused_moe/experts/fused_humming_moe.py": "VLLM_ML5_FAST_MOE_ACT",
+    "vllm/model_executor/layers/quantization/online/int4.py": "class Int4PerGroup16AsymLMHeadMethod(",
+    "vllm/models/mistral/mistral_large5/nvidia/mlp.py": "def _clamped_relu2_bf16_exact_into(",
+    "vllm/v1/worker/gpu/sample/prompt_logprob.py": "CHUNK_SIZE = 128",
 }
 
 if not os.access("/opt/vonk/bin/vllm", os.X_OK):
