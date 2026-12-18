@@ -962,6 +962,25 @@ class KitScopeTests(unittest.TestCase):
         assert not assess("README.md").drifted
         assert assess("recipe.toml").drifted
         assert assess("compose.yaml").drifted
+        assert assess("CHANGELOG.yaml").drifted  # blocking by name, as untruncated
+
+    def test_a_truncated_comparison_with_a_deleted_running_file_needs_review(
+        self,
+    ) -> None:
+        result = self.assess(
+            ("models/other/serve.yaml",),
+            notice=self.cite("/models/vllm-sr"),
+            truncated=True,
+            trees={
+                OLD: {"models": "m-old"},
+                NEW: {"models": "m-new"},
+                "m-old": {"vllm-sr": "t-old"},
+                "m-new": {"vllm-sr": "t-new"},
+                "t-old": {"compose.yaml": "a", "README.md": "r"},
+                "t-new": {"README.md": "r"},
+            },
+        )
+        assert result.drifted
 
     def test_changes_inside_the_cited_subdirectory_need_review(self) -> None:
         result = self.assess(
