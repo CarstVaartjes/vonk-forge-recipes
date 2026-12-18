@@ -1,12 +1,12 @@
 # GLM-5.3-Flash on 1x NVIDIA DGX Spark (GB10, 128 GB unified).
-# - Default bit248 (2.48 bpw routed + K4 shared, Vision + native MTP-1 included) pinned to unified repo @8e1c3b7d,
+# - Default bit248 (2.48 bpw routed + K4 shared, Vision + native MTP-1 included) pinned to unified repo @1d9fa283 (same bit248/bit201 bytes as @8e1c3b7d),
 #   512K (524,288) pure FP8 KV (lossless vs BF16 KV), 8 concurrent slots, adaptive INT4_G32 DFlash2, guided decoding.
 # - Profile `fast` switches to bit201 (2.01 bpw) with 1M context and 2M pure FP8 KV.
 name = "glm53f-spark"
 about = "GLM-5.3-Flash EXLR8 bit248 (new weights, int4_g32 head, BF16 compute/operand) with 512K FP8 KV, 8 slots, adaptive INT4_G32 DFlash2, guided decoding, and Vision for 1x DGX Spark (GB10, 128 GB)"
 
 [weights]
-hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@8e1c3b7d817f294734cdd9cc013f5a8b118f27b7"
+hf = "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa2832184da76a0262f100caf67140db03bca"
 extra = { draft = "incoai/GLM-5.3-Flash-DFlash2@6cc6c481eee930a5139619ed919f78726371adbc" }
 
 [lower]

@@ -44,8 +44,8 @@
           ]
         },
         {
-          "file_id": "readme-b18fb1023d9b-b335630551",
-          "id": "primary-readme-b18fb1023d9b-b335630551",
+          "file_id": "readme-99e92a09dbd9-b335630551",
+          "id": "primary-readme-99e92a09dbd9-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -3346,10 +3346,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "3099ad08a49f1f0eb4037ad02d1c5a84f0699b73150c89a8eaa4fdaa5998453e",
+        "content_sha256": "2e4bdf97aa3ee822573149c560e3d6f34b00f3b7b9d3bc3ea202f2e8db950452",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "glm-5-3-flash-exlr8-k2-k3-k4-8e1c3b7d"
+        "slug": "glm-5-3-flash-exlr8-k2-k3-k4-1d9fa283"
       }
     },
     {
@@ -3426,7 +3426,7 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/9e4a77c171a9ff63a989c2018c47e215701ae059/glm-5.3-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/7b2326aa60d236748325c91538e0a267ea8c0d49/glm-5.3-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-16",
@@ -3503,7 +3503,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 366113807745,
+            "artifact_bytes": 366113807917,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
