@@ -20,22 +20,22 @@
       "size_bytes": 10574
     },
     {
-      "id": "readme-22aa4c9f6882-b335630551",
+      "id": "readme-e5e174cc7f03-b335630551",
       "path": "README.md",
       "roles": [
         "metadata"
       ],
-      "sha256": "22aa4c9f6882cc4c56cee5eb3326941e376351ced297ac1463997bfbefbe13e2",
-      "size_bytes": 25097
+      "sha256": "e5e174cc7f03caf4621e2372395ea558765bf5cddbcf052a6e591090b491af69",
+      "size_bytes": 25158
     },
     {
-      "id": "chat-template-ea663864491d-00824420d1",
+      "id": "chat-template-ab4196722fa6-00824420d1",
       "path": "chat_template.jinja",
       "roles": [
         "tokenizer"
       ],
-      "sha256": "ea663864491de7ade391839479860ca95541f892f72665c73251fbd4643b1bef",
-      "size_bytes": 5443
+      "sha256": "ab4196722fa6c171b500949d56b7285fd5d6086645ad5900a5e261abfb34d9cc",
+      "size_bytes": 5614
     },
     {
       "id": "config-b0c46662afe3-587cb980af",
@@ -183,14 +183,13 @@
       "slug": "lfm2-5-24b-a2b-bf16"
     },
     "publisher": "liquidai",
-    "slug": "lfm2-5-24b-a2b-bf16-1769516a",
+    "slug": "lfm2-5-24b-a2b-bf16-4d5edc99",
     "variant": "lfm2-5-24b-a2b-bf16",
-    "version": "1769516a"
+    "version": "4d5edc99"
   },
   "kind": "model",
-  "requires_token": false,
   "source": {
     "repository": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
-    "revision": "1769516ac588c4c558089c94f27d96b0dc67b183"
+    "revision": "4d5edc994e9146ba9c02985c126b1c5c10be758e"
   }
 }

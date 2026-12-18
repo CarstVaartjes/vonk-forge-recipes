@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "e1f639d89d9c0aaf135545ae8faf64baf56563abf61b37f1d58cd1fa096a3439",
+        "content_sha256": "ec0cc74d37e26f0b7f4adfad435b48928dcd3b3e9e19f61396339cd3c2f2d66f",
         "kind": "model",
         "publisher": "liquidai",
-        "slug": "lfm2-5-24b-a2b-bf16-1769516a"
+        "slug": "lfm2-5-24b-a2b-bf16-4d5edc99"
       }
     }
   ],
@@ -56,11 +56,11 @@
       "LiquidAI",
       "vLLM contributors"
     ],
-    "source_reference": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B/tree/1769516ac588c4c558089c94f27d96b0dc67b183"
+    "source_reference": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B/tree/4d5edc994e9146ba9c02985c126b1c5c10be758e"
   },
   "release": {
-    "released_at": "2026-10-17",
-    "version": "1.0.0"
+    "released_at": "2026-12-18",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -158,7 +158,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 47962795506,
+            "artifact_bytes": 47962795738,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 12000000000,
             "working_bytes": 107925591012
