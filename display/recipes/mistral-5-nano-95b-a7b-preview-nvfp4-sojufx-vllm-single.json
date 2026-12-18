@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "description": "Mistral 5 Nano Preview (NemoChonk 95B-A7B: 95.2B total and 6.7B active parameters, text and image input) on one DGX Spark with the creator's recipe and the creator's own checkpoint, in which the routed experts are repacked from MXFP4 to NVFP4 so the GB10 runs them on its native FP4 kernels. The engine is Mistral's own NemoChonk vLLM fork, the model's reference engine, which supports only Hopper and datacenter Blackwell GPUs, patched by the creator for the GB10: the routed experts run on FlashInfer's CUTLASS NVFP4 fused mixture-of-experts kernels with Mistral's clamped squared-ReLU activation added for this GPU, most of the BF16 trunk is quantized to NVFP4 or FP8 as it loads, the output head runs in FP8 while the logits stay FP32, sparse-MQA attention and linear attention run on the fork's Triton paths, and the vision encoder runs on TORCH_SDPA (the precompiled FlashAttention needs a newer driver than the Spark's). The image follows the creator's build: the public SGLang arm64 image the creator names (for its CUDA 13.0 toolkit and Python environment), PyTorch 2.14 for CUDA 13.2 and the fork's requirements, vLLM's precompiled aarch64 wheel of the commit the model card pins (sha256-checked), the fork at the commit the creator's patch is made against with that patch applied and its Python sources laid over the wheel, and FlashInfer 0.7.6 patched by the creator's script with its fused mixture-of-experts module compiled for sm_121a at build time. The launch is the creator's start.sh: Mistral tokenizer, config and load formats, the mistral reasoning and tool-call parsers with automatic tool choice, the flashinfer_cutlass MoE backend, BF16 compute, the model's full 1,048,576-token context, up to 4 sequences, gpu-memory-utilization 0.80 and MTP speculative decoding with the checkpoint's own MTP layer at depth 1. Option trunk picks the creator's TRUNK setting: the default mixed NVFP4/FP8 trunk, or every trunk linear in FP8, which the creator offers as the path closer to the original. The creator reports, on one Spark at temperature 0 with 512 output tokens: 50.8 tokens a second for one user and 121.2 in total for four users on code prompts with the default setup (45.8 and 116.2 with the FP8 trunk), about 59 GiB of weights in memory and a KV pool of about 6.1 million tokens at 0.80, a first start of 3 to 5 minutes, a perplexity of 4.3037 against 4.1409 for the BF16 reference on held-out text and code (4.1970 with the FP8 trunk), and passing checks for maths, code, tool calls, images, streaming and a 60,034-token needle lookup at the 1M limit. These are the creator's figures; your own will differ. The creator has not sent prompts near the full context; the longest tested is 60K tokens. Reasoning cannot be switched off: a request picks reasoning_effort low, high (the default) or max, and chat_template_kwargs is refused. Mistral recommends temperature 1.0, top_p 1.0 and min_p 0.005 per request. Memory is an estimate until the hardware try: the creator reports no free-memory figure, so the declared peak is the 0.80 utilization budget of the Spark's memory plus the usual vLLM margin. Difference from the creator's setup: the creator's root container becomes one image run as a non-root user on a read-only root, so the prebuilt fused mixture-of-experts module is placed at FlashInfer's packaged prebuilt-module path (FlashInfer loads it from there instead of compiling it on the first start), the fork comes from its codeload archive rather than a git clone, and the wheel is sha256-checked. Licences, for information: weights under the Mistral 5 Ecosystem Open-Weight License (a modified MIT licence with conditions on model-as-a-service use and on organisations above $1B revenue); the fork, vLLM, FlashInfer and SGLang Apache-2.0; the creator's patches and scripts Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-nvfp4-sojufx-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "mistral",
+    "mistral-5",
+    "mtp",
+    "multimodal",
+    "nemochonk",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Mistral 5 Nano 95B-A7B Preview NVFP4 MTP vLLM single Spark (sojufx)"
+}
