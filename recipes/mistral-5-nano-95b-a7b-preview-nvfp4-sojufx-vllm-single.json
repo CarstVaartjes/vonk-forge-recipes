@@ -64,7 +64,7 @@
       "choices": [
         {
           "default": true,
-          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 50.8 tok/s for one user and 121.2 for four users (code prompts), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659).",
+          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 56.4 tok/s for one user and 137.2 for four users (code prompts, without its 2-bit head screen), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659).",
           "label": "Mixed NVFP4/FP8 (default)",
           "value": "nvfp4"
         },
@@ -72,12 +72,12 @@
           "env": {
             "NEMO_TRUNK": "fp8"
           },
-          "help": "TRUNK=fp8, the creator's lower-drift path: every trunk linear in FP8. The creator reports 45.8 tok/s for one user and 116.2 for four users (code prompts), and a perplexity of 4.1970 (KL 0.0290).",
+          "help": "TRUNK=fp8, the creator's lower-drift path: every trunk linear in FP8. The creator reports 45.8 tok/s for one user and 116.2 for four users (code prompts, measured before its drafter head and b12x changes), and a perplexity of 4.1970 (KL 0.0290).",
           "label": "FP8 trunk",
           "value": "fp8"
         }
       ],
-      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1, the 1,048,576-token context and gpu-memory-utilization 0.80.",
+      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 32K-vocab drafter head, b12x decode MoE, the 1,048,576-token context and gpu-memory-utilization 0.80.",
       "label": "Trunk precision",
       "name": "trunk"
     }
@@ -91,7 +91,7 @@
       "FlashInfer contributors (CUTLASS NVFP4 fused MoE, Apache-2.0)",
       "SGLang contributors (base image, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/354e904aefd3199fabe2256cf8b43ddded04148d"
+    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/232f7396cf293d75e2c99c65e9656fb3316a96cf"
   },
   "release": {
     "released_at": "2026-12-17",
@@ -188,6 +188,14 @@
       {
         "name": "NEMO_CALIBRATE",
         "value": "0"
+      },
+      {
+        "name": "NEMO_B12X_DECODE",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_DRAFT_VOCAB",
+        "value": "/tuning/draft-vocab-32768.json"
       },
       {
         "name": "HF_HUB_OFFLINE",
