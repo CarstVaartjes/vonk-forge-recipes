@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "16916ca8d880553d3fa46e40715654c1b6d2f2c3",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "16916ca8d880553d3fa46e40715654c1b6d2f2c3",
+      "repo": "mistral/Mistral5-NemoChonk-Preview"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3",
+      "kind": "tag",
+      "ref": "26.07-py3",
+      "repo": "nvcr.io/nvidia/pytorch"
+    },
+    "omni": {
+      "datasource": "oci-image",
+      "digest": "sha256:1d7eac304a83716f29254befd22426305bc4b34cec471f865507982d070014fe",
+      "kind": "tag",
+      "ref": "nightly-f6e0087788a977e906200deb77e2605f5a9ca5d1",
+      "repo": "vllm/vllm-omni"
+    }
+  },
+  "kit": {
+    "commit": "c2eea77dec6f58d5666a6ed379365092c1af4ec3",
+    "repo": "tonyd2wild/Mistral5-NemoChonk-Flash-4x-DGX-Spark"
+  }
+}

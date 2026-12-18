@@ -1,0 +1,38 @@
+{
+  "also": [
+    {
+      "commit": "dec2f58386269ba17d8b434a5ef7ed9596d71df9",
+      "files": [
+        "scripts/constraints.txt"
+      ],
+      "repo": "tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark"
+    }
+  ],
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "patches/BASE_COMMIT",
+        "pattern": "^(?P<version>[0-9a-f]{40})$",
+        "repo": "mistral/Mistral5-NemoChonk-Preview"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "scripts/common.sh",
+        "pattern": "^IMAGE=\\$\\{IMAGE:-(?P<repo>nvcr\\.io/nvidia/pytorch):(?P<version>[A-Za-z0-9_][\\w.-]*)\\}\\s"
+      },
+      "omni": {
+        "datasource": "oci-image",
+        "file": "README.md",
+        "pattern": "^\\s*docker pull (?P<repo>vllm/vllm-omni):(?P<version>[A-Za-z0-9_][\\w.-]*)$"
+      }
+    }
+  },
+  "ours": [
+    "flash-syslib.sh",
+    "peer_watch.py",
+    "verify-runtime.py",
+    "vllm",
+    "vonk-constraints.txt"
+  ]
+}
