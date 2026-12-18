@@ -1,0 +1,25 @@
+{
+  "alignment": "unspecified",
+  "description": "One-DGX Spark Mistral 5 Nano Preview (NemoChonk 95B-A7B) profile on antirez/ds4 with antirez's Q8_0 dense, MXFP4 routed-expert GGUF, the file he recommends for a 128 GB machine. The 54.49 GiB file stays fully resident and carries the MTP predictor and the model's BF16 image encoder, which ds4 loads at startup (inline PNG/JPEG images). Launch follows antirez's DGX Spark command: --mtp on by default (the Speculation option turns it off), no SSD streaming, and the model's full 1,048,576-token context window, which antirez measured allocated on a Spark. ds4 serves the model's native Mistral tool syntax and a reasoning effort of low, high (default) or max; with reasoning switched off the model may still reason. antirez reports on one DGX Spark, with the 4K-8K context he tested, about 34 tokens/s ordinary decode and 41 to 48 tokens/s with --mtp. Memory is an estimate until the hardware try measures it: the GGUF plus the engine's own attention and indexer cache for the full context and working buffers; antirez gives no free-memory figure. The Flash checkpoint needs SSD streaming and is not part of this recipe. Licences, for information: the weights under the Mistral 5 Ecosystem Open-Weight License (a modified MIT licence), ds4 MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-ds4-mxfp4-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "executable",
+    "mistral",
+    "mistral-5",
+    "nemochonk",
+    "ds4",
+    "openai",
+    "chat",
+    "reasoning",
+    "tool-use",
+    "single",
+    "spark",
+    "vision",
+    "mxfp4"
+  ],
+  "title": "Mistral 5 Nano 95B-A7B Preview DS4 MXFP4 single Spark"
+}
