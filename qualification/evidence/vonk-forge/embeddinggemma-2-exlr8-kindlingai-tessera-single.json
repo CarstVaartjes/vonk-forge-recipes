@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "a1b18e0e6f8bb4b9219c6e978281e8dd01b325de6d3759ca8842ef3537e4ecc9",
-        "source_bundle_sha256": "8f672389c13a7363d974f2434c06d8b72c2b097be01e9193236be84054bf45ec",
+        "content_sha256": "0d7694e499f049dadbcc09a1296595bb5c06a256352e096b21545add9f32953f",
+        "source_bundle_sha256": "ba045153c6351635fe53a5b80b00a5212adf7d0025c267c7f01cefff6e9eb94f",
         "runtime_image": {
-          "build_key": "bdfc487d87bfed9279507a6a8f6ddae7b67b268f94acfe6f3742642be70af1ff",
-          "image_digest": "sha256:fd011ca59bba1f512caa30c0ea71f755a60797da4aebb1fb04cbcfe8466ec2f9"
+          "build_key": "ad91e92664cd9c6ea737717c8a7e1796f03eb44548bf6508a4a7c72d7a0f496d",
+          "image_digest": "sha256:8a639d69c6379d170ba8518f80b6fac36c4054d83d13688f2c71642e774081af"
         },
         "model_digests": [
           "29de998b76d301cde6d7080f206a4271926a81da5ed7fcaef886a63c8cc26b47"
@@ -20,9 +20,9 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "e2c3c305e4615ae3466fcf3433fca1b8a2e46f1c8a8d193bf6a606a150abfe14"
+        "7735b15029e7ccf4f3d787a0b85fd9f71bf9afe406ca218416e1be75088d5248"
       ],
-      "tested_at": "2026-12-17T21:42:21.542549Z",
+      "tested_at": "2026-12-18T04:10:22.999087Z",
       "platform": {
         "controller_source_sha": "803d22d6edd0ff6ba64eea5cb6248e8be734f3dd",
         "hardware_class": "GB10",
@@ -34,25 +34,25 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "a1b18e0e6f8bb4b9219c6e978281e8dd01b325de6d3759ca8842ef3537e4ecc9",
+      "content_sha256": "0d7694e499f049dadbcc09a1296595bb5c06a256352e096b21545add9f32953f",
       "role": "entrypoint",
-      "steady_bytes": 5662265344
+      "steady_bytes": 6251544576
     }
   ],
   "quick_probe": [
     {
-      "content_sha256": "a1b18e0e6f8bb4b9219c6e978281e8dd01b325de6d3759ca8842ef3537e4ecc9",
+      "content_sha256": "0d7694e499f049dadbcc09a1296595bb5c06a256352e096b21545add9f32953f",
       "suite": "quick-1",
       "option_choices": {},
-      "measured_at": "2026-12-17T21:42:40.628725Z",
+      "measured_at": "2026-12-18T04:10:34.870996Z",
       "lanes": [
         {
           "lane": "embedding",
           "measure": {
             "kind": "throughput",
             "items": 32,
-            "items_per_second": 4.82,
-            "latency_ms": 6633.6
+            "items_per_second": 5.01,
+            "latency_ms": 6391.8
           }
         }
       ]
