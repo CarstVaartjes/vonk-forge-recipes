@@ -214,6 +214,10 @@ class SweepConfig:
     exit_report_seconds: float = 60.0
     # An owner-started soak or fault window (``tools/sweep-recipes soak`` / ``fault``).
     window: Window | None = None
+    # ``--exit-when-source-behind``: exit 75 once per library commit that serves recipes
+    # this source (checked out at ``source_commit``) does not author.
+    exit_when_source_behind: bool = False
+    source_commit: str = ""
 
 
 def selects(only: Sequence[str], key: str) -> bool:

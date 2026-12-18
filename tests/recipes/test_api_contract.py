@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 from documents import model_display, recipe, recipe_api, recipe_display
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 from repo_root import ROOT
@@ -43,6 +43,7 @@ from vonk_forge_contracts.api import (
     ApiTokenArgument,
     AudioTranscriptionApi,
     ChatApi,
+    DecisionApi,
 )
 from vonk_forge_contracts.resolver import (
     ContractResolutionError,
@@ -62,30 +63,21 @@ def _json(path: Path) -> Any:
 def test_the_backfill_proves_each_shape() -> None:
     assert {path.stem for path in APIS} >= {
         "glm-5-3-flash-exl3-dflash2-tensorfold-mia-dual",
-        "deepseek-v4-1-flash-1017-mia-tensorfold-dual",
+        "deepseek-v4-1-flash-1214-mia-tensorfold-dual",
         "qwen3-8-27b-exl3-dflash2-mia-single",
         "llama-3-1-8b-instruct-fp8-nvidia-trtllm-single",
     }
 
 
-@pytest.mark.parametrize("path", APIS, ids=lambda path: path.stem)
-def test_every_api_document_round_trips_and_agrees_with_its_recipe(path: Path) -> None:
-    api = recipe_api(path.stem)
-    assert published_json(api) == _json(path)
-    assert read_recipe_api(published_json(api)) == api
-    Draft202012Validator(recipe_api_json_schema()).validate(_json(path))
-    document = recipe(path.stem)
-    check_recipe_api(document, api)
-    shown = recipe_display(path.stem)
-    check_api_models(
-        document,
-        api,
-        [
-            model_display(s.model.slug)
-            for s in document.models
-            if shown.is_endpoint(s.id)
-        ],
-    )
+def test_every_api_document_is_canonical_and_matches_the_schema() -> None:
+    """Each file is its contract's published form; its agreement with the recipe is
+    ``check-recipe-api``'s, which judges the whole library on every change."""
+    schema = Draft202012Validator(recipe_api_json_schema())
+    for path in APIS:
+        api = recipe_api(path.stem)
+        assert published_json(api) == _json(path), path.stem
+        assert read_recipe_api(published_json(api)) == api, path.stem
+        schema.validate(_json(path))
 
 
 def test_the_api_document_leaves_the_recipe_untouched() -> None:
@@ -149,11 +141,14 @@ def test_there_are_invalid_vectors_for_each_named_failure() -> None:
         "recipe-api-context-argument-missing",
         "recipe-api-context-unbound",
         "recipe-api-default-output-names-missing-argument",
+        "recipe-api-detection-image-size-above-max",
         "recipe-api-effort-default-not-a-level",
         "recipe-api-embedding-matryoshka-above-native",
         "recipe-api-identity-mismatch",
         "recipe-api-image-with-language-model-only",
         "recipe-api-missing-field",
+        "recipe-api-realtime-transcription-with-tools",
+        "recipe-api-realtime-voices-without-audio-output",
         "recipe-api-speech-no-voices",
         "recipe-api-transcription-duplicate-format",
         "recipe-api-transcription-file-limit-differs",
@@ -198,11 +193,6 @@ def _library(tmp_path: Path, *slugs: str) -> Path:
         if context and (ROOT / context).is_dir():
             shutil.copytree(ROOT / context, tmp_path / context, dirs_exist_ok=True)
     return tmp_path
-
-
-def test_the_guard_passes_the_backfilled_recipes(tmp_path: Path) -> None:
-    slugs = [path.stem for path in APIS]
-    assert GUARD["problems"](_library(tmp_path, *slugs), slugs) == []
 
 
 def test_the_guard_requires_a_document_on_a_touched_openai_recipe(
@@ -273,7 +263,7 @@ def test_llama_cpp_slots_divide_the_context_unless_the_kv_pool_is_unified(
 
 def test_the_catalog_index_carries_each_recipes_api_or_null() -> None:
 
-    entries = _json(GENERATED / "catalog-index.json")["recipes"]
+    entries = _json(generated_root() / "catalog-index.json")["recipes"]
     with_api = {
         entry["document"]["identity"]["slug"]: entry["api"]
         for entry in entries
@@ -461,6 +451,30 @@ def test_the_synthetic_decision_example_is_checked_like_any_recipe() -> None:
     check_recipe_api(document, api)
 
 
+def test_a_declared_layout_needs_a_serving_check_that_sends_it() -> None:
+    document = _json(EXAMPLES / "recipe-decision.json")
+    api = RecipeApi.model_validate(_json(EXAMPLES / "recipe-api-decision.json"))
+    checks = document["validation"]["serving"]["checks"]
+    document["validation"]["serving"]["checks"] = [
+        check
+        for check in checks
+        if "read_kwargs" not in check["request"].get("body", {})
+    ]
+    with pytest.raises(RecipeApiError, match="no serving check sends it"):
+        check_recipe_api(RecipeDefinition.model_validate(document), api)
+
+
+def test_the_default_layout_is_never_listed() -> None:
+    api = _json(EXAMPLES / "recipe-api-decision.json")
+    api["api"]["decision_attention_layouts"] = ["state_sees_own_question"]
+    with pytest.raises(ValidationError, match="never listed"):
+        RecipeApi.model_validate(api)
+    del api["api"]["decision_attention_layouts"]
+    block = RecipeApi.model_validate(api).api
+    assert isinstance(block, DecisionApi)
+    assert block.decision_attention_layouts == []
+
+
 def _audio_example(name: str) -> tuple[RecipeDefinition, RecipeApi]:
     return (
         RecipeDefinition.model_validate(_json(EXAMPLES / f"recipe-{name}.json")),
@@ -632,6 +646,38 @@ def test_an_embedding_route_needs_an_embedding_model() -> None:
         update={"modalities": ["text", "embeddings"], "capabilities": ["embedding"]}
     )
     check_api_models(document, api, [embedding])
+
+
+def _detection_example() -> tuple[RecipeDefinition, dict[str, Any]]:
+    return (
+        RecipeDefinition.model_validate(_json(EXAMPLES / "recipe-detection.json")),
+        _json(EXAMPLES / "recipe-api-detection.json"),
+    )
+
+
+def test_a_detection_route_needs_a_model_with_its_task_capability() -> None:
+    document, raw = _detection_example()
+    pose = RecipeApi.model_validate(raw)
+    silent = _silent_model()
+
+    def shown(capability: str) -> Any:
+        return silent.model_copy(
+            update={"modalities": ["image"], "capabilities": [capability]}
+        )
+
+    with pytest.raises(RecipeApiError, match="pose-estimation"):
+        check_api_models(document, pose, [shown("object-detection")])
+    check_api_models(document, pose, [shown("pose-estimation")])
+    detect = RecipeApi.model_validate({**raw, "api": {**raw["api"], "task": "detect"}})
+    check_api_models(document, detect, [shown("object-detection")])
+
+
+def test_a_detection_route_serves_detection_not_image_understanding() -> None:
+    _, raw = _detection_example()
+    served = served_capabilities(
+        [CapabilityName.POSE_ESTIMATION], RecipeApi.model_validate(raw)
+    )
+    assert served == (CapabilityName.POSE_ESTIMATION,)
 
 
 def test_an_audio_file_limit_stays_within_the_edge_bound() -> None:
@@ -846,7 +892,7 @@ def test_a_component_bindings_capabilities_are_not_served() -> None:
 def test_every_catalog_entry_serves_a_capability() -> None:
     blank = [
         entry["document"]["identity"]["slug"]
-        for entry in _json(GENERATED / "catalog-index.json")["recipes"]
+        for entry in _json(generated_root() / "catalog-index.json")["recipes"]
         if not entry["served_capabilities"]
     ]
     assert blank == []
@@ -855,7 +901,7 @@ def test_every_catalog_entry_serves_a_capability() -> None:
 def test_the_catalog_index_entries_carry_served_capabilities() -> None:
     entries = {
         entry["document"]["identity"]["slug"]: entry
-        for entry in _json(GENERATED / "catalog-index.json")["recipes"]
+        for entry in _json(generated_root() / "catalog-index.json")["recipes"]
     }
     # The API is wired: no tools, no reasoning.
     assert entries["qwen3-14b-fp8-nvidia-vllm-single"]["served_capabilities"] == [

@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from recipe_tooling.future_vector import WORD
 from vonk_forge_contracts import (
     CONTRACT_MAJOR,
     CatalogIndexRefused,
@@ -45,7 +46,9 @@ def _names(entries: tuple[Any, ...]) -> list[str]:
 
 @pytest.fixture
 def index(built_catalog: tuple[dict[str, Any], Path]) -> Index:
-    return copy.deepcopy(built_catalog[0])
+    """The built index cut to its first three recipes: each fault needs only a few."""
+    built = built_catalog[0]
+    return copy.deepcopy({**built, "recipes": built["recipes"][:3]})
 
 
 def test_the_built_index_reads_whole_and_publishes_the_same_bytes(
@@ -241,7 +244,7 @@ def test_a_new_api_mode_keeps_the_recipe_with_a_block_that_has_no_facts(
         for r in index["recipes"]
         if r.get("api") is not None and not r["api"]["option_choices"]
     )
-    recipe["api"]["api"]["mode"] = "realtime"
+    recipe["api"]["api"]["mode"] = WORD
 
     read = read_catalog(index)
 
@@ -249,7 +252,7 @@ def test_a_new_api_mode_keeps_the_recipe_with_a_block_that_has_no_facts(
         UnrecognisedWordReport(
             section=CatalogSection.RECIPES,
             field="api.api.mode",
-            word="realtime",
+            word=WORD,
             entries=(_name(recipe),),
         ),
     )
@@ -277,13 +280,13 @@ def test_a_new_word_in_a_full_list_is_kept_without_dropping_the_block(
         for r in index["recipes"]
         if r.get("api") is not None and len(r["api"]["api"].get("endpoints", ())) == 4
     )
-    recipe["api"]["api"]["endpoints"].append("/v1/realtime")
+    recipe["api"]["api"]["endpoints"].append(WORD)
     read = read_catalog(index)
     assert read.problems == (
         UnrecognisedWordReport(
             section=CatalogSection.RECIPES,
             field="api.api.endpoints",
-            word="/v1/realtime",
+            word=WORD,
             entries=(_name(recipe),),
         ),
     )

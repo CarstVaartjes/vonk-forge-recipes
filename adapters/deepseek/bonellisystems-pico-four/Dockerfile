@@ -18,8 +18,8 @@
 # Bases: rust:1.99.1-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (dsgb10-serve, dsgb10-launch, dsgb10-rank), the start gate, the peer watchdog, the licence texts and the non-root user.
-ARG PICO_COMMIT=3448989b4fb78aaf6139077846be719c1f7491a7
-ARG PICO_ARCHIVE_SHA256=c3c6c848f7025f3de9765b959e79e028585448fcbb5aa542e3d84322e4517d72
+ARG PICO_COMMIT=f839c39ab26b61fbdc1350f8db9c865a712b49b6
+ARG PICO_ARCHIVE_SHA256=3475ac4e6b3b1b4af1e2b9e474956a2a02a00ddb07cbca69fecb58b326f22137
 
 FROM docker.io/library/rust@sha256:e566673f94ee3013baae79d08125b5ca1e66e9be2db8d4e07f2e4f81b5b99807 AS sources
 ARG PICO_COMMIT

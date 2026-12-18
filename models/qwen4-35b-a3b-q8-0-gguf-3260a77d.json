@@ -1,0 +1,43 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "qwen4-35b-a3b-q8-0-00001-of-00002-6c05843b3969-6fc85fa73c",
+      "path": "Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "6c05843b3969dfe5cddd363859390cbd3c945442feee71928c03a15ac539ba04",
+      "size_bytes": 38232743776
+    },
+    {
+      "id": "qwen4-35b-a3b-q8-0-00002-of-00002-537fac733dd3-f1f3367f87",
+      "path": "Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+      "size_bytes": 21760487616
+    }
+  ],
+  "format": {
+    "precision": "int8",
+    "quantization": "gguf-q8-0"
+  },
+  "identity": {
+    "model": {
+      "publisher": "unsloth",
+      "slug": "qwen4-35b-a3b-gguf"
+    },
+    "publisher": "unsloth",
+    "slug": "qwen4-35b-a3b-q8-0-gguf-3260a77d",
+    "variant": "Q8_0 GGUF 3260a77d",
+    "version": "Q8_0 GGUF 3260a77d"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF",
+    "revision": "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+  }
+}

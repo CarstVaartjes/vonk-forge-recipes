@@ -1,0 +1,16 @@
+#!/bin/sh
+# Starts the creator's server.py (OpenAI /v1/audio/speech) behind the platform's serving flags
+# (--served-model-name N --host H --port P). The creator's CMD is `uvicorn server:app --host $HOST --port $PORT`.
+host=0.0.0.0
+port=7798
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host=$2; shift 2 ;;
+    --host=*) host=${1#--host=}; shift ;;
+    --port) port=$2; shift 2 ;;
+    --port=*) port=${1#--port=}; shift ;;
+    *) shift ;;
+  esac
+done
+cd /opt || exit 1
+exec uvicorn server:app --host "$host" --port "$port"

@@ -1,0 +1,177 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-34448b82c17d-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "size_bytes": 1570
+    },
+    {
+      "id": "license-f158b88cd514-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f158b88cd51473925e1ce8c39f4c7c9e419304ad71371896c4ff18fa1351dca2",
+      "size_bytes": 18719
+    },
+    {
+      "id": "readme-0d15450e77da-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0d15450e77dae7a606ce692d904d25e508111187ec95f14901d7d848e8ad5a19",
+      "size_bytes": 9818
+    },
+    {
+      "id": "breezeblue-logo-a4ccfb05960c-7a32d10801",
+      "path": "assets/breezeblue-logo.png",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a4ccfb05960cca88569160218b618bc0a6d5993029aa5b5997ee4794f0093725",
+      "size_bytes": 27533
+    },
+    {
+      "id": "tts-elo-leaderboard-abd9a589b3e6-23e4df719a",
+      "path": "assets/tts-elo-leaderboard.svg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "abd9a589b3e6c3a61c0ff9c584ed0d7ba8bfdd11b7fc77d7920b5f09ba2c642f",
+      "size_bytes": 60367
+    },
+    {
+      "id": "config-ee65bb901c87-ed9711fcf6",
+      "path": "audio_tokenizer/config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167",
+      "size_bytes": 2336
+    },
+    {
+      "id": "configuration-6bc26d64eb50-a894f1ad16",
+      "path": "audio_tokenizer/configuration.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd",
+      "size_bytes": 76
+    },
+    {
+      "id": "model-836b7b357f5e-ee7976dc99",
+      "path": "audio_tokenizer/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+      "size_bytes": 682293092
+    },
+    {
+      "id": "preprocessor-config-fcb3805e597e-0938d66f83",
+      "path": "audio_tokenizer/preprocessor_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb",
+      "size_bytes": 234
+    },
+    {
+      "id": "config-57849eb756ca-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "57849eb756ca1602efe89afcc5c70379dd127f8deeb9f655204d4340190ea929",
+      "size_bytes": 10161
+    },
+    {
+      "id": "generation-config-2ef3f2c0ab8d-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2ef3f2c0ab8d9ad241059138a795433c5410fd9954efb9625674ecd2a9529434",
+      "size_bytes": 251
+    },
+    {
+      "id": "model-00001-of-00002-abf813781256-27a6880801",
+      "path": "model-00001-of-00002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "abf813781256e10cbe81f2dbb415f897556225d4dfa0282d67aa8ea164e114a9",
+      "size_bytes": 4961989890
+    },
+    {
+      "id": "model-00002-of-00002-36aa73b1a113-2cca3b5a88",
+      "path": "model-00002-of-00002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "36aa73b1a11361e1774db90d9c63c63303b294c022de112aa51904d940edcef1",
+      "size_bytes": 2004567152
+    },
+    {
+      "id": "model-safetensors-index-19977e3d96bb-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "19977e3d96bb502ed3165b48adff094f6bd71ec3d349940d1a3ba6a0060bd5e3",
+      "size_bytes": 109004
+    },
+    {
+      "id": "special-tokens-map-194f265bb588-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "194f265bb588d142a16f27d9576104eb3dab3d7ba9961541d2d6e3d5e77e6470",
+      "size_bytes": 886
+    },
+    {
+      "id": "tokenizer-d3ec9ac3eb23-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "d3ec9ac3eb2392389b9f5112e85d8b43316494addb587ba7b7a9d61eac23af96",
+      "size_bytes": 33386945
+    },
+    {
+      "id": "tokenizer-config-2c084fd6725c-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "2c084fd6725c2284e8aa6da095a8d036d48fe79665595bfcd50371821b620e44",
+      "size_bytes": 1157960
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "breezeblue",
+      "slug": "breeze-tts-2"
+    },
+    "publisher": "breezeblue",
+    "slug": "breeze-tts-2-3e28c515",
+    "variant": "3e28c515",
+    "version": "3e28c515"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/BreezeBlue/Breeze-TTS-2",
+    "revision": "3e28c5151381a722f1d8661b4118c298caa77aa4"
+  }
+}

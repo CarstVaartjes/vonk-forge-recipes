@@ -50,6 +50,8 @@ producer-tests = [
     "jsonschema>=4.24,<5",
     "pytest-xdist==3.8.0",
     "numpy==2.5.5",
+    # spark_sweep/realtime_smoke.py: the realtime smoke's sync WebSocket client; tools/sweep-recipes pins the same version.
+    "websockets==17.4",
     "trimesh==4.10.1",
 ]
 

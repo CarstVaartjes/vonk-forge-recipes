@@ -1,6 +1,6 @@
 FROM eugr/spark-vllm-b12x@sha256:03a956544e9f9b4b7ba91690469fbe7848bdbef29a7d2e0f5788368467bb3595
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA/local-ai-inference-recipes" \
-      org.opencontainers.image.revision="acef2a320c22eb3e1b530e5315253c0dc8932d25"
+      org.opencontainers.image.revision="9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85"
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY --chmod=0755 vllm-wrapper /opt/vonk/bin/vllm
 COPY peer_watch.py /opt/vonk/bin/peer_watch.py

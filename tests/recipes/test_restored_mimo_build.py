@@ -69,8 +69,8 @@ def test_declared_alias_reaches_the_creator_launcher(
         "VONK_LOCAL_ADDR": "192.0.2.1",
         "VONK_MASTER_ADDR": "192.0.2.1",
         "VONK_MASTER_PORT": "29500",
-        "NCCL_SOCKET_IFNAME": "eth0",
-        "NCCL_IB_HCA": "mlx5_0",
+        "NCCL_SOCKET_IFNAME": "=eth0",
+        "NCCL_IB_HCA": "=mlx5_0:1",
         "NCCL_IB_GID_INDEX": "3",
         "GLOO_SOCKET_IFNAME": "eth0",
     }.items():

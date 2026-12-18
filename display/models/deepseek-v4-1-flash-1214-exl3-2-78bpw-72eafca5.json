@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "sfxnz EXL3 2.78 bpw MCG per-expert mixed-K pack of DeepSeek V4.1 Flash 1214: routed experts re-encoded as EXL3 MCG trellis with K in {2,3,4} per expert (2.78 bpw on average, activation Hessians from two-stage calibration), the source BF16 lm_head kept on disk for online MXFP8, DSpark/MTP drafter experts and every other tensor at the source dtypes, Engram tables in the same pack (two shards of about 95 GiB each). Source model MIT (DeepSeek).",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "sfxnz",
+    "slug": "deepseek-v4-1-flash-1214-exl3-2-78bpw-72eafca5"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "DeepSeek AI",
+      "sfxnz",
+      "Turboderp"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/sfxnz/DeepSeek-V4.1-Flash-1214-EXL3/blob/72eafca558ce82ae241ee81e9937a64e843ce26c/LICENSE"
+  },
+  "lineage": {
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214 EXL3 2.78 bpw",
+  "tags": [
+    "deepseek-ai",
+    "deepseek"
+  ]
+}

@@ -1,4 +1,4 @@
-# TensorFold v1.4.2 (Apache-2.0): Ash Hart's native Zig engine as released, the linux-aarch64 archive
+# TensorFold v1.4.5 (Apache-2.0): Ash Hart's native Zig engine as released, the linux-aarch64 archive
 # installed as the creator's Linux instructions install it (README "Linux with an NVIDIA GPU": download, sha256sum -c,
 # unpack, keep its directories together). CUDA fatbins (sm_80, sm_86, sm_120, sm_121) are embedded in the binary, so
 # nothing is compiled at start; lib/ holds libtfgrammar for structured output and required tool calls. The NVIDIA
@@ -7,20 +7,22 @@
 # separately built libjpeg-turbo 3.1.4.1 (libturbojpeg) and WebP libwebp 1.6.0 (libwebpdecoder), each placed in lib/
 # beside the server, where the engine finds them and checks their exact versions. The base's Ubuntu packages are other
 # releases, so both are built here from their projects' release tarballs, pinned by sha256.
-# This layer also adds the Controller launcher wrapper at the platform's path and the non-root user.
+# This layer also adds socat (Ubuntu's package), the Controller launcher wrapper and tensorfold-loopback at the
+# platform's path, and the non-root user: the engine serves an unkeyed listener only on loopback, so
+# tensorfold-loopback runs it there and socat forwards the recipe's port to it.
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 
 LABEL org.opencontainers.image.source="https://github.com/ashhart/TensorFold" \
-      org.opencontainers.image.revision="4781e2836f6fe6b01ac423480585fc4cad151317" \
+      org.opencontainers.image.revision="c922e1398255155c76f7ea2505e6ff5b188db2cb" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
-RUN curl -fsSL -o /tmp/tensorfold.tar.gz https://github.com/ashhart/TensorFold/releases/download/v1.4.2/tensorfold-1.4.2-linux-aarch64.tar.gz \
-    && echo "f14e25a7c26db823379115b0b23a490da3e302991dce3c6b03144e8cd32211a3  /tmp/tensorfold.tar.gz" | sha256sum -c - \
+RUN curl -fsSL -o /tmp/tensorfold.tar.gz https://github.com/ashhart/TensorFold/releases/download/v1.4.5/tensorfold-1.4.5-linux-aarch64.tar.gz \
+    && echo "8b15235b9871328ed28ee6f6407d3f99994317af108ea4491bd75bfb80f308c5  /tmp/tensorfold.tar.gz" | sha256sum -c - \
     && mkdir /opt/tensorfold \
     && tar -xzf /tmp/tensorfold.tar.gz -C /opt/tensorfold --strip-components=1 \
     && rm /tmp/tensorfold.tar.gz \
-    && test "$(cat /opt/tensorfold/VERSION)" = 1.4.2 \
+    && test "$(cat /opt/tensorfold/VERSION)" = 1.4.5 \
     && /opt/tensorfold/bin/tensorfold-native --version
 
 RUN curl -fsSL -o /tmp/jpeg.tar.gz https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.1.4.1/libjpeg-turbo-3.1.4.1.tar.gz \
@@ -43,7 +45,9 @@ RUN curl -fsSL -o /tmp/jpeg.tar.gz https://github.com/libjpeg-turbo/libjpeg-turb
     && echo "$caps" | grep -q '"soname":"libturbojpeg.so.0","found":true,[^}]*"usable":true,"problem":null' \
     && echo "$caps" | grep -q '"soname":"libwebpdecoder.so.3","found":true,[^}]*"usable":true,"problem":null'
 
-COPY --chmod=0755 tensorfold-serve /opt/vonk/bin/tensorfold-serve
+RUN apt-get update && apt-get install -y --no-install-recommends socat && rm -rf /var/lib/apt/lists/*
+
+COPY --chmod=0755 tensorfold-serve tensorfold-loopback /opt/vonk/bin/
 RUN if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
 

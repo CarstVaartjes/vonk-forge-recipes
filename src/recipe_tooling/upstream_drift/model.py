@@ -51,6 +51,7 @@ LISTING_PAGE_SIZE = 100
 LABELS = {
     "supersession": "upstream-superseded",
     "new-repo": "upstream-new-repo",
+    "renamed": "upstream-renamed",
     "kit-moved": "upstream-kit-moved",
 }
 DEDUPE_MARKER = "<!-- dedupe-key: {key} -->"
@@ -119,13 +120,22 @@ class CreatorFinding(_Finding):
     recipe_slugs are the recipes pinned to source_repo.
     new-repo: linked_repo is a recent repository of a followed creator that names
     a carried model family; recipe_slugs are the recipes whose model is in it.
+    renamed: GitHub answers source_repo under the name linked_repo (renamed or
+    transferred); recipe_slugs are the recipes pinned to source_repo.
     kit-moved: the kit repository a recipe is built from differs at linked_commit (its
     default branch head) from source_commit (our pin) in deployment files or files an
-    adapter uses; changed_files lists them, readme_added the README lines it added.
+    adapter uses; changed_files lists them, readme_added the README lines it added,
+    judged one digest per flagged file, head blob and pin blob it differs from,
+    uncapped (what closing judged).
     """
 
-    kind: Literal["supersession", "new-repo", "kit-moved"]
-    label: Literal["upstream-superseded", "upstream-new-repo", "upstream-kit-moved"]
+    kind: Literal["supersession", "new-repo", "kit-moved", "renamed"]
+    label: Literal[
+        "upstream-superseded",
+        "upstream-new-repo",
+        "upstream-kit-moved",
+        "upstream-renamed",
+    ]
     dedupe_key: str
     source_repo: str | None
     source_commit: str | None
@@ -136,6 +146,7 @@ class CreatorFinding(_Finding):
     detail: str
     changed_files: list[str] = []
     readme_added: list[str] = []
+    judged: list[str] = []
 
     @model_validator(mode="before")
     @classmethod

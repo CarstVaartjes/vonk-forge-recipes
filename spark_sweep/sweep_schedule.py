@@ -33,7 +33,6 @@ from .qualification import (
 from .stop import StopMode
 from .sweep_contract import (
     ReviewInfrastructureSource,
-    SweepSlotPhase,
     SweepStorageWait,
 )
 from .sweep_support import (
@@ -686,19 +685,9 @@ class SweepSchedule:
             candidates = [r for r in self.ready_candidates() if r.key not in attempted]
 
     def _reserve_for_dual(self: Sweep, recipe: Recipe, free: set[str]) -> None:  # pyright: ignore[reportGeneralTypeIssues]
-        """Name why a free lane stays empty: the dual at the head drains both lanes."""
+        """Name why a free lane stays empty: the dual at the head (boosted ones lead ready
+        singles) drains both lanes; the text names the busy holds, never a deadline."""
         busy = {why for node, why in self._lane_holds().items() if node not in free}
-        lanes = [
-            float(slot["deadline"])
-            for slot in self.state.slots.values()
-            if slot["phase"] != SweepSlotPhase.FINISHED
-            and not set(slot["node_ids"]) <= free
-        ]
-        until = (
-            f" until {datetime.fromtimestamp(max(lanes), UTC).isoformat()}"
-            if lanes
-            else ""
-        )
         self.state.data["dual_reservation"] = (
-            f"reserved for dual {recipe.key} behind {'; '.join(sorted(busy))}{until}"
+            f"reserved for dual {recipe.key} behind {'; '.join(sorted(busy))}"
         )

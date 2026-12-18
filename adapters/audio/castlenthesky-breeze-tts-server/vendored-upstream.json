@@ -1,0 +1,16 @@
+{
+  "ours": [
+    "NOTICE",
+    "serve.py"
+  ],
+  "renamed": {
+    "breeze_tags.json": "server/breeze_tags.json",
+    "requirements.lock": "docker/requirements.lock",
+    "yggdrasil_breeze_api.py": "server/yggdrasil_breeze_api.py",
+    "yggdrasil_breeze_fast.py": "server/yggdrasil_breeze_fast.py"
+  },
+  "source": {
+    "commit": "09dee0942c2e4adf690a071505f69e8ef06b18c3",
+    "repo": "castlenthesky/breeze-tts-server"
+  }
+}

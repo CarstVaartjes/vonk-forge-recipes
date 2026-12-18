@@ -1,11 +1,12 @@
 # knapcio/kimi-fast (MIT): a from-scratch C++17 / CUDA (sm_121a) / libibverbs engine (libkimi_fast.so, with its pack_v6
-# shard packer kimi_pack_v6) and Rust OpenAI front end (kimi-serve) for Kimi-K3.1-Pro with Inferact's DSpark drafter at
+# shard packer kimi_pack_v6) and Rust OpenAI front end (kimi-serve) for Kimi-K3.1-Pro with firecrab-io's k1p5-tuned DSpark drafter at
 # TP6 on six DGX Sparks over dual-rail ConnectX-7 RoCE.
 #
 # The creator publishes no image and no binaries (source only), so this builds the pinned commit the way docs/running.md
 # does: `make` for build/libkimi_fast.so (the root Makefile, -gencode arch=compute_121a,code=sm_121a; only that target,
 # not the other binaries of `all`), `make -C pack_v6 kimi_pack_v6` for the packer, and `cargo build --release
-# --locked` in front/ (here `cargo fetch --locked`, then an offline `--locked` release build). The toolkit is CUDA 13.0.2,
+# --locked` in front/ (v1.6.0 builds image input by default: libpng-dev from the rust base, libcublas from the devel
+# image; here `cargo fetch --locked`, then an offline `--locked` release build). The toolkit is CUDA 13.0.2,
 # whose nvcc is 13.0.88 (NVIDIA's redistrib_13.0.2.json): the CHANGELOG (v1.0.0) names the CUDA 13.0.88 ptxas sm_121a bug
 # the creator works around, and the build checks that nvcc version. Rust is 1.100.0, the toolchain docs/running.md
 # installs and lists in its reference environment, and the build checks that rustc version. The driver library is linked
@@ -16,8 +17,8 @@
 # Bases: rust:1.100.0-bookworm and nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
 # digest. A build-time sm_121 kernel scan follows (scan-sm121.py). Thin layer on top: the Vonk placement wrapper
 # (kimi-fast-serve, kimi-fast-launch), the start gate, the peer watchdog, the licence texts and the non-root user.
-ARG KIMI_FAST_COMMIT=a1d725d761cd0a84c0b013b58262c5a875d414e7
-ARG KIMI_FAST_ARCHIVE_SHA256=23e3bbb49b56c4f9c7081175e557a600ed41e12155c23b0757916cf7110f3c25
+ARG KIMI_FAST_COMMIT=97bd6d1e6ad7cb9c882990788a81faf0893e7aea
+ARG KIMI_FAST_ARCHIVE_SHA256=5c9e7a27d53570948f3c74c6c7a1e2b21f2a0a78a7de8600b2cd1a1e2d919a3b
 
 FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f1ff80080a4b000c6961 AS sources
 ARG KIMI_FAST_COMMIT
@@ -36,6 +37,7 @@ FROM docker.io/library/rust@sha256:b820ae3ce24753f523e6f50391196a3ef2474b4bc067f
 COPY --from=sources /opt/kimi-fast-src /opt/kimi-fast-src
 WORKDIR /opt/kimi-fast-src/front
 RUN test "$(rustc --version | cut -d' ' -f2)" = 1.100.0 \
+    && libpng-config --version \
     && cargo fetch --locked \
     && cargo build --release --locked --offline \
     && test -x target/release/kimi-serve
@@ -75,9 +77,10 @@ LABEL org.opencontainers.image.source="https://github.com/knapcio/kimi-fast" \
       io.vonk.source-archive-sha256="${KIMI_FAST_ARCHIVE_SHA256}" \
       ai.vonkforge.runtime-interface="v1"
 # libibverbs1 + ibverbs-providers: the engine links libibverbs (mlx5 provider for the ConnectX-7 rails); libgomp1: the
-# engine links libgomp; python3 runs the start gate and the peer watchdog.
+# engine links libgomp; libpng16-16t64: kimi-serve decodes PNG image input
+# (v1.6.0, default on); python3 runs the start gate and the peer watchdog.
 RUN apt-get update \
-    && apt-get install --no-install-recommends --yes libibverbs1 ibverbs-providers libgomp1 python3 \
+    && apt-get install --no-install-recommends --yes libibverbs1 ibverbs-providers libgomp1 libpng16-16t64 python3 \
     && rm -rf /var/lib/apt/lists/* \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi

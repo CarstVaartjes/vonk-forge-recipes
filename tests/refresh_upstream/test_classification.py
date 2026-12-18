@@ -173,7 +173,14 @@ class NothingRunsTests(unittest.TestCase):
         )
 
     def assess(
-        self, comparison_, *, used=None, report=None, engine=None, document=None
+        self,
+        comparison_,
+        *,
+        used=None,
+        report=None,
+        engine=None,
+        document=None,
+        patched=None,
     ):
         catalog = single_recipe_catalog(f"https://github.com/example/recipe/tree/{OLD}")
         if document is not None:
@@ -204,7 +211,7 @@ class NothingRunsTests(unittest.TestCase):
                 ),
                 patch(
                     "recipe_tooling.refresh_upstream.classification.patch_targets",
-                    return_value=set(),
+                    return_value=patched or set(),
                 ),
                 patch.object(
                     vendored_upstream,
@@ -377,12 +384,59 @@ class NothingRunsTests(unittest.TestCase):
         result = self.assess(comparison(files=("README.md", "src/engine.py")))
         assert result.mechanical
 
+    def test_a_judged_move_records_the_blobs_it_judged(self) -> None:
+        # The review issue's finding keys on these blobs, never on the head.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "run.sh", "status": "modified", "sha": "b1"},
+                {"filename": "README.md", "status": "modified", "sha": "r1"},
+                {"filename": "stop.sh", "status": "removed", "sha": "s0"},
+            ],
+            False,
+            "u",
+        )
+        (item,) = self.assess(changed).items
+        assert item.judged == {"run.sh": "b1", "stop.sh": ""}
+
+    def test_a_judged_move_records_only_the_blocking_blobs(self) -> None:
+        # A changed source file blocks nothing, so it is not in the finding.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "run.sh", "status": "modified", "sha": "b1"},
+                {"filename": "src/engine.c", "status": "modified", "sha": "c1"},
+            ],
+            False,
+            "u",
+        )
+        (item,) = self.assess(changed).items
+        assert item.judged == {"run.sh": "b1"}
+
+    def test_a_changed_patch_target_stays_in_the_finding(self) -> None:
+        # A patch's target blocks nothing by its name, yet its change is a reason.
+        changed = refresh_model.Comparison(
+            "ahead",
+            [],
+            [
+                {"filename": "pkg/setup.py", "status": "modified", "sha": "p1"},
+                {"filename": "src/engine.c", "status": "modified", "sha": "c1"},
+            ],
+            False,
+            "u",
+        )
+        report = vendored_upstream.Report("adapters/x")
+        (item,) = self.assess(changed, report=report, patched={"pkg/setup.py"}).items
+        assert item.judged == {"pkg/setup.py": "p1"}
+
     def test_stale_vendored_readme_copy_alone_is_current(self) -> None:
         message = "adapters/x: upstream-README.md: differs from upstream README.md at f"
         report = vendored_upstream.Report("adapters/x")
         report.problems.append(message)
         report.stale.append((message, "upstream-README.md", "README.md"))
-        result = self.assess(comparison(files=("README.md",)), used=[], report=report)
+        result = self.assess(comparison(files=("README.md",)), used={}, report=report)
         assert not result.drifted
 
     def test_huggingface_source_reference_alone_is_current(self) -> None:
@@ -926,6 +980,18 @@ class ReleaseAssetTests(unittest.TestCase):
         assert "v${TF_VERSION}/tensorfold-${TF_VERSION}-linux" in moved
         assert self.OLD_SHA256 not in moved
 
+    def test_a_release_that_refuses_an_open_bind_moves_only_behind_loopback(
+        self,
+    ) -> None:
+        # The target (1.2.4) stands for the first release that serves an unkeyed listener only on loopback.
+        with patch.object(refresh_catalog_view, "LOOPBACK_ONLY_SINCE", (1, 2, 4)):
+            open_bind = self.assess()
+            behind = self.assess(
+                extra='exec /opt/vonk/bin/tensorfold-loopback /opt/tensorfold/bin/tensorfold-native "$@"\n',
+            )
+        assert not open_bind.mechanical
+        assert behind.mechanical, behind.reasons
+
     DIVERGED = comparison(
         status="diverged",
         files=("tools/zig/drama3_compact_gb10.sh", "web/x/native-version.json"),
@@ -986,6 +1052,41 @@ class ReleaseAssetTests(unittest.TestCase):
         self.arg = "TF_VER"  # no VERSION in the name: the default would not move
         result = self.assess()
         assert not result.mechanical
+
+    def test_a_noop_move_to_a_non_release_keeps_its_pin_without_a_reason(self) -> None:
+        self.TARGET = refresh_model.Target(
+            "github", self.REPO, NEW, "2026-11-07", None, None, "u"
+        )
+        clones = f"git clone https://github.com/{self.REPO}\n"  # not release-only
+        docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert not docs.edits
+        real = self.assess(cmp=comparison(files=("zig/src/x.zig",)), extra=clones)
+        assert refresh_classification.RELEASE_ASSET_REVIEW in " ".join(real.reasons)
+
+    def test_a_noop_whose_archive_label_cannot_refresh_keeps_its_pin(self) -> None:
+        clones = f"git clone https://github.com/{self.REPO}\n"
+        with patch.object(
+            refresh_assessment.Assessor,
+            "_retarget_archives",
+            side_effect=RuntimeError("too large"),
+        ):
+            docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+            real = self.assess(cmp=comparison(files=("zig/src/x.zig",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert not docs.edits
+        assert "could not refresh the archive digest label" in " ".join(real.reasons)
+
+    def test_a_noop_ride_along_fetches_each_release_pair_once(self) -> None:
+        clones = f"git clone https://github.com/{self.REPO}\n"
+        with patch.object(
+            refresh_classification,
+            "published_sha256",
+            wraps=refresh_classification.published_sha256,
+        ) as fetched:
+            docs = self.assess(cmp=comparison(files=("README.md",)), extra=clones)
+        assert not docs.reasons, docs.reasons
+        assert fetched.call_count == 2  # the old and the new asset, once
 
     def test_a_release_without_its_sha256_file_is_a_review(self) -> None:
         result = self.assess(new_has_sha256=False)

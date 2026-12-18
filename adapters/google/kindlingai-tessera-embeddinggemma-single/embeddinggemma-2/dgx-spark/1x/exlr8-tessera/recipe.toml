@@ -1,0 +1,10 @@
+# EmbeddingGemma 2 exlr8 K4 text embeddings on DGX Spark (GB10) (CUDA).
+name = "embeddinggemma-2-dgx-spark"
+about = "EmbeddingGemma 2 exlr8 K4 text embeddings for DGX Spark (GB10) (CUDA)"
+
+[weights]
+hf = "kindlingai/embeddinggemma-2-exlr8-k4@89e1767badd6f15cb3b9cad8293e72019daa9d58"
+
+[serve]
+task = "embed"
+served_model_name = "embeddinggemma-2"

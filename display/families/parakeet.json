@@ -1,0 +1,24 @@
+{
+  "about": {
+    "differs": "Parakeet is built for fast, high-volume transcription: it writes the words it hears with punctuation and capital letters, and gives a start and end time for each word. It listens only; it does not speak or translate.",
+    "sources": [
+      "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"
+    ],
+    "summary": "Parakeet is NVIDIA's family of open speech recognition models. Version 3 of the 0.6 billion parameter TDT model transcribes 25 European languages and detects the spoken language by itself. It adds punctuation and capitalisation and gives word-level and segment-level timestamps. NVIDIA also publishes it as a GGUF file that its NeMo-Speech.cpp runtime reads."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "parakeet-tdt-0-6b-v3",
+          "title": "Parakeet TDT 0.6B v3"
+        }
+      ],
+      "slug": "parakeet-tdt-0-6b",
+      "title": "Parakeet TDT 0.6B"
+    }
+  ],
+  "slug": "parakeet",
+  "title": "Parakeet"
+}

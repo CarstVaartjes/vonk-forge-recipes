@@ -13,6 +13,7 @@
         "hosts": [
           "github.com",
           "objects.githubusercontent.com",
+          "ports.ubuntu.com",
           "release-assets.githubusercontent.com",
           "storage.googleapis.com"
         ]
@@ -109,11 +110,11 @@
       "z-lab",
       "IncoAI"
     ],
-    "source_reference": "https://github.com/ashhart/TensorFold/tree/4781e2836f6fe6b01ac423480585fc4cad151317"
+    "source_reference": "https://github.com/ashhart/TensorFold/tree/c922e1398255155c76f7ea2505e6ff5b188db2cb"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "1.4.2"
+    "released_at": "2026-12-17",
+    "version": "1.4.5"
   },
   "runtime": {
     "arguments": [
@@ -188,7 +189,7 @@
             "working_bytes": 8000000000
           },
           "memory": {
-            "peak_bytes": 107238162432,
+            "peak_bytes": 107279618048,
             "reserve_bytes": 13100000000
           }
         }

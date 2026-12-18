@@ -4,7 +4,7 @@ FROM vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3
 # tonyd2wild tested (IMAGE= in recipes/Qwen4-35B-A3B-NVFP4-vLLM/profiles.sh); we pin its linux/arm64 manifest.
 # The kit patches nothing. We add the Vonk launcher, the writable cache paths and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/amarjeet/dgx-spark-recipes" \
-      org.opencontainers.image.revision="92e96d1c2c99ef403017f0e8517d352913e87675" \
+      org.opencontainers.image.revision="d947b27b81002755d7d990ac08c48ef065f1a9f8" \
       org.opencontainers.image.licenses="MIT AND Apache-2.0" \
       io.vonk.vllm.build-commit="f247de72ba79b767ef778ec3b8ae042f77f56c13"
 

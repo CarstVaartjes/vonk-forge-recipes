@@ -1,0 +1,25 @@
+{
+  "capabilities": [],
+  "description": "drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo at immutable revision 1a12e48df741b3a8033b467319e720c1f51794f0, a gated Hugging Face repository (access is granted automatically after an attestation form). It is not a complete checkpoint: wo_b_l10_35_1214.safetensors (1,091,589,280 bytes) holds the 52 tensors (FP8 e4m3 weight plus UE8M0 scale) of the attention wo_b of blocks 10 to 35, a refusal-direction (Keys abliteration) edit, that replace the same-named tensors of the stock DeepSeek-V4.1-Flash-1214 checkpoint at revision 8108c1f477ea07125394e8be834696f6f9b13cfe. Everything else stays stock. The creator's scripts are not catalogued: a recipe here applies the overlay with its own vendored copy of the creator's patch step. Weights are MIT. The repository carries responsible-use terms (RESPONSIBLE_USE.md and the access form); they are shown for information and nothing here gates on them. Physical Spark acceptance is unmeasured.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "drowzeys",
+    "slug": "deepseek-v4-1-flash-1214-keys-wo-b-overlay-1a12e48d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "drowzeys (Keys) for the wo_b overlay (MIT); DeepSeek-AI for DeepSeek-V4.1-Flash-1214 (MIT)"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo/blob/1a12e48df741b3a8033b467319e720c1f51794f0/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek-ai",
+    "deepseek"
+  ]
+}

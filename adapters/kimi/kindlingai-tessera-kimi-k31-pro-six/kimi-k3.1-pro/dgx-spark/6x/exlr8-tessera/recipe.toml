@@ -14,8 +14,6 @@ shape = [
   ["picked_trellis:pre_min_rows", 2048],
   ["picked_trellis_decode:fc1_split_k", 4],
   ["arx_sum:direct_stage", 1],
-  ["trellis_turned:target_small", 96],
-  ["trellis_turned:target_mid", 96],
   ["spec:ttt_lr", 200],
   ["spec:ttt_every", 4],
   ["spec:suffix_min", 2],

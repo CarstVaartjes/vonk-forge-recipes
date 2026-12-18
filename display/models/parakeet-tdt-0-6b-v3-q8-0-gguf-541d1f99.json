@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "audio-understanding",
+    "speech-recognition"
+  ],
+  "description": "NVIDIA Parakeet TDT 0.6B v3 (600M), speech recognition for 25 European languages with automatic language detection, punctuation, capitalisation and word-level timestamps, as the official Q8_0 GGUF for NeMo-Speech.cpp. Only the Q8_0 file is catalogued.",
+  "family_title": "Parakeet",
+  "identity": {
+    "publisher": "nvidia",
+    "slug": "parakeet-tdt-0-6b-v3-q8-0-gguf-541d1f99"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA"
+    ],
+    "spdx": "CC-BY-4.0",
+    "url": "https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3/blob/541d1f99c6b0c3cd0b11a95167540bb8edefd82b/README.md"
+  },
+  "lineage": {
+    "base_model": "nvidia/parakeet-tdt-0.6b-v3",
+    "family": "parakeet",
+    "generation": "Parakeet TDT v3",
+    "line": "parakeet-tdt-0-6b",
+    "model": "parakeet-tdt-0-6b-v3",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "audio",
+    "text"
+  ],
+  "model_title": "Parakeet TDT 0.6B v3",
+  "tags": [
+    "nvidia",
+    "parakeet"
+  ]
+}

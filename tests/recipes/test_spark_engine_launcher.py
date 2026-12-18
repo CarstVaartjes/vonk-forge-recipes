@@ -193,8 +193,8 @@ def launch(tmp_path: Path) -> Launch:
     return Launch(command, tmp_path / "cache/spark-engine", mounts, log)
 
 
-DS41_DUAL = "deepseek-v4-1-flash-1017-fly9i-spark-engine-dual"
-DS41_TRIPLE = "deepseek-v4-1-flash-1017-fly9i-spark-engine-triple"
+DS41_DUAL = "deepseek-v4-1-flash-1214-fly9i-spark-engine-dual"
+DS41_TRIPLE = "deepseek-v4-1-flash-1214-fly9i-spark-engine-triple"
 GLM_DUAL = "glm-5-3-flash-exl3-tr3-4bpw-fly9i-spark-engine-dual"
 
 

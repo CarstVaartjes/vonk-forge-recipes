@@ -48,6 +48,81 @@ class SweepExit:
             and not self._cleanup_nodes()
         )
 
+    def leave_for_newer_source(self: Sweep) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """``--exit-when-source-behind``: leave for a newer source, at a pass boundary.
+
+        True (the mode is then ``REFETCH``) when the last complete library pass served
+        selected recipes this source does not author, the library commit is known and is
+        not this source's commit, and this state has not already left once for that
+        library commit. That last rule keeps a recipe the library serves but main no
+        longer authors from restarting the sweep forever: after one refetch it is
+        skipped, as without the option. The library commit is saved before the mode
+        changes; a failed save changes nothing and the next pass decides again.
+        """
+        if self.stop_mode is StopMode.REFETCH:
+            return True  # ``smoke_behind_source`` already decided
+        commit = self.library_commit
+        if (
+            not self.cfg.exit_when_source_behind
+            or self.cfg.window is not None
+            or not self.source_missing_keys
+            # A page of a pass in progress already carries the new commit while the
+            # missing set is still the last complete pass's: decide once it completes.
+            or self.recipe_list.in_pass
+            or not commit
+            or commit == self.cfg.source_commit
+            or self.state.data["source_refetch"] == commit
+        ):
+            return False
+        return self._refetch(commit)
+
+    def smoke_behind_source(self: Sweep, commit: str | None) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """True when a failed smoke is not a verdict: its cases come from a source older than ``commit``.
+
+        ``commit`` is the library commit the Controller served the recipe at. The smoke
+        cases are read from this sweep's own source, so an older source can send a case
+        the recipe no longer declares (an image case to a text-only server) and fail it
+        falsely. The failure is then not recorded: the sweep leaves exactly as for a
+        missing recipe (``leave_for_newer_source``) and the next process, on the newer
+        source, re-smokes the run. Only a failure leaves, so a passing smoke never
+        restarts the sweep. Once per library commit; without ``--exit-when-source-behind``
+        or in a window the failure counts as before.
+        """
+        if self.stop_mode is StopMode.REFETCH:
+            return True  # another lane of this tick already decided: record nothing
+        if (
+            not commit
+            or not self.cfg.exit_when_source_behind
+            or self.cfg.window is not None
+            or commit == self.cfg.source_commit
+            or self.state.data["source_refetch"] == commit
+            or stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
+            is not StopMode.REFETCH  # a drain finishes and records as before
+        ):
+            return False
+        # A failed save records nothing too: the slot stays, and the next pass re-smokes it.
+        self._refetch(commit)
+        return True
+
+    def _refetch(self: Sweep, commit: str) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        """Save ``commit`` as left-for, then move the stop mode to ``REFETCH``."""
+        if stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND) is not StopMode.REFETCH:
+            return False  # a drain finishes and leaves instead
+        before = self.state.data["source_refetch"]
+        self.state.data["source_refetch"] = commit
+        try:
+            self.state.save()
+        except OSError as error:
+            self.state.data["source_refetch"] = before  # the next pass decides again
+            self.note_infra("state-save", f"{type(error).__name__}: {error}")
+            return False
+        self.state.event(
+            f"source {self.cfg.source_commit[:12]} is older than library {commit[:12]}: "
+            "leaving for the newer source (exit 75); the next process adopts the work"
+        )
+        self.stop_mode = stop_after(self.stop_mode, StopEvent.SOURCE_BEHIND)
+        return True
+
     def detach(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """SIGTERM: go. Loads and runs stay on the Controller; the next process adopts them.
 
@@ -57,6 +132,8 @@ class SweepExit:
         left at the next start). Only the status page learns the mode.
         """
         self.executor.shutdown(wait=False, cancel_futures=True)
+        for running in self.probes.values():
+            running.stop.set()  # a quick probe in flight never holds the exit
         try:
             write_status(self)
         except Exception as error:  # noqa: BLE001 - a status page never holds a stop
@@ -105,8 +182,6 @@ class SweepExit:
             if not any(self._open(k) for k in self.recipes):
                 self.prefetcher.release_pins()
         self._leave_fleet()
-        if not interrupted:
-            self.remove_finished_models(final=True)
         write_status(self, final=True)
         self.state.save()
 

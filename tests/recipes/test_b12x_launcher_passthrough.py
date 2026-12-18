@@ -19,7 +19,6 @@ RECIPES = (
     "deepseek-v4-flash-0731-eugr-vllm-dual",
     "deepseek-v4-flash-vision-exp-eugr-vllm-dual",
     "glm-5-3-flash-nvfp4-spark-eugr-vllm-dual",
-    "glm-5-3-flash-fp4-b12x-reederey87-vllm-dual",
     "qwen3-8-flash-next-nvfp4-eugr-vllm-single",
     "qwen3-8-flash-next-nvfp4-eugr-vllm-dual",
 )
@@ -69,8 +68,8 @@ def test_launcher_passes_the_authored_command(
         "VONK_LOCAL_ADDR": f"192.0.2.{rank + 1}",
         "VONK_MASTER_ADDR": "192.0.2.1",
         "VONK_MASTER_PORT": "29500",
-        "NCCL_SOCKET_IFNAME": "fabric0",
-        "NCCL_IB_HCA": "mlx5_0",
+        "NCCL_SOCKET_IFNAME": "=fabric0",
+        "NCCL_IB_HCA": "=mlx5_0:1",
         "NCCL_IB_GID_INDEX": "3",
         "TP_SOCKET_IFNAME": "fabric0",
         "GLOO_SOCKET_IFNAME": "fabric0",

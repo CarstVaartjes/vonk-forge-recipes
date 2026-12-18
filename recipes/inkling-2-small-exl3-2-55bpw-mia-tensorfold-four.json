@@ -66,11 +66,11 @@
       "Ash Hart / TensorFold",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/Inkling-2-Small-DGX-Sparks/tree/bea5f8f8e059728ca937b5befffe07a1f3678d47"
+    "source_reference": "https://github.com/MiaAI-Lab/Inkling-2-Small-DGX-Sparks/tree/5afbcadbda186aba19dd33fb565f8b96330102de"
   },
   "release": {
-    "released_at": "2026-12-03",
-    "version": "0.1.0"
+    "released_at": "2026-12-13",
+    "version": "0.2.0"
   },
   "runtime": {
     "arguments": [

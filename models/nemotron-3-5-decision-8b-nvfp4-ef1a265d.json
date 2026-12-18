@@ -1,0 +1,168 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-a0e948ca693c-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a0e948ca693c63e0b5139f66bd709003cbcf8bc764acb1ee687a552885c8fe2c",
+      "size_bytes": 101
+    },
+    {
+      "id": "license-2ab44b683654-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "2ab44b68365473c112f5092211a38f231cb23e50de68b75a13369adbd76a74df",
+      "size_bytes": 2619
+    },
+    {
+      "id": "notice-26947ba8f9a8-dfb14fbb9e",
+      "path": "NOTICE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "26947ba8f9a8b3c1195d8e29b90f5d62e19634c6b7441e9d0fe094257469842d",
+      "size_bytes": 794
+    },
+    {
+      "id": "readme-c79a6ab5aa87-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c79a6ab5aa87c1511f6ef707589c5df93000c90993fbfec3627e7fe9cc763fe5",
+      "size_bytes": 29955
+    },
+    {
+      "id": "bias-e2adc8271faa-132a86726b",
+      "path": "bias.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e2adc8271faacb5544967152f2454fa56463b8187d9ea39d085a741ad19b7493",
+      "size_bytes": 350
+    },
+    {
+      "id": "chat-template-24901e3846b5-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "24901e3846b530e3ed20436b26ea1cd7b3768ab2b2645e31c47df1413ab289dc",
+      "size_bytes": 10498
+    },
+    {
+      "id": "config-3ee129cde6d5-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3ee129cde6d52b14ac8c2f6b24604cefa72b5d2d3932ffdf1bc59797e214d194",
+      "size_bytes": 35249
+    },
+    {
+      "id": "decision-8bc641b0cb55-337ba31e8c",
+      "path": "decision.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8bc641b0cb55b7417fe3837bb5ac9d66b017bd8b58241c5bbcd7e8b0165a9bdc",
+      "size_bytes": 6455
+    },
+    {
+      "id": "decision-template-46c2631b0e2e-6f36a68d9a",
+      "path": "decision_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "46c2631b0e2ea5b3e96263222099f018c63c66c44acae75c646b3c3adc415bf8",
+      "size_bytes": 474
+    },
+    {
+      "id": "explainability-d028301f3932-c9ed671e8a",
+      "path": "explainability.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d028301f3932bd89bdb88954afb64f4a87ff027b23d979e5dbbb61a239c30138",
+      "size_bytes": 4731
+    },
+    {
+      "id": "model-a2da22b9a292-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a2da22b9a29275b583ada99ddbf7022c9d8c142c37a917c53ad1d7fb4db2c443",
+      "size_bytes": 7090089840
+    },
+    {
+      "id": "privacy-9d1b085ad3de-8ca73853d3",
+      "path": "privacy.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "9d1b085ad3ded8abca15e9dfb324f5d8f9b03f307651969a123ea9f437ad4cdb",
+      "size_bytes": 257
+    },
+    {
+      "id": "safety-6fd40dfaeb75-0f7043827d",
+      "path": "safety.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "6fd40dfaeb753da88b458f82ad9cc15c82b44e0eb58d83e1a747bb9c6c666d87",
+      "size_bytes": 1499
+    },
+    {
+      "id": "special-tokens-map-e3a4f63da745-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e3a4f63da745f02317a45e00e6476c17fc66ac41faf14bb1b0be1f3211b0ca53",
+      "size_bytes": 420
+    },
+    {
+      "id": "tokenizer-623c34567aeb-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7",
+      "size_bytes": 17077484
+    },
+    {
+      "id": "tokenizer-config-6acf5cc3be49-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "6acf5cc3be4935b5128dea755b2770a548614cafd00e0ef6f372cf30f7fa65eb",
+      "size_bytes": 177328
+    }
+  ],
+  "format": {
+    "precision": "nvfp4",
+    "quantization": "modelopt-mixed"
+  },
+  "identity": {
+    "model": {
+      "publisher": "nvidia",
+      "slug": "nemotron-3-5-decision-8b"
+    },
+    "publisher": "nvidia",
+    "slug": "nemotron-3-5-decision-8b-nvfp4-ef1a265d",
+    "variant": "nvfp4-ef1a265d",
+    "version": "nvfp4-ef1a265d"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-NVFP4",
+    "revision": "ef1a265d1bb1cf78685ef48cf249a9e3e0b28535"
+  }
+}

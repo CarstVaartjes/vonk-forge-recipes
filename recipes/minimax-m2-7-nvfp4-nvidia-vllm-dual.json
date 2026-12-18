@@ -59,11 +59,11 @@
       "eugr",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/NVIDIA/local-ai-inference-recipes/tree/acef2a320c22eb3e1b530e5315253c0dc8932d25"
+    "source_reference": "https://github.com/NVIDIA/local-ai-inference-recipes/tree/9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85"
   },
   "release": {
-    "released_at": "2026-12-05",
-    "version": "0.71"
+    "released_at": "2026-12-16",
+    "version": "0.78"
   },
   "runtime": {
     "arguments": [

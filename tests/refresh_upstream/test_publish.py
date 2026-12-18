@@ -256,6 +256,135 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         assert [c[2] for c in closes] == ["1563"]
         assert "#1714" in closes[0][-1]
 
+    def test_a_closed_issue_stays_closed_until_its_finding_changes(self) -> None:
+        title = refresh_render.issue_title("recipe")
+
+        def sync(closed_for, result, reason="NOT_PLANNED"):
+            issues = {
+                "open": [],
+                "closed": [
+                    {
+                        "number": 9,
+                        "title": title,
+                        "stateReason": reason,
+                        "body": refresh_render.issue_body(closed_for),
+                    }
+                ],
+            }
+            return self.run_gh(
+                issues,
+                refresh_publish.sync_issue,
+                result,
+                refresh_publish.Summary(),
+                [],
+            )
+
+        base = self.assessment("recipe", item=True, reason="run.sh changed")
+        same = self.assessment("recipe", item=True, reason="run.sh changed")
+        assert sync(base, same) == []
+        assert sync(base, same, "COMPLETED")[0] == ("issue", "reopen", "9")
+        newer = self.assessment("recipe", item=True, reason="run.sh changed")
+        newer.items[0].target = refresh_model.Target(
+            "github", "o/r", OLD, "2026-10-01", None, None, "u"
+        )
+        assert sync(base, newer)[0] == ("issue", "reopen", "9")
+        more = self.assessment("recipe", item=True, reason="run.sh changed")
+        more.reasons.append("PR #5 checks failed")
+        assert sync(base, more)[0] == ("issue", "reopen", "9")
+
+    def test_a_closed_issue_keys_on_the_judged_blobs_not_the_head(self) -> None:
+        title = refresh_render.issue_title("recipe")
+
+        def judged(head: str, blob: str, *reasons: str, pin: str = OLD):
+            result = self.assessment(
+                "recipe", item=True, reason=f"tier/run.sh differs at {head[:12]}"
+            )
+            result.reasons.extend(reasons)
+            result.items[0].current = pin
+            result.items[0].target = refresh_model.Target(
+                "github", "o/r", head, "d", None, None, "u"
+            )
+            result.items[0].judged = {"tier/run.sh": blob}
+            return result
+
+        def sync(closed_for, result):
+            issues = {
+                "open": [],
+                "closed": [
+                    {
+                        "number": 9,
+                        "title": title,
+                        "stateReason": "NOT_PLANNED",
+                        "body": refresh_render.issue_body(closed_for),
+                    }
+                ],
+            }
+            return self.run_gh(
+                issues,
+                refresh_publish.sync_issue,
+                result,
+                refresh_publish.Summary(),
+                [],
+            )
+
+        reopen = ("issue", "reopen", "9")
+        moved = "2" * 40
+        image = "image moves to sha256:" + "c" * 64
+        base = judged(NEW, "b1", image)
+        assert sync(base, judged(moved, "b1", image)) == []  # only the head moved
+        assert sync(base, judged(moved, "b2", image))[0] == reopen
+        assert sync(base, judged(moved, "b1", image, "new reason"))[0] == reopen
+        # An id only a reason carries (an image digest) is part of the finding.
+        other = "image moves to sha256:" + "d" * 64
+        assert sync(base, judged(moved, "b1", other))[0] == reopen
+        # The creator reverted past a newer pin of ours: same blobs, another pin.
+        assert sync(base, judged(NEW, "b1", image, pin="3" * 40))[0] == reopen
+
+    def test_a_closed_issue_follows_only_what_needs_review(self) -> None:
+        title = refresh_render.issue_title("recipe")
+
+        def judged(blobs: dict[str, str], other_image: str = "a" * 64):
+            result = self.assessment("recipe", item=True, reason="run.sh changed")
+            result.items[0].judged = blobs
+            result.items.append(
+                refresh_model.Item(
+                    "image",
+                    "image",
+                    "o/img",
+                    "x",
+                    self.TARGET,
+                    image=("o/img", other_image),
+                )
+            )
+            return result
+
+        def sync(closed_for, result):
+            issues = {
+                "open": [],
+                "closed": [
+                    {
+                        "number": 9,
+                        "title": title,
+                        "stateReason": "NOT_PLANNED",
+                        "body": refresh_render.issue_body(closed_for),
+                    }
+                ],
+            }
+            return self.run_gh(
+                issues,
+                refresh_publish.sync_issue,
+                result,
+                refresh_publish.Summary(),
+                [],
+            )
+
+        reopen = ("issue", "reopen", "9")
+        base = judged({"run.sh": "b1"})
+        # Another item's image moving is mechanical: the closed review stays closed.
+        assert sync(base, judged({"run.sh": "b1"}, "b" * 64)) == []
+        # The blocking blob changing, or a new blocking file, reopens it.
+        assert sync(base, judged({"run.sh": "b1", "stop.sh": "s1"}))[0] == reopen
+
     def test_a_recipe_that_needs_review_again_reopens_its_issue(self) -> None:
         title = refresh_render.issue_title("recipe")
         issues = {
@@ -267,7 +396,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
         }
         result = self.assessment("recipe", item=True, reason="run.sh changed")
         calls = self.run_gh(
-            issues, refresh_publish.sync_issue, result, refresh_publish.Summary()
+            issues, refresh_publish.sync_issue, result, refresh_publish.Summary(), []
         )
         assert calls[0] == ("issue", "reopen", "9")
         assert calls[1][:3] == ("issue", "edit", "9")
@@ -280,6 +409,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
             refresh_publish.sync_issue,
             result,
             refresh_publish.Summary(),
+            [],
         )
         assert [c[:2] for c in calls] == [("issue", "create")]
 
@@ -291,6 +421,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
             refresh_publish.sync_issue,
             result,
             refresh_publish.Summary(),
+            [],
             create=False,
         )
         assert none == []
@@ -299,6 +430,7 @@ class ReviewIssueLifecycleTests(unittest.TestCase):
             refresh_publish.sync_issue,
             result,
             refresh_publish.Summary(),
+            [],
             create=False,
         )
         assert calls[0][:3] == ("issue", "edit", "4")

@@ -1,0 +1,18 @@
+{
+  "id": "vonk-forge/nemotron-3-5-decision-8b-nvfp4-nvidia-vllm-single",
+  "service_recipes": {
+    "alias": "nemotron-3-5-decision-8b-nvfp4-nvidia-vllm-single",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start and offline warm-cache restart with the exact alias"
+      ],
+      "stress": [
+        "Input-context and concurrency boundaries with text decisions, in both attention layouts"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "NEM_DECISION_TEXT"
+    ]
+  }
+}

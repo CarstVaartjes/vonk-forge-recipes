@@ -149,6 +149,21 @@ def whole_kit(directory: Path | None) -> bool:
     )
 
 
+def judges_whole_kit(
+    cited: tuple[str, ...] | None, *, owns_adapter: bool, declared_whole: bool | None
+) -> bool:
+    """Whether every changed file of the kit repository is judged, not a cited subdirectory.
+
+    ``cited`` is ``kit_citation_scope``; ``declared_whole`` the manifest's ``kit.whole``
+    (None: no declared kit, where a citation of the whole repository decides). A citation
+    naming a subdirectory scopes the kit to it, and an adapter that owns the repository
+    is not a kit of it.
+    """
+    if cited or owns_adapter:
+        return False
+    return cited is not None if declared_whole is None else declared_whole
+
+
 def adapter_pin(root: Path, recipe: dict[str, Any]) -> AdapterPin | None:
     directory = root / recipe["execution"]["build"]["context"]["path"]
     manifest = adapter_manifest(directory)
@@ -216,9 +231,10 @@ def scoped(
     """The comparison restricted to the kit's subdirectories.
 
     GitHub's file list stops at 300 files (``truncated``); the files of a subdirectory
-    may be among those it left out. ``unchanged(directory)`` reads whether a directory is
-    the same at both commits (its git tree): when every scope directory is, nothing in the
-    scope changed and the scoped comparison is complete. Otherwise it stays truncated.
+    may be among those it left out. ``unchanged(directory)`` reads from git trees whether
+    a directory differs between the commits only in files nothing runs: when every scope
+    directory does not, nothing that matters changed and the scoped comparison is complete.
+    Otherwise it stays truncated.
     """
     if not scope:
         return comparison
@@ -230,6 +246,37 @@ def scoped(
     ]
     truncated = comparison.truncated and not all(unchanged(s) for s in scope)
     return replace(comparison, files=files, truncated=truncated)
+
+
+def judged_content(
+    comparison: refresh_model.Comparison,
+    scope: tuple[str, ...],
+    mirrored: set[str] | frozenset[str],
+    tree: Callable[[str], str | None],
+) -> dict[str, str] | None:
+    """What a judged (scoped) comparison holds, by content: changed path -> blob at the
+    target ("" when removed).
+
+    Docs and what never runs are left out, unless the adapter mirrors them. A list
+    GitHub cut, could not make (a rewritten history) or gave without a blob id is no
+    content: the scope directories' trees at the target (``tree``) are, and with no
+    scope the target itself (None).
+    """
+    judged = [
+        f
+        for f in comparison.files
+        if refresh_model.runs(f["filename"]) or f["filename"] in mirrored
+    ]
+    if not (
+        comparison.truncated
+        or comparison.rewritten
+        or any(f.get("status") != "removed" and not f.get("sha") for f in judged)
+    ):
+        return {
+            f["filename"]: "" if f.get("status") == "removed" else str(f["sha"])
+            for f in judged
+        }
+    return {f"{s}/": tree(s) or "" for s in scope} if scope else None
 
 
 MOD_PATH = re.compile(r"(?<![\w-])(mods/[\w.-]+)")
@@ -479,10 +526,23 @@ def unrun_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
     if not texts:
         return refresh_model.runs_all
     own = {PurePosixPath(name).name for name in texts if name}
-    text = "\n".join(texts.values())
-    named = set(SCRIPT_NAME.findall(text))
-    if named - own or SCRIPT_GLOB.search(text):
+    if set(SCRIPT_NAME.findall("\n".join(texts.values()))) - own:
         return refresh_model.runs_all
+    return unnamed_build_files(texts)
+
+
+def unnamed_build_files(texts: dict[str, str]) -> Callable[[str], bool]:
+    """Whether a shell script or Makefile is one these texts never name.
+
+    A script is named by its file name (a script glob names every script); a Makefile
+    when a text runs ``make``. The kit-moved signal waives exactly these: a kit adapter
+    names the kit scripts it mirrors or runs, and a creator's own test, bisect or
+    upstreaming scripts beside them are no launch path we carry.
+    """
+    text = "\n".join(texts.values())
+    if SCRIPT_GLOB.search(text):
+        return refresh_model.runs_all
+    named = set(SCRIPT_NAME.findall(text))
     makes = RUNS_MAKE.search(text) is not None
 
     def unrun(name: str) -> bool:
@@ -568,6 +628,38 @@ def passes_rank_key(context: Path) -> bool:
         if path.is_file() and path.name != vendored.MANIFEST
         for marker in RANK_KEY_MARKERS
     )
+
+
+# TensorFold 1.4.5 and later refuse to serve a non-loopback --host without an API key.
+LOOPBACK_ONLY_SINCE = (1, 4, 5)
+LOOPBACK_MARKERS = ("tensorfold-loopback", "TENSORFOLD_API_KEY", "--api-key")
+
+
+def passes_loopback_bind(context: Path) -> bool:
+    """Whether the adapter's launcher serves TensorFold on loopback or with a key.
+
+    The sources are the launchers: the top-level files of the build context except
+    ``vendored-upstream.json``, the Dockerfile and the shared ``tensorfold-loopback``
+    itself (which names the markers whether or not a launcher runs it); the one
+    predicate for the refresh rule and the launcher guard test.
+    """
+    skipped = {vendored.MANIFEST, "Dockerfile", "tensorfold-loopback"}
+    return any(
+        marker in path.read_text(errors="ignore")
+        for path in context.iterdir()
+        if path.is_file() and path.name not in skipped
+        for marker in LOOPBACK_MARKERS
+    )
+
+
+def refuses_open_bind(repo: str, version: str | None) -> bool:
+    """Whether release ``version`` of the GitHub ``repo`` is a TensorFold that refuses an unkeyed open bind."""
+    if repo.rsplit("/", 1)[-1].lower() != "tensorfold":
+        return False
+    parts = (version or "").split(".")
+    if len(parts) != 3 or not all(part.isdigit() for part in parts):
+        return False
+    return tuple(int(part) for part in parts) >= LOOPBACK_ONLY_SINCE
 
 
 def source_pin(recipe: dict[str, Any]) -> tuple[str, str, str] | None:

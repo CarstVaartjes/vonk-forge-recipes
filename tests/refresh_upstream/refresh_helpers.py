@@ -88,6 +88,9 @@ PATCH_HOME = {
     "gh": refresh_github,
     "sync_issue": refresh_publish,
     "publish_mechanical": refresh_publish,
+    "git": refresh_github,
+    "recipe_footprint": refresh_publish,
+    "sharing_groups": refresh_publish,
 }
 
 

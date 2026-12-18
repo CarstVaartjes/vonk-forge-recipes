@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "bf1a2eb229fca83bda61125122b22c4edd5a5033",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "bf1a2eb229fca83bda61125122b22c4edd5a5033",
+      "repo": "ashhart/TensorFold"
+    }
+  },
+  "kit": {
+    "commit": "c488d867deb47c01fdb0838fcd524f1bf22a7b32",
+    "repo": "MiaAI-Lab/Ergo-1.1T-DGX-Sparks"
+  }
+}

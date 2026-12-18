@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "2b6fa1561c97d5a224c555dd7099752f23f34703a90cbb67091312205b084495",
+        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -34,8 +34,8 @@
     {
       "files": [
         {
-          "file_id": "readme-308656d8b26f-b335630551",
-          "id": "primary-readme-308656d8b26f-b335630551",
+          "file_id": "readme-5eff111408e2-b335630551",
+          "id": "primary-readme-5eff111408e2-b335630551",
           "mount": {
             "target": "/models/target"
           },
@@ -1216,10 +1216,10 @@
       ],
       "id": "primary",
       "model": {
-        "content_sha256": "537aed4113158a5db221e1db63f5b6f932592037da223541eb9cc8098445e480",
+        "content_sha256": "16d584f99f9b875bd3689df2ceec569ec332465c4880c309c26c0e7e6df414de",
         "kind": "model",
         "publisher": "kindlingai",
-        "slug": "inkling-2-mini-exlr8-k2-k3-k4-a29a38d9"
+        "slug": "inkling-2-mini-exlr8-k2-k3-k4-8f6cef15"
       }
     }
   ],
@@ -1229,11 +1229,11 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6db56738e14584ed771ff6439768689192c48b3e/inkling-2-mini/dgx-spark/1x/exlr8-bit325-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/d83c36af0b50928c0c9ef42c5dab314ff80778c3/inkling-2-mini/dgx-spark/1x/exlr8-bit325-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "0.6.11"
+    "released_at": "2026-12-18",
+    "version": "0.8.8"
   },
   "runtime": {
     "arguments": [
@@ -1284,7 +1284,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 131072
+      "value": 1048576
     },
     "kind": "generation",
     "knobs": {},
@@ -1306,13 +1306,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 32438789086,
+            "artifact_bytes": 32438789775,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 64312549376,
+            "peak_bytes": 102251747840,
             "reserve_bytes": 8000000000
           }
         }

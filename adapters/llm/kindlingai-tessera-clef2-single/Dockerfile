@@ -1,0 +1,50 @@
+# KindlingAI's Clef-2 EXLR8 k4 recipe for one DGX Spark (kindlingai/recipes at commit 44b33491, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/d83c36af0b50928c0c9ef42c5dab314ff80778c3/clef-2/dgx-spark/1x/exlr8-tessera)
+# runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "decide") on KindlingAI's exlr8 release of
+# Cloudflare's Clef-2 at its k4 manifest, answering POST /v1/systemone. The kit requires tesserax 0.8.0 or newer; this
+# pins tessera's v0.8.0 release image ghcr.io/kindlingai/tessera, by digest. The kit names no image (its README installs
+# tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte, at the path the
+# placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper (byte-identical to
+# adapters/_shared/tessera-serve), the licence texts and the non-root user.
+# One addition beyond that thin layer: tessera's joint decision answer is Cloudflare's native SystemOne shape (a noul
+# answer holds only its probability; no id, object or diagnostics), so systemone_front.py listens on the served port,
+# runs the wrapper on a loopback port, relays every route untouched and completes a 200 /v1/systemone answer into the
+# platform's decision response with decision_response.py, the completion clef-flash-fp8-transformers-single uses. The
+# front's launcher is the platform's tessera launcher path, /opt/vonk/bin/tessera-serve; the wrapper it runs sits at
+# /opt/vonk/libexec/tessera-serve. The image has no Python, so Ubuntu's python3 is added (the front uses its standard
+# library only).
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
+FROM ghcr.io/kindlingai/tessera@sha256:d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b
+
+LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
+      org.opencontainers.image.revision="d83c36af0b50928c0c9ef42c5dab314ff80778c3" \
+      org.opencontainers.image.licenses="MIT AND Apache-2.0" \
+      ai.vonkforge.runtime-interface="v1"
+
+USER 0:0
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends --yes python3 \
+    && rm -rf /var/lib/apt/lists/*
+COPY licenses /opt/vonk/licenses
+COPY clef-2/dgx-spark/1x/exlr8-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/clef-2-exlr8-gb10x1/recipe.toml
+COPY --chmod=0755 tessera-serve /opt/vonk/libexec/tessera-serve
+COPY decision_response.py systemone_front.py /opt/vonk/source/
+RUN test -x /usr/local/bin/tesserax \
+    && python3 -m py_compile /opt/vonk/source/decision_response.py /opt/vonk/source/systemone_front.py \
+    && install --directory --mode=0755 /opt/vonk/bin \
+    && printf '%s\n' '#!/bin/sh' 'exec python3 /opt/vonk/source/systemone_front.py "$@"' > /opt/vonk/bin/tessera-serve \
+    && chmod 0755 /opt/vonk/bin/tessera-serve \
+    && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
+    && if ! getent passwd 10001 >/dev/null; then \
+         useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
+
+# tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME and the kernel cache are under
+# /outputs/cache, the platform's writable state. The model is used in place from the read-only /models mounts.
+ENV HOME=/outputs/cache/home \
+    XDG_CACHE_HOME=/outputs/cache \
+    TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /opt/vonk
+USER 10001:10001
+ENTRYPOINT []

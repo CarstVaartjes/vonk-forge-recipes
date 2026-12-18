@@ -22,7 +22,8 @@ on:
     paths-ignore: ["**.md"]
   workflow_dispatch:
 
-# One publication at a time, in merge order, so release updates never race.
+# One publication at a time, so release updates never race. A newer push
+# replaces a queued run, never the running one (cancel-in-progress: false).
 concurrency:
   group: publish-recipe-library
   cancel-in-progress: false
@@ -168,46 +169,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: '"$MIRROR_PYTHON" tools/adapter-sources reconcile'
 
-  # Runs are queued in merge order. When main has moved on, the newer run
-  # publishes (it contains this commit), so this one skips instead of
-  # publishing older content over a newer release.
-  head-of-main:
-    name: Check this commit is still the head of main
-    needs: [validate, producer-contracts, images]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      current: ${{ steps.head.outputs.current }}
-    steps:
-      - name: Compare with the head of main
-        id: head
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          if [ "$head" = "$GITHUB_SHA" ]; then
-            echo "current=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "main moved to $head; the newer run publishes, skipping $GITHUB_SHA"
-            echo "current=false" >> "$GITHUB_OUTPUT"
-          fi
-
   publish:
     name: Create signed library release
-    needs: [contract-version, validate, producer-contracts, images, head-of-main]
+    needs: [contract-version, validate, producer-contracts, images]
     # Image promotion or fallback builds must complete before signing.
     if: >-
       ${{ !cancelled() && github.ref == 'refs/heads/main'
       && needs.contract-version.result == 'success'
       && needs.validate.result == 'success'
       && needs.producer-contracts.result == 'success'
-      && needs.images.result == 'success'
-      && needs.head-of-main.outputs.current == 'true' }}
+      && needs.images.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: recipe-release
     outputs:
@@ -325,6 +296,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Main moves faster than a run takes, so every run publishes unless the
+          # latest release already contains its commit: the release notes' "from
+          # <sha>" (written below before the assets) ordered with the compare API.
+          # Only "behind" skips; no release or an unreadable record publishes.
+          # gh prints an API error's JSON on stdout, so a failure clears the value.
+          published=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" \
+            --jq '.body | capture(" from (?<commit>[0-9a-f]{40})") | .commit') || published=""
+          order=unknown
+          if [ -n "$published" ]; then
+            order=$(gh api "repos/$GITHUB_REPOSITORY/compare/$published...$GITHUB_SHA" \
+              --jq .status) || order=unknown
+          fi
+          if [ "$order" = behind ]; then
+            echo "the latest release holds $published, which contains $GITHUB_SHA; skipping"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Only a published release counts: the tags endpoint never returns a
           # draft, so a draft left by a run that failed before undrafting is
           # replaced by the publish step instead of blocking every later run.
@@ -437,13 +425,16 @@ jobs:
               --title "$title" --notes "$notes" "$bundle" ${WHEEL:+"$WHEEL"}
             gh release edit "$RELEASE_TAG" --draft=false --latest
           fi
+          # The notes record this commit before the assets change, so the record is
+          # never older than the content the next run's gate compares against.
+          gh release edit "$RELEASE_TAG" --title "$title" --notes "$notes"
           # Upload the bundle when missing or different and the wheel when
           # missing, delete every other asset, and verify the release's digests
           # and sizes. The run fails unless the release converges to exactly the
           # bundle and its wheel.
           "$RELEASE_TEST_PYTHON" tools/sync-release-assets --tag "$RELEASE_TAG" \
             publish --bundle "$bundle" ${WHEEL:+--wheel "$WHEEL"}
-          gh release edit "$RELEASE_TAG" --title "$title" --notes "$notes" --latest
+          gh release edit "$RELEASE_TAG" --latest
 
   # The site follows the newest release; its own schedule is only the backstop.
   # A separate job keeps the refresh App's key out of the signing job. The

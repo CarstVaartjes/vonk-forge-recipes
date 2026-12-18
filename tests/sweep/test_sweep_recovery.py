@@ -33,7 +33,7 @@ from spark_sweep.lifecycle import ACTIVE, LifecycleState
 from spark_sweep.owner import OwnerStatus
 from spark_sweep.policy import RECIPE_FAILURE_CODES
 from spark_sweep.prefetch import DOWNLOAD_STALL_SECONDS
-from spark_sweep.removal_contract import RecipeVerdict
+from spark_sweep.record_contract import RecipeVerdict
 from spark_sweep.report import build_status
 from spark_sweep.smoke import HttpConfig, SmokeResult, _transport_failure, stream_probe
 from spark_sweep.state import ResultsLog, State
@@ -47,7 +47,9 @@ from spark_sweep.sweep_contract import (
 )
 from spark_sweep.sweep_support import RETEST_SECONDS
 from spark_sweep.verdict import (
+    REQUEST_REFUSAL_HTTP,
     STALLED_CODE,
+    TEMPORARY_HTTP,
     Disposition,
     disposition,
     reply_disposition,
@@ -58,7 +60,10 @@ from spark_sweep.vonkctl import Reply, VonkctlError
 # Platform observations release lanes without blame and admit fresh requests.
 
 
-@pytest.mark.parametrize("status", range(100, 600))
+# One status of each class the sweep branches on (verdict.py's sets, 401) and the rest.
+@pytest.mark.parametrize(
+    "status", sorted({100, 200, 401, 404, 500, *REQUEST_REFUSAL_HTTP, *TEMPORARY_HTTP})
+)
 def test_every_http_error_preserves_the_request_until_canonical_recovery(
     tmp_path: Path, status: int
 ) -> None:

@@ -13,12 +13,13 @@ from vonk_forge_contracts.systemone import (
     validate_decision_result,
 )
 
-ADAPTER = ROOT / "adapters/llm/clef-flash-transformers"
+# The one committed copy; adapter-sources.json places it in each adapter that uses it.
+SHARED = ROOT / "adapters/_shared"
 
 
 def _load():
     spec = importlib.util.spec_from_file_location(
-        "clef_decision_response", ADAPTER / "decision_response.py"
+        "clef_decision_response", SHARED / "decision_response.py"
     )
     assert spec
     assert spec.loader

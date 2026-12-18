@@ -19,7 +19,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import pytest
-from generated_catalog import GENERATED
+from generated_catalog import generated_root
 from repo_root import ROOT
 
 from recipe_tooling import family_aware_coverage
@@ -58,7 +58,7 @@ def _coverage() -> Path:
             sys.executable,
             *TOOL,
             "--catalog-root",
-            str(GENERATED),
+            str(generated_root()),
             "--output-dir",
             str(output),
         ],

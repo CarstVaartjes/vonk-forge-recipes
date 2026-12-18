@@ -34,6 +34,11 @@ import json
 def f():
     return json.load(open("display/recipes/x.json"))
 """
+RAW_FORMATTED = """
+import json
+def f(root, slug):
+    return json.load(open(f"{root}/recipes/{slug}.json"))
+"""
 CONTRACT = """
 import json
 from vonk_forge_contracts import read_recipe
@@ -44,6 +49,27 @@ def f(path, recipe):
 UNRELATED = """
 def f(entry, roles):
     return entry["status"], roles != ["metadata"], {"a": 1}.get("title")
+"""
+LAUNCHER_COPY = """
+def start(tmp_path, launcher):
+    models = tmp_path / "models/draft"
+    text = launcher.read_text()
+    for old, new in (("/models/draft", str(models)),):
+        text = text.replace(old, new)
+    return text
+"""
+PACKAGE_READ = """
+def packages(catalog, package_dir):
+    for row in catalog["recipes"]:
+        payload = (package_dir / row["package"]["path"]).read_bytes()
+        yield payload
+    for row in catalog.get("recipes", []):
+        yield (package_dir / row["package"]["path"]).read_bytes()
+"""
+RAW_KEYED = """
+import json
+def f(files):
+    return json.loads(files["recipes/a.json"])["runtime"]
 """
 OLD_RAW = "import json\nx = json.loads(open('recipes/a.json').read())['runtime']\n"
 
@@ -86,6 +112,15 @@ def test_added_display_read_fails(tmp_path: Path) -> None:
     assert all(":4: raw load" in p for p in problems)
 
 
+def test_a_formatted_document_path_fails(tmp_path: Path) -> None:
+    assert _check(tmp_path, {"tools/new.py": RAW_FORMATTED})
+
+
+def test_a_path_valued_key_is_a_document_read(tmp_path: Path) -> None:
+    problems = _check(tmp_path, {"tools/new.py": RAW_KEYED})
+    assert any(":4: raw load" in p for p in problems)
+
+
 def test_extensionless_python_tool_is_checked(tmp_path: Path) -> None:
     problems = _check(
         tmp_path, {"tools/new-tool": "#!/usr/bin/env python3" + RAW_RECIPE}
@@ -96,6 +131,19 @@ def test_extensionless_python_tool_is_checked(tmp_path: Path) -> None:
 def test_contract_reads_and_unrelated_subscripts_pass(tmp_path: Path) -> None:
     files = {"tools/ok.py": CONTRACT, "tools/other.py": UNRELATED}
     assert _check(tmp_path, files) == []
+
+
+def test_a_reassigned_name_is_no_document_read(
+    tmp_path: Path,
+) -> None:
+    """A launcher read whose text a test rewrites for ``/models/draft`` reads no document:
+    the name the read is assigned to is not read there."""
+    assert _check(tmp_path, {"tests/test_launcher.py": LAUNCHER_COPY}) == []
+
+
+def test_a_key_of_a_built_index_is_no_document_path(tmp_path: Path) -> None:
+    """``catalog["recipes"]`` is a key of a loaded index, not a path under ``recipes/``."""
+    assert _check(tmp_path, {"tests/test_packages.py": PACKAGE_READ}) == []
 
 
 def test_exempt_paths_pass(tmp_path: Path) -> None:

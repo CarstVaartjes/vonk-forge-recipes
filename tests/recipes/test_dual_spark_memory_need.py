@@ -3,7 +3,7 @@
 import pytest
 from catalog_documents import catalog_models
 from repo_root import ROOT
-from warning_asserts import assert_warns, declare_peak
+from warning_asserts import assert_warns, declare_peak, disagreement_texts
 
 from recipe_tooling.qualification.memory_need.args import (
     memory_variants,
@@ -48,7 +48,7 @@ def test_capacity_profiles_declare_the_loading_floor(slug: str) -> None:
         need = per_rank_need(variant, catalog_models(), load_inputs())
         assert not declaration_problems(variant, need)
         assert (
-            memory_estimate_warnings(
+            disagreement_texts(
                 variant, catalog_models(), load_inputs(), document_digest=""
             )
             == []
@@ -76,9 +76,7 @@ def test_guard_rejects_hidden_demand(slug: str, rank: int) -> None:
     memory.reserve_bytes = 2_000_000_000
     assert declaration_problems(recipe, need) == []
     assert (
-        memory_estimate_warnings(
-            recipe, catalog_models(), load_inputs(), document_digest=""
-        )
+        disagreement_texts(recipe, catalog_models(), load_inputs(), document_digest="")
         == []
     )
 

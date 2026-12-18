@@ -5,6 +5,14 @@
   "source_path": "agent_protocol",
   "consumers": [
     {
+      "context": "adapters/audio/ace-music-v1-flash-vllm",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/audio/atakann-ace-music-v1-flash-vllm",
+      "wheel_directory": ""
+    },
+    {
       "context": "adapters/audio/drowzeys-music3-tensorfold",
       "wheel_directory": ""
     },
@@ -26,6 +34,10 @@
     },
     {
       "context": "adapters/image/birefnet-pytorch",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/image/kindlingai-tessera-qwen-image-2-1-single",
       "wheel_directory": ""
     },
     {
@@ -86,6 +98,10 @@
     },
     {
       "context": "adapters/video/atakann-fasth3-fastvideo",
+      "wheel_directory": ""
+    },
+    {
+      "context": "adapters/video/atakann-loopdvr-seg",
       "wheel_directory": ""
     },
     {

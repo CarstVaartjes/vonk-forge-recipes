@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "2b6fa1561c97d5a224c555dd7099752f23f34703a90cbb67091312205b084495",
+        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -4328,11 +4328,11 @@
       "KindlingAI",
       "Moonshot AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6db56738e14584ed771ff6439768689192c48b3e/kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/d83c36af0b50928c0c9ef42c5dab314ff80778c3/kimi-k3.1-pro/dgx-spark/6x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-10",
-    "version": "0.6.11"
+    "released_at": "2026-12-18",
+    "version": "0.8.8"
   },
   "runtime": {
     "arguments": [

@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/nemotron-3-5-decision-8b-nvfp4-atakann-vllm-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "f55fed8530eda29a6bd30eff9b9106cf23f8a008c12bf23b471ae3cfdd9ca8f0",
+        "source_bundle_sha256": "1c310255d98f03eab4772edc2cad85efceb0a7a481d2728fc11b899424a01ec3",
+        "runtime_image": {
+          "build_key": "02698407eb013774c07ab7fef6d604d32247eb20d6163abdd417fad34d65d981",
+          "image_digest": "sha256:6bd0233ac9a0f48e6e41c5320fdcf06414dcca0cca9a327742fad279a7b16a36"
+        },
+        "model_digests": [
+          "a7f1393d7865669c38f49da17a9f7c3a1d4218146d7377c3fe58c6e4198d3952"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "4873452cea0783f0a23c20dc74939c86357eafededa2a7b78abb5ced36cec614"
+      ],
+      "tested_at": "2026-12-16T13:19:23.821787Z",
+      "platform": {
+        "controller_source_sha": "ef65dbeb886dc82c0297186358542483f42eb92f",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "f55fed8530eda29a6bd30eff9b9106cf23f8a008c12bf23b471ae3cfdd9ca8f0",
+      "role": "entrypoint",
+      "steady_bytes": 18132467712,
+      "budget_bytes": 45732131021
+    }
+  ]
+}

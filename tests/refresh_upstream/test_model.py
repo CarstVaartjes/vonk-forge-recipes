@@ -12,7 +12,7 @@ from typing import Any, ClassVar
 from unittest.mock import patch
 
 import pytest
-from documents import json_document
+from documents import json_document, shipped_recipes
 from refresh_helpers import NEW, OLD, classify, comparison, files, model_with
 
 from recipe_tooling import catalog_hf_model, vendored_upstream
@@ -940,6 +940,48 @@ class KitScopeTests(unittest.TestCase):
         assert changed.drifted
         assert not changed.mechanical
 
+    def test_a_truncated_comparison_ignores_changes_to_files_nothing_runs(self) -> None:
+        def assess(changed: str):
+            # the tier differs between the commits only in the one named file
+            return self.assess(
+                ("models/other/serve.yaml",),
+                notice=self.cite("/models/vllm-sr"),
+                truncated=True,
+                trees={
+                    OLD: {"models": "m-old"},
+                    NEW: {"models": "m-new"},
+                    "m-old": {"vllm-sr": "t-old"},
+                    "m-new": {"vllm-sr": "t-new"},
+                    "t-old": {"docs": "d-old", changed: "a"},
+                    "t-new": {"docs": "d-new", changed: "b"},
+                    "d-old": {"card.png": "a"},
+                    "d-new": {"card.png": "b"},
+                },
+            )
+
+        assert not assess("README.md").drifted
+        assert assess("recipe.toml").drifted
+        assert assess("compose.yaml").drifted
+        assert assess("CHANGELOG.yaml").drifted  # blocking by name, as untruncated
+
+    def test_a_truncated_comparison_with_a_deleted_running_file_needs_review(
+        self,
+    ) -> None:
+        result = self.assess(
+            ("models/other/serve.yaml",),
+            notice=self.cite("/models/vllm-sr"),
+            truncated=True,
+            trees={
+                OLD: {"models": "m-old"},
+                NEW: {"models": "m-new"},
+                "m-old": {"vllm-sr": "t-old"},
+                "m-new": {"vllm-sr": "t-new"},
+                "t-old": {"compose.yaml": "a", "README.md": "r"},
+                "t-new": {"README.md": "r"},
+            },
+        )
+        assert result.drifted
+
     def test_changes_inside_the_cited_subdirectory_need_review(self) -> None:
         result = self.assess(
             ("models/other/serve.yaml", "models/vllm-sr/serve.yaml"),
@@ -1233,7 +1275,7 @@ class KitScopeTests(unittest.TestCase):
     def test_a_mapped_subset_does_not_use_the_whole_repository(self) -> None:
         # A bare git checkout beside a mention of the repository is not a clone of it.
         text = "ARG RECIPES=https://github.com/example/recipes\ngit checkout abc\n"
-        assert self.used({"Dockerfile": text}, self.MAPPED) == []
+        assert self.used({"Dockerfile": text}, self.MAPPED) == {}
         unmapped = {"source": self.MAPPED["source"]}
         assert self.used({"Dockerfile": text}, unmapped) is None
 
@@ -1250,10 +1292,10 @@ class KitScopeTests(unittest.TestCase):
         trees = {OLD: old, NEW: new}
         files = {"recipes/r.yaml": yaml, "mods/vendored/run.sh": "x"}
         changed = self.used(files, {"source": self.MAPPED["source"]}, trees)
-        assert changed == ["mods/nemotron-nano/run.sh"]
+        assert changed == {"mods/nemotron-nano/run.sh": "b" * 40}
         # Unchanged upstream: nothing used changed; a vendored mod is not double counted.
         same = {OLD: old, NEW: old}
-        assert self.used(files, {"source": self.MAPPED["source"]}, same) == []
+        assert self.used(files, {"source": self.MAPPED["source"]}, same) == {}
         assert refresh_catalog_view.active_mods(None) == set()
 
     def test_every_spelling_of_a_mod_list_counts(self) -> None:
@@ -1273,3 +1315,52 @@ class KitScopeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "r.yaml").write_text("mods: []\n")
             assert refresh_catalog_view.active_mods(Path(tmp)) == set()
+
+
+def test_a_vendored_kit_pins_the_newest_its_model_may_take(tmp_path: Path) -> None:
+    # The Hugging Face head is ahead of the kit's pin: a Model follows its
+    # creator's vendored recipe.toml and moves only when that moves.
+    head = "c" * 40
+    context = tmp_path / "adapters/x"
+    kit = context / "examples/recipes/kit"
+    kit.mkdir(parents=True)
+    (context / "Dockerfile").write_text("COPY examples /opt/vonk/tessera/examples\n")
+    (kit / "recipe.toml").write_text(f'[weights]\nhf = "example/model@{OLD}"\n')
+    model = model_with(("model.safetensors",))
+    model["source"] = {
+        "repository": "https://huggingface.co/example/model",
+        "revision": OLD,
+    }
+    slug = model["identity"]["slug"]
+    recipe = shipped_recipes()[
+        "glm-5-3-exlr8-bit280-kindlingai-tessera-four"
+    ].model_dump(mode="json")
+    recipe["models"][0]["model"]["slug"] = slug
+    recipe["execution"]["build"]["context"]["path"] = "adapters/x"
+    recipe["execution"]["build"]["dockerfile"] = "adapters/x/Dockerfile"
+    for argument in recipe["runtime"]["arguments"]:
+        if argument["name"] == "recipe":
+            argument["value"] = "kit"
+    catalog = refresh_catalog_view.Catalog(
+        tmp_path, recipes={"recipe": recipe}, models={slug: model}
+    )
+    ahead = refresh_model.Target(
+        "huggingface", "example/model", head, "2026-12-08", None, None, "u"
+    )
+
+    def github(*_a: object, **_k: object) -> None:
+        raise RuntimeError("not asked")
+
+    http = SimpleNamespace(
+        json=lambda *_a, **_k: {"lastModified": "2026-12-09"}, github=github
+    )
+
+    result = refresh_items.collect_items(
+        catalog,
+        "recipe",
+        http,  # pyright: ignore[reportArgumentType]
+        lambda _provider, _repo: ahead,
+    )
+
+    models = [item for item in result.items if item.kind == "model"]
+    assert not models

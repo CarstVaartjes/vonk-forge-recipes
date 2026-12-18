@@ -1,0 +1,36 @@
+{
+  "capabilities": [
+    "audio-generation",
+    "text-to-speech",
+    "voice-cloning",
+    "voice-design"
+  ],
+  "description": "Exact public BreezeBlue release of Breeze TTS 2: a bilingual English and Chinese speech model that designs a voice from a written description, clones one from a reference clip and redirects the delivery of a cloned voice, with inline vocal events.",
+  "family_title": "Breeze TTS",
+  "identity": {
+    "publisher": "breezeblue",
+    "slug": "breeze-tts-2-3e28c515"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "BreezeBlue"
+    ],
+    "spdx": "LicenseRef-BreezeBlue-Research-Non-Commercial",
+    "url": "https://huggingface.co/BreezeBlue/Breeze-TTS-2/blob/3e28c5151381a722f1d8661b4118c298caa77aa4/LICENSE"
+  },
+  "lineage": {
+    "family": "breeze",
+    "line": "breeze-tts",
+    "model": "breeze-tts-2",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "audio"
+  ],
+  "model_title": "Breeze TTS 2",
+  "tags": [
+    "breezeblue",
+    "breeze"
+  ]
+}

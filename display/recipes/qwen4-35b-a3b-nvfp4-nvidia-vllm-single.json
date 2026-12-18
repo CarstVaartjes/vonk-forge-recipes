@@ -1,0 +1,22 @@
+{
+  "alignment": "unspecified",
+  "description": "NVIDIA local-ai-inference-recipes v0.77 tier for one DGX Spark with 128 GB of unified memory: RadixArk/Qwen4-35B-A3B-NVFP4 at the revision the kit measured (b5e5f103) on vLLM's qwen4 image (the digest the kit measured; only the Vonk launcher is added), with the kit's command: gpu-memory-utilization 0.80, eight sequences, 8,192 batched tokens, the Marlin MoE backend, an FP8 KV cache and FP8 indexer cache, chunked prefill, prefix caching, async scheduling, the qwen4 tokenizer mode and its reasoning and tool parsers, full and piecewise CUDA graphs, Engram tables kept on the device (cpu_offload false), and MTP speculative decoding at 3 tokens with index sharing and an NVFP4 draft head. The kit launches with max-model-len auto; the window here is the model's own 1,048,576 tokens. This replaces the earlier FP8 tier of the same kit, which NVIDIA moved to this NVFP4 tier. Image and video input are served (vLLM loads every input the model takes; the kit switches none off). Reasoning is on by default; a request turns it off with chat_template_kwargs enable_thinking false. The creator reports 74.98 decode tokens per second at concurrency 1 (NVIDIA's AIPerf run on the SPEED-Bench coding category, 2026-12-12); that is their figure, not ours. Memory is an estimate (the kit's utilization budget plus the vLLM margin) until the hardware try. Licences (information only): the kit's recipe files Apache-2.0 (NVIDIA); model and vLLM licences are shown on their own pages.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-nvfp4-nvidia-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "mtp",
+    "multimodal",
+    "nvfp4",
+    "nvidia",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B NVFP4 vLLM single Spark (NVIDIA)"
+}

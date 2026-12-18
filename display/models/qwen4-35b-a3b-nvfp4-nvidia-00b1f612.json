@@ -1,0 +1,48 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "NVIDIA's own Model Optimizer NVFP4 checkpoint of Qwen4 35B-A3B (routed experts in NVFP4 W4A4, the n-gram embedding table in FP8, attention, shared experts, vision encoder and the MTP layer kept in BF16): a natively multimodal hybrid-attention MoE with 3B active parameters. Same tensor layout and size as RadixArk's NVFP4 checkpoint, with NVIDIA's own calibration, so the weights differ.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "nvidia",
+    "slug": "qwen4-35b-a3b-nvfp4-nvidia-00b1f612"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/nvidia/Qwen4-35B-A3B-NVFP4/blob/3f0746aa3aadf3faeb526d415e8c502c485ea3b7/README.md"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "NVIDIA Qwen4 35B-A3B NVFP4",
+  "tags": [
+    "qwen",
+    "qwen4",
+    "nvidia",
+    "multimodal",
+    "reasoning",
+    "moe",
+    "nvfp4"
+  ]
+}

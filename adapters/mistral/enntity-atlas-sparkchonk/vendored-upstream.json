@@ -1,0 +1,27 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "install/atlas-source.json",
+        "pattern": "^  \"commit\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo_pattern": "^  \"repository\": \"https://github\\.com/(?P<repo>[\\w.-]+/[\\w.-]+)\\.git\",$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "install/fetch.py",
+        "pattern": "^REV = \"(?P<version>[0-9a-f]{40})\"$",
+        "repo_pattern": "^MODEL = \"(?P<repo>[\\w.-]+/[\\w.-]+)\"$"
+      }
+    }
+  },
+  "ours": [
+    "atlas-serve",
+    "requirements.lock"
+  ],
+  "source": {
+    "commit": "9a34e504720d80b28b27b5219f3ef9ea6dffe505",
+    "repo": "Enntity/sparkchonk"
+  }
+}

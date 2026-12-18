@@ -226,7 +226,10 @@ class CatalogRecipeEntry(_IndexContract):
     # Derived by ``served_capabilities``, never authored: what this launch serves.
     served_capabilities: Annotated[tuple[Capability, ...], _Array] | None = None
     # Derived, never authored: the slug of the ``creators`` display that claims
-    # this recipe's source account.
+    # this recipe's origin account (its display ``origin``, else the
+    # ``provenance.source_reference`` owner). Consumers show that creator
+    # display's title and never derive a creator from ``origin`` or
+    # ``source_reference`` themselves.
     creator: Slug | None = None
 
     @field_validator("quick_probe")

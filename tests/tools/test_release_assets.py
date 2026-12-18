@@ -24,24 +24,33 @@ from vonk_forge_contracts import read_catalog_index
 
 TOOL = vars(catalog_index)
 SOURCE_COMMIT = "0123456789abcdef0123456789abcdef01234567"
-SOURCE_DATE_EPOCH = 0
+SOURCE_DATE_EPOCH = 1788260440
 
 
 def test_release_manifest_covers_every_asset_and_matches_the_index(
-    tmp_path: Path,
-    built_catalog: tuple[dict[str, Any], Path],
+    tmp_path: Path, session_build: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     release = tmp_path / "release"
     report = tmp_path / "coverage.md"
     report.write_text("coverage\n", encoding="utf-8")
-    digest = built_catalog[0]["recipes"][0]["content_sha256"]
+    session = TOOL["write_release"].__globals__["build"]
+    asked: list[dict[str, object]] = []
+
+    def build(**arguments: Any) -> dict[str, Any]:
+        asked.append(arguments)
+        return session(**arguments)
+
+    monkeypatch.setitem(TOOL["write_release"].__globals__, "build", build)
     digests = TOOL["write_release"](
         release,
         source_commit=SOURCE_COMMIT,
         source_date_epoch=SOURCE_DATE_EPOCH,
         include=(report,),
-        prebuilt_images={digest: {"build_key": "a" * 64}},
     )
+    # The release builds with exactly the provenance it was given.
+    assert [(a["source_commit"], a["source_date_epoch"]) for a in asked] == [
+        (SOURCE_COMMIT, SOURCE_DATE_EPOCH)
+    ]
     # An included file is published and listed like every other asset.
     assert digests["coverage.md"] == hashlib.sha256(b"coverage\n").hexdigest()
 
@@ -54,8 +63,7 @@ def test_release_manifest_covers_every_asset_and_matches_the_index(
         assert hashlib.sha256((release / name).read_bytes()).hexdigest() == digest
 
     index = json.loads((release / "catalog-index.json").read_text(encoding="utf-8"))
-    assert index["source_commit"] == SOURCE_COMMIT
-    assert all("prebuilt_image" not in row for row in index["recipes"])
+    assert index == session_build  # the build's document, written unchanged
     packages = {
         PurePosixPath(row["package"]["path"]).name: row["package"]["sha256"]
         for row in index["recipes"]
@@ -123,7 +131,7 @@ def test_checkout_outputs_drop_packages_of_removed_recipes(
     }
     assert (tmp_path / "qualification" / "qualification-index.json").is_file()
     index = json.loads((tmp_path / "catalog-index.json").read_text(encoding="utf-8"))
-    assert index == session_build
+    assert index == session_build  # the build's document, written unchanged
 
 
 def test_release_refuses_to_mix_with_existing_files(tmp_path: Path) -> None:

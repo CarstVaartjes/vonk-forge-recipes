@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Blackfrost-AI's reduced-refusal (DERISKED) tune of the full GLM-5.3 (743B mixture-of-experts, about 40B active), applied as a direction-weight modification on tonyd2wild's Int4/Int8 mixed-precision compressed-tensors quantization (W4A16 experts, W8A16 attention and dense MLP, MTP layer kept), 377 GiB in 282 shards. The refusal profile is deliberately altered; the card reports no judged refusal suite, and no quality evaluation is published. GLM-5.3 licence, shown for information.",
+  "family_title": "GLM",
+  "identity": {
+    "publisher": "blackfrost-ai",
+    "slug": "glm-5-3-derisked-int4-int8mix-08a92f9d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Z.ai",
+      "tonyd2wild",
+      "Blackfrost-AI"
+    ],
+    "spdx": "LicenseRef-GLM-5.3",
+    "url": "https://huggingface.co/Blackfrost-AI/GLM-5.3-DERISKED-Int4-Int8Mix/blob/08a92f9da01cd90d591edb3fdd71c2ccc9f37ddd/README.md"
+  },
+  "lineage": {
+    "base_model": "zai-org/GLM-5.3",
+    "family": "glm",
+    "generation": "GLM 5.3",
+    "line": "glm",
+    "model": "glm-5-3",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "GLM 5.3 DERISKED Int4 Int8Mix",
+  "tags": [
+    "blackfrost-ai",
+    "glm-5-3",
+    "text"
+  ]
+}

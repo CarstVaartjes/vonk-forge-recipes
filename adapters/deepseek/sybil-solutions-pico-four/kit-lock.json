@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:134672c0fff5f4a6f6f01dd83201d859a0601a4edd6fbfb33dfa4ed06d5677ae",
+      "kind": "digest",
+      "ref": "sha256:2c14a6b12858df9944dbd3ab4948c2123ee339e5ce1f6d88e15b1541a876d531",
+      "repo": "ghcr.io/sybil-solutions/pico-dgx-ds4-spark"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "8108c1f477ea07125394e8be834696f6f9b13cfe",
+      "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "revision": "8108c1f477ea07125394e8be834696f6f9b13cfe"
+    }
+  },
+  "kit": {
+    "commit": "e1fc3e2d67206992d8b0b69f269442d974eeaeb4",
+    "repo": "sybil-solutions/local-ai-registry"
+  }
+}

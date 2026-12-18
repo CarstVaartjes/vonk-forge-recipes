@@ -544,15 +544,18 @@ class SelfHealingTests(unittest.TestCase):
             "check-upstream-licences",  # informative; fails only for an added adapter
             "check-evidence-retention",  # judges changed evidence files, not refresh data
             "check-test-git",
+            "check-trap-kill-variable",  # judges added test lines, not refresh data
             "check-final-stage-ldd",
             "check-dockerfile-paths",  # judges added tooling code, not refresh data
             "check-serial-reads",
             "check-nccl-ib-hca",
+            "check-nccl-selector-copy",
             "check-ngc-shell-entrypoint",
             "check-wire-only",
             "check-closed-sets",  # structural pass over contracts/src, not refresh data
             "check-identity-compare",
             "check-display-licences",
+            "check-display-pins",  # judges added display text; a refresh never edits display/recipes
             "check-added-file-size",  # checks a PR diff, not refresh data
             "check-pickle-loads",  # checks a PR diff, not refresh data
             # judges a change's new engines, source accounts and Families; a refresh

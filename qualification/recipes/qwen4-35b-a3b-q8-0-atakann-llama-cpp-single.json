@@ -1,0 +1,10 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-q8-0-atakann-llama-cpp-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b",
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ]
+  }
+}

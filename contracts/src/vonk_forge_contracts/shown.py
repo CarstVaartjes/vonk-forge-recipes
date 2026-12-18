@@ -40,11 +40,14 @@ class CapabilityName(StrEnum):
     MATERIAL_ESTIMATION = "material-estimation"
     MOTION_CAPTURE = "motion-capture"
     MOTION_GENERATION = "motion-generation"
+    OBJECT_DETECTION = "object-detection"
     OCR = "ocr"
     PARAMETRIC_BODY_MODEL = "parametric-body-model"
     PERSON_DETECTION = "person-detection"
+    POSE_ESTIMATION = "pose-estimation"
     REASONING = "reasoning"
     RETOPOLOGY = "retopology"
+    SEGMENTATION = "segmentation"
     SPECULATIVE_DECODING = "speculative-decoding"
     SPEECH_RECOGNITION = "speech-recognition"
     TEXT_GENERATION = "text-generation"
@@ -87,9 +90,12 @@ _OTHER = (
     CapabilityName.CODE_GENERATION,
     CapabilityName.DECISION,
     CapabilityName.EMBEDDING,
+    CapabilityName.OBJECT_DETECTION,
     CapabilityName.OCR,
     CapabilityName.PERSON_DETECTION,
+    CapabilityName.POSE_ESTIMATION,
     CapabilityName.REASONING,
+    CapabilityName.SEGMENTATION,
     CapabilityName.SPECULATIVE_DECODING,
     CapabilityName.SPEECH_RECOGNITION,
     CapabilityName.TEXT_GENERATION,
@@ -157,6 +163,22 @@ TimestampGranularity = Literal["word", "segment"]
 EmbeddingEncodingFormat = Literal["float", "base64"]
 
 
+# What a detection route finds, as the engine names its task: boxes of a fixed
+# class list (``detect``), boxes with body keypoints (``pose``), or boxes of the
+# classes the request names in free text (``open_vocab``).
+DetectionTask = Literal["detect", "pose", "open_vocab"]
+
+
+# The audio formats of OpenAI's Realtime WebSocket: ``pcm16`` is PCM16LE mono at
+# 24 kHz, the two G.711 laws run at 8 kHz.
+RealtimeAudioFormat = Literal["pcm16", "g711_ulaw", "g711_alaw"]
+
+
+# How a realtime route ends the user's turn by itself. A manual commit is always
+# served and is not listed.
+TurnDetectionKind = Literal["server_vad", "semantic_vad"]
+
+
 ToolChoice = Literal["auto", "none", "required", "named"]
 
 
@@ -164,6 +186,22 @@ ReasoningDefault = Literal["on", "off", "model"]
 
 
 RequestPlacement = Literal["chat_template_kwargs", "top_level"]
+
+
+class DecisionAttentionLayout(StrEnum):
+    """How a decision engine reads the state against the questions.
+
+    The request names it at ``read_kwargs.decision_attention_layout``, as vLLM's
+    NemotronForDecision does. A route serves the default and the layouts its API
+    block lists (``DecisionApi.decision_attention_layouts``).
+    """
+
+    # The default, accurate read: the context is read once per question, the
+    # state and its question attending to each other. Every decision route serves it.
+    STATE_SEES_OWN_QUESTION = "state_sees_own_question"
+    # The fast, packed read: the context is read once for all questions (the state
+    # attends to itself, each question to the state and itself).
+    STATE_SEES_NO_QUESTIONS = "state_sees_no_questions"
 
 
 class QualificationStatus(StrEnum):

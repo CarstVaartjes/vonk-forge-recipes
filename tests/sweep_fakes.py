@@ -158,6 +158,10 @@ class FakeRecipe:
     # The gated source denies the token (a recorded ``access_denied`` model-cache child) until
     # the owner accepts the terms, this many seconds after the download was requested.
     download_access_denied_for: float = 0.0
+    # Its download stays in plain ``backoff`` forever: no child, no code, no bytes.
+    download_stuck_backoff: bool = False
+    # Same, but its bytes keep dropping to zero and re-rising to the same maximum.
+    download_bytes_loop: bool = False
     alias: str | None = None
     # What its run really holds on a Spark once serving (the node telemetry shows it).
     observed_memory: int = 0
@@ -551,6 +555,8 @@ class FakeFleet:
         self.offline_nodes: set[str] = set()
         # node id -> the rank exits the Controller reports for it (``nodes[].run_exits``).
         self.run_exits: dict[str, list[dict[str, Any]]] = {}
+        # node id -> the Controller's warnings for it (``nodes[].warnings``).
+        self.warnings: dict[str, list[dict[str, Any]]] = {}
         # The Controller's connection facts of an offline node (offline_reason, last_seen_at).
         self.offline_facts: dict[str, dict[str, Any]] = {}
         self.cleanup_stop_seconds: dict[str, float] = {}
@@ -564,6 +570,9 @@ class FakeFleet:
         # The library's local cache state lags what the NAS holds (it keeps saying not_cached).
         self.library_lag = False
         self.library_commit = "lib-commit-1"  # the library the catalog serves
+        # ``vonkctl auth status``: the stored login's expiry (None: no login) and check.
+        self.login_expires_at: float | None = clock.now() + 30 * 86400
+        self.login_check = "ok"
         # Rows carry the library's assessment, as the real Controller's do when it has time.
         self.assessments = False
         # recipe key -> when the Controller stops holding it (see FakeRecipe.blocked_for)
@@ -999,6 +1008,16 @@ class FakeFleet:
             return self._op_progress(a)
         if noun == "job":
             return self._recipe_job(a[1:])
+        if noun == "auth" and verb == "status":
+            if self.login_expires_at is None:
+                return self._error("client.not_configured", "no stored login")
+            expires = datetime.fromtimestamp(self.login_expires_at, UTC)
+            return 0 if self.login_check == "ok" else 2, {
+                "controller_url": "https://controller.test",
+                "credential_source": "vonkctl login",
+                "check": self.login_check,
+                "token_expires_at": expires.isoformat().replace("+00:00", "Z"),
+            }
         if noun == "recipe" and verb == "detail":
             shown = self.recipes.get(a[2])
             if shown is None or shown.detail is None:
@@ -1030,6 +1049,9 @@ class FakeFleet:
             )
             self.job_calls.append(("create", job["id"]))
             return 0, job
+        if action == "list":
+            run_id = a[a.index("--run") + 1]
+            return 0, {"jobs": [j for j in self.jobs.values() if j["run_id"] == run_id]}
         job = next(j for j in self.jobs.values() if j["id"] == a[1])
         self.job_calls.append((action, job["id"]))
         if action == "submit":
@@ -1193,7 +1215,10 @@ class FakeFleet:
         recipe = self.recipes[key]
         model_missing = any(self.models[d].local != "cached" for d in recipe.digests)
         blocked = model_missing and bool(
-            recipe.download_blocked_behind or recipe.download_access_denied_for
+            recipe.download_blocked_behind
+            or recipe.download_access_denied_for
+            or recipe.download_stuck_backoff
+            or recipe.download_bytes_loop
         )
         op_id = self._id("op")
         self.ops[op_id] = {
@@ -1244,6 +1269,10 @@ class FakeFleet:
         done = (
             op["bytes"]
             if op["state"] == "succeeded"
+            else op["bytes"] // 2
+            if op["state"] == "backoff"
+            and recipe.download_bytes_loop
+            and int(elapsed // 600) % 2
             else 0
             if op["state"] == "backoff"
             else int(op["bytes"] * min(elapsed / op["duration"], 0.99))
@@ -1292,7 +1321,9 @@ class FakeFleet:
             doc["children"] = [
                 c for c in recorded["children"] if c["kind"] == "model-cache"
             ]
-        elif op["state"] == "backoff":
+        elif op["state"] == "backoff" and not (
+            recipe.download_stuck_backoff or recipe.download_bytes_loop
+        ):
             # vonk-forge model_cache/repair.py ``_capacity_holds``: a retryable wait.
             doc["children"] = [
                 {
@@ -1414,6 +1445,7 @@ class FakeFleet:
                     },
                     "loaded": loaded,
                     "run_exits": self.run_exits.get(node_id, []),
+                    "warnings": self.warnings.get(node_id, []),
                     "telemetry": {
                         "sample": {
                             "memory_total_bytes": SPARK_MEMORY,

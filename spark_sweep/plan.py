@@ -6,9 +6,10 @@ from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from . import policy
+from . import policy, recovery
 from .catalog import Model, Recipe
 from .identity import current_identity
+from .lifecycle import RecipeStatus
 from .qualification import (
     local_status,
     merged_state_evidence,
@@ -17,6 +18,7 @@ from .qualification import (
     unpublishable_requeue_due,
 )
 from .sweep_support import retest_reason
+from .verdict import uncertain_outcome
 
 RATES_MB_S = (100, 250, 500, 1000)
 
@@ -31,14 +33,22 @@ def make_plan(
     top: int = 25,
     *,
     retesting: Collection[str] = (),
+    authored: Collection[str] | None = None,
 ) -> dict[str, Any]:
+    """``pending_recipes`` counts what ``run`` would test: never tested or pending, a
+    skip it undoes, an uncertain deferral it reopens, or due for a retest; only recipes
+    the source authors (``authored``, when given). Settled verdicts wait for their retest
+    rule, so ``serve`` never starts a run that has nothing to do. A deferral the deployed
+    Controller release reopens is in ``retesting``; one only a fault owner's fix reopens is
+    not counted (that needs every component's provenance): the next due run retests it.
+    """
     testable = [r for r in recipes if r.node_count <= enrolled_sparks]
     skipped = [r.key for r in recipes if r.node_count > enrolled_sparks]
     pending = [
         r
         for r in testable
-        if done.get(r.key, {}).get("status") not in ("passed", "failed")
-        or r.key in retesting
+        if (authored is None or r.key in authored)
+        and (_open(done.get(r.key, {})) or r.key in retesting)
     ]
     sizes = policy.build_sizes(testable, models)
     present = policy.present_models(models)
@@ -85,6 +95,16 @@ def make_plan(
     }
 
 
+def _open(entry: Mapping[str, Any]) -> bool:
+    """What a run opens before it places, for a served recipe the fleet can test."""
+    return (
+        entry.get("status", RecipeStatus.PENDING) == RecipeStatus.PENDING
+        # Every skip kind is undone for a served, testable recipe (``_reconcile_entry``).
+        or entry.get("status") == RecipeStatus.SKIPPED
+        or uncertain_outcome(entry)  # ``requeue_uncertain``
+    )
+
+
 def render_plan(plan: Mapping[str, Any]) -> str:
     gib = 1024**3
 
@@ -122,11 +142,14 @@ def retesting(
     state_data: Mapping[str, Any],
     root: Path,
     recheck: Collection[str] = (),
+    deployed: str | None = None,
 ) -> set[str]:
-    """The recipes `run` would requeue, by its evidence and its due-rule."""
+    """The recipes `run` would requeue, by its evidence and its due-rule, and the
+    deferrals the ``deployed`` Controller release reopens (``recovery.changed_release``).
+
+    ``deployed`` is the live api ``source_sha`` (``run``'s ``release_sha``), the one
+    release every rule here is judged against."""
     saved = merged_state_evidence(state_data.get("qualification_evidence", {}), root)
-    api = state_data.get("platform", {}).get("api")
-    release = api.get("source_sha") if isinstance(api, Mapping) else None
     due: set[str] = set()
     for recipe in recipes:
         evidence = recipe_evidence(saved, root, recipe.key)
@@ -142,12 +165,18 @@ def retesting(
             view,
             lambda identity=identity: identity,
             unpublishable=unpublishable_requeue_due(
-                view, evidence, identity, recipe, entry, release
+                view, evidence, identity, recipe, entry, deployed
             ),
             recheck=recheck_due(
-                recheck, recipe.key, recipe.content_sha256, evidence, release
+                recheck, recipe.key, recipe.content_sha256, evidence, deployed
             ),
         )
         if why is not None:
             due.add(recipe.key)
+    entries = state_data.get("recipes", {})
+    due.update(
+        recipe.key
+        for recipe in recipes
+        if recovery.changed_release(entries.get(recipe.key, {}), deployed) is not None
+    )
     return due

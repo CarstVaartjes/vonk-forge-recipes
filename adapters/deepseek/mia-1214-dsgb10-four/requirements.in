@@ -1,0 +1,10 @@
+# The vision encoder's stack (ds41f-4xgx10-switchless/tools/vision/vision_encoder.py and video_frames.py import torch, PIL,
+# safetensors, numpy through the checkpoint's image_processor, and PyAV). The creator pins no versions (its VISION_PYTHON is any
+# Python with CUDA PyTorch, Pillow, safetensors and PyAV), so these are the catalog's common ones.
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+av==19.0.2
+numpy==2.5.3
+pillow==12.3.0
+safetensors==0.8.0
+torch==2.14.0+cu130

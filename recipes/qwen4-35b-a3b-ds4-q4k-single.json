@@ -10,7 +10,12 @@
       },
       "dockerfile": "adapters/deepseek/ds4/Dockerfile",
       "network": {
-        "hosts": []
+        "hosts": [
+          "codeload.github.com",
+          "archive.ubuntu.com",
+          "security.ubuntu.com",
+          "ports.ubuntu.com"
+        ]
       },
       "patches": []
     }
@@ -114,11 +119,11 @@
       "Qwen",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/68112aaa8e8edefd8657d7f7a648c8f98666ed12"
+    "source_reference": "https://github.com/antirez/ds4/tree/f9d70f7b2b962523c4d93624d1ff1651153031df"
   },
   "release": {
-    "released_at": "2026-12-09",
-    "version": "1.0.2"
+    "released_at": "2026-12-18",
+    "version": "1.0.5"
   },
   "runtime": {
     "arguments": [

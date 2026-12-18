@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "931762538fa420f9bdbb400dd4a99b2373a2dacf40067b05f207a4dcce4278c9",
+        "content_sha256": "fdb5cf27964ea720f4e36115d1d7a95ea14a2a342440dee7a7cb30b8659e76f1",
         "kind": "model",
         "publisher": "nvidia",
-        "slug": "qwen3-8-flash-next-fp4-local-b9ce18a6"
+        "slug": "qwen3-8-flash-next-fp4-local-3c1a551a"
       }
     }
   ],
@@ -61,8 +61,8 @@
     "source_reference": "https://github.com/vcruz305/Qwen3.8-Flash-Next-FP4-Spark-recipe/tree/0d727c4ec145dadc14ac311508c4bb8c577e1a7a"
   },
   "release": {
-    "released_at": "2026-10-18",
-    "version": "1.0.0"
+    "released_at": "2026-12-16",
+    "version": "1.0.1"
   },
   "runtime": {
     "arguments": [
@@ -295,7 +295,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 102262310289,
+            "artifact_bytes": 102262310754,
             "image_bytes": 30000000000,
             "safety_margin_bytes": 24000000000,
             "working_bytes": 30000000000

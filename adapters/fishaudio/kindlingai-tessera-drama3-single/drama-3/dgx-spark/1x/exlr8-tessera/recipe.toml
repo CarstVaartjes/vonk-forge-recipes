@@ -1,0 +1,12 @@
+# Drama 3 EXLR8 bit300 text to speech (Built with Fish Audio) on 1x DGX Spark (GB10).
+name = "drama-3-exlr8-bit300"
+
+[weights]
+hf = "kindlingai/drama-3-exlr8@95b21251662a72d6d0b10864c536d9bd4d627982"
+
+[serve]
+task = "speech"
+manifest = "bit300"
+served_model_name = "drama-3"
+max_model_len = 4096
+slots = 8

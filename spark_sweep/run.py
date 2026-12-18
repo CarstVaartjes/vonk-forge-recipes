@@ -51,7 +51,6 @@ from .qualification import (
     merged_state_evidence,
     recipe_evidence,
 )
-from .removal import ModelRemover
 from .smoke import (
     SmokeResult,
 )
@@ -117,6 +116,8 @@ class Sweep(
         authored: Mapping[str, str],
     ) -> None:
         self.cfg = config
+        self.rechecks = config.recheck  # plus recheck.txt, read on each reconcile
+        self.recheck_notes: tuple[str, ...] = ()  # the last recheck.txt notes logged
         # The recipe content this sweep's source authored (key to document digest).
         self.authored = dict(authored)
         self.source_serving = SourceServing.UNREAD
@@ -190,10 +191,6 @@ class Sweep(
         self.rate.samples = int(state.data["rate"].get("samples", 0))
         self.guard = OwnerGuard(vk, state, config.owner_hold_seconds)
         self._reads: dict[str, Outcome] = {}
-        self.model_remover = ModelRemover(vk, state)
-        # This is a projection of live catalog/owner observations, never a
-        # persisted authorization or a gate to carry into a new process.
-        self.state.data.pop("model_removal_wait", None)
         self.prefetcher = Prefetcher(
             vk,
             state,

@@ -41,7 +41,7 @@ PLATFORM = [
 ENVIRON = {
     "VONK_MASTER_ADDR": "192.0.2.1",
     "VONK_MASTER_PORT": "29500",
-    "NCCL_SOCKET_IFNAME": "enp1s0f1np1",
+    "NCCL_SOCKET_IFNAME": "=enp1s0f1np1",
     "NCCL_IB_HCA": "=rocep1s0f1:1,roceP2p1s0f1:1",
 }
 
@@ -74,8 +74,13 @@ def test_rank_binds_the_pair_for_the_engine(launcher, monkeypatch, tmp_path):
     (call,) = launch(launcher, monkeypatch, tmp_path, [*SERVE, *PLATFORM])
     engine = ENGINES[launcher]
     if launcher in NATIVE_FLAGS:
+        # A rank above 0 serves no HTTP, so it only moves to loopback.
         resolved = [*PLATFORM[:4], "--master", "192.0.2.1", "--master-port", "29500"]
-        assert call == (engine, [engine, "serve", "/models/target", *SERVE, *resolved])
+        loopback = [*SERVE[2:], "--host", "127.0.0.1"]
+        assert call == (
+            engine,
+            [engine, "serve", "/models/target", *loopback, *resolved],
+        )
         assert not {"TF_GLM_RANK", "TF_GLM_WORLD", "NCCL_COMM_ID"} & os.environ.keys()
     else:
         assert call == (engine, [engine, "serve", "/models/target", *SERVE])
@@ -84,6 +89,28 @@ def test_rank_binds_the_pair_for_the_engine(launcher, monkeypatch, tmp_path):
         assert os.environ["NCCL_COMM_ID"] == "192.0.2.1:29500"
     assert os.environ["TF_ROCE_HCA"] == "rocep1s0f1,roceP2p1s0f1"
     assert os.environ["NCCL_IB_HCA"] == ENVIRON["NCCL_IB_HCA"]
+
+
+def test_rank_0_serves_behind_the_loopback_forwarder(monkeypatch, tmp_path):
+    (launcher,) = NATIVE_FLAGS
+    arguments = [*SERVE, *PLATFORM]
+    arguments[arguments.index("--rank") + 1] = "0"
+    (call,) = launch(launcher, monkeypatch, tmp_path, arguments)
+    engine, loopback = ENGINES[launcher], "/opt/vonk/bin/tensorfold-loopback"
+    resolved = [
+        "--tp",
+        "2",
+        "--rank",
+        "0",
+        "--master",
+        "192.0.2.1",
+        "--master-port",
+        "29500",
+    ]
+    assert call == (
+        loopback,
+        [loopback, engine, "serve", "/models/target", *SERVE, *resolved],
+    )
 
 
 @pytest.mark.parametrize(

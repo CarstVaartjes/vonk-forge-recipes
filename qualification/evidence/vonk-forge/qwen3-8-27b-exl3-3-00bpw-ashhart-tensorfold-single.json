@@ -4,21 +4,29 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "dbd86397926d8ae41c0cac2b2ce11722756043df0265c3fbb2167c1a896ce939",
-        "model_digests": [],
+        "content_sha256": "b8112bd95144eb5a1f9769a04f15b242e1f97bcc374340644db8f51180a666f6",
+        "source_bundle_sha256": "8b9127f548c6ac12702ed8f8a26310260e68acd2e106786aa4410bc51a99cb09",
+        "runtime_image": {
+          "build_key": "786226e26c3b74a7b2f294df2a0276872fc6c4449b2bfe0d884442a7763e353e",
+          "image_digest": "sha256:dce66dad224d7e67cf9cbbaf59392b8986b004788d6088aedc354fb52f3fafca"
+        },
+        "model_digests": [
+          "1f758a945a7c7b70f0c60dd8f9da97c124c0fa33f8db6b4b0bd8990034f94eca",
+          "d9c82f3dfb6a3f18dc05bb65a2f862829f3db49835d844fe2e2ed81a2324211d"
+        ],
         "required_sparks": 1,
-        "models_resolved": false
+        "models_resolved": true
       },
       "outcome": "failed",
-      "blame": "platform",
-      "cause_code": "qualification.platform_failure",
-      "cause_summary": "Platform issue under fix",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
       "evidence_refs": [
-        "38156593aa405141be9f6140ddbae2ef80fdb98288ac0644766a94f0e3809ff6"
+        "8b13e7be19b81f0a3e19141f6bb07a55f424de1ce8c528e82d020453d5994538"
       ],
-      "tested_at": "2026-10-11T02:18:04.371328Z",
+      "tested_at": "2026-12-17T17:56:49.750625Z",
       "platform": {
-        "controller_source_sha": "78b89d7248495ace35dfd209e9bb2d0f44932bec",
+        "controller_source_sha": "ab5c3cbef9a9adedf840c1cf699aa3bf0a4e61de",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -27,11 +35,11 @@
     },
     {
       "identity": {
-        "content_sha256": "c0307fb8395018ad8492f8b8d8c80a6bba1e63694e8925a66f6d665de3060011",
-        "source_bundle_sha256": "5716fcc93242fc397f45924dd182dd3c91b66d4c54a0e9debe22f8254360c458",
+        "content_sha256": "c6577dd9daf8cabe771aef616b9c0d7dc830922bdc6ee5d96006b19d9ebb13c5",
+        "source_bundle_sha256": "f68e616b7ed6cfd849d9ed2358d0e1e2ec42e777cdeb67d9ae2de0b5337675d4",
         "runtime_image": {
-          "build_key": "5e29f58d101eb8b832b6bf2d41974eba0c3512694cc393b433bd046b0d15e8b4",
-          "image_digest": "sha256:5acc404a282373647e7fffed41ce1f588e01632dd0db0b47c018cea928fc566d"
+          "build_key": "89cbec5a7027e7c38cb6918273c0bcf1043c271b48bb9e8bd865d9cdfe570a45",
+          "image_digest": "sha256:983ed1f358e71eb57ae6996d9d1dad53bc2814e0b7ffb908bbfe5dfac5bd8276"
         },
         "model_digests": [
           "1f758a945a7c7b70f0c60dd8f9da97c124c0fa33f8db6b4b0bd8990034f94eca",
@@ -44,11 +52,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "30d808c7c2a559c7e7ab9e6158d1118335c8abef67181c92f84e07c414fea3ed"
+        "9e0988bf22339b32f184989c1d802fd2c12f9da2f3cf605a09dc599eac192ca7"
       ],
-      "tested_at": "2026-12-10T00:39:18.622382Z",
+      "tested_at": "2026-12-17T22:44:49.687528Z",
       "platform": {
-        "controller_source_sha": "ad479cfd407d58e19e04c3a77057ad3736a57b2b",
+        "controller_source_sha": "803d22d6edd0ff6ba64eea5cb6248e8be734f3dd",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -58,9 +66,9 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "c0307fb8395018ad8492f8b8d8c80a6bba1e63694e8925a66f6d665de3060011",
+      "content_sha256": "c6577dd9daf8cabe771aef616b9c0d7dc830922bdc6ee5d96006b19d9ebb13c5",
       "role": "entrypoint",
-      "steady_bytes": 107072397312
+      "steady_bytes": 107556741120
     }
   ]
 }

@@ -35,11 +35,14 @@ KIT_FLAGS = QUALIFICATION_DIR / "kit-engine-flags.json"
 FLAG_ENGINES = frozenset({"vllm", "sglang", "tensorrt-llm"})
 # Engines whose server always parses (llama.cpp through its chat template,
 # TensorFold, the exllamav3 OpenAI server, ds4, gr8, tessera, flare, qwengb10's qwenfront, dsgb10's dsfront,
-# kimi-fast's kimi-serve, spark-engine's front ends, Atlas's spark server):
+# kimi-fast's kimi-serve, ds41-fast's ds41-serve, spark-engine's front ends, Atlas's spark server, Basalt's serve,
+# ALDRISE's q4_http):
 # no flag decides.
 NATIVE_ENGINES = frozenset(
     {
+        "aldrise",
         "atlas",
+        "basalt",
         "llama-cpp",
         "tensorfold",
         "exllamav3",
@@ -50,6 +53,7 @@ NATIVE_ENGINES = frozenset(
         "qwengb10",
         "dsgb10",
         "kimi-fast",
+        "ds41-fast",
         "spark-engine",
     }
 )
@@ -57,9 +61,11 @@ NATIVE_ENGINES = frozenset(
 # parses (a decision model generates no text): no tool or reasoning parser.
 UNPARSED_ENGINES = frozenset({"pytorch-server"})
 
-TOOL_CASES = frozenset({"T_REPORT", "T_PRODUCT", "NEM_TOOL", "MIS_T_REPORT"})
-VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED"})
-STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391")
+TOOL_CASES = frozenset(
+    {"T_REPORT", "T_PRODUCT", "NEM_TOOL", "MIS_T_REPORT", "MIS_LOW_T_REPORT"}
+)
+VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED", "MIS_LOW_V_RED"})
+STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391", "MIS_LOW_A391")
 UNPARSED_ARITHMETIC = {"A391": "A391_UNPARSED", "A323": "A323_UNPARSED"}
 
 # The one endpoint each non-chat API mode serves: a recipe of that mode must list
@@ -69,6 +75,8 @@ MODE_ENDPOINTS: dict[str, str] = {
     "audio_transcription": "/audio/transcriptions",
     "audio_speech": "/audio/speech",
     "embedding": "/embeddings",
+    "detection": "/detect",
+    "realtime": "/realtime",
 }
 
 _TOOL_PARSER = re.compile(r"(?<![\w-])--?tool[-_](?:call[-_])?parser\b")

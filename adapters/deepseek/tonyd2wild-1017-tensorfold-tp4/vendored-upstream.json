@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks",
-    "commit": "74ac01362e96c1dc72df96737354ce408dceb272"
+    "commit": "f8f2ecd6d8c0d0580c3772637cdf4395624a8d7b"
   },
   "ours": [
     "requirements.lock",
@@ -11,10 +11,10 @@
     "launcher.py"
   ],
   "renamed": {
-    "patches/0001-fix-cuda-a-launch-with-no-captured-Triton-variant-ru.patch": "runs/2026-10-17-1017-tensorfold/patches/0001-fix-cuda-a-launch-with-no-captured-Triton-variant-ru.patch",
-    "patches/0002-fix-dsv41-the-prompt-indexer-passes-each-row-block-s.patch": "runs/2026-10-17-1017-tensorfold/patches/0002-fix-dsv41-the-prompt-indexer-passes-each-row-block-s.patch",
-    "patches/0003-dsv41-TF_RDMA_GID-sets-the-RDMA-rings-source-GID-ind.patch": "runs/2026-10-17-1017-tensorfold/patches/0003-dsv41-TF_RDMA_GID-sets-the-RDMA-rings-source-GID-ind.patch",
-    "patches/0004-server-opt-in-random-seed-and-top-k.patch": "runs/2026-10-17-1017-tensorfold/patches/0004-server-opt-in-random-seed-and-top-k.patch",
-    "chat_template.jinja": "runs/2026-10-17-1017-tensorfold/launch/chat_template.jinja"
+    "patches/0001-fix-cuda-a-launch-with-no-captured-Triton-variant-ru.patch": "archive/runs/2026-10-17-1017-tensorfold/patches/0001-fix-cuda-a-launch-with-no-captured-Triton-variant-ru.patch",
+    "patches/0002-fix-dsv41-the-prompt-indexer-passes-each-row-block-s.patch": "archive/runs/2026-10-17-1017-tensorfold/patches/0002-fix-dsv41-the-prompt-indexer-passes-each-row-block-s.patch",
+    "patches/0003-dsv41-TF_RDMA_GID-sets-the-RDMA-rings-source-GID-ind.patch": "archive/runs/2026-10-17-1017-tensorfold/patches/0003-dsv41-TF_RDMA_GID-sets-the-RDMA-rings-source-GID-ind.patch",
+    "patches/0004-server-opt-in-random-seed-and-top-k.patch": "archive/runs/2026-10-17-1017-tensorfold/patches/0004-server-opt-in-random-seed-and-top-k.patch",
+    "chat_template.jinja": "archive/runs/2026-10-17-1017-tensorfold/launch/chat_template.jinja"
   }
 }

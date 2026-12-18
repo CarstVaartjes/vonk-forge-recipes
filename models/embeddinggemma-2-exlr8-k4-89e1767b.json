@@ -1,0 +1,1122 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-34448b82c17d-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930",
+      "size_bytes": 1570
+    },
+    {
+      "id": "config-8759bdf7c77e-7b288ed28d",
+      "path": "1_Pooling/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "8759bdf7c77efc7df7723f64856a593c8943b71ee38baf2a88771fbaf78438f9",
+      "size_bytes": 90
+    },
+    {
+      "id": "config-cdb09dfca347-d5463a3b77",
+      "path": "2_Normalize/config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "cdb09dfca347a56aa2d691744e38d5ad3c7cbc2834e7181272b9a15328b82524",
+      "size_bytes": 97
+    },
+    {
+      "id": "readme-317ba2f630ab-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "317ba2f630ab0965deaf44f6ad7734c2d8b94014a844b1bea4f2005957e40e4c",
+      "size_bytes": 730
+    },
+    {
+      "id": "chat-template-4b852efc0b99-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "4b852efc0b9960283e735363331e6f325b33bc74bdbaa076f595bc4e9b94d85e",
+      "size_bytes": 1016
+    },
+    {
+      "id": "config-b8f1e9931b57-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "b8f1e9931b57fbc054acdb445c41765d55b0074c58d145fa82839941ad1b5bb3",
+      "size_bytes": 4455
+    },
+    {
+      "id": "config-sentence-transformers-031e56a498d3-0df467cb87",
+      "path": "config_sentence_transformers.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "031e56a498d33c349ab489a21885bcfe25b4fcba841149dc99e1e90d4a7c28f5",
+      "size_bytes": 1565
+    },
+    {
+      "id": "exlr8-dense-audio-000-1e6034041083-ccf737e92f",
+      "path": "exlr8-dense-audio-000.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1e6034041083d57dc4adec20d5d7f9c78d68b07465f7b385ea84901f5932e3fe",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-001-43af0c87f72d-f52feb4598",
+      "path": "exlr8-dense-audio-001.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "43af0c87f72d1c508997e05ce6ad0e50d3ee32d322fc3d30f5e72e8fb0303bb8",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-002-8fc4c9c7d49d-5158e6da4c",
+      "path": "exlr8-dense-audio-002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "8fc4c9c7d49de0f3595bd8d9fdc74749680eee0cbc402f3f185a9397d84ee3f5",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-003-49b986d358f2-31df0851d2",
+      "path": "exlr8-dense-audio-003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "49b986d358f2d892a5fdb95e8f997a04e33d90943fcfa6443b0c90cb22317620",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-004-c38b46c46a24-e4ba7e0028",
+      "path": "exlr8-dense-audio-004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c38b46c46a24f80e83785844d38f14d2a5a04362042dc3613b833e2697691e84",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-005-7ac0470818a6-15dc322967",
+      "path": "exlr8-dense-audio-005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7ac0470818a6bade9a99df82234e4a124d7c668bc7a152a627d0f151cdf2467b",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-006-ef20fde558e5-d5a8d02fbd",
+      "path": "exlr8-dense-audio-006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ef20fde558e5194f08d0042af51e347d286281ebfc7589b3eb8c1e386add9212",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-007-ccc4a2aaad60-cea789a683",
+      "path": "exlr8-dense-audio-007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ccc4a2aaad60f27e11b84c05a3f089a3f4e01fd9b659515ce4a38476733ed9e1",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-008-5679d6091efc-6fc5613bd6",
+      "path": "exlr8-dense-audio-008.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "5679d6091efcb77a6bbc0a923d66d6c77b48d58913e193eb070c285618bf09d0",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-009-dfce6fdbe4b0-abc91bc607",
+      "path": "exlr8-dense-audio-009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "dfce6fdbe4b0683d61fed6a97d26a0df734bd5f4a18fae27c89659694ea06852",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-010-102511a17479-3e6aa04076",
+      "path": "exlr8-dense-audio-010.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "102511a174797b4edbd5dd69612272215587193d3f11c601d7d4fef9112e6681",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-audio-011-42f190fb5825-070c10eb0e",
+      "path": "exlr8-dense-audio-011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "42f190fb5825fda119a2c57fea0e31a354947a2dfbf0e065dc944df516e6e805",
+      "size_bytes": 18939906
+    },
+    {
+      "id": "exlr8-dense-global-000-ff3040ae51f2-744329b109",
+      "path": "exlr8-dense-global-000.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ff3040ae51f2e83b68dd0b356a0ac0634a164799aa69544957edd73cafd57dbb",
+      "size_bytes": 39387136
+    },
+    {
+      "id": "exlr8-dense-text-000-7e3212c94f05-f340706599",
+      "path": "exlr8-dense-text-000.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7e3212c94f05c2dd2ecab8b3528ebff42b758e1151428ea2ae0c279b4f4c66ab",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-001-83ca8437cfe6-ebc32d3ffc",
+      "path": "exlr8-dense-text-001.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "83ca8437cfe6c925c411f691f35619082f2e9944b5dacae3d49c4024593279b7",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-002-1cb1bb31fd6d-44706189b9",
+      "path": "exlr8-dense-text-002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1cb1bb31fd6dd506da334ed5a9ea9bfc4478a59044c7867689b5310c9616274d",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-003-28c543b00c1d-39276c94ac",
+      "path": "exlr8-dense-text-003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "28c543b00c1d41307dbb2b69355dbd49d95b4f91e2ab98e678c38d7de14fa2c9",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-004-3c7edbfedb89-65952d60e7",
+      "path": "exlr8-dense-text-004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3c7edbfedb8947cb4f46c5aa946fb6869ef09c988446823e812161f6733c4ec6",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-005-25612e8a656a-61a704a6b2",
+      "path": "exlr8-dense-text-005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "25612e8a656a31b1856bc69661330ce8a42953f09c8c62b07261f7b5263528e0",
+      "size_bytes": 6030336
+    },
+    {
+      "id": "exlr8-dense-text-006-2fe7571d8439-c142a1907b",
+      "path": "exlr8-dense-text-006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2fe7571d8439f9ac179ee34b2a49bbb6e1665622240913493130f2574c0baa16",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-007-3a57ab35aeb1-9c9ff71933",
+      "path": "exlr8-dense-text-007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3a57ab35aeb196467d5a5358a87845dafefc2810fd28095665f10b129981a562",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-008-3da1cf284e03-a8a3e94f19",
+      "path": "exlr8-dense-text-008.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3da1cf284e0380d9121147171a4a18630112d4215769fa3cc8cc2b07d33a3962",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-009-ffd51f1f12bd-37420d7487",
+      "path": "exlr8-dense-text-009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "ffd51f1f12bdc910409694b4c0134884c7039840d8fec5f900ff50eb97bd0802",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-010-efbdec428949-6000675730",
+      "path": "exlr8-dense-text-010.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "efbdec428949eb12746858a951a4184f80a2c44d5187ad5fc6f72c4de92241a6",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-011-e2882b82ed5e-605cf3278e",
+      "path": "exlr8-dense-text-011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e2882b82ed5e37b66cb0bcb76770273bf5efca88639b527858f90b9f749627cd",
+      "size_bytes": 6030336
+    },
+    {
+      "id": "exlr8-dense-text-012-57cfe4d28c40-f9cb7227ac",
+      "path": "exlr8-dense-text-012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "57cfe4d28c40494a55fdf6e6a3b8db5cea791831bcbb9f8b82aff9c4e6251545",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-013-842bfae414df-60c06255df",
+      "path": "exlr8-dense-text-013.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "842bfae414df4f63744bcafdfad6fb8d5715aadc673730e91dea751d5257d891",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-014-0a656a4d3605-7e9257c0b4",
+      "path": "exlr8-dense-text-014.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "0a656a4d360542424a66d6ccb581ebe71a7cf55f9a061d8e7c1e6fc9da6fb823",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-015-4513750d8b23-a0dd28750d",
+      "path": "exlr8-dense-text-015.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4513750d8b23b7eb4db8f312511ff0a45953e6e4894c7730d66ad74745b7f727",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-016-9ec84f8c8e94-022c832198",
+      "path": "exlr8-dense-text-016.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9ec84f8c8e9471f8c307c9a00452a11696f35efd3b6ada871abfae1b5cd691f7",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-017-31628365d190-4ca4194757",
+      "path": "exlr8-dense-text-017.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "31628365d190a90c840b7544f0ce97ffa076225985a8a4be9cf28a405c892d2d",
+      "size_bytes": 6030336
+    },
+    {
+      "id": "exlr8-dense-text-018-51d094659491-66b6cff7f4",
+      "path": "exlr8-dense-text-018.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "51d094659491579db3062a1d9fb417eee8d0f3bbe0549c4b38d5c1d6bda50c18",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-019-109a94abf774-966f9473ef",
+      "path": "exlr8-dense-text-019.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "109a94abf77439fdc454d583947312389ddad4cc5c65f474c98e5d56b6000366",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-020-3e95edf91525-2489a85816",
+      "path": "exlr8-dense-text-020.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3e95edf91525e4b244f80867966797ff4e7e0ab96e539e346e993aa4a6ad197a",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-021-4999c9be9188-bce989ee30",
+      "path": "exlr8-dense-text-021.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4999c9be91882107e4ad2e10ad1497c8100f32787e200430eaa6bf946d653f2e",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-022-0668db0e8dcf-015abb1bcc",
+      "path": "exlr8-dense-text-022.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "0668db0e8dcf50977522a0574efcc5b01a3a28c8e0bcec44cceb0cd4c3ba5ee9",
+      "size_bytes": 5505536
+    },
+    {
+      "id": "exlr8-dense-text-023-bfe797fe818c-d9c18e79b7",
+      "path": "exlr8-dense-text-023.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "bfe797fe818c3b7fe813a50a6669c5a8c31d19b114288c3a984b838af094281b",
+      "size_bytes": 6030336
+    },
+    {
+      "id": "exlr8-dense-vision-000-c468179f1fd8-b7f80b4c4b",
+      "path": "exlr8-dense-vision-000.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c468179f1fd82953bb9c56e8037d7f14eda738c8d04a681b67df4b097ecaa423",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-001-e6a60e9ae39b-1358c4b151",
+      "path": "exlr8-dense-vision-001.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e6a60e9ae39bcea632fd1e382e8bf9f26fc436e066e90f8e29c5fb9d4511bc76",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-002-adc7584dafe3-aad6be6428",
+      "path": "exlr8-dense-vision-002.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "adc7584dafe3ae7b5c03e1f5dac46d69cd0b24c07cef6a8283d67ec517a924cd",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-003-53969c9db25c-45dd3eb103",
+      "path": "exlr8-dense-vision-003.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "53969c9db25c2101a53f99cd373e381800e3b549d0202afd9a17442f8e5423c8",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-004-f90bc03cb37b-0d0ac2e78e",
+      "path": "exlr8-dense-vision-004.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f90bc03cb37b312e2f2761ea4d73e08f6daa910dc71f5b28713b6b1dbd5299b7",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-005-b98afe11a23b-c8f61e5692",
+      "path": "exlr8-dense-vision-005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b98afe11a23b029b87b9122cedb73d61ecfb782e379d63940c47824a2eea37c1",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-006-accff9a56acf-662ed2692d",
+      "path": "exlr8-dense-vision-006.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "accff9a56acfff25c3ddb5cd4a132a01e22ff56343e01f892a88393187b7f349",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-007-f6aa22c5e55b-b9749d9fb9",
+      "path": "exlr8-dense-vision-007.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f6aa22c5e55b4c112b9b6ec4bf917b8e512ed712646f6ed8b4d2a2230e86127c",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-008-75796e83eaf2-29db5a72b4",
+      "path": "exlr8-dense-vision-008.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "75796e83eaf21f5efd086365e4e964cafc2fc58b9ea888c00f9ce0a5d2146f8c",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-009-7f302a3dbb16-1965a5fd96",
+      "path": "exlr8-dense-vision-009.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "7f302a3dbb16d6a8899405db3402dcefb88e8acd7f5aff574c007f64a76b23e0",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-010-23940bc0ad79-f6e5a9b288",
+      "path": "exlr8-dense-vision-010.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "23940bc0ad796cf22940c32f5e0b7eb17445fca1107253716cf99aec6ac74f19",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-011-6fe4a8ce1dda-58b633d1ba",
+      "path": "exlr8-dense-vision-011.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "6fe4a8ce1dda32361cb4fae9a7eca103fcc269fe08300b13a49a64b686a63e1e",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-012-913329414b3a-d9ebcba306",
+      "path": "exlr8-dense-vision-012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "913329414b3a134a2094ba5afac85b02a7287b01c5098c00e926be2fe2ac763f",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-013-a8b0d3fc977c-0d857c1cd8",
+      "path": "exlr8-dense-vision-013.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a8b0d3fc977ca8a0a743756444009fd3d9870419af7b2348c5d2062c7a068fc5",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-014-65f9f56ecbde-4a7082d225",
+      "path": "exlr8-dense-vision-014.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "65f9f56ecbde6fade752eee5ca31dac062219164e65064f1b547b70ce13ac1b5",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-dense-vision-015-e9508474bb6f-53ad4e2a12",
+      "path": "exlr8-dense-vision-015.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e9508474bb6f4555b83df55af4bb301622dbac0a31f3e47548d94f0d0c1af9b9",
+      "size_bytes": 7078016
+    },
+    {
+      "id": "exlr8-vocab-991f3f2e571a-7eba2289c0",
+      "path": "exlr8-vocab.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "991f3f2e571a5fb91672cb382043e71e3cd1430eba09653bd113c8b1f1f6557d",
+      "size_bytes": 135462912
+    },
+    {
+      "id": "exlr8-dense-audio-000-d545601431d2-d340d6b206",
+      "path": "hashes/exlr8-dense-audio-000.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d545601431d27cfe61950dc846174bb20fbcce9dc9e30d8a24b50006177a0d11",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-001-cf8bdc544886-5f06990010",
+      "path": "hashes/exlr8-dense-audio-001.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "cf8bdc544886d8a8a3a2816f3f75f5b32d3142ff66b403f7d5f60f27e6e537b2",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-002-ac7a100c75e9-1d97030e24",
+      "path": "hashes/exlr8-dense-audio-002.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ac7a100c75e91689b4b543633bb72628f2c786a9551507e2b9a983075e3bfbe5",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-003-d61ccb69d426-3b6280a92d",
+      "path": "hashes/exlr8-dense-audio-003.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d61ccb69d426bd695dc484462c3a035ee22c6cd8c328b274f076ce6ec5e134d7",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-004-1e201f91133c-a346c59d54",
+      "path": "hashes/exlr8-dense-audio-004.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1e201f91133cd049a97327b080f1d2d1c2edd0f81a49c956271e5cfc8c904d21",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-005-48f8a8473bd6-994213ce27",
+      "path": "hashes/exlr8-dense-audio-005.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "48f8a8473bd6eb7f4537e2667c6d6bca06109080b1fee5aa2a72b10fac46fd91",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-006-38d546f22dc1-7265dcb138",
+      "path": "hashes/exlr8-dense-audio-006.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "38d546f22dc198bdf4dd3c4eea34e889748d37c688009f2f2a96c5a29a925d21",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-007-734907b9071e-fa27232ddf",
+      "path": "hashes/exlr8-dense-audio-007.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "734907b9071eb65f22db990f8e8a6ceba0633c62cc274e18c9331a792a587ca4",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-008-c54853a9f60c-9533098c7c",
+      "path": "hashes/exlr8-dense-audio-008.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c54853a9f60cf7c8aeeb479332175f0b9e7ff04e73235aee1fabf4482085e242",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-009-8182689de21d-fdbb59f8fa",
+      "path": "hashes/exlr8-dense-audio-009.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "8182689de21d77a864aa0d8f5285db2a07b7757f1b55fbfe78222324f6eed89e",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-010-d619b84e8d37-a0f9747e87",
+      "path": "hashes/exlr8-dense-audio-010.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d619b84e8d370c0f512987aaa1ec29094d61feb3adc6da646ab427564a23fbed",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-audio-011-e854ee0a3c4e-bba769a2c9",
+      "path": "hashes/exlr8-dense-audio-011.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e854ee0a3c4ee26689504ba0a65431edbb52c1393bc5b3d0afa6fa59093ff09a",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-global-000-1cc1985265a8-f23d02d3ad",
+      "path": "hashes/exlr8-dense-global-000.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1cc1985265a83489c0d35451283cd27e08f4de3b0963da45f4fcb7c7b2ec2f2d",
+      "size_bytes": 74
+    },
+    {
+      "id": "exlr8-dense-text-000-234046d8f5ba-1697967505",
+      "path": "hashes/exlr8-dense-text-000.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "234046d8f5ba02ae2316680a04113ab9318171b8108f570928cd2e1bb7b354a8",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-001-f8fd24c8aab4-7b038acc01",
+      "path": "hashes/exlr8-dense-text-001.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "f8fd24c8aab4be9816b9568487436068f5977050772a00733e3367a794e4b6db",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-002-229121c40100-33af40a2ca",
+      "path": "hashes/exlr8-dense-text-002.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "229121c40100bb78ecf66ff21a2e938a928f8decb52f864ccc281b3b5590c12e",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-003-8384749e89d4-40cc7862e5",
+      "path": "hashes/exlr8-dense-text-003.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "8384749e89d499d60bb62748a161dbd52739163073af42895cc7eea6170b4b2b",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-004-4c1af69651b6-c1117e41d8",
+      "path": "hashes/exlr8-dense-text-004.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4c1af69651b676857569205b0632bc3852c71ebeac3aa355b2731da281658815",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-005-ad872120fe6f-6d5637aaa2",
+      "path": "hashes/exlr8-dense-text-005.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ad872120fe6fd1b0b4aa36fea8733c5fc0f29328397a28d5200aec49ae3a7b33",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-006-4261b17b1fe5-2802f451f8",
+      "path": "hashes/exlr8-dense-text-006.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "4261b17b1fe5ab57cf5cf6020d8ebbcd06357623de92dd4b8d88455ce3772f3e",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-007-3bef0f61384b-b64247ebcf",
+      "path": "hashes/exlr8-dense-text-007.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "3bef0f61384be8021ed51aa354a75b8375a706ea02167c86ae40d2f63078cb70",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-008-1099c42e3554-87b4c668a8",
+      "path": "hashes/exlr8-dense-text-008.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1099c42e3554264055b8a80fc249b2e20213c108ac4669f05f92bbc85c391c63",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-009-37b9d8070493-0cd8481de2",
+      "path": "hashes/exlr8-dense-text-009.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "37b9d807049373755f2080c1eeb835007782ddc7d4cad22f0097fa809c8b5073",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-010-c590f72e090f-16a729bb76",
+      "path": "hashes/exlr8-dense-text-010.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c590f72e090fb9a6f745d282f2269bc5fed54367eff1ea5e5b282f3bca7b6b93",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-011-3c131b476070-bae32d0cc4",
+      "path": "hashes/exlr8-dense-text-011.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "3c131b4760701f546c747a63b16d67006d723db72526ab67bfbf177197e933f9",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-012-28cca825c40d-df0af2d5e4",
+      "path": "hashes/exlr8-dense-text-012.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "28cca825c40d664534f1dda951a0584265212d81549c1b54b078b835b6b389af",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-013-59bb87ab568f-58e4c95474",
+      "path": "hashes/exlr8-dense-text-013.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "59bb87ab568f004cb74888c716e2618f017a638ad30346de473d3a3d21e38717",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-014-73da85aa031f-469b44eabb",
+      "path": "hashes/exlr8-dense-text-014.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "73da85aa031f60b75e01dc52e758513d6626dbe1465dd1973199eda1dffd52ac",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-015-a17f4d10c7e6-116fc2b415",
+      "path": "hashes/exlr8-dense-text-015.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a17f4d10c7e66f82a156c9235c7fe410602d0426fb4c6c053cb9fa6720d138c2",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-016-86013f9a2197-f4046cb212",
+      "path": "hashes/exlr8-dense-text-016.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "86013f9a219790631bfb924055b7cf5bd8a90c6110812a51882efb9bf6dde998",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-017-7b7d7cdf48ce-49324d9f95",
+      "path": "hashes/exlr8-dense-text-017.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7b7d7cdf48ced01a5e57780f01d558aeb935d28a7c99cc7dcb2ea2df37fe807f",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-018-81f72870afb7-9672f6efa7",
+      "path": "hashes/exlr8-dense-text-018.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "81f72870afb78a95565549f33dac4ee3e4b96f002cf389d095a62eb133b643ca",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-019-c8e791802e32-0de0f5da9b",
+      "path": "hashes/exlr8-dense-text-019.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c8e791802e32c8c50eb733d02cf70e530ce2be35ca5cb0e54fab656f387901ad",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-020-c14ab2d92138-1f5a03110f",
+      "path": "hashes/exlr8-dense-text-020.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "c14ab2d92138e33c9b6476bc9272d7f11112039ab1a893423d14bf71cc386249",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-021-0e8065160fcf-893f9953b4",
+      "path": "hashes/exlr8-dense-text-021.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0e8065160fcf82abb50da58d25500b6cb9677b9e4ff3adf2bd60999e98b7eba4",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-022-2c04dff32772-7a6c5bb627",
+      "path": "hashes/exlr8-dense-text-022.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "2c04dff32772c2b43de8852f74fb144920f6fe35d1a034b67d143e753d621c5b",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-text-023-bc332699ff9c-c5c46e5bd8",
+      "path": "hashes/exlr8-dense-text-023.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "bc332699ff9c4b05282d07c09806e0986ad57f31f9b7eeff78564087adf94e50",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-000-0e07318999d7-4856bcf68d",
+      "path": "hashes/exlr8-dense-vision-000.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "0e07318999d74427cd03cb7c7782b59da79a210db4eec1074ad339b2b3bd56fe",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-001-d6554f06f2c6-2635cd0bb0",
+      "path": "hashes/exlr8-dense-vision-001.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d6554f06f2c649fd69ca414108c348fcd0c81156b7922bb99ba7aba5042d8932",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-002-d335928b9ddb-be91b663fb",
+      "path": "hashes/exlr8-dense-vision-002.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d335928b9ddb31c8a9d018c90169c234c4a66c0e0baefb276e3b95ca9bc917e1",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-003-aac27988c338-035be85ac0",
+      "path": "hashes/exlr8-dense-vision-003.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "aac27988c3386890e50754afde90a35454a5427bc5d45eff637464b2a7b3c098",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-004-fff651a34181-23197876fe",
+      "path": "hashes/exlr8-dense-vision-004.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "fff651a341816cdf83e0cb5dbb9f3f984f78f23887114cfeb5a7b0ddee1b3acc",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-005-38d1a07b0cff-4e2deea573",
+      "path": "hashes/exlr8-dense-vision-005.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "38d1a07b0cff72ecc90609404f771aaafa399c4df583cc93ba284127624e6472",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-006-05b34633cd74-ea90a5bfd2",
+      "path": "hashes/exlr8-dense-vision-006.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "05b34633cd743936a6046d94a5b93fcef53d7800174a62d6adbb5bce61a95477",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-007-234ca05e7c79-820477a684",
+      "path": "hashes/exlr8-dense-vision-007.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "234ca05e7c791cc345d1f9737c780148331552855f00ccbca46827dae88836e8",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-008-146a4aee7c9f-5b4ceb68c3",
+      "path": "hashes/exlr8-dense-vision-008.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "146a4aee7c9f3d2a19cb439b49687fdd656eaf1c26c1cdeb3feedfcf7e5ce7d9",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-009-a9f14a542cfe-78d3b81c17",
+      "path": "hashes/exlr8-dense-vision-009.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "a9f14a542cfee6bade3cc6fc8ee5546ad7e8992c4546355474c71a333fd5c631",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-010-1af4cf9887ed-51172d7818",
+      "path": "hashes/exlr8-dense-vision-010.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1af4cf9887ed5dc594a7a5eb301ed75674b41377fa21d2616152f7b79055ec39",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-011-44cb0eeddf72-a64ca3c6f2",
+      "path": "hashes/exlr8-dense-vision-011.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "44cb0eeddf7209f3d9813cbec733ef702c007616e1d5dbab56c504ad54759a76",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-012-1bd7288125b0-575f90a08b",
+      "path": "hashes/exlr8-dense-vision-012.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1bd7288125b0d515b914e137e73968fc0f26e5553bf1ac3bd89fc8f6d0e43150",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-013-04272847a3e7-501e189036",
+      "path": "hashes/exlr8-dense-vision-013.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "04272847a3e7d70d869e04046a5abc4a5a0447d7ff17f2c18b601a5e787048cd",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-014-23c0a6cf4c93-9bfda87f2d",
+      "path": "hashes/exlr8-dense-vision-014.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "23c0a6cf4c93bcceeac9e9e1a3063bbf7eab09581d3de0f6a633d0ff7067e940",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-dense-vision-015-fb82cba8e41f-2cc394772d",
+      "path": "hashes/exlr8-dense-vision-015.sha256",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "fb82cba8e41fd7c6520c6f583a2b9e146dc2c0090668515346530f5bf1c33d07",
+      "size_bytes": 73
+    },
+    {
+      "id": "exlr8-vocab-e9b6291b3c07-750ddd61d1",
+      "path": "hashes/exlr8-vocab.sha256",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e9b6291b3c07fa4fa627172e0f25558251af1ae1e0d1523074098c193bb6450d",
+      "size_bytes": 75
+    },
+    {
+      "id": "modules-3d02572a0455-97c7fe3fe8",
+      "path": "modules.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3d02572a0455b832de67fb8e63a54981bc7e8b46e337c95e917bd8122a533bfd",
+      "size_bytes": 413
+    },
+    {
+      "id": "preprocessor-config-ea2ae257e901-36afccab5d",
+      "path": "preprocessor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ea2ae257e901064abdd98dceb19f2b0da06af600bed15e0f99f5c85c37ee9d78",
+      "size_bytes": 511
+    },
+    {
+      "id": "processor-config-168f6a08522f-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "168f6a08522f3ce5dea596d94d003af2fd691742d4f41fe1f9d8cce76bfbf69c",
+      "size_bytes": 1788
+    },
+    {
+      "id": "sentence-bert-config-b1bcd9f2dce3-70fc883359",
+      "path": "sentence_bert_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "b1bcd9f2dce3ae863b359e87d0710b5dbc3314a59ecb4e2f97c7778fc8e4b228",
+      "size_bytes": 747
+    },
+    {
+      "id": "tokenizer-4d777ef5bdc1-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "4d777ef5bdc1aa36227abdfb77c3e49e7b9c892d16e1b6bda41c393504828be4",
+      "size_bytes": 32170510
+    },
+    {
+      "id": "tokenizer-e594c8a90eb0-6a714af7b4",
+      "path": "tokenizer.model",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "e594c8a90eb08d8bda498ff4747977dc827ae0c3c56b5c0d41a605a22d02ef03",
+      "size_bytes": 4689013
+    },
+    {
+      "id": "tokenizer-config-17bd5d6e9364-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "17bd5d6e9364ca49a534e1502076593317c298d4a663623091ed45388f004874",
+      "size_bytes": 1599
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "exlr8-k4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "google",
+      "slug": "embeddinggemma-2"
+    },
+    "publisher": "kindlingai",
+    "slug": "embeddinggemma-2-exlr8-k4-89e1767b",
+    "variant": "EmbeddingGemma 2 EXLR8 K4 89e1767b",
+    "version": "EmbeddingGemma 2 EXLR8 K4 89e1767b"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/kindlingai/embeddinggemma-2-exlr8-k4",
+    "revision": "89e1767badd6f15cb3b9cad8293e72019daa9d58"
+  }
+}

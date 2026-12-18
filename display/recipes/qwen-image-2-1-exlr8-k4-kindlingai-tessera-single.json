@@ -1,0 +1,23 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen Image 2.1 text to image on one DGX Spark with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time, on KindlingAI's EXLR8 K4 release of Qwen's Qwen Image 2.1, with the creator's recipe.toml byte for byte: BF16 compute, task image at 1024 x 1024 and the checkpoint's own 40 Euler steps. One text prompt in, one 1024 x 1024 PNG with an alpha channel out, with the creator's quality seed 42. A job starts the creator's server (POST /v1/images/generations) on loopback, waits for it, sends the one request and writes the PNG; the first job compiles kernels, so it takes longer. Prompts that exceed the text encoder's 1,024 rows, system prompt included, are refused by the server. The creator marks this tier experimental. The creator measured 29.18 s per image at p50 on one GB10 (1 warmup and 5 timed runs, tessera 0.8.0 release candidate). Memory: the creator's size check needs 12.72 GB (weights, scratch and the load copy), which is the declared peak and an estimate until the hardware try measures it. The recipe mounts the files the loader reads (transformer, text encoder, VAE, processor and scheduler), 11.35 GB in all, and runs tessera's v0.8.1 release image (ghcr.io/kindlingai/tessera, by digest) with Python added for the job runner. Licences, for information: the weights are under the Qwen Research License (non-commercial research and evaluation use), the engine and the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen-image-2-1-exlr8-k4-kindlingai-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "exlr8",
+    "executable",
+    "generation",
+    "image",
+    "qwen",
+    "qwen-image",
+    "single",
+    "spark",
+    "tessera",
+    "text-to-image"
+  ],
+  "title": "Qwen Image 2.1 EXLR8 K4 tessera one Spark (KindlingAI)"
+}

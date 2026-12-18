@@ -1,0 +1,20 @@
+{
+  "alignment": "unspecified",
+  "description": "Qwen3-VL-Embedding 2B on one DGX Spark with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM or PyTorch), with the creator's recipe.toml byte for byte (task embed), answering POST /v1/embeddings. The recipe runs tessera's release image v0.8.0 (ghcr.io/kindlingai/tessera, by digest), newer than the v0.7.2 the kit needs; the model is used in place from the read-only mounts, and kernels compile at run time, so the first start is slower. The weights are KindlingAI's calibrated exlr8 K4 release at revision 7f98ec79: 2048-dimension vectors, truncated to any size from 1 up to 2048 through the request's dimensions field (Matryoshka), float or base64 output, and the creator's 32,768-token context. The model also embeds images; the gateway route takes text input only, so image input is declared off. Memory: the declared peak (4,592,324,608 bytes) is the measured use of the content it replaces (6,739,808,256 bytes steady) less the platform's 2 GiB OS floor; the creator's measured tesserax size is 1,564,347,328 bytes (1.56 GB) at 32,768 context and 4 slots. The creator ran a smoke check (a normalized 2048-dimension vector) and published no speed or accuracy figure. Licences, for information: the weights are Apache-2.0; the engine and recipe MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-vl-embedding-2b-exlr8-kindlingai-tessera-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "embedding",
+    "engine",
+    "exlr8",
+    "matryoshka",
+    "qwen3-vl-embedding",
+    "single",
+    "spark",
+    "tessera"
+  ],
+  "title": "Qwen3-VL-Embedding 2B EXLR8 K4 tessera one Spark (KindlingAI)"
+}

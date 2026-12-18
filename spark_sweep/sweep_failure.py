@@ -14,7 +14,7 @@ from vonk_forge_contracts import (
     RecipeDefinition,
 )
 
-from . import memory, policy, recovery, verdict
+from . import memory, policy, recovery, verdict, workload_exit
 from .catalog import (
     Recipe,
 )
@@ -38,7 +38,14 @@ from .source_serving import (
     SourceServing,
 )
 from .state import StateLock
-from .stop import DETACH_EXIT, Detach, StopEvent, StopMode, stop_after
+from .stop import (
+    LEAVE_EXITS,
+    LEAVES_WORK_RUNNING,
+    SOURCE_BEHIND_EXIT,
+    Detach,
+    StopEvent,
+    stop_after,
+)
 from .sweep_contract import (
     HOLD_SLOT_PHASES,
     HoldEnd,
@@ -61,12 +68,26 @@ if TYPE_CHECKING:
     from .run import Sweep
 
 
+# The failure facts a result row copies from its entry (``_facts``); a pass clears them all.
+FAILURE_FIELDS = (
+    "phase",
+    "failure_class",
+    "code",
+    "signature",
+    "cluster",
+    "evidence",
+    "evidence_bundle",
+    "diagnostics",
+)
+
+
 class SweepFailure:
     def run(self: Sweep) -> int:  # pyright: ignore[reportGeneralTypeIssues]
         """Run the sweep. One sweep per state directory.
 
-        SIGTERM detaches (the Controller's work keeps running), SIGINT cancels it, and a
-        ``pause`` file in the state directory drains: see ``stop``.
+        SIGTERM detaches (the Controller's work keeps running), SIGINT cancels it, a
+        ``pause`` file in the state directory drains, and a source older than the library
+        detaches with exit 75 under ``--exit-when-source-behind``: see ``stop``.
         """
         lock = StateLock(self.cfg.state_dir)
         lock.acquire()
@@ -76,12 +97,12 @@ class SweepFailure:
                 return self._run()
             except Detach:  # also while starting or while leaving the fleet
                 self.stop_mode = stop_after(self.stop_mode, StopEvent.SIGTERM)
-                if self.stop_mode is not StopMode.DETACH:
+                if self.stop_mode not in LEAVES_WORK_RUNNING:
                     return 130  # a cancel already under way stays a cancel
                 self.detach()
-                return DETACH_EXIT
+                return LEAVE_EXITS[self.stop_mode]
             finally:
-                if self.stop_mode is not StopMode.DETACH:
+                if self.stop_mode not in LEAVES_WORK_RUNNING:
                     self._flush_evidence()
         finally:
             _restore_signal_handlers(previous)
@@ -151,6 +172,9 @@ class SweepFailure:
                         self.adopt_in_flight()
                         started = True
                     self.tick()
+                    if self.leave_for_newer_source():
+                        self.detach()
+                        return SOURCE_BEHIND_EXIT
                     self.observe_source_wait()
                     if self.drained():
                         self.state.event(
@@ -345,6 +369,10 @@ class SweepFailure:
             else (None if slot or from_download else self._unplaced_recipe(key))
         )
         failure = self._skewed(key, failure, accepted)
+        if slot is not None and accepted is not None:
+            failure = workload_exit.unless_host_fault(
+                failure, (s for s in self.fleet.sparks if s.id in slot["node_ids"])
+            )
         outcome = verdict.disposition(failure)
         if slot is not None and accepted is None and outcome is not Disposition.SKIP:
             self.requeue(key, IdentityReason.UNBOUND)
@@ -621,15 +649,8 @@ class SweepFailure:
             accepted = None
         recipe = accepted.recipe if accepted else None
         facts: dict[str, Any] = {
-            "phase": entry.get("phase"),
-            "failure_class": entry.get("failure_class"),
-            "code": entry.get("code"),
-            "signature": entry.get("signature"),
-            "cluster": entry.get("cluster"),
+            **{name: entry.get(name) for name in FAILURE_FIELDS},
             "attempt": entry.get("attempts"),
-            "evidence": entry.get("evidence"),
-            "evidence_bundle": entry.get("evidence_bundle"),
-            "diagnostics": entry.get("diagnostics"),
             "content_sha256": (recipe.content_sha256 if recipe else None)
             if slot
             else entry.get("content_sha256"),
@@ -756,16 +777,7 @@ class SweepFailure:
             entry["quality"] = quality
         else:
             entry.pop("quality", None)
-        for stale in (
-            "phase",
-            "failure_class",
-            "signature",
-            "cluster",
-            "error",
-            "evidence",
-            "evidence_bundle",
-            "inherited_from",
-        ):
+        for stale in (*FAILURE_FIELDS, "error", "inherited_from"):
             entry.pop(stale, None)
         move_slot(slot, self._hold_after_pass(key, slot, recipe, result.perf))
         self.record_result(

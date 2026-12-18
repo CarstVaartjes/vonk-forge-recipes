@@ -1,0 +1,37 @@
+{
+  "capabilities": [
+    "decision"
+  ],
+  "description": "NVIDIA's mixed NVFP4/FP8 checkpoint of Nemotron 3.5 Decision 8B, a bidirectional Ministral 3 text model that answers choice, yes/no and score questions about supplied evidence with probabilities, without generated text. Quantization-aware distilled from the BF16 checkpoint; about 7.1 GB of weights.",
+  "family_title": "Nemotron",
+  "identity": {
+    "publisher": "nvidia",
+    "slug": "nemotron-3-5-decision-8b-nvfp4-ef1a265d"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "NVIDIA Corporation"
+    ],
+    "spdx": "LicenseRef-OpenMDW-1.1",
+    "url": "https://openmdw.ai/license/1-1/"
+  },
+  "lineage": {
+    "base_model": "nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16",
+    "family": "nemotron",
+    "generation": "Nemotron 3.5",
+    "line": "nemotron-decision-8b",
+    "model": "nemotron-3-5-decision-8b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Nemotron 3.5 Decision 8B NVFP4",
+  "tags": [
+    "nvidia",
+    "nemotron",
+    "decision",
+    "nvfp4"
+  ]
+}

@@ -20,8 +20,12 @@ from recipe_tooling.qualification.memory_need.constants import (
 )
 from recipe_tooling.qualification.memory_need.evidence import load_inputs
 from recipe_tooling.qualification.memory_need.need import calculate_need
+from recipe_tooling.qualification.memory_need.records import EstimateFindingKind
 from recipe_tooling.qualification.memory_need.vllm import absolute_kv_need
-from recipe_tooling.qualification.memory_need.warnings import memory_estimate_warnings
+from recipe_tooling.qualification.memory_need.warnings import (
+    memory_estimate_findings,
+    memory_estimate_warnings,
+)
 from recipe_tooling.qualification.recipe_source import read_recipe_document
 from recipe_tooling.qualification.vllm_memory_fit import assert_memory_fit
 from vonk_forge_contracts import RecipeDefinition
@@ -136,3 +140,16 @@ def test_self_referencing_draft_is_not_a_second_model() -> None:
         if item.name == "speculative-config":
             item.value = '{"method":"deepseek_mtp","model":"/models/target"}'
     assert not configured_draft_model(recipe)
+
+
+def test_missing_cache_geometry_is_an_unavailable_finding() -> None:
+    recipe = _incident_recipe()
+    inputs = load_inputs().model_copy(update={"geometries": {}})
+    slug = recipe.models[0].model.slug
+    found = memory_estimate_findings(
+        recipe, catalog_models(), inputs, document_digest="", touched=True
+    )
+    assert any(
+        item.kind is EstimateFindingKind.UNAVAILABLE and slug in item.text
+        for item in found
+    ), found

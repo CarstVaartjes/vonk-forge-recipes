@@ -1,0 +1,24 @@
+{
+  "about": {
+    "sources": [
+      "https://github.com/Intellindust-AI-Lab/LoopDVR",
+      "https://siruuui.github.io/LoopDVR/"
+    ],
+    "summary": "LoopDVR is a family of dense visual recognition models from Intellindust AI Lab and the GVC Lab at Great Bay University. Its authors call it a looped transformer: the same transformer layers are run several times on an image instead of stacking many different layers, which keeps the number of parameters small. The repository publishes checkpoints for object detection, instance segmentation (LoopSeg) and pose estimation (LoopPose) in several sizes, with inference code, under the Apache-2.0 licence."
+  },
+  "kind": "family-display",
+  "lines": [
+    {
+      "models": [
+        {
+          "slug": "loopseg-x",
+          "title": "LoopSeg-X"
+        }
+      ],
+      "slug": "loopseg",
+      "title": "LoopSeg"
+    }
+  ],
+  "slug": "loopdvr",
+  "title": "LoopDVR"
+}

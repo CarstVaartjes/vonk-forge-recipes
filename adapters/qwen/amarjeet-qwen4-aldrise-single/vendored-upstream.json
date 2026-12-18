@@ -1,0 +1,28 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "recipes/Qwen4-35B-A3B-Aldrise/profiles.sh",
+        "pattern": "^FORK_COMMIT=\"\\$\\{FORK_COMMIT:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^FORK_REPO=\"\\$\\{FORK_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/Qwen4-35B-A3B-Aldrise/manifests/nvfp4.json",
+        "pattern": "^[ \\t]*\"repo\":\\ \"(?P<repo>[^\\s\"\\'`}),;\\]:]+/[^\\s\"\\'`}),;\\]:]+)\",[^\\n]*\\n^[ \\t]*\"revision\":\\ \"(?P<version>[0-9a-f]{40})\","
+      },
+      "sidecars": {
+        "binds": "sidecars",
+        "datasource": "hf-revision",
+        "file": "recipes/Qwen4-35B-A3B-Aldrise/manifests/sidecars.json",
+        "pattern": "^[ \\t]*\"repo\":\\ \"(?P<repo>[^\\s\"\\'`}),;\\]:]+/[^\\s\"\\'`}),;\\]:]+)\",[^\\n]*\\n^[ \\t]*\"revision\":\\ \"(?P<version>[0-9a-f]{40})\","
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "aldrise-serve"
+  ]
+}

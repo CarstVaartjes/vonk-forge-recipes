@@ -1,10 +1,10 @@
 FROM docker.io/lmsysorg/sglang@sha256:bc811ac7ac68c6fca116a49750baca817b8613a30abface8a347682b55d132e3
 
-# NVIDIA local-ai-inference-recipes v0.71: this tier runs the image the kit measured (its performance.yaml
+# NVIDIA local-ai-inference-recipes v0.78: this tier runs the image the kit measured (its performance.yaml
 # runtime_revision), pinned by the linux/arm64 manifest; added: the licence, the Vonk launcher, the runtime user and
 # our shared Inkling forced-tool-choice patch (adapters/inkling/small-dual), as on knapcio's tier of the same image.
 LABEL org.opencontainers.image.source="https://github.com/NVIDIA/local-ai-inference-recipes" \
-      org.opencontainers.image.revision="acef2a320c22eb3e1b530e5315253c0dc8932d25"
+      org.opencontainers.image.revision="9ba35fd7c76e1fcd09456fdd51e3ee9cd85f2e85"
 COPY LICENSE /opt/vonk/LICENSE.upstream
 COPY --chmod=0755 sglang-serve /opt/vonk/bin/sglang-serve
 COPY inkling-forced-tool-grammar.py /opt/vonk/build/inkling-forced-tool-grammar.py

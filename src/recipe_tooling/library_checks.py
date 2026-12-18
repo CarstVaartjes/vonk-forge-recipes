@@ -184,7 +184,8 @@ def validate_families(
 
 
 def source_owner(source_reference: str) -> str | None:
-    """The account a recipe's ``provenance.source_reference`` lives under.
+    """The account a source URL lives under (a recipe's display ``origin`` or its
+    ``provenance.source_reference``).
 
     ``github.com/<owner>`` (also for raw.githubusercontent.com) or
     ``huggingface.co/<owner>`` (a dataset's or Space's too), lower case: the key a
@@ -218,15 +219,24 @@ def creator_by_owner(creators: Mapping[str, CreatorDisplay]) -> dict[str, str]:
     return claims
 
 
-def recipe_creator(recipe: RecipeDefinition, claims: Mapping[str, str]) -> str | None:
-    """The slug of the creator that claims the recipe's source account, if any."""
+def creator_account(recipe: RecipeDefinition, display: RecipeDisplay) -> str | None:
+    """The account of the repository the recipe came from: its display's
+    ``origin`` when it names one, else ``provenance.source_reference``'s."""
 
-    owner = source_owner(recipe.provenance.source_reference or "")
+    return source_owner(display.origin or recipe.provenance.source_reference or "")
+
+
+def recipe_creator(
+    recipe: RecipeDefinition, display: RecipeDisplay, claims: Mapping[str, str]
+) -> str | None:
+    """The slug of the creator that claims the recipe's account, if any."""
+
+    owner = creator_account(recipe, display)
     return claims.get(owner) if owner else None
 
 
 def about_problems(
-    recipes: Iterable[RecipeDefinition],
+    recipes: Iterable[tuple[RecipeDefinition, RecipeDisplay]],
     engines: Mapping[str, EngineDisplay],
     creators: Mapping[str, CreatorDisplay],
     families: Mapping[str, FamilyDisplay],
@@ -240,18 +250,18 @@ def about_problems(
     except ContractResolutionError as error:
         problems.append(str(error))
         claims = {}
-    for recipe in recipes:
+    for recipe, display in recipes:
         slug = recipe.identity.slug
         if recipe.runtime.engine not in engines:
             problems.append(
                 f"recipes/{slug}.json: engine {recipe.runtime.engine!r} has no "
                 f"display/engines/{recipe.runtime.engine}.json"
             )
-        owner = source_owner(recipe.provenance.source_reference or "")
+        owner = creator_account(recipe, display)
         if owner is None:
             problems.append(
-                f"recipes/{slug}.json: provenance.source_reference names no "
-                "GitHub or Hugging Face account"
+                f"recipes/{slug}.json: its origin (display origin, else "
+                "provenance.source_reference) names no GitHub or Hugging Face account"
             )
         elif owner not in claims:
             problems.append(

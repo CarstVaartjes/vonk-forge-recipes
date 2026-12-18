@@ -1,0 +1,21 @@
+{
+  "api": {
+    "instructions": false,
+    "max_input_chars": 600,
+    "mode": "audio_speech",
+    "response_formats": [
+      "wav",
+      "pcm"
+    ],
+    "speed": false,
+    "voices": [
+      "default"
+    ]
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen3-tts-12hz-1-7b-base-exlr8-k4-kindlingai-tessera-single"
+  },
+  "kind": "recipe-api",
+  "option_choices": []
+}

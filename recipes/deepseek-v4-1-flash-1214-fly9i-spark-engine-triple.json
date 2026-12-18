@@ -1,0 +1,216 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/llm/fly9i-spark-engine-ds41"
+      },
+      "dockerfile": "adapters/llm/fly9i-spark-engine-ds41/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "github.com",
+          "raw.githubusercontent.com",
+          "release-assets.githubusercontent.com",
+          "objects.githubusercontent.com",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-fly9i-spark-engine-triple"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "deepseek-v4.1-flash"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "9e98d2d1834ea5d83f60c7d2779feb17f5b6b4b02e703ccf19278a4122078d8b",
+        "kind": "model",
+        "publisher": "deepseek-ai",
+        "slug": "deepseek-v4-1-flash-1214-native-8108c1f4"
+      }
+    }
+  ],
+  "options": [],
+  "provenance": {
+    "attribution": [
+      "DeepSeek-AI",
+      "fly9i (zhengfei)"
+    ],
+    "source_reference": "https://github.com/fly9i/spark-engine/tree/737573dfcaf851415b61dcf27b114b3a9bc349cf"
+  },
+  "release": {
+    "released_at": "2026-12-17",
+    "version": "0.3.31"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "mode",
+        "setting": null,
+        "value": "ds41"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      }
+    ],
+    "engine": "spark-engine",
+    "entrypoint": [
+      "/opt/vonk/bin/spark-engine-serve"
+    ],
+    "environment": [
+      {
+        "name": "DS41_MODEL_NAME",
+        "value": "DeepSeek-V4.1-Flash-1214"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 90
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "triple",
+    "node_count": 3,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 3
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 510311319797,
+            "image_bytes": 12000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 205000000000
+          },
+          "memory": {
+            "peak_bytes": 120157549056,
+            "reserve_bytes": 0
+          }
+        }
+      },
+      {
+        "count": 2,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 510311319797,
+            "image_bytes": 12000000000,
+            "safety_margin_bytes": 20000000000,
+            "working_bytes": 205000000000
+          },
+          "memory": {
+            "peak_bytes": 120157549056,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 64,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "deepseek-v4.1-flash"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

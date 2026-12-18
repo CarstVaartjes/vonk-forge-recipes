@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/mistral-5-nano-95b-a7b-preview-enntity-atlas-single",
+  "service_recipes": {
+    "alias": "sparkchonk-nano",
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "NEM_TOOL",
+      "MIS_LOW_V_RED"
+    ],
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context canaries; reasoning_effort low for short probes (none is refused); temperature 0 only (Spark mode refuses sampling); tool calls with tool_choice auto, streamed or not"
+      ]
+    }
+  }
+}

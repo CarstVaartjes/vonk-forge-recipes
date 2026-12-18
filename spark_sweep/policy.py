@@ -65,6 +65,11 @@ def recent_boost(now: float, days: float, factor: float = 1.5) -> Boost:
     return boost
 
 
+def owner_boosted(priority: float) -> bool:
+    """True when a placement priority comes from the owner's explicit boost."""
+    return priority > 1.0
+
+
 def make_priority(keywords: Sequence[str], seed: Collection[str]) -> Boost:
     """The owner's explicit priority only: keyword families and the operator's seed list.
 
@@ -213,7 +218,10 @@ def order_queue(
     refreshed: Collection[str] = (),
     boost: Boost = no_boost,
 ) -> list[str]:
-    """Cached singles, cached duals, then downloads; smallest models first.
+    """Ready work before downloads, smallest models first.
+
+    Ready singles lead ready duals, except that an owner-boosted dual leads singles of equal
+    boost.
 
     ``ready`` is the recipe keys whose exact assets are on the NAS (the sweep's one readiness
     definition); greedy plans' projected reuse is never NAS cache.
@@ -238,7 +246,12 @@ def order_queue(
 
     def priority(key: str) -> tuple[int, float, int, int, int, int]:
         recipe = recipes[key]
-        category = (0 if recipe.node_count == 1 else 1) if key in ready else 2
+        # At equal explicit boost a ready dual goes first, so a single never takes a lane
+        # the boosted dual then waits on; unboosted, cached singles lead the duals.
+        dual_first = owner_boosted(boost(recipe))
+        category = (
+            (0 if (recipe.node_count == 2) == dual_first else 1) if key in ready else 2
+        )
         size = sum(sizes.get(d, 0) for d in recipe.model_set)
         # The owner's explicit priority leads its tier (callers pass ``make_priority``).
         return (
