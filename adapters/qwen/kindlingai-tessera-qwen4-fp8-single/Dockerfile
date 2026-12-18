@@ -1,5 +1,5 @@
 # KindlingAI's Qwen4-35B-A3B official-FP8 recipe for one DGX Spark (kindlingai/recipes at commit ba5d935c, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/d186c5807d2916e51d77a024a7f1008307c79332/qwen4-35b-a3b/dgx-spark/1x/fp8-tessera)
+# https://github.com/kindlingai/recipes/tree/b19b53c7ab0c9bd098946d5f613a51e976b19d0d/qwen4-35b-a3b/dgx-spark/1x/fp8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on Qwen's official FP8 checkpoint (MXFP8 experts and
 # head, BF16 compute, FP8 KV) and KindlingAI's EXLR8 k4 DFlash2 drafter. The kit requires tesserax 0.8.0 or newer. This pins
 # tessera's v0.8.0 release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image
@@ -7,10 +7,10 @@
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:c162a91991d64dad82725cfc3f1bc9ef5fe91b45077b99c8dcf27e096f15092f
+FROM ghcr.io/kindlingai/tessera@sha256:033f75bbd301df84d795981106c00d574bea19e9141892e4b65c60937cb4ea07
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="d186c5807d2916e51d77a024a7f1008307c79332" \
+      org.opencontainers.image.revision="b19b53c7ab0c9bd098946d5f613a51e976b19d0d" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
