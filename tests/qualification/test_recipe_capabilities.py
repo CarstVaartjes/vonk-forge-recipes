@@ -16,12 +16,15 @@ from typing import Any
 
 import pytest
 from documents import model_display, recipe_api, recipe_display
+from documents import recipe as load_recipe
 
+from recipe_tooling.checks.image_smoke_case import added_slugs, base_route_takes_image
 from recipe_tooling.qualification.capabilities import (
     ROOT,
     UNPARSED_ARITHMETIC,
     Capabilities,
     generic_case_problems,
+    image_smoke_problems,
     mode_case_problems,
     multimodal,
     serving_capabilities,
@@ -361,3 +364,30 @@ def test_every_kit_flag_entry_cites_its_source_and_names_a_recipe() -> None:
         assert (ROOT / "recipes" / f"{slug}.json").exists(), slug
         assert entry["source"]
         assert entry.get("tool_parser") or entry.get("reasoning_parser")
+
+
+def test_a_recipe_that_takes_images_needs_a_smoke_case_that_sends_one() -> None:
+    templates = DEFINITIONS["service_case_templates"]
+    assert image_smoke_problems("x", ["M0", "A323"], templates, declares_image=True)
+    assert not image_smoke_problems(
+        "x", ["M0", "V_RED"], templates, declares_image=True
+    )
+    assert not image_smoke_problems(
+        "x", ["M0", "LFM_OCR"], templates, declares_image=True
+    )
+    assert not image_smoke_problems(
+        "x", ["M0", "A323"], templates, declares_image=False
+    )
+
+
+def test_only_an_added_recipe_is_judged() -> None:
+    assert added_slugs(["recipes/new.json", "api/recipes/new.json"]) == ["new"]
+    assert added_slugs(["api/recipes/old.json", "display/recipes/old.json"]) == []
+
+
+def test_only_the_default_launch_decides_whether_a_recipe_takes_images() -> None:
+    def takes(slug: str) -> bool:
+        return base_route_takes_image(load_recipe(slug), recipe_api(slug))
+
+    assert takes("qwen3-6-35b-a3b-nvfp4-r0b0tlab-vllm-single") is False
+    assert takes("lightonocr-3-1b-vllm-single") is True
