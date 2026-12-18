@@ -699,6 +699,9 @@
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/gr8-serve",
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/gr8-serve"
     ],
+    "adapters/_shared/70f74691-tessera-serve": [
+      "adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve"
+    ],
     "adapters/_shared/808957bc-LICENSE.upstream": [
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",
       "adapters/mimo/tonyd2wild-vllm-dual/LICENSE.upstream",
@@ -1101,7 +1104,6 @@
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-live-single/tessera-serve",
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve"
     ],
     "adapters/_shared/dacf4766-spark-engine-serve": [

@@ -25,6 +25,9 @@ ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
 # The copy of the wrapper that also reads the [weights.extra] and [profile.NAME.weights.extra] tables, for the kits whose recipe.toml uses either.
 TABLE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single"
 TABLE_WRAPPER = "d969ab4b-tessera-serve"
+# The copy that also writes ``.complete.<manifest>`` for an extra the recipe's [serve] table names a manifest for.
+MANIFEST_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-live-single"
+MANIFEST_WRAPPER = "70f74691-tessera-serve"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -220,7 +223,12 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
     assert argv is not None
     assert argv[2:4] == ["--model", "/models/target"]
     hub = tmp_path / "home/.cache/tessera/recipes/hf"
-    staged = sorted(p.parent for p in hub.rglob(".complete")) if hub.exists() else []
+    serve = pinned.get("serve", {})
+    for extra, spec in extras.items():
+        manifest = serve.get(f"{extra}_manifest")
+        marker = ".complete" if manifest is None else f".complete.{manifest}"
+        assert (hub / spec.replace("@", "/") / marker).is_file()
+    staged = sorted(p.parent for p in hub.rglob(".complete*")) if hub.exists() else []
     assert staged == sorted(hub / spec.replace("@", "/") for spec in extras.values())
     for extra, spec in extras.items():
         linked = hub / spec.replace("@", "/") / "model.safetensors"
@@ -331,7 +339,13 @@ def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
         kit_recipe(document).read_text(),
         re.MULTILINE,
     )
-    wanted = ROOT / "adapters/_shared" / (TABLE_WRAPPER if table else "tessera-serve")
+    serve = tomllib.loads(kit_recipe(document).read_text()).get("serve", {})
+    extras = tomllib.loads(kit_recipe(document).read_text())["weights"].get("extra", {})
+    manifest = any(f"{name}_manifest" in serve for name in extras)
+    wrapper = (
+        MANIFEST_WRAPPER if manifest else TABLE_WRAPPER if table else "tessera-serve"
+    )
+    wanted = ROOT / "adapters/_shared" / wrapper
     context = ROOT / document.execution.build.context.path
     assert (context / "tessera-serve").read_bytes() == wanted.read_bytes()
 
@@ -378,3 +392,30 @@ def test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe(document
     assert passed <= tables.keys(), (
         f"{sorted(passed - tables.keys())} not in {sorted(tables)}"
     )
+
+
+def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp_path):
+    # tesserax asks for an extra with its [serve] <name>_manifest and finds it offline only under
+    # <cache>/hf/<owner>/<repo>/<commit>/.complete.<manifest> (the shape hub.rs `snapshot` checks);
+    # an extra with no manifest keeps the plain .complete.
+    plain = f"kindlingai/draft@{'a' * 40}"
+    asr = f"kindlingai/asr@{'b' * 40}"
+    toml = (
+        f'[weights]\nhf = "o/r@{"c" * 40}"\n\n[weights.extra]\nasr = "{asr}"\n'
+        f'draft = "{plain}"\n\n[serve]\ntask = "live"\nasr_manifest = "k4"\n'
+        'tts_manifest = "bit300"\n\n[config."generation_config.json"]\nasr_manifest = "no"\n'
+    )
+    for name in ("asr", "draft"):
+        (tmp_path / "mounts" / name).mkdir(parents=True)
+        (tmp_path / "mounts" / name / "model.safetensors").write_text(name)
+    kit_file = tmp_path / "recipe.toml"
+    kit_file.write_text(toml)
+    image = image_with(tmp_path, kit_file, "kit")
+    done, argv = run({}, "--recipe", "kit", image=image, context=MANIFEST_ADAPTER)
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    hub = tmp_path / "home/.cache/tessera/recipes/hf"
+    assert (hub / asr.replace("@", "/") / ".complete.k4").is_file()
+    assert not (hub / asr.replace("@", "/") / ".complete").exists()
+    assert (hub / plain.replace("@", "/") / ".complete").is_file()
+    assert (hub / asr.replace("@", "/") / "model.safetensors").read_text() == "asr"
