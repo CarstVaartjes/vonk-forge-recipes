@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -124,14 +125,30 @@ def test_comfy_image_output_names_satisfy_sweep(
     spec.loader.exec_module(adapter)
     rendered = tmp_path / "rendered"
     rendered.mkdir()
-    Image.new("RGB", (8, 8)).save(rendered / "arbitrary-workflow-name_00001_.png")
-    output = adapter.copy_output(rendered, tmp_path / "outputs", "image/png")
+    arguments = {arg.name: arg.value for arg in recipe.runtime.arguments}
+    workflow = json.loads(
+        (
+            ROOT
+            / recipe.execution.build.context.path
+            / "workflows"
+            / Path(str(arguments["workflow"])).name
+        ).read_text(encoding="utf-8")
+    )
+    result = workflow.get("result", {})
+    if "names" in result:
+        # Named outputs: ComfyUI saves each prefix as <prefix>_<counter>.png.
+        for name in result["names"]:
+            Image.new("RGB", (8, 8)).save(rendered / f"{name}_00001.png")
+        outputs = adapter.publish_outputs(
+            rendered, tmp_path / "outputs", "image/png", result
+        )
+    else:
+        Image.new("RGB", (8, 8)).save(rendered / "arbitrary-workflow-name_00001_.png")
+        outputs = [adapter.copy_output(rendered, tmp_path / "outputs", "image/png")]
     definition = load_definitions(ROOT / "qualification")["recipes"][
         f"{recipe.identity.publisher}/{path.stem}"
     ]
     assertions = [a for a in definition["assertions"] if a["kind"] == "file-names"]
     assert assertions
-    assert (
-        evaluate(assertions, [Output(output.name, "image/png", output.read_bytes())])
-        == {}
-    )
+    written = [Output(out.name, "image/png", out.read_bytes()) for out in outputs]
+    assert evaluate(assertions, written) == {}

@@ -404,5 +404,41 @@ class ComfyUIWorkflowControlTests(unittest.TestCase):
             _prompt(adapter, workflow, {**arguments, "width": 1000})
 
 
+NAMED_OUTPUTS = {
+    "mime": "image/png",
+    "count": 2,
+    "names": ["tatami_ao", "tatami_height"],
+}
+
+
+@pytest.mark.parametrize(
+    "rendered",
+    [
+        ("tatami_ao_00001.png",),
+        ("tatami_ao_00001.png", "tatami_ao_00002.png", "tatami_height_00001.png"),
+        ("tatami_ao_00001.png", "tatami_height_00001.png", "preview_00001.png"),
+    ],
+    ids=["missing", "duplicate", "unexpected"],
+)
+def test_named_outputs_publish_exactly_the_declared_maps(
+    tmp_path: Path, rendered: tuple[str, ...]
+) -> None:
+    spec = importlib.util.spec_from_file_location(
+        "comfyui_tatami_job", ROOT / "adapters/media/comfyui-tatami/comfyui_job.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    comfy_output = tmp_path / "output"
+    comfy_output.mkdir()
+    for name in rendered:
+        (comfy_output / name).write_bytes(b"png")
+    outputs = tmp_path / "outputs"
+    with pytest.raises((RuntimeError, FileNotFoundError)):
+        module.publish_outputs(comfy_output, outputs, "image/png", NAMED_OUTPUTS)
+    assert not outputs.exists()
+
+
 if __name__ == "__main__":
     unittest.main()
