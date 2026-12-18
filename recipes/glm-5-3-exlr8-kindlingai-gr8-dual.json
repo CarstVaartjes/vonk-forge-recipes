@@ -3795,7 +3795,7 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/7b2326aa60d236748325c91538e0a267ea8c0d49/glm-5.3/dgx-spark/2x/exlr8-gr8"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/54e689b1461d5421371a7f85b277f34c4083c57c/glm-5.3/dgx-spark/2x/exlr8-gr8"
   },
   "release": {
     "released_at": "2026-11-28",
