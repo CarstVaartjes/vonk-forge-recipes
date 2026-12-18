@@ -41,7 +41,7 @@ PLATFORM = [
 ENVIRON = {
     "VONK_MASTER_ADDR": "192.0.2.1",
     "VONK_MASTER_PORT": "29500",
-    "NCCL_SOCKET_IFNAME": "enp1s0f1np1",
+    "NCCL_SOCKET_IFNAME": "=enp1s0f1np1",
     "NCCL_IB_HCA": "=rocep1s0f1:1,roceP2p1s0f1:1",
 }
 

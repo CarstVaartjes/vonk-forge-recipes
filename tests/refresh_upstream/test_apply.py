@@ -549,6 +549,7 @@ class SelfHealingTests(unittest.TestCase):
             "check-dockerfile-paths",  # judges added tooling code, not refresh data
             "check-serial-reads",
             "check-nccl-ib-hca",
+            "check-nccl-selector-copy",
             "check-ngc-shell-entrypoint",
             "check-wire-only",
             "check-closed-sets",  # structural pass over contracts/src, not refresh data

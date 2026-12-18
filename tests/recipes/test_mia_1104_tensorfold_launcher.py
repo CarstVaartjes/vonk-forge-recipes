@@ -30,7 +30,7 @@ FABRIC = {
     "VONK_MASTER_PORT": "29500",
     "NCCL_IB_HCA": "=rocep1s0f0:1,roceP2p1s0f0:1",
     "NCCL_IB_GID_INDEX": "3",
-    "NCCL_SOCKET_IFNAME": "enp1s0f0np0",
+    "NCCL_SOCKET_IFNAME": "=enp1s0f0np0",
 }
 PLACEMENT = [
     "--tp",
