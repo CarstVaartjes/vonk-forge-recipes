@@ -1456,9 +1456,9 @@ and on another file system. The front ends answer any request `model`, so the al
 the window, so each API document states `max_input_tokens`.
 
 Enntity's Atlas recipes (`runtime.engine: atlas`, `adapters/glm/enntity-atlas-sparkglm`,
-`tests/recipes/test_atlas_serve_launcher.py`) run the creator's published image of a kit (SparkGLM:
-`ghcr.io/enntity/atlas-sparkglm`, by digest) as it is: Atlas is AGPL-3.0-only, so nothing of the engine or the kit is
-vendored or rebuilt, and the layer adds only `atlas-serve`, `peer_watch.py` and the non-root user. Each kit pins its own
+`tests/recipes/test_atlas_serve_launcher.py`) run the creator's published image of a kit when it has one (SparkGLM:
+`ghcr.io/enntity/atlas-sparkglm`, by digest) as it is, and the layer adds only `atlas-serve`, `peer_watch.py` and the
+non-root user. Each kit pins its own
 engine commit, so each kit is its own adapter and image; the kit lock binds the Models to the checkpoint and drafter
 pins of the kit's `start.sh`. The image's entrypoint, the creator's `/opt/atlas/serve.py`, stays the launcher:
 `atlas-serve` sets its managed-container contract from the platform (`NODE_RANK`, `MASTER_ADDR`, `MASTER_PORT` from
@@ -1481,6 +1481,14 @@ A two-Spark recipe owns its Sparks, so it takes the creator's dedicated-node val
 The profiles' `ATLAS_KDA_FLASH_LIBRARY` path is a switch the engine never opens (the FlashKDA bridge is compiled in:
 `crates/spark-model/src/layers/glm5_kda/flash_prefill.rs`), so the image's missing `libatlas_mango_flash.so` is no
 fault. Atlas serves `atlas_*` metrics the agent has no parser for, so the recipes declare none.
+SparkChonk (`adapters/mistral/enntity-atlas-sparkchonk`, `tests/recipes/test_sparkchonk_atlas_serve.py`) publishes no
+image (its `start.sh` builds the runner on the host), so its image is built from the kit's pins: the Atlas commit of
+`install/atlas-source.json` fetched as its codeload archive by sha256 and built as `start.sh` builds it, the kit's
+front end (`install/*.py`) vendored byte for byte, its `requirements.txt` closure hash-locked at the kit commit's time.
+Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and revisions (NOTICE: Corresponding Source).
+`atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
+with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
+bind of `serving.serve()`; a front end that binds anything else refuses, and the build runs `atlas-serve --check`.
 
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
