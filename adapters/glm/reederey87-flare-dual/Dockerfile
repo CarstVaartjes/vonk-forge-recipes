@@ -1,21 +1,25 @@
 # Reederey87's GLM-5.3-Flash-FP4-Local Flare path (glm53-flash-fp4-b12x-2x-dgx-spark, Apache-2.0): NVIDIA's Flare
-# (NVIDIA/hyperflare-inference 571a4471) serving a core that Ignition exports on the two Sparks. The creator publishes no
-# image of this path (its scripts/flare_build.sh, flare_native_deps.sh and flare_prepare_recipes_env.sh build on the Spark),
-# so this builds the same pieces, pinned the way recipes/flare-glm53.json pins them:
-#   - the serving binary: flare 571a4471 with the creator's patches/flare-mixed-prefill-cap.patch (a decode-aware cap on
-#     prefill tokens per step; the kit's native arm f754cd21), `cargo build --release --locked --manifest-path flare-cli/Cargo.toml`;
-#   - the export stack, Python 3.12: hyperflare-recipes 339ca580, ignition and flare-heliopause from the unpatched flare
-#     571a4471, flashinfer e34540cc7 (BUILD_NVEP=0, FLASHINFER_BUILD_NO_PIP=1, CUTE_DSL_ARCH=sm_121a), the Python packages
-#     locked in requirements.lock (our resolution: the creator's uv.lock was left unlocked).
+# (NVIDIA/hyperflare-inference a0df39ba, v0.7.5) serving a core that Ignition exports on the two Sparks. The creator publishes no
+# image of this path (its scripts/flare_build_binary_arm.sh, flare_native_deps.sh and the stack-075 window kit build on the Spark),
+# so this builds the same pieces, pinned the way its v0.7.5 vision production pins them (stack-075, RELEASES of
+# https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark/blob/773e213ad6d3d7790eb427ffd8849994ba4d672e/scripts/flare_refresh_stack.py
+# and the launch of .../scripts/flare_candidate.py at the same commit; a change to that RELEASES list is a reason to review this recipe):
+#   - the serving binary: flare a0df39ba with the creator's patches/stack-075/flare-mixed-prefill-cap.patch (a decode-aware cap on
+#     prefill tokens per step; the kit's native arm 1b719af9), `cargo build --release --locked --manifest-path flare-cli/Cargo.toml`;
+#   - the export stack, Python 3.12: hyperflare-recipes ba577682, ignition and flare-heliopause from flare a0df39ba, flashinfer
+#     2a609f33 (BUILD_NVEP=0, FLASHINFER_BUILD_NO_PIP=1, CUTE_DSL_ARCH=sm_121a), the Python packages locked in requirements.lock (our
+#     resolution of the creator's recipes/flare-075/uv.lock), and the creator's two stack-075 export patches: Flare #954 (RoCE
+#     load programs, patches/stack-075/flare-roce-load-programs-954.patch) on Ignition and the GLM vision A16 activations
+#     (patches/stack-075/recipes-glm53-vision-a16.patch) on hyperflare-recipes. FlashInfer needs no overlay at this pin.
 # Both flare trees and hyperflare-recipes are pinned by full commit and by the sha256 of their codeload archive; flashinfer
 # (dynamic version from git) is fetched by its commit and checked. The build fails closed if any differs. CUDA 13.0 is the
 # creator hosts' toolkit. Thin layer on top: the launcher, the committed development signing identity, the licence texts and
 # the non-root user.
-ARG FLARE_COMMIT=571a44712a281dd2b523585ad57a8811405d063d
-ARG FLARE_ARCHIVE_SHA256=18f537c27544e5666e69f1956169df867e7057230a80b6ef352a87f27cab8e6d
-ARG RECIPES_COMMIT=339ca580a3447e6c2d75afc163c3efe4491c64dc
-ARG RECIPES_ARCHIVE_SHA256=405652ef8b53da5bb46ad24944a5add11a570771a803302294f60e91457a64aa
-ARG FLASHINFER_COMMIT=e34540cc795c7a0be67943e9db1bf0518ec459ae
+ARG FLARE_COMMIT=a0df39ba0943e6fa75072600f3da433b0c1167f5
+ARG FLARE_ARCHIVE_SHA256=76905522df272ad0ebfcec44821c7c5f1f8723fc6c262abc82c8dc08164a5505
+ARG RECIPES_COMMIT=ba5776820a0dca643d7e05670f39bd5b9db4b3a6
+ARG RECIPES_ARCHIVE_SHA256=bf7d5d59f92034aee75a04d0f07e639c30a996bcd26d3921a1890753e28807f8
+ARG FLASHINFER_COMMIT=2a609f33da9d1704204503b8eb5a30cceb9d9133
 
 FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6
 ARG FLARE_COMMIT
@@ -25,7 +29,7 @@ ARG RECIPES_ARCHIVE_SHA256
 ARG FLASHINFER_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Reederey87/glm53-flash-fp4-b12x-2x-dgx-spark" \
-      org.opencontainers.image.revision="59cee01cd81251748334a175ffdb54de6746a933" \
+      org.opencontainers.image.revision="773e213ad6d3d7790eb427ffd8849994ba4d672e" \
       org.opencontainers.image.licenses="Apache-2.0" \
       io.vonk.source-archive-sha256="${FLARE_ARCHIVE_SHA256}"
 
@@ -45,7 +49,7 @@ COPY requirements.lock /opt/flare/requirements.lock
 RUN python3.12 -m venv /opt/flare/venv \
     && /opt/flare/venv/bin/python -m pip install --no-cache-dir --require-hashes --no-deps -r /opt/flare/requirements.lock
 
-# The unpatched flare tree (ignition and the heliopause extension) and hyperflare-recipes.
+# The flare tree (ignition and the heliopause extension) and hyperflare-recipes.
 WORKDIR /opt/flare/src
 RUN curl -fsSL --retry 3 -o /tmp/flare.tar.gz "https://codeload.github.com/NVIDIA/hyperflare-inference/tar.gz/${FLARE_COMMIT}" \
     && echo "${FLARE_ARCHIVE_SHA256}  /tmp/flare.tar.gz" | sha256sum -c - \
@@ -62,6 +66,23 @@ RUN git init -q flashinfer \
     && git -C flashinfer checkout -q --detach FETCH_HEAD \
     && test "$(git -C flashinfer rev-parse HEAD)" = "${FLASHINFER_COMMIT}"
 
+# The creator's two stack-075 export patches, each checked against the digest of the patch and of the file before and after
+# (the creator's patches/MANIFEST.json entries stack-075-flare-roce-load-programs-954 and stack-075-recipes-glm53-vision-a16).
+# The serving binary below is built from a copy of the same tree, so the copy carries the Ignition patch too; it is Python
+# and no part of the Rust build.
+COPY patches/stack-075/ /opt/flare/patches/
+RUN cd /opt/flare/patches \
+    && echo "6a13402b12b719caeeb2582dfd76b48153f09a3d58bc4bc150ef3bb300045228  flare-roce-load-programs-954.patch" | sha256sum -c - \
+    && echo "c3dc2e9e184aca9db1868d969fc82787a1ec7a4a8fe9e0ad940cd5138ddbdd9b  recipes-glm53-vision-a16.patch" | sha256sum -c - \
+    && cd /opt/flare/src/flare \
+    && echo "26e59b0f135350f9ebe88fbf96bd81013fafeacdfc29d38195b866aa3b229ab1  ignition/components/roce/_preparation.py" | sha256sum -c - \
+    && patch -p1 --no-backup-if-mismatch < /opt/flare/patches/flare-roce-load-programs-954.patch \
+    && echo "863b4c686e7b3ac2e42bcf60c258cb6a308be140bfc3268f8bc77f3ce94a9c93  ignition/components/roce/_preparation.py" | sha256sum -c - \
+    && cd /opt/flare/src/hyperflare-recipes \
+    && echo "127cc11373a3c3d2c5861c00be253524068304cb741702d9797f77ff439723b4  hyperflare_recipes/recipes/glm53/vision.py" | sha256sum -c - \
+    && patch -p1 --no-backup-if-mismatch < /opt/flare/patches/recipes-glm53-vision-a16.patch \
+    && echo "58925d0da536a23b51224688d3a3d957a547fda2172149eac910164c23d87363  hyperflare_recipes/recipes/glm53/vision.py" | sha256sum -c -
+
 # Local packages without their dependencies (the lock holds those). BUILD_NVEP=0 FLASHINFER_BUILD_NO_PIP=1 CUTE_DSL_ARCH=sm_121a
 # are the creator's build environment (scripts/flare_env.sh); the jobs are its CARGO_BUILD_JOBS=2 MAX_JOBS=2.
 # The import smoke runs from /, not WORKDIR: /opt/flare/src/flashinfer (the checkout) would shadow the package as a namespace package.
@@ -75,9 +96,8 @@ RUN /opt/flare/venv/bin/python -m pip install --no-cache-dir --no-deps --no-buil
     && /opt/flare/venv/bin/python -c "import torch, flashinfer, b12x, ignition, hyperflare_recipes, flare_heliopause" \
     && test -x /opt/flare/venv/bin/ignition
 
-# The serving binary: a separate patched copy of the same flare tree (the creator's native arm).
-COPY patches/flare-mixed-prefill-cap.patch /opt/flare/patches/flare-mixed-prefill-cap.patch
-RUN test "$(sha256sum /opt/flare/patches/flare-mixed-prefill-cap.patch | cut -d' ' -f1)" = 5459b44d7011a4951ebfe11dd1b57cbb3089f06f5bc5f0af5ed64145778ed252 \
+# The serving binary: a separate patched copy of the same flare tree (the creator's native arm 1b719af9).
+RUN test "$(sha256sum /opt/flare/patches/flare-mixed-prefill-cap.patch | cut -d' ' -f1)" = 0714e51279fad1b7e18ab31789039975ea16e540000a316a547902203ad87029 \
     && mkdir -p /opt/flare/native \
     && cp -a /opt/flare/src/flare/. /opt/flare/native/ \
     && cd /opt/flare/native \
