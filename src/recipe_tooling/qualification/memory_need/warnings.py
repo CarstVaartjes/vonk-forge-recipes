@@ -81,6 +81,36 @@ def estimate_problems(
         return [EstimateFinding(kind, f"{label}: estimate unavailable: {error}")]
 
 
+def missing_geometry_findings(
+    variant: RecipeDefinition,
+    models: Mapping[str, ModelDefinition],
+    inputs: MemoryInputs,
+    key: str,
+) -> list[EstimateFinding]:
+    """One finding per selected Model without geometry pinned to this launch.
+
+    Several estimate rules treat a missing geometry as a zero term and go on;
+    this net makes every such gap visible, so the term is unknown, never silent.
+    """
+    findings: list[EstimateFinding] = []
+    for selection in variant.models:
+        model = models.get(selection.model.content_sha256)
+        if model is None:
+            continue  # not in the catalog: nothing to pin geometry to
+        try:
+            mn_args.pinned_geometry(
+                variant, selection.model.slug, model, inputs.geometries
+            )
+        except MissingEstimateInput as error:
+            findings.append(
+                EstimateFinding(
+                    EstimateFindingKind.UNAVAILABLE,
+                    f"{key}: estimate unavailable: {error}",
+                )
+            )
+    return findings
+
+
 def memory_estimate_warnings(
     recipe: RecipeDefinition,
     models: Mapping[str, ModelDefinition],
@@ -132,14 +162,12 @@ def memory_estimate_findings(
     ]
     if unchanged:  # unproven here: the proven case returned above
         for variant in multi_sglang:
+            warnings += missing_geometry_findings(variant, models, inputs, key)
             warnings += estimate_problems(
                 key,
-                lambda variant=variant: [
-                    *mn_sglang.sglang_rank_budget_warnings(
-                        variant, models, inputs, key
-                    ),
-                    *mn_sglang.unknown_geometry_warnings(variant, models, inputs, key),
-                ],
+                lambda variant=variant: mn_sglang.sglang_rank_budget_warnings(
+                    variant, models, inputs, key
+                ),
             )
         return warnings
     warnings += [
@@ -151,6 +179,7 @@ def memory_estimate_findings(
     single = recipe.topology.node_count == 1
     measured = mn_evidence.measured_budget(recipe)
     for variant in mn_args.memory_variants(recipe):
+        warnings += missing_geometry_findings(variant, models, inputs, key)
         warnings += estimate_problems(
             key,
             lambda variant=variant: variant_estimate_warnings(
@@ -166,7 +195,7 @@ def memory_estimate_findings(
                 and not mn_args.declares_own_memory(recipe, variant),
             ),
         )
-    return warnings
+    return list(dict.fromkeys(warnings))
 
 
 def variant_estimate_warnings(
@@ -225,7 +254,6 @@ def variant_estimate_warnings(
     warnings = [f"{key}: " + "; ".join(problems)] if problems else []
     if not single and variant.runtime.engine == "sglang":
         warnings += mn_sglang.sglang_rank_budget_warnings(variant, models, inputs, key)
-        warnings += mn_sglang.unknown_geometry_warnings(variant, models, inputs, key)
     elif touched and not envelope_exception(recipe.identity.slug, document_digest):
         warnings += bounded_kv_warnings(variant, models, inputs, key)
     if not single:
@@ -293,7 +321,6 @@ def bounded_kv_warnings(
         resident = mn_sglang.sglang_static_need(
             recipe, models, inputs, key, pinned=False
         )
-        warnings += mn_sglang.unknown_geometry_warnings(recipe, models, inputs, key)
         base = mn_sglang.sglang_preload_free_bytes(recipe, models, inputs)
         if share * base < resident:
             warnings.append(
@@ -326,13 +353,14 @@ def bounded_kv_warnings(
         return warnings  # Multi-Spark SGLang uses sglang_rank_budget_warnings.
     share = Decimal(str(fraction)) if fraction is not None else VLLM_DEFAULT_UTILIZATION
     weights = mn_args.rank_weight_bytes(recipe, models, inputs) if vllm else 0
-    context = 0
-    if vllm:
-        try:
-            context = mn_vllm.absolute_kv_need(recipe, models, inputs)
-        except MissingEstimateInput as error:
-            # The weights check below still holds; the KV term is unknown.
-            warnings.append(f"{key}: full-context KV term unknown: {error}")
+    primary = recipe.models[0]
+    pinned = mn_args.applicable_geometry(
+        recipe,
+        primary.model.slug,
+        models[primary.model.content_sha256],
+        inputs,
+    )
+    context = mn_vllm.absolute_kv_need(recipe, models, inputs) if vllm and pinned else 0
     if vllm and share * TOTAL_BYTES < weights + OVERHEAD_BYTES + context:
         request = (
             f" and one full-context request ({context} bytes/rank)" if context else ""
@@ -343,20 +371,19 @@ def bounded_kv_warnings(
             f"overhead{request}, leaving vLLM no memory for KV cache blocks; raise "
             f"it within admission, shorten the context or set absolute {pools[0]}"
         )
-    try:
-        budget = (mn_evidence.vllm_utilization_envelope(recipe) or 0) + sum(
-            mn_args.pinned_geometry(
+    budget = (mn_evidence.vllm_utilization_envelope(recipe) or 0) + sum(
+        geometry.resident_expansion_bytes
+        for selection in recipe.models
+        if (
+            geometry := mn_args.applicable_geometry(
                 recipe,
                 selection.model.slug,
                 models[selection.model.content_sha256],
-                inputs.geometries,
-            ).resident_expansion_bytes
-            for selection in recipe.models
+                inputs,
+            )
         )
-    except MissingEstimateInput as error:
-        # The weights check above still holds; the expansion term is unknown.
-        unknown = f"{key}: resident expansion term unknown: {error}"
-        return [*warnings, unknown]
+        is not None
+    )
     bounded = evaluate_memory_admission(
         budget, SPARK_MEMORY_BYTES, occupied_bytes=ADMISSION_IDLE_USE_BYTES
     ).admissible

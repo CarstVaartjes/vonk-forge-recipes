@@ -20,9 +20,10 @@ from recipe_tooling.qualification.memory_need.constants import (
 )
 from recipe_tooling.qualification.memory_need.evidence import load_inputs
 from recipe_tooling.qualification.memory_need.need import calculate_need
+from recipe_tooling.qualification.memory_need.records import EstimateFindingKind
 from recipe_tooling.qualification.memory_need.vllm import absolute_kv_need
 from recipe_tooling.qualification.memory_need.warnings import (
-    bounded_kv_warnings,
+    memory_estimate_findings,
     memory_estimate_warnings,
 )
 from recipe_tooling.qualification.recipe_source import read_recipe_document
@@ -141,11 +142,14 @@ def test_self_referencing_draft_is_not_a_second_model() -> None:
     assert not configured_draft_model(recipe)
 
 
-def test_missing_cache_geometry_is_unknown_not_context_zero() -> None:
+def test_missing_cache_geometry_is_an_unavailable_finding() -> None:
     recipe = _incident_recipe()
     inputs = load_inputs().model_copy(update={"geometries": {}})
     slug = recipe.models[0].model.slug
-    warnings = bounded_kv_warnings(recipe, catalog_models(), inputs, "key")
+    found = memory_estimate_findings(
+        recipe, catalog_models(), inputs, document_digest="", touched=True
+    )
     assert any(
-        "full-context KV term unknown" in item and slug in item for item in warnings
-    ), warnings
+        item.kind is EstimateFindingKind.UNAVAILABLE and slug in item.text
+        for item in found
+    ), found

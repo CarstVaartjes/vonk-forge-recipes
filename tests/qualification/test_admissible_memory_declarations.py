@@ -10,7 +10,12 @@ import documents
 import pytest
 from catalog_documents import catalog_models
 from repo_root import ROOT
-from warning_asserts import assert_not_warns, assert_warns, declare_peak
+from warning_asserts import (
+    assert_not_warns,
+    assert_warns,
+    declare_peak,
+    disagreement_texts,
+)
 
 from recipe_tooling.qualification.memory_need import evidence as mn_evidence
 from recipe_tooling.qualification.memory_need import swap as mn_swap
@@ -368,7 +373,7 @@ def test_startup_budget_matches_vllms_free_memory_check() -> None:
     dual = RecipeDefinition.model_validate(dual.model_dump(mode="json"))
     assert startup_budget_warnings(dual) == []
     assert (
-        memory_estimate_warnings(
+        disagreement_texts(
             dual, catalog_models(), load_inputs(), document_digest="", touched=True
         )
         == []

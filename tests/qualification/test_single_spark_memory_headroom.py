@@ -37,15 +37,14 @@ from recipe_tooling.qualification.memory_need.evidence import (
 )
 from recipe_tooling.qualification.memory_need.geometry import CacheGeometry
 from recipe_tooling.qualification.memory_need.need import calculate_need
-from recipe_tooling.qualification.memory_need.records import MissingEstimateInput
+from recipe_tooling.qualification.memory_need.records import EstimateFindingKind
 from recipe_tooling.qualification.memory_need.sglang import (
     sglang_capped_static_need,
     sglang_demand,
-    sglang_rank_budget_warnings,
     sglang_static_need,
 )
 from recipe_tooling.qualification.memory_need.warnings import (
-    bounded_kv_warnings,
+    memory_estimate_findings,
     memory_estimate_warnings,
 )
 from recipe_tooling.qualification.recipe_source import read_recipe_document
@@ -443,12 +442,15 @@ def test_a_drafter_is_charged_inside_the_vllm_budget() -> None:
     models = catalog_models()
 
     def touched() -> list[str]:
-        return memory_estimate_warnings(
-            recipe, models, INPUTS, document_digest="", touched=True
-        )
+        return [
+            item.text
+            for item in memory_estimate_findings(
+                recipe, models, INPUTS, document_digest="", touched=True
+            )
+            if item.kind is EstimateFindingKind.DISAGREEMENT
+        ]
 
-    # The drafter's geometry is not in the inputs: the KV term is reported unknown.
-    assert [w for w in touched() if "term unknown" not in w] == []
+    assert touched() == []
     target_only = recipe.model_copy(deep=True)
     target_only.models = target_only.models[:1]
     target_only.runtime.arguments = [
@@ -745,13 +747,26 @@ def test_state_padding_geometry_needs_five_state_slots_per_request(slots: int) -
         sglang_static_need(recipe, catalog_models(), INPUTS, "glm", pinned=False)
 
 
-def test_an_sglang_launch_without_geometry_is_reported_unknown() -> None:
-    # The lenient SGLang sites skip a Model without geometry; none may do it
-    # silently. Both estimate entry points name the unknown term.
-    recipe = glm_a0()
+def test_an_inadmissible_utilization_still_warns_without_geometry() -> None:
+    # A missing geometry makes the KV term unknown, not the admission check moot.
+    recipe = RecipeDefinition.model_validate(
+        read_recipe_document(
+            ROOT / "recipes/qwen3-8-27b-nvfp4-dflash2-eugr-vllm-single.json"
+        )
+    )
+    declare_peak(recipe)
+    next(
+        item
+        for item in recipe.runtime.arguments
+        if item.name == "gpu-memory-utilization"
+    ).value = "0.97"
     inputs = INPUTS.model_copy(update={"geometries": {}})
-    models = catalog_models()
-    assert_warns(bounded_kv_warnings(recipe, models, inputs, "glm"), "geometry unknown")
-    # The capped path needs every geometry and raises; the entry point reports first.
-    with pytest.raises(MissingEstimateInput):
-        sglang_rank_budget_warnings(recipe, models, inputs, "glm")
+    found = memory_estimate_findings(
+        recipe, catalog_models(), inputs, document_digest="", touched=True
+    )
+    kinds = {item.kind for item in found}
+    assert kinds == {
+        EstimateFindingKind.UNAVAILABLE,
+        EstimateFindingKind.DISAGREEMENT,
+    }, found
+    assert any("set absolute" in item.text for item in found), found
