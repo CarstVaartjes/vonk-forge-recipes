@@ -1,15 +1,15 @@
 # KindlingAI's Inkling-2-Mini EXLR8 bit225 recipe for one DGX Spark (kindlingai/recipes at commit 7082fe46, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/d83c36af0b50928c0c9ef42c5dab314ff80778c3/inkling-2-mini/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/24ee32a1956dfada87f6377f86de68f917705208/inkling-2-mini/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's standalone exlr8 bit225 release of Inkling-2-Mini. The kit needs tessera v0.8.0 or newer.
 # This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README installs tessera with
 # install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b
+FROM ghcr.io/kindlingai/tessera@sha256:abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="d83c36af0b50928c0c9ef42c5dab314ff80778c3" \
+      org.opencontainers.image.revision="24ee32a1956dfada87f6377f86de68f917705208" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
