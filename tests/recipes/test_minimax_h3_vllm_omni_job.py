@@ -487,7 +487,8 @@ def test_a_server_that_dies_while_starting_fails_the_job(
     assert code == job.EXIT_FAILED
     assert not (tmp_path / "outputs" / "video.mp4").exists()
     assert any("exited with status 3 before it was healthy" in line for line in log)
-    assert log[-2].endswith("STOPPING -> DONE")
+    transitions = [line for line in log if "->" in line]
+    assert transitions[-1].endswith("STOPPING -> DONE")  # progress lines may follow
 
 
 @pytest.mark.parametrize(
