@@ -1,0 +1,46 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "speculative-decoding",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "sojufx's NVFP4 repack of Mistral AI's Mistral 5 Nano Preview (NemoChonk 95B-A7B, jointly pretrained with NVIDIA), at immutable revision 5d2bd225d8166ca954b4a6f949d3394c51673505 (the repository head): the routed experts (28 layers of 512, plus the MTP layer) converted from Mistral's MXFP4 (block 32, power-of-two scales) to NVFP4 (block 16, E4M3 scales plus an FP32 per-matrix scale) so Blackwell consumer and workstation GPUs, the DGX Spark's GB10 included, can run them on their native FP4 kernels; everything else (the BF16 and MXFP8 trunk, the vision encoder, embeddings, output head and MTP trunk) is Mistral's release byte for byte. 95.2B total and 6.7B active parameters, a hybrid stack of linear-attention, sparse-MQA attention and MoE layers, a 262,144-token vocabulary and a 1,048,576-token context window; text and image in, text out; tool calling; reasoning effort low, high or max (it cannot be switched off). Mistral-format checkpoint (consolidated safetensors, params.json, tekken.json; tekken.json and LICENSE.md are the same files as Mistral's release), 66.3 GB. The creator reports 99.325% of expert blocks bit-exact after conversion and a worst per-matrix relative L2 error of 9.4e-7 (verification.json). Mistral's reference engine does not load this layout without the creator's patches. Weights are under the Mistral 5 Ecosystem Open-Weight License, a modified MIT licence with conditions on model-as-a-service use and on organisations above $1B revenue (see the LICENSE.md it ships); the licence is information, not a gate.",
+  "family_title": "Mistral",
+  "identity": {
+    "publisher": "sojufx",
+    "slug": "mistral-5-nano-95b-a7b-preview-nvfp4-sojufx-5d2bd225"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "sojufx (NVFP4 repack of the routed experts)",
+      "Mistral AI (pretrained jointly with NVIDIA)"
+    ],
+    "spdx": "LicenseRef-Mistral-5-Ecosystem-Open-Weight-License",
+    "url": "https://huggingface.co/sojufx/NemoChonk-Nano-95B-A7B-Preview-NVFP4/blob/5d2bd225d8166ca954b4a6f949d3394c51673505/LICENSE.md"
+  },
+  "lineage": {
+    "base_model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "family": "mistral",
+    "generation": "Mistral 5",
+    "line": "mistral-nano",
+    "model": "mistral-5-nano-95b-a7b-preview",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "sojufx Mistral 5 Nano 95B-A7B Preview NVFP4",
+  "tags": [
+    "mistralai",
+    "mistral",
+    "nemochonk",
+    "nvfp4",
+    "sojufx"
+  ]
+}

@@ -1595,7 +1595,7 @@ on vLLM and TensorRT-LLM), record them with their source in
 `src/recipe_tooling/qualification/capabilities.py` derives all of this and
 `tests/qualification/test_recipe_capabilities.py` fails CI when a recipe's tags or smoke cases
 disagree with its launch. The same test checks each smoke case's request
-`tool_choice` (`named` for `T_REPORT` and `MIS_T_REPORT`, which force one
+`tool_choice` (`named` for `T_REPORT`, `MIS_T_REPORT` and `MIS_LOW_T_REPORT`, which force one
 function; `auto` for `T_PRODUCT` and `NEM_TOOL`; a case with tools and no
 `tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
 list is non-empty it must hold the case's class (`auto` and `none` are always
@@ -2143,7 +2143,9 @@ that one extension and exactly one media type (`text/plain`); the Controller the
 
 A creator's own smoke proves only what it sends: compare its requests with the
 shared cases the recipe selects (A391 turns thinking off per request; MIS_A391
-sends only `reasoning_effort`) and expect uncovered paths to fail first.
+sends only `reasoning_effort` `none`; a Mistral model that refuses `none`, such as
+Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
+reasoning) and expect uncovered paths to fail first.
 
 A media smoke proves one small, safe output, not full-quality generation. Keep
 native resolution, topology and output codecs; use the smallest frame count the

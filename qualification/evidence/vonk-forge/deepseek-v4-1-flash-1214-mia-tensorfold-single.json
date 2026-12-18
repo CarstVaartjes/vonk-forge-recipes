@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/deepseek-v4-1-flash-1214-mia-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "1dc84c85e5e58c6b7cf110df81a05d7282a88b8fd762c4710f3320e09d3621bf",
+        "source_bundle_sha256": "2c3676d3fcfa0a67fafd9ee01b3ab3f9426d919be030744c16b0903dcaa81796",
+        "runtime_image": {
+          "build_key": "7f939f53eafc0695eab3461f4eb4401bdd0a28e4a80bcea99d13c0475ff2873d",
+          "image_digest": "sha256:4939a43debdf5569bab611bb11915959a439b1ae1860cda5b825609952f28146"
+        },
+        "model_digests": [
+          "0050bd74faa52f86915a9bba2b2b5bd0bffd7e8cd8f32b9ad9eedd1109a161f9",
+          "331aa5e62f1fd4228204ea1fad9476ef5ef3893efa8302b7431582145f347a46"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "f6fbf036aacf39fde0baff28ab2e9406528c8769312ede7032223b9d561095f4"
+      ],
+      "tested_at": "2026-12-17T22:47:30.414080Z",
+      "platform": {
+        "controller_source_sha": "803d22d6edd0ff6ba64eea5cb6248e8be734f3dd",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "1dc84c85e5e58c6b7cf110df81a05d7282a88b8fd762c4710f3320e09d3621bf",
+      "role": "entrypoint",
+      "steady_bytes": 127255511040
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "1dc84c85e5e58c6b7cf110df81a05d7282a88b8fd762c4710f3320e09d3621bf",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-17T22:47:45.829997Z",
+      "cold_first_request_ms": 1141.2,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 463.6,
+            "tokens_per_second": 70.48,
+            "last_token_ms": 7713.5,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "gap": "busy"
+        },
+        {
+          "lane": "prefill-8k",
+          "gap": "busy"
+        },
+        {
+          "lane": "prefill-32k",
+          "gap": "busy"
+        },
+        {
+          "lane": "needle-32k",
+          "gap": "busy"
+        },
+        {
+          "lane": "burst-c4",
+          "gap": "busy"
+        },
+        {
+          "lane": "tool-call",
+          "gap": "busy"
+        },
+        {
+          "lane": "vision",
+          "gap": "busy"
+        }
+      ]
+    }
+  ]
+}

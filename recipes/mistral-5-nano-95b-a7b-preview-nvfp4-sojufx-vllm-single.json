@@ -1,0 +1,329 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "ee7b5f2e97a68a122f172f26bbb6bc76f7f3e505999f302059364fd4d44eefaf",
+        "repository": "docker.io/lmsysorg/sglang"
+      },
+      "context": {
+        "path": "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single"
+      },
+      "dockerfile": "adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "codeload.github.com",
+          "wheels.vllm.ai",
+          "download.pytorch.org",
+          "download-r2.pytorch.org",
+          "pypi.org",
+          "pypi.nvidia.com",
+          "files.pythonhosted.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-nvfp4-sojufx-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "nemochonk"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "0a1571cb827bee16dc4dd70df578de69847e7af26216472c1cd471fd59879814",
+        "kind": "model",
+        "publisher": "sojufx",
+        "slug": "mistral-5-nano-95b-a7b-preview-nvfp4-sojufx-5d2bd225"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 50.8 tok/s for one user and 121.2 for four users (code prompts), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659).",
+          "label": "Mixed NVFP4/FP8 (default)",
+          "value": "nvfp4"
+        },
+        {
+          "env": {
+            "NEMO_TRUNK": "fp8"
+          },
+          "help": "TRUNK=fp8, the creator's lower-drift path: every trunk linear in FP8. The creator reports 45.8 tok/s for one user and 116.2 for four users (code prompts), and a perplexity of 4.1970 (KL 0.0290).",
+          "label": "FP8 trunk",
+          "value": "fp8"
+        }
+      ],
+      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1, the 1,048,576-token context and gpu-memory-utilization 0.80.",
+      "label": "Trunk precision",
+      "name": "trunk"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
+      "sojufx (NVFP4 expert repack, DGX Spark recipe and engine patches, Apache-2.0)",
+      "Mistral AI (NemoChonk vLLM fork, Apache-2.0)",
+      "vLLM contributors (precompiled kernels, Apache-2.0)",
+      "FlashInfer contributors (CUTLASS NVFP4 fused MoE, Apache-2.0)",
+      "SGLang contributors (base image, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/354e904aefd3199fabe2256cf8b43ddded04148d"
+  },
+  "release": {
+    "released_at": "2026-12-17",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "nemochonk"
+      },
+      {
+        "name": "tokenizer-mode",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "config-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "flashinfer_cutlass"
+      },
+      {
+        "name": "dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.80"
+      },
+      {
+        "name": "mm-encoder-attn-backend",
+        "setting": null,
+        "value": "TORCH_SDPA"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":1}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "NEMO_TRUNK",
+        "value": "nvfp4"
+      },
+      {
+        "name": "NEMO_FP8_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "NEMO_CALIBRATE",
+        "value": "0"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 66256516491,
+            "image_bytes": 50000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 33128258245
+          },
+          "memory": {
+            "peak_bytes": 110730585191,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

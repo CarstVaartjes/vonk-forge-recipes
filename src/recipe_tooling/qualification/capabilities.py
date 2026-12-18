@@ -61,9 +61,11 @@ NATIVE_ENGINES = frozenset(
 # parses (a decision model generates no text): no tool or reasoning parser.
 UNPARSED_ENGINES = frozenset({"pytorch-server"})
 
-TOOL_CASES = frozenset({"T_REPORT", "T_PRODUCT", "NEM_TOOL", "MIS_T_REPORT"})
-VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED"})
-STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391")
+TOOL_CASES = frozenset(
+    {"T_REPORT", "T_PRODUCT", "NEM_TOOL", "MIS_T_REPORT", "MIS_LOW_T_REPORT"}
+)
+VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED", "MIS_LOW_V_RED"})
+STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391", "MIS_LOW_A391")
 UNPARSED_ARITHMETIC = {"A391": "A391_UNPARSED", "A323": "A323_UNPARSED"}
 
 # The one endpoint each non-chat API mode serves: a recipe of that mode must list

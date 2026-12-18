@@ -83,6 +83,7 @@ secrets/
 /adapters/deepseek/mia-1214-dsgb10-four/peer_watch.py
 /adapters/deepseek/mia-1214-dsgb10-four/scan-sm121.py
 /adapters/deepseek/mia-1214-dsgb10-four/start_gate.py
+/adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE
 /adapters/deepseek/mia-1214-tensorfold-dual/scan-sm121.py
 /adapters/deepseek/mia-1214-tensorfold-dual/start_gate.py
 /adapters/deepseek/mia-1214-tensorfold-single/licenses/LICENSE
@@ -515,6 +516,7 @@ secrets/
 /adapters/minimax/tonyd2wild-m31-flash-tp4/peer_watch.py
 /adapters/minimax/vcruz-m31-flash-exl3-single/LICENSE
 /adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py
+/adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scan-sm121.py
 /adapters/mistral/voxtral-mini-4b-realtime-vllm-single/vllm
 /adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher
 /adapters/nemotron/atakann-bolt-vllm-single/LICENSE

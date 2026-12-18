@@ -64,6 +64,18 @@ EXEMPT = {
         "modalities text), so vLLM never decodes audio. Dockerfile.production "
         "is vendored byte-identical from upstream (vendored-upstream.json)."
     ),
+    "mistral/tonyd2wild-nemochonk-nano-single": (
+        "Serves Mistral 5 Nano, text and image input only "
+        "(models/mistral-5-nano-*.json: modalities text, image), so vLLM never "
+        "decodes audio. scripts/constraints.txt is vendored byte-identical from "
+        "the kit (vendored-upstream.json); it pins the image's torchaudio."
+    ),
+    "mistral/sojufx-nemochonk-nano-nvfp4-single": (
+        "Serves Mistral 5 Nano, text and image input only "
+        "(models/mistral-5-nano-*.json: modalities text, image), so vLLM never "
+        "decodes audio. The Dockerfile pins torchaudio as the kit's "
+        "docker/Dockerfile does, beside the torch it installs."
+    ),
     "minimax/a3refaat-m3-b12x-dual": (
         "Serves MiniMax-M3, a text-only model (models/minimax-m3-*.json: "
         "modalities text), so vLLM never decodes audio."

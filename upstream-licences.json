@@ -308,7 +308,7 @@
         "licenses/MiaAI-Lab/DeepSeek-v4-Flash-One-DGX-Spark/LICENSE"
       ]
     },
-    "MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks": {
+    "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks": {
       "license": "Apache-2.0",
       "texts": [
         "adapters/deepseek/mia-1214-tensorfold-dual/licenses/LICENSE",
@@ -926,6 +926,13 @@
         "adapters/minimax/tonyd2wild-m31-flash-tp4/LICENSE"
       ]
     },
+    "tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/LICENSE",
+        "licenses/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/NOTICE"
+      ]
+    },
     "tonyd2wild/Qwen3.8-Flash-Next-NVFP4-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [
@@ -1067,6 +1074,13 @@
       "license": "Apache-2.0",
       "texts": [
         "adapters/qwen/sojufx-qwen4-sglang-single/LICENSE.upstream"
+      ]
+    },
+    "sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/LICENSE",
+        "licenses/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/NOTICE"
       ]
     },
     "jakejharris/jjh-hy4-dgx-spark": {
