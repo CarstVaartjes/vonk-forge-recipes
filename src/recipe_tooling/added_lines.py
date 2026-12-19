@@ -4,8 +4,9 @@ The tools judge only lines a change adds. They take that change as diff text
 (``--diff FILE|-``), so a test feeds them text and needs no repository. Git runs
 once, at the edge that calls the tool: ``tools/recipes-cli check`` (``--base REV``,
 or ``--cached`` for the staged change) takes the diff once for every check, and
-``tools/recipes-cli added-lines`` writes it for a single check. This module is the one owner of the diff flags and
-the pathspec. ``git_diff`` also backs the developer shortcut ``--base`` of the
+``tools/recipes-cli added-lines`` writes it for a single check. This module is the one owner of the diff flags,
+the pathspec and the range (``change_range``): every check that diffs against a base
+uses it, so a local run and CI judge the same change. ``git_diff`` also backs the developer shortcut ``--base`` of the
 tools that still take it; tests never call it.
 """
 
@@ -205,12 +206,24 @@ def read_diff(source: str) -> str:
     return Path(source).read_text(encoding="utf-8")
 
 
+def change_range(base: str | None) -> list[str]:
+    """The ``git diff`` arguments that name the change, for every check.
+
+    With a base: the working tree against the merge base with ``base``. Staged and
+    unstaged edits count, so a check run before the commit judges what the commit
+    will hold. On CI's clean checkout this is exactly the PR's change. ``git diff``
+    lists no untracked file. Without a base: the staged change (the pre-commit
+    hook).
+    """
+    return ["--merge-base", base] if base else ["--cached"]
+
+
 def git_diff(root: Path, base: str | None = None) -> str:
-    """The added-lines diff of ``base...HEAD``, or of the staged change if no base.
+    """The added-lines diff of the change (``change_range``).
 
     The edge, never a test: it is the only place git runs for these tools.
     """
-    range_arguments = [f"{base}...HEAD"] if base else ["--cached"]
+    range_arguments = change_range(base)
     completed = subprocess.run(
         [
             "git",
@@ -231,9 +244,9 @@ def git_diff(root: Path, base: str | None = None) -> str:
 
 
 def changed_paths(root: Path, base: str | None = None) -> str:
-    """The added, modified and renamed paths of ``base...HEAD`` (or the staged change),
-    one per line: the input of the checks that stat or read whole changed files."""
-    range_arguments = [f"{base}...HEAD"] if base else ["--cached"]
+    """The added, modified and renamed paths of the change (``change_range``), one per
+    line: the input of the checks that stat or read whole changed files."""
+    range_arguments = change_range(base)
     completed = subprocess.run(
         [
             "git",
@@ -256,7 +269,9 @@ def changed_paths(root: Path, base: str | None = None) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write the added-lines diff.")
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--base", help="diff HEAD against the merge base with REV")
+    source.add_argument(
+        "--base", help="diff the working tree against the merge base with REV"
+    )
     source.add_argument("--cached", action="store_true", help="the staged change")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     arguments = parser.parse_args(argv)

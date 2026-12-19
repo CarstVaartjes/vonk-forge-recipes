@@ -15,6 +15,7 @@ import argparse
 import subprocess
 from pathlib import Path
 
+from recipe_tooling.added_lines import change_range
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import accepted_modalities, api_variants
 from recipe_tooling.qualification.capabilities import image_smoke_problems
@@ -41,7 +42,7 @@ def _added_files(root: Path, base: str) -> list[str]:
             "diff",
             "--name-only",
             "--diff-filter=A",
-            f"{base}...HEAD",
+            *change_range(base),
         ],
         capture_output=True,
         text=True,

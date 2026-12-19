@@ -4,8 +4,8 @@ Large files do not belong in git: declare them with ``tools/adapter-sources add
 <path>...`` instead, which mirrors the bytes and keeps the path out of commits.
 
 The changed paths come in as arguments or ``--paths FILE|-`` (one per line), taken at
-the edge from ``git diff --name-only --diff-filter=AMR <base>...HEAD`` (CI) or
-``--cached`` (the pre-commit hook). A text diff carries no binary sizes, so each path
+the edge from ``added_lines.changed_paths`` (the change against the merge base with
+``--base``, or the staged change for the pre-commit hook). A text diff carries no binary sizes, so each path
 is stat-ed in the checkout. Only changed paths are checked, repository-wide; files
 already in the tree are never re-flagged. There is no waiver and no count.
 """

@@ -273,7 +273,7 @@ def main(argv: list[str] | None = None) -> int:
         "--diff", help="unified -U0 diff to judge: a file, or - for stdin"
     )
     source.add_argument(
-        "--base", help="developer shortcut: diff HEAD against this revision"
+        "--base", help="diff the working tree against the merge base with REV"
     )
     parser.add_argument("--root", type=Path, default=ROOT)
     arguments = parser.parse_args(argv)
