@@ -27,7 +27,7 @@ class Dispatch:
     def __init__(self, runner, window=0.006):
         self.runner = runner
         self.window = window
-        self.jobs = queue.Queue(maxsize=64)
+        self.jobs = queue.Queue(maxsize=128)
         self.worker = threading.Thread(target=self.work, daemon=True)
         self.worker.start()
 
@@ -175,8 +175,6 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, {})
 
     def do_POST(self):
-        # Bound memory before decoding images. Each slot can hold four full
-        # grids while the single Atlas process is busy with another request.
         if not self.server.slots.acquire(blocking=False):
             return self.send(503, {"error": "Server busy"})
         try:
@@ -188,54 +186,72 @@ class Handler(BaseHTTPRequestHandler):
         if self.path not in ("/v1/chat/completions", "/v1/completions", "/tokenize"):
             return self.send(404, {})
         r = self.server.runner
+        image_slot = False
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 16777216:
-                raise ValueError("Expected a JSON request up to 16 MiB")
-            req = json.loads(self.rfile.read(size))
-            raw = self.path == "/v1/completions"
-            if (
-                not raw
-                and self.path == "/v1/chat/completions"
-                and "X-Session-Id" in self.headers
-            ):
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if not 0 < size <= 16777216:
+                    raise ValueError("Expected a JSON request up to 16 MiB")
+                req = json.loads(self.rfile.read(size))
+                raw = self.path == "/v1/completions"
                 if (
-                    not isinstance(req, dict)
-                    or "session_id" in req
-                    or "cache_salt" in req
+                    not raw
+                    and isinstance(req, dict)
+                    and any(
+                        isinstance(m, dict) and isinstance(m.get("content"), list)
+                        for m in (req.get("messages") or [])
+                    )
                 ):
-                    raise ValueError("Use one session identifier")
-                req["session_id"] = self.headers["X-Session-Id"]
-            body = r.prepare(req, tokenize=self.path == "/tokenize", raw=raw)
-            if self.path == "/tokenize":
-                return self.send(
-                    200, {"count": len(body["ids"]), "tokens": body["ids"]}
-                )
-            job = Job(body)
-            self.server.dispatch.jobs.put_nowait(job)
-        except queue.Full:
-            return self.send(503, {"error": "Queue full"})
-        except (ValueError, TypeError) as exc:
-            return self.send(400, {"error": str(exc)})
-        if not body["stream"]:
-            obj = job.events.get()
-            if isinstance(obj, Exception):
-                return self.send(500, {"error": str(obj)})
-            if raw:
-                return self.send(200, completions.response(r, req, body, obj))
-            return self.send(200, r.response(obj, req.get("model", r.model), req))
-        self.send_response(200)
-        self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Cache-Control", "no-cache")
-        self.send_header("Connection", "close")
-        self.end_headers()
-        self.close_connection = True
-        try:
-            self.stream(job, req)
-        except (BrokenPipeError, ConnectionResetError):
-            pass  # The owner still drains all lanes, including disconnected ones.
-        except (RuntimeError, TypeError, ValueError, OSError) as exc:
-            self.event({"error": str(exc)})
+                    # Bound memory before decoding images. Each slot can hold four full
+                    # grids while the single Atlas process is busy with another request.
+                    if not self.server.image_slots.acquire(blocking=False):
+                        return self.send(503, {"error": "Server busy"})
+                    image_slot = True
+                if (
+                    not raw
+                    and self.path == "/v1/chat/completions"
+                    and "X-Session-Id" in self.headers
+                ):
+                    if (
+                        not isinstance(req, dict)
+                        or "session_id" in req
+                        or "cache_salt" in req
+                    ):
+                        raise ValueError("Use one session identifier")
+                    req["session_id"] = self.headers["X-Session-Id"]
+                body = r.prepare(req, tokenize=self.path == "/tokenize", raw=raw)
+                if self.path == "/tokenize":
+                    return self.send(
+                        200, {"count": len(body["ids"]), "tokens": body["ids"]}
+                    )
+                job = Job(body)
+                self.server.dispatch.jobs.put_nowait(job)
+            except queue.Full:
+                return self.send(503, {"error": "Queue full"})
+            except (ValueError, TypeError) as exc:
+                return self.send(400, {"error": str(exc)})
+            if not body["stream"]:
+                obj = job.events.get()
+                if isinstance(obj, Exception):
+                    return self.send(500, {"error": str(obj)})
+                if raw:
+                    return self.send(200, completions.response(r, req, body, obj))
+                return self.send(200, r.response(obj, req.get("model", r.model), req))
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            try:
+                self.stream(job, req)
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # The owner still drains all lanes, including disconnected ones.
+            except (RuntimeError, TypeError, ValueError, OSError) as exc:
+                self.event({"error": str(exc)})
+        finally:
+            if image_slot:
+                self.server.image_slots.release()
 
     def event(self, obj):
         self.wfile.write(b"data: " + json.dumps(obj).encode() + b"\n\n")
@@ -307,10 +323,15 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.flush()
 
 
+class HTTPServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
 def serve(runner):
-    with ThreadingHTTPServer(("127.0.0.1", runner.args.port), Handler) as server:
+    with HTTPServer(("127.0.0.1", runner.args.port), Handler) as server:
         server.runner = runner
-        server.slots = threading.BoundedSemaphore(8)
+        server.slots = threading.BoundedSemaphore(128)
+        server.image_slots = threading.BoundedSemaphore(8)
         server.dispatch = Dispatch(runner)
         if threading.current_thread() is threading.main_thread():
             signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
