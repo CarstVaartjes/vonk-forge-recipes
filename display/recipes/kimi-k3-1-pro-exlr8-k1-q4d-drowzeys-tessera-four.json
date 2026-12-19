@@ -1,0 +1,27 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Kimi K3.1 Pro (creator status: experimental; Moonshot AI, 2.8T total and 104B active parameters) on four DGX Sparks with tessera, KindlingAI's Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), as keys serves it: KindlingAI's exlr8 release (kindlingai/kimi-k3.1-pro-exlr8) read at its k1 manifest, with the creator's recipe.toml for four Sparks byte for byte (its header text is the creator's, kept as published) and his converter, which on a Spark's first start rewrites the release's 577 int8 dense matrices to int4 g32 (48.2 GB to 28.3 GB) into a directory in the run's cache, linked to the untouched expert files, and reuses it afterwards. The serve is tensor parallel over four Sparks with routed experts split four ways (moe tp), an int4 head, BF16 compute, sums over two RoCE lanes with an FP8 wire (arx), direct reads while loading, INT4 KV for one slot at the full 524,288-token context, Inferact's DSpark drafter (Inferact/Kimi-K3.1-Pro-DSpark) with online training and a two-pass beam, prefix reuse, the creator's tuned lowering knobs, and the creator's sampling defaults when a request omits them (temperature 0.6, top_p 0.95, top_k 20, min_p 0.05). Each Spark mounts the whole k1 release and the drafter, about 405 GB, and needs about 28.3 GB of working disk more for the converted dense weights; the first start is slower for the conversion and for the kernels, which compile at run time into a cache under the run's writable state. Upstream reports (not measured here): 22.45 tok/s prose and 42.39 tok/s code for one stream on four Sparks, against 15.74 and 21.85 tok/s for KindlingAI's recipe on the same hardware, and 458 to 486 tok/s cold prefill; the creator measured speed at 131,072 tokens of context with greedy sampling and thinking off, and verified that 524,288 tokens load on all four Sparks. The 512K context relies on the int4 dense weights, which save about 5 to 6 GiB a Spark. Memory: the creator saw a worst Spark's use peak at 106.11 GiB at 524,288 tokens (a drop from an idle Spark at about 126.6 GB) and described 10 to 15 GiB of headroom; the about 11.8 GiB left is our derivation from those figures, not a creator figure. The recipe declares that as its peak a Spark (so it runs alone on its four Sparks); it is an estimate until a hardware try measures it. Text input only: this release carries no vision tower. Thinking is on by default and a request turns it off with chat_template_kwargs enable_thinking (or thinking) false; reasoning_effort takes low, high or max (the default; medium runs as high). response_format is refused (speculative decoding serves no guided formats), so structured output is off; tool calls are served and a forced tool choice follows the chat format's call prefix. Licences, for information: the weights and the drafter under the Kimi K3.1-Pro License (Moonshot AI), the engine MIT, the creator's recipe and converter MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "kimi-k3-1-pro-exlr8-k1-q4d-drowzeys-tessera-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "engine",
+    "exlr8",
+    "four-spark",
+    "int4",
+    "kimi",
+    "long-context",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tessera",
+    "tool-use"
+  ],
+  "title": "Kimi K3.1 Pro EXLR8 k1 int4 dense 512K tessera four Sparks (keys)"
+}

@@ -1279,6 +1279,14 @@ wrapper's `--recipe` refuses: GLM-5.3's `glm-5.3` is installed as `glm53-exlr8-g
 that install path), where the wrapper reads it, and the context carries the
 `tessera-serve` wrapper byte for byte (the shared one, or the copy for a `[weights.extra]` or `[profile.NAME.weights.extra]` table; `test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
+A creator's tesserax kit that is a template, not a kindlingai kit directory, runs its own wrapper and is outside those tests: drowzeys' Kimi-K3.1-Pro k1 four-Spark recipe
+(`adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four`, `tests/recipes/test_tessera_q4d_serve_wrapper.py`) vendors his `recipe.toml` (placeholders `MODEL_DIR`, `DRAFT_DIR`,
+`CTX`, `SLOTS`, `KVTOK`, ...) and `convert_dense_q8_to_q4.py` under `/opt/vonk/kit/dgx-spark-4x`, and `adapters/_shared/<hash>-tessera-q4d-serve` does what his `start.sh` does: it fills the
+placeholders with the same `sed` (the context and slots arguments for `CTX`/`KVTOK` and `SLOTS`, the creator's defaults for the rest) into `$XDG_CACHE_HOME/kimi-k31-q4d-run`, and on a rank's first start runs the converter from the read-only
+`/models/target` into `$XDG_CACHE_HOME/kimi-k31-q4d/<VONK_MODEL_REVISION>-<converter checksum>/kimi-k3.1-pro-exlr8-q4d`, in a staging directory beside it (the converter's links are relative, so the staging
+directory is at the final depth), checked for resolving links and renamed into place, reused when present; the recipe pins `VONK_MODEL_REVISION` to its primary Model's commit and declares the converted copy as
+working disk. The image has neither g++ nor Python, so its Dockerfile installs both and compiles a one-line OpenMP library at build time. `--verbs` takes the first two devices of the platform's `NCCL_IB_HCA`, and only rank 0 takes `--host` and `--port` (as `start.sh` does) and `--served-model-name` (ours). The wrapper is installed at `/opt/vonk/bin/tessera-serve`, the path the tessera engine word requires, and syncs the staged directory before the rename.
+tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` or a drafter's `target_vocab` override), so the converted dense shards load; an overlay on this recipe would fail its dense checksum check.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
 declare their drafter as a second `hf-revision`, `adapters/glm/kindlingai-tessera-glm53-four` its drafter and vision tower,

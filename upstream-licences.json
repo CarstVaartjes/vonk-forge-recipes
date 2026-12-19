@@ -153,6 +153,12 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/drowzeys/keys-vLLm.0.27-Qwen3.8-27B-ADay777Ablit-NVFP4-A4Q-NVFP4-KV-4M-KV-token-pool-MTP3-Single-DGX-Spark/issues/3"
     },
+    "drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark": {
+      "license": "MIT",
+      "texts": [
+        "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/licenses/LICENSE.upstream"
+      ]
+    },
     "drowzeys/keys-MiMo-V2.6-Pro-MOPD-C3-Jarrelscy-ARVQ-4-DGX-Sparks-1M-Context": {
       "license": "MIT",
       "texts": [
