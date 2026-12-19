@@ -27,6 +27,12 @@ class ThreadingHTTPServer:
     def __init__(self, address, handler):
         self.address = address
 
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
     def serve_forever(self):
         with open(os.environ["STAND_IN_RECORD"], "w") as record:
             json.dump({"bind": list(self.address), "argv": sys.argv}, record)
@@ -35,7 +41,8 @@ class HTTPServer(ThreadingHTTPServer):
     request_queue_size = 128
 
 def serve(runner):
-    HTTPServer(BIND, None).serve_forever()
+    with SERVER(BIND, None) as server:
+        server.serve_forever()
 """
 
 STAND_IN_RUN = """
@@ -47,9 +54,16 @@ if __name__ == "__main__":
 """
 
 
-def _wrapper(install: Path, bind: str, monkeypatch: pytest.MonkeyPatch):
+def _wrapper(
+    install: Path,
+    bind: str,
+    monkeypatch: pytest.MonkeyPatch,
+    server: str = "HTTPServer",
+):
     install.mkdir()
-    (install / "serving.py").write_text(STAND_IN_SERVING.replace("BIND", bind))
+    (install / "serving.py").write_text(
+        STAND_IN_SERVING.replace("BIND", bind).replace("SERVER", server)
+    )
     (install / "run.py").write_text(STAND_IN_RUN)
     monkeypatch.delitem(sys.modules, "serving", raising=False)
     monkeypatch.setattr(sys, "path", list(sys.path))
@@ -107,6 +121,19 @@ def test_a_front_end_that_no_longer_binds_loopback_refuses(
 ) -> None:
     wrapper = _wrapper(
         tmp_path / "install", '("0.0.0.0", runner.args.port)', monkeypatch
+    )
+    with pytest.raises(SystemExit):
+        wrapper.main(_recipe_argv())
+
+
+def test_a_front_end_that_builds_a_class_the_wrapper_does_not_patch_refuses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    wrapper = _wrapper(
+        tmp_path / "install",
+        '("127.0.0.1", runner.args.port)',
+        monkeypatch,
+        server="ThreadingHTTPServer",
     )
     with pytest.raises(SystemExit):
         wrapper.main(_recipe_argv())

@@ -26,7 +26,7 @@ import types
 INSTALL = "/opt/sparkchonk/install"
 BINARY = "/opt/sparkchonk/bin/nemochonk"
 WEIGHTS = "/models"
-CREATOR_BIND = '("127.0.0.1", runner.args.port)'
+CREATOR_BIND = 'with HTTPServer(("127.0.0.1", runner.args.port)'
 
 
 class Refused(Exception):
