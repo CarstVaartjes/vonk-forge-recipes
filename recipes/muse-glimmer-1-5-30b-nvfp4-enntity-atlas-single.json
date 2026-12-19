@@ -1,0 +1,207 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/llm/enntity-atlas-sparkglimmer"
+      },
+      "dockerfile": "adapters/llm/enntity-atlas-sparkglimmer/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "developer.download.nvidia.com",
+          "files.pythonhosted.org",
+          "index.crates.io",
+          "ports.ubuntu.com",
+          "pypi.org",
+          "security.ubuntu.com",
+          "sh.rustup.rs",
+          "static.crates.io",
+          "static.rust-lang.org"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-glimmer-1-5-30b-nvfp4-enntity-atlas-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "sparkglimmer"
+      ],
+      "port": 8895
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "3d3be7a7561fef0ce2d6bb577051c03a7d31ab68f4d64d95bd7a16a4eb5ca5af",
+        "kind": "model",
+        "publisher": "meta",
+        "slug": "muse-glimmer-1-5-30b-nvfp4-10be8b0a"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Meta (model, Apache-2.0 with a usage policy)",
+      "Enntity (SparkGlimmer kit and the Atlas fork, AGPL-3.0-only)",
+      "Atlas-Inf (the Atlas engine, AGPL-3.0-only)"
+    ],
+    "source_reference": "https://github.com/Enntity/sparkglimmer/tree/7dae92d0619d357b4bb65c1d1df437928c957ecd"
+  },
+  "release": {
+    "released_at": "2026-12-19",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "sparkglimmer"
+      },
+      {
+        "name": "max-seq-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-prefill-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8895
+      }
+    ],
+    "engine": "atlas",
+    "entrypoint": [
+      "/opt/vonk/bin/atlas-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 17430148363,
+            "image_bytes": 6000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 117596908339,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "sparkglimmer",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
