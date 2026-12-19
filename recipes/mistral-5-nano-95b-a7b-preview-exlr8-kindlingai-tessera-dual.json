@@ -1,0 +1,234 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670",
+        "repository": "ghcr.io/kindlingai/tessera"
+      },
+      "context": {
+        "path": "adapters/mistral/kindlingai-tessera-nano-exlr8-dual"
+      },
+      "dockerfile": "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-exlr8-kindlingai-tessera-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "nemochonk-nano"
+      ],
+      "port": 8080
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "d4e36155d068a8d1c9f67a7c439a1dfe5eba3ea5c9ba0d7c57c4fb870bf1c132",
+        "kind": "model",
+        "publisher": "mistralai",
+        "slug": "mistral-5-nano-95b-a7b-preview-734979ee"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "dense_overlay-",
+        "include": "*",
+        "mount": {
+          "target": "/models/dense_overlay"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "dense_overlay",
+      "model": {
+        "content_sha256": "7a5f6666ea4bd4b9efa7e6878c61be7d0885cb81e411705d5ecd7aad6175da6c",
+        "kind": "model",
+        "publisher": "kindlingai",
+        "slug": "mistral-5-nano-95b-a7b-preview-exlr8-dense-kindlingai-dc27400b"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "KindlingAI",
+      "Mistral AI"
+    ],
+    "source_reference": "https://github.com/kindlingai/recipes/blob/4c2e6cf79bad48e69b990e4da93e1fbad9ceae55/mistral-5-nano/dgx-spark/2x/exlr8-tessera/recipe.toml"
+  },
+  "release": {
+    "released_at": "2026-12-18",
+    "version": "0.8.10"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "recipe",
+        "setting": null,
+        "value": "mistral-5-nano-exlr8-gb10x2"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8080
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "nemochonk-nano"
+      }
+    ],
+    "engine": "tessera",
+    "entrypoint": [
+      "/opt/vonk/bin/tessera-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 30
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 64817594902,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 12000000000
+          },
+          "memory": {
+            "peak_bytes": 103841160724,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 64817594902,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 12000000000
+          },
+          "memory": {
+            "peak_bytes": 104893427712,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk-nano"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

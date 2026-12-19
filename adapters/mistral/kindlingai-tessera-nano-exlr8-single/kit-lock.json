@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "734979ee6f2e51b194a223139ce58b00f7a6dde2",
+      "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "revision": "734979ee6f2e51b194a223139ce58b00f7a6dde2"
+    },
+    "overlay": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "dc27400bdb22c24484fe6bb0a39b113f4e76c88b",
+      "repo": "kindlingai/mistral-5-nano-95b-dense-exlr8",
+      "revision": "dc27400bdb22c24484fe6bb0a39b113f4e76c88b"
+    }
+  },
+  "kit": {
+    "commit": "4c2e6cf79bad48e69b990e4da93e1fbad9ceae55",
+    "repo": "kindlingai/recipes"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "vonk-forge/mistral-5-nano-95b-a7b-preview-exlr8-kindlingai-tessera-single",
+  "service_recipes": {
+    "alias": "nemochonk-nano",
+    "smoke_cases": [
+      "M0",
+      "MIS_A391",
+      "MIS_LOW_A391",
+      "MIS_LOW_T_REPORT"
+    ]
+  }
+}
