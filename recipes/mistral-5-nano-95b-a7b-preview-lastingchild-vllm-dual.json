@@ -1,0 +1,552 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "3cf14c52765a0f0c2f09035e05fa79e1e4b2f9788b64afa90fa41c1ff12d29cf",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/mistral/lastingchild-spark-m5nano-dual"
+      },
+      "dockerfile": "adapters/mistral/lastingchild-spark-m5nano-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "github.com",
+          "pypi.org",
+          "files.pythonhosted.org",
+          "ports.ubuntu.com",
+          "developer.download.nvidia.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-lastingchild-vllm-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "nemochonk-nano"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "d4e36155d068a8d1c9f67a7c439a1dfe5eba3ea5c9ba0d7c57c4fb870bf1c132",
+        "kind": "model",
+        "publisher": "mistralai",
+        "slug": "mistral-5-nano-95b-a7b-preview-734979ee"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Mistral AI (model, pretrained jointly with NVIDIA; Mistral 5 Ecosystem Open-Weight License)",
+      "lastingchild",
+      "Christopher Owen",
+      "Local Inference Lab",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/lastingchild/spark-m5nano/tree/bba374e141924d73351d34ada6fc2e8cf0f23d86"
+  },
+  "release": {
+    "released_at": "2026-12-19",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "nemochonk-nano"
+      },
+      {
+        "name": "tokenizer-mode",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "config-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 2
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8_ds_mla"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-scheduled-tokens",
+        "setting": null,
+        "value": 16384
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.729"
+      },
+      {
+        "name": "prefill-yield",
+        "setting": null,
+        "value": "short"
+      },
+      {
+        "name": "prefill-yield-limit-s",
+        "setting": null,
+        "value": 10
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "mm-processor-cache-gb",
+        "setting": null,
+        "value": 0
+      },
+      {
+        "name": "compilation-config",
+        "setting": null,
+        "value": "{\"max_cudagraph_capture_size\": 64}"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "mistral"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"mtp\",\"num_speculative_tokens\":15,\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.0005,\"adaptive_verification_single_req_row_cost_scale\":0.15}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models"
+    ],
+    "environment": [
+      {
+        "name": "VLLM_USE_DEEP_GEMM",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_ERNIE_TREE_VERIFY",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_DS41F_DSPARK_DEAD_ROWS_TAU",
+        "value": "0"
+      },
+      {
+        "name": "SPARK_AV_TAU_C1",
+        "value": "0.01"
+      },
+      {
+        "name": "SPARK_M5_MTP_NORM_MODE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MTP_NEURAL_STEPS",
+        "value": "5"
+      },
+      {
+        "name": "SPARK_M5_TAIL_EXT",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_TAIL_EXT_MIN_MATCH",
+        "value": "4"
+      },
+      {
+        "name": "SPARK_M5_TAIL_EXT_FALLBACK_ANCHOR",
+        "value": "2"
+      },
+      {
+        "name": "SPARK_M5_TAIL_IDLE_CONF_C1",
+        "value": "0.0"
+      },
+      {
+        "name": "SPARK_M5_VP_BF16_RESCORE",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_GDP_PACKED_CHECKPOINTS",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_MXFP4_DRAFT_LM_HEAD",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_COPY_DRAFTS",
+        "value": "1"
+      },
+      {
+        "name": "SPARK_M5_COPY_MIN_MATCH",
+        "value": "8"
+      },
+      {
+        "name": "SPARK_M5_COPY_MAX_DRAFTS",
+        "value": "31"
+      },
+      {
+        "name": "SPARK_M5_COPY_INITIAL_DRAFTS",
+        "value": "8"
+      },
+      {
+        "name": "MAX_JOBS",
+        "value": "8"
+      },
+      {
+        "name": "MALLOC_ARENA_MAX",
+        "value": "2"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "VLLM_SCHEDULER_UNCAP_PREFILL_ONLY_STEPS",
+        "value": "1"
+      },
+      {
+        "name": "PYTORCH_CUDA_ALLOC_CONF",
+        "value": "garbage_collection_threshold:0.85"
+      },
+      {
+        "name": "VLLM_FLASHINFER_WORKSPACE_BUFFER_SIZE",
+        "value": "67108864"
+      },
+      {
+        "name": "SPARKNET_ROCE_PROXY_CPU",
+        "value": "fast"
+      },
+      {
+        "name": "NCCL_NET",
+        "value": "IB"
+      },
+      {
+        "name": "NCCL_NET_PLUGIN",
+        "value": "none"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_AWARE_ROUTING",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_SUBNET_PREFIX_LEN",
+        "value": "24"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_P2P_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_SHM_DISABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_MNNVL_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_HOST_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_SHARE_PYNCCL_COMMS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_PROTO",
+        "value": "^LL128"
+      },
+      {
+        "name": "NCCL_LL128_BUFFSIZE",
+        "value": "262144"
+      },
+      {
+        "name": "NCCL_BUFFSIZE",
+        "value": "1048576"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "8"
+      },
+      {
+        "name": "NCCL_DEBUG",
+        "value": "WARN"
+      },
+      {
+        "name": "NCCL_DEBUG_SUBSYS",
+        "value": "INIT"
+      },
+      {
+        "name": "VLLM_NATIVE_CACHE_DIR",
+        "value": "/opt/spark-ernie55/native"
+      },
+      {
+        "name": "SPARKNET_ROCE_CACHE_DIR",
+        "value": "/opt/sparknet/roce"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 180
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 131072
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 16896
+    }
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 63329304190,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 105653495755,
+            "reserve_bytes": 5000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 63329304190,
+            "image_bytes": 40000000000,
+            "safety_margin_bytes": 24000000000,
+            "working_bytes": 20000000000
+          },
+          "memory": {
+            "peak_bytes": 105653495755,
+            "reserve_bytes": 5000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk-nano",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.vision",
+          "name": "bounded-vision",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "describe this image",
+                      "type": "text"
+                    },
+                    {
+                      "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAACXBIWXMAAAABAAAAAQBPJcTWAAAAYElEQVR4nO3PwQkAIBDAMAX3H/lwCB9BaCZo96y/HR3wqgGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQHtAgK6AfwYG1VIAAAAAElFTkSuQmCC"
+                      },
+                      "type": "image_url"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "model": "nemochonk-nano",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

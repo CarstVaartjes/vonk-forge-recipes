@@ -1,0 +1,5 @@
+# mistral-common 2.0.0rc1 (the creator's MISTRAL_COMMON_VERSION), the pure-Python wheel pinned by its PyPI sha256.
+# Installed with: pip install --no-deps --require-hashes --only-binary=:all: -r requirements.lock
+# (the release installs the same version with --no-deps; every dependency is already in the base build.)
+mistral-common==2.0.0rc1 \
+    --hash=sha256:84121c13c9458ab14a269df717583ebf7da3266c8409d0154efb6aaf2d89e634
