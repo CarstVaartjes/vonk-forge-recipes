@@ -104,6 +104,7 @@ secrets/
 /adapters/deepseek/r0b0tlab-vllm-v026-dual/recipe/patches/vllm-v0.26.0-dspark-sm121.patch
 /adapters/deepseek/r0b0tlab-vllm-vision-dual/peer_watch.py
 /adapters/deepseek/reederey87-reap256e-vllm-dual/peer_watch.py
+/adapters/deepseek/runtimenoteslabs-ds41-one-box/scan-sm121.py
 /adapters/deepseek/sfxnz-exl3-v41-vllm-dual/peer_watch.py
 /adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py
 /adapters/deepseek/sfxnz-v41-tensorfold-dual/licenses/LICENSE.tensorfold

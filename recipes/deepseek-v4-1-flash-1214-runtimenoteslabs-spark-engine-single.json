@@ -347,7 +347,7 @@
     ],
     "engine": "spark-engine",
     "entrypoint": [
-      "/opt/vonk/bin/ds41-one-box-serve"
+      "/opt/vonk/bin/spark-engine-serve"
     ],
     "environment": [],
     "lifecycle": {

@@ -3,11 +3,10 @@
 # runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark, one-box/1-build.sh: the engine's Python venv. The script installs
 # `pip setuptools wheel ninja` (the build tools of scripts/build-exllamav3.sh), `torch==2.13.0` from the cu130 index (the
 # engine compiles and links against its libtorch and scripts/env.sh puts its libraries on the path) and the exact versions
-# below (its comment: "tokenizers 1.0 does not work"), with `sympy` unpinned (the Engram hash export, already exported in the
+# below (its comment: "tokenizers 1.0 does not work"; its huggingface_hub is only the downloader, which the platform replaces), with `sympy` unpinned (the Engram hash export, already exported in the
 # converted shards). The build tools and sympy resolve to the versions current at the lock, so the image does not move.
 torch==2.13.0+cu130
 tokenizers==0.23.3
-huggingface_hub==2.7.0
 numpy==2.5.5
 pillow==13.0.0
 Jinja2==3.1.6

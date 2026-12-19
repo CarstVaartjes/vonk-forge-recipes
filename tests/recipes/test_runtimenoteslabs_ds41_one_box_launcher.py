@@ -47,7 +47,7 @@ def _fake(path: Path, body: str) -> None:
 def _argv(**setting: object) -> list[str]:
     """The recipe's arguments, as the Controller renders them, with settings replaced by ``setting``."""
     document = recipe(SLUG)
-    assert document.runtime.entrypoint == ["/opt/vonk/bin/ds41-one-box-serve"]
+    assert document.runtime.entrypoint == ["/opt/vonk/bin/spark-engine-serve"]
     assert isinstance(document.settings, RecipeGenerationSettings)
     assert document.settings.context_tokens is not None
     assert document.settings.concurrency is not None

@@ -1461,7 +1461,7 @@ runtimenoteslabs' one-Spark DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: sp
 creator's fork of fly9i's spark-engine, which has no release, so the Dockerfile builds the commit it pins (full sha and the
 sha256 of its codeload archive) the way the creator's `one-box/1-build.sh` does: rustup 1.100.1, the venv from `requirements.lock`,
 `scripts/fetch-deps.sh`'s downloads pinned by sha256, exllamav3 v1.4.9 at its commit (`scripts/build-exllamav3.sh`, sm 12.1) and
-`cargo build --release --locked`. `ds41-one-box-serve` runs the creator's `engine_env` byte for byte with `ds41-rank.sh 0 <socket>
+`cargo build --release --locked`, then the sm_121 scan of the engine and the exllamav3 library. `ds41-one-box-serve` (installed at `/opt/vonk/bin/spark-engine-serve`, the launcher path the `spark-engine` engine word requires) runs the creator's `engine_env` as written with `ds41-rank.sh 0 <socket>
 127.0.0.1 1` and `ds41_server.py --vision off`, binds the recipe's `concurrency` to `DS41_SERVE_STORES` (and the front end's
 `GLM53_SERVE_MAX_SEQS`) and `context_tokens` to `DS41_KV_TOKENS`, and derives `DS41_EXPERT_CACHE_HEADROOM_GB` as the creator does
 (7.5, or 12.5 above one request). The converted 2-bit shards are mounted as they are at `/models/shards`, and the Engram files and

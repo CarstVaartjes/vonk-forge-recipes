@@ -2,7 +2,8 @@
   "ours": [
     "ds41-one-box-serve",
     "requirements.in",
-    "requirements.lock"
+    "requirements.lock",
+    "scan-sm121.py"
   ],
   "source": {
     "commit": "4a0b61cf42b6bf632115608560f0b4e3813e57b6",

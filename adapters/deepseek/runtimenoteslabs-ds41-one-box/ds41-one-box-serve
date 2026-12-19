@@ -6,7 +6,7 @@
 #              --context-tokens N (the recipe's context_tokens: the engine's KV pool, DS41_KV_TOKENS, and so the longest request;
 #              the creator's CONTEXT) and --concurrency N (the recipe's concurrency: DS41_SERVE_STORES and the front end's
 #              GLM53_SERVE_MAX_SEQS; the creator's USERS, 1 to 4). Anything else refuses.
-#   settings   the creator's engine_env (one-box/settings.env) byte for byte, with CKPT and SHARDS the read-only mounts under
+#   settings   the creator's engine_env (one-box/settings.env) as written, with CKPT and SHARDS the read-only mounts under
 #              /models, the creator's PORT, CONTEXT and USERS from the arguments, and LEAVE_FREE_GB as the creator derives it
 #              (7.5, or 12.5 when several requests run at once). The creator's serve.sh writes an empty spark.env (the engine
 #              wants a settings file); this one goes to the installation's cache. The creator's guard.sh (which kills the
@@ -58,10 +58,10 @@ mkdir -p "$cache"
 export SPARK_ENV=$cache/spark.env
 : > "$SPARK_ENV"
 
-# one-box/settings.env engine_env, byte for byte.
+# one-box/settings.env engine_env (lines 16-33), the same text.
 export SPARK_HOME SPARK_PYTHON=$PY SPARK_BIN=$SPARK_HOME/engine-rs/target/release/spark-engine SPARK_PORT=$PORT CUDA_HOME
 export DS41_WORLD=1 DS41_CKPT=$CKPT DS41_MODEL_NAME=DeepSeek-V4.1-Flash-1214 DS41_SHARDS_TP1=$SHARDS DS41_ENGRAM_HASH=$SHARDS/engram.json
-export DS41_MTP=1 DS41_SPEC=1 DS41_VISION=0 DS41_PCACHE=0 DS41_SERVE_STORES=$USERS DS41_KV_TOKENS=$CONTEXT
+export DS41_MTP=1 DS41_SPEC=1 DS41_VISION=0 DS41_PCACHE=${DS41_PCACHE:-0} DS41_SERVE_STORES=$USERS DS41_KV_TOKENS=$CONTEXT
 export DS41_PREFILL_CHUNK=2048 DS41_PREFILL_CHUNK_IDLE=2048 DS41_EXPERT_CACHE_HEADROOM_GB=$LEAVE_FREE_GB
 export DS41_EXPERT_EXL3=1                      # the 2-bit experts
 export DS41_EXPERT_IO_URING=2                  # SSD reads: io_uring for replies, a thread pool for prompts
@@ -69,7 +69,7 @@ export DS41_EXPERT_DIRECT=1                    # reads land in the expert pool i
 export DS41_EXL3_SPLIT=1                       # experts in memory are computed while the SSD delivers the others
 export DS41_EXPERT_PF_EARLY=1                  # the next layer's reads start early
 export DS41_LOOKUP_OVERRIDE_P=0.6              # text copied from the prompt replaces drafts less sure than this; 8% faster file edits
-export DS41_BOS_GUARD=1                        # fixes broken answers to very short prompts like "Hi"
+export DS41_BOS_GUARD=${DS41_BOS_GUARD:-1}        # fixes broken answers to very short prompts like "Hi" (see the README); 0 turns it off
 export DS41_DRAFT_SLOTS=192                    # half of the draft model's experts in memory
 export DS41_CHAIN2_MIN_P=0.75                  # longer guesses when the first five are this likely right
 export DS41_EXL3_GEMV=4,4,4,4,2,0,0,0 DS41_HEAD_FREE=1
@@ -77,9 +77,8 @@ export DS41_EXPERT_PREFETCH_RANK_CAP=6 DS41_EXPERT_PREFETCH_KV=12 DS41_EXPERT_PR
 export DS41_EXPERT_SPLIT_PREFILL=0 DS41_EXPERT_SPLIT_VERIFY=0 DS41_BATCH_INVARIANT=1 DS41_GLOBAL_LOOKUP=0   # the same text every time at temperature 0
 
 # --- start ----------------------------------------------------------------------------------------------------------------
-# The log followers, the engine and the front end end with this launcher, whichever way it exits.
-children=()
-trap 'kill "${children[@]}" 2>/dev/null || true' EXIT
+# The log follower, the engine and the front end end with this launcher, whichever way it exits.
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 # shellcheck disable=SC2329 # the TERM/INT trap
 stopping() {
   trap - TERM INT
@@ -92,13 +91,11 @@ log=/tmp/spark-ds41-rank0.log front_log=/tmp/spark-ds41-front.log ready=/tmp/spa
 rm -f "$log" "$SOCKET" "$ready"
 touch "$log" "$front_log"
 tail -n +1 -F "$log" "$front_log" &
-children+=($!)
 bash "$SERVE/ds41-rank.sh" 0 "$SOCKET" 127.0.0.1 1 > "$log" 2>&1 < /dev/null &
 engine=$!
 GLM53_SERVE_MAX_SEQS=$USERS "$PY" "$SERVE/ds41_server.py" --socket "$SOCKET" --model-dir "$CKPT" --host 0.0.0.0 --port "$PORT" \
   --model-name "$DS41_MODEL_NAME" --vision off --canvas-dir /dev/shm/spark-ds41-mm --ready-file "$ready" > "$front_log" 2>&1 &
 front=$!
-children+=("$engine" "$front")
 until grep -q "\[ds41-serve\] ready" "$log" 2>/dev/null; do
   kill -0 "$engine" 2>/dev/null || { echo "ds41-one-box-serve: the engine exited" >&2; bash "$SERVE/stop-ds41.sh" || true; exit 1; }
   sleep 0.1 & wait $!

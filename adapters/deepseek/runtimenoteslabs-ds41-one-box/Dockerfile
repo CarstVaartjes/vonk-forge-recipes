@@ -9,7 +9,7 @@
 # engine's CUDA kernels for sm_121). The commit is pinned by full sha and by the sha256 of its codeload archive; the sources the
 # creator's scripts fetch are pinned by sha256 or commit and the build fails closed if any differs. The driver library comes
 # from the host at run time. Bases: nvcr.io/nvidia/cuda 13.0.2 devel/runtime (ubuntu24.04), each its linux/arm64 image by
-# digest. Thin layer on top: the Vonk placement wrapper (ds41-one-box-serve), the licence texts and the non-root user.
+# digest. Thin layer on top: the Vonk placement wrapper (spark-engine-serve, the launcher the engine word requires), the licence texts and the non-root user.
 ARG RTN_COMMIT=4a0b61cf42b6bf632115608560f0b4e3813e57b6
 ARG RTN_ARCHIVE_SHA256=fd168ac2922c09da0212f0dd1571ae7f8fe4766a814edb92b6608058f9e20162
 ARG RUST_TOOLCHAIN=1.100.1
@@ -55,7 +55,7 @@ RUN test "$(uname -m)" = aarch64 \
     && test -f /opt/spark-engine/one-box/settings.env
 # one-box/1-build.sh: rustup (the installer is checked against its pinned sha256, as the script checks it against the
 # published one), minimal profile, toolchain 1.100.1.
-RUN curl -sSfL https://static.rust-lang.org/rustup/dist/aarch64-unknown-linux-gnu/rustup-init -o /tmp/rustup-init \
+RUN curl -sSfL https://static.rust-lang.org/rustup/archive/1.29.4/aarch64-unknown-linux-gnu/rustup-init -o /tmp/rustup-init \
     && echo "${RUSTUP_INIT_SHA256}  /tmp/rustup-init" | sha256sum -c - \
     && chmod +x /tmp/rustup-init \
     && /tmp/rustup-init -y -q --no-modify-path --profile minimal --default-toolchain "${RUST_TOOLCHAIN}" \
@@ -94,6 +94,10 @@ RUN export LIBTORCH="$(/opt/spark-engine/.venv/bin/python -c 'import os, torch; 
     && cd engine-rs \
     && cargo build --release --locked \
     && test -x target/release/spark-engine
+# Build-time sm_121 kernel scan (scan-sm121.py; rules in docs/recipe-authoring.md): the engine's and exllamav3's device code must
+# carry an image a GB10 loads.
+COPY scan-sm121.py /opt/vonk-build/scan-sm121.py
+RUN python3 /opt/vonk-build/scan-sm121.py --require /opt/spark-engine/engine-rs/target/release/spark-engine --require /opt/spark-engine/third_party/exllamav3/lib/libexllamav3_ext.so
 
 FROM nvcr.io/nvidia/cuda:13.0.2-runtime-ubuntu24.04@sha256:bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6
 ARG RTN_COMMIT
@@ -126,7 +130,7 @@ COPY --from=build --chmod=0755 /opt/spark-engine/engine-rs/target/release/spark-
 RUN bash -c 'SPARK_PYTHON=/opt/spark-engine/.venv/bin/python; source /opt/spark-engine/scripts/env.sh; unset LD_PRELOAD; \
       ! ldd /opt/spark-engine/engine-rs/target/release/spark-engine /opt/spark-engine/third_party/exllamav3/lib/libexllamav3_ext.so \
         | grep "not found" | grep -v -e libcuda.so -e libnvidia'
-COPY --chmod=0755 ds41-one-box-serve /opt/vonk/bin/ds41-one-box-serve
+COPY --chmod=0755 ds41-one-box-serve /opt/vonk/bin/spark-engine-serve
 
 ENV PATH=/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 WORKDIR /opt/vonk
