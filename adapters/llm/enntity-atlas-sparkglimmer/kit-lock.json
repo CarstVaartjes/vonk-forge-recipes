@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "7437b466c0b3b4b0ea7bdd90b582b23e1a20674d",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "7437b466c0b3b4b0ea7bdd90b582b23e1a20674d",
+      "repo": "Enntity/atlas"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "10be8b0abc62ea899ac715f7d9ad29517b203604",
+      "repo": "meta-models/Muse-Glimmer-1.5-30B-NVFP4",
+      "revision": "10be8b0abc62ea899ac715f7d9ad29517b203604"
+    }
+  },
+  "kit": {
+    "commit": "7dae92d0619d357b4bb65c1d1df437928c957ecd",
+    "repo": "Enntity/sparkglimmer"
+  }
+}

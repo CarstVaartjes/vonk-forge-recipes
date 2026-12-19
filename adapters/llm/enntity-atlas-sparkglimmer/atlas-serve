@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""The Vonk Forge placement wrapper for Enntity's SparkGlimmer (Muse Glimmer 1.5 on the Atlas engine, AGPL-3.0-only).
+
+The creator's start.sh runs ``spark serve <weights> --model-name N --port P --max-seq-len C --kv-cache-dtype bf16
+--no-tui --bind 127.0.0.1 --max-num-seqs 1 --max-batch-size 1 --max-prefill-tokens T --no-auto-swap`` in strict mode.
+This wrapper execs that same command line and changes only what the platform owns:
+
+  arguments  --served-model-name N (--model-name), --max-seq-len C (the recipe's context_tokens), --max-num-seqs S
+             (the recipe's concurrency; start.sh passes 1 for both --max-num-seqs and --max-batch-size, so both take S),
+             --max-prefill-tokens T (the recipe's max_batch_tokens), --host H and --port P (the Controller's bind, in
+             place of start.sh's loopback). Anything else refuses. The checkpoint is the read-only mount /models.
+  --check    (the image build) parses a launch and builds the command line, and finds the binary, so a change
+             to what this wrapper passes fails the build.
+"""
+
+import argparse
+import os
+import sys
+
+BINARY = "/opt/sparkglimmer/bin/spark"
+WEIGHTS = "/models"
+
+
+class Refused(Exception):
+    """A launch this wrapper cannot place; the message is the evidence."""
+
+
+def arguments(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="atlas-serve")
+    parser.add_argument("--served-model-name", required=True)
+    parser.add_argument("--max-seq-len", type=int, required=True)
+    parser.add_argument("--max-num-seqs", type=int, required=True)
+    parser.add_argument("--max-prefill-tokens", type=int, required=True)
+    parser.add_argument("--host", required=True)
+    parser.add_argument("--port", type=int, required=True)
+    return parser.parse_args(argv)
+
+
+def creator_argv(args: argparse.Namespace) -> list[str]:
+    """start.sh's serve_args for the recipe's launch, bound to the platform's host."""
+    return [
+        BINARY,
+        "serve",
+        WEIGHTS,
+        "--model-name",
+        args.served_model_name,
+        "--port",
+        str(args.port),
+        "--max-seq-len",
+        str(args.max_seq_len),
+        "--kv-cache-dtype",
+        "bf16",
+        "--no-tui",
+        "--bind",
+        args.host,
+        "--max-num-seqs",
+        str(args.max_num_seqs),
+        "--max-batch-size",
+        str(args.max_num_seqs),
+        "--max-prefill-tokens",
+        str(args.max_prefill_tokens),
+        "--no-auto-swap",
+    ]
+
+
+def check() -> None:
+    """The binary is in place and the recipe's launch builds start.sh's command line."""
+    if not os.access(BINARY, os.X_OK):
+        raise Refused(f"{BINARY} is not an executable")
+    launch = [
+        "--served-model-name",
+        "check",
+        "--max-seq-len",
+        "32768",
+        "--max-num-seqs",
+        "1",
+        "--max-prefill-tokens",
+        "8192",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8895",
+    ]
+    print("atlas-serve --check:", " ".join(creator_argv(arguments(launch))), flush=True)
+
+
+def main(argv: list[str]) -> None:
+    try:
+        if argv == ["--check"]:
+            check()
+        else:
+            command = creator_argv(arguments(argv))
+            os.execv(command[0], command)
+    except Refused as refused:
+        raise SystemExit(f"atlas-serve: {refused}") from None
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
