@@ -288,14 +288,15 @@
           "name": "bounded-chat",
           "request": {
             "body": {
-              "max_tokens": 64,
+              "max_tokens": 256,
               "messages": [
                 {
                   "content": "hello",
                   "role": "user"
                 }
               ],
-              "model": "muse-glimmer-1.5-30b"
+              "model": "muse-glimmer-1.5-30b",
+              "reasoning_effort": "low"
             },
             "method": "POST",
             "path": "/v1/chat/completions",

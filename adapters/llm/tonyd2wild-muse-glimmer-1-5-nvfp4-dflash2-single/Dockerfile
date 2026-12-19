@@ -6,8 +6,9 @@ LABEL org.opencontainers.image.source="https://github.com/tonyd2wild/Muse-Glimme
 
 # tonyd2wild's kit runs vLLM's nightly image (nightly-bbeefbde4d0914d96e92674cce4458e0bcce4b22,
 # pinned here by the digest of its arm64 manifest) and bind-mounts the model file of vLLM PR #75696
-# over the image's copy. We copy it in at build time instead, with the creator's sha256 checks on the
-# stock file before and the overlaid file after. The vLLM tree is Python 3.14.
+# over the image's copy. We copy it in at build time instead. Our own sha256 check of the stock file
+# (the image's copy at that nightly) runs before, and the creator's published sha256 of the overlay
+# file runs after. The vLLM tree is Python 3.14.
 COPY overlays/muse_glimmer.py /opt/vonk/build/muse_glimmer.py
 COPY LICENSE.upstream /opt/vonk/licenses/tonyd2wild/LICENSE
 COPY NOTICE.upstream /opt/vonk/licenses/tonyd2wild/NOTICE
