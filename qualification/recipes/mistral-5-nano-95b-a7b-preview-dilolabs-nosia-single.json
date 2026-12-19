@@ -1,7 +1,7 @@
 {
   "id": "vonk-forge/mistral-5-nano-95b-a7b-preview-dilolabs-nosia-single",
   "service_recipes": {
-    "alias": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "alias": "nosia-nano",
     "higher_tiers": {
       "stress": [
         "Bounded long-context canaries; reasoning_effort low for short probes (none is refused); temperature 0 and a sampled probe; tool calls with tool_choice auto, required or named, streamed or not; a response_format json_schema"
