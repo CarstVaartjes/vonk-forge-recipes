@@ -10,7 +10,8 @@
     "smoke_cases": [
       "M0",
       "MIS_LOW_A391",
-      "NEM_TOOL"
+      "NEM_TOOL",
+      "MIS_LOW_V_RED"
     ]
   }
 }

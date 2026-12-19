@@ -3,7 +3,7 @@
     "nosia-serve"
   ],
   "source": {
-    "commit": "e7fe803f7941d5ddaea3ee2111966246361661fe",
+    "commit": "7ba9e66d5078d99e6eb76d98d8fa50333fec9034",
     "repo": "dilolabs/nosia-nano"
   }
 }

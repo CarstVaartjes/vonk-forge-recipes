@@ -1,4 +1,4 @@
-# dilolabs/nosia-nano 8.0.0 (Apache-2.0, commit e7fe803f): a Rust and CUDA inference engine for Mistral's NemoChonk Nano
+# dilolabs/nosia-nano 9.0.0 (Apache-2.0, commit 7ba9e66d): a Rust and CUDA inference engine for Mistral's NemoChonk Nano
 # 95B-A7B Preview on one DGX Spark (GB10, sm_121a only), serving the OpenAI-compatible API itself. The creator publishes no
 # image or release, so this builds the pinned commit exactly as the creator's own Dockerfile does: its three
 # digest-pinned bases (rust:1.100.0-slim-bookworm, nvidia/cuda 13.0.2 devel and base on ubuntu24.04), `cargo fetch --locked`
@@ -10,9 +10,9 @@
 # the licence texts, NANO_MODE=fp4 and CUDA_CACHE_DISABLE=1) plus socat and the Controller launcher (nosia-serve). The
 # creator's NANO_BIND and NANO_API_KEY_FILE defaults are not carried: the launcher binds the engine to loopback with no key
 # and puts socat on the platform's address.
-# Source: https://github.com/dilolabs/nosia-nano/tree/e7fe803f7941d5ddaea3ee2111966246361661fe
-ARG NOSIA_COMMIT=e7fe803f7941d5ddaea3ee2111966246361661fe
-ARG NOSIA_ARCHIVE_SHA256=70ac22c55173a67dc36b6c3df0d802eb587ead826422dd44488ea8721fdb5791
+# Source: https://github.com/dilolabs/nosia-nano/tree/7ba9e66d5078d99e6eb76d98d8fa50333fec9034
+ARG NOSIA_COMMIT=7ba9e66d5078d99e6eb76d98d8fa50333fec9034
+ARG NOSIA_ARCHIVE_SHA256=354ff7f5dc43d952ba83f184e354d1677572d5eb506bac6ddb11214836bbbe25
 
 # The CUDA devel base only fetches and unpacks the archive (the rust slim base has no curl).
 FROM docker.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS source
@@ -53,9 +53,9 @@ RUN --network=none case "$PROFILE" in \
 FROM docker.io/nvidia/cuda:13.0.2-base-ubuntu24.04@sha256:2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701
 ARG PROFILE=512k
 LABEL org.opencontainers.image.title="Nosia Nano ${PROFILE}" \
-      org.opencontainers.image.version="8.0.0" \
+      org.opencontainers.image.version="9.0.0" \
       org.opencontainers.image.source="https://github.com/dilolabs/nosia-nano" \
-      org.opencontainers.image.revision="e7fe803f7941d5ddaea3ee2111966246361661fe" \
+      org.opencontainers.image.revision="7ba9e66d5078d99e6eb76d98d8fa50333fec9034" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 # socat forwards the platform's address to the engine's loopback listener (nosia-serve).
