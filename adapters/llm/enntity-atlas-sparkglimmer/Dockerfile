@@ -19,9 +19,13 @@ FROM docker.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b3
 ARG ATLAS_COMMIT
 ARG ATLAS_ARCHIVE_SHA256
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8 PATH="/root/.cargo/bin:${PATH}"
+# NCCL stays on the base's CUDA 13.4 build: unpinned, apt takes the newest libnccl-dev (another CUDA minor),
+# which the held libnccl2 cannot satisfy. Not named NCCL_VERSION: the CUDA images set that ENV, which overrides an ARG.
+ARG NCCL_PIN=2.31.2-1+cuda13.4
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --allow-change-held-packages \
-       build-essential ca-certificates curl pkg-config cmake libclang-dev libibverbs-dev librdmacm-dev libnccl-dev \
+       build-essential ca-certificates curl pkg-config cmake libclang-dev libibverbs-dev librdmacm-dev \
+       "libnccl-dev=${NCCL_PIN}" "libnccl2=${NCCL_PIN}" \
     && rm -rf /var/lib/apt/lists/*
 RUN curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh \
     && sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.93.1 \
@@ -50,9 +54,10 @@ LABEL org.opencontainers.image.source="https://github.com/Enntity/sparkglimmer" 
       ai.vonkforge.runtime-interface="v1"
 
 ENV DEBIAN_FRONTEND=noninteractive LC_ALL=C.UTF-8
+ARG NCCL_PIN=2.31.2-1+cuda13.4
 RUN apt-get update \
     && apt-get install -y --no-install-recommends --allow-change-held-packages \
-       ca-certificates python3 libnccl2 libibverbs1 librdmacm1 ibverbs-providers libnl-3-200 libnl-route-3-200 \
+       ca-certificates python3 "libnccl2=${NCCL_PIN}" libibverbs1 librdmacm1 ibverbs-providers libnl-3-200 libnl-route-3-200 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=engine /opt/sparkglimmer/bin/spark /opt/sparkglimmer/bin/spark
