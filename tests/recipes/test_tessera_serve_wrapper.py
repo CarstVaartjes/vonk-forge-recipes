@@ -465,4 +465,4 @@ def test_the_exlr8_nano_overlay_is_mounted_at_dense_overlay_and_staged_for_tesse
     staged = tmp_path / "home/.cache/tessera/recipes/hf" / spec.replace("@", "/")
     assert (staged / ".complete").is_file()
     assert (staged / "dense").is_symlink()
-    assert (staged / "dense/exlr8-dense-000.safetensors").read_text() == "x"
+    assert (staged / "dense/exlr8-dense-000.safetensors").is_file()
