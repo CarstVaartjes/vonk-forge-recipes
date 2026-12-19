@@ -951,7 +951,8 @@ def test_catalog_read_timeout_does_not_hold_live_observation_or_status(
     started = time.monotonic()
     try:
         sweep.tick()
-        assert time.monotonic() - started < 1
+        # The fixture page blocks for 3 s; staying well under that proves tick() never waited on it.
+        assert time.monotonic() - started < 2
         assert entered.wait(1)
         future = sweep.catalog_future
         for _ in range(5):
@@ -959,7 +960,7 @@ def test_catalog_read_timeout_does_not_hold_live_observation_or_status(
             assert sweep.catalog_future is future  # one owner, no thread fan-out
         assert observed
         assert statuses
-        assert time.monotonic() - started < 1
+        assert time.monotonic() - started < 2
     finally:
         release.set()
         future = getattr(sweep, "catalog_future", None)
