@@ -12,7 +12,10 @@ OWNER = SOURCE / "recipe_tooling" / "added_lines.py"
 
 
 def spells_a_range(value: str) -> bool:
-    """``..HEAD`` and ``...HEAD`` see only committed work; ``--merge-base`` is the owner's."""
+    """A git argument (no whitespace, so never prose) naming a range: ``..HEAD`` and
+    ``...HEAD`` see only committed work; ``--merge-base`` is the owner's."""
+    if any(character.isspace() for character in value):
+        return False
     return "..HEAD" in value or value == "--merge-base"
 
 
