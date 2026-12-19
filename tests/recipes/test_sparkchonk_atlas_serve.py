@@ -2,7 +2,7 @@
 
 ``atlas-serve`` runs the creator's ``install/run.py`` with the recipe's mode, context and lanes, and serves the
 creator's handler on the Controller's host in place of ``serving.serve()``'s loopback bind. The stand-ins mirror only
-the creator interface the wrapper relies on (``serving.ThreadingHTTPServer`` and ``serve``); the image build runs
+the creator interface the wrapper relies on (``serving.HTTPServer`` and ``serve``); the image build runs
 ``atlas-serve --check`` against the real ones.
 """
 
@@ -31,8 +31,11 @@ class ThreadingHTTPServer:
         with open(os.environ["STAND_IN_RECORD"], "w") as record:
             json.dump({"bind": list(self.address), "argv": sys.argv}, record)
 
+class HTTPServer(ThreadingHTTPServer):
+    request_queue_size = 128
+
 def serve(runner):
-    ThreadingHTTPServer(BIND, None).serve_forever()
+    HTTPServer(BIND, None).serve_forever()
 """
 
 STAND_IN_RUN = """

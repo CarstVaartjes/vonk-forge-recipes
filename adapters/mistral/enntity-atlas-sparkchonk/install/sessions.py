@@ -4,6 +4,7 @@
 import hashlib
 import json
 import queue
+import time
 from pathlib import Path
 
 
@@ -35,7 +36,11 @@ def configure(env, args):
 
 
 def eligible(body):
-    return body.get("mtp") and body.get("screen") and not body.get("images")
+    return (
+        not body.get("images")
+        and not body.get("logprobs")
+        and ((body.get("mtp") and body.get("screen")) or bool(body.get("sample")))
+    )
 
 
 def run(dispatch):
@@ -44,12 +49,23 @@ def run(dispatch):
     sequence = 0
     barrier = None
     closing = False
+    limit = max(r.args.lanes * 2, 64)
     while pending or barrier is not None or not closing:
         new = []
         try:
-            while not closing and barrier is None and len(pending) < r.args.lanes:
+            idle = not pending
+            coalesce = None
+            while not closing and barrier is None and len(pending) < limit:
                 try:
-                    job = dispatch.jobs.get(block=not pending)
+                    if not pending:
+                        job = dispatch.jobs.get(block=True)
+                    elif coalesce is not None and len(new) < r.args.lanes:
+                        rem = coalesce - time.monotonic()
+                        if rem <= 0:
+                            break
+                        job = dispatch.jobs.get(timeout=rem)
+                    else:
+                        job = dispatch.jobs.get_nowait()
                 except queue.Empty:
                     break
                 if job is None:
@@ -67,6 +83,12 @@ def run(dispatch):
                         "req": job.body,
                     }
                 )
+                if idle and r.args.lanes > 1 and dispatch.window > 0:
+                    now = time.monotonic()
+                    if coalesce is None:
+                        coalesce = now + min(dispatch.window, 0.003)
+                    elif len(new) == 2:
+                        coalesce = max(coalesce, now + dispatch.window)
             if not pending:
                 if barrier is not None:
                     dispatch.execute([barrier])

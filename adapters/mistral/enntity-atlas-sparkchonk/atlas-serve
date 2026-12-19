@@ -8,7 +8,7 @@ unchanged, with the creator's own command-line flags, and changes only what the 
   arguments  --mode M (run.py --mode), --max-seq-len N (run.py --context: the recipe's context_tokens),
              --lanes L (run.py --lanes: the recipe's concurrency), --host H and --port P (the Controller's bind).
              Anything else refuses. The checkpoint is the read-only mount /models; the runner is the image's build.
-  bind       serving.serve() binds ThreadingHTTPServer(("127.0.0.1", port)), a loopback-only server on the
+  bind       serving.serve() binds HTTPServer(("127.0.0.1", port)), a loopback-only server on the
              creator's host; in a container the platform reaches the endpoint at its --host, so that one address
              is replaced. A front end that binds anything else refuses, so a creator change fails, not drifts.
   --check    (the image build) imports the creator's front end with its locked packages, applies the bind and
@@ -77,13 +77,13 @@ def front_end() -> types.ModuleType:
 
 def bind(serving: types.ModuleType, host: str) -> None:
     """Serve the creator's handler on the platform's host instead of loopback."""
-    creator_server = serving.ThreadingHTTPServer
+    creator_server = serving.HTTPServer
 
     class PlatformBind(creator_server):
         def __init__(self, address, *rest, **options):
             super().__init__((host, address[1]), *rest, **options)
 
-    serving.ThreadingHTTPServer = PlatformBind
+    serving.HTTPServer = PlatformBind
 
 
 def serve(argv: list[str]) -> None:
