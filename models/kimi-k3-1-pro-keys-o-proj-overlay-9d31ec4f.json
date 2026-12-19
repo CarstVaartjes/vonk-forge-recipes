@@ -1,0 +1,96 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "ablit-e8697eed34f6-fccee5a959",
+      "path": "ABLIT.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "e8697eed34f6ee7add9fd5a9891f8e2728a13e33630af1a80c5fbdc47b3a8f7a",
+      "size_bytes": 1087
+    },
+    {
+      "id": "ablit-meta-06f05ca68c81-1fa4e00b06",
+      "path": "ABLIT_META.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "06f05ca68c8116a4711eee8e14495c05b0e7df28cfbd210d8897f21444befa3a",
+      "size_bytes": 850
+    },
+    {
+      "id": "install-869fa41b852b-09b140a43e",
+      "path": "INSTALL.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "869fa41b852b2ecfa0e1790d697a546fa6027a799e2214eb12af28cbbf841432",
+      "size_bytes": 2097
+    },
+    {
+      "id": "readme-d317208596d5-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d317208596d5f8f57f7efda7401a75866836d23d20c021a7555608132c7672d1",
+      "size_bytes": 5991
+    },
+    {
+      "id": "responsible-use-1e8bdd65374d-ffd3004b00",
+      "path": "RESPONSIBLE_USE.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1e8bdd65374d5739fc1e137ef3d6363183d2e5b0e2af7f14efd8a82589f6c382",
+      "size_bytes": 1088
+    },
+    {
+      "id": "apply-o-proj-c4485ab2ec6a-0da1d4a6cc",
+      "path": "apply_o_proj.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "c4485ab2ec6ac2c537b1ccefd432abe5e77a24c7f14b57f841154782d6e7e797",
+      "size_bytes": 4528
+    },
+    {
+      "id": "o-proj-l10-70-k10-b2b8074806d3-b3b5cdd5ce",
+      "path": "o_proj_l10_70_k10.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b2b8074806d3b8428d876324328177a1167922edde7b1f304ff17b6f9ff92ee2",
+      "size_bytes": 5708722104
+    }
+  ],
+  "format": {
+    "precision": "int8",
+    "quantization": "int8-g32"
+  },
+  "identity": {
+    "model": {
+      "publisher": "moonshotai",
+      "slug": "kimi-k3-1-pro"
+    },
+    "publisher": "drowzeys",
+    "slug": "kimi-k3-1-pro-keys-o-proj-overlay-9d31ec4f",
+    "variant": "k1.0-9d31ec4f",
+    "version": "k1.0-9d31ec4f"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/drowzeys/keys-kimi-k3.1pro-unleashed-diablo-add-on",
+    "revision": "9d31ec4f8fe842fab39756fc579a23c17ff09be6"
+  }
+}

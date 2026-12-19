@@ -12,7 +12,11 @@
       "network": {
         "hosts": [
           "archive.ubuntu.com",
+          "download-r2.pytorch.org",
+          "download.pytorch.org",
+          "files.pythonhosted.org",
           "ports.ubuntu.com",
+          "pypi.org",
           "security.ubuntu.com"
         ]
       },
