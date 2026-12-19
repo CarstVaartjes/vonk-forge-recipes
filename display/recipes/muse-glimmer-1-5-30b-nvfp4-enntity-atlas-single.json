@@ -1,0 +1,20 @@
+{
+  "alignment": "standard",
+  "description": "Muse Glimmer 1.5 30B NVFP4 (Meta's dense 30B model: 52 layers, 39 sliding-window and 13 full-attention, gated attention) on one DGX Spark with the creator's SparkGlimmer kit: Atlas, the creator's fork of the Atlas inference engine (one Rust binary with its own CUDA kernels for the gb10 target), serves the checkpoint's own NVFP4 weights in strict mode with its OpenAI-compatible server. Strict mode uses the checkpoint's NVFP4 MLP and lm_head weights as published, dequantizes the attention projections and the embedding table to BF16 at load, and keeps a BF16 KV cache; it adds no extra quantization, no draft model and no reduced vocabulary head. This launch is text only: no image or video input, no DFlash-2 speculation, one request at a time (max-num-seqs 1), the model's full 1,048,576-token context, 8,192-token prefill chunks and the engine's own thinking default (reasoning_effort xhigh when a request sets none; a request may lower it). The creator publishes no image, so this one builds the kit's pins: the Atlas commit the kit names, built as its start.sh does (Rust 1.93.1, the gb10, muse-glimmer-1.5 and nvfp4 build targets, CUDA 13.4), on the CUDA 13.4.1 runtime image, with the NCCL and ibverbs libraries the default build links. The creator publishes no speed or memory figures. Memory is an estimate until the hardware try: the engine sizes its KV pool from whatever remains of 90 percent of the device memory after the weights and its reserve, and the sliding-window layers keep full-length KV in this engine, so one full-context request needs about 87 GB (about 25.7 GB of weights, 55.8 GB of BF16 KV at 53 KB per token and a few GB of scratch) and the declared peak is the 90 percent ceiling. Differences from the creator's setup: the host build becomes one image; the server binds the platform's address in the container instead of loopback. Licences, for information: SparkGlimmer and Atlas AGPL-3.0-only; weights Apache-2.0 with Meta's usage policy.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-glimmer-1-5-30b-nvfp4-enntity-atlas-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atlas",
+    "enntity",
+    "meta",
+    "muse-glimmer",
+    "nvfp4",
+    "reasoning",
+    "single",
+    "spark"
+  ],
+  "title": "Muse Glimmer 1.5 30B NVFP4 Atlas single Spark (Enntity SparkGlimmer)"
+}
