@@ -1,0 +1,14 @@
+{
+  "ours": [
+    "vonk-muse-glimmer-1-5-chat-template.jinja"
+  ],
+  "renamed": {
+    "LICENSE.upstream": "LICENSE",
+    "NOTICE.upstream": "NOTICE",
+    "overlays/muse_glimmer.py": "overlay/vllm/muse_glimmer.py"
+  },
+  "source": {
+    "commit": "412b038940ea9ae3d2690f935defed7ef4f7a200",
+    "repo": "tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark"
+  }
+}

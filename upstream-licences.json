@@ -953,6 +953,13 @@
         "licenses/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/NOTICE"
       ]
     },
+    "tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/LICENSE.upstream",
+        "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/NOTICE.upstream"
+      ]
+    },
     "tonyd2wild/Qwen3.8-Flash-Next-NVFP4-DGX-Spark": {
       "license": "Apache-2.0",
       "texts": [

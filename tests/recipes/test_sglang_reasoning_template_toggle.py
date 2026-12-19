@@ -58,6 +58,15 @@ MUSE_SWITCHED_RS = (
     "reasoning_strength is defined and reasoning_strength else 'high')"
 )
 MUSE_UPSTREAM_RS = "reasoning_strength if reasoning_strength is defined and reasoning_strength else 'high'"
+MUSE_15_SERVED_PATH = "/opt/vonk/muse-glimmer-1-5-chat-template.jinja"
+MUSE_15_SWITCHED_LINE = (
+    "{%- set reasoning_effort = 'low' if (enable_thinking is defined and not "
+    "enable_thinking) or (thinking is defined and not thinking) else "
+    "(reasoning_effort | default('xhigh', true)) -%}"
+)
+MUSE_15_UPSTREAM_LINE = (
+    "{%- set reasoning_effort = reasoning_effort | default('xhigh', true) -%}"
+)
 
 
 def _copied_templates(build_dir: Path) -> dict[str, Path]:
@@ -146,31 +155,47 @@ def test_muse_template_differs_from_upstream_only_in_the_switch() -> None:
     assert len({p.read_bytes() for p in MUSE_TEMPLATES}) == 1
 
 
-def test_glm47_template_is_the_models_own_plus_the_switch() -> None:
-    """A vendored copy equals the model's chat_template.jinja except the switch line.
+def _published_template_shas(slug: str) -> set[str]:
+    return {
+        file.sha256
+        for selection in recipe(slug).models
+        for file in model(selection.model.slug).files
+        if file.path == "chat_template.jinja"
+    }
 
-    Reverting the switch line must give the exact bytes of the template in the
+
+def _assert_models_own_plus_switch(selected, switched: str, upstream_line: str) -> None:
+    """Reverting the switch line must give the exact bytes of the template in the
     recipe's Model document, so a refreshed model revision turns this red until
-    the copy is re-derived from it.
-    """
+    the copy is re-derived from it."""
     checked = 0
-    for slug, _, parser, _, source in _reasoning_templates()[0]:
+    for slug, _, _, _, source in selected:
         text = source.read_bytes().decode()
-        if parser not in GLM_VLLM_PARSERS or SWITCH_LINE not in text:
+        if switched not in text:
             continue
-        assert text.count(SWITCH_LINE) == 1, source
+        assert text.count(switched) == 1, source
         upstream = hashlib.sha256(
-            text.replace(SWITCH_LINE, UPSTREAM_LINE).encode()
+            text.replace(switched, upstream_line).encode()
         ).hexdigest()
-        published = {
-            file.sha256
-            for selection in recipe(slug).models
-            for file in model(selection.model.slug).files
-            if file.path == "chat_template.jinja"
-        }
-        assert upstream in published, (
+        assert upstream in _published_template_shas(slug), (
             f"{slug}: {source.relative_to(ROOT)} without the switch line is not the "
             "chat_template.jinja of the recipe's model; re-derive it from the model"
         )
         checked += 1
     assert checked
+
+
+def test_glm47_template_is_the_models_own_plus_the_switch() -> None:
+    templates = _reasoning_templates()[0]
+    _assert_models_own_plus_switch(
+        [t for t in templates if t[2] in GLM_VLLM_PARSERS], SWITCH_LINE, UPSTREAM_LINE
+    )
+
+
+def test_muse_15_template_is_the_models_own_plus_the_switch() -> None:
+    templates = _reasoning_templates()[0]
+    _assert_models_own_plus_switch(
+        [t for t in templates if t[3] == MUSE_15_SERVED_PATH],
+        MUSE_15_SWITCHED_LINE,
+        MUSE_15_UPSTREAM_LINE,
+    )

@@ -1,0 +1,310 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "3fa8ee935b2797c7268ad98b35cb5a90298dd3a8bfcc73928a982014fe223140",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single"
+      },
+      "dockerfile": "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-glimmer-1-5-30b-nvfp4-dflash2-tonyd2wild-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "muse-glimmer-1.5-30b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "target-",
+        "include": "*",
+        "mount": {
+          "target": "/models/NVFP4"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "3d3be7a7561fef0ce2d6bb577051c03a7d31ab68f4d64d95bd7a16a4eb5ca5af",
+        "kind": "model",
+        "publisher": "meta",
+        "slug": "muse-glimmer-1-5-30b-nvfp4-10be8b0a"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/NVFP4-assistant"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "078d57bf37ebc8fba21e26fb6b835f3ec6dd1d0edb9834da7e49358d7f241cdf",
+        "kind": "model",
+        "publisher": "meta",
+        "slug": "muse-glimmer-1-5-30b-assistant-29586efd"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Upstream default; upstream measured a 9,616,180-token pool at gpu-memory-utilization 0.80.",
+          "label": "FP8 E4M3 (upstream default)",
+          "value": "fp8"
+        },
+        {
+          "args": [
+            {
+              "name": "kv-cache-dtype",
+              "value": "auto"
+            }
+          ],
+          "help": "Upstream documents that BF16 KV roughly halves the pool; it did not benchmark it.",
+          "label": "Model dtype (auto)",
+          "value": "auto"
+        }
+      ],
+      "help": "FP8 KV halves KV memory versus the model dtype; upstream keeps it on and notes the checkpoint ships no KV scales (uncalibrated, scale 1.0). Switching to auto uses the checkpoint dtype and roughly halves the token slots at the same memory fraction.",
+      "label": "KV cache dtype",
+      "name": "kv-cache"
+    },
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "Use the attached Muse Glimmer 1.5 DFlash-2 drafter with 15 drafted tokens per step.",
+          "label": "DFlash-2 k15 (upstream default)",
+          "value": "dflash"
+        },
+        {
+          "args": [
+            {
+              "name": "speculative-config",
+              "value": "None"
+            }
+          ],
+          "help": "Disable speculative decoding with vLLM's literal None sentinel. The target has more memory available for KV cache, while losing decode acceleration.",
+          "label": "Off (more KV-cache capacity)",
+          "value": "off"
+        }
+      ],
+      "help": "Speculative decoding can speed up decoding but uses memory that could otherwise hold target KV cache.",
+      "label": "Speculative decoding",
+      "name": "speculative-decoding"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Meta (model, Apache-2.0 with a usage policy)",
+      "tonyd2wild (recipe, Apache-2.0)",
+      "vLLM contributors (nightly image and PR #75696 muse_glimmer.py by ruanslv, Apache-2.0)"
+    ],
+    "source_reference": "https://github.com/tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark/tree/412b038940ea9ae3d2690f935defed7ef4f7a200"
+  },
+  "release": {
+    "released_at": "2026-12-19",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "muse-glimmer-1.5-30b"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.80"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "muse_glimmer"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "muse_glimmer"
+      },
+      {
+        "name": "generation-config",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/NVFP4-assistant\",\"num_speculative_tokens\":15}"
+      },
+      {
+        "name": "chat-template",
+        "setting": null,
+        "value": "/opt/vonk/muse-glimmer-1-5-chat-template.jinja"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models/NVFP4"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 32
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 19300419539,
+            "image_bytes": 28000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 110730585191,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "muse-glimmer-1.5-30b",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
