@@ -64,7 +64,7 @@
       "choices": [
         {
           "default": true,
-          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 59.9 tok/s for one user and 139.4 for four users (code prompts), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659).",
+          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 70.8 tok/s for one user and 164.7 for four users (code prompts), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659, measured before the adaptive expert count).",
           "label": "Mixed NVFP4/FP8 (default)",
           "value": "nvfp4"
         },
@@ -77,7 +77,7 @@
           "value": "fp8"
         }
       ],
-      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 32K-vocab drafter head, b12x decode MoE, the 2-bit head screen, the 1,048,576-token context and gpu-memory-utilization 0.80.",
+      "help": "How the checkpoint's BF16 trunk is quantized at load (start.sh TRUNK). Both keep the NVFP4 routed experts, the FP8 output head with FP32 logits, MTP depth 1 with the 32K-vocab drafter head, b12x decode MoE, the 2-bit head screen, the fused GDP linear-attention kernels, 6 to 10 experts per token (adaptive top-k), the 1,048,576-token context and gpu-memory-utilization 0.80.",
       "label": "Trunk precision",
       "name": "trunk"
     }
@@ -91,7 +91,7 @@
       "FlashInfer contributors (CUTLASS NVFP4 fused MoE, Apache-2.0)",
       "SGLang contributors (base image, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/3575242e3d0fdf746b1ca825624c632e95b9f4bb"
+    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/e83e95a05708f9e8e1bae51e70d14d92205230e3"
   },
   "release": {
     "released_at": "2026-12-17",
@@ -208,6 +208,58 @@
       {
         "name": "NEMO_DRAFT_VOCAB",
         "value": "/tuning/draft-vocab-32768.json"
+      },
+      {
+        "name": "VLLM_ML5_FAST_GDP_DECODE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_GDP_DECODE_FUSE_GATES",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_GDP_PREFILL_PACK_QK",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_GDP_FLA_PREFILL_CHECKPOINT",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_GDP_PREFILL_FUSE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_GDP_PREFILL_ZERO_COPY",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_GDP_PREFILL_CONV_PACK",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_PARSER_DROP_INFO_CACHE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_MTP_SLICE_ROWS",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_MOE_ADAPTIVE_TOPK",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_ML5_MOE_TOPK_MIN",
+        "value": "6"
+      },
+      {
+        "name": "VLLM_ML5_MOE_TOPK_CUM_MASS",
+        "value": "0.90"
+      },
+      {
+        "name": "VLLM_ML5_MOE_ADAPTIVE_EXCLUDE_LAYERS",
+        "value": "0,1,27"
       },
       {
         "name": "HF_HUB_OFFLINE",
