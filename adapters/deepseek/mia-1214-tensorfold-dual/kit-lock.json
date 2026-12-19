@@ -44,7 +44,7 @@
     }
   },
   "kit": {
-    "commit": "e3571c7a4017cc47455e8a69ea9649f9c5df6448",
+    "commit": "fc5cc7fc0a4b7a4b9310493dc545c15179cdc338",
     "repo": "MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks"
   }
 }

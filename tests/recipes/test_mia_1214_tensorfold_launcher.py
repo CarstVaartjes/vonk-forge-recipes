@@ -29,6 +29,8 @@ VISION_PORT="${VISION_PORT:-18950}"
 VISION_WAIT="${VISION_WAIT:-300}"
 VISION_MAX_IMAGES=50
 VISION_MAX_ROWS=40000
+VISION_MALLOC_TUNING=1
+VISION_IDLE_UNLOAD_S=0
 VISION_EMBED_CACHE_MIB=0
 dsv41_engine_env() {
   local -n _out=$1
@@ -341,7 +343,7 @@ def test_rank_0_starts_the_vision_sidecar_first_and_ends_with_it(launch) -> None
     assert done.returncode == 0, done.stderr
     assert _line(log, "vision_encoder") == (
         f"vision_encoder --model {launch.model} --host 127.0.0.1 --port {port}"
-        " --max-images 50 --max-rows 40000 --cache-mib 0 VISION_PRELOAD=1"
+        " --max-images 50 --max-rows 40000 --idle-unload-s 0 --cache-mib 0 VISION_PRELOAD=1"
     )
     assert log.index(_line(log, "vision_encoder")) < log.index(
         _line(log, "tensorfold-dsv41 ")
