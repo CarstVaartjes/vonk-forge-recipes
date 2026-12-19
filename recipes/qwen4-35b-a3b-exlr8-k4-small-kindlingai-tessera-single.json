@@ -1170,7 +1170,7 @@
       "Qwen",
       "RadixArk"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/4c2e6cf79bad48e69b990e4da93e1fbad9ceae55/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/6c4af24c91c40dce306f0d410649ee9abdb58475/qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-18",
