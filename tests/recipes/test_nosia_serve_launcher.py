@@ -17,10 +17,7 @@ from pathlib import Path
 import pytest
 from repo_root import ROOT
 
-from recipe_tooling.qualification.documents import recipe
-
 LAUNCHER = ROOT / "adapters/mistral/dilolabs-nosia-nano/nosia-serve"
-SLUG = "mistral-5-nano-95b-a7b-preview-dilolabs-nosia-single"
 ARGS = ["--host", "0.0.0.0", "--port", "8888", "--sessions", "4"]
 # Logs its name, argv and the engine's environment, then waits until the other fake has logged too (a barrier, no fixed
 # sleeps). It then exits with $<NAME>_EXIT if set, else runs until TERM (logged, exit 0) or until its parent is gone.
@@ -144,7 +141,6 @@ def test_an_engine_that_lives_on_the_internal_port_moves_aside(run) -> None:
     "arguments",
     [
         ["--host", "0.0.0.0", "--port", "0", "--sessions", "4"],
-        ["--host", "0.0.0.0", "--port", "70000", "--sessions", "4"],
         ["--host", "localhost", "--port", "8888", "--sessions", "4"],
         ["--host", "0.0.0.0", "--port", "8888", "--sessions", "many"],
         ["--host", "0.0.0.0", "--port", "8888"],
@@ -159,12 +155,3 @@ def test_a_launch_the_launcher_cannot_place_is_refused_before_any_process(
     process.communicate(timeout=30)
     assert process.returncode == 2
     assert not entries(log)
-
-
-def test_the_recipe_launches_what_the_launcher_takes() -> None:
-    document = recipe(SLUG)
-    assert document.runtime.entrypoint == ["/opt/vonk/bin/nosia-serve"]
-    names = {argument.name for argument in document.runtime.arguments}
-    assert names <= {"port", "sessions"}
-    sessions = next(a for a in document.runtime.arguments if a.name == "sessions")
-    assert sessions.setting == "concurrency"

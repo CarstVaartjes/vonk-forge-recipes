@@ -14,18 +14,25 @@
 ARG NOSIA_COMMIT=e7fe803f7941d5ddaea3ee2111966246361661fe
 ARG NOSIA_ARCHIVE_SHA256=70ac22c55173a67dc36b6c3df0d802eb587ead826422dd44488ea8721fdb5791
 
-FROM rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS source
+# The CUDA devel base only fetches and unpacks the archive (the rust slim base has no curl).
+FROM docker.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS source
 ARG NOSIA_COMMIT
 ARG NOSIA_ARCHIVE_SHA256
-ADD --checksum=sha256:${NOSIA_ARCHIVE_SHA256} https://codeload.github.com/dilolabs/nosia-nano/tar.gz/${NOSIA_COMMIT} /nosia-nano.tar.gz
-RUN mkdir /src && tar -xzf /nosia-nano.tar.gz -C /src --strip-components=1 && rm /nosia-nano.tar.gz
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
+RUN mkdir /src \
+    && curl -fsSL --retry 3 -o /tmp/nosia-nano.tar.gz "https://codeload.github.com/dilolabs/nosia-nano/tar.gz/${NOSIA_COMMIT}" \
+    && echo "${NOSIA_ARCHIVE_SHA256}  /tmp/nosia-nano.tar.gz" | sha256sum -c - \
+    && tar -xzf /tmp/nosia-nano.tar.gz -C /src --strip-components=1 \
+    && rm /tmp/nosia-nano.tar.gz
 
-FROM rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS rust
+FROM docker.io/library/rust:1.100.0-slim-bookworm@sha256:bb875b0f8ce726053e259034848c471840e96bfe591fd52556178ae9a05e6126 AS rust
 WORKDIR /build
 COPY --from=source /src/Cargo.toml /src/Cargo.lock ./
 RUN test "$(uname -m)" = aarch64 && mkdir src && touch src/main.rs && cargo fetch --locked
 
-FROM nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS build
+FROM docker.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS build
 WORKDIR /build
 # Dereference the SONAME links; the base image already supplies libcudart.
 RUN mkdir /libs && cp -L /usr/local/cuda/lib64/libcublas.so.13 /usr/local/cuda/lib64/libcublasLt.so.13 /libs/
@@ -43,7 +50,7 @@ RUN --network=none case "$PROFILE" in \
       *) echo 'PROFILE must be 270k, 512k or 1m-experimental' >&2; exit 1 ;; \
     esac && cargo build --frozen --release "$@"
 
-FROM nvidia/cuda:13.0.2-base-ubuntu24.04@sha256:2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701
+FROM docker.io/nvidia/cuda:13.0.2-base-ubuntu24.04@sha256:2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701
 ARG PROFILE=512k
 LABEL org.opencontainers.image.title="Nosia Nano ${PROFILE}" \
       org.opencontainers.image.version="8.0.0" \

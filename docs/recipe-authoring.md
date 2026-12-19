@@ -1516,7 +1516,7 @@ bind of `serving.serve()`; a front end that binds anything else refuses, and the
 
 dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
 `tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload
-archive, fetched with `ADD --checksum`) with the creator's own stages: the three digest-pinned bases, `cargo fetch --locked`,
+archive, fetched with curl and checked with `sha256sum`) with the creator's own stages: the three digest-pinned bases, `cargo fetch --locked`,
 and `cargo build --frozen --release --features long-context` (the 512K profile the creator's Docker default tunes; the 1M
 paged-context build is labelled unqualified by the creator and is not carried). The creator's cpu-tests stage is skipped.
 The window is fixed by that build (524,288 positions, no engine argument), so the API document states `max_input_tokens`

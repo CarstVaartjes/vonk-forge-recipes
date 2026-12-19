@@ -31,7 +31,7 @@
       "adapter": "openai",
       "health_path": "/health",
       "model_aliases": [
-        "nosia-nano"
+        "mistralai/NemoChonk-Nano-95B-A7B-Preview"
       ],
       "port": 8888
     }
@@ -168,7 +168,7 @@
                   "role": "user"
                 }
               ],
-              "model": "nosia-nano",
+              "model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
               "reasoning_effort": "low"
             },
             "method": "POST",
