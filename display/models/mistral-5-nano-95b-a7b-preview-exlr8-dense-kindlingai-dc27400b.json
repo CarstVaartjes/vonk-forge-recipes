@@ -1,11 +1,5 @@
 {
-  "capabilities": [
-    "chat",
-    "code-generation",
-    "reasoning",
-    "text-generation",
-    "tool-use"
-  ],
+  "capabilities": [],
   "description": "KindlingAI's EXLR8 dense overlay for Mistral AI's Mistral 5 Nano Preview: the 44 quantized dense body layers (k4 pmcgx, about 1.4 GiB) that tessera lays over the unmodified base checkpoint with its dense_overlay extra; the vocabulary and LM head stay on the base checkpoint, which the recipe mounts alongside. It is not runnable on its own. Weights are under the Mistral 5 Ecosystem Open-Weight License (a modified MIT licence, see the LICENSE.md it ships); the licence is information, not a gate.",
   "family_title": "Mistral",
   "identity": {
@@ -20,14 +14,6 @@
     ],
     "spdx": "LicenseRef-Mistral-5-Ecosystem-Open-Weight-License",
     "url": "https://huggingface.co/kindlingai/mistral-5-nano-95b-dense-exlr8/blob/dc27400bdb22c24484fe6bb0a39b113f4e76c88b/LICENSE.md"
-  },
-  "lineage": {
-    "base_model": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
-    "family": "mistral",
-    "generation": "Mistral 5",
-    "line": "mistral-nano",
-    "model": "mistral-5-nano-95b-a7b-preview",
-    "variant_kind": "quantization"
   },
   "modalities": [
     "text"
