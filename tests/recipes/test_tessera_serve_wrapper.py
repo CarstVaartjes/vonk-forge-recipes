@@ -49,7 +49,14 @@ SERVE = [
 
 def tessera_recipes() -> list[RecipeDefinition]:
     documents = (recipe(path.stem) for path in sorted(ROOT.glob("recipes/*.json")))
-    return [d for d in documents if d.runtime.engine == "tessera"]
+    # A kit is a recipe `--recipe NAME` names; a recipe that runs a kit's own wrapper (the Q4-dense Kimi recipe,
+    # `tests/recipes/test_tessera_q4d_serve_wrapper.py`) names none.
+    return [
+        d
+        for d in documents
+        if d.runtime.engine == "tessera"
+        and vendored_kit_recipe.recipe_argument(d, "recipe") is not None
+    ]
 
 
 @pytest.fixture

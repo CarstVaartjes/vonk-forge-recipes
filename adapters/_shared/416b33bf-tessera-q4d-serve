@@ -1,0 +1,113 @@
+#!/bin/bash
+# The Vonk Forge placement wrapper for drowzeys' Kimi-K3.1-Pro EXLR8 k1 recipe for four DGX Sparks (a tesserax kit whose
+# recipe.toml is a template: sed fills MODEL_DIR, DRAFT_DIR, CTX, SLOTS, KVTOK, ROWS, WEIGHT_DTYPE, HEAD_DTYPE, SUM_WIRE and
+# MOE_MODE, as the creator's start.sh does). It does what that start.sh does, on what the platform gives a workload:
+#
+#   dense weights  the creator's convert_dense_q8_to_q4.py turns the k1 release's 577 int8 g32 dense matrices into int4 g32
+#                  (48.2 -> 28.3 GB) in a shadow directory of relative links to the untouched experts, manifests, vocabulary and
+#                  tokenizer files. Each rank converts from the read-only /models/target mount on its first start into
+#                  $XDG_CACHE_HOME/kimi-k31-q4d/<model revision>-<converter>/kimi-k3.1-pro-exlr8-q4d: a staging directory beside it
+#                  (so its relative links stay valid), renamed into place when complete, and reused when present. A killed run
+#                  leaves only the staging directory, which the next start discards.
+#   recipe         --max-model-len fills CTX and KVTOK (the creator's KV pool is the context), --slots fills SLOTS; ROWS,
+#                  the int4 dtypes, SUM_WIRE and MOE_MODE keep the creator's defaults. The filled recipe is the run directory
+#                  --recipe names; MODEL_DIR is the converted directory and DRAFT_DIR the drafter mount /models/draft.
+#   placement      --rank VONK_RANK and --peers, every VONK_PEER_ADDRS entry at VONK_MASTER_PORT. --verbs takes the first two
+#                  devices of the platform's NCCL_IB_HCA (=dev:port,...) with the "=" prefix and ":port" suffixes removed
+#                  (tessera reads ":n" as a GID index and picks each device's first RoCE v2 IPv4 GID itself), the two lanes the
+#                  creator's arx sums use. Rank 0 alone takes --host, --port and --served-model-name, as start.sh gives them.
+set -euo pipefail
+
+kit=/opt/vonk/kit/dgx-spark-4x
+mounts=/models
+cache=${XDG_CACHE_HOME:-$HOME/.cache}
+name=kimi-k3.1-pro-exlr8-q4d
+
+host= port= max_model_len= slots= served=
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) host=$2; shift 2 ;;
+    --host=*) host=${1#*=}; shift ;;
+    --port) port=$2; shift 2 ;;
+    --port=*) port=${1#*=}; shift ;;
+    --max-model-len) max_model_len=$2; shift 2 ;;
+    --max-model-len=*) max_model_len=${1#*=}; shift ;;
+    --slots) slots=$2; shift 2 ;;
+    --slots=*) slots=${1#*=}; shift ;;
+    --served-model-name) served=$2; shift 2 ;;
+    --served-model-name=*) served=${1#*=}; shift ;;
+    *) echo "q4d-serve: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+CTX=${max_model_len:-524288}
+SLOTS=${slots:-1}
+KVTOK=$CTX
+ROWS=512 WEIGHT_DTYPE=int4_g32 HEAD_DTYPE=int4_g32 SUM_WIRE=fp8 MOE_MODE=tp
+for number in "$CTX" "$SLOTS"; do
+  case "$number" in '' | *[!0-9]*) echo "q4d-serve: --max-model-len and --slots are whole numbers" >&2; exit 2 ;; esac
+done
+
+revision=${VONK_MODEL_REVISION:-}
+[[ $revision =~ ^[0-9a-f]{40}$ ]] || { echo "q4d-serve: VONK_MODEL_REVISION is not a 40-hex commit" >&2; exit 2; }
+[ -d "$mounts/target/experts" ] || { echo "q4d-serve: no k1 release at $mounts/target" >&2; exit 2; }
+[ -d "$mounts/draft" ] || { echo "q4d-serve: the drafter is not mounted at $mounts/draft" >&2; exit 2; }
+
+# Placement first: a deterministic error stops the start before the conversion.
+run=$cache/kimi-k31-q4d-run
+args=(--recipe "$run" serve)
+rank=${VONK_RANK:-0}
+if [ "$rank" = 0 ]; then
+  [ -z "$host" ] || args+=(--host "$host")
+  [ -z "$port" ] || args+=(--port "$port")
+  [ -z "$served" ] || args+=(--served-model-name "$served")
+fi
+
+if [ "${VONK_WORLD_SIZE:-1}" -gt 1 ]; then
+  : "${VONK_PEER_ADDRS:?q4d-serve: VONK_PEER_ADDRS is not set}"
+  : "${VONK_MASTER_PORT:?q4d-serve: VONK_MASTER_PORT is not set}"
+  hca=${NCCL_IB_HCA:?q4d-serve: NCCL_IB_HCA is not set; the arx sums need its RDMA devices}
+  hca=${hca##*=}
+  peers= verbs=
+  IFS=, read -r -a addrs <<< "$VONK_PEER_ADDRS"
+  for addr in "${addrs[@]}"; do peers+=${peers:+,}$addr:$VONK_MASTER_PORT; done
+  IFS=, read -r -a devices <<< "$hca"
+  for device in "${devices[@]:0:2}"; do verbs+=${verbs:+,}${device%%:*}; done
+  case "$verbs" in
+    '' | *,,* | ,* | *,) echo "q4d-serve: no RDMA device list in NCCL_IB_HCA ('$NCCL_IB_HCA')" >&2; exit 2 ;;
+  esac
+  args+=(--rank "$rank" --peers "$peers" --verbs "$verbs")
+fi
+
+# The conversion's identity: the model revision and the converter's own bytes.
+converter=$(cksum < "$kit/convert_dense_q8_to_q4.py" | cut -d' ' -f1)
+base=$cache/kimi-k31-q4d
+key=$revision-$converter
+final=$base/$key/$name
+mkdir -p "$base/$key" "${TMPDIR:-/tmp}"
+for stale in "$base"/*; do
+  [ "$stale" = "$base/$key" ] || rm -rf "$stale"
+done
+if [ ! -d "$final" ]; then
+  stage=$base/$key/$name.partial
+  rm -rf "$stage"
+  mkdir "$stage"
+  # The converter writes links relative to its destination, so it gets the real path of both ends.
+  python3 "$kit/convert_dense_q8_to_q4.py" "$(cd "$mounts/target" && pwd -P)" "$(cd "$stage" && pwd -P)"
+  # A link that does not resolve here would fail the engine's first read; stop with the evidence.
+  for linked in experts manifests dense/exlr8-vocab.safetensors config.json; do
+    [ -e "$stage/$linked" ] || { echo "q4d-serve: $stage/$linked does not resolve to the k1 release" >&2; exit 1; }
+  done
+  [ -e "$final" ] || mv "$stage" "$final"
+fi
+
+# The creator's start.sh fill, in its order.
+mkdir -p "$run"
+sed -e "s|MODEL_DIR|$final|" -e "s|DRAFT_DIR|$mounts/draft|" -e "s|WEIGHT_DTYPE|$WEIGHT_DTYPE|" \
+  -e "s|HEAD_DTYPE|$HEAD_DTYPE|" -e "s|SUM_WIRE|$SUM_WIRE|" -e "s|MOE_MODE|$MOE_MODE|" -e "s|= CTX|= $CTX|" \
+  -e "s|SLOTS|$SLOTS|" -e "s|KVTOK|$KVTOK|" -e "s|ROWS|$ROWS|" "$kit/recipe.toml" > "$run/recipe.toml"
+if grep -Eq 'MODEL_DIR|DRAFT_DIR|WEIGHT_DTYPE|HEAD_DTYPE|SUM_WIRE|MOE_MODE|= CTX|SLOTS|KVTOK|ROWS' "$run/recipe.toml"; then
+  echo "q4d-serve: the recipe still holds a placeholder after the fill" >&2; exit 1
+fi
+
+mkdir -p "${TESSERA_KERNEL_CACHE:-$HOME/.cache/tessera/kernels}"
+exec tesserax "${args[@]}"

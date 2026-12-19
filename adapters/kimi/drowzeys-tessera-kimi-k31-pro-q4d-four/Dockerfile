@@ -1,0 +1,47 @@
+# drowzeys' (keys) Kimi-K3.1-Pro EXLR8 k1 recipe for four DGX Sparks (drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark, MIT, the
+# directory https://github.com/drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark/tree/5d9a3d4bd70e7e49a21ff99bfd0bef2ce60706cc/dgx-spark-4x)
+# runs tesserax, tessera's Rust server, on KindlingAI's exlr8 release of Kimi-K3.1-Pro at its k1 manifest with the dense weights
+# converted to int4 g32 by the creator's converter, Inferact's DSpark drafter, tensor-parallel over four Sparks (moe tp, arx sums
+# on two RoCE lanes, int4 KV, one slot). The kit needs tesserax 0.8.8 or newer (its recipe names that release), so this pins
+# tessera's published release image 0.8.10 (the image's own version label), which satisfies that floor. The creator's recipe.toml
+# is a template (sed fills its placeholders) and its header text is the creator's, kept as published: it is copied byte for byte,
+# with the creator's converter, under /opt/vonk/kit/dgx-spark-4x, where the wrapper (adapters/_shared/tessera-q4d-serve, shared)
+# reads both. The image has neither a compiler nor Python, so this layer adds g++ (with OpenMP) and python3 for the converter;
+# the build compiles and loads a one-line OpenMP library as the converter does, so a missing piece fails here and not on a Spark.
+# The creator's dropper.sh and guard.sh (a page-cache dropper and a memory guard of his own cluster) are left out: the platform
+# owns the memory guard. Licence texts and the non-root user are ours.
+# Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
+FROM ghcr.io/kindlingai/tessera@sha256:abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670
+
+LABEL org.opencontainers.image.source="https://github.com/drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark" \
+      org.opencontainers.image.revision="5d9a3d4bd70e7e49a21ff99bfd0bef2ce60706cc" \
+      org.opencontainers.image.licenses="MIT" \
+      ai.vonkforge.runtime-interface="v1"
+
+USER 0:0
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install --no-install-recommends --yes g++ python3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && printf '#include <omp.h>\nextern "C" int threads() { return omp_get_max_threads(); }\n' > /tmp/probe.cpp \
+    && g++ -O3 -fopenmp -shared -fPIC /tmp/probe.cpp -o /tmp/libprobe.so \
+    && python3 -c "import ctypes; assert ctypes.CDLL('/tmp/libprobe.so').threads() >= 1" \
+    && rm /tmp/probe.cpp /tmp/libprobe.so
+COPY licenses /opt/vonk/licenses
+COPY dgx-spark-4x/recipe.toml dgx-spark-4x/convert_dense_q8_to_q4.py /opt/vonk/kit/dgx-spark-4x/
+COPY --chmod=0755 tessera-q4d-serve /opt/vonk/bin/tessera-q4d-serve
+RUN test -x /usr/local/bin/tesserax \
+    && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
+    && if ! getent passwd 10001 >/dev/null; then \
+         useradd --uid 10001 --gid 10001 --home-dir /outputs/cache/home --no-create-home --shell /usr/sbin/nologin vonk; fi
+
+# tessera keeps its compiled kernels, costs and checks under ~/.cache/tessera; HOME, TMPDIR (where the converter compiles and
+# loads its library) and the kernel cache are under /outputs/cache, the platform's writable state, which also holds the converted
+# dense directory. The model and the drafter are used in place from the read-only /models mounts.
+ENV HOME=/outputs/cache/home \
+    XDG_CACHE_HOME=/outputs/cache \
+    TMPDIR=/outputs/cache/tmp \
+    TESSERA_KERNEL_CACHE=/outputs/cache/tessera/kernels
+WORKDIR /opt/vonk
+USER 10001:10001
+ENTRYPOINT []
