@@ -4,10 +4,11 @@
     "sources": [
       "https://github.com/fly9i/spark-engine",
       "https://github.com/turboderp-org/exllamav3",
-      "https://github.com/kindlingai/gr8"
+      "https://github.com/kindlingai/gr8",
+      "https://github.com/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark"
     ],
-    "summary": "spark-engine is a from-scratch inference engine by fly9i for the DGX Spark that serves a few large models through one OpenAI-compatible API: GLM-5.3-Flash and DeepSeek-V4.1-Flash on two or three Sparks, and Qwen3.8-Flash-Next and Qwen4-35B-A3B on one. One program runs every model and the creator's start script picks which. It supports speculative decoding (a quick guess-ahead that the full model then checks, so it can produce several words per step) and image input for some of the models.",
-    "trade_offs": "The creator writes the parts that matter for speed itself, including kernels for the EXL3 weight format, the speculative-decoding logic, network communication between Sparks and an SSD-backed prompt cache, and links only PyTorch's core library for basic tensor work. The flip side is a fixed model list with fixed Spark counts per model. The recipe here installs the creator's prebuilt release rather than building it."
+    "summary": "spark-engine is a from-scratch inference engine by fly9i for the DGX Spark that serves a few large models through one OpenAI-compatible API: GLM-5.3-Flash and DeepSeek-V4.1-Flash on two or three Sparks, and Qwen3.8-Flash-Next and Qwen4-35B-A3B on one. One program runs every model and the creator's start script picks which. It supports speculative decoding (a quick guess-ahead that the full model then checks, so it can produce several words per step) and image input for some of the models. runtimenoteslabs maintains a fork of it for DeepSeek-V4.1-Flash-1214 on one Spark, with the model's experts at 2 bits and streamed from the SSD.",
+    "trade_offs": "The creator writes the parts that matter for speed itself, including kernels for the EXL3 weight format, the speculative-decoding logic, network communication between Sparks and an SSD-backed prompt cache, and links only PyTorch's core library for basic tensor work. The flip side is a fixed model list with fixed Spark counts per model. fly9i's recipes install the creator's prebuilt release rather than building it; the runtimenoteslabs fork has no release and is built from source."
   },
   "homepage": "https://github.com/fly9i/spark-engine",
   "kind": "engine-display",

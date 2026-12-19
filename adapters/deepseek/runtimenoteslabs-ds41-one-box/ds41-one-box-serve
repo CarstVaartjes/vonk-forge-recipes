@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for runtimenoteslabs' one-Spark DeepSeek-V4.1-Flash-1214 engine (/opt/spark-engine, a fork
+# of fly9i/spark-engine): the creator's one-box/serve.sh on this Spark, with the creator's own scripts doing the work.
+#
+#   arguments  --host 0.0.0.0 (the Controller's bind; anything else refuses), --port P (the front end's port),
+#              --context-tokens N (the recipe's context_tokens: the engine's KV pool, DS41_KV_TOKENS, and so the longest request;
+#              the creator's CONTEXT) and --concurrency N (the recipe's concurrency: DS41_SERVE_STORES and the front end's
+#              GLM53_SERVE_MAX_SEQS; the creator's USERS, 1 to 4). Anything else refuses.
+#   settings   the creator's engine_env (one-box/settings.env) byte for byte, with CKPT and SHARDS the read-only mounts under
+#              /models, the creator's PORT, CONTEXT and USERS from the arguments, and LEAVE_FREE_GB as the creator derives it
+#              (7.5, or 12.5 when several requests run at once). The creator's serve.sh writes an empty spark.env (the engine
+#              wants a settings file); this one goes to the installation's cache. The creator's guard.sh (which kills the
+#              engine when free memory drops below GUARD_MIB) and ssd-latency.sh (a host SSD setting) are not run: the platform
+#              guards host memory, and a container sets no host power state.
+#   start      rank 0 of the creator's ds41-rank.sh (world 1) and ds41_server.py with start-ds41.sh's command line (the front
+#              end loads while the engine does and listens once the ready file holds the engine's "max context"), the
+#              creator's own model name and `--vision off`. The shards were converted by the creator (one-box/3-convert.sh), so
+#              nothing is prepared here. A stop runs the creator's stop-ds41.sh (a graceful engine shutdown). The creator's logs are
+#              under /tmp, as its scripts write them, and are followed on standard output.
+set -euo pipefail
+
+SPARK_HOME=/opt/spark-engine
+SERVE=$SPARK_HOME/engine-rs/serve
+PY=$SPARK_HOME/.venv/bin/python
+CKPT=/models/target
+SHARDS=/models/shards
+SOCKET=/tmp/spark-ds41.sock
+
+fail() {
+  echo "ds41-one-box-serve: $*" >&2
+  exit 2
+}
+
+port='' context='' users=''
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --host) [ "$2" = 0.0.0.0 ] || fail "--host must be 0.0.0.0 (the Controller's bind)"; shift 2 ;;
+    --port) port=$2; shift 2 ;;
+    --context-tokens) context=$2; shift 2 ;;
+    --concurrency) users=$2; shift 2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+done
+[ -n "$port" ] && [ -n "$context" ] && [ -n "$users" ] || fail "--port, --context-tokens and --concurrency are required"
+case "$port$context$users" in *[!0-9]*) fail "--port, --context-tokens and --concurrency are whole numbers" ;; esac
+[ "$users" -ge 1 ] && [ "$users" -le 4 ] || fail "--concurrency must be 1-4 (the creator's USERS: up to 4 requests at once)"
+[ "$context" -ge 1 ] && [ "$context" -le 1048576 ] || fail "--context-tokens must be 1-1048576 (the engine's longest position)"
+
+[ -f "$CKPT/config.json" ] || fail "no DeepSeek checkpoint files at $CKPT"
+[ -f "$SHARDS/rank0/experts_exl3.json" ] && [ -f "$SHARDS/engram.json" ] || fail "no converted 2-bit shards at $SHARDS"
+
+# --- settings: one-box/settings.env ---------------------------------------------------------------------------------------
+PORT=$port CONTEXT=$context USERS=$users
+LEAVE_FREE_GB=$([ "$USERS" -gt 1 ] && echo 12.5 || echo 7.5)
+CUDA_HOME=/usr/local/cuda-13.0
+cache=${XDG_CACHE_HOME:-/outputs/cache}/ds41-one-box
+mkdir -p "$cache"
+export SPARK_ENV=$cache/spark.env
+: > "$SPARK_ENV"
+
+# one-box/settings.env engine_env, byte for byte.
+export SPARK_HOME SPARK_PYTHON=$PY SPARK_BIN=$SPARK_HOME/engine-rs/target/release/spark-engine SPARK_PORT=$PORT CUDA_HOME
+export DS41_WORLD=1 DS41_CKPT=$CKPT DS41_MODEL_NAME=DeepSeek-V4.1-Flash-1214 DS41_SHARDS_TP1=$SHARDS DS41_ENGRAM_HASH=$SHARDS/engram.json
+export DS41_MTP=1 DS41_SPEC=1 DS41_VISION=0 DS41_PCACHE=0 DS41_SERVE_STORES=$USERS DS41_KV_TOKENS=$CONTEXT
+export DS41_PREFILL_CHUNK=2048 DS41_PREFILL_CHUNK_IDLE=2048 DS41_EXPERT_CACHE_HEADROOM_GB=$LEAVE_FREE_GB
+export DS41_EXPERT_EXL3=1                      # the 2-bit experts
+export DS41_EXPERT_IO_URING=2                  # SSD reads: io_uring for replies, a thread pool for prompts
+export DS41_EXPERT_DIRECT=1                    # reads land in the expert pool itself
+export DS41_EXL3_SPLIT=1                       # experts in memory are computed while the SSD delivers the others
+export DS41_EXPERT_PF_EARLY=1                  # the next layer's reads start early
+export DS41_LOOKUP_OVERRIDE_P=0.6              # text copied from the prompt replaces drafts less sure than this; 8% faster file edits
+export DS41_BOS_GUARD=1                        # fixes broken answers to very short prompts like "Hi"
+export DS41_DRAFT_SLOTS=192                    # half of the draft model's experts in memory
+export DS41_CHAIN2_MIN_P=0.75                  # longer guesses when the first five are this likely right
+export DS41_EXL3_GEMV=4,4,4,4,2,0,0,0 DS41_HEAD_FREE=1
+export DS41_EXPERT_PREFETCH_RANK_CAP=6 DS41_EXPERT_PREFETCH_KV=12 DS41_EXPERT_PREFETCH_K1=6 DS41_EXPERT_PREFETCH_MIN_W=0.04 DS41_EXPERT_ADAPT_PF=0
+export DS41_EXPERT_SPLIT_PREFILL=0 DS41_EXPERT_SPLIT_VERIFY=0 DS41_BATCH_INVARIANT=1 DS41_GLOBAL_LOOKUP=0   # the same text every time at temperature 0
+
+# --- start ----------------------------------------------------------------------------------------------------------------
+# The log followers, the engine and the front end end with this launcher, whichever way it exits.
+children=()
+trap 'kill "${children[@]}" 2>/dev/null || true' EXIT
+# shellcheck disable=SC2329 # the TERM/INT trap
+stopping() {
+  trap - TERM INT
+  bash "$SERVE/stop-ds41.sh" || true
+  exit 143
+}
+trap stopping TERM INT
+
+log=/tmp/spark-ds41-rank0.log front_log=/tmp/spark-ds41-front.log ready=/tmp/spark-ds41-ready.$PORT
+rm -f "$log" "$SOCKET" "$ready"
+touch "$log" "$front_log"
+tail -n +1 -F "$log" "$front_log" &
+children+=($!)
+bash "$SERVE/ds41-rank.sh" 0 "$SOCKET" 127.0.0.1 1 > "$log" 2>&1 < /dev/null &
+engine=$!
+GLM53_SERVE_MAX_SEQS=$USERS "$PY" "$SERVE/ds41_server.py" --socket "$SOCKET" --model-dir "$CKPT" --host 0.0.0.0 --port "$PORT" \
+  --model-name "$DS41_MODEL_NAME" --vision off --canvas-dir /dev/shm/spark-ds41-mm --ready-file "$ready" > "$front_log" 2>&1 &
+front=$!
+children+=("$engine" "$front")
+until grep -q "\[ds41-serve\] ready" "$log" 2>/dev/null; do
+  kill -0 "$engine" 2>/dev/null || { echo "ds41-one-box-serve: the engine exited" >&2; bash "$SERVE/stop-ds41.sh" || true; exit 1; }
+  sleep 0.1 & wait $!
+done
+# the engine sizes one shared KV pool from the memory left after its warm-up and reports the longest request it can take
+cap=$(grep -o "\[ds41-serve\] ready on .* (max context [0-9]*)" "$log" | grep -o "[0-9]*)" | tr -d ')')
+echo "$cap" > "$ready.tmp" && mv "$ready.tmp" "$ready"
+wait -n "$engine" "$front" || true
+echo "ds41-one-box-serve: the engine or front end ended" >&2
+bash "$SERVE/stop-ds41.sh" || true
+exit 1

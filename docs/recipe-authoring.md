@@ -1456,6 +1456,20 @@ the creator's `qwen4_assemble_recipe.py` with symbolic links instead of hard lin
 and on another file system. The front ends answer any request `model`, so the aliases need no flag; the launch fixes
 the window, so each API document states `max_input_tokens`.
 
+runtimenoteslabs' one-Spark DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: spark-engine`,
+`adapters/deepseek/runtimenoteslabs-ds41-one-box`, `tests/recipes/test_runtimenoteslabs_ds41_one_box_launcher.py`) runs the
+creator's fork of fly9i's spark-engine, which has no release, so the Dockerfile builds the commit it pins (full sha and the
+sha256 of its codeload archive) the way the creator's `one-box/1-build.sh` does: rustup 1.100.1, the venv from `requirements.lock`,
+`scripts/fetch-deps.sh`'s downloads pinned by sha256, exllamav3 v1.4.9 at its commit (`scripts/build-exllamav3.sh`, sm 12.1) and
+`cargo build --release --locked`. `ds41-one-box-serve` runs the creator's `engine_env` byte for byte with `ds41-rank.sh 0 <socket>
+127.0.0.1 1` and `ds41_server.py --vision off`, binds the recipe's `concurrency` to `DS41_SERVE_STORES` (and the front end's
+`GLM53_SERVE_MAX_SEQS`) and `context_tokens` to `DS41_KV_TOKENS`, and derives `DS41_EXPERT_CACHE_HEADROOM_GB` as the creator does
+(7.5, or 12.5 above one request). The converted 2-bit shards are mounted as they are at `/models/shards`, and the Engram files and
+prompt code come from the DeepSeek Model's file subset the creator downloads at `/models/target`. The creator's `guard.sh` and
+`ssd-latency.sh` are not run. The engine sizes its expert pool from the memory left after the KV pool, so the native one-million-token
+window (3,200 bytes of KV per token, 3.1 GiB) costs about 370 cached experts against the creator's 32K default. The engine's
+`hot_experts.bin` is written into the read-only shard mount, so it is lost without an error and every start is cold.
+
 Enntity's Atlas recipes (`runtime.engine: atlas`, `adapters/glm/enntity-atlas-sparkglm`,
 `tests/recipes/test_atlas_serve_launcher.py`) run the creator's published image of a kit when it has one (SparkGLM:
 `ghcr.io/enntity/atlas-sparkglm`, by digest) as it is, and the layer adds only `atlas-serve`, `peer_watch.py` and the

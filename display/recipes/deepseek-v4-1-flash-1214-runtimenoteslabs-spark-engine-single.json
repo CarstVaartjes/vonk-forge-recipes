@@ -1,0 +1,28 @@
+{
+  "alignment": "unspecified",
+  "component_bindings": [
+    "target"
+  ],
+  "description": "DeepSeek V4.1 Flash 1214 on a single DGX Spark with the creator's fork of fly9i's spark-engine (MIT), built from source (a Rust and CUDA engine with its own kernels and the exllamav3 library, with the creator's Python packages from a hash lock). The 510 GB model does not fit in memory, so its routed experts are stored at 2 bits (EXL3) and the engine keeps the most used ones in an in-memory pool, about 10,900 of the 15,360 at the creator's 32K-token context, and reads the rest from the SSD with O_DIRECT and io_uring while it generates; the DSpark draft model guesses ahead for speculative decoding, with half of its experts in memory. The converted files come from the creator's Hugging Face repository; the Engram lookup tables are read in place from DeepSeek's own checkpoint files (the two last shards, the tokenizer, the prompt encoder and the configuration), the same subset the creator downloads. The recipe runs the creator's launch settings as they are, with the creator's fix for very short prompts like \"Hi\" turned on, the prefix cache off and image input off, and serves the full one-million-token window (the creator's default is 32K; its KV cache takes about 3.1 GiB per million tokens and the expert pool takes the memory the KV pool uses, so the pool is about 370 experts smaller than at 32K) and one request at a time; up to four are possible, which reserves 5 GiB more for the expert pool's headroom. Thinking is on by default with the reasoning effort setting, with tool calls and structured output. The creator reports 37.3 tokens per second for a single request over 12 varied prompts, 66 tokens per second in total with four requests at once, and prompts of 120,000 tokens read at 1,658 tokens per second, on one MSI EdgeXpert with a PCIe 5 SSD (its own measurements; ours are not measured). The creator advises an SSD that reads about 10 GB/s, no desktop session, nothing else on the GPU and about 360 GB of free disk, and the speed follows the SSD. Known limits: the engine saves its list of most used experts into the shard folder, which this recipe mounts read-only, so the write is lost without an error and every start begins with a cold expert pool; the creator tested up to four requests and prompts of 120,000 tokens. The memory figure is an estimate, not a measurement: the Spark's memory less the creator's lowest free memory while serving (7.7 GiB) and the 2 GiB platform floor; the creator's own memory guard is not run. Licences, for information: engine MIT, weights MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-runtimenoteslabs-spark-engine-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1214",
+    "deepseek",
+    "deepseek-v4-1",
+    "engine",
+    "engram",
+    "exl3",
+    "expert-offload",
+    "mtp",
+    "reasoning",
+    "single",
+    "spark",
+    "spark-engine",
+    "tool-use"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 EXL3 2-bit spark-engine one-box Single (runtimenoteslabs)"
+}

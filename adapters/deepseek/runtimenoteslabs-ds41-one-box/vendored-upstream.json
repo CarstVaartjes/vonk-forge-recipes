@@ -1,0 +1,11 @@
+{
+  "ours": [
+    "ds41-one-box-serve",
+    "requirements.in",
+    "requirements.lock"
+  ],
+  "source": {
+    "commit": "4a0b61cf42b6bf632115608560f0b4e3813e57b6",
+    "repo": "runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark"
+  }
+}
