@@ -1,0 +1,15 @@
+{
+  "id": "vonk-forge/muse-glimmer-1-5-30b-int4-atakann-llama-cpp-single",
+  "service_recipes": {
+    "alias": "muse-glimmer-1.5",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context canaries; Muse Glimmer always reasons, so use budgets of at least 4K tokens"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391"
+    ]
+  }
+}

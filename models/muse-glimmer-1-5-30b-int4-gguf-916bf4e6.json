@@ -1,0 +1,79 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-00b242c28d7e-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "00b242c28d7e6dd64226658955ea1296d7fa96b132f2c40ada37602eef4e4b07",
+      "size_bytes": 1744
+    },
+    {
+      "id": "license-cfc7749b96f6-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    {
+      "id": "muse-glimmer-1-5-30b-int4-q4-k-ded20b3bb3e9-c59da6aa37",
+      "path": "Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+      "roles": [
+        "weights",
+        "entrypoint"
+      ],
+      "sha256": "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
+      "size_bytes": 15686273440
+    },
+    {
+      "id": "readme-333487b16f53-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "333487b16f53ce0c97e250fc5b65b042eef59436ad79ffdac7e853c51328531f",
+      "size_bytes": 17532
+    },
+    {
+      "id": "usage-policy-d04f6dc1bba1-8f847fd353",
+      "path": "USAGE_POLICY.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d04f6dc1bba1bdef906c089b0e1b773dbdcc2189165f8ee776ba8f54081056af",
+      "size_bytes": 5238
+    },
+    {
+      "id": "dflash-muse-glimmer-1-5-30b-int4-q4-k-f60ab6dee108-31c44995a9",
+      "path": "dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2",
+      "size_bytes": 1883980192
+    }
+  ],
+  "format": {
+    "precision": "int4",
+    "quantization": "gguf-q4-k"
+  },
+  "identity": {
+    "model": {
+      "publisher": "meta",
+      "slug": "muse-glimmer-1-5-30b-int4-gguf"
+    },
+    "publisher": "meta",
+    "slug": "muse-glimmer-1-5-30b-int4-gguf-916bf4e6",
+    "variant": "INT4 Q4_K GGUF 916bf4e6",
+    "version": "INT4 Q4_K GGUF 916bf4e6"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF",
+    "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa"
+  }
+}
