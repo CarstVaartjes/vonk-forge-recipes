@@ -58,6 +58,21 @@ MUSE_SWITCHED_RS = (
     "reasoning_strength is defined and reasoning_strength else 'high')"
 )
 MUSE_UPSTREAM_RS = "reasoning_strength if reasoning_strength is defined and reasoning_strength else 'high'"
+MUSE_15_TEMPLATES = sorted(
+    (ROOT / "adapters").glob("*/*/vonk-muse-glimmer-1-5-chat-template.jinja")
+)
+MUSE_15_SERVED_PATH = "/opt/vonk/muse-glimmer-1-5-chat-template.jinja"
+MUSE_15_UPSTREAM_SHA256 = (
+    "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3"
+)
+MUSE_15_SWITCHED_LINE = (
+    "{%- set reasoning_effort = 'low' if (enable_thinking is defined and not "
+    "enable_thinking) or (thinking is defined and not thinking) else "
+    "(reasoning_effort | default('xhigh', true)) -%}"
+)
+MUSE_15_UPSTREAM_LINE = (
+    "{%- set reasoning_effort = reasoning_effort | default('xhigh', true) -%}"
+)
 
 
 def _copied_templates(build_dir: Path) -> dict[str, Path]:
@@ -144,6 +159,24 @@ def test_muse_template_differs_from_upstream_only_in_the_switch() -> None:
         upstream = ours.replace(MUSE_SWITCHED_RS.encode(), MUSE_UPSTREAM_RS.encode())
         assert hashlib.sha256(upstream).hexdigest() == MUSE_UPSTREAM_SHA256
     assert len({p.read_bytes() for p in MUSE_TEMPLATES}) == 1
+
+
+def test_muse_15_template_differs_from_upstream_only_in_the_switch() -> None:
+    served = {
+        source
+        for _, _, _, template, source in _reasoning_templates()[0]
+        if template == MUSE_15_SERVED_PATH
+    }
+    assert served
+    assert served == set(MUSE_15_TEMPLATES)
+    for path in MUSE_15_TEMPLATES:
+        ours = path.read_bytes()
+        assert ours.count(MUSE_15_SWITCHED_LINE.encode()) == 1
+        upstream = ours.replace(
+            MUSE_15_SWITCHED_LINE.encode(), MUSE_15_UPSTREAM_LINE.encode()
+        )
+        assert hashlib.sha256(upstream).hexdigest() == MUSE_15_UPSTREAM_SHA256
+    assert len({p.read_bytes() for p in MUSE_15_TEMPLATES}) == 1
 
 
 def test_glm47_template_is_the_models_own_plus_the_switch() -> None:
