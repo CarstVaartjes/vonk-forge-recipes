@@ -2,14 +2,17 @@
   "about": {
     "sources": [
       "https://github.com/runtimenoteslabs",
-      "https://github.com/runtimenoteslabs/home-ai-lab"
+      "https://github.com/runtimenoteslabs/home-ai-lab",
+      "https://github.com/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark",
+      "https://huggingface.co/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-2bit-1x-DGX-Spark"
     ],
-    "summary": "runtimenoteslabs is a GitHub account. Its home-ai-lab repository holds single-Spark vLLM overlays for Qwen4-35B-A3B FP8, with GB10 GEMM plans, pico12 coded GEMVs and DFlash2 capture."
+    "summary": "runtimenoteslabs is a GitHub account. Its home-ai-lab repository holds single-Spark vLLM overlays for Qwen4-35B-A3B FP8, with GB10 GEMM plans, pico12 coded GEMVs and DFlash2 capture. It also publishes a fork of fly9i's spark-engine that runs DeepSeek-V4.1-Flash-1214 on a single Spark with the model's experts at 2 bits read from the SSD, together with the converted weights."
   },
   "homepage": "https://github.com/runtimenoteslabs",
   "kind": "creator-display",
   "owners": [
-    "github.com/runtimenoteslabs"
+    "github.com/runtimenoteslabs",
+    "huggingface.co/runtimenoteslabs"
   ],
   "slug": "runtimenoteslabs",
   "title": "runtimenoteslabs"

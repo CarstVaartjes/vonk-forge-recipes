@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-runtimenoteslabs-spark-engine-single",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-flash-1214",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start: the engine's graceful shutdown, then a restart that reads the same read-only shards"
+      ],
+      "stress": [
+        "A long-context canary and four concurrent streams on the one Spark, with the SSD expert stream recorded"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_REPORT"
+    ]
+  }
+}
