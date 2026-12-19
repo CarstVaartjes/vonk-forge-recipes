@@ -1,0 +1,26 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "install/atlas-source.json",
+        "pattern": "^  \"commit\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo_pattern": "^  \"repository\": \"https://github\\.com/(?P<repo>[\\w.-]+/[\\w.-]+)\\.git\",$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "install/checkpoints.json",
+        "pattern": "^  \"revision\": \"(?P<version>[0-9a-f]{40})\",$",
+        "repo_pattern": "^  \"repo\": \"(?P<repo>[\\w.-]+/[\\w.-]+)\",$"
+      }
+    }
+  },
+  "ours": [
+    "atlas-serve"
+  ],
+  "source": {
+    "commit": "7dae92d0619d357b4bb65c1d1df437928c957ecd",
+    "repo": "Enntity/sparkglimmer"
+  }
+}
