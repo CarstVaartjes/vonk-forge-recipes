@@ -332,7 +332,7 @@ def test_rank_0_serves_with_the_creators_options_and_returns_the_engine_exit(
     [assets] = launch.directory("assets-")
     assert _line(log, "tensorfold-dsv41 ") == (
         f"tensorfold-dsv41 serve {launch.model} --host 0.0.0.0 --port 8000 --name DeepSeek-V4.1-Flash-1214"
-        " --context 1048576 --parallel 4 --max-tokens 32768 --reasoning-effort high"
+        " --context 1048576 --parallel 4 --max-tokens 262144 --reasoning-effort high"
     )
     assert _env(log)["TF_DSV41_ASSETS"] == str(assets)
 
