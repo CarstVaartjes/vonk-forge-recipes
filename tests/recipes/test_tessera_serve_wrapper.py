@@ -170,7 +170,10 @@ def test_a_given_kv_pool_is_forwarded_after_the_recipes_own_values(run, context)
     done, argv = run({}, *SERVE, "--kv-cache-tokens", "5242880", context=context)
     assert done.returncode == 0, done.stderr
     assert argv is not None
-    assert argv[argv.index("--kv-cache-tokens") :][:2] == ["--kv-cache-tokens", "5242880"]
+    assert argv[argv.index("--kv-cache-tokens") :][:2] == [
+        "--kv-cache-tokens",
+        "5242880",
+    ]
     assert argv.index("--kv-cache-tokens") > argv.index("serve")
 
 
