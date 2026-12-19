@@ -106,7 +106,7 @@ NEVER_RUNS_DIRS = frozenset(
     }
 )
 OTHER_HARDWARE = re.compile(
-    r"^(rtx(?!-spark)|geforce|dgx-station|station|mac|strix|v100)([-_]|$)",
+    r"^(rtx(?!-spark)|geforce|dgx-station|station|mac|strix|v100|cpu)([-_]|$)",
     re.IGNORECASE,
 )
 # Nor a script that ports patches to a newer engine (scripts/port.sh) or a measured
