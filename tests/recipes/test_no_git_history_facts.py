@@ -36,6 +36,11 @@ ALLOWED = {
         "src/recipe_tooling/checks/concurrency_binding.py",
         "base_recipe",
     ): "base concurrency binding of edited recipes",
+    # Whether a change turns image input on: the edited recipe's base API document.
+    (
+        "src/recipe_tooling/checks/image_smoke_case.py",
+        "_earlier_apis",
+    ): "base API document of edited recipes",
     # Which adapter paths a change touches: the base manifest of the change under review.
     (
         "src/recipe_tooling/vendored_upstream.py",
