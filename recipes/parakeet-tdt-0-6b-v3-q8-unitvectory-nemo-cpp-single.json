@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "fefa42d5f4c563ce459c2ac43bd86aca03244993c092ec82d1054d1b37673d66",
+        "digest": "9f1b55271cf4529c7eb88fe68d72e5fee36dc1373cea870eafc851fa3352d65a",
         "repository": "ghcr.io/unitvectory-labs/docker-parakeet-tdt"
       },
       "context": {
@@ -56,7 +56,7 @@
       "NVIDIA (Parakeet TDT 0.6B v3 weights, CC-BY-4.0; NeMo-Speech.cpp, Apache-2.0)",
       "UnitVectorY-Labs (docker-parakeet-tdt packaging and image, MIT)"
     ],
-    "source_reference": "https://github.com/UnitVectorY-Labs/docker-parakeet-tdt/tree/8ce9449715a86274922f7824e35853fe912bb4f7"
+    "source_reference": "https://github.com/UnitVectorY-Labs/docker-parakeet-tdt/tree/09b5010fdcfdb89b7789576ee77a43a318561bb1"
   },
   "release": {
     "released_at": "2026-12-19",
