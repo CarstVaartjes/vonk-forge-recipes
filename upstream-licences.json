@@ -119,6 +119,15 @@
         "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/NOTICE"
       ]
     },
+    "dilolabs/nosia-nano": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/dilolabs/nosia-nano/LICENSE",
+        "licenses/dilolabs/nosia-nano/NOTICE",
+        "licenses/dilolabs/nosia-nano/THIRD_PARTY_NOTICES.md",
+        "licenses/dilolabs/nosia-nano/MODEL-LICENSE.md"
+      ]
+    },
     "drowzeys/Imagination-Studio-by-keys-Wasserman": {
       "license": "Apache-2.0",
       "texts": [
