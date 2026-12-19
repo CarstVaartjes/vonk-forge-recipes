@@ -119,6 +119,15 @@
         "adapters/qwen/nosia-qwen4-tensorfold-single/licenses/NOTICE"
       ]
     },
+    "dilolabs/nosia-nano": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/dilolabs/nosia-nano/LICENSE",
+        "licenses/dilolabs/nosia-nano/NOTICE",
+        "licenses/dilolabs/nosia-nano/THIRD_PARTY_NOTICES.md",
+        "licenses/dilolabs/nosia-nano/MODEL-LICENSE.md"
+      ]
+    },
     "drowzeys/Imagination-Studio-by-keys-Wasserman": {
       "license": "Apache-2.0",
       "texts": [
@@ -220,6 +229,13 @@
         "adapters/mistral/enntity-atlas-sparkchonk/NOTICE"
       ]
     },
+    "Enntity/sparkglimmer": {
+      "license": "AGPL-3.0",
+      "texts": [
+        "adapters/llm/enntity-atlas-sparkglimmer/LICENSE",
+        "adapters/llm/enntity-atlas-sparkglimmer/NOTICE"
+      ]
+    },
     "Enntity/sparkglm": {
       "license": "AGPL-3.0",
       "texts": [
@@ -307,6 +323,13 @@
       "texts": [
         "adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE",
         "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE"
+      ]
+    },
+    "lastingchild/spark-m5nano": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/mistral/lastingchild-spark-m5nano-dual/LICENSE",
+        "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
       ]
     },
     "MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark": {
@@ -944,6 +967,13 @@
       "texts": [
         "licenses/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/LICENSE",
         "licenses/tonyd2wild/Mistral5-NemoChonk-Nano-DGX-Spark/NOTICE"
+      ]
+    },
+    "tonyd2wild/Muse-Glimmer-1.5-30B-NVFP4-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/LICENSE.upstream",
+        "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/NOTICE.upstream"
       ]
     },
     "tonyd2wild/Qwen3.8-Flash-Next-NVFP4-DGX-Spark": {

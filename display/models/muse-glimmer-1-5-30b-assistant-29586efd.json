@@ -1,0 +1,29 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Exact public Muse Glimmer 1.5 30B NVFP4 assistant DFlash-2 draft model 29586efd.",
+  "family_title": "Muse Glimmer",
+  "identity": {
+    "publisher": "meta",
+    "slug": "muse-glimmer-1-5-30b-assistant-29586efd"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Meta"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4-assistant/blob/29586efd3008f8df8f0c6fd573ec283e3cd85e43/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Muse Glimmer 1.5 30B Assistant (DFlash-2 drafter)",
+  "tags": [
+    "meta",
+    "muse-glimmer",
+    "language",
+    "candidate"
+  ]
+}

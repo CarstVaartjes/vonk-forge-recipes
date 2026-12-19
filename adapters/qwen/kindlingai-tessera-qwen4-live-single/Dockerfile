@@ -1,5 +1,5 @@
 # KindlingAI's Qwen4-35B-A3B live voice recipe for one DGX Spark (kindlingai/recipes at commit 7b2326aa, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/7b2326aa60d236748325c91538e0a267ea8c0d49/qwen4-35b-a3b-live/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/bb08be4387ab2dce86915bb4b263319ad8c77481/qwen4-35b-a3b-live/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "live") on KindlingAI's exlr8 release of Qwen4-35B-A3B at
 # its k4 manifest, with its Nemotron 3.5 streaming ASR and Drama-3 speech repositories, all resident in one process behind the OpenAI
 # Realtime WebSocket at /v1/realtime. The kit requires tesserax 0.8.0 or newer (its kindling.json and recipe.toml name it); this pins
@@ -12,7 +12,7 @@
 FROM ghcr.io/kindlingai/tessera@sha256:abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="7b2326aa60d236748325c91538e0a267ea8c0d49" \
+      org.opencontainers.image.revision="bb08be4387ab2dce86915bb4b263319ad8c77481" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 

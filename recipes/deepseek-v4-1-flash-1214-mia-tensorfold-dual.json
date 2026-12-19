@@ -136,11 +136,11 @@
       "DeepSeek-AI",
       "turboderp (exllamav3)"
     ],
-    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/fc5cc7fc0a4b7a4b9310493dc545c15179cdc338"
+    "source_reference": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/tree/0e04751f7cb69b62b1b5397820b3b281bea642be"
   },
   "release": {
     "released_at": "2026-12-19",
-    "version": "1.4.6"
+    "version": "1.5.1"
   },
   "runtime": {
     "arguments": [
@@ -166,7 +166,7 @@
       },
       {
         "name": "max-tokens",
-        "value": 32768
+        "value": 262144
       },
       {
         "name": "reasoning-effort",

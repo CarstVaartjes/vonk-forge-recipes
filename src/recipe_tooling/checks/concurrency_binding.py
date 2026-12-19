@@ -7,7 +7,7 @@ sweep's soak load read the other. The argument an engine takes
 base launch and in every option choice. The context window has the same rule for every
 recipe (``check_recipe_api``).
 
-Regression only (``base...HEAD``): a recipe the change adds is judged whole; a modified
+Regression only (the change against the merge base): a recipe the change adds is judged whole; a modified
 or renamed one only on the launch variants whose argument the change makes unbound
 (bound or absent at the base). An unchanged literal is not judged: binding it moves the
 recipe's digest, and a proven recipe is never changed pre-emptively. A base that no
@@ -22,6 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from recipe_tooling.added_lines import change_range
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import (
     BASE_VARIANT,
@@ -78,7 +79,7 @@ def changed_recipes(root: Path, base: str) -> list[tuple[str | None, str]]:
         "--name-status",
         "-M",
         "--diff-filter=AMR",
-        f"{base}...HEAD",
+        *change_range(base),
         "--",
         "recipes/*.json",
     )

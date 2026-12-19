@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Exact public Muse Glimmer 1.5 30B NVFP4 (mixed precision) checkpoint by Meta.",
+  "family_title": "Muse Glimmer",
+  "identity": {
+    "publisher": "meta",
+    "slug": "muse-glimmer-1-5-30b-nvfp4-10be8b0a"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Meta"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4/blob/10be8b0abc62ea899ac715f7d9ad29517b203604/README.md"
+  },
+  "lineage": {
+    "base_model": "meta-models/Muse-Glimmer-1.5-30B",
+    "family": "muse",
+    "generation": "Muse",
+    "line": "muse-glimmer-30b",
+    "model": "muse-glimmer-1-5-30b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "image",
+    "text",
+    "video"
+  ],
+  "model_title": "Muse Glimmer 1.5 30B",
+  "tags": [
+    "meta",
+    "muse-glimmer",
+    "multimodal",
+    "candidate"
+  ]
+}

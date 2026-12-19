@@ -56,7 +56,8 @@ from vonk_forge_contracts.unrecognised import UnrecognisedWord
 # window elsewhere says its prompt limit with an explicit ``max_input_tokens``
 # instead of an argument. gr8's wrappers take ``--max-model-len``, or ``--cap``
 # for the DeepSeek V4.1 Flash kit; Atlas's ``atlas-serve`` wrappers take ``--max-seq-len``
-# in place of the creator profile's.
+# in place of the creator profile's. nosia-nano's window is fixed when the engine is built, so its API
+# document states ``max_input_tokens`` and the engine has no entry here.
 CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "atlas": ("max-seq-len",),
     "gr8": ("max-model-len", "cap"),
@@ -97,6 +98,7 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
     "ds4": "batched-session",
     "basalt": "max-running",
     "aldrise": "max-batch",
+    "nosia": "sessions",
 }
 
 

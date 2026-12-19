@@ -1,20 +1,24 @@
-"""An added recipe whose default launch takes image input must smoke-test an image.
+"""A recipe whose default launch takes image input must smoke-test an image.
 
 ``qualification.capabilities.generic_case_problems`` refuses an image case on a recipe
-that is not multimodal; this is the other direction. Judged against ``--base``: only a
-recipe whose ``recipes/`` file is added. If the base route of its API (the first
+that is not multimodal; this is the other direction. Judged against ``--base``: a
+recipe whose ``recipes/`` file is added, and a recipe whose API document changes so
+that its default launch takes image input where the base did not (or had no API). If
+the base route of its API (the first
 ``api_variants`` item, the launch the smoke runs) declares ``image`` input, its
 ``smoke_cases`` must hold a case whose request sends an image (``image_cases``). Image
-input only in an opt-in option is not judged. An edit or refresh of an existing recipe
-is never judged, so the check cannot block one.
+input only in an opt-in option is not judged. Any other edit or refresh of an existing
+recipe is never judged.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 from pathlib import Path
 
+from recipe_tooling.added_lines import change_range
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.api_checks import accepted_modalities, api_variants
 from recipe_tooling.qualification.capabilities import image_smoke_problems
@@ -32,7 +36,7 @@ def added_slugs(names: list[str]) -> list[str]:
     )
 
 
-def _added_files(root: Path, base: str) -> list[str]:
+def _names(root: Path, base: str, filter_: str) -> list[str]:
     return subprocess.run(
         [
             "git",
@@ -40,13 +44,39 @@ def _added_files(root: Path, base: str) -> list[str]:
             str(root),
             "diff",
             "--name-only",
-            "--diff-filter=A",
-            f"{base}...HEAD",
+            f"--diff-filter={filter_}",
+            *change_range(base),
         ],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.splitlines()
+
+
+def _earlier_apis(root: Path, base: str) -> dict[str, RecipeApi | None]:
+    """The base API document (None: it had none) of each slug whose API changed."""
+    merge_base = subprocess.run(
+        ["git", "-C", str(root), "merge-base", base, "HEAD"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    earlier: dict[str, RecipeApi | None] = {}
+    for name in _names(root, base, "AM"):
+        if not (name.startswith("api/recipes/") and name.endswith(".json")):
+            continue
+        shown = subprocess.run(
+            ["git", "-C", str(root), "show", f"{merge_base}:{name}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        earlier[Path(name).stem] = (
+            RecipeApi.model_validate(json.loads(shown.stdout))
+            if shown.returncode == 0
+            else None
+        )
+    return earlier
 
 
 def base_route_takes_image(document: RecipeDefinition, api: RecipeApi) -> bool:
@@ -55,11 +85,27 @@ def base_route_takes_image(document: RecipeDefinition, api: RecipeApi) -> bool:
     return accepted_modalities(block).image
 
 
-def problems(slugs: list[str], root: Path) -> list[str]:
+def turns_image_on(
+    document: RecipeDefinition, api: RecipeApi, earlier: RecipeApi | None
+) -> bool:
+    """The default launch takes image input now and did not at the base."""
+    return base_route_takes_image(document, api) and not (
+        earlier is not None and base_route_takes_image(document, earlier)
+    )
+
+
+def problems(
+    slugs: list[str],
+    root: Path,
+    earlier: dict[str, RecipeApi | None] | None = None,
+) -> list[str]:
+    """Image smoke problems of the added ``slugs`` and of the ``earlier`` slugs (changed
+    API, base document or None) whose API turns image input on."""
+    earlier = earlier or {}
     definitions = load_definitions(root / "qualification")
     service = definitions["service_recipes"]
     found: list[str] = []
-    for slug in slugs:
+    for slug in sorted({*slugs, *earlier}):
         if not has_recipe_api(slug, root):
             continue
         try:
@@ -70,6 +116,8 @@ def problems(slugs: list[str], root: Path) -> list[str]:
         if entry is None:
             continue
         api = recipe_api(slug, root)
+        if slug not in slugs and not turns_image_on(document, api, earlier[slug]):
+            continue
         found += image_smoke_problems(
             slug,
             entry["smoke_cases"],
@@ -85,7 +133,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
     arguments = parser.parse_args(argv)
     found = problems(
-        added_slugs(_added_files(arguments.root, arguments.base)), arguments.root
+        added_slugs(_names(arguments.root, arguments.base, "A")),
+        arguments.root,
+        _earlier_apis(arguments.root, arguments.base),
     )
     if found:
         print("\n".join(found))

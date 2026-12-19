@@ -17,6 +17,7 @@ import os
 import subprocess
 from pathlib import Path
 
+from recipe_tooling.added_lines import change_range
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.evidence_store import read_evidence
 from recipe_tooling.qualification.memory_need.args import memory_variants
@@ -57,7 +58,7 @@ def touched_recipes(root: Path, base: str) -> list[Path]:
             check=True,
         ).stdout.splitlines()
 
-    names = git("diff", "--name-only", "--diff-filter=AMR", "--merge-base", base)
+    names = git("diff", "--name-only", "--diff-filter=AMR", *change_range(base))
     names += git("ls-files", "--others", "--exclude-standard")
     return sorted({root / name for name in names})
 
