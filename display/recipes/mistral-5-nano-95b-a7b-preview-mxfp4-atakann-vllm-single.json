@@ -1,0 +1,24 @@
+{
+  "alignment": "unspecified",
+  "description": "atakann's mistral-5-nano-mxfp4-vllm tier from atakann/dgx-spark-recipes (MIT): Mistral AI's own MXFP4 checkpoint of Mistral 5 Nano Preview (NemoChonk 95B-A7B: 95.2B total and 6.7B active parameters, text and image input, 59 GB) on a stock vLLM nightly, pinned by its arm64 digest with only the Vonk launcher added and no patches. The launch is the DGX Spark setting of vLLM's own recipe for the model: the Mistral tokenizer and config formats, the mistral reasoning and tool-call parsers with automatic tool choice, gpu-memory-utilization 0.65, PYTORCH_CUDA_ALLOC_CONF expandable_segments, and MTP speculative decoding with the checkpoint's own MTP layer (three draft tokens). The context is the model's native 1,048,576 tokens; the creator's own run used a 262,144-token window, and the weights and KV pool are sized by the utilization setting, not by the window. Reasoning cannot be switched off: a request picks reasoning_effort low, high (the default) or max, and chat_template_kwargs is refused by the Mistral tokenizer. The creator reports, on one Spark with reasoning effort low, temperature 1.0 and up to 700 tokens, 27.6 tok/s decoding a rewrite, 23.6 on code, 23.0 on a translation, 21.9 on an explanation, 20.8 on JSON and 17.2 on a story; after a 64K prompt a first token in 39.5 s and 21.7 tok/s, after a 128K prompt 83.0 s and 19.1 tok/s; ready in 279 s with the image and weights already on the Spark. These are the creator's figures; your own will differ. vLLM's notes ask for NVIDIA driver 595 or newer; the creator ran it on driver 580.173.02 with text and images. Memory: the declared peak is the creator's measured use (lowest free memory 34 GiB while serving) less the platform floor, until our own hardware run measures it. Licences (information only): weights under the Mistral 5 Ecosystem Open-Weight License (a modified MIT licence); vLLM Apache-2.0; the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-mxfp4-atakann-vllm-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "atakann",
+    "mistral",
+    "mistral-5",
+    "mtp",
+    "multimodal",
+    "mxfp4",
+    "nemochonk",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use",
+    "vllm"
+  ],
+  "title": "Mistral 5 Nano 95B-A7B Preview MXFP4 MTP vLLM single Spark (atakann)"
+}

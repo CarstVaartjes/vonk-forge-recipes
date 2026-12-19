@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Mistral AI's Mistral 5 Nano Preview (NemoChonk 95B-A7B), jointly pretrained with NVIDIA, at the repository head that adds only the pipeline tag to the model card: a mixture-of-experts model with 95.2B total and 6.7B active parameters, routed experts packed MXFP4 and part of the trunk MXFP8 with the rest BF16, one MTP layer for speculative decoding, a 30-layer vision encoder and a 1,048,576-token context window. Text and image in, text out; tool calling; reasoning effort low, high or max (high by default; it cannot be switched off). Mistral-format checkpoint (consolidated safetensors, params.json, tekken.json); every file but README.md is byte for byte the initial preview release. Weights are under the Mistral 5 Ecosystem Open-Weight License, a modified MIT licence (see the LICENSE.md it ships); the licence is information, not a gate.",
+  "family_title": "Mistral",
+  "identity": {
+    "publisher": "mistralai",
+    "slug": "mistral-5-nano-95b-a7b-preview-8b1fcd46"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Mistral AI (pretrained jointly with NVIDIA)"
+    ],
+    "spdx": "LicenseRef-Mistral-5-Ecosystem-Open-Weight-License",
+    "url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07/LICENSE.md"
+  },
+  "lineage": {
+    "family": "mistral",
+    "generation": "Mistral 5",
+    "line": "mistral-nano",
+    "model": "mistral-5-nano-95b-a7b-preview",
+    "variant_kind": "base"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "Mistral 5 Nano 95B-A7B Preview",
+  "tags": [
+    "mistralai",
+    "mistral",
+    "nemochonk",
+    "mxfp4"
+  ]
+}

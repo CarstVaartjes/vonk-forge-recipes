@@ -1,0 +1,25 @@
+{
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "recipes/llm/mistral-5-nano-mxfp4-vllm.yaml",
+        "pattern": "^image: (?P<repo>[^@:\\s]+)@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/mistral-5-nano-mxfp4-vllm.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [],
+  "renamed": {},
+  "source": {
+    "commit": "405be3029d7d3373bc3b40f57c1e1a17b2be50cd",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

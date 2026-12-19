@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:43bebe5114bc6957305a49506f7b51b02a9fb0acbc2ebf1e3bc5072d0aece27a",
+      "kind": "digest",
+      "ref": "sha256:d10d253b820ba8ff78da6e3f5a0f79c21f32ca4b68dc6b21b81aa56504e1cd3c",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+      "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07"
+    }
+  },
+  "kit": {
+    "commit": "405be3029d7d3373bc3b40f57c1e1a17b2be50cd",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}
