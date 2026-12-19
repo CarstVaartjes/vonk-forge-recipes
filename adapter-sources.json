@@ -706,9 +706,6 @@
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/gr8-serve",
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/gr8-serve"
     ],
-    "adapters/_shared/6997c0e4-tessera-q4d-serve": [
-      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
-    ],
     "adapters/_shared/808957bc-LICENSE.upstream": [
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",
       "adapters/mimo/tonyd2wild-vllm-dual/LICENSE.upstream",
@@ -1037,6 +1034,9 @@
     "adapters/_shared/bb24974c-NOTICE": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE",
       "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
+    ],
+    "adapters/_shared/c5f97894-tessera-q4d-serve": [
+      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
     ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",

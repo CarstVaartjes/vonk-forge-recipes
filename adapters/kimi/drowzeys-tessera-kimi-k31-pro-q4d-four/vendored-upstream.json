@@ -1,6 +1,8 @@
 {
   "ours": [
     "licenses/LICENSE.tessera",
+    "requirements.in",
+    "requirements.lock",
     "tessera-q4d-serve"
   ],
   "renamed": {
