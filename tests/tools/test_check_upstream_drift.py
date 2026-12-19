@@ -1044,6 +1044,8 @@ class KitMoveTests(unittest.TestCase):
             ("models/q/geforce-rtx/linux/vllm/recipe.yaml", False),
             ("models/q/dgx-station-2gpu/linux/vllm/recipe.yaml", False),
             ("qwen/mac-studio/1x/recipe.toml", False),
+            ("qwen/cpu-arm64/1x/recipe.toml", False),
+            ("qwen/cpu-x86-64/1x/recipe.toml", False),
             ("qwen/strix-halo/1x/recipe.toml", False),
             ("qwen/v100/4x/exlr8-tessera/recipe.toml", False),
             ("nvidia/station-vllm/assets/run.sh", False),
