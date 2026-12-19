@@ -18,7 +18,11 @@ import pytest
 from documents import model_display, recipe_api, recipe_display
 from documents import recipe as load_recipe
 
-from recipe_tooling.checks.image_smoke_case import added_slugs, base_route_takes_image
+from recipe_tooling.checks.image_smoke_case import (
+    added_slugs,
+    base_route_takes_image,
+    turns_image_on,
+)
 from recipe_tooling.qualification.capabilities import (
     ROOT,
     UNPARSED_ARITHMETIC,
@@ -391,3 +395,13 @@ def test_only_the_default_launch_decides_whether_a_recipe_takes_images() -> None
 
     assert takes("qwen3-6-35b-a3b-nvfp4-r0b0tlab-vllm-single") is False
     assert takes("lightonocr-3-1b-vllm-single") is True
+
+
+def test_a_refresh_that_turns_image_input_on_is_judged() -> None:
+    slug = "lightonocr-3-1b-vllm-single"
+    document, vision = load_recipe(slug), recipe_api(slug)
+    text = recipe_api("qwen3-6-35b-a3b-nvfp4-r0b0tlab-vllm-single")
+    assert turns_image_on(document, vision, None)
+    assert turns_image_on(document, vision, text)
+    assert not turns_image_on(document, vision, vision)
+    assert not turns_image_on(document, text, vision)
