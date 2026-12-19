@@ -56,11 +56,11 @@
       "KindlingAI",
       "Ultralytics"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/6c4af24c91c40dce306f0d410649ee9abdb58475/yolo26m/dgx-spark/1x/fp16-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/bb08be4387ab2dce86915bb4b263319ad8c77481/yolo26m/dgx-spark/1x/fp16-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "0.8.10"
+    "released_at": "2026-12-19",
+    "version": "0.8.11"
   },
   "runtime": {
     "arguments": [
