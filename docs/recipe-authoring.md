@@ -143,7 +143,7 @@ follows a kit at its head through a top-level file and another stays at an older
 the files the newer pin added are not listed again, while in a kit of many models another model's
 new tier is, and so is any change after every pin and a change to a file the older
 pin's adapter uses. What never runs is one rule shared with the refresh
-(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI and picture
+(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
 except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`, `cpu-*`,

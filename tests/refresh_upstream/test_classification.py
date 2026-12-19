@@ -138,6 +138,7 @@ class NothingRunsTests(unittest.TestCase):
             "LICENSE",
             "NOTICE.txt",
             ".gitignore",
+            ".claude/settings.json",
             "assets/chart.svg",
             # The kit-moved signal's noise rule is the same one (never_runs).
             "experiments/c77/vllm/0870-x.patch",
