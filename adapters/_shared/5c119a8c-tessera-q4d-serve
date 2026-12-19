@@ -10,7 +10,7 @@
 #                  (so its relative links stay valid), renamed into place when complete, and reused when present. A killed run
 #                  leaves only the staging directory, which the next start discards.
 #   overlay        with KEYS_O_PROJ_SIDECAR set (the abliterated recipe, whose overlay Model mounts drowzeys' Keys sidecar and his
-#                  apply_o_proj.py at /models/overlay), the converter's input is first a grafted copy: apply_o_proj.py (run unchanged,
+#                  apply_o_proj.py on the overlay mount), the converter's input is first a grafted copy: apply_o_proj.py (run unchanged,
 #                  with os.link replaced by a symlink to the real file, because /models is a read-only mount on another device than
 #                  the cache) writes the sidecar's o_proj tensors into $XDG_CACHE_HOME/kimi-k31-q4d-keys/<key>/kimi-k3.1-pro-exlr8-ablit
 #                  (a staging directory beside it, renamed when complete, reused when present), and the converter reads that copy. The

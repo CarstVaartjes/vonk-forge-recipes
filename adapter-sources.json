@@ -702,6 +702,9 @@
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/LICENSE",
       "adapters/nvidia/drowzeys-puzzle-75b-single/LICENSE"
     ],
+    "adapters/_shared/5c119a8c-tessera-q4d-serve": [
+      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
+    ],
     "adapters/_shared/68831c21-gr8-serve": [
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/gr8-serve",
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/gr8-serve"
@@ -800,9 +803,6 @@
     "adapters/_shared/97e24ef2-gr8-serve": [
       "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single/gr8-serve",
       "adapters/inkling/kindlingai-gr8-ink2-single/gr8-serve"
-    ],
-    "adapters/_shared/99d062f6-tessera-q4d-serve": [
-      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
     ],
     "adapters/_shared/9f60507b-gr8-serve": [
       "adapters/glm/kindlingai-gr8-glm53-five/gr8-serve",
