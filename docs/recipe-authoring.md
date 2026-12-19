@@ -1534,7 +1534,7 @@ discarding socat's output and ending both processes when either ends, as `tensor
 Python, so the launcher is bash. Peak memory comes from the engine's own start-up memory gate (fixed weights and buffers,
 plus per session its state and the K/V cache at 512K, plus a 4 GiB margin) and the 3.49 GiB the creator allows for the vision
 encoder the first image loads, since the creator publishes no MemAvailable measurement; it is an estimate until the hardware try.
-Images are data URLs only, so the recipe API document lists image input.
+The engine accepts images (data URLs only), so the recipe API document lists image input.
 
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
