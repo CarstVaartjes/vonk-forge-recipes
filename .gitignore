@@ -528,6 +528,12 @@ secrets/
 /adapters/mistral/kindlingai-tessera-nano-dual/licenses/LICENSE.recipes
 /adapters/mistral/kindlingai-tessera-nano-dual/licenses/LICENSE.tessera
 /adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve
+/adapters/mistral/kindlingai-tessera-nano-exlr8-dual/licenses/LICENSE.recipes
+/adapters/mistral/kindlingai-tessera-nano-exlr8-dual/licenses/LICENSE.tessera
+/adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve
+/adapters/mistral/kindlingai-tessera-nano-exlr8-single/licenses/LICENSE.recipes
+/adapters/mistral/kindlingai-tessera-nano-exlr8-single/licenses/LICENSE.tessera
+/adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve
 /adapters/mistral/kindlingai-tessera-nano-single/licenses/LICENSE.recipes
 /adapters/mistral/kindlingai-tessera-nano-single/licenses/LICENSE.tessera
 /adapters/mistral/kindlingai-tessera-nano-single/tessera-serve
