@@ -34,7 +34,7 @@ RUN apt-get update \
     && python3 -m pip install --break-system-packages --no-cache-dir --require-hashes \
         --extra-index-url https://download.pytorch.org/whl/cpu --requirement /tmp/requirements.lock \
     && rm /tmp/requirements.lock \
-    && python3 -c 'import safetensors.torch'
+    && python3 -c 'import numpy, safetensors.torch'
 COPY licenses /opt/vonk/licenses
 COPY dgx-spark-4x/recipe.toml dgx-spark-4x/convert_dense_q8_to_q4.py /opt/vonk/kit/dgx-spark-4x/
 COPY --chmod=0755 tessera-q4d-serve /opt/vonk/bin/tessera-serve

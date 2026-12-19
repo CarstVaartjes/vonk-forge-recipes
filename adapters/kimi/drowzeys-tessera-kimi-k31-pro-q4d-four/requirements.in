@@ -1,6 +1,8 @@
 # drowzeys' apply_o_proj.py (drowzeys/keys-kimi-k3.1pro-unleashed-diablo-add-on) imports safetensors and reads and writes
 # tensors through torch (safe_open with framework "pt", safetensors.torch.save_file); it states no versions, so these are the
 # catalog's common ones. The CPU build of torch (PyTorch's own cpu index) is enough: the script never touches a GPU, and PyPI's
-# aarch64 wheel would pull in the CUDA libraries.
+# aarch64 wheel would pull in the CUDA libraries. numpy is what safetensors.torch initializes torch's numpy bridge with
+# (the build smoke fails without it).
+numpy
 safetensors
 torch

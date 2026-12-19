@@ -12,9 +12,9 @@
 #   overlay        with KEYS_O_PROJ_SIDECAR set (the abliterated recipe, whose overlay Model mounts drowzeys' Keys sidecar and his
 #                  apply_o_proj.py on the overlay mount), the converter's input is first a grafted copy: apply_o_proj.py (run unchanged,
 #                  with os.link replaced by a symlink to the real file, because /models is a read-only mount on another device than
-#                  the cache) writes the sidecar's o_proj tensors into $XDG_CACHE_HOME/kimi-k31-q4d-keys/<key>/kimi-k3.1-pro-exlr8-ablit
+#                  the cache) writes the sidecar's o_proj tensors into $XDG_CACHE_HOME/kimi-k31-q4d/<key>/kimi-k3.1-pro-exlr8-ablit
 #                  (a staging directory beside it, renamed when complete, reused when present), and the converter reads that copy. The
-#                  key adds VONK_OVERLAY_REVISION and the script's checksum; the directory is its own, so a stock start never removes it.
+#                  key adds VONK_OVERLAY_REVISION, the immutable commit holding the script and the sidecar.
 #                  Nothing is written under /models. With the variable unset nothing above runs.
 #   recipe         --max-model-len fills CTX and KVTOK (the creator's KV pool is the context), --slots fills SLOTS; ROWS,
 #                  the int4 dtypes, SUM_WIRE and MOE_MODE keep the creator's defaults. The filled recipe is the run directory
@@ -87,7 +87,7 @@ if [ "${VONK_WORLD_SIZE:-1}" -gt 1 ]; then
   args+=(--rank "$rank" --peers "$peers" --verbs "$verbs")
 fi
 
-# The conversion's identity: the model revision and the converter's own bytes (with an overlay, also its revision and script).
+# The conversion's identity: the model revision and the converter's own bytes (with an overlay, also its revision).
 converter=$(cksum < "$kit/convert_dense_q8_to_q4.py" | cut -d' ' -f1)
 base=$cache/kimi-k31-q4d
 key=$revision-$converter
@@ -97,8 +97,7 @@ if [ -n "$overlay" ]; then
   [[ ${VONK_OVERLAY_REVISION:-} =~ ^[0-9a-f]{40}$ ]] || { echo "q4d-serve: VONK_OVERLAY_REVISION is not a 40-hex commit" >&2; exit 2; }
   [ -f "$overlay" ] || { echo "q4d-serve: no sidecar at $overlay" >&2; exit 2; }
   [ -f "$applier" ] || { echo "q4d-serve: no apply_o_proj.py at $applier" >&2; exit 2; }
-  base=$cache/kimi-k31-q4d-keys
-  key=$key-$VONK_OVERLAY_REVISION-$(cksum < "$applier" | cut -d' ' -f1)
+  key=$key-$VONK_OVERLAY_REVISION
 fi
 final=$base/$key/$name
 mkdir -p "$base/$key" "${TMPDIR:-/tmp}"

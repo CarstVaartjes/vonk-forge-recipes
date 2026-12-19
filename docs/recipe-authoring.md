@@ -1347,8 +1347,7 @@ drowzeys' Keys `o_proj` overlay is the same kind of recipe on the Kimi q4d wrapp
 (`kimi-k3-1-pro-keys-o-proj-overlay-9d31ec4f`, the creator's gated add-on repository, catalogued with its sidecar and `apply_o_proj.py` but not his other scripts) is mounted at `/models/overlay`,
 because the manifest's `also` cannot verify files only Hugging Face holds, and the recipe sets `KEYS_O_PROJ_SIDECAR` and `VONK_OVERLAY_REVISION`. With the first set, the wrapper
 runs `apply_o_proj.py` (unchanged, with `os.link` replaced by a symlink to the real file, because `/models` is another device than the cache) into
-`$XDG_CACHE_HOME/kimi-k31-q4d-keys/<key>/kimi-k3.1-pro-exlr8-ablit` (staged, synced, renamed, reused; the key adds the overlay revision and the script's checksum, and the directory is
-the overlay's own, so a stock start never removes it) and the converter reads that copy; with it unset nothing changes. The script reads and writes tensors through torch, so the image
+`$XDG_CACHE_HOME/kimi-k31-q4d/<key>/kimi-k3.1-pro-exlr8-ablit` (staged, synced, renamed, reused; the key adds the overlay revision, the immutable commit holding the script and the sidecar) and the converter reads that copy; with it unset nothing changes. The script reads and writes tensors through torch, so the image
 installs `safetensors` and the CPU torch from a hash lock (PyPI's aarch64 wheel pulls the CUDA libraries). Its working disk is the stock recipe's plus the rewritten dense shards of layers 10 to 70 (30,827,459,584 bytes, from the Model's file sizes) and the sidecar's copy (the script copies it across devices).
 
 Sybil Solutions' Pico recipe (`runtime.engine: dsgb10`, `adapters/deepseek/sybil-solutions-pico-four`,

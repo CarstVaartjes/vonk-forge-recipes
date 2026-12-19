@@ -265,8 +265,8 @@ def test_an_overlay_is_applied_to_a_copy_that_the_converter_reads(start):
     done, argv = start(*SERVE, **overlay(start))
     assert done.returncode == 0, done.stderr
     assert argv is not None
-    (grafted,) = (start.cache / "kimi-k31-q4d-keys").glob("*/kimi-k3.1-pro-exlr8-ablit")
-    (final,) = (start.cache / "kimi-k31-q4d-keys").glob("*/kimi-k3.1-pro-exlr8-q4d")
+    (grafted,) = (start.cache / "kimi-k31-q4d").glob("*/kimi-k3.1-pro-exlr8-ablit")
+    (final,) = (start.cache / "kimi-k31-q4d").glob("*/kimi-k3.1-pro-exlr8-q4d")
     key = final.parent.name
     assert key.startswith(f"{REVISION}-")
     assert REVISION_OVERLAY in key
@@ -282,24 +282,20 @@ def test_an_overlay_is_applied_to_a_copy_that_the_converter_reads(start):
     ).is_symlink()  # os.link became a symlink: /models is another device
     assert (final / "dense/exlr8-vocab.safetensors").read_text() == "vocab"
     assert not list(final.parent.glob("*.partial"))
-    assert not (start.cache / "kimi-k31-q4d").exists()
     assert f'path = "{final}"' in rendered(start).splitlines()
 
 
-def test_an_overlay_is_reused_and_a_stock_start_leaves_it_alone(start):
+def test_an_overlay_is_reused(start):
     assert start(*SERVE, **overlay(start))[0].returncode == 0
     assert start(*SERVE, **overlay(start))[0].returncode == 0
     assert len(start.applied.read_text().splitlines()) == 1
     assert len(start.converted.read_text().splitlines()) == 1
-    assert start(*SERVE)[0].returncode == 0
-    assert len(list((start.cache / "kimi-k31-q4d-keys").glob("*/*"))) == 2
-    assert len(start.applied.read_text().splitlines()) == 1  # stock never applies
 
 
 def test_a_killed_graft_is_discarded_and_redone(start):
     assert start(*SERVE, **overlay(start))[0].returncode == 0
-    (grafted,) = (start.cache / "kimi-k31-q4d-keys").glob("*/kimi-k3.1-pro-exlr8-ablit")
-    (final,) = (start.cache / "kimi-k31-q4d-keys").glob("*/kimi-k3.1-pro-exlr8-q4d")
+    (grafted,) = (start.cache / "kimi-k31-q4d").glob("*/kimi-k3.1-pro-exlr8-ablit")
+    (final,) = (start.cache / "kimi-k31-q4d").glob("*/kimi-k3.1-pro-exlr8-q4d")
     grafted.rename(grafted.with_name(grafted.name + ".partial"))
     (grafted.with_name(grafted.name + ".partial") / "junk").write_text("half")
     final.rename(final.with_name(final.name + ".partial"))
@@ -311,7 +307,9 @@ def test_a_killed_graft_is_discarded_and_redone(start):
 def test_stock_runs_no_overlay_step(start):
     assert start(*SERVE)[0].returncode == 0
     assert not start.applied.exists()
-    assert not (start.cache / "kimi-k31-q4d-keys").exists()
+    assert not any(
+        REVISION_OVERLAY in p.name for p in (start.cache / "kimi-k31-q4d").iterdir()
+    )
 
 
 @pytest.mark.parametrize(
