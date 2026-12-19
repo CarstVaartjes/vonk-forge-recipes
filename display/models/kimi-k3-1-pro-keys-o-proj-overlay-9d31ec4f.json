@@ -1,0 +1,25 @@
+{
+  "capabilities": [],
+  "description": "drowzeys/keys-kimi-k3.1pro-unleashed-diablo-add-on at an immutable revision, a gated Hugging Face repository (access is granted automatically after an attestation form). It is not a complete checkpoint: o_proj_l10_70_k10.safetensors (5,708,722,104 bytes) holds the 61 self_attn.o_proj tensors of layers 10 to 70 (int8 g32 weights and their scales, 122 tensors), a refusal-direction (Keys abliteration, lambda 3.5) edit, that replace the same-named tensors of KindlingAI's kindlingai/kimi-k3.1-pro-exlr8 release at k1 manifest revision 9b96d44e1ed37694ae227dfb8a804061b25933cd. Everything else stays stock. The creator's apply_o_proj.py is catalogued with it, as the one script a recipe runs to graft the sidecar onto a copy; the creator's other scripts and his refusal direction are not catalogued. Weights are MIT. The repository carries responsible-use terms (RESPONSIBLE_USE.md and the access form); they are shown for information and nothing here gates on them. Physical Spark acceptance is unmeasured.",
+  "family_title": "Kimi",
+  "identity": {
+    "publisher": "drowzeys",
+    "slug": "kimi-k3-1-pro-keys-o-proj-overlay-9d31ec4f"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "drowzeys (Keys) for the o_proj overlay (MIT); Moonshot AI for Kimi K3.1-Pro (Kimi K3.1-Pro License); KindlingAI for the exlr8 k1 release"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/drowzeys/keys-kimi-k3.1pro-unleashed-diablo-add-on/blob/9d31ec4f8fe842fab39756fc579a23c17ff09be6/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Kimi K3.1 Pro",
+  "tags": [
+    "moonshotai",
+    "kimi"
+  ]
+}

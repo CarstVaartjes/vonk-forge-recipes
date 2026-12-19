@@ -143,7 +143,7 @@ follows a kit at its head through a top-level file and another stays at an older
 the files the newer pin added are not listed again, while in a kit of many models another model's
 new tier is, and so is any change after every pin and a change to a file the older
 pin's adapter uses. What never runs is one rule shared with the refresh
-(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI and picture
+(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
 except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`, `cpu-*`,
@@ -1286,7 +1286,7 @@ placeholders with the same `sed` (the context and slots arguments for `CTX`/`KVT
 `/models/target` into `$XDG_CACHE_HOME/kimi-k31-q4d/<VONK_MODEL_REVISION>-<converter checksum>/kimi-k3.1-pro-exlr8-q4d`, in a staging directory beside it (the converter's links are relative, so the staging
 directory is at the final depth), checked for resolving links and renamed into place, reused when present; the recipe pins `VONK_MODEL_REVISION` to its primary Model's commit and declares the converted copy as
 working disk. The image has neither g++ nor Python, so its Dockerfile installs both and compiles a one-line OpenMP library at build time. `--verbs` takes the first two devices of the platform's `NCCL_IB_HCA`, and only rank 0 takes `--host` and `--port` (as `start.sh` does) and `--served-model-name` (ours). The wrapper is installed at `/opt/vonk/bin/tessera-serve`, the path the tessera engine word requires, and syncs the staged directory before the rename.
-tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` with a manifest or a drafter's `target_vocab` override), so the converted dense shards load; an overlay on this recipe would fail its dense checksum check.
+tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` with a manifest or a drafter's `target_vocab` override), so the converted dense shards load; only a `--dense-overlay` with a manifest would fail its dense checksum check.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
 declare their drafter as a second `hf-revision`, `adapters/glm/kindlingai-tessera-glm53-four` its drafter and vision tower,
@@ -1343,6 +1343,12 @@ drowzeys' Keys `wo_b` overlay is such a recipe (`deepseek-v4-1-flash-1214-keys-a
 `KEYS_WO_B_SIDECAR` and `WEIGHTS_SUBDIR=ds41f-1214-ablit`, and `dsgb10-launch` then runs the creator's vendored `patch_dsw_wob.py`
 (with `crc32c_stdin`, built without `-march=native`) on the staged rank file right after `dsw_convert` and before the rename, so a
 killed run leaves a `.partial` that is prepared again. The variable is unset for every other recipe, whose preparation is unchanged.
+drowzeys' Keys `o_proj` overlay is the same kind of recipe on the Kimi q4d wrapper (`kimi-k3-1-pro-k1-q4d-keys-abliterated-drowzeys-tessera-four`): a second Model
+(`kimi-k3-1-pro-keys-o-proj-overlay-9d31ec4f`, the creator's gated add-on repository, catalogued with its sidecar and `apply_o_proj.py` but not his other scripts) is mounted at `/models/overlay`,
+because the manifest's `also` cannot verify files only Hugging Face holds, and the recipe sets `KEYS_O_PROJ_SIDECAR` and `VONK_OVERLAY_REVISION`. With the first set, the wrapper
+runs `apply_o_proj.py` (unchanged, with `os.link` replaced by a symlink to the real file, because `/models` is another device than the cache) into
+`$XDG_CACHE_HOME/kimi-k31-q4d/<key>/kimi-k3.1-pro-exlr8-ablit` (staged, synced, renamed, reused; the key adds the overlay revision, the immutable commit holding the script and the sidecar) and the converter reads that copy; with it unset nothing changes. The script reads and writes tensors through torch, so the image
+installs `safetensors` and the CPU torch from a hash lock (PyPI's aarch64 wheel pulls the CUDA libraries). Its working disk is the stock recipe's plus the rewritten dense shards of layers 10 to 70 (30,827,459,584 bytes, from the Model's file sizes) and the sidecar's copy (the script copies it across devices).
 
 Sybil Solutions' Pico recipe (`runtime.engine: dsgb10`, `adapters/deepseek/sybil-solutions-pico-four`,
 `tests/recipes/test_dsgb10_sybil_launcher.py`) follows one launch file of the creator's registry
