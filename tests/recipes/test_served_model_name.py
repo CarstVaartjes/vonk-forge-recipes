@@ -19,12 +19,16 @@ RECIPES = sorted((ROOT / "recipes").glob("*.json"))
 
 # vLLM, SGLang and tessera take the name from the same runtime argument (tesserax
 # answers 404 to any other `model`: frontend/serve/src/wire.rs check_model).
-CHECKED_ENGINES = {"vllm", "sglang", "tessera"}
+CHECKED_ENGINES = {"vllm", "sglang", "tessera", "nosia"}
+# nosia-nano refuses any request `model` but its one built-in name (src/server.rs MODEL, checked in tokens()).
+FIXED_NAMES = {"nosia": {"mistralai/NemoChonk-Nano-95B-A7B-Preview"}}
 # The other engines are not checked here: llama.cpp, TensorFold, EXL3 and DS4
 # launchers do not route on the request's model name.
 
 
 def _served_names(runtime: dict[str, Any]) -> set[str]:
+    if runtime["engine"] in FIXED_NAMES:
+        return FIXED_NAMES[runtime["engine"]]
     names = {
         argument["value"]
         for argument in runtime["arguments"]
