@@ -4,13 +4,14 @@
     "alias": "nemochonk-nano",
     "smoke_cases": [
       "M0",
+      "MIS_A391",
       "MIS_LOW_A391",
       "MIS_LOW_T_REPORT",
       "MIS_LOW_V_RED"
     ],
     "higher_tiers": {
       "stress": [
-        "Bounded long-context and concurrency canaries; reasoning_effort low for short probes (none is refused)"
+        "Bounded long-context and concurrency canaries; reasoning_effort low for short probes"
       ]
     }
   }

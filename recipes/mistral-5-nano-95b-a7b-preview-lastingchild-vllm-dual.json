@@ -127,7 +127,7 @@
       {
         "name": "gpu-memory-utilization",
         "setting": null,
-        "value": "0.72"
+        "value": "0.729"
       },
       {
         "name": "prefill-yield",
@@ -442,7 +442,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 97806731674,
+            "peak_bytes": 105653495755,
             "reserve_bytes": 5000000000
           }
         }
@@ -459,7 +459,7 @@
             "working_bytes": 20000000000
           },
           "memory": {
-            "peak_bytes": 95229751296,
+            "peak_bytes": 105653495755,
             "reserve_bytes": 5000000000
           }
         }

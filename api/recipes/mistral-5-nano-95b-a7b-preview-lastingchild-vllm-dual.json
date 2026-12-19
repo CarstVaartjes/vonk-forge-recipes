@@ -23,6 +23,7 @@
     },
     "mode": "chat",
     "reasoning": {
+      "default": "on",
       "effort": {
         "default": "high",
         "key": "reasoning_effort",
@@ -34,7 +35,13 @@
         ],
         "via": "top_level"
       },
-      "kind": "always-on"
+      "keys": [
+        "reasoning_effort"
+      ],
+      "kind": "switch",
+      "off": "none",
+      "on": "high",
+      "via": "top_level"
     },
     "streaming": true,
     "structured_output": true,
