@@ -25,7 +25,7 @@ import sys
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
-from recipe_tooling.added_lines import parse_added
+from recipe_tooling.added_lines import change_range, parse_added
 from recipe_tooling.paths import REPO_ROOT
 
 ROOT = REPO_ROOT
@@ -85,7 +85,7 @@ def added_lines(root: Path, base: str, names: set[str]) -> dict[str, set[int]]:
             result[name] = set(range(1, text.count("\n") + 2))
     diff = _git(
         root, "diff", "--unified=0", "--no-color", "--diff-filter=AMRD",
-        "--merge-base", base,
+        *change_range(base),
     )  # fmt: skip
     for name, lines in parse_added(diff, names.__contains__).items():
         if name in names:

@@ -23,6 +23,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 
 from recipe_tooling.adapter_sources import materialize_or_exit
+from recipe_tooling.added_lines import change_range
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.vendored_upstream import adapter_dirs, upstream_files
 
@@ -94,7 +95,7 @@ def check(root: Path, added: set[str]) -> tuple[list[str], list[str]]:
 
 
 def added_adapters(root: Path, base: str) -> set[str]:
-    """Adapter directories whose Dockerfile this change adds (``base...HEAD``)."""
+    """Adapter directories whose Dockerfile this change adds (``added_lines.change_range``)."""
     completed = subprocess.run(
         [
             "git",
@@ -103,7 +104,7 @@ def added_adapters(root: Path, base: str) -> set[str]:
             "diff",
             "--name-only",
             "--diff-filter=A",
-            f"{base}...HEAD",
+            *change_range(base),
         ],
         capture_output=True,
         text=True,

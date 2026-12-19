@@ -640,8 +640,10 @@ patches the defining module). Tests import the module, never load a script.
 
 `tools/recipes-cli check` runs validate.yml's check phase in one process (`recipe_tooling.cli.PHASE`,
 in order; one failing check never stops the others). `--base REV` (default `origin/main`) takes the
-added-lines diff and the changed paths of `REV...HEAD` once and hands them to the checks that judge
-only the change; the checks that compare with a base revision get REV. `--cached` judges the staged
+added-lines diff and the changed paths once and hands them to the checks that judge only the change;
+the checks that compare with a base revision get REV. The change is the working tree against the merge
+base with REV (`added_lines.change_range`, the one owner of that range): staged and unstaged edits count,
+so a run before the commit judges what CI will judge; untracked files do not. `--cached` judges the staged
 change with the checks that judge only the change (the pre-commit hook); `--diff FILE` and
 `--paths-from FILE` take those inputs as given; names restrict the run (`tools/recipes-cli check
 check-test-git check-pickle-loads`). A new check is a module in `checks/`, a `COMMANDS` entry, and

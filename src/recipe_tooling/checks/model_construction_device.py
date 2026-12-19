@@ -27,7 +27,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
-from recipe_tooling.added_lines import names_python, parse_added
+from recipe_tooling.added_lines import change_range, names_python, parse_added
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.verbatim_copies import verbatim_copy
 
@@ -79,8 +79,7 @@ def added_lines(root: Path, base: str) -> dict[str, set[int]]:
         "--unified=0",
         "--no-color",
         "--diff-filter=AMRD",
-        "--merge-base",
-        base,
+        *change_range(base),
         "--",
         ADAPTERS,
     )
