@@ -1286,7 +1286,7 @@ placeholders with the same `sed` (the context and slots arguments for `CTX`/`KVT
 `/models/target` into `$XDG_CACHE_HOME/kimi-k31-q4d/<VONK_MODEL_REVISION>-<converter checksum>/kimi-k3.1-pro-exlr8-q4d`, in a staging directory beside it (the converter's links are relative, so the staging
 directory is at the final depth), checked for resolving links and renamed into place, reused when present; the recipe pins `VONK_MODEL_REVISION` to its primary Model's commit and declares the converted copy as
 working disk. The image has neither g++ nor Python, so its Dockerfile installs both and compiles a one-line OpenMP library at build time. `--verbs` takes the first two devices of the platform's `NCCL_IB_HCA`, and only rank 0 takes `--host` and `--port` (as `start.sh` does) and `--served-model-name` (ours). The wrapper is installed at `/opt/vonk/bin/tessera-serve`, the path the tessera engine word requires, and syncs the staged directory before the rename.
-tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` or a drafter's `target_vocab` override), so the converted dense shards load; an overlay on this recipe would fail its dense checksum check.
+tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` with a manifest or a drafter's `target_vocab` override), so the converted dense shards load; an overlay on this recipe would fail its dense checksum check.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
 declare their drafter as a second `hf-revision`, `adapters/glm/kindlingai-tessera-glm53-four` its drafter and vision tower,
@@ -2177,9 +2177,9 @@ that one extension and exactly one media type (`text/plain`); the Controller the
 
 A creator's own smoke proves only what it sends: compare its requests with the
 shared cases the recipe selects (A391 turns thinking off per request; MIS_A391
-sends only `reasoning_effort` `none`; a Mistral model that refuses `none`, such as
-Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
-reasoning) and expect uncovered paths to fail first.
+sends only `reasoning_effort` `none`; a Mistral model on vLLM that refuses `none`,
+such as Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
+reasoning; tessera maps `none` for Mistral 5, so that refusal is vLLM's) and expect uncovered paths to fail first.
 
 A media smoke proves one small, safe output, not full-quality generation. Keep
 native resolution, topology and output codecs; use the smallest frame count the
