@@ -309,6 +309,13 @@
         "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE"
       ]
     },
+    "lastingchild/spark-m5nano": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/mistral/lastingchild-spark-m5nano-dual/LICENSE",
+        "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
+      ]
+    },
     "MiaAI-Lab/DeepSeek-v4-Flash-DSpark-2x-DGX-Spark": {
       "license": "MIT",
       "texts": [
