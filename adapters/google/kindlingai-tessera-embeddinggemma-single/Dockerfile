@@ -1,5 +1,5 @@
 # KindlingAI's EmbeddingGemma 2 EXLR8 K4 recipe for one DGX Spark (kindlingai/recipes at commit f3e491f5, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/7b2326aa60d236748325c91538e0a267ea8c0d49/embeddinggemma-2/dgx-spark/1x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/0fff3bfd1529215bb6897b6e13c012adc2397e34/embeddinggemma-2/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "embed") on KindlingAI's exlr8 K4 release,
 # answering POST /v1/embeddings. The kit needs tesserax 0.7.2 or newer and patches nothing; this pins the promoted release
 # image (tag latest, v0.7.7). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the
@@ -7,10 +7,10 @@
 # reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to
 # adapters/llm/kindlingai-tessera/tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670
+FROM ghcr.io/kindlingai/tessera@sha256:a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="7b2326aa60d236748325c91538e0a267ea8c0d49" \
+      org.opencontainers.image.revision="0fff3bfd1529215bb6897b6e13c012adc2397e34" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
