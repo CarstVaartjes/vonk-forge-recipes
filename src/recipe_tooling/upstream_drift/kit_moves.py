@@ -288,6 +288,11 @@ def match_kit_move(
             )
         )
 
+    all_scopes = {d for ds in scopes.values() for d in ds}
+
+    def in_carried_tier(path: str) -> bool:
+        return any(d == "" or path.startswith(f"{d}/") for d in all_scopes)
+
     def covered(path: str, blob: str) -> bool:
         return any(
             known[pin].get(path) == blob
@@ -298,10 +303,11 @@ def match_kit_move(
     for path, blob in sorted(head_files.items()):
         users = [pin for pin, paths in kit.pins.items() if path in paths]
         # A file an adapter uses is judged wherever it sits; only its docs are not. Any
-        # other deployment file is, unless it is a creator's own tooling.
+        # other deployment file is judged only inside a carried tier directory (or a
+        # whole-kit pin), unless it is a creator's own tooling.
         if not (
             (users and not refresh_model.documentation(path))
-            or (deployment_file(path) and not tooling(path))
+            or (deployment_file(path) and not tooling(path) and in_carried_tier(path))
         ):
             continue
         stale = [pin for pin in users or known if known[pin].get(path) != blob]
