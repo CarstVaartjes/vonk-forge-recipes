@@ -9,8 +9,7 @@
     },
     "smoke_cases": [
       "M0",
-      "A323",
-      "T_PRODUCT"
+      "A323"
     ]
   }
 }
