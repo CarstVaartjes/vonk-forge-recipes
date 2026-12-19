@@ -43,7 +43,7 @@
         "id_prefix": "",
         "include": "*",
         "mount": {
-          "target": "/model"
+          "target": "/models"
         },
         "roles": [
           "entrypoint"

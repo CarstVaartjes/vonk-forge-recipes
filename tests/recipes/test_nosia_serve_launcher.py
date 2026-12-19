@@ -93,7 +93,7 @@ def test_the_engine_serves_on_loopback_without_a_key_behind_a_silent_socat(
     assert process.returncode == 7
     assert output == ""
     engine, socat = started(log)["NOSIA_NANO"], started(log)["SOCAT"]
-    assert engine["argv"] == ["/model", "serve", "18765"]
+    assert engine["argv"] == ["/models", "serve", "18765"]
     assert engine["env"] == {
         "NANO_BIND": "127.0.0.1",
         "NANO_SESSIONS": "4",
@@ -133,7 +133,7 @@ def test_an_engine_that_lives_on_the_internal_port_moves_aside(run) -> None:
     )
     process.communicate(timeout=30)
     engine, socat = started(log)["NOSIA_NANO"], started(log)["SOCAT"]
-    assert engine["argv"] == ["/model", "serve", "18766"]
+    assert engine["argv"] == ["/models", "serve", "18766"]
     assert socat["argv"][0].startswith("TCP6-LISTEN:18765,bind=[::],")  # pyright: ignore[reportIndexIssue]
 
 

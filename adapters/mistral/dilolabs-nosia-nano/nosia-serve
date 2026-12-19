@@ -5,7 +5,7 @@
 # reaches the engine with no key at the run's address, so the engine runs on loopback with no key (the creator's
 # NANO_API_KEY_FILE and NANO_CLIENT_KEYS_FILE are unset, not emptied: an empty NANO_API_KEY_FILE with
 # NANO_CLIENT_KEYS_FILE set means something else to the engine) and socat listens on H:P and forwards each connection to it
-# (streams included). The checkpoint is the read-only mount /model; --sessions is NANO_SESSIONS (the engine refuses a count
+# (streams included). The checkpoint is the read-only mount /models; --sessions is NANO_SESSIONS (the engine refuses a count
 # outside the build's range and says so).
 #
 # socat's output goes nowhere: while the engine loads, every probe is a refused connection, and a line per probe would read
@@ -44,7 +44,7 @@ stopping=0
 trap 'stopping=1; kill $(jobs -p) 2>/dev/null' TERM INT
 
 env -u NANO_API_KEY_FILE -u NANO_CLIENT_KEYS_FILE NANO_BIND=127.0.0.1 NANO_SESSIONS="$sessions" \
-    nosia-nano /model serve "$internal" &
+    nosia-nano /models serve "$internal" &
 engine=$!
 socat "$listen,fork,reuseaddr,nodelay" "TCP4:127.0.0.1:$internal" >/dev/null 2>&1 &
 forwarder=$!
