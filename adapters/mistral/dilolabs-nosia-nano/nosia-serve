@@ -1,0 +1,65 @@
+#!/bin/bash
+# The Vonk Forge launcher for dilolabs/nosia-nano: nosia-serve --host H --port P --sessions N.
+#
+# nosia-nano serves the OpenAI-compatible API itself, but refuses a non-loopback bind without an API key. The platform
+# reaches the engine with no key at the run's address, so the engine runs on loopback with no key (the creator's
+# NANO_API_KEY_FILE and NANO_CLIENT_KEYS_FILE are unset, not emptied: an empty NANO_API_KEY_FILE with
+# NANO_CLIENT_KEYS_FILE set means something else to the engine) and socat listens on H:P and forwards each connection to it
+# (streams included). The checkpoint is the read-only mount /model; --sessions is NANO_SESSIONS (the engine refuses a count
+# outside the build's range and says so).
+#
+# socat's output goes nowhere: while the engine loads, every probe is a refused connection, and a line per probe would read
+# as load progress to the platform's start-stall guard. Only the engine writes the log; this supervisor adds one line if
+# socat ends first. Either process ending ends the other, with the first one's exit status; TERM or INT reaches both.
+set -u
+
+fail() {
+    echo "nosia-serve: $*" >&2
+    exit 2
+}
+
+host="" port="" sessions=""
+while [ $# -gt 0 ]; do
+    [ $# -ge 2 ] || fail "$1 has no value"
+    case $1 in
+        --host) [ -z "$host" ] || fail "expected one --host"; host=$2 ;;
+        --port) [ -z "$port" ] || fail "expected one --port"; port=$2 ;;
+        --sessions) [ -z "$sessions" ] || fail "expected one --sessions"; sessions=$2 ;;
+        *) fail "unknown argument $1" ;;
+    esac
+    shift 2
+done
+[[ $host =~ ^[0-9A-Fa-f.:]+$ ]] || fail "--host is not an IP address"
+[[ $port =~ ^[0-9]{1,5}$ ]] && [ $((10#$port)) -ge 1 ] && [ $((10#$port)) -le 65535 ] || fail "--port is not a port number"
+[[ $sessions =~ ^[0-9]+$ ]] || fail "--sessions is not a number"
+
+internal=18765
+[ "$((10#$port))" -ne "$internal" ] || internal=18766
+case $host in
+    *:*) listen="TCP6-LISTEN:$((10#$port)),bind=[$host]" ;;
+    *) listen="TCP4-LISTEN:$((10#$port)),bind=$host" ;;
+esac
+
+stopping=0
+trap 'stopping=1; kill $(jobs -p) 2>/dev/null' TERM INT
+
+env -u NANO_API_KEY_FILE -u NANO_CLIENT_KEYS_FILE NANO_BIND=127.0.0.1 NANO_SESSIONS="$sessions" \
+    nosia-nano /model serve "$internal" &
+engine=$!
+socat "$listen,fork,reuseaddr,nodelay" "TCP4:127.0.0.1:$internal" >/dev/null 2>&1 &
+forwarder=$!
+
+first=""
+wait -n -p first
+status=$?
+if [ "$stopping" -eq 1 ]; then
+    wait "$engine"
+    status=$?
+else
+    if [ "$first" = "$forwarder" ]; then
+        echo "nosia-serve: socat ended with status $status" >&2
+    fi
+    kill $(jobs -p) 2>/dev/null
+fi
+wait
+exit "$status"

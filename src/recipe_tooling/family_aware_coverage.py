@@ -263,6 +263,7 @@ def _coverage_group(engine: str, interface: str, signals: list[str]) -> str:
         "gr8",
         "kimi-fast",
         "llama-cpp",
+        "nosia",
         "pytorch-server",
         "qwengb10",
         "spark-engine",

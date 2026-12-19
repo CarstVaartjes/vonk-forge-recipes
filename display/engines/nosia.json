@@ -1,0 +1,15 @@
+{
+  "about": {
+    "differs": "Nosia is one of the engines written specifically for the Spark, alongside Atlas, spark-engine, gr8, dsgb10, qwengb10 and kimi-fast. Like them it is one Rust program with its own CUDA kernels rather than a general Python stack such as vLLM or SGLang. Unlike Atlas and spark-engine, which each serve several models or kits, nosia-nano is built for a single model, Mistral's NemoChonk Nano, and reserves its memory for a fixed number of sessions when it starts.",
+    "sources": [
+      "https://github.com/dilolabs/nosia-nano"
+    ],
+    "summary": "nosia-nano is Nosia AI's inference engine for Mistral 5 Nano Preview on the NVIDIA DGX Spark's GB10. It is written in Rust with its own CUDA kernels, reads the checkpoint directly, tokenizes and applies the chat template itself, and serves an OpenAI-compatible API with streaming, tool calls, reasoning, grammar-constrained structured output and speculative decoding with the model's own draft layer. It builds in profiles that trade context length for sessions; the catalog runs the 512K one.",
+    "trade_offs": "It does one thing: one model on one kind of GPU. The context window and session range are fixed when the engine is built, and each session's cache is reserved at start-up, so the whole machine is taken whatever the load. It has no image input. It is a young project with no releases, so the catalog builds it from a pinned commit."
+  },
+  "homepage": "https://github.com/dilolabs/nosia-nano",
+  "kind": "engine-display",
+  "slug": "nosia",
+  "spdx": "Apache-2.0",
+  "title": "Nosia"
+}
