@@ -1,4 +1,4 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit 02adcc5e, MIT, the directory
+# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit bb08be43, MIT, the directory
 # https://github.com/kindlingai/recipes/tree/bb08be4387ab2dce86915bb4b263319ad8c77481/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
 # k4 manifest (the small-PLE revision of the kit's [profile.small.weights], run with --profile small; the profile's other weights file is the 10.56 GB nf4_row n-gram table instead of the 40.96 GB BF16 one) and KindlingAI's EXLR8 k4 DFlash2 drafter, tensor-parallel over both Sparks (--moe tp --sums arx

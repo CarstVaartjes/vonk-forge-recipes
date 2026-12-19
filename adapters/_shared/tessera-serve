@@ -6,7 +6,7 @@
 #   arguments    --recipe NAME -> --recipe /opt/vonk/tessera/examples/recipes/NAME (its [serve] table: manifest,
 #                KV pool, MTP, --moe, --sums, ...), --profile NAME -> --profile NAME (the recipe's [profile.NAME]),
 #                --model /models/target (the release used in place: Origin::Paired, nothing is fetched), then serve
-#                with --host, --port, --max-model-len, --slots, --kv-cache-tokens (the KV pool, when given) and --served-model-name, which tesserax applies after
+#                with --host, --port, --max-model-len, --slots and --served-model-name, which tesserax applies after
 #                the recipe's own values.
 #   extras       each repository of the recipe's [weights] extra inline table (name = "owner/repo@commit", e.g. a
 #                drafter) is mounted read-only at /models/<name>. tesserax fetches an extra into its recipes cache
@@ -39,17 +39,11 @@ while [ $# -gt 0 ]; do
     --max-model-len=*) max_model_len=${1#*=}; shift ;;
     --slots) slots=$2; shift 2 ;;
     --slots=*) slots=${1#*=}; shift ;;
-    --kv-cache-tokens) kv_cache_tokens=$2; shift 2 ;;
-    --kv-cache-tokens=*) kv_cache_tokens=${1#*=}; shift ;;
     --served-model-name) served=$2; shift 2 ;;
     --served-model-name=*) served=${1#*=}; shift ;;
     *) echo "tessera-serve: unknown argument $1" >&2; exit 2 ;;
   esac
 done
-# The KV pool, in tokens: a positive integer, never guessed.
-if [ -n "${kv_cache_tokens+set}" ] && ! [[ $kv_cache_tokens =~ ^[1-9][0-9]*$ ]]; then
-  echo "tessera-serve: --kv-cache-tokens takes a positive integer" >&2; exit 2
-fi
 case "$recipe" in
   '' | *[!a-z0-9-]*) echo "tessera-serve: --recipe names one of $recipes/*" >&2; exit 2 ;;
 esac
@@ -88,7 +82,6 @@ args+=(--model /models/target serve)
 [ -z "$port" ] || args+=(--port "$port")
 [ -z "$max_model_len" ] || args+=(--max-model-len "$max_model_len")
 [ -z "$slots" ] || args+=(--slots "$slots")
-[ -z "${kv_cache_tokens-}" ] || args+=(--kv-cache-tokens "$kv_cache_tokens")
 [ -z "$served" ] || args+=(--served-model-name "$served")
 
 if [ "${VONK_WORLD_SIZE:-1}" -gt 1 ]; then

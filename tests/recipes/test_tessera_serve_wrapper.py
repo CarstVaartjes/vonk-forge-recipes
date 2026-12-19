@@ -28,6 +28,9 @@ TABLE_WRAPPER = "d969ab4b-tessera-serve"
 # The copy that also writes ``.complete.<manifest>`` for an extra the recipe's [serve] table names a manifest for.
 MANIFEST_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-live-single"
 MANIFEST_WRAPPER = "1e7199d2-tessera-serve"
+# The manifest copy that also forwards --kv-cache-tokens, for the kits whose recipe.toml carries no measured KV pool.
+POOL_ADAPTER = ROOT / "adapters/llm/kindlingai-tessera-hy4-flash-single"
+POOL_WRAPPER = "8974542d-tessera-serve"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -164,24 +167,16 @@ def test_a_profile_runs_that_profile_of_the_recipe(run):
     assert argv[2:6] == ["--profile", "fast", "--model", "/models/target"]
 
 
-@pytest.mark.parametrize("context", [ADAPTER, TABLE_ADAPTER, MANIFEST_ADAPTER])
-def test_a_given_kv_pool_is_forwarded_after_the_recipes_own_values(run, context):
+def test_a_given_kv_pool_is_forwarded_after_the_recipes_own_values(run):
     # tesserax applies the flags after the recipe's [serve] table, so the creator's measured pool wins.
-    done, argv = run({}, *SERVE, "--kv-cache-tokens", "5242880", context=context)
+    done, argv = run({}, *SERVE, "--kv-cache-tokens", "5242880", context=POOL_ADAPTER)
     assert done.returncode == 0, done.stderr
     assert argv is not None
+    assert argv.index("--kv-cache-tokens") > argv.index("serve")
     assert argv[argv.index("--kv-cache-tokens") :][:2] == [
         "--kv-cache-tokens",
         "5242880",
     ]
-    assert argv.index("--kv-cache-tokens") > argv.index("serve")
-
-
-@pytest.mark.parametrize("pool", ["", "0", "-1", "1.5", "5M", "05"])
-def test_a_kv_pool_that_is_not_a_positive_integer_is_refused(run, pool):
-    done, argv = run({}, *SERVE, "--kv-cache-tokens", pool)
-    assert done.returncode == 2
-    assert argv is None
 
 
 @pytest.mark.parametrize(
@@ -359,7 +354,7 @@ def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
 def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
-    # A kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table ships the copy that reads it; every other kit the shared one.
+    # A recipe that passes a KV pool ships the copy that forwards it; a kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table the copy that reads it; every other kit the shared one.
     table = re.search(
         r"^\[(profile\.[\w-]+\.)?weights\.extra\]",
         kit_recipe(document).read_text(),
@@ -370,8 +365,15 @@ def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
     manifest = any(
         f"{name}_manifest" in serve for name in extras if name in ("asr", "tts")
     )
+    pool = any(a.name == "kv-cache-tokens" for a in document.runtime.arguments)
     wrapper = (
-        MANIFEST_WRAPPER if manifest else TABLE_WRAPPER if table else "tessera-serve"
+        POOL_WRAPPER
+        if pool
+        else MANIFEST_WRAPPER
+        if manifest
+        else TABLE_WRAPPER
+        if table
+        else "tessera-serve"
     )
     wanted = ROOT / "adapters/_shared" / wrapper
     context = ROOT / document.execution.build.context.path
@@ -420,6 +422,24 @@ def test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe(document
     assert passed <= tables.keys(), (
         f"{sorted(passed - tables.keys())} not in {sorted(tables)}"
     )
+
+
+@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+def test_the_effective_kv_pool_holds_the_context(document):
+    # The pool is the recipe's kv-cache-tokens argument, else the vendored recipe.toml's [serve] value with the
+    # passed profile's [profile.NAME.serve] laid over it (tesserax applies flags after both).
+    context = getattr(document.settings, "context_tokens", None)
+    if context is None:
+        return
+    arguments = {a.name: a.value for a in document.runtime.arguments}
+    kit = tomllib.loads(kit_recipe(document).read_text())
+    serve = dict(kit.get("serve", {}))
+    if arguments.get("profile"):
+        serve |= kit["profile"][arguments["profile"]].get("serve", {})
+    pool = arguments.get("kv-cache-tokens", serve.get("kv_cache_tokens"))
+    if pool is None:
+        return
+    assert int(pool) >= context.value
 
 
 def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp_path):

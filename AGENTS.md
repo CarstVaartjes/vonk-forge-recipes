@@ -190,7 +190,7 @@ or `[profile.NAME.weights.extra]` table, which carries `adapters/_shared/d969ab4
 `tests/recipes/test_tessera_serve_wrapper.py::test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` fails any other bytes.
 A tessera option choice that passes a `profile` must name a `[profile.<name>]` table of the vendored `recipe.toml`;
 `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` in the same file fails one that does not.
-A tessera recipe whose vendored `recipe.toml` carries no measured KV pool (Kindling's generated tomls set `slots = 1`, `kv_cache_tokens = 262208`) passes the creator's measured pool explicitly as a `kv-cache-tokens` argument (the `kindling.json` config's `kv_pool_tokens`); tesserax applies command-line flags after the recipe's `[serve]` table, so the pool, `max-model-len` and `slots` we pass win, and the wrapper refuses anything but a positive integer.
+A tessera recipe whose vendored `recipe.toml` carries no measured KV pool (Kindling's generated tomls set `slots = 1`, `kv_cache_tokens = 262208`) passes the creator's measured pool explicitly as a `kv-cache-tokens` argument (the `kindling.json` config's `kv_pool_tokens`) and ships `adapters/_shared/8974542d-tessera-serve` (the `1e7199d2` copy that also forwards `--kv-cache-tokens`); tesserax applies command-line flags after the recipe's `[serve]` table, so the pool, `max-model-len` and `slots` we pass win. `test_the_effective_kv_pool_holds_the_context` fails a tessera recipe whose effective pool is smaller than its `context_tokens`.
 io_uring is allowed in workload containers: recipes follow the creator's I/O
 transport (load format, PLE/Engram placement, liburing install) unchanged
 ([Sandbox constraints](docs/recipe-authoring.md#sandbox-constraints)).

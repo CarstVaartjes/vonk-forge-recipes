@@ -1319,11 +1319,6 @@
         "value": null
       },
       {
-        "name": "kv-cache-tokens",
-        "setting": null,
-        "value": 6291456
-      },
-      {
         "name": "served-model-name",
         "setting": null,
         "value": "qwen4-35b-a3b"
