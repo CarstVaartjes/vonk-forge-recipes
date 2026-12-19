@@ -1,0 +1,46 @@
+name = "mistral-5-nano-exlr8-gb10x1"
+about = "Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) with EXLR8 dense overlay, INT4_G32 head, 4M pooled FP8 KV, built-in MTP-3, prefix reuse, and guided decoding on 1x DGX Spark (GB10, sm_121)"
+
+[weights]
+hf = "mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2"
+
+[weights.extra]
+dense_overlay = "kindlingai/mistral-5-nano-95b-dense-exlr8@dc27400bdb22c24484fe6bb0a39b113f4e76c88b"
+
+[serve]
+task = "generate"
+weight_dtype = "mxfp8"
+head_dtype = "int4_g32"
+kv_dtype = "fp8"
+max_model_len = 1048576
+kv_cache_tokens = 4194304
+kv_keep = "all"
+slots = 16
+mtp = 3
+no_host_embed = true
+reuse_prefix = true
+guided = true
+sampling_defaults = "model"
+
+[lower]
+shape = [
+  ["spec:depth_probe", 0],
+  ["spec:batch_depth", 2],
+  ["cuda_l2_persist:mib,rows=1..16,chip=sm_121", 12],
+  ["fast_mm_int4:min_blocks,rows=1..16,chip=sm_121", 6],
+  ["fast_mm_int4:evict,rows=1..4,chip=sm_121", 1],
+  ["cuda_ds41_pmx4:evict,rows=1..16,chip=sm_121", 1],
+  ["cuda_ds41_pmx4:dmix_grp,rows=1..32,chip=sm_121", 0],
+  ["cuda_ds41_pmx4:zskip_max_layers,chip=sm_121", 26],
+  ["cuda_ds41_pmx4:zskip_ks,rows=1..3,chip=sm_121", 8],
+  ["cuda_ds41_pmx4:zskip_ks,rows=4..4096,chip=sm_121", 4],
+  ["cuda_ds41_pmx4:zskip,chip=sm_121", 1],
+  ["cuda_ds41_pmx4:down_mix_max_rows,rows=1..32,chip=sm_121", 32],
+  ["cuda_ds41_pmx4:dmix_min_rows,chip=sm_121", 200],
+  ["cuda_grouped_mx4:dmix_bn256,chip=sm_121", 2],
+]
+
+[config."generation_config.json"]
+temperature = 1.0
+top_p = 1.0
+min_p = 0.005
