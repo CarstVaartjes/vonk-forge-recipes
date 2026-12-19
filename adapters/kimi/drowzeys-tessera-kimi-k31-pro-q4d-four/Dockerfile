@@ -29,7 +29,7 @@ RUN apt-get update \
     && rm /tmp/probe.cpp /tmp/libprobe.so
 COPY licenses /opt/vonk/licenses
 COPY dgx-spark-4x/recipe.toml dgx-spark-4x/convert_dense_q8_to_q4.py /opt/vonk/kit/dgx-spark-4x/
-COPY --chmod=0755 tessera-q4d-serve /opt/vonk/bin/tessera-q4d-serve
+COPY --chmod=0755 tessera-q4d-serve /opt/vonk/bin/tessera-serve
 RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
     && if ! getent passwd 10001 >/dev/null; then \

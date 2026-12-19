@@ -686,9 +686,6 @@
       "adapters/glm/0xsero-nvfp4-sglang-dual/sglang-serve",
       "adapters/inkling/small-dual/sglang-serve"
     ],
-    "adapters/_shared/416b33bf-tessera-q4d-serve": [
-      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
-    ],
     "adapters/_shared/45f44df3-vllm-wrapper": [
       "adapters/glm/neko-legends-glm53-fp4-four/vllm-wrapper",
       "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/vllm-wrapper",
@@ -704,6 +701,9 @@
     "adapters/_shared/68831c21-gr8-serve": [
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/gr8-serve",
       "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/gr8-serve"
+    ],
+    "adapters/_shared/6997c0e4-tessera-q4d-serve": [
+      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
     ],
     "adapters/_shared/808957bc-LICENSE.upstream": [
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",

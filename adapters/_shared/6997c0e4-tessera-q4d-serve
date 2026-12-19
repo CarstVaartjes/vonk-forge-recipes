@@ -15,7 +15,8 @@
 #   placement      --rank VONK_RANK and --peers, every VONK_PEER_ADDRS entry at VONK_MASTER_PORT. --verbs takes the first two
 #                  devices of the platform's NCCL_IB_HCA (=dev:port,...) with the "=" prefix and ":port" suffixes removed
 #                  (tessera reads ":n" as a GID index and picks each device's first RoCE v2 IPv4 GID itself), the two lanes the
-#                  creator's arx sums use. Rank 0 alone takes --host, --port and --served-model-name, as start.sh gives them.
+#                  creator's arx sums use. Rank 0 alone takes --host and --port, as start.sh gives them; --served-model-name
+#                  is ours (the recipe's own served_model_name is the same name), also on rank 0 only.
 set -euo pipefail
 
 kit=/opt/vonk/kit/dgx-spark-4x
@@ -97,6 +98,8 @@ if [ ! -d "$final" ]; then
   for linked in experts manifests dense/exlr8-vocab.safetensors config.json; do
     [ -e "$stage/$linked" ] || { echo "q4d-serve: $stage/$linked does not resolve to the k1 release" >&2; exit 1; }
   done
+  # Durable before the rename: a host crash after it must not leave a truncated copy that is reused for ever.
+  sync -f "$stage" || sync
   [ -e "$final" ] || mv "$stage" "$final"
 fi
 

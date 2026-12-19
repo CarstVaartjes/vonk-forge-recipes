@@ -4281,7 +4281,7 @@
     ],
     "engine": "tessera",
     "entrypoint": [
-      "/opt/vonk/bin/tessera-q4d-serve"
+      "/opt/vonk/bin/tessera-serve"
     ],
     "environment": [
       {
