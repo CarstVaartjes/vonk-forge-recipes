@@ -1108,6 +1108,13 @@
       "texts": [
         "licenses/castlenthesky/breeze-tts-server/LICENSE"
       ]
+    },
+    "runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/LICENSE",
+        "licenses/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-1x-DGX-Spark/THIRD_PARTY.md"
+      ]
     }
   }
 }

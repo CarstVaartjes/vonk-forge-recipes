@@ -1,0 +1,43 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "DeepSeek V4.1 Flash 1214 with its routed experts at 2 bits (EXL3), converted for one DGX Spark: attention, shared experts, routers and the output layer at 8 bits, the DSpark draft model, and the 15,360 experts in one file the engine reads from the SSD while it runs. The Engram lookup tables are read from DeepSeek's own checkpoint files.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "runtimenoteslabs",
+    "slug": "deepseek-v4-1-flash-1214-runtimenoteslabs-exl3-2bpw-b2e1b37b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "runtimenoteslabs",
+      "BobClawblaw",
+      "DeepSeek-AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/runtimenoteslabs/DeepSeek-V4.1-Flash-1214-2bit-1x-DGX-Spark/blob/b2e1b37b1d4736e751099fd7151c337d58fb7d38/LICENSE"
+  },
+  "lineage": {
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "deepseek",
+    "1214",
+    "exl3",
+    "runtimenoteslabs"
+  ]
+}
