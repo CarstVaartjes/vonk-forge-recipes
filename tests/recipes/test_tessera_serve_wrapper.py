@@ -164,6 +164,23 @@ def test_a_profile_runs_that_profile_of_the_recipe(run):
     assert argv[2:6] == ["--profile", "fast", "--model", "/models/target"]
 
 
+@pytest.mark.parametrize("context", [ADAPTER, TABLE_ADAPTER, MANIFEST_ADAPTER])
+def test_a_given_kv_pool_is_forwarded_after_the_recipes_own_values(run, context):
+    # tesserax applies the flags after the recipe's [serve] table, so the creator's measured pool wins.
+    done, argv = run({}, *SERVE, "--kv-cache-tokens", "5242880", context=context)
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    assert argv[argv.index("--kv-cache-tokens") :][:2] == ["--kv-cache-tokens", "5242880"]
+    assert argv.index("--kv-cache-tokens") > argv.index("serve")
+
+
+@pytest.mark.parametrize("pool", ["", "0", "-1", "1.5", "5M", "05"])
+def test_a_kv_pool_that_is_not_a_positive_integer_is_refused(run, pool):
+    done, argv = run({}, *SERVE, "--kv-cache-tokens", pool)
+    assert done.returncode == 2
+    assert argv is None
+
+
 @pytest.mark.parametrize(
     "args",
     [

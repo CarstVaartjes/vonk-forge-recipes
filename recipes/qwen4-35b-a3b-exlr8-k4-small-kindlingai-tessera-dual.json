@@ -1280,7 +1280,7 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/4c2e6cf79bad48e69b990e4da93e1fbad9ceae55/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/bb08be4387ab2dce86915bb4b263319ad8c77481/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-18",
@@ -1317,6 +1317,11 @@
         "name": "slots",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 6291456
       },
       {
         "name": "served-model-name",
