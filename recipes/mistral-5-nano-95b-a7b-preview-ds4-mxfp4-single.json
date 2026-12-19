@@ -89,11 +89,11 @@
       "Mistral AI (pretrained jointly with NVIDIA)",
       "Salvatore Sanfilippo (antirez)"
     ],
-    "source_reference": "https://github.com/antirez/ds4/tree/3ac9b79bea2dbd8375c47ddf347fe35535197038"
+    "source_reference": "https://github.com/antirez/ds4/tree/dd23541a2df726dae82fbba1cbb4fb233a6e5f02"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "1.0.6"
+    "released_at": "2026-12-19",
+    "version": "1.0.7"
   },
   "runtime": {
     "arguments": [
