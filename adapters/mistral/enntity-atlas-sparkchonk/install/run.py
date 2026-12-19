@@ -185,8 +185,6 @@ class Runner:
             or request.get("top_p", 1) != 1
         ):
             raise ValueError("Invalid sampling options")
-        if temp and (self.args.mtp or self.args.screen):
-            raise ValueError("Sampling requires full vocabulary and MTP off")
         if not temp and minimum:
             raise ValueError("min_p requires a positive temperature")
         messages = request.get("messages")
@@ -212,20 +210,26 @@ class Runner:
         effort = request.get("reasoning_effort", self.args.effort)
         if effort not in ("low", "high", "max"):
             raise ValueError("Invalid reasoning_effort")
+        normalized = [
+            {**m, "content": " "}
+            if m.get("role") == "assistant" and not m.get("tool_calls") and m.get("content") == ""
+            else m
+            for m in messages
+        ]
         try:
             if tools:
                 req = ChatCompletionRequest(
-                    messages=messages, tools=tools, reasoning_effort=effort
+                    messages=normalized, tools=tools, reasoning_effort=effort
                 )
                 ids = self.tok.encode_chat_completion(req).tokens
             elif count:
-                req = ChatCompletionRequest(messages=messages, reasoning_effort=effort)
+                req = ChatCompletionRequest(messages=normalized, reasoning_effort=effort)
                 encoded = self.tok.encode_chat_completion(req)
                 ids = encoded.tokens
                 if len(encoded.images) != count:
                     raise ValueError("Inconsistent image count")
             else:
-                ids = self.encode(messages, effort)
+                ids = self.encode(normalized, effort)
         except Exception as e:
             raise ValueError("Could not encode the conversation") from e
         # The Nano template has no effort named "none". An explicitly closed
@@ -240,10 +244,10 @@ class Runner:
             "ids": ids,
             "max_tokens": n,
             "eos": completions.VOCAB if request.get("ignore_eos") else self.eos,
-            "screen": self.args.screen,
+            "screen": False if temp else self.args.screen,
             "cache": self.args.cache,
             "serial": False,
-            "mtp": self.args.mtp,
+            "mtp": False if temp else self.args.mtp,
             "stream": stream,
         }
         if "session_id" in request and "cache_salt" in request:
@@ -320,7 +324,7 @@ def arguments():
     )
     p.add_argument(
         "--profile",
-        choices=["auto", "1x32k", "1x128k", "1x1m", "4x64k"],
+        choices=["auto", "1x32k", "1x128k", "1x1m", "4x64k", "16x64k", "32x32k"],
         default=os.getenv("PROFILE", "auto"),
     )
     p.add_argument(
@@ -335,7 +339,7 @@ def arguments():
     p.add_argument("--cache", action="store_true")
     p.add_argument("--port", type=int, default=int(os.getenv("PORT", "8893")))
     p.add_argument("--prompt")
-    p.add_argument("--lanes", type=int, choices=range(1, 5))
+    p.add_argument("--lanes", type=int, choices=range(1, 33))
     p.add_argument(
         "--kv-pool-tokens",
         type=int,
@@ -351,7 +355,7 @@ def arguments():
     p.add_argument(
         "--session-slots",
         type=int,
-        help="Resident session count including idle prompts, up to 32",
+        help="Resident session count including idle prompts, up to 64",
     )
     args = p.parse_args()
     compatible = (
@@ -361,11 +365,13 @@ def arguments():
         and args.mtp is not False
     )
     profiles = {
-        "auto": (4, 1048576) if compatible else (1, 32768),
+        "auto": (16, 1048576) if compatible else (1, 32768),
         "1x32k": (1, 32768),
         "1x128k": (1, 131072),
         "1x1m": (1, 1048576),
         "4x64k": (4, 65536),
+        "16x64k": (16, 65536),
+        "32x32k": (32, 32768),
     }
     if args.profile not in profiles or args.mode not in ("strict", "spark"):
         p.error("Invalid PROFILE or MODE")
@@ -398,11 +404,11 @@ def arguments():
     args.sessions = compatible and args.context >= 8
     if args.session_slots is None:
         args.session_slots = (
-            8 if args.sessions and args.profile == "auto" else args.lanes
+            max(args.lanes, 32) if args.sessions and args.profile == "auto" else args.lanes
         )
-    elif not args.sessions or not args.lanes <= args.session_slots <= 32:
+    elif not args.sessions or not args.lanes <= args.session_slots <= 64:
         p.error(
-            "--session-slots requires Spark sessions and a count from --lanes through 32"
+            "--session-slots requires Spark sessions and a count from --lanes through 64"
         )
     if args.kv_pool_tokens and (
         not args.sessions

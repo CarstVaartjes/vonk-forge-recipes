@@ -1,10 +1,10 @@
 {
   "dependencies": {
     "engine": {
-      "commit": "ac010411897916d62594626b4c176527347cdd52",
+      "commit": "fe5a81782566ab71680012e521a7d602cdc6bd86",
       "datasource": "git-ref",
       "kind": "commit",
-      "ref": "ac010411897916d62594626b4c176527347cdd52",
+      "ref": "fe5a81782566ab71680012e521a7d602cdc6bd86",
       "repo": "Enntity/atlas"
     },
     "model": {
@@ -16,7 +16,7 @@
     }
   },
   "kit": {
-    "commit": "9a34e504720d80b28b27b5219f3ef9ea6dffe505",
+    "commit": "80342a579ab51f05bb2c5d346e18332659502ed7",
     "repo": "Enntity/sparkchonk"
   }
 }
