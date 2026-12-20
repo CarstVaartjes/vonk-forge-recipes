@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 from repo_root import ROOT
 
@@ -30,7 +31,7 @@ STATE_NAMES = (
 )
 
 
-def run(tmp_path: Path, *, existing: bool) -> dict:
+def run(tmp_path: Path, *, existing: bool) -> dict[str, Any]:
     package = tmp_path / "fake" / "hibana" / "api"
     package.mkdir(parents=True)
     (package.parent / "__init__.py").write_text("")
