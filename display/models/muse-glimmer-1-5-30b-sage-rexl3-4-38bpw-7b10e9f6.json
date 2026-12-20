@@ -1,0 +1,41 @@
+{
+  "capabilities": [
+    "chat",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "vcruz305's SAGE mixed-precision REXL3 (EXL3 trellis) quantization of Meta's Muse Glimmer 1.5 30B at 4.38 bits per weight (about 16 GiB), text only: the pack holds the text weights and no vision tower. It is served by REXL3's rexl3-serve with a DFlash-2 draft, and carries no validation receipt, so the server needs --allow-unvalidated-pack.",
+  "family_title": "Muse Glimmer",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "muse-glimmer-1-5-30b-sage-rexl3-4-38bpw-7b10e9f6"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "Meta"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-SAGE-REXL3-4.38bpw/blob/7b10e9f6be68938d4c8d5ef124bf3c34f9f7f0a5/LICENSE"
+  },
+  "lineage": {
+    "base_model": "meta-models/Muse-Glimmer-1.5-30B",
+    "family": "muse",
+    "generation": "Muse",
+    "line": "muse-glimmer-30b",
+    "model": "muse-glimmer-1-5-30b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Muse Glimmer 1.5 30B SAGE REXL3 4.38bpw",
+  "tags": [
+    "meta",
+    "muse-glimmer",
+    "muse-glimmer-1-5-30b",
+    "rexl3"
+  ]
+}

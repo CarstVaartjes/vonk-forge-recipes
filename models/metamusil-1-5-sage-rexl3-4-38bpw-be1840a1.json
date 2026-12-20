@@ -1,0 +1,231 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-ca8a95588487-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "ca8a9558848788a67d43236ea6bd4482034453e821ff19c98b07c62a0cb61ec3",
+      "size_bytes": 1638
+    },
+    {
+      "id": "license-cfc7749b96f6-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size_bytes": 11358
+    },
+    {
+      "id": "readme-42a6bb42ec7f-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "42a6bb42ec7f9f6e3720e5724fd879a761f78138a80e4c595d76a16fd1ecfd64",
+      "size_bytes": 4802
+    },
+    {
+      "id": "metamusil-1-5-banner-b4f0c5c73b06-0fd708607f",
+      "path": "assets/metamusil-1.5-banner.jpg",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b4f0c5c73b0646f7fe1f1851b498b423972b9963163176c8e0bd5154c561d889",
+      "size_bytes": 596151
+    },
+    {
+      "id": "chat-template-ea996e9c9830-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+      "size_bytes": 17034
+    },
+    {
+      "id": "config-1d7c2aa6864e-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "1d7c2aa6864ec9e89c475a5a18d78b0716d74c822ef1847278752ba847bb63d1",
+      "size_bytes": 5300
+    },
+    {
+      "id": "generation-config-2d4f50d0d337-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2d4f50d0d337945659503d0f6398e624cb38b7d43f9efb61272dac9851c6cff9",
+      "size_bytes": 178
+    },
+    {
+      "id": "model-00001-of-00012-93fb1b1c5c54-e235f22bf0",
+      "path": "model-00001-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "93fb1b1c5c54c7a9a6094b9c6efa3e4be69f15e1ae181ae13db8f14271ec920d",
+      "size_bytes": 4791647364
+    },
+    {
+      "id": "model-00002-of-00012-9f0f95d8fa3a-63b9232469",
+      "path": "model-00002-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9f0f95d8fa3a78c74c86899855d68eca5d269b5f5da781bb8207288b01da4fda",
+      "size_bytes": 1092609600
+    },
+    {
+      "id": "model-00003-of-00012-8d1bf05d615c-0d09615476",
+      "path": "model-00003-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "8d1bf05d615c1090f7a69e2944f7de2129f5179c7c6401f3a0964128ac0aa6c9",
+      "size_bytes": 1092609600
+    },
+    {
+      "id": "model-00004-of-00012-33e0950bcfa0-d08e48c277",
+      "path": "model-00004-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "33e0950bcfa0e2b55f5570fbc45a4f52817550e844e38ebbd0ad2104a03bfec8",
+      "size_bytes": 1092609600
+    },
+    {
+      "id": "model-00005-of-00012-300cc4fe8cb3-85a9aa348b",
+      "path": "model-00005-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "300cc4fe8cb35f6b4196e14e382f2f98a0c5c9a4a7753b959b38354a89fe800b",
+      "size_bytes": 1092609600
+    },
+    {
+      "id": "model-00006-of-00012-60c20da3e082-758dbe5f7f",
+      "path": "model-00006-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "60c20da3e0821ab25193b67fb92395dbfcd16e4bbd00c10150b918c721ad417e",
+      "size_bytes": 1092609600
+    },
+    {
+      "id": "model-00007-of-00012-26aad80fe6f6-b6157fc53e",
+      "path": "model-00007-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "26aad80fe6f696b065163e4084032aeb880162282fe801a1cc875816ea1374ac",
+      "size_bytes": 1092609600
+    },
+    {
+      "id": "model-00008-of-00012-c1b6c056b533-891b9c236c",
+      "path": "model-00008-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c1b6c056b5332ad8418ba2bbf5416c3ab39f55f71f30ff8c7595bd45b36582ff",
+      "size_bytes": 1275666400
+    },
+    {
+      "id": "model-00009-of-00012-edbc74c5f5fd-5fb18cad8c",
+      "path": "model-00009-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "edbc74c5f5fd614f58f33ad295229fd99538fc973120fc5eaea0115a63b59420",
+      "size_bytes": 1275666400
+    },
+    {
+      "id": "model-00010-of-00012-dd38aadb1564-a516c1bea9",
+      "path": "model-00010-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "dd38aadb1564561d1e683c70f4704e40c6fc5fd3e062c009ffe36ad44f42a597",
+      "size_bytes": 1275666464
+    },
+    {
+      "id": "model-00011-of-00012-abd86f7f85ef-ab33a3ad40",
+      "path": "model-00011-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "abd86f7f85efde01f2efaf4cd1318ca200160880b16a1f04f49d64a7fc431d1c",
+      "size_bytes": 1275666464
+    },
+    {
+      "id": "model-00012-of-00012-dc64e21b432b-0e7b720cca",
+      "path": "model-00012-of-00012.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "dc64e21b432b660b301664b61ae1963faca7523d71654b09cc5226077889852d",
+      "size_bytes": 1032545856
+    },
+    {
+      "id": "model-safetensors-index-3740c3ddff72-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "3740c3ddff7200dc8fb7745b37aeb9f70add71e3443538b99f8b64d75a4d0218",
+      "size_bytes": 180333
+    },
+    {
+      "id": "processor-config-784f0c92dc2a-27f0cb76af",
+      "path": "processor_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "784f0c92dc2a04ba1656d5b7f76be180d3d53a28eb20be83d1b11f8bee6849f8",
+      "size_bytes": 1119
+    },
+    {
+      "id": "tokenizer-c9dbee66967b-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d",
+      "size_bytes": 28129897
+    },
+    {
+      "id": "tokenizer-config-69a5398d64dd-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "69a5398d64dd4b539c8dda2cd66a36397950241d6846acd3e24c75ef3586137f",
+      "size_bytes": 79967
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "sage-rexl3-4-38bpw"
+  },
+  "identity": {
+    "model": {
+      "publisher": "vcruz305",
+      "slug": "metamusil-1-5"
+    },
+    "publisher": "vcruz305",
+    "slug": "metamusil-1-5-sage-rexl3-4-38bpw-be1840a1",
+    "variant": "METAMUSIL 1.5 SAGE REXL3 4.38bpw be1840a1",
+    "version": "METAMUSIL 1.5 SAGE REXL3 4.38bpw be1840a1"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/vcruz305/METAMUSIL-1.5-SAGE-REXL3-4.38bpw",
+    "revision": "be1840a19af7c703cf7df31ce88dabd7d6929d07"
+  }
+}

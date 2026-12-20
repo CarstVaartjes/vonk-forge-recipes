@@ -498,6 +498,7 @@ secrets/
 /adapters/llm/r0b0tlab-laguna-s-vllm-single/LICENSE
 /adapters/llm/r0b0tlab-muse-nvfp4-vllm-single/LICENSE.upstream
 /adapters/llm/r0b0tlab-xyz-aquila-mini-vllm-single/LICENSE
+/adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py
 /adapters/mimo/atakann-nvfp4-vllm-dual/LICENSE
 /adapters/mimo/atakann-nvfp4-vllm-dual/peer_watch.py
 /adapters/mimo/drowzeys-pro-arvq-four/peer_watch.py
