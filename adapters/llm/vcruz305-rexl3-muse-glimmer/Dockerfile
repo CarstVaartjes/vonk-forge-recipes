@@ -8,7 +8,10 @@
 # Differences from the kit's build: the source is the commit's codeload archive checked by sha256 (it has no .git, so REXL3_COMMIT
 # stamps the binary, as setup.sh does), and RUSTFLAGS names target-cpu=generic where the source's .cargo/config.toml says native: the
 # image is built on a host that is not the Spark that runs it, and the engine's arithmetic does not depend on the CPU target.
-# The build asserts that `rexl3-serve --version` reports the commit and sm_121, as setup.sh does.
+# The build asserts that `rexl3-serve --version` reports the commit and sm_121, as setup.sh does, and scans the binary's device code
+# for an image a GB10 loads (scan-sm121.py).
+# The kit declares the engine commit in dgx-spark/scripts/env.sh (REXL3_COMMIT, a git-ref in kit-lock.json); this ARG and the archive
+# digest are moved by hand with the lock.
 # Source: https://github.com/REXL3/REXL3/tree/fedf876e8c60907e3b8d0f1f077384d73b43bf2a
 ARG REXL3_COMMIT=fedf876e8c60907e3b8d0f1f077384d73b43bf2a
 ARG REXL3_ARCHIVE_SHA256=09297b29a243b35707876ae21a0f4cd184d57e387dad04f25b24a4781ae0c235
@@ -54,6 +57,8 @@ RUN set -eu; \
     printf '%s\n' "$ver" | grep -qF -- "${REXL3_COMMIT}" || { echo "version does not report commit ${REXL3_COMMIT}" >&2; exit 1; }; \
     printf '%s\n' "$ver" | grep -Eq "cuda_arch[[:space:]]+${REXL3_CUDA_ARCH}([[:space:]]|\$)" || { echo "version does not report cuda_arch ${REXL3_CUDA_ARCH}" >&2; exit 1; }; \
     if printf '%s\n' "$ver" | grep -Eq 'nvcc[[:space:]]+none|kernel_hash[[:space:]]+none'; then echo "binary is a CPU-only stub" >&2; exit 1; fi
+COPY scan-sm121.py /opt/vonk-build/scan-sm121.py
+RUN python3 /opt/vonk-build/scan-sm121.py --require /build/target/release/rexl3-serve
 # The CUDA libraries the binary links (cudart, cuBLAS, cuBLASLt and whatever they need), dereferenced from the devel image.
 RUN mkdir /libs \
     && ldd /build/target/release/rexl3-serve | awk '$3 ~ "^/usr/local/cuda" {print $3}' | sort -u | xargs cp -L -t /libs/

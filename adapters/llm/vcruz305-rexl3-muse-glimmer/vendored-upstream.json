@@ -1,9 +1,16 @@
 {
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "dgx-spark/scripts/env.sh",
+        "pattern": "^export REXL3_COMMIT=\"\\$\\{REXL3_COMMIT:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo_pattern": "^export REXL3_REPO=\"\\$\\{REXL3_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\""
+      }
+    }
+  },
   "ours": [
-    "rexl3-serve"
-  ],
-  "source": {
-    "commit": "fedf876e8c60907e3b8d0f1f077384d73b43bf2a",
-    "repo": "REXL3/REXL3"
-  }
+    "rexl3-serve",
+    "scan-sm121.py"
+  ]
 }

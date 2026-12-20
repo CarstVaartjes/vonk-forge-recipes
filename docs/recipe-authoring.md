@@ -1551,8 +1551,8 @@ any other `model`), so the recipe names the creator's pack name there and in `mo
 (auto and none only, one call a turn); the API document leaves `structured_output` off because the creator did not test constrained output through
 this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
 short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
-`/opt/vonk/libexec/rexl3-serve`. Memory is the creator's stated requirement (more than 90 GiB free before the load) until the hardware
-try measures the peak; its resident figures (about 22 to 32 GiB with four slots) are lower.
+`/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB
+maximum plus a 2 GiB margin) until the hardware try measures the peak.
 
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,

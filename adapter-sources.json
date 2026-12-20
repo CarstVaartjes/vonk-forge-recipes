@@ -1433,6 +1433,7 @@
       "adapters/kolibri/atakann-llamacpp-single/scan-sm121.py",
       "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
+      "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/scan-sm121.py",
       "adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py",
       "adapters/mistral/lastingchild-spark-m5nano-dual/scan-sm121.py",

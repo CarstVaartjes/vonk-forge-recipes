@@ -48,7 +48,9 @@
     "tools": {
       "kind": "supported",
       "parallel_calls": false,
-      "tool_choice": []
+      "tool_choice": [
+        "auto"
+      ]
     }
   },
   "identity": {
