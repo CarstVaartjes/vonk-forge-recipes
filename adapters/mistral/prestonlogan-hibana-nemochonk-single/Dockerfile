@@ -95,6 +95,7 @@ RUN set -eux; \
     test "$(find "$TORCH_EXTENSIONS_DIR" -name '*.so' | wc -l)" -eq 7; \
     for so in $(find "$TORCH_EXTENSIONS_DIR" -name '*.so' | sort); do set -- "$@" --require "$so"; done; \
     python /opt/vonk-build/scan-sm121.py "$@"; \
+    chmod -R a+rX /opt/hibana-prebuilt; \
     rm -rf /opt/vonk-build
 
 RUN mkdir -p /usr/share/doc/hibana \
