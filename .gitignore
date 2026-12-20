@@ -70,6 +70,9 @@ secrets/
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/moe/fused_moe/_impl.py
 /adapters/deepseek/drowzeys-tr3-hybrid-four/serve/hybrid-port/b12x/norm/mhc/_kernels.py
 /adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator
+/adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.recipes
+/adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.tessera
+/adapters/deepseek/kindlingai-tessera-ds41f-1214-four/tessera-serve
 /adapters/deepseek/knapcio-ds41-fast-four/peer_watch.py
 /adapters/deepseek/knapcio-ds41-fast-four/scan-sm121.py
 /adapters/deepseek/knapcio-ds41-fast-four/start_gate.py

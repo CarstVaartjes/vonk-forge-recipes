@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+      "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+      "revision": "1589ebaad349c28fa53ee02584ff0b48c1728522"
+    }
+  },
+  "kit": {
+    "commit": "5665139563d4649abb2728e7bedcebac54611768",
+    "repo": "kindlingai/recipes"
+  }
+}
