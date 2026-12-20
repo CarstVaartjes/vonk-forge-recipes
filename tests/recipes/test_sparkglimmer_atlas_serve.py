@@ -42,9 +42,12 @@ def test_the_recipe_launch_is_the_kits_spark_serve_on_the_platform_bind(
 ) -> None:
     wrapper = _wrapper()
     launched: list[list[str]] = []
+    directories: list[str] = []
+    monkeypatch.setattr(wrapper.os, "chdir", directories.append)
     monkeypatch.setattr(wrapper.os, "execv", lambda path, argv: launched.append(argv))
     wrapper.main(_recipe_argv())
     (argv,) = launched
+    assert directories == [wrapper.HOME]
     assert argv[:3] == [wrapper.BINARY, "serve", "/models"]
 
     def value(flag: str) -> str:
