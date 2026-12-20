@@ -182,8 +182,12 @@ def test_the_creators_host_path_in_the_shard_index_points_at_the_mounted_engram_
     for name in listed["weight_map"]:
         assert (source / name).resolve() == (launch.mounts / "target" / name).resolve()
     other = shards / "rank0/experts_exl3.json"
-    assert other.resolve() == (launch.mounts / "shards/rank0/experts_exl3.json").resolve()
-    assert (shards / "engram.json").resolve() == (launch.mounts / "shards/engram.json").resolve()
+    assert (
+        other.resolve() == (launch.mounts / "shards/rank0/experts_exl3.json").resolve()
+    )
+    assert (shards / "engram.json").resolve() == (
+        launch.mounts / "shards/engram.json"
+    ).resolve()
 
 
 def test_several_requests_take_the_creators_larger_headroom_and_the_settings(
