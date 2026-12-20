@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/deepseek-v4-1-flash-1214-runtimenoteslabs-spark-engine-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "ad45c509a431cca0dd3f0358eb7e750929c75977fcf20d9bf1223d37b4f7ea2b",
+        "source_bundle_sha256": "d31ce487ce959c018785abec35b18058823a6a833de88588531886d85d0840a3",
+        "runtime_image": {
+          "build_key": "dc7f8b1d06f8b8d3a69aedd66a6943cee9ef70ced563feaebb49082a8296dd9e",
+          "image_digest": "sha256:1ebbda3a96702878d6a911f972054c654f26c3860b8826b8253ad8d1ac110f5a"
+        },
+        "model_digests": [
+          "0050bd74faa52f86915a9bba2b2b5bd0bffd7e8cd8f32b9ad9eedd1109a161f9",
+          "018a54dee336b34601ba74207ca69d65730b876fb11afc66d790fe530ea03deb"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_exit",
+      "cause_summary": "Recipe runtime exited; needs fix",
+      "evidence_refs": [
+        "5ca95f226f07acef0b068b028b4d224807442e7e4b062ab05b4bac12be4bba9e"
+      ],
+      "tested_at": "2026-12-19T23:39:40.802755Z",
+      "platform": {
+        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/qwen4-35b-a3b-live-exlr8-k4-kindlingai-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "1491d226f9a1bca533470239be3797a4633978c62ca4cdb3e3747f236586e9f8",
+        "source_bundle_sha256": "9969ba2564b8d5a64589b560918bce534d70e9306e507b1c31946960a6272abe",
+        "runtime_image": {
+          "build_key": "8937d90d9c02d82d5a5f08f88f6e36367a5d33d0e8814c9c9bb83e7c34dcb12b",
+          "image_digest": "sha256:a6eeb0df92461f505d624c03b561be2f9c075c60f52c5d44db83143bace2f5db"
+        },
+        "model_digests": [
+          "525cb1a2301a61fa32452008b14223acb2356e2dd302eacdcdf046558d4715c4",
+          "9b3b0ba7005c72ee1c391d96ad88e04cca4123327f397e01ecd4c514e7f2358d",
+          "d5222c014db89f7faba191cf59c32a14c6a30f9648a934671dd59d6a1c767ee5"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "73c78131adc7ee6a4568495e28c77636d63fd2761163577a06a583db0db38586"
+      ],
+      "tested_at": "2026-12-19T23:49:44.958293Z",
+      "platform": {
+        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": [
+        "Model output differed from the expected answer"
+      ]
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "1491d226f9a1bca533470239be3797a4633978c62ca4cdb3e3747f236586e9f8",
+      "role": "entrypoint",
+      "steady_bytes": 45683703808
+    }
+  ]
+}
