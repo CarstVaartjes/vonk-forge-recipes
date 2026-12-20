@@ -734,6 +734,8 @@
       "adapters/video/atakann-loopdvr-seg/launcher"
     ],
     "adapters/_shared/8974542d-tessera-serve": [
+      "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
+      "adapters/glm/kindlingai-tessera-glm53-four/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
@@ -812,6 +814,7 @@
       "adapters/inkling/kindlingai-gr8-ink2-single/gr8-serve"
     ],
     "adapters/_shared/982e9a70-tessera-serve": [
+      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
@@ -1137,7 +1140,6 @@
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single/vllm-wrapper"
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
-      "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
@@ -1484,9 +1486,7 @@
       "adapters/llm/ashhart-tensorfold-single/tensorfold-loopback"
     ],
     "adapters/_shared/tessera-serve": [
-      "adapters/amazon/kindlingai-tessera-ergo-four/tessera-serve",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/tessera-serve",
-      "adapters/glm/kindlingai-tessera-glm53-four/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
       "adapters/google/kindlingai-tessera-embeddinggemma-single/tessera-serve",
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/tessera-serve",
