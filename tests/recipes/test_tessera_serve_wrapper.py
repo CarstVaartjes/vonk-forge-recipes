@@ -476,7 +476,7 @@ def test_the_effective_kv_pool_holds_the_context(document):
         if pool is None:
             continue
         window = arguments.get("max-model-len") or context.value
-        assert int(pool) >= int(window), arguments
+        assert int(str(pool)) >= int(str(window)), arguments
 
 
 def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp_path):
