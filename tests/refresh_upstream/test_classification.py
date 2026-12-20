@@ -21,7 +21,7 @@ from refresh_helpers import (
 from repo_root import ROOT
 from test_admission_maximum_cap import record
 
-from recipe_tooling import vendored_upstream
+from recipe_tooling import vendored_kit_recipe, vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.memory_need import evidence as memory_evidence
@@ -1220,3 +1220,25 @@ class EnvelopeTests(unittest.TestCase):
         _disk, result = self.retarget(10_000_000, 10_000_000, 10_200_000)
         assert result.reasons
         assert "more than 1%" in result.reasons[0]
+
+
+class VendoredKitRecipeTests(unittest.TestCase):
+    """A vendored kit recipe's profile drafter."""
+
+    def test_a_passed_profiles_drafter_is_a_pinned_weight(self) -> None:
+        text = (
+            f'[weights]\nhf = "o/r@{"b" * 40}"\n\n[weights.extra]\ncodec = "o/c@{"c" * 40}"\n\n'
+            f'[profile.small]\nabout = "x"\n\n[profile.small.weights.extra]\n'
+            f'draft = "o/d@{"d" * 40}"\n'
+        )
+        assert vendored_kit_recipe.weights_pinned(text, "small").keys() == {
+            "/models/target",
+            "/models/codec",
+            "/models/draft",
+        }
+        assert "/models/draft" not in vendored_kit_recipe.weights_pinned(text, None)
+        repeated = text.replace('draft = "o/d', 'codec = "o/d')
+        assert (
+            vendored_kit_recipe.weights_pinned(repeated, "small")["/models/codec"]
+            == f"o/d@{'d' * 40}"
+        )
