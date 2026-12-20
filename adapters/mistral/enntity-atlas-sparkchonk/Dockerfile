@@ -1,4 +1,4 @@
-# Enntity's SparkChonk 0.3.0 (Enntity/sparkchonk at commit cbfa8cfc, AGPL-3.0-only) serves Mistral 5 Nano Preview
+# Enntity's SparkChonk 0.4.0 (Enntity/sparkchonk at commit 2da49271, AGPL-3.0-only) serves Mistral 5 Nano Preview
 # (NemoChonk 95B-A7B) text and vision on one Spark with Atlas, Enntity's fork of the Atlas inference engine (Enntity/atlas,
 # AGPL-3.0-only): the native nemochonk runner (Rust with its own CUDA kernels, JIT-loaded PTX for the gb10 target) behind
 # the creator's Python front end (Mistral Common tokenizer, image tiling, the OpenAI-compatible loopback API).
@@ -14,9 +14,9 @@
 #     requirements.lock at the kit commit's time (uv --exclude-newer), installed with --require-hashes;
 #   - the creator's front end (install/*.py) byte for byte, the licence texts, the Controller wrapper (atlas-serve) and
 #     the non-root user. The build runs the wrapper's check against the front end and the ldd check on the runner.
-# Kit: https://github.com/Enntity/sparkchonk/tree/cbfa8cfc12617445cdee438c075a1511a389d026
-ARG ATLAS_COMMIT=5623e168eb51617178ca84729aca161b84bc0bb9
-ARG ATLAS_ARCHIVE_SHA256=996b31ff06b33006310389ef26b023f439cacd01dd53fa81118953018e50daf1
+# Kit: https://github.com/Enntity/sparkchonk/tree/2da49271b5ef63cbc54193056c095d7c220e4810
+ARG ATLAS_COMMIT=2e6ff136e58e721b69990ee359589161c744e5e0
+ARG ATLAS_ARCHIVE_SHA256=7c21d9191b38ca9441e9ce190cdc668809949993765e6d7b45f275e503e49b7d
 
 FROM docker.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37 AS engine
 ARG ATLAS_COMMIT
@@ -45,7 +45,7 @@ FROM docker.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a
 ARG ATLAS_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Enntity/sparkchonk" \
-      org.opencontainers.image.revision="cbfa8cfc12617445cdee438c075a1511a389d026" \
+      org.opencontainers.image.revision="2da49271b5ef63cbc54193056c095d7c220e4810" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       io.vonk.atlas.source="https://github.com/Enntity/atlas" \
       io.vonk.atlas.revision="${ATLAS_COMMIT}" \
