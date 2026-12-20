@@ -49,7 +49,7 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "99c91d854819b1dbf340d8d5290b73f61db644b6025571f70e0b8f7b0d749a94",
+        "content_sha256": "34729cff1fab941e620676b2217a5e7897f4c95b86c9e38d410769343297f8bb",
         "kind": "model",
         "publisher": "meta",
         "slug": "muse-glimmer-1-5-30b-int4-gguf-916bf4e6"
@@ -157,7 +157,7 @@
     },
     "context_tokens": {
       "change_effect": "restart",
-      "value": 1048576
+      "value": 262144
     },
     "kind": "generation",
     "knobs": {},

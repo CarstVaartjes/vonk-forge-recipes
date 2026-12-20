@@ -64,7 +64,7 @@
   "identity": {
     "model": {
       "publisher": "meta",
-      "slug": "muse-glimmer-1-5-30b-int4-gguf"
+      "slug": "muse-glimmer-1-5-30b"
     },
     "publisher": "meta",
     "slug": "muse-glimmer-1-5-30b-int4-gguf-916bf4e6",
