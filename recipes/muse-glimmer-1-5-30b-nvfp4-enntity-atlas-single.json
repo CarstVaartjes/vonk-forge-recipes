@@ -69,11 +69,11 @@
       "Enntity (SparkGlimmer kit and the Atlas fork, AGPL-3.0-only)",
       "Atlas-Inf (the Atlas engine, AGPL-3.0-only)"
     ],
-    "source_reference": "https://github.com/Enntity/sparkglimmer/tree/efdd1afc9bf1112e5b57c5ed83b549d3ea407ff0"
+    "source_reference": "https://github.com/Enntity/sparkglimmer/tree/bd28fc5587c092100ede1ddd0d631581fd73278a"
   },
   "release": {
     "released_at": "2026-12-20",
-    "version": "0.1.1"
+    "version": "0.1.2"
   },
   "runtime": {
     "arguments": [

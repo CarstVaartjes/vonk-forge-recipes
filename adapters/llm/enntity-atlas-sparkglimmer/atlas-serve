@@ -3,7 +3,9 @@
 
 The creator's start.sh runs ``spark serve <weights> --model-name N --port P --max-seq-len C --kv-cache-dtype bf16
 --no-tui --bind 127.0.0.1 --max-num-seqs 1 --max-batch-size 1 --max-prefill-tokens T --no-auto-swap`` in strict mode.
-This wrapper execs that same command line and changes only what the platform owns:
+start.sh runs it from the Atlas checkout so the engine finds its jinja-templates/ override of the Muse Glimmer chat
+template; this wrapper runs it from /opt/sparkglimmer, which holds that directory. It execs that same command line
+and changes only what the platform owns:
 
   arguments  --served-model-name N (--model-name), --max-seq-len C (the recipe's context_tokens), --max-num-seqs S
              (the recipe's concurrency; start.sh passes 1 for both --max-num-seqs and --max-batch-size, so both take S),
@@ -18,6 +20,7 @@ import os
 import sys
 
 BINARY = "/opt/sparkglimmer/bin/spark"
+HOME = "/opt/sparkglimmer"  # holds jinja-templates/, which the engine reads relative to its working directory
 WEIGHTS = "/models"
 
 
@@ -90,6 +93,7 @@ def main(argv: list[str]) -> None:
             check()
         else:
             command = creator_argv(arguments(argv))
+            os.chdir(HOME)
             os.execv(command[0], command)
     except Refused as refused:
         raise SystemExit(f"atlas-serve: {refused}") from None
