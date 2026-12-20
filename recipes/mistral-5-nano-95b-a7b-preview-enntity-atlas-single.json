@@ -68,11 +68,11 @@
       "Enntity (SparkChonk kit and the Atlas fork, AGPL-3.0-only)",
       "Atlas-Inf (the Atlas engine, AGPL-3.0-only)"
     ],
-    "source_reference": "https://github.com/Enntity/sparkchonk/tree/cbfa8cfc12617445cdee438c075a1511a389d026"
+    "source_reference": "https://github.com/Enntity/sparkchonk/tree/2da49271b5ef63cbc54193056c095d7c220e4810"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "0.3.0"
+    "released_at": "2026-12-20",
+    "version": "0.4.0"
   },
   "runtime": {
     "arguments": [
