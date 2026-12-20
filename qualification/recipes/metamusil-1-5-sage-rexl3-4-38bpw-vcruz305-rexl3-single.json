@@ -9,8 +9,8 @@
     },
     "smoke_cases": [
       "M0",
-      "A391",
-      "T_PRODUCT"
+      "NEM_A391_OFF",
+      "NEM_TOOL"
     ]
   }
 }

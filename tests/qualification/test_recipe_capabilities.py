@@ -43,6 +43,7 @@ from vonk_forge_contracts import (
     read_model,
     read_recipe,
 )
+from vonk_forge_contracts.api import ApiReasoningSwitch
 from vonk_forge_contracts.recipe import RecipeIdentity
 
 DEFINITIONS = load_definitions()
@@ -180,6 +181,48 @@ def test_the_mistral_guard_flags_the_generic_cases_on_a_mistral_recipe() -> None
         "rejects; use MIS_*"
         for case in ("A391", "T_REPORT", "V_RED")
     ]
+
+
+# rexl3-serve answers HTTP 400 to a chat_template_kwargs key it does not take.
+STRICT_KWARGS_ENGINES = frozenset({"rexl3"})
+
+
+def declared_kwargs_problems(
+    slug: str, declared: set[str], cases: list[str], templates: dict[str, Any]
+) -> list[str]:
+    """A case may send only the chat_template_kwargs keys the API declares."""
+    return [
+        f"{slug}: {case} sends chat_template_kwargs {key}, not declared by the API"
+        for case in cases
+        for key in ((templates[case]["body"] or {}).get("chat_template_kwargs") or {})
+        if key not in declared
+    ]
+
+
+def _declared_kwargs(slug: str) -> set[str]:
+    reasoning = getattr(recipe_api(slug).api, "reasoning", None)
+    return set(reasoning.keys) if isinstance(reasoning, ApiReasoningSwitch) else set()
+
+
+@pytest.mark.parametrize("slug", SERVICE_SLUGS)
+def test_a_strict_server_recipe_sends_only_the_kwargs_its_api_declares(
+    slug: str,
+) -> None:
+    if _recipe(slug)["runtime"]["engine"] not in STRICT_KWARGS_ENGINES:
+        return
+    cases = DEFINITIONS["service_recipes"][f"vonk-forge/{slug}"]["smoke_cases"]
+    templates = DEFINITIONS["service_case_templates"]
+    assert (
+        declared_kwargs_problems(slug, _declared_kwargs(slug), cases, templates) == []
+    )
+
+
+def test_the_generic_cases_send_a_key_a_strict_server_refuses() -> None:
+    templates = DEFINITIONS["service_case_templates"]
+    assert declared_kwargs_problems("x", {"enable_thinking"}, ["A391"], templates)
+    assert not declared_kwargs_problems(
+        "x", {"enable_thinking"}, ["NEM_A391_OFF", "NEM_TOOL"], templates
+    )
 
 
 def test_every_smoke_case_names_a_reviewed_template() -> None:
