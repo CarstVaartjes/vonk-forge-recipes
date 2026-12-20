@@ -1,0 +1,34 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "images/llama-cpp-b13043/Dockerfile",
+        "pattern": "^ARG LLAMA_TAG=(?P<version>\\S+)$",
+        "repo": "ggml-org/llama.cpp"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "images/llama-cpp-b13043/Dockerfile",
+        "pattern": "^FROM nvidia/cuda:(?P<version>\\S+)$",
+        "repo": "docker.io/nvidia/cuda"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "recipes/llm/muse-glimmer-1.5-30b-int4-llamacpp.yaml",
+        "pattern": "^revision: (?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model: (?P<repo>\\S+)$"
+      }
+    },
+    "whole": false
+  },
+  "ours": [
+    "scan-sm121.py"
+  ],
+  "renamed": {},
+  "source": {
+    "commit": "405be3029d7d3373bc3b40f57c1e1a17b2be50cd",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

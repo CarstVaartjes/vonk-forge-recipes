@@ -463,6 +463,8 @@ secrets/
 /adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py
 /adapters/llama-cpp/ggml-org-b13151-single/llama-server
 /adapters/llm/ashhart-tensorfold-single/tensorfold-loopback
+/adapters/llm/atakann-glimmer-llamacpp-single/LICENSE
+/adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
 /adapters/llm/clef-flash-transformers/decision_response.py
 /adapters/llm/fly9i-spark-engine-ds41/peer_watch.py

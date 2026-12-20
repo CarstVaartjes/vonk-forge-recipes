@@ -1,0 +1,42 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "Meta's own INT4 build of Muse Glimmer 1.5 30B (a 29.6B dense model with 52 layers, trained for 4-bit weights with quantization-aware distillation) as one Q4_K GGUF (15.7 GB), with the 1.9 GB INT4 DFlash2 draft model Meta ships in the same repository. The vision projector (mmproj) of that repository is not part of this Model, so it carries text input only. Thinking cannot be switched off; the reasoning effort is low, medium, high or xhigh (xhigh by default). The model card names a 1M+ token context and the GGUF a 1,048,576-token one. Apache-2.0.",
+  "family_title": "Muse Glimmer",
+  "identity": {
+    "publisher": "meta",
+    "slug": "muse-glimmer-1-5-30b-int4-gguf-916bf4e6"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Meta"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF/blob/916bf4e6737f6e99751310a7d4c569f21da516aa/README.md"
+  },
+  "lineage": {
+    "base_model": "meta-models/Muse-Glimmer-1.5-30B",
+    "family": "muse",
+    "generation": "Muse",
+    "line": "muse-glimmer-30b",
+    "model": "muse-glimmer-1-5-30b",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Muse Glimmer 1.5 30B INT4 GGUF",
+  "tags": [
+    "dflash2",
+    "gguf",
+    "llama-cpp",
+    "meta",
+    "muse-glimmer"
+  ]
+}
