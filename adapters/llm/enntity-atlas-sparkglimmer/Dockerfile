@@ -1,4 +1,4 @@
-# Enntity's SparkGlimmer 0.1.0 (Enntity/sparkglimmer at commit bd28fc55, AGPL-3.0-only) serves Muse Glimmer 1.5 30B NVFP4
+# Enntity's SparkGlimmer 0.1.0 (Enntity/sparkglimmer at commit 622e77ee, AGPL-3.0-only) serves Muse Glimmer 1.5 30B NVFP4
 # text on one DGX Spark in strict mode with Atlas, Enntity's fork of the Atlas inference engine (Enntity/atlas,
 # AGPL-3.0-only): one Rust binary (`spark`) with its own CUDA kernels and an OpenAI-compatible server. The creator
 # publishes no image: its start.sh builds the binary on the host and runs `spark serve`. So this builds the same piece
@@ -13,9 +13,9 @@
 #     engine reads its Muse Glimmer chat template override from there, relative to its working directory, which
 #     start.sh sets to the checkout; the wrapper runs it from /opt/sparkglimmer), the licence texts, the Controller wrapper
 #     (atlas-serve) and the non-root user. The build runs the wrapper's check and the ldd check on the binary.
-# Kit: https://github.com/Enntity/sparkglimmer/tree/bd28fc5587c092100ede1ddd0d631581fd73278a
-ARG ATLAS_COMMIT=f7318e5725e2d78b645f5b0f34fd333bf8008593
-ARG ATLAS_ARCHIVE_SHA256=686c09eaa50884328aea264d99c9aaa419e6f66779310e640d707897023f481b
+# Kit: https://github.com/Enntity/sparkglimmer/tree/622e77ee84bfc22500aefa85675194cb55e327b9
+ARG ATLAS_COMMIT=e25fa6ac4c7cf485b98694ef41144b55a0d87552
+ARG ATLAS_ARCHIVE_SHA256=45800c639e5653997852d580ba06a7dd1ca4187c24e4b7d8d03b07bf2eca0305
 
 FROM docker.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37 AS engine
 ARG ATLAS_COMMIT
@@ -50,7 +50,7 @@ FROM docker.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a
 ARG ATLAS_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Enntity/sparkglimmer" \
-      org.opencontainers.image.revision="bd28fc5587c092100ede1ddd0d631581fd73278a" \
+      org.opencontainers.image.revision="622e77ee84bfc22500aefa85675194cb55e327b9" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       io.vonk.atlas.source="https://github.com/Enntity/atlas" \
       io.vonk.atlas.revision="${ATLAS_COMMIT}" \
