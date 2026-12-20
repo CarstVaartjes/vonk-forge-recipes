@@ -36,7 +36,7 @@ FLAG_ENGINES = frozenset({"vllm", "sglang", "tensorrt-llm"})
 # Engines whose server always parses (llama.cpp through its chat template,
 # TensorFold, the exllamav3 OpenAI server, ds4, gr8, tessera, flare, qwengb10's qwenfront, dsgb10's dsfront,
 # kimi-fast's kimi-serve, ds41-fast's ds41-serve, spark-engine's front ends, Atlas's spark server, Basalt's serve,
-# ALDRISE's q4_http, nosia-nano's server):
+# ALDRISE's q4_http, nosia-nano's server, REXL3's rexl3-serve):
 # no flag decides.
 NATIVE_ENGINES = frozenset(
     {
@@ -45,6 +45,7 @@ NATIVE_ENGINES = frozenset(
         "basalt",
         "llama-cpp",
         "nosia",
+        "rexl3",
         "tensorfold",
         "exllamav3",
         "ds4",

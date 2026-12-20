@@ -1,0 +1,9 @@
+{
+  "ours": [
+    "rexl3-serve"
+  ],
+  "source": {
+    "commit": "fedf876e8c60907e3b8d0f1f077384d73b43bf2a",
+    "repo": "REXL3/REXL3"
+  }
+}

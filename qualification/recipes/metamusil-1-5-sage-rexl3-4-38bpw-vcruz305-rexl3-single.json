@@ -1,0 +1,16 @@
+{
+  "id": "vonk-forge/metamusil-1-5-sage-rexl3-4-38bpw-vcruz305-rexl3-single",
+  "service_recipes": {
+    "alias": "metamusil-1-5-sage",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context canaries; reasoning_effort low for short probes; tool calls with tool_choice auto; temperature 0 and a sampled probe"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_PRODUCT"
+    ]
+  }
+}

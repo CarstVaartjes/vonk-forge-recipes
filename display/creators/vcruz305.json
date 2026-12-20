@@ -7,9 +7,10 @@
       "https://github.com/vcruz305/MiniMax-M3.1-Flash-EXL3-Spark-recipe",
       "https://github.com/vcruz305/Qwen4-35B-A3B-SAGE-EXL3-recipe",
       "https://github.com/vcruz305/Nemotron-3.5-Bolt-74B-A9B-24GB-vLLM-recipe",
-      "https://github.com/vcruz305/ming-layer-studio"
+      "https://github.com/vcruz305/ming-layer-studio",
+      "https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe"
     ],
-    "summary": "The vcruz305 GitHub profile says the account converts large models into the compact EXL3 and GGUF formats so they fit on smaller GPUs, and writes serving recipes for new local language models. Its recipe repositories target NVIDIA DGX Spark, mostly a single Spark and in some cases several, and usually serve the account's own EXL3 conversions through ExLlamaV3, vLLM with an EXL3 plugin, SGLang or TensorFold, often with a draft model for speculative decoding (a small helper model proposes words that the main model then checks). Some of its converted packs sit in gated Hugging Face repositories that require an access request. The account also publishes Ming Layer Studio, a browser-based editor that generates layered images, or splits a flat image into editable layers, with the open Ming-Image models through an endpoint the user runs."
+    "summary": "The vcruz305 GitHub profile says the account converts large models into the compact EXL3 and GGUF formats so they fit on smaller GPUs, and writes serving recipes for new local language models. Its recipe repositories target NVIDIA DGX Spark, mostly a single Spark and in some cases several, and usually serve the account's own EXL3 conversions through ExLlamaV3, vLLM with an EXL3 plugin, SGLang or TensorFold, often with a draft model for speculative decoding (a small helper model proposes words that the main model then checks). Its Muse Glimmer 1.5 kit serves the account's SAGE REXL3 packs, including an abliterated METAMUSIL-1.5 made with Blackfrost-AI, on one Spark through the REXL3 engine with a companion draft model. Some of its converted packs sit in gated Hugging Face repositories that require an access request. The account also publishes Ming Layer Studio, a browser-based editor that generates layered images, or splits a flat image into editable layers, with the open Ming-Image models through an endpoint the user runs."
   },
   "homepage": "https://github.com/vcruz305",
   "kind": "creator-display",

@@ -1536,6 +1536,24 @@ plus per session its state and the K/V cache at 512K, plus a 4 GiB margin) and t
 encoder the first image loads, since the creator publishes no MemAvailable measurement; it is an estimate until the hardware try.
 The engine accepts images (data URLs only), so the recipe API document lists image input.
 
+vcruz305's Muse Glimmer 1.5 recipes (`runtime.engine: rexl3`, `adapters/llm/vcruz305-rexl3-muse-glimmer`,
+`tests/recipes/test_rexl3_serve_launcher.py`) build REXL3's `rexl3-serve` at the commit of the creator's required branch (an unmerged
+pull request head; AGPL-3.0, so the image labels name the kit and engine sources) from its codeload archive, checked by sha256, with
+the creator's `setup.sh` build: CUDA 13.0 devel, Rust 1.89.0 (the toolchain directory of a digest-pinned rust image, called without
+rustup), `REXL3_CUDA_ARCH=sm_121` and `cargo build --release --locked --bin rexl3-serve`. The archive has no `.git` and carries a stale
+`.rexl3_commit`, so `REXL3_COMMIT` stamps the binary and the build asserts that `--version` reports it and sm_121. The source's
+`.cargo/config.toml` asks for `target-cpu=native`; the image is built on a host that is not the Spark, so `RUSTFLAGS` names `generic`.
+The engine serves the platform's address itself: the recipe passes `--host 0.0.0.0` with the engine's `--allow-keyless-network-bind`
+(it refuses a network bind otherwise; no proxy is needed). The served name is the engine's `--served-model-name` (it answers 404 to
+any other `model`), so the recipe names the creator's pack name there and in `model_aliases`. The window is `--max-model-len`
+(`context_tokens`, 262,144: the creator's measured setting, not the model's configured million) and the decode slots are `--slots`
+(`concurrency`). The engine parses reasoning (efforts low to xhigh; `enable_thinking` false answers without a block) and tool calls
+(auto and none only, one call a turn); the API document leaves `structured_output` off because the creator did not test constrained output through
+this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
+short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
+`/opt/vonk/libexec/rexl3-serve`. Memory is the creator's stated requirement (more than 90 GiB free before the load) until the hardware
+try measures the peak; its resident figures (about 22 to 32 GiB with four slots) are lower.
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a

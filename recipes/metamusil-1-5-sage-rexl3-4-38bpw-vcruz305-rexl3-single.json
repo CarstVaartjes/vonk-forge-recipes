@@ -1,0 +1,264 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/llm/vcruz305-rexl3-muse-glimmer"
+      },
+      "dockerfile": "adapters/llm/vcruz305-rexl3-muse-glimmer/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "index.crates.io",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "static.crates.io"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "metamusil-1-5-sage-rexl3-4-38bpw-vcruz305-rexl3-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "METAMUSIL-1.5-SAGE-REXL3-4.38bpw"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "4511b05547a3e216e27198eb4a0b3550952dddc106daa2e6770049423627052f",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "metamusil-1-5-sage-rexl3-4-38bpw-be1840a1"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "draft-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "draft",
+      "model": {
+        "content_sha256": "5085079bb8ca03640efb9b7731ff230c97f6c7634959594a1f7e68ace2db7d83",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "muse-glimmer-1-5-30b-dflash2-sage-rexl3-4-00bpw-36a66faf"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "vcruz305 (the Muse Glimmer 1.5 SAGE REXL3 packs, the DFlash-2 draft and the serving kit, Apache-2.0 weights, MIT kit)",
+      "REXL3 (the rexl3-serve engine, AGPL-3.0)",
+      "Meta (Muse Glimmer 1.5 30B, Apache-2.0)",
+      "Blackfrost-AI (the METAMUSIL-1.5 abliteration, with vcruz305)"
+    ],
+    "source_reference": "https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe/tree/18d6b12e40391bbc303669589a8d0953fb32164c/dgx-spark"
+  },
+  "release": {
+    "released_at": "2026-12-20",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "draft",
+        "setting": null,
+        "value": "/models/draft"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "allow-keyless-network-bind",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "METAMUSIL-1.5-SAGE-REXL3-4.38bpw"
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "q4"
+      },
+      {
+        "name": "default-thinking",
+        "setting": null,
+        "value": "template"
+      },
+      {
+        "name": "prefix-cache",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "request-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "queue-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "allow-unvalidated-pack",
+        "setting": null,
+        "value": true
+      }
+    ],
+    "engine": "rexl3",
+    "entrypoint": [
+      "/opt/vonk/bin/rexl3-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 19279206202,
+            "image_bytes": 6000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 96636764160,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "METAMUSIL-1.5-SAGE-REXL3-4.38bpw",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

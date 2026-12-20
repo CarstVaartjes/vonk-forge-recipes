@@ -588,6 +588,14 @@
       "license": "unlicensed-upstream",
       "request": "https://github.com/prestonlogan/Qwen4-35B-Single-DGX-Spark/issues/15"
     },
+    "REXL3/REXL3": {
+      "license": "AGPL-3.0",
+      "texts": [
+        "licenses/REXL3/REXL3/LICENSE",
+        "licenses/REXL3/REXL3/NOTICE",
+        "licenses/REXL3/REXL3/THIRD_PARTY_NOTICES.md"
+      ]
+    },
     "r0b0tlab/agents-a1-nvfp4-sm121-vllm": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/r0b0tlab/deepseek-v4-flash-nvfp4-gb10-benchmark/issues/1"

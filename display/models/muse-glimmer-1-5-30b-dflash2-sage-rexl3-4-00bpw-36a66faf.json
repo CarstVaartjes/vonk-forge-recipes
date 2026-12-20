@@ -1,0 +1,31 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "vcruz305's calibrated DFlash-2 speculative-decoding draft for Muse Glimmer 1.5 30B in SAGE REXL3 at 4.00 bits per weight (about 1.65 GiB), the companion of both of the creator's 4.38bpw packs: a small helper that proposes several tokens at a time for the target model to check, served by REXL3's rexl3-serve through --draft.",
+  "family_title": "Muse Glimmer",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "muse-glimmer-1-5-30b-dflash2-sage-rexl3-4-00bpw-36a66faf"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "Meta"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/vcruz305/Muse-Glimmer-1.5-30B-DFlash2-SAGE-REXL3-4.00bpw/blob/36a66fafd4b657938a041a3dc3a2460a2c3b61f5/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Muse Glimmer 1.5 30B DFlash-2 SAGE REXL3 (4.00bpw)",
+  "tags": [
+    "dflash2",
+    "meta",
+    "muse-glimmer",
+    "muse-glimmer-1-5-30b-dflash2-sage-rexl3",
+    "rexl3"
+  ]
+}
