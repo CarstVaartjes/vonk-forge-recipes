@@ -359,8 +359,7 @@ def arguments():
     )
     args = p.parse_args()
     compatible = (
-        args.mode == "spark"
-        and not args.cache
+        not args.cache
         and args.screen is not False
         and args.mtp is not False
     )
@@ -384,21 +383,15 @@ def arguments():
     spark = args.mode == "spark"
     args.engine_mode = "flash" if spark else "fidelity"
     if args.mtp is None:
-        args.mtp = spark and not args.cache
+        args.mtp = not args.cache
     if args.screen is None:
-        args.screen = spark
-    if not spark and (args.screen or args.mtp):
-        p.error("strict requires the full head and no speculation")
-    if args.lanes > 1 and not (
-        spark and args.mtp and args.screen and args.context >= 8
-    ):
-        p.error("multiple lanes require spark with MTP and screening")
+        args.screen = True
+    if args.lanes > 1 and not (args.mtp and args.screen and args.context >= 8):
+        p.error("multiple lanes require MTP and screened head")
     if args.prefill is None:
-        args.prefill = (16384 if args.context > 131072 else 32768) if spark else 8
+        args.prefill = 16384 if args.context > 131072 else 32768
     if args.prefill != 8 and not 128 <= args.prefill <= 32768:
         p.error("--prefill must be 8 or between 128 and 32768")
-    if not spark and args.prefill != 8:
-        p.error("strict uses 8-row prefill")
     if args.mtp and args.cache:
         p.error("--mtp cannot be combined with --cache")
     args.sessions = compatible and args.context >= 8
@@ -408,7 +401,7 @@ def arguments():
         )
     elif not args.sessions or not args.lanes <= args.session_slots <= 64:
         p.error(
-            "--session-slots requires Spark sessions and a count from --lanes through 64"
+            "--session-slots requires session mode and a count from --lanes through 64"
         )
     if args.kv_pool_tokens and (
         not args.sessions
@@ -416,13 +409,13 @@ def arguments():
         or args.kv_pool_tokens % 16384
     ):
         p.error(
-            "--kv-pool-tokens requires Spark sessions and a multiple of 16384 covering --context"
+            "--kv-pool-tokens requires session mode and a multiple of 16384 covering --context"
         )
     if args.prefix_cache_dir:
         if args.prefix_cache_gb is None:
             args.prefix_cache_gb = 32
         if not args.sessions or not 1 <= args.prefix_cache_gb <= 1024:
-            p.error("NVMe offload requires Spark sessions and 1 to 1024 GiB")
+            p.error("NVMe offload requires session mode and 1 to 1024 GiB")
     elif args.prefix_cache_gb is not None:
         p.error("--prefix-cache-gb requires --prefix-cache-dir")
     if args.image and (not args.vision or args.prompt is None or len(args.image) > 4):
