@@ -2,7 +2,7 @@
 # https://github.com/kindlingai/recipes/tree/a758e64cd103dfda0718ff049af5cae757e75d32/qwen3-tts-1.7b-base/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's EXLR8 release of Qwen3-TTS Base (manifest k4)
 # and Qwen's 12Hz speech tokenizer (the recipe's [weights.extra] codec_path). The kit requires tesserax 0.7.1 or newer.
-# This pins tessera's promoted release image ghcr.io/kindlingai/tessera (:latest, v0.7.2), which the published-image follow moves; the kit's
+# This pins tessera's promoted release image ghcr.io/kindlingai/tessera (:latest, v0.8.14), which the published-image follow moves; the kit's
 # README names 0.7.1 as its engine pin and its card requires tesserax 0.7.1 or newer, and the kit patches nothing. This layer adds the creator's recipe.toml, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>; the creator's name has dots, which the
 # wrapper's --recipe refuses, so the directory is qwen3-tts-12hz-1-7b-base-exlr8-k4), the wrapper at the platform's launcher path

@@ -2,7 +2,7 @@
 # https://github.com/kindlingai/recipes/tree/a758e64cd103dfda0718ff049af5cae757e75d32/nemotron-3.5-parse/dgx-spark/1x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 K4 release of NVIDIA's
 # Nemotron-3.5-Parse (document parsing: layout classes, bounding boxes and markdown text from a page image).
-# The kit needs tesserax 0.7.1 or newer and patches nothing; this pins the promoted release image (tag latest, v0.7.2).
+# The kit needs tesserax 0.7.1 or newer and patches nothing; this pins the promoted release image (tag latest, v0.8.14).
 # This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit
 # names tessera 0.7.1 or newer (its README Engine pin cites 0.7.1@sha256:172976fa; the recipe follows the promoted image). This layer adds the creator's recipe.toml, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>; the creator's name has a dot,

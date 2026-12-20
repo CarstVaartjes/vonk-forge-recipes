@@ -3,7 +3,7 @@
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Qwen4-35B-A3B at its
 # k4 manifest (the small-PLE revision of the kit's [profile.small.weights], run with --profile small; the profile's other weights file is the 10.56 GB nf4_row n-gram table instead of the 40.96 GB BF16 one) and KindlingAI's EXLR8 k4 DFlash2 drafter, tensor-parallel over both Sparks (--moe tp --sums arx
 # --sum-wire fp8). The kit requires tesserax 0.8.0 or newer (its kindling.json and recipe.toml name it), so this pins
-# tessera's promoted release image v0.8.0, the creator's :latest, which satisfies that floor. The kit names no image (its README installs tessera
+# tessera's promoted release image v0.8.14, the creator's :latest, which satisfies that floor. The kit names no image (its README installs tessera
 # with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte, at the path the placement
 # wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (the copy that also reads a [profile.small.weights.extra]
 # table, which this kit's recipe.toml uses: adapters/_shared/d969ab4b-tessera-serve), the licence texts and the non-root user.
