@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/comfy-tatami-comfyui-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "ab3b2ccb9858603c534ad0249a69f7ee60e63eb6a69fd1808e56f6ffddfcc608",
+        "source_bundle_sha256": "f697dfc351c102f8dc7df0501cfa0062674a1bf4904e8aa4f1587703d8054ef3",
+        "runtime_image": {
+          "build_key": "c15d04ff9dc1a403113d62aaddf6e0e49d4afdf4d20a79ffe91e09728a8d4b29",
+          "image_digest": "sha256:8f2d209ead83b1e1fa35261691d0952daece79238e87eef0970c9b105b5a3e43"
+        },
+        "model_digests": [
+          "c16e02fbbeb6c2a0d7e08ca38c89b8ac234dd9f121fcabd3c4cbdcc24e4e3eb0"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "12c1a92c17b6e5ca0bd4aeb9c6e9b19101e91ebd8b6f017b837be6775d3c8040"
+      ],
+      "tested_at": "2026-12-19T23:54:48.759057Z",
+      "platform": {
+        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
