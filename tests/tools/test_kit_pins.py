@@ -28,6 +28,7 @@ from recipe_tooling.adapter_sources import AdapterSourceError
 from recipe_tooling.catalog_model import roles_for
 from recipe_tooling.kit_pins import check as kit_check
 from recipe_tooling.kit_pins import cli as kit_cli
+from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
 from recipe_tooling.kit_pins import model as kit_lock
 from recipe_tooling.kit_pins import model as kit_model
@@ -457,6 +458,25 @@ class LockCheckTests(unittest.TestCase):
             )
             problems = self.check(Path(tmp), KIT_NEW)
         assert any("does not verify" in p for p in problems), problems
+
+    def test_every_git_ref_dependency_is_named_by_the_dockerfile(self) -> None:
+        pin = kit_model.Pin("engine", "acme/engine", "v1", BASE_060, "2026-01-01")
+        with tempfile.TemporaryDirectory() as tmp:
+            adapter = Path(tmp)
+            (adapter / "Dockerfile").write_text(f"ARG ENGINE={BASE_050}\n")
+            problems = kit_consumers.consumers(adapter, adapter, {}, declaration(), pin)
+            assert any(BASE_060 in p for p in problems), problems
+            (adapter / "Dockerfile").write_text(f"ARG ENGINE={BASE_060}\n")
+            assert (
+                kit_consumers.consumers(adapter, adapter, {}, declaration(), pin) == []
+            )
+            # a Dockerfile that copies the lock reads the commit from it: it cannot drift
+            (adapter / "Dockerfile").write_text(
+                "COPY kit-lock.json /opt/build/kit-lock.json\n"
+            )
+            assert (
+                kit_consumers.consumers(adapter, adapter, {}, declaration(), pin) == []
+            )
 
     def test_a_missing_lock_is_named(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

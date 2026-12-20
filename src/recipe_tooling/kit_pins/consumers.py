@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from recipe_tooling.build_context import adapter_dockerfiles
 from recipe_tooling.kit_pins.model import PUBLISHED_IMAGES, Declaration, Pin
 
 # ---------------------------------------------------------------------------
@@ -17,6 +18,9 @@ from recipe_tooling.kit_pins.model import PUBLISHED_IMAGES, Declaration, Pin
 ARCHIVE_NAME = re.compile(r"^(?P<stem>.+)-(?P<commit>[0-9a-f]{40})\.tar\.gz$")
 ARCHIVE_DIGEST = re.compile(
     r'echo "(?P<digest>[0-9a-f]{64})  [^"]+"\s*\|\s*sha256sum -c'
+)
+COPY_LOCK = re.compile(
+    r"^[ \t]*COPY[ \t]+(?:--\S+[ \t]+)*kit-lock\.json\b", re.MULTILINE | re.IGNORECASE
 )
 FROM_LINE = re.compile(
     r"^(?P<lead>[ \t]*FROM[ \t]+(?:--\S+[ \t]+)*)(?P<image>\S+)",
@@ -229,4 +233,11 @@ def consumers(
         return model_consumers(root, recipe, declaration, pin)
     if pin.datasource == "oci-image":
         return image_consumers(adapter, recipe, pin)
-    return base_consumers(adapter, pin) if pin.name == "base" else []
+    if pin.name == "base":
+        return base_consumers(adapter, pin)
+    text = "\n".join(
+        d.read_text(encoding="utf-8") for d in adapter_dockerfiles(adapter)
+    )
+    if pin.immutable in text or COPY_LOCK.search(text):
+        return []
+    return [f"Dockerfile does not name the locked {pin.repo} commit {pin.immutable}"]

@@ -198,9 +198,9 @@ def check_kit_dependencies(
             f"the kit declares {pin.repo} `{pin.ref}` (`{pin.immutable[:12]}`) at "
             f"{kit_head[:12]}, but the recipe is locked to {locked.get('repo', '?')} "
             f"`{locked.get('ref', '?')}` "
-            f"(`{str(locked.get('commit', '?'))[:12]}`): the kit moved its base, so its "
-            f"patches were rebased; review them, then run "
-            f"`tools/recipes-cli kit-pins lock {slug}`"
+            f"(`{str(locked.get('commit', '?'))[:12]}`): the kit moved this dependency; "
+            f"review any patches rebased on it, move the Dockerfile's commit ARG and "
+            f"archive sha256 to it, then run `tools/recipes-cli kit-pins lock {slug}`"
         )
         result.evidence.append(
             f"### Kit dependency `{pin.name}` moved\n\n- locked: `{locked.get('ref', '?')}`"

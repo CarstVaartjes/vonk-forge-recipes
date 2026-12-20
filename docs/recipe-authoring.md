@@ -2067,7 +2067,8 @@ repository's newest revision or an image repository's newest tag.
   vendored base archive (mirrored and declared in `adapter-sources.json` with its codeload
   URL as `origin`, never committed; a failed mirror upload names the
   `tools/adapter-sources add` command to rerun) and the Dockerfile's commit, archive file name and digest for a
-  `git-ref` base; the recipe's Model binding (and the disk envelope, and removal of the old
+  `git-ref` base (any other `git-ref` dependency must be named by the Dockerfile or the Dockerfile
+  must `COPY kit-lock.json` and read the commit from it); the recipe's Model binding (and the disk envelope, and removal of the old
   Model once no recipe uses it) for an `hf-revision`, which must be catalogued first with
   `tools/recipes-cli catalog-hf-model`; the Dockerfile's `FROM` digest and `base_image` for an
   `oci-image`. The Dockerfile header comment and licence labels are the author's to review.
