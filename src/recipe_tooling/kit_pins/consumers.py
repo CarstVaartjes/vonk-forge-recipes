@@ -18,6 +18,9 @@ ARCHIVE_NAME = re.compile(r"^(?P<stem>.+)-(?P<commit>[0-9a-f]{40})\.tar\.gz$")
 ARCHIVE_DIGEST = re.compile(
     r'echo "(?P<digest>[0-9a-f]{64})  [^"]+"\s*\|\s*sha256sum -c'
 )
+COPY_LOCK = re.compile(
+    r"^[ \t]*COPY[ \t]+(?:--\S+[ \t]+)*kit-lock\.json\b", re.MULTILINE | re.IGNORECASE
+)
 FROM_LINE = re.compile(
     r"^(?P<lead>[ \t]*FROM[ \t]+(?:--\S+[ \t]+)*)(?P<image>\S+)",
     re.MULTILINE | re.IGNORECASE,
@@ -229,4 +232,11 @@ def consumers(
         return model_consumers(root, recipe, declaration, pin)
     if pin.datasource == "oci-image":
         return image_consumers(adapter, recipe, pin)
-    return base_consumers(adapter, pin) if pin.name == "base" else []
+    if pin.name == "base":
+        return base_consumers(adapter, pin)
+    named = recipe.get("execution", {}).get("build", {}).get("dockerfile")
+    dockerfile = root / named if named else adapter / "Dockerfile"
+    text = dockerfile.read_text(encoding="utf-8") if dockerfile.is_file() else ""
+    if pin.immutable in text or COPY_LOCK.search(text):
+        return []
+    return [f"Dockerfile does not name the locked {pin.repo} commit {pin.immutable}"]
