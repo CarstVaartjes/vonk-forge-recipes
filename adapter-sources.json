@@ -734,6 +734,7 @@
       "adapters/video/atakann-loopdvr-seg/launcher"
     ],
     "adapters/_shared/8974542d-tessera-serve": [
+      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
       "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
@@ -809,6 +810,11 @@
     "adapters/_shared/97e24ef2-gr8-serve": [
       "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single/gr8-serve",
       "adapters/inkling/kindlingai-gr8-ink2-single/gr8-serve"
+    ],
+    "adapters/_shared/982e9a70-tessera-serve": [
+      "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
     ],
     "adapters/_shared/9f60507b-gr8-serve": [
       "adapters/glm/kindlingai-gr8-glm53-five/gr8-serve",
@@ -1131,12 +1137,10 @@
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-vcruz-vllm-single/vllm-wrapper"
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
-      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve"
@@ -1489,8 +1493,6 @@
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-six/tessera-serve",
       "adapters/llm/kindlingai-tessera-clef2-single/tessera-serve",
       "adapters/llm/kindlingai-tessera/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
       "adapters/nemotron/kindlingai-tessera-parse-k4-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-2b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-8b-single/tessera-serve",
