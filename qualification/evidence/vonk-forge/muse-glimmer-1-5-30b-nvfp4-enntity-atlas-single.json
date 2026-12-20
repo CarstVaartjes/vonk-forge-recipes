@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "f37549375fee7305939d8b6c2eab20591959b45972139ba854faef15de0e45d8",
-        "source_bundle_sha256": "0f4a362ff95791d10f37af58a2e40899c3e742592fbcf25eee94ed87d8cb5f8b",
+        "content_sha256": "c5b68ea683ed9d8f3113d4fbbbbdb5a644dc457fe068b3ce41fdea7309b76296",
+        "source_bundle_sha256": "9c76858a7209ff0f4c98e43c4018751c6bbe7e255b2b314b3ac46cbf8a8dcac6",
         "runtime_image": {
-          "build_key": "b4d3bfdcb28e1df3a7abeaa0b840a207be5bf680a9d3e2e856230ff690ae4c45",
-          "image_digest": "sha256:54329333f52bd2d81e8abcbb20fcdfe08465afd80b6c4b90a379167539404556"
+          "build_key": "501ecc014d57531a0cf7473cf6f5b1ef14a477c07e782128d0e852d753933ac0",
+          "image_digest": "sha256:66a36337370b235426dbd4ebb7a0c241cb28037cc6b674373d27a59ce45f8b50"
         },
         "model_digests": [
           "3d3be7a7561fef0ce2d6bb577051c03a7d31ab68f4d64d95bd7a16a4eb5ca5af"
@@ -17,15 +17,15 @@
         "models_resolved": true
       },
       "outcome": "failed",
-      "blame": "platform",
-      "cause_code": "qualification.platform_failure",
-      "cause_summary": "Platform issue under fix",
+      "blame": "recipe",
+      "cause_code": "qualification.recipe_failure",
+      "cause_summary": "Recipe checks failed; needs fix",
       "evidence_refs": [
-        "e9cdd3af3125c06ee76130ebc170f5a55bbffa34b6dbdb63e7b45a25b9b54521"
+        "7d5d16c1e3187e9c65c552fc0d24b478e240ec8e343fa174e3a5052ee01a4d9b"
       ],
-      "tested_at": "2026-12-20T08:06:31.461005Z",
+      "tested_at": "2026-12-20T12:11:30.764992Z",
       "platform": {
-        "controller_source_sha": "e5337e3a6d63a1ac3c5546659c3cc88dbdb25174",
+        "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
