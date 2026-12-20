@@ -76,8 +76,10 @@ RUN mkdir /opt/flashinfer \
 
 # The locked environment: uv installs the managed Python 3.12 (python-preference only-managed in the project) under /opt/uv-python, where the
 # runtime user can read it, and the venv at /opt/hibana/.venv, with hibana editable as the kit's `uv sync --frozen` does.
-ENV UV_PYTHON_INSTALL_DIR=/opt/uv-python UV_CACHE_DIR=/tmp/uv-cache UV_LINK_MODE=copy
-RUN cd /opt/hibana && uv sync --frozen && rm -rf /tmp/uv-cache
+RUN export UV_PYTHON_INSTALL_DIR=/opt/uv-python UV_CACHE_DIR=/tmp/uv-cache UV_LINK_MODE=copy \
+    && cd /opt/hibana \
+    && uv sync --frozen \
+    && rm -rf /tmp/uv-cache
 
 ENV PATH=/opt/hibana/.venv/bin:/usr/local/cuda/bin:$PATH CUDA_HOME=/usr/local/cuda PYTHONPATH=/opt/hibana-b12x
 
