@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/muse-glimmer-1-5-30b-sage-rexl3-4-38bpw-vcruz305-rexl3-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "140e96210fb6aefae77b1cc8d609cdb9e4d557dfed05871e1405ab6ff66a6352",
+        "source_bundle_sha256": "d88cb7910bcdab0a452f811618565919c0a9171cd5cd74f879509fc24eb13511",
+        "runtime_image": {
+          "build_key": "73bd07ef81a3dc5a8ca0505b730215d73364fe3aa6b1319221ef029fd75cb54c",
+          "image_digest": "sha256:8819ae714f74a58824abfe07934b499fbd3f2f6e69a8dfd8e22effa28baacd4e"
+        },
+        "model_digests": [
+          "5085079bb8ca03640efb9b7731ff230c97f6c7634959594a1f7e68ace2db7d83",
+          "fb9d86a9af5dafd7a1a605e95f1b400f93539955077b198cbfc37b8ea75a49f6"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.recipe_failure",
+      "cause_summary": "Recipe checks failed; needs fix",
+      "evidence_refs": [
+        "f95da654cb93f5b948e7c402eaf1a659c4d95ae44e445a1d00720f07cba1b676"
+      ],
+      "tested_at": "2026-12-20T08:02:33.502221Z",
+      "platform": {
+        "controller_source_sha": "e5337e3a6d63a1ac3c5546659c3cc88dbdb25174",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
