@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any, NamedTuple
 
+from recipe_tooling.build_context import adapter_dockerfiles
 from recipe_tooling.kit_pins.model import PUBLISHED_IMAGES, Declaration, Pin
 
 # ---------------------------------------------------------------------------
@@ -234,9 +235,9 @@ def consumers(
         return image_consumers(adapter, recipe, pin)
     if pin.name == "base":
         return base_consumers(adapter, pin)
-    named = recipe.get("execution", {}).get("build", {}).get("dockerfile")
-    dockerfile = root / named if named else adapter / "Dockerfile"
-    text = dockerfile.read_text(encoding="utf-8") if dockerfile.is_file() else ""
+    text = "\n".join(
+        d.read_text(encoding="utf-8") for d in adapter_dockerfiles(adapter)
+    )
     if pin.immutable in text or COPY_LOCK.search(text):
         return []
     return [f"Dockerfile does not name the locked {pin.repo} commit {pin.immutable}"]
