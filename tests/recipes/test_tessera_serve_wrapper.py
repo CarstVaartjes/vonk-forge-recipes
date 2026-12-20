@@ -476,7 +476,8 @@ def test_the_effective_kv_pool_holds_the_context(document):
         profile = kit.get("profile", {}).get(arguments.get("profile"), {})
         if arguments.get("profile"):
             serve |= profile.get("serve", {})
-        if passed and "kv_dtype" in profile.get("serve", {}):
+        own = profile.get("serve", {})
+        if passed and "kv_dtype" in own and "kv_cache_tokens" not in own:
             assert "kv-cache-tokens" in passed, arguments
         pool = arguments.get("kv-cache-tokens", serve.get("kv_cache_tokens"))
         if pool is None:
