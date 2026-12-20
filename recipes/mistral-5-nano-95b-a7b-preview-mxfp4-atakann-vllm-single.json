@@ -44,10 +44,10 @@
       },
       "id": "primary",
       "model": {
-        "content_sha256": "bdcf02b2391d17e9e424acfed91fd815e2dc76f57916f80d9cb2396d93b1771c",
+        "content_sha256": "d4e36155d068a8d1c9f67a7c439a1dfe5eba3ea5c9ba0d7c57c4fb870bf1c132",
         "kind": "model",
         "publisher": "mistralai",
-        "slug": "mistral-5-nano-95b-a7b-preview-8b1fcd46"
+        "slug": "mistral-5-nano-95b-a7b-preview-734979ee"
       }
     }
   ],
@@ -139,7 +139,7 @@
     "concurrency": null,
     "context_tokens": {
       "change_effect": "restart",
-      "value": 1048576
+      "value": 262144
     },
     "kind": "generation",
     "knobs": {},

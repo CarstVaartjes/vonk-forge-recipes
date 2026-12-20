@@ -10,9 +10,10 @@
     "model": {
       "datasource": "hf-revision",
       "kind": "commit",
-      "ref": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07",
+      "overridden": "The kit pins mistralai/NemoChonk-Nano-95B-A7B-Preview at 8b1fcd46; the library keeps one Model per weights, catalogued at 734979ee. Both revisions list the same 9 files and every file, weights, configuration and tokenizer alike, has the same Git or LFS object id; only README.md differs (the pipeline tag). Evidence: Hugging Face API file listing of each revision, 2026-12-20. Refresh reports this dependency as overridden and proposes nothing for it.",
+      "ref": "734979ee6f2e51b194a223139ce58b00f7a6dde2",
       "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
-      "revision": "8b1fcd46eae2d962c3ccdab0d1dc929990ac2a07"
+      "revision": "734979ee6f2e51b194a223139ce58b00f7a6dde2"
     }
   },
   "kit": {
