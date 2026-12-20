@@ -11,7 +11,7 @@
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
 
 LABEL org.opencontainers.image.source="https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks" \
-      org.opencontainers.image.revision="0e04751f7cb69b62b1b5397820b3b281bea642be" \
+      org.opencontainers.image.revision="f8a363081c04248f061b7432c17afa0036156c00" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
