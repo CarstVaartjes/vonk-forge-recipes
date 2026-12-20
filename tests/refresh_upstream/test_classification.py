@@ -1222,8 +1222,8 @@ class EnvelopeTests(unittest.TestCase):
         assert "more than 1%" in result.reasons[0]
 
 
-class VendoredConfigTests(unittest.TestCase):
-    """A vendored kit recipe's profile drafter, and config that only changed in form."""
+class VendoredKitRecipeTests(unittest.TestCase):
+    """A vendored kit recipe's profile drafter."""
 
     def test_a_passed_profiles_drafter_is_a_pinned_weight(self) -> None:
         text = (
@@ -1237,23 +1237,8 @@ class VendoredConfigTests(unittest.TestCase):
             "/models/draft",
         }
         assert "/models/draft" not in vendored_kit_recipe.weights_pinned(text, None)
-
-    def test_comment_and_key_order_changes_are_no_move_but_a_value_change_is(
-        self,
-    ) -> None:
-        old = b'# a\n[serve]\ntask = "generate"\nctx = 1\n'
-        new = b'[serve]\nctx = 1  # c\ntask = "generate"\n'
-        value = b'[serve]\nctx = 2\ntask = "generate"\n'
-        assert refresh_classification.parse_equal("k/recipe.toml", old, new)
-        assert not refresh_classification.parse_equal("k/recipe.toml", old, value)
-        assert refresh_classification.parse_equal(
-            "a.json", b'{"a":1,"b":2}', b'{"b": 2, "a": 1}'
+        repeated = text.replace('draft = "o/d', 'codec = "o/d')
+        assert (
+            vendored_kit_recipe.weights_pinned(repeated, "small")["/models/codec"]
+            == f"o/d@{'d' * 40}"
         )
-        for text, truth in ((new, True), (value, False)):
-            changed = comparison(files=("k/recipe.toml",))
-            judged = (
-                refresh_classification.without_paths(changed, {"k/recipe.toml"})
-                if refresh_classification.parse_equal("k/recipe.toml", old, text)
-                else changed
-            )
-            assert refresh_model.nothing_runs(judged, frozenset()) is truth

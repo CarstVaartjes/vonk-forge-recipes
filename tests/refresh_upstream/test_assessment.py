@@ -610,6 +610,7 @@ class VendoredCreatorMoveTests(unittest.TestCase):
                 "recipes/r.yaml",
             ),
             "unknown format": ("a b\n", "a  b\n", "launch/run.cfgx"),
+            "json": ('{"a": 1}', '{"a": 1} ', "launch/profile.json"),
             "comment only": (OLD_YAML, self.NOTE + OLD_YAML, "recipes/r.yaml"),
             "trailing space": (
                 shell,
