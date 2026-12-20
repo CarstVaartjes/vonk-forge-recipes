@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "58f5f79b5af7f5c979e51f68f6b736e20617d00489a62755a3f3f4d61d8a5317",
-        "source_bundle_sha256": "063d9b468408a3f2119cd44a73fe42fa0d93aca92fce7efcc298215f5de6ebf0",
+        "content_sha256": "df461cf28fb5056bd179a453c0255efad349515f4d17734722bdc447670779fa",
+        "source_bundle_sha256": "0970829463042c4f235bfe1ea1f5ba2c5d083589500069aed8d5e978e2687ee9",
         "runtime_image": {
-          "build_key": "b49714d9a6c0911ecbb28855b22f950b65e8635e76fb76f14ed4511ca401b8b9",
-          "image_digest": "sha256:ff0c2d4e1ea6c18b181d8ab8c19a83ad6e6fb1cefe9295c17a541f71b746e04d"
+          "build_key": "1637a765f4e1f4b0dd35aa87b8a935c1938c6a055a1734da158228ff40a7abae",
+          "image_digest": "sha256:df3bc35fc3f525ff5e2a0c0d2a155ca713bb56e00535071969a397e7f30a8109"
         },
         "model_digests": [
           "2f54235c83f03827ce3552186596c116fc864c0257be0ed799b5844e870d6f2f"
@@ -20,11 +20,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "b440035617543c1e449369c20fb9fe15a23299292f37a2bf21c9610914bb03b3"
+        "9b89d3bb5d0dde587091321f6190fbdc81cd49a33f06d7636b5fecd2ac325ed5"
       ],
-      "tested_at": "2026-12-18T11:14:53.835447Z",
+      "tested_at": "2026-12-20T03:30:55.462047Z",
       "platform": {
-        "controller_source_sha": "d633f2b4b0f284ab61b92ebe392947adc0789986",
+        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -34,21 +34,21 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "58f5f79b5af7f5c979e51f68f6b736e20617d00489a62755a3f3f4d61d8a5317",
+      "content_sha256": "df461cf28fb5056bd179a453c0255efad349515f4d17734722bdc447670779fa",
       "role": "entrypoint",
-      "steady_bytes": 36385079296
+      "steady_bytes": 35869777920
     }
   ],
   "quick_probe": [
     {
-      "content_sha256": "58f5f79b5af7f5c979e51f68f6b736e20617d00489a62755a3f3f4d61d8a5317",
+      "content_sha256": "df461cf28fb5056bd179a453c0255efad349515f4d17734722bdc447670779fa",
       "suite": "quick-1",
       "option_choices": {
         "ngrams": "disk",
         "speculation": "off"
       },
-      "measured_at": "2026-12-18T11:15:39.517521Z",
-      "cold_first_request_ms": 2173.0,
+      "measured_at": "2026-12-20T03:31:52.704997Z",
+      "cold_first_request_ms": 2203.6,
       "lanes": [
         {
           "lane": "decode-code",
@@ -56,9 +56,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 497,
-            "ttft_ms": 274.5,
-            "tokens_per_second": 31.44,
-            "last_token_ms": 16527.2,
+            "ttft_ms": 286.9,
+            "tokens_per_second": 31.46,
+            "last_token_ms": 16530.7,
             "temperature": 0.0
           }
         },
@@ -68,9 +68,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 506,
-            "ttft_ms": 272.3,
-            "tokens_per_second": 31.73,
-            "last_token_ms": 16376.0,
+            "ttft_ms": 293.4,
+            "tokens_per_second": 31.03,
+            "last_token_ms": 16762.4,
             "temperature": 0.0
           }
         },
@@ -78,18 +78,18 @@
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 7803,
-            "ttft_ms": 6053.5,
-            "prefill_tokens_per_second": 1289.01,
-            "replay_ttft_ms": 3697.0,
-            "replay_speedup": 1.64
+            "prompt_tokens": 7804,
+            "ttft_ms": 5722.1,
+            "prefill_tokens_per_second": 1363.82,
+            "replay_ttft_ms": 3720.4,
+            "replay_speedup": 1.54
           }
         },
         {
           "lane": "vision",
           "measure": {
             "kind": "latency",
-            "latency_ms": 279.6,
+            "latency_ms": 306.9,
             "output_tokens": 1
           }
         }
