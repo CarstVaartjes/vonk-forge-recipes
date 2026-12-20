@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/muse-glimmer-1-5-30b-int4-atakann-llama-cpp-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "3a3e2beb46570e2ada10bafa58ceb09c30a461a59bc41a7a5814570531996da7",
+        "source_bundle_sha256": "151238e7015a527646e25f675d95ebc70bf114ce6629f32848b6c6f4e99676cf",
+        "runtime_image": {
+          "build_key": "51407cb749f56acc3502d1f1943c8fa8f9a4e09522ec4d8681a961f9e2a9e2a7",
+          "image_digest": "sha256:8339f0c1a4af8c01c21896ca10e144f1f330596441e5692d8afc7d9f8ccd1b75"
+        },
+        "model_digests": [
+          "34729cff1fab941e620676b2217a5e7897f4c95b86c9e38d410769343297f8bb"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "3f2050c23915e4ea6da9ed25f7ff7aaec3f395ab062a029e86e08c4aece40b19"
+      ],
+      "tested_at": "2026-12-20T02:37:45.715695Z",
+      "platform": {
+        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "3a3e2beb46570e2ada10bafa58ceb09c30a461a59bc41a7a5814570531996da7",
+      "role": "entrypoint",
+      "steady_bytes": 28275183616
+    }
+  ],
+  "quick_probe": [
+    {
+      "content_sha256": "3a3e2beb46570e2ada10bafa58ceb09c30a461a59bc41a7a5814570531996da7",
+      "suite": "quick-1",
+      "option_choices": {},
+      "measured_at": "2026-12-20T02:39:43.438643Z",
+      "cold_first_request_ms": 2635.7,
+      "lanes": [
+        {
+          "lane": "decode-code",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 510,
+            "ttft_ms": 411.4,
+            "tokens_per_second": 49.54,
+            "last_token_ms": 10726.1,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "decode-prose",
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 512,
+            "ttft_ms": 684.3,
+            "tokens_per_second": 24.46,
+            "last_token_ms": 21574.8,
+            "temperature": 0.0
+          }
+        },
+        {
+          "lane": "prefill-8k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 8109,
+            "ttft_ms": 8473.6,
+            "prefill_tokens_per_second": 956.98,
+            "replay_ttft_ms": 292.0,
+            "replay_speedup": 29.01
+          }
+        },
+        {
+          "lane": "prefill-32k",
+          "measure": {
+            "kind": "prefill",
+            "prompt_tokens": 32160,
+            "ttft_ms": 34245.5,
+            "prefill_tokens_per_second": 939.1
+          }
+        },
+        {
+          "lane": "needle-32k",
+          "gap": "no-output"
+        }
+      ]
+    }
+  ]
+}
