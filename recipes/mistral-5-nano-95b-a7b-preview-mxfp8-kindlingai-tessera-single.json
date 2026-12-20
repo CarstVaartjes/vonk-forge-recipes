@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670",
+        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -56,11 +56,11 @@
       "KindlingAI",
       "Mistral AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/9cc0fbf0283747c115cfd87a43b6fb9a8342d600/mistral-5-nano/dgx-spark/1x/mxfp8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/a758e64cd103dfda0718ff049af5cae757e75d32/mistral-5-nano/dgx-spark/1x/mxfp8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "0.8.10"
+    "released_at": "2026-12-20",
+    "version": "0.8.14"
   },
   "runtime": {
     "arguments": [
@@ -88,6 +88,16 @@
         "name": "slots",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 5242880
       },
       {
         "name": "served-model-name",

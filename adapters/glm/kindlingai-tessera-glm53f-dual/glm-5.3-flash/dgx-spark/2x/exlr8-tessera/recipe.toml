@@ -25,15 +25,15 @@ sampling_defaults = "model"
 manifest = "bit429"
 weight_dtype = "mxfp8"
 head_dtype = "fp8_g128"
-kv_dtype = "fp8"
-max_model_len = 1048576
 max_batch_rows = 8192
-kv_cache_tokens = 2097152
-slots = 8
 guided = true
 moe = "tp"
 sums = "arx"
 sum_wire = "bf16"
+kv_dtype = "fp8"
+slots = 1
+kv_cache_tokens = 262208
+max_model_len = 262208
 
 [config."generation_config.json"]
 top_p = 0.95
@@ -49,7 +49,6 @@ about = "Lossless 1M BF16 KV on EXLR8 bit429 (MXFP8 dense, zero KV quantization 
 
 [profile.bf16-kv.serve]
 kv_dtype = "bf16"
-kv_cache_tokens = 1048576
 
 [profile.fast]
 about = "Faster EXLR8 bit349 (3.49 bpw, MXFP8 dense + K6 shared, 2M FP8 KV, 1M ctx, 8 slots, guided decoding) across 2x DGX Spark TP=2"
@@ -62,4 +61,3 @@ about = "High-capacity 4M INT4 MLA KV on EXLR8 bit429 (MXFP8 dense, 4x full 1M c
 
 [profile.int4-kv.serve]
 kv_dtype = "int4"
-kv_cache_tokens = 4194304

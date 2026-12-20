@@ -1,5 +1,5 @@
 # KindlingAI's GLM-5.3-Flash EXLR8 recipe for two DGX Spark (kindlingai/recipes, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/bb08be4387ab2dce86915bb4b263319ad8c77481/glm-5.3-flash/dgx-spark/2x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/a758e64cd103dfda0718ff049af5cae757e75d32/glm-5.3-flash/dgx-spark/2x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's unified exlr8 release of
 # GLM-5.3-Flash (its v0.3 branch; default manifest bit429 and profile fast bit349, both on the MXFP8 dense tier) and the
 # GLM-5.3-Flash DFlash2 drafter, tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire bf16).
@@ -8,12 +8,12 @@
 # names no image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's
 # recipe.toml, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the
 # wrapper at the platform's launcher path (the copy that also reads a [weights.extra] table, which this kit's recipe.toml
-# uses: adapters/_shared/d969ab4b-tessera-serve), the licence texts and the non-root user.
+# uses, and takes the KV pool as an argument: adapters/_shared/8974542d-tessera-serve; the kit's generated recipe.toml sets a 262,208-token pool, so the recipe passes the creator's measured pool of each preset), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0
+FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="bb08be4387ab2dce86915bb4b263319ad8c77481" \
+      org.opencontainers.image.revision="a758e64cd103dfda0718ff049af5cae757e75d32" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
