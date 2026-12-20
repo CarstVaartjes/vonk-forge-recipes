@@ -1,4 +1,4 @@
-# Enntity's SparkGlimmer 0.1.0 (Enntity/sparkglimmer at commit efdd1afc, AGPL-3.0-only) serves Muse Glimmer 1.5 30B NVFP4
+# Enntity's SparkGlimmer 0.1.0 (Enntity/sparkglimmer at commit bd28fc55, AGPL-3.0-only) serves Muse Glimmer 1.5 30B NVFP4
 # text on one DGX Spark in strict mode with Atlas, Enntity's fork of the Atlas inference engine (Enntity/atlas,
 # AGPL-3.0-only): one Rust binary (`spark`) with its own CUDA kernels and an OpenAI-compatible server. The creator
 # publishes no image: its start.sh builds the binary on the host and runs `spark serve`. So this builds the same piece
@@ -9,11 +9,13 @@
 #     --release -p spark-server` with ATLAS_TARGET_HW=gb10, ATLAS_TARGET_MODEL=muse-glimmer-1.5,
 #     ATLAS_TARGET_QUANT=nvfp4, CUDARC_CUDA_VERSION=13000 and CARGO_BUILD_JOBS=4, on CUDA 13.4 (the creator's toolkit);
 #   - the runtime: the CUDA 13.4.1 runtime image (ubuntu24.04, arm64, by digest) with the binary, its NCCL and
-#     ibverbs libraries (the build's default features link them), the licence texts, the Controller wrapper
+#     ibverbs libraries (the build's default features link them), the checkout's jinja-templates directory (the
+#     engine reads its Muse Glimmer chat template override from there, relative to its working directory, which
+#     start.sh sets to the checkout; the wrapper runs it from /opt/sparkglimmer), the licence texts, the Controller wrapper
 #     (atlas-serve) and the non-root user. The build runs the wrapper's check and the ldd check on the binary.
-# Kit: https://github.com/Enntity/sparkglimmer/tree/efdd1afc9bf1112e5b57c5ed83b549d3ea407ff0
-ARG ATLAS_COMMIT=3bd19e722cd0332707cefd14f1f425b31ca75b86
-ARG ATLAS_ARCHIVE_SHA256=f38dddbf55b615fdb88b3c2da442d99d57aebd29fdd9a89f6f7495af290fd769
+# Kit: https://github.com/Enntity/sparkglimmer/tree/bd28fc5587c092100ede1ddd0d631581fd73278a
+ARG ATLAS_COMMIT=f7318e5725e2d78b645f5b0f34fd333bf8008593
+ARG ATLAS_ARCHIVE_SHA256=686c09eaa50884328aea264d99c9aaa419e6f66779310e640d707897023f481b
 
 FROM docker.io/nvidia/cuda:13.4.1-devel-ubuntu24.04@sha256:d44d6dc249c2c8330d0b380c595a514f0e86137fcc717fe7a4389a25720ade37 AS engine
 ARG ATLAS_COMMIT
@@ -41,13 +43,14 @@ ENV ATLAS_TARGET_HW=gb10 ATLAS_TARGET_MODEL=muse-glimmer-1.5 ATLAS_TARGET_QUANT=
     CARGO_BUILD_JOBS=4 CUDA_HOME=/usr/local/cuda LIBRARY_PATH=/usr/local/cuda/lib64/stubs
 RUN cargo build --locked --release -p spark-server \
     && install -D -m 0755 target/release/spark /opt/sparkglimmer/bin/spark \
-    && install -D -m 0644 LICENSE /opt/sparkglimmer/licenses/atlas/LICENSE
+    && install -D -m 0644 LICENSE /opt/sparkglimmer/licenses/atlas/LICENSE \
+    && cp -r jinja-templates /opt/sparkglimmer/jinja-templates
 
 FROM docker.io/nvidia/cuda:13.4.1-runtime-ubuntu24.04@sha256:2eaf346843c93ae617a718818f4a804e2c46c0d97a85392212ec5b310ee57962
 ARG ATLAS_COMMIT
 
 LABEL org.opencontainers.image.source="https://github.com/Enntity/sparkglimmer" \
-      org.opencontainers.image.revision="efdd1afc9bf1112e5b57c5ed83b549d3ea407ff0" \
+      org.opencontainers.image.revision="bd28fc5587c092100ede1ddd0d631581fd73278a" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       io.vonk.atlas.source="https://github.com/Enntity/atlas" \
       io.vonk.atlas.revision="${ATLAS_COMMIT}" \
@@ -61,6 +64,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=engine /opt/sparkglimmer/bin/spark /opt/sparkglimmer/bin/spark
+COPY --from=engine /opt/sparkglimmer/jinja-templates /opt/sparkglimmer/jinja-templates
 COPY --from=engine /opt/sparkglimmer/licenses/atlas/LICENSE /opt/vonk/licenses/atlas/LICENSE
 RUN ! ldd /opt/sparkglimmer/bin/spark | grep "not found" | grep -v -e libcuda.so -e libnvidia
 
