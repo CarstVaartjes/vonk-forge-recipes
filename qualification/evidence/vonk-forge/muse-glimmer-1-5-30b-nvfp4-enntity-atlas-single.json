@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/muse-glimmer-1-5-30b-nvfp4-enntity-atlas-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "f37549375fee7305939d8b6c2eab20591959b45972139ba854faef15de0e45d8",
+        "source_bundle_sha256": "0f4a362ff95791d10f37af58a2e40899c3e742592fbcf25eee94ed87d8cb5f8b",
+        "runtime_image": {
+          "build_key": "b4d3bfdcb28e1df3a7abeaa0b840a207be5bf680a9d3e2e856230ff690ae4c45",
+          "image_digest": "sha256:54329333f52bd2d81e8abcbb20fcdfe08465afd80b6c4b90a379167539404556"
+        },
+        "model_digests": [
+          "3d3be7a7561fef0ce2d6bb577051c03a7d31ab68f4d64d95bd7a16a4eb5ca5af"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "platform",
+      "cause_code": "qualification.platform_failure",
+      "cause_summary": "Platform issue under fix",
+      "evidence_refs": [
+        "799972685d7e10413700672c157586a763bcc6bead63918af5f5df30bb873a65"
+      ],
+      "tested_at": "2026-12-20T01:24:53.670597Z",
+      "platform": {
+        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
