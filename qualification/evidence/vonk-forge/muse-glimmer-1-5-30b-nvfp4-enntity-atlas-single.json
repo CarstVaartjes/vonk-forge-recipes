@@ -31,6 +31,36 @@
         "topology": "single"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "c5b68ea683ed9d8f3113d4fbbbbdb5a644dc457fe068b3ce41fdea7309b76296",
+        "source_bundle_sha256": "9daab66edb0585d0d7ee6eb48aacd27e073f67a9883dbdb9431be5d4c3cccb6a",
+        "runtime_image": {
+          "build_key": "fd6233917f69349e4850dd81ef26965969aa45619755759f3d7868ba7efbe867",
+          "image_digest": "sha256:a1b5726c2509b66c079de74001e02c66d444eabbfd61175b2d8b62f154800656"
+        },
+        "model_digests": [
+          "3d3be7a7561fef0ce2d6bb577051c03a7d31ab68f4d64d95bd7a16a4eb5ca5af"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.recipe_failure",
+      "cause_summary": "Recipe checks failed; needs fix",
+      "evidence_refs": [
+        "c3fb24c0d87931a0cf9fbc5704c1db4f8cfd8200212731619541db44b3a672c6"
+      ],
+      "tested_at": "2026-12-20T17:15:23.885742Z",
+      "platform": {
+        "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
     }
   ]
 }
