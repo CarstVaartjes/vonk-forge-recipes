@@ -1,5 +1,5 @@
 # KindlingAI's Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) EXLR8 recipe for two DGX Sparks (kindlingai/recipes, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/bb08be4387ab2dce86915bb4b263319ad8c77481/mistral-5-nano/dgx-spark/2x/exlr8-tessera)
+# https://github.com/kindlingai/recipes/tree/902da633bda8cd58e94487236df2e25c441709a1/mistral-5-nano/dgx-spark/2x/exlr8-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml on Mistral AI's NemoChonk-Nano-95B-A7B-Preview checkpoint plus
 # KindlingAI's EXLR8 dense overlay (the [weights.extra] dense_overlay, mounted at /models/dense_overlay), an INT4_G32 head, tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire fp8), an 8,388,608-token FP8 KV pool per rank, built-in MTP-2 with direct reads, 16 slots of up to
 # 1,048,576 tokens, prefix reuse and guided decoding.
@@ -10,10 +10,10 @@
 # wrapper at the platform's launcher path (the copy that reads the [weights.extra] table:
 # adapters/_shared/d969ab4b-tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0
+FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="bb08be4387ab2dce86915bb4b263319ad8c77481" \
+      org.opencontainers.image.revision="902da633bda8cd58e94487236df2e25c441709a1" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 

@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0",
+        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -4252,8 +4252,8 @@
     "source_reference": "https://github.com/drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark/blob/5d9a3d4bd70e7e49a21ff99bfd0bef2ce60706cc/dgx-spark-4x/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "0.8.12"
+    "released_at": "2026-12-20",
+    "version": "0.8.14"
   },
   "runtime": {
     "arguments": [

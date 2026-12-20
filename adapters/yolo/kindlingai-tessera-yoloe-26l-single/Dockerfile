@@ -1,5 +1,5 @@
 # KindlingAI's YOLOE-26L FP16 recipe for one DGX Spark (kindlingai/recipes at commit 7b2326aa, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/6c4af24c91c40dce306f0d410649ee9abdb58475/yoloe-26l/dgx-spark/1x/fp16-tessera)
+# https://github.com/kindlingai/recipes/tree/9598701ba303cad0fe8ae5ff4aa9bc2a2d262308/yoloe-26l/dgx-spark/1x/fp16-tessera)
 # runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "detect", open vocabulary) on the YOLOE-26L
 # checkpoint in FP16 with the MobileCLIP2-B text encoder, answering POST /v1/detect. The kit needs tesserax 0.7.6 or newer and
 # patches nothing; this pins the promoted release image (tag latest, v0.8.8). This pins tessera's published release image
@@ -8,10 +8,10 @@
 # launcher path (the copy that also reads a [weights.extra] table, which this kit's recipe.toml uses:
 # adapters/_shared/d969ab4b-tessera-serve), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670
+FROM ghcr.io/kindlingai/tessera@sha256:a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="6c4af24c91c40dce306f0d410649ee9abdb58475" \
+      org.opencontainers.image.revision="9598701ba303cad0fe8ae5ff4aa9bc2a2d262308" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 

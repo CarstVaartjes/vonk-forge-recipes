@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "6606b17dd38199a6320ea788536ab14007ebe60c",
+      "datasource": "git-ref",
+      "kind": "tag",
+      "ref": "b13043",
+      "repo": "ggml-org/llama.cpp"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:2396393dc8a031a6faf810894ec8e40c8d80e2a1177cfda0c2bf81acac9aa240",
+      "kind": "tag",
+      "ref": "13.0.3-devel-ubuntu24.04",
+      "repo": "docker.io/nvidia/cuda"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "916bf4e6737f6e99751310a7d4c569f21da516aa",
+      "repo": "meta-models/Muse-Glimmer-1.5-30B-GGUF",
+      "revision": "916bf4e6737f6e99751310a7d4c569f21da516aa"
+    }
+  },
+  "kit": {
+    "commit": "405be3029d7d3373bc3b40f57c1e1a17b2be50cd",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

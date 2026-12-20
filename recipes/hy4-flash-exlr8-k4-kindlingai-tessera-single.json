@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0",
+        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1208,11 +1208,11 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/9e6ead4dfd20f330e8cb5657971153e07fc0e2d0/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/hy4-flash/dgx-spark/1x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "0.8.12"
+    "released_at": "2026-12-20",
+    "version": "0.8.14"
   },
   "runtime": {
     "arguments": [
@@ -1240,6 +1240,11 @@
         "name": "slots",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 5242880
       },
       {
         "name": "served-model-name",

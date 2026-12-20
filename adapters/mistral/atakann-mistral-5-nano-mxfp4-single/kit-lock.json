@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:43bebe5114bc6957305a49506f7b51b02a9fb0acbc2ebf1e3bc5072d0aece27a",
+      "kind": "digest",
+      "ref": "sha256:d10d253b820ba8ff78da6e3f5a0f79c21f32ca4b68dc6b21b81aa56504e1cd3c",
+      "repo": "vllm/vllm-openai"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "overridden": "The kit pins mistralai/NemoChonk-Nano-95B-A7B-Preview at 8b1fcd46; the library keeps one Model per weights, catalogued at 734979ee. Both revisions list the same 9 files and every file, weights, configuration and tokenizer alike, has the same Git or LFS object id; only README.md differs (the pipeline tag). Evidence: Hugging Face API file listing of each revision, 2026-12-20. Refresh reports this dependency as overridden and proposes nothing for it.",
+      "ref": "734979ee6f2e51b194a223139ce58b00f7a6dde2",
+      "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "revision": "734979ee6f2e51b194a223139ce58b00f7a6dde2"
+    }
+  },
+  "kit": {
+    "commit": "405be3029d7d3373bc3b40f57c1e1a17b2be50cd",
+    "repo": "atakann/dgx-spark-recipes"
+  }
+}

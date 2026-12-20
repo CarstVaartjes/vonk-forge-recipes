@@ -20,7 +20,7 @@
     "vonk_agent_protocol-4.1.0-py3-none-any.whl"
   ],
   "source": {
-    "commit": "9cc0fbf0283747c115cfd87a43b6fb9a8342d600",
+    "commit": "e3ca0d587a33b06294990e7a53a3bc942ddc28a2",
     "repo": "kindlingai/recipes"
   }
 }

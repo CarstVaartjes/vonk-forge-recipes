@@ -229,6 +229,13 @@
         "adapters/mistral/enntity-atlas-sparkchonk/NOTICE"
       ]
     },
+    "Enntity/sparkglimmer": {
+      "license": "AGPL-3.0",
+      "texts": [
+        "adapters/llm/enntity-atlas-sparkglimmer/LICENSE",
+        "adapters/llm/enntity-atlas-sparkglimmer/NOTICE"
+      ]
+    },
     "Enntity/sparkglm": {
       "license": "AGPL-3.0",
       "texts": [
