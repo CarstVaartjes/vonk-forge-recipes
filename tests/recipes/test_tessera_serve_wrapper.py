@@ -31,6 +31,9 @@ MANIFEST_WRAPPER = "1e7199d2-tessera-serve"
 # The manifest copy that also forwards --kv-cache-tokens, for the kits whose recipe.toml carries no measured KV pool.
 POOL_ADAPTER = ROOT / "adapters/llm/kindlingai-tessera-hy4-flash-single"
 POOL_WRAPPER = "8974542d-tessera-serve"
+# The pool copy that also forwards --kv-dtype, for the kits whose recipe.toml sets a KV dtype other than the creator's measured one.
+DTYPE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single"
+DTYPE_WRAPPER = "982e9a70-tessera-serve"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -177,6 +180,23 @@ def test_a_given_kv_pool_is_forwarded_after_the_recipes_own_values(run):
         "--kv-cache-tokens",
         "5242880",
     ]
+
+
+def test_a_given_kv_dtype_is_forwarded_after_the_recipes_own_values(run):
+    # tesserax applies the flags after the recipe's [serve] table, so the creator's measured dtype wins.
+    done, argv = run(
+        {},
+        *SERVE,
+        "--kv-dtype",
+        "bf16",
+        "--kv-cache-tokens",
+        "5242880",
+        context=DTYPE_ADAPTER,
+    )
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    tail = argv[argv.index("serve") :]
+    assert tail[tail.index("--kv-dtype") :][:2] == ["--kv-dtype", "bf16"]
 
 
 @pytest.mark.parametrize(
@@ -354,7 +374,7 @@ def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml
 
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
 def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
-    # A recipe that passes a KV pool ships the copy that forwards it; a kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table the copy that reads it; every other kit the shared one.
+    # A recipe that passes a KV dtype ships the copy that forwards it and the pool; one that passes a KV pool the copy that forwards it; a kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table the copy that reads it; every other kit the shared one.
     table = re.search(
         r"^\[(profile\.[\w-]+\.)?weights\.extra\]",
         kit_recipe(document).read_text(),
@@ -366,8 +386,11 @@ def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
         f"{name}_manifest" in serve for name in extras if name in ("asr", "tts")
     )
     pool = any(a.name == "kv-cache-tokens" for a in document.runtime.arguments)
+    dtype = any(a.name == "kv-dtype" for a in document.runtime.arguments)
     wrapper = (
-        POOL_WRAPPER
+        DTYPE_WRAPPER
+        if dtype
+        else POOL_WRAPPER
         if pool
         else MANIFEST_WRAPPER
         if manifest
@@ -424,22 +447,43 @@ def test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe(document
     )
 
 
+def launches(document: RecipeDefinition):
+    """Each launch of ``document`` as (the arguments its option choice passes, its runtime arguments); the base launch passes none."""
+
+    yield [], {a.name: a.value for a in document.runtime.arguments}
+    for option in document.options:
+        for choice in option.choices:
+            if choice.args:
+                merged = document.with_option_choices({option.name: choice.value})
+                yield (
+                    [a.name for a in choice.args],
+                    {a.name: a.value for a in merged.runtime.arguments},
+                )
+
+
 @pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
 def test_the_effective_kv_pool_holds_the_context(document):
-    # The pool is the recipe's kv-cache-tokens argument, else the vendored recipe.toml's [serve] value with the
-    # passed profile's [profile.NAME.serve] laid over it (tesserax applies flags after both).
+    # The pool is the launch's kv-cache-tokens argument, else the vendored recipe.toml's [serve] value with the
+    # passed profile's [profile.NAME.serve] laid over it (tesserax applies flags after both). Every option
+    # choice that passes another profile is a launch of its own, and one whose profile sets its own KV dtype
+    # passes its own measured pool (the toml's 262,208-token pool is not its).
     context = getattr(document.settings, "context_tokens", None)
     if context is None:
         return
-    arguments = {a.name: a.value for a in document.runtime.arguments}
     kit = tomllib.loads(kit_recipe(document).read_text())
-    serve = dict(kit.get("serve", {}))
-    if arguments.get("profile"):
-        serve |= kit["profile"][arguments["profile"]].get("serve", {})
-    pool = arguments.get("kv-cache-tokens", serve.get("kv_cache_tokens"))
-    if pool is None:
-        return
-    assert int(pool) >= context.value
+    for passed, arguments in launches(document):
+        serve = dict(kit.get("serve", {}))
+        profile = kit.get("profile", {}).get(arguments.get("profile"), {})
+        if arguments.get("profile"):
+            serve |= profile.get("serve", {})
+        own = profile.get("serve", {})
+        if passed and "kv_dtype" in own and "kv_cache_tokens" not in own:
+            assert "kv-cache-tokens" in passed, arguments
+        pool = arguments.get("kv-cache-tokens", serve.get("kv_cache_tokens"))
+        if pool is None:
+            continue
+        window = arguments.get("max-model-len") or context.value
+        assert int(str(pool)) >= int(str(window)), arguments
 
 
 def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp_path):

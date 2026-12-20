@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0",
+        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -3565,6 +3565,10 @@
             {
               "name": "profile",
               "value": "bf16-kv"
+            },
+            {
+              "name": "kv-cache-tokens",
+              "value": 1048576
             }
           ],
           "help": "The creator's --profile bf16-kv: the bit429 manifest with a 1,048,576-token BF16 KV pool, no KV quantization drift through the full context; the creator's tesserax size is 110.50 GB a Spark and its lowest free memory was 1.38 GiB.",
@@ -3586,6 +3590,10 @@
             {
               "name": "profile",
               "value": "int4-kv"
+            },
+            {
+              "name": "kv-cache-tokens",
+              "value": 4194304
             }
           ],
           "help": "The creator's --profile int4-kv: the bit429 manifest with a 4,194,304-token INT4 KV pool, four full-context sessions; the creator's tesserax size is 112.54 GB a Spark and its lowest free memory was 0.63 GiB.",
@@ -3614,11 +3622,11 @@
       "KindlingAI",
       "Z.AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bb08be4387ab2dce86915bb4b263319ad8c77481/glm-5.3-flash/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/a758e64cd103dfda0718ff049af5cae757e75d32/glm-5.3-flash/dgx-spark/2x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "0.8.12"
+    "released_at": "2026-12-20",
+    "version": "0.8.14"
   },
   "runtime": {
     "arguments": [
@@ -3646,6 +3654,11 @@
         "name": "slots",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 2097152
       },
       {
         "name": "served-model-name",
