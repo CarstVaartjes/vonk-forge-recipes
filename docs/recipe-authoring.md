@@ -1478,7 +1478,7 @@ sha256 of its codeload archive) the way the creator's `one-box/1-build.sh` does:
 `cargo build --release --locked`, then the sm_121 scan of the engine and the exllamav3 library. `ds41-one-box-serve` (installed at `/opt/vonk/bin/spark-engine-serve`, the launcher path the `spark-engine` engine word requires) runs the creator's `engine_env` as written with `ds41-rank.sh 0 <socket>
 127.0.0.1 1` and `ds41_server.py --vision off`, binds the recipe's `concurrency` to `DS41_SERVE_STORES` (and the front end's
 `GLM53_SERVE_MAX_SEQS`) and `context_tokens` to `DS41_KV_TOKENS`, and derives `DS41_EXPERT_CACHE_HEADROOM_GB` as the creator does
-(7.5, or 12.5 above one request). The converted 2-bit shards are mounted as they are at `/models/shards`, and the Engram files and
+(7.5, or 12.5 above one request). The converted 2-bit shards are mounted at `/models/shards`, but the creator's shard index carries the absolute path of its own checkpoint folder and the engine opens every file the source index lists, so the launcher builds `DS41_SHARDS_TP1` in the cache (symlinks to the mounts, that one index rewritten) over a source folder of the two mounted Engram shards with a two-entry index. The Engram files and
 prompt code come from the DeepSeek Model's file subset the creator downloads at `/models/target`. The creator's `guard.sh` and
 `ssd-latency.sh` are not run. The engine sizes its expert pool from the memory left after the KV pool, so the native one-million-token
 window (3,200 bytes of KV per token, 3.1 GiB) costs about 370 cached experts against the creator's 32K default. The engine's
@@ -2067,7 +2067,8 @@ repository's newest revision or an image repository's newest tag.
   vendored base archive (mirrored and declared in `adapter-sources.json` with its codeload
   URL as `origin`, never committed; a failed mirror upload names the
   `tools/adapter-sources add` command to rerun) and the Dockerfile's commit, archive file name and digest for a
-  `git-ref` base; the recipe's Model binding (and the disk envelope, and removal of the old
+  `git-ref` base (any other `git-ref` dependency must be named by the Dockerfile or the Dockerfile
+  must `COPY kit-lock.json` and read the commit from it); the recipe's Model binding (and the disk envelope, and removal of the old
   Model once no recipe uses it) for an `hf-revision`, which must be catalogued first with
   `tools/recipes-cli catalog-hf-model`; the Dockerfile's `FROM` digest and `base_image` for an
   `oci-image`. The Dockerfile header comment and licence labels are the author's to review.
