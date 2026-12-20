@@ -1,0 +1,28 @@
+{
+  "alignment": "unspecified",
+  "description": "DeepSeek-V4.1-Flash-1214 (763B parameters with Engram, 1M context, text and image input) on four DGX Sparks with KindlingAI's tessera, a Rust inference engine that compiles its CUDA kernels at run time (no vLLM, PyTorch or NCCL), at tensor parallel 4 (routed experts split by tensor parallelism, ARX sums over RDMA on the ConnectX ports the platform names, FP8 on the wire), running the creator's recipe.toml for four Sparks byte for byte on DeepSeek's official native weights (MXFP4 routed experts, FP8 trunk, no requantisation): an MXFP4 pack of the weights with an MXFP8 head and BF16 compute, the model's built-in 3-layer MTP draft, NVMe-backed Engram, direct reads while loading, an NVFP4 KV pool of 9,124,096 tokens shared by 16 slots of up to 1,048,576 tokens each, prefix reuse, guided decoding for structured output, and the creator's sampling defaults when a request omits them (temperature 0.6, top_p 0.95, top_k 20, min_p 0.05). Each Spark mounts the whole checkpoint, about 510 GB. The recipe runs tessera's release image (ghcr.io/kindlingai/tessera, by digest), which meets the kit's tesserax floor of 0.8.13; kernels compile at run time through NVRTC into a cache under the run's writable state, so the first start is slower. The creator's attic = true needs a host memory-lender daemon the platform does not run, so tessera falls back to ordinary device memory; the rank-0 peak is checked on the hardware try. Memory: the creator's tesserax size is 101.89 GiB a Spark at that pool, and its lowest MemAvailable was 5.72, 6.93, 6.70 and 7.21 GiB on ranks 0 to 3 with no swap in use; the entrypoint (rank 0) declares its own figure and the workers the lowest of ranks 1 to 3, each a Spark's 130,663,231,488 bytes less that figure less the platform's 2 GiB OS floor, the creator's measurement rather than ours. They are estimates until the hardware try measures them. Creator claims, unmeasured here: 119.3 tok/s decoding code, 67.6 prose and 117.5 structured output for one request (79.06 percent MTP acceptance), 88.0, 125.9, 147.3 and 199.6 tok/s aggregate at 1, 2, 4 and 8 streams, cold prefill of 5,069, 6,608, 8,939 and 8,733 tok/s at 8K, 32K, 128K and 256K tokens, a 966K-token three-needle recall and a vision check passing 15 of 15. Thinking is on by default at effort low; a request turns it off with chat_template_kwargs thinking (or enable_thinking) false, and reasoning_effort takes minimal to max. Tool calls are served and a forced tool choice follows the chat format's call prefix, enforced by guided decoding. Licences, for information: the weights MIT (DeepSeek-AI), the engine MIT, the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-native-kindlingai-tessera-four"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1214",
+    "deepseek",
+    "deepseek-v4-1",
+    "engine",
+    "engram",
+    "four-spark",
+    "guided",
+    "kindlingai",
+    "mtp",
+    "mxfp4",
+    "reasoning",
+    "roce",
+    "spark",
+    "tessera",
+    "tool-use",
+    "vision"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 native tessera four Sparks (KindlingAI)"
+}
