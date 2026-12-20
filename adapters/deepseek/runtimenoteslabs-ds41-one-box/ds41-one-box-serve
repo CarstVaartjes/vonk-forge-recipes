@@ -58,9 +58,35 @@ mkdir -p "$cache"
 export SPARK_ENV=$cache/spark.env
 : > "$SPARK_ENV"
 
+# The creator's shard index names the checkpoint it was converted from by an absolute path on the creator's machine
+# (metadata.ds41_shard.source), and the engine opens every file the source's index lists; only the two last shards are mounted.
+# So the engine gets a shard folder of the mounted files with that one index rewritten, over a source folder of the two mounted
+# shards (the Engram tables) and a two-entry index. Rebuilt at each start.
+shards=$cache/shards source=$cache/source
+rm -rf "$shards" "$source"
+mkdir -p "$shards/rank0" "$source"
+for f in "$SHARDS"/*; do [ "${f##*/}" = rank0 ] || ln -s "$f" "$shards/"; done
+for f in "$SHARDS"/rank0/*; do [ "${f##*/}" = model.safetensors.index.json ] || ln -s "$f" "$shards/rank0/"; done
+for f in "$CKPT"/model-0004[78]-of-00048.safetensors; do
+  [ -f "$f" ] || fail "no DeepSeek Engram shard $f"
+  ln -s "$f" "$source/"
+done
+"$PY" -I - "$SHARDS/rank0/model.safetensors.index.json" "$shards/rank0/model.safetensors.index.json" "$source" <<'PYEOF'
+import json
+import os
+import sys
+
+index_in, index_out, source = sys.argv[1:]
+index = json.load(open(index_in))
+index.setdefault("metadata", {}).setdefault("ds41_shard", {})["source"] = source
+json.dump(index, open(index_out, "w"))
+files = sorted(os.listdir(source))
+json.dump({"weight_map": {name: name for name in files}}, open(os.path.join(source, "model.safetensors.index.json"), "w"))
+PYEOF
+
 # one-box/settings.env engine_env (lines 16-33), the same text.
 export SPARK_HOME SPARK_PYTHON=$PY SPARK_BIN=$SPARK_HOME/engine-rs/target/release/spark-engine SPARK_PORT=$PORT CUDA_HOME
-export DS41_WORLD=1 DS41_CKPT=$CKPT DS41_MODEL_NAME=DeepSeek-V4.1-Flash-1214 DS41_SHARDS_TP1=$SHARDS DS41_ENGRAM_HASH=$SHARDS/engram.json
+export DS41_WORLD=1 DS41_CKPT=$CKPT DS41_MODEL_NAME=DeepSeek-V4.1-Flash-1214 DS41_SHARDS_TP1=$shards DS41_ENGRAM_HASH=$SHARDS/engram.json
 export DS41_MTP=1 DS41_SPEC=1 DS41_VISION=0 DS41_PCACHE=${DS41_PCACHE:-0} DS41_SERVE_STORES=$USERS DS41_KV_TOKENS=$CONTEXT
 export DS41_PREFILL_CHUNK=2048 DS41_PREFILL_CHUNK_IDLE=2048 DS41_EXPERT_CACHE_HEADROOM_GB=$LEAVE_FREE_GB
 export DS41_EXPERT_EXL3=1                      # the 2-bit experts
