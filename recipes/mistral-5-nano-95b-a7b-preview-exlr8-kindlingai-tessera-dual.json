@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0",
+        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -77,11 +77,11 @@
       "KindlingAI",
       "Mistral AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bb08be4387ab2dce86915bb4b263319ad8c77481/mistral-5-nano/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/mistral-5-nano/dgx-spark/2x/exlr8-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-19",
-    "version": "0.8.12"
+    "released_at": "2026-12-20",
+    "version": "0.8.14"
   },
   "runtime": {
     "arguments": [
@@ -160,7 +160,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 103841160724,
+            "peak_bytes": 104851599360,
             "reserve_bytes": 8000000000
           }
         }
@@ -177,7 +177,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 104893427712,
+            "peak_bytes": 104905375744,
             "reserve_bytes": 8000000000
           }
         }
