@@ -1554,6 +1554,27 @@ short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open
 `/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB
 maximum plus a 2 GiB margin) until the hardware try measures the peak.
 
+prestonlogan's NemoChonk Nano recipe (`runtime.engine: hibana`, `adapters/mistral/prestonlogan-hibana-nemochonk-single`,
+`tests/recipes/test_hibana_serve_launcher.py`) runs the creator's fork of Hibana (a Python and PyTorch engine, Apache-2.0) with the kit's
+`start.sh` install: the fork at `HIBANA_REV` (a `git-ref` named `engine` in `kit-lock.json`) with `uv sync --frozen` of its `uv.lock` (uv
+0.13.12 installs the managed Python 3.12 under `/opt/uv-python`, the torch 2.13 cu130 stack), and the b12x kernel library of
+local-inference-lab/flashinfer at `B12X_REV` (`kernels`) with the kit's `patches/b12x-plan-query.patch`, vendored byte for byte, reached through
+the kit's `PYTHONPATH` shim (only the b12x folder and the two shim files of that archive are kept). Both archives are codeload downloads
+checked by sha256; the Dockerfile `ARG`s are moved by hand with the lock. The seven CUDA extensions NemoChonk loads (`kernels/csrc`: the
+engine's start-up build list for the target plus the ones its model code loads at first use) are compiled for `HIBANA_CUDA_ARCH` 12.1a in the
+image build without a GPU and scanned with `scan-sm121.py --require`; the platform's root is read-only, so `/opt/vonk/bin/hibana-serve`
+copies that build into the writable `TORCH_EXTENSIONS_DIR` (`/outputs/cache/torch_extensions`) once and a kernel with no copy compiles at first
+use there (nvcc, a host compiler and ninja stay in the image). `hibana-serve` mirrors the kit's `tools/serve.py`: it calls
+`hibana.api.server.serve` directly (the `hibana serve` command relaxes the acceptance of drafted tokens), with `--max-context` bound to
+`context_tokens` (the creator's `MAX_CONTEXT`, the model's configured million) and `--max-batch` to `concurrency` (`MAX_BATCH`, 8). The recipe
+environment is every value of the kit's `tools/engine.env` plus `HIBANA_MODEL_PATH`, `HIBANA_MODEL_ALIAS` (the engine does not check a request's
+`model`; it reports this name), `PYTORCH_CUDA_ALLOC_CONF`, `TOKENIZERS_PARALLELISM` and `PYTHONUNBUFFERED`; the kit's privileged cache drop, its
+100 GiB MemAvailable gate and its 3 GiB watchdog are not carried, and the host is `0.0.0.0`. The server answers chat completions, completions and
+the Anthropic Messages route, takes images as data URLs and refuses `response_format` and a required or named `tool_choice` for this model
+(`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
+creator's measurement: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the peak is the node's memory,
+minus 12 GiB and 2 GiB).
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a

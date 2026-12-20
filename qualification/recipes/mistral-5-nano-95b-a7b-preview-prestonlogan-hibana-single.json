@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/mistral-5-nano-95b-a7b-preview-prestonlogan-hibana-single",
+  "service_recipes": {
+    "alias": "hibana-nemochonk",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context and concurrency canaries; reasoning_effort low for short probes; tool calls with tool_choice auto; temperature 1 with min_p 0.005 and a greedy probe"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "T_PRODUCT",
+      "MIS_LOW_V_RED"
+    ]
+  }
+}
