@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import tomllib
 from typing import Any
 
 from recipe_tooling.kit_pins.model import (
@@ -114,10 +115,28 @@ def declarations(manifest: dict[str, Any]) -> list[Declaration]:
 
 def parse_pairs(text: str, declaration: Declaration) -> set[tuple[str | None, str]]:
     """Every distinct ``(repo or None, version)`` the pattern matches in the text."""
+    if declaration.file.endswith(".toml"):
+        text += _extra_lines(text)
     return {
         (m.groupdict().get("repo"), m.group("version"))
         for m in re.finditer(declaration.pattern, text, re.MULTILINE)
     }
+
+
+def _extra_lines(text: str) -> str:
+    """Every ``weights.extra`` entry, in any TOML form, as an inline ``extra = {...}`` line."""
+    try:
+        document = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise KitError(f"the kit's recipe.toml does not parse: {error}") from error
+    tables = [document.get("weights", {})] + [
+        profile.get("weights", {}) for profile in document.get("profile", {}).values()
+    ]
+    return "".join(
+        f'\nextra = {{ {name} = "{spec}" }}\n'
+        for table in tables
+        for name, spec in table.get("extra", {}).items()
+    )
 
 
 def parse_declared(text: str, declaration: Declaration) -> str:

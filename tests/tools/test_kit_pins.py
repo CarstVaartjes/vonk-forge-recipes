@@ -154,6 +154,32 @@ class DeclarationTests(unittest.TestCase):
         # the same value twice is still one declaration
         kit_declarations.parse_declared(CONFIG[KIT_OLD] * 2, declaration())
 
+    def test_a_drafter_in_an_extra_table_is_matched(self) -> None:
+        sha = "a" * 40
+        pattern = (
+            r'^extra = \{ draft = "(?P<repo>[\w.-]+/[\w.-]+)@'
+            r'(?P<version>[0-9a-f]{40})" \}\s*$'
+        )
+        [drafter] = kit_declarations.declarations(
+            {
+                "kit": {
+                    "dependencies": {
+                        "drafter": {
+                            "binds": "drafter",
+                            "datasource": "hf-revision",
+                            "file": "x/recipe.toml",
+                            "pattern": pattern,
+                        }
+                    }
+                }
+            }
+        )
+        for table in ("[weights.extra]", "[profile.small.weights.extra]"):
+            with self.subTest(table):
+                text = f'[weights]\nhf = "o/m@{sha}"\n\n{table}\ndraft = "o/d@{sha}"\n'
+                assert kit_declarations.parse_declared(text, drafter) == sha
+                assert kit_declarations.parse_repo(text, drafter) == "o/d"
+
     def test_a_pattern_needs_the_version_group_and_a_known_datasource(self) -> None:
         with pytest.raises(kit_model.KitError, match="version"):
             declaration(pattern="^TF_VERSION=(.*)$")
