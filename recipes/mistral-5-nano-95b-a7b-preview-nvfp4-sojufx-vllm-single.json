@@ -64,8 +64,8 @@
       "choices": [
         {
           "default": true,
-          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: 152 trunk projections quantized to NVFP4 at load, the rest FP8. The creator reports 70.8 tok/s for one user and 164.7 for four users (code prompts), and a perplexity of 4.3037 against 4.1409 for the BF16 reference (KL 0.0659, measured before the adaptive expert count).",
-          "label": "Mixed NVFP4/FP8 (default)",
+          "help": "TRUNK=nvfp4, start.sh's default and the creator's production setup: all 200 trunk projections quantized to NVFP4 at load, only the sparse-attention indexer FP8. The creator reports 76.1 tok/s for one user and 170.3 for four users (code prompts), and a perplexity of 4.3477 against 4.1409 for the BF16 reference (KL 0.0888, a quarter more drift than its previous mixed NVFP4/FP8 trunk).",
+          "label": "NVFP4 trunk (default)",
           "value": "nvfp4"
         },
         {
@@ -91,11 +91,11 @@
       "FlashInfer contributors (CUTLASS NVFP4 fused MoE, Apache-2.0)",
       "SGLang contributors (base image, Apache-2.0)"
     ],
-    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/a91c084f1bbd0d0007f84b5f60ca763584f6fea2"
+    "source_reference": "https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark/tree/50c93892311a2c41e26b72f2c6a263ac85953420"
   },
   "release": {
-    "released_at": "2026-12-17",
-    "version": "1.0.0"
+    "released_at": "2026-12-20",
+    "version": "1.1.0"
   },
   "runtime": {
     "arguments": [

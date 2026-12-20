@@ -16,7 +16,7 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # FlashInfer loads before any cache, so the non-root runtime on a read-only root loads it instead of compiling it on
 # its first start. We add the Vonk launcher and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark" \
-      org.opencontainers.image.revision="a91c084f1bbd0d0007f84b5f60ca763584f6fea2" \
+      org.opencontainers.image.revision="50c93892311a2c41e26b72f2c6a263ac85953420" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV VIRTUAL_ENV=/opt/sglang PATH=/opt/sglang/bin:$PATH
