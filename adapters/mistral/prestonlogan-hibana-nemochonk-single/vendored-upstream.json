@@ -1,0 +1,29 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "start.sh",
+        "pattern": "^HIBANA_REV=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^HIBANA_REPO=\"\\$\\{HIBANA_REPO:-https://github\\.com/(?P<repo>[^\"}]+?)\\.git\\}\"$"
+      },
+      "kernels": {
+        "datasource": "git-ref",
+        "file": "start.sh",
+        "pattern": "^B12X_REV=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^B12X_REPO=https://github\\.com/(?P<repo>[^\\s]+?)\\.git$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "start.sh",
+        "pattern": "^MODEL_REV=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^MODEL_REPO=(?P<repo>[\\w.-]+/[\\w.-]+)$"
+      }
+    }
+  },
+  "ours": [
+    "hibana-serve",
+    "scan-sm121.py"
+  ]
+}

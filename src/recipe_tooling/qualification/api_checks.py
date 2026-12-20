@@ -77,6 +77,7 @@ CONTEXT_ARGUMENTS: dict[str, tuple[str, ...]] = {
     "basalt": ("max-context",),
     "aldrise": ("max-ctx",),
     "rexl3": ("max-model-len",),
+    "hibana": ("max-context",),
 }
 # The argument each engine takes its concurrency (requests in flight) from. Where a
 # launch names it, it is bound to the recipe's ``concurrency`` setting, so the
@@ -101,6 +102,7 @@ CONCURRENCY_ARGUMENTS: dict[str, str] = {
     "aldrise": "max-batch",
     "nosia": "sessions",
     "rexl3": "slots",
+    "hibana": "max-batch",
 }
 
 

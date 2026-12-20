@@ -1,0 +1,13 @@
+diff --git a/flashinfer/experimental/b12x/gemm/blockscaled/_linear.py b/flashinfer/experimental/b12x/gemm/blockscaled/_linear.py
+index cd0e027..ec4fae5 100644
+--- a/flashinfer/experimental/b12x/gemm/blockscaled/_linear.py
++++ b/flashinfer/experimental/b12x/gemm/blockscaled/_linear.py
+@@ -1187,7 +1187,7 @@ def blockscaled_mm(
+         source_width = rhs.in_features * (
+             2
+             if plan is not None
+-            and getattr(plan.query, "source_activation", "identity") == "swiglu_bf16"
++            and getattr(getattr(plan, "query", None), "source_activation", "identity") == "swiglu_bf16"
+             else 1
+         )
+         if lhs.shape[-1] != source_width:

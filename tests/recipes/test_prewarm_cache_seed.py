@@ -17,6 +17,8 @@ import json
 import os
 import re
 import subprocess
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -28,6 +30,10 @@ PREWARM = "/opt/vonk/prewarm"
 SEEDING_LAUNCHERS = {"adapters/nvidia/r0b0tlab-ornith-sglang-single/sglang-serve"}
 #: Mandatory image-baked RoCE proxy library copied into the writable cache; tested below.
 PROXY_CACHE_COPIERS = {"adapters/glm/tonyd2wild-knapcio-tp2-dual/vllm-wrapper.py"}
+#: Image-built CUDA extensions copied into the writable torch cache; tested below.
+EXTENSION_SEEDERS = {
+    "adapters/mistral/prestonlogan-hibana-nemochonk-single/hibana-serve"
+}
 
 
 # Mandatory generated kits have different failure semantics from optional prewarm seeds.
@@ -68,7 +74,12 @@ def test_every_launcher_that_copies_a_cache_at_start_is_tested_here() -> None:
         for path in _own_sources()
         if "copytree(" in _text(path)
     }
-    assert copying == (SEEDING_LAUNCHERS | NATIVE_KIT_BUILDERS | PROXY_CACHE_COPIERS)
+    assert copying == (
+        SEEDING_LAUNCHERS
+        | NATIVE_KIT_BUILDERS
+        | PROXY_CACHE_COPIERS
+        | EXTENSION_SEEDERS
+    )
 
 
 def _launcher(relative: str):
@@ -214,3 +225,28 @@ def test_proxy_cache_is_copied_once_and_kept(
     module["_prepare_proxy"]()  # type: ignore[operator]
     assert (proxy / "proxy.so").read_bytes() == b"compiled later"
     assert not list((tmp_path / "cache").glob(".tmp-*"))
+
+
+@pytest.mark.parametrize("relative", sorted(EXTENSION_SEEDERS))
+def test_prebuilt_extensions_are_copied_once_and_kept(
+    tmp_path: Path, relative: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The launcher imports the engine at module level; only its copying is under test.
+    for name in ("hibana", "hibana.api", "hibana.api.server"):
+        monkeypatch.setitem(sys.modules, name, types.ModuleType(name))
+    sys.modules["hibana.api.server"].serve = lambda **_: None  # type: ignore[attr-defined]
+    launcher = _launcher(relative)
+    prebuilt = tmp_path / "image"
+    for name in ("hibana_a", "hibana_b"):
+        (prebuilt / name).mkdir(parents=True)
+        (prebuilt / name / "build.so").write_bytes(name.encode())
+    cache = tmp_path / "cache"
+    (cache / "hibana_a").mkdir(parents=True)
+    (cache / "hibana_a" / "build.so").write_bytes(b"compiled later")
+
+    launcher.seed_extensions(prebuilt, cache)
+    launcher.seed_extensions(prebuilt, cache)
+
+    assert (cache / "hibana_b" / "build.so").read_bytes() == b"hibana_b"
+    assert (cache / "hibana_a" / "build.so").read_bytes() == b"compiled later"
+    assert sorted(path.name for path in cache.iterdir()) == ["hibana_a", "hibana_b"]
