@@ -1,7 +1,7 @@
 {
   "id": "vonk-forge/muse-glimmer-1-5-30b-nvfp4-dflash2-mia-tensorfold-single",
   "service_recipes": {
-    "alias": "Muse-Glimmer-1.5",
+    "alias": "muse-glimmer-1.5",
     "higher_tiers": {
       "recovery": [
         "Controller stop/start, exact alias, and warm kernel-cache restart"
