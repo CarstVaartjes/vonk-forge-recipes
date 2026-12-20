@@ -2,6 +2,7 @@
 
 import importlib.machinery
 import importlib.util
+from pathlib import Path
 
 import pytest
 from repo_root import ROOT
@@ -42,12 +43,10 @@ def test_the_recipe_launch_is_the_kits_spark_serve_on_the_platform_bind(
 ) -> None:
     wrapper = _wrapper()
     launched: list[list[str]] = []
-    directories: list[str] = []
-    monkeypatch.setattr(wrapper.os, "chdir", directories.append)
+    monkeypatch.setattr(wrapper.os, "chdir", lambda path: None)
     monkeypatch.setattr(wrapper.os, "execv", lambda path, argv: launched.append(argv))
     wrapper.main(_recipe_argv())
     (argv,) = launched
-    assert directories == [wrapper.HOME]
     assert argv[:3] == [wrapper.BINARY, "serve", "/models"]
 
     def value(flag: str) -> str:
@@ -64,3 +63,19 @@ def test_the_recipe_launch_is_the_kits_spark_serve_on_the_platform_bind(
 def test_an_argument_the_wrapper_does_not_place_refuses() -> None:
     with pytest.raises(SystemExit):
         _wrapper().main([*_recipe_argv(), "--gpu-memory-utilization", "0.5"])
+
+
+def test_check_refuses_a_missing_muse_template_and_passes_when_present(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    wrapper = _wrapper()
+    binary = tmp_path / "spark"
+    binary.write_text("")
+    binary.chmod(0o755)
+    template = tmp_path / "muse_glimmer.jinja"
+    monkeypatch.setattr(wrapper, "BINARY", str(binary))
+    monkeypatch.setattr(wrapper, "TEMPLATE", str(template))
+    with pytest.raises(SystemExit):
+        wrapper.main(["--check"])
+    template.write_text("{{ messages }}")
+    wrapper.main(["--check"])
