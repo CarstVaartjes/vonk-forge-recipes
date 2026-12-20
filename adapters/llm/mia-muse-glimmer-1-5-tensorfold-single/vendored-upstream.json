@@ -1,0 +1,24 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "scripts/config.sh",
+        "pattern": "^TF_REF=\"\\$\\{TF_REF:-(?P<version>[0-9a-f]{40})\\}\"",
+        "repo": "ashhart/TensorFold"
+      }
+    },
+    "whole": true
+  },
+  "ours": [
+    "licenses/",
+    "scan-sm121.py",
+    "tensorfold-serve"
+  ],
+  "renamed": {
+    "chat_template.jinja": "scripts/chat_template.jinja"
+  },
+  "renamed_dirs": {
+    "patches/": "zig/patches-upstream/"
+  }
+}
