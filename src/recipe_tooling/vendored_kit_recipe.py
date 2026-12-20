@@ -3,7 +3,7 @@
 A tessera recipe names a kit recipe (the ``recipe`` runtime argument); its adapter context
 vendors that ``recipe.toml`` byte-identical and the Dockerfile installs it where tesserax
 reads it. The kit's ``[weights] hf``, ``[weights.extra]`` and a passed profile's
-``[profile.<name>.weights]`` are the Models the recipe mounts, one ``/models/<target>`` each.
+``[profile.<name>.weights]`` (its ``extra`` table adds to the base's) are the Models the recipe mounts, one ``/models/<target>`` each.
 The refresher and the recipe tests both read the pins here.
 """
 
@@ -58,12 +58,20 @@ def pinned_weights(root: Path, document: RecipeDefinition) -> dict[str, str] | N
     files = kit_recipe_files(root, document)
     if len(files) != 1:
         return None
-    pinned = tomllib.loads(files[0].read_text())
+    return weights_pinned(files[0].read_text(), recipe_argument(document, "profile"))
+
+
+def weights_pinned(text: str, profile: object | None) -> dict[str, str]:
+    """Mount target -> ``repo@revision`` of a kit recipe.toml's weights under ``profile``."""
+    pinned = tomllib.loads(text)
     weights = dict(pinned["weights"])
-    profile = recipe_argument(document, "profile")
+    extras = dict(weights.get("extra", {}))
     if profile is not None:
-        weights |= pinned["profile"][profile].get("weights", {})
+        own = pinned["profile"][profile].get("weights", {})
+        # The profile's own extra table adds to the base's and replaces a name it repeats.
+        extras |= own.get("extra", {})
+        weights |= own
     found = {MAIN_TARGET: weights["hf"]}
-    for extra, spec in weights.get("extra", {}).items():
+    for extra, spec in extras.items():
         found[f"/models/{extra}"] = spec
     return found

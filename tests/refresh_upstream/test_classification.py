@@ -21,7 +21,7 @@ from refresh_helpers import (
 from repo_root import ROOT
 from test_admission_maximum_cap import record
 
-from recipe_tooling import vendored_upstream
+from recipe_tooling import vendored_kit_recipe, vendored_upstream
 from recipe_tooling.catalog_model import file_id
 from recipe_tooling.qualification import documents
 from recipe_tooling.qualification.memory_need import evidence as memory_evidence
@@ -1220,3 +1220,40 @@ class EnvelopeTests(unittest.TestCase):
         _disk, result = self.retarget(10_000_000, 10_000_000, 10_200_000)
         assert result.reasons
         assert "more than 1%" in result.reasons[0]
+
+
+class VendoredConfigTests(unittest.TestCase):
+    """A vendored kit recipe's profile drafter, and config that only changed in form."""
+
+    def test_a_passed_profiles_drafter_is_a_pinned_weight(self) -> None:
+        text = (
+            f'[weights]\nhf = "o/r@{"b" * 40}"\n\n[weights.extra]\ncodec = "o/c@{"c" * 40}"\n\n'
+            f'[profile.small]\nabout = "x"\n\n[profile.small.weights.extra]\n'
+            f'draft = "o/d@{"d" * 40}"\n'
+        )
+        assert vendored_kit_recipe.weights_pinned(text, "small").keys() == {
+            "/models/target",
+            "/models/codec",
+            "/models/draft",
+        }
+        assert "/models/draft" not in vendored_kit_recipe.weights_pinned(text, None)
+
+    def test_comment_and_key_order_changes_are_no_move_but_a_value_change_is(
+        self,
+    ) -> None:
+        old = b'# a\n[serve]\ntask = "generate"\nctx = 1\n'
+        new = b'[serve]\nctx = 1  # c\ntask = "generate"\n'
+        value = b'[serve]\nctx = 2\ntask = "generate"\n'
+        assert refresh_classification.parse_equal("k/recipe.toml", old, new)
+        assert not refresh_classification.parse_equal("k/recipe.toml", old, value)
+        assert refresh_classification.parse_equal(
+            "a.json", b'{"a":1,"b":2}', b'{"b": 2, "a": 1}'
+        )
+        for text, truth in ((new, True), (value, False)):
+            changed = comparison(files=("k/recipe.toml",))
+            judged = (
+                refresh_classification.without_paths(changed, {"k/recipe.toml"})
+                if refresh_classification.parse_equal("k/recipe.toml", old, text)
+                else changed
+            )
+            assert refresh_model.nothing_runs(judged, frozenset()) is truth

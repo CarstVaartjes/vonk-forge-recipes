@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import base64
+import dataclasses
 import functools
 import hashlib
+import json
 import re
+import tomllib
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -352,6 +355,36 @@ def version_only_bump(entry: dict[str, Any]) -> bool:
         elif text.startswith("["):
             table = text
     return changed > 0
+
+
+PARSED_SUFFIXES = (".toml", ".json")
+
+
+def parse_equal(path: str, old: bytes, new: bytes) -> bool:
+    """Whether two versions of a ``.toml`` or ``.json`` file parse to the same content.
+
+    Key order, comments and whitespace do not change what a recipe launches; a changed
+    value does. Anything else, or text that does not parse, is not equal.
+    """
+    suffix = PurePosixPath(path).suffix.lower()
+    try:
+        if suffix == ".toml":
+            return tomllib.loads(old.decode()) == tomllib.loads(new.decode())
+        if suffix == ".json":
+            return json.loads(old) == json.loads(new)
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return False
+
+
+def without_paths(
+    comparison: refresh_model.Comparison, unchanged: set[str]
+) -> refresh_model.Comparison:
+    """The comparison with the files in ``unchanged`` left out (they changed in form only)."""
+    return dataclasses.replace(
+        comparison,
+        files=[f for f in comparison.files if f["filename"] not in unchanged],
+    )
 
 
 def changed_paths(comparison: refresh_model.Comparison) -> set[str]:

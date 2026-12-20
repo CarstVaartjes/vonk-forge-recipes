@@ -317,6 +317,7 @@ class Assessor:
         patched: set[str] = set()
         problems: list[str] = []
         stale_docs: list[str] = []  # vendored copies of files no recipe runs (a README)
+        parse_equal: set[str] = set()  # vendored .toml/.json equal once parsed
         vendored_blobs: dict[
             str, str
         ] = {}  # stale vendored upstream path -> its new blob
@@ -348,6 +349,18 @@ class Assessor:
                 why = None
                 if p in stale:
                     local, upstream = stale[p]
+                    if upstream.lower().endswith(
+                        refresh_classification.PARSED_SUFFIXES
+                    ) and refresh_classification.parse_equal(
+                        upstream,
+                        (pin.directory / local).read_bytes(),
+                        refresh_classification.upstream_blob(
+                            self.http, item.repo, tree.blobs[upstream]
+                        ),
+                    ):
+                        # Only key order, comments or whitespace differ: unchanged.
+                        parse_equal.add(upstream)
+                        continue
                     vendored_blobs[upstream] = tree.blobs[upstream]
                     why = self._review_vendored(
                         pin,
@@ -444,6 +457,7 @@ class Assessor:
         else:
             used = self._used_changes(item, recipe, pin, patched, result)
             used_changes = None if used is None else sorted(used)
+        judged = refresh_classification.without_paths(judged, parse_equal)
         # What the adapter and recipe say, read once for both questions below.
         texts = refresh_catalog_view.adapter_texts(context, recipe)
         library = (
