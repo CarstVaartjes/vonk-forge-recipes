@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670",
+        "digest": "a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -56,11 +56,11 @@
       "KindlingAI",
       "Ultralytics"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bb08be4387ab2dce86915bb4b263319ad8c77481/yolo26l/dgx-spark/1x/fp16-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/yolo26l/dgx-spark/1x/fp16-tessera/recipe.toml"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "0.8.10"
+    "released_at": "2026-12-19",
+    "version": "0.8.12"
   },
   "runtime": {
     "arguments": [
