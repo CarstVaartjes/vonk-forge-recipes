@@ -17,6 +17,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from hibana.api.server import serve
+
 PREBUILT = Path("/opt/hibana-prebuilt/torch_extensions")
 STATE_DIRECTORIES = (
     "HOME",
@@ -55,9 +57,13 @@ def main(argv: list[str]) -> None:
         if os.environ.get(name):
             Path(os.environ[name]).mkdir(parents=True, exist_ok=True)
     if os.environ.get("TORCH_EXTENSIONS_DIR"):
-        seed_extensions(PREBUILT, Path(os.environ["TORCH_EXTENSIONS_DIR"]))
-
-    from hibana.api.server import serve
+        extensions = Path(os.environ["TORCH_EXTENSIONS_DIR"])
+        extensions.mkdir(parents=True, exist_ok=True)
+        # This container is the only user of its cache: a build lock left here is a killed earlier start's, and torch's
+        # FileBaton would wait on it forever (the same clearing as adapters/mistral/bertholomus-large4-tensorfold-tp4/tensorfold-serve).
+        for lock in extensions.glob("*/lock"):
+            lock.unlink()
+        seed_extensions(PREBUILT, extensions)
 
     serve(
         host=arguments.host,

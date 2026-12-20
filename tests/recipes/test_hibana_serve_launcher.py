@@ -45,6 +45,7 @@ def run(tmp_path: Path, *, existing: bool) -> dict[str, Any]:
     if existing:
         (target / "hibana_a").mkdir(parents=True)
         (target / "hibana_a" / "build.so").write_text("kept")
+        (target / "hibana_a" / "lock").write_text("")
     text = LAUNCHER.read_text()
     assert PREBUILT in text
     launcher = tmp_path / "launcher.py"
@@ -77,6 +78,7 @@ def run(tmp_path: Path, *, existing: bool) -> dict[str, Any]:
     answer = json.loads(result.stdout)
     answer["kept"] = (target / "hibana_a" / "build.so").read_text()
     answer["copied"] = (target / "hibana_b" / "build.so").read_text()
+    answer["lock_left"] = (target / "hibana_a" / "lock").exists()
     answer["state_created"] = all(Path(path).is_dir() for path in state.values())
     return answer
 
@@ -108,3 +110,6 @@ def test_prebuilt_extensions_are_copied_once_and_never_over_a_build_there(
     assert held["listing"] == ["hibana_a", "hibana_b"]
     assert held["kept"] == "kept"
     assert held["copied"] == "hibana_b"
+    assert (
+        held["lock_left"] is False
+    )  # a killed build's stale lock is cleared and serve() is reached
