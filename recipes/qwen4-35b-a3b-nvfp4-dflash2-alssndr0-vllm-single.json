@@ -78,11 +78,11 @@
       "RadixArk",
       "myllmbox"
     ],
-    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/tree/dceb73b35085095518456a5ab4f68568d9447fc2"
+    "source_reference": "https://github.com/Alssndr0/qwen4-35b-a3b-spark-vllm/tree/5f0f0868539e3a3be7ab7cc9ef34d2469ffcd01d"
   },
   "release": {
-    "released_at": "2026-12-11",
-    "version": "1.0.1"
+    "released_at": "2026-12-20",
+    "version": "1.0.2"
   },
   "runtime": {
     "arguments": [
@@ -95,6 +95,11 @@
         "name": "trust-remote-code",
         "setting": null,
         "value": true
+      },
+      {
+        "name": "load-format",
+        "setting": null,
+        "value": "instanttensor"
       },
       {
         "name": "max-model-len",
@@ -255,6 +260,10 @@
         "value": "0.09,4:0.15"
       },
       {
+        "name": "MBX_DFLASH_DRAFT_SCALE",
+        "value": "1.15"
+      },
+      {
         "name": "MBX_DEPTH_SYNCFREE",
         "value": "1"
       },
@@ -273,6 +282,10 @@
       {
         "name": "FLASHINFER_CUDA_ARCH_LIST",
         "value": "12.1a"
+      },
+      {
+        "name": "VP_CUTE_CACHE",
+        "value": "/outputs/cache/cutedsl"
       },
       {
         "name": "PYTHONUNBUFFERED",
