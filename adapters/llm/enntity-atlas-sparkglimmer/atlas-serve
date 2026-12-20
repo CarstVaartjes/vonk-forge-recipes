@@ -11,8 +11,9 @@ and changes only what the platform owns:
              (the recipe's concurrency; start.sh passes 1 for both --max-num-seqs and --max-batch-size, so both take S),
              --max-prefill-tokens T (the recipe's max_batch_tokens), --host H and --port P (the Controller's bind, in
              place of start.sh's loopback). Anything else refuses. The checkpoint is the read-only mount /models.
-  --check    (the image build) parses a launch and builds the command line, and finds the binary, so a change
-             to what this wrapper passes fails the build.
+  --check    (the image build) parses a launch and builds the command line, and finds the binary and the Muse
+             Glimmer template override under HOME (a missing one would fall back silently to the checkpoint's
+             template), so a change to what this wrapper passes or to where the image copies files fails the build.
 """
 
 import argparse
@@ -21,6 +22,7 @@ import sys
 
 BINARY = "/opt/sparkglimmer/bin/spark"
 HOME = "/opt/sparkglimmer"  # holds jinja-templates/, which the engine reads relative to its working directory
+TEMPLATE = os.path.join(HOME, "jinja-templates", "muse_glimmer.jinja")
 WEIGHTS = "/models"
 
 
@@ -70,6 +72,8 @@ def check() -> None:
     """The binary is in place and the recipe's launch builds start.sh's command line."""
     if not os.access(BINARY, os.X_OK):
         raise Refused(f"{BINARY} is not an executable")
+    if not os.path.isfile(TEMPLATE):
+        raise Refused(f"{TEMPLATE} is not a file, so the engine would use the checkpoint's chat template")
     launch = [
         "--served-model-name",
         "check",
