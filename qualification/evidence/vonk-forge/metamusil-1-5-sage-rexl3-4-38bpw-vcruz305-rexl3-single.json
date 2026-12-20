@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "1433747c993353f3b45f3f4aeddadedd0d5c60c632b8600c1cde86d29e5a8e85",
-        "source_bundle_sha256": "d88cb7910bcdab0a452f811618565919c0a9171cd5cd74f879509fc24eb13511",
+        "content_sha256": "08ea31fa19c58f8e7b6c38085e0f209022dd59a82116eaf003c58d583ae2eb5b",
+        "source_bundle_sha256": "e1f6358a0fe799771624de6157a25818e7b64719026e54ba59e477fc21e565db",
         "runtime_image": {
-          "build_key": "73bd07ef81a3dc5a8ca0505b730215d73364fe3aa6b1319221ef029fd75cb54c",
-          "image_digest": "sha256:8819ae714f74a58824abfe07934b499fbd3f2f6e69a8dfd8e22effa28baacd4e"
+          "build_key": "ba02df318a66b02601f527bb2214f2ca58eb925ae98f6f494cab39255d7a41fc",
+          "image_digest": "sha256:52c5f1aa5d840c9fab8a18fecf7bdd8d6cd966ca73502809b67bfe0edf49b2c1"
         },
         "model_digests": [
           "4511b05547a3e216e27198eb4a0b3550952dddc106daa2e6770049423627052f",
@@ -22,10 +22,11 @@
       "cause_code": "qualification.recipe_failure",
       "cause_summary": "Recipe checks failed; needs fix",
       "evidence_refs": [
-        "d00f093bc15bc5c7df8e664213dfb54d2ccf53cd040c22ffc83ac811abf1f648"
+        "f25f4c4fdb26738c42567447a4ddbfb723caf1e1cc26d678bfa8b72c75b9f7d1"
       ],
-      "tested_at": "2026-12-20T08:02:33.483893Z",
+      "tested_at": "2026-12-20T12:07:57.559848Z",
       "platform": {
+        "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
