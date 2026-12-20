@@ -76,6 +76,15 @@ OWN_VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 # recipe, unless an adapter vendors it (that is checked byte for byte separately).
 HARMLESS_DIRS = {
     ".github",
+    # Editor and coding-agent settings, skills and specs; no recipe runs from them.
+    ".agents",
+    ".claude",
+    ".codex",
+    ".cursor",
+    ".gemini",
+    ".specify",
+    ".vscode",
+    ".idea",
     "docs",
     "doc",
     "tests",
@@ -106,7 +115,7 @@ NEVER_RUNS_DIRS = frozenset(
     }
 )
 OTHER_HARDWARE = re.compile(
-    r"^(rtx(?!-spark)|geforce|dgx-station|station|mac|strix|v100)([-_]|$)",
+    r"^(rtx(?!-spark)|geforce|dgx-station|station|mac|strix|v100|cpu)([-_]|$)",
     re.IGNORECASE,
 )
 # Nor a script that ports patches to a newer engine (scripts/port.sh) or a measured

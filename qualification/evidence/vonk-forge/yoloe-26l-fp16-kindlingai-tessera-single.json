@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/yoloe-26l-fp16-kindlingai-tessera-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "99f42c1627505fa395bae59cbfd8cb6ce5a4c975b37aa23419ebd7d5fdeb3356",
+        "source_bundle_sha256": "038b5c86eed78dca67c804a4a1da32b1b7fdda7af9c327dc36416ab5baa15191",
+        "runtime_image": {
+          "build_key": "38c30382db01efa4e18853a45e5812cf78b576750b2234de5ad9146b3d3bc23c",
+          "image_digest": "sha256:74254edb9f3c1293a3144c8bcad265bd162ef311862ea0dd4fd562461a91defa"
+        },
+        "model_digests": [
+          "a0e76a6dd0e3253dd61501ee8c2868f629b341ada5cfaf257862bbfbc9e14d94",
+          "f61944d35d9ec45fb8ac0e8a16d7b5d81475b5abd3ff2ce67b1727c18fa9d623"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "354dc1b9bded674b0a42939c3fde5c1c42c18024e3810e8500ede4b86ceaba27"
+      ],
+      "tested_at": "2026-12-19T23:20:46.621122Z",
+      "platform": {
+        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "99f42c1627505fa395bae59cbfd8cb6ce5a4c975b37aa23419ebd7d5fdeb3356",
+      "role": "entrypoint",
+      "steady_bytes": 5050126336
+    }
+  ]
+}

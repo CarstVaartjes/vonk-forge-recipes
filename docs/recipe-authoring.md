@@ -143,10 +143,10 @@ follows a kit at its head through a top-level file and another stays at an older
 the files the newer pin added are not listed again, while in a kit of many models another model's
 new tier is, and so is any change after every pin and a change to a file the older
 pin's adapter uses. What never runs is one rule shared with the refresh
-(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI and picture
+(`refresh_upstream/model.py` `never_runs`): top-level docs, tests, bench, CI, picture and editor or coding-agent (`.agents`, `.claude`, `.cursor` and the like)
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
-except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`,
+except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`, `cpu-*`,
 `v100`); `port*.sh` porting scripts and `performance.yaml` records. A pin GitHub no longer has carries no
 file: what its adapters use counts as added. The issue lists those files and the README
 lines the head added; decide per file: a new tier is a new recipe (a different engine is a separate
@@ -1252,7 +1252,7 @@ both). Each recipe names its directory with a `recipe` argument; a `recipe.toml`
 is resolved by tesserax's own hardware filter (GPU count from `--peers`), and a creator profile that is a user's choice
 (KindlingAI's `--profile fast`) is an option whose choice passes a `profile` argument, which the wrapper hands on as
 `--profile`, so every `profile` value must name a `[profile.<name>]` table of that adapter's vendored `recipe.toml` (a missing one makes every rank exit `unknown profile`; `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` fails it); the wrapper runs
-`tesserax --recipe <dir> --model /models/target serve` (the release in place: nothing is fetched) and adds `--max-model-len` (`CONTEXT_ARGUMENTS`), `--slots` (concurrency) and `--served-model-name`, the
+`tesserax --recipe <dir> --model /models/target serve` (the release in place: nothing is fetched) and adds `--max-model-len` (`CONTEXT_ARGUMENTS`), `--slots` (concurrency), `--kv-cache-tokens` when given (the creator's measured KV pool from its `kindling.json`, passed explicitly because Kindling's generated `recipe.toml` carries `slots = 1` and a 262,208-token pool; tesserax applies flags after the `[serve]` table) and `--served-model-name`, the
 alias, because tesserax answers 404 to any other request `model` (`tests/recipes/test_served_model_name.py`). On several
 Sparks it adds `--rank`, `--peers` (each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`) and `--verbs`, the devices of the
 platform's `NCCL_IB_HCA` without its `=` prefix and `:port` suffixes (tessera reads `:n` as a GID index); `--moe` and
@@ -1264,7 +1264,7 @@ directory holds a `.complete` marker, so the wrapper links the mounted files the
 extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
 `recipe.toml` uses the `[weights.extra]` table or a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats) (Qwen3-TTS Base, `adapters/qwen/kindlingai-tessera-qwen3-tts-base-single`, and the Qwen4-35B-A3B tiers, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-dual`, `-small-dual`, `-single` and `-small-single`, and the GLM-5.3-Flash 2x tier, `adapters/glm/kindlingai-tessera-glm53f-dual`, vendored byte
 for byte, so it cannot be rewritten) ships `adapters/_shared/<hash>-tessera-serve` instead, a copy that reads both forms into the
-same map (the way tesserax does) and is otherwise identical. Edit the shared wrapper only for a change every tessera image should
+same map (the way tesserax does) and is otherwise identical. `adapters/_shared/8974542d-tessera-serve` is the copy of `1e7199d2-tessera-serve` that also forwards `--kv-cache-tokens`; it exists so the tiers that pass a measured pool do not rebuild every other tessera image, and only recipes with a `kv-cache-tokens` argument ship it. Edit the shared wrapper only for a change every tessera image should
 take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
 and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
 weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
@@ -1286,7 +1286,7 @@ placeholders with the same `sed` (the context and slots arguments for `CTX`/`KVT
 `/models/target` into `$XDG_CACHE_HOME/kimi-k31-q4d/<VONK_MODEL_REVISION>-<converter checksum>/kimi-k3.1-pro-exlr8-q4d`, in a staging directory beside it (the converter's links are relative, so the staging
 directory is at the final depth), checked for resolving links and renamed into place, reused when present; the recipe pins `VONK_MODEL_REVISION` to its primary Model's commit and declares the converted copy as
 working disk. The image has neither g++ nor Python, so its Dockerfile installs both and compiles a one-line OpenMP library at build time. `--verbs` takes the first two devices of the platform's `NCCL_IB_HCA`, and only rank 0 takes `--host` and `--port` (as `start.sh` does) and `--served-model-name` (ours). The wrapper is installed at `/opt/vonk/bin/tessera-serve`, the path the tessera engine word requires, and syncs the staged directory before the rename.
-tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` or a drafter's `target_vocab` override), so the converted dense shards load; an overlay on this recipe would fail its dense checksum check.
+tesserax checks no file hash while loading a release (its SHA-256 and checksum checks run only for a `--dense-overlay` with a manifest or a drafter's `target_vocab` override), so the converted dense shards load; only a `--dense-overlay` with a manifest would fail its dense checksum check.
 Each further Spark tier of the kit is its own context, because a kit lock binds one Model (`adapters/inkling/kindlingai-tessera-ink2-bit225-single`,
 `-bit325-single`, `adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`; `adapters/glm/kindlingai-tessera-glm53f-single` and `-dual`
 declare their drafter as a second `hf-revision`, `adapters/glm/kindlingai-tessera-glm53-four` its drafter and vision tower,
@@ -1343,6 +1343,12 @@ drowzeys' Keys `wo_b` overlay is such a recipe (`deepseek-v4-1-flash-1214-keys-a
 `KEYS_WO_B_SIDECAR` and `WEIGHTS_SUBDIR=ds41f-1214-ablit`, and `dsgb10-launch` then runs the creator's vendored `patch_dsw_wob.py`
 (with `crc32c_stdin`, built without `-march=native`) on the staged rank file right after `dsw_convert` and before the rename, so a
 killed run leaves a `.partial` that is prepared again. The variable is unset for every other recipe, whose preparation is unchanged.
+drowzeys' Keys `o_proj` overlay is the same kind of recipe on the Kimi q4d wrapper (`kimi-k3-1-pro-k1-q4d-keys-abliterated-drowzeys-tessera-four`): a second Model
+(`kimi-k3-1-pro-keys-o-proj-overlay-9d31ec4f`, the creator's gated add-on repository, catalogued with its sidecar and `apply_o_proj.py` but not his other scripts) is mounted at `/models/overlay`,
+because the manifest's `also` cannot verify files only Hugging Face holds, and the recipe sets `KEYS_O_PROJ_SIDECAR` and `VONK_OVERLAY_REVISION`. With the first set, the wrapper
+runs `apply_o_proj.py` (unchanged, with `os.link` replaced by a symlink to the real file, because `/models` is another device than the cache) into
+`$XDG_CACHE_HOME/kimi-k31-q4d/<key>/kimi-k3.1-pro-exlr8-ablit` (staged, synced, renamed, reused; the key adds the overlay revision, the immutable commit holding the script and the sidecar) and the converter reads that copy; with it unset nothing changes. The script reads and writes tensors through torch, so the image
+installs `safetensors` and the CPU torch from a hash lock (PyPI's aarch64 wheel pulls the CUDA libraries). Its working disk is the stock recipe's plus the rewritten dense shards of layers 10 to 70 (30,827,459,584 bytes, from the Model's file sizes) and the sidecar's copy (the script copies it across devices).
 
 Sybil Solutions' Pico recipe (`runtime.engine: dsgb10`, `adapters/deepseek/sybil-solutions-pico-four`,
 `tests/recipes/test_dsgb10_sybil_launcher.py`) follows one launch file of the creator's registry
@@ -1514,6 +1520,22 @@ Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and r
 with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
 bind of `serving.serve()`; a front end that binds anything else refuses, and the build runs `atlas-serve --check`.
 
+dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
+`tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload
+archive, fetched with curl and checked with `sha256sum`) with the creator's own stages: the three digest-pinned bases, `cargo fetch --locked`,
+and `cargo build --frozen --release --features long-context` (the 512K profile the creator's Docker default tunes; the 1M
+paged-context build is labelled unqualified by the creator and is not carried). The creator's cpu-tests stage is skipped.
+The window is fixed by that build (524,288 positions, no engine argument), so the API document states `max_input_tokens`
+and `CONTEXT_ARGUMENTS` has no entry; the session count is `NANO_SESSIONS` (2 to 4 on this build) and the recipe binds
+`--sessions` to `concurrency` (`CONCURRENCY_ARGUMENTS`). The engine refuses a non-loopback bind without an API key, so
+`nosia-serve` (`--host`, `--port`, `--sessions`) runs it on loopback with its key variables unset (not emptied: an empty
+`NANO_API_KEY_FILE` beside `NANO_CLIENT_KEYS_FILE` means something else to it) and puts socat on the platform's address,
+discarding socat's output and ending both processes when either ends, as `tensorfold-loopback` does. The final image has no
+Python, so the launcher is bash. Peak memory comes from the engine's own start-up memory gate (fixed weights and buffers,
+plus per session its state and the K/V cache at 512K, plus a 4 GiB margin) and the 3.49 GiB the creator allows for the vision
+encoder the first image loads, since the creator publishes no MemAvailable measurement; it is an estimate until the hardware try.
+The engine accepts images (data URLs only), so the recipe API document lists image input.
+
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
 hyperflare-recipes, FlashInfer) from pinned commits and a hash lock; the kit declares each pin in its `recipes/flare-glm53.json`. Flare serves a
@@ -1620,9 +1642,9 @@ because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
 assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
-multimodal recipe, and the other way round: an added recipe whose api document declares
-`image` input on its default launch (an opt-in option does not count) needs a smoke case whose request sends an image (`V_RED`, an OCR,
-detection or decision image case); `tools/recipes-cli check-image-smoke-case` judges added recipes only; an edit or refresh of an existing recipe passes. When a kit's or base image's entrypoint injects the flags from
+multimodal recipe, and the other way round: an added recipe, or a recipe whose api document turns
+`image` input on for its default launch (an opt-in option does not count), needs a smoke case whose request sends an image (`V_RED`, an OCR,
+detection or decision image case); `tools/recipes-cli check-image-smoke-case` judges those; any other edit or refresh of an existing recipe passes. When a kit's or base image's entrypoint injects the flags from
 inside the image, or the engine enables a parser by itself for the model type (gpt-oss
 on vLLM and TensorRT-LLM), record them with their source in
 `qualification/kit-engine-flags.json`.
@@ -2177,9 +2199,9 @@ that one extension and exactly one media type (`text/plain`); the Controller the
 
 A creator's own smoke proves only what it sends: compare its requests with the
 shared cases the recipe selects (A391 turns thinking off per request; MIS_A391
-sends only `reasoning_effort` `none`; a Mistral model that refuses `none`, such as
-Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
-reasoning) and expect uncovered paths to fail first.
+sends only `reasoning_effort` `none`; a Mistral model on vLLM that refuses `none`,
+such as Mistral 5 Nano, uses the MIS_LOW_* cases, which send `low` with room for its
+reasoning; tessera maps `none` for Mistral 5, so that refusal is vLLM's) and expect uncovered paths to fail first.
 
 A media smoke proves one small, safe output, not full-quality generation. Keep
 native resolution, topology and output codecs; use the smallest frame count the

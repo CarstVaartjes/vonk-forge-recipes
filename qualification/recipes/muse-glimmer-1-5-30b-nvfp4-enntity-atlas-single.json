@@ -1,0 +1,15 @@
+{
+  "id": "vonk-forge/muse-glimmer-1-5-30b-nvfp4-enntity-atlas-single",
+  "service_recipes": {
+    "alias": "sparkglimmer",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context canaries; reasoning_effort low for short probes; text only, one request at a time"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323"
+    ]
+  }
+}

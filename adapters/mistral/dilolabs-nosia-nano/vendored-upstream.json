@@ -1,0 +1,9 @@
+{
+  "ours": [
+    "nosia-serve"
+  ],
+  "source": {
+    "commit": "7ba9e66d5078d99e6eb76d98d8fa50333fec9034",
+    "repo": "dilolabs/nosia-nano"
+  }
+}

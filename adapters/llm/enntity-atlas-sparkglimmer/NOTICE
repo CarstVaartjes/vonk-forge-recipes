@@ -1,0 +1,11 @@
+SparkGlimmer uses Atlas under AGPL-3.0-only. The exact engine commit and Git
+tree are listed in install/atlas-source.json. The source is at
+https://github.com/Enntity/atlas and the upstream project is
+https://github.com/Atlas-Inf/atlas.
+
+The model architecture and checkpoint layout follow Meta's Muse Glimmer 1.5
+release:
+https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-NVFP4
+
+The checkpoint is distributed under its own license and usage policy. No
+model files are included in this repository.

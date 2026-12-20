@@ -5,7 +5,7 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # Python environment (/opt/sglang); PyTorch 2.14.0+cu132 and the fork's requirements/cuda.txt; the aarch64 vLLM
 # wheel the model card pins (WHEEL_COMMIT; sha256-checked here); Mistral's NemoChonk vLLM fork at the commit
 # build.sh checks out (FORK_COMMIT; a digest-checked codeload archive instead of a git clone) with the kit's
-# patches/nemochonk-sm121.diff applied and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
+# patches/nemochonk-sm121.diff and then patches/florian-ports.diff (Florian's GDP kernels, parser cache, MTP prefill row skip and adaptive top-k routing) applied and its Python sources laid over the wheel; FlashInfer 0.7.6.post1 patched by
 # scripts/patch-flashinfer.py and its CUTLASS fused-MoE module prebuilt for sm_121a with the kit's environment; the b12x
 # decode MoE kernel patched by scripts/patch-flashinfer-b12x.py; and tuning/fp4-modules.json and
 # tuning/draft-vocab-32768.json at /tuning, where the patched model reads them. The kit's 2-bit head screen (q2head/)
@@ -16,7 +16,7 @@ FROM docker.io/lmsysorg/sglang@sha256:ee7b5f2e97a68a122f172f26bbb6bc76f7f3e50599
 # FlashInfer loads before any cache, so the non-root runtime on a read-only root loads it instead of compiling it on
 # its first start. We add the Vonk launcher and the runtime user.
 LABEL org.opencontainers.image.source="https://github.com/sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark" \
-      org.opencontainers.image.revision="232f7396cf293d75e2c99c65e9656fb3316a96cf" \
+      org.opencontainers.image.revision="a91c084f1bbd0d0007f84b5f60ca763584f6fea2" \
       org.opencontainers.image.licenses="Apache-2.0"
 
 ENV VIRTUAL_ENV=/opt/sglang PATH=/opt/sglang/bin:$PATH
@@ -27,7 +27,7 @@ ARG WHEEL_COMMIT=5443de9e975463966b139b7d0432f074b3f0cfc2
 ARG VLLM_WHEEL=vllm-0.35.0rc1.dev1031+g5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl
 ARG VLLM_WHEEL_SHA256=580cdc7b90b56f04fa707fa7a9bd03b9415faa99655034de06d788d24af5f65a
 
-COPY patches/nemochonk-sm121.diff /opt/vonk/build/nemochonk-sm121.diff
+COPY patches/nemochonk-sm121.diff patches/florian-ports.diff /opt/vonk/build/
 RUN mkdir -p /opt/vonk/build/engine \
     && curl -fsSL "https://codeload.github.com/mistral/Mistral5-NemoChonk-Preview/tar.gz/${NEMOCHONK_COMMIT}" -o /tmp/nemochonk.tar.gz \
     && echo "${NEMOCHONK_ARCHIVE_SHA256}  /tmp/nemochonk.tar.gz" | sha256sum -c - \
@@ -35,6 +35,7 @@ RUN mkdir -p /opt/vonk/build/engine \
     && rm /tmp/nemochonk.tar.gz \
     && cd /opt/vonk/build/engine \
     && git apply /opt/vonk/build/nemochonk-sm121.diff \
+    && git apply /opt/vonk/build/florian-ports.diff \
     && curl -fsSL "https://wheels.vllm.ai/${WHEEL_COMMIT}/vllm-0.35.0rc1.dev1031%2Bg5443de9e9-cp311-abi3-manylinux_2_28_aarch64.whl" -o "/tmp/${VLLM_WHEEL}" \
     && echo "${VLLM_WHEEL_SHA256}  /tmp/${VLLM_WHEEL}" | sha256sum -c - \
     && uv pip install --python /opt/sglang/bin/python \

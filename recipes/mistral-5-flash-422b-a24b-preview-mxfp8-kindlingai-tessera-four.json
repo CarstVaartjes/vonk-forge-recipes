@@ -57,7 +57,7 @@
       "KindlingAI",
       "Mistral AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/7b2326aa60d236748325c91538e0a267ea8c0d49/mistral-5-flash/dgx-spark/4x/mxfp8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/blob/bb08be4387ab2dce86915bb4b263319ad8c77481/mistral-5-flash/dgx-spark/4x/mxfp8-tessera/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-18",
@@ -89,6 +89,11 @@
         "name": "slots",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 2621440
       },
       {
         "name": "served-model-name",

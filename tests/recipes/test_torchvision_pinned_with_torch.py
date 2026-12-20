@@ -29,6 +29,9 @@ NO_TORCHVISION_BASES = (
     # The MiaAI-Lab dsgb10 image: Rust and CUDA stages build the engine; only the CUDA runtime stage is final, and its
     # vision encoder and the checkpoint code import torch, numpy and PIL only.
     "docker.io/library/rust@sha256:",
+    # tessera's release image: the Rust engine and its CUDA runtime, no Python at all (the kimi q4d adapter adds python3 and
+    # a CPU torch for the creator's apply_o_proj.py; nothing imports torchvision).
+    "ghcr.io/kindlingai/tessera@sha256:",
 )
 FROM_LINE = re.compile(
     r"^FROM\s+(?:--\S+\s+)?(\S+)(?:\s+AS\s+(\S+))?", re.MULTILINE | re.IGNORECASE

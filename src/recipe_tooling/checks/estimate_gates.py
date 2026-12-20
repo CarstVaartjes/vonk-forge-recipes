@@ -240,7 +240,7 @@ def main(argv: list[str] | None = None) -> int:
         "--diff", help="unified -U0 diff to judge: a file, or - for stdin"
     )
     group.add_argument(
-        "--base", help="developer shortcut: diff HEAD against this revision"
+        "--base", help="diff the working tree against the merge base with REV"
     )
     group.add_argument("--all", action="store_true", help="audit whole test files")
     arguments = parser.parse_args(argv)

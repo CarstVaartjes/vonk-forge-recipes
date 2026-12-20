@@ -23,7 +23,7 @@
     }
   },
   "kit": {
-    "commit": "232f7396cf293d75e2c99c65e9656fb3316a96cf",
+    "commit": "a91c084f1bbd0d0007f84b5f60ca763584f6fea2",
     "repo": "sojufx/Mistral5-NemoChonk-Nano-NVFP4-DGX-Spark"
   }
 }

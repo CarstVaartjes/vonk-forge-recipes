@@ -684,7 +684,7 @@ def test_a_timeout_is_a_failed_reply_for_reads_and_an_error_for_calls() -> None:
 _BASE = "agents-a1-nvfp4-r0b0tlab-vllm-single"
 
 
-_ARGUMENT = "deepseek-v4-1-flash-1214-mia-tensorfold-dual"  # --max-tokens 32768
+_ARGUMENT = "deepseek-v4-1-flash-1214-mia-tensorfold-dual"  # --max-tokens 262144
 
 
 _OPTION = (
@@ -796,7 +796,7 @@ def test_an_always_on_route_reads_its_default_from_the_runtime_argument(
     )
     result, sent = _bounded_chat_smoke(gateway, definitions, facts, thinking=5000)
     assert result.ok, result.failure
-    assert sent["max_tokens"] == 32768
+    assert sent["max_tokens"] == 262144
 
 
 def test_an_always_on_route_defaulting_to_the_remaining_context_sends_no_cap(
