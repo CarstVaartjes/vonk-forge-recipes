@@ -1,0 +1,75 @@
+#!/opt/hibana/.venv/bin/python
+"""The Vonk Forge launcher for the Hibana engine serving NemoChonk Nano on one Spark.
+
+It mirrors the creator's tools/serve.py: it calls `hibana.api.server.serve` directly, because the `hibana serve` command turns on relaxed
+acceptance of drafted tokens by default and the creator's recipe always checks them exactly. The host, port, context and batch size come
+from the recipe's arguments (the creator's HOST, PORT, MAX_CONTEXT and MAX_BATCH); the speculation depth is the creator's HIBANA_SPEC, one
+of the engine settings the recipe exports.
+
+The platform's root is read-only and the engine builds its CUDA extensions at first use, so the image's build of them (under
+/opt/hibana-prebuilt) is copied into the writable TORCH_EXTENSIONS_DIR once, a directory at a time, renamed into place; a kernel with no
+copy compiles at first use there, as in the creator's setup.
+"""
+
+import argparse
+import os
+import shutil
+import sys
+from pathlib import Path
+
+PREBUILT = Path("/opt/hibana-prebuilt/torch_extensions")
+STATE_DIRECTORIES = (
+    "HOME",
+    "XDG_CACHE_HOME",
+    "CUDA_CACHE_PATH",
+    "FLASHINFER_WORKSPACE_BASE",
+    "TORCH_EXTENSIONS_DIR",
+    "TRITON_CACHE_DIR",
+)
+
+
+def seed_extensions(prebuilt: Path, target: Path) -> None:
+    """Copy each prebuilt extension build into `target` unless it is there already (a partial copy is never left under its name)."""
+    target.mkdir(parents=True, exist_ok=True)
+    for build in sorted(prebuilt.iterdir()) if prebuilt.is_dir() else ():
+        destination = target / build.name
+        if destination.exists():
+            continue
+        staging = target / f".{build.name}.{os.getpid()}"
+        shutil.rmtree(staging, ignore_errors=True)
+        shutil.copytree(build, staging, symlinks=True)
+        try:
+            staging.rename(destination)
+        except OSError:
+            shutil.rmtree(staging, ignore_errors=True)  # another start renamed its copy first
+
+
+def main(argv: list[str]) -> None:
+    parser = argparse.ArgumentParser(prog="hibana-serve")
+    parser.add_argument("--host", required=True)
+    parser.add_argument("--port", type=int, required=True)
+    parser.add_argument("--max-context", type=int, required=True)
+    parser.add_argument("--max-batch", type=int, required=True)
+    arguments = parser.parse_args(argv)
+    for name in STATE_DIRECTORIES:
+        if os.environ.get(name):
+            Path(os.environ[name]).mkdir(parents=True, exist_ok=True)
+    if os.environ.get("TORCH_EXTENSIONS_DIR"):
+        seed_extensions(PREBUILT, Path(os.environ["TORCH_EXTENSIONS_DIR"]))
+
+    from hibana.api.server import serve
+
+    serve(
+        host=arguments.host,
+        port=arguments.port,
+        target="nemochonk",
+        proposer="mtp",
+        spec=int(os.environ["HIBANA_SPEC"]),
+        state_strategy="snapshots",
+        max_batch=arguments.max_batch,
+        max_context=arguments.max_context,
+    )
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

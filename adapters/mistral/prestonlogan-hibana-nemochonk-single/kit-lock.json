@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "3f5e10f3218b530e1daafd96accc76204a12f2a5",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "3f5e10f3218b530e1daafd96accc76204a12f2a5",
+      "repo": "prestonlogan/hibana"
+    },
+    "kernels": {
+      "commit": "5c93d1018ecea3faacf9feacf222daf058a4e535",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "5c93d1018ecea3faacf9feacf222daf058a4e535",
+      "repo": "local-inference-lab/flashinfer"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "734979ee6f2e51b194a223139ce58b00f7a6dde2",
+      "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+      "revision": "734979ee6f2e51b194a223139ce58b00f7a6dde2"
+    }
+  },
+  "kit": {
+    "commit": "4e2e0e56643dbb43c0da0c87acdda053607747d9",
+    "repo": "prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark"
+  }
+}

@@ -580,6 +580,12 @@
         "licenses/Picom-code/pico-dgx-ds4/NOTICE"
       ]
     },
+    "prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark": {
+      "license": "MIT",
+      "texts": [
+        "licenses/prestonlogan/Mistral5-NemoChonk-Nano-Single-DGX-Spark/LICENSE"
+      ]
+    },
     "prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark": {
       "license": "unlicensed-upstream",
       "request": "https://github.com/prestonlogan/Qwen4-35B-FP8-Single-DGX-Spark/issues/3"

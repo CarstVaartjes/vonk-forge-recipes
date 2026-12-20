@@ -555,6 +555,7 @@ secrets/
 /adapters/mistral/lastingchild-spark-m5nano-dual/peer_watch.py
 /adapters/mistral/lastingchild-spark-m5nano-dual/scan-sm121.py
 /adapters/mistral/lastingchild-spark-m5nano-dual/vllm-wrapper.py
+/adapters/mistral/prestonlogan-hibana-nemochonk-single/scan-sm121.py
 /adapters/mistral/sojufx-nemochonk-nano-nvfp4-single/scan-sm121.py
 /adapters/mistral/voxtral-mini-4b-realtime-vllm-single/vllm
 /adapters/nemotron/amarjeet-super-vl-nvfp4-single/launcher

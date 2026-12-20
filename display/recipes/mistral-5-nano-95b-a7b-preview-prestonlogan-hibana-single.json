@@ -1,0 +1,24 @@
+{
+  "alignment": "standard",
+  "description": "Mistral 5 Nano Preview (NemoChonk 95B-A7B: 95.2B total and 6.7B active parameters, MXFP4 routed experts, an MXFP8 and BF16 trunk) on one DGX Spark with prestonlogan's fork of Hibana, a Python and PyTorch inference engine with its own CUDA kernels for the Spark's GB10 (Hibana itself supports this model from its version 0.4.0; the creator pins a separate fork with its own kernels). The creator publishes no image, so this one builds the creator's pinned source: the fork and the b12x kernel library with the creator's one-line patch, the Python environment locked by the engine's own lock file (PyTorch 2.13 with CUDA 13.0), and the engine's CUDA kernels compiled for the GB10 during the image build where that works without a GPU, the rest at first use, so a first start is slower. The model's own MTP drafter proposes three tokens ahead for one request and fewer as more requests run together, and the model checks every drafted token exactly. The creator calls the setup quality-matched, not bit-exact: three groups of 16-bit weights also get an 8-bit copy that is used while writing the answer, and some arithmetic runs in a different order; the creator measured 233 of 240 checks, the same as Mistral's own vLLM build on the same questions. The launch is the creator's: a context of 1,048,576 tokens (prompt, reasoning and output together; the creator tested a prompt of 952,604 tokens) and up to eight requests decoded together. Speeds are the creator's own measurements on a Spark, not measured here: about 74 tokens per second on agent turns (median 73.6, against 26.5 for Mistral's vLLM build), about 60 for a single chat request, 116 to 125 in total for four users at once, and about 3,930 prompt tokens per second reading a 27K-token prompt. Images are accepted as base64 data URLs. Reasoning is always on: reasoning_effort is low, high (the default) or max, the model has no thinking-off mode, the reasoning arrives as reasoning_content and counts toward max_tokens, so leave room (the creator advises at least 1,024). The model card recommends temperature 1.0, top_p 1.0 and min_p 0.005; the server's min_p default is 0, so send min_p yourself. Tool calls work with tool_choice auto, several in one turn; this engine refuses a required or named tool_choice and response_format for this model, so the API lists auto only and no structured output. The server answers chat completions, completions and the Anthropic Messages API, not the Responses API. Differences from the creator's setup: the server listens on the container's address (the creator's default is loopback), and the creator's start.sh checks and helpers are not carried: the privileged file-cache clearing, the 100 GiB start gate and the 3 GiB memory watchdog, because the platform admits and guards memory itself. Memory is the creator's measurement: the whole machine peaked at about 111 GiB of its 123 GiB across the 952,604-token prompt and two 250K-token prompts at once, with about 12 GiB available at the lowest, so this recipe takes nearly the whole Spark. Licences, for information: the weights under the Mistral 5 Ecosystem Open-Weight License (a modified MIT licence), the engine Apache-2.0, the kit MIT.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "mistral-5-nano-95b-a7b-preview-prestonlogan-hibana-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "hibana",
+    "mistral",
+    "mistral-5",
+    "mtp",
+    "multimodal",
+    "mxfp4",
+    "nemochonk",
+    "prestonlogan",
+    "reasoning",
+    "single",
+    "spark",
+    "tool-use"
+  ],
+  "title": "Mistral 5 Nano 95B-A7B Preview Hibana single Spark (prestonlogan)"
+}

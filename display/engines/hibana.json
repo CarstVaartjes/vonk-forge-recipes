@@ -1,0 +1,16 @@
+{
+  "about": {
+    "differs": "Hibana is one of the engines made for the Spark's GB10 rather than a general serving stack such as vLLM or SGLang, but unlike Atlas, spark-engine, nosia and the other Rust engines it is a Python and PyTorch program with its own CUDA kernels, compiled on first use, alongside kernels from FlashInfer and Triton. It runs a handful of models, not one: its own list covers Qwen, Nemotron and Mistral's NemoChonk, each with a built-in speculative-decoding setup (the model's own drafter, or a separate draft model) in which the model checks every drafted token.",
+    "sources": [
+      "https://github.com/sharar-project/hibana",
+      "https://github.com/prestonlogan/hibana/tree/recipe/nemochonk-v1.0"
+    ],
+    "summary": "Hibana is a local inference engine for the NVIDIA DGX Spark's GB10, written in Python on PyTorch with its own CUDA kernels. It loads a model's checkpoint directly, applies the chat template and tokenizer itself and serves an OpenAI-compatible API with streaming, tool calls, reasoning returned apart from the answer and, through the Messages route, the Anthropic wire format, with speculative decoding that uses the model's own drafter.",
+    "trade_offs": "The catalog runs the model creator's fork of Hibana, pinned to one commit, which carries its own NemoChonk kernels, rather than the upstream release. It is a young project with an alpha status, and its CUDA kernels compile on first use unless the image built them, so a cold start takes longer. For NemoChonk the server answers tool_choice auto only (a required or named tool choice and response_format are refused) and has no Responses route. Its memory planning takes most of the Spark's memory."
+  },
+  "homepage": "https://github.com/sharar-project/hibana",
+  "kind": "engine-display",
+  "slug": "hibana",
+  "spdx": "Apache-2.0",
+  "title": "Hibana"
+}
