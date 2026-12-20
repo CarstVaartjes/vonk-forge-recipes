@@ -66,7 +66,7 @@ RUN mkdir /libs \
 FROM docker.io/nvidia/cuda:13.0.2-base-ubuntu24.04@sha256:2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701
 LABEL org.opencontainers.image.title="REXL3 rexl3-serve for Muse Glimmer 1.5" \
       org.opencontainers.image.source="https://github.com/vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe" \
-      org.opencontainers.image.revision="18d6b12e40391bbc303669589a8d0953fb32164c" \
+      org.opencontainers.image.revision="6bbcea98a0d90fb7d2d74295dfc6605b2c326cc0" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       io.vonk.rexl3.source="https://github.com/REXL3/REXL3" \
       io.vonk.rexl3.revision="fedf876e8c60907e3b8d0f1f077384d73b43bf2a" \
