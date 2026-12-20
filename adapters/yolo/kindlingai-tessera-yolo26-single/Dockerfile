@@ -1,5 +1,5 @@
 # KindlingAI's YOLO26 FP16 recipes for one DGX Spark (kindlingai/recipes at commit 7b2326aa, MIT, the directories
-# https://github.com/kindlingai/recipes/tree/bb08be4387ab2dce86915bb4b263319ad8c77481/yolo26n/dgx-spark/1x/fp16-tessera
+# https://github.com/kindlingai/recipes/tree/902da633bda8cd58e94487236df2e25c441709a1/yolo26n/dgx-spark/1x/fp16-tessera
 # and its yolo26s, yolo26m, yolo26l, yolo26x and yolo26s-pose siblings) run tesserax, tessera's Rust server, with the creator's
 # recipe.toml of each size (task "detect") on Ultralytics' YOLO26 checkpoints in FP16, answering POST /v1/detect. The kit needs
 # tesserax 0.7.6 or newer and patches nothing; this pins the promoted release image (tag latest, v0.8.8). This pins tessera's
@@ -8,10 +8,10 @@
 # wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence
 # texts and the non-root user. One image serves the six sizes: each recipe names its own kit recipe.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670
+FROM ghcr.io/kindlingai/tessera@sha256:a5605491ab86096edacd8244f88ef6cd952a23622d315d825ef51527ba61f6c0
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="bb08be4387ab2dce86915bb4b263319ad8c77481" \
+      org.opencontainers.image.revision="902da633bda8cd58e94487236df2e25c441709a1" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
