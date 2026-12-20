@@ -19,7 +19,9 @@ RECIPES = sorted((ROOT / "recipes").glob("*.json"))
 
 # vLLM, SGLang and tessera take the name from the same runtime argument (tesserax
 # answers 404 to any other `model`: frontend/serve/src/wire.rs check_model).
-CHECKED_ENGINES = {"vllm", "sglang", "tessera", "nosia"}
+CHECKED_ENGINES = {"vllm", "sglang", "tessera", "nosia", "rexl3"}
+# rexl3-serve refuses (404 model_not_found) a request `model` that is not its `--served-model-name` or a `--model-alias`
+# (crates/server/src/field_policy.rs validate_model), so its recipes name the served name in `served-model-name` like tessera.
 # nosia-nano refuses any request `model` but its one built-in name (src/server.rs MODEL, checked in tokens()).
 FIXED_NAMES = {"nosia": {"mistralai/NemoChonk-Nano-95B-A7B-Preview"}}
 # The other engines are not checked here: llama.cpp, TensorFold, EXL3 and DS4

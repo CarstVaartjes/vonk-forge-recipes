@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "fedf876e8c60907e3b8d0f1f077384d73b43bf2a",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "fedf876e8c60907e3b8d0f1f077384d73b43bf2a",
+      "repo": "REXL3/REXL3"
+    }
+  },
+  "kit": {
+    "commit": "18d6b12e40391bbc303669589a8d0953fb32164c",
+    "repo": "vcruz305/Meta-Muse-Glimmer-1.5-SAGE-REXL3-recipe"
+  }
+}
