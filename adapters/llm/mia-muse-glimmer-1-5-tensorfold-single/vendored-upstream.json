@@ -13,11 +13,9 @@
   "ours": [
     "licenses/",
     "scan-sm121.py",
-    "tensorfold-serve"
+    "tensorfold-serve",
+    "vonk-muse-glimmer-1-5-tensorfold-chat-template.jinja"
   ],
-  "renamed": {
-    "chat_template.jinja": "scripts/chat_template.jinja"
-  },
   "renamed_dirs": {
     "patches/": "zig/patches-upstream/"
   }
