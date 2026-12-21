@@ -150,7 +150,7 @@ SERVE = [
     "--max-model-len",
     "524288",
     "--slots",
-    "1",
+    "2",
 ]
 
 
@@ -195,8 +195,8 @@ def test_the_first_start_converts_fills_the_recipe_and_serves_rank_zero(start):
         f'draft = "{start.mounts / "draft"}"',
         "max_model_len = 524288",
         "kv_cache_tokens = 524288",
-        "slots = 1",
-        "max_batch_rows = 512",
+        "slots = 2",
+        "max_batch_rows = 2048",
         'weight_dtype = "int4_g32"',
         'head_dtype = "int4_g32"',
         'sum_wire = "fp8"',
