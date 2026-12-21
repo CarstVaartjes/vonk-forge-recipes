@@ -1301,6 +1301,10 @@ so engine and checkpoint never change under it). On two Sparks the rank converts
 are the platform's: the first `NCCL_IB_HCA` entry (the device holding the fabric address) is `--tp-dev0`, a second one
 `--tp-dev1`, and `NCCL_IB_GID_INDEX` is `--tp-gid-index`.
 The front end ignores `tool_choice` and `response_format`, so the API lists `auto` only and no structured output.
+`patch-image-sources.py` removes the front end's `file://` and bare-path image sources from `frontend/src/vision.rs`
+before the cargo build (a security edge: an API request must not make the workload read its own files); such a request
+gets a 400 that does not name the path. Only `data:` URIs load, since the creator's front end already refuses http(s)
+URLs. The patch fails the build when the source moves.
 
 bonellisystems' Pico recipe (`runtime.engine: dsgb10`, `adapters/deepseek/bonellisystems-pico-four`,
 `tests/recipes/test_dsgb10_launcher.py`) builds the kit's dsgb10 engine (`dsgb10_rank`, `dsw_convert`, `engram_pack`)
