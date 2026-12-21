@@ -774,6 +774,38 @@ which the Sparks lack (`CUFILE_FORCE_COMPAT_MODE` is rejected with cuFile error
 See [b12x disk transports](https://github.com/local-inference-lab/b12x/blob/2cc7f66aaef76a9c7cbb660a1efb865cf3f26c88/docs/disk-embedding-backends.md)
 and [InstantTensor backend selection](https://github.com/scitix/InstantTensor#backend-selection).
 
+### Media downloads
+
+A served request can name a web-link (http/https) image, video or audio file, which the
+engine downloads into memory, and workloads run without a memory limit. A vLLM or
+TensorRT-LLM image therefore runs the shared cap step from `adapters/_shared/` in its final
+stage, before its last `USER`, with the interpreter that has the engine. The step reads the
+cap from the platform's variable on every fetch; with no variable, the body is read whole.
+Engines with their own limit keep it: vLLM from v0.28.1rc0 (`VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB`),
+TensorRT-LLM from 1.3.0rc15 (200 MiB) and SGLang from 0.5.18 (`media_url_max_file_size_mb`,
+64 MiB).
+
+The refresh adds the step when it edits such a Dockerfile. By hand, copy the one
+`adapters/_shared/<hash>-<step>` into the build context as `<context>/<step>` (a plain file,
+byte for byte), list it under `ours` in the context's `vendored-upstream.json` if that vendors upstream files,
+and run it:
+
+```dockerfile
+COPY cap-vllm-media.py /tmp/cap-vllm-media.py
+RUN python3 /tmp/cap-vllm-media.py && rm /tmp/cap-vllm-media.py
+```
+
+| Step | Engine text it patches | The variable it reads |
+| --- | --- | --- |
+| `cap-vllm-media.py` | The uncapped `get_bytes` and `async_get_bytes` of `vllm/connections.py` (v0.19 to v0.28.0) | `VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB` (MiB) |
+| `cap-trtllm-media.py` | The uncapped async loaders of `tensorrt_llm/inputs/utils.py` that `trtllm-serve` uses (1.2.0 to 1.3.0rc14: one `await response.read()`, two `await response.content.read()`) | `VONK_MEDIA_URL_MAX_BYTES` (bytes) |
+
+A patched reader refuses a declared `Content-Length` over the cap, streams at most the cap
+plus one byte and raises `ValueError` (HTTP 400) over it. Text the step does not know (an
+engine with its own cap, a fork, another release) is left as it is and the step says so in
+the build log. `tools/recipes-cli check-media-url-cap` enforces the step (see the guard
+repair map).
+
 ### Memory: preserve proof, reserve by need
 
 The shared `vonk_forge_contracts.memory_admission.evaluate_memory_admission` owns
@@ -2454,6 +2486,7 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tools/recipes-cli check-nccl-ib-hca`, `tests/tools/test_check_nccl_ib_hca.py` | An added line under `adapters/` (scripts and extensionless launchers too, not `.md`/`.rst`/`.txt`) that assigns `NCCL_IB_HCA` to anything but the inherited platform value (`$NCCL_IB_HCA`, `environ["NCCL_IB_HCA"]`, optionally with a `${NCCL_IB_HCA:-...}` default). Each 200 Gb/s port is two RDMA devices and the helper names both; one device cuts the link to about 112 Gb/s. Read or forward the variable, never set it. A verbatim creator copy (`recipe_tooling.verbatim_copies`, as for `check-pickle-loads`) keeps the creator's own value and is not judged (owner, 2026-12-13). Only added lines count. |
 | `tools/recipes-cli check-nccl-selector-copy`, `tests/tools/test_check_nccl_selector_copy.py` | An added line under `adapters/` (not `.md`/`.rst`/`.txt`) that hands the inherited `NCCL_SOCKET_IFNAME` or `NCCL_IB_HCA` unchanged to another environment variable (`environ[x] =`, `setdefault`, a `"NAME":` entry, an upper-case `NAME=`, or any name after `export`/`-e`/`--env`). The helper exports them with NCCL's exact-match `=` (`==<netdev>`, `==<dev>:<port>[,...]`; `TP_SOCKET_IFNAME` and `GLOO_SOCKET_IFNAME` are bare), which UCX, Open MPI, `MN_IF_NAME`, sockets and RDMA libraries read as a name that does not exist: strip it first (`${NCCL_IB_HCA#=}`, `.lstrip("=")`). Forwarding the same name and lower-case locals (read, then strip) pass. A verbatim creator copy is not judged. Only added lines count. |
 | `tools/recipes-cli check-ngc-shell-entrypoint`, `tests/tools/test_check_ngc_shell_entrypoint.py` | An adapter launcher installed as `runtime.entrypoint[0]` on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`, including `tensorrt-llm/release`) that does not start with `#!/bin/sh` or `#!/bin/bash`. The image sets `BASH_ENV=/etc/bash.bashrc`, which sources `/etc/shinit_v2` and selects the image's CUDA compat driver; a non-shell launcher (Python `execv`, `#!/usr/bin/env python3`) skips it and runs on the host driver (`cudaErrorUnsupportedPtxVersion`). An NGC-image entrypoint must be a shell script. Judged when the diff adds or changes the launcher or its Dockerfile (a base-image switch counts). |
+| `tools/recipes-cli check-media-url-cap`, `tests/tools/test_check_media_url_cap.py`, `tests/recipes/test_media_url_cap_steps.py` | An adapter Dockerfile the diff adds or changes, built by a `vllm` or `tensorrt-llm` recipe, does not run that engine's cap step (`cap-vllm-media.py`, `cap-trtllm-media.py`) in a final-stage `RUN`, or its build context lacks a byte-identical copy of the one `adapters/_shared/<hash>-<step>` version; or `adapters/_shared/` holds other than one version of a step (a corrected step replaces the old file, and the refresh then replaces each stale copy). The refresh adds both (and lists the copy under `ours`) to the Dockerfiles it edits; by hand: [Media downloads](#media-downloads). Only added or changed Dockerfiles count; there is no allowlist. |
 | `tools/recipes-cli check-wire-only`, `tests/tools/test_check_wire_only.py` | An added line under `contracts/src/` defines a public top-level function not named in `SHARED_FUNCTIONS` (`vonk_forge_contracts/__init__.py`, the one owner list), or walks the filesystem (`glob(`, `rglob(`, `.iterdir(`, `os.walk(`, `open(`, `.read_text(`, `.read_bytes(`, a `library_root` or `root: Path` parameter). The wheel is wire only; a check over the library or a status derivation lives in `src/recipe_tooling` (`library_checks`, `qualification/status`, `qualification/api_checks`). Name a new shared function in the list, or move the code out. Only added lines count. |
 | `tools/recipes-cli check-closed-sets`, `tests/tools/test_check_closed_sets.py` | A closed set is defined outside `contracts/src/vonk_forge_contracts/executed.py` or `shown.py` (a `StrEnum`/`Enum`, a module alias of a multi-value `Literal`, or an inline multi-value `Literal` on a field), or a field uses a `shown.py` set without `Annotated[X \| UnrecognisedWord, KeepUnrecognised]`. Move the set into the module that matches (`executed.py` when the platform executes it, `shown.py` when a reader keeps unknown words of it); a strict producer twin of a `Published<Name>` class keeps the bare set. Single-value tags stay inline. |
 | `tools/recipes-cli check-final-stage-ldd`, `tests/tools/test_check_final_stage_ldd.py` | An added or final-stage-changed adapter Dockerfile on a plain CUDA runtime/base image copies a binary into `bin/` without `RUN ! ldd <binary> \| grep "not found"`. Only added lines count. |
@@ -2590,6 +2623,9 @@ diverge, run `tools/adapter-sources unshare <path>...` (it drops the path from t
 A changed shared file counts as a change to every adapter it is placed in, and so does a path
 whose declaration names other content than at the merge base; a path that only
 moved out of Git (placed with the same bytes and mode) counts as no change.
+The media cap steps are the exception: each context commits a plain copy, so refresh PRs
+stay independent, and `check-media-url-cap` checks its bytes against the one `_shared`
+version ([Media downloads](#media-downloads)).
 
 ### Dependency locks and build-time smokes
 

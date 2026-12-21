@@ -90,6 +90,7 @@ NOT_NIGHTLY: Mapping[str, str] = {
     "check-document-reads": "judges added lines only",
     "check-final-stage-ldd": "judges added lines only",
     "check-identity-compare": "judges added lines only",
+    "check-media-url-cap": "judges added lines only",
     "check-model-construction-device": "judges added lines only",
     "check-nccl-ib-hca": "judges added lines only",
     "check-nccl-selector-copy": "judges added lines only",

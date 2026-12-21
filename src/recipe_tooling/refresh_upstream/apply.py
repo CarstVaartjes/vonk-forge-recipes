@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from recipe_tooling.checks import media_url_cap
+
 APP_AUTH: Any = None
 
 
@@ -17,7 +19,9 @@ APP_AUTH: Any = None
 
 
 def apply_edits(root: Path, edits: dict[str, bytes | None]) -> dict[str, bytes | None]:
-    """Write edits; returns what is needed to undo them."""
+    """Write edits, then give an edited vLLM or TensorRT-LLM image its media cap step
+    (``media_url_cap.add_steps``); returns what is needed to undo the edits (the refresh
+    resets the tree, which also drops an added step)."""
     undo: dict[str, bytes | None] = {}
     for name, data in edits.items():
         path = root / name
@@ -27,6 +31,7 @@ def apply_edits(root: Path, edits: dict[str, bytes | None]) -> dict[str, bytes |
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
+    media_url_cap.add_steps(root, {name for name, data in edits.items() if data})
     return undo
 
 
@@ -107,6 +112,16 @@ def verify_steps() -> list[tuple[str, list[str]]]:
                 sys.executable,
                 "tools/recipes-cli",
                 "check-document-reads",
+                "--base",
+                "origin/main",
+            ],
+        ),
+        (
+            "media download cap",
+            [
+                sys.executable,
+                "tools/recipes-cli",
+                "check-media-url-cap",
                 "--base",
                 "origin/main",
             ],

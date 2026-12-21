@@ -15,6 +15,7 @@ from recipe_tooling.adapter_mirror import documents
 from recipe_tooling.adapter_sources import AdapterSources, materialize
 from recipe_tooling.checks import build_context_sources as checker
 from recipe_tooling.kit_pins.archive import archive_url
+from recipe_tooling.qualification.documents import recipe
 from recipe_tooling.refresh_upstream import apply as refresh_apply
 from recipe_tooling.refresh_upstream import assessment as refresh_assessment
 from recipe_tooling.refresh_upstream import catalog_view as refresh_catalog_view
@@ -75,7 +76,11 @@ def test_a_moved_codeload_archive_is_declared_and_the_tree_builds(
     (root / old_path).write_bytes(ARCHIVES[OLD])
     build = {"context": {"path": "adapters/x"}, "dockerfile": "adapters/x/Dockerfile"}
     (root / "recipes").mkdir()
-    (root / "recipes/r.json").write_text(json.dumps({"execution": {"build": build}}))
+    document = recipe("qwen3-6-35b-a3b-nvfp4-mtp-nvidia-vllm-single").model_dump(
+        mode="json", exclude_none=True
+    )
+    document["execution"]["build"].update(build)
+    (root / "recipes/r.json").write_text(json.dumps(document))
     catalog = refresh_catalog_view.Catalog(root)
     assessor = refresh_assessment.Assessor(catalog, object(), None, {})  # pyright: ignore[reportArgumentType]
     target = refresh_model.Target("github", REPO, NEW, "2026-12-08", None, None, "u")
