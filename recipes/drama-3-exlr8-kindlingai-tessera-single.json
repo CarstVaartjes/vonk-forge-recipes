@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
+        "digest": "b0f9af1d7af34686e6ffc0cd9cb02eab9c70b0e8e6cf4ee2efb3d63ad34782f7",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -1941,8 +1941,8 @@
     "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/drama-3"
   },
   "release": {
-    "released_at": "2026-12-20",
-    "version": "0.8.14"
+    "released_at": "2026-12-21",
+    "version": "0.8.17"
   },
   "runtime": {
     "arguments": [
