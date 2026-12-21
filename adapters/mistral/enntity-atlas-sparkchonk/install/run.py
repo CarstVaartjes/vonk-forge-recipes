@@ -287,11 +287,16 @@ class Runner:
             if not request.get("ignore_eos") and tokens[-1] == self.eos
             else "length"
         )
-        if request.get("tools") and reason == "stop":
-            content, calls = tool_calls.parse(self.tok, tokens)
+        if request.get("tools"):
+            content, calls = tool_calls.parse(
+                self.tok, tokens, truncated=(reason == "length")
+            )
             if calls:
                 message.update(content=content or None, tool_calls=calls)
-                reason = "tool_calls"
+                if reason == "stop":
+                    reason = "tool_calls"
+            elif reason == "length":
+                message["content"] = content
         return {
             "id": f"chatcmpl-{time.time_ns()}",
             "object": "chat.completion",

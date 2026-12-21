@@ -18,8 +18,38 @@ def messages_ok(messages):
             raise TypeError("Tool conversations require text content")
 
 
-def parse(tokenizer, ids):
-    """Handle several calls and suppress any calls inside internal reasoning."""
+def parse_one(tokenizer, ids):
+    """Validate one Tekken tool call starting with token 9. Return call dict or None."""
+    clean = [t for t in ids if t not in (2, 34, 35)]
+    if not clean or clean[0] != 9 or 32 not in clean[1:]:
+        return None
+    split = clean.index(32, 1)
+    name = tokenizer.decode(clean[1:split]).strip()
+    args = tokenizer.decode(clean[split + 1 :]).strip()
+    try:
+        obj = json.loads(args)
+    except ValueError:
+        return None
+    if not name or not isinstance(obj, dict):
+        return None
+    call_id = "".join(
+        secrets.choice(string.ascii_letters + string.digits) for _ in range(9)
+    )
+    return {
+        "id": call_id,
+        "type": "function",
+        "function": {"name": name, "arguments": args},
+    }
+
+
+def parse(tokenizer, ids, *, truncated=False):
+    """Handle several calls and suppress any calls inside internal reasoning.
+
+    When ``truncated`` is True (max_tokens reached without EOS), only calls
+    explicitly closed by a subsequent token 9 delimiter are accepted; the
+    undelimited trailing call is dropped without leaking raw Tekken tool
+    markup into visible content.
+    """
     clean = []
     thinking = False
     for token in ids:
@@ -31,21 +61,17 @@ def parse(tokenizer, ids):
     if not starts:
         return tokenizer.decode(clean).strip(), []
     text = tokenizer.decode(clean[: starts[0]]).strip()
+    spans = (
+        list(zip(starts[:-1], starts[1:], strict=True))
+        if truncated
+        else list(zip(starts, starts[1:] + [len(clean)], strict=True))
+    )
     calls = []
-    for i, end in zip(starts, starts[1:] + [len(clean)], strict=True):
-        if 32 not in clean[i + 1 : end]:
+    for i, end in spans:
+        call = parse_one(tokenizer, clean[i:end])
+        if call is None:
+            if truncated:
+                return text, calls
             return tokenizer.decode(clean).strip(), []
-        split = clean.index(32, i + 1, end)
-        name = tokenizer.decode(clean[i + 1 : split]).strip()
-        args = tokenizer.decode(clean[split + 1 : end]).strip()
-        try:
-            obj = json.loads(args)
-        except ValueError:
-            return tokenizer.decode(clean).strip(), []
-        if not name or not isinstance(obj, dict):
-            return tokenizer.decode(clean).strip(), []
-        call_id = "".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(9))
-        calls.append(
-            {"id": call_id, "type": "function", "function": {"name": name, "arguments": args}}
-        )
+        calls.append(call)
     return text, calls
