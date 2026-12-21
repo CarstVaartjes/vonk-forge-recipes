@@ -9,8 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
-from urllib.parse import urlsplit
 
+from recipe_tooling.qualification.documents import creators
 from recipe_tooling.upstream_drift.model import (
     GITHUB_REPO_LINK,
     LISTING_PAGE_SIZE,
@@ -22,7 +22,6 @@ from recipe_tooling.upstream_drift.model import (
     NOTICE_WORDS,
     SIGNAL_WORKERS,
     CreatorFinding,
-    CreatorsFile,
     CreatorSignals,
     RemoteNotFound,
     SignalError,
@@ -213,15 +212,14 @@ def _readme_notice(client: ProviderClient, repository: str) -> CreatorFinding | 
 
 
 def _creator_owners(root: Path) -> list[str]:
-    creators = CreatorsFile.model_validate_json(
-        (root / "policy/creators.json").read_text(encoding="utf-8")
-    )
+    """The GitHub accounts the creator displays claim: the accounts we follow."""
+
     owners: dict[str, str] = {}
-    for creator in creators.creators:
-        parts = urlsplit(creator.url)
-        segments = [part for part in parts.path.split("/") if part]
-        if parts.hostname == "github.com" and segments:
-            owners.setdefault(segments[0].lower(), segments[0])
+    for creator in creators(root).values():
+        for owner in creator.owners:
+            host, _, account = owner.partition("/")
+            if host == "github.com" and account:
+                owners.setdefault(account.lower(), account)
     return sorted(owners.values(), key=str.lower)
 
 
@@ -244,9 +242,7 @@ def scan_creator_signals(
         owners = _creator_owners(root)
     except (OSError, ValueError) as error:
         owners = []
-        owner_error = SignalError(
-            subject="policy/creators.json", detail=str(error)[:256]
-        )
+        owner_error = SignalError(subject="display/creators", detail=str(error)[:256])
     else:
         owner_error = None
 
