@@ -1,4 +1,4 @@
-# christopherowen/spark-ds41f release spark-ds41f-1221 (4167330a5ed427130c5c40873842bafc83b9b189) on one to eight DGX Sparks: every shape
+# christopherowen/spark-ds41f release spark-ds41f-1221 (2c80ef365df279d6ff1df3d0dfab5a9c454562dd) on one to eight DGX Sparks: every shape
 # of the release runs this one image.
 # The creator publishes no image: `bin/spark build prepare` clones and patches every upstream on the host and `bin/spark build image` hands
 # docker/Dockerfile the exported contexts. This file is that build, from source, converted to the platform's static build policy and otherwise
@@ -24,7 +24,7 @@
 
 ARG KIT_BASE_IMAGE=docker.io/vllm/vllm-openai@sha256:3b2e7471d4c251342621a6bb03a58854cf66f5a596d04490a759485262d3b816
 ARG SPARK_DS41F_UPSTREAM=https://github.com/christopherowen/spark-ds41f
-ARG SPARK_DS41F_REVISION=4167330a5ed427130c5c40873842bafc83b9b189
+ARG SPARK_DS41F_REVISION=2c80ef365df279d6ff1df3d0dfab5a9c454562dd
 # Compile parallelism: the release sizes jobs from MemAvailable. The hosted builder has 4 vCPUs and 15 GiB of RAM plus swap, so 2.
 ARG NCCL_COMPILE_JOBS=2
 ARG TILELANG_COMPILE_JOBS=2
@@ -213,7 +213,7 @@ RUN . /tmp/versions.env \
  && rm /tmp/check-sparknet.py /tmp/versions.env
 
 LABEL org.opencontainers.image.source="https://github.com/christopherowen/spark-ds41f" \
-      org.opencontainers.image.revision="4167330a5ed427130c5c40873842bafc83b9b189" \
+      org.opencontainers.image.revision="2c80ef365df279d6ff1df3d0dfab5a9c454562dd" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 
