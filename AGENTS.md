@@ -203,12 +203,10 @@ binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing sh
 library fails the image build, not the hardware start. `tools/recipes-cli check-final-stage-ldd`
 checks only added or changed Dockerfiles (`tests/tools/test_check_final_stage_ldd.py`).
 
-A vLLM or TensorRT-LLM image runs the shared cap step `adapters/_shared/<hash>-cap-{vllm,trtllm}-media.py` in its
-final stage, which caps a web-link media download at the platform's value (`VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB`,
-`VONK_MEDIA_URL_MAX_BYTES`) on the engine text it knows and leaves any other text as it is; the refresh adds the step to
-the Dockerfiles it edits. No recipe or adapter sets a media size knob above the cap. `tools/recipes-cli check-media-url-cap`
-judges added Dockerfiles and lines and the recipes of changed images
-([authoring guide, media downloads](docs/recipe-authoring.md#media-downloads)).
+A vLLM or TensorRT-LLM image runs its media cap step (a copy of `adapters/_shared/<hash>-cap-{vllm,trtllm}-media.py` in its
+context) in its final stage: on the engine text it knows, it caps a web-link media download at the platform's variable and
+leaves any other text as it is. The refresh adds the step to the Dockerfiles it edits; `tools/recipes-cli check-media-url-cap`
+judges added or changed Dockerfiles ([authoring guide, media downloads](docs/recipe-authoring.md#media-downloads)).
 
 Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
 
