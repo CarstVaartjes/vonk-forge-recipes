@@ -1,0 +1,322 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "9daea2863da1884aa971a72cb2f65cfaf80ebe3006dd4e398376a6b3f7d0f392",
+        "repository": "myllmbox/muse-glimmer-15-30b-nvfp4-vllm"
+      },
+      "context": {
+        "path": "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-single"
+      },
+      "dockerfile": "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-single/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-glimmer-1-5-30b-nvfp4-dflash2-myllmbox-vllm-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "muse-glimmer-1.5-30b"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/Muse-Glimmer-1.5-30B-NVFP4"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "3d3be7a7561fef0ce2d6bb577051c03a7d31ab68f4d64d95bd7a16a4eb5ca5af",
+        "kind": "model",
+        "publisher": "meta",
+        "slug": "muse-glimmer-1-5-30b-nvfp4-10be8b0a"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/Muse-Glimmer-1.5-30B-NVFP4-assistant"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "078d57bf37ebc8fba21e26fb6b835f3ec6dd1d0edb9834da7e49358d7f241cdf",
+        "kind": "model",
+        "publisher": "meta",
+        "slug": "muse-glimmer-1-5-30b-assistant-29586efd"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "myllmbox",
+      "Meta (model and drafter)",
+      "vLLM contributors"
+    ],
+    "source_reference": "https://github.com/myllmbox/Muse-Glimmer-1.5-30B-NVFP4-recipe/tree/b8449bb96085af3b2046eaa344894775a2988bbf"
+  },
+  "release": {
+    "released_at": "2026-12-21",
+    "version": "1"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "muse-glimmer-1.5-30b"
+      },
+      {
+        "name": "generation-config",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.70"
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "limit-mm-per-prompt",
+        "setting": null,
+        "value": "{\"image\": 1, \"video\": 1}"
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "kernel-config",
+        "setting": null,
+        "value": "{\"linear_backend_per_quant\": {\"nvfp4_w4a16\": \"humming\", \"nvfp4_w4a4\": \"humming\"}}"
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "muse_glimmer"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "muse_glimmer"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/Muse-Glimmer-1.5-30B-NVFP4-assistant\",\"num_speculative_tokens\":15,\"rejection_sample_method\":\"block\",\"draft_sample_method\":\"probabilistic\",\"kv_cache_dtype\":\"bfloat16\"}"
+      },
+      {
+        "name": "chat-template",
+        "setting": null,
+        "value": "/opt/vonk/muse-glimmer-1-5-chat-template.jinja"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models/Muse-Glimmer-1.5-30B-NVFP4"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "PYTHONUNBUFFERED",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "MALLOC_MMAP_THRESHOLD_",
+        "value": "65536"
+      },
+      {
+        "name": "MALLOC_TRIM_THRESHOLD_",
+        "value": "131072"
+      },
+      {
+        "name": "VLLM_MAX_MEDIA_REQUEST_DECODE_BYTES",
+        "value": "0"
+      },
+      {
+        "name": "MBX_DFLASH_DRAFT_QUANT",
+        "value": "nvfp4"
+      },
+      {
+        "name": "MBX_DEPTH_MODE",
+        "value": "off"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 16384
+    }
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 19300419539,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 97664262042,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 256,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "muse-glimmer-1.5-30b",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
