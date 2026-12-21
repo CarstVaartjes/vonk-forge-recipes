@@ -9,7 +9,8 @@
     "licenses/",
     "exllamav3-serve",
     "patch-tabby-vision.py",
-    "VISION_LOAD.md"
+    "VISION_LOAD.md",
+    "patch-tabby-admin.py"
   ],
   "kit": {
     "dependencies": {
