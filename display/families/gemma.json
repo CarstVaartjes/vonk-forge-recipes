@@ -67,23 +67,6 @@
       ],
       "slug": "gemma-31b",
       "title": "Gemma 31B"
-    },
-    {
-      "about": {
-        "differs": "It is the embedding Line: it turns text (and, in the full model, images, video and audio) into number vectors for search and clustering and does not chat or write text.",
-        "sources": [
-          "https://huggingface.co/google/embeddinggemma-2"
-        ],
-        "summary": "EmbeddingGemma 2 is Google DeepMind's embedding model built on the Gemma 4 architecture. It maps text, code, images, video and audio into one 768-dimension vector space for search, retrieval, classification and clustering, understands over 100 languages, and its vectors can be truncated to 512, 256 or 128 numbers (Matryoshka)."
-      },
-      "models": [
-        {
-          "slug": "embeddinggemma-2",
-          "title": "EmbeddingGemma 2"
-        }
-      ],
-      "slug": "embeddinggemma-2",
-      "title": "EmbeddingGemma 2"
     }
   ],
   "slug": "gemma",

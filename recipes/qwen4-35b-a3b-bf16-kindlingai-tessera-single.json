@@ -574,44 +574,12 @@
       }
     }
   ],
-  "options": [
-    {
-      "choices": [
-        {
-          "default": true,
-          "help": "The creator's default: 1,048,576-token requests on 16 slots with a 3,145,728-token FP8 KV pool shared across them; the creator's lowest MemAvailable across its full certification was 28.90 GiB.",
-          "label": "FP8 KV (default)",
-          "value": "default"
-        },
-        {
-          "args": [
-            {
-              "name": "profile",
-              "value": "kv6m"
-            }
-          ],
-          "help": "The creator's --profile kv6m: an NVFP4 KV pool of 6,291,456 tokens on the same 16 slots (+100% KV pool capacity); the creator's lowest live MemAvailable was 24.49 GiB.",
-          "label": "kv6m (NVFP4 KV)",
-          "memory": {
-            "entrypoint": {
-              "peak_bytes": 102219810570,
-              "reserve_bytes": 8000000000
-            }
-          },
-          "value": "kv6m"
-        }
-      ],
-      "help": "Which of the creator's recipe.toml presets tesserax runs (its --profile): the default 3.1M-token FP8 KV pool or profile kv6m, the 6.3M-token NVFP4 KV pool. Both serve 1,048,576-token requests on sixteen slots with DFlash2.",
-      "label": "Creator preset",
-      "name": "preset"
-    }
-  ],
   "provenance": {
     "attribution": [
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/e3ca0d587a33b06294990e7a53a3bc942ddc28a2/qwen4-35b-a3b/dgx-spark/1x/bf16-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/ea6ec981e2753a103d0d7f69c9119d595e8b1940/qwen4-35b-a3b"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -623,6 +591,16 @@
         "name": "recipe",
         "setting": null,
         "value": "qwen4-35b-a3b-gb10x1"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "bf16"
+      },
+      {
+        "name": "components",
+        "setting": null,
+        "value": "speculate=dflash2"
       },
       {
         "name": "host",
@@ -645,6 +623,16 @@
         "value": null
       },
       {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 3624320
+      },
+      {
         "name": "served-model-name",
         "setting": null,
         "value": "qwen4-35b-a3b"
@@ -662,7 +650,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 16
+      "value": 8
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -694,7 +682,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 97484609126,
+            "peak_bytes": 103310030950,
             "reserve_bytes": 8000000000
           }
         }

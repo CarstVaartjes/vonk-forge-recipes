@@ -4,7 +4,7 @@ It also binds each recipe to its vendored creator recipe.toml: the recipe names 
 recipe, the build context vendors the recipe.toml by its Dockerfile install path, its ``[weights] hf`` pin is the
 Model the recipe mounts at /models/target and each ``[weights] extra`` pin the Model it mounts at
 /models/<name> (the kit declares no image, so the tessera recipes carry no kit lock that would
-check this). Every tessera adapter ships the same wrapper, or the copy that also reads a ``[weights.extra]`` or ``[profile.NAME.weights.extra]`` table.
+check this). Every such adapter ships the one wrapper copy, which also reads a ``[weights.extra]`` or ``[profile.NAME.weights.extra]`` table.
 """
 
 import os
@@ -21,16 +21,19 @@ from recipe_tooling import vendored_kit_recipe
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
-ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
-# The copy of the wrapper that also reads the [weights.extra] and [profile.NAME.weights.extra] tables, for the kits whose recipe.toml uses either.
-TABLE_ADAPTER = ROOT / "adapters/mistral/kindlingai-tessera-nano-exlr8-dual"
-TABLE_WRAPPER = "d969ab4b-tessera-serve"
+# The wrapper every recipe.toml kit ships: it reads the inline extra and the [weights.extra] and
+# [profile.NAME.weights.extra] tables.
+WRAPPER = "d969ab4b-tessera-serve"
+ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single"
+# The kit the default image stand-in holds, under the name SERVE passes.
+KIT = ADAPTER / "qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+NAME = "qwen4-35b-a3b-exlr8-gb10x1"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
 SERVE = [
     "--recipe",
-    "glm53-gb10x4",
+    NAME,
     "--host",
     "0.0.0.0",
     "--port",
@@ -71,6 +74,11 @@ def run(tmp_path: Path):
     bin_dir.mkdir()
     (bin_dir / "tesserax").write_text(FAKE_TESSERAX)
     (bin_dir / "tesserax").chmod(0o755)
+    default_image = tmp_path / "default-image"
+    (default_image / "examples/recipes" / NAME).mkdir(parents=True)
+    (default_image / "examples/recipes" / NAME / "recipe.toml").write_bytes(
+        KIT.read_bytes()
+    )
 
     def call(
         env: dict[str, str],
@@ -80,9 +88,7 @@ def run(tmp_path: Path):
     ):
         # `image` stands in for the image's /opt/vonk/tessera; /models is tmp_path/mounts.
         script = (context / "tessera-serve").read_text()
-        script = script.replace(
-            "/opt/vonk/tessera", str(image or ADAPTER.relative_to(ROOT))
-        )
+        script = script.replace("/opt/vonk/tessera", str(image or default_image))
         script = script.replace("mounts=/models", f"mounts={tmp_path / 'mounts'}")
         wrapper = tmp_path / "tessera-serve"
         wrapper.write_text(script)
@@ -118,12 +124,12 @@ def placement(world: int, rank: int, hca: str) -> dict[str, str]:
     }
 
 
-def test_one_spark_serves_the_vendored_recipe_on_the_mounted_model(run):
+def test_one_spark_serves_the_vendored_recipe_on_the_mounted_model(run, tmp_path):
     done, argv = run({}, *SERVE)
     assert done.returncode == 0, done.stderr
     assert argv == [
         "--recipe",
-        "adapters/llm/kindlingai-tessera/examples/recipes/glm53-gb10x4",
+        str(tmp_path / "default-image/examples/recipes" / NAME),
         "--model",
         "/models/target",
         "serve",
@@ -250,15 +256,9 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
 
 
 def test_an_extra_that_is_not_mounted_stops_before_tesserax(run, tmp_path):
-    document = next(
-        d
-        for d in kit_toml_recipes()
-        if "extra" in tomllib.loads(kit_recipe(d).read_text())["weights"]
-    )
-    name = recipe_name(document)
-    image = image_with(tmp_path, kit_recipe(document), name)
-    context = ROOT / document.execution.build.context.path
-    done, argv = run({}, "--recipe", name, image=image, context=context)
+    kit_file = tmp_path / "recipe.toml"
+    kit_file.write_text(EXTRA_FORMS["inline"])
+    done, argv = run({}, "--recipe", "kit", image=image_with(tmp_path, kit_file, "kit"))
     assert done.returncode == 2
     assert argv is None
 
@@ -290,7 +290,7 @@ def staged_extras(run, tmp_path: Path, toml: str, context: Path):
 @pytest.mark.parametrize("form", EXTRA_FORMS)
 def test_both_forms_of_extra_stage_each_repository_from_its_mount(run, tmp_path, form):
     # tesserax reads both forms into one map.
-    done, argv, staged = staged_extras(run, tmp_path, EXTRA_FORMS[form], TABLE_ADAPTER)
+    done, argv, staged = staged_extras(run, tmp_path, EXTRA_FORMS[form], ADAPTER)
     assert done.returncode == 0, done.stderr
     assert argv is not None
     assert staged == sorted(Path(s.replace("@", "/")) for s in (CODEC, DRAFT))
@@ -311,7 +311,7 @@ def test_a_passed_profiles_extra_table_is_staged_from_its_mount(run, tmp_path):
     kit_file.write_text(toml)
     image = image_with(tmp_path, kit_file, "kit")
     done, argv = run(
-        {}, "--recipe", "kit", "--profile", "small", image=image, context=TABLE_ADAPTER
+        {}, "--recipe", "kit", "--profile", "small", image=image, context=ADAPTER
     )
     assert done.returncode == 0, done.stderr
     assert argv is not None
@@ -339,23 +339,18 @@ def test_a_passed_profiles_extra_table_is_staged_from_its_mount(run, tmp_path):
     ],
 )
 def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml):
-    done, argv, _ = staged_extras(run, tmp_path, toml, TABLE_ADAPTER)
+    done, argv, _ = staged_extras(run, tmp_path, toml, ADAPTER)
     assert done.returncode == 2
     assert argv is None
 
 
 @pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
-    # A kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table ships the copy that reads it; every other kit the shared one.
-    table = re.search(
-        r"^\[(profile\.[\w-]+\.)?weights\.extra\]",
-        kit_recipe(document).read_text(),
-        re.MULTILINE,
-    )
-    wanted = ROOT / "adapters/_shared" / (TABLE_WRAPPER if table else "tessera-serve")
     context = ROOT / document.execution.build.context.path
-    assert (context / "tessera-serve").read_bytes() == wanted.read_bytes()
-    # Neither copy forwards a KV pool or dtype: it refuses either argument.
+    assert (context / "tessera-serve").read_bytes() == (
+        ROOT / "adapters/_shared" / WRAPPER
+    ).read_bytes()
+    # The wrapper forwards no KV pool or dtype: it refuses either argument.
     names = {a.name for a in document.runtime.arguments}
     names |= {a.name for o in document.options for c in o.choices for a in c.args}
     assert not names & {"kv-cache-tokens", "kv-dtype"}

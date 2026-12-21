@@ -1213,12 +1213,8 @@ configuration difference is never metadata: the recipe then binds the kit's revi
 field never reaches the engine (the launch sets it, or the engine does not read it). A kit revision the hub no longer
 serves binds the catalogued Model the same way, with the comparison against the served head as its reason.
 
-KindlingAI's tessera recipes (`runtime.engine: tessera`, `adapters/llm/kindlingai-tessera`,
-`tests/recipes/test_tessera_serve_wrapper.py`) are directories of the engine's own repository (`examples/recipes/<name>`,
-one `recipe.toml` each). One adapter vendors every such `recipe.toml` byte for byte at its kit path under
-`/opt/vonk/tessera` and runs `FROM` the release image the creator promoted to `:latest`, whose commit it cites (`source`
-in `vendored-upstream.json`: the directories name no image, so there is no kit lock; the published-image follow moves
-both). Each recipe names its directory with a `recipe` argument; a `recipe.toml` with named `[profile.<name>]` tables
+KindlingAI's tessera recipes (`runtime.engine: tessera`) run a creator `recipe.toml` (`tests/recipes/test_tessera_serve_wrapper.py`)
+or a v2 model definition (below). Each recipe names its directory with a `recipe` argument; a `recipe.toml` with named `[profile.<name>]` tables
 is resolved by tesserax's own hardware filter (GPU count from `--peers`), and a creator profile that is a user's choice
 (KindlingAI's `--profile fast`) is an option whose choice passes a `profile` argument, which the wrapper hands on as
 `--profile`, so every `profile` value must name a `[profile.<name>]` table of that adapter's vendored `recipe.toml` (a missing one makes every rank exit `unknown profile`; `test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe` fails it); the wrapper runs
@@ -1226,28 +1222,26 @@ is resolved by tesserax's own hardware filter (GPU count from `--peers`), and a 
 alias, because tesserax answers 404 to any other request `model` (`tests/recipes/test_served_model_name.py`). On several
 Sparks it adds `--rank`, `--peers` (each `VONK_PEER_ADDRS` entry at `VONK_MASTER_PORT`) and `--verbs`, the devices of the
 platform's `NCCL_IB_HCA` without its `=` prefix and `:port` suffixes (tessera reads `:n` as a GID index); `--moe` and
-`--sums` stay in the creator's `recipe.toml`. A recipe whose `module` is a Rust crate gets the crate built to wasm in a
-Dockerfile stage at the same commit and placed at that path, where tesserax reads it as a file. A `[weights] extra`
+`--sums` stay in the creator's `recipe.toml`. A `[weights] extra`
 repository (a drafter or a speech codec, given as a one-line inline table `extra = { draft = "owner/repo@commit" }`) is a second Model the recipe
 mounts at `/models/<name>`: tesserax would fetch it into its recipes cache (`hf/<owner>/<repo>/<commit>`) unless that
 directory holds a `.complete` marker, so the wrapper links the mounted files there and writes the marker, and refuses an
-extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
-`recipe.toml` uses the `[weights.extra]` table or a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats; vendored byte
-for byte, so it cannot be rewritten) ships `adapters/_shared/d969ab4b-tessera-serve` instead, a copy that reads both forms into the
-same map (the way tesserax does) and is otherwise identical. Neither forwards a KV pool or dtype. Edit the shared wrapper only for a change every tessera image should
-take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
+extra it cannot read or that is not mounted. The wrapper, `adapters/_shared/d969ab4b-tessera-serve`, reads the inline form, the
+`[weights.extra]` table and a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats; the
+`recipe.toml` is vendored byte for byte, so it cannot be rewritten) into one map, the way tesserax does; it forwards no KV pool or dtype. Edit it only for a change every such
+image should take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
 and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
 weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
 option: its kit lock reads that table's `hf` line, because a kit lock binds one Model. What the API claims follows the serving path: batched DFly or MTP-plus-DFlash speculation (`--mtp` with slots > 1, `frontend/serve/src/task/mtp.rs`) and a launch without
 `--guided` refuse `response_format`, so `structured_output` is false there (single-rank native MTP or `--draft` DFlash,
 batched too since tessera #2376, with `--guided` serves it, and with `--guided` so does speculation over ranks with a draft, as the GLM-5.3-Flash 2x tier launches); a forced
 `tool_choice` is a prompt prefix or guide that the chat format's `call_prefix` supports.
-A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-single`) gets its own adapter context
+A tessera kit from `kindlingai/recipes` (`adapters/qwen/kindlingai-tessera-qwen4-exlr8-single`) gets its own adapter context
 with its own `source` and kit lock (the `recipe.toml`'s `[weights] hf` as an `hf-revision`); its Dockerfile copies that
 `recipe.toml` to `/opt/vonk/tessera/examples/recipes/<its name>` (a directory of ours when the creator's name has a character the
 wrapper's `--recipe` refuses: GLM-5.3's `glm-5.3` is installed as `glm53-exlr8-gb10x4`; the test finds the vendored file by
 that install path), where the wrapper reads it, and the context carries the
-`tessera-serve` wrapper byte for byte (the shared one, or the copy for a `[weights.extra]` or `[profile.NAME.weights.extra]` table; `test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
+`tessera-serve` wrapper byte for byte (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs`). Its engine image
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 KindlingAI publishes each model as one v2 definition, `<model>/model.json` (a base, variants, components with a ladder of
 rungs) with its `<model>/overlays.json` (patches by backend and device architecture, `scoped` by variant, node count and

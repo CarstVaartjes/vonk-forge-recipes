@@ -77,7 +77,7 @@
       "KindlingAI",
       "Mistral AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/mistral-5-nano/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/ea6ec981e2753a103d0d7f69c9119d595e8b1940/mistral-5-nano"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -89,6 +89,11 @@
         "name": "recipe",
         "setting": null,
         "value": "mistral-5-nano-exlr8-gb10x2"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "exlr8-dense"
       },
       {
         "name": "host",
@@ -109,6 +114,16 @@
         "name": "slots",
         "setting": "concurrency",
         "value": null
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "fp8"
+      },
+      {
+        "name": "kv-cache-tokens",
+        "setting": null,
+        "value": 8388608
       },
       {
         "name": "served-model-name",
@@ -160,7 +175,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 104851599360,
+            "peak_bytes": 104951427072,
             "reserve_bytes": 8000000000
           }
         }
@@ -177,7 +192,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 104905375744,
+            "peak_bytes": 104514826240,
             "reserve_bytes": 8000000000
           }
         }
