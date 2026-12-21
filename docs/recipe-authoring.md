@@ -1191,38 +1191,20 @@ wedged but live peer is not detected. `tests/recipes/test_adapter_rendezvous.py`
 that bypasses `peer_watch`; `tests/recipes/test_peer_watch.py` fails a launcher without the shared copy and tests the behaviour. Ray
 recipes need none: Ray's own health check ends rank 0.
 
-An engine whose wrapper takes its placement from the platform (`gr8`, `ds4`) reads `VONK_RANK`,
+An engine whose wrapper takes its placement from the platform (`ds4`) reads `VONK_RANK`,
 `VONK_WORLD_SIZE`, `VONK_LOCAL_ADDR`, `VONK_MASTER_ADDR`, `VONK_MASTER_PORT` and, in rank order,
 `VONK_PEER_ADDRS`; the recipe's arguments carry no rank. A wrapper over a creator's launcher maps them onto the
 creator's own settings and execs the creator's entrypoint (or, where it refuses a release it did not fetch, does
 its remaining steps and execs the engine's), uses the read-only `/models` mounts in place and moves
-every `/var/lib/...` path the creator wrote to under `/outputs/cache/<engine>`
-(`adapters/glm/kindlingai-gr8-flash-*`, `tests/recipes/test_gr8_serve_wrapper.py`; `adapters/deepseek/kindlingai-gr8-*`,
-`tests/recipes/test_gr8_deepseek_wrapper.py`). A creator option the platform cannot
-run (a host daemon) is left out with no option or mention; one it can run (gr8's compact expert copies) is an option
+every `/var/lib/...` path the creator wrote to under `/outputs/cache/<engine>`. A creator option the platform cannot
+run (a host daemon) is left out with no option or mention; one it can run is an option
 whose first start does the creator's prepare step into `/outputs/cache`. A kit with no Dockerfile that runs an engine's
-published image with its settings in `.env.example` (`adapters/glm/kindlingai-gr8-glm53-*`) declares that image from
+published image with its settings in `.env.example` declares that image from
 compose's `image:` line as an `oci-image` dependency and the Model from `.env.example`; the recipe's environment carries
 every active `.env.example` line (compose-only and placement lines excepted), its volume paths under `/outputs/cache`.
-Every gr8 recipe also sets `NOHASH=1`, gr8's launcher knob (`knobs/launch.yaml`) that skips the engine's checksum of every
-weight tensor at each load: the platform verifies a model's digests once, at ingress, and never hashes them again. Engines with
-no load-time checksum (Qwen3.8's `g6m4_qw38`, and Inkling's `g6m4_ink2`, which the kit's own `serve.sh` starts) carry it too, so
-the rule holds for every gr8 recipe and stays on when a refresh moves to an engine that adds one.
-A GLM53 TP=2 wrapper converts the DFlash2 drafter in native INT4 into `tp2-int4`, as gr8's launcher does at TP=2, so a
-pack of another mode is never reused.
 
-A kit of that shape that runs its own launcher script instead of the image's entrypoint (`adapters/inkling/kindlingai-gr8-ink2-single`,
-`tests/recipes/test_gr8_ink2_wrapper.py`) ships that script byte for byte at the kit's path (`renamed` in
-`vendored-upstream.json`); its wrapper maps the arguments onto the variables the script reads and execs it, with the
-script's working directory under `/outputs/cache/gr8`. Where such a script gives gr8's front end its own `--max-model-len`, the wrapper
-supplies the script's `FRONT` (`gr8-front`, ours, `tests/recipes/test_gr8_ink2_wrapper.py`), which drops that flag, so the front end reads the
-shim's hello as gr8's launcher does. A monorepo kit names its subdirectory in `provenance.source_reference`
+A monorepo kit names its subdirectory in `provenance.source_reference`
 and the Dockerfile header, and declares the Model from the file that holds its pin (`repo_pattern` for the repository line).
-
-A kit that is one directory of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-qw38-*`) cites a blob URL of its
-`compose.yaml` and keeps `"whole": true`, so a creator edit to `CAP` or `SESS` still raises a review. Its options that
-only add a word to `EXTRA_ENV` are wrapper variables the wrapper appends and unsets (`VISION`, `NO_MTP`, `DFL`); options
-that move `--sess` with them are one option, because two options may not change one argument.
 
 A kit that pins a Model revision other than the catalogued one binds the one catalogued Model through the dependency's
 `override` when the two differ only in files the recipe does not select, or only in metadata files (README, model card
@@ -1230,18 +1212,6 @@ images, eval results), even when the recipe mounts them; the reason records the 
 configuration difference is never metadata: the recipe then binds the kit's revision, unless the reason shows the changed
 field never reaches the engine (the launch sets it, or the engine does not read it). A kit revision the hub no longer
 serves binds the catalogued Model the same way, with the comparison against the served head as its reason.
-
-The embedding kits of `kindlingai/recipes` (`adapters/qwen/kindlingai-gr8-embed-*`, `settings.kind: embedding`) are the same shape with a
-shorter wrapper: it takes only `--host` and `--port`, because an embedding recipe has no `context_tokens`, so the creator's `MAX_MODEL_LEN`
-and `CAP` lines are the recipe's environment. Each size has its own adapter, since the lock binds one Model to its kit's `.env.example`.
-The route's `api` states text input only (`image: false`): the engine also embeds images through a `messages` field that the gateway's
-`/v1/embeddings` does not carry yet.
-The Drama 3 TTS kit (`adapters/fishaudio/kindlingai-gr8-drama3-single`, `tests/recipes/test_gr8_serve_wrapper.py`) is a generation recipe
-of the same shape whose wrapper also maps `--max-model-len` onto `CAP` (the rows of one stream) and `--sess` onto `SESS`; g6tts reads
-the `VARIANT` manifest in place in the kit's native weight mode (`EXTRA_ARGS=--weight-mode native`, so the recipe mounts
-the manifest widths' TP 1 index slices; the creator's three widths, bit200, bit300 and bit400, are the choices of its `variant` option,
-so it mounts the K2, K3 and K4 expert files and slices), and the API block is `audio_speech` with the front end's `default` voice and
-its `pcm`/`wav` formats.
 
 KindlingAI's tessera recipes (`runtime.engine: tessera`, `adapters/llm/kindlingai-tessera`,
 `tests/recipes/test_tessera_serve_wrapper.py`) are directories of the engine's own repository (`examples/recipes/<name>`,
@@ -2364,7 +2334,6 @@ review policies; no static guard can prove upstream completeness or honesty.
 | `tests/tools/test_contracts.py`, `tests/tools/test_contract_examples.py` | Strict root/field/relationship validation, bounded paths/argv, source/file identities. Correct data to the current definitions; regenerate examples/schemas after a contract change. |
 | `tools/recipes-cli check-recipe-model-references`, `tests/recipes/test_recipe_model_references.py`, `tests/tools/test_display_split.py` | Every pinned Model/file exists at the exact digest, and every Recipe and Model has exactly one display file and none is orphaned. Catalog the missing immutable Model or update all bindings together; add or remove the display with its document. |
 | `tools/recipes-cli compact-recipe-files --check`, `tests/tools/test_recipe_source.py` | A Model file list that a `file_selection` rule reproduces exactly is authored as the rule; expansion is the published document. Run `tools/recipes-cli compact-recipe-files`. |
-| `tests/recipes/test_gr8_manifest_widths.py`, `tests/fixtures/gr8-manifest-widths.json`, `tools/derive-gr8-manifest-widths` | An exlr8 gr8 recipe lists every `experts/exlr8-layer-N.kW.safetensors` its manifest reads, in every manifest it mounts (a Model whose expert files are all mounted is skipped); the shared expert counts at its own width (bit225 holds it at 4 on layers 3-77). Where the Model ships `index-slices/tp<TP>/`, it also lists `index-slices/tp<TP>/k<W>/rank<r>.safetensors` for every width W of such a manifest and every rank (gr8's trellis planner refuses a width without its slice). The manifest bytes are not in the repo, so the table (manifest sha256 to layers per width) is the offline source: run the tool on the published manifest and add the row. Every recipe whose `runtime.engine` is `gr8` also sets `NOHASH=1` (no load-time re-hash: digests are verified once, at ingress). |
 | `tools/recipes-cli check-model-families`, `tests/tools/test_check_model_families.py` | One consistent catalog hierarchy in the displays. Add the Family/Line/Model to `display/families` or correct the Model display's `lineage`; never a format in a Family or Line. |
 | `tools/recipes-cli check-display-about`, `tests/tools/test_check_display_about.py` | An added or changed recipe whose `runtime.engine` has no `display/engines/<engine>.json`, whose source account no `display/creators/*.json` claims in `owners`, a source account two creators claim, or an added or changed Family without `about`. Write the missing explanation from primary sources (see the Model section on explaining choices); add the account to the existing creator when it is the same person or organisation. |
 | `tools/recipes-cli check-recipe-topology --base origin/main`, `tests/recipes/test_recipe_topology_check.py` | Existing id keeps Spark count. Create a distinct topology id. |

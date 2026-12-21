@@ -392,34 +392,6 @@ def test_a_missing_context_argument_needs_an_explicit_input_limit() -> None:
         check_recipe_api(bare, undeclared)
 
 
-def _with_choice_limits(api: RecipeApi, value: str, **limits: Any) -> RecipeApi:
-    document = api.model_dump(mode="json")
-    for entry in document["option_choices"]:
-        if entry["value"] == value:
-            entry["api"].update(limits)
-    return RecipeApi.model_validate(document)
-
-
-def test_a_choice_that_sets_its_own_window_is_checked_against_it() -> None:
-    """shared launches --max-model-len 131072 over a 1048576 base; gr8 keeps 2 x MTP."""
-
-    slug = "inkling-2-mini-exlr8-kindlingai-gr8-single"
-    document, api = recipe(slug), recipe_api(slug)
-    window = 131072 - 2 * 7
-    check_recipe_api(
-        document, _with_choice_limits(api, "shared", max_input_tokens=window)
-    )
-    with pytest.raises(RecipeApiError, match=r"exceeds .*\(option preset=shared\)"):
-        check_recipe_api(
-            document, _with_choice_limits(api, "shared", max_input_tokens=window + 1)
-        )
-    # The base serves 1048576 - 14: a limit the gateway reads as the context is refused.
-    assert isinstance(api.api, ChatApi)
-    whole = api.api.model_copy(update={"max_input_tokens": None})
-    with pytest.raises(RecipeApiError, match=r"below context_tokens.*\(base"):
-        check_recipe_api(document, api.model_copy(update={"api": whole}))
-
-
 def test_default_output_tokens_names_a_runtime_argument() -> None:
     slug = "glm-5-3-flash-exl3-dflash2-tensorfold-mia-dual"
     document = recipe(slug)

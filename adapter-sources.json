@@ -569,10 +569,6 @@
       "adapters/qwen/flash-next-vllm-dual/LICENSE.upstream",
       "adapters/qwen/flash-next-vllm-single/LICENSE.upstream"
     ],
-    "adapters/_shared/0f03672a-gr8-serve": [
-      "adapters/glm/kindlingai-gr8-glm53-four/gr8-serve",
-      "adapters/glm/kindlingai-gr8-glm53-k4-four/gr8-serve"
-    ],
     "adapters/_shared/1126322e-LICENSE": [
       "adapters/glm/sfxnz-nvfp4-dflash2-vllm-dual/LICENSE",
       "adapters/nemotron/sfxnz-super-vl-single/LICENSE",
@@ -709,10 +705,6 @@
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/LICENSE",
       "adapters/nvidia/drowzeys-puzzle-75b-single/LICENSE"
     ],
-    "adapters/_shared/68831c21-gr8-serve": [
-      "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/gr8-serve",
-      "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/gr8-serve"
-    ],
     "adapters/_shared/808957bc-LICENSE.upstream": [
       "adapters/inkling/tonyd2wild-inkling2-mini-dflash2-single/LICENSE.upstream",
       "adapters/mimo/tonyd2wild-vllm-dual/LICENSE.upstream",
@@ -817,36 +809,16 @@
       "adapters/nvidia/qwen3-8b-fp8-nvidia-vllm-single/vllm",
       "adapters/nvidia/qwen3-8b-nvfp4-nvidia-vllm-single/vllm"
     ],
-    "adapters/_shared/97e24ef2-gr8-serve": [
-      "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single/gr8-serve",
-      "adapters/inkling/kindlingai-gr8-ink2-single/gr8-serve"
-    ],
     "adapters/_shared/982e9a70-tessera-serve": [
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
     ],
-    "adapters/_shared/9f60507b-gr8-serve": [
-      "adapters/glm/kindlingai-gr8-glm53-five/gr8-serve",
-      "adapters/glm/kindlingai-gr8-glm53-six/gr8-serve"
-    ],
     "adapters/_shared/LICENSE.creator": [
       "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.recipes",
-      "adapters/deepseek/kindlingai-gr8-ds41f-four/licenses/LICENSE.creator",
       "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.recipes",
-      "adapters/fishaudio/kindlingai-gr8-drama3-single/licenses/LICENSE.creator",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/licenses/LICENSE.recipes",
-      "adapters/glm/kindlingai-gr8-flash-dual/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-flash-single/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-dual/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-five/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-four/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-fp8kv-four/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-fp8kv-six/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-k4-four/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-six/licenses/LICENSE.creator",
-      "adapters/glm/kindlingai-gr8-glm53-triple/licenses/LICENSE.creator",
       "adapters/glm/kindlingai-tessera-glm53-four/licenses/LICENSE.recipes",
       "adapters/glm/kindlingai-tessera-glm53f-dual/licenses/LICENSE.recipes",
       "adapters/glm/kindlingai-tessera-glm53f-single/licenses/LICENSE.recipes",
@@ -865,10 +837,6 @@
       "adapters/mistral/kindlingai-tessera-nano-exlr8-single/licenses/LICENSE.recipes",
       "adapters/mistral/kindlingai-tessera-nano-single/licenses/LICENSE.recipes",
       "adapters/nemotron/kindlingai-tessera-parse-k4-single/licenses/LICENSE.recipes",
-      "adapters/qwen/kindlingai-gr8-embed-2b/licenses/LICENSE.creator",
-      "adapters/qwen/kindlingai-gr8-embed-8b/licenses/LICENSE.creator",
-      "adapters/qwen/kindlingai-gr8-qw38-dual/licenses/LICENSE.creator",
-      "adapters/qwen/kindlingai-gr8-qw38-single/licenses/LICENSE.creator",
       "adapters/qwen/kindlingai-tessera-embed-2b-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-embed-8b-single/licenses/LICENSE.recipes",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/licenses/LICENSE.recipes",
@@ -1023,10 +991,6 @@
       "adapters/glm/glm53-sm121/LICENSE",
       "adapters/qwen/mia-27b-vllm-single/LICENSE.upstream"
     ],
-    "adapters/_shared/b4bed33e-gr8-serve": [
-      "adapters/glm/kindlingai-gr8-flash-dual/gr8-serve",
-      "adapters/glm/kindlingai-gr8-flash-single/gr8-serve"
-    ],
     "adapters/_shared/b4c3781a-vllm-wrapper.py": [
       "adapters/eugr/deepseek-v4-1-flash-four/vllm-wrapper.py",
       "adapters/eugr/nemotron-3-ultra-nvfp4/vllm-wrapper.py"
@@ -1140,10 +1104,6 @@
       "adapters/nvidia/qwen3-6-35b-a3b-nvfp4-mtp-nvidia-vllm-single/vllm-wrapper",
       "adapters/nvidia/qwen3-8-27b-nvfp4-dflash2-nvidia-vllm-single/vllm-wrapper"
     ],
-    "adapters/_shared/d8873f19-gr8-serve": [
-      "adapters/qwen/kindlingai-gr8-embed-2b/gr8-serve",
-      "adapters/qwen/kindlingai-gr8-embed-8b/gr8-serve"
-    ],
     "adapters/_shared/d8977370-vllm-wrapper": [
       "adapters/nemotron/sfxnz-super-vl-single/vllm-wrapper",
       "adapters/nvidia/nemotron-3-5-bolt-lilicorr-64gb-nvidia-vllm-single/vllm-wrapper",
@@ -1254,10 +1214,6 @@
       "adapters/inkling/knapcio-tp4/overlay/inkling_pico12/_hook.py",
       "adapters/inkling/knapcio-tp4/overlay/inkling_scodes/_hook.py",
       "adapters/inkling/knapcio-tp4/overlay/inkling_wide/_hook.py"
-    ],
-    "adapters/_shared/ef541819-gr8-serve": [
-      "adapters/qwen/kindlingai-gr8-qw38-dual/gr8-serve",
-      "adapters/qwen/kindlingai-gr8-qw38-single/gr8-serve"
     ],
     "adapters/_shared/ergo-tensorfold-serve": [
       "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/tensorfold-serve",
@@ -1378,7 +1334,6 @@
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/peer_watch.py",
       "adapters/minimax/tonyd2wild-m31-flash-tp4/peer_watch.py",
       "adapters/mistral/lastingchild-spark-m5nano-dual/peer_watch.py",
-      "adapters/nemotron/kindlingai-vllm-super-vl/peer_watch.py",
       "adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/peer_watch.py",
       "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-dual/peer_watch.py",
       "adapters/nvidia/deepseek-v4-flash-0731-b12x-nvidia-vllm-four/peer_watch.py",
@@ -1405,7 +1360,6 @@
       "adapters/qwen/flash-next-tonyd2wild-vllm/peer_watch.py",
       "adapters/qwen/flash-next-vllm-dual/peer_watch.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/peer_watch.py",
-      "adapters/stepfun/kindlingai-vllm-four/peer_watch.py",
       "adapters/stepfun/mia-vllm-dual/peer_watch.py"
     ],
     "adapters/_shared/scan-sm121.py": [
@@ -1475,10 +1429,6 @@
       "adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
-    ],
-    "adapters/_shared/serve.sh": [
-      "adapters/inkling/kindlingai-gr8-ink2-k2-k3-k4-single/serve.sh",
-      "adapters/inkling/kindlingai-gr8-ink2-single/serve.sh"
     ],
     "adapters/_shared/start_gate.py": [
       "adapters/amazon/drowzeys-ergo-exlr8-k2-tensorfold-four/start_gate.py",
