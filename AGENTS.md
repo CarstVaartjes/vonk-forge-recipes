@@ -1130,24 +1130,30 @@ Start and smoke failures whose workload exited are decided by one rule
 (`spark_sweep/workload_exit.py` `exit_failure`), from the Controller's typed exit facts only: an
 engine-side cause (`python_exception`, `bad_arguments`, `missing_file`, `unsupported_gpu_arch`,
 `image_arch_mismatch`) is the recipe's `runtime_exit`, an OOM kill (or the memory guard's NVIDIA
-allocation-failure trigger) its `runtime_oom`, any other known cause the platform's
+allocation-failure or memory-stall trigger) its `runtime_oom`, any other known cause the platform's
 `platform-exit` (three identical ones end it, see above). A start failure reads the facts from its
 assignment reason. A smoke request that gets no answer (`smoke-request`, `smoke-busy`,
 `smoke-timeout`) reads them from the fleet document the sweep reads every tick: vonk-forge
 `nodes[].run_exits` for the lane's run id (`smoke_exit_failure`; a rank killed from outside decides
 a multi-rank run). The agent reports the exit after the failed request (it observes every 10 s), so
 the lane keeps the finished smoke and waits up to `SweepConfig.exit_report_seconds` (60 s), shown as
-the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. With no
+the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. A stream
+the engine's death ended with an error event (`engine-error` assertion) is such a request too
+(`workload_exit.unanswered`): the run's exit, not a `smoke-assertion`, is its verdict. With no
 known exit (none reported, a cause this sweep does not know, or a Controller without the field
 before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
 A workload exit (typed exit facts, or a failed job) while a Spark of the run carries the Controller's
 `host.memory-fragmented` warning is no strike: it is the platform's `host-fault`, recorded `deferred`
-with the exit as evidence, never counted towards the identical-exit bound or a model failure, and
-every run reopens it (`workload_exit.unless_host_fault`, `verdict.uncertain_outcome`). An exit whose
+with the exit as evidence, never a model failure, and every run reopens it
+(`workload_exit.unless_host_fault`, `verdict.uncertain_outcome`) until the same host fault on the same
+content identity has repeated three times (`Sweep._bound_identical_exit`): then it stays recorded
+`deferred` with `identical_exits` (`verdict.bounded`) and reopens when no Spark shows the fault any
+more (`verdict.uncertain_outcome(healed=...)`, read by `Sweep.requeue_uncertain` and by the plan that starts a serve run; the count restarts) or on a release change. An exit whose
 cause fragmented memory cannot produce (`workload_exit.DETERMINISTIC_EXIT_CAUSES`: `bad_arguments`,
-`missing_file`, `unsupported_gpu_arch`, `image_arch_mismatch`) keeps its own verdict on any Spark.
-The fault is the fleet view's typed warning, never log text. While the warning stays (until a
-reboot), such a recipe is reloaded once per run and stays `deferred`.
+`missing_file`, `unsupported_gpu_arch`, `image_arch_mismatch`) keeps its own verdict on any Spark, and
+so does an `oom_killed` exit (a kernel kill of the engine). The fault is the fleet view's typed
+warning, never log text. While the warning stays, such a recipe is reloaded up to three identical
+times, then stays `deferred` until the host heals or a release changes.
 An exit the run had already reported when it became ready (a rank recovered during the load) is not
 the smoke's; exits are told apart by identity (run, rank, collected time), never by comparing clocks. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
 `tests/fixtures/fleet-run-exits-v1.json`, which vonk-forge `control/tests/test_vonkctl_json_contract.py`
