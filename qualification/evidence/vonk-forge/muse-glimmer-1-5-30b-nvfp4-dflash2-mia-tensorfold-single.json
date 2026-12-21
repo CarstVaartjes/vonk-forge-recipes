@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/muse-glimmer-1-5-30b-nvfp4-dflash2-mia-tensorfold-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "5c0ab40a9631a67ac7d0d01ab5a4c667846e4780b9480d33fb8ed12c5a300783",
+        "source_bundle_sha256": "2c38344cfb133d564ce195b88511177694f39f29656986e7d966c5a6fb8b9121",
+        "runtime_image": {
+          "build_key": "3d286e343638ac1cbc37fdb6a38cd05e0f6abd6d2e249e6eeb96090062fc448f",
+          "image_digest": "sha256:0473f4a11b0afb37e92beb87d27cbbcbaee62606ba8c68dc944f6a5fcbbe3b6c"
+        },
+        "model_digests": [
+          "078d57bf37ebc8fba21e26fb6b835f3ec6dd1d0edb9834da7e49358d7f241cdf",
+          "3d3be7a7561fef0ce2d6bb577051c03a7d31ab68f4d64d95bd7a16a4eb5ca5af"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "qualification.serving_assertion",
+      "cause_summary": "Serving checks failed; needs fix",
+      "evidence_refs": [
+        "79f2cde56d0c7b6cb625e53b9bc55d61a06d82b6b3a2c66c499bf99c17bec7d5"
+      ],
+      "tested_at": "2026-12-21T04:18:22.432997Z",
+      "platform": {
+        "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ]
+}
