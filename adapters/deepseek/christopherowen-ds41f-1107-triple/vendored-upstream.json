@@ -24,7 +24,7 @@
     "vllm-wrapper.py"
   ],
   "source": {
-    "commit": "585cf27ce4ceaa7bc083a3b6899d7c99daf05406",
+    "commit": "4167330a5ed427130c5c40873842bafc83b9b189",
     "repo": "christopherowen/spark-ds41f"
   }
 }
