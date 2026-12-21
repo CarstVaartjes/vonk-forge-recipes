@@ -202,3 +202,41 @@ def test_muse_15_template_is_the_models_own_plus_the_switch() -> None:
         MUSE_15_SWITCHED_LINE,
         MUSE_15_UPSTREAM_LINE,
     )
+
+
+MUSE_TENSORFOLD_TEMPLATE = (
+    ROOT
+    / "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single"
+    / "vonk-muse-glimmer-1-5-tensorfold-chat-template.jinja"
+)
+# The creator's scripts/chat_template.jinja at MiaAI-Lab/Muse-Glimmer-1.5-DGX-Spark 85b03b3d (git blob sha).
+MUSE_TENSORFOLD_CREATOR_BLOB = "76a8ea5ef18109e17559995eb7539577728ef188"
+BARE_ASSISTANT_BRANCH = (
+    "    {%- elif tools and (tool_choice is not defined or tool_choice != 'none') -%}\n"
+    "        {{- '<|start|>assistant' -}}\n"
+)
+PRE_OPENED_USER = re.compile(r"'<\|start\|>assistant to=(?!self\b)\w+<\|message\|>'")
+
+
+def test_no_template_pre_opens_a_recipient_when_tools_can_be_called() -> None:
+    """A generation prompt that opens `to=user` for callable tools leaves the model unable to address one."""
+    for path in sorted((ROOT / "adapters").glob("**/*.jinja")):
+        text = path.read_text()
+        if "add_generation_prompt" not in text:
+            continue
+        tail = text[text.rindex("add_generation_prompt") :]
+        for match in PRE_OPENED_USER.finditer(tail):
+            gate = tail[: match.start()].rsplit("{%-", 2)[-2:]
+            assert any("tools" in g and "'none'" in g for g in gate), (
+                f"{path.relative_to(ROOT)} pre-opens a recipient for callable tools"
+            )
+
+
+def test_muse_tensorfold_template_is_the_creators_plus_the_tool_gate() -> None:
+    ours = MUSE_TENSORFOLD_TEMPLATE.read_text()
+    assert ours.count(BARE_ASSISTANT_BRANCH) == 1
+    creator = ours.replace(BARE_ASSISTANT_BRANCH, "").encode()
+    blob = hashlib.sha1(
+        b"blob %d\0" % len(creator) + creator, usedforsecurity=False
+    ).hexdigest()
+    assert blob == MUSE_TENSORFOLD_CREATOR_BLOB
