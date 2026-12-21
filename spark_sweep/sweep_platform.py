@@ -9,9 +9,10 @@ from vonk_forge_contracts import (
     QualificationStatus,
 )
 
-from . import policy, recovery, verdict
+from . import policy, recovery, verdict, workload_exit
 from .catalog import (
     dig,
+    fetch_fleet,
 )
 from .fanout import gather
 from .lifecycle import (
@@ -23,12 +24,14 @@ from .lifecycle import (
 from .prefetch import DOWNLOAD_RETIRED
 from .sweep_contract import (
     ADOPTABLE_SLOT_PHASES,
+    SweepFailureClass,
     SweepSlotPhase,
 )
 from .sweep_support import (
     INFRA_BASE,
     selects,
 )
+from .vonkctl import VonkctlError
 
 if TYPE_CHECKING:
     from .run import Sweep
@@ -301,10 +304,29 @@ class SweepPlatform:
         )
         self.state.event(f"scheduled retest {key}: {reason}")
 
+    def _host_healed(self: Sweep) -> bool:  # pyright: ignore[reportGeneralTypeIssues]
+        try:
+            self.fleet = fetch_fleet(self.vk, self.cfg.default_spark_memory)
+        except VonkctlError:
+            return False  # unknown is not healed: the next run reads again
+        return workload_exit.host_fault(self.fleet.sparks) is None
+
     def requeue_uncertain(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """Reopen outcomes whose evidence no longer justifies a terminal result."""
+        healed: bool | None = None
         for key, entry in self.state.recipes.items():
-            if verdict.uncertain_outcome(entry) and self._selected_key(key):
+            if (
+                entry.get("failure_class") == SweepFailureClass.HOST_FAULT
+                and verdict.bounded(entry.get("evidence") or {})
+                and entry.get("status") == RecipeStatus.DEFERRED
+            ):
+                # A bounded host fault waits for the host to heal: read the fleet now.
+                if healed is None:
+                    healed = self._host_healed()
+                reopen = healed
+            else:
+                reopen = verdict.uncertain_outcome(entry)
+            if reopen and self._selected_key(key):
                 # A saved count-exhausted uncertainty still has an owner on restart.
                 # Keep its diagnostic count and original download identity.
                 attempts = int(entry.get("attempts", 0))

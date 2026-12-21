@@ -1507,8 +1507,8 @@ def test_a_start_exit_on_a_fragmented_host_is_the_platforms_unless_deterministic
             QualificationCauseCode.RUNTIME_EXIT,
         )
         return
-    if cause in (WorkloadExitCause.OOM_KILLED, WorkloadExitCause.HOST_MEMORY_EXHAUSTED):
-        # The recipe's own memory use ended it: no host fault excuses that.
+    if cause == WorkloadExitCause.OOM_KILLED:
+        # The kernel killed the engine: no host fault excuses that.
         assert (entry["status"], entry["code"]) == (
             RecipeStatus.FAILED,
             QualificationCauseCode.RUNTIME_OOM,
@@ -1522,10 +1522,19 @@ def test_a_start_exit_on_a_fragmented_host_is_the_platforms_unless_deterministic
     assert not sweep.state.data["model_failures"]
 
 
-def test_an_identical_host_fault_ends_after_the_identical_exit_limit(
+def _loads(fleet: Any) -> int:
+    return sum(
+        1
+        for _, c in fleet.calls
+        if c[:2] == ("profile", "load") and "--review" not in c
+    )
+
+
+def test_a_bounded_host_fault_waits_for_the_host_to_heal_then_loads(
     tmp_path, gateway
 ) -> None:
-    """A host fault no run heals does not reopen its deferral for ever."""
+    """A host fault no run heals is reloaded three identical times, then waits; the warning
+    clearing reopens it."""
     sweep, fleet, _ = make_sweep(
         tmp_path,
         [_crashing("exit_code=1 oom_killed=false exit_cause=python_exception")],
@@ -1535,10 +1544,14 @@ def test_an_identical_host_fault_ends_after_the_identical_exit_limit(
     _fragment(fleet)
     for _ in range(IDENTICAL_EXIT_LIMIT):
         sweep.run()
-    entry = _entry(sweep, "bad")
-    assert entry["failure_class"] == SweepFailureClass.HOST_FAULT
-    assert entry["evidence"]["identical_exits"] == IDENTICAL_EXIT_LIMIT
-    assert not verdict.uncertain_outcome(entry)
+    assert _entry(sweep, "bad")["evidence"]["identical_exits"] == IDENTICAL_EXIT_LIMIT
+    loads = _loads(fleet)
+    sweep.run()
+    assert _loads(fleet) == loads
+    fleet.warnings.clear()  # the owner rebooted
+    sweep.run()
+    assert _loads(fleet) > loads
+    assert _entry(sweep, "bad")["status"] == RecipeStatus.FAILED
 
 
 def test_a_healed_host_gives_the_exit_its_verdict_on_the_next_run(

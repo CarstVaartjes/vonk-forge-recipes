@@ -563,7 +563,7 @@ def disposition(failure: Failure) -> Disposition:
         or (failure.klass != UNATTRIBUTED and failure.code in REVIEW_FINAL_CODES)
     ):
         return Disposition.FAIL
-    if failure.evidence.get("identical_exits"):
+    if bounded(failure.evidence):
         # An outcome that repeated identically (``Sweep._bound_identical_exit``), a wait whose
         # budget ran out the same way included: recorded now with its own class and code and
         # the platform's blame, reopened on a release change.
@@ -651,6 +651,11 @@ def preparation_blockers(
     return [b for b in blockers if str(b.get("code") or "") in PREPARATION_CODES]
 
 
+def bounded(evidence: Mapping[str, Any]) -> bool:
+    """An outcome that repeated identically and was ended (``Sweep._bound_identical_exit``)."""
+    return bool(evidence.get("identical_exits"))
+
+
 def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
     """A deferral whose evidence no longer justifies a terminal result: every run reopens it."""
     return entry.get("status") == RecipeStatus.DEFERRED and (
@@ -661,7 +666,7 @@ def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
         # repeated identically is bounded (``Sweep._bound_identical_exit``) and stays.
         or (
             entry.get("failure_class") == SweepFailureClass.HOST_FAULT
-            and not (entry.get("evidence") or {}).get("identical_exits")
+            and not bounded(entry.get("evidence") or {})
         )
         # A review refusal the sweep once ended as a fit verdict: only the
         # Controller's final words still do (the rest are its waits). A
