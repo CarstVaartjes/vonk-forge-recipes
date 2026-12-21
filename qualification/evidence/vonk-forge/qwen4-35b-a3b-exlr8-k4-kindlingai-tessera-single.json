@@ -46,13 +46,13 @@
         "models_resolved": true
       },
       "outcome": "failed",
-      "blame": "platform",
-      "cause_code": "qualification.platform_failure",
-      "cause_summary": "Platform issue under fix",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_oom",
+      "cause_summary": "Recipe runtime exceeded available memory; needs fix",
       "evidence_refs": [
-        "6814d733e10a3754506ce40829902dd69a39158a9deb7e732a8ac925db060ed3"
+        "2fefdbc1658ef54b5220d0dd98f46490eca0f8c53c87c0351c4763f054d1e0da"
       ],
-      "tested_at": "2026-12-21T10:05:29.258149Z",
+      "tested_at": "2026-12-21T10:27:52.190975Z",
       "platform": {
         "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
         "hardware_class": "GB10",
