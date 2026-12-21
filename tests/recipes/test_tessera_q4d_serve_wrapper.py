@@ -150,7 +150,7 @@ SERVE = [
     "--max-model-len",
     "524288",
     "--slots",
-    "1",
+    "2",
 ]
 
 
@@ -195,8 +195,8 @@ def test_the_first_start_converts_fills_the_recipe_and_serves_rank_zero(start):
         f'draft = "{start.mounts / "draft"}"',
         "max_model_len = 524288",
         "kv_cache_tokens = 524288",
-        "slots = 1",
-        "max_batch_rows = 512",
+        "slots = 2",
+        "max_batch_rows = 2048",
         'weight_dtype = "int4_g32"',
         'head_dtype = "int4_g32"',
         'sum_wire = "fp8"',
@@ -218,10 +218,10 @@ def test_a_worker_gets_the_placement_and_no_endpoint_arguments(start):
 
 
 def test_context_and_slots_fill_the_creators_placeholders(start):
-    done, _ = start("--max-model-len", "262144", "--slots", "2")
+    done, _ = start("--max-model-len", "262144", "--slots", "3")
     assert done.returncode == 0, done.stderr
     lines = rendered(start).splitlines()
-    assert {"max_model_len = 262144", "kv_cache_tokens = 262144", "slots = 2"} <= set(
+    assert {"max_model_len = 262144", "kv_cache_tokens = 262144", "slots = 3"} <= set(
         lines
     )
 

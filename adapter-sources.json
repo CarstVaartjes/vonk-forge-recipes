@@ -1031,7 +1031,7 @@
       "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE",
       "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
     ],
-    "adapters/_shared/c5f97894-tessera-q4d-serve": [
+    "adapters/_shared/ac4b5a62-tessera-q4d-serve": [
       "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
     ],
     "adapters/_shared/c71d239d-LICENSE": [

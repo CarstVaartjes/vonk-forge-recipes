@@ -4249,7 +4249,7 @@
       "KindlingAI",
       "Moonshot AI"
     ],
-    "source_reference": "https://github.com/drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark/blob/5d9a3d4bd70e7e49a21ff99bfd0bef2ce60706cc/dgx-spark-4x/recipe.toml"
+    "source_reference": "https://github.com/drowzeys/keys-Kimi-K3.1pro-exlr8-k1.0-both-Mac-DGXspark/blob/5e3aa98db46e090eda212fb17fb3a5622d7e869f/dgx-spark-4x/recipe.toml"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -4300,7 +4300,7 @@
   "settings": {
     "concurrency": {
       "change_effect": "restart",
-      "value": 1
+      "value": 2
     },
     "context_tokens": {
       "change_effect": "restart",
@@ -4332,7 +4332,7 @@
             "working_bytes": 40300000000
           },
           "memory": {
-            "peak_bytes": 115850492785,
+            "peak_bytes": 117134084506,
             "reserve_bytes": 8000000000
           }
         }
@@ -4349,7 +4349,7 @@
             "working_bytes": 40300000000
           },
           "memory": {
-            "peak_bytes": 115850492785,
+            "peak_bytes": 117134084506,
             "reserve_bytes": 8000000000
           }
         }
