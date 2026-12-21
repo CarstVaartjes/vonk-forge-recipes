@@ -717,15 +717,11 @@ class Assessor:
             )
 
         try:
-            before = kindling_v2.identities(selections, local)
-            after = kindling_v2.identities(selections, upstream)
+            unchanged = kindling_v2.unchanged(selections, local, upstream)
         except (ValueError, KeyError, TypeError, AttributeError):
             return frozenset()  # a definition that does not read is judged
         return frozenset(
-            path
-            for model in before
-            if before[model] == after[model]
-            for path in kindling_v2.files(model)
+            path for model in unchanged for path in kindling_v2.files(model)
         )
 
     def _review_vendored(

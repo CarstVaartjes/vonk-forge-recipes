@@ -96,6 +96,36 @@ class SelectionTests(unittest.TestCase):
         ):
             assert kindling_v2.identity(model, OVERLAYS, SELECTION) != before
 
+    def test_only_a_higher_strictest_gate_than_the_pinned_one_is_a_change(self) -> None:
+        def gated(variant: str | None, node: str | None) -> Any:
+            model = edited(k4={"min_tesserax": variant} if variant else {})
+            overlays = copy.deepcopy(OVERLAYS)
+            if node is not None:
+                overlays["overlays"]["cuda"]["overlays"]["sm_12*"]["min_tesserax"] = (
+                    node
+                )
+            return model, overlays
+
+        def same(old: Any, new: Any) -> bool:
+            documents = {"old": old, "new": new}
+
+            def reader(which: str) -> Any:
+                model, overlays = documents[which]
+                return lambda path: model if path.endswith("model.json") else overlays
+
+            return bool(
+                kindling_v2.unchanged([SELECTION], reader("old"), reader("new"))
+            )
+
+        pinned = gated(None, ">=0.7.2")
+        assert same(pinned, gated(None, None))  # removed
+        assert same(pinned, gated(None, ">=0.7.0"))  # lowered
+        assert same(pinned, gated(None, ">=0.7.2"))  # equal
+        assert same(pinned, gated(">=0.7.1", ">=0.7.0"))  # a lower floor elsewhere
+        assert not same(pinned, gated(None, ">=0.8.0"))  # raised
+        assert not same(pinned, gated(">=0.9.0", None))  # raised on another node
+        assert not same(pinned, gated(None, "~0.7"))  # not a >= form
+
     def test_a_selection_names_every_component_of_its_variant(self) -> None:
         with pytest.raises(kindling_v2.DefinitionError):
             kindling_v2.flat_recipe(

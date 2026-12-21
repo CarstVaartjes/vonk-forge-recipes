@@ -13,11 +13,12 @@ the DGX Spark path (backend ``cuda``, architecture ``sm_121``; fabric ``mesh`` o
 than one Spark, as the wrapper's ``--verbs`` makes it); a retired overlay node ends the
 walk, as tesserax's resolver does since v0.8.15. An overlay's ``min_tesserax`` gate and a
 scoped patch's ``components`` override (v0.8.15 on) are not applied here (the image's
-engine version decides them); ``identity`` carries both, so a change to either on the
-path is judged. ``tests/tools/test_kindling_v2_resolve_vectors.py`` runs this port against
+engine version decides them). A scoped ``components`` override is part of ``identity``;
+a ``min_tesserax`` gate is judged by ``unchanged``: only a higher strictest floor on the
+path than the pinned selection had is a change. ``tests/tools/test_kindling_v2_resolve_vectors.py`` runs this port against
 the creator's own resolver vectors.
 
-``identity`` is what a refresh and the kit-moved signal judge: a change elsewhere in
+``unchanged`` (``identity`` and the gate floor) is what a refresh and the kit-moved signal judge: a change elsewhere in
 the two files (another variant, another machine, a size measurement, card text) leaves
 it, and the recipe, unchanged.
 """
@@ -26,6 +27,8 @@ from __future__ import annotations
 
 import copy
 import json
+import math
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -49,31 +52,66 @@ def files(model: str) -> tuple[str, str]:
     return f"{model}/{MODEL}", f"{model}/{OVERLAYS}"
 
 
-def identities(
+def unchanged(
     selections: list[ManifestSuccessor],
-    read: Callable[[str], dict[str, Any] | None],
-) -> dict[str, str]:
-    """Each selected model -> the identity of every selection of it, together.
+    old: Callable[[str], dict[str, Any] | None],
+    new: Callable[[str], dict[str, Any] | None],
+) -> frozenset[str]:
+    """The selected models whose every selection launches the same from ``new`` as from ``old``.
 
-    ``read`` returns a kit file's document, ``None`` when the kit has no such file; a
-    model without its definition has an identity of its own.
+    ``old`` and ``new`` return a kit file's document, ``None`` when the kit has no such
+    file; a model without its definition has an identity of its own. A selection is the
+    same when its ``identity`` is equal and its strictest ``min_tesserax`` floor did not
+    rise: the old selection ran on our image, so a floor that is removed, lowered or
+    equal is still met, and a raised one may not be.
     """
-    found: dict[str, str] = {}
+    found: set[str] = set()
     for name in sorted({s.model for s in selections}):
         model_path, overlays_path = files(name)
-        model = read(model_path)
-        found[name] = (
-            json.dumps({"missing": model_path})
-            if model is None
-            else json.dumps(
-                [
-                    identity(model, read(overlays_path), s)
-                    for s in selections
-                    if s.model == name
-                ]
+        before, after = old(model_path), new(model_path)
+        if before is None or after is None:
+            if before is None and after is None:
+                found.add(name)
+            continue
+        old_overlays, new_overlays = old(overlays_path), new(overlays_path)
+        if all(
+            identity(before, old_overlays, s) == identity(after, new_overlays, s)
+            and not _stricter(
+                _floor(before, old_overlays, s), _floor(after, new_overlays, s)
             )
-        )
-    return found
+            for s in selections
+            if s.model == name
+        ):
+            found.add(name)
+    return frozenset(found)
+
+
+def _version(gate: Any) -> tuple[float, ...]:
+    """A ``>=X.Y.Z`` gate as its numbers; no gate is ``()``. Any other form is treated as
+    the strictest, so a review follows."""
+    if gate is None:
+        return ()
+    match = re.fullmatch(r"\s*>=\s*v?(\d+(?:\.\d+)*)\s*", str(gate))
+    return tuple(map(int, match[1].split("."))) if match else (math.inf,)
+
+
+def _floor(
+    model: dict[str, Any], overlays: dict[str, Any] | None, successor: ManifestSuccessor
+) -> tuple[float, ...]:
+    """The strictest ``min_tesserax`` on the selection's path: base, variant, overlay nodes."""
+    try:
+        gates = [
+            (model.get("base") or {}).get("min_tesserax"),
+            _variant(model, successor).get("min_tesserax"),
+            *(node.get("min_tesserax") for node, _ in _scoped(overlays, successor)),
+        ]
+    except DefinitionError:
+        return ()  # the identity already differs
+    return max(map(_version, gates))
+
+
+def _stricter(old: tuple[float, ...], new: tuple[float, ...]) -> bool:
+    return new > old
 
 
 def _merge(base: Any, patch: Any) -> Any:
@@ -246,7 +284,7 @@ def identity(
 
     The flat recipe (without its ``served_model_name``: the recipe serves its own alias;
     a retired overlay node already ends its overlay path), whether the variant is retired
-    or excludes the Spark (``requires``), the version gates on the path, the scoped
+    or excludes the Spark (``requires``), the scoped
     component overrides that match the selection, and whether a measured size exists for
     the node count (tesserax refuses to extrapolate a multi-node size). A definition that
     no longer has the selection has an identity of its own, so the change is judged.
@@ -270,11 +308,6 @@ def identity(
             "retired": variant.get("status") == "retired",
             "excluded": requires.get("backend", BACKEND) != BACKEND
             or not _glob(str(requires.get("arch", ARCH)), ARCH),
-            "gates": [
-                (model.get("base") or {}).get("min_tesserax"),
-                variant.get("min_tesserax"),
-                *(node.get("min_tesserax") for node, _ in scoped),
-            ],
             "component_overrides": [
                 s["components"]
                 for _, patches in scoped
