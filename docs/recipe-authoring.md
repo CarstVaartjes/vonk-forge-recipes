@@ -1565,8 +1565,11 @@ kit has no `REXL3_REPO`); the Dockerfile `ARG`s are moved by hand with the lock.
 `--no-video`, `--default-thinking template` with `--default-reasoning-effort high`, the four `REXL3_*` variables); the DeepSeek chat
 format takes `enable_thinking`, `reasoning_effort` and `preserve_thinking` only, so the API declares `enable_thinking` and the smoke cases
 (`M0`, `NEM_A391_OFF`, `NEM_TOOL`, `MIS_V_RED`) send nothing else. The window is the kit's 262,144 with four slots (its one-million-token
-setting needs one slot and is not offered). The creator publishes no lowest `MemAvailable`, so the peak is his 109.4 GiB of GPU weights
-plus 2 GiB, without KV. The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
+setting needs one slot and is not offered). The creator's kit publishes no lowest `MemAvailable`; the peak is taken from the engine's v0.1.5 release notes (the same creator), which record 830.5 MiB
+as the lowest free memory of the lighter single-slot, no-vision profile at a full window, so it is the host's memory less that figure and 2 GiB (a lower bound for
+four slots and vision), and the display carries the notes' warning that free memory can fall below 1 GiB. The API declares structured output: the engine
+enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
+The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
 
 prestonlogan's NemoChonk Nano recipe (`runtime.engine: hibana`, `adapters/mistral/prestonlogan-hibana-nemochonk-single`,
 `tests/recipes/test_hibana_serve_launcher.py`) runs the creator's fork of Hibana (a Python and PyTorch engine, Apache-2.0) with the kit's

@@ -1,5 +1,0 @@
-#!/bin/sh
-# The Vonk Forge launcher for REXL3's rexl3-serve: the creator's kit (scripts/serve.sh) raises the open-file limit to 65536 before it
-# starts the engine, and the platform's container has no field for it. The engine's own arguments come unchanged from the recipe.
-ulimit -n 65536 2>/dev/null || ulimit -n "$(ulimit -Hn)" 2>/dev/null || true
-exec /opt/vonk/libexec/rexl3-serve "$@"

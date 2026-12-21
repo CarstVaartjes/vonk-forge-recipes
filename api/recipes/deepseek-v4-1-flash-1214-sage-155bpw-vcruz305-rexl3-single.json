@@ -45,7 +45,7 @@
       "via": "chat_template_kwargs"
     },
     "streaming": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_messages": true,
     "tools": {
       "kind": "supported",

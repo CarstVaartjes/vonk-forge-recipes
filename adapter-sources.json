@@ -827,6 +827,10 @@
       "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
     ],
+    "adapters/_shared/9de5beaf-rexl3-serve": [
+      "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
+      "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
+    ],
     "adapters/_shared/9f60507b-gr8-serve": [
       "adapters/glm/kindlingai-gr8-glm53-five/gr8-serve",
       "adapters/glm/kindlingai-gr8-glm53-six/gr8-serve"
