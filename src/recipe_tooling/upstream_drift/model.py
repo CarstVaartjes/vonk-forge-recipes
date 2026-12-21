@@ -26,6 +26,10 @@ MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 # still see every new repository without any stored "last scan" state.
 NEW_REPO_WINDOW = timedelta(days=14)
 SIGNAL_WORKERS = 4
+# A family name counts as a model name when a version or size token (5, v4, 95b)
+# follows within this many tokens ("Mistral's NemoChonk Nano 95B").
+MODEL_NAME_REACH = 4
+VERSION_OR_SIZE = re.compile(r"[a-z]?\d")
 NOTICE_HEAD_LINES = 60
 # Supersession banners seen so far (Mia's AI Lab 2026-11-04) sit in the first
 # README block as "superseded" next to a link to the successor repository.
@@ -119,7 +123,8 @@ class CreatorFinding(_Finding):
     supersession: source_repo's README head names linked_repo as its successor;
     recipe_slugs are the recipes pinned to source_repo.
     new-repo: linked_repo is a recent repository of a followed creator that names
-    a carried model family; recipe_slugs are the recipes whose model is in it.
+    a carried model family in the repository name, or in the description with a
+    version or size closely after it; recipe_slugs are the recipes whose model is in it.
     renamed: GitHub answers source_repo under the name linked_repo (renamed or
     transferred); recipe_slugs are the recipes pinned to source_repo.
     kit-moved: the kit repository a recipe is built from differs at linked_commit (its

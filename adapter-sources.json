@@ -728,6 +728,10 @@
       "adapters/nvidia/minimax-m3-1-flash-nvidia-vllm-four/vllm-wrapper",
       "adapters/nvidia/minimax-m3-nvfp4-eagle3-nvidia-vllm-four/vllm-wrapper"
     ],
+    "adapters/_shared/50d091c5-vonk-muse-glimmer-1-5-chat-template.jinja": [
+      "adapters/llm/myllmbox-muse-glimmer-1-5-vllm-single/vonk-muse-glimmer-1-5-chat-template.jinja",
+      "adapters/llm/tonyd2wild-muse-glimmer-1-5-nvfp4-dflash2-single/vonk-muse-glimmer-1-5-chat-template.jinja"
+    ],
     "adapters/_shared/50e7de47-LICENSE": [
       "adapters/hunyuan/drowzeys-hy3-a4q-dual/LICENSE",
       "adapters/nvidia/drowzeys-puzzle-75b-single/LICENSE"
@@ -991,6 +995,9 @@
       "adapters/qwen/mia-qwen3-8-27b-tensorfold-single/tensorfold-serve",
       "adapters/qwen/sfxnz-flash-next-tensorfold-dual/tensorfold-serve"
     ],
+    "adapters/_shared/ac4b5a62-tessera-q4d-serve": [
+      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
+    ],
     "adapters/_shared/ad6dc6d1-LICENSE": [
       "adapters/glm/glm53-sm121/LICENSE",
       "adapters/qwen/mia-27b-vllm-single/LICENSE.upstream"
@@ -1030,9 +1037,6 @@
     "adapters/_shared/bb24974c-NOTICE": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE",
       "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
-    ],
-    "adapters/_shared/ac4b5a62-tessera-q4d-serve": [
-      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
     ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",

@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:9daea2863da1884aa971a72cb2f65cfaf80ebe3006dd4e398376a6b3f7d0f392",
+      "kind": "tag",
+      "ref": "v1",
+      "repo": "myllmbox/muse-glimmer-15-30b-nvfp4-vllm"
+    }
+  },
+  "kit": {
+    "commit": "b8449bb96085af3b2046eaa344894775a2988bbf",
+    "repo": "myllmbox/Muse-Glimmer-1.5-30B-NVFP4-recipe"
+  }
+}
