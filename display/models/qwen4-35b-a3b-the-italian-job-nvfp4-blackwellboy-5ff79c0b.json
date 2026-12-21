@@ -1,0 +1,52 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use",
+    "video-understanding"
+  ],
+  "description": "Blackwellboy's edit of RadixArk's NVIDIA Model Optimizer NVFP4 checkpoint of Qwen4 35B-A3B: UkisAI's Swift attention post-train (shorter thinking) with the Spellbreaker uncensoring edit added as a task vector, written into 130 BF16 attention and linear-attention projections of the checkpoint's shards (the routed experts stay RadixArk's NVFP4). Uncensored: it answers requests the original model refuses. Also holds the packed dense QTIP sidecar (K4) the ALDRISE engine reads in place of those projections, and the tokenizer and vision files. A natively multimodal hybrid-attention MoE with 3B active parameters.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "blackwellboy",
+    "slug": "qwen4-35b-a3b-the-italian-job-nvfp4-blackwellboy-5ff79c0b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Blackwellboy",
+      "UkisAI",
+      "benthecarman",
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/BlackwellBoy/Qwen4-35B-A3B-The-Italian-Job/blob/5ff79c0b37e4f776fcbebf9f54bdcf5b25e913f4/LICENSE"
+  },
+  "lineage": {
+    "base_model": "Qwen/Qwen4-35B-A3B",
+    "family": "qwen",
+    "generation": "Qwen4",
+    "line": "qwen-35b-a3b",
+    "model": "qwen4-35b-a3b",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "Blackwellboy Qwen4 35B-A3B The Italian Job NVFP4",
+  "tags": [
+    "blackwellboy",
+    "moe",
+    "multimodal",
+    "nvfp4",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "uncensored"
+  ]
+}

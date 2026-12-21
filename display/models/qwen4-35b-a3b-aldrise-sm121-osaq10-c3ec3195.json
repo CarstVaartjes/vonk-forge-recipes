@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "ALDRISE's sidecar files for its ALDRISE engine running a Qwen4 35B-A3B NVFP4 checkpoint on one DGX Spark, in the set The Italian Job K4 profile loads: the routed experts re-quantized with the OSAQ-10 pair, the dense projections, a 4-bit n-gram (PLE) table, a certified output-head projector, the GB10 cuBLASLt plan table, four 3-bit domain drafters (code, web and Python, prose, Go), the span and mix tables and the template drafter corpus. A helper: the engine loads it beside the checkpoint, which supplies the rest of the model and the tokenizer; it is not served on its own. The repository's other expert pairs (OSAQ-295, MIP-1), the BF16 dense base and the older drafter are not part of the Model.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "aldrise",
+    "slug": "qwen4-35b-a3b-aldrise-sm121-osaq10-c3ec3195"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "ALDRISE",
+      "Qwen"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/ALDRISE/Qwen4-35B-A3B-ALDRISE-SM121/blob/c3ec3195aad055550da53d7508ea34936b79fd0b/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "ALDRISE Qwen4 35B-A3B sidecars (SM121, OSAQ-10)",
+  "tags": [
+    "aldrise",
+    "qwen"
+  ]
+}

@@ -1450,6 +1450,23 @@ socket, exports `unified_decode.env` with `/release/` rewritten to the sidecars 
 `q4_http`; either process exiting ends the other (TERM, then KILL after `STOP_GRACE`, 10 s, as the kit's
 `stop.sh`). The vision profile (`server_ipc.py`) is not offered.
 
+Blackwellboy's The Italian Job recipe (`runtime.engine: aldrise`, `adapters/qwen/blackwellboy-italian-job-aldrise-single`,
+`tests/recipes/test_italian_job_aldrise_serve_launcher.py`) runs the kit's K4 profile with vision: `q4_engine` and
+`libdual_sam_v2.so` from the engine commit the kit's `setup.sh` pins (`rev=`, a `git-ref` in `kit-lock.json`; the
+Dockerfile `ARG` carries the commit and its codeload archive digest), built as in amarjeet's image, then copied onto the
+`vllm/vllm-openai` image the kit runs them in (`img=`, an `oci-image` locked to its arm64 manifest), which supplies Python,
+torch and transformers for the engine's `server/server_ipc.py`. `patch-image-sources.py` removes that server's `file://`
+and bare-path image sources at build time (a security edge: an API request must not make the workload read its own
+files), leaving `data:` URIs, base64 and http(s) URLs; it fails the build when the source moves. The recipe binds two
+Models, both `hf-revision` declarations of `setup.sh`: the creator's edited checkpoint at `/models/target` (everything
+but the verification-only overlay `assets/swiftsb-attn.safetensors`; the engine reads the packed dense sidecar
+`assets/q4_dense_qtip_swiftsb_tp1.bin` in place) and the 33 ALDRISE sidecar files of the kit's `tools/cal-files.txt`
+(the `osaq10` pair) at `/models/sidecars`, a Model of its own beside amarjeet's 36-file `osaq295` set. `aldrise-serve`
+keeps amarjeet's run directory, socket wait and bounded stop, and passes the kit's engine flags, `unified_decode.env`
+with the launcher's nine `OVERRIDES`, and `server_ipc.py --preload-vision` with `Q4_REQUIRE_VISION_GPU=1` and
+`Q4_PRELOAD_VISION=1` to the server only. The server loads the checkpoint's processor and tokenizer code
+(`trust_remote_code=True`) from the pinned Model, offline, with its module cache under `HF_HOME` in `/outputs/cache`.
+
 drowzeys' Amazon Ergo four-Spark recipes (`runtime.engine: tensorfold`, `adapters/amazon/drowzeys-ergo-*-tensorfold-four`,
 `tests/recipes/test_drowzeys_ergo_tensorfold_launcher.py`) run the kits' `tf-ergo-cuda` rank engine: the TFQ-3.00 image
 installs the creator's prebuilt release bundle by its SHA-256, the exlr8 K2 and K2.5 images build TensorFold at the
