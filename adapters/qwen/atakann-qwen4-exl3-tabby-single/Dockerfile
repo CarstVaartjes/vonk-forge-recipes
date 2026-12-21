@@ -29,6 +29,10 @@ RUN mkdir -p /opt/tabbyapi && curl -fsSL https://github.com/theroyallab/tabbyAPI
       loguru "sse-starlette>=2.2.0" packaging "tokenizers>=0.21.0" numpy aiofiles aiohttp async_lru \
       "huggingface_hub>=0.32" psutil "httptools>=0.5.0" pillow requests setuptools uvloop
 
+# patch-tabby-admin.py closes TabbyAPI's admin routes, which auth being off leaves open (see the script).
+COPY patch-tabby-admin.py /tmp/patch-tabby-admin.py
+RUN python3 /tmp/patch-tabby-admin.py /opt/tabbyapi && rm /tmp/patch-tabby-admin.py
+
 # Build-time sm_121 kernel scan (scan-sm121.py; rules in docs/recipe-authoring.md): the compiled exllamav3_ext this
 # build adds is required to carry an image a GB10 loads. The base image's own kernels are not covered.
 COPY scan-sm121.py /opt/vonk-build/scan-sm121.py

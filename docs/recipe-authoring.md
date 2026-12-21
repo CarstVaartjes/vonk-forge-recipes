@@ -806,6 +806,14 @@ engine with its own cap, a fork, another release) is left as it is and the step 
 the build log. `tools/recipes-cli check-media-url-cap` enforces the step (see the guard
 repair map).
 
+### TabbyAPI admin routes
+
+The TabbyAPI recipes launch with `disable_auth`, because the platform owns access, and TabbyAPI then admits
+every caller to its admin routes, which read local paths a request names, load or unload the model and start
+downloads. Each TabbyAPI image therefore runs the shared `patch-tabby-admin.py` (`adapters/_shared/`) on the
+unpacked source: `check_admin_key` answers 403 while auth is disabled, and the user routes stay open. The build
+fails when the source moves (`tests/recipes/test_tabby_admin_routes.py`).
+
 ### Memory: preserve proof, reserve by need
 
 The shared `vonk_forge_contracts.memory_admission.evaluate_memory_admission` owns

@@ -31,7 +31,8 @@
   },
   "ours": [
     "scan-sm121.py",
-    "tabby-serve"
+    "tabby-serve",
+    "patch-tabby-admin.py"
   ],
   "renamed": {},
   "source": {

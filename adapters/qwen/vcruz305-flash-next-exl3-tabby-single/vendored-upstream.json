@@ -18,7 +18,8 @@
   },
   "ours": [
     "tabby-serve",
-    "verify-runtime.py"
+    "verify-runtime.py",
+    "patch-tabby-admin.py"
   ],
   "renamed": {
     "tabby-config.yml": "exllamav3-tabby/tabby-config.yml"

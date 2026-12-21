@@ -703,6 +703,14 @@
       "adapters/inkling/tonyd2wild-mtp-dual/LICENSE.upstream",
       "adapters/minimax/a3refaat-m3-b12x-dual/LICENSE.upstream"
     ],
+    "adapters/_shared/2d1d89d1-patch-tabby-admin.py": [
+      "adapters/inkling/vcruz305-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/minicpm/vcruz305-exl3-single/patch-tabby-admin.py",
+      "adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/qwen/atakann-qwen4-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/qwen/vcruz305-flash-next-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/qwen/vcruz305-qwen4-exl3-tabby-single/patch-tabby-admin.py"
+    ],
     "adapters/_shared/2d2eb207-launcher": [
       "adapters/qwen/amarjeet-pi-lora-bf16-single/launcher",
       "adapters/qwen/amarjeet-pi-lora-nvfp4-single/launcher"
