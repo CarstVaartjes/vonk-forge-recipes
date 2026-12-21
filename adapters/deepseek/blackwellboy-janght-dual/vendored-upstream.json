@@ -1,0 +1,11 @@
+{
+  "ours": [
+    "chunk_meet.py",
+    "janght-serve",
+    "scan-sm121.py"
+  ],
+  "source": {
+    "commit": "38fda73a510fb35402a2febc2489008545e65289",
+    "repo": "Blackwellboy/dsv41-1214-oceans12-be"
+  }
+}

@@ -48,6 +48,7 @@ secrets/
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py
 /adapters/deepseek/bertholomus-1017-tensorfold-tp4/tensorfold-serve
 /adapters/deepseek/blackfold-1017-tensorfold-tp2/tensorfold-serve
+/adapters/deepseek/blackwellboy-janght-dual/scan-sm121.py
 /adapters/deepseek/bonellisystems-pico-four/dsgb10-rank
 /adapters/deepseek/bonellisystems-pico-four/dsgb10-serve
 /adapters/deepseek/bonellisystems-pico-four/peer_watch.py

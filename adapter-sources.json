@@ -1367,6 +1367,7 @@
       "adapters/amazon/mia-ergo-tensorfold-four/scan-sm121.py",
       "adapters/audio/ace-music-v1-flash-vllm/scan-sm121.py",
       "adapters/deepseek/bertholomus-1017-tensorfold-tp4/scan-sm121.py",
+      "adapters/deepseek/blackwellboy-janght-dual/scan-sm121.py",
       "adapters/deepseek/bonellisystems-pico-four/scan-sm121.py",
       "adapters/deepseek/christopherowen-ds41f-1107-triple/scan-sm121.py",
       "adapters/deepseek/knapcio-ds41-fast-four/scan-sm121.py",
