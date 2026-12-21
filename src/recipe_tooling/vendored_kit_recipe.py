@@ -71,6 +71,20 @@ def components_argument(value: object | None) -> dict[str, str]:
     return dict(pair.split("=", 1) for pair in str(value).split(","))
 
 
+def successors(root: Path, document: RecipeDefinition) -> list[ManifestSuccessor]:
+    """The v2 selections the recipe's adapter declares (``successor``; empty: none)."""
+    manifest = root / document.execution.build.context.path / "vendored-upstream.json"
+    if not manifest.is_file():
+        return []
+    return VendoredManifest.model_validate_json(manifest.read_text()).successor
+
+
+def definition(root: Path, document: RecipeDefinition, model: str) -> dict[str, Any]:
+    """The adapter's vendored v2 model definition of ``model``."""
+    context = root / document.execution.build.context.path
+    return json.loads((context / kindling_v2.files(model)[0]).read_text())
+
+
 def selection(
     root: Path,
     document: RecipeDefinition,
@@ -83,10 +97,9 @@ def selection(
     or ``arguments`` (a launch with an option choice's arguments merged in).
     """
     context = root / document.execution.build.context.path
-    manifest = context / "vendored-upstream.json"
-    if recipe_argument(document, "recipe") is None or not manifest.is_file():
+    selections = successors(root, document)
+    if recipe_argument(document, "recipe") is None:
         return None
-    selections = VendoredManifest.model_validate_json(manifest.read_text()).successor
     files = kit_recipe_files(root, document, kindling_v2.MODEL)
     if not selections or len(files) != 1:
         return None

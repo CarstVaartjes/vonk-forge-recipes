@@ -7,7 +7,6 @@ own numbers. Each launch (the base and every option choice) runs a selection its
 declares, and a KV launch passes every KV number, so the render's own never apply.
 """
 
-import json
 import os
 import subprocess
 from pathlib import Path
@@ -18,7 +17,6 @@ from repo_root import ROOT
 from test_tessera_serve_wrapper import launches, placement, runs_v2, tessera_recipes
 
 from recipe_tooling import kindling_v2, vendored_kit_recipe
-from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
@@ -193,12 +191,8 @@ def test_extras_are_staged_from_their_mounts_with_their_manifest(run, tmp_path):
     hub = tmp_path / "home/.cache/tessera/recipes/hf"
     assert (hub / asr.replace("@", "/") / ".complete.k4").is_file()
     assert (hub / draft.replace("@", "/") / ".complete").is_file()
-    assert (hub / draft.replace("@", "/") / "weights.bin").read_text() == "draft"
-
-
-def adapter_selections(document: RecipeDefinition) -> list[ManifestSuccessor]:
-    manifest = ROOT / document.execution.build.context.path / "vendored-upstream.json"
-    return VendoredManifest.model_validate_json(manifest.read_text()).successor
+    linked = hub / draft.replace("@", "/") / "weights.bin"
+    assert linked.resolve() == (tmp_path / "mounts/draft/weights.bin").resolve()
 
 
 def launched(document: RecipeDefinition):
@@ -224,7 +218,9 @@ def test_each_launch_runs_a_selection_its_adapter_declares(document):
         for _, _, s in launched(d)
         if s is not None
     }
-    assert {s.model_dump_json() for s in adapter_selections(document)} <= run_here
+    assert {
+        s.model_dump_json() for s in vendored_kit_recipe.successors(ROOT, document)
+    } <= run_here
 
 
 @pytest.mark.parametrize("document", v2_recipes(), ids=lambda r: r.identity.slug)
@@ -232,12 +228,7 @@ def test_a_kv_launch_passes_every_kv_number(document):
     # The render's KV numbers come from a roomy machine description: a KV launch never uses them.
     for passed, arguments, chosen in launched(document):
         assert chosen is not None
-        definition = (
-            ROOT
-            / document.execution.build.context.path
-            / kindling_v2.files(chosen.model)[0]
-        )
-        if "kv" not in json.loads(definition.read_text()):
+        if "kv" not in vendored_kit_recipe.definition(ROOT, document, chosen.model):
             continue
         numbers = {"kv-dtype", "kv-cache-tokens", "max-model-len", "slots"}
         assert numbers <= arguments.keys(), (passed, arguments)

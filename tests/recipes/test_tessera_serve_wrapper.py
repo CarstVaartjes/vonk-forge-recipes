@@ -18,7 +18,6 @@ from documents import model, recipe
 from repo_root import ROOT
 
 from recipe_tooling import vendored_kit_recipe
-from recipe_tooling.vendored_manifest import VendoredManifest
 from vonk_forge_contracts import RecipeDefinition
 from vonk_forge_contracts.model import ModelSource
 
@@ -58,8 +57,7 @@ def tessera_recipes() -> list[RecipeDefinition]:
 
 def runs_v2(document: RecipeDefinition) -> bool:
     """Whether the recipe's adapter runs a KindlingAI v2 model definition (``successor``)."""
-    manifest = ROOT / document.execution.build.context.path / "vendored-upstream.json"
-    return bool(VendoredManifest.model_validate_json(manifest.read_text()).successor)
+    return bool(vendored_kit_recipe.successors(ROOT, document))
 
 
 def kit_toml_recipes() -> list[RecipeDefinition]:
