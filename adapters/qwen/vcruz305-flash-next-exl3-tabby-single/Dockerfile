@@ -52,6 +52,9 @@ RUN set -eux; \
     MAX_JOBS="$(nproc)" pip install --no-cache-dir --no-build-isolation .; \
     rm -rf /tmp/exllamav3
 
+# patch-tabby-admin.py closes TabbyAPI's admin routes, which auth being off leaves open (see the script).
+COPY patch-tabby-admin.py /tmp/patch-tabby-admin.py
+
 # setup.sh step 4: TabbyAPI without its GPU extras (they pull stock exllamav3
 # and torch wheels), plus uvloop, which main.py imports but its pyproject skips
 # on aarch64. A stock exllamav3 pulled in by TabbyAPI would shadow the fork.
@@ -60,6 +63,8 @@ RUN set -eux; \
     mkdir -p /opt/tabbyAPI; \
     curl -fsSL "https://codeload.github.com/vcruz305/tabbyAPI/tar.gz/${TABBYAPI_COMMIT}" \
       | tar -xz -C /opt/tabbyAPI --strip-components=1; \
+    python3 /tmp/patch-tabby-admin.py /opt/tabbyAPI; \
+    rm /tmp/patch-tabby-admin.py; \
     cd /opt/tabbyAPI; \
     pip install --no-cache-dir .; \
     pip install --no-cache-dir uvloop; \

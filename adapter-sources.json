@@ -703,6 +703,14 @@
       "adapters/inkling/tonyd2wild-mtp-dual/LICENSE.upstream",
       "adapters/minimax/a3refaat-m3-b12x-dual/LICENSE.upstream"
     ],
+    "adapters/_shared/2d1d89d1-patch-tabby-admin.py": [
+      "adapters/inkling/vcruz305-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/minicpm/vcruz305-exl3-single/patch-tabby-admin.py",
+      "adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/qwen/atakann-qwen4-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/qwen/vcruz305-flash-next-exl3-tabby-single/patch-tabby-admin.py",
+      "adapters/qwen/vcruz305-qwen4-exl3-tabby-single/patch-tabby-admin.py"
+    ],
     "adapters/_shared/2d2eb207-launcher": [
       "adapters/qwen/amarjeet-pi-lora-bf16-single/launcher",
       "adapters/qwen/amarjeet-pi-lora-nvfp4-single/launcher"
@@ -991,6 +999,9 @@
       "adapters/qwen/mia-qwen3-8-27b-tensorfold-single/tensorfold-serve",
       "adapters/qwen/sfxnz-flash-next-tensorfold-dual/tensorfold-serve"
     ],
+    "adapters/_shared/ac4b5a62-tessera-q4d-serve": [
+      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
+    ],
     "adapters/_shared/ad6dc6d1-LICENSE": [
       "adapters/glm/glm53-sm121/LICENSE",
       "adapters/qwen/mia-27b-vllm-single/LICENSE.upstream"
@@ -1030,9 +1041,6 @@
     "adapters/_shared/bb24974c-NOTICE": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/NOTICE",
       "adapters/mistral/lastingchild-spark-m5nano-dual/NOTICE"
-    ],
-    "adapters/_shared/ac4b5a62-tessera-q4d-serve": [
-      "adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve"
     ],
     "adapters/_shared/c71d239d-LICENSE": [
       "adapters/deepseek/drowzeys-dspark-nvfp4-1-5m-dual/LICENSE",

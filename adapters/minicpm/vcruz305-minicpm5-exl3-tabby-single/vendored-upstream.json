@@ -26,7 +26,8 @@
   "ours": [
     "tabby-config.yml",
     "tabby-serve",
-    "verify-runtime.py"
+    "verify-runtime.py",
+    "patch-tabby-admin.py"
   ],
   "source": {
     "commit": "328dc18842dbfc936a3c677071803066598c67aa",

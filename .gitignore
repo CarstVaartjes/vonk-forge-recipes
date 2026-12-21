@@ -416,6 +416,7 @@ secrets/
 /adapters/inkling/tonyd2wild-tensorfold-dflash2-single/scan-sm121.py
 /adapters/inkling/tonyd2wild-tensorfold-dflash2-single/tensorfold/LICENSE
 /adapters/inkling/vcruz305-exl3-tabby-single/LICENSE
+/adapters/inkling/vcruz305-exl3-tabby-single/patch-tabby-admin.py
 /adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/licenses/LICENSE.tessera
 /adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four/tessera-q4d-serve
 /adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/licenses/LICENSE.recipes
@@ -493,9 +494,11 @@ secrets/
 /adapters/minicpm/r0b0tlab-exl3-single/licenses/LICENSE
 /adapters/minicpm/r0b0tlab-exl3-single/vendor/exllamav3.tar.gz
 /adapters/minicpm/vcruz305-exl3-single/licenses/LICENSE
+/adapters/minicpm/vcruz305-exl3-single/patch-tabby-admin.py
 /adapters/minicpm/vcruz305-exl3-single/vendor/exllamav3.tar.gz
 /adapters/minicpm/vcruz305-exl3-single/vendor/tabby.tar.gz
 /adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single/LICENSE
+/adapters/minicpm/vcruz305-minicpm5-exl3-tabby-single/patch-tabby-admin.py
 /adapters/minimax/a3refaat-m3-b12x-dual/LICENSE.upstream
 /adapters/minimax/a3refaat-m3-b12x-dual/peer_watch.py
 /adapters/minimax/a3refaat-m3-b12x-dual/vendor/b12x/b12x/attention/paged/forward_extend_generic.py
@@ -753,6 +756,7 @@ secrets/
 /adapters/qwen/atakann-flash-next-vllm/LICENSE
 /adapters/qwen/atakann-flash-next-vllm/peer_watch.py
 /adapters/qwen/atakann-qwen4-exl3-tabby-single/LICENSE
+/adapters/qwen/atakann-qwen4-exl3-tabby-single/patch-tabby-admin.py
 /adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/LICENSE
 /adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py
@@ -860,7 +864,9 @@ secrets/
 /adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py
 /adapters/qwen/vcruz-fp4-local-vllm-single/LICENSE.upstream
 /adapters/qwen/vcruz305-flash-next-exl3-tabby-single/LICENSE
+/adapters/qwen/vcruz305-flash-next-exl3-tabby-single/patch-tabby-admin.py
 /adapters/qwen/vcruz305-qwen4-exl3-tabby-single/LICENSE
+/adapters/qwen/vcruz305-qwen4-exl3-tabby-single/patch-tabby-admin.py
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_32k.npy
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_48k.npy
 /adapters/ripple/vcruz-ripple-sglang-single/LICENSE
