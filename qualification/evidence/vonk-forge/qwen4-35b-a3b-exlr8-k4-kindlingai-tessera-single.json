@@ -50,9 +50,9 @@
       "cause_code": "qualification.platform_failure",
       "cause_summary": "Platform issue under fix",
       "evidence_refs": [
-        "2b8969eabf8073b443d847b07b7a11b9668bff4f290132ac5fd845fc6fdfb661"
+        "9e2415a1eb1f646d45a97382c2fbc22fd95a01aaffcbf53a982af0b276f58d54"
       ],
-      "tested_at": "2026-12-20T23:51:38.658883Z",
+      "tested_at": "2026-12-21T00:17:51.946645Z",
       "platform": {
         "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
         "hardware_class": "GB10",
