@@ -139,14 +139,17 @@ def test_the_engine_starts_with_the_kit_settings_then_the_vision_server(
     assert argv[argv.index("--moe-qtip-w13") + 1].endswith(
         "/cal/q4_qtip_w13_w21_osaq10_tp1.bin"
     )
-    assert env["Q4_DISAGG_MIN_M"] == "64"  # the launcher's override wins over the settings file
+    # The launcher's override wins over the settings file.
+    assert env["Q4_DISAGG_MIN_M"] == "64"
     assert env["Q4_ARCHIVE_MAX_MB"] == "2048"
     assert env["Q4_W11_WEIGHTS"].endswith("/cal/models/mix12.bin")
     assert env["Q4_PCTREE"] == "0"  # the caller's Q4_* wins over both
     assert "Q4_REQUIRE_VISION_GPU" not in env
     server = next(line for line in lines if line.startswith("server "))
     # The server starts only once the engine's socket exists, with vision required on the GPU.
-    assert server.startswith("server socket=1 vision=1/1 -Bu /opt/aldrise/server/server_ipc.py")
+    assert server.startswith(
+        "server socket=1 vision=1/1 -Bu /opt/aldrise/server/server_ipc.py"
+    )
     assert "--preload-vision" in server.split()
     # The server's exit ends the engine and the wrapper, with the server's status, and removes the run directory.
     assert done.returncode == 3, done.stderr
@@ -189,5 +192,6 @@ def test_the_image_patch_removes_local_file_sources_and_fails_on_moved_source(
     subprocess.run(patch, check=True)
     patched = server.read_text()
     assert "open(" not in patched
-    assert "fetch(s)" in patched and "b64decode(s)" in patched
+    assert "fetch(s)" in patched
+    assert "b64decode(s)" in patched
     assert subprocess.run(patch, capture_output=True, check=False).returncode != 0
