@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import re
 import tomllib
 from typing import Any
 
+from recipe_tooling import kindling_v2
 from recipe_tooling.kit_pins.model import (
     DATASOURCES,
     OVERRIDE_VALUES,
@@ -13,6 +15,7 @@ from recipe_tooling.kit_pins.model import (
     KitError,
 )
 from recipe_tooling.kit_pins.upstream import Upstream
+from recipe_tooling.vendored_manifest import ManifestSuccessor
 
 # ---------------------------------------------------------------------------
 # Declarations
@@ -24,6 +27,14 @@ def declarations(manifest: dict[str, Any]) -> list[Declaration]:
     block = manifest.get("kit")
     if block is None:
         return []
+    try:
+        selections = [
+            ManifestSuccessor.model_validate(entry)
+            for entry in manifest.get("successor") or []
+        ]
+    except ValueError as error:  # pydantic.ValidationError
+        raise KitError(f"successor is not valid: {error}") from error
+    models = {kindling_v2.files(s.model)[0] for s in selections}
     found: list[Declaration] = []
     for name, entry in sorted(block.get("dependencies", {}).items()):
         required = {"datasource", "file", "pattern"}
@@ -98,6 +109,12 @@ def declarations(manifest: dict[str, Any]) -> list[Declaration]:
                 f"kit dependency '{name}': binds is for an hf-revision, not "
                 f"{entry['datasource']}"
             )
+        if models and entry["file"] not in models:
+            raise KitError(
+                f"kit dependency '{name}': an adapter with a successor declares its "
+                f"pins in a selected model's definition ({', '.join(sorted(models))}), "
+                f"not {entry['file']}"
+            )
         found.append(
             Declaration(
                 name,
@@ -108,9 +125,34 @@ def declarations(manifest: dict[str, Any]) -> list[Declaration]:
                 override,
                 entry.get("repo_pattern"),
                 binds,
+                tuple(
+                    s
+                    for s in selections
+                    if kindling_v2.files(s.model)[0] == entry["file"]
+                ),
             )
         )
     return found
+
+
+def selection_pins(
+    source: Upstream,
+    kit_repo: str,
+    kit_commit: str,
+    selections: tuple[ManifestSuccessor, ...],
+    model_text: str,
+) -> str:
+    """The weights of the selections at ``kit_commit``, as ``kindling_v2.pins_text``."""
+    model = selections[0].model
+    try:
+        overlays = json.loads(
+            source.github.read(kit_repo, kit_commit, kindling_v2.files(model)[1])
+        )
+        return kindling_v2.pins_text(json.loads(model_text), overlays, list(selections))
+    except (ValueError, KeyError) as error:  # incl. json and DefinitionError
+        raise KitError(
+            f"{kit_repo}@{kit_commit[:12]}:{model} lacks a selection: {error}"
+        ) from error
 
 
 def parse_pairs(text: str, declaration: Declaration) -> set[tuple[str | None, str]]:
@@ -208,8 +250,16 @@ def _owner_name(value: str) -> str:
 def read_declared(
     source: Upstream, kit_repo: str, kit_commit: str, declaration: Declaration
 ) -> tuple[str, str, str | None]:
-    """``(repo, ref, override reason)`` the kit declares at ``kit_commit``."""
+    """``(repo, ref, override reason)`` the kit declares at ``kit_commit``.
+
+    An adapter with a successor declares its pins through its selections: the pattern
+    reads their weights (``kindling_v2.pins_text``), not the model definition's text.
+    """
     text = source.github.read(kit_repo, kit_commit, declaration.file)
+    if declaration.selections:
+        text = selection_pins(
+            source, kit_repo, kit_commit, declaration.selections, text
+        )
     override = declaration.override
     if override is not None:
         repo = override.get("repo")

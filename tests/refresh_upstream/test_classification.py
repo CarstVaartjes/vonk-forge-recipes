@@ -41,6 +41,19 @@ from vonk_forge_contracts import (
 )
 
 
+def v2_model(**variants: dict[str, Any]) -> dict[str, Any]:
+    """A KindlingAI v2 model definition with two variants, each one patched by name."""
+    return {
+        "model": {"id": "m"},
+        "variants": [
+            {"name": "k4", "weights": {"hf": f"creator/m@{OLD}"}}
+            | variants.get("k4", {}),
+            {"name": "bit2", "weights": {"hf": f"creator/m2@{OLD}"}}
+            | variants.get("bit2", {}),
+        ],
+    }
+
+
 class ClassificationTests(unittest.TestCase):
     def test_docs_and_code_only_is_mechanical(self) -> None:
         cmp = comparison(
@@ -182,6 +195,8 @@ class NothingRunsTests(unittest.TestCase):
         engine=None,
         document=None,
         patched=None,
+        adapter=Path("missing"),
+        tree=None,
     ):
         catalog = single_recipe_catalog(f"https://github.com/example/recipe/tree/{OLD}")
         if document is not None:
@@ -202,9 +217,7 @@ class NothingRunsTests(unittest.TestCase):
             ),
         ]
         if report is not None:
-            pin = refresh_catalog_view.AdapterPin(
-                "example/recipe", OLD, Path("missing")
-            )
+            pin = refresh_catalog_view.AdapterPin("example/recipe", OLD, adapter)
             patches += [
                 patch(
                     "recipe_tooling.refresh_upstream.catalog_view.adapter_pin",
@@ -217,7 +230,9 @@ class NothingRunsTests(unittest.TestCase):
                 patch.object(
                     vendored_upstream,
                     "fetch_tree",
-                    return_value=vendored_upstream.Tree({"README.md": "b" * 40}, True),
+                    return_value=vendored_upstream.Tree(
+                        tree or {"README.md": "b" * 40}, True
+                    ),
                 ),
                 patch.object(vendored_upstream, "check_adapter", return_value=report),
                 patch.object(refresh_assessment.Assessor, "_retarget_adapter"),
@@ -439,6 +454,38 @@ class NothingRunsTests(unittest.TestCase):
         report.stale.append((message, "upstream-README.md", "README.md"))
         result = self.assess(comparison(files=("README.md",)), used={}, report=report)
         assert not result.drifted
+
+    def assess_successor(self, upstream_model: dict[str, Any]):
+        """The refresh of a vendored v2 model definition that changed upstream."""
+        adapter = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        selection = {"model": "m", "variant": "k4", "components": {}, "nodes": 1}
+        (adapter / "m").mkdir()
+        (adapter / "m" / "model.json").write_text(json.dumps(v2_model()))
+        (adapter / vendored_upstream.MANIFEST).write_text(
+            json.dumps({"successor": [selection]})
+        )
+        message = "adapters/x: m/model.json: differs from upstream m/model.json"
+        report = vendored_upstream.Report("adapters/x")
+        report.problems.append(message)
+        report.stale.append((message, "m/model.json", "m/model.json"))
+        with patch(
+            "recipe_tooling.refresh_upstream.classification.upstream_blob",
+            return_value=json.dumps(upstream_model).encode(),
+        ):
+            return self.assess(
+                comparison(files=("m/model.json",)),
+                report=report,
+                adapter=adapter,
+                tree={"README.md": "b" * 40, "m/model.json": "c" * 40},
+            )
+
+    def test_a_v2_change_beside_the_selection_is_current(self) -> None:
+        result = self.assess_successor(v2_model(bit2={"serve": {"chunk": 64}}))
+        assert not result.drifted
+        assert not result.reasons
+
+    def test_a_v2_change_to_the_selection_is_a_review(self) -> None:
+        assert self.assess_successor(v2_model(k4={"serve": {"chunk": 64}})).reasons
 
     def test_huggingface_source_reference_alone_is_current(self) -> None:
         catalog = single_recipe_catalog(
