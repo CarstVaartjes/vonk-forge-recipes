@@ -1,0 +1,220 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+        "repository": "docker.io/vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/qwen/blackwellboy-italian-job-aldrise-single"
+      },
+      "dockerfile": "adapters/qwen/blackwellboy-italian-job-aldrise-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com"
+        ]
+      },
+      "patches": [
+        {
+          "path": "adapters/qwen/blackwellboy-italian-job-aldrise-single/patch-image-sources.py"
+        }
+      ]
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-italian-job-k4-blackwellboy-aldrise-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "qwen4-35b-a3b"
+      ],
+      "port": 8014
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "98173ced83b5db48b521256b815e7946a3113ccc363906cc6a92b24f3066f66b",
+        "kind": "model",
+        "publisher": "blackwellboy",
+        "slug": "qwen4-35b-a3b-the-italian-job-nvfp4-blackwellboy-5ff79c0b"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "sidecars-",
+        "include": "*",
+        "mount": {
+          "target": "/models/sidecars"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "sidecars",
+      "model": {
+        "content_sha256": "c92db5c098512df17c538cdf468910c7e8b752827036356eb32fb5d9a4d99cb5",
+        "kind": "model",
+        "publisher": "aldrise",
+        "slug": "qwen4-35b-a3b-aldrise-sm121-osaq10-c3ec3195"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Blackwellboy",
+      "ALDRISE",
+      "RadixArk",
+      "Qwen contributors"
+    ],
+    "source_reference": "https://github.com/Blackwellboy/qwen4-the-italian-job-release/tree/a7bf28d5228b1cb427cf48c1dafb98152ec806ee"
+  },
+  "release": {
+    "released_at": "2026-12-15",
+    "version": "8.1-k4-rc1"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen4-35b-a3b"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8014
+      },
+      {
+        "name": "max-ctx",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-batch",
+        "setting": "concurrency",
+        "value": null
+      }
+    ],
+    "engine": "aldrise",
+    "entrypoint": [
+      "/opt/vonk/bin/aldrise-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 84603564509,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 10737418240,
+            "working_bytes": 1000000000
+          },
+          "memory": {
+            "peak_bytes": 95563022336,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen4-35b-a3b"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}
