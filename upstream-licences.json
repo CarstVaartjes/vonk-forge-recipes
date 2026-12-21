@@ -478,6 +478,13 @@
         "adapters/llm/muse-glimmer-nvfp4-dflash-mia/LICENSE.upstream"
       ]
     },
+    "MiaAI-Lab/Muse-Glimmer-1.5-DGX-Spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/licenses/LICENSE",
+        "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/licenses/NOTICE"
+      ]
+    },
     "MiaAI-Lab/Nemotron-3.5-Bolt-TensorFold-DGX-Spark": {
       "license": "MIT",
       "texts": [
