@@ -1,23 +1,27 @@
-# KindlingAI's Amazon Ergo EXLR8 2.5 recipe for four DGX Sparks (kindlingai/recipes at commit a758e64c, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/a758e64cd103dfda0718ff049af5cae757e75d32/amazon-ergo/dgx-spark/4x/exlr8-tessera)
-# runs tesserax, tessera's Rust server, with the creator's recipe.toml on KindlingAI's exlr8 release of Amazon Ergo at its
-# exlr8-2p5 manifest (the k2.5 release, promoted to main) with the co-located DFlash drafter of the same repository, expert-parallel over
-# four Sparks (--moe ep --sums arx --sum-wire fp8). The kit needs tesserax 0.6.6 or newer (the creator measured on
-# v0.6.6, ea686aa). This pins tessera's v0.8.14 release image ghcr.io/kindlingai/tessera. The kit names no image (its README installs
-# tessera with install.sh) and patches nothing. This layer adds the creator's recipe.toml, byte for byte, at the path the
-# placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path
-# (the copy that also takes the KV pool as an argument: adapters/_shared/8974542d-tessera-serve; the kit's generated recipe.toml sets a 262,208-token pool and 1 slot, which the creator's measured setup is not, so the recipe passes the measured 1,310,720-token pool), the licence texts and the non-root user.
+# KindlingAI's Amazon Ergo EXLR8 2.5 recipe for four DGX Sparks (kindlingai/recipes at commit cc790729, MIT, the
+# directory https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/amazon-ergo) runs
+# tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on KindlingAI's
+# exlr8 release of Amazon Ergo at its exlr8-2p5 manifest (the k2.5 release, promoted to main) with the co-located DFlash
+# drafter of the same repository, expert-parallel over four Sparks (--moe ep --sums arx --sum-wire fp8). The kit needs
+# tesserax 0.6.6 or newer (the creator measured on v0.6.6, ea686aa). This pins tessera's v0.8.14 release image
+# ghcr.io/kindlingai/tessera. The kit names no image (its README installs tessera with install.sh) and patches nothing.
+# This layer adds the creator's model.json and overlays.json of the model, byte for byte, at the path the placement
+# wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path
+# (byte-identical to adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe pins, its
+# variant and components, into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root
+# user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="a758e64cd103dfda0718ff049af5cae757e75d32" \
+      org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
 USER 0:0
 COPY licenses /opt/vonk/licenses
-COPY amazon-ergo/dgx-spark/4x/exlr8-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/amazon-ergo-gb10x4/recipe.toml
+COPY amazon-ergo/model.json /opt/vonk/tessera/examples/recipes/amazon-ergo-gb10x4/model.json
+COPY amazon-ergo/overlays.json /opt/vonk/tessera/examples/recipes/amazon-ergo-gb10x4/overlays.json
 COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
 RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

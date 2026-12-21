@@ -899,7 +899,7 @@
       "KindlingAI",
       "Thinking Machines Lab"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/inkling-2-mini"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -911,6 +911,11 @@
         "name": "recipe",
         "setting": null,
         "value": "inkling-2-mini-gb10x1"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "bit225"
       },
       {
         "name": "host",
@@ -936,6 +941,11 @@
         "name": "kv-cache-tokens",
         "setting": null,
         "value": 5242880
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "fp8"
       },
       {
         "name": "served-model-name",

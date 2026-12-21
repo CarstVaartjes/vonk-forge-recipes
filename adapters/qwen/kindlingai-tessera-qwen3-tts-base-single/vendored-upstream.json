@@ -4,13 +4,13 @@
       "codec": {
         "binds": "codec",
         "datasource": "hf-revision",
-        "file": "qwen3-tts-1.7b-base/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "file": "qwen3-tts-1.7b-base/model.json",
         "pattern": "^codec_path = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "qwen3-tts-1.7b-base/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "file": "qwen3-tts-1.7b-base/model.json",
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
@@ -21,7 +21,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "a758e64cd103dfda0718ff049af5cae757e75d32",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "qwen3-tts-1.7b-base",
+      "nodes": 1,
+      "variant": "k4"
+    }
+  ]
 }

@@ -1,0 +1,60 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "min_tesserax": ">=0.7.6",
+    "serve": {
+      "classes": [
+        "person",
+        "car",
+        "truck",
+        "bicycle",
+        "motorcycle",
+        "dog",
+        "cat",
+        "bird",
+        "package",
+        "paper bag",
+        "wheelie bin",
+        "backpack",
+        "ball",
+        "toy"
+      ],
+      "image_size": 640,
+      "served_model_name": "yoloe-26l",
+      "task": "detect"
+    },
+    "weights": {
+      "extra": {
+        "clip": "kindlingai/mobileclip2-b-text@b71eaaba4eb2b77c83a3ef4d7bb2d808b10bb458"
+      },
+      "file": "yoloe-26l-seg.pt",
+      "hf": "kindlingai/yoloe-26@94f650b12c648dc8e438a69db337ece92f90d31e"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "yoloe-26l",
+    "gated": false,
+    "id": "yoloe-26l",
+    "owner": 1,
+    "params": "25M+63M",
+    "sort": 630,
+    "summary": "Open-vocabulary object detection and segmentation using MobileCLIP2-B text prompts for custom classes.",
+    "title": "YOLOE-26L",
+    "workload": "detect"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "640px",
+      "name": "640",
+      "size": {
+        "device_bytes": 572296192,
+        "disk_bytes": 0
+      },
+      "status": "stable"
+    }
+  ]
+}

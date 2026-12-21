@@ -1,18 +1,19 @@
 # KindlingAI's Qwen-Image 2.1 EXLR8 K4 recipe for one DGX Spark (kindlingai/recipes, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/e3ca0d587a33b06294990e7a53a3bc942ddc28a2/qwen-image-2.1/dgx-spark/1x/exlr8-tessera)
-# runs tesserax, tessera's Rust server, with the creator's recipe.toml (task image, 1024 px) on KindlingAI's EXLR8 release of
-# Qwen-Image 2.1. The creator's kit answers POST /v1/images/generations; a Vonk image job starts that server on loopback through
-# the placement wrapper (job.py), sends one request and writes the PNG. The kit requires tesserax 0.8.0 or newer.
-# This pins tessera's promoted release image ghcr.io/kindlingai/tessera (v0.8.1), which the published-image follow moves; the kit
-# patches nothing. The image has no Python, so this layer adds python3, pip, the hash-locked pydantic and jsonschema and the
-# protocol wheel that job.py reads the job manifest with. The creator's recipe.toml is copied byte for byte at the path the
-# wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>; the creator's name has dots, which the wrapper's --recipe
-# refuses, so the directory is qwen-image-2-1-exlr8-gb10x1), with the licence texts and the non-root user.
+# https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/qwen-image-2.1) runs tesserax,
+# tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) (task image, 1024 px) on
+# KindlingAI's EXLR8 release of Qwen-Image 2.1. The creator's kit answers POST /v1/images/generations; a Vonk image job
+# starts that server on loopback through the placement wrapper (job.py), sends one request and writes the PNG. The kit
+# requires tesserax 0.8.0 or newer. This pins tessera's promoted release image ghcr.io/kindlingai/tessera (v0.8.1),
+# which the published-image follow moves; the kit patches nothing. The image has no Python, so this layer adds python3,
+# pip, the hash-locked pydantic and jsonschema and the protocol wheel that job.py reads the job manifest with. The
+# creator's v2 model definition (model.json and overlays.json) is copied byte for byte at the path the wrapper reads
+# (/opt/vonk/tessera/examples/recipes/<its name>; the creator's name has dots, which the wrapper's --recipe refuses, so
+# the directory is qwen-image-2-1-exlr8-gb10x1), with the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="e3ca0d587a33b06294990e7a53a3bc942ddc28a2" \
+      org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
       org.opencontainers.image.licenses="MIT" \
       io.vonk.agent-protocol.wheel-sha256="9db7484767d0eaec9a0c20a6f18c1c995570c5588ffed8bee3da4a70022cc625"
 
@@ -35,7 +36,8 @@ RUN apt-get update \
     && python3 -c "from vonk_agent_protocol.job_inputs import RecipeJobInputManifest"
 
 COPY licenses /opt/vonk/licenses
-COPY qwen-image-2.1/dgx-spark/1x/exlr8-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/qwen-image-2-1-exlr8-gb10x1/recipe.toml
+COPY qwen-image-2.1/model.json /opt/vonk/tessera/examples/recipes/qwen-image-2-1-exlr8-gb10x1/model.json
+COPY qwen-image-2.1/overlays.json /opt/vonk/tessera/examples/recipes/qwen-image-2-1-exlr8-gb10x1/overlays.json
 COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
 COPY --chmod=0755 launcher /opt/vonk/bin/pytorch-pipeline
 COPY job.py /opt/vonk/job.py

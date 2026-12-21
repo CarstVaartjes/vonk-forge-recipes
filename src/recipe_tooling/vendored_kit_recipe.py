@@ -2,7 +2,8 @@
 
 A tessera recipe that runs a KindlingAI v2 model definition (``kindling_v2``) names the
 installed model directory (the ``recipe`` argument), its ``variant`` and its
-``components`` (``name=rung`` pairs, comma-separated); the adapter vendors the definition
+``components`` (``name=rung`` pairs, comma-separated, every component of the variant,
+``none`` for one not used); the adapter vendors the definition
 byte-identical, and the selection's weights are the pins. Otherwise:
 
 A tessera recipe names a kit recipe (the ``recipe`` runtime argument); its adapter context
@@ -16,6 +17,7 @@ from __future__ import annotations
 
 import json
 import tomllib
+from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -63,17 +65,22 @@ def kit_recipe_files(
 
 
 def components_argument(value: object | None) -> dict[str, str]:
-    """The ``components`` argument's ``name=rung`` pairs."""
+    """The ``components`` argument's ``name=rung`` pairs (rung ``none``: not used)."""
     if not value:
         return {}
     return dict(pair.split("=", 1) for pair in str(value).split(","))
 
 
-def selection(root: Path, document: RecipeDefinition) -> ManifestSuccessor | None:
+def selection(
+    root: Path,
+    document: RecipeDefinition,
+    arguments: Mapping[str, object] | None = None,
+) -> ManifestSuccessor | None:
     """The adapter's v2 selection (``successor``) the recipe launches (None: not one).
 
     The model is the definition the Dockerfile installs as the ``recipe`` argument; the
-    variant and rungs are the ``variant`` and ``components`` arguments.
+    variant and rungs are the ``variant`` and ``components`` arguments, the recipe's own
+    or ``arguments`` (a launch with an option choice's arguments merged in).
     """
     context = root / document.execution.build.context.path
     manifest = context / "vendored-upstream.json"
@@ -84,15 +91,17 @@ def selection(root: Path, document: RecipeDefinition) -> ManifestSuccessor | Non
     if not selections or len(files) != 1:
         return None
     model = files[0].parent.relative_to(context).as_posix()
-    variant = recipe_argument(document, "variant")
-    rungs = components_argument(recipe_argument(document, "components"))
+    if arguments is None:
+        arguments = {a.name: a.value for a in document.runtime.arguments}
+    variant = arguments.get("variant")
+    rungs = components_argument(arguments.get("components"))
     return next(
         (
             s
             for s in selections
             if s.model == model
             and s.variant == variant
-            and {k: v for k, v in s.components.items() if v is not None} == rungs
+            and {k: v or "none" for k, v in s.components.items()} == rungs
         ),
         None,
     )

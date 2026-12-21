@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "min_tesserax": ">=0.4.19",
+    "serve": {
+      "max_model_len": 32768,
+      "served_model_name": "qwen3-vl-embedding-8b",
+      "task": "embed"
+    },
+    "weights": {
+      "hf": "kindlingai/Qwen3-VL-Embedding-8B-exlr8-k4@3028d460328defb90f3a53f336258fed714b4f6e"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "qwen3-vl-embedding-8b",
+    "gated": false,
+    "id": "qwen3-vl-embedding-8b",
+    "owner": 1,
+    "params": "8B",
+    "sort": 130,
+    "summary": "High-accuracy multimodal embedding model for text and image retrieval.",
+    "title": "Qwen3-VL-Embedding 8B",
+    "workload": "embed"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 K4",
+      "name": "k4",
+      "note": "4-bit EXLR8 weights for 4096-dimensional Matryoshka text and image embeddings.",
+      "size": {
+        "device_bytes": 5798205850,
+        "disk_bytes": 4674267709
+      }
+    }
+  ]
+}

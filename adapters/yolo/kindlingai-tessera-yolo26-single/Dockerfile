@@ -1,28 +1,36 @@
-# KindlingAI's YOLO26 FP16 recipes for one DGX Spark (kindlingai/recipes at commit 7b2326aa, MIT, the directories
-# https://github.com/kindlingai/recipes/tree/a758e64cd103dfda0718ff049af5cae757e75d32/yolo26n/dgx-spark/1x/fp16-tessera
-# and its yolo26s, yolo26m, yolo26l, yolo26x and yolo26s-pose siblings) run tesserax, tessera's Rust server, with the creator's
-# recipe.toml of each size (task "detect") on Ultralytics' YOLO26 checkpoints in FP16, answering POST /v1/detect. The kit needs
-# tesserax 0.7.6 or newer and patches nothing; this pins the promoted release image (tag latest, v0.8.8). This pins tessera's
-# published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. This layer adds each creator
-# recipe.toml, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the
-# wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence
-# texts and the non-root user. One image serves the six sizes: each recipe names its own kit recipe.
+# KindlingAI's YOLO26 FP16 recipes for one DGX Spark (kindlingai/recipes at commit cc790729, MIT, the directories
+# https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/yolo26n and its yolo26s, yolo26m,
+# yolo26l, yolo26x and yolo26s-pose siblings) run tesserax, tessera's Rust server, with the creator's v2 model
+# definition (model.json and overlays.json of each size) (task "detect") on Ultralytics' YOLO26 checkpoints in FP16,
+# answering POST /v1/detect. The kit needs tesserax 0.7.6 or newer and patches nothing; this pins the promoted release
+# image (tag latest, v0.8.8). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the
+# published-image follow moves. This layer adds the creator's model.json and overlays.json of each model, byte for byte,
+# at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
+# launcher path (byte-identical to adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe
+# pins, its variant and components, into a recipe and serves it with the recipe's KV numbers), the licence texts and the
+# non-root user. One image serves the six sizes: each recipe names its own kit recipe.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="a758e64cd103dfda0718ff049af5cae757e75d32" \
+      org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
 USER 0:0
 COPY licenses /opt/vonk/licenses
-COPY yolo26n/dgx-spark/1x/fp16-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/yolo26n-dgx-spark/recipe.toml
-COPY yolo26s/dgx-spark/1x/fp16-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/yolo26s-dgx-spark/recipe.toml
-COPY yolo26m/dgx-spark/1x/fp16-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/yolo26m-dgx-spark/recipe.toml
-COPY yolo26l/dgx-spark/1x/fp16-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/yolo26l-dgx-spark/recipe.toml
-COPY yolo26x/dgx-spark/1x/fp16-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/yolo26x-dgx-spark/recipe.toml
-COPY yolo26s-pose/dgx-spark/1x/fp16-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/yolo26s-pose-dgx-spark/recipe.toml
+COPY yolo26n/model.json /opt/vonk/tessera/examples/recipes/yolo26n-dgx-spark/model.json
+COPY yolo26n/overlays.json /opt/vonk/tessera/examples/recipes/yolo26n-dgx-spark/overlays.json
+COPY yolo26s/model.json /opt/vonk/tessera/examples/recipes/yolo26s-dgx-spark/model.json
+COPY yolo26s/overlays.json /opt/vonk/tessera/examples/recipes/yolo26s-dgx-spark/overlays.json
+COPY yolo26m/model.json /opt/vonk/tessera/examples/recipes/yolo26m-dgx-spark/model.json
+COPY yolo26m/overlays.json /opt/vonk/tessera/examples/recipes/yolo26m-dgx-spark/overlays.json
+COPY yolo26l/model.json /opt/vonk/tessera/examples/recipes/yolo26l-dgx-spark/model.json
+COPY yolo26l/overlays.json /opt/vonk/tessera/examples/recipes/yolo26l-dgx-spark/overlays.json
+COPY yolo26x/model.json /opt/vonk/tessera/examples/recipes/yolo26x-dgx-spark/model.json
+COPY yolo26x/overlays.json /opt/vonk/tessera/examples/recipes/yolo26x-dgx-spark/overlays.json
+COPY yolo26s-pose/model.json /opt/vonk/tessera/examples/recipes/yolo26s-pose-dgx-spark/model.json
+COPY yolo26s-pose/overlays.json /opt/vonk/tessera/examples/recipes/yolo26s-pose-dgx-spark/overlays.json
 COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
 RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

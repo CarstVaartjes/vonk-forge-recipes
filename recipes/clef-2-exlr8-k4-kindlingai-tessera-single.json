@@ -1499,8 +1499,8 @@
         {
           "args": [
             {
-              "name": "profile",
-              "value": "bf16-dense"
+              "name": "variant",
+              "value": "k4-bf16-dense"
             }
           ],
           "help": "The creator's --profile bf16-dense: the same k4 manifest with the dense projections kept in BF16 (mean field KL 0.00218 against the BF16 reference, the creator's figure). Its memory is the default's peak plus the creator's stated tesserax size difference (24.29 GB against 22.69 GB), an estimate until the hardware try.",
@@ -1516,7 +1516,7 @@
         {
           "args": [
             {
-              "name": "profile",
+              "name": "variant",
               "value": "k4p5"
             }
           ],
@@ -1541,7 +1541,7 @@
       "KindlingAI",
       "Cloudflare"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/clef-2/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/clef-2"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -1553,6 +1553,11 @@
         "name": "recipe",
         "setting": null,
         "value": "clef-2-exlr8-gb10x1"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "k4"
       },
       {
         "name": "host",

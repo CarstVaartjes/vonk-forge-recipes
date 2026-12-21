@@ -1,0 +1,117 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "generation_config.json": {
+        "min_p": 0.1,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "min_tesserax": ">=0.8.12",
+    "serve": {
+      "draft": "auto",
+      "guided": true,
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "served_model_name": "deepseek-v4.1-flash-1214",
+      "task": "generate"
+    },
+    "weights": {
+      "hf": "kindlingai/deepseek-v4.1-flash-1214-exlr8@9af161d19298d687fd5b577a726071fa0c26ea3a"
+    }
+  },
+  "kind": "model",
+  "kv": {
+    "bytes_per_token": {
+      "bf16": 3200,
+      "fp8": 1600
+    },
+    "ladder": [
+      "bf16"
+    ],
+    "opt_in": [
+      "fp8"
+    ]
+  },
+  "model": {
+    "available": true,
+    "default_model_name": "deepseek-v4.1-flash-1214",
+    "gated": false,
+    "id": "deepseek-v4.1-flash-1214",
+    "max_slots": 16,
+    "min_context": 131072,
+    "native_max_model_len": 1048576,
+    "owner": 3,
+    "params": "763B",
+    "sort": 12,
+    "summary": "763B mixture-of-experts reasoning and coding model with 1M context.",
+    "target_context": 262144,
+    "title": "DeepSeek-V4.1-Flash-1214",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "config": {
+        "generation_config.json": {
+          "min_p": 0.05,
+          "temperature": 0.6,
+          "top_k": 20,
+          "top_p": 0.95
+        }
+      },
+      "default": true,
+      "label": "Native MXFP4/FP8",
+      "min_tesserax": ">=0.8.13",
+      "name": "native",
+      "note": "Official upstream MXFP4/FP8 weights with 3L MTP, NVMe Engram PLE, and NVFP4 KV on 4x DGX Spark (Tessera >=0.8.13).",
+      "requires": {
+        "backend": "cuda"
+      },
+      "size": {
+        "device_bytes": 322000000000,
+        "disk_bytes": 510311320090
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "deepseek-ai/DeepSeek-V4.1-Flash-1214@1589ebaad349c28fa53ee02584ff0b48c1728522"
+      }
+    },
+    {
+      "label": "EXLR8 k4, 4.00 bpw",
+      "min_tesserax": ">=0.8.12",
+      "name": "k4",
+      "note": "Uniform K4 routed/shared experts (held-out KL 0.040251), 3L MTP, NVMe Engram PLE.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "k4"
+      },
+      "size": {
+        "device_bytes": 297850000000,
+        "disk_bytes": 494004201080
+      },
+      "status": "experimental"
+    },
+    {
+      "label": "EXLR8 k3, 3.00 bpw",
+      "min_tesserax": ">=0.8.12",
+      "name": "k3",
+      "note": "Uniform K3 routed / K4 shared experts (held-out KL 0.049111), 3L MTP, NVMe Engram PLE.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "k3"
+      },
+      "size": {
+        "device_bytes": 229900000000,
+        "disk_bytes": 697849996920
+      },
+      "status": "experimental"
+    }
+  ]
+}

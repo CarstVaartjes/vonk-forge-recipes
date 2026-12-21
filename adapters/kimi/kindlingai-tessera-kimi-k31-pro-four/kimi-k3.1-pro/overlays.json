@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "kimi-k3.1-pro",
+  "note": "Hardware overlays for Kimi-K3.1-Pro on 4x DGX Spark (sm_121) TP=4, measured on tesserax v0.8.2.",
+  "overlays": {
+    "cuda": {
+      "note": "CUDA backend root.",
+      "overlays": {
+        "sm_121": {
+          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): 4x TP=4 over 200G RoCEv2 with moe tp2 and ARX sums.",
+          "scoped": [
+            {
+              "for": {
+                "nodes": 4,
+                "variant": "k1"
+              },
+              "note": "Per-rank base 103,978,123,648 B: the v1 4x Spark per-rank memory (106,545,234,304 B) less 196,608 INT4 KV tokens at 13,057 B/tok. MLA KV is not split across ranks (tesserax size v0.8.2, rank 0 of 4).",
+              "serve": {
+                "moe": "tp2",
+                "reads": "direct",
+                "sums": "arx"
+              },
+              "size": {
+                "device_bytes": 103978123648
+              }
+            }
+          ],
+          "source": "hand",
+          "status": "experimental"
+        }
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

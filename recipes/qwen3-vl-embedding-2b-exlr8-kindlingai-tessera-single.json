@@ -718,7 +718,7 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/e3ca0d587a33b06294990e7a53a3bc942ddc28a2/qwen3-vl-embedding-2b/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/qwen3-vl-embedding-2b"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -730,6 +730,11 @@
         "name": "recipe",
         "setting": null,
         "value": "qwen3-vl-embedding-2b-dgx-spark"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "k4"
       },
       {
         "name": "host",

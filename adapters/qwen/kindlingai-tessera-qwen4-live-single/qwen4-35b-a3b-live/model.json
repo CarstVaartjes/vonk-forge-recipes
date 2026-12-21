@@ -1,0 +1,75 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "generation_config.json": {
+        "min_p": 0.05,
+        "temperature": 0.7,
+        "think_temperature": 1,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "lower": {
+      "compute": "bf16"
+    },
+    "min_tesserax": ">=0.8.0",
+    "serve": {
+      "asr_batch": 2,
+      "asr_manifest": "k4",
+      "asr_priority": true,
+      "head_dtype": "int4_g32",
+      "kv_dtype": "fp8",
+      "live_tts_ahead_ms": 100,
+      "manifest": "k4",
+      "max_batch_rows": 1024,
+      "max_model_len": 32768,
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "served_model_name": "qwen4-35b-a3b-live",
+      "slots": 2,
+      "task": "live",
+      "tts_context": 4096,
+      "tts_manifest": "bit300",
+      "tts_slots": 2,
+      "weight_dtype": "mxfp8"
+    },
+    "weights": {
+      "extra": {
+        "asr": "kindlingai/nemotron-3.5-asr-streaming-0.6b-exlr8@0f935a2bf06653f2fa7e31000c612144d0dcf394",
+        "tts": "kindlingai/drama-3-exlr8@95b21251662a72d6d0b10864c536d9bd4d627982"
+      },
+      "hf": "kindlingai/Qwen4-35B-A3B-exlr8-k2-k3-k4@73fae1d0c5861237fa3f8b046edf25f8b27bdb4f"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "qwen4-35b-a3b-live",
+    "gated": false,
+    "id": "qwen4-35b-a3b-live",
+    "owner": 3,
+    "params": "35B-A3B",
+    "summary": "Speak with Qwen4 using Nemotron streaming recognition and Drama-3 speech output.",
+    "title": "Qwen4 35B-A3B Live Voice",
+    "workload": "live"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 k4",
+      "name": "k4",
+      "note": "EXLR8 k4 with streaming ASR and Drama-3 speech: 32K context and 2 voice sessions.",
+      "requires": {
+        "arch": "sm_121",
+        "backend": "cuda"
+      },
+      "size": {
+        "device_bytes": 40771321856,
+        "disk_bytes": 95904377303
+      },
+      "status": "experimental"
+    }
+  ]
+}

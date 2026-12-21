@@ -1,0 +1,76 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "generation_config.json": {
+        "min_p": 0.005,
+        "temperature": 1,
+        "top_p": 1
+      }
+    },
+    "min_tesserax": ">=0.8.7",
+    "serve": {
+      "guided": true,
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "served_model_name": "mistral-5-flash",
+      "task": "generate"
+    },
+    "weights": {
+      "hf": "mistralai/NemoChonk-Flash-422B-A24B-Preview@418b84aa0a1f4c912fe220f544f515a44b259389"
+    }
+  },
+  "kind": "model",
+  "kv": {
+    "bytes_per_token": {
+      "bf16": 15360
+    },
+    "ladder": [
+      "bf16"
+    ]
+  },
+  "model": {
+    "available": true,
+    "default_model_name": "mistral-5-flash",
+    "gated": false,
+    "id": "mistral-5-flash",
+    "max_slots": 16,
+    "min_context": 131072,
+    "native_max_model_len": 1048576,
+    "owner": 3,
+    "params": "422B-A24B",
+    "sort": 15,
+    "summary": "422B-A24B model with 1M context, reasoning and tool calling.",
+    "supported_reasoning_efforts": [
+      "none",
+      "low",
+      "high",
+      "max"
+    ],
+    "target_context": 262144,
+    "title": "Mistral 5 Flash",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "MXFP8 dense and head, MXFP4 experts",
+      "min_tesserax": ">=0.8.7",
+      "name": "mxfp8",
+      "note": "Load-time MXFP8 dense and LM head repacking over native MXFP4 MoE experts.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "head_dtype": "mxfp8",
+        "weight_dtype": "mxfp8"
+      },
+      "size": {
+        "device_bytes": 258306156645,
+        "disk_bytes": 258306156645
+      },
+      "status": "experimental"
+    }
+  ]
+}

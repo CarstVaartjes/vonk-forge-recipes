@@ -1,0 +1,44 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "min_tesserax": ">=0.7.7",
+    "serve": {
+      "max_model_len": 4096,
+      "served_model_name": "drama-3",
+      "slots": 8,
+      "task": "speech"
+    },
+    "weights": {
+      "hf": "kindlingai/drama-3-exlr8@95b21251662a72d6d0b10864c536d9bd4d627982"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "drama-3",
+    "gated": false,
+    "id": "drama-3",
+    "owner": 1,
+    "params": "35.9B-A3.0B",
+    "sort": 420,
+    "summary": "Expressive multilingual text-to-speech with zero-shot voice cloning (Built with Fish Audio).",
+    "title": "Drama 3",
+    "workload": "speech"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 bit300, 3.00 bpw",
+      "name": "bit300",
+      "note": "EXLR8 bit300, 4K context, 8 parallel streams, voice cloning.",
+      "serve": {
+        "manifest": "bit300"
+      },
+      "size": {
+        "device_bytes": 21474836480,
+        "disk_bytes": 32910707135
+      }
+    }
+  ]
+}

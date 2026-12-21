@@ -57,7 +57,7 @@
       "KindlingAI",
       "Mistral AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/bb08be4387ab2dce86915bb4b263319ad8c77481/mistral-5-flash/dgx-spark/4x/mxfp8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/mistral-5-flash"
   },
   "release": {
     "released_at": "2026-12-18",
@@ -69,6 +69,11 @@
         "name": "recipe",
         "setting": null,
         "value": "mistral-5-flash-gb10x4"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "mxfp8"
       },
       {
         "name": "host",
@@ -94,6 +99,11 @@
         "name": "kv-cache-tokens",
         "setting": null,
         "value": 2621440
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "bf16"
       },
       {
         "name": "served-model-name",

@@ -1,0 +1,55 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "inkling-2-mini",
+  "note": "Hardware overlays for Inkling-2-Mini on Metal (Mac Studio bit325, 24 GB Mac mini bit225) and DGX Spark (sm_121), measured on tesserax v0.8.0.",
+  "overlays": {
+    "cuda": {
+      "note": "CUDA backend root.",
+      "overlays": {
+        "sm_121": {
+          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory): MXFP8 weights and 2048 batch rows, measured on tesserax v0.8.0.",
+          "serve": {
+            "max_batch_rows": 2048,
+            "weight_dtype": "mxfp8"
+          },
+          "source": "hand",
+          "status": "experimental"
+        }
+      }
+    },
+    "metal": {
+      "note": "Apple Silicon Metal 4 with BF16 compute. Sizes from tesserax size on v0.8.0.",
+      "scoped": [
+        {
+          "for": {
+            "variant": "bit325"
+          },
+          "note": "Mac Studio M5 Ultra: base 22,716,478,976 B (BF16 KV slope 32,768 B/tok).",
+          "size": {
+            "device_bytes": 22716478976
+          }
+        },
+        {
+          "for": {
+            "variant": "bit225"
+          },
+          "note": "24 GB Mac mini M4: MXFP8 head and 1024 batch rows; base 14,446,381,056 B (FP8 KV slope 16,384 B/tok).",
+          "serve": {
+            "head_dtype": "mxfp8",
+            "max_batch_rows": 1024
+          },
+          "size": {
+            "device_bytes": 14446381056
+          }
+        }
+      ],
+      "serve": {
+        "max_batch_rows": 2048
+      },
+      "source": "hand",
+      "status": "experimental"
+    }
+  },
+  "schema": "2.0.0"
+}

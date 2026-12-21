@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "min_tesserax": ">=0.7.1",
+    "serve": {
+      "kv_store": "off",
+      "served_model_name": "nemotron-3.5-parse",
+      "slots": 1
+    },
+    "weights": {
+      "hf": "kindlingai/Nemotron-3.5-Parse-exlr8-k4@f2661fd53a99f4bf042cfc24c1f581150023ce65"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "nemotron-3.5-parse",
+    "gated": false,
+    "id": "nemotron-3.5-parse",
+    "owner": 1,
+    "params": "630M",
+    "sort": 0,
+    "summary": "Document OCR model that returns layout classes, bounding boxes and markdown text for each page.",
+    "title": "Nemotron-3.5-Parse",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 K4",
+      "name": "k4",
+      "note": "EXLR8 K4 weights for one page at a time, with no host-RAM prefix tier, since every page image is unique.",
+      "size": {
+        "device_bytes": 3221225472
+      },
+      "status": "stable"
+    }
+  ]
+}

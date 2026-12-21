@@ -1,0 +1,92 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "lower": {
+      "compute": "bf16"
+    },
+    "min_tesserax": ">=0.8.0",
+    "serve": {
+      "kv_dtype": "fp8",
+      "manifest": "k4",
+      "max_batch_rows": 2048,
+      "no_host_embed": true,
+      "served_model_name": "clef-2",
+      "task": "decide"
+    },
+    "weights": {
+      "hf": "kindlingai/clef-2-exlr8@0ef6acd9184038f641a74d91151bd54fd01ba25e"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "clef-2",
+    "gated": false,
+    "id": "clef-2",
+    "owner": 3,
+    "params": "56.8B-A3.1B",
+    "sort": 100,
+    "summary": "56.8B-A3.1B structured-decision model served on POST /v1/systemone.",
+    "title": "Clef-2",
+    "workload": "decide"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "label": "EXLR8 k4p5",
+      "name": "k4p5",
+      "note": "Highest-precision EXLR8 manifest.",
+      "serve": {
+        "manifest": "k4p5"
+      },
+      "size": {
+        "device_bytes": 27000000000,
+        "disk_bytes": 83771840245
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 k4, BF16 dense",
+      "name": "k4-bf16-dense",
+      "note": "EXLR8 k4 keeping BF16 dense projections instead of the MXFP8 repack (mean field KL 0.00218 vs BF16 reference).",
+      "requires": {
+        "arch": "sm_121",
+        "backend": "cuda"
+      },
+      "size": {
+        "device_bytes": 24300000000,
+        "disk_bytes": 65649825525
+      },
+      "status": "stable"
+    },
+    {
+      "default": true,
+      "label": "EXLR8 k4",
+      "name": "k4",
+      "requires": {
+        "backend": "cuda"
+      },
+      "size": {
+        "device_bytes": 23620758016,
+        "disk_bytes": 65649825525
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 k3",
+      "name": "k3",
+      "note": "EXLR8 k3 (16.04 GB weights, mean field KL 0.00479) for extra VRAM headroom.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "k3"
+      },
+      "size": {
+        "device_bytes": 23083883520,
+        "disk_bytes": 77732042485
+      },
+      "status": "stable"
+    }
+  ]
+}
