@@ -833,6 +833,34 @@ class CreatorSignalTests(unittest.TestCase):
                     [expected] if expected else []
                 )
 
+    def test_new_repos_match_a_family_only_as_a_model_name(self) -> None:
+        families = {"step", "deepseek", "mistral", "ace-music", "muse"}
+        cases = [
+            ("starbase-sim", "Built as one HTML file, no build step.", None),
+            ("sonar", "Steady-state load, engine step cost, prefill", None),
+            ("workrally-for-dsh", "DeepSeek Harness (DSH) plugin (npm)", None),
+            ("sparkchonk", "Mistral NemoChonk Nano 95B-A7B on a Spark", "mistral"),
+            ("nosia-nano", "Engine for Mistral's NemoChonk Nano 95B", "mistral"),
+            ("music-studio", "Songs made with ACE Music V1 Flash", "ace-music"),
+            ("muse-glimmer-1.5-dgx-spark", "", "muse"),
+            ("step-3.7-flash-spark", "", "step"),
+        ]
+        for name, description, expected in cases:
+            with self.subTest(repo=name):
+                listing = [
+                    {
+                        "name": name,
+                        "created_at": "2026-11-05T00:00:00Z",
+                        "description": description,
+                    }
+                ]
+                found = drift_signals.match_new_repos(
+                    "o", listing, NOW, families, set()
+                )
+                assert [f.matched_family for f in found] == (
+                    [expected] if expected else []
+                )
+
     def test_listing_pages_until_the_window_is_left(self) -> None:
         recent = [
             {"name": f"r{i}", "created_at": "2026-11-05T00:00:00Z"} for i in range(100)

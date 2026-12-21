@@ -15,12 +15,14 @@ from recipe_tooling.upstream_drift.model import (
     GITHUB_REPO_LINK,
     LISTING_PAGE_SIZE,
     MAX_LISTING_PAGES,
+    MODEL_NAME_REACH,
     NEW_REPO_WINDOW,
     NON_OWNER_SEGMENTS,
     NON_REPO_PAGES,
     NOTICE_HEAD_LINES,
     NOTICE_WORDS,
     SIGNAL_WORKERS,
+    VERSION_OR_SIZE,
     CreatorFinding,
     CreatorSignals,
     RemoteNotFound,
@@ -94,10 +96,31 @@ def _names_slug_token(token: str, slug_token: str) -> bool:
     )
 
 
+def _as_model_name(tokens: list[str], slug_token: str) -> bool:
+    """Whether any naming of the slug token reads as a model name, not a word in prose."""
+    return any(
+        _names_slug_token(token, slug_token)
+        and (
+            any(c.isdigit() for c in token)
+            or any(
+                VERSION_OR_SIZE.match(t)
+                for t in tokens[i + 1 : i + 1 + MODEL_NAME_REACH]
+            )
+        )
+        for i, token in enumerate(tokens)
+    )
+
+
 def _first_naming(tokens: list[str], family: str) -> int | None:
-    """Index of the first repo token naming the family, None unless every slug token is named."""
+    """Index of the first repo token naming the family.
+
+    None unless every slug token is named and at least one naming reads as a model name.
+    """
+    parts = _tokens(family)
+    if not any(_as_model_name(tokens, part) for part in parts):
+        return None
     firsts: list[int] = []
-    for part in _tokens(family):
+    for part in parts:
         hit = next(
             (i for i, t in enumerate(tokens) if _names_slug_token(t, part)), None
         )
@@ -117,7 +140,9 @@ def match_new_repos(
     """Flag repos created inside the window that name a carried family.
 
     A family matches when every token of its slug is a token of the repo name or
-    description, or the start of one that continues with a digit (``qwen4``). The longest
+    description, or the start of one that continues with a digit (``qwen4``), and one of
+    them carries a digit or has a version or size closely behind it (``Mistral 5``,
+    ``Ling ... 95B``), so a plain word in prose ("no build step") is no match. The longest
     matching slug wins; among equals, the family named first (name before description).
     """
     if not isinstance(listing, list):
