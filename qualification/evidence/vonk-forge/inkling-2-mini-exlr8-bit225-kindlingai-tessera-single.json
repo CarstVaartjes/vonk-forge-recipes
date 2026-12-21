@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "3582f21d70d0fc66352315da388260fa1443be2dec891df7518e68ff6a827307",
-        "source_bundle_sha256": "fccc6df484b96820031f32d047336451483c0fb21e72e74a62574daf1c916033",
+        "content_sha256": "b31ab583cefb5508d241b1e5db426e47bdf20f540c189ef471d4d9014b08a32f",
+        "source_bundle_sha256": "e0c80cc3e44134206e7000ceb78a6b0fb24d209a013f7e857bec1974b78c6d98",
         "runtime_image": {
-          "build_key": "00ac32d5e8c0cb2f38d229b847b33f6a21fde5a4b64f7103402f4d8faad33350",
-          "image_digest": "sha256:aa15aab67079ca162081f7d6eca101009c917ea9c8f56644960203ac5752d665"
+          "build_key": "2d109fe7c1008efb9da1decea3c280bf9398aa6d899f0cfa6884d22b151414c3",
+          "image_digest": "sha256:c54eac73d5b4d30227ed6a43d29c0edc9badf666c270b16a205bd70810c73cc4"
         },
         "model_digests": [
           "75943d4f25b7504fded6920e04cec7e3a92722dfb0046ed93732fe9e750c13e1"
@@ -20,34 +20,32 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "601aa539d334016c9b7b183ffae9a02668615df8a33c1d65d53b46253a85f817"
+        "fc564ab585773a9f30ec6c73187d26ff2fb396a605ae589625bb097218d39e56"
       ],
-      "tested_at": "2026-12-21T13:45:22.031526Z",
+      "tested_at": "2026-12-21T20:50:15.502001Z",
       "platform": {
         "controller_source_sha": "92399df38e8dc35805b586a78196a6931f0c1f66",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
       },
-      "quality_notes": [
-        "Model output differed from the expected answer"
-      ]
+      "quality_notes": []
     }
   ],
   "measured_memory": [
     {
-      "content_sha256": "3582f21d70d0fc66352315da388260fa1443be2dec891df7518e68ff6a827307",
+      "content_sha256": "b31ab583cefb5508d241b1e5db426e47bdf20f540c189ef471d4d9014b08a32f",
       "role": "entrypoint",
-      "steady_bytes": 109427556352
+      "steady_bytes": 111284600832
     }
   ],
   "quick_probe": [
     {
-      "content_sha256": "3582f21d70d0fc66352315da388260fa1443be2dec891df7518e68ff6a827307",
+      "content_sha256": "b31ab583cefb5508d241b1e5db426e47bdf20f540c189ef471d4d9014b08a32f",
       "suite": "quick-1",
       "option_choices": {},
-      "measured_at": "2026-12-21T13:46:09.169645Z",
-      "cold_first_request_ms": 6629.6,
+      "measured_at": "2026-12-21T20:51:21.574708Z",
+      "cold_first_request_ms": 7159.9,
       "lanes": [
         {
           "lane": "decode-code",
@@ -55,9 +53,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 512,
-            "ttft_ms": 195.9,
-            "tokens_per_second": 96.35,
-            "last_token_ms": 5499.6,
+            "ttft_ms": 223.9,
+            "tokens_per_second": 81.05,
+            "last_token_ms": 6528.4,
             "temperature": 0.0
           }
         },
@@ -67,9 +65,9 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 512,
-            "ttft_ms": 192.6,
-            "tokens_per_second": 87.16,
-            "last_token_ms": 6055.6,
+            "ttft_ms": 202.8,
+            "tokens_per_second": 69.27,
+            "last_token_ms": 7579.7,
             "temperature": 0.0
           }
         },
@@ -77,22 +75,22 @@
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 9845,
-            "ttft_ms": 3117.0,
-            "prefill_tokens_per_second": 3158.52,
-            "replay_ttft_ms": 117.3,
-            "replay_speedup": 26.56
+            "prompt_tokens": 9849,
+            "ttft_ms": 3346.9,
+            "prefill_tokens_per_second": 2942.73,
+            "replay_ttft_ms": 111.3,
+            "replay_speedup": 30.07
           }
         },
         {
           "lane": "prefill-32k",
           "measure": {
             "kind": "prefill",
-            "prompt_tokens": 39733,
-            "ttft_ms": 10430.3,
-            "prefill_tokens_per_second": 3809.38,
-            "replay_ttft_ms": 160.0,
-            "replay_speedup": 65.2
+            "prompt_tokens": 39737,
+            "ttft_ms": 11887.5,
+            "prefill_tokens_per_second": 3342.75,
+            "replay_ttft_ms": 172.8,
+            "replay_speedup": 68.78
           }
         },
         {
@@ -100,7 +98,7 @@
           "measure": {
             "kind": "check",
             "passed": true,
-            "latency_ms": 12792.2
+            "latency_ms": 15253.0
           }
         },
         {
@@ -109,9 +107,9 @@
             "kind": "burst",
             "requests": 4,
             "output_tokens": 1024,
-            "aggregate_tokens_per_second": 96.91,
-            "max_gap_ms": 816.1,
-            "last_token_ms": 10566.8
+            "aggregate_tokens_per_second": 81.59,
+            "max_gap_ms": 930.6,
+            "last_token_ms": 12550.7
           }
         },
         {
@@ -119,15 +117,15 @@
           "measure": {
             "kind": "check",
             "passed": true,
-            "latency_ms": 4788.2
+            "latency_ms": 6667.4
           }
         },
         {
           "lane": "vision",
           "measure": {
             "kind": "latency",
-            "latency_ms": 1183.9,
-            "output_tokens": 102
+            "latency_ms": 925.3,
+            "output_tokens": 68
           }
         }
       ]
