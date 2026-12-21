@@ -657,8 +657,12 @@ def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
         entry.get("failure_class") in OBSERVE_CLASSES
         # Skew is per process: a restart re-reads the authored source.
         or entry.get("failure_class") == SKEWED
-        # A host fault heals with the host (a reboot defragments its memory).
-        or entry.get("failure_class") == SweepFailureClass.HOST_FAULT
+        # A host fault heals with the host (a reboot defragments its memory); one that
+        # repeated identically is bounded (``Sweep._bound_identical_exit``) and stays.
+        or (
+            entry.get("failure_class") == SweepFailureClass.HOST_FAULT
+            and not (entry.get("evidence") or {}).get("identical_exits")
+        )
         # A review refusal the sweep once ended as a fit verdict: only the
         # Controller's final words still do (the rest are its waits). A
         # review capacity refusal is never a verdict (stored rows are stale).

@@ -1140,10 +1140,14 @@ known exit (none reported, a cause this sweep does not know, or a Controller wit
 before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
 A workload exit (typed exit facts, or a failed job) while a Spark of the run carries the Controller's
 `host.memory-fragmented` warning is no strike: it is the platform's `host-fault`, recorded `deferred`
-with the exit as evidence, never counted towards the identical-exit bound or a model failure, and
-every run reopens it (`workload_exit.unless_host_fault`, `verdict.uncertain_outcome`). An exit whose
+with the exit as evidence, never a model failure, and every run reopens it
+(`workload_exit.unless_host_fault`, `verdict.uncertain_outcome`) until the same host fault on the same
+content identity has repeated three times (`Sweep._bound_identical_exit`): then it stays recorded
+`deferred` with `identical_exits` and reopens on a release change only. An exit whose
 cause fragmented memory cannot produce (`workload_exit.DETERMINISTIC_EXIT_CAUSES`: `bad_arguments`,
-`missing_file`, `unsupported_gpu_arch`, `image_arch_mismatch`) keeps its own verdict on any Spark.
+`missing_file`, `unsupported_gpu_arch`, `image_arch_mismatch`) keeps its own verdict on any Spark, and
+so does the recipe's own memory exhaustion (`runtime-oom`, `workload_exit.recipe_code`): a recipe
+the kernel OOM-kills is never excused as a host fault.
 The fault is the fleet view's typed warning, never log text. While the warning stays (until a
 reboot), such a recipe is reloaded once per run and stays `deferred`.
 An exit the run had already reported when it became ready (a rank recovered during the load) is not

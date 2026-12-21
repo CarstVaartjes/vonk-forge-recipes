@@ -1507,13 +1507,38 @@ def test_a_start_exit_on_a_fragmented_host_is_the_platforms_unless_deterministic
             QualificationCauseCode.RUNTIME_EXIT,
         )
         return
+    if cause in (WorkloadExitCause.OOM_KILLED, WorkloadExitCause.HOST_MEMORY_EXHAUSTED):
+        # The recipe's own memory use ended it: no host fault excuses that.
+        assert (entry["status"], entry["code"]) == (
+            RecipeStatus.FAILED,
+            QualificationCauseCode.RUNTIME_OOM,
+        )
+        return
     assert (entry["status"], entry["failure_class"], entry["code"]) == (
         RecipeStatus.DEFERRED,
         SweepFailureClass.HOST_FAULT,
         HostFault.MEMORY_FRAGMENTED,
     )
-    assert "exit_repeat" not in entry
     assert not sweep.state.data["model_failures"]
+
+
+def test_an_identical_host_fault_ends_after_the_identical_exit_limit(
+    tmp_path, gateway
+) -> None:
+    """A host fault no run heals does not reopen its deferral for ever."""
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [_crashing("exit_code=1 oom_killed=false exit_cause=python_exception")],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    _fragment(fleet)
+    for _ in range(IDENTICAL_EXIT_LIMIT):
+        sweep.run()
+    entry = _entry(sweep, "bad")
+    assert entry["failure_class"] == SweepFailureClass.HOST_FAULT
+    assert entry["evidence"]["identical_exits"] == IDENTICAL_EXIT_LIMIT
+    assert not verdict.uncertain_outcome(entry)
 
 
 def test_a_healed_host_gives_the_exit_its_verdict_on_the_next_run(

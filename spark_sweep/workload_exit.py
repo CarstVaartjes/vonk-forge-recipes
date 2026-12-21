@@ -84,6 +84,9 @@ def recipe_code(facts: WorkloadExitFacts | None) -> QualificationCauseCode | Non
 def faultable(failure: Failure) -> bool:
     """A workload's end a host fault can cause: a failed job, or typed exit facts
     (``exit_failure``) whose cause is not deterministic."""
+    if failure.code == QualificationCauseCode.RUNTIME_OOM:
+        # The recipe's own memory use ended it (``recipe_code``): no host fault excuses it.
+        return False
     cause = failure.evidence.get("exit_cause")
     if cause is None:
         return failure.klass == JOB_FAILED
