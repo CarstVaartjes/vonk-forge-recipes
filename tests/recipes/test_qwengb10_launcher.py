@@ -301,6 +301,7 @@ def test_the_image_patch_refuses_local_file_sources_and_fails_on_moved_source(
     # The data: and http(s) branches and the rest are byte for byte the creator's; the bare-path branch is one fixed error.
     assert after[:8] == before[:8]
     assert after[8:11] == before[10:13]
-    assert after[11].lstrip().startswith("Err(") and "{" not in after[11]
+    assert after[11].lstrip().startswith("Err(")
+    assert "{" not in after[11]
     assert after[12:] == before[14:]
     assert subprocess.run(patch, capture_output=True, check=False).returncode != 0
