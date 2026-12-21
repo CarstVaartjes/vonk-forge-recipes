@@ -6,10 +6,10 @@ at the platform's value (``docs/recipe-authoring.md``, media downloads).
 
 An adapter Dockerfile the diff given with ``--diff FILE|-`` (or ``--base REV``) adds or
 changes, built by a recipe whose engine is in ``STEPS``, runs that engine's step in its final
-stage (a ``RUN`` naming it), and its build context holds the step with the bytes of an
-``adapters/_shared/<hash>-<step>`` version. ``add_steps`` adds it; the refresh calls it on its
-own edits and touches only that recipe's context. Untouched Dockerfiles are never judged.
-There is no count and no allowlist.
+stage (a ``RUN`` naming it), and its build context holds the step with the bytes of the
+one ``adapters/_shared/<hash>-<step>`` version (a corrected step replaces the old one).
+``add_steps`` adds or refreshes it; the refresh calls it on its own edits and touches only
+that recipe's context. Untouched Dockerfiles are never judged; there is no allowlist.
 """
 
 from __future__ import annotations
@@ -58,15 +58,19 @@ def with_step(dockerfile: str, step: str) -> str:
     return dockerfile[:at] + lines + "\n" + dockerfile[at:]
 
 
-def versions(root: Path, step: str) -> list[Path]:
-    """The committed versions of ``step`` (each named by its content hash)."""
-    return sorted((root / adapter_sources.SHARED).glob(f"*-{step}"))
+def version(root: Path, step: str) -> Path | None:
+    """The one committed version of ``step`` (named by its content hash); ``None`` when
+    there is not exactly one."""
+    found = sorted((root / adapter_sources.SHARED).glob(f"*-{step}"))
+    return found[0] if len(found) == 1 else None
 
 
 def holds_step(root: Path, step: str, context: str) -> bool:
-    copy = root / context / step
-    return copy.is_file() and any(
-        copy.read_bytes() == version.read_bytes() for version in versions(root, step)
+    copy, current = root / context / step, version(root, step)
+    return (
+        current is not None
+        and copy.is_file()
+        and copy.read_bytes() == current.read_bytes()
     )
 
 
@@ -90,11 +94,11 @@ def add_steps(root: Path, dockerfiles: set[str]) -> None:
     images = {name for name in dockerfiles if is_dockerfile(name)}
     for _, definition, step in changed_recipes(root, images) if images else []:
         build = definition.execution.build
-        shared = versions(root, step)
-        if len(shared) != 1:
-            continue
+        current = version(root, step)
+        if current is None:
+            continue  # check names it
         if not holds_step(root, step, build.context.path):
-            shutil.copy2(shared[0], root / build.context.path / step)
+            shutil.copy2(current, root / build.context.path / step)
         manifest = root / build.context.path / MANIFEST
         document = (
             json.loads(manifest.read_text(encoding="utf-8"))
@@ -119,7 +123,11 @@ def check(root: Path, diff: str) -> list[str]:
     dockerfiles = {
         name for name, lines in added.items() if lines and is_dockerfile(name)
     }
-    problems = []
+    problems = [
+        f"adapters/_shared must hold exactly one version of {step} (*-{step})"
+        for step in STEPS.values()
+        if version(root, step) is None
+    ]
     for name, definition, step in (
         changed_recipes(root, dockerfiles) if dockerfiles else []
     ):
@@ -128,7 +136,7 @@ def check(root: Path, diff: str) -> list[str]:
         if not (holds_step(root, step, build.context.path) and runs_step(text, step)):
             problems.append(
                 f"{build.dockerfile}: {name} ({definition.runtime.engine}) must run "
-                f"{step} in its final stage, a copy of adapters/_shared/*-{step} in "
+                f"{step} in its final stage, a copy of the one adapters/_shared/*-{step} in "
                 f"{build.context.path}/ (docs/recipe-authoring.md, media downloads)"
             )
     return sorted(set(problems))

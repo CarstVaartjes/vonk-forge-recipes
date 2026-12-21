@@ -27,13 +27,15 @@ MANIFESTS = {
     "b": {"kit": {"dependencies": {}}},
 }
 (STEP,) = ROOT.glob("adapters/_shared/*-cap-vllm-media.py")
+SHARED = [*ROOT.glob("adapters/_shared/*-cap-*-media.py")]
 
 
 def _root(tmp_path: Path, dockerfile: str, *, copy: bytes | None = None) -> Path:
     """A library with two vllm recipes, ``adapters/a`` and ``adapters/b``."""
     (tmp_path / "recipes").mkdir(parents=True)
     (tmp_path / "adapters/_shared").mkdir(parents=True)
-    shutil.copy2(STEP, tmp_path / "adapters/_shared" / STEP.name)
+    for step in SHARED:
+        shutil.copy2(step, tmp_path / "adapters/_shared" / step.name)
     payload = recipe(MODEL).model_dump(mode="json", exclude_none=True)
     for name in ("a", "b"):
         context = f"adapters/{name}"
@@ -108,3 +110,15 @@ def test_refreshes_add_the_step_to_their_own_recipe_only(tmp_path: Path) -> None
         assert guard.check(root, added_diff({dockerfile: text})) == []
         touched.append(changed)
     assert not touched[0] & touched[1]
+
+
+def test_a_stale_copy_is_replaced_by_the_one_shared_version(tmp_path: Path) -> None:
+    old = STEP.read_bytes() + b"# old\n"
+    root = _root(tmp_path, CAPPED, copy=old)
+    edited = {"adapters/a/Dockerfile": CAPPED}
+    assert guard.check(root, added_diff(edited)) != []
+    guard.add_steps(root, set(edited))
+    assert (root / "adapters/a/cap-vllm-media.py").read_bytes() == STEP.read_bytes()
+    assert guard.check(root, added_diff(edited)) == []
+    (root / "adapters/_shared/00000000-cap-vllm-media.py").write_bytes(old)
+    assert guard.check(root, added_diff(edited)) != []  # two versions: one must go
