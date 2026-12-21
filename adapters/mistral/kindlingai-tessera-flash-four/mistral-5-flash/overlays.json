@@ -1,0 +1,43 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "mistral-5-flash",
+  "note": "Hardware overlays for Mistral 5 Flash on 4x DGX Spark (sm_121) TP=4.",
+  "overlays": {
+    "cuda": {
+      "note": "CUDA backend root.",
+      "overlays": {
+        "sm_12*": {
+          "min_tesserax": ">=0.8.7",
+          "note": "Blackwell CUDA family.",
+          "overlays": {
+            "sm_121": {
+              "min_tesserax": ">=0.8.7",
+              "note": "NVIDIA DGX Spark (GB10, sm_121, 128 GB unified memory): 4x TP=4 over 200G RoCEv2 measured on tesserax v0.8.7.",
+              "scoped": [
+                {
+                  "for": {
+                    "nodes": 4,
+                    "variant": "mxfp8"
+                  },
+                  "note": "Measured on 4x DGX Spark TP=4 over 200G RoCEv2 (tesserax size per rank: base 66,582,767,328 B, BF16 KV slope 15,360 B/tok).",
+                  "serve": {
+                    "moe": "tp",
+                    "sum_wire": "fp8",
+                    "sums": "arx"
+                  },
+                  "size": {
+                    "device_bytes": 66582767328
+                  }
+                }
+              ],
+              "source": "hand",
+              "status": "experimental"
+            }
+          }
+        }
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

@@ -1,0 +1,191 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "generation_config.json": {
+        "top_p": 0.95
+      }
+    },
+    "lower": {
+      "compute": "bf16"
+    },
+    "min_tesserax": ">=0.7.3",
+    "serve": {
+      "default_reasoning_effort": "low",
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "served_model_name": "glm-5.3-flash",
+      "spec_adaptive": true,
+      "task": "generate"
+    },
+    "weights": {
+      "extra": {
+        "draft": "incoai/GLM-5.3-Flash-DFlash2@6cc6c481eee930a5139619ed919f78726371adbc"
+      },
+      "hf": "kindlingai/glm-5.3-flash-exlr8-k2-k3-k4@1d9fa2832184da76a0262f100caf67140db03bca"
+    }
+  },
+  "kind": "model",
+  "kv": {
+    "bytes_per_token": {
+      "bf16": 11969,
+      "fp8": 5985,
+      "int4": 3521
+    },
+    "ladder": [
+      "bf16",
+      "fp8"
+    ],
+    "opt_in": [
+      "int4"
+    ]
+  },
+  "model": {
+    "available": true,
+    "default_model_name": "glm-5.3-flash",
+    "gated": false,
+    "id": "glm-5.3-flash",
+    "max_slots": 16,
+    "min_context": 131072,
+    "native_max_model_len": 1048576,
+    "owner": 3,
+    "params": "320B-A18B",
+    "sort": 70,
+    "summary": "320B-A18B reasoning and coding model with 1M context and vision.",
+    "target_context": 262144,
+    "title": "GLM-5.3-Flash",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "label": "EXLR8 bit429",
+      "name": "bit429",
+      "note": "Highest-quality EXLR8 weights (MXFP8 dense).",
+      "serve": {
+        "manifest": "bit429"
+      },
+      "size": {
+        "device_bytes": 187819187712,
+        "disk_bytes": 181000000000
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit429, BF16 KV",
+      "min_tesserax": ">=0.8.3",
+      "name": "bit429-bf16-kv",
+      "note": "Lossless 1M BF16 KV on 2x DGX Spark TP=2.",
+      "requires": {
+        "arch": "sm_121",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "bit429"
+      },
+      "size": {
+        "device_bytes": 195894805536,
+        "disk_bytes": 183207266321
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit429, INT4 KV",
+      "min_tesserax": ">=0.8.3",
+      "name": "bit429-int4-kv",
+      "note": "4M pooled INT4 KV on 2x DGX Spark TP=2.",
+      "requires": {
+        "arch": "sm_121",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "bit429"
+      },
+      "size": {
+        "device_bytes": 195552969760,
+        "disk_bytes": 183207266321
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit414",
+      "min_tesserax": ">=0.8.0",
+      "name": "bit414",
+      "note": "EXLR8 bit414 on 2x RTX PRO 6000 TP=2.",
+      "requires": {
+        "arch": "sm_120",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "bit414"
+      },
+      "size": {
+        "device_bytes": 180422124544,
+        "disk_bytes": 175306268777
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit414, INT4 KV",
+      "min_tesserax": ">=0.8.0",
+      "name": "bit414-int4-kv",
+      "note": "1.25M pooled INT4 KV on 2x RTX PRO 6000 TP=2.",
+      "requires": {
+        "arch": "sm_120",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "bit414"
+      },
+      "size": {
+        "device_bytes": 180421600256,
+        "disk_bytes": 175306268777
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit349",
+      "name": "bit349",
+      "note": "Faster EXLR8 bit349 (3.49 bpw, MXFP8 dense and K6 shared).",
+      "serve": {
+        "manifest": "bit349"
+      },
+      "size": {
+        "device_bytes": 280158257585,
+        "disk_bytes": 280158257585
+      },
+      "status": "stable"
+    },
+    {
+      "default": true,
+      "label": "EXLR8 bit248",
+      "name": "bit248",
+      "note": "EXLR8 bit248 with 1M context on one 128 GB device.",
+      "serve": {
+        "manifest": "bit248"
+      },
+      "size": {
+        "device_bytes": 113345822720,
+        "disk_bytes": 109000000000
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 bit201",
+      "name": "bit201",
+      "note": "Smallest EXLR8 weights for one RTX PRO 6000 or DGX Spark.",
+      "requires": {
+        "arch": "sm_12*",
+        "backend": "cuda"
+      },
+      "serve": {
+        "manifest": "bit201"
+      },
+      "size": {
+        "device_bytes": 91081861888,
+        "disk_bytes": 90000000000
+      },
+      "status": "stable"
+    }
+  ]
+}

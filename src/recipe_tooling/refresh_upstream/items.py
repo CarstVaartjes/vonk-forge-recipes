@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from recipe_tooling import vendored_kit_recipe
+from recipe_tooling import kindling_v2, vendored_kit_recipe
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.kit_pins import consumers as kit_consumers
 from recipe_tooling.kit_pins import declarations as kit_declarations
@@ -53,12 +53,14 @@ def kit_declared_models(
 def vendored_kit_models(
     root: Path, context: Path, document: dict[str, Any]
 ) -> dict[str, str]:
-    """Slug of each Model a vendored creator recipe.toml pins -> the revision it pins.
+    """Slug of each Model a vendored creator recipe pins -> the revision it pins.
 
     The creator's kit is the newest the recipe may take (``vendored_kit_recipe``): a Model
     moves when the kit moves, never to the repository's head.
     """
-    if not any(context.rglob("recipe.toml")):
+    if not any(context.rglob("recipe.toml")) and not any(
+        context.rglob(kindling_v2.MODEL)
+    ):
         return {}
     typed = read_recipe(document)
     weights = vendored_kit_recipe.pinned_weights(root, typed)

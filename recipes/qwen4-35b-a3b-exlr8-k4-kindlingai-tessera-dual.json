@@ -1269,7 +1269,7 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/a758e64cd103dfda0718ff049af5cae757e75d32/qwen4-35b-a3b/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/qwen4-35b-a3b"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -1281,6 +1281,16 @@
         "name": "recipe",
         "setting": null,
         "value": "qwen4-35b-a3b-exlr8-gb10x2"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "k4"
+      },
+      {
+        "name": "components",
+        "setting": null,
+        "value": "ple_v2=bf16"
       },
       {
         "name": "host",
@@ -1306,6 +1316,11 @@
         "name": "kv-cache-tokens",
         "setting": null,
         "value": 6291456
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "fp8"
       },
       {
         "name": "served-model-name",

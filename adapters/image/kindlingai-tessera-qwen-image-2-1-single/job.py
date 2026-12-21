@@ -1,6 +1,6 @@
-"""Qwen-Image 2.1 EXLR8 K4 job, as KindlingAI's qwen-image-2.1/dgx-spark/1x/exlr8-tessera kit serves it.
+"""Qwen-Image 2.1 EXLR8 K4 job, as KindlingAI's qwen-image-2.1 model definition serves its k4 variant.
 
-The kit runs tesserax with its recipe.toml (task image, 1024 px, 40 steps) and answers
+The kit runs tesserax with that variant (task image, 1024 px, 40 steps) and answers
 ``POST /v1/images/generations`` with base64 PNGs. A job starts that server on loopback through the
 tessera-serve wrapper, waits for ``/health``, sends one request and writes the PNG.
 """
@@ -33,6 +33,8 @@ SERVE = [
     "/opt/vonk/bin/tessera-serve",
     "--recipe",
     "qwen-image-2-1-exlr8-gb10x1",
+    "--variant",
+    "k4",
     "--host",
     HOST,
     "--port",

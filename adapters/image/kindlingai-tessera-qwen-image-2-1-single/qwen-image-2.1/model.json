@@ -1,0 +1,41 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "min_tesserax": ">=0.8.0",
+    "serve": {
+      "image_size": 1024,
+      "served_model_name": "qwen-image-2.1",
+      "task": "image"
+    },
+    "weights": {
+      "hf": "kindlingai/qwen-image-2.1-exlr8@d17cf4c5cb7b8f6d812064c4c531cee51b6af1d1"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "qwen-image-2.1",
+    "gated": false,
+    "id": "qwen-image-2.1",
+    "owner": 3,
+    "params": "7B+8B",
+    "sort": 0,
+    "summary": "Text-to-image model with transparent (RGBA) output. Qwen Research License, non-commercial.",
+    "title": "Qwen-Image 2.1",
+    "workload": "image"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 K4",
+      "name": "k4",
+      "note": "4-bit EXLR8 quantization of Qwen-Image 2.1 (7B DiT + 8B Qwen3-VL text encoder, 1024x1024 RGBA, 40 Euler steps; Qwen Research License, non-commercial).",
+      "size": {
+        "device_bytes": 12718706688,
+        "disk_bytes": 11353618455
+      },
+      "status": "experimental"
+    }
+  ]
+}

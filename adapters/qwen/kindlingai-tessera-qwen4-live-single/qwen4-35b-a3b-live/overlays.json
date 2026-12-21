@@ -1,0 +1,20 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "qwen4-35b-a3b-live",
+  "note": "Hardware overlays for Qwen4 35B-A3B Live Voice on one DGX Spark (sm_121).",
+  "overlays": {
+    "cuda": {
+      "note": "CUDA backend root.",
+      "overlays": {
+        "sm_121": {
+          "min_tesserax": ">=0.8.0",
+          "note": "NVIDIA DGX Spark (GB10, 128 GB unified memory), measured on tesserax 0.8.0.",
+          "source": "hand",
+          "status": "experimental"
+        }
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

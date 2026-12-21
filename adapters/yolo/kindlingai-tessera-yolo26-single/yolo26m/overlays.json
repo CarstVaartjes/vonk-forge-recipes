@@ -1,0 +1,72 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "yolo26m",
+  "overlays": {
+    "cuda": {
+      "lower": {
+        "pins": {
+          "activations": "f16"
+        }
+      },
+      "overlays": {
+        "sm_121": {
+          "note": "DGX Spark (GB10)"
+        }
+      },
+      "serve": {
+        "weight_dtype": "f16"
+      }
+    },
+    "host": {
+      "overlays": {
+        "aarch64": {
+          "note": "ARM64 CPU"
+        },
+        "x86_64": {
+          "note": "x86-64 CPU"
+        }
+      },
+      "scoped": [
+        {
+          "for": {
+            "variant": "640"
+          },
+          "size": {
+            "device_bytes": 242078720,
+            "disk_bytes": 0
+          }
+        }
+      ],
+      "serve": {
+        "weight_dtype": "f32"
+      }
+    },
+    "metal": {
+      "lower": {
+        "pins": {
+          "activations": "f16"
+        }
+      },
+      "serve": {
+        "weight_dtype": "f16"
+      }
+    },
+    "rocm": {
+      "lower": {
+        "pins": {
+          "activations": "f16"
+        }
+      },
+      "overlays": {
+        "gfx1151": {
+          "note": "Strix Halo (Radeon 8060S)"
+        }
+      },
+      "serve": {
+        "weight_dtype": "f16"
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

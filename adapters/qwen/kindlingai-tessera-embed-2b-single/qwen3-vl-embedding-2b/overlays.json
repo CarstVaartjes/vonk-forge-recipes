@@ -1,0 +1,95 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "qwen3-vl-embedding-2b",
+  "note": "Hardware overlays for Qwen3-VL-Embedding 2B across CUDA, Intel, Metal, and ROCm backends.",
+  "overlays": {
+    "cuda": {
+      "min_tesserax": ">=0.4.19",
+      "overlays": {
+        "sm_121": {
+          "min_tesserax": ">=0.7.2",
+          "note": "DGX Spark (GB10 unified memory): 32K context on /v1/embeddings, smoke-checked on tesserax 0.7.2.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "note": "Measured on DGX Spark GB10 with tesserax 0.7.2 (tesserax size at 32K context, 4 slots: weights 1,242,704,640 + load copy 320,888,832 + scratch 753,664 + KV 192).",
+              "size": {
+                "device_bytes": 1564347328
+              }
+            }
+          ],
+          "serve": {
+            "max_model_len": 32768
+          },
+          "source": "hand",
+          "status": "experimental"
+        }
+      },
+      "source": "hand",
+      "status": "stable"
+    },
+    "intel": {
+      "min_tesserax": ">=0.6.10",
+      "source": "hand",
+      "status": "stable"
+    },
+    "metal": {
+      "min_tesserax": ">=0.4.19",
+      "overlays": {
+        "applegpu_g16*": {
+          "min_tesserax": ">=0.7.5",
+          "note": "Apple M4 family at 32K context on /v1/embeddings. The device size is the v1 M4 budget and was measured on an Apple M2 Max.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "note": "v1 M4 budget, measured with tesserax 0.7.5 size on an Apple M2 Max (Metal) at 32K context and 4 slots.",
+              "size": {
+                "device_bytes": 1564478208
+              }
+            }
+          ],
+          "serve": {
+            "max_model_len": 32768
+          },
+          "source": "hand",
+          "status": "experimental"
+        }
+      },
+      "source": "hand",
+      "status": "stable"
+    },
+    "rocm": {
+      "min_tesserax": ">=0.4.19",
+      "overlays": {
+        "gfx1151": {
+          "min_tesserax": ">=0.7.2",
+          "note": "AMD Radeon 8060S (Strix Halo unified memory): 32K context on /v1/embeddings, smoke-checked on tesserax 0.7.2.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "note": "Measured on AMD Strix Halo gfx1151 with tesserax 0.7.2 (tesserax size at 32K context, 4 slots: weights 1,242,704,640 + load copy 320,888,832 + scratch 884,736 + KV 320).",
+              "size": {
+                "device_bytes": 1564478528
+              }
+            }
+          ],
+          "serve": {
+            "max_model_len": 32768
+          },
+          "source": "hand",
+          "status": "experimental"
+        }
+      },
+      "source": "hand",
+      "status": "stable"
+    }
+  },
+  "schema": "2.0.0"
+}

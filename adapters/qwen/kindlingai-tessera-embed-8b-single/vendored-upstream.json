@@ -4,7 +4,7 @@
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "qwen3-vl-embedding-8b/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "file": "qwen3-vl-embedding-8b/model.json",
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
@@ -15,7 +15,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "e3ca0d587a33b06294990e7a53a3bc942ddc28a2",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "qwen3-vl-embedding-8b",
+      "nodes": 1,
+      "variant": "k4"
+    }
+  ]
 }

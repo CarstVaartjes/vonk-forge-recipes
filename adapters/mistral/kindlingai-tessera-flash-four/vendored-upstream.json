@@ -4,7 +4,7 @@
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "mistral-5-flash/dgx-spark/4x/mxfp8-tessera/recipe.toml",
+        "file": "mistral-5-flash/model.json",
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
@@ -15,7 +15,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "bb08be4387ab2dce86915bb4b263319ad8c77481",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "mistral-5-flash",
+      "nodes": 4,
+      "variant": "mxfp8"
+    }
+  ]
 }

@@ -1,0 +1,67 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "qwen3-vl-embedding-8b",
+  "note": "Hardware overlays for Qwen3-VL-Embedding 8B across CUDA, Intel, Metal, and ROCm backends.",
+  "overlays": {
+    "cuda": {
+      "min_tesserax": ">=0.4.19",
+      "overlays": {
+        "sm_121": {
+          "min_tesserax": ">=0.7.2",
+          "note": "DGX Spark (GB10 unified memory): 32K context on /v1/embeddings, smoke-checked on tesserax 0.7.2.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "note": "Measured on DGX Spark GB10 with tesserax 0.7.2 (tesserax size at 32K context, 4 slots: weights 4,836,763,136 + load copy 641,777,664 + scratch 950,272 + KV 272).",
+              "size": {
+                "device_bytes": 5479491344
+              }
+            }
+          ],
+          "source": "hand",
+          "status": "experimental"
+        }
+      },
+      "source": "hand",
+      "status": "stable"
+    },
+    "intel": {
+      "min_tesserax": ">=0.6.10",
+      "source": "hand",
+      "status": "stable"
+    },
+    "metal": {
+      "min_tesserax": ">=0.4.19",
+      "overlays": {
+        "applegpu_g16*": {
+          "min_tesserax": ">=0.7.5",
+          "note": "Apple M4 family at 32K context on /v1/embeddings. The device size is the v1 M4 budget and was measured on an Apple M2 Max.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "note": "v1 M4 budget, measured with tesserax 0.7.5 size on an Apple M2 Max (Metal) at 32K context and 4 slots.",
+              "size": {
+                "device_bytes": 5479753216
+              }
+            }
+          ],
+          "source": "hand",
+          "status": "experimental"
+        }
+      },
+      "source": "hand",
+      "status": "stable"
+    },
+    "rocm": {
+      "min_tesserax": ">=0.4.19",
+      "source": "hand",
+      "status": "stable"
+    }
+  },
+  "schema": "2.0.0"
+}

@@ -4,8 +4,8 @@
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "hy4-flash/dgx-spark/2x/exlr8-tessera/recipe.toml",
-        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "file": "hy4-flash/model.json",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
     "whole": true
@@ -15,7 +15,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "902da633bda8cd58e94487236df2e25c441709a1",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "hy4-flash",
+      "nodes": 2,
+      "variant": "k4"
+    }
+  ]
 }

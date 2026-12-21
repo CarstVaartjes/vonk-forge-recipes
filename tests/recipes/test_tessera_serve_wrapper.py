@@ -23,14 +23,8 @@ from vonk_forge_contracts.model import ModelSource
 
 ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
 # The copy of the wrapper that also reads the [weights.extra] and [profile.NAME.weights.extra] tables, for the kits whose recipe.toml uses either.
-TABLE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single"
+TABLE_ADAPTER = ROOT / "adapters/mistral/kindlingai-tessera-nano-exlr8-dual"
 TABLE_WRAPPER = "d969ab4b-tessera-serve"
-# The copy that also writes ``.complete.<manifest>`` for an extra the recipe's [serve] table names a manifest for.
-MANIFEST_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-live-single"
-MANIFEST_WRAPPER = "1e7199d2-tessera-serve"
-# The manifest copy that also forwards --kv-cache-tokens, for the kits whose recipe.toml carries no measured KV pool.
-POOL_ADAPTER = ROOT / "adapters/llm/kindlingai-tessera-hy4-flash-single"
-POOL_WRAPPER = "8974542d-tessera-serve"
 # The pool copy that also forwards --kv-dtype, for the kits whose recipe.toml sets a KV dtype other than the creator's measured one.
 DTYPE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single"
 DTYPE_WRAPPER = "982e9a70-tessera-serve"
@@ -64,6 +58,16 @@ def tessera_recipes() -> list[RecipeDefinition]:
     ]
 
 
+def runs_v2(document: RecipeDefinition) -> bool:
+    """Whether the recipe's adapter runs a KindlingAI v2 model definition (``successor``)."""
+    return bool(vendored_kit_recipe.successors(ROOT, document))
+
+
+def kit_toml_recipes() -> list[RecipeDefinition]:
+    """The tessera recipes that run a vendored recipe.toml (the v2 ones: test_tessera_v2_serve_wrapper.py)."""
+    return [d for d in tessera_recipes() if not runs_v2(d)]
+
+
 @pytest.fixture
 def run(tmp_path: Path):
     bin_dir = tmp_path / "bin"
@@ -76,9 +80,10 @@ def run(tmp_path: Path):
         *args: str,
         image: Path | None = None,
         context: Path = ADAPTER,
+        wrapper_name: str = "tessera-serve",
     ):
         # `image` stands in for the image's /opt/vonk/tessera; /models is tmp_path/mounts.
-        script = (context / "tessera-serve").read_text()
+        script = (context / wrapper_name).read_text()
         script = script.replace(
             "/opt/vonk/tessera", str(image or ADAPTER.relative_to(ROOT))
         )
@@ -170,20 +175,8 @@ def test_a_profile_runs_that_profile_of_the_recipe(run):
     assert argv[2:6] == ["--profile", "fast", "--model", "/models/target"]
 
 
-def test_a_given_kv_pool_is_forwarded_after_the_recipes_own_values(run):
-    # tesserax applies the flags after the recipe's [serve] table, so the creator's measured pool wins.
-    done, argv = run({}, *SERVE, "--kv-cache-tokens", "5242880", context=POOL_ADAPTER)
-    assert done.returncode == 0, done.stderr
-    assert argv is not None
-    assert argv.index("--kv-cache-tokens") > argv.index("serve")
-    assert argv[argv.index("--kv-cache-tokens") :][:2] == [
-        "--kv-cache-tokens",
-        "5242880",
-    ]
-
-
-def test_a_given_kv_dtype_is_forwarded_after_the_recipes_own_values(run):
-    # tesserax applies the flags after the recipe's [serve] table, so the creator's measured dtype wins.
+def test_a_given_kv_dtype_and_pool_are_forwarded_after_the_recipes_own_values(run):
+    # tesserax applies the flags after the recipe's [serve] table, so the creator's measured values win.
     done, argv = run(
         {},
         *SERVE,
@@ -191,12 +184,17 @@ def test_a_given_kv_dtype_is_forwarded_after_the_recipes_own_values(run):
         "bf16",
         "--kv-cache-tokens",
         "5242880",
-        context=DTYPE_ADAPTER,
+        context=ROOT / "adapters/_shared",
+        wrapper_name=DTYPE_WRAPPER,
     )
     assert done.returncode == 0, done.stderr
     assert argv is not None
     tail = argv[argv.index("serve") :]
     assert tail[tail.index("--kv-dtype") :][:2] == ["--kv-dtype", "bf16"]
+    assert tail[tail.index("--kv-cache-tokens") :][:2] == [
+        "--kv-cache-tokens",
+        "5242880",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -240,7 +238,7 @@ def image_with(tmp_path: Path, kit_file: Path, name: str) -> Path:
     return image
 
 
-@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+@pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
     run, tmp_path, document
 ):
@@ -280,7 +278,7 @@ def test_extras_are_linked_from_their_mounts_so_tesserax_fetches_nothing(
 def test_an_extra_that_is_not_mounted_stops_before_tesserax(run, tmp_path):
     document = next(
         d
-        for d in tessera_recipes()
+        for d in kit_toml_recipes()
         if "extra" in tomllib.loads(kit_recipe(d).read_text())["weights"]
     )
     name = recipe_name(document)
@@ -372,38 +370,32 @@ def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml
     assert argv is None
 
 
-@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+@pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
-    # A recipe that passes a KV dtype ships the copy that forwards it and the pool; one that passes a KV pool the copy that forwards it; a kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table the copy that reads it; every other kit the shared one.
+    # A kit whose recipe passes a KV dtype or pool ships the copy that forwards both (and reads the
+    # tables); one whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table the
+    # copy that reads it; every other kit the shared one, which forwards no KV argument.
+    names = {a.name for a in document.runtime.arguments}
+    names |= {a.name for o in document.options for c in o.choices for a in c.args}
     table = re.search(
         r"^\[(profile\.[\w-]+\.)?weights\.extra\]",
         kit_recipe(document).read_text(),
         re.MULTILINE,
     )
-    serve = tomllib.loads(kit_recipe(document).read_text()).get("serve", {})
-    extras = tomllib.loads(kit_recipe(document).read_text())["weights"].get("extra", {})
-    manifest = any(
-        f"{name}_manifest" in serve for name in extras if name in ("asr", "tts")
-    )
-    pool = any(a.name == "kv-cache-tokens" for a in document.runtime.arguments)
-    dtype = any(a.name == "kv-dtype" for a in document.runtime.arguments)
-    wrapper = (
+    wanted = (
         DTYPE_WRAPPER
-        if dtype
-        else POOL_WRAPPER
-        if pool
-        else MANIFEST_WRAPPER
-        if manifest
+        if names & {"kv-cache-tokens", "kv-dtype"}
         else TABLE_WRAPPER
         if table
         else "tessera-serve"
     )
-    wanted = ROOT / "adapters/_shared" / wrapper
     context = ROOT / document.execution.build.context.path
-    assert (context / "tessera-serve").read_bytes() == wanted.read_bytes()
+    assert (context / "tessera-serve").read_bytes() == (
+        ROOT / "adapters/_shared" / wanted
+    ).read_bytes()
 
 
-@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+@pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
     # [weights] hf is the Model at /models/target; each extra the Model at /models/<name>.
     # A passed profile's own [profile.<name>.weights] replaces what it names.
@@ -429,7 +421,7 @@ def test_each_recipe_mounts_the_models_its_creator_recipe_pins(document):
         assert [str(f.path) for f in model(target.model.slug).files] == [file]
 
 
-@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+@pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_every_profile_a_recipe_passes_is_a_table_of_its_creator_recipe(document):
     # The wrapper forwards --profile NAME unchanged; tesserax exits `unknown profile` unless
     # the vendored recipe.toml has a [profile.NAME] table.
@@ -461,7 +453,7 @@ def launches(document: RecipeDefinition):
                 )
 
 
-@pytest.mark.parametrize("document", tessera_recipes(), ids=lambda r: r.identity.slug)
+@pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_the_effective_kv_pool_holds_the_context(document):
     # The pool is the launch's kv-cache-tokens argument, else the vendored recipe.toml's [serve] value with the
     # passed profile's [profile.NAME.serve] laid over it (tesserax applies flags after both). Every option
@@ -484,31 +476,3 @@ def test_the_effective_kv_pool_holds_the_context(document):
             continue
         window = arguments.get("max-model-len") or context.value
         assert int(str(pool)) >= int(str(window)), arguments
-
-
-def test_an_extra_with_a_manifest_is_staged_where_tesserax_looks_for_it(run, tmp_path):
-    # tesserax asks for an extra with its [serve] <name>_manifest and finds it offline only under
-    # <cache>/hf/<owner>/<repo>/<commit>/.complete.<manifest> (the shape hub.rs `snapshot` checks);
-    # only asr and tts are paired with a manifest (live.rs companion_manifest), so any other extra, even one
-    # with a <name>_manifest key, keeps the plain .complete.
-    plain = f"kindlingai/diarizer@{'a' * 40}"
-    asr = f"kindlingai/asr@{'b' * 40}"
-    toml = (
-        f'[weights]\nhf = "o/r@{"c" * 40}"\n\n[weights.extra]\nasr = "{asr}"\n'
-        f'diarizer = "{plain}"\n\n[serve]\ntask = "live"\nasr_manifest = "k4"\n'
-        'diarizer_manifest = "k4"\ntts_manifest = "bit300"\n\n[config."generation_config.json"]\nasr_manifest = "no"\n'
-    )
-    for name in ("asr", "diarizer"):
-        (tmp_path / "mounts" / name).mkdir(parents=True)
-        (tmp_path / "mounts" / name / "weights.bin").write_text(name)
-    kit_file = tmp_path / "recipe.toml"
-    kit_file.write_text(toml)
-    image = image_with(tmp_path, kit_file, "kit")
-    done, argv = run({}, "--recipe", "kit", image=image, context=MANIFEST_ADAPTER)
-    assert done.returncode == 0, done.stderr
-    assert argv is not None
-    hub = tmp_path / "home/.cache/tessera/recipes/hf"
-    assert (hub / asr.replace("@", "/") / ".complete.k4").is_file()
-    assert not (hub / asr.replace("@", "/") / ".complete").exists()
-    assert (hub / plain.replace("@", "/") / ".complete").is_file()
-    assert (hub / asr.replace("@", "/") / "weights.bin").is_symlink()

@@ -4,7 +4,7 @@
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "inkling-2-mini/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "file": "inkling-2-mini/model.json",
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
@@ -15,7 +15,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "902da633bda8cd58e94487236df2e25c441709a1",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "inkling-2-mini",
+      "nodes": 1,
+      "variant": "bit225"
+    }
+  ]
 }
