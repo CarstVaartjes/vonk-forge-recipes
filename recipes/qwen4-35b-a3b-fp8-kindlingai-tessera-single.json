@@ -630,7 +630,7 @@
       {
         "name": "kv-cache-tokens",
         "setting": null,
-        "value": 5184832
+        "value": 4194304
       },
       {
         "name": "served-model-name",
@@ -682,7 +682,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 121191414733,
+            "peak_bytes": 109134917632,
             "reserve_bytes": 8000000000
           }
         }

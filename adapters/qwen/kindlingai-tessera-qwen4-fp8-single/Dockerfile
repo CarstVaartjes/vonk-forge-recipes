@@ -3,7 +3,7 @@
 # tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) at its fp8
 # variant with the dflash2 speculation rung: Qwen's official FP8 checkpoint (MXFP8 experts and head repacked at load,
 # BF16 compute) and KindlingAI's EXLR8 k4 DFlash2 drafter (the [weights.extra] draft, mounted at /models/draft), an FP8
-# KV pool of 5,184,832 tokens shared by 16 slots of up to 1,048,576 tokens, prefix reuse and guided decoding. The
+# KV pool of 4,194,304 tokens shared by 16 slots of up to 1,048,576 tokens, prefix reuse and guided decoding. The
 # variant needs tesserax 0.8.0 or newer (its model.json). This pins tessera's published v0.8.8 release image
 # ghcr.io/kindlingai/tessera, held there (policy/base-image-holds.json) because tesserax 0.8.12 and 0.8.14 were
 # OOM-killed on one Spark with this model. The kit names no image (its README installs tessera with install.sh) and
