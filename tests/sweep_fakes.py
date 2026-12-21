@@ -351,6 +351,8 @@ class Gateway:
     """An OpenAI-compatible endpoint on loopback; aliases in ``broken`` answer 500."""
 
     broken: set[str] = field(default_factory=set)
+    # Aliases whose stream ends with an SSE error event (the engine died mid-stream).
+    stream_errors: set[str] = field(default_factory=set)
     requests: list[tuple[str, str]] = field(default_factory=list)
     # Per alias, the assistant message to answer a chat completion with.
     messages: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -431,6 +433,10 @@ class Gateway:
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream")
                     self.end_headers()
+                    if alias in gateway.stream_errors:
+                        error = {"error": {"message": "engine died", "code": "500"}}
+                        self.wfile.write(f"data: {json.dumps(error)}\n\n".encode())
+                        return
                     for i in range(8):
                         chunk = {"choices": [{"delta": {"content": f"w{i} "}}]}
                         self.wfile.write(f"data: {json.dumps(chunk)}\n\n".encode())
