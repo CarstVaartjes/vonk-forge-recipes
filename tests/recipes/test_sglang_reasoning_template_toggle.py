@@ -38,7 +38,10 @@ from repo_root import ROOT
 GENERATION_PROMPT = re.compile(
     r"add_generation_prompt\s*-?%\}(?P<tail>.*?)\{%-?\s*endif", re.DOTALL
 )
-SWITCH = re.compile(r"enable_thinking\s+is\s+defined\s+and\s+not\s+enable_thinking")
+SWITCH = re.compile(
+    r"enable_thinking\s+is\s+defined\s+and\s+not\s+enable_thinking"
+    r"|enable_thinking\s+is\s+not\s+defined\s+or\s+enable_thinking"
+)
 GLM_VLLM_PARSERS = {"glm47"}
 SWITCH_LINE = (
     "<|assistant|>{{- '<think></think>' if "
