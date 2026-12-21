@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from recipe_tooling.paths import REPO_ROOT
 from vonk_forge_contracts.model import GitHubReleaseSource
@@ -185,14 +185,3 @@ class SignalError(_Finding):
 class CreatorSignals(_Finding):
     findings: list[CreatorFinding] = []
     signal_errors: list[SignalError] = []
-
-
-class Creator(_Finding):
-    name: str
-    url: str
-    aliases: list[str]
-
-
-class CreatorsFile(_Finding):
-    comment: str = Field(alias="_comment")
-    creators: list[Creator]
