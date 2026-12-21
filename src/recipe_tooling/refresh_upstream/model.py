@@ -119,8 +119,8 @@ OTHER_HARDWARE = re.compile(
     re.IGNORECASE,
 )
 # Nor a script that ports patches to a newer engine (scripts/port.sh), a measured
-# performance record (performance.yaml) or a Kindling model's creator test file
-# (<model>/vectors.json, which the launch never reads).
+# performance record (performance.yaml) or a vectors.json test file at any depth
+# (a Kindling model's regression vectors, which the launch never reads).
 NEVER_RUNS_NAMES = re.compile(
     r"^(port([-_][\w-]*)?\.sh|performance\.ya?ml|vectors\.json)$", re.IGNORECASE
 )
@@ -184,7 +184,7 @@ def never_runs(path: str) -> bool:
 
     A path no recipe runs by where it sits or what it is: under a top-level docs, tests,
     bench, CI or pictures directory, under a ``never_runs_dir`` at any depth, a porting
-    script or a performance record.
+    script, a performance record or a vectors.json test file.
     """
     pure = PurePosixPath(path)
     return (
