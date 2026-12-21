@@ -63,10 +63,12 @@ RUN mkdir -p /opt/tensorfold/share/doc/tensorfold && cd /tensorfold \
 # every file with device code needs a loadable image; each file's listing is echoed). Covered: tensorfold-native, whose kernels the
 # Zig build embeds as fatbins (the `fatbins` install step above installs those exact images to /opt/tensorfold/fatbin, and every one
 # is required to carry a loadable image), and the other shared libraries of the install. Not covered: a runtime JIT of kernels the
-# binaries do not embed.
+# binaries do not embed. One exception: prefill_attention_volta and qmm_volta are sm_70-only in the engine's catalog (min_sm = max_sm
+# = 70), so a -Dsm=121 build installs each as an empty stand-in, and the engine loads them only on compute capability 7.0. They are
+# left out only while empty; a non-empty one, or an empty fatbin under any other name, is still required.
 COPY scan-sm121.py /opt/scan-sm121.py
 RUN ls /opt/tensorfold/fatbin/*.fatbin >/dev/null \
- && python3 /opt/scan-sm121.py $(for f in /opt/tensorfold/fatbin/*.fatbin; do echo --require $f; done) \
+ && python3 /opt/scan-sm121.py $(for f in /opt/tensorfold/fatbin/*.fatbin; do case "${f##*/}" in prefill_attention_volta.fatbin|qmm_volta.fatbin) [ -s "$f" ] || continue ;; esac; echo --require $f; done) \
       $(find /opt/tensorfold/native -type f \( -name '*.so*' -o -name tensorfold-native \))
 
 FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3
