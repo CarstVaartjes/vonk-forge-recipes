@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
+        "digest": "a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -57,11 +57,11 @@
       "KindlingAI",
       "Mistral AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/mistral-5-flash"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/ea6ec981e2753a103d0d7f69c9119d595e8b1940/mistral-5-flash"
   },
   "release": {
-    "released_at": "2026-12-18",
-    "version": "0.8.8"
+    "released_at": "2026-12-20",
+    "version": "0.8.14"
   },
   "runtime": {
     "arguments": [
@@ -98,12 +98,12 @@
       {
         "name": "kv-cache-tokens",
         "setting": null,
-        "value": 2621440
+        "value": 2097152
       },
       {
         "name": "kv-dtype",
         "setting": null,
-        "value": "bf16"
+        "value": "fp8"
       },
       {
         "name": "served-model-name",
@@ -155,7 +155,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 115566421443,
+            "peak_bytes": 118100452147,
             "reserve_bytes": 8000000000
           }
         }
@@ -172,7 +172,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 116930073559,
+            "peak_bytes": 118100452147,
             "reserve_bytes": 8000000000
           }
         }
