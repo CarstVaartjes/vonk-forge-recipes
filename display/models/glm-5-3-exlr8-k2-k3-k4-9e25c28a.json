@@ -6,7 +6,7 @@
     "text-generation",
     "tool-use"
   ],
-  "description": "Exact public KindlingAI GLM 5.3 exlr8 release (0.7: K2, K3 and K4 expert widths, width manifests including bit387, dense files) at revision 9e25c28a, as pinned by KindlingAI's K4 gr8 recipe for four Sparks. Each recipe selects the width files its manifest reads.",
+  "description": "Exact public KindlingAI GLM 5.3 exlr8 release (0.7: K2, K3 and K4 expert widths, width manifests including bit387, dense files) at revision 9e25c28a, as pinned by KindlingAI's Tessera recipe for four Sparks. Each recipe selects the width files its manifest reads.",
   "family_title": "GLM 5.3 EXLR8",
   "identity": {
     "publisher": "kindlingai",

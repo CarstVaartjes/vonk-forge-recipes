@@ -3,7 +3,7 @@
     "embedding",
     "image-understanding"
   ],
-  "description": "KindlingAI's calibrated exlr8-v2 K4 release of Qwen3-VL-Embedding-8B at revision 3028d460, as pinned by KindlingAI's gr8 recipe for one Spark: 4096-dimension vectors with Matryoshka truncation (64 to 4096), text and image input (the model takes both; the gateway route carries text only).",
+  "description": "KindlingAI's calibrated exlr8-v2 K4 release of Qwen3-VL-Embedding-8B at revision 3028d460, as pinned by KindlingAI's Tessera recipe for one Spark: 4096-dimension vectors with Matryoshka truncation (64 to 4096), text and image input (the model takes both; the gateway route carries text only).",
   "family_title": "Qwen3-VL-Embedding 8B EXLR8 K4",
   "identity": {
     "publisher": "kindlingai",
