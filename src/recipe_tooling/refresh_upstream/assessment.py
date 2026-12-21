@@ -35,7 +35,7 @@ from recipe_tooling.refresh_upstream import items as refresh_items
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream import pinning as refresh_pinning
 from recipe_tooling.upstream_http import UpstreamUnanswered
-from recipe_tooling.vendored_manifest import VendoredManifest
+from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
 from vonk_forge_contracts import RecipeDefinition, document_sha256
 
 # ---------------------------------------------------------------------------
@@ -325,7 +325,6 @@ class Assessor:
         same: frozenset[str] = frozenset()
         if owns_adapter:
             assert pin is not None
-            same = self._same_selection(pin, item)
             patched = refresh_classification.patch_targets(pin.directory)
             # Every tree is fetched before the check: an upstream that does not answer
             # reaches the handlers in assess, not check_adapter's "not checked" note. An
@@ -340,6 +339,9 @@ class Assessor:
                 trees[(extra.repo, extra.commit)] = vendored.fetch_tree(
                     extra.repo, extra.commit
                 )
+            same = self._same_selection(
+                pin, item, manifest.successor, trees[(pin.repo, pin.commit)].blobs
+            )
             report = vendored.check_adapter(
                 pin.directory,
                 self.catalog.root,
@@ -682,7 +684,11 @@ class Assessor:
         return changed
 
     def _same_selection(
-        self, pin: refresh_catalog_view.AdapterPin, item: refresh_model.Item
+        self,
+        pin: refresh_catalog_view.AdapterPin,
+        item: refresh_model.Item,
+        selections: list[ManifestSuccessor],
+        blobs: dict[str, str],
     ) -> frozenset[str]:
         """The kit paths of the adapter's v2 model definitions (``successor``) whose
         move leaves what each of their selections launches unchanged.
@@ -690,11 +696,8 @@ class Assessor:
         The vendored copies are the pinned commit's (``check-vendored-upstream``); the new
         commit's are read from GitHub.
         """
-        manifest = refresh_catalog_view.adapter_manifest(pin.directory)
-        selections = VendoredManifest.model_validate(manifest).successor
         if not selections:
             return frozenset()
-        blobs = vendored.fetch_tree(item.repo, item.target.sha).blobs
 
         def local(path: str) -> Any:
             copy = pin.directory / path
@@ -716,8 +719,8 @@ class Assessor:
         try:
             before = kindling_v2.identities(selections, local)
             after = kindling_v2.identities(selections, upstream)
-        except ValueError:  # a definition that does not parse is judged
-            return frozenset()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return frozenset()  # a definition that does not read is judged
         return frozenset(
             path
             for model in before

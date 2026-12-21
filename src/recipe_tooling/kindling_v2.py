@@ -10,9 +10,12 @@ applicable component's rung, the node count) and the KV numbers (its runtime
 arguments). What tesserax then launches is the flat recipe below, merged as tesserax's
 resolver does: the base, the variant, each selected rung, then every overlay patch on
 the DGX Spark path (backend ``cuda``, architecture ``sm_121``; fabric ``mesh`` on more
-than one Spark, as the wrapper's ``--verbs`` makes it). An overlay's ``min_tesserax``
-gate is not applied here (the image's engine version decides it); ``identity`` carries
-the gates, so a changed gate on the path is judged.
+than one Spark, as the wrapper's ``--verbs`` makes it); a retired overlay node ends the
+walk, as tesserax's resolver does since v0.8.15. An overlay's ``min_tesserax`` gate and a
+scoped patch's ``components`` override (v0.8.15 on) are not applied here (the image's
+engine version decides them); ``identity`` carries both, so a change to either on the
+path is judged. ``tests/tools/test_kindling_v2_resolve_vectors.py`` runs this port against
+the creator's own resolver vectors.
 
 ``identity`` is what a refresh and the kit-moved signal judge: a change elsewhere in
 the two files (another variant, another machine, a size measurement, card text) leaves
@@ -122,10 +125,15 @@ def _names(spec: Any, value: Any) -> bool:
 
 
 def _overlay_path(overlays: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """The overlay nodes from the backend down the most specific matching architecture."""
+    """The overlay nodes from the backend down the most specific matching architecture.
+
+    A retired node ends the walk: neither it nor anything below it applies.
+    """
     nodes: list[dict[str, Any]] = []
     current = (overlays or {}).get("overlays", {}).get(BACKEND)
     while isinstance(current, dict):
+        if current.get("status") == "retired":
+            break
         nodes.append(current)
         children = current.get("overlays") or {}
         matched = sorted(
@@ -236,12 +244,12 @@ def identity(
 ) -> str:
     """What decides whether the selection still launches the same way on a Spark.
 
-    The flat recipe (without its ``served_model_name``: the recipe serves its own alias),
-    whether the variant is retired or excludes the Spark (``requires``; the only statuses
-    and requirements tesserax's resolver acts on), the version gates on the path, and
-    whether a measured size exists for the node count (tesserax refuses to extrapolate a
-    multi-node size). A definition that no longer has the selection has an identity of
-    its own, so the change is judged.
+    The flat recipe (without its ``served_model_name``: the recipe serves its own alias;
+    a retired overlay node already ends its overlay path), whether the variant is retired
+    or excludes the Spark (``requires``), the version gates on the path, the scoped
+    component overrides that match the selection, and whether a measured size exists for
+    the node count (tesserax refuses to extrapolate a multi-node size). A definition that
+    no longer has the selection has an identity of its own, so the change is judged.
     """
     try:
         variant = _variant(model, successor)
@@ -266,6 +274,12 @@ def identity(
                 (model.get("base") or {}).get("min_tesserax"),
                 variant.get("min_tesserax"),
                 *(node.get("min_tesserax") for node, _ in scoped),
+            ],
+            "component_overrides": [
+                s["components"]
+                for _, patches in scoped
+                for s in patches
+                if "components" in s
             ],
             "sized": sized,
         },

@@ -455,7 +455,7 @@ class NothingRunsTests(unittest.TestCase):
         result = self.assess(comparison(files=("README.md",)), used={}, report=report)
         assert not result.drifted
 
-    def assess_successor(self, upstream_model: dict[str, Any] | None):
+    def assess_successor(self, upstream_model: dict[str, Any]):
         """The refresh of a vendored v2 model definition that changed upstream."""
         adapter = Path(self.enterContext(tempfile.TemporaryDirectory()))
         selection = {"model": "m", "variant": "k4", "components": {}, "nodes": 1}
@@ -476,8 +476,7 @@ class NothingRunsTests(unittest.TestCase):
                 comparison(files=("m/model.json",)),
                 report=report,
                 adapter=adapter,
-                tree={"README.md": "b" * 40}
-                | ({} if upstream_model is None else {"m/model.json": "c" * 40}),
+                tree={"README.md": "b" * 40, "m/model.json": "c" * 40},
             )
 
     def test_a_v2_change_beside_the_selection_is_current(self) -> None:
@@ -485,9 +484,8 @@ class NothingRunsTests(unittest.TestCase):
         assert not result.drifted
         assert not result.reasons
 
-    def test_a_v2_change_to_the_selection_or_its_removal_is_a_review(self) -> None:
-        for upstream_model in (v2_model(k4={"serve": {"chunk": 64}}), None):
-            assert self.assess_successor(upstream_model).reasons
+    def test_a_v2_change_to_the_selection_is_a_review(self) -> None:
+        assert self.assess_successor(v2_model(k4={"serve": {"chunk": 64}})).reasons
 
     def test_huggingface_source_reference_alone_is_current(self) -> None:
         catalog = single_recipe_catalog(

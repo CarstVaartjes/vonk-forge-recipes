@@ -81,7 +81,7 @@ class KitPins:
     whole: set[str] = field(default_factory=set)
     # A shell script or Makefile none of the kit's adapters names (``unnamed_build_files``).
     unrun: Callable[[str], bool] = refresh_model.runs_all
-    # Each pin -> the v2 selections (``kit.successor``) its adapters run.
+    # Each pin -> the v2 selections (top-level ``successor``) its adapters run.
     successors: dict[str, list[ManifestSuccessor]] = field(default_factory=dict)
 
 
@@ -412,22 +412,24 @@ def selections_unchanged(
     def reader(files: dict[str, str]) -> Callable[[str], Any]:
         return lambda path: json.loads(read(files[path])) if path in files else None
 
+    # Sequential on purpose: each read is a GitHub API call, and parallel reads trip its
+    # secondary rate limit.
     same: set[tuple[str, str]] = set()
     for pin, selections in kit.successors.items():
         old = pin_files.get(pin) or {}
-        moved = [
-            s
-            for s in selections
-            if any(old.get(p) != head_files.get(p) for p in kindling_v2.files(s.model))
-        ]
-        before = kindling_v2.identities(moved, reader(old))
-        after = kindling_v2.identities(moved, reader(head_files))
-        same |= {
-            (pin, path)
-            for model in before
-            if before[model] == after[model]
-            for path in kindling_v2.files(model)
-        }
+        for model in sorted({s.model for s in selections}):
+            paths = kindling_v2.files(model)
+            if all(old.get(p) == head_files.get(p) for p in paths):
+                continue
+            chosen = [s for s in selections if s.model == model]
+            try:
+                unchanged = kindling_v2.identities(
+                    chosen, reader(old)
+                ) == kindling_v2.identities(chosen, reader(head_files))
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue  # a definition that does not read is judged, alone
+            if unchanged:
+                same |= {(pin, path) for path in paths}
     return frozenset(same)
 
 
