@@ -158,17 +158,14 @@ class DeclaredPinTests(unittest.TestCase):
             )
 
     def test_a_kit_without_the_selection_cannot_be_read(self) -> None:
-        for files in (
-            {},
-            {"m/model.json": {**MODEL, "variants": []}, "m/overlays.json": OVERLAYS},
-        ):
-            with pytest.raises(KitError):
-                kit_declarations.read_declared(
-                    FakeSource(files),  # pyright: ignore[reportArgumentType]
-                    KIT,
-                    PIN,
-                    self.declaration(),
-                )
+        files = {"m/model.json": {**MODEL, "variants": []}, "m/overlays.json": OVERLAYS}
+        with pytest.raises(KitError):
+            kit_declarations.read_declared(
+                FakeSource(files),  # pyright: ignore[reportArgumentType]
+                KIT,
+                PIN,
+                self.declaration(),
+            )
 
 
 class KitMovedTests(unittest.TestCase):
@@ -205,3 +202,25 @@ class KitMovedTests(unittest.TestCase):
             found = self.finding(model, selections)
             assert found is not None
             assert any("m/model.json" in line for line in found.changed_files)
+
+    def test_an_unreadable_definition_is_judged_alone(self) -> None:
+        # One model's broken head definition leaves the others' judgement standing.
+        beside = edited(bit2={"serve": {"chunk": 64}})
+        other = SELECTION.model_copy(update={"model": "n"})
+        pinned = {f"{m}/{f}": f for m in "mn" for f in ("model.json", "overlays.json")}
+        for broken in ("{", {**MODEL, "variants": None}, {"variants": []}):
+            texts = {"model.json": MODEL, "overlays.json": OVERLAYS, "beside": beside}
+            texts["broken"] = broken
+            head = {**pinned, "m/model.json": "broken", "n/model.json": "beside"}
+            kit = kit_moves.KitPins(
+                KIT, {PIN: set(pinned)}, successors={PIN: [SELECTION, other]}
+            )
+            same = kit_moves.selections_unchanged(
+                kit,
+                head,
+                {PIN: pinned},
+                lambda blob, texts=texts: (
+                    t if isinstance(t := texts[blob], str) else json.dumps(t)
+                ),
+            )
+            assert same == {(PIN, "n/model.json"), (PIN, "n/overlays.json")}

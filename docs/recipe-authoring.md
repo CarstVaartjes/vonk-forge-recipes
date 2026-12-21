@@ -1286,14 +1286,16 @@ and lists every selection its recipes launch (their option choices included) in 
 `model` (the kit directory), `variant`, `components` (every component that applies to the variant, each with its rung or
 `null` for none) and `nodes`. `recipe_tooling.kindling_v2` merges a selection the way tesserax's resolver does (base,
 variant, the selected rungs, then the overlays on the DGX Spark path: backend `cuda`, architecture `sm_121`, fabric `mesh`
-on more than one Spark) into the flat recipe the Spark launches. A kit dependency of such an adapter declares `file`
+on more than one Spark; a retired overlay node ends the walk) into the flat recipe the Spark launches;
+`tests/tools/test_kindling_v2_resolve_vectors.py` runs it against tessera's own `resolve-vectors.json`
+(`tests/fixtures/tessera-resolve-vectors-<blob>.json`, byte for byte). A kit dependency of such an adapter declares `file`
 `<model>/model.json`, and its pattern reads the weights of that model's selections, one `name = "repo@revision"` line
 each (`hf` for the main weights, the extra's name for each extra), so a kit lock follows the selection's weights and
 refuses a choice that launches other weights under the same name. The refresh and the kit-moved signal judge a change to
 the two files by the selections' identity (`kindling_v2.identity`: the flat recipe, the variant's status, requirements
-and version gates, and whether a size is measured for the node count): a change elsewhere in them (another variant,
-another machine, card text) moves nothing the recipe runs; a change to a selection, or a definition that lost it, is a
-review.
+and version gates, the scoped component overrides it matches, and whether a size is measured for the node count): a change elsewhere in them (another variant,
+another machine, card text) moves nothing the recipe runs; a change to a selection, a definition that lost it, or one
+that does not read, is a review (the kit-moved signal judges each model alone).
 A creator's tesserax kit that is a template, not a kindlingai kit directory, runs its own wrapper and is outside those tests: drowzeys' Kimi-K3.1-Pro k1 four-Spark recipe
 (`adapters/kimi/drowzeys-tessera-kimi-k31-pro-q4d-four`, `tests/recipes/test_tessera_q4d_serve_wrapper.py`) vendors his `recipe.toml` (placeholders `MODEL_DIR`, `DRAFT_DIR`,
 `CTX`, `SLOTS`, `KVTOK`, ...) and `convert_dense_q8_to_q4.py` under `/opt/vonk/kit/dgx-spark-4x`, and `adapters/_shared/<hash>-tessera-q4d-serve` does what his `start.sh` does: it fills the
