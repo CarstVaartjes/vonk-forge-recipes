@@ -19,7 +19,7 @@ only when it rose, an overlay node's only when its text changed (an unmet node g
 skips the node, it does not refuse). ``tests/tools/test_kindling_v2_resolve_vectors.py`` runs this port against
 the creator's own resolver vectors.
 
-``unchanged`` (``identity`` and the gate floor) is what a refresh and the kit-moved signal judge: a change elsewhere in
+``unchanged`` (``identity`` and the gates by position) is what a refresh and the kit-moved signal judge: a change elsewhere in
 the two files (another variant, another machine, a size measurement, card text) leaves
 it, and the recipe, unchanged.
 """
@@ -83,7 +83,7 @@ def unchanged(
     return frozenset(found)
 
 
-_GATE = re.compile(r">=(\d+)\.(\d+)\.(\d+)")
+_GATE = re.compile(r">=(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)")
 
 
 def _version(gate: str | None) -> tuple[int, ...] | None:
