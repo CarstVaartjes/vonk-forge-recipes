@@ -161,7 +161,12 @@ SKEWED = "skewed"
 #: refusal) while it demonstrably serves: an earlier request in the run got 2xx and asking it
 #: again still does (``smoke.smoke_service``). The engine's own answer: the recipe's verdict.
 SMOKE_REFUSED = "smoke-refused"
-FAIL_CLASSES = frozenset({"smoke-assertion", "recipe-data", JOB_FAILED, SMOKE_REFUSED})
+#: A smoke case's assertion did not hold: the recipe's verdict.
+SMOKE_ASSERTION = "smoke-assertion"
+#: The assertion kind of a stream the engine (or the gateway for it) ended with an error event:
+#: a dead engine looks like this before its run's exit is reported.
+ENGINE_ERROR = "engine-error"
+FAIL_CLASSES = frozenset({SMOKE_ASSERTION, "recipe-data", JOB_FAILED, SMOKE_REFUSED})
 #: Outcomes the sweep ends and records now, with their evidence, without blaming the recipe:
 #: a failure named only by the phase it happened in (``policy.classify`` falls back to the
 #: phase), a lane silent past its whole window (``timeout``), the gateway refusing the

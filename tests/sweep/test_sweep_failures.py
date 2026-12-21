@@ -1457,6 +1457,31 @@ def test_a_rank_killed_from_outside_decides_over_another_ranks_engine_exit() -> 
     assert failure.klass == SweepFailureClass.PLATFORM_EXIT
 
 
+def test_an_engine_error_event_takes_the_runs_recorded_exit() -> None:
+    """The engine was OOM-killed mid-stream: the gateway's error event is no assertion."""
+    killed = RunExit.model_validate(
+        {**_vector_exit("python_exception"), "cause": "oom_killed"}
+    )
+    event = policy.classify(
+        "smoke",
+        "case.stream",
+        "the stream ended with an engine error event",
+        verdict.SMOKE_ASSERTION,
+        {"case": "stream", "assertion": verdict.ENGINE_ERROR},
+    )
+    failure = workload_exit.smoke_exit_failure(event, [killed])
+    assert failure is not None
+    assert failure.code == Code.RUNTIME_OOM
+    wrong = policy.classify(
+        "smoke",
+        "case.chat",
+        "no",
+        verdict.SMOKE_ASSERTION,
+        {"assertion": "path.equals"},
+    )
+    assert workload_exit.smoke_exit_failure(wrong, [killed]) is None
+
+
 def test_a_memory_stall_run_exit_validates_and_is_the_recipes_oom() -> None:
     stalled = RunExit.model_validate(
         {
