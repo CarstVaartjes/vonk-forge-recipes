@@ -1234,7 +1234,7 @@ directory holds a `.complete` marker, so the wrapper links the mounted files the
 extra it cannot read or that is not mounted. The shared `adapters/_shared/tessera-serve` reads only the inline form; a kit whose
 `recipe.toml` uses the `[weights.extra]` table or a profile's `[profile.<name>.weights.extra]` table (read when the recipe passes `--profile <name>`; it adds to the base extras and replaces a name it repeats; vendored byte
 for byte, so it cannot be rewritten) ships `adapters/_shared/d969ab4b-tessera-serve` instead, a copy that reads both forms into the
-same map (the way tesserax does) and is otherwise identical. Neither forwards a KV pool or dtype. Edit the shared wrapper only for a change every tessera image should
+same map (the way tesserax does) and is otherwise identical. Neither forwards a KV pool or dtype; a kit whose generated `recipe.toml` carries no measured KV pool or another KV dtype than the creator measured (Qwen4-35B-A3B EXLR8 1x) passes `kv-cache-tokens` and `kv-dtype` and ships `adapters/_shared/982e9a70-tessera-serve`, the table-reading copy that also forwards both after the recipe's `[serve]` table. Edit the shared wrapper only for a change every tessera image should
 take, because it rebuilds them all (`test_each_tessera_adapter_ships_the_wrapper_its_kit_needs` names the one file each kit ships). The test binds each recipe's Models to its `recipe.toml`'s `[weights] hf`
 and `extra` pins, with the `[profile.<name>.weights]` of the profile the recipe passes laid over them. A profile whose
 weights name another revision (Qwen4's `small`, a smaller n-gram table) is its own recipe and adapter context, never an
@@ -1276,7 +1276,7 @@ another variant passes its own `variant`. The wrapper has tesserax render the se
 the selection asked for, stages the render's extras as above and serves it (`tesserax --recipe <render> --model
 /models/target serve`). The render describes a roomy machine (`--vram-gib 1024 --host-gib 1024`), so the creator's fit
 estimate, which is computed from the memory free at that moment, never refuses a selection the recipe runs on a Spark,
-and the served recipe is the flat recipe the v1 tier vendored; its KV numbers are the resolver's for that roomy machine,
+and the served recipe is the selection's flat recipe (`kindling_v2.flat_recipe`); its KV numbers are the resolver's for that roomy machine,
 so a KV model's launch (the base and every choice) passes `kv-dtype`, `kv-cache-tokens`, `max-model-len` and `slots`,
 which tesserax applies after the render's (`test_a_kv_launch_passes_every_kv_number`). Each launch runs a selection the
 adapter declares and each declared selection is launched (`test_each_launch_runs_a_selection_its_adapter_declares`).

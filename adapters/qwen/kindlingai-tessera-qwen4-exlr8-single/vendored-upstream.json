@@ -4,8 +4,8 @@
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "qwen4-35b-a3b/model.json",
-        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "file": "qwen4-35b-a3b/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
     "whole": true
@@ -15,15 +15,7 @@
     "licenses/"
   ],
   "source": {
-    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
+    "commit": "a758e64cd103dfda0718ff049af5cae757e75d32",
     "repo": "kindlingai/recipes"
-  },
-  "successor": [
-    {
-      "components": {},
-      "model": "qwen4-35b-a3b",
-      "nodes": 1,
-      "variant": "bit555"
-    }
-  ]
+  }
 }

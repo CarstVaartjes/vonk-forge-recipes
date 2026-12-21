@@ -3,7 +3,7 @@
 # yolo26l, yolo26x and yolo26s-pose siblings) run tesserax, tessera's Rust server, with the creator's v2 model
 # definition (model.json and overlays.json of each size) (task "detect") on Ultralytics' YOLO26 checkpoints in FP16,
 # answering POST /v1/detect. The kit needs tesserax 0.7.6 or newer and patches nothing; this pins the promoted release
-# image (tag latest, v0.8.8). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the
+# image (tag latest, v0.8.14). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the
 # published-image follow moves. This layer adds the creator's model.json and overlays.json of each model, byte for byte,
 # at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
 # launcher path (byte-identical to adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe

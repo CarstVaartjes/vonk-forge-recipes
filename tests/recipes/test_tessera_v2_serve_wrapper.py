@@ -9,6 +9,7 @@ declares, and a KV launch passes every KV number, so the render's own never appl
 
 import os
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
 
 import pytest
@@ -226,16 +227,29 @@ def test_each_launch_runs_a_selection_its_adapter_declares(document):
 @pytest.mark.parametrize("document", v2_recipes(), ids=lambda r: r.identity.slug)
 def test_a_kv_launch_passes_every_kv_number(document):
     # The render's KV numbers come from a roomy machine description: a KV launch never uses them.
+    settings = {a.name: a.setting for a in document.runtime.arguments}
+
+    def value(arguments: Mapping[str, object], name: str) -> object:
+        """The argument's value, or the value of the setting it is bound to."""
+        given = arguments.get(name)
+        bound = settings.get(name)
+        if given is None and bound is not None:
+            given = getattr(getattr(document.settings, bound, None), "value", None)
+        return given
+
     for passed, arguments, chosen in launched(document):
         assert chosen is not None
         if "kv" not in vendored_kit_recipe.definition(ROOT, document, chosen.model):
             continue
-        numbers = {"kv-dtype", "kv-cache-tokens", "max-model-len", "slots"}
-        assert numbers <= arguments.keys(), (passed, arguments)
-        context = getattr(document.settings, "context_tokens", None)
-        window = arguments["max-model-len"] or (context and context.value)
-        assert window is not None
-        assert int(str(arguments["kv-cache-tokens"])) >= int(str(window))
+        numbers = {
+            name: value(arguments, name)
+            for name in ("kv-dtype", "kv-cache-tokens", "max-model-len", "slots")
+        }
+        assert None not in numbers.values(), (passed, numbers)
+        assert int(str(numbers["slots"])) >= 1
+        assert int(str(numbers["kv-cache-tokens"])) >= int(
+            str(numbers["max-model-len"])
+        )
 
 
 @pytest.mark.parametrize("document", v2_recipes(), ids=lambda r: r.identity.slug)

@@ -2,7 +2,7 @@
 # https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/clef-2) runs tesserax, tessera's
 # Rust server, with the creator's v2 model definition (model.json and overlays.json) (task "decide") on KindlingAI's
 # exlr8 release of Cloudflare's Clef-2 at its k4 manifest, answering POST /v1/systemone. The kit requires tesserax 0.8.0
-# or newer; this pins tessera's v0.8.0 release image ghcr.io/kindlingai/tessera, by digest. The kit names no image (its
+# or newer; this pins tessera's v0.8.14 release image ghcr.io/kindlingai/tessera, by digest. The kit names no image (its
 # README installs tessera with install.sh) and patches nothing. This layer adds the creator's model.json and
 # overlays.json of the model, byte for byte, at the path the placement wrapper reads
 # (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to

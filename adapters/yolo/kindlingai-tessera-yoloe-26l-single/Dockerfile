@@ -2,7 +2,7 @@
 # https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/yoloe-26l) runs tesserax,
 # tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) (task "detect", open
 # vocabulary) on the YOLOE-26L checkpoint in FP16 with the MobileCLIP2-B text encoder, answering POST /v1/detect. The
-# kit needs tesserax 0.7.6 or newer and patches nothing; this pins the promoted release image (tag latest, v0.8.8). This
+# kit needs tesserax 0.7.6 or newer and patches nothing; this pins the promoted release image (tag latest, v0.8.14). This
 # pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. This layer
 # adds the creator's model.json and overlays.json of the model, byte for byte, at the path the placement wrapper reads
 # (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to

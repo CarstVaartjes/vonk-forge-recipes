@@ -4,7 +4,7 @@
 # NemoChonk-Nano-95B-A7B-Preview checkpoint plus KindlingAI's EXLR8 dense overlay (the [weights.extra] dense_overlay,
 # mounted at /models/dense_overlay), an INT4_G32 head, one rank, a 4,194,304-token FP8 KV pool, built-in MTP-3, 16 slots
 # of up to 1,048,576 tokens, prefix reuse and guided decoding. The kit needs tesserax 0.8.10 or newer (its model.json;
-# the creator measured on the v0.8.10 release). This pins tessera's published v0.8.10 release image
+# the creator measured on the v0.8.10 release). This pins tessera's published v0.8.14 release image
 # ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README installs
 # tessera with install.sh) and patches nothing. This layer adds the creator's model.json and overlays.json of the model,
 # byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at

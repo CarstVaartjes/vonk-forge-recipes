@@ -3,7 +3,7 @@
 # tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) (task "live")
 # on KindlingAI's exlr8 release of Qwen4-35B-A3B at its k4 manifest, with its Nemotron 3.5 streaming ASR and Drama-3
 # speech repositories, all resident in one process behind the OpenAI Realtime WebSocket at /v1/realtime. The kit
-# requires tesserax 0.8.0 or newer (its model.json names it); this pins tessera's v0.8.10 release image
+# requires tesserax 0.8.0 or newer (its model.json names it); this pins tessera's v0.8.14 release image
 # ghcr.io/kindlingai/tessera, by digest. The kit names no image (its README installs tessera with install.sh) and
 # patches nothing. This layer adds the creator's model.json and overlays.json of the model, byte for byte, at the path
 # the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher

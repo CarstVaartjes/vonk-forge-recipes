@@ -3,7 +3,7 @@
 # tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) (task image, 1024 px) on
 # KindlingAI's EXLR8 release of Qwen-Image 2.1. The creator's kit answers POST /v1/images/generations; a Vonk image job
 # starts that server on loopback through the placement wrapper (job.py), sends one request and writes the PNG. The kit
-# requires tesserax 0.8.0 or newer. This pins tessera's promoted release image ghcr.io/kindlingai/tessera (v0.8.1),
+# requires tesserax 0.8.0 or newer. This pins tessera's promoted release image ghcr.io/kindlingai/tessera (v0.8.14),
 # which the published-image follow moves; the kit patches nothing. The image has no Python, so this layer adds python3,
 # pip, the hash-locked pydantic and jsonschema and the protocol wheel that job.py reads the job manifest with. The
 # creator's v2 model definition (model.json and overlays.json) is copied byte for byte at the path the wrapper reads

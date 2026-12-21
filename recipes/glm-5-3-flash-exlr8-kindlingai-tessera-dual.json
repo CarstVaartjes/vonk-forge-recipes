@@ -3546,7 +3546,7 @@
               "value": "bit349"
             }
           ],
-          "help": "The creator's --profile fast: the bit349 manifest (3.49 bits a routed weight on average, MXFP8 dense tier) with the same 2,097,152-token FP8 KV pool; faster decode and prefill at a higher KL against BF16 (0.07380 against 0.04669, the creator's figures); the creator's tesserax size is 95.21 GB a Spark and its lowest free memory was 11.93 GiB.",
+          "help": "The creator's variant bit349: the bit349 manifest (3.49 bits a routed weight on average, MXFP8 dense tier) with the same 2,097,152-token FP8 KV pool; faster decode and prefill at a higher KL against BF16 (0.07380 against 0.04669, the creator's figures); the creator's tesserax size is 95.21 GB a Spark and its lowest free memory was 11.93 GiB.",
           "label": "fast (bit349)",
           "memory": {
             "entrypoint": {
@@ -3575,7 +3575,7 @@
               "value": 1048576
             }
           ],
-          "help": "The creator's --profile bf16-kv: the bit429 manifest with a 1,048,576-token BF16 KV pool, no KV quantization drift through the full context; the creator's tesserax size is 110.50 GB a Spark and its lowest free memory was 1.38 GiB.",
+          "help": "The creator's variant bit429-bf16-kv: the bit429 manifest with a 1,048,576-token BF16 KV pool, no KV quantization drift through the full context; the creator's tesserax size is 110.50 GB a Spark and its lowest free memory was 1.38 GiB.",
           "label": "BF16 KV (bit429)",
           "memory": {
             "entrypoint": {
@@ -3604,7 +3604,7 @@
               "value": 4194304
             }
           ],
-          "help": "The creator's --profile int4-kv: the bit429 manifest with a 4,194,304-token INT4 KV pool, four full-context sessions; the creator's tesserax size is 112.54 GB a Spark and its lowest free memory was 0.63 GiB.",
+          "help": "The creator's variant bit429-int4-kv: the bit429 manifest with a 4,194,304-token INT4 KV pool, four full-context sessions; the creator's tesserax size is 112.54 GB a Spark and its lowest free memory was 0.63 GiB.",
           "label": "INT4 KV (bit429)",
           "memory": {
             "entrypoint": {
@@ -3619,7 +3619,7 @@
           "value": "int4-kv"
         }
       ],
-      "help": "Which of the creator's recipe.toml presets tesserax runs (its --profile): the default bit429 manifest, the faster bit349 profile fast, or the bit429 manifest with a BF16 or an INT4 KV pool. All four run eight slots with adaptive DFlash2 and 1,048,576-token requests.",
+      "help": "Which variant of the creator's v2 model definition tesserax runs: the default bit429, the faster bit349, or bit429-bf16-kv or bit429-int4-kv (the bit429 manifest with a BF16 or an INT4 KV pool). All four run eight slots with adaptive DFlash2 and 1,048,576-token requests.",
       "label": "Creator preset",
       "name": "preset"
     }

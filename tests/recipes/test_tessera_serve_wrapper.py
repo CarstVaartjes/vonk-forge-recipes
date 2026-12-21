@@ -25,6 +25,9 @@ ADAPTER = ROOT / "adapters/llm/kindlingai-tessera"
 # The copy of the wrapper that also reads the [weights.extra] and [profile.NAME.weights.extra] tables, for the kits whose recipe.toml uses either.
 TABLE_ADAPTER = ROOT / "adapters/mistral/kindlingai-tessera-nano-exlr8-dual"
 TABLE_WRAPPER = "d969ab4b-tessera-serve"
+# The pool copy that also forwards --kv-dtype, for the kits whose recipe.toml sets a KV dtype other than the creator's measured one.
+DTYPE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single"
+DTYPE_WRAPPER = "982e9a70-tessera-serve"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"
 """
@@ -77,9 +80,10 @@ def run(tmp_path: Path):
         *args: str,
         image: Path | None = None,
         context: Path = ADAPTER,
+        wrapper_name: str = "tessera-serve",
     ):
         # `image` stands in for the image's /opt/vonk/tessera; /models is tmp_path/mounts.
-        script = (context / "tessera-serve").read_text()
+        script = (context / wrapper_name).read_text()
         script = script.replace(
             "/opt/vonk/tessera", str(image or ADAPTER.relative_to(ROOT))
         )
@@ -169,6 +173,28 @@ def test_a_profile_runs_that_profile_of_the_recipe(run):
     assert done.returncode == 0, done.stderr
     assert argv is not None
     assert argv[2:6] == ["--profile", "fast", "--model", "/models/target"]
+
+
+def test_a_given_kv_dtype_and_pool_are_forwarded_after_the_recipes_own_values(run):
+    # tesserax applies the flags after the recipe's [serve] table, so the creator's measured values win.
+    done, argv = run(
+        {},
+        *SERVE,
+        "--kv-dtype",
+        "bf16",
+        "--kv-cache-tokens",
+        "5242880",
+        context=ROOT / "adapters/_shared",
+        wrapper_name=DTYPE_WRAPPER,
+    )
+    assert done.returncode == 0, done.stderr
+    assert argv is not None
+    tail = argv[argv.index("serve") :]
+    assert tail[tail.index("--kv-dtype") :][:2] == ["--kv-dtype", "bf16"]
+    assert tail[tail.index("--kv-cache-tokens") :][:2] == [
+        "--kv-cache-tokens",
+        "5242880",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -346,19 +372,27 @@ def test_an_extra_table_it_cannot_read_stops_before_tesserax(run, tmp_path, toml
 
 @pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)
 def test_each_tessera_adapter_ships_the_wrapper_its_kit_needs(document):
-    # A kit whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table ships the copy that reads it; every other kit the shared one.
+    # A kit whose recipe passes a KV dtype or pool ships the copy that forwards both (and reads the
+    # tables); one whose recipe.toml has a [weights.extra] or [profile.NAME.weights.extra] table the
+    # copy that reads it; every other kit the shared one, which forwards no KV argument.
+    names = {a.name for a in document.runtime.arguments}
+    names |= {a.name for o in document.options for c in o.choices for a in c.args}
     table = re.search(
         r"^\[(profile\.[\w-]+\.)?weights\.extra\]",
         kit_recipe(document).read_text(),
         re.MULTILINE,
     )
-    wanted = ROOT / "adapters/_shared" / (TABLE_WRAPPER if table else "tessera-serve")
+    wanted = (
+        DTYPE_WRAPPER
+        if names & {"kv-cache-tokens", "kv-dtype"}
+        else TABLE_WRAPPER
+        if table
+        else "tessera-serve"
+    )
     context = ROOT / document.execution.build.context.path
-    assert (context / "tessera-serve").read_bytes() == wanted.read_bytes()
-    # Neither copy forwards a KV pool or dtype: it refuses either argument.
-    names = {a.name for a in document.runtime.arguments}
-    names |= {a.name for o in document.options for c in o.choices for a in c.args}
-    assert not names & {"kv-cache-tokens", "kv-dtype"}
+    assert (context / "tessera-serve").read_bytes() == (
+        ROOT / "adapters/_shared" / wanted
+    ).read_bytes()
 
 
 @pytest.mark.parametrize("document", kit_toml_recipes(), ids=lambda r: r.identity.slug)

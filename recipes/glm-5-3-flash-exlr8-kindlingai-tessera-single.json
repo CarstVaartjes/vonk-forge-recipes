@@ -3408,7 +3408,7 @@
               "value": 1048576
             }
           ],
-          "help": "The creator's --profile fast: the bit201 manifest (2.01 bits a routed weight on average) on the release's K4 dense tier with a 2,097,152-token FP8 KV pool and requests up to 1,048,576 tokens; faster decode, prefill and batched throughput at a higher KL against BF16 (0.2529 against 0.1689, the creator's figures); the creator's tesserax size is 108.62 GB.",
+          "help": "The creator's variant bit201: the bit201 manifest (2.01 bits a routed weight on average) on the release's K4 dense tier with a 2,097,152-token FP8 KV pool and requests up to 1,048,576 tokens; faster decode, prefill and batched throughput at a higher KL against BF16 (0.2529 against 0.1689, the creator's figures); the creator's tesserax size is 108.62 GB.",
           "label": "fast (bit201)",
           "memory": {
             "entrypoint": {
@@ -3419,7 +3419,7 @@
           "value": "fast"
         }
       ],
-      "help": "Which of the creator's recipe.toml presets tesserax runs (its --profile): the bit248 default or the faster bit201 profile fast. Both run eight slots with adaptive DFlash2 and guided decoding.",
+      "help": "Which variant of the creator's v2 model definition tesserax runs: the bit248 default or the faster bit201. Both run eight slots with adaptive DFlash2 and guided decoding.",
       "label": "Creator preset",
       "name": "preset"
     }
