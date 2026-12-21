@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-sage-155bpw-vcruz305-rexl3-single",
+  "service_recipes": {
+    "alias": "deepseek-v4.1-flash-1214-sage-rexl3",
+    "higher_tiers": {
+      "stress": [
+        "Bounded long-context canaries; reasoning_effort low for short probes; tool calls with tool_choice auto; temperature 0 and a sampled probe"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "NEM_A391_OFF",
+      "NEM_TOOL",
+      "MIS_V_RED"
+    ]
+  }
+}

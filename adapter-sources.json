@@ -815,6 +815,10 @@
       "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
     ],
+    "adapters/_shared/9de5beaf-rexl3-serve": [
+      "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
+      "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
+    ],
     "adapters/_shared/LICENSE.creator": [
       "adapters/amazon/kindlingai-tessera-ergo-four/licenses/LICENSE.recipes",
       "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/licenses/LICENSE.recipes",
@@ -1380,6 +1384,7 @@
       "adapters/deepseek/sfxnz-exl3-v41-vllm-dual/scan-sm121.py",
       "adapters/deepseek/tonyd2wild-1017-tensorfold-tp4/scan-sm121.py",
       "adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py",
+      "adapters/deepseek/vcruz305-rexl3-1214-single/scan-sm121.py",
       "adapters/ernie/lastingchild-spark-ernie55-dual/scan-sm121.py",
       "adapters/flint/atakann-llamacpp-single/scan-sm121.py",
       "adapters/glm/aakaash-tfq3-tensorfold-four/scan-sm121.py",

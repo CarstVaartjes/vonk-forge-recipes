@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "5b710c61554ea4a65ba798a32e3405a12ce3a9c1",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "5b710c61554ea4a65ba798a32e3405a12ce3a9c1",
+      "repo": "REXL3/REXL3"
+    }
+  },
+  "kit": {
+    "commit": "c03c45fb9b008ee2e8105eaa5155320e91827129",
+    "repo": "vcruz305/DeepSeek-V4.1-Flash-1214-SAGE-REXL3-recipe"
+  }
+}

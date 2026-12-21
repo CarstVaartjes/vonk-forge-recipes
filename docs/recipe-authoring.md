@@ -1524,6 +1524,23 @@ short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open
 `/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB
 maximum plus a 2 GiB margin) until the hardware try measures the peak.
 
+vcruz305's DeepSeek-V4.1-Flash-1214 recipe (`runtime.engine: rexl3`, `adapters/deepseek/vcruz305-rexl3-1214-single`, one Spark;
+`tests/recipes/test_rexl3_serve_launcher.py`) installs the creator's default engine, the release v0.1.5 binary that his `setup.sh`
+downloads, instead of building it: the release's commit is not a commit of the public repository (the tag points at another one), so
+the Dockerfile fetches the binary and the release's source archive by their sha256, runs the kit's own `verify_runtime` checks (the
+commit, `cuda_arch sm_121`, nvcc and a kernel hash) and `scan-sm121.py --require`, and installs the licence texts of the archive, whose
+`.rexl3_commit` it checks. The kit's `BUILD_FROM_SOURCE` path is not carried (its tar call strips a top directory the archive does not
+have). The engine commit is the kit's `REXL3_COMMIT` (a `git-ref` named `engine`, its repository named in the declaration because the
+kit has no `REXL3_REPO`); the Dockerfile `ARG`s are moved by hand with the lock. The arguments are the kit's `serve.sh` (vision on,
+`--no-video`, `--default-thinking template` with `--default-reasoning-effort high`, the four `REXL3_*` variables); the DeepSeek chat
+format takes `enable_thinking`, `reasoning_effort` and `preserve_thinking` only, so the API declares `enable_thinking` and the smoke cases
+(`M0`, `NEM_A391_OFF`, `NEM_TOOL`, `MIS_V_RED`) send nothing else. The window is the kit's 262,144 with four slots (its one-million-token
+setting needs one slot and is not offered). The creator's kit publishes no lowest `MemAvailable`; the peak is taken from the engine's v0.1.5 release notes (the same creator), which record 830.5 MiB
+as the lowest free memory of the lighter single-slot, no-vision profile at a full window, so it is the host's memory less that figure and 2 GiB (a lower bound for
+four slots and vision), and the display carries the notes' warning that free memory can fall below 1 GiB. The API declares structured output: the engine
+enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
+The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
+
 prestonlogan's NemoChonk Nano recipe (`runtime.engine: hibana`, `adapters/mistral/prestonlogan-hibana-nemochonk-single`,
 `tests/recipes/test_hibana_serve_launcher.py`) runs the creator's fork of Hibana (a Python and PyTorch engine, Apache-2.0) with the kit's
 `start.sh` install: the fork at `HIBANA_REV` (a `git-ref` named `engine` in `kit-lock.json`) with `uv sync --frozen` of its `uv.lock` (uv

@@ -128,6 +128,8 @@ secrets/
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/LICENSE
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py
+/adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve
+/adapters/deepseek/vcruz305-rexl3-1214-single/scan-sm121.py
 /adapters/ernie/atakann-vllm-dual/LICENSE
 /adapters/ernie/atakann-vllm-dual/peer_watch.py
 /adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE
@@ -480,6 +482,7 @@ secrets/
 /adapters/llm/r0b0tlab-laguna-s-vllm-single/LICENSE
 /adapters/llm/r0b0tlab-muse-nvfp4-vllm-single/LICENSE.upstream
 /adapters/llm/r0b0tlab-xyz-aquila-mini-vllm-single/LICENSE
+/adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve
 /adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py
 /adapters/mimo/atakann-nvfp4-vllm-dual/LICENSE
 /adapters/mimo/atakann-nvfp4-vllm-dual/peer_watch.py
