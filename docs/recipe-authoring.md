@@ -147,7 +147,7 @@ pin's adapter uses. What never runs is one rule shared with the refresh
 directories; tests, results, logs, raw, experiments, qualification, monitoring, receipts,
 systemd and windows directories at any depth; other hardware's directories (`rtx-*`
 except `rtx-spark`, a GB10; `geforce-*`, `dgx-station*`, `station*`, `mac-*`, `strix-*`, `cpu-*`,
-`v100`); `port*.sh` porting scripts and `performance.yaml` records. A pin GitHub no longer has carries no
+`v100`); `port*.sh` porting scripts, `performance.yaml` records and `vectors.json` test files (a Kindling model's regression vectors). A pin GitHub no longer has carries no
 file: what its adapters use counts as added. The issue lists those files and the README
 lines the head added; decide per file: a new tier is a new recipe (a different engine is a separate
 recipe), a changed default of a tier we carry is a refresh, nothing relevant closes it.
