@@ -207,6 +207,13 @@
         "adapters/glm/mia-derisked-tensorfold/patches/engine/0114-glm-cuda-kv-shard-keeps-each-stream-s-latent-rows-on-one-rank.patch"
       ]
     },
+    "541ea17fae349994e1a88aee621b062490d9ff246a03a142659ad5960d850fb0": {
+      "size_bytes": 731060,
+      "origin": "https://raw.githubusercontent.com/MiaAI-Lab/Muse-Glimmer-1.5-DGX-Spark/85b03b3de0be1b654b8d3e230f13cfd498602576/zig/patches-upstream/0001-muse-glimmer-1.5-nvfp4-dflash2-gb10.patch",
+      "paths": [
+        "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/patches/0001-muse-glimmer-1.5-nvfp4-dflash2-gb10.patch"
+      ]
+    },
     "575ad3745d4a92ef097f43c5796a78ec16a1fafb789265bf14301b12dfb2bd42": {
       "size_bytes": 8868629,
       "origin": "https://codeload.github.com/ashhart/TensorFold/tar.gz/cb2ebf0540f42604e2759b2ddef497861e928248",
@@ -1110,6 +1117,7 @@
       "adapters/hy4/jakejharris-tensorfold-four/licenses/LICENSE",
       "adapters/hy4/zacksample-fp8-vllm-dual/LICENSE",
       "adapters/inkling/tonyd2wild-tensorfold-dflash2-single/tensorfold/LICENSE",
+      "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/licenses/LICENSE",
       "adapters/nemotron/neko-legends-super-vl-tensorfold-four/LICENSE",
       "adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.Apache-2.0",
       "adapters/qwen/amarjeet-flash-next-fp4-zig-single/licenses/LICENSE.tensorfold",
@@ -1442,6 +1450,7 @@
       "adapters/kolibri/atakann-llamacpp-single/scan-sm121.py",
       "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
+      "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",
       "adapters/minimax/tonyd2wild-m31-flash-exl3-tp2/scan-sm121.py",
       "adapters/minimax/vcruz-m31-flash-exl3-single/scan-sm121.py",

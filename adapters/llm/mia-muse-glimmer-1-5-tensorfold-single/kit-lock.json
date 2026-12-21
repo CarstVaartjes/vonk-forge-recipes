@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "7436b454110b83aca95f830a3383b5ad81c149c8",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "7436b454110b83aca95f830a3383b5ad81c149c8",
+      "repo": "ashhart/TensorFold"
+    }
+  },
+  "kit": {
+    "commit": "85b03b3de0be1b654b8d3e230f13cfd498602576",
+    "repo": "MiaAI-Lab/Muse-Glimmer-1.5-DGX-Spark"
+  }
+}
