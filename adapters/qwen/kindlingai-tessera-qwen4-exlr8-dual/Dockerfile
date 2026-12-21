@@ -1,9 +1,9 @@
-# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit cc790729, MIT, the
-# directory https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/qwen4-35b-a3b) runs
+# KindlingAI's Qwen4-35B-A3B EXLR8 k4 recipe for two DGX Sparks (kindlingai/recipes at commit ea6ec981, MIT, the
+# directory https://github.com/kindlingai/recipes/tree/ea6ec981e2753a103d0d7f69c9119d595e8b1940/qwen4-35b-a3b) runs
 # tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on KindlingAI's
-# exlr8 release of Qwen4-35B-A3B at its k4 manifest (the EXLR8 v2 revision of the kit's [weights], the checkpoint's own
-# MTP=3 speculation, no drafter), tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire fp8). The kit
-# requires tesserax 0.8.2 or newer (its model.json names it), so this pins tessera's v0.8.14 release image, which
+# exlr8 release of Qwen4-35B-A3B at its k4 manifest (the EXLR8 v2 revision of the kit's weights) and its DFlash2 drafter (adaptive
+# speculative decoding), tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire fp8). The kit
+# requires tesserax 0.8.14 or newer (its model.json names it), so this pins tessera's v0.8.14 release image, which
 # satisfies that floor. The kit names no image (its README installs tessera with install.sh) and patches nothing. This
 # layer adds the creator's model.json and overlays.json of the model, byte for byte, at the path the placement wrapper
 # reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path (byte-identical to
@@ -13,7 +13,7 @@
 FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
+      org.opencontainers.image.revision="ea6ec981e2753a103d0d7f69c9119d595e8b1940" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
