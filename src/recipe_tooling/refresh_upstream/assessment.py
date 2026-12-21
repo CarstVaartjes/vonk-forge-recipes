@@ -321,7 +321,7 @@ class Assessor:
             str, str
         ] = {}  # stale vendored upstream path -> its new blob
         # A v2 model definition whose change leaves what the selection launches unchanged
-        # moves nothing this recipe runs (``kindling_v2.identity``).
+        # moves nothing this recipe runs (``kindling_v2.unchanged``).
         same: frozenset[str] = frozenset()
         if owns_adapter:
             assert pin is not None

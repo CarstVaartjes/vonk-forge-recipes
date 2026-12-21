@@ -14,8 +14,9 @@ than one Spark, as the wrapper's ``--verbs`` makes it); a retired overlay node e
 walk, as tesserax's resolver does since v0.8.15. An overlay's ``min_tesserax`` gate and a
 scoped patch's ``components`` override (v0.8.15 on) are not applied here (the image's
 engine version decides them). A scoped ``components`` override is part of ``identity``;
-a ``min_tesserax`` gate is judged by ``unchanged``: only a higher strictest floor on the
-path than the pinned selection had is a change. ``tests/tools/test_kindling_v2_resolve_vectors.py`` runs this port against
+the gates are judged by position in ``unchanged``: a base or variant gate is a change
+only when it rose, an overlay node's only when its text changed (an unmet node gate
+skips the node, it does not refuse). ``tests/tools/test_kindling_v2_resolve_vectors.py`` runs this port against
 the creator's own resolver vectors.
 
 ``unchanged`` (``identity`` and the gate floor) is what a refresh and the kit-moved signal judge: a change elsewhere in
@@ -27,7 +28,6 @@ from __future__ import annotations
 
 import copy
 import json
-import math
 import re
 from collections.abc import Callable
 from typing import Any
@@ -61,9 +61,8 @@ def unchanged(
 
     ``old`` and ``new`` return a kit file's document, ``None`` when the kit has no such
     file; a model without its definition has an identity of its own. A selection is the
-    same when its ``identity`` is equal and its strictest ``min_tesserax`` floor did not
-    rise: the old selection ran on our image, so a floor that is removed, lowered or
-    equal is still met, and a raised one may not be.
+    same when its ``identity`` is equal and none of its ``min_tesserax`` gates moved up
+    (``_gate_moved``).
     """
     found: set[str] = set()
     for name in sorted({s.model for s in selections}):
@@ -76,9 +75,7 @@ def unchanged(
         old_overlays, new_overlays = old(overlays_path), new(overlays_path)
         if all(
             identity(before, old_overlays, s) == identity(after, new_overlays, s)
-            and not _stricter(
-                _floor(before, old_overlays, s), _floor(after, new_overlays, s)
-            )
+            and not _gate_moved(before, old_overlays, after, new_overlays, s)
             for s in selections
             if s.model == name
         ):
@@ -86,32 +83,57 @@ def unchanged(
     return frozenset(found)
 
 
-def _version(gate: Any) -> tuple[float, ...]:
-    """A ``>=X.Y.Z`` gate as its numbers; no gate is ``()``. Any other form is treated as
-    the strictest, so a review follows."""
+_GATE = re.compile(r">=(\d+)\.(\d+)\.(\d+)")
+
+
+def _version(gate: str | None) -> tuple[int, ...] | None:
+    """A gate as its numbers: ``>=X.Y.Z`` exactly (tesserax's ``satisfiesGate``); no gate
+    is ``()``, the lowest. Any other text is ``None``: it cannot be compared."""
     if gate is None:
         return ()
-    match = re.fullmatch(r"\s*>=\s*v?(\d+(?:\.\d+)*)\s*", str(gate))
-    return tuple(map(int, match[1].split("."))) if match else (math.inf,)
+    match = _GATE.fullmatch(gate)
+    return tuple(map(int, match.groups())) if match else None
 
 
-def _floor(
-    model: dict[str, Any], overlays: dict[str, Any] | None, successor: ManifestSuccessor
-) -> tuple[float, ...]:
-    """The strictest ``min_tesserax`` on the selection's path: base, variant, overlay nodes."""
+def _gate_moved(
+    old_model: dict[str, Any],
+    old_overlays: dict[str, Any] | None,
+    new_model: dict[str, Any],
+    new_overlays: dict[str, Any] | None,
+    successor: ManifestSuccessor,
+) -> bool:
+    """Whether a ``min_tesserax`` gate on the selection's path moved up.
+
+    In tesserax an unmet base or variant gate refuses to start, so one the pinned
+    selection met is met by a gate no higher (a removed gate is the lowest). An unmet
+    overlay-node gate only skips the node, so a node on both paths keeps its gate text
+    or is a move. A node that left the path is judged by ``identity`` (its patches and
+    sizes leave with it). A gate that is not ``>=X.Y.Z`` is a move unless its text is
+    equal.
+    """
     try:
-        gates = [
-            (model.get("base") or {}).get("min_tesserax"),
-            _variant(model, successor).get("min_tesserax"),
-            *(node.get("min_tesserax") for node, _ in _scoped(overlays, successor)),
+        old_gates = [
+            (old_model.get("base") or {}).get("min_tesserax"),
+            _variant(old_model, successor).get("min_tesserax"),
+        ]
+        new_gates = [
+            (new_model.get("base") or {}).get("min_tesserax"),
+            _variant(new_model, successor).get("min_tesserax"),
         ]
     except DefinitionError:
-        return ()  # the identity already differs
-    return max(map(_version, gates))
-
-
-def _stricter(old: tuple[float, ...], new: tuple[float, ...]) -> bool:
-    return new > old
+        return False  # the identity already differs
+    for before, after in zip(old_gates, new_gates, strict=True):
+        if before == after:
+            continue
+        low, high = _version(before), _version(after)
+        if low is None or high is None or high > low:
+            return True
+    nodes = dict(_overlay_path(old_overlays))
+    return any(
+        node.get("min_tesserax") != nodes[key].get("min_tesserax")
+        for key, node in _overlay_path(new_overlays)
+        if key in nodes
+    )
 
 
 def _merge(base: Any, patch: Any) -> Any:
@@ -162,23 +184,27 @@ def _names(spec: Any, value: Any) -> bool:
     return spec is None or (value in spec if isinstance(spec, list) else spec == value)
 
 
-def _overlay_path(overlays: dict[str, Any] | None) -> list[dict[str, Any]]:
-    """The overlay nodes from the backend down the most specific matching architecture.
+def _overlay_path(overlays: dict[str, Any] | None) -> list[tuple[str, dict[str, Any]]]:
+    """The overlay nodes from the backend down the most specific matching architecture,
+    each with its key path (``cuda/sm_12*``).
 
     A retired node ends the walk: neither it nor anything below it applies.
     """
-    nodes: list[dict[str, Any]] = []
+    nodes: list[tuple[str, dict[str, Any]]] = []
+    key_path = BACKEND
     current = (overlays or {}).get("overlays", {}).get(BACKEND)
     while isinstance(current, dict):
         if current.get("status") == "retired":
             break
-        nodes.append(current)
+        nodes.append((key_path, current))
         children = current.get("overlays") or {}
         matched = sorted(
             (key for key in children if _glob(key, ARCH)),
             key=lambda key: (-len(key.replace("*", "")), key),
         )
         current = children[matched[0]] if matched else None
+        if matched:
+            key_path += f"/{matched[0]}"
     return nodes
 
 
@@ -254,7 +280,7 @@ def _scoped(
                 if _scope_matches(s.get("for") or {}, successor)
             ],
         )
-        for node in _overlay_path(overlays)
+        for _, node in _overlay_path(overlays)
     ]
 
 
