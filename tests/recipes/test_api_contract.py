@@ -392,6 +392,32 @@ def test_a_missing_context_argument_needs_an_explicit_input_limit() -> None:
         check_recipe_api(bare, undeclared)
 
 
+def _with_choice_limits(api: RecipeApi, value: str, **limits: Any) -> RecipeApi:
+    document = api.model_dump(mode="json")
+    for entry in document["option_choices"]:
+        if entry["value"] == value:
+            entry["api"].update(limits)
+    return RecipeApi.model_validate(document)
+
+
+def test_a_choice_that_sets_its_own_window_is_checked_against_it() -> None:
+    """tier=bf16-262k launches --max-model-len 262144 over a 1048576 base."""
+
+    slug = "ling-3-2-flash-nvfp4-mtp-tonyd2wild-vllm-four"
+    document, api = recipe(slug), recipe_api(slug)
+    check_recipe_api(
+        document, _with_choice_limits(api, "bf16-262k", max_input_tokens=262144)
+    )
+    with pytest.raises(RecipeApiError, match=r"exceeds .*\(option tier=bf16-262k\)"):
+        check_recipe_api(
+            document, _with_choice_limits(api, "bf16-262k", max_input_tokens=262145)
+        )
+    with pytest.raises(RecipeApiError, match=r"below context_tokens"):
+        check_recipe_api(
+            document, _with_choice_limits(api, "bf16-262k", max_input_tokens=None)
+        )
+
+
 def test_default_output_tokens_names_a_runtime_argument() -> None:
     slug = "glm-5-3-flash-exl3-dflash2-tensorfold-mia-dual"
     document = recipe(slug)
