@@ -10,7 +10,9 @@ fleet view's ``nodes[].run_exits`` for a workload that exited after its start
 (``smoke_exit_failure``). Workload output never is a fact, even when it reads ``exit_cause=``.
 
 A Spark that shows a host fault (``host_fault``) gives its workload no fair run: an exit on it that
-the fault can cause is the platform's ``host-fault``, never a strike (``unless_host_fault``).
+the fault can cause is the platform's ``host-fault``, never a strike (``unless_host_fault``);
+reloaded up to three identical times, then it waits for the host to heal or a release. An
+``oom_killed`` exit is the recipe's own and keeps its verdict.
 """
 
 from __future__ import annotations
@@ -34,7 +36,13 @@ from .sweep_contract import (
     WorkloadFailureCode,
     WorkloadMemoryTrigger,
 )
-from .verdict import JOB_FAILED, SMOKE_BUSY, SMOKE_TIMEOUT
+from .verdict import (
+    ENGINE_ERROR,
+    JOB_FAILED,
+    SMOKE_ASSERTION,
+    SMOKE_BUSY,
+    SMOKE_TIMEOUT,
+)
 
 #: A smoke request that got no answer: the engine behind the gateway may have died.
 SMOKE_TRANSPORT_CLASSES = frozenset({"smoke-request", SMOKE_BUSY, SMOKE_TIMEOUT})
@@ -87,7 +95,10 @@ def faultable(failure: Failure) -> bool:
     cause = failure.evidence.get("exit_cause")
     if cause is None:
         return failure.klass == JOB_FAILED
-    return cause not in DETERMINISTIC_EXIT_CAUSES
+    # A kernel kill of the engine is the recipe's own, whatever the host shows.
+    return (
+        cause != WorkloadExitCause.OOM_KILLED and cause not in DETERMINISTIC_EXIT_CAUSES
+    )
 
 
 def host_fault(sparks: Iterable[Spark]) -> HostFault | None:
@@ -109,8 +120,10 @@ def _reclassified(failure: Failure) -> dict[str, Any]:
 def unless_host_fault(failure: Failure, sparks: Iterable[Spark]) -> Failure:
     """A workload's end a host fault can cause, on a Spark that shows one, is the platform's.
 
-    It is recorded deferred and every run reopens it (``verdict.uncertain_outcome``): the
-    retry gets a fair run once the host heals. Any other failure is returned unchanged.
+    It is recorded deferred and reopened by the run (``verdict.uncertain_outcome``): the retry
+    gets a fair run. The same fault on the same identity three times in a row bounds it
+    (``verdict.bounded``); it then waits for the host to heal (``Sweep.requeue_uncertain``) or
+    a release. Any other failure is returned unchanged.
     """
     fault = host_fault(sparks) if faultable(failure) else None
     if fault is None:
@@ -148,6 +161,14 @@ def exit_failure(
     )
 
 
+def unanswered(failure: Failure) -> bool:
+    """A smoke request the engine did not answer: no reply, or a stream its death cut short."""
+    return failure.klass in SMOKE_TRANSPORT_CLASSES or (
+        failure.klass == SMOKE_ASSERTION
+        and failure.evidence.get("assertion") == ENGINE_ERROR
+    )
+
+
 def smoke_exit_failure(failure: Failure, exits: Iterable[RunExit]) -> Failure | None:
     """A smoke request that got no answer, given its run's reported rank exits.
 
@@ -163,7 +184,7 @@ def smoke_exit_failure(failure: Failure, exits: Iterable[RunExit]) -> Failure | 
             recipe_code(item.facts) is None,
         ),
     )
-    if failure.klass not in SMOKE_TRANSPORT_CLASSES or not ordered:
+    if not unanswered(failure) or not ordered:
         return None
     # ``classify`` names the new code itself; the one the failure had stays as failure_code.
     return exit_failure(

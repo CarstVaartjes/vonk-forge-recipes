@@ -15,7 +15,7 @@ from recipe_tooling.qualification.memory_need.constants import SPARK_MEMORY_BYTE
 from recipe_tooling.qualification.own_pulls import REPOSITORY
 from recipe_tooling.qualification.sweep_settings import SETTINGS
 
-from . import policy, recovery
+from . import policy, recovery, workload_exit
 from .catalog import Recipe, fetch_fleet, fetch_models, fetch_recipes
 from .definitions import Definitions
 from .evidence_publisher import sync
@@ -486,6 +486,7 @@ def _plan(
         state.recipes,
         _boost(args),
         rate,
+        healed=workload_exit.host_fault(fleet.sparks) is None,
         retesting=retesting(
             recipes,
             enrolled,

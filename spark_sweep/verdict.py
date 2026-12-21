@@ -161,7 +161,12 @@ SKEWED = "skewed"
 #: refusal) while it demonstrably serves: an earlier request in the run got 2xx and asking it
 #: again still does (``smoke.smoke_service``). The engine's own answer: the recipe's verdict.
 SMOKE_REFUSED = "smoke-refused"
-FAIL_CLASSES = frozenset({"smoke-assertion", "recipe-data", JOB_FAILED, SMOKE_REFUSED})
+#: A smoke case's assertion did not hold: the recipe's verdict.
+SMOKE_ASSERTION = "smoke-assertion"
+#: The assertion kind of a stream the engine (or the gateway for it) ended with an error event:
+#: a dead engine looks like this before its run's exit is reported.
+ENGINE_ERROR = "engine-error"
+FAIL_CLASSES = frozenset({SMOKE_ASSERTION, "recipe-data", JOB_FAILED, SMOKE_REFUSED})
 #: Outcomes the sweep ends and records now, with their evidence, without blaming the recipe:
 #: a failure named only by the phase it happened in (``policy.classify`` falls back to the
 #: phase), a lane silent past its whole window (``timeout``), the gateway refusing the
@@ -563,7 +568,7 @@ def disposition(failure: Failure) -> Disposition:
         or (failure.klass != UNATTRIBUTED and failure.code in REVIEW_FINAL_CODES)
     ):
         return Disposition.FAIL
-    if failure.evidence.get("identical_exits"):
+    if bounded(failure.evidence):
         # An outcome that repeated identically (``Sweep._bound_identical_exit``), a wait whose
         # budget ran out the same way included: recorded now with its own class and code and
         # the platform's blame, reopened on a release change.
@@ -651,14 +656,26 @@ def preparation_blockers(
     return [b for b in blockers if str(b.get("code") or "") in PREPARATION_CODES]
 
 
-def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
-    """A deferral whose evidence no longer justifies a terminal result: every run reopens it."""
+def bounded(evidence: Mapping[str, Any]) -> bool:
+    """An outcome that repeated identically and was ended (``Sweep._bound_identical_exit``)."""
+    return bool(evidence.get("identical_exits"))
+
+
+def uncertain_outcome(entry: Mapping[str, Any], *, healed: bool) -> bool:
+    """A deferral whose evidence no longer justifies a terminal result: every run reopens it.
+
+    ``healed``: no Spark of the fleet shows a host fault now (``workload_exit.host_fault``).
+    """
     return entry.get("status") == RecipeStatus.DEFERRED and (
         entry.get("failure_class") in OBSERVE_CLASSES
         # Skew is per process: a restart re-reads the authored source.
         or entry.get("failure_class") == SKEWED
-        # A host fault heals with the host (a reboot defragments its memory).
-        or entry.get("failure_class") == SweepFailureClass.HOST_FAULT
+        # A host fault heals with the host (a reboot defragments its memory); one that
+        # repeated identically is bounded (``Sweep._bound_identical_exit``) and waits for it.
+        or (
+            entry.get("failure_class") == SweepFailureClass.HOST_FAULT
+            and (healed or not bounded(entry.get("evidence") or {}))
+        )
         # A review refusal the sweep once ended as a fit verdict: only the
         # Controller's final words still do (the rest are its waits). A
         # review capacity refusal is never a verdict (stored rows are stale).
