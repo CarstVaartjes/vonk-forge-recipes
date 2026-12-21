@@ -1,0 +1,18 @@
+{
+  "about": {
+    "differs": "Like ds41-fast, dsgb10 and kimi-fast, janght-cuda is built for one model family rather than as a general server, and its OpenAI- and Anthropic-style server and engine interface come from ds41-fast; the CUDA engine behind them, the packer and the network transport are jjang-ai's own. Unlike ds41-fast, which runs the original DeepSeek weights on four Sparks, it runs dealignai's compressed JANGHT checkpoints, so the model fits on two Sparks. Compared with general servers such as vLLM or SGLang, it gives up other models for an engine shaped around these ones.",
+    "sources": [
+      "https://github.com/jjang-ai/janght-cuda",
+      "https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-JANGHT3.0",
+      "https://github.com/Blackwellboy/dsv41-1214-oceans12-be",
+      "https://github.com/knapcio/ds41-fast"
+    ],
+    "summary": "janght-cuda is jjang-ai's CUDA engine for DeepSeek-V4.1-Flash-1214 in dealignai's JANGHT format, a compression that stores most of the model's experts in 1 to 4 bits. Before the first start a packer cuts the checkpoint into one share per Spark; on two Sparks the shares exchange data directly over the high-speed network links (RDMA). It keeps the model's large Engram tables on disk and reads only the rows it needs, uses the model's own draft head for speculative decoding (a small helper that guesses a few words ahead for the large model to check in one go), and answers OpenAI-style and Anthropic-style requests through ds41-serve, a small server it takes from ds41-fast.",
+    "trade_offs": "It runs one model family and needs both Sparks almost entirely to itself, plus disk for the checkpoint and a packed copy of each Spark's share. The recipe here installs a creator's tuned prebuilt build, not one built from source, and does not offer forced tool choice or structured JSON output."
+  },
+  "homepage": "https://github.com/jjang-ai/janght-cuda",
+  "kind": "engine-display",
+  "slug": "janght-cuda",
+  "spdx": "MIT",
+  "title": "janght-cuda"
+}

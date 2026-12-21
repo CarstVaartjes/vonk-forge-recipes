@@ -1,0 +1,46 @@
+{
+  "capabilities": [
+    "chat",
+    "code-generation",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "dealignai's uncensored DeepSeek-V4.1-Flash-1214 (a refusal-removed derivative of DeepSeek's official checkpoint), quantized in dealignai's mixed JANGHT format at about 2.97 bits per weight: routed experts in JANGT trellis codes of 1 to 3 bits and JANGH Hadamard codes of 2 to 4 bits, attention, shared experts and Engram projections as a lossless MXFP8 repack of the source FP8, and the vision tower in 6-bit GPTQ. The main model and vision tower are 54 shards (about 190.7 GiB), the bundled three-stage DSpark speculative drafter is about 3.9 GiB, and the unmodified FP8 Engram tables (about 189 GiB) are read from disk on demand. About 384 GiB in total. It is built for dealignai's own runtime, janght-cuda, which packs it into one share per Spark before serving. Licence: dealignai-community-v0.3, which allows personal use and use inside your own business and does not allow hosting the model for other people, paid or free; shown for information, it never gates anything here.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "dealignai",
+    "slug": "deepseek-v4-1-flash-1214-uncensored-janght3-0-f09e00cd"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "dealignai (uncensored weights and JANGHT 3.0 quantization)",
+      "DeepSeek AI"
+    ],
+    "spdx": "LicenseRef-dealignai-community-v0.3",
+    "url": "https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED-JANGHT3.0/blob/f09e00cd91f8554b80395cbd0dfa495e86117b52/LICENSE"
+  },
+  "lineage": {
+    "base_model": "dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "derivative"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214 Uncensored JANGHT 3.0",
+  "tags": [
+    "1214",
+    "dealignai",
+    "deepseek",
+    "deepseek-v4-1",
+    "janght",
+    "uncensored"
+  ]
+}

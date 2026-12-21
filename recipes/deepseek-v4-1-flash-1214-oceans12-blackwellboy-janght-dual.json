@@ -1,0 +1,232 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6",
+        "repository": "nvcr.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/deepseek/blackwellboy-janght-dual"
+      },
+      "dockerfile": "adapters/deepseek/blackwellboy-janght-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "ports.ubuntu.com",
+          "security.ubuntu.com",
+          "codeload.github.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-oceans12-blackwellboy-janght-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "oceans-12"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "0e3657a23fdf05da6ea55ab9297ca0062f4897ed00098cbf332a92278e72addc",
+        "kind": "model",
+        "publisher": "dealignai",
+        "slug": "deepseek-v4-1-flash-1214-uncensored-janght3-0-f09e00cd"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Blackwellboy",
+      "jjang-ai (janght-cuda)",
+      "knapcio (ds41-fast)",
+      "dealignai",
+      "DeepSeek AI"
+    ],
+    "source_reference": "https://github.com/Blackwellboy/dsv41-1214-oceans12-be/tree/38fda73a510fb35402a2febc2489008545e65289"
+  },
+  "release": {
+    "released_at": "2026-12-21",
+    "version": "0.1.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8000
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "kv-tokens",
+        "setting": null,
+        "value": 1048576
+      },
+      {
+        "name": "max-slots",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "model-name",
+        "setting": null,
+        "value": "oceans-12"
+      },
+      {
+        "name": "trim-off",
+        "setting": null,
+        "value": "0.30"
+      },
+      {
+        "name": "trim-on",
+        "setting": null,
+        "value": "0.15"
+      }
+    ],
+    "engine": "janght-cuda",
+    "entrypoint": [
+      "/opt/vonk/bin/janght-serve"
+    ],
+    "environment": [],
+    "lifecycle": {
+      "stop_timeout_seconds": 20
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 24
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 411993430240,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 110000000000
+          },
+          "memory": {
+            "peak_bytes": 124990259200,
+            "reserve_bytes": 8000000000
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 411993430240,
+            "image_bytes": 8000000000,
+            "safety_margin_bytes": 10000000000,
+            "working_bytes": 110000000000
+          },
+          "memory": {
+            "peak_bytes": 124990259200,
+            "reserve_bytes": 8000000000
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/health_generate",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 2048,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "oceans-12"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

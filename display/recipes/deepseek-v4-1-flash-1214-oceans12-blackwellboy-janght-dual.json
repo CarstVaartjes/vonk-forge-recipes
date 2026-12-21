@@ -1,0 +1,24 @@
+{
+  "alignment": "abliterated",
+  "component_bindings": [],
+  "description": "Ocean's 12 B.E., Blackwellboy's two-Spark setup for dealignai's uncensored DeepSeek V4.1 Flash 1214 in dealignai's JANGHT 3.0 quantization (about 3 bits per weight), run with Blackwellboy's tuned build of jjang-ai's janght-cuda engine: a CUDA engine for these weights (libds41j), its packer, a worker for the second Spark and ds41-serve, the OpenAI- and Anthropic-style server janght-cuda takes from ds41-fast. The creator publishes the engine only as prebuilt aarch64 CUDA 13 files, which the image installs checked by their digest. It runs at tensor parallel 2, one rank per Spark, over the two ConnectX-7 rails of one direct 200G cable (no switch is needed), with the model's own DSpark speculative drafter, the Engram tables read from the checkpoint on disk as they are needed, requests of up to 1,048,576 tokens sharing one 1,048,576-token KV pool, and up to 24 conversations at once, as the creator's default profile sets them. Lossy by default, as the creator ships it: for each written token the engine leaves out the lightest experts, up to 30% of their weight with thinking off and 15% with thinking on (never while reading the prompt); the creator reports the same results on his maths, knowledge and reasoning checks with and without it, and offers both trims at 0 for exact output, which this recipe does not. On its first start each Spark packs its half of the checkpoint once with the creator's packer (about 106 GB, in the run's writable state; the creator reports about 35 minutes a half), then both meet, agree on the prompt-reading chunk the creator's launcher would pick (8,192 tokens when both Sparks have about 119,200 MB available, else 4,096 or 2,048) and start; later starts reuse the packs. Each Spark mounts the whole checkpoint (about 412 GB), so it needs roughly 530 GB of disk. Speed, from the creator on his own Spark pair, thinking off unless noted, three-run averages: 69.9 tokens a second for prose and 143.8 for code with one user at temperature 1 (73.7 and 149.6 at temperature 0), 74.0 to 75.5 with thinking on, 146.5 and 222.1 in total for prose and code with 8 users, and 3,017 to 4,204 tokens a second of prompt reading from 12K to 131K tokens with 8,192-token chunks; your figures move with the cable, clocks and cooling. Memory: the creator says the model fills almost all of each Spark's memory, with a few GB left free, and publishes no lowest free-memory figure; the recipe declares the 119,200 MB the creator's launcher wants available for its fastest prompt reading as each Spark's peak, an estimate until a hardware try measures it, so it runs on otherwise idle Sparks. Serves the OpenAI chat API, the OpenAI Responses API and the Anthropic Messages API (with token counting), with streaming; the server answers as oceans-12. Text input only (the engine's vision is not started by the creator's launch, so image requests are refused). Thinking is on by default; a request turns it off with enable_thinking or thinking set to false (in the request or in chat_template_kwargs), and reasoning_effort takes minimal, low, medium, high, xhigh or max. Tool calls are served in DeepSeek's DSML format; tool_choice values other than auto only steer the model through the prompt, so only automatic tool choice is offered, and the server has no response_format support, so structured output is off. Licences, for information: the engine MIT (janght-cuda and ds41-fast; the creator's changes come with a notice and no licence), the weights dealignai-community-v0.3, which allows personal use and use inside your own business and does not allow hosting the model for other people; DeepSeek's base weights are MIT. The model is uncensored: you are responsible for what you do with it.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-oceans12-blackwellboy-janght-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "1214",
+    "blackwellboy",
+    "deepseek",
+    "dual-spark",
+    "janght-cuda",
+    "reasoning",
+    "roce",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "uncensored"
+  ],
+  "title": "DeepSeek V4.1 Flash 1214 Uncensored JANGHT 3.0 Ocean's 12 two Sparks (Blackwellboy)"
+}
