@@ -1333,7 +1333,7 @@ def test_a_vendored_kit_pins_the_newest_its_model_may_take(tmp_path: Path) -> No
     }
     slug = model["identity"]["slug"]
     recipe = shipped_recipes()[
-        "glm-5-3-exlr8-bit280-kindlingai-tessera-four"
+        "qwen4-35b-a3b-exlr8-k4-kindlingai-tessera-single"
     ].model_dump(mode="json")
     recipe["models"][0]["model"]["slug"] = slug
     recipe["execution"]["build"]["context"]["path"] = "adapters/x"

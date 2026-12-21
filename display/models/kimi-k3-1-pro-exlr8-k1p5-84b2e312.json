@@ -5,7 +5,7 @@
     "text-generation",
     "tool-use"
   ],
-  "description": "KindlingAI's exlr8 release of Moonshot AI's Kimi-K3.1-Pro (2.8T total, 104B active parameters) at revision 84b2e312, as pinned by KindlingAI's tessera recipe for six DGX Sparks: routed experts at K1.5 (1.5 bits a weight) and shared experts at K2 trellis widths behind the k1p5 manifest, the dense layers and the vocabulary. The text model only: the release carries no vision tower. The creator's card reports logit KL against the upstream reference.",
+  "description": "KindlingAI's exlr8 release of Moonshot AI's Kimi-K3.1-Pro (2.8T total, 104B active parameters) at revision 84b2e312: routed experts at K1.5 (1.5 bits a weight) and shared experts at K2 trellis widths behind the k1p5 manifest, the dense layers and the vocabulary. The text model only: the release carries no vision tower. The creator's card reports logit KL against the upstream reference.",
   "family_title": "Kimi",
   "identity": {
     "publisher": "kindlingai",

@@ -54,5 +54,14 @@
     "reason": "The bit555 launch (BF16 KV pool of 2,883,584 tokens over 16 slots, MTP=3) passed on v0.8.10 with kindlingai/recipes 4c2e6cf7 (hardware 2026-12-20); on v0.8.14, with the kit's generated recipe.toml and the KV numbers passed as flags, tesserax is OOM-killed by the kernel right after loading. Kept on that proven image and recipe.toml until a tessera release serves it again.",
     "upstream": "https://github.com/kindlingai/tessera/releases/tag/v0.8.14",
     "version": "v0.8.10"
+  },
+  "qwen4-35b-a3b-fp8-kindlingai-tessera-single": {
+    "base_image": {
+      "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
+      "repository": "ghcr.io/kindlingai/tessera"
+    },
+    "reason": "tesserax 0.8.12 and 0.8.14 were OOM-killed by the kernel on one Spark right after loading the official-FP8 launch (FP8 KV, DFlash2), which passed on v0.8.8 (hardware 2026-12-18); the creator's v2 fp8 variant allows tesserax 0.8.0 or newer and bars no fast_qsa_cert on one Spark. Kept on v0.8.8 until a tessera release serves it again.",
+    "upstream": "https://github.com/kindlingai/tessera/releases/tag/v0.8.12",
+    "version": "v0.8.8"
   }
 }

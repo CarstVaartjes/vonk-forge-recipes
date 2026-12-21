@@ -4,13 +4,13 @@
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "mistral-5-nano/dgx-spark/2x/exlr8-tessera/recipe.toml",
+        "file": "mistral-5-nano/model.json",
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "overlay": {
         "binds": "dense_overlay",
         "datasource": "hf-revision",
-        "file": "mistral-5-nano/dgx-spark/2x/exlr8-tessera/recipe.toml",
+        "file": "mistral-5-nano/model.json",
         "pattern": "^dense_overlay = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
@@ -21,7 +21,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "902da633bda8cd58e94487236df2e25c441709a1",
+    "commit": "ea6ec981e2753a103d0d7f69c9119d595e8b1940",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "mistral-5-nano",
+      "nodes": 2,
+      "variant": "exlr8-dense"
+    }
+  ]
 }
