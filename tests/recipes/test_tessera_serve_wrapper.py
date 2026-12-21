@@ -32,7 +32,7 @@ MANIFEST_WRAPPER = "1e7199d2-tessera-serve"
 POOL_ADAPTER = ROOT / "adapters/llm/kindlingai-tessera-hy4-flash-single"
 POOL_WRAPPER = "8974542d-tessera-serve"
 # The pool copy that also forwards --kv-dtype, for the kits whose recipe.toml sets a KV dtype other than the creator's measured one.
-DTYPE_ADAPTER = ROOT / "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single"
+DTYPE_ADAPTER = ROOT / "adapters/mistral/kindlingai-tessera-nano-single"
 DTYPE_WRAPPER = "982e9a70-tessera-serve"
 FAKE_TESSERAX = """#!/bin/bash
 printf '%s\\n' "$@" > "$ARGV"

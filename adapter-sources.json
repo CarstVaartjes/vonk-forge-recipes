@@ -812,8 +812,7 @@
     "adapters/_shared/982e9a70-tessera-serve": [
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
+      "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve"
     ],
     "adapters/_shared/9de5beaf-rexl3-serve": [
       "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
@@ -1118,8 +1117,8 @@
       "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen3-tts-base-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
       "adapters/yolo/kindlingai-tessera-yoloe-26l-single/tessera-serve"
     ],
     "adapters/_shared/dacf4766-spark-engine-serve": [
@@ -1464,6 +1463,7 @@
       "adapters/nemotron/kindlingai-tessera-parse-k4-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-2b-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-embed-8b-single/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-fp8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-single/tessera-serve",
       "adapters/yolo/kindlingai-tessera-yolo26-single/tessera-serve"

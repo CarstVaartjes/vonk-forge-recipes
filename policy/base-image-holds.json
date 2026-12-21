@@ -45,5 +45,32 @@
     "source": "NVIDIA/TensorRT-LLM",
     "upstream": "https://github.com/NVIDIA/TensorRT-LLM/releases/tag/v1.3.0rc13",
     "version": "1.3.0rc13"
+  },
+  "qwen4-35b-a3b-exlr8-k4-kindlingai-tessera-single": {
+    "base_image": {
+      "digest": "abe5d30c1d13bf8fea73e0f35d77b81f388c25e30901cd08e1b92c2e4ff12670",
+      "repository": "ghcr.io/kindlingai/tessera"
+    },
+    "reason": "The bit555 launch (BF16 KV pool of 2,883,584 tokens over 16 slots, MTP=3) passed on v0.8.10 with kindlingai/recipes 4c2e6cf7 (hardware 2026-12-20); on v0.8.14, with the kit's generated recipe.toml and the KV numbers passed as flags, tesserax is OOM-killed by the kernel right after loading. Kept on that proven image and recipe.toml until a tessera release serves it again.",
+    "upstream": "https://github.com/kindlingai/tessera/releases/tag/v0.8.14",
+    "version": "v0.8.10"
+  },
+  "qwen4-35b-a3b-exlr8-k4-small-kindlingai-tessera-single": {
+    "base_image": {
+      "digest": "c162a91991d64dad82725cfc3f1bc9ef5fe91b45077b99c8dcf27e096f15092f",
+      "repository": "ghcr.io/kindlingai/tessera"
+    },
+    "reason": "The k4 small-PLE launch (FP8 KV pool of 4,194,304 tokens over 16 slots, DFlash2) passed on v0.8.3 with kindlingai/recipes d186c580 (hardware 2026-12-17) and was not tried again until v0.8.14, where tesserax is OOM-killed by the kernel mid-stream. Kept on that proven image and recipe.toml until a tessera release serves it again.",
+    "upstream": "https://github.com/kindlingai/tessera/releases/tag/v0.8.14",
+    "version": "v0.8.3"
+  },
+  "qwen4-35b-a3b-fp8-kindlingai-tessera-single": {
+    "base_image": {
+      "digest": "d2322ef4ee8d5758767fbc9fa1dc27a4619ea92c9c8a3e231f51eff54fa3d60b",
+      "repository": "ghcr.io/kindlingai/tessera"
+    },
+    "reason": "tesserax 0.8.12 and 0.8.14 are OOM-killed by the kernel on one Spark right after loading this launch (FP8 KV pool of 4,194,304 tokens over 16 slots, DFlash2), with the same creator recipe.toml that passed on v0.8.8 (hardware 2026-12-18); 0.8.10 was never tried. Kept on v0.8.8 until a tessera release serves it again.",
+    "upstream": "https://github.com/kindlingai/tessera/releases/tag/v0.8.12",
+    "version": "v0.8.8"
   }
 }
