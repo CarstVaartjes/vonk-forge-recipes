@@ -401,23 +401,21 @@ def _with_choice_limits(api: RecipeApi, value: str, **limits: Any) -> RecipeApi:
 
 
 def test_a_choice_that_sets_its_own_window_is_checked_against_it() -> None:
-    """shared launches --max-model-len 131072 over a 1048576 base; gr8 keeps 2 x MTP."""
+    """tier=bf16-262k launches --max-model-len 262144 over a 1048576 base."""
 
-    slug = "inkling-2-mini-exlr8-kindlingai-gr8-single"
+    slug = "ling-3-2-flash-nvfp4-mtp-tonyd2wild-vllm-four"
     document, api = recipe(slug), recipe_api(slug)
-    window = 131072 - 2 * 7
     check_recipe_api(
-        document, _with_choice_limits(api, "shared", max_input_tokens=window)
+        document, _with_choice_limits(api, "bf16-262k", max_input_tokens=262144)
     )
-    with pytest.raises(RecipeApiError, match=r"exceeds .*\(option preset=shared\)"):
+    with pytest.raises(RecipeApiError, match=r"exceeds .*\(option tier=bf16-262k\)"):
         check_recipe_api(
-            document, _with_choice_limits(api, "shared", max_input_tokens=window + 1)
+            document, _with_choice_limits(api, "bf16-262k", max_input_tokens=262145)
         )
-    # The base serves 1048576 - 14: a limit the gateway reads as the context is refused.
-    assert isinstance(api.api, ChatApi)
-    whole = api.api.model_copy(update={"max_input_tokens": None})
-    with pytest.raises(RecipeApiError, match=r"below context_tokens.*\(base"):
-        check_recipe_api(document, api.model_copy(update={"api": whole}))
+    with pytest.raises(RecipeApiError, match=r"below context_tokens"):
+        check_recipe_api(
+            document, _with_choice_limits(api, "bf16-262k", max_input_tokens=None)
+        )
 
 
 def test_default_output_tokens_names_a_runtime_argument() -> None:
