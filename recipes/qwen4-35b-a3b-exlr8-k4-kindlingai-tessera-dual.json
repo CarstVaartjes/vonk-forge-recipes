@@ -1262,6 +1262,26 @@
         "publisher": "kindlingai",
         "slug": "qwen4-35b-a3b-exlr8-k2-k3-k4-d6134ef5"
       }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "e8d04fcafaf6599e65be6acf8ac3180b831c9d983c3c3cd6d857c05241618f62",
+        "kind": "model",
+        "publisher": "kindlingai",
+        "slug": "qwen4-35b-a3b-dflash2-exlr8-k4-ec4c13c2"
+      }
     }
   ],
   "provenance": {
@@ -1269,7 +1289,7 @@
       "KindlingAI",
       "Qwen"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/qwen4-35b-a3b"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/ea6ec981e2753a103d0d7f69c9119d595e8b1940/qwen4-35b-a3b"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -1366,13 +1386,13 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 62220794348,
+            "artifact_bytes": 62626209694,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 77652597637,
+            "peak_bytes": 78057992741,
             "reserve_bytes": 8000000000
           }
         }
@@ -1383,13 +1403,13 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 62220794348,
+            "artifact_bytes": 62626209694,
             "image_bytes": 8000000000,
             "safety_margin_bytes": 10000000000,
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 76890240942,
+            "peak_bytes": 77295636046,
             "reserve_bytes": 8000000000
           }
         }

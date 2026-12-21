@@ -2,7 +2,7 @@
   "$schema": "../schema/model.v2.json",
   "kind": "overlays",
   "model_id": "qwen4-35b-a3b",
-  "note": "Hardware overlays for Qwen4 35B-A3B with device sizes measured via tesserax size (v0.8.2).",
+  "note": "Hardware overlays for Qwen4 35B-A3B with all 7 non-FP8 targets (2x/1x DGX Spark, 1x RTX PRO 6000, 1x Mac Studio) rebased on tesserax v0.8.14 (FP8 rows preserved untouched).",
   "overlays": {
     "cuda": {
       "note": "Backend root keeps only flags every CUDA architecture supports; bf16 compute is applied on Ampere and newer.",
@@ -53,6 +53,9 @@
                     "variant": "bf16"
                   },
                   "lower": {
+                    "barred": [
+                      "fast_qsa_cert"
+                    ],
                     "shape": [
                       [
                         "spec:suffix_max",
@@ -65,6 +68,14 @@
                       [
                         "cuda_decode_sunk:max_rows,rows=1..1,chip=sm_120",
                         1
+                      ],
+                      [
+                        "cuda_decode_sunk:max_rows,rows=16..64,chip=sm_120",
+                        65
+                      ],
+                      [
+                        "cuda_decode_sunk:split_cap,rows=1..16,chip=sm_120",
+                        48
                       ],
                       [
                         "fast_gemv_mxfp8:narrow_warps,rows=1..1,chip=sm_120",
@@ -116,9 +127,9 @@
                       ]
                     ]
                   },
-                  "note": "Measured on RTX PRO 6000 Blackwell (sm_120) with MXFP8 repacking.",
+                  "note": "Measured on 1x RTX PRO 6000 Blackwell (sm_120, 300 W) with tesserax v0.8.14, MXFP8 repacking, DFlash2, 17-entry sm_120 shape, and barred fast_qsa_cert (prevents Context > 2048 KV arena reallocation OOM). RIPAL 3,404.5 B, BM Full 92.67% +/- 1.94% (10/24 Solved, Speed 62.0).",
                   "size": {
-                    "device_bytes": 37799306856
+                    "device_bytes": 39165495488
                   }
                 },
                 {
@@ -247,7 +258,12 @@
                   "for": {
                     "variant": "k4"
                   },
-                  "note": "EXLR8 v2 k4 on discrete Blackwell (RTX 5090 / RTX PRO 6000, sm_120): mxint8 dense, q8_0 head, max_batch_rows=1024 (tesserax v0.8.2).",
+                  "lower": {
+                    "barred": [
+                      "fast_qsa_cert"
+                    ]
+                  },
+                  "note": "EXLR8 v2 k4 on discrete Blackwell (RTX 5090 / RTX PRO 6000, sm_120, tesserax v0.8.14): mxint8 dense, q8_0 head, max_batch_rows=1024, barred fast_qsa_cert (prevents Context > 2048 KV arena reallocation OOM).",
                   "serve": {
                     "head_dtype": "q8_0",
                     "max_batch_rows": 1024,
@@ -291,14 +307,17 @@
                 },
                 {
                   "for": {
-                    "variant": "k4-v2"
+                    "variant": [
+                      "k6",
+                      "k6-q8"
+                    ]
                   },
-                  "note": "EXLR8 v2 k4 on RTX 5090 (sm_120): mxint8 dense, q8_0 head, max_batch_rows=1024 (tesserax v0.8.2).",
-                  "serve": {
-                    "head_dtype": "q8_0",
-                    "max_batch_rows": 1024,
-                    "weight_dtype": "mxint8"
-                  }
+                  "kv": {
+                    "bytes_per_token": {
+                      "fp8": 12422
+                    }
+                  },
+                  "note": "Measured FP8 KV slope (12,422 B/tok) for 1x RTX PRO 6000 Blackwell EXLR8 v2 k6 + DFlash2 on tesserax v0.8.14 (opt-in NVFP4 KV inherited from sm_12*)."
                 }
               ],
               "source": "hand",
@@ -335,6 +354,9 @@
                     "variant": "bf16"
                   },
                   "lower": {
+                    "barred": [
+                      "fast_qsa_cert"
+                    ],
                     "shape": [
                       [
                         "spec:suffix_max",
@@ -354,8 +376,9 @@
                       ]
                     ]
                   },
+                  "note": "Rebased on official tesserax v0.8.14 (76a511fec) on 1x DGX Spark (GB10, sm_121): bars fast_qsa_cert (fixes double-KV-arena allocation at ctx > 2048), keeps 4 verified sm_121 shapes, updates nodraft device_bytes to 38,028,187,136 B. RIPAL 1,936.7 B+, BM Full 92.93% +/- 2.23% (11/24 Solved, Speed 21.4).",
                   "size": {
-                    "device_bytes": 37786887808
+                    "device_bytes": 38028187136
                   }
                 },
                 {
@@ -388,18 +411,43 @@
                   }
                 },
                 {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.05,
+                      "temperature": 0.8,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
                   "for": {
                     "nodes": 1,
                     "variant": "k4"
                   },
                   "kv": {
                     "bytes_per_token": {
-                      "fp8": 13388
+                      "fp8": 12172
                     }
                   },
-                  "note": "EXLR8 v2 k4 on 1x DGX Spark (GB10, sm_121): measured with tesserax size v0.8.10 at 262,208 and 524,416 FP8 KV tokens.",
+                  "lower": {
+                    "barred": [
+                      "fast_qsa_cert"
+                    ]
+                  },
+                  "note": "EXLR8 v2 k4 + DFlash2 on 1x DGX Spark (GB10, sm_121, tesserax v0.8.14): bars fast_qsa_cert (prevents Held::bind_kept 2nd KV arena realloc on >2048 ctx), stock v0.8.14 shapes, 12,172 B/tok FP8 KV; 24.75 GB static base at 16 slots / 1M ctx plus live plan headroom -> 25.5 GB device budget. RIPAL 2,128.1 B, BM Full 93.20% +/- 1.51% (11/24 Solved, Speed 29.0).",
+                  "serve": {
+                    "max_batch_rows": 4096,
+                    "mtp": null,
+                    "spec_adaptive": true
+                  },
                   "size": {
-                    "device_bytes": 23221916672
+                    "device_bytes": 25500000000,
+                    "disk_bytes": 21654635566
+                  },
+                  "weights": {
+                    "extra": {
+                      "draft": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+                    }
                   }
                 },
                 {
@@ -480,9 +528,62 @@
                   }
                 },
                 {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.1,
+                      "temperature": 0.6,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
                   "for": {
                     "nodes": 2,
                     "variant": "k4"
+                  },
+                  "lower": {
+                    "barred": [
+                      "fast_qsa_cert"
+                    ],
+                    "pins": {
+                      "activations": "bf16"
+                    }
+                  },
+                  "note": "Per-rank measured size and TP=2 v0.8.14 tuning on 2x DGX Spark: EXLR8 v2 k4 + adaptive DFlash2 (0 shape knobs), fast_qsa_cert bar, BF16 activations, and swept sampling lock (T=0.6, think=1.0, min_p=0.1). RIPAL 2,424.7 B+, BM Full 92.19% +/- 0.70% (10/24 Solved, Speed 38.4).",
+                  "serve": {
+                    "max_batch_rows": 4096,
+                    "mtp": null,
+                    "spec_adaptive": true
+                  },
+                  "size": {
+                    "device_bytes": 14214525632,
+                    "disk_bytes": 21654635566
+                  },
+                  "weights": {
+                    "extra": {
+                      "draft": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+                    }
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "bit555"
+                  },
+                  "note": "EXLR8 v2 bit555 on 1x DGX Spark (GB10, sm_121): mxfp8 dense+head, max_batch_rows=4096 (tesserax v0.8.2, zero activations=bf16 pin per #3002).",
+                  "serve": {
+                    "head_dtype": "mxfp8",
+                    "max_batch_rows": 4096,
+                    "weight_dtype": "mxfp8"
+                  },
+                  "size": {
+                    "device_bytes": 30859273216,
+                    "disk_bytes": 43256755293
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k4-dflash2-tp2"
                   },
                   "lower": {
                     "pins": {
@@ -511,26 +612,7 @@
                       ]
                     ]
                   },
-                  "note": "Per-rank measured size and TP=2 tuning on 2x DGX Spark.",
-                  "size": {
-                    "device_bytes": 11958224384
-                  }
-                },
-                {
-                  "for": {
-                    "nodes": 1,
-                    "variant": "bit555"
-                  },
-                  "note": "EXLR8 v2 bit555 on 1x DGX Spark (GB10, sm_121): mxfp8 dense+head, max_batch_rows=4096 (tesserax v0.8.2, zero activations=bf16 pin per #3002).",
-                  "serve": {
-                    "head_dtype": "mxfp8",
-                    "max_batch_rows": 4096,
-                    "weight_dtype": "mxfp8"
-                  },
-                  "size": {
-                    "device_bytes": 30859273216,
-                    "disk_bytes": 43256755293
-                  }
+                  "note": "Legacy sm_121 kernel tuning for k4-dflash2-tp2."
                 },
                 {
                   "for": {
@@ -613,7 +695,7 @@
             }
           ],
           "source": "hand",
-          "status": "experimental"
+          "status": "stable"
         }
       }
     },
@@ -656,9 +738,6 @@
                     "variant": "bf16"
                   },
                   "lower": {
-                    "barred": [
-                      "lanes_bf16"
-                    ],
                     "shape": [
                       [
                         "lanes_metal:wide_single,rows=1,chip=applegpu_g17d",
@@ -669,23 +748,34 @@
                         4
                       ],
                       [
-                        "metal_replay:first_chunk,chip=applegpu_g17d",
-                        16
+                        "metal_replay:first_chunk,rows=1..64,chip=applegpu_g17d",
+                        8
                       ],
                       [
-                        "metal_replay:next_chunk,chip=applegpu_g17d",
-                        128
+                        "metal_replay:next_chunk,rows=1..64,chip=applegpu_g17d",
+                        64
                       ]
                     ]
                   },
+                  "note": "1x Mac Studio M5 Ultra (applegpu_g17d, Metal 4) Official BF16 (MXFP8 head) + adaptive DFlash2 on tesserax v0.8.14: drops legacy v0.7.7 barred lanes_bf16 (-46% prose regression on v0.8.14), updates metal_replay to 8/64 (rows=1..64); 223.3/132.7/282.1, C8 343.0, PF 4,719/4,770/4,420, RIPAL 2,202.1 B+, BM Full 91.00% +/- 1.95% (9/24 Solved, Speed 21.6).",
                   "serve": {
-                    "head_dtype": "mxfp8"
+                    "head_dtype": "mxfp8",
+                    "max_batch_rows": 2048
                   },
                   "size": {
-                    "device_bytes": 72229422592
+                    "device_bytes": 75765114368
                   }
                 },
                 {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.1,
+                      "temperature": 0.7,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
                   "for": {
                     "variant": "k4"
                   },
@@ -721,8 +811,20 @@
                       ]
                     ]
                   },
+                  "note": "1x Mac Studio M5 Ultra (applegpu_g17d, Metal 4) EXLR8 v2 k4 + adaptive DFlash2 on tesserax v0.8.14: 223.5/119.3/297.8, PF 4,327/4,036/4,082, RIPAL 2,321.6 B+, BM Full 91.53% +/- 1.81% (10/24 Solved, Speed 24.1). Stays on k4 because K5/K6/bit555 lack TM_BOOK_MUL1_F16 on picked Metal MoE.",
+                  "serve": {
+                    "max_batch_rows": 2048,
+                    "mtp": null,
+                    "spec_adaptive": true
+                  },
                   "size": {
-                    "device_bytes": 23229300224
+                    "device_bytes": 27831099392,
+                    "disk_bytes": 21654635566
+                  },
+                  "weights": {
+                    "extra": {
+                      "draft": "kindlingai/Qwen4-35B-A3B-DFlash2-exlr8-k4@ec4c13c2345b646b92a2dcff0f6715f6da517fb8"
+                    }
                   }
                 }
               ],
@@ -825,7 +927,7 @@
             "max_batch_rows": 4096
           },
           "source": "hand",
-          "status": "experimental"
+          "status": "stable"
         }
       }
     }
