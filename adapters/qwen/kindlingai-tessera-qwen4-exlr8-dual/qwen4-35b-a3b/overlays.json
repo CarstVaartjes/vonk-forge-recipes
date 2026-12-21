@@ -1,0 +1,834 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "qwen4-35b-a3b",
+  "note": "Hardware overlays for Qwen4 35B-A3B with device sizes measured via tesserax size (v0.8.2).",
+  "overlays": {
+    "cuda": {
+      "note": "Backend root keeps only flags every CUDA architecture supports; bf16 compute is applied on Ampere and newer.",
+      "overlays": {
+        "sm_12*": {
+          "kv": {
+            "bytes_per_token": {
+              "nvfp4": 7692
+            },
+            "opt_in": [
+              "int4",
+              "nvfp4"
+            ]
+          },
+          "lower": {
+            "compute": "bf16"
+          },
+          "min_tesserax": ">=0.7.4",
+          "note": "Blackwell family: bf16 compute and opt-in NVFP4 KV cache.",
+          "overlays": {
+            "sm_120": {
+              "note": "Discrete Blackwell (RTX 5090 / RTX PRO 6000): MXFP8 repacking for BF16/FP8 weights and measured discrete device sizes.",
+              "scoped": [
+                {
+                  "for": {
+                    "variant": [
+                      "bf16",
+                      "fp8"
+                    ]
+                  },
+                  "note": "Official BF16 and FP8 weights repack to MXFP8 on Blackwell.",
+                  "serve": {
+                    "head_dtype": "mxfp8",
+                    "weight_dtype": "mxfp8"
+                  }
+                },
+                {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.15,
+                      "temperature": 0.7,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
+                  "for": {
+                    "variant": "bf16"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "spec:suffix_max",
+                        128
+                      ],
+                      [
+                        "flash_sunk_cuda:fp8_min_blocks,chip=sm_120",
+                        2
+                      ],
+                      [
+                        "cuda_decode_sunk:max_rows,rows=1..1,chip=sm_120",
+                        1
+                      ],
+                      [
+                        "fast_gemv_mxfp8:narrow_warps,rows=1..1,chip=sm_120",
+                        5
+                      ],
+                      [
+                        "argmax:chunk_min_width,rows=4..4,chip=sm_120",
+                        16384
+                      ],
+                      [
+                        "fast_mm_mxfp8_sk:min_blocks,rows=4..4,chip=sm_120",
+                        4
+                      ],
+                      [
+                        "fast_mm_mxfp8:tall_min_groups,rows=8..8,chip=sm_120",
+                        766
+                      ],
+                      [
+                        "cuda_picked_bf16:evict,rows=1..1,chip=sm_120",
+                        1
+                      ],
+                      [
+                        "cuda_picked_bf16:warps,rows=1..1,chip=sm_120",
+                        6
+                      ],
+                      [
+                        "cuda_picked_bf16:max_rows,rows=2..256,chip=sm_120",
+                        512
+                      ],
+                      [
+                        "cuda_picked_bf16:evict,rows=2..256,chip=sm_120",
+                        0
+                      ],
+                      [
+                        "cuda_picked_bf16:rn,rows=2..256,chip=sm_120",
+                        1
+                      ],
+                      [
+                        "cuda_picked_bf16:warps,rows=2..256,chip=sm_120",
+                        4
+                      ],
+                      [
+                        "cuda_picked_bf16:min_blocks,rows=2..256,chip=sm_120",
+                        1
+                      ],
+                      [
+                        "cuda_picked_bf16:mix_min_blocks,rows=2..256,chip=sm_120",
+                        4
+                      ]
+                    ]
+                  },
+                  "note": "Measured on RTX PRO 6000 Blackwell (sm_120) with MXFP8 repacking.",
+                  "size": {
+                    "device_bytes": 37799306856
+                  }
+                },
+                {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.1,
+                      "temperature": 0.7,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
+                  "for": {
+                    "variant": "fp8"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "spec:suffix_max",
+                        128
+                      ],
+                      [
+                        "flash_sunk_cuda:fp8_min_blocks,chip=sm_120",
+                        2
+                      ],
+                      [
+                        "cuda_picked_bf16:evict,rows=1..1,chip=sm_120",
+                        1
+                      ],
+                      [
+                        "cuda_picked_bf16:warps,rows=1..1,chip=sm_120",
+                        6
+                      ],
+                      [
+                        "cuda_bf16_multi:warps,rows=1..1,chip=sm_120",
+                        2
+                      ],
+                      [
+                        "cuda_bf16_multi:min_blocks,rows=1..1,chip=sm_120",
+                        4
+                      ],
+                      [
+                        "cuda_bf16_multi:narrow_warps,rows=1..1,chip=sm_120",
+                        12
+                      ],
+                      [
+                        "cuda_bf16_multi:narrow_min_k,rows=1..1,chip=sm_120",
+                        4096
+                      ],
+                      [
+                        "cuda_bf16_multi:narrow_min_trips,rows=1..1,chip=sm_120",
+                        3
+                      ],
+                      [
+                        "cuda_gdn_ab:warps,rows=1..16,chip=sm_120",
+                        8
+                      ],
+                      [
+                        "cuda_delta_dec_fast:v4_warps,rows=1..32,chip=sm_120",
+                        4
+                      ],
+                      [
+                        "cuda_picked_bf16:max_rows,rows=2..16,chip=sm_120",
+                        512
+                      ],
+                      [
+                        "cuda_picked_bf16:rn,rows=2..16,chip=sm_120",
+                        1
+                      ],
+                      [
+                        "cuda_picked_bf16:warps,rows=2..16,chip=sm_120",
+                        4
+                      ],
+                      [
+                        "cuda_picked_bf16:evict,rows=2..16,chip=sm_120",
+                        0
+                      ],
+                      [
+                        "cuda_picked_bf16:min_blocks,rows=2..16,chip=sm_120",
+                        5
+                      ],
+                      [
+                        "cuda_picked_bf16:mix_min_blocks,rows=2..16,chip=sm_120",
+                        6
+                      ],
+                      [
+                        "cuda_bf16_multi:swiglu_narrow_max_n,rows=2..16,chip=sm_120",
+                        1024
+                      ],
+                      [
+                        "cuda_bf16_multi:narrow_warps,rows=2..8,chip=sm_120",
+                        6
+                      ],
+                      [
+                        "cuda_bf16_multi:narrow_max_n,rows=9..16,chip=sm_120",
+                        0
+                      ],
+                      [
+                        "picked_bf16:bm,rows=17..256,chip=sm_120",
+                        64
+                      ],
+                      [
+                        "picked_bf16:mx8_tc_min_rpe,rows=17..256,chip=sm_120",
+                        1
+                      ],
+                      [
+                        "picked_bf16:mx8_tc_min_rpe,rows=257..4096,chip=sm_120",
+                        16
+                      ],
+                      [
+                        "cuda_decode_sunk:max_rows,rows=16..64,chip=sm_120",
+                        65
+                      ],
+                      [
+                        "cuda_decode_sunk:split_cap,rows=1..16,chip=sm_120",
+                        48
+                      ]
+                    ]
+                  },
+                  "note": "Measured identically on RTX 5090 and RTX PRO 6000 Blackwell (sm_120) with MXFP8 repacking and certified v0.8.0 0-spill shape knobs.",
+                  "size": {
+                    "device_bytes": 38989563392
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k4"
+                  },
+                  "note": "EXLR8 v2 k4 on discrete Blackwell (RTX 5090 / RTX PRO 6000, sm_120): mxint8 dense, q8_0 head, max_batch_rows=1024 (tesserax v0.8.2).",
+                  "serve": {
+                    "head_dtype": "q8_0",
+                    "max_batch_rows": 1024,
+                    "weight_dtype": "mxint8"
+                  },
+                  "size": {
+                    "device_bytes": 21874025472
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k3"
+                  },
+                  "size": {
+                    "device_bytes": 16631664128
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "bit275"
+                  },
+                  "size": {
+                    "device_bytes": 15625031168
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "bit250"
+                  },
+                  "size": {
+                    "device_bytes": 14618398208
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k2"
+                  },
+                  "size": {
+                    "device_bytes": 12605132288
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k4-v2"
+                  },
+                  "note": "EXLR8 v2 k4 on RTX 5090 (sm_120): mxint8 dense, q8_0 head, max_batch_rows=1024 (tesserax v0.8.2).",
+                  "serve": {
+                    "head_dtype": "q8_0",
+                    "max_batch_rows": 1024,
+                    "weight_dtype": "mxint8"
+                  }
+                }
+              ],
+              "source": "hand",
+              "status": "stable"
+            },
+            "sm_121": {
+              "note": "DGX Spark (GB10 unified memory): 1x and 2x measured per-rank sizes and kernel tuning.",
+              "scoped": [
+                {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.15,
+                      "temperature": 0.7,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
+                  "for": {
+                    "variant": [
+                      "bf16",
+                      "fp8"
+                    ]
+                  },
+                  "note": "Official BF16 and FP8 weights repack to MXFP8 on GB10 and use the swept sm_121 sampling lock; EXLR8 variants stay native Q8 dense.",
+                  "serve": {
+                    "head_dtype": "mxfp8",
+                    "weight_dtype": "mxfp8"
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "bf16"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "spec:suffix_max",
+                        128
+                      ],
+                      [
+                        "cuda_picked_bf16:grp_min_rows,rows=1..256,chip=sm_121",
+                        8
+                      ],
+                      [
+                        "cuda_mxfp8_verify:m16_min_blocks,rows=1..256,chip=sm_121",
+                        2
+                      ],
+                      [
+                        "cuda_mxfp8_verify:min_groups,rows=1..256,chip=sm_121",
+                        48
+                      ]
+                    ]
+                  },
+                  "size": {
+                    "device_bytes": 37786887808
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "fp8"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "cuda_picked_bf16:grp_min_rows,rows=1..256,chip=sm_121",
+                        8
+                      ],
+                      [
+                        "cuda_mxfp8_verify:m16_min_blocks,rows=1..256,chip=sm_121",
+                        2
+                      ],
+                      [
+                        "cuda_mxfp8_verify:min_groups,rows=1..256,chip=sm_121",
+                        48
+                      ],
+                      [
+                        "conv_span_cuda:rtile,rows=9..64,chip=sm_121",
+                        4
+                      ]
+                    ]
+                  },
+                  "size": {
+                    "device_bytes": 39514015232
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "k4"
+                  },
+                  "kv": {
+                    "bytes_per_token": {
+                      "fp8": 13388
+                    }
+                  },
+                  "note": "EXLR8 v2 k4 on 1x DGX Spark (GB10, sm_121): measured with tesserax size v0.8.10 at 262,208 and 524,416 FP8 KV tokens.",
+                  "size": {
+                    "device_bytes": 23221916672
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "k3"
+                  },
+                  "size": {
+                    "device_bytes": 17172008448
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "bit275"
+                  },
+                  "size": {
+                    "device_bytes": 16165375488
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "bit250"
+                  },
+                  "size": {
+                    "device_bytes": 15158742528
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "k2"
+                  },
+                  "size": {
+                    "device_bytes": 13145476608
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 2
+                  },
+                  "kv": {
+                    "bytes_per_token": {
+                      "fp8": 7052
+                    },
+                    "ladder": [
+                      "fp8"
+                    ],
+                    "opt_in": []
+                  },
+                  "note": "Two-rank TP=2 on DGX Spark: sharded FP8 KV slope measured at 7052 B/tok per rank; disable guided because TP=2 speculative decoding rejects response_format.",
+                  "serve": {
+                    "guided": false,
+                    "moe": "tp",
+                    "sum_wire": "fp8",
+                    "sums": "arx"
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 2,
+                    "variant": "bf16"
+                  },
+                  "note": "Per-rank measured size on 2x DGX Spark (TP=2, MXFP8).",
+                  "size": {
+                    "device_bytes": 20104820240
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 2,
+                    "variant": "fp8"
+                  },
+                  "note": "Per-rank measured size on 2x DGX Spark (TP=2, MXFP8).",
+                  "size": {
+                    "device_bytes": 21139293696
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 2,
+                    "variant": "k4"
+                  },
+                  "lower": {
+                    "pins": {
+                      "activations": "bf16"
+                    },
+                    "shape": [
+                      [
+                        "cuda_int8_g:rn,chip=sm_121",
+                        2
+                      ],
+                      [
+                        "cuda_int8_g:pipe_min_rows,chip=sm_121",
+                        9
+                      ],
+                      [
+                        "lanes:max_rows,chip=sm_121",
+                        64
+                      ],
+                      [
+                        "cuda_delta_dec_fast:v4_groups,chip=sm_121",
+                        6
+                      ],
+                      [
+                        "picked_trellis_moe_prefill:down_acc,chip=sm_121",
+                        2
+                      ]
+                    ]
+                  },
+                  "note": "Per-rank measured size and TP=2 tuning on 2x DGX Spark.",
+                  "size": {
+                    "device_bytes": 11958224384
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "bit555"
+                  },
+                  "note": "EXLR8 v2 bit555 on 1x DGX Spark (GB10, sm_121): mxfp8 dense+head, max_batch_rows=4096 (tesserax v0.8.2, zero activations=bf16 pin per #3002).",
+                  "serve": {
+                    "head_dtype": "mxfp8",
+                    "max_batch_rows": 4096,
+                    "weight_dtype": "mxfp8"
+                  },
+                  "size": {
+                    "device_bytes": 30859273216,
+                    "disk_bytes": 43256755293
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 2,
+                    "variant": "k4-dflash2-tp2"
+                  },
+                  "note": "Per-rank size of the legacy TP=2 recipe on 2x DGX Spark, from its v1 sizing.",
+                  "size": {
+                    "device_bytes": 14011539072
+                  }
+                }
+              ],
+              "source": "hand",
+              "status": "stable"
+            }
+          }
+        },
+        "sm_70": {
+          "note": "Volta GPUs omit bf16 compute lowering; multi-node 4x V100 requires per-rank sizing before enabling.",
+          "source": "hand",
+          "status": "experimental"
+        },
+        "sm_8*": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "note": "Ampere and Ada discrete GPUs (RTX 3090 / 4080 / 4090): bf16 compute and discrete CUDA sizes with zero load_copy.",
+          "scoped": [
+            {
+              "for": {
+                "variant": [
+                  "bf16",
+                  "fp8"
+                ]
+              },
+              "note": "Measured identically on RTX 3090 (sm_86) and RTX 4090 (sm_89).",
+              "size": {
+                "device_bytes": 70687852032
+              }
+            },
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "size": {
+                "device_bytes": 21195066880
+              }
+            },
+            {
+              "for": {
+                "variant": "k3"
+              },
+              "size": {
+                "device_bytes": 16631664128
+              }
+            },
+            {
+              "for": {
+                "variant": "bit275"
+              },
+              "size": {
+                "device_bytes": 15625031168
+              }
+            },
+            {
+              "for": {
+                "variant": "bit250"
+              },
+              "size": {
+                "device_bytes": 14618398208
+              }
+            },
+            {
+              "for": {
+                "variant": "k2"
+              },
+              "size": {
+                "device_bytes": 12605132288
+              }
+            }
+          ],
+          "source": "hand",
+          "status": "experimental"
+        }
+      }
+    },
+    "metal": {
+      "note": "Metal backend root keeps only settings every Apple GPU can run; bf16 compute is enabled on M4 and newer.",
+      "overlays": {
+        "applegpu_g14*": {
+          "note": "Apple M2 family keeps default lowering; device sizes match the unified baseline measured on M2 Max.",
+          "source": "hand",
+          "status": "stable"
+        },
+        "applegpu_g16*": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "note": "Apple M4 family enables bf16 compute lowering.",
+          "source": "hand",
+          "status": "stable"
+        },
+        "applegpu_g17*": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "note": "Apple M5 family enables bf16 compute lowering and lower BF16/FP8 scratch measured on M5 Pro.",
+          "overlays": {
+            "applegpu_g17d": {
+              "note": "Mac Studio desktop Apple M5 tuning: no_host_embed and Metal replay/lanes shape knobs.",
+              "scoped": [
+                {
+                  "config": {
+                    "generation_config.json": {
+                      "min_p": 0.1,
+                      "temperature": 0.7,
+                      "think_temperature": 1,
+                      "top_k": 20,
+                      "top_p": 0.95
+                    }
+                  },
+                  "for": {
+                    "variant": "bf16"
+                  },
+                  "lower": {
+                    "barred": [
+                      "lanes_bf16"
+                    ],
+                    "shape": [
+                      [
+                        "lanes_metal:wide_single,rows=1,chip=applegpu_g17d",
+                        1
+                      ],
+                      [
+                        "lanes_metal:wide_simds,rows=1,chip=applegpu_g17d",
+                        4
+                      ],
+                      [
+                        "metal_replay:first_chunk,chip=applegpu_g17d",
+                        16
+                      ],
+                      [
+                        "metal_replay:next_chunk,chip=applegpu_g17d",
+                        128
+                      ]
+                    ]
+                  },
+                  "serve": {
+                    "head_dtype": "mxfp8"
+                  },
+                  "size": {
+                    "device_bytes": 72229422592
+                  }
+                },
+                {
+                  "for": {
+                    "variant": "k4"
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "lanes_metal:wide_single,rows=1,chip=applegpu_g17d",
+                        1
+                      ],
+                      [
+                        "lanes_metal:wide_simds,rows=1,chip=applegpu_g17d",
+                        4
+                      ],
+                      [
+                        "picked_trellis_metal:group_min_rows,chip=applegpu_g17d",
+                        128
+                      ],
+                      [
+                        "picked_trellis_metal:dec_splits,rows=1,chip=applegpu_g17d",
+                        8
+                      ],
+                      [
+                        "picked_trellis_metal:dec_splits,rows=2..16,chip=applegpu_g17d",
+                        2
+                      ],
+                      [
+                        "metal_replay:first_chunk,rows=1..64,chip=applegpu_g17d",
+                        8
+                      ],
+                      [
+                        "metal_replay:next_chunk,rows=1..64,chip=applegpu_g17d",
+                        64
+                      ]
+                    ]
+                  },
+                  "size": {
+                    "device_bytes": 23229300224
+                  }
+                }
+              ],
+              "serve": {
+                "no_host_embed": true
+              },
+              "source": "hand",
+              "status": "stable"
+            }
+          },
+          "scoped": [
+            {
+              "for": {
+                "variant": [
+                  "bf16",
+                  "fp8"
+                ]
+              },
+              "size": {
+                "device_bytes": 71704970752
+              }
+            }
+          ],
+          "source": "hand",
+          "status": "stable"
+        }
+      }
+    },
+    "rocm": {
+      "note": "ROCm backend root.",
+      "overlays": {
+        "gfx1151": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "min_tesserax": ">=0.8.4",
+          "note": "AMD Radeon 8060S (Strix Halo unified memory): bf16 compute, max_batch_rows 4096, and measured device sizes.",
+          "scoped": [
+            {
+              "for": {
+                "variant": [
+                  "bf16",
+                  "fp8"
+                ]
+              },
+              "size": {
+                "device_bytes": 71704839684
+              }
+            },
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "lower": {
+                "shape": [
+                  [
+                    "spec:suffix_max",
+                    128
+                  ]
+                ]
+              },
+              "size": {
+                "device_bytes": 21198405248
+              }
+            },
+            {
+              "for": {
+                "variant": "k3"
+              },
+              "size": {
+                "device_bytes": 17171873408
+              }
+            },
+            {
+              "for": {
+                "variant": "bit275"
+              },
+              "size": {
+                "device_bytes": 16165240448
+              }
+            },
+            {
+              "for": {
+                "variant": "bit250"
+              },
+              "size": {
+                "device_bytes": 15158607488
+              }
+            },
+            {
+              "for": {
+                "variant": "k2"
+              },
+              "size": {
+                "device_bytes": 13145341568
+              }
+            }
+          ],
+          "serve": {
+            "max_batch_rows": 4096
+          },
+          "source": "hand",
+          "status": "experimental"
+        }
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

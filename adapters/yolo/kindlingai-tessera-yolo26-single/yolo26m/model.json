@@ -1,0 +1,40 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "min_tesserax": ">=0.7.6",
+    "serve": {
+      "image_size": 640,
+      "served_model_name": "yolo26m",
+      "task": "detect"
+    },
+    "weights": {
+      "file": "yolo26m.pt",
+      "hf": "Ultralytics/YOLO26@070ac3c51435984d992ba92eb3f234daf4e4500d"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": false,
+    "default_model_name": "yolo26m",
+    "gated": false,
+    "id": "yolo26m",
+    "owner": 1,
+    "params": "20.4M",
+    "sort": 630,
+    "title": "YOLO26m",
+    "workload": "detect"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "640px",
+      "name": "640",
+      "size": {
+        "device_bytes": 213410048,
+        "disk_bytes": 0
+      },
+      "status": "stable"
+    }
+  ]
+}

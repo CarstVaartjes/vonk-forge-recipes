@@ -57,7 +57,7 @@
       "Amazon",
       "KindlingAI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/a758e64cd103dfda0718ff049af5cae757e75d32/amazon-ergo/dgx-spark/4x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/amazon-ergo"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -69,6 +69,11 @@
         "name": "recipe",
         "setting": null,
         "value": "amazon-ergo-gb10x4"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "exlr8-2p5"
       },
       {
         "name": "host",
@@ -94,6 +99,11 @@
         "name": "kv-cache-tokens",
         "setting": null,
         "value": 1310720
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "fp8"
       },
       {
         "name": "served-model-name",

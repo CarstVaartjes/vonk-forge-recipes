@@ -1,0 +1,304 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "mistral-5-nano",
+  "note": "Hardware overlays for Mistral 5 Nano on ROCm (Strix Halo gfx1151 with built-in MTP-3), CUDA (DGX Spark sm_121), and Apple Silicon Metal (M4/M5 with EXLR8 k2 and built-in MTP auto).",
+  "overlays": {
+    "cuda": {
+      "note": "CUDA backend root.",
+      "overlays": {
+        "sm_12*": {
+          "min_tesserax": ">=0.8.7",
+          "note": "Blackwell CUDA family.",
+          "overlays": {
+            "sm_121": {
+              "min_tesserax": ">=0.8.7",
+              "note": "NVIDIA DGX Spark (GB10, sm_121, 128 GB unified memory): 1x and 2x TP=2 MXFP8 setups measured on tesserax v0.8.7, plus 1x/2x EXLR8 dense overlay with MTP and tuned sm_121a MoE knobs measured on Tessera v0.8.10 (kindlingai/recipes#236, kindlingai/recipes#243).",
+              "scoped": [
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "mxfp8"
+                  },
+                  "note": "Measured on 1x DGX Spark (tesserax size: base 58,067,834,496 B, BF16 KV slope 10,240 B/tok).",
+                  "size": {
+                    "device_bytes": 58067834496
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 2,
+                    "variant": "mxfp8"
+                  },
+                  "note": "Measured on 2x DGX Spark TP=2 over 200G RoCEv2 (tesserax size: per-rank base 32,342,660,736 B, BF16 KV slope 10,240 B/tok).",
+                  "serve": {
+                    "moe": "tp",
+                    "sum_wire": "fp8",
+                    "sums": "arx"
+                  },
+                  "size": {
+                    "device_bytes": 32342660736
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 1,
+                    "variant": "exlr8-dense"
+                  },
+                  "kv": {
+                    "bytes_per_token": {
+                      "bf16": 11520,
+                      "fp8": 5760
+                    }
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "spec:depth_probe",
+                        0
+                      ],
+                      [
+                        "spec:batch_depth",
+                        2
+                      ],
+                      [
+                        "cuda_l2_persist:mib,rows=1..16,chip=sm_121",
+                        12
+                      ],
+                      [
+                        "fast_mm_int4:min_blocks,rows=1..16,chip=sm_121",
+                        6
+                      ],
+                      [
+                        "fast_mm_int4:evict,rows=1..4,chip=sm_121",
+                        1
+                      ],
+                      [
+                        "cuda_ds41_pmx4:evict,rows=1..16,chip=sm_121",
+                        1
+                      ],
+                      [
+                        "cuda_ds41_pmx4:dmix_grp,rows=1..32,chip=sm_121",
+                        0
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip_max_layers,chip=sm_121",
+                        26
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip_ks,rows=1..3,chip=sm_121",
+                        8
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip_ks,rows=4..4096,chip=sm_121",
+                        4
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip,chip=sm_121",
+                        1
+                      ],
+                      [
+                        "cuda_ds41_pmx4:down_mix_max_rows,rows=1..32,chip=sm_121",
+                        32
+                      ],
+                      [
+                        "cuda_ds41_pmx4:dmix_min_rows,chip=sm_121",
+                        200
+                      ],
+                      [
+                        "cuda_grouped_mx4:dmix_bn256,chip=sm_121",
+                        2
+                      ]
+                    ]
+                  },
+                  "note": "Measured 2026-12-18 (kindlingai/recipes#236) on 1x DGX Spark (Tessera v0.8.10): tesserax size 85,993,281,120 B at 4,194,304 FP8 KV (5,760 B/tok with MTP-3 -> 61,834,090,080 B non-KV base; 37.22 GiB sizing headroom vs 12.45 GiB min live MemAvailable, 24.77 GiB observed delta from graph capture, MTP, and zskip runtime allocations). Adds 36 GiB (38,654,705,664 B) inferred runtime and unified-memory headroom allowance -> 100,488,795,744 B effective device_bytes.",
+                  "serve": {
+                    "kv_keep": "all",
+                    "mtp": 3,
+                    "no_host_embed": true
+                  },
+                  "size": {
+                    "device_bytes": 100488795744
+                  }
+                },
+                {
+                  "for": {
+                    "nodes": 2,
+                    "variant": "exlr8-dense"
+                  },
+                  "kv": {
+                    "bytes_per_token": {
+                      "bf16": 11520,
+                      "fp8": 5760
+                    }
+                  },
+                  "lower": {
+                    "shape": [
+                      [
+                        "spec:depth_probe",
+                        0
+                      ],
+                      [
+                        "spec:batch_depth",
+                        2
+                      ],
+                      [
+                        "cuda_l2_persist:mib,rows=1..16,chip=sm_121",
+                        12
+                      ],
+                      [
+                        "fast_mm_int4:min_blocks,rows=1..16,chip=sm_121",
+                        6
+                      ],
+                      [
+                        "fast_mm_int4:evict,rows=1..4,chip=sm_121",
+                        1
+                      ],
+                      [
+                        "cuda_ds41_pmx4:evict,rows=1..16,chip=sm_121",
+                        1
+                      ],
+                      [
+                        "cuda_ds41_pmx4:dmix_grp,rows=1..32,chip=sm_121",
+                        0
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip_max_layers,chip=sm_121",
+                        64
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip_ks,rows=1..3,chip=sm_121",
+                        16
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip_ks,rows=4..4096,chip=sm_121",
+                        4
+                      ],
+                      [
+                        "cuda_ds41_pmx4:zskip,chip=sm_121",
+                        1
+                      ],
+                      [
+                        "cuda_ds41_pmx4:down_mix_max_rows,rows=1..32,chip=sm_121",
+                        64
+                      ],
+                      [
+                        "cuda_ds41_pmx4:dmix_min_rows,chip=sm_121",
+                        128
+                      ],
+                      [
+                        "cuda_grouped_mx4:dmix_bn256,chip=sm_121",
+                        2
+                      ]
+                    ]
+                  },
+                  "note": "Measured 2026-12-18/19 by @sethforprivacy (kindlingai/recipes#236, kindlingai/recipes#243) on 2x DGX Spark TP=2 (Tessera v0.8.10): tesserax size 84,117,051,200 B/rank at 8,388,608 FP8 KV (5,760 B/tok with MTP-2 -> 35,798,669,120 B non-KV base; 39.40 GiB sizing headroom vs 22.4 GiB min live MemAvailable, 17.00 GiB observed delta from graph capture, MTP, and zskip_max_layers=64 runtime allocations). Adds 28 GiB (30,064,771,072 B) inferred runtime and unified-memory headroom allowance -> 65,863,440,192 B effective per-rank device_bytes.",
+                  "serve": {
+                    "kv_keep": "all",
+                    "moe": "tp",
+                    "mtp": 2,
+                    "no_host_embed": true,
+                    "reads": "direct",
+                    "sum_wire": "fp8",
+                    "sums": "arx"
+                  },
+                  "size": {
+                    "device_bytes": 65863440192
+                  }
+                }
+              ],
+              "source": "hand",
+              "status": "stable"
+            }
+          }
+        }
+      }
+    },
+    "metal": {
+      "kv": {
+        "bytes_per_token": {
+          "bf16": 11520,
+          "fp8": 5760
+        }
+      },
+      "min_tesserax": ">=0.8.12",
+      "note": "Apple Silicon Metal backend root with built-in MTP auto speculative decoding.",
+      "overlays": {
+        "applegpu_g16*": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "min_tesserax": ">=0.8.12",
+          "note": "Apple M4 family enables bf16 compute lowering.",
+          "source": "hand",
+          "status": "stable"
+        },
+        "applegpu_g17*": {
+          "lower": {
+            "compute": "bf16"
+          },
+          "min_tesserax": ">=0.8.12",
+          "note": "Apple M5 family enables bf16 compute lowering; certified on Apple M5 Ultra (applegpu_g17d, 256 GB unified memory) with EXLR8 k2 and MTP auto (118.0 code, 120.8 prose, 108.0 structured, 165.3 counting tok/s, C=8 370.4 tok/s, RealMark RIPAL 2,111.2, BusinessMark Full 93.67% Quality, 10/24 Solved pass^3, 0 API errors).",
+          "source": "hand",
+          "status": "stable"
+        }
+      },
+      "scoped": [
+        {
+          "for": {
+            "variant": "k2"
+          },
+          "note": "Measured on Apple M5 Ultra (applegpu_g17d) with EXLR8 k2 and MTP auto (tesserax size: weights 32,412,501,248 + scratch 8,994,684,928 + load_copy 1,610,612,736 + ple 50,401,280 + fixed GDP and MTP state 285,933,568).",
+          "size": {
+            "device_bytes": 43354133760
+          }
+        }
+      ],
+      "serve": {
+        "mtp": "auto"
+      }
+    },
+    "rocm": {
+      "kv": {
+        "bytes_per_token": {
+          "bf16": 11520,
+          "fp8": 5760
+        }
+      },
+      "min_tesserax": ">=0.8.9",
+      "note": "ROCm backend root with built-in MTP-3 speculative decoding.",
+      "overlays": {
+        "gfx1151": {
+          "min_tesserax": ">=0.8.9",
+          "note": "AMD Radeon 8060S (Strix Halo gfx1151, 128 GB unified memory): BF16 + MTP-3 (20.7 tok/s M=1, 35.8 tok/s Rust MTP) and Q8_0 + INT4 G32 + MTP-3 (34.6 tok/s M=1, 42.4 tok/s prose MTP, 52.3 tok/s Rust MTP), measured on tessera origin/main 5ad416479.",
+          "source": "hand",
+          "status": "stable"
+        }
+      },
+      "scoped": [
+        {
+          "for": {
+            "variant": "bf16"
+          },
+          "note": "Measured on AMD Strix Halo gfx1151 with MTP-3 (tesserax size: weights 58,100,806,912 + scratch 4,347,396,096 + load_copy 1,610,612,736 + ple 50,401,280 + fixed GDP and MTP state 540,274,688).",
+          "size": {
+            "device_bytes": 64649491712
+          }
+        },
+        {
+          "for": {
+            "variant": "q8"
+          },
+          "note": "Measured on AMD Strix Halo gfx1151 with MTP-3 (tesserax size: weights 53,820,060,928 + scratch 4,347,396,096 + load_copy 855,638,016 + ple 50,401,280 + fixed GDP and MTP state 540,274,688).",
+          "size": {
+            "device_bytes": 59613771008
+          }
+        }
+      ],
+      "serve": {
+        "mtp": 3
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

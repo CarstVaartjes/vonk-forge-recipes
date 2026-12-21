@@ -4,14 +4,14 @@
       "drafter": {
         "binds": "drafter",
         "datasource": "hf-revision",
-        "file": "kimi-k3.1-pro/dgx-spark/4x/exlr8-tessera/recipe.toml",
-        "pattern": "^\\[weights\\.extra\\]\\ndraft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "file": "kimi-k3.1-pro/model.json",
+        "pattern": "^draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "kimi-k3.1-pro/dgx-spark/4x/exlr8-tessera/recipe.toml",
-        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "file": "kimi-k3.1-pro/model.json",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
     "whole": true
@@ -21,7 +21,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "a758e64cd103dfda0718ff049af5cae757e75d32",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "kimi-k3.1-pro",
+      "nodes": 4,
+      "variant": "k1"
+    }
+  ]
 }

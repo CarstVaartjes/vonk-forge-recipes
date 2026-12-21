@@ -1,0 +1,171 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "generation_config.json": {
+        "min_p": 0.005,
+        "temperature": 1,
+        "top_p": 1
+      }
+    },
+    "min_tesserax": ">=0.8.7",
+    "serve": {
+      "guided": true,
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "served_model_name": "mistral-5-nano",
+      "task": "generate"
+    },
+    "weights": {
+      "hf": "mistralai/NemoChonk-Nano-95B-A7B-Preview@734979ee6f2e51b194a223139ce58b00f7a6dde2"
+    }
+  },
+  "kind": "model",
+  "kv": {
+    "bytes_per_token": {
+      "bf16": 10240,
+      "fp8": 5120
+    },
+    "ladder": [
+      "bf16",
+      "fp8"
+    ]
+  },
+  "model": {
+    "available": true,
+    "default_model_name": "mistral-5-nano",
+    "gated": false,
+    "id": "mistral-5-nano",
+    "max_slots": 16,
+    "min_context": 131072,
+    "native_max_model_len": 1048576,
+    "params": "95B-A7B",
+    "summary": "95B-A7B model with 1M context, reasoning and tool calling.",
+    "supported_reasoning_efforts": [
+      "none",
+      "low",
+      "high",
+      "max"
+    ],
+    "target_context": 262144,
+    "title": "Mistral 5 Nano",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "label": "Official BF16 dense and head, MXFP4 experts",
+      "name": "bf16",
+      "note": "Unmodified checkpoint weights with official BF16 dense layers and LM head over native MXFP4 MoE experts.",
+      "requires": {
+        "backend": "rocm"
+      },
+      "size": {
+        "device_bytes": 62830208256,
+        "disk_bytes": 63329304190
+      },
+      "status": "stable"
+    },
+    {
+      "label": "Official BF16 dense and head, MXFP4 experts",
+      "name": "bf16-cuda",
+      "note": "Unmodified checkpoint weights with official BF16 dense layers and LM head over native MXFP4 MoE experts.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "size": {
+        "device_bytes": 62830208256,
+        "disk_bytes": 63329304190
+      },
+      "status": "stable"
+    },
+    {
+      "label": "MXFP8 dense and head, MXFP4 experts",
+      "min_tesserax": ">=0.8.7",
+      "name": "mxfp8",
+      "note": "Load-time MXFP8 dense and LM head repacking over native MXFP4 MoE experts for Blackwell CUDA.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "head_dtype": "mxfp8",
+        "weight_dtype": "mxfp8"
+      },
+      "size": {
+        "device_bytes": 58067834496,
+        "disk_bytes": 63329304190
+      },
+      "status": "stable"
+    },
+    {
+      "label": "EXLR8 dense overlay, INT4 head, MXFP4 experts",
+      "min_tesserax": ">=0.8.10",
+      "name": "exlr8-dense",
+      "note": "EXLR8 dense overlay with INT4 G32 LM head over native MXFP4 MoE experts.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "serve": {
+        "head_dtype": "int4_g32",
+        "weight_dtype": "mxfp8"
+      },
+      "size": {
+        "device_bytes": 61834090080,
+        "disk_bytes": 64817594902
+      },
+      "status": "stable",
+      "weights": {
+        "extra": {
+          "dense_overlay": "kindlingai/mistral-5-nano-95b-dense-exlr8@dc27400bdb22c24484fe6bb0a39b113f4e76c88b"
+        }
+      }
+    },
+    {
+      "default": true,
+      "label": "Q8_0 dense, INT4 G32 head, MXFP4 experts",
+      "min_tesserax": ">=0.8.9",
+      "name": "q8",
+      "note": "Load-time Q8_0 dense and INT4 G32 LM head repacking over native MXFP4 MoE experts for ROCm.",
+      "requires": {
+        "backend": "rocm"
+      },
+      "serve": {
+        "head_dtype": "int4_g32",
+        "weight_dtype": "q8_0"
+      },
+      "size": {
+        "device_bytes": 57794487552,
+        "disk_bytes": 63329304190
+      },
+      "status": "stable"
+    },
+    {
+      "config": {
+        "generation_config.json": {
+          "min_p": 0.1,
+          "temperature": 1,
+          "top_k": 20,
+          "top_p": 0.95
+        }
+      },
+      "label": "EXLR8 k2 (2.00 bpw)",
+      "min_tesserax": ">=0.8.12",
+      "name": "k2",
+      "note": "Kindling EXLR8 k2 quantized weights (BF16 dense and LM head, 2.00 bpw trellis routed experts) for Apple Silicon Metal.",
+      "requires": {
+        "backend": "metal"
+      },
+      "serve": {
+        "manifest": "k2"
+      },
+      "size": {
+        "device_bytes": 41518621952,
+        "disk_bytes": 37872133037
+      },
+      "status": "stable",
+      "weights": {
+        "hf": "kindlingai/mistral-5-nano-95b-exlr8@413fc8f7e2d50b6a7f0bf452a5687b2116e28690"
+      }
+    }
+  ]
+}

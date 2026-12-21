@@ -1499,11 +1499,11 @@
         {
           "args": [
             {
-              "name": "profile",
-              "value": "bf16-dense"
+              "name": "variant",
+              "value": "k4-bf16-dense"
             }
           ],
-          "help": "The creator's --profile bf16-dense: the same k4 manifest with the dense projections kept in BF16 (mean field KL 0.00218 against the BF16 reference, the creator's figure). Its memory is the default's peak plus the creator's stated tesserax size difference (24.29 GB against 22.69 GB), an estimate until the hardware try.",
+          "help": "The creator's variant k4-bf16-dense: the same k4 manifest with the dense projections kept in BF16 (mean field KL 0.00218 against the BF16 reference, the creator's figure). Its memory is the default's peak plus the creator's stated tesserax size difference (24.29 GB against 22.69 GB), an estimate until the hardware try.",
           "label": "bf16-dense",
           "memory": {
             "entrypoint": {
@@ -1516,11 +1516,11 @@
         {
           "args": [
             {
-              "name": "profile",
+              "name": "variant",
               "value": "k4p5"
             }
           ],
-          "help": "The creator's --profile k4p5: the k4p5 manifest (K4.5 routed experts, shared experts K4) with BF16 dense projections, the creator's highest-precision preset (81 of 86 fields exact, mean field KL 0.00241). Its memory is the default's peak plus the bf16-dense size difference and the extra bytes of the K4.5 expert files over the K4 ones, an estimate until the hardware try.",
+          "help": "The creator's variant k4p5: the k4p5 manifest (K4.5 routed experts, shared experts K4) with BF16 dense projections, the creator's highest-precision variant (81 of 86 fields exact, mean field KL 0.00241). Its memory is the default's peak plus the bf16-dense size difference and the extra bytes of the K4.5 expert files over the K4 ones, an estimate until the hardware try.",
           "label": "k4p5",
           "memory": {
             "entrypoint": {
@@ -1531,7 +1531,7 @@
           "value": "k4p5"
         }
       ],
-      "help": "Which of the creator's recipe.toml presets tesserax runs (its --profile): the default k4 manifest with MXFP8 dense projections, bf16-dense (BF16 dense projections) or k4p5 (the K4.5 expert manifest with BF16 dense projections). All three answer decisions on eight slots.",
+      "help": "Which variant of the creator's v2 model definition tesserax runs: the default k4 (MXFP8 dense projections), k4-bf16-dense (BF16 dense projections) or k4p5 (the K4.5 expert manifest with BF16 dense projections). All three answer decisions on eight slots.",
       "label": "Creator preset",
       "name": "preset"
     }
@@ -1541,7 +1541,7 @@
       "KindlingAI",
       "Cloudflare"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/clef-2/dgx-spark/1x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/clef-2"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -1553,6 +1553,11 @@
         "name": "recipe",
         "setting": null,
         "value": "clef-2-exlr8-gb10x1"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "k4"
       },
       {
         "name": "host",

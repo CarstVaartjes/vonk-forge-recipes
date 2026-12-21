@@ -1,0 +1,17 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "nemotron-3.5-parse",
+  "overlays": {
+    "cuda": {
+      "overlays": {
+        "sm_121": {
+          "note": "DGX Spark (GB10), smoke checked on tesserax 0.7.1. The 3 GiB budget was set by the maintainers and was not taken from tesserax size.",
+          "source": "hand",
+          "status": "stable"
+        }
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

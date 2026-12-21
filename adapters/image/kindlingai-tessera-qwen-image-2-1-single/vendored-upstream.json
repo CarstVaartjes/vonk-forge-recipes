@@ -4,7 +4,7 @@
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "qwen-image-2.1/dgx-spark/1x/exlr8-tessera/recipe.toml",
+        "file": "qwen-image-2.1/model.json",
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
@@ -20,7 +20,15 @@
     "vonk_agent_protocol-4.1.0-py3-none-any.whl"
   ],
   "source": {
-    "commit": "e3ca0d587a33b06294990e7a53a3bc942ddc28a2",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "qwen-image-2.1",
+      "nodes": 1,
+      "variant": "k4"
+    }
+  ]
 }

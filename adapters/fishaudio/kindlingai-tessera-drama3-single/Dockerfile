@@ -1,24 +1,27 @@
-# KindlingAI's Drama 3 exlr8 bit300 recipe for one DGX Spark (kindlingai/recipes at commit 0537b04a, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/902da633bda8cd58e94487236df2e25c441709a1/drama-3/dgx-spark/1x/exlr8-tessera)
-# runs tesserax, tessera's Rust server, with the creator's recipe.toml (task "speech", manifest bit300) on KindlingAI's
-# calibrated exlr8 release of Fish Audio Drama 3, serving streamed PCM and WAV on /v1/audio/speech and voice uploads on
-# /v1/audio/voices. The kit needs tesserax 0.7.1 or newer; the recipe follows the promoted :latest release image (0.7.2), which meets it.
-# This pins tessera's published release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit
-# patches nothing (its README pins tessera 0.7.1 or newer and installs it with an install script). This layer adds the creator's
-# recipe.toml, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the
-# wrapper at the platform's launcher path (byte-identical to adapters/llm/kindlingai-tessera/tessera-serve), the licence
-# texts and the non-root user.
+# KindlingAI's Drama 3 exlr8 bit300 recipe for one DGX Spark (kindlingai/recipes at commit cc790729, MIT, the directory
+# https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/drama-3) runs tesserax, tessera's
+# Rust server, with the creator's v2 model definition (model.json and overlays.json) (task "speech", manifest bit300) on
+# KindlingAI's calibrated exlr8 release of Fish Audio Drama 3, serving streamed PCM and WAV on /v1/audio/speech and
+# voice uploads on /v1/audio/voices. The kit needs tesserax 0.7.1 or newer; the recipe follows the promoted :latest
+# release image (0.7.2), which meets it. This pins tessera's published release image ghcr.io/kindlingai/tessera, which
+# the published-image follow moves. The kit patches nothing (its README pins tessera 0.7.1 or newer and installs it with
+# an install script). This layer adds the creator's model.json and overlays.json of the model, byte for byte, at the
+# path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's
+# launcher path (byte-identical to adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe
+# pins, its variant and components, into a recipe and serves it with the recipe's KV numbers), the licence texts and the
+# non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="902da633bda8cd58e94487236df2e25c441709a1" \
+      org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
 USER 0:0
 COPY licenses /opt/vonk/licenses
-COPY drama-3/dgx-spark/1x/exlr8-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/drama-3-exlr8-bit300/recipe.toml
+COPY drama-3/model.json /opt/vonk/tessera/examples/recipes/drama-3-exlr8-bit300/model.json
+COPY drama-3/overlays.json /opt/vonk/tessera/examples/recipes/drama-3-exlr8-bit300/overlays.json
 COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
 RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \

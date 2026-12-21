@@ -56,7 +56,7 @@
       "KindlingAI",
       "Mistral AI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/a758e64cd103dfda0718ff049af5cae757e75d32/mistral-5-nano/dgx-spark/1x/mxfp8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/mistral-5-nano"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -68,6 +68,11 @@
         "name": "recipe",
         "setting": null,
         "value": "mistral-5-nano-gb10x1"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "mxfp8"
       },
       {
         "name": "host",
@@ -149,7 +154,7 @@
             "working_bytes": 12000000000
           },
           "memory": {
-            "peak_bytes": 118368887603,
+            "peak_bytes": 120586043392,
             "reserve_bytes": 8000000000
           }
         }

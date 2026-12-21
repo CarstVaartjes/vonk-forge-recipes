@@ -1,0 +1,47 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "min_tesserax": ">=0.7.1",
+    "serve": {
+      "served_model_name": "qwen3-tts",
+      "slots": 8,
+      "task": "speech"
+    },
+    "weights": {
+      "extra": {
+        "codec_path": "Qwen/Qwen3-TTS-Tokenizer-12Hz@7dd38ad4e9bad454aae9cd937d0cd577604fe229"
+      },
+      "hf": "kindlingai/qwen3-tts-12hz-1.7b-base-exlr8@69bb34be878c03d34f104b714a1bec349a368a89"
+    }
+  },
+  "kind": "model",
+  "model": {
+    "available": true,
+    "default_model_name": "qwen3-tts",
+    "gated": false,
+    "id": "qwen3-tts-1.7b-base",
+    "owner": 1,
+    "params": "1.7B",
+    "sort": 0,
+    "summary": "Qwen3-TTS 1.7B base model for streamed text-to-speech, with uploaded voices for cloning.",
+    "title": "Qwen3-TTS-12Hz-1.7B-Base",
+    "workload": "speech"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 K4",
+      "name": "k4",
+      "note": "EXLR8 K4 weights with 8 parallel streams, streamed PCM or WAV output, and voice uploads.",
+      "serve": {
+        "manifest": "k4"
+      },
+      "size": {
+        "device_bytes": 8589934592,
+        "disk_bytes": 2056909323
+      },
+      "status": "stable"
+    }
+  ]
+}

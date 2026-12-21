@@ -1,0 +1,77 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "draft/config.json": {
+        "target_vocab": {
+          "base_sha256": "cd658b391a5a3458b1d9dcedbb290b66960ddc589086ce19b5b467dd835934a8",
+          "file": "dense/exlr8-vocab.safetensors",
+          "sha256": "38813e1ae257e31dd763c3bb73ac829f608d57afe89d25896c7c7a0e4f9a2f5f"
+        }
+      },
+      "generation_config.json": {
+        "temperature": 1,
+        "top_p": 0.95
+      }
+    },
+    "min_tesserax": ">=0.6.12",
+    "serve": {
+      "manifest": "bit387",
+      "max_batch_rows": 8192,
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "task": "generate"
+    },
+    "weights": {
+      "extra": {
+        "draft": "kindlingai/glm-5.3-kfly@6392786fb596d94af7b4241b1d969dc74f10313b",
+        "vision_path": "kindlingai/glm-5.3-vision@e480535d39975357ccbb7a4398707363ca4b0c5a"
+      },
+      "hf": "kindlingai/glm-5.3-exlr8-k2-k3-k4@8e56f83ceae3a35cc465c544f5fbaf71e8a6c789"
+    }
+  },
+  "kind": "model",
+  "kv": {
+    "bytes_per_token": {
+      "bf16": 95233,
+      "fp8": 47617
+    },
+    "ladder": [
+      "bf16",
+      "fp8"
+    ]
+  },
+  "model": {
+    "available": true,
+    "default_model_name": "glm-5.3",
+    "gated": false,
+    "id": "glm-5.3",
+    "max_slots": 8,
+    "min_context": 131072,
+    "native_max_model_len": 1048576,
+    "owner": 2,
+    "params": "744B",
+    "sort": 0,
+    "summary": "744B mixture-of-experts model with vision and 160K context.",
+    "target_context": 262144,
+    "title": "GLM-5.3",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 bit387",
+      "name": "bit387",
+      "note": "EXLR8 bit387 with the KFly drafter and the vision encoder.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "size": {
+        "device_bytes": 420736438784,
+        "disk_bytes": 0
+      },
+      "status": "stable"
+    }
+  ]
+}
