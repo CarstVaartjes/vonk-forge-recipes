@@ -2,6 +2,7 @@
 
 import ast
 import asyncio
+import re
 import subprocess
 import sys
 import tarfile
@@ -60,11 +61,11 @@ def test_admin_routes_are_refused_and_user_routes_stay_open(tmp_path: Path) -> N
 
 
 def test_every_tabbyapi_image_runs_the_step() -> None:
-    images = [
-        text
-        for path in ROOT.glob("adapters/*/*/Dockerfile")
-        if "/opt/tabbyapi" in (text := path.read_text()).lower()
-    ]
+    images = {
+        path: text
+        for path in (ROOT / "adapters").rglob("Dockerfile*")
+        if "tabbyapi" in (text := path.read_text()).lower()
+    }
     assert images
-    for text in images:
-        assert "/tmp/patch-tabby-admin.py /opt/tabby" in text
+    run = re.compile(rf"python3? \S*{re.escape(STEP.name)} ")
+    assert [path for path, text in images.items() if not run.search(text)] == []
