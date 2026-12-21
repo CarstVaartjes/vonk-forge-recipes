@@ -4,11 +4,11 @@
   "records": [
     {
       "identity": {
-        "content_sha256": "b0e072eddfd2e504248d3f39eb3f9f3d6f27fe992950fa9985df66f72b8bff20",
-        "source_bundle_sha256": "feb34ee661db3e8185fd7c4c9c47c2f6d363a6f819eb1a1253067d7fb69ca9ce",
+        "content_sha256": "2172bd871b292d8454c11c17d88e821f37f264a5c9775f7cbf40d8be14e6885f",
+        "source_bundle_sha256": "cb891a52974e715e19c1f515677b43ba834fa44b8a64dd0c3c34c18b2c20bb1c",
         "runtime_image": {
-          "build_key": "9bcb9a580781d551ddcba803650ecb8d125575effe9808b0dac009788192a269",
-          "image_digest": "sha256:3f272b72d827d6a6bbde4981558a38562adffac8aba93310146f47629b3ce118"
+          "build_key": "94fe809a143aa0cf10f068252a83861d481e727d7057cc920d3d1f0387d8ecdd",
+          "image_digest": "sha256:098710470dd80db4914ee0b3236f7c2e29eadaf6316047c9764724abced39b25"
         },
         "model_digests": [
           "2e4bdf97aa3ee822573149c560e3d6f34b00f3b7b9d3bc3ea202f2e8db950452",
@@ -21,11 +21,11 @@
       "cause_code": "qualification.hardware_pass",
       "cause_summary": "Hardware checks passed",
       "evidence_refs": [
-        "0a13d4facf13d5cd84235d54af999750c17b70512359aaaf4e48b497ffd7f5e4"
+        "c15a823ed0f08f34bef584a70d98443763cf3752317363d729a199b9efda3ff8"
       ],
-      "tested_at": "2026-12-20T04:06:57.318328Z",
+      "tested_at": "2026-12-21T12:12:30.523858Z",
       "platform": {
-        "controller_source_sha": "2932afaba8b3f934a193c70206e52e3decc9906a",
+        "controller_source_sha": "8ef6cd13a33c8aa24ffbc40907286b82e3ed9aeb",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
@@ -35,20 +35,20 @@
   ],
   "measured_memory": [
     {
-      "content_sha256": "b0e072eddfd2e504248d3f39eb3f9f3d6f27fe992950fa9985df66f72b8bff20",
+      "content_sha256": "2172bd871b292d8454c11c17d88e821f37f264a5c9775f7cbf40d8be14e6885f",
       "role": "entrypoint",
-      "steady_bytes": 125856829440
+      "steady_bytes": 125864185856
     }
   ],
   "quick_probe": [
     {
-      "content_sha256": "b0e072eddfd2e504248d3f39eb3f9f3d6f27fe992950fa9985df66f72b8bff20",
+      "content_sha256": "2172bd871b292d8454c11c17d88e821f37f264a5c9775f7cbf40d8be14e6885f",
       "suite": "quick-1",
       "option_choices": {
         "preset": "default"
       },
-      "measured_at": "2026-12-20T04:07:25.822447Z",
-      "cold_first_request_ms": 1388.9,
+      "measured_at": "2026-12-21T12:13:34.006378Z",
+      "cold_first_request_ms": 1376.9,
       "lanes": [
         {
           "lane": "decode-code",
@@ -56,23 +56,33 @@
             "kind": "decode",
             "output_tokens": 512,
             "reasoning_tokens": 6,
-            "ttft_ms": 417.1,
-            "tokens_per_second": 46.84,
-            "last_token_ms": 11326.3,
+            "ttft_ms": 410.7,
+            "tokens_per_second": 46.79,
+            "last_token_ms": 11332.2,
             "temperature": 0.0
           }
         },
         {
           "lane": "decode-prose",
-          "gap": "busy"
+          "measure": {
+            "kind": "decode",
+            "output_tokens": 512,
+            "reasoning_tokens": 1,
+            "ttft_ms": 591.5,
+            "tokens_per_second": 24.71,
+            "last_token_ms": 21272.4,
+            "temperature": 0.0
+          }
         },
         {
           "lane": "prefill-8k",
           "measure": {
             "kind": "prefill",
             "prompt_tokens": 7790,
-            "ttft_ms": 4901.5,
-            "prefill_tokens_per_second": 1589.31
+            "ttft_ms": 4828.6,
+            "prefill_tokens_per_second": 1613.29,
+            "replay_ttft_ms": 418.6,
+            "replay_speedup": 11.54
           }
         },
         {
@@ -85,7 +95,14 @@
         },
         {
           "lane": "burst-c4",
-          "gap": "busy"
+          "measure": {
+            "kind": "burst",
+            "requests": 4,
+            "output_tokens": 501,
+            "aggregate_tokens_per_second": 29.48,
+            "max_gap_ms": 2728.1,
+            "last_token_ms": 16992.2
+          }
         },
         {
           "lane": "tool-call",
