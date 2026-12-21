@@ -203,6 +203,11 @@ binary into `bin/` runs `ldd <binary>` and fails on `not found`, so a missing sh
 library fails the image build, not the hardware start. `tools/recipes-cli check-final-stage-ldd`
 checks only added or changed Dockerfiles (`tests/tools/test_check_final_stage_ldd.py`).
 
+A vLLM or TensorRT-LLM image runs its media cap step (a copy of `adapters/_shared/<hash>-cap-{vllm,trtllm}-media.py` in its
+context) in its final stage: on the engine text it knows, it caps a web-link media download at the platform's variable and
+leaves any other text as it is. The refresh adds the step to the Dockerfiles it edits; `tools/recipes-cli check-media-url-cap`
+judges added or changed Dockerfiles ([authoring guide, media downloads](docs/recipe-authoring.md#media-downloads)).
+
 Every Dockerfile `FROM` names an image by `@sha256:` digest, also in a later stage: `FROM <stage-name>` is refused, as the platform's `validate-recipe-library` refuses it (`catalog_index._dockerfile_build_inputs`).
 
 An entrypoint launcher on an NGC image (`nvcr.io/nvidia/{vllm,pytorch,tensorrt-llm}`) must be a shell
