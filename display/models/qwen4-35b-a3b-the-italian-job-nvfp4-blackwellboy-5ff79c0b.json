@@ -23,7 +23,7 @@
       "Qwen"
     ],
     "spdx": "Apache-2.0",
-    "url": "https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4/blob/7d83fac3c8f038eebf69d6373e332853fb5001a7/README.md"
+    "url": "https://huggingface.co/BlackwellBoy/Qwen4-35B-A3B-The-Italian-Job/blob/5ff79c0b37e4f776fcbebf9f54bdcf5b25e913f4/LICENSE"
   },
   "lineage": {
     "base_model": "Qwen/Qwen4-35B-A3B",
@@ -40,6 +40,13 @@
   ],
   "model_title": "Blackwellboy Qwen4 35B-A3B The Italian Job NVFP4",
   "tags": [
-    "qwen"
+    "blackwellboy",
+    "moe",
+    "multimodal",
+    "nvfp4",
+    "qwen",
+    "qwen4",
+    "reasoning",
+    "uncensored"
   ]
 }
