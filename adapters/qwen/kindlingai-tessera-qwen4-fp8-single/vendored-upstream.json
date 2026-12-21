@@ -4,14 +4,14 @@
       "drafter": {
         "binds": "drafter",
         "datasource": "hf-revision",
-        "file": "qwen4-35b-a3b/dgx-spark/1x/fp8-tessera/recipe.toml",
-        "pattern": "^extra = \\{ draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\" \\}\\s*$"
+        "file": "qwen4-35b-a3b/model.json",
+        "pattern": "^draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "qwen4-35b-a3b/dgx-spark/1x/fp8-tessera/recipe.toml",
-        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "file": "qwen4-35b-a3b/model.json",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
     "whole": true
@@ -21,7 +21,17 @@
     "licenses/"
   ],
   "source": {
-    "commit": "a758e64cd103dfda0718ff049af5cae757e75d32",
+    "commit": "ea6ec981e2753a103d0d7f69c9119d595e8b1940",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {
+        "speculate": "dflash2"
+      },
+      "model": "qwen4-35b-a3b",
+      "nodes": 1,
+      "variant": "fp8"
+    }
+  ]
 }
