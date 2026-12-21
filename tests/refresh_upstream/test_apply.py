@@ -552,6 +552,7 @@ class SelfHealingTests(unittest.TestCase):
             "check-nccl-ib-hca",
             "check-nccl-selector-copy",
             "check-ngc-shell-entrypoint",
+            "check-media-url-cap",  # judges a PR diff; the refresh PR runs it in CI
             "check-wire-only",
             "check-closed-sets",  # structural pass over contracts/src, not refresh data
             "check-identity-compare",
