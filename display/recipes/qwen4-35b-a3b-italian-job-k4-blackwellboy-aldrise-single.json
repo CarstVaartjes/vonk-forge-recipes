@@ -1,0 +1,27 @@
+{
+  "alignment": "abliterated",
+  "component_bindings": [
+    "sidecars"
+  ],
+  "description": "Qwen4 35B-A3B on one DGX Spark with the ALDRISE engine, a CUDA engine written for this one model on the GB10, through the creator's The Italian Job K4 kit, which the creator publishes as a release candidate: the creator's own measurements cover two launches of the profile, and a clean install of the packaged release on a fresh Spark was still to be confirmed. The weights are an edit of RadixArk's NVFP4 checkpoint: UkisAI's Swift attention post-train (shorter thinking) with the Spellbreaker uncensoring edit added on top, written into 130 attention and linear-attention projections, so the model answers requests the original model refuses and its refusal behaviour differs from Qwen's; review what it produces. The engine reads the edited checkpoint (shards, index, tokenizer and vision files) plus the creator's packed dense sidecar for those projections, and ALDRISE's sidecar files (33 files, 37.1 GB: the routed experts re-quantized with the OSAQ-10 pair, a 4-bit n-gram table, a certified output-head projector, the GB10 cuBLASLt plan table and four 3-bit domain draft models for speculative decoding). The engine process (q4_engine) and the engine's Python OpenAI server, which loads the vision tower on the GPU before it answers, run side by side with every engine flag, setting and override of the creator's launcher: FP8 KV cache, 1,048,576 tokens of context (the creator tested retrieval to about 128K), eight concurrent streams, prefix caching, CUDA graphs, the four-specialist draft pool and the creator's CPU set. Memory: the creator's launcher refuses to start below 89 GiB of available memory; the declared peak is that requirement, an estimate until a hardware try measures it, and nothing else should share the Spark. Speed, from the creator on one Spark capped at 2,000 MHz: 281 tokens a second decoding code with thinking off; your own figures will differ. Serves the OpenAI chat and completions APIs with streaming, text and image input (a data: URI, base64 or an http(s) URL). Thinking is on by default; a request turns it off with chat_template_kwargs enable_thinking false, a top-level reasoning_effort none or off, or thinking type disabled, and picks reasoning_effort xhigh, high or low (medium counts as high). Tool calls are parsed automatically; tool_choice is not read, so only automatic tool choice is offered. response_format asks for JSON in the prompt and rejects an answer that fails the schema, without constrained decoding, so structured output is off. A reply is 16,384 tokens by default and at most what is left of the context. Differences from the creator's kit: the server takes no local file as an image source (the engine's server would open any path an image part names; the image build removes that); the server listens on all addresses inside the workload sandbox, where the platform gateway fronts it (the creator's default is localhost, and the server has no API key); the run directory with the engine socket and its plan-table copy is in the workload's temporary directory instead of /dev/shm, and the dense sidecar is read where the checkpoint holds it; the creator's checks (file digests, the memory gate, image fingerprint, start-log checks, page-cache release) are not run, because the platform verifies the files, admits the workload and guards host memory; the 120 GB container memory cap is not set; and the engine is built in a container rather than on the host. Licences, for information: the creator's kit Apache-2.0; the engine Apache-2.0; the weights Apache-2.0 (Qwen's, RadixArk's NVFP4 derivative, UkisAI's Swift, the Spellbreaker weights) and the sidecars Apache-2.0 (ALDRISE).",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-italian-job-k4-blackwellboy-aldrise-single"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "aldrise",
+    "blackwellboy",
+    "engine",
+    "multimodal",
+    "nvfp4",
+    "qwen4",
+    "reasoning",
+    "single",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "uncensored"
+  ],
+  "title": "Qwen4 35B-A3B The Italian Job K4 ALDRISE one Spark (Blackwellboy)"
+}

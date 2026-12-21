@@ -1,0 +1,38 @@
+{
+  "source": {
+    "repo": "Blackwellboy/qwen4-the-italian-job-release",
+    "commit": "a7bf28d5228b1cb427cf48c1dafb98152ec806ee"
+  },
+  "ours": [
+    "aldrise-serve",
+    "patch-image-sources.py"
+  ],
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "setup.sh",
+        "pattern": "^rev=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^  git -C data/upstream remote add origin https://github\\.com/(?P<repo>[^\\s]+?)\\.git$"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "setup.sh",
+        "pattern": "^img=(?P<repo>[^@\\s]+)@(?P<version>sha256:[0-9a-f]{64})$"
+      },
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "setup.sh",
+        "pattern": "^model_rev=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^model=(?P<repo>[\\w.-]+/[\\w.-]+)$"
+      },
+      "sidecars": {
+        "binds": "sidecars",
+        "datasource": "hf-revision",
+        "file": "setup.sh",
+        "pattern": "^hf download (?P<repo>[\\w.-]+/[\\w.-]+) \"\\$\\{files\\[@\\]\\}\" --revision (?P<version>[0-9a-f]{40}) "
+      }
+    }
+  }
+}

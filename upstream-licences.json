@@ -99,6 +99,13 @@
         "licenses/Blackwellboy/DeepSeek-V4.1-Flash-1017-BLACKFOLD-TP2/NOTICE"
       ]
     },
+    "Blackwellboy/qwen4-the-italian-job-release": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/Blackwellboy/qwen4-the-italian-job-release/LICENSE-ALDRISE",
+        "licenses/Blackwellboy/qwen4-the-italian-job-release/NOTICE-ALDRISE"
+      ]
+    },
     "bonellisystems/DeepSeek-V4.1-Flash-Pico-4x-DGX-Spark": {
       "license": "MIT",
       "texts": [
