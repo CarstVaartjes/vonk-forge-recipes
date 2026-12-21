@@ -347,8 +347,8 @@ TOTAL = 130 * GB
 ALIAS = "served"
 
 
-# A gr8 recipe whose prefix store (mem:, 16 GB) fills on demand, long after its smoke.
-SLUG = "inkling-2-mini-exlr8-kindlingai-gr8-single"
+# A single-role recipe whose prefix cache fills on demand, long after its smoke.
+SLUG = "qwen4-35b-a3b-exlr8-k4-kindlingai-tessera-single"
 
 
 RECIPE = documents.recipe(SLUG)
@@ -500,12 +500,16 @@ def test_samples_shared_restarting_or_after_the_run_left_are_not_the_runs() -> N
 def test_a_spare_ram_cache_is_told_from_a_fixed_store_by_its_build_context(
     tmp_path: Path,
 ) -> None:
-    spare = documents.recipe("glm-5-3-flash-exlr8-kindlingai-gr8-single")
-    assert reclaimable_cache(spare, documents.ROOT)
-    # Inkling's prefix store is a fixed demand-zero mem: store: it stays, so it counts.
+    context = tmp_path / RECIPE.execution.build.context.path
+    context.mkdir(parents=True)
+    (context / "kv-store.yaml").write_text("store:\n  kind: spare_ram\n")
+    assert reclaimable_cache(RECIPE, tmp_path)
+    (context / "kv-store.yaml").write_text("store:\n  kind: mem\n")
+    assert not reclaimable_cache(RECIPE, tmp_path)
+    # The tessera build context ships no spare-RAM store config.
     assert not reclaimable_cache(RECIPE, documents.ROOT)
     # A build context this source cannot read is unknown: nothing is published on it.
-    assert reclaimable_cache(RECIPE, tmp_path)
+    assert reclaimable_cache(RECIPE, tmp_path / "missing")
 
 
 def test_the_load_plan_reuses_each_long_prefix_and_stays_within_half_the_window() -> (
