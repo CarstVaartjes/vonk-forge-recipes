@@ -10,7 +10,7 @@
 # selection the recipe pins, its variant and components, into a recipe and serves it with the recipe's KV numbers), the
 # licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:b0f9af1d7af34686e6ffc0cd9cb02eab9c70b0e8e6cf4ee2efb3d63ad34782f7
+FROM ghcr.io/kindlingai/tessera@sha256:9dfa671a02087fb9002050233a57dbf795075a6d0d7ce8c003a51453c6d3c602
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
       org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
