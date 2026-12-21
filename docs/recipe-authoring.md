@@ -1251,7 +1251,7 @@ that install path), where the wrapper reads it, and the context carries the
 (`ghcr.io/kindlingai/tessera`, by digest) moves with the published-image follow, which follows the adapter's `FROM`.
 KindlingAI publishes each model as one v2 definition, `<model>/model.json` (a base, variants, components with a ladder of
 rungs) with its `<model>/overlays.json` (patches by backend and device architecture, `scoped` by variant, node count and
-fabric), and no longer the per-tier `recipe.toml` folders. An adapter that runs one vendors both files at their kit paths
+fabric). An adapter that runs one vendors both files at their kit paths
 and lists every selection its recipes launch (their option choices included) in `successor` of `vendored-upstream.json`:
 `model` (the kit directory), `variant`, `components` (every component that applies to the variant, each with its rung or
 `null` for none) and `nodes`. `recipe_tooling.kindling_v2` merges a selection the way tesserax's resolver does (base,
