@@ -15,12 +15,14 @@ from recipe_tooling.upstream_drift.model import (
     GITHUB_REPO_LINK,
     LISTING_PAGE_SIZE,
     MAX_LISTING_PAGES,
+    MODEL_NAME_REACH,
     NEW_REPO_WINDOW,
     NON_OWNER_SEGMENTS,
     NON_REPO_PAGES,
     NOTICE_HEAD_LINES,
     NOTICE_WORDS,
     SIGNAL_WORKERS,
+    VERSION_OR_SIZE,
     CreatorFinding,
     CreatorSignals,
     RemoteNotFound,
@@ -94,10 +96,37 @@ def _names_slug_token(token: str, slug_token: str) -> bool:
     )
 
 
-def _first_naming(tokens: list[str], family: str) -> int | None:
-    """Index of the first repo token naming the family, None unless every slug token is named."""
+def _as_model_name(tokens: list[str], slug_token: str) -> bool:
+    """Whether any naming of the slug token reads as a model name, not a word in prose."""
+    return any(
+        _names_slug_token(token, slug_token)
+        and (
+            any(c.isdigit() for c in token)
+            or any(
+                VERSION_OR_SIZE.match(t)
+                for t in tokens[i + 1 : i + 1 + MODEL_NAME_REACH]
+            )
+        )
+        for i, token in enumerate(tokens)
+    )
+
+
+def _first_naming(name: list[str], description: list[str], family: str) -> int | None:
+    """Index of the first repo token naming the family, name before description.
+
+    None unless every slug token is named, and one in the repository name or as a
+    model name in the description.
+    """
+    parts = _tokens(family)
+    if not any(
+        any(_names_slug_token(t, part) for t in name)
+        or _as_model_name(description, part)
+        for part in parts
+    ):
+        return None
+    tokens = name + description
     firsts: list[int] = []
-    for part in _tokens(family):
+    for part in parts:
         hit = next(
             (i for i, t in enumerate(tokens) if _names_slug_token(t, part)), None
         )
@@ -117,8 +146,11 @@ def match_new_repos(
     """Flag repos created inside the window that name a carried family.
 
     A family matches when every token of its slug is a token of the repo name or
-    description, or the start of one that continues with a digit (``qwen4``). The longest
-    matching slug wins; among equals, the family named first (name before description).
+    description, or the start of one that continues with a digit (``qwen4``), and it is
+    named in the repository name, or in the description with a digit or a version or
+    size closely after it (``Mistral 5``), so a plain word in prose ("no build step") is
+    no match. The longest matching slug wins; among equals, the family named first
+    (name before description).
     """
     if not isinstance(listing, list):
         raise TypeError("repository listing is not a list")
@@ -135,11 +167,12 @@ def match_new_repos(
         if linked.lower() in pinned:
             continue
         description = item.get("description")
-        tokens = _ordered_tokens(
-            f"{name} {description if isinstance(description, str) else ''}"
-        )
+        named = _ordered_tokens(name)
+        described = _ordered_tokens(description if isinstance(description, str) else "")
         matches = {
-            f: i for f in families if (i := _first_naming(tokens, f)) is not None
+            f: i
+            for f in families
+            if (i := _first_naming(named, described, f)) is not None
         }
         if matches:
             family = min(matches, key=lambda f: (-len(_tokens(f)), matches[f], f))
