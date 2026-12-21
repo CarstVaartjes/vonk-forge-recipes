@@ -4,12 +4,14 @@
 the read-only checkpoint once per rank into a staging directory it renames into place (a stop during the conversion
 ends it at once), starts ``qwengb10 serve`` and ``qwenfront`` on rank 0 (ending both when either exits) and
 ``qwengb10 worker`` on rank 1, and maps the platform placement (the fabric device first in ``NCCL_IB_HCA``,
-``NCCL_IB_GID_INDEX``) onto the engine's ``--tp-*`` flags.
+``NCCL_IB_GID_INDEX``) onto the engine's ``--tp-*`` flags. The image build's ``patch-image-sources.py`` removes the
+front end's local-file image sources.
 """
 
 import os
 import signal
 import subprocess
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -264,3 +266,41 @@ def test_the_entrypoint_runs_the_launcher_under_the_one_peer_watch() -> None:
         "exec python3 /opt/vonk/bin/peer_watch.py /opt/vonk/bin/qwengb10-launch"
         in entry
     )
+
+
+# vision.rs's image loader at the pinned commit, verbatim.
+LOADER = """\
+fn load_image_bytes(spec: &str) -> Result<Vec<u8>, String> {
+    if let Some(rest) = spec.strip_prefix("data:") {
+        let (_, b64_part) = rest
+            .split_once(";base64,")
+            .ok_or_else(|| "unsupported data: URL (expected ;base64,)".to_string())?;
+        base64::engine::general_purpose::STANDARD
+            .decode(b64_part.trim())
+            .map_err(|e| format!("invalid base64 image data: {e}"))
+    } else if let Some(path) = spec.strip_prefix("file://") {
+        std::fs::read(path).map_err(|e| format!("cannot read image {path}: {e}"))
+    } else if spec.starts_with("http://") || spec.starts_with("https://") {
+        Err("remote http(s) image URLs disabled in offline engine; pass data:image/...;base64,... or file:// path".to_string())
+    } else {
+        std::fs::read(spec).map_err(|e| format!("cannot read image {spec}: {e}"))
+    }
+}
+"""
+
+
+def test_the_image_patch_refuses_local_file_sources_and_fails_on_moved_source(
+    tmp_path: Path,
+) -> None:
+    vision = tmp_path / "vision.rs"
+    vision.write_text(LOADER)
+    patch = [sys.executable, str(ADAPTER / "patch-image-sources.py"), str(vision)]
+    subprocess.run(patch, check=True)
+    before, after = LOADER.splitlines(), vision.read_text().splitlines()
+    assert "fs::" not in vision.read_text()
+    # The data: and http(s) branches and the rest are byte for byte the creator's; the bare-path branch is one fixed error.
+    assert after[:8] == before[:8]
+    assert after[8:11] == before[10:13]
+    assert after[11].lstrip().startswith("Err(") and "{" not in after[11]
+    assert after[12:] == before[14:]
+    assert subprocess.run(patch, capture_output=True, check=False).returncode != 0
