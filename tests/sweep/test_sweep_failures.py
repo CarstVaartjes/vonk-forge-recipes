@@ -1423,6 +1423,37 @@ def test_a_workload_that_exits_during_its_smoke_is_the_recipes_runtime_exit(
     assert entry["evidence"]["failure_class"] == "smoke-request"
 
 
+def test_an_engine_killed_mid_stream_is_the_recipes_oom_not_an_assertion(
+    tmp_path: Path, gateway: Gateway
+) -> None:
+    """The gateway answers the stream with an error event; the agent reports the OOM kill
+    about 10 s later: the engine's own exit decides, not a smoke assertion."""
+    gateway.stream_errors.add("crash")
+    sweep, fleet, clock = make_sweep(
+        tmp_path, [FakeRecipe("crash")], [FakeModel("m1")], gateway=gateway
+    )
+    killed = {**_vector_exit("python_exception"), "cause": "oom_killed"}
+    streamed: list[float] = []
+
+    def agent_reports(now: float) -> None:
+        if not streamed and any(body.get("stream") for body in gateway.bodies):
+            streamed.append(now)
+        if streamed and now >= streamed[0] + 10 and not fleet.run_exits:
+            for run in fleet.runs:
+                for node in run["node_ids"]:
+                    fleet.run_exits[node] = [{**killed, "run_id": run["run_id"]}]
+
+    clock.hooks.append(agent_reports)
+    sweep.run()
+    entry = _entry(sweep, "crash")
+    assert (entry["status"], entry["code"]) == (
+        RecipeStatus.FAILED,
+        QualificationCauseCode.RUNTIME_OOM,
+    )
+    assert entry["evidence"]["failure_class"] == verdict.SMOKE_ASSERTION
+    assert entry["evidence"]["assertion"] == verdict.ENGINE_ERROR
+
+
 def test_an_exit_the_run_recovered_from_before_serving_is_not_its_smokes(
     tmp_path: Path, gateway: Gateway
 ) -> None:
@@ -1455,6 +1486,31 @@ def test_a_rank_killed_from_outside_decides_over_another_ranks_engine_exit() -> 
     failure = workload_exit.smoke_exit_failure(request, [engine, guard])
     assert failure is not None
     assert failure.klass == SweepFailureClass.PLATFORM_EXIT
+
+
+def test_an_engine_error_event_takes_the_runs_recorded_exit() -> None:
+    """The engine was OOM-killed mid-stream: the gateway's error event is no assertion."""
+    killed = RunExit.model_validate(
+        {**_vector_exit("python_exception"), "cause": "oom_killed"}
+    )
+    event = policy.classify(
+        "smoke",
+        "case.stream",
+        "the stream ended with an engine error event",
+        verdict.SMOKE_ASSERTION,
+        {"case": "stream", "assertion": verdict.ENGINE_ERROR},
+    )
+    failure = workload_exit.smoke_exit_failure(event, [killed])
+    assert failure is not None
+    assert failure.code == Code.RUNTIME_OOM
+    wrong = policy.classify(
+        "smoke",
+        "case.chat",
+        "no",
+        verdict.SMOKE_ASSERTION,
+        {"assertion": "path.equals"},
+    )
+    assert workload_exit.smoke_exit_failure(wrong, [killed]) is None
 
 
 def test_a_memory_stall_run_exit_validates_and_is_the_recipes_oom() -> None:
@@ -1507,13 +1563,51 @@ def test_a_start_exit_on_a_fragmented_host_is_the_platforms_unless_deterministic
             QualificationCauseCode.RUNTIME_EXIT,
         )
         return
+    if cause == WorkloadExitCause.OOM_KILLED:
+        # The kernel killed the engine: no host fault excuses that.
+        assert (entry["status"], entry["code"]) == (
+            RecipeStatus.FAILED,
+            QualificationCauseCode.RUNTIME_OOM,
+        )
+        return
     assert (entry["status"], entry["failure_class"], entry["code"]) == (
         RecipeStatus.DEFERRED,
         SweepFailureClass.HOST_FAULT,
         HostFault.MEMORY_FRAGMENTED,
     )
-    assert "exit_repeat" not in entry
     assert not sweep.state.data["model_failures"]
+
+
+def _loads(fleet: Any) -> int:
+    return sum(
+        1
+        for _, c in fleet.calls
+        if c[:2] == ("profile", "load") and "--review" not in c
+    )
+
+
+def test_a_bounded_host_fault_waits_for_the_host_to_heal_then_loads(
+    tmp_path, gateway
+) -> None:
+    """A host fault no run heals is reloaded three identical times, then waits; the warning
+    clearing reopens it."""
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [_crashing("exit_code=1 oom_killed=false exit_cause=python_exception")],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    _fragment(fleet)
+    for _ in range(IDENTICAL_EXIT_LIMIT):
+        sweep.run()
+    assert _entry(sweep, "bad")["evidence"]["identical_exits"] == IDENTICAL_EXIT_LIMIT
+    loads = _loads(fleet)
+    sweep.run()
+    assert _loads(fleet) == loads
+    fleet.warnings.clear()  # the owner rebooted
+    sweep.run()
+    assert _loads(fleet) > loads
+    assert _entry(sweep, "bad")["status"] == RecipeStatus.FAILED
 
 
 def test_a_healed_host_gives_the_exit_its_verdict_on_the_next_run(

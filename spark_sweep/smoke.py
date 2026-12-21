@@ -39,7 +39,7 @@ from .chat_probe import ChatFacts, bounded_chat_body
 from .definitions import CaseRenderError, Definitions
 from .policy import CLIENT_CREDENTIAL, Failure, classify, excerpt
 from .realtime_smoke import realtime_url, run_session
-from .verdict import SMOKE_BUSY, SMOKE_REFUSED, http_wait
+from .verdict import ENGINE_ERROR, SMOKE_BUSY, SMOKE_REFUSED, http_wait
 
 PERF_PROMPT = "Count from one to twenty in words, separated by commas."
 PERF_TOKENS = 64
@@ -710,7 +710,7 @@ def stream_probe(
         }
         if error_event is not None:
             raise AssertionFailed(
-                "the stream ended with an engine error event", seen, "engine-error"
+                "the stream ended with an engine error event", seen, ENGINE_ERROR
             )
         if finish_reason == "length":
             raise AssertionFailed(
