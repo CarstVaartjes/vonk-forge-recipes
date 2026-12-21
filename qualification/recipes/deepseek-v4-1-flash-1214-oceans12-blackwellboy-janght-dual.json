@@ -1,0 +1,20 @@
+{
+  "id": "vonk-forge/deepseek-v4-1-flash-1214-oceans12-blackwellboy-janght-dual",
+  "service_recipes": {
+    "alias": "oceans-12",
+    "higher_tiers": {
+      "recovery": [
+        "Controller stop/start reusing each rank's packed half in the cache",
+        "Interrupted packing redone from the read-only checkpoint"
+      ],
+      "stress": [
+        "A long-context canary and several concurrent streams, with the first-start packing recorded separately from the load; reasoning_effort low for short probes; tool calls with tool_choice auto"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT"
+    ]
+  }
+}

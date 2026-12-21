@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# The Vonk Forge placement wrapper for Blackwellboy's Ocean's 12 B.E. (Blackwellboy/dsv41-1214-oceans12-be): his install.sh
+# step 4 (one pack per Spark) and his `oceans12 start` with profiles/oceans12-tp2.env, one rank per Spark.
+#
+#   arguments  --host H --port P (rank 0's HTTP bind; the Controller binds the port to the host endpoint), --max-model-len N
+#              (DS41_MAX_MODEL_LEN), --kv-tokens N (KV_TOKENS: DS41_KV_TOKENS, DS41J_KV_POOL_TOKENS and the worker's
+#              --kv-tokens), --max-slots N (MAX_SLOTS), --model-name NAME (MODEL_NAME), --trim-off F and --trim-on F (TRIM_OFF,
+#              TRIM_ON: the lossy expert trims). Anything else refuses.
+#   placement  two Sparks, the rank from VONK_RANK. --peers is both VONK_PEER_ADDRS entries (rank order) at VONK_MASTER_PORT:
+#              rank 0 listens there and rank 1 connects to it (the engine takes no other port). --verbs is the platform's RDMA
+#              devices (read, never set): the NCCL_IB_HCA entries, at most two, each without the "=" prefix and ":port" suffix,
+#              comma-separated device names as the creator passes them (the engine picks the RoCEv2 GID itself). The creator
+#              pairs the two rails by matching /24; here they pair by position, so both ranks' NCCL_IB_HCA must list the
+#              rails in the same order.
+#   prepare    install.sh step 4 for this rank alone: `ds41j_pack --model <checkpoint> --tp 2 --out <dir> --rank <r>` from the
+#              read-only checkpoint (/models/target) into $XDG_CACHE_HOME/janght/r<rank>, with tokenizer.json,
+#              tokenizer_config.json, config.json and generation_config.json copied beside the pack as install.sh copies
+#              them. The pack must have the size install.sh checks (SIZE0, SIZE1); the files are written into a staging
+#              directory renamed into place once complete, so a run killed mid-way prepares again and a complete one is
+#              reused. A stop (TERM) during it ends it at once.
+#   meeting    `oceans12 start` picks the prompt-reading chunk from the smaller MemAvailable of the two Sparks and gives both
+#              the same DS41J_PREFILL_CHUNK. chunk_meet.py does that at VONK_MASTER_PORT + 1 once both packs are ready, and is
+#              the start gate too: the worker retries its connection to the head for only about 20 s, so neither engine may
+#              start while the other rank still prepares.
+#   environment `oceans12 start`'s env byte for byte: DS41J_PROFILE=0, DS41J_RAM_PREFIX_GIB=0, DS41_MIN_FREE_MIB=1024, the
+#              Engram tables read in place from the checkpoint's engram/ folder (DS41J_ENGRAM_DIR), LD_LIBRARY_PATH the engine
+#              directory and /usr/local/cuda/lib64. Not carried: the API key (the platform's gateway owns access), the GPU-busy
+#              and same-engine-file checks (one image, the platform owns placement), BIND=127.0.0.1 (the Controller binds).
+set -euo pipefail
+
+CKPT=/models/target
+ENGINE=/opt/janght
+MEET=/opt/vonk/bin/chunk_meet.py
+# install.sh: SIZE0=105694580736; SIZE1=105299320832 (finished weight files, bytes).
+SIZE0=105694580736
+SIZE1=105299320832
+
+fail() {
+  echo "janght-serve: $*" >&2
+  exit 2
+}
+
+host= port= max_len= kv= slots= name= trim_off= trim_on=
+while [ $# -gt 0 ]; do
+  [ $# -ge 2 ] || fail "$1 needs a value"
+  case "$1" in
+    --host) host=$2 ;;
+    --port) port=$2 ;;
+    --max-model-len) max_len=$2 ;;
+    --kv-tokens) kv=$2 ;;
+    --max-slots) slots=$2 ;;
+    --model-name) name=$2 ;;
+    --trim-off) trim_off=$2 ;;
+    --trim-on) trim_on=$2 ;;
+    *) fail "unknown argument $1" ;;
+  esac
+  shift 2
+done
+[ -n "$host" ] && [ -n "$port" ] && [ -n "$max_len" ] && [ -n "$kv" ] && [ -n "$slots" ] && [ -n "$name" ] &&
+  [ -n "$trim_off" ] && [ -n "$trim_on" ] ||
+  fail "--host, --port, --max-model-len, --kv-tokens, --max-slots, --model-name, --trim-off and --trim-on are required"
+
+# --- placement --------------------------------------------------------------------------------------------------------
+[ "${VONK_WORLD_SIZE:-}" = 2 ] || fail "Ocean's 12 runs on two Sparks (TP2), not VONK_WORLD_SIZE=${VONK_WORLD_SIZE:-unset}"
+rank=${VONK_RANK:?janght-serve: VONK_RANK is not set}
+case "$rank" in
+  0) size=$SIZE0 ;;
+  1) size=$SIZE1 ;;
+  *) fail "VONK_RANK must be 0 or 1" ;;
+esac
+local_addr=${VONK_LOCAL_ADDR:?janght-serve: VONK_LOCAL_ADDR is not set}
+master_port=${VONK_MASTER_PORT:?janght-serve: VONK_MASTER_PORT is not set}
+IFS=, read -r -a addrs <<< "${VONK_PEER_ADDRS:?janght-serve: VONK_PEER_ADDRS is not set}"
+[ "${#addrs[@]}" = 2 ] || fail "VONK_PEER_ADDRS must name two ranks ('$VONK_PEER_ADDRS')"
+[ "${addrs[$rank]}" = "$local_addr" ] || fail "VONK_PEER_ADDRS[$rank] is not VONK_LOCAL_ADDR ($local_addr)"
+peers=${addrs[0]}:$master_port,${addrs[1]}:$master_port
+hca=${NCCL_IB_HCA:?janght-serve: NCCL_IB_HCA is not set; the RoCE transport needs its RDMA devices}
+hca=${hca#=}
+devices=()
+IFS=, read -r -a entries <<< "$hca"
+for entry in "${entries[@]}"; do
+  [ -z "$entry" ] || [ "${#devices[@]}" -ge 2 ] || devices+=("${entry%%:*}")
+done
+[ "${#devices[@]}" -ge 1 ] && [ -n "${devices[0]}" ] || fail "no RDMA device in NCCL_IB_HCA ('$NCCL_IB_HCA')"
+verbs=$(IFS=,; echo "${devices[*]}")
+
+# --- prepare: this rank's pack ----------------------------------------------------------------------------------------
+[ -f "$CKPT/config.json" ] && [ -f "$CKPT/model.safetensors.index.json" ] || fail "no checkpoint at $CKPT"
+root=${XDG_CACHE_HOME:-/outputs/cache}/janght
+pack=$root/r$rank
+beside=(tokenizer.json tokenizer_config.json config.json generation_config.json)
+
+complete() {
+  local file
+  [ -f "$1/rank$rank.ds41j" ] && [ "$(wc -c < "$1/rank$rank.ds41j" | tr -d ' ')" = "$size" ] || return 1
+  for file in "${beside[@]}"; do [ -s "$1/$file" ] || return 1; done
+}
+
+# The packer runs as a child, so that a stop (TERM) ends it at once.
+run() {
+  "$@" &
+  wait $!
+}
+
+mkdir -p "$root"
+if ! complete "$pack"; then
+  staging=$pack.partial
+  rm -rf "$staging" "$pack"
+  mkdir -p "$staging"
+  echo "janght-serve: packing rank $rank's half from $CKPT into $pack (first start of this checkpoint and rank)" >&2
+  trap 'kill $(jobs -p) 2>/dev/null; exit 143' TERM
+  trap 'kill $(jobs -p) 2>/dev/null; exit 130' INT
+  run env LD_LIBRARY_PATH="$ENGINE" "$ENGINE/ds41j_pack" --model "$CKPT" --tp 2 --out "$staging" --rank "$rank"
+  trap - TERM INT
+  for file in "${beside[@]}"; do cp "$CKPT/$file" "$staging/$file"; done
+  complete "$staging" || fail "rank $rank's half in $staging is not the $size bytes install.sh expects"
+  (cd "$staging" && sync "rank$rank.ds41j" "${beside[@]}")
+  mv "$staging" "$pack"
+fi
+
+# --- meeting: the shared prompt-reading chunk, and the start gate ------------------------------------------------------
+meet_port=$((master_port + 1))
+if [ "$rank" = 0 ]; then
+  chunk=$(python3 "$MEET" lead "$local_addr" "$meet_port")
+else
+  chunk=$(python3 "$MEET" follow "${addrs[0]}" "$meet_port")
+fi
+
+# --- the engine -------------------------------------------------------------------------------------------------------
+export LD_LIBRARY_PATH=$ENGINE:/usr/local/cuda/lib64 DS41J_PROFILE=0 DS41_MAX_MODEL_LEN=$max_len DS41_KV_TOKENS=$kv \
+  DS41J_KV_POOL_TOKENS=$kv DS41J_RAM_PREFIX_GIB=0 DS41_MIN_FREE_MIB=1024 DS41_MAX_SLOTS=$slots \
+  DS41J_ENGRAM_DIR=$CKPT/engram DS41J_TRIM_OFF=$trim_off DS41J_TRIM_ON=$trim_on DS41J_PREFILL_CHUNK=$chunk
+# The creator's launch: exec, so a stop reaches the engine directly. The pack is complete by construction (staged, then
+# renamed into place), so a failed or stopped run keeps it and the next start reuses it.
+if [ "$rank" = 0 ]; then
+  exec "$ENGINE/ds41-serve" --lib "$ENGINE/libds41j.so" --pack "$pack/rank0.ds41j" --rank 0 --world-size 2 \
+    --bind "$host:$port" --allow-remote-bind --max-slots "$slots" --model-name "$name" --tokenizer "$pack/tokenizer.json" \
+    --peers "$peers" --verbs "$verbs"
+fi
+exec "$ENGINE/ds41j_worker" --pack "$pack/rank1.ds41j" --rank 1 --world-size 2 --peers "$peers" --verbs "$verbs" \
+  --kv-tokens "$kv" --max-slots "$slots"

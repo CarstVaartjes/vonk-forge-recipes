@@ -1424,6 +1424,26 @@ answers to any request `model` and reports `deepseek-v4.1-flash-1214`; it takes 
 `response_format`, so the API lists `auto` only and no structured output. The four Sparks need a 200G RoCE switch, so
 `fabric_ring` stays unset.
 
+Blackwellboy's Ocean's 12 recipe (`runtime.engine: janght-cuda`, `adapters/deepseek/blackwellboy-janght-dual`,
+`tests/recipes/test_janght_serve_launcher.py`) runs his tuned, prebuilt build of jjang-ai's janght-cuda (`libds41j.so`,
+`ds41j_pack`, `ds41j_worker` and the `ds41-serve` front end janght-cuda derives from ds41-fast) on dealignai's JANGHT 3.0
+checkpoint at the revision his `install.sh` pins. He publishes no source for the build, so the Dockerfile fetches his repository's
+codeload archive at the pinned commit by sha256, checks `engine/oceans12-engine.tar.gz` against both the `ARG` digest and his
+`engine/engine.sha256`, and installs the four files with his notice and licence texts; `scan-sm121.py --require libds41j.so`
+and the ldd guard follow. `janght-serve` mirrors `install.sh` step 4 and `oceans12 start` with `profiles/oceans12-tp2.env`:
+each rank packs its own half once (`ds41j_pack --tp 2 --rank <r>` into `$XDG_CACHE_HOME/janght/r<rank>`, staged and renamed into
+place, the size `install.sh` checks, with the four tokenizer and config files beside it); the Engram tables are read in place from
+the checkpoint's `engram/`. The creator's launcher picks the prompt-reading chunk from the smaller `MemAvailable` of the two
+Sparks and gives both ranks the same `DS41J_PREFILL_CHUNK`, so the ranks meet once at `VONK_MASTER_PORT + 1` (`chunk_meet.py`,
+rank 0 leads): rank 1 sends its `MemAvailable`, rank 0 picks and answers, and the meeting is also the start gate (the worker's
+connection to the head retries for only about 20 s). `--peers` is both `VONK_PEER_ADDRS` entries at `VONK_MASTER_PORT`, the
+engine's only port; `--verbs` is the `NCCL_IB_HCA` device names (at most two, no GID: the engine picks it), paired by position.
+The context and concurrency are bound to `--max-model-len` and `--max-slots`; the KV pool, served name and the creator's lossy
+trims (`TRIM_OFF` 0.30, `TRIM_ON` 0.15) are fixed arguments. The front end has no `response_format` support and forces no tool
+call (a named `tool_choice` is prompt text), so the API offers `auto` only and no structured output. The peak is the 119,200 MB
+the creator's launcher wants available for its 8,192-token chunk (the creator publishes no lowest `MemAvailable`), above the
+admission maximum, so the recipe runs on otherwise idle Sparks.
+
 amarjeet's ALDRISE recipe (`runtime.engine: aldrise`, `adapters/qwen/amarjeet-qwen4-aldrise-single`,
 `tests/recipes/test_aldrise_serve_launcher.py`) runs the kit's Qwen4-35B-A3B-Aldrise native profile: `q4_engine`,
 `q4_http` and `libdual_sam_v2.so` from the engine commit the kit's `profiles.sh` declares (`FORK_COMMIT`, a `git-ref`
