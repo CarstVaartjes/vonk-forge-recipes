@@ -13,8 +13,9 @@ has prepared its pack:
 
 The meeting is also the start gate: neither rank returns before the other has prepared its pack, so the two engines start
 within moments of each other (the worker retries its connection to the head for only about 20 s). It has no deadline of its
-own and logs once when it starts waiting; the platform's start-stall window ends a start that never meets. The chunk goes to
-stdout, the log line to stderr. Standard library only.
+own and logs once when it starts waiting. Rank 0 is the endpoint: a start whose log stops growing for the platform's load-stall
+window ends there. Rank 1 is a worker rank, held to no stall window of its own; it ends with the group when rank 0's start
+ends. The chunk goes to stdout, the log line to stderr. Standard library only.
 """
 
 from __future__ import annotations

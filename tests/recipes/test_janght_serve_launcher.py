@@ -234,12 +234,22 @@ def test_both_ranks_pack_meet_on_the_smaller_memory_and_start_the_creators_launc
         assert _engine_line(pair.log(rank))[1][0] == "8192"
 
 
-def test_a_pack_of_another_size_is_refused_and_never_promoted(pair: Pair) -> None:
+def test_a_failed_pack_is_never_promoted_and_the_next_start_packs_again(
+    pair: Pair,
+) -> None:
     rank = pair.popen(0, 121000, {"SHORT_PACK": "1"})
     rank.communicate(timeout=60)
     assert rank.returncode == 2
-    assert not (pair.spark(0) / "cache/janght/r0").exists()
+    cache = pair.spark(0) / "cache/janght"
+    assert not (cache / "r0").exists()
     assert [line.split()[0] for line in pair.log(0)] == ["ds41j_pack"]
+
+    pair.run()
+    assert pair.log(0)[0].startswith("ds41j_pack ")
+    assert [path.name for path in cache.iterdir()] == ["r0"], (
+        "the leftover of the failed pack is gone"
+    )
+    assert (cache / "r0/rank0.ds41j").stat().st_size == 10
 
 
 @pytest.mark.parametrize(

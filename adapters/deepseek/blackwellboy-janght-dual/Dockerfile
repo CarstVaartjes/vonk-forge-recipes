@@ -8,7 +8,7 @@
 # fetches the repository's codeload archive at the pinned commit, checks it by sha256, checks the engine archive inside against
 # the creator's digest, and installs the four files with the creator's licence texts and notice. A build-time sm_121 kernel scan
 # follows (scan-sm121.py), and the final stage refuses a missing shared library (ldd).
-# Base: nvcr.io/nvidia/cuda 13.0.2 runtime (ubuntu24.04: the binaries need glibc 2.38; cudart and cuBLASLt 13 are in the image,
+# Fetch stage: the CUDA 13.0.2 devel image (cuobjdump, for the scan), by digest. Base: nvcr.io/nvidia/cuda 13.0.2 runtime (ubuntu24.04: the binaries need glibc 2.38; cudart and cuBLASLt 13 are in the image,
 # the driver library comes from the host), its linux/arm64 image by digest. libibverbs1 + ibverbs-providers: the engine links
 # libibverbs for its RoCE transport over the two ConnectX-7 rails (install.sh requires both); python3: the start meeting.
 # Thin layer on top: the Vonk placement wrapper (janght-serve), the start meeting (chunk_meet.py) and the non-root user.
@@ -16,7 +16,7 @@ ARG OCEANS12_COMMIT=38fda73a510fb35402a2febc2489008545e65289
 ARG OCEANS12_ARCHIVE_SHA256=d5ef4c83a42ebdccd629fabac198b85932d52fd138050ebc6ad2bbcd88755446
 ARG OCEANS12_ENGINE_SHA256=992bbb043b6bf33b05c80660361e730894e290fcdbcc831f8d865cbdab67650c
 
-FROM nvcr.io/nvidia/cuda:13.0.2-runtime-ubuntu24.04@sha256:bbfc230dfd4c3bb2eadacdc22cb7e2ea3453e93bb3ee40e241357eb0bcd5c6a6 AS engine
+FROM nvcr.io/nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6 AS engine
 ARG OCEANS12_COMMIT
 ARG OCEANS12_ARCHIVE_SHA256
 ARG OCEANS12_ENGINE_SHA256
