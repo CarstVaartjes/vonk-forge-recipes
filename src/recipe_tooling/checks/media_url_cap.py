@@ -100,9 +100,13 @@ def add_steps(root: Path, dockerfiles: set[str]) -> None:
 
 def check(root: Path, diff: str) -> list[str]:
     added = parse_added(diff, is_dockerfile)
-    dockerfiles = {name for name, lines in added.items() if lines and is_dockerfile(name)}
+    dockerfiles = {
+        name for name, lines in added.items() if lines and is_dockerfile(name)
+    }
     problems = []
-    for name, definition, step in changed_recipes(root, dockerfiles) if dockerfiles else []:
+    for name, definition, step in (
+        changed_recipes(root, dockerfiles) if dockerfiles else []
+    ):
         build = definition.execution.build
         text = (root / build.dockerfile).read_text(encoding="utf-8")
         if not (holds_step(root, step, build.context.path) and runs_step(text, step)):
