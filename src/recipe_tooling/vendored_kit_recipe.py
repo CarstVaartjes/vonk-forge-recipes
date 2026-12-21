@@ -1,4 +1,9 @@
-"""The Models a vendored creator ``recipe.toml`` pins (KindlingAI tessera kits).
+"""The Models a vendored creator recipe pins (KindlingAI tessera kits).
+
+A tessera recipe that runs a KindlingAI v2 model definition (``kindling_v2``) names the
+installed model directory (the ``recipe`` argument), its ``variant`` and its
+``components`` (``name=rung`` pairs, comma-separated); the adapter vendors the definition
+byte-identical, and the selection's weights are the pins. Otherwise:
 
 A tessera recipe names a kit recipe (the ``recipe`` runtime argument); its adapter context
 vendors that ``recipe.toml`` byte-identical and the Dockerfile installs it where tesserax
@@ -9,13 +14,17 @@ The refresher and the recipe tests both read the pins here.
 
 from __future__ import annotations
 
+import json
 import tomllib
 from pathlib import Path, PurePosixPath
+from typing import Any
 
+from recipe_tooling import kindling_v2
+from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
 from vonk_forge_contracts import RecipeDefinition
 
 INSTALL_ROOT = PurePosixPath("/opt/vonk/tessera/examples/recipes")
-MAIN_TARGET = "/models/target"
+MAIN_TARGET = kindling_v2.MAIN_TARGET
 
 
 def installed_paths(context: Path, dockerfile: Path, file: Path) -> set[PurePosixPath]:
@@ -39,20 +48,75 @@ def recipe_argument(document: RecipeDefinition, name: str) -> object | None:
     return next((a.value for a in document.runtime.arguments if a.name == name), None)
 
 
-def kit_recipe_files(root: Path, document: RecipeDefinition) -> list[Path]:
-    """The vendored recipe.toml files the Dockerfile installs as the kit recipe ``document`` names."""
+def kit_recipe_files(
+    root: Path, document: RecipeDefinition, name: str = "recipe.toml"
+) -> list[Path]:
+    """The vendored files ``name`` the Dockerfile installs as the kit recipe ``document`` names."""
     build = document.execution.build
     context, dockerfile = root / build.context.path, root / build.dockerfile
-    wanted = INSTALL_ROOT / str(recipe_argument(document, "recipe")) / "recipe.toml"
+    wanted = INSTALL_ROOT / str(recipe_argument(document, "recipe")) / name
     return [
         path
-        for path in sorted(context.rglob("recipe.toml"))
+        for path in sorted(context.rglob(name))
         if wanted in installed_paths(context, dockerfile, path)
     ]
 
 
+def components_argument(value: object | None) -> dict[str, str]:
+    """The ``components`` argument's ``name=rung`` pairs."""
+    if not value:
+        return {}
+    return dict(pair.split("=", 1) for pair in str(value).split(","))
+
+
+def selection(root: Path, document: RecipeDefinition) -> ManifestSuccessor | None:
+    """The adapter's v2 selection (``successor``) the recipe launches (None: not one).
+
+    The model is the definition the Dockerfile installs as the ``recipe`` argument; the
+    variant and rungs are the ``variant`` and ``components`` arguments.
+    """
+    context = root / document.execution.build.context.path
+    manifest = context / "vendored-upstream.json"
+    if recipe_argument(document, "recipe") is None or not manifest.is_file():
+        return None
+    selections = VendoredManifest.model_validate_json(manifest.read_text()).successor
+    files = kit_recipe_files(root, document, kindling_v2.MODEL)
+    if not selections or len(files) != 1:
+        return None
+    model = files[0].parent.relative_to(context).as_posix()
+    variant = recipe_argument(document, "variant")
+    rungs = components_argument(recipe_argument(document, "components"))
+    return next(
+        (
+            s
+            for s in selections
+            if s.model == model
+            and s.variant == variant
+            and {k: v for k, v in s.components.items() if v is not None} == rungs
+        ),
+        None,
+    )
+
+
+def selection_recipe(root: Path, document: RecipeDefinition) -> dict[str, Any] | None:
+    """The flat recipe of the recipe's vendored v2 selection (None: not one)."""
+    chosen = selection(root, document)
+    if chosen is None:
+        return None
+    context = root / document.execution.build.context.path
+    model, overlays = (context / name for name in kindling_v2.files(chosen.model))
+    return kindling_v2.flat_recipe(
+        json.loads(model.read_text()),
+        json.loads(overlays.read_text()) if overlays.is_file() else None,
+        chosen,
+    )
+
+
 def pinned_weights(root: Path, document: RecipeDefinition) -> dict[str, str] | None:
     """Mount target -> ``repo@revision`` the vendored kit recipe pins (None: no vendored kit)."""
+    flat = selection_recipe(root, document)
+    if flat is not None:
+        return kindling_v2.weights(flat)
     if recipe_argument(document, "recipe") is None:
         return None
     files = kit_recipe_files(root, document)

@@ -23,6 +23,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
+from recipe_tooling import kindling_v2
 from recipe_tooling import vendored_upstream as vendored
 from recipe_tooling.refresh_upstream import model as refresh_model
 from recipe_tooling.refresh_upstream.catalog_view import (
@@ -42,7 +43,7 @@ from recipe_tooling.upstream_drift.model import (
     Watch,
 )
 from recipe_tooling.upstream_drift.observe import JsonClient
-from recipe_tooling.vendored_manifest import VendoredManifest
+from recipe_tooling.vendored_manifest import ManifestSuccessor, VendoredManifest
 
 API = "https://api.github.com/repos"
 MAX_LISTED_FILES = 60
@@ -80,6 +81,8 @@ class KitPins:
     whole: set[str] = field(default_factory=set)
     # A shell script or Makefile none of the kit's adapters names (``unnamed_build_files``).
     unrun: Callable[[str], bool] = refresh_model.runs_all
+    # Each pin -> the v2 selections (``kit.successor``) its adapters run.
+    successors: dict[str, list[ManifestSuccessor]] = field(default_factory=dict)
 
 
 def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
@@ -117,6 +120,7 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
                         kits[repo.lower()].whole.add(commit)
                     used |= {d.file for d in manifest.kit.dependencies.values()}
                 used |= _vendored_paths(adapter, manifest, repo)
+                _add_successor(kits[repo.lower()], commit, manifest)
             name = adapter.relative_to(root).as_posix()
             texts.setdefault(repo.lower(), {}).update(
                 (f"{name}/{rel}", text)
@@ -134,6 +138,13 @@ def adapter_kits(root: Path) -> tuple[dict[str, KitPins], list[SignalError]]:
     for key, found in texts.items():
         kits[key].unrun = unnamed_build_files(found)
     return kits, errors
+
+
+def _add_successor(kit: KitPins, commit: str, manifest: VendoredManifest) -> None:
+    """The adapter's v2 selections (``successor``) and their two files, used at ``commit``."""
+    for selection in manifest.successor:
+        kit.pins.setdefault(commit, set()).update(kindling_v2.files(selection.model))
+        kit.successors.setdefault(commit, []).append(selection)
 
 
 def _add_vendored_tiers(
@@ -163,6 +174,7 @@ def _add_vendored_tiers(
         kits[repo.lower()].pins.setdefault(manifest.source.commit, set()).update(
             _vendored_paths(adapter, manifest, repo)
         )
+        _add_successor(kits[repo.lower()], manifest.source.commit, manifest)
     except (OSError, ValueError, KeyError, TypeError) as error:
         errors.append(SignalError(subject=name, detail=str(error)[:256]))
 
@@ -241,6 +253,7 @@ def match_kit_move(
     recipe_slugs: list[str],
     readme: list[str] | None = None,
     unlisted: dict[str, str] | None = None,
+    same: frozenset[tuple[str, str]] = frozenset(),
 ) -> CreatorFinding | None:
     """The finding for one kit: its files at ``head`` against each pin's.
 
@@ -258,7 +271,9 @@ def match_kit_move(
     no tier. Blobs, not commits, decide: a mode change
     or a rewritten history with the same files is no change.
     ``unlisted`` maps a changed top-level directory GitHub cannot list (too large) to
-    its tree at the head: always flagged, keyed on that tree.
+    its tree at the head: always flagged, keyed on that tree. ``same`` holds each
+    ``(pin, path)`` of a v2 model definition whose change leaves what every selection of
+    that pin launches unchanged (``selections_unchanged``): no change for that pin.
     """
     lost = sorted(pin for pin, files in pin_files.items() if files is None)
     known = {pin: files or {} for pin, files in pin_files.items()}
@@ -304,7 +319,11 @@ def match_kit_move(
             or (deployment_file(path) and not tooling(path))
         ):
             continue
-        stale = [pin for pin in users or known if known[pin].get(path) != blob]
+        stale = [
+            pin
+            for pin in users or known
+            if known[pin].get(path) != blob and (pin, path) not in same
+        ]
         if not stale or (not users and covered(path, blob)):
             continue
         for pin in stale:
@@ -376,6 +395,40 @@ def match_kit_move(
         readme_added=readme or [],
         judged=judged,
     )
+
+
+def selections_unchanged(
+    kit: KitPins,
+    head_files: dict[str, str],
+    pin_files: dict[str, dict[str, str] | None],
+    read: Callable[[str], str],
+) -> frozenset[tuple[str, str]]:
+    """Each ``(pin, path)`` of a v2 model definition that changed since the pin while
+    every selection of it at that pin launches the same (``kindling_v2.identities``).
+
+    ``read`` returns a blob's text by its sha.
+    """
+
+    def reader(files: dict[str, str]) -> Callable[[str], Any]:
+        return lambda path: json.loads(read(files[path])) if path in files else None
+
+    same: set[tuple[str, str]] = set()
+    for pin, selections in kit.successors.items():
+        old = pin_files.get(pin) or {}
+        moved = [
+            s
+            for s in selections
+            if any(old.get(p) != head_files.get(p) for p in kindling_v2.files(s.model))
+        ]
+        before = kindling_v2.identities(moved, reader(old))
+        after = kindling_v2.identities(moved, reader(head_files))
+        same |= {
+            (pin, path)
+            for model in before
+            if before[model] == after[model]
+            for path in kindling_v2.files(model)
+        }
+    return frozenset(same)
 
 
 def scan_kit_moves(
@@ -499,6 +552,9 @@ def scan_kit_moves(
                     text(kit.repo, head_files[path]),
                     [text(kit.repo, blob) for blob in sorted(b for b in olds if b)],
                 )
+            same = selections_unchanged(
+                kit, head_files, pin_files, lambda blob: text(kit.repo, blob)
+            )
         except (RuntimeError, ValueError, KeyError, TypeError, AttributeError) as error:
             # One kit's unreadable answer is that kit's signal error, never the run's.
             return SignalError(subject=kit.repo, detail=str(error)[:256])
@@ -507,7 +563,9 @@ def scan_kit_moves(
             for w in watches
             if w.entity.startswith("recipe/") and w.repository.lower() == key
         )
-        return match_kit_move(kit, head, head_files, pin_files, slugs, readme, unlisted)
+        return match_kit_move(
+            kit, head, head_files, pin_files, slugs, readme, unlisted, same
+        )
 
     moved = sorted(k for k in kits if heads.get(k) and set(kits[k].pins) != {heads[k]})
     with ThreadPoolExecutor(max_workers=SIGNAL_WORKERS) as pool:

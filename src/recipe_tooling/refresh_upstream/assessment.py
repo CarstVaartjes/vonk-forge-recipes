@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from recipe_tooling import adapter_mirror
+from recipe_tooling import adapter_mirror, kindling_v2
 from recipe_tooling import base_image_holds as base_holds
 from recipe_tooling import catalog_hf_model as catalog
 from recipe_tooling import model_revision_holds as model_holds
@@ -320,8 +320,12 @@ class Assessor:
         vendored_blobs: dict[
             str, str
         ] = {}  # stale vendored upstream path -> its new blob
+        # A v2 model definition whose change leaves what the selection launches unchanged
+        # moves nothing this recipe runs (``kindling_v2.identity``).
+        same: frozenset[str] = frozenset()
         if owns_adapter:
             assert pin is not None
+            same = self._same_selection(pin, item)
             patched = refresh_classification.patch_targets(pin.directory)
             # Every tree is fetched before the check: an upstream that does not answer
             # reaches the handlers in assess, not check_adapter's "not checked" note. An
@@ -358,7 +362,9 @@ class Assessor:
                         patched,
                         result,
                     )
-                    upstream_runs = refresh_model.runs(upstream)
+                    upstream_runs = (
+                        refresh_model.runs(upstream) and upstream not in same
+                    )
                 else:
                     upstream_runs = True
                 (problems if upstream_runs else stale_docs).append(
@@ -494,20 +500,21 @@ class Assessor:
 
         def classify(
             waived: Callable[[str], bool] = refresh_model.runs_all,
+            quiet: frozenset[str] = frozenset(),
         ) -> list[str]:
             return refresh_classification.classify_changes(
                 judged,
                 patched=patched,
                 vendor_problems=problems,
                 used_changes=used_changes,
-                mirrored=mirrored,
+                mirrored=mirrored - quiet,
                 harmless=library,
-                unrun=waived,
+                unrun=lambda name: waived(name) or name in quiet,
             )
 
         # The waiver decides only whether the move is a no-op: a move that does
         # happen judges every changed file, waived scripts included.
-        reasons = classify(unrun)
+        reasons = classify(unrun, same)
         result.evidence.append(
             refresh_evidence.github_evidence(item, comparison, patched)
         )
@@ -519,7 +526,12 @@ class Assessor:
                 used_changes == []
                 or (
                     used_changes is None
-                    and refresh_model.nothing_runs(judged, mirrored, library, unrun)
+                    and refresh_model.nothing_runs(
+                        judged,
+                        mirrored - same,
+                        library,
+                        lambda name: unrun(name) or name in same,
+                    )
                 )
             )
         ):
@@ -668,6 +680,50 @@ class Assessor:
             "upstream changes are not mirrored by this recipe.\n"
         )
         return changed
+
+    def _same_selection(
+        self, pin: refresh_catalog_view.AdapterPin, item: refresh_model.Item
+    ) -> frozenset[str]:
+        """The kit paths of the adapter's v2 model definitions (``successor``) whose
+        move leaves what each of their selections launches unchanged.
+
+        The vendored copies are the pinned commit's (``check-vendored-upstream``); the new
+        commit's are read from GitHub.
+        """
+        manifest = refresh_catalog_view.adapter_manifest(pin.directory)
+        selections = VendoredManifest.model_validate(manifest).successor
+        if not selections:
+            return frozenset()
+        blobs = vendored.fetch_tree(item.repo, item.target.sha).blobs
+
+        def local(path: str) -> Any:
+            copy = pin.directory / path
+            return json.loads(copy.read_bytes()) if copy.is_file() else None
+
+        def upstream(path: str) -> Any:
+            if path not in blobs:
+                return None
+            copy = pin.directory / path
+            if (
+                copy.is_file()
+                and vendored.git_blob_sha(copy.read_bytes()) == blobs[path]
+            ):
+                return local(path)  # unchanged: no read
+            return json.loads(
+                refresh_classification.upstream_blob(self.http, item.repo, blobs[path])
+            )
+
+        try:
+            before = kindling_v2.identities(selections, local)
+            after = kindling_v2.identities(selections, upstream)
+        except ValueError:  # a definition that does not parse is judged
+            return frozenset()
+        return frozenset(
+            path
+            for model in before
+            if before[model] == after[model]
+            for path in kindling_v2.files(model)
+        )
 
     def _review_vendored(
         self,
