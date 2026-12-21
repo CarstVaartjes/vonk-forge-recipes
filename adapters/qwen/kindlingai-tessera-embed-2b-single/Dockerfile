@@ -9,7 +9,7 @@
 # adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe pins, its variant and components,
 # into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
-FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
+FROM ghcr.io/kindlingai/tessera@sha256:b0f9af1d7af34686e6ffc0cd9cb02eab9c70b0e8e6cf4ee2efb3d63ad34782f7
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
       org.opencontainers.image.revision="cc790729a8a9362835cd01d14b8dc043eadc4f8c" \
