@@ -404,7 +404,7 @@ def selections_unchanged(
     read: Callable[[str], str],
 ) -> frozenset[tuple[str, str]]:
     """Each ``(pin, path)`` of a v2 model definition that changed since the pin while
-    every selection of it at that pin launches the same (``kindling_v2.identities``).
+    every selection of it at that pin launches the same (``kindling_v2.unchanged``).
 
     ``read`` returns a blob's text by its sha.
     """
@@ -423,9 +423,9 @@ def selections_unchanged(
                 continue
             chosen = [s for s in selections if s.model == model]
             try:
-                unchanged = kindling_v2.identities(
-                    chosen, reader(old)
-                ) == kindling_v2.identities(chosen, reader(head_files))
+                unchanged = bool(
+                    kindling_v2.unchanged(chosen, reader(old), reader(head_files))
+                )
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue  # a definition that does not read is judged, alone
             if unchanged:

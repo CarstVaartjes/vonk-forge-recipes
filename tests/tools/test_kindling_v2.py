@@ -96,6 +96,58 @@ class SelectionTests(unittest.TestCase):
         ):
             assert kindling_v2.identity(model, OVERLAYS, SELECTION) != before
 
+    def test_gates_are_judged_by_position(self) -> None:
+        def gated(base: str | None, variant: str | None, node: str | None) -> Any:
+            model = copy.deepcopy(MODEL)
+            if base:
+                model["base"]["min_tesserax"] = base
+            if variant:
+                next(v for v in model["variants"] if v["name"] == "k4")[
+                    "min_tesserax"
+                ] = variant
+            overlays = copy.deepcopy(OVERLAYS)
+            if node:
+                overlays["overlays"]["cuda"]["overlays"]["sm_12*"]["min_tesserax"] = (
+                    node
+                )
+            return model, overlays
+
+        def same(old: Any, new: Any) -> bool:
+            def reader(documents: Any) -> Any:
+                model, overlays = documents
+                return lambda path: model if path.endswith("model.json") else overlays
+
+            return bool(kindling_v2.unchanged([SELECTION], reader(old), reader(new)))
+
+        pinned = gated(">=0.5.0", ">=0.6.0", ">=0.7.2")
+        # base and variant: removed, lowered and equal are the same
+        assert same(pinned, gated(None, ">=0.6.0", ">=0.7.2"))
+        assert same(pinned, gated(">=0.4.0", ">=0.5.9", ">=0.7.2"))
+        assert same(pinned, gated(">=0.5.0", ">=0.6.0", ">=0.7.2"))
+        # raised, also next to a higher pinned node gate
+        assert not same(pinned, gated(">=0.5.1", ">=0.6.0", ">=0.7.2"))
+        assert not same(pinned, gated(">=0.5.0", ">=0.6.1", ">=0.7.2"))
+        assert not same(gated(None, None, ">=0.9.0"), gated(None, ">=0.1.0", ">=0.9.0"))
+        # a node on both paths: any change of its gate is a move
+        assert not same(pinned, gated(">=0.5.0", ">=0.6.0", ">=0.7.0"))
+        assert not same(pinned, gated(">=0.5.0", ">=0.6.0", ">=0.8.0"))
+        assert not same(pinned, gated(">=0.5.0", ">=0.6.0", None))
+        # a node that left the path follows the identity: nothing else changed there
+        gone = copy.deepcopy(pinned)
+        gone[1]["overlays"]["cuda"]["overlays"]["sm_12*"]["status"] = "retired"
+        assert not same(pinned, gone)  # its patches left too
+        bare = gated(None, None, ">=0.7.2")
+        bare[1]["overlays"]["cuda"]["overlays"]["sm_12*"] = {"min_tesserax": ">=0.7.2"}
+        gone_bare = copy.deepcopy(bare)
+        gone_bare[1]["overlays"]["cuda"]["overlays"]["sm_12*"]["status"] = "retired"
+        assert same(bare, gone_bare)
+        # not exactly >=X.Y.Z: a change unless the text is equal
+        for text in (">=0.7", ">= 0.7.2", ">=v0.7.2", ">=0.7.2-rc1", "~0.7.2"):
+            odd = gated(text, None, None)
+            assert same(odd, gated(text, None, None))
+            assert not same(odd, gated(">=0.1.0", None, None))
+            assert not same(gated(None, None, None), odd)
+
     def test_a_selection_names_every_component_of_its_variant(self) -> None:
         with pytest.raises(kindling_v2.DefinitionError):
             kindling_v2.flat_recipe(
