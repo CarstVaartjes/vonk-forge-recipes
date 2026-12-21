@@ -1,4 +1,4 @@
-# christopherowen/spark-ds41f release spark-ds41f-1214 (585cf27ce4ceaa7bc083a3b6899d7c99daf05406) on one to eight DGX Sparks: every shape
+# christopherowen/spark-ds41f release spark-ds41f-1221 (4167330a5ed427130c5c40873842bafc83b9b189) on one to eight DGX Sparks: every shape
 # of the release runs this one image.
 # The creator publishes no image: `bin/spark build prepare` clones and patches every upstream on the host and `bin/spark build image` hands
 # docker/Dockerfile the exported contexts. This file is that build, from source, converted to the platform's static build policy and otherwise
@@ -24,7 +24,7 @@
 
 ARG KIT_BASE_IMAGE=docker.io/vllm/vllm-openai@sha256:3b2e7471d4c251342621a6bb03a58854cf66f5a596d04490a759485262d3b816
 ARG SPARK_DS41F_UPSTREAM=https://github.com/christopherowen/spark-ds41f
-ARG SPARK_DS41F_REVISION=585cf27ce4ceaa7bc083a3b6899d7c99daf05406
+ARG SPARK_DS41F_REVISION=4167330a5ed427130c5c40873842bafc83b9b189
 # Compile parallelism: the release sizes jobs from MemAvailable. The hosted builder has 4 vCPUs and 15 GiB of RAM plus swap, so 2.
 ARG NCCL_COMPILE_JOBS=2
 ARG TILELANG_COMPILE_JOBS=2
@@ -108,9 +108,9 @@ RUN set -eux; \
         /workspace/tilelang; \
     ls /opt/tilelang/tilelang-*.whl
 
-# sparknet (christopherowen/dgx-spark-networking) 0.6.0 with the release's two
-# patches: one-shot RoCE collectives, PP P2P transport, and event-driven C proxy
-# for DGX Spark.
+# sparknet (christopherowen/dgx-spark-networking) 0.9.4 with the release's five
+# patches: switched and TP8 inline-828 and cyclic DirectMesh, capture-invariant direct RDMA handle, anygrid atomicInc,
+# single-CTA system fence and a 128 ns poll backoff, over its one-shot RoCE collectives and PP P2P transport.
 FROM docker.io/vllm/vllm-openai@sha256:8a49664d783f49d23f61b0cc27b32fd811e5cd72589eb373133187ed90b84f2f AS sparknet-builder
 USER root
 
@@ -213,7 +213,7 @@ RUN . /tmp/versions.env \
  && rm /tmp/check-sparknet.py /tmp/versions.env
 
 LABEL org.opencontainers.image.source="https://github.com/christopherowen/spark-ds41f" \
-      org.opencontainers.image.revision="585cf27ce4ceaa7bc083a3b6899d7c99daf05406" \
+      org.opencontainers.image.revision="4167330a5ed427130c5c40873842bafc83b9b189" \
       org.opencontainers.image.licenses="Apache-2.0" \
       ai.vonkforge.runtime-interface="v1"
 

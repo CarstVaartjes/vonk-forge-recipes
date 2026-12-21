@@ -66,11 +66,11 @@
       "DeepSeek AI",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/585cf27ce4ceaa7bc083a3b6899d7c99daf05406/config/cluster.json"
+    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/4167330a5ed427130c5c40873842bafc83b9b189/config/cluster.json"
   },
   "release": {
-    "released_at": "2026-12-14",
-    "version": "spark-ds41f-1214"
+    "released_at": "2026-12-21",
+    "version": "spark-ds41f-1221"
   },
   "runtime": {
     "arguments": [
@@ -192,7 +192,7 @@
       {
         "name": "speculative-config",
         "setting": null,
-        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":3,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.049,\"adaptive_verification_single_req_row_cost_scale\":1.55,\"adaptive_verification_high_row_cost_scale\":0.75,\"adaptive_verification_wide_row_cost_knee\":24,\"adaptive_verification_wide_row_cost_scale\":0.78}"
+        "value": "{\"method\":\"dspark\",\"num_speculative_tokens\":5,\"draft_tensor_parallel_size\":3,\"attention_backend\":\"TILELANG\",\"draft_sample_method\":\"greedy\",\"rejection_sample_method\":\"block\",\"enable_adaptive_verification\":true,\"adaptive_verification_row_cost\":0.049,\"adaptive_verification_single_req_row_cost_scale\":1.55,\"adaptive_verification_high_row_cost_scale\":0.75,\"adaptive_verification_wide_row_cost_knee\":24,\"adaptive_verification_wide_row_cost_scale\":0.78,\"copy_drafts_max_drafts\":30,\"adaptive_verification_c1_concave\":true}"
       },
       {
         "name": "jit-monitor-mode",
@@ -212,7 +212,7 @@
       {
         "name": "long-prefill-token-threshold",
         "setting": null,
-        "value": 4048
+        "value": 4096
       },
       {
         "name": "async-scheduling",
@@ -267,12 +267,12 @@
       {
         "name": "renderer-num-workers",
         "setting": null,
-        "value": 8
+        "value": 2
       },
       {
         "name": "additional-config",
         "setting": null,
-        "value": "{\"ced\":{\"prefix_extend\":false,\"replay_window\":128},\"dead_rows_tau\":0.2,\"display_carveout_weights\":true,\"l2_prefetch\":{\"enabled\":true,\"ffn_mb\":12,\"grid\":2,\"next_mb\":12,\"wo_bands\":\"17-32=12\",\"wo_mb\":15},\"scheduler\":{\"idle_burst_coalesce_ms\":20,\"idle_burst_quiet_ms\":0.4,\"late_admission_layer\":30},\"sink\":{\"enabled\":true}}"
+        "value": "{\"ced\":{\"prefix_extend\":true,\"replay_window\":128},\"dead_rows_tau\":0.2,\"display_carveout_weights\":true,\"draft_quantization\":true,\"l2_prefetch\":{\"enabled\":true,\"ffn_mb\":10,\"grid\":4,\"next_mb\":10,\"wo_bands\":\"17-32=12\",\"wo_mb\":12},\"scheduler\":{\"idle_burst_coalesce_ms\":20,\"idle_burst_quiet_ms\":0.4,\"late_admission_layer\":30,\"prefill_layer_segments\":{\"boundaries\":[2,5,8,11,14,17,20],\"enabled\":true,\"max_interleave_steps\":1,\"min_tokens\":2048}},\"sink\":{\"bos_cos_threshold\":0.7,\"enabled\":true,\"low_threshold\":40000.0,\"threshold\":70000.0}}"
       }
     ],
     "engine": "vllm",
@@ -355,6 +355,10 @@
         "value": "1"
       },
       {
+        "name": "NCCL_IB_TC",
+        "value": "106"
+      },
+      {
         "name": "NCCL_IGNORE_CPU_AFFINITY",
         "value": "1"
       },
@@ -424,11 +428,15 @@
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
-        "value": "2097152"
+        "value": "4194304"
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
-        "value": "2097152"
+        "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_DIRECT_MESH_MB",
+        "value": "192"
       },
       {
         "name": "SPARKNET_ROCE_HOST_WAKE",
@@ -452,7 +460,11 @@
       },
       {
         "name": "SPARKNET_ROCE_TIMEOUT_MS",
-        "value": "10000"
+        "value": "60000"
+      },
+      {
+        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
+        "value": "106"
       },
       {
         "name": "SPARK_DS41F_ENGRAM_PACKED_DIR",
@@ -472,7 +484,7 @@
       },
       {
         "name": "VLLM_DISABLE_PYNCCL",
-        "value": "0"
+        "value": "1"
       },
       {
         "name": "VLLM_ENGINE_READY_TIMEOUT_S",
@@ -499,14 +511,6 @@
         "value": "0"
       },
       {
-        "name": "NCCL_IB_TC",
-        "value": "106"
-      },
-      {
-        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
-        "value": "106"
-      },
-      {
         "name": "SPARKNET_ROCE_CACHE_DIR",
         "value": "/opt/sparknet/roce"
       }
@@ -528,7 +532,7 @@
     "knobs": {},
     "max_batch_tokens": {
       "change_effect": "restart",
-      "value": 4096
+      "value": 4144
     }
   },
   "topology": {

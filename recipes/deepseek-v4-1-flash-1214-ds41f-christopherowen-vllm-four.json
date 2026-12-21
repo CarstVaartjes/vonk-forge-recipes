@@ -66,11 +66,11 @@
       "DeepSeek AI",
       "vLLM contributors"
     ],
-    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/585cf27ce4ceaa7bc083a3b6899d7c99daf05406/config/cluster.json"
+    "source_reference": "https://github.com/christopherowen/spark-ds41f/blob/4167330a5ed427130c5c40873842bafc83b9b189/config/cluster.json"
   },
   "release": {
-    "released_at": "2026-12-14",
-    "version": "spark-ds41f-1214"
+    "released_at": "2026-12-21",
+    "version": "spark-ds41f-1221"
   },
   "runtime": {
     "arguments": [
@@ -212,7 +212,7 @@
       {
         "name": "long-prefill-token-threshold",
         "setting": null,
-        "value": 16192
+        "value": 16384
       },
       {
         "name": "async-scheduling",
@@ -272,7 +272,12 @@
       {
         "name": "additional-config",
         "setting": null,
-        "value": "{\"ced\":{\"prefix_extend\":false,\"replay_window\":128},\"dead_rows_tau\":0.2,\"display_carveout_weights\":false,\"l2_prefetch\":{\"enabled\":true,\"ffn_mb\":12,\"grid\":2,\"next_mb\":12,\"wo_bands\":\"17-32=10\",\"wo_mb\":15},\"scheduler\":{\"idle_burst_coalesce_ms\":20,\"idle_burst_quiet_ms\":0.4,\"late_admission_layer\":30},\"sink\":{\"enabled\":true}}"
+        "value": "{\"ced\":{\"prefix_extend\":true,\"replay_window\":128},\"dead_rows_tau\":0.2,\"display_carveout_weights\":false,\"draft_quantization\":true,\"l2_prefetch\":{\"enabled\":true,\"ffn_mb\":12,\"grid\":4,\"next_mb\":12,\"wo_bands\":\"17-32=10\",\"wo_mb\":15},\"scheduler\":{\"idle_burst_coalesce_ms\":20,\"idle_burst_quiet_ms\":0.4,\"late_admission_layer\":30,\"prefill_layer_segments\":{\"boundaries\":[2,5,8,11,14,17,20],\"enabled\":true,\"max_interleave_steps\":1,\"min_tokens\":4096}},\"sink\":{\"bos_cos_threshold\":0.7,\"enabled\":true,\"low_threshold\":40000.0,\"threshold\":70000.0}}"
+      },
+      {
+        "name": "kv-transfer-config",
+        "setting": null,
+        "value": "{\"kv_connector\":\"SparkNVMeKVConnector\",\"kv_connector_extra_config\":{\"min_offload_tokens\":4096,\"nvme_capacity_gb\":64,\"nvme_defer_stores_during_expert_io\":true,\"nvme_eviction_policy\":\"leaf_first\",\"nvme_ring_dir\":\"/outputs/cache/spark-ds41f/kv-nvme\",\"spec_module_path\":\"spark_ds41.kv_offload.spec\",\"spec_name\":\"SparkNVMeOffloadingSpec\"},\"kv_connector_module_path\":\"spark_ds41.kv_offload.connector\",\"kv_load_failure_policy\":\"recompute\",\"kv_role\":\"kv_both\"}"
       }
     ],
     "engine": "vllm",
@@ -355,6 +360,10 @@
         "value": "1"
       },
       {
+        "name": "NCCL_IB_TC",
+        "value": "106"
+      },
+      {
         "name": "NCCL_IGNORE_CPU_AFFINITY",
         "value": "1"
       },
@@ -424,11 +433,15 @@
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_CAPACITY_BYTES",
-        "value": "2097152"
+        "value": "4194304"
       },
       {
         "name": "SPARKNET_ROCE_ALLREDUCE_DISPATCH_MAX_BYTES",
-        "value": "2097152"
+        "value": "4194304"
+      },
+      {
+        "name": "SPARKNET_ROCE_DIRECT_MESH_MB",
+        "value": "416"
       },
       {
         "name": "SPARKNET_ROCE_HOST_WAKE",
@@ -440,7 +453,7 @@
       },
       {
         "name": "SPARKNET_ROCE_MAX_COLLECTIVE_BYTES",
-        "value": "4194304"
+        "value": "16777216"
       },
       {
         "name": "SPARKNET_ROCE_PREFILL_POLL_BUSY",
@@ -452,7 +465,11 @@
       },
       {
         "name": "SPARKNET_ROCE_TIMEOUT_MS",
-        "value": "10000"
+        "value": "60000"
+      },
+      {
+        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
+        "value": "106"
       },
       {
         "name": "SPARK_DS41F_ENGRAM_PACKED_DIR",
@@ -472,7 +489,7 @@
       },
       {
         "name": "VLLM_DISABLE_PYNCCL",
-        "value": "0"
+        "value": "1"
       },
       {
         "name": "VLLM_ENGINE_READY_TIMEOUT_S",
@@ -499,14 +516,6 @@
         "value": "0"
       },
       {
-        "name": "NCCL_IB_TC",
-        "value": "106"
-      },
-      {
-        "name": "SPARKNET_ROCE_TRAFFIC_CLASS",
-        "value": "106"
-      },
-      {
         "name": "SPARKNET_ROCE_CACHE_DIR",
         "value": "/opt/sparknet/roce"
       }
@@ -528,7 +537,7 @@
     "knobs": {},
     "max_batch_tokens": {
       "change_effect": "restart",
-      "value": 16384
+      "value": 16576
     }
   },
   "topology": {
@@ -550,7 +559,7 @@
             "artifact_bytes": 510311319797,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
-            "working_bytes": 83000000000
+            "working_bytes": 151719476736
           },
           "memory": {
             "peak_bytes": 121000000000,
@@ -567,7 +576,7 @@
             "artifact_bytes": 510311319797,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 24000000000,
-            "working_bytes": 83000000000
+            "working_bytes": 151719476736
           },
           "memory": {
             "peak_bytes": 119000000000,
