@@ -31,7 +31,7 @@ RUN make -j4 SM_ARCH=sm_121a CUDA_HOME=/usr/local/cuda BUILD_DIR=build \
     && elfs="$(/usr/local/cuda/bin/cuobjdump --list-elf build/q4_engine)" \
     && case "${elfs}" in *sm_121a*) ;; *) echo "q4_engine has no sm_121a code" >&2; exit 1 ;; esac
 
-FROM docker.io/vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67
+FROM vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67
 ARG ALDRISE_COMMIT
 ARG ALDRISE_ARCHIVE_SHA256
 LABEL org.opencontainers.image.source="https://github.com/Blackwellboy/qwen4-the-italian-job-release" \
