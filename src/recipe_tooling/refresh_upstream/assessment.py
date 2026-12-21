@@ -321,7 +321,7 @@ class Assessor:
             str, str
         ] = {}  # stale vendored upstream path -> its new blob
         # A v2 model definition whose change leaves what the selection launches unchanged
-        # moves nothing this recipe runs (``kindling_v2.identity``).
+        # moves nothing this recipe runs (``kindling_v2.unchanged``).
         same: frozenset[str] = frozenset()
         if owns_adapter:
             assert pin is not None
@@ -717,15 +717,11 @@ class Assessor:
             )
 
         try:
-            before = kindling_v2.identities(selections, local)
-            after = kindling_v2.identities(selections, upstream)
+            unchanged = kindling_v2.unchanged(selections, local, upstream)
         except (ValueError, KeyError, TypeError, AttributeError):
             return frozenset()  # a definition that does not read is judged
         return frozenset(
-            path
-            for model in before
-            if before[model] == after[model]
-            for path in kindling_v2.files(model)
+            path for model in unchanged for path in kindling_v2.files(model)
         )
 
     def _review_vendored(
