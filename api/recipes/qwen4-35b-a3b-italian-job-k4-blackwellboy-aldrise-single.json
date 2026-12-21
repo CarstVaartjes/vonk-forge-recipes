@@ -6,7 +6,8 @@
     },
     "endpoints": [
       "/v1/chat/completions",
-      "/v1/completions"
+      "/v1/completions",
+      "/v1/messages"
     ],
     "input_modalities": {
       "audio": false,

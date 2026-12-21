@@ -33,8 +33,9 @@ FAKE_TASKSET = """#!/bin/bash
 shift 2
 exec "$@"
 """
-# Logs its argv and Q4_* environment as one JSON line, binds its socket (relative to its directory, so a long test path
-# stays under the socket path limit) and lives ENGINE_SECONDS; ENGINE_MODE=exit exits before binding.
+# Logs its argv and Q4_* environment as one JSON line and binds its socket (relative to its directory, so a long test path
+# stays under the socket path limit). ENGINE_MODE=exit exits before binding; ENGINE_MODE=exit-after-server exits once the
+# server has logged its start; otherwise it serves until stopped.
 FAKE_ENGINE = """import json, os, signal, socket, sys, time
 argv = sys.argv[1:]
 with open(os.environ["LOG"], "a") as log:
@@ -51,8 +52,11 @@ os.chdir(os.path.dirname(sock))
 server = socket.socket(socket.AF_UNIX)
 server.bind(os.path.basename(sock))
 server.listen()
-time.sleep(float(os.environ.get("ENGINE_SECONDS", "30")))
-sys.exit(5)
+if os.environ.get("ENGINE_MODE") == "exit-after-server":
+    while not any(line.startswith("server ") for line in open(os.environ["LOG"])):
+        time.sleep(0.02)
+    sys.exit(5)
+signal.pause()
 """
 FAKE_SERVER = """#!/bin/bash
 trap 'echo "server TERM" >> "$LOG"; kill $(jobs -p) 2>/dev/null; exit 0' TERM
@@ -164,7 +168,7 @@ def test_an_engine_that_exits_while_loading_ends_the_wrapper(launch) -> None:
 
 
 def test_an_engine_exit_after_start_ends_the_server(launch) -> None:
-    done, lines, _ = launch({"ENGINE_SECONDS": "2", "HTTP_SECONDS": "30"})
+    done, lines, _ = launch({"ENGINE_MODE": "exit-after-server", "HTTP_SECONDS": "30"})
     assert done.returncode == 5, done.stderr
     assert "server TERM" in lines
 
