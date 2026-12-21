@@ -73,6 +73,7 @@ from vonk_forge_contracts import (
     QualificationIdentity,
     QualificationRuntimeImage,
     RecipeDefinition,
+    RecipeQualificationEvidence,
     catalog_vocabulary,
     document_sha256,
     published_index_json,
@@ -184,6 +185,19 @@ def source_bundle(context: Path) -> tuple[bytes, list[dict[str, object]], str]:
         ]
     )
     return stream.getvalue(), metadata, digest
+
+
+def current_source_bundles(
+    root: Path,
+    recipe: RecipeDefinition,
+    digest: str,
+    evidence: RecipeQualificationEvidence,
+) -> dict[str, str]:
+    """The source bundle this document builds from now, where evidence names it."""
+    if not any(r.identity.content_sha256 == digest for r in evidence.records):
+        return {}
+    materialize_or_exit(root)  # mirrored files are part of the bundle
+    return {digest: source_bundle(root / recipe.execution.build.context.path)[2]}
 
 
 def source_manifest_sha256(files: list[dict[str, Any]]) -> str:
@@ -754,6 +768,15 @@ def build(
                 memory_models,
                 memory_inputs,
                 document_sha256(document),
+                source_bundles=current_source_bundles(
+                    ROOT,
+                    recipe,
+                    document_sha256(document),
+                    read_evidence(
+                        ROOT,
+                        f"{recipe.identity.publisher}/{recipe.identity.slug}",
+                    ),
+                ),
             ):
                 print(warning, file=sys.stderr)
         except Exception as error:
@@ -838,6 +861,7 @@ def build(
             recipe_by_slug[document["identity"]["slug"]],
             entry["content_sha256"],
             evidence,
+            {entry["content_sha256"]: entry["source_bundle_sha256"]},
         )
         if peaks:
             entry["measured_memory"] = PublishedMeasuredMemory(roles=peaks).model_dump(

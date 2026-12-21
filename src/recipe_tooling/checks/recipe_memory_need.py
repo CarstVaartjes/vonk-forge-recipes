@@ -18,6 +18,7 @@ import subprocess
 from pathlib import Path
 
 from recipe_tooling.added_lines import change_range
+from recipe_tooling.catalog_index import current_source_bundles
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.evidence_store import read_evidence
 from recipe_tooling.qualification.memory_need.args import memory_variants
@@ -132,7 +133,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"{key}: maximum loading floor {max(n.peak_bytes for n in needs)} bytes/rank"
             )
             continue
-        lowered = lowered_peaks(recipe, digest, read_evidence(ROOT, key))
+        evidence = read_evidence(ROOT, key)
+        source_bundles = current_source_bundles(ROOT, recipe, digest, evidence)
+        lowered = lowered_peaks(recipe, digest, evidence, source_bundles)
         if args.base:
             failures += lowered
         else:  # the whole catalog is advisory, always: untouched content is no change
@@ -140,7 +143,12 @@ def main(argv: list[str] | None = None) -> int:
             for item in lowered:
                 print(f"WARNING {item}")
         found = memory_estimate_findings(
-            recipe, models, inputs, document_digest=digest, touched=bool(args.base)
+            recipe,
+            models,
+            inputs,
+            document_digest=digest,
+            touched=bool(args.base),
+            source_bundles=source_bundles,
         )
         mismatches += [finding.text for finding in found]
         unavailable += [
@@ -152,9 +160,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"WARNING {finding.text}")
         if recipe.runtime.engine in {"vllm", "sglang"}:
             unchanged = unchanged_recipe(recipe, digest, inputs)
-            print(
-                f"{key}: hardware-proven={hardware_proven(recipe, digest)}; unchanged={unchanged}"
-            )
+            proven = hardware_proven(recipe, digest, evidence, source_bundles)
+            print(f"{key}: hardware-proven={proven}; unchanged={unchanged}")
         else:
             print(f"{key}: engine outside estimator scope")
         for note in memory_notes(recipe, models, inputs):

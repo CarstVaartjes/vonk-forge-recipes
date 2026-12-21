@@ -932,7 +932,7 @@ The catalog publishes what hardware measured as the entry's sibling key
 unknown entry keys). `published_measured_peaks` is the one publish rule: per
 role, the evidence row of the exact content, converted once by
 `measured_peak_bytes` (use less the 2 GiB OS floor), only while that content is
-hardware-proven and only when the row covers every launch variant
+hardware-proven for the source bundle it builds from now, and only when the row covers every launch variant
 (`keeps_measured_peaks`, or a single variant) or measured more than declared.
 `measured_peak_bytes` is information; `peak_bytes` is what admission reads. A
 measurement above the admission maximum keeps `peak_bytes` at the declared peak

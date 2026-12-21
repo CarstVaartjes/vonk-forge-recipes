@@ -1173,9 +1173,11 @@ as evidence. A GET case's error, an error before any such POST, and an error who
 stay `smoke-request`: the gateway may be answering for an engine it cannot reach
 (`smoke.smoke_service`, `tests/sweep/test_sweep_vonkctl_smoke.py`).
 
-Qualification evidence binds recipe content, the known image digest (its build
-key is recorded but never compared) and Model digests. Requeues and `--retry-failed`
-use `derive_status` only. Library publication alone is not a content change.
+Qualification evidence binds recipe content, the source bundle, the known image
+digest (its build key is recorded but never compared) and Model digests. Requeues
+and `--retry-failed` use `derive_status` only. The memory-need “hardware-proven”
+answer (`memory_need/evidence.py::hardware_proven`) is that reducer too, given the
+source bundle the current document builds from. Library publication alone is not a content change.
 `--no-revalidate` preserves old passes on content changes.
 Keep prior verdicts visible while retesting. Record deployed API provenance
 separately from signed publication and CLI versions; a publication does not

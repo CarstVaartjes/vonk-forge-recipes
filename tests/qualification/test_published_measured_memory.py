@@ -194,6 +194,18 @@ def test_content_that_is_not_hardware_proven_publishes_nothing() -> None:
     assert published(slug, unproven, recipe) == ()
 
 
+def test_a_changed_source_bundle_alone_ends_the_proof() -> None:
+    slug = "deepseek-v4-1-flash-exl3-sfxnz-vllm-dual"
+    recipe, digest = declaring(slug, 100 * GB), digest_of(slug)
+    evidence = measured(slug, ("entrypoint", 130 * GB, None))
+    [passed] = evidence.records
+    identity = passed.identity.model_copy(update={"source_bundle_sha256": "1" * 64})
+    bound_record = passed.model_copy(update={"identity": identity})
+    bound = evidence.model_copy(update={"records": (bound_record,)})
+    assert published_measured_peaks(recipe, digest, bound, {digest: "1" * 64})
+    assert not published_measured_peaks(recipe, digest, bound, {digest: "2" * 64})
+
+
 def test_a_later_recipe_failure_withdraws_the_value() -> None:
     slug = "deepseek-v4-1-flash-exl3-sfxnz-vllm-dual"
     recipe = declaring(slug, 100 * GB)
@@ -279,6 +291,7 @@ def test_the_catalog_carries_the_sibling_key_exactly_where_rows_publish() -> Non
             )
             if (ROOT / "qualification/evidence" / f"{key}.json").is_file()
             else RecipeQualificationEvidence(recipe_key=key),
+            {entry["content_sha256"]: entry["source_bundle_sha256"]},
         )
         if expected:
             keyed += 1

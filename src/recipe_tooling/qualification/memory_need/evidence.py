@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from decimal import ROUND_CEILING, Decimal
 from pathlib import Path
 
@@ -67,19 +68,25 @@ def hardware_proven(
     recipe: RecipeDefinition,
     document_digest: str,
     evidence: RecipeQualificationEvidence | None = None,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> bool:
     """Use the qualification reducer, including later failures.
 
     ``evidence`` is the recipe's evidence when the caller already read it.
+    ``source_bundles`` names, per content digest, the source bundle that content
+    builds from now; content it does not name (replaced content) is judged under
+    its record's own bundle.
     """
 
     key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
     evidence = evidence if evidence is not None else _evidence(key)
+    bundle = (source_bundles or {}).get(document_digest)
     for record in evidence.records:
         if record.identity.content_sha256 != document_digest:
             continue
         identity = record.identity.model_copy(
             update={"required_sparks": recipe.topology.node_count}
+            | ({} if bundle is None else {"source_bundle_sha256": bundle})
         )
         if (
             derive_status(
@@ -108,6 +115,7 @@ def published_measured_peaks(
     recipe: RecipeDefinition,
     document_digest: str,
     evidence: RecipeQualificationEvidence,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> tuple[PublishedRoleMemory, ...]:
     """The measured steady peak per role the catalog carries for exactly this content.
 
@@ -120,7 +128,7 @@ def published_measured_peaks(
     information and flagged, while ``peak_bytes`` stays the declared peak: the
     Controller admits on the declaration and warns.
     """
-    if not hardware_proven(recipe, document_digest, evidence):
+    if not hardware_proven(recipe, document_digest, evidence, source_bundles):
         return ()
     rows = {
         row.role: row
@@ -207,13 +215,16 @@ def carried_peaks(
 
 
 def lowered_peaks(
-    recipe: RecipeDefinition, digest: str, evidence: RecipeQualificationEvidence
+    recipe: RecipeDefinition,
+    digest: str,
+    evidence: RecipeQualificationEvidence,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> list[str]:
     """Roles declaring less than the replaced content measured, without own measurement."""
     carried = carried_peaks(recipe, evidence, digest)
     own = (
         {row.role for row in evidence.measured_memory if row.content_sha256 == digest}
-        if hardware_proven(recipe, digest, evidence)
+        if hardware_proven(recipe, digest, evidence, source_bundles)
         else set()
     )
     key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
@@ -294,7 +305,9 @@ def _rows_by_content(
 
 
 def measured_budgets(
-    recipe: RecipeDefinition, evidence: RecipeQualificationEvidence
+    recipe: RecipeDefinition,
+    evidence: RecipeQualificationEvidence,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> dict[str, int]:
     """Budget per content that qualifies for ``measured_budget`` (and for retention).
 
@@ -315,7 +328,7 @@ def measured_budgets(
                 )
                 for role in recipe.topology.roles
             )
-            and hardware_proven(recipe, content, evidence)
+            and hardware_proven(recipe, content, evidence, source_bundles)
         ):
             budgets[content] = min(b for b in ran if b is not None)
     return budgets
@@ -324,6 +337,7 @@ def measured_budgets(
 def measured_budget(
     recipe: RecipeDefinition,
     replaced: tuple[RecipeDefinition, str] | None = None,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> int | None:
     """The largest vLLM budget under which hardware measured these declared peaks.
 
@@ -341,7 +355,7 @@ def measured_budget(
     key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
     evidence = _evidence(key)
     by_content = _rows_by_content(evidence)
-    budgets = list(measured_budgets(recipe, evidence).values())
+    budgets = list(measured_budgets(recipe, evidence, source_bundles).values())
     if replaced is not None:
         old, digest = replaced
         before = {r.name: r.resources.memory.peak_bytes for r in old.topology.roles}

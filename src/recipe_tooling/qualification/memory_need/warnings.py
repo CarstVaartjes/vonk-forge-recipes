@@ -118,12 +118,18 @@ def memory_estimate_warnings(
     *,
     document_digest: str,
     touched: bool = False,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> list[str]:
     """The text of ``memory_estimate_findings``."""
     return [
         finding.text
         for finding in memory_estimate_findings(
-            recipe, models, inputs, document_digest=document_digest, touched=touched
+            recipe,
+            models,
+            inputs,
+            document_digest=document_digest,
+            touched=touched,
+            source_bundles=source_bundles,
         )
     ]
 
@@ -135,6 +141,7 @@ def memory_estimate_findings(
     *,
     document_digest: str,
     touched: bool = False,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> list[EstimateFinding]:
     """Where the declared memory disagrees with the estimate; none of it blocks.
 
@@ -150,7 +157,9 @@ def memory_estimate_findings(
     """
     key = f"{recipe.identity.publisher}/{recipe.identity.slug}"
     unchanged = mn_evidence.unchanged_recipe(recipe, document_digest, inputs)
-    if unchanged and mn_evidence.hardware_proven(recipe, document_digest):
+    if unchanged and mn_evidence.hardware_proven(
+        recipe, document_digest, None, source_bundles
+    ):
         return []  # measured peaks govern content the hardware already proved
     warnings = estimate_problems(
         key, lambda: mn_vllm.absolute_kv_warnings(recipe, models, inputs)
@@ -177,7 +186,7 @@ def memory_estimate_findings(
     if recipe.runtime.engine not in {"vllm", "sglang"}:
         return warnings
     single = recipe.topology.node_count == 1
-    measured = mn_evidence.measured_budget(recipe)
+    measured = mn_evidence.measured_budget(recipe, None, source_bundles)
     for variant in mn_args.memory_variants(recipe):
         warnings += missing_geometry_findings(variant, models, inputs, key)
         warnings += estimate_problems(
@@ -441,6 +450,7 @@ def memory_warnings(
     document_digest: str = "",
     *,
     touched: bool = False,
+    source_bundles: Mapping[str, str] | None = None,
 ) -> list[str]:
     """Catalog estimates and where the declaration disagrees, then the notes.
 
@@ -450,7 +460,12 @@ def memory_warnings(
     return [
         f"WARNING {item}"
         for item in memory_estimate_warnings(
-            recipe, models, inputs, document_digest=document_digest, touched=touched
+            recipe,
+            models,
+            inputs,
+            document_digest=document_digest,
+            touched=touched,
+            source_bundles=source_bundles,
         )
     ] + memory_notes(recipe, models, inputs)
 

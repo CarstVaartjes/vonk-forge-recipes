@@ -573,6 +573,8 @@ def test_catalog_derives_after_resolving_release_image(
     )
     write_evidence(tmp_path, Evidence(recipe_key=key, records=(record(identity),)))
     monkeypatch.setitem(globals_, "ROOT", tmp_path)
+    # Packaging is faked below, so this root has no build context to read either.
+    monkeypatch.setitem(globals_, "current_source_bundles", lambda *_: {})
     monkeypatch.setitem(
         globals_,
         "recipe_package",
