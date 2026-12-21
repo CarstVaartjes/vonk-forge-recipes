@@ -1144,7 +1144,7 @@ with the exit as evidence, never a model failure, and every run reopens it
 (`workload_exit.unless_host_fault`, `verdict.uncertain_outcome`) until the same host fault on the same
 content identity has repeated three times (`Sweep._bound_identical_exit`): then it stays recorded
 `deferred` with `identical_exits` (`verdict.bounded`) and reopens when no Spark shows the fault any
-more (`Sweep.requeue_uncertain`; the count restarts) or on a release change. An exit whose
+more (`verdict.uncertain_outcome(healed=...)`, read by `Sweep.requeue_uncertain` and by the plan that starts a serve run; the count restarts) or on a release change. An exit whose
 cause fragmented memory cannot produce (`workload_exit.DETERMINISTIC_EXIT_CAUSES`: `bad_arguments`,
 `missing_file`, `unsupported_gpu_arch`, `image_arch_mismatch`) keeps its own verdict on any Spark, and
 so does an `oom_killed` exit (a kernel kill of the engine). The fault is the fleet view's typed

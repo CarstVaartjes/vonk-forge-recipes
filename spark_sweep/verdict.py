@@ -656,17 +656,20 @@ def bounded(evidence: Mapping[str, Any]) -> bool:
     return bool(evidence.get("identical_exits"))
 
 
-def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
-    """A deferral whose evidence no longer justifies a terminal result: every run reopens it."""
+def uncertain_outcome(entry: Mapping[str, Any], *, healed: bool) -> bool:
+    """A deferral whose evidence no longer justifies a terminal result: every run reopens it.
+
+    ``healed``: no Spark of the fleet shows a host fault now (``workload_exit.host_fault``).
+    """
     return entry.get("status") == RecipeStatus.DEFERRED and (
         entry.get("failure_class") in OBSERVE_CLASSES
         # Skew is per process: a restart re-reads the authored source.
         or entry.get("failure_class") == SKEWED
         # A host fault heals with the host (a reboot defragments its memory); one that
-        # repeated identically is bounded (``Sweep._bound_identical_exit``) and stays.
+        # repeated identically is bounded (``Sweep._bound_identical_exit``) and waits for it.
         or (
             entry.get("failure_class") == SweepFailureClass.HOST_FAULT
-            and not bounded(entry.get("evidence") or {})
+            and (healed or not bounded(entry.get("evidence") or {}))
         )
         # A review refusal the sweep once ended as a fit verdict: only the
         # Controller's final words still do (the rest are its waits). A
