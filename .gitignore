@@ -129,6 +129,7 @@ secrets/
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/LICENSE
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/base/LICENSE
 /adapters/deepseek/vcruz305-1017-exl3-sage-single/scan-sm121.py
+/adapters/deepseek/vcruz305-rexl3-1214-single/scan-sm121.py
 /adapters/ernie/atakann-vllm-dual/LICENSE
 /adapters/ernie/atakann-vllm-dual/peer_watch.py
 /adapters/ernie/lastingchild-spark-ernie55-dual/LICENSE

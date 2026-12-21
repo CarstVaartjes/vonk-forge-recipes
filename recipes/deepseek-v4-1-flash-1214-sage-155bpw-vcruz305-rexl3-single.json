@@ -1,0 +1,276 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "2ab6381d970b211fb93853796dc6707eb8a72575a375c422b17cf4d8b2641701",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/deepseek/vcruz305-rexl3-1214-single"
+      },
+      "dockerfile": "adapters/deepseek/vcruz305-rexl3-1214-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "deepseek-v4-1-flash-1214-sage-155bpw-vcruz305-rexl3-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "ad90f0d91dc0c3f6c546742659c27a6a2ba0c8e4dd354fa6df1a7e7405ab4614",
+        "kind": "model",
+        "publisher": "vcruz305",
+        "slug": "deepseek-v4-1-flash-1214-sage-rexl3-1-55bpw-943a30c6"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "vcruz305 (the DeepSeek-V4.1-Flash-1214 SAGE REXL3 pack and the serving kit, MIT)",
+      "REXL3 (the rexl3-serve engine, AGPL-3.0)",
+      "DeepSeek-AI (DeepSeek-V4.1-Flash-1214, MIT)"
+    ],
+    "source_reference": "https://github.com/vcruz305/DeepSeek-V4.1-Flash-1214-SAGE-REXL3-recipe/tree/c03c45fb9b008ee2e8105eaa5155320e91827129/dgx-spark"
+  },
+  "release": {
+    "released_at": "2026-12-21",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "model",
+        "setting": null,
+        "value": "/models/target"
+      },
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 8888
+      },
+      {
+        "name": "allow-keyless-network-bind",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw"
+      },
+      {
+        "name": "slots",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "prefill-chunk",
+        "setting": null,
+        "value": 4096
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "q4"
+      },
+      {
+        "name": "spec",
+        "setting": null,
+        "value": "auto"
+      },
+      {
+        "name": "default-thinking",
+        "setting": null,
+        "value": "template"
+      },
+      {
+        "name": "prefix-cache",
+        "setting": null,
+        "value": "on"
+      },
+      {
+        "name": "request-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "queue-timeout",
+        "setting": null,
+        "value": 3600
+      },
+      {
+        "name": "allow-unvalidated-pack",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "default-reasoning-effort",
+        "setting": null,
+        "value": "high"
+      },
+      {
+        "name": "no-video",
+        "setting": null,
+        "value": true
+      }
+    ],
+    "engine": "rexl3",
+    "entrypoint": [
+      "/opt/vonk/bin/rexl3-serve"
+    ],
+    "environment": [
+      {
+        "name": "REXL3_DSV41_KV",
+        "value": "q4"
+      },
+      {
+        "name": "REXL3_DSV41_SPEC_LEARN",
+        "value": "1"
+      },
+      {
+        "name": "REXL3_DSV41_MOE_TOPP",
+        "value": "1.0"
+      },
+      {
+        "name": "REXL3_GLM_PDL",
+        "value": "15"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 4
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 320274070023,
+            "image_bytes": 6000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 5000000000
+          },
+          "memory": {
+            "peak_bytes": 119614839194,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

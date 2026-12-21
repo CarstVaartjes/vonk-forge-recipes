@@ -8,21 +8,26 @@ import resource
 import subprocess
 from pathlib import Path
 
+import pytest
 from repo_root import ROOT
 
-LAUNCHER = ROOT / "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
+LAUNCHERS = [
+    ROOT / "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve",
+    ROOT / "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
+]
 ENGINE_PATH = "/opt/vonk/libexec/rexl3-serve"
 # Prints its arguments one a line, then the open-file limit it runs with.
 FAKE_ENGINE = '#!/bin/sh\nfor argument in "$@"; do echo "arg:$argument"; done\necho "nofile:$(ulimit -n)"\n'
 
 
+@pytest.mark.parametrize("launcher_path", LAUNCHERS, ids=lambda path: path.parent.name)
 def test_the_engine_gets_every_argument_and_a_raised_open_file_limit(
-    tmp_path: Path,
+    tmp_path: Path, launcher_path: Path
 ) -> None:
     engine = tmp_path / "rexl3-serve"
     engine.write_text(FAKE_ENGINE)
     engine.chmod(0o755)
-    text = LAUNCHER.read_text()
+    text = launcher_path.read_text()
     assert ENGINE_PATH in text
     launcher = tmp_path / "launcher"
     launcher.write_text(text.replace(ENGINE_PATH, str(engine)))

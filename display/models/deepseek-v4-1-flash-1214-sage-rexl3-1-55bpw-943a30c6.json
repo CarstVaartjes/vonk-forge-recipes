@@ -1,0 +1,44 @@
+{
+  "capabilities": [
+    "chat",
+    "image-understanding",
+    "reasoning",
+    "text-generation",
+    "tool-use"
+  ],
+  "description": "vcruz305's SAGE mixed-precision REXL3 (EXL3 trellis) quantization of DeepSeek V4.1 Flash 1214 at 1.55 bits per weight, sized for one DGX Spark: the weights the GPU holds are the text layers, the three multi-token-prediction layers and the vision tower (about 109 GiB, every expert resident), and 188.9 GiB of unquantized Engram tables are read from NVMe (298.3 GiB on disk). It is served by REXL3's rexl3-serve and carries no validation receipt, so the server needs --allow-unvalidated-pack. Information only.",
+  "family_title": "DeepSeek",
+  "identity": {
+    "publisher": "vcruz305",
+    "slug": "deepseek-v4-1-flash-1214-sage-rexl3-1-55bpw-943a30c6"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vcruz305",
+      "DeepSeek-AI"
+    ],
+    "spdx": "MIT",
+    "url": "https://huggingface.co/vcruz305/DSV4.1-Flash-1214-SAGE-REXL3-1.55bpw/blob/943a30c66b391db14b70bf01efdeffde23d45a90/LICENSE"
+  },
+  "lineage": {
+    "base_model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "family": "deepseek",
+    "generation": "DeepSeek V4.1",
+    "line": "deepseek-flash",
+    "model": "deepseek-v4-1-flash-1214",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image"
+  ],
+  "model_title": "DeepSeek V4.1 Flash 1214",
+  "tags": [
+    "1214",
+    "deepseek",
+    "rexl3",
+    "sage",
+    "vcruz305"
+  ]
+}
