@@ -82,7 +82,11 @@ COPY --from=codecs /opt/codecs/lib/ /opt/tensorfold/native/lib/
 COPY --from=codecs /opt/codecs/doc/ /opt/tensorfold/share/doc/tensorfold/LICENSES-codecs/
 RUN ln -s /opt/tensorfold/native/bin/tensorfold-native /usr/local/bin/tensorfold-native
 COPY licenses /opt/vonk/licenses
-COPY chat_template.jinja /opt/vonk/templates/chat_template.jinja
+# The creator's template (scripts/chat_template.jinja) pre-opens the thinking-off prompt as `assistant to=user`, so the model cannot
+# address a tool: on hardware (sweep T_PRODUCT, tools offered, enable_thinking=false) it answered "17 x 19 = 323" as text with no
+# tool_calls. Ours differs only there: thinking off ends at `<|start|>assistant` (as Meta's template and the tonyd2wild sibling do) and
+# the model writes its own header, which TensorFold's reply reader handles (a `to=self` message is dropped with thinking off).
+COPY vonk-muse-glimmer-1-5-tensorfold-chat-template.jinja /opt/vonk/templates/chat_template.jinja
 COPY --chmod=0755 tensorfold-serve /opt/vonk/bin/tensorfold-serve
 RUN test -x "$(command -v tensorfold-native)" \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
