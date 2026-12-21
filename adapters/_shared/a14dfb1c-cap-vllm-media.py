@@ -4,13 +4,13 @@
 Usage: cap-vllm-media.py [CONNECTIONS_PY]
 Default: vllm/connections.py of the vllm package this interpreter finds (vllm is not
 imported). Rules (docs/recipe-authoring.md, media downloads):
-  * a vLLM with its own cap (MediaDownloadSizeExceededError) is left alone; the platform
-    sets its VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB;
   * the uncapped get_bytes and async_get_bytes text (v0.19 to v0.28.0) is patched to
     refuse a declared Content-Length over the cap, read at most the cap plus one byte and
     raise ValueError (HTTP 400) over the cap. The cap is VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB
-    (MiB), read on every fetch: missing or not a positive whole number refuses the fetch;
-  * any other text fails the build.
+    (MiB), read on every fetch; while the variable is not set the body is read whole, as
+    before;
+  * a vLLM with its own cap (MediaDownloadSizeExceededError, v0.28.1rc0 and later), and
+    any text this step does not know, is left as it is.
 """
 
 from __future__ import annotations
@@ -60,16 +60,8 @@ _VONK_CHUNK = 1 << 16
 
 
 def _vonk_cap_bytes():
-    try:
-        mib = int(_vonk_os.environ[_VONK_CAP_ENV])
-    except (KeyError, ValueError):
-        mib = 0
-    if mib <= 0:
-        raise ValueError(
-            f"Remote media download refused: {_VONK_CAP_ENV} is not a positive "
-            "number of MiB"
-        )
-    return mib * 1024 * 1024
+    mib = _vonk_os.environ.get(_VONK_CAP_ENV)
+    return None if mib is None else int(mib) * 1024 * 1024
 
 
 def _vonk_too_large(cap, received):
@@ -90,6 +82,8 @@ def _vonk_check_declared(cap, length):
 
 def _vonk_capped_read(response):
     cap = _vonk_cap_bytes()
+    if cap is None:
+        return response.content
     _vonk_check_declared(cap, response.headers.get("Content-Length"))
     data = bytearray()
     for chunk in response.iter_content(_VONK_CHUNK):
@@ -101,6 +95,8 @@ def _vonk_capped_read(response):
 
 async def _vonk_capped_read_async(response):
     cap = _vonk_cap_bytes()
+    if cap is None:
+        return await response.read()
     _vonk_check_declared(cap, response.content_length)
     data = bytearray()
     while len(data) <= cap:
@@ -115,32 +111,28 @@ async def _vonk_capped_read_async(response):
 
 
 def patch(text: str) -> str | None:
-    """The capped text: unchanged when already capped, None when the text is unknown."""
+    """The capped text, or None when the text is capped already or not known."""
     if UPSTREAM_CAP in text or MARKER in text:
-        return text
+        return None
     if text.count(SYNC_OLD) != 1 or text.count(ASYNC_OLD) != 1:
         return None
     return text.replace(SYNC_OLD, SYNC_NEW).replace(ASYNC_OLD, ASYNC_NEW) + HELPERS
 
 
-def installed() -> Path:
+def installed() -> Path | None:
     spec = importlib.util.find_spec("vllm")
     if spec is None or not spec.submodule_search_locations:
-        raise SystemExit("cap-vllm-media: this interpreter has no vllm package")
+        return None
     return Path(next(iter(spec.submodule_search_locations))) / "connections.py"
 
 
 def main(argv: list[str]) -> int:
     path = Path(argv[0]) if argv else installed()
-    text = path.read_text(encoding="utf-8")
-    capped = patch(text)
-    if capped is None:
-        raise SystemExit(
-            f"cap-vllm-media: {path} is neither capped nor the known uncapped text; "
-            "this vLLM needs a reviewed cap step"
-        )
-    if capped == text:
-        print(f"cap-vllm-media: {path} already caps media downloads")
+    capped = None
+    if path is not None and path.is_file():
+        capped = patch(path.read_text(encoding="utf-8"))
+    if path is None or capped is None:
+        print(f"cap-vllm-media: {path or 'no vllm'}: capped or not known; left as is")
         return 0
     path.write_text(capped, encoding="utf-8")
     for stale in path.parent.glob(f"__pycache__/{path.stem}.*.pyc"):

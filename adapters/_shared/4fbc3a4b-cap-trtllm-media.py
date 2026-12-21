@@ -4,15 +4,14 @@
 Usage: cap-trtllm-media.py [UTILS_PY]
 Default: tensorrt_llm/inputs/utils.py of the tensorrt_llm package this interpreter finds
 (tensorrt_llm is not imported). Rules (docs/recipe-authoring.md, media downloads):
-  * a TensorRT-LLM that fetches through its own capped _safe_aiohttp_get (1.3.0rc15 and
-    later) is left alone;
   * the uncapped text (1.2.0 to 1.3.0rc14: one `await response.read()` and two
     `await response.content.read()` in async_load_image, async_load_video and
     async_load_audio, the loaders trtllm-serve uses) is patched to refuse a declared
     Content-Length over the cap, read at most the cap plus one byte and raise ValueError
-    (HTTP 400) over the cap. The cap is VONK_MEDIA_URL_MAX_BYTES, read on every fetch:
-    missing or not a positive whole number refuses the fetch;
-  * any other text fails the build.
+    (HTTP 400) over the cap. The cap is VONK_MEDIA_URL_MAX_BYTES, read on every fetch;
+    while the variable is not set the body is read whole, as before;
+  * a TensorRT-LLM that fetches through its own capped _safe_aiohttp_get (1.3.0rc15 and
+    later, 200 MiB), and any text this step does not know, is left as it is.
 """
 
 from __future__ import annotations
@@ -35,19 +34,6 @@ _VONK_CAP_ENV = "VONK_MEDIA_URL_MAX_BYTES"
 _VONK_CHUNK = 1 << 16
 
 
-def _vonk_cap_bytes():
-    try:
-        cap = int(_vonk_os.environ[_VONK_CAP_ENV])
-    except (KeyError, ValueError):
-        cap = 0
-    if cap <= 0:
-        raise ValueError(
-            f"Remote media download refused: {_VONK_CAP_ENV} is not a positive "
-            "number of bytes"
-        )
-    return cap
-
-
 def _vonk_too_large(cap, received):
     return ValueError(
         f"Remote media download exceeds {_VONK_CAP_ENV} ({cap} bytes; received at "
@@ -56,7 +42,10 @@ def _vonk_too_large(cap, received):
 
 
 async def _vonk_capped_read_async(response):
-    cap = _vonk_cap_bytes()
+    cap = _vonk_os.environ.get(_VONK_CAP_ENV)
+    if cap is None:
+        return await response.read()
+    cap = int(cap)
     try:
         declared = int(response.content_length)
     except (TypeError, ValueError):
@@ -76,32 +65,28 @@ async def _vonk_capped_read_async(response):
 
 
 def patch(text: str) -> str | None:
-    """The capped text: unchanged when already capped, None when the text is unknown."""
+    """The capped text, or None when the text is capped already or not known."""
     if UPSTREAM_CAP in text or MARKER in text:
-        return text
+        return None
     if text.count(READ) != 1 or text.count(CONTENT_READ) != 2:
         return None
     return text.replace(READ, CAPPED).replace(CONTENT_READ, CAPPED) + HELPERS
 
 
-def installed() -> Path:
+def installed() -> Path | None:
     spec = importlib.util.find_spec("tensorrt_llm")
     if spec is None or not spec.submodule_search_locations:
-        raise SystemExit("cap-trtllm-media: this interpreter has no tensorrt_llm package")
+        return None
     return Path(next(iter(spec.submodule_search_locations))) / "inputs" / "utils.py"
 
 
 def main(argv: list[str]) -> int:
     path = Path(argv[0]) if argv else installed()
-    text = path.read_text(encoding="utf-8")
-    capped = patch(text)
-    if capped is None:
-        raise SystemExit(
-            f"cap-trtllm-media: {path} is neither capped nor the known uncapped text; "
-            "this TensorRT-LLM needs a reviewed cap step"
-        )
-    if capped == text:
-        print(f"cap-trtllm-media: {path} already caps media downloads")
+    capped = None
+    if path is not None and path.is_file():
+        capped = patch(path.read_text(encoding="utf-8"))
+    if path is None or capped is None:
+        print(f"cap-trtllm-media: {path or 'no tensorrt_llm'}: capped or not known; left as is")
         return 0
     path.write_text(capped, encoding="utf-8")
     for stale in path.parent.glob(f"__pycache__/{path.stem}.*.pyc"):

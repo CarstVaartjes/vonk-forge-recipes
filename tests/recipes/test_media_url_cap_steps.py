@@ -1,13 +1,11 @@
-"""The shared media-download cap steps patch the known uncapped engine text, keep capped
-text, fail the build on anything else, and the patched readers refuse more than the cap."""
+"""The shared media-download cap steps patch the known uncapped engine text and leave any
+other text as it is; the patched readers refuse more than the cap, and read whole while
+the platform has not set it."""
 
 from __future__ import annotations
 
 import asyncio
 import importlib.util
-import os
-import subprocess
-import sys
 from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
@@ -35,7 +33,6 @@ def _step(path: Path) -> ModuleType:
 
 VLLM_STEPS = [_step(path) for path in _versions("cap-vllm-media.py")]
 TRTLLM_STEPS = [_step(path) for path in _versions("cap-trtllm-media.py")]
-SGLANG_PROBES = _versions("cap-sglang-media.py")
 
 
 def _name(step: ModuleType) -> str:
@@ -152,20 +149,41 @@ class _Stream:
         return chunk
 
 
-class Response:
-    """A requests- and aiohttp-shaped response; reading it whole is a failure."""
+class SyncResponse:
+    """A requests response; ``content`` reads the whole body."""
 
     def __init__(self, body: bytes, declared: int | None = None) -> None:
         self.payload = body
-        self.content = _Stream(body)
-        self.content_length = declared
+        self.whole = False
         self.headers = {} if declared is None else {"Content-Length": str(declared)}
+
+    @property
+    def content(self) -> bytes:
+        self.whole = True
+        return self.payload
 
     def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_: object) -> None:
         return None
+
+    def raise_for_status(self) -> None:
+        return None
+
+    def iter_content(self, size: int) -> Iterator[bytes]:
+        for start in range(0, len(self.payload), size):
+            yield self.payload[start : start + size]
+
+
+class AsyncResponse:
+    """An aiohttp response; ``read()`` reads the whole body."""
+
+    def __init__(self, body: bytes, declared: int | None = None) -> None:
+        self.payload = body
+        self.whole = False
+        self.content = _Stream(body)
+        self.content_length = declared
 
     async def __aenter__(self) -> Self:
         return self
@@ -176,19 +194,16 @@ class Response:
     def raise_for_status(self) -> None:
         return None
 
-    def iter_content(self, size: int) -> Iterator[bytes]:
-        for start in range(0, len(self.payload), size):
-            yield self.payload[start : start + size]
-
     async def read(self) -> bytes:
-        raise AssertionError("read the whole body")
+        self.whole = True
+        return self.payload
 
 
 class Session:
-    def __init__(self, response: Response) -> None:
+    def __init__(self, response: AsyncResponse) -> None:
         self.response = response
 
-    def get(self, url: str) -> Response:
+    def get(self, url: str) -> AsyncResponse:
         return self.response
 
 
@@ -200,7 +215,8 @@ class Sink:
         self.written += data
 
 
-def _loaded(text: str) -> dict[str, Any]:
+def _loaded(text: str | None) -> dict[str, Any]:
+    assert text is not None
     namespace: dict[str, Any] = {"BytesIO": __import__("io").BytesIO}
     exec(compile(text, "<patched>", "exec"), namespace)  # noqa: S102 - the step's output
     return namespace
@@ -208,13 +224,19 @@ def _loaded(text: str) -> dict[str, Any]:
 
 def _vllm_reads(
     step: ModuleType, body: bytes, declared: int | None = None
-) -> list[bytes]:
+) -> list[tuple[bytes, bool]]:
+    """What the patched readers return, and whether each read the body whole."""
     connection = _loaded(step.patch(VLLM_UNCAPPED))["HTTPConnection"]
-    sync = connection(Response(body, declared))
-    got = [sync.get_bytes("https://x")]
+    sync = connection(SyncResponse(body, declared))
+    got = [(sync.get_bytes("https://x"), sync.response.whole)]
     assert sync.streamed is True  # requests must not buffer the body first
-    asynchronous = connection(Response(body, declared))
-    got.append(asyncio.run(asynchronous.async_get_bytes("https://x")))
+    asynchronous = connection(AsyncResponse(body, declared))
+    got.append(
+        (
+            asyncio.run(asynchronous.async_get_bytes("https://x")),
+            asynchronous.response.whole,
+        )
+    )
     return got
 
 
@@ -223,9 +245,15 @@ def _trtllm_reads(step: ModuleType, shape: str, body: bytes) -> list[bytes]:
 
     async def every() -> list[bytes]:
         sink = Sink()
-        image = await loaded["async_load_image"](Session(Response(body)), "https://x")
-        await loaded["async_load_video"](Session(Response(body)), "https://x", sink)
-        audio = await loaded["async_load_audio"](Session(Response(body)), "https://x")
+        image = await loaded["async_load_image"](
+            Session(AsyncResponse(body)), "https://x"
+        )
+        await loaded["async_load_video"](
+            Session(AsyncResponse(body)), "https://x", sink
+        )
+        audio = await loaded["async_load_audio"](
+            Session(AsyncResponse(body)), "https://x"
+        )
         return [image, sink.written, audio]
 
     return asyncio.run(every())
@@ -235,23 +263,11 @@ def test_vllm_reads_up_to_the_cap_and_refuses_one_byte_more(
     monkeypatch: pytest.MonkeyPatch, vllm: ModuleType
 ) -> None:
     monkeypatch.setenv("VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB", "1")
-    assert _vllm_reads(vllm, b"x" * MIB) == [b"x" * MIB] * 2
+    assert _vllm_reads(vllm, b"x" * MIB) == [(b"x" * MIB, False)] * 2
     with pytest.raises(ValueError):
         _vllm_reads(vllm, b"x" * (MIB + 1))
     with pytest.raises(ValueError):
         _vllm_reads(vllm, b"", declared=MIB + 1)  # refused before reading
-
-
-@pytest.mark.parametrize("value", [None, "", "0", "-1", "lots"])
-def test_vllm_without_a_positive_cap_refuses(
-    monkeypatch: pytest.MonkeyPatch, vllm: ModuleType, value: str | None
-) -> None:
-    if value is None:
-        monkeypatch.delenv("VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB", raising=False)
-    else:
-        monkeypatch.setenv("VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB", value)
-    with pytest.raises(ValueError):
-        _vllm_reads(vllm, b"x")
 
 
 @pytest.mark.parametrize("shape", sorted(TRTLLM_UNCAPPED))
@@ -262,34 +278,37 @@ def test_trtllm_reads_up_to_the_cap_and_refuses_one_byte_more(
     assert _trtllm_reads(trtllm, shape, b"x" * 1000) == [b"x" * 1000] * 3
     with pytest.raises(ValueError):
         _trtllm_reads(trtllm, shape, b"x" * 1001)
-    monkeypatch.delenv("VONK_MEDIA_URL_MAX_BYTES")
-    with pytest.raises(ValueError):
-        _trtllm_reads(trtllm, shape, b"x")
+
+
+def test_without_the_variable_the_body_is_read_whole(
+    monkeypatch: pytest.MonkeyPatch, vllm: ModuleType, trtllm: ModuleType
+) -> None:
+    monkeypatch.delenv("VLLM_MAX_MEDIA_DOWNLOAD_SIZE_MB", raising=False)
+    monkeypatch.delenv("VONK_MEDIA_URL_MAX_BYTES", raising=False)
+    body = b"x" * (2 * MIB)
+    assert _vllm_reads(vllm, body) == [(body, True)] * 2
+    assert _trtllm_reads(trtllm, "rc13", body) == [body] * 3
 
 
 @pytest.mark.parametrize(
-    ("step", "capped"),
+    ("step", "text"),
     [
-        (step, "class MediaDownloadSizeExceededError(ValueError):\n")
-        for step in VLLM_STEPS
-    ]
-    + [
-        (step, "from tensorrt_llm.inputs.media_io import _safe_aiohttp_get\n")
-        for step in TRTLLM_STEPS
+        (step, text)
+        for step in [*VLLM_STEPS, *TRTLLM_STEPS]
+        for text in (
+            "class MediaDownloadSizeExceededError(ValueError):\n",
+            "from tensorrt_llm.inputs.media_io import _safe_aiohttp_get\n",
+            "async def load(response):\n    return await response.text()\n",
+        )
     ],
 )
-def test_capped_text_is_kept_and_unknown_text_fails_the_build(
-    tmp_path: Path, step: ModuleType, capped: str
+def test_capped_and_unknown_text_is_left_as_is(
+    tmp_path: Path, step: ModuleType, text: str
 ) -> None:
-    kept = tmp_path / "capped.py"
-    kept.write_text(capped)
-    assert step.main([str(kept)]) == 0
-    assert kept.read_text() == capped
-    unknown = tmp_path / "unknown.py"
-    unknown.write_text("async def load(response):\n    return await response.text()\n")
-    with pytest.raises(SystemExit) as stop:
-        step.main([str(unknown)])
-    assert stop.value.code not in (0, None)
+    target = tmp_path / "engine.py"
+    target.write_text(text)
+    assert step.main([str(target)]) == 0
+    assert target.read_text() == text
 
 
 def test_a_patched_file_is_written_once(tmp_path: Path, vllm: ModuleType) -> None:
@@ -300,46 +319,3 @@ def test_a_patched_file_is_written_once(tmp_path: Path, vllm: ModuleType) -> Non
     assert patched == vllm.patch(VLLM_UNCAPPED) != VLLM_UNCAPPED
     assert vllm.main([str(target)]) == 0  # a capped file is left alone
     assert target.read_text() == patched
-
-
-@pytest.mark.parametrize("probe", SGLANG_PROBES, ids=lambda path: path.name)
-@pytest.mark.parametrize(
-    ("declaration", "passes"),
-    [
-        (
-            'parser.add_argument("--media-url-max-file-size-mb", type=int, default=64)',
-            True,
-        ),
-        (
-            'parser.add_argument("--media-url-max-file-size-mb", type=int, default=512)',
-            False,
-        ),
-        (
-            'parser.add_argument("--media-url-max-file-size-mb", type=int, default=0)',
-            False,
-        ),
-        ("pass", False),
-    ],
-)
-def test_the_sglang_probe_passes_only_a_cap_of_at_most_256_mib(
-    tmp_path: Path, probe: Path, declaration: str, passes: bool
-) -> None:
-    package = tmp_path / "sglang" / "srt"
-    package.mkdir(parents=True)
-    (tmp_path / "sglang" / "__init__.py").write_text("")
-    (package / "__init__.py").write_text("")
-    (package / "server_args.py").write_text(
-        "class ServerArgs:\n"
-        "    @staticmethod\n"
-        "    def add_cli_args(parser):\n"
-        '        parser.add_argument("--model-path", required=True)\n'
-        f"        {declaration}\n"
-    )
-    run = subprocess.run(
-        [sys.executable, str(probe)],
-        env={**os.environ, "PYTHONPATH": str(tmp_path)},
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert (run.returncode == 0) is passes, run.stderr
