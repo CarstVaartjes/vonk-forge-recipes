@@ -821,9 +821,6 @@
       "adapters/nvidia/qwen3-8b-fp8-nvidia-vllm-single/vllm",
       "adapters/nvidia/qwen3-8b-nvfp4-nvidia-vllm-single/vllm"
     ],
-    "adapters/_shared/982e9a70-tessera-serve": [
-      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve"
-    ],
     "adapters/_shared/9de5beaf-rexl3-serve": [
       "adapters/deepseek/vcruz305-rexl3-1214-single/rexl3-serve",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/rexl3-serve"
@@ -1125,6 +1122,7 @@
     ],
     "adapters/_shared/d969ab4b-tessera-serve": [
       "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve",
+      "adapters/qwen/kindlingai-tessera-qwen4-exlr8-single/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-dual/tessera-serve",
       "adapters/qwen/kindlingai-tessera-qwen4-exlr8-small-single/tessera-serve"
     ],
