@@ -95,6 +95,7 @@ def pieces(tokenizer, eos, events, limit, raw=False, tools=None):
     field_name = "content"
     seen = 0
     tool_ids = []
+    tool_index = 0
     while True:
         part = events.get()
         if isinstance(part, Exception):
@@ -109,31 +110,58 @@ def pieces(tokenizer, eos, events, limit, raw=False, tools=None):
             if tools is not None and (
                 tool_ids or (field_name == "content" and token == 9)
             ):
-                # Never emit executable fragments of incomplete calls. Only
-                # release the name and arguments once the whole call validates.
+                # Never emit executable fragments of incomplete calls. Stream each
+                # validated call as soon as the next tool delimiter or EOS arrives,
+                # and never leak truncated Tekken tool markup into visible content.
                 if not tool_ids:
                     tail = decoder.decode(b"", final=True)
                     if tail:
                         yield {"content": tail}, seen, None
-                tool_ids.append(token)
-                if not final:
-                    continue
+                    tool_ids.append(token)
+                    if not final:
+                        continue
+                elif token == 9:
+                    completed = tool_calls.parse_one(tools, tool_ids)
+                    if completed is not None:
+                        yield (
+                            {"tool_calls": [{"index": tool_index, **completed}]},
+                            seen,
+                            None,
+                        )
+                        tool_index += 1
+                        tool_ids = [token]
+                        if not final:
+                            continue
+                    else:
+                        tool_ids.append(token)
+                        if not final:
+                            continue
+                else:
+                    tool_ids.append(token)
+                    if not final:
+                        continue
+                if token != eos:
+                    yield {}, seen, "length"
+                    return
                 text, calls = tool_calls.parse(tools, tool_ids)
-                if token == eos and calls:
+                if calls:
                     yield (
                         {
                             "tool_calls": [
-                                {"index": i, **c} for i, c in enumerate(calls)
+                                {"index": tool_index + i, **c}
+                                for i, c in enumerate(calls)
                             ]
                         },
                         seen,
                         None,
                     )
+                    tool_index += len(calls)
+                if tool_index > 0:
                     yield {}, seen, "tool_calls"
                 else:
                     if text:
                         yield {"content": text}, seen, None
-                    yield {}, seen, "stop" if token == eos else "length"
+                    yield {}, seen, "stop"
                 return
             control = not raw and token in (34, 35)
             data = (
