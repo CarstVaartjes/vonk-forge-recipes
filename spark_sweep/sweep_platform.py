@@ -313,20 +313,18 @@ class SweepPlatform:
 
     def requeue_uncertain(self: Sweep) -> None:  # pyright: ignore[reportGeneralTypeIssues]
         """Reopen outcomes whose evidence no longer justifies a terminal result."""
-        healed: bool | None = None
-        for key, entry in self.state.recipes.items():
-            if (
+        healed = (
+            self._host_healed()
+            if any(
                 entry.get("failure_class") == SweepFailureClass.HOST_FAULT
-                and verdict.bounded(entry.get("evidence") or {})
-                and entry.get("status") == RecipeStatus.DEFERRED
+                for entry in self.state.recipes.values()
+            )
+            else False
+        )
+        for key, entry in self.state.recipes.items():
+            if verdict.uncertain_outcome(entry, healed=healed) and self._selected_key(
+                key
             ):
-                # A bounded host fault waits for the host to heal: read the fleet now.
-                if healed is None:
-                    healed = self._host_healed()
-                reopen = healed
-            else:
-                reopen = verdict.uncertain_outcome(entry)
-            if reopen and self._selected_key(key):
                 # A saved count-exhausted uncertainty still has an owner on restart.
                 # Keep its diagnostic count and original download identity.
                 attempts = int(entry.get("attempts", 0))
