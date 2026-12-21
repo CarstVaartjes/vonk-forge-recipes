@@ -21,6 +21,11 @@ CAPPED = (
     "COPY cap-vllm-media.py /tmp/\nRUN python3 /tmp/cap-vllm-media.py \\\n"
     "    && rm /tmp/cap-vllm-media.py\n"
 )
+# ``a`` vendors upstream files, ``b`` only says where its kit declares its pins.
+MANIFESTS = {
+    "a": {"ours": [], "source": {"repo": "o/r", "commit": "c"}},
+    "b": {"kit": {"dependencies": {}}},
+}
 (STEP,) = ROOT.glob("adapters/_shared/*-cap-vllm-media.py")
 
 
@@ -34,6 +39,9 @@ def _root(tmp_path: Path, dockerfile: str, *, copy: bytes | None = None) -> Path
         context = f"adapters/{name}"
         (tmp_path / context).mkdir()
         (tmp_path / context / "Dockerfile").write_text(dockerfile)
+        (tmp_path / context / "vendored-upstream.json").write_text(
+            json.dumps(MANIFESTS[name]) + "\n"
+        )
         if copy is not None:
             (tmp_path / context / "cap-vllm-media.py").write_bytes(copy)
         payload["execution"]["build"].update(
@@ -87,7 +95,14 @@ def test_refreshes_add_the_step_to_their_own_recipe_only(tmp_path: Path) -> None
         refresh_apply.apply_edits(root, {dockerfile: edited})
         after = _tree(root)
         changed = {path for path in after if before.get(path) != after[path]}
-        assert changed == {dockerfile, f"adapters/{name}/cap-vllm-media.py"}
+        listed = name == "a"  # only a vendoring manifest lists the step under ours
+        manifest = f"adapters/{name}/vendored-upstream.json"
+        assert changed == {dockerfile, f"adapters/{name}/cap-vllm-media.py"} | (
+            {manifest} if listed else set()
+        )
+        assert json.loads(after[manifest]).get("ours") == (
+            ["cap-vllm-media.py"] if listed else None
+        )
         text = after[dockerfile].decode()
         assert text.index("cap-vllm-media.py") < text.index("USER 10001")
         assert guard.check(root, added_diff({dockerfile: text})) == []

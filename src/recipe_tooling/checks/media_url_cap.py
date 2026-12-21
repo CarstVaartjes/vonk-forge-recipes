@@ -15,6 +15,7 @@ There is no count and no allowlist.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 from pathlib import Path
@@ -23,6 +24,7 @@ from recipe_tooling import adapter_sources
 from recipe_tooling.added_lines import git_diff, parse_added, read_diff
 from recipe_tooling.paths import REPO_ROOT
 from recipe_tooling.qualification.documents import recipe
+from recipe_tooling.vendored_upstream import MANIFEST
 from vonk_forge_contracts.recipe import RecipeDefinition
 
 ROOT = REPO_ROOT
@@ -83,7 +85,8 @@ def changed_recipes(
 
 def add_steps(root: Path, dockerfiles: set[str]) -> None:
     """Give each vLLM or TensorRT-LLM image among ``dockerfiles`` its cap step: a plain copy
-    of the shared version in its context and the final-stage ``COPY`` and ``RUN``."""
+    of the shared version in its context (listed under ``ours`` when the context vendors
+    upstream files) and the final-stage ``COPY`` and ``RUN``."""
     images = {name for name in dockerfiles if is_dockerfile(name)}
     for _, definition, step in changed_recipes(root, images) if images else []:
         build = definition.execution.build
@@ -92,6 +95,19 @@ def add_steps(root: Path, dockerfiles: set[str]) -> None:
             continue
         if not holds_step(root, step, build.context.path):
             shutil.copy2(shared[0], root / build.context.path / step)
+        manifest = root / build.context.path / MANIFEST
+        document = (
+            json.loads(manifest.read_text(encoding="utf-8"))
+            if manifest.is_file()
+            else {}
+        )
+        # A manifest that only says where the kit declares its pins vendors nothing.
+        if set(document) - {"kit"} and step not in document.get("ours", []):
+            document.setdefault("ours", []).append(step)
+            manifest.write_text(
+                json.dumps(document, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         dockerfile = root / build.dockerfile
         text = dockerfile.read_text(encoding="utf-8")
         if not runs_step(text, step):
