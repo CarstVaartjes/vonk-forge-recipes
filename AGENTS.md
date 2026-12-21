@@ -1135,7 +1135,9 @@ assignment reason. A smoke request that gets no answer (`smoke-request`, `smoke-
 `nodes[].run_exits` for the lane's run id (`smoke_exit_failure`; a rank killed from outside decides
 a multi-rank run). The agent reports the exit after the failed request (it observes every 10 s), so
 the lane keeps the finished smoke and waits up to `SweepConfig.exit_report_seconds` (60 s), shown as
-the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. With no
+the `workload exit report` wait on the slot's `exit_watch`; a busy answer opens no window. A stream
+the engine's death ended with an error event (`engine-error` assertion) is such a request too
+(`workload_exit.unanswered`): the run's exit, not a `smoke-assertion`, is its verdict. With no
 known exit (none reported, a cause this sweep does not know, or a Controller without the field
 before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
 A workload exit (typed exit facts, or a failed job) while a Spark of the run carries the Controller's

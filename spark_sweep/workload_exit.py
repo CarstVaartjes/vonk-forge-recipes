@@ -36,7 +36,13 @@ from .sweep_contract import (
     WorkloadFailureCode,
     WorkloadMemoryTrigger,
 )
-from .verdict import JOB_FAILED, SMOKE_BUSY, SMOKE_TIMEOUT
+from .verdict import (
+    ENGINE_ERROR,
+    JOB_FAILED,
+    SMOKE_ASSERTION,
+    SMOKE_BUSY,
+    SMOKE_TIMEOUT,
+)
 
 #: A smoke request that got no answer: the engine behind the gateway may have died.
 SMOKE_TRANSPORT_CLASSES = frozenset({"smoke-request", SMOKE_BUSY, SMOKE_TIMEOUT})
@@ -155,6 +161,14 @@ def exit_failure(
     )
 
 
+def unanswered(failure: Failure) -> bool:
+    """A smoke request the engine did not answer: no reply, or a stream its death cut short."""
+    return failure.klass in SMOKE_TRANSPORT_CLASSES or (
+        failure.klass == SMOKE_ASSERTION
+        and failure.evidence.get("assertion") == ENGINE_ERROR
+    )
+
+
 def smoke_exit_failure(failure: Failure, exits: Iterable[RunExit]) -> Failure | None:
     """A smoke request that got no answer, given its run's reported rank exits.
 
@@ -170,7 +184,7 @@ def smoke_exit_failure(failure: Failure, exits: Iterable[RunExit]) -> Failure | 
             recipe_code(item.facts) is None,
         ),
     )
-    if failure.klass not in SMOKE_TRANSPORT_CLASSES or not ordered:
+    if not unanswered(failure) or not ordered:
         return None
     # ``classify`` names the new code itself; the one the failure had stays as failure_code.
     return exit_failure(

@@ -434,7 +434,7 @@ class SweepSmoke:
         exited = workload_exit.smoke_exit_failure(failure, exits)
         if (
             exited is None
-            and failure.klass in workload_exit.SMOKE_TRANSPORT_CLASSES
+            and workload_exit.unanswered(failure)
             and verdict.disposition(failure) is not Disposition.WAIT
         ):
             wait = SweepWait(
