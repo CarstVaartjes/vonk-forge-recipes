@@ -845,6 +845,7 @@ class CreatorSignalTests(unittest.TestCase):
             ("music-studio", "Songs made with ACE Music V1 Flash", "ace-music"),
             ("muse-glimmer-1.5-dgx-spark", "", "muse"),
             ("step-3.7-flash-spark", "", "step"),
+            ("deepseek-spark", None, "deepseek"),
         ]
         for name, description, expected in cases:
             with self.subTest(repo=name):

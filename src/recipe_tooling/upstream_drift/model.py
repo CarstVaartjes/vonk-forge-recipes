@@ -123,7 +123,8 @@ class CreatorFinding(_Finding):
     supersession: source_repo's README head names linked_repo as its successor;
     recipe_slugs are the recipes pinned to source_repo.
     new-repo: linked_repo is a recent repository of a followed creator that names
-    a carried model family as a model name; recipe_slugs are the recipes whose model is in it.
+    a carried model family in the repository name, or in the description with a
+    version or size closely after it; recipe_slugs are the recipes whose model is in it.
     renamed: GitHub answers source_repo under the name linked_repo (renamed or
     transferred); recipe_slugs are the recipes pinned to source_repo.
     kit-moved: the kit repository a recipe is built from differs at linked_commit (its
