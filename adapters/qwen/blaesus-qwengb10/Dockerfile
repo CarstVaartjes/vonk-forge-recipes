@@ -28,6 +28,9 @@ RUN test "$(uname -m)" = aarch64 \
 FROM docker.io/library/rust@sha256:e566673f94ee3013baae79d08125b5ca1e66e9be2db8d4e07f2e4f81b5b99807 AS frontend
 COPY --from=sources /opt/src/qwengb10 /opt/src/qwengb10
 WORKDIR /opt/src/qwengb10/frontend
+# patch-image-sources.py removes the front end's local-file image sources (a security edge, see the script).
+COPY patch-image-sources.py /opt/vonk-build/patch-image-sources.py
+RUN python3 /opt/vonk-build/patch-image-sources.py src/vision.rs
 RUN test "$(rustc --version | cut -d' ' -f2)" = 1.99.1 \
     && cargo fetch --locked \
     && cargo build --release --locked --offline \
