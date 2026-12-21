@@ -1,5 +1,5 @@
 #!/bin/sh
-# Entrypoint for the single-Spark Ornith-1.5-122B TensorFold recipe. The recipe
+# Entrypoint for the single-Spark Muse Glimmer 1.5 30B TensorFold recipe. The recipe
 # passes only named `tensorfold-native serve` options; the target checkpoint is
 # always mounted at /models/target and the DFlash2 drafter at /models/drafter.
 set -eu
