@@ -1,8 +1,9 @@
-# Kimi-K3.1-Pro EXLR8 K1.0+K3 (kindlingai/kimi-k3.1-pro-exlr8@9b96d44e, manifest k1), TP=4 on keys' 4 Sparks.
-# Based on kindlingai/recipes kimi-k3.1-pro/dgx-spark/4x/exlr8-tessera (Kindling), cut to 1 slot / long context,
-# no DSpark drafter, for a 105 GiB/node memory limit. Model by Moonshot AI; engine Tessera (Kindling, MIT).
-name = "kimi-k3.1-pro-keys"
-about = "Kimi-K3.1-Pro EXLR8 K1.0+K3, TP=4, DSpark+spec_adaptive, ARX fp8 2-lane RoCE, int4 KV"
+# Kimi-K3.1-Pro EXLR8 K1.0+K3 (kindlingai/kimi-k3.1-pro-exlr8, manifest k1), TP=4 on 4x NVIDIA DGX Spark.
+# Tuned for Tessera main (Dec 21, 2026+, commit c319c7b) with sm_121 Blackwell defaults, Q4-dense shadow checkpoint,
+# dflash_overlap dual ARX, chained adaptive DSpark (draft_chain=2, chain_conf=40, lp_scale=500, max_k=10), and SLOTS=2
+# (enabling prefix reuse for 34-108x faster Turn-2 TTFT + live /tune/apply spec tuning) at 524,288 (512K) int4 KV context.
+name = "kimi-k3.1-pro-keys-m21"
+about = "Kimi-K3.1-Pro EXLR8 K1.0+K3, TP=4, DSpark+dflash_overlap+draft_chain=2(conf=40,lp=500,max_k=10), SLOTS=2 prefix reuse, ARX fp8 2-lane RoCE, int4 KV, 512K ctx"
 
 [weights]
 path = "MODEL_DIR"
@@ -11,16 +12,17 @@ path = "MODEL_DIR"
 compute = "bf16"
 shape = [
   ["ranks:own_rows", 0],
-  ["cuda_int8_g:rn", 2],
-  ["cuda_int8_g:warps", 4],
-  ["picked_trellis:pre_min_rows", 2048],
-  ["picked_trellis_decode:fc1_split_k", 4],
   ["arx_sum:direct_stage", 1],
   ["arx_sum:multi_lane_bytes", 4096],
-  ["spec:ttt_lr", 200],
-  ["spec:ttt_every", 4],
+  ["spec:dflash_overlap", 1],
+  ["spec:draft_mode", 3],
+  ["spec:max_k", 10],
+  ["spec:draft_chain", 2],
+  ["spec:chain_conf", 40],
+  ["spec:chain_refill", 1],
+  ["spec:lp_scale", 500],
   ["spec:suffix_min", 2],
-  ["spec:beam_passes", 2],
+  ["spec:suffix_max", 15],
 ]
 
 [serve]

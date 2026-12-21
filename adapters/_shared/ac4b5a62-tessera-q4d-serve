@@ -49,9 +49,9 @@ while [ $# -gt 0 ]; do
   esac
 done
 CTX=${max_model_len:-524288}
-SLOTS=${slots:-1}
+SLOTS=${slots:-2}
 KVTOK=$CTX
-ROWS=512 WEIGHT_DTYPE=int4_g32 HEAD_DTYPE=int4_g32 SUM_WIRE=fp8 MOE_MODE=tp
+ROWS=2048 WEIGHT_DTYPE=int4_g32 HEAD_DTYPE=int4_g32 SUM_WIRE=fp8 MOE_MODE=tp
 for number in "$CTX" "$SLOTS"; do
   case "$number" in '' | *[!0-9]*) echo "q4d-serve: --max-model-len and --slots are whole numbers" >&2; exit 2 ;; esac
 done
