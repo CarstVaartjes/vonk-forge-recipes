@@ -32,6 +32,7 @@ def make_plan(
     measured_rate: float = 0.0,
     top: int = 25,
     *,
+    healed: bool,
     retesting: Collection[str] = (),
     authored: Collection[str] | None = None,
 ) -> dict[str, Any]:
@@ -41,6 +42,7 @@ def make_plan(
     rule, so ``serve`` never starts a run that has nothing to do. A deferral the deployed
     Controller release reopens is in ``retesting``; one only a fault owner's fix reopens is
     not counted (that needs every component's provenance): the next due run retests it.
+    ``healed``: no Spark shows a host fault, so a bounded host-fault deferral is reopened too.
     """
     testable = [r for r in recipes if r.node_count <= enrolled_sparks]
     skipped = [r.key for r in recipes if r.node_count > enrolled_sparks]
@@ -48,7 +50,7 @@ def make_plan(
         r
         for r in testable
         if (authored is None or r.key in authored)
-        and (_open(done.get(r.key, {})) or r.key in retesting)
+        and (_open(done.get(r.key, {}), healed=healed) or r.key in retesting)
     ]
     sizes = policy.build_sizes(testable, models)
     present = policy.present_models(models)
@@ -95,13 +97,13 @@ def make_plan(
     }
 
 
-def _open(entry: Mapping[str, Any]) -> bool:
+def _open(entry: Mapping[str, Any], *, healed: bool) -> bool:
     """What a run opens before it places, for a served recipe the fleet can test."""
     return (
         entry.get("status", RecipeStatus.PENDING) == RecipeStatus.PENDING
         # Every skip kind is undone for a served, testable recipe (``_reconcile_entry``).
         or entry.get("status") == RecipeStatus.SKIPPED
-        or uncertain_outcome(entry)  # ``requeue_uncertain``
+        or uncertain_outcome(entry, healed=healed)  # ``requeue_uncertain``
     )
 
 

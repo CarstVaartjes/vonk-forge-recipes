@@ -430,7 +430,10 @@ class SweepFailure:
             )
             self.state.event(f"skipped {key}: {failure.describe()[:160]}")
             return
-        if outcome is Disposition.OBSERVE and recipe is not None:
+        if recipe is not None and (
+            outcome is Disposition.OBSERVE
+            or failure.klass == SweepFailureClass.HOST_FAULT
+        ):
             failure = self._bound_identical_exit(entry, failure, recipe)
             outcome = verdict.disposition(failure)
         entry["attempts"] = int(entry.get("attempts", 0)) + 1
@@ -539,7 +542,7 @@ class SweepFailure:
 
         The run of identical facts lives on the recipe's entry: a platform exit's parsed cause and
         trigger, the Controller wait reason a load's wait budget ran out on, or the class and code
-        of an outcome no producer named. Another cause, another class or a changed content
+        of an outcome no producer named, or a host fault a deferral keeps reopening. Another cause, another class or a changed content
         identity restarts the count.
         """
         cause = failure.evidence.get("exit_cause")
@@ -548,6 +551,16 @@ class SweepFailure:
             facts = {
                 "exit_cause": cause,
                 "exit_trigger": failure.evidence.get("exit_trigger"),
+            }
+        elif failure.klass == SweepFailureClass.HOST_FAULT:
+            # The same host fault on the same identity ends too: a fault no run heals must not
+            # reopen the deferral for ever (``verdict.uncertain_outcome``).
+            facts = {
+                "klass": str(failure.klass),
+                "code": str(failure.code),
+                "first_class": failure.evidence.get("failure_class"),
+                "cause": failure.evidence.get("exit_cause"),
+                "trigger": failure.evidence.get("exit_trigger"),
             }
         elif verdict.stalled_wait_expiry(failure):
             # Its Controller wait reason is the fact compared: operation ids and the stall

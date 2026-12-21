@@ -101,7 +101,7 @@ class SweepSmoke:
             bounded = self._bound_identical_exit(
                 self.state.entry(key), failure, accepted.recipe
             )
-            if bounded.evidence.get("identical_exits"):
+            if verdict.bounded(bounded.evidence):
                 self._timeout(key, slot, bounded)
                 return
         # Keep the original receipt for observation; the next canonical review
@@ -479,7 +479,7 @@ class SweepSmoke:
             bounded = self._bound_identical_exit(
                 self.state.entry(key), failure, accepted.recipe
             )
-            if bounded.evidence.get("identical_exits"):
+            if verdict.bounded(bounded.evidence):
                 self._record_failure(key, bounded, slot.get("operation_id"))
                 return
         self.state.event(
