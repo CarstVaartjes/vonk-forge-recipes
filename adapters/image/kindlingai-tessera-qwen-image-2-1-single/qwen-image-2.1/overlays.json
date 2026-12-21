@@ -1,0 +1,184 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "qwen-image-2.1",
+  "overlays": {
+    "cuda": {
+      "overlays": {
+        "sm_12*": {
+          "lower": {
+            "compute": "bf16",
+            "pins": {
+              "activations": "bf16"
+            }
+          },
+          "note": "BF16 compute and activation pins for Blackwell CUDA architectures.",
+          "overlays": {
+            "sm_120": {
+              "lower": {
+                "shape": [
+                  [
+                    "fast_flash_attend:warps,chip=sm_120",
+                    4
+                  ],
+                  [
+                    "fast_flash_attend:block_keys,chip=sm_120",
+                    48
+                  ]
+                ]
+              },
+              "note": "Flash attention launch shape and discrete CUDA footprint.",
+              "scoped": [
+                {
+                  "for": {
+                    "variant": "k4"
+                  },
+                  "size": {
+                    "device_bytes": 11474834176
+                  }
+                }
+              ],
+              "source": "hand"
+            },
+            "sm_121": {
+              "lower": {
+                "shape": [
+                  [
+                    "fast_flash_attend:warps,chip=sm_121",
+                    4
+                  ],
+                  [
+                    "fast_flash_attend:block_keys,chip=sm_121",
+                    48
+                  ],
+                  [
+                    "trellis_turned:prefill_swizzle,chip=sm_121",
+                    16
+                  ],
+                  [
+                    "fast_mm_bf16_near:swizzle,chip=sm_121",
+                    16
+                  ]
+                ]
+              },
+              "note": "Flash attention, trellis prefill, and BF16 GEMM swizzle launch shapes and unified CUDA footprint.",
+              "scoped": [
+                {
+                  "for": {
+                    "variant": "k4"
+                  },
+                  "size": {
+                    "device_bytes": 12718575936
+                  }
+                }
+              ],
+              "source": "hand"
+            }
+          }
+        },
+        "sm_8*": {
+          "lower": {
+            "compute": "bf16",
+            "pins": {
+              "activations": "bf16"
+            }
+          },
+          "note": "BF16 compute and activation pins for Ampere and Ada CUDA architectures.",
+          "overlays": {
+            "sm_86": {
+              "lower": {
+                "shape": [
+                  [
+                    "fast_flash_attend:warps,chip=sm_86",
+                    4
+                  ],
+                  [
+                    "fast_flash_attend:block_keys,chip=sm_86",
+                    48
+                  ]
+                ]
+              },
+              "note": "Flash attention launch shape and discrete CUDA footprint.",
+              "scoped": [
+                {
+                  "for": {
+                    "variant": "k4"
+                  },
+                  "size": {
+                    "device_bytes": 11474834176
+                  }
+                }
+              ],
+              "source": "hand"
+            },
+            "sm_89": {
+              "lower": {
+                "shape": [
+                  [
+                    "fast_flash_attend:warps,chip=sm_89",
+                    4
+                  ],
+                  [
+                    "fast_flash_attend:block_keys,chip=sm_89",
+                    48
+                  ]
+                ]
+              },
+              "note": "Flash attention launch shape and discrete CUDA footprint.",
+              "scoped": [
+                {
+                  "for": {
+                    "variant": "k4"
+                  },
+                  "size": {
+                    "device_bytes": 11474834176
+                  }
+                }
+              ],
+              "source": "hand"
+            }
+          }
+        }
+      }
+    },
+    "metal": {
+      "overlays": {
+        "applegpu_g14s": {
+          "lower": {
+            "compute": "bf16",
+            "pins": {
+              "activations": "bf16"
+            }
+          },
+          "note": "BF16 compute and activation pins for Metal.",
+          "source": "hand"
+        }
+      }
+    },
+    "rocm": {
+      "overlays": {
+        "gfx1151": {
+          "lower": {
+            "compute": "bf16",
+            "pins": {
+              "activations": "bf16"
+            }
+          },
+          "note": "BF16 compute and activation pins and unified ROCm footprint.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "size": {
+                "device_bytes": 12718575872
+              }
+            }
+          ],
+          "source": "hand"
+        }
+      }
+    }
+  },
+  "schema": "2.0.0"
+}

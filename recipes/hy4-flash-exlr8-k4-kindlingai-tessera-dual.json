@@ -1324,7 +1324,7 @@
       "KindlingAI",
       "Tencent"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/902da633bda8cd58e94487236df2e25c441709a1/hy4-flash/dgx-spark/2x/exlr8-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/hy4-flash"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -1336,6 +1336,11 @@
         "name": "recipe",
         "setting": null,
         "value": "hy4-flash-gb10x2"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "k4"
       },
       {
         "name": "host",
@@ -1361,6 +1366,11 @@
         "name": "kv-cache-tokens",
         "setting": null,
         "value": 11534336
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "int4"
       },
       {
         "name": "served-model-name",

@@ -1,0 +1,200 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "clef-2",
+  "overlays": {
+    "cuda": {
+      "overlays": {
+        "sm_120": {
+          "note": "RTX 5090 (32 GB): k4 and k4p5 at four slots.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "serve": {
+                "slots": 4
+              },
+              "size": {
+                "device_bytes": 23620758016
+              }
+            },
+            {
+              "for": {
+                "variant": "k4p5"
+              },
+              "note": "25.63 GB size need, 7.55 GB headroom on 32 GB VRAM.",
+              "serve": {
+                "slots": 4
+              },
+              "size": {
+                "device_bytes": 25634023936
+              }
+            }
+          ],
+          "source": "hand"
+        },
+        "sm_121": {
+          "note": "DGX Spark (GB10, 128 GB): 8 slots with sm_121 MoE prefill shape.",
+          "scoped": [
+            {
+              "for": {
+                "variant": [
+                  "k4p5",
+                  "k4-bf16-dense",
+                  "k4"
+                ]
+              },
+              "lower": {
+                "shape": [
+                  [
+                    "picked_trellis_moe_prefill:bm,rows=65..4096,chip=sm_121",
+                    128
+                  ],
+                  [
+                    "picked_trellis_moe_prefill:down_acc,rows=65..4096,chip=sm_121",
+                    2
+                  ],
+                  [
+                    "picked_trellis_moe_prefill:fused_cast,rows=65..4096,chip=sm_121",
+                    1
+                  ],
+                  [
+                    "picked_trellis_moe_prefill:down_swizzle,rows=65..4096,chip=sm_121",
+                    4
+                  ],
+                  [
+                    "picked_trellis_moe_prefill:down_pipe_w,rows=65..4096,chip=sm_121",
+                    1
+                  ],
+                  [
+                    "picked_trellis_moe_prefill:down_btab_l1,rows=65..4096,chip=sm_121",
+                    1
+                  ]
+                ]
+              },
+              "serve": {
+                "slots": 8
+              }
+            },
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "note": "MXFP8 dense repack.",
+              "serve": {
+                "weight_dtype": "mxfp8"
+              },
+              "size": {
+                "device_bytes": 22687642240
+              }
+            },
+            {
+              "for": {
+                "variant": "k4-bf16-dense"
+              },
+              "note": "Rounds the 24.29 GB BF16 size up to 24.3 GB.",
+              "size": {
+                "device_bytes": 24300000000
+              }
+            },
+            {
+              "for": {
+                "variant": "k4p5"
+              },
+              "note": "Estimate: 24.29 GB BF16 plus the 2.02 GB k4p5 increase on RTX 5090, rounded up.",
+              "size": {
+                "device_bytes": 27000000000
+              }
+            }
+          ],
+          "source": "hand"
+        },
+        "sm_86": {
+          "note": "RTX 3090 (24 GB): k4 at 2 slots, k3 at 4 slots.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "serve": {
+                "slots": 2
+              },
+              "size": {
+                "device_bytes": 23083883520
+              }
+            },
+            {
+              "for": {
+                "variant": "k3"
+              },
+              "note": "Conservative bound from the larger k4 weights at four slots.",
+              "serve": {
+                "slots": 4
+              },
+              "size": {
+                "device_bytes": 23083883520
+              }
+            }
+          ],
+          "source": "hand"
+        },
+        "sm_89": {
+          "note": "RTX 4090 (24 GB): k4 at 2 slots, k3 at 4 slots.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4"
+              },
+              "serve": {
+                "slots": 2
+              },
+              "size": {
+                "device_bytes": 23083883520
+              }
+            },
+            {
+              "for": {
+                "variant": "k3"
+              },
+              "note": "Conservative bound from the larger k4 weights at four slots.",
+              "serve": {
+                "slots": 4
+              },
+              "size": {
+                "device_bytes": 23083883520
+              }
+            }
+          ],
+          "source": "hand"
+        }
+      },
+      "source": "hand"
+    },
+    "rocm": {
+      "overlays": {
+        "gfx1151": {
+          "min_tesserax": ">=0.8.4",
+          "note": "Strix Halo (Radeon 8060S, 128 GB unified): k4p5 with load-time Q8_0 dense repack at 8 slots.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "k4p5"
+              },
+              "serve": {
+                "slots": 8,
+                "weight_dtype": "q8_0"
+              },
+              "size": {
+                "device_bytes": 24752755328
+              }
+            }
+          ],
+          "source": "hand"
+        }
+      },
+      "source": "hand"
+    }
+  },
+  "schema": "2.0.0"
+}

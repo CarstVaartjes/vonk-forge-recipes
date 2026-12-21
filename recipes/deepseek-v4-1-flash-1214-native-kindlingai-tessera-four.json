@@ -57,7 +57,7 @@
       "DeepSeek-AI",
       "KindlingAI"
     ],
-    "source_reference": "https://github.com/kindlingai/recipes/blob/5665139563d4649abb2728e7bedcebac54611768/deepseek-v4.1-flash-1214/dgx-spark/4x/native-tessera/recipe.toml"
+    "source_reference": "https://github.com/kindlingai/recipes/tree/cc790729a8a9362835cd01d14b8dc043eadc4f8c/deepseek-v4.1-flash-1214"
   },
   "release": {
     "released_at": "2026-12-20",
@@ -69,6 +69,11 @@
         "name": "recipe",
         "setting": null,
         "value": "deepseek-v4-1-flash-1214-gb10x4"
+      },
+      {
+        "name": "variant",
+        "setting": null,
+        "value": "native"
       },
       {
         "name": "host",
@@ -94,6 +99,11 @@
         "name": "kv-cache-tokens",
         "setting": null,
         "value": 9124096
+      },
+      {
+        "name": "kv-dtype",
+        "setting": null,
+        "value": "nvfp4"
       },
       {
         "name": "served-model-name",

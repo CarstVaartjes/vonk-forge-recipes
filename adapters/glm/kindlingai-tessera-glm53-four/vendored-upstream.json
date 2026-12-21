@@ -4,20 +4,20 @@
       "drafter": {
         "binds": "drafter",
         "datasource": "hf-revision",
-        "file": "glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml",
-        "pattern": "^\\[weights\\.extra\\]\\ndraft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\nvision_path = \"[\\w.-]+/[\\w.-]+@[0-9a-f]{40}\"\\s*$"
+        "file": "glm-5.3/model.json",
+        "pattern": "^draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml",
-        "pattern": "^\\[weights\\]\\nhf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "file": "glm-5.3/model.json",
+        "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "vision": {
         "binds": "vision",
         "datasource": "hf-revision",
-        "file": "glm-5.3/dgx-spark/4x/exlr8-tessera/recipe.toml",
-        "pattern": "^\\[weights\\.extra\\]\\ndraft = \"[\\w.-]+/[\\w.-]+@[0-9a-f]{40}\"\\nvision_path = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
+        "file": "glm-5.3/model.json",
+        "pattern": "^vision_path = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
     "whole": true
@@ -27,7 +27,15 @@
     "licenses/"
   ],
   "source": {
-    "commit": "a758e64cd103dfda0718ff049af5cae757e75d32",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "glm-5.3",
+      "nodes": 4,
+      "variant": "bit387"
+    }
+  ]
 }

@@ -4,13 +4,13 @@
       "drafter": {
         "binds": "drafter",
         "datasource": "hf-revision",
-        "file": "glm-5.3-flash/dgx-spark/2x/exlr8-tessera/recipe.toml",
+        "file": "glm-5.3-flash/model.json",
         "pattern": "^draft = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       },
       "model": {
         "binds": "primary",
         "datasource": "hf-revision",
-        "file": "glm-5.3-flash/dgx-spark/2x/exlr8-tessera/recipe.toml",
+        "file": "glm-5.3-flash/model.json",
         "pattern": "^hf = \"(?P<repo>[\\w.-]+/[\\w.-]+)@(?P<version>[0-9a-f]{40})\"\\s*$"
       }
     },
@@ -21,7 +21,33 @@
     "licenses/"
   ],
   "source": {
-    "commit": "a758e64cd103dfda0718ff049af5cae757e75d32",
+    "commit": "cc790729a8a9362835cd01d14b8dc043eadc4f8c",
     "repo": "kindlingai/recipes"
-  }
+  },
+  "successor": [
+    {
+      "components": {},
+      "model": "glm-5.3-flash",
+      "nodes": 2,
+      "variant": "bit429"
+    },
+    {
+      "components": {},
+      "model": "glm-5.3-flash",
+      "nodes": 2,
+      "variant": "bit349"
+    },
+    {
+      "components": {},
+      "model": "glm-5.3-flash",
+      "nodes": 2,
+      "variant": "bit429-bf16-kv"
+    },
+    {
+      "components": {},
+      "model": "glm-5.3-flash",
+      "nodes": 2,
+      "variant": "bit429-int4-kv"
+    }
+  ]
 }

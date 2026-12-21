@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
 
+from recipe_tooling.vendored_manifest import ManifestSuccessor
+
 MANIFEST = "vendored-upstream.json"
 ARCHIVE_ROUNDS = 3
 LOCK = "kit-lock.json"
@@ -88,6 +90,9 @@ class Declaration:
     override: dict[str, str] | None = None
     repo_pattern: str | None = None  # the repo is declared by the kit too
     binds: str | None = None  # hf-revision: the recipe model (``models[].id``) it pins
+    # The adapter's v2 selections of the declared model (``successor``): the pattern
+    # reads their weights (``kindling_v2.pins_text``), not the file's text.
+    selections: tuple[ManifestSuccessor, ...] = ()
 
     @property
     def repo_in_pattern(self) -> bool:

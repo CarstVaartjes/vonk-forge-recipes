@@ -1,0 +1,79 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "base": {
+    "config": {
+      "generation_config.json": {
+        "min_p": 0.05,
+        "temperature": 0.6,
+        "top_k": 20,
+        "top_p": 0.95
+      }
+    },
+    "min_tesserax": ">=0.8.2",
+    "serve": {
+      "dtype": ":operand=bf16",
+      "head_dtype": "bf16",
+      "manifest": "k1",
+      "max_batch_rows": 512,
+      "reuse_prefix": true,
+      "sampling_defaults": "model",
+      "served_model_name": "kimi-k3.1-pro",
+      "task": "generate",
+      "weight_dtype": "mxint8"
+    },
+    "weights": {
+      "extra": {
+        "draft": "Inferact/Kimi-K3.1-Pro-DSpark@50f5a10c9385fb9a225c534dda8f7a1f5ae87110"
+      },
+      "hf": "kindlingai/kimi-k3.1-pro-exlr8@9b96d44e1ed37694ae227dfb8a804061b25933cd"
+    }
+  },
+  "kind": "model",
+  "kv": {
+    "bytes_per_token": {
+      "bf16": 33793,
+      "fp8": 16897,
+      "int4": 13057
+    },
+    "ladder": [
+      "bf16",
+      "fp8"
+    ],
+    "opt_in": [
+      "int4"
+    ]
+  },
+  "model": {
+    "available": true,
+    "default_model_name": "kimi-k3.1-pro",
+    "gated": false,
+    "id": "kimi-k3.1-pro",
+    "max_slots": 4,
+    "min_context": 131072,
+    "native_max_model_len": 1048576,
+    "owner": 3,
+    "params": "2.8T-A104B",
+    "sort": 0,
+    "summary": "2.8T-A104B agentic model with 1M context.",
+    "target_context": 262144,
+    "title": "Kimi-K3.1-Pro",
+    "workload": "llm"
+  },
+  "schema": "2.0.0",
+  "variants": [
+    {
+      "default": true,
+      "label": "EXLR8 K1.0+K3",
+      "name": "k1",
+      "note": "EXLR8 K1.0+K3 with the DSpark drafter.",
+      "requires": {
+        "backend": "cuda"
+      },
+      "size": {
+        "device_bytes": 404559669266,
+        "disk_bytes": 404559669266
+      },
+      "status": "experimental"
+    }
+  ]
+}

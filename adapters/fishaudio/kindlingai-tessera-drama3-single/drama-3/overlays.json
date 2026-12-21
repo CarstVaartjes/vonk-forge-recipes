@@ -1,0 +1,39 @@
+{
+  "$schema": "../schema/model.v2.json",
+  "kind": "overlays",
+  "model_id": "drama-3",
+  "overlays": {
+    "cuda": {
+      "note": "Uses the carried 20 GiB memory budget until measured with tesserax size on CUDA.",
+      "source": "hand",
+      "status": "stable"
+    },
+    "metal": {
+      "overlays": {
+        "applegpu_g14s": {
+          "note": "Measured on Apple M2 Max via tesserax 0.8.11 size (weights 14,306,562,304 + kv 3,255,812,096 + scratch 112,197,632 + load_copy 100,663,312 = 17,775,235,344 B). This full total keeps the fixed 3,255,812,096 B KV allocation at 4096 context and 8 slots because this speech model has no kv table and the resolver adds no KV bytes on top of device_bytes.",
+          "scoped": [
+            {
+              "for": {
+                "variant": "bit300"
+              },
+              "size": {
+                "device_bytes": 17775235344
+              }
+            }
+          ],
+          "source": "hand",
+          "status": "experimental"
+        }
+      },
+      "source": "hand",
+      "status": "experimental"
+    },
+    "rocm": {
+      "note": "Uses the carried 20 GiB memory budget until measured with tesserax size on ROCm.",
+      "source": "hand",
+      "status": "experimental"
+    }
+  },
+  "schema": "2.0.0"
+}

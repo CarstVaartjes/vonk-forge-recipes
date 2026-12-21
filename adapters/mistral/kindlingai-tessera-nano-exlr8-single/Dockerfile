@@ -1,25 +1,28 @@
-# KindlingAI's Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) EXLR8 recipe for one DGX Spark (kindlingai/recipes, MIT, the directory
-# https://github.com/kindlingai/recipes/tree/e3ca0d587a33b06294990e7a53a3bc942ddc28a2/mistral-5-nano/dgx-spark/1x/exlr8-tessera)
-# runs tesserax, tessera's Rust server, with the creator's recipe.toml on Mistral AI's NemoChonk-Nano-95B-A7B-Preview checkpoint plus
-# KindlingAI's EXLR8 dense overlay (the [weights.extra] dense_overlay, mounted at /models/dense_overlay), an INT4_G32 head, one rank, a 4,194,304-token FP8 KV pool, built-in MTP-3, 16 slots of up to
-# 1,048,576 tokens, prefix reuse and guided decoding.
-# The kit needs tesserax 0.8.10 or newer (its kindling.json; the creator measured on the v0.8.10 release).
-# This pins tessera's published v0.8.10 release image ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit
-# names no image (its README installs tessera with install.sh) and patches nothing. This layer adds the creator's
-# recipe.toml, byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the
-# wrapper at the platform's launcher path (the copy that reads the [weights.extra] table:
-# adapters/_shared/d969ab4b-tessera-serve), the licence texts and the non-root user.
+# KindlingAI's Mistral 5 Nano (NemoChonk-Nano-95B-A7B-Preview) EXLR8 recipe for one DGX Spark (kindlingai/recipes, MIT,
+# the directory https://github.com/kindlingai/recipes/tree/794c0864f07a146e6864665d0a8f930c2bbc3705/mistral-5-nano) runs
+# tesserax, tessera's Rust server, with the creator's v2 model definition (model.json and overlays.json) on Mistral AI's
+# NemoChonk-Nano-95B-A7B-Preview checkpoint plus KindlingAI's EXLR8 dense overlay (the [weights.extra] dense_overlay,
+# mounted at /models/dense_overlay), an INT4_G32 head, one rank, a 4,194,304-token FP8 KV pool, built-in MTP-3, 16 slots
+# of up to 1,048,576 tokens, prefix reuse and guided decoding. The kit needs tesserax 0.8.10 or newer (its model.json;
+# the creator measured on the v0.8.10 release). This pins tessera's published v0.8.14 release image
+# ghcr.io/kindlingai/tessera, which the published-image follow moves. The kit names no image (its README installs
+# tessera with install.sh) and patches nothing. This layer adds the creator's model.json and overlays.json of the model,
+# byte for byte, at the path the placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at
+# the platform's launcher path (byte-identical to adapters/_shared/23f0641a-tessera-serve: tesserax renders the
+# selection the recipe pins, its variant and components, into a recipe and serves it with the recipe's KV numbers), the
+# licence texts and the non-root user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
 FROM ghcr.io/kindlingai/tessera@sha256:a619948dce6bda4104242ea00996fd61eebf4aabfd027bbb6c66564dbde15c01
 
 LABEL org.opencontainers.image.source="https://github.com/kindlingai/recipes" \
-      org.opencontainers.image.revision="e3ca0d587a33b06294990e7a53a3bc942ddc28a2" \
+      org.opencontainers.image.revision="794c0864f07a146e6864665d0a8f930c2bbc3705" \
       org.opencontainers.image.licenses="MIT" \
       ai.vonkforge.runtime-interface="v1"
 
 USER 0:0
 COPY licenses /opt/vonk/licenses
-COPY mistral-5-nano/dgx-spark/1x/exlr8-tessera/recipe.toml /opt/vonk/tessera/examples/recipes/mistral-5-nano-exlr8-gb10x1/recipe.toml
+COPY mistral-5-nano/model.json /opt/vonk/tessera/examples/recipes/mistral-5-nano-exlr8-gb10x1/model.json
+COPY mistral-5-nano/overlays.json /opt/vonk/tessera/examples/recipes/mistral-5-nano-exlr8-gb10x1/overlays.json
 COPY --chmod=0755 tessera-serve /opt/vonk/bin/tessera-serve
 RUN test -x /usr/local/bin/tesserax \
     && if ! getent group 10001 >/dev/null; then groupadd --gid 10001 vonk; fi \
