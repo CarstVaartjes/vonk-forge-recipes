@@ -56,7 +56,8 @@ it for every engine, and `tools/recipes-cli check-recipe-memory-need --base` fai
   repository on another creator's kit, the account of the recipe display's `origin` (`source_reference` stays the kit
   commit kit-pins reads). A recipe with a new engine or source
   account, or a new Family, adds its explanation in the same change (`tools/recipes-cli check-display-about`; how to write
-  it: the authoring guide's Model section). `policy/creators.json` only lists accounts to watch.
+  it: the authoring guide's Model section). The new-repository scan follows every GitHub account a `display/creators/*.json` `owners` claims, so a creator
+  display is also what makes its account followed; `tests/tools/test_check_upstream_drift.py` fails for a recipe source account no creator display claims.
 - A distributed launcher exports the engine's host-address variable from `VONK_LOCAL_ADDR` (vLLM: `VLLM_HOST_IP`; SGLang: `SGLANG_HOST_IP`),
   so nothing advertises the LAN; `tests/recipes/test_adapter_rendezvous.py` runs each multi-node vLLM launcher
   with faked exec and asserts `VLLM_HOST_IP` equals `VONK_LOCAL_ADDR` (a launcher that cannot run there is listed with a source check); the same test runs each multi-node SGLang launcher as rank 1 and asserts that the environment it execs with carries `SGLANG_HOST_IP` equal to `VONK_LOCAL_ADDR`, checked at exec time (SGLang otherwise binds the default-route LAN address, where the Spark firewall drops a workload's replies and both ranks hang).

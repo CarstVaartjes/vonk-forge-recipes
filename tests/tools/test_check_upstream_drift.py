@@ -22,6 +22,8 @@ from refresh_helpers import head_facts
 from repo_root import ROOT
 
 from recipe_tooling import github_facts
+from recipe_tooling.library_checks import source_owner
+from recipe_tooling.qualification import documents
 from recipe_tooling.upstream_clients import ProviderTooLarge
 from recipe_tooling.upstream_drift import cli as drift_issues
 from recipe_tooling.upstream_drift import embedded as drift_embedded
@@ -656,6 +658,7 @@ MIA_BANNER = """# 🚨 NEW, BETTER RECIPE AVAILABLE — EVERYONE SHOULD USE IT �
 """
 MIA_OLD = "MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks-TensorFold"
 MIA_NEW = "MiaAI-Lab/GLM-5.3-Flash-DGX-Sparks-1104"
+MIA_NEW_LOWER_OWNER = MIA_NEW.replace("MiaAI-Lab", "miaai-lab")
 MIA_NEW_README = """<h1>GLM-5.3-Flash on DGX Sparks with TensorFold</h1>
 
 > [!IMPORTANT]
@@ -852,24 +855,11 @@ class CreatorSignalTests(unittest.TestCase):
         full = [
             {"name": f"r{i}", "created_at": "2026-11-05T00:00:00Z"} for i in range(100)
         ]
-        client = FakeClient({_listing_url("o", n): full for n in range(1, 6)})
-        assert drift_signals._recent_repos(client, "o", NOW)[1]  # pyright: ignore[reportArgumentType]
-        root = self._scan_root(
-            json.dumps(
-                {
-                    "_comment": "c",
-                    "creators": [
-                        {
-                            "name": "o",
-                            "url": "https://github.com/o",
-                            "aliases": [],
-                        }
-                    ],
-                }
-            )
-        )
+        client = FakeClient({_listing_url("oo", n): full for n in range(1, 6)})
+        assert drift_signals._recent_repos(client, "oo", NOW)[1]  # pyright: ignore[reportArgumentType]
+        root = self._scan_root("oo")
         signals = drift_signals.scan_creator_signals(root, [], client, NOW)  # pyright: ignore[reportArgumentType]
-        assert [e.subject for e in signals.signal_errors] == ["o"]
+        assert [e.subject for e in signals.signal_errors] == ["oo"]
         assert "5 pages" in signals.signal_errors[0].detail
 
     def test_label_is_derived_from_kind(self) -> None:
@@ -882,37 +872,41 @@ class CreatorSignalTests(unittest.TestCase):
         with pytest.raises(ValueError):
             drift_model.CreatorFinding.model_validate(record)
 
-    def _scan_root(self, creators: str) -> Path:
+    def _scan_root(self, *owners: str) -> Path:
+        """A root whose creator displays claim these GitHub accounts."""
+
         root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, root, ignore_errors=True)
-        root.joinpath("policy").mkdir(exist_ok=True)
-        (root / "policy/creators.json").write_text(creators, encoding="utf-8")
+        directory = root / "display/creators"
+        directory.mkdir(parents=True)
+        for owner in owners:
+            slug = owner.lower()
+            document = {
+                "about": {
+                    "sources": [f"https://github.com/{owner}"],
+                    "summary": "A creator account used by this test.",
+                },
+                "homepage": f"https://github.com/{owner}",
+                "kind": "creator-display",
+                "owners": [f"github.com/{slug}"],
+                "slug": slug,
+                "title": owner,
+            }
+            (directory / f"{slug}.json").write_text(json.dumps(document))
         return root
 
     def test_scan_names_real_recipes_for_both_signals(self) -> None:
-        root = self._scan_root(
-            json.dumps(
-                {
-                    "_comment": "c",
-                    "creators": [
-                        {
-                            "name": "Mia",
-                            "url": "https://github.com/MiaAI-Lab",
-                            "aliases": [],
-                        }
-                    ],
-                }
-            )
-        )
+        root = self._scan_root("MiaAI-Lab")
         readme = base64.b64encode(MIA_BANNER.encode()).decode()
         client = QuietClient(
             {
                 f"{API}/repos/{MIA_OLD}/readme?ref={OBSERVED}": {"content": readme},
-                _listing_url("MiaAI-Lab"): [MIA_LISTING],
+                _listing_url("miaai-lab"): [MIA_LISTING],
             },
             {
                 MIA_OLD: head_facts(MIA_OLD, OBSERVED),
                 MIA_NEW: head_facts(MIA_NEW, NEWHEAD),
+                MIA_NEW_LOWER_OWNER: head_facts(MIA_NEW_LOWER_OWNER, NEWHEAD),
             },
         )
         signals = drift_signals.scan_creator_signals(root, self.watches, client, NOW)  # pyright: ignore[reportArgumentType]
@@ -928,7 +922,7 @@ class CreatorSignalTests(unittest.TestCase):
         ] == signals.model_dump(mode="json")
 
     def test_scan_reports_a_renamed_model_repository_only(self) -> None:
-        root = self._scan_root('{"_comment": "c", "creators": []}')
+        root = self._scan_root()
 
         def watch(entity: str, repository: str, **fields: Any) -> Any:
             return drift_model.Watch(
@@ -968,10 +962,9 @@ class CreatorSignalTests(unittest.TestCase):
         )
         assert found.recipe_slugs == ["uses-weights"]
 
-    def test_bad_creators_file_is_a_signal_error_not_a_lost_scan(self) -> None:
-        root = self._scan_root(
-            '{"_comment": "c", "creators": [{"name": "x", "extra": 1}]}'
-        )
+    def test_bad_creator_display_is_a_signal_error_not_a_lost_scan(self) -> None:
+        root = self._scan_root("xx")
+        (root / "display/creators/xx.json").write_text('{"extra": 1}')
         readme = base64.b64encode(MIA_BANNER.encode()).decode()
         client = QuietClient(
             {f"{API}/repos/{MIA_OLD}/readme?ref={OBSERVED}": {"content": readme}},
@@ -979,7 +972,7 @@ class CreatorSignalTests(unittest.TestCase):
         )
         signals = drift_signals.scan_creator_signals(root, self.watches, client, NOW)  # pyright: ignore[reportArgumentType]
         assert [f.kind for f in signals.findings] == ["supersession"]
-        assert "policy/creators.json" in [e.subject for e in signals.signal_errors]
+        assert "display/creators" in [e.subject for e in signals.signal_errors]
 
     def test_detail_cannot_close_the_issue_fence(self) -> None:
         finding = drift_signals._finding(
@@ -1612,3 +1605,19 @@ class IssueWritingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_every_github_account_a_recipe_comes_from_is_followed() -> None:
+    """A creator we carry is scanned for new repositories: the followed accounts come
+    from the creator displays, so a recipe's source account without one fails here."""
+
+    followed = {owner.lower() for owner in drift_signals._creator_owners(ROOT)}
+    missing: dict[str, str] = {}
+    for path in sorted((ROOT / "recipes").glob("*.json")):
+        reference = documents.recipe(path.stem, ROOT).provenance.source_reference
+        owner = source_owner(reference or "")
+        if owner and owner.startswith("github.com/"):
+            account = owner.removeprefix("github.com/")
+            if account not in followed:
+                missing.setdefault(account, path.name)
+    assert not missing, f"source accounts with no display/creators owner: {missing}"

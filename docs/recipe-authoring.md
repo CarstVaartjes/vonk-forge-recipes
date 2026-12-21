@@ -74,7 +74,7 @@ engine or specialized fork, wrapper/adapter code, build dependencies, patches,
 and every external Dockerfile base image. A multi-stage Dockerfile can have
 several independent base images. For creator intake, inspect new runtime/model
 profiles inside older tracked repositories as well as newly created ones;
-`policy/creators.json` records discovery sources. A README inventory does not establish
+The new-repository scan follows the GitHub accounts that `display/creators/*.json` `owners` claim. A README inventory does not establish
 coverage of every branch or runtime file. This is an author review obligation,
 not an automated completeness guarantee.
 
