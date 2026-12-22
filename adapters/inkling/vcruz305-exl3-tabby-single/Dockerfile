@@ -45,13 +45,15 @@ RUN test "$(uname -m)" = aarch64 \
 # than a clone. Its requirements first, then the fork itself without
 # dependencies, so nothing replaces torch; the extension is compiled for sm_121
 # here (about 15 minutes).
+# tokenizers stays below 1: 1.0.0 has no Tokenizer.no_truncation, which the engine
+# calls at every load, and the fork's requirements only set a floor.
 RUN set -eux; \
     EXLLAMAV3_COMMIT="$(python3 -c 'import json; print(json.load(open("/opt/vonk/kit-lock.json"))["dependencies"]["engine"]["commit"])')"; \
     mkdir -p /tmp/exllamav3; \
     curl -fsSL "https://codeload.github.com/vcruz305/exllamav3/tar.gz/${EXLLAMAV3_COMMIT}" \
       | tar -xz -C /tmp/exllamav3 --strip-components=1; \
     cd /tmp/exllamav3; \
-    pip install --no-cache-dir -r requirements.txt; \
+    pip install --no-cache-dir -r requirements.txt "tokenizers<1"; \
     MAX_JOBS="$(nproc)" pip install --no-cache-dir --no-build-isolation --no-deps .; \
     rm -rf /tmp/exllamav3
 

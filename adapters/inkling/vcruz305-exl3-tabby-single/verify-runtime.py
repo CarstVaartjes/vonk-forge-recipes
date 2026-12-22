@@ -9,6 +9,7 @@ build runs without a GPU, so only the compiled extension is imported and
 torch.cuda is not asked; the Python sources are read as text.
 """
 
+import importlib.metadata
 import importlib.util
 
 import os
@@ -30,12 +31,17 @@ try:
     import torch  # noqa: F401, I001
     import exllamav3_ext as ext
     import uvloop  # noqa: F401
+    from tokenizers import Tokenizer
 except Exception as exc:  # pragma: no cover - exercised by image build
     raise SystemExit(f"incomplete EXL3 runtime: {exc}") from exc
 
 absent = [name for name in ("InkToken", "exl3_mlin", "MoeRow") if not hasattr(ext, name)]
 if absent:
     raise SystemExit(f"exllamav3 is not the vcruz305 fork runtime; missing symbols: {absent}")
+# The engine calls both when it loads a tokenizer.json; tokenizers 1.0.0 has no no_truncation.
+gone = [name for name in ("no_truncation", "no_padding") if not hasattr(Tokenizer, name)]
+if gone:
+    raise SystemExit(f"tokenizers {importlib.metadata.version('tokenizers')} lacks what the engine calls: {gone}")
 spec = importlib.util.find_spec("exllamav3")
 if spec is None or not spec.submodule_search_locations:
     raise SystemExit("incomplete EXL3 runtime: exllamav3 is not installed")
