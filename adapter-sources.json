@@ -628,18 +628,14 @@
       "adapters/deepseek/kindlingai-tessera-ds41f-1214-four/tessera-serve",
       "adapters/fishaudio/kindlingai-tessera-drama3-single/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53-four/tessera-serve",
-      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
       "adapters/glm/kindlingai-tessera-glm53f-single/tessera-serve",
       "adapters/image/kindlingai-tessera-qwen-image-2-1-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit225-single/tessera-serve",
       "adapters/inkling/kindlingai-tessera-ink2-bit325-single/tessera-serve",
       "adapters/kimi/kindlingai-tessera-kimi-k31-pro-four/tessera-serve",
       "adapters/llm/kindlingai-tessera-clef2-single/tessera-serve",
-      "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
       "adapters/llm/kindlingai-tessera-hy4-flash-single/tessera-serve",
       "adapters/mistral/kindlingai-tessera-flash-four/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
-      "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-exlr8-single/tessera-serve",
       "adapters/mistral/kindlingai-tessera-nano-single/tessera-serve",
       "adapters/nemotron/kindlingai-tessera-parse-k4-single/tessera-serve",
@@ -1017,6 +1013,12 @@
     "adapters/_shared/b4c3781a-vllm-wrapper.py": [
       "adapters/eugr/deepseek-v4-1-flash-four/vllm-wrapper.py",
       "adapters/eugr/nemotron-3-ultra-nvfp4/vllm-wrapper.py"
+    ],
+    "adapters/_shared/b4f8728a-tessera-serve": [
+      "adapters/glm/kindlingai-tessera-glm53f-dual/tessera-serve",
+      "adapters/llm/kindlingai-tessera-hy4-flash-dual/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-nano-dual/tessera-serve",
+      "adapters/mistral/kindlingai-tessera-nano-exlr8-dual/tessera-serve"
     ],
     "adapters/_shared/b51f632c-install-cuda-13-5": [
       "adapters/ernie/lastingchild-spark-ernie55-dual/build/install-cuda-13-5",

@@ -5,11 +5,11 @@
 # mounted at /models/dense_overlay), an INT4_G32 head, tensor-parallel over both Sparks (--moe tp --sums arx --sum-wire
 # fp8), an 8,388,608-token FP8 KV pool per rank, built-in MTP-2 with direct reads, 16 slots of up to 1,048,576 tokens,
 # prefix reuse and guided decoding. The kit needs tesserax 0.8.10 or newer (its model.json; the creator measured on the
-# v0.8.10 release). This pins tessera's published v0.8.14 release image ghcr.io/kindlingai/tessera, which the
+# v0.8.10 release). This pins tessera's published release image ghcr.io/kindlingai/tessera, which the
 # published-image follow moves. The kit names no image (its README installs tessera with install.sh) and patches
 # nothing. This layer adds the creator's model.json and overlays.json of the model, byte for byte, at the path the
 # placement wrapper reads (/opt/vonk/tessera/examples/recipes/<its name>), the wrapper at the platform's launcher path
-# (byte-identical to adapters/_shared/23f0641a-tessera-serve: tesserax renders the selection the recipe pins, its
+# (byte-identical to adapters/_shared/b4f8728a-tessera-serve: tesserax renders the selection the recipe pins, its
 # variant and components, into a recipe and serves it with the recipe's KV numbers), the licence texts and the non-root
 # user.
 # Base: the linux/arm64 image ghcr.io/kindlingai/tessera, by digest.
