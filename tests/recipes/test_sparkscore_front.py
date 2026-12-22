@@ -2,7 +2,8 @@
 
 A stub serve.py ends in the creator's ``os.execvpe``, and a loopback stub engine answers in Glitter's
 shapes (a bare ``noul``, ``models[].name``): the launch keeps the creator's flags, a decision and the model
-list come back in the platform's shapes, a refusal comes back byte for byte, and no engine is a 503.
+list come back in the platform's shapes, a refusal comes back byte for byte, no engine is a 503, and a body
+the relay refuses is never read as the next request.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import http.client
 import importlib.util
 import json
 import socket
+import sys
 import threading
 from collections.abc import Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -112,8 +114,10 @@ def front(monkeypatch: pytest.MonkeyPatch) -> ModuleType:
 def served(front: ModuleType, monkeypatch: pytest.MonkeyPatch) -> Iterator[int]:
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
-        monkeypatch.setattr(front, "UPSTREAM", probe.getsockname())
-    server = front.Front(("127.0.0.1", 0), front.Relay)
+        monkeypatch.setattr(front.SparkScoreRelay, "upstream", probe.getsockname())
+    server = sys.modules["systemone_relay"].Front(
+        ("127.0.0.1", 0), front.SparkScoreRelay
+    )
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield server.server_address[1]
     server.shutdown()
@@ -130,6 +134,16 @@ def _ask(
         return answer.status, answer.read()
     finally:
         connection.close()
+
+
+def _raw(port: int, request: bytes) -> bytes:
+    """Everything the relay sends on one connection until it closes it."""
+    with socket.create_connection(("127.0.0.1", port), timeout=10) as connection:
+        connection.sendall(request)
+        received = b""
+        while chunk := connection.recv(65536):
+            received += chunk
+        return received
 
 
 def test_the_engine_runs_the_creators_command_with_the_platforms_values_last(
@@ -158,6 +172,7 @@ def test_the_engine_runs_the_creators_command_with_the_platforms_values_last(
         "--packs": "8",
         "--per-question-context": "32768",
         "--max-concurrent": "16",
+        "--max-body-bytes": "33554432",
     }
 
     with pytest.raises(SystemExit) as refused:
@@ -170,7 +185,7 @@ def test_the_relay_answers_in_the_platforms_shapes(
 ) -> None:
     assert _ask(served, "GET", "/health")[0] == 503
 
-    engine = ThreadingHTTPServer(front.UPSTREAM, Engine)
+    engine = ThreadingHTTPServer(front.SparkScoreRelay.upstream, Engine)
     threading.Thread(target=engine.serve_forever, daemon=True).start()
     try:
         status, body = _ask(served, "POST", "/v1/systemone", REQUEST)
@@ -187,6 +202,20 @@ def test_the_relay_answers_in_the_platforms_shapes(
         ]
         unknown = {**REQUEST, "model": "x"}
         assert _ask(served, "POST", "/v1/systemone", unknown) == (422, REFUSED)
+
+        head = b"POST /v1/systemone HTTP/1.1\r\nHost: front\r\n"
+        smuggled = b"GET /v1/models HTTP/1.1\r\nHost: front\r\n\r\n"
+        length = b"Content-Length: %d\r\n\r\n"
+        for refused, status in (
+            (b"Transfer-Encoding: chunked\r\n\r\n" + smuggled, b"411"),
+            (b"Content-Encoding: gzip\r\n" + length % len(smuggled) + smuggled, b"415"),
+        ):
+            answer = _raw(served, head + refused)
+            assert answer.startswith(b"HTTP/1.1 " + status)
+            assert answer.count(b"HTTP/1.1 ") == 1
+        # The client sends the whole body before it reads, and still gets the answer.
+        large = {"state": "x" * front.MAX_BODY_BYTES}
+        assert _ask(served, "POST", "/v1/systemone", large)[0] == 413
     finally:
         engine.shutdown()
         engine.server_close()

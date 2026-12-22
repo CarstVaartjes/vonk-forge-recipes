@@ -12,8 +12,7 @@ the served address itself, because two of the engine's answers have another shap
 
 Every other request and answer is relayed as it is. The engine takes the last value of a repeated flag, so
 the platform's values follow the creator's: ``--host`` (loopback), ``--per-question-context`` (the recipe's
-``--max-model-len``) and ``--max-concurrent``. While the engine loads, the relay answers 503. The front exits
-with the engine's exit status and passes SIGTERM and SIGINT on to it.
+``--max-model-len``), ``--max-concurrent`` and ``--max-body-bytes``. The relay itself is systemone_relay.
 
 ``--check`` (the image build) runs the creator's main() on an empty checkpoint whose bundle counts as packed,
 so an image whose serve.py no longer ends in that exec fails to build.
@@ -22,46 +21,24 @@ so an image whose serve.py no longer ends in that exec fails to build.
 from __future__ import annotations
 
 import argparse
-import http.client
 import importlib.util
 import json
 import os
 import signal
-import subprocess
 import sys
 import tempfile
-import threading
 import types
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from decision_response import platform_response
+from systemone_relay import Relay, complete_decision, run
 
 SERVE = Path("/opt/sparkscore/serve.py")
 MODEL = "/models"
 CHECKPOINT = "d3-ultra-nvfp4"
-SYSTEMONE = "/v1/systemone"
-MODELS = "/v1/models"
 # The creator's port: the image's health check asks it.
 UPSTREAM = ("127.0.0.1", 8015)
-# A decision on the longest prompt takes seconds; this only bounds a hung engine.
-UPSTREAM_TIMEOUT_SECONDS = 600
-# Connection-scoped headers (RFC 9110 section 7.6.1) and those this hop rewrites.
-NOT_RELAYED = frozenset(
-    {
-        "connection",
-        "content-length",
-        "date",
-        "host",
-        "keep-alive",
-        "proxy-connection",
-        "server",
-        "te",
-        "trailer",
-        "transfer-encoding",
-        "upgrade",
-    }
-)
+# The creator's request body limit; the engine gets it and the relay refuses a larger body with 413.
+MAX_BODY_BYTES = 32 * 1024 * 1024
 
 
 def creator_launch(model: str, packs: str) -> tuple[list[str], dict[str, str]]:
@@ -91,82 +68,19 @@ def creator_launch(model: str, packs: str) -> tuple[list[str], dict[str, str]]:
     return launch[0]
 
 
-def complete(path: str, request: bytes, native: bytes) -> bytes:
-    """The engine's 200 answer in the platform's shape, where the two differ."""
-    answer = json.loads(native)
-    if path == MODELS:
-        completed = {
-            "object": "list",
-            "data": [
-                {"id": model["name"], "object": "model", "created": 0, "owned_by": "sparkscore"}
-                for model in answer["models"]
-            ],
-        }
-    else:
-        completed = platform_response(json.loads(request), answer)
-    return json.dumps(completed).encode()
+def list_models(_request: bytes, native: bytes) -> bytes:
+    """The engine's ``models[].name`` list as OpenAI's ``data[].id``."""
+    data = [
+        {"id": model["name"], "object": "model", "created": 0, "owned_by": "sparkscore"}
+        for model in json.loads(native)["models"]
+    ]
+    return json.dumps({"object": "list", "data": data}).encode()
 
 
-class Relay(BaseHTTPRequestHandler):
-    protocol_version = "HTTP/1.1"
-
-    def _answer(self, status: int, body: bytes, headers: list[tuple[str, str]]) -> None:
-        self.send_response(status)
-        for name, value in headers:
-            if name.lower() not in NOT_RELAYED:
-                self.send_header(name, value)
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-    def _refuse(self, status: int, message: str) -> None:
-        self.log_error("%s %s: %d %s", self.command, self.path, status, message)
-        body = json.dumps({"error": {"message": message}}).encode()
-        self._answer(status, body, [("Content-Type", "application/json")])
-
-    def _relay(self) -> None:
-        if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
-            self._refuse(411, "send the request body with a Content-Length")
-            return
-        if "Content-Encoding" in self.headers:
-            self._refuse(415, "send the request body uncompressed")
-            return
-        body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
-        headers = {name: value for name, value in self.headers.items() if name.lower() not in NOT_RELAYED}
-        engine = http.client.HTTPConnection(*UPSTREAM, timeout=UPSTREAM_TIMEOUT_SECONDS)
-        try:
-            engine.request(self.command, self.path, body=body or None, headers=headers)
-            answer = engine.getresponse()
-            status, payload, answer_headers = answer.status, answer.read(), answer.getheaders()
-        except ConnectionRefusedError:
-            self._refuse(503, "the engine is loading")
-            return
-        except TimeoutError:
-            self._refuse(504, f"the engine gave no answer in {UPSTREAM_TIMEOUT_SECONDS} s")
-            return
-        except (OSError, http.client.HTTPException) as error:
-            self._refuse(502, f"engine answer unreadable: {error}")
-            return
-        finally:
-            engine.close()
-        path = self.path.partition("?")[0]
-        if status == 200 and (self.command, path) in {("POST", SYSTEMONE), ("GET", MODELS)}:
-            try:
-                payload = complete(path, body, payload)
-            except (ValueError, KeyError, TypeError, AttributeError) as error:
-                self._refuse(502, f"engine answer could not be completed: {error!r}")
-                return
-        self._answer(status, payload, answer_headers)
-
-    do_GET = do_POST = do_PUT = do_DELETE = _relay
-
-    def log_request(self, code: int | str = "-", size: int | str = "-") -> None:
-        """The relay keeps no access log."""
-
-
-class Front(ThreadingHTTPServer):
-    # The default backlog of 5 is below the sixteen requests the engine takes at once.
-    request_queue_size = 64
+class SparkScoreRelay(Relay):
+    upstream = UPSTREAM
+    max_body_bytes = MAX_BODY_BYTES
+    completions = {("POST", "/v1/systemone"): complete_decision, ("GET", "/v1/models"): list_models}
 
 
 def engine_command(command: list[str], context: int, concurrency: int) -> list[str]:
@@ -175,6 +89,7 @@ def engine_command(command: list[str], context: int, concurrency: int) -> list[s
         "--host", UPSTREAM[0],
         "--per-question-context", str(context),
         "--max-concurrent", str(concurrency),
+        "--max-body-bytes", str(MAX_BODY_BYTES),
     ]
 
 
@@ -208,19 +123,8 @@ def main(arguments: list[str]) -> int:
     packs = os.path.join(os.environ.get("XDG_CACHE_HOME", "/outputs/cache"), "sparkscore")
     command, environment = creator_launch(MODEL, packs)
 
-    server = Front((args.host, args.port), Relay)
-    engine = subprocess.Popen(
-        engine_command(command, args.max_model_len, args.max_concurrent), env=environment
-    )
-
-    def stop(signum: int, _frame: object) -> None:
-        engine.send_signal(signum)
-
-    signal.signal(signal.SIGTERM, stop)
-    signal.signal(signal.SIGINT, stop)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    status = engine.wait()
-    return 128 - status if status < 0 else status
+    placed = engine_command(command, args.max_model_len, args.max_concurrent)
+    return run(placed, environment, (args.host, args.port), SparkScoreRelay)
 
 
 if __name__ == "__main__":

@@ -11,7 +11,8 @@
   },
   "ours": [
     "decision_response.py",
-    "sparkscore_front.py"
+    "sparkscore_front.py",
+    "systemone_relay.py"
   ],
   "source": {
     "commit": "d125de65920ba0be6d5558a2fd36748a9373e7cb",

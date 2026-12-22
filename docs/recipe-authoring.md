@@ -423,6 +423,9 @@ gateway change: clef-flash-fp8-transformers-single wraps the creator's server wi
 clef-2-exlr8-k4-kindlingai-tessera-single runs a front (`systemone_front.py`) that relays
 tessera and completes its `/v1/systemone` answers; d3-ultra-nvfp4-enntity-glitter-single runs one before
 Glitter (`sparkscore_front.py`), which also turns the engine's `models[].name` list into OpenAI's `data[].id`.
+A new front of this kind subclasses the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address,
+body limit and completions, then `run`), placed beside `decision_response.py` with `tools/adapter-sources share`; the
+Clef 2 front keeps its own copy of the relay, because an edit would move a recipe that passed on hardware.
 Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
 check's body is a `DetectionRequest` (a small inline `data:` image is enough) and the
 answer must be a `DetectionResponse` (`tests/recipes/test_detection_contract.py`); finding
@@ -1602,7 +1605,8 @@ runs under the generic server word. `sparkscore_front.py` runs the image's own `
 pack of the checkpoint into `$XDG_CACHE_HOME/sparkscore`, 16 GiB of `working_bytes`; the creator's stamp file marks a
 finished pack, so an interrupted one is packed again) and starts the command it names on loopback with the platform's
 values appended, since Glitter keeps the last value of a repeated flag: `--host`, `--per-question-context` (from the
-recipe's `--max-model-len`, the creator's 32,768) and `--max-concurrent`. The build runs the front's `--check` against
+recipe's `--max-model-len`, the creator's 32,768), `--max-concurrent` and `--max-body-bytes` (the creator's 32 MiB, which
+the relay enforces too, with 413). The build runs the front's `--check` against
 the image's `serve.py`. Glitter reports its own confidence (a distance from the uniform answer); the shared completion
 replaces it with the contract's, the largest probability. It reads images from data URLs only, so no media cap applies.
 Peak memory is an estimate from the engine's allocations (weights, score and vision workspaces at the largest pass, the

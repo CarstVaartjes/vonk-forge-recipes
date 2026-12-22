@@ -5,8 +5,8 @@
 # and tools/ at that commit (label io.enntity.sparkscore.source-tree d00ee341d1cb). This recipe runs it as it is: nothing
 # of the engine or the kit is vendored or rebuilt here. The creator's /opt/sparkscore/serve.py stays the launcher: it packs
 # the checkpoint into a Glitter bundle once and names the engine command. This layer adds only sparkscore_front.py, which
-# runs that launcher, listens on the served address and completes the engine's native SystemOne answer into the platform's
-# decision response (decision_response.py), and the non-root user. The build runs the front's check against the image's
+# runs that launcher, listens on the served address (systemone_relay.py) and completes the engine's native SystemOne answer
+# into the platform's decision response (decision_response.py), and the non-root user. The build runs the front's check against the image's
 # own serve.py.
 # Kit: https://github.com/Enntity/sparkscore/tree/d125de65920ba0be6d5558a2fd36748a9373e7cb
 # Base: the linux/arm64 image ghcr.io/enntity/sparkscore:d00ee341d1cb, by digest.
@@ -18,7 +18,7 @@ LABEL org.opencontainers.image.source="https://github.com/Enntity/sparkscore" \
       ai.vonkforge.runtime-interface="v1"
 
 USER 0:0
-COPY decision_response.py sparkscore_front.py /opt/vonk/source/
+COPY decision_response.py systemone_relay.py sparkscore_front.py /opt/vonk/source/
 RUN install --directory --mode=0755 /opt/vonk/bin \
     && printf '%s\n' '#!/bin/sh' 'exec /opt/venv/bin/python /opt/vonk/source/sparkscore_front.py "$@"' > /opt/vonk/bin/pytorch-server \
     && chmod 0755 /opt/vonk/bin/pytorch-server \
