@@ -80,7 +80,7 @@ def generate(request: dict[str, object], deadline: float) -> list[bytes]:
     for problem in answer["errors"]:
         print(f"one image was dropped: {problem}", file=sys.stderr, flush=True)
     if not answer["images"]:
-        raise SystemExit("the model drew no complete image; try another seed")
+        raise SystemExit("the model drew no complete image; the prompt may be too long for this image size")
     return [base64.b64decode(image) for image in answer["images"]]
 
 

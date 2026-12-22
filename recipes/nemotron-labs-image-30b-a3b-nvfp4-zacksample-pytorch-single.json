@@ -33,7 +33,7 @@
         "required": true,
         "slots": [
           {
-            "description": "UTF-8 text prompt for image generation, up to 4,000 characters.",
+            "description": "UTF-8 text prompt for image generation, up to 4,000 characters. A long prompt in Chinese or a similar script can exceed the room left at 1024x1024.",
             "extensions": [
               ".txt"
             ],
