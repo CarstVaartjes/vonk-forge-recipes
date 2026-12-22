@@ -1,0 +1,13 @@
+{
+  "ours": [
+    "job.py",
+    "launcher",
+    "requirements.in",
+    "requirements.lock",
+    "vonk_agent_protocol-4.1.0-py3-none-any.whl"
+  ],
+  "source": {
+    "commit": "18808edb4781fb61bd598abf6809e364819ade6e",
+    "repo": "ZackSample/nemotron-image-spark"
+  }
+}

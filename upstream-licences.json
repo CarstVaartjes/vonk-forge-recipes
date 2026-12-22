@@ -1103,6 +1103,12 @@
         "adapters/hy4/zacksample-fp8-vllm-dual/LICENSE"
       ]
     },
+    "ZackSample/nemotron-image-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "adapters/nemotron/zacksample-image-job-single/LICENSE"
+      ]
+    },
     "MiaAI-Lab/Inkling-2-Small-DGX-Sparks": {
       "license": "NOASSERTION",
       "texts": [

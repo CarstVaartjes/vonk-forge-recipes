@@ -1,0 +1,36 @@
+{
+  "alignment": "unspecified",
+  "description": "ZackSample's nemotron-image-spark kit for one DGX Spark: text to image with NVIDIA's Nemotron-Labs-Image 30B-A3B, a model that draws a picture row by row as tokens the way a chat model writes words, in the kit's NVFP4 build. One text prompt in, one to four PNG images out, in the four sizes the model was trained on. The kit's own server does the work unchanged: vLLM 0.21.0 with the kit's patches draws the tokens and NVIDIA's pixel decoder turns them into the image; the job starts it, sends the prompt and stops it again, so every job also loads the model and warms it up. The creator reports 45.6 seconds for one 1024 x 1024 image and 81.3 seconds for four at once, without loading. Prompts can be up to 4,000 characters. Memory: an estimate until the hardware try, from the 25 percent of the Spark's memory the kit gives vLLM, the pixel decoder's file size and the usual extra a vLLM launch holds on one Spark; the creator reports about 31 GB of GPU memory in total. Differences from the creator's setup: vLLM's published image takes the place of the kit's own Python environment at the same versions, and the kit's web page is not offered. Licences (information only): weights NVIDIA License, which allows research and evaluation use only; kit Apache-2.0.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "nemotron-labs-image-30b-a3b-nvfp4-zacksample-pytorch-single"
+  },
+  "kind": "recipe-display",
+  "knobs": {
+    "images": {
+      "description": "How many images to draw from the prompt, all at the same time (1 to 4).",
+      "label": "Images"
+    },
+    "seed": {
+      "description": "Seed for sampling; the same seed, prompt and options aim at the same images.",
+      "label": "Seed"
+    },
+    "size": {
+      "description": "Width x height of every image. The model was trained on these four sizes.",
+      "label": "Image size",
+      "unit": "px"
+    }
+  },
+  "tags": [
+    "executable",
+    "generation",
+    "image",
+    "nemotron",
+    "nvfp4",
+    "nvidia",
+    "pytorch-pipeline",
+    "single",
+    "spark"
+  ],
+  "title": "Nemotron-Labs-Image 30B-A3B NVFP4 single Spark (ZackSample)"
+}

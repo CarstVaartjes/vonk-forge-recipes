@@ -552,6 +552,9 @@ secrets/
 /adapters/nemotron/neko-legends-super-vl-tensorfold-four/scan-sm121.py
 /adapters/nemotron/sfxnz-super-vl-single/LICENSE
 /adapters/nemotron/sfxnz-super-vl-single/vllm-wrapper
+/adapters/nemotron/zacksample-image-job-single/LICENSE
+/adapters/nemotron/zacksample-image-job-single/launcher
+/adapters/nemotron/zacksample-image-job-single/vonk_agent_protocol-4.1.0-py3-none-any.whl
 /adapters/nvidia/atakann-nemotron-transcribe/scan-sm121.py
 /adapters/nvidia/deepseek-v2-lite-nvidia-sglang-single/sglang-serve
 /adapters/nvidia/deepseek-v4-1-flash-1017-nvidia-vllm-four/LICENSE
