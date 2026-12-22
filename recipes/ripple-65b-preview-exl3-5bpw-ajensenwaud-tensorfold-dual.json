@@ -1,0 +1,257 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+        "repository": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+      },
+      "context": {
+        "path": "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual"
+      },
+      "dockerfile": "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "ziglang.org",
+          "github.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ripple-65b-preview-exl3-5bpw-ajensenwaud-tensorfold-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Ripple-65B-Preview"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "b533f5e8c7b68c159893163bba443a85f05c8c709e4974022f2f2b062e19489f",
+        "kind": "model",
+        "publisher": "ajensenwaud",
+        "slug": "ripple-65b-preview-exl3-5-0bpw-1d260f75"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/draft"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "a7a757209c5dda71982792f7b47c4001f7daae81d5aeca04fe70365143ee8fb1",
+        "kind": "model",
+        "publisher": "ricursiveai",
+        "slug": "ripple-65b-preview-dflash2-35609b3b"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "ajensenwaud",
+      "Ash Hart / TensorFold",
+      "MiaAI-Lab",
+      "auryn-macmillan and turboderp (exllamav3)",
+      "ricursiveAI"
+    ],
+    "source_reference": "https://github.com/ajensenwaud/ripplespark-2dgx/tree/e76bcfd0aeaafbc0719eddf848f4e87ba5846812"
+  },
+  "release": {
+    "released_at": "2026-11-08",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8888
+      },
+      {
+        "name": "name",
+        "value": "Ripple-65B-Preview"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "max-tokens",
+        "value": 32768
+      },
+      {
+        "name": "drafter",
+        "value": "/models/draft"
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "NCCL_MIN_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "TF_RICURSIVE_GRAPHS",
+        "value": "1"
+      },
+      {
+        "name": "TF_RICURSIVE_ROCE",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "4"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 49506581364,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 85988695568,
+            "reserve_bytes": 4294967296
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 49506581364,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 85988695568,
+            "reserve_bytes": 4294967296
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 4096,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Ripple-65B-Preview"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

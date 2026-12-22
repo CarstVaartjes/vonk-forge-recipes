@@ -1,0 +1,36 @@
+{
+  "dependencies": {
+    "drafter": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "35609b3be3dd08a822b3ba1257c1ea5dd6f87632",
+      "repo": "ricursiveAI/Ripple-65B-Preview-DFlash2",
+      "revision": "35609b3be3dd08a822b3ba1257c1ea5dd6f87632"
+    },
+    "engine": {
+      "commit": "6ec5fa4cb233f3606acbdad5bec433f0f8758f96",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "6ec5fa4cb233f3606acbdad5bec433f0f8758f96",
+      "repo": "ashhart/TensorFold"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+      "kind": "digest",
+      "ref": "sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+      "repo": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "1d260f752b753d2b17571de237029b5e2251db07",
+      "repo": "ajensenwaud/Ripple-65B-Preview-exl3-5.0bpw",
+      "revision": "1d260f752b753d2b17571de237029b5e2251db07"
+    }
+  },
+  "kit": {
+    "commit": "e76bcfd0aeaafbc0719eddf848f4e87ba5846812",
+    "repo": "ajensenwaud/ripplespark-2dgx"
+  }
+}

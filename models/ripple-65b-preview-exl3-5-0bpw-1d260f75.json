@@ -1,0 +1,177 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "license-58d1e17ffe51-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
+      "size_bytes": 11357
+    },
+    {
+      "id": "readme-26ddff769a59-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "26ddff769a59084870344a5fbb7ddcca8629a2e84bf6b0453a35f7924bae7bc4",
+      "size_bytes": 2399
+    },
+    {
+      "id": "chat-template-877c2dbf3652-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "877c2dbf365243dda14738ca250b31398059b35ffd91d4ed0ec68be45ca6ebd3",
+      "size_bytes": 2652
+    },
+    {
+      "id": "config-bcbcd4b7c2aa-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "bcbcd4b7c2aa4b7380f176820a8175310b63dbd58283bfb0af8ec9de813941e7",
+      "size_bytes": 4556
+    },
+    {
+      "id": "configuration-ricursive-002cb3915be9-bdf0cacb63",
+      "path": "configuration_ricursive.py",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "002cb3915be9685eb962d617623bec14d45b5d6b5d46e689fac98a3b38cb6cf6",
+      "size_bytes": 5238
+    },
+    {
+      "id": "model-00001-of-00005-38303e510387-8453f51e85",
+      "path": "model-00001-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "38303e51038705e5d8e07731920823655f2ad702f8c94f228ace47fa67712f0e",
+      "size_bytes": 8505293871
+    },
+    {
+      "id": "model-00002-of-00005-0abd35635b53-516421cb37",
+      "path": "model-00002-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "0abd35635b53f4932076c748f6b7c45ee9e2024df48e3a4fc2e2ef8ab45c317d",
+      "size_bytes": 8474714731
+    },
+    {
+      "id": "model-00003-of-00005-a70a43d7052e-05880bd763",
+      "path": "model-00003-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a70a43d7052e0b870247b7626d80e702727607117f8fba9eb351f23bc444c41b",
+      "size_bytes": 8474714731
+    },
+    {
+      "id": "model-00004-of-00005-0c2579988141-c340da1f8a",
+      "path": "model-00004-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "0c2579988141c7a8e6516ac54962c06c28813558d5064d13bdb24ff1fa1473af",
+      "size_bytes": 8474714731
+    },
+    {
+      "id": "model-00005-of-00005-903a8d325ba0-2bd52bf6f8",
+      "path": "model-00005-of-00005.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "903a8d325ba0917fe16cb5a74de276cd01fb6b328292f6d9b5e6c69fee790cec",
+      "size_bytes": 7493200662
+    },
+    {
+      "id": "model-safetensors-index-fee6dad75b79-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "fee6dad75b79580b891198f2b1b252773714cebabf39738a5c47918ad141f690",
+      "size_bytes": 265836
+    },
+    {
+      "id": "modeling-ricursive-edd55fd85f20-9cf90d0d4a",
+      "path": "modeling_ricursive.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "edd55fd85f20864b7c2d43041d5a3efcad81e5f83c71b6c80b2fa03d8fe699ff",
+      "size_bytes": 42743
+    },
+    {
+      "id": "quantization-config-0c6f73177732-6f24389fb3",
+      "path": "quantization_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "0c6f73177732f4f0aeb2ac5eb3032e88a38b82f8aa6397a69636464915bd5c2a",
+      "size_bytes": 932258
+    },
+    {
+      "id": "special-tokens-map-3f7cd7d0cfb2-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "3f7cd7d0cfb20f9faa47c75fd4df91b1c9a78aef0be27ded12cb705b23951341",
+      "size_bytes": 382
+    },
+    {
+      "id": "tokenizer-73fd5254624f-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "73fd5254624f39a88e3faac6a8e11300fc3c735ed37880d4f4f08db898eaecca",
+      "size_bytes": 7137177
+    },
+    {
+      "id": "tokenizer-config-fa7c3310d30a-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "fa7c3310d30a92eb24116f168088eb4d80a693f0b42ab252d00eb01cbf194013",
+      "size_bytes": 4558
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "exl3-5-0bpw"
+  },
+  "identity": {
+    "model": {
+      "publisher": "ricursiveai",
+      "slug": "ripple-65b-preview"
+    },
+    "publisher": "ajensenwaud",
+    "slug": "ripple-65b-preview-exl3-5-0bpw-1d260f75",
+    "variant": "Ripple 65B Preview EXL3 5.0bpw 1d260f75",
+    "version": "Ripple 65B Preview EXL3 5.0bpw 1d260f75"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/ajensenwaud/Ripple-65B-Preview-exl3-5.0bpw",
+    "revision": "1d260f752b753d2b17571de237029b5e2251db07"
+  }
+}

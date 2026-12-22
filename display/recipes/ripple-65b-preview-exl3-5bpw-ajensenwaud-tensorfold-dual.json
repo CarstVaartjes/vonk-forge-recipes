@@ -1,0 +1,23 @@
+{
+  "alignment": "standard",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Ripple 65B Preview (ricursiveAI/Ripple-65B-Preview, a dense 65B text model with 16 full-attention and 64 sliding-window layers, Apache-2.0) on two DGX Sparks through TensorFold's Zig engine as ajensenwaud's RippleSpark kit builds and runs it: TensorFold v1.2.3 plus the kit's nine patches (the ricursive CUDA family with EXL3 packs, two-rank tensor parallelism with small gathers over RoCE, kept prompt states and the DFlash2 drafter cut over both ranks), compiled for sm_121 on the kit's base image (Mia AI Lab's GLM-5.3 TensorFold image: NVIDIA PyTorch 26.07, CUDA 13.3, NCCL 2.30.7) with Zig 0.17.0. The creator publishes no image, so this recipe builds the kit's own build, without exllamav3, which the kit's image holds only to make packs. Rank 0 runs the server and rank 1 the kit's follower. Weights: ajensenwaud's EXL3 pack at 5.0 bits per weight (output head 8, embedding 16), 41.4 GB, about 19.8 GiB per Spark, plus ricursiveAI's own BF16 DFlash2 drafter, 8.1 GB, halved over the two. Settings are the kit's defaults: one stream with the 1,048,576-token window the creator serves, the DFlash2 drafter and prompt-copy drafts on, decode steps as CUDA graphs, replies of up to 32,768 tokens without max_tokens, the engine's prompt cache (up to 16 GiB) and a 4 GiB memory reserve per rank. Text only. The model decides per turn whether to think, and no request setting turns that off; the reasoning comes back in reasoning_content. tool_choice auto is the one claimed, and structured output is not built for this model. A request without a temperature is answered greedily; the creator notes greedy decoding can loop in long reasoning and used temperature 0.6 for its quality runs. The creator reports, on two Sparks with one stream and 512-token greedy replies, 46.6 tok/s on coding, 31.7 on an agent tool call and 19.2 on chat with the drafter, against 9.9 without it; prompt reading at 410 tok/s for 4K tokens and 156 for 1M (1 hour 48 minutes to the first token); and 97.4% on GSM8K. Memory: the creator publishes no figure, so the declared 80.1 GiB per rank is an estimate from the parts: weights 19.8, drafter 3.9, the cache for the full window 32.2, the prompt cache 16, and 8.2 for everything else, which is what the same creator measured for the Muspark kit on this engine. The caches are set at start and do not grow. Licences (information only): the model, the pack and the drafter are Apache-2.0; the kit is BSD-3-Clause and its TensorFold patches Apache-2.0; TensorFold is Apache-2.0; the image carries NVIDIA's container terms.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "ripple-65b-preview-exl3-5bpw-ajensenwaud-tensorfold-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dflash2",
+    "dual",
+    "exl3",
+    "reasoning",
+    "ripple",
+    "spark",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Ripple 65B Preview RippleSpark EXL3 5bpw + DFlash2 TensorFold two Sparks (ajensenwaud)"
+}

@@ -873,6 +873,8 @@ secrets/
 /adapters/qwen/vcruz305-qwen4-exl3-tabby-single/patch-tabby-admin.py
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_32k.npy
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_48k.npy
+/adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/licenses/LICENSE
+/adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/scan-sm121.py
 /adapters/ripple/vcruz-ripple-sglang-single/LICENSE
 /adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py
 /adapters/stepfun/mia-vllm-dual/LICENSE
