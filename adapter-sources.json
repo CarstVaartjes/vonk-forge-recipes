@@ -1134,6 +1134,7 @@
       "adapters/llm/fly9i-spark-engine/spark-engine-serve"
     ],
     "adapters/_shared/de77f5ac-launcher": [
+      "adapters/hunyuan/hy-mt3-30b-a3b-vllm-single/launcher",
       "adapters/october-2026/hy-memory-30b-a3b-vllm-single/launcher",
       "adapters/october-2026/lfm2-5-24b-a2b-bf16-vllm-single/launcher",
       "adapters/october-2026/lightonocr-3-0-8b-vllm-single/launcher",

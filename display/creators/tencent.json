@@ -11,9 +11,10 @@
       "https://github.com/Tencent-Hunyuan/HY-Motion-1.0",
       "https://github.com/Tencent-Hunyuan/HunyuanOCR",
       "https://huggingface.co/tencent/Hy-Memory-30B-A3B",
+      "https://huggingface.co/tencent/Hy-MT3-30B-A3B",
       "https://github.com/Tencent/UI-Mate"
     ],
-    "summary": "Tencent publishes open-source code and open-weight models under several accounts: its main GitHub and Hugging Face organisations, Tencent-Hunyuan on GitHub for its Hunyuan (HY) model family, and TencentARC, the GitHub organisation of ARC Lab in Tencent's PCG group. Its releases include 3D asset generation from images with textured materials, sound effects generated to match a video, 3D human motion generated from text, a lightweight vision-language model for reading text in documents and images (OCR), a model that decides what an AI assistant should store in long-term memory, and an agent that operates desktop applications by watching the screen and using keyboard and mouse."
+    "summary": "Tencent publishes open-source code and open-weight models under several accounts: its main GitHub and Hugging Face organisations, Tencent-Hunyuan on GitHub for its Hunyuan (HY) model family, and TencentARC, the GitHub organisation of ARC Lab in Tencent's PCG group. Its releases include 3D asset generation from images with textured materials, sound effects generated to match a video, 3D human motion generated from text, a lightweight vision-language model for reading text in documents and images (OCR), a model that decides what an AI assistant should store in long-term memory, translation between 102 languages, and an agent that operates desktop applications by watching the screen and using keyboard and mouse."
   },
   "homepage": "https://opensource.tencent.com",
   "kind": "creator-display",
