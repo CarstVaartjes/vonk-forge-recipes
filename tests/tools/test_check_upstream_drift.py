@@ -801,6 +801,17 @@ class CreatorSignalTests(unittest.TestCase):
                 "x", {"message": "rate limited"}, NOW, set(), set()
             )
 
+    def test_new_repos_are_reported_for_thirty_days(self) -> None:
+        listing = [
+            {
+                "name": f"glm-{age}d",
+                "created_at": (NOW - timedelta(days=age)).isoformat(),
+            }
+            for age in (20, 31)
+        ]
+        found = drift_signals.match_new_repos("o", listing, NOW, self.families, set())
+        assert [f.linked_repo for f in found] == ["o/glm-20d"]
+
     def test_new_repos_match_versioned_family_slugs(self) -> None:
         families = {"qwen", "hy", "minicpm", "sage", "nex"}
         cases = {
