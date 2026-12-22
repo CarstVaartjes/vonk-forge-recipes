@@ -6,18 +6,16 @@ The recipe passes the kit's `tensorfold-native serve` options to both ranks; the
 rank 1 runs `tf-muse follow <pack>`, which takes no options: rank 0 sends it the window and slots. Placement is the kit's
 too: TF_TP_WORLD, TF_TP_RANK, TF_TP_MASTER, TF_TP_PORT and TF_TP_ROCE_HCA. The Controller supplies NCCL_SOCKET_IFNAME,
 NCCL_IB_HCA ("=rocep1s0f0:1,roceP2p1s0f0:1") and NCCL_IB_GID_INDEX; the engine takes the same devices as
-"<device>:<GID index>". The kit also gives the container a 64 MiB stack. The pack is mounted at /models/target.
+"<device>:<GID index>". The pack is mounted at /models/target.
 """
 
 import os
 import re
-import resource
 import sys
 from ipaddress import IPv4Address, ip_address
 
 PACK = "/models/target"
 PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
-STACK_BYTES = 67108864
 
 
 def fail(message):
@@ -86,9 +84,6 @@ def main(arguments):
     # (nothing else is writable).
     for path in (os.path.join(environ["HOME"], ".cache", "tensorfold"), environ["TMPDIR"]):
         os.makedirs(path, exist_ok=True)
-    hard = resource.getrlimit(resource.RLIMIT_STACK)[1]
-    stack = STACK_BYTES if hard == resource.RLIM_INFINITY else min(STACK_BYTES, hard)
-    resource.setrlimit(resource.RLIMIT_STACK, (stack, hard))
     os.execvpe(command[0], command, environ)
 
 
