@@ -1,0 +1,247 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+        "repository": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+      },
+      "context": {
+        "path": "adapters/llm/ajensenwaud-muspark-tensorfold-dual"
+      },
+      "dockerfile": "adapters/llm/ajensenwaud-muspark-tensorfold-dual/Dockerfile",
+      "network": {
+        "hosts": [
+          "ziglang.org",
+          "github.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-spark-open-exl3-1-8bpw-ajensenwaud-tensorfold-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "Muse-Spark-Open"
+      ],
+      "port": 8888
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "adfa97fb3f5395a774b533576672fb3c201378db15c4187457424c47fc125b59",
+        "kind": "model",
+        "publisher": "ajensenwaud",
+        "slug": "muse-spark-open-816b-a42b-exl3-1-8bpw-efcdf2ec"
+      }
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "ajensenwaud",
+      "Ash Hart / TensorFold",
+      "MiaAI-Lab",
+      "turboderp (exllamav3)",
+      "AMD",
+      "Meta"
+    ],
+    "source_reference": "https://github.com/ajensenwaud/muspark-2dgx/tree/64507b3e736470d8e7669359f05893cd789b0e8f"
+  },
+  "release": {
+    "released_at": "2026-10-26",
+    "version": "1.1"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "value": 8888
+      },
+      {
+        "name": "name",
+        "value": "Muse-Spark-Open"
+      },
+      {
+        "name": "parallel",
+        "setting": "concurrency"
+      },
+      {
+        "name": "context",
+        "setting": "context_tokens"
+      },
+      {
+        "name": "max-tokens",
+        "value": 32768
+      },
+      {
+        "name": "temperature",
+        "value": 1.0
+      },
+      {
+        "name": "top-p",
+        "value": 1.0
+      },
+      {
+        "name": "top-k",
+        "value": 64
+      },
+      {
+        "name": "no-drafts",
+        "value": true
+      }
+    ],
+    "engine": "tensorfold",
+    "entrypoint": [
+      "/opt/vonk/bin/tensorfold-serve"
+    ],
+    "environment": [
+      {
+        "name": "TF_COMM_BACKEND",
+        "value": "roce"
+      },
+      {
+        "name": "TF_TP_ROCE_FAST",
+        "value": "1"
+      },
+      {
+        "name": "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "value": "3"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 1
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 450560
+    },
+    "kind": "generation",
+    "knobs": {}
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "native",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 194437224516,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 122610167808,
+            "reserve_bytes": 3221225472
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 194437224516,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 15000000000,
+            "working_bytes": 2000000000
+          },
+          "memory": {
+            "peak_bytes": 123039664538,
+            "reserve_bytes": 3221225472
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "worker",
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 1024,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "Muse-Spark-Open",
+              "reasoning_effort": "low"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

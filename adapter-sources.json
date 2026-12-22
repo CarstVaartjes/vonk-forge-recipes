@@ -583,6 +583,7 @@
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE",
       "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/licenses/LICENSE",
       "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE",
+      "adapters/llm/ajensenwaud-muspark-tensorfold-dual/licenses/LICENSE",
       "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/licenses/LICENSE"
     ],
     "adapters/_shared/14de7b3b-tensorfold-serve": [
@@ -1419,6 +1420,7 @@
       "adapters/kimi/knapcio-kimi-fast-six/scan-sm121.py",
       "adapters/kolibri/atakann-llamacpp-single/scan-sm121.py",
       "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/scan-sm121.py",
+      "adapters/llm/ajensenwaud-muspark-tensorfold-dual/scan-sm121.py",
       "adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py",
       "adapters/llm/mia-muse-glimmer-1-5-tensorfold-single/scan-sm121.py",
       "adapters/llm/vcruz305-rexl3-muse-glimmer/scan-sm121.py",
