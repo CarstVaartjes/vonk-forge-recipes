@@ -421,7 +421,8 @@ An engine that answers in Cloudflare's native SystemOne shape (no `id`, `object`
 container by the one shared `adapters/_shared/decision_response.py`, never by a contract or
 gateway change: clef-flash-fp8-transformers-single wraps the creator's server with it, and
 clef-2-exlr8-k4-kindlingai-tessera-single runs a front (`systemone_front.py`) that relays
-tessera and completes its `/v1/systemone` answers.
+tessera and completes its `/v1/systemone` answers; d3-ultra-nvfp4-enntity-glitter-single runs one before
+Glitter (`sparkscore_front.py`), which also turns the engine's `models[].name` list into OpenAI's `data[].id`.
 Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
 check's body is a `DetectionRequest` (a small inline `data:` image is enough) and the
 answer must be a `DetectionResponse` (`tests/recipes/test_detection_contract.py`); finding
@@ -1593,6 +1594,19 @@ Both are AGPL-3.0-only, so the image labels name the kit and Atlas sources and r
 `atlas-serve` passes the recipe's `--mode`, `--max-seq-len` (as `--context`) and `--lanes` to the creator's `run.py`
 with the Model at `/models`, and serves the creator's handler on the Controller's `--host` in place of the loopback
 bind of `serving.serve()`; a front end that binds anything else refuses, and the build runs `atlas-serve --check`.
+
+Enntity's SparkScore recipe (`runtime.engine: pytorch-server`, `adapters/llm/enntity-glitter-sparkscore`,
+`tests/recipes/test_sparkscore_front.py`) runs the creator's published image by digest; its tag names the git trees of
+the kit's `install/`, `sparkle/` and `tools/`. The engine is Glitter, a C++ server the platform has no word for, so it
+runs under the generic server word. `sparkscore_front.py` runs the image's own `serve.py` up to its exec (the one-time
+pack of the checkpoint into `$XDG_CACHE_HOME/sparkscore`, 16 GiB of `working_bytes`; the creator's stamp file marks a
+finished pack, so an interrupted one is packed again) and starts the command it names on loopback with the platform's
+values appended, since Glitter keeps the last value of a repeated flag: `--host`, `--per-question-context` (from the
+recipe's `--max-model-len`, the creator's 32,768) and `--max-concurrent`. The build runs the front's `--check` against
+the image's `serve.py`. Glitter reports its own confidence (a distance from the uniform answer); the shared completion
+replaces it with the contract's, the largest probability. It reads images from data URLs only, so no media cap applies.
+Peak memory is an estimate from the engine's allocations (weights, score and vision workspaces at the largest pass, the
+8 GiB pack store with its 512 MiB slab pool) plus the 8 GB overhead, since the creator publishes no MemAvailable.
 
 dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
 `tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload

@@ -1,0 +1,40 @@
+{
+  "capabilities": [
+    "decision",
+    "image-understanding",
+    "video-understanding"
+  ],
+  "description": "D3-Ultra 27B typed-decision model quantised by Enntity: MLP weights in NVFP4, attention and Gated DeltaNet projections in FP8, the vision encoder and the FP32 answer-code readout unchanged.",
+  "family_title": "Decision 3.0",
+  "identity": {
+    "publisher": "enntity",
+    "slug": "d3-ultra-nvfp4-90766bbd"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "vLLM Semantic Router",
+      "Enntity"
+    ],
+    "spdx": "Apache-2.0",
+    "url": "https://huggingface.co/Enntity/d3-ultra-NVFP4/blob/90766bbda88697ac63106f06c38fe6f8f2c327b5/LICENSE"
+  },
+  "lineage": {
+    "base_model": "vllm-sr/d3-ultra",
+    "family": "d3",
+    "generation": "Decision 3.0",
+    "line": "d3-27b",
+    "model": "d3-ultra",
+    "variant_kind": "quantization"
+  },
+  "modalities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "model_title": "D3-Ultra",
+  "tags": [
+    "vllm-sr",
+    "d3"
+  ]
+}
