@@ -1,0 +1,301 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6",
+        "repository": "docker.io/nvidia/cuda"
+      },
+      "context": {
+        "path": "adapters/qwen/blackwellboy-be-hibana-single"
+      },
+      "dockerfile": "adapters/qwen/blackwellboy-be-hibana-single/Dockerfile",
+      "network": {
+        "hosts": [
+          "archive.ubuntu.com",
+          "codeload.github.com",
+          "download-r2.pytorch.org",
+          "download.pytorch.org",
+          "files.pythonhosted.org",
+          "flashinfer.ai",
+          "github.com",
+          "objects.githubusercontent.com",
+          "ports.ubuntu.com",
+          "pypi.org",
+          "release-assets.githubusercontent.com",
+          "security.ubuntu.com"
+        ]
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-be-nvfp4-dflash2-blackwellboy-hibana-single"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/health",
+      "model_aliases": [
+        "RadixArk/Qwen4-35B-A3B-NVFP4"
+      ],
+      "port": 30008
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "target-",
+        "include": "*",
+        "mount": {
+          "target": "/models/target"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "target",
+      "model": {
+        "content_sha256": "a9833bbafba343f0e6d3bf0849c893c6c824249b4f23bf1acf6fd8a40729ae1b",
+        "kind": "model",
+        "publisher": "blackwellboy",
+        "slug": "qwen4-35b-a3b-be-nvfp4-blackwellboy-57a0805c"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/drafter"
+        },
+        "roles": [
+          "entrypoint"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "796b208ed88c8f8121dac247e7de8059b602f14b895fb112c02dc0fe8e5b4f93",
+        "kind": "model",
+        "publisher": "blackwellboy",
+        "slug": "qwen4-35b-a3b-be-dflash2-blackwellboy-14b71c5b"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The creator's default: highest speed per user, with eight requests at once instead of Hibana's four.",
+          "label": "fast, up to 8 users",
+          "value": "fast"
+        },
+        {
+          "args": [
+            {
+              "name": "profile",
+              "setting": null,
+              "value": "throughput"
+            },
+            {
+              "name": "max-batch",
+              "setting": null,
+              "value": 128
+            }
+          ],
+          "help": "Highest total speed from about six users up; the creator reports 513 to 539 tokens per second in total for 16 users and 1,515 to 1,552 for 128.",
+          "label": "throughput, up to 128 users",
+          "value": "throughput"
+        },
+        {
+          "args": [
+            {
+              "name": "profile",
+              "setting": null,
+              "value": "exact"
+            },
+            {
+              "name": "max-batch",
+              "setting": null,
+              "value": 4
+            }
+          ],
+          "help": "Hibana's lossless reference profile: slower, without the approximations of the fast profile.",
+          "label": "exact, up to 4 users",
+          "value": "exact"
+        }
+      ],
+      "help": "Hibana's own profiles, as the creator's serve.sh offers them.",
+      "label": "Serving profile",
+      "name": "profile"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Blackwellboy",
+      "Hibana authors",
+      "RadixArk",
+      "Qwen contributors"
+    ],
+    "source_reference": "https://github.com/Blackwellboy/qwen4-be-spark-multi/tree/511f9e9480257bf415023a91f34d9a173950ef14"
+  },
+  "release": {
+    "released_at": "2026-12-13",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "host",
+        "setting": null,
+        "value": "0.0.0.0"
+      },
+      {
+        "name": "port",
+        "setting": null,
+        "value": 30008
+      },
+      {
+        "name": "profile",
+        "setting": null,
+        "value": "fast"
+      },
+      {
+        "name": "max-context",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-batch",
+        "setting": "concurrency",
+        "value": null
+      }
+    ],
+    "engine": "hibana",
+    "entrypoint": [
+      "/opt/vonk/bin/hibana-serve"
+    ],
+    "environment": [
+      {
+        "name": "HIBANA_HF_CACHE",
+        "value": "/opt/vonk/hibana/hf"
+      },
+      {
+        "name": "HIBANA_RESULTS",
+        "value": "/outputs/cache/hibana"
+      },
+      {
+        "name": "HIBANA_SSD_GIB",
+        "value": "200"
+      },
+      {
+        "name": "HIBANA_HOST_FLOOR_GIB",
+        "value": "6"
+      },
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "PYTHONUNBUFFERED",
+        "value": "1"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 60
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 8
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 262144
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": null
+  },
+  "topology": {
+    "name": "solo",
+    "node_count": 1,
+    "parallelism": {
+      "backend": "local",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 1
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 47711569807,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 222748364800
+          },
+          "memory": {
+            "peak_bytes": 122073296896,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "chat_template_kwargs": {
+                "enable_thinking": false
+              },
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "RadixArk/Qwen4-35B-A3B-NVFP4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

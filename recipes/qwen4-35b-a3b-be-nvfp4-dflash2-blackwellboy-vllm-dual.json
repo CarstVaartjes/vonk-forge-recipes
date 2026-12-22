@@ -1,0 +1,496 @@
+{
+  "execution": {
+    "build": {
+      "base_image": {
+        "digest": "d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+        "repository": "vllm/vllm-openai"
+      },
+      "context": {
+        "path": "adapters/qwen/blackwellboy-be-vllm-dual"
+      },
+      "dockerfile": "adapters/qwen/blackwellboy-be-vllm-dual/Dockerfile",
+      "network": {
+        "hosts": []
+      },
+      "patches": []
+    }
+  },
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-be-nvfp4-dflash2-blackwellboy-vllm-dual"
+  },
+  "interfaces": [
+    {
+      "adapter": "openai",
+      "health_path": "/v1/models",
+      "model_aliases": [
+        "qwen-4"
+      ],
+      "port": 8000
+    }
+  ],
+  "kind": "recipe",
+  "models": [
+    {
+      "file_selection": {
+        "id_prefix": "primary-",
+        "include": "*",
+        "mount": {
+          "target": "/models/qwen4"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "primary",
+      "model": {
+        "content_sha256": "a9833bbafba343f0e6d3bf0849c893c6c824249b4f23bf1acf6fd8a40729ae1b",
+        "kind": "model",
+        "publisher": "blackwellboy",
+        "slug": "qwen4-35b-a3b-be-nvfp4-blackwellboy-57a0805c"
+      }
+    },
+    {
+      "file_selection": {
+        "id_prefix": "drafter-",
+        "include": "*",
+        "mount": {
+          "target": "/models/dflash2"
+        },
+        "roles": [
+          "entrypoint",
+          "worker"
+        ]
+      },
+      "id": "drafter",
+      "model": {
+        "content_sha256": "796b208ed88c8f8121dac247e7de8059b602f14b895fb112c02dc0fe8e5b4f93",
+        "kind": "model",
+        "publisher": "blackwellboy",
+        "slug": "qwen4-35b-a3b-be-dflash2-blackwellboy-14b71c5b"
+      }
+    }
+  ],
+  "options": [
+    {
+      "choices": [
+        {
+          "default": true,
+          "help": "The creator's default.",
+          "label": "fast, up to 16",
+          "value": "fast"
+        },
+        {
+          "args": [
+            {
+              "name": "max-num-seqs",
+              "setting": null,
+              "value": 64
+            }
+          ],
+          "help": "The creator reports 970 to 1,170 tokens per second in total for 64 users. Memory is declared as an upper limit: the creator's memory guard stops the server below 10 GiB free and did not stop this mode.",
+          "label": "throughput, up to 64",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 117778329600,
+              "reserve_bytes": 0
+            },
+            "worker": {
+              "peak_bytes": 117778329600,
+              "reserve_bytes": 0
+            }
+          },
+          "value": "throughput"
+        },
+        {
+          "args": [
+            {
+              "name": "max-num-seqs",
+              "setting": null,
+              "value": 128
+            },
+            {
+              "name": "gpu-memory-utilization",
+              "setting": null,
+              "value": "0.60"
+            },
+            {
+              "name": "max-num-batched-tokens",
+              "setting": null,
+              "value": 4096
+            }
+          ],
+          "help": "A smaller share of GPU memory (0.60) and smaller prefill batches (4,096 tokens); the creator reports 1,221 to 1,530 tokens per second in total for 128 users, 13 to 15 each. Memory is declared as an upper limit: the creator's memory guard stops the server below 10 GiB free and did not stop this mode.",
+          "label": "max, up to 128",
+          "memory": {
+            "entrypoint": {
+              "peak_bytes": 117778329600,
+              "reserve_bytes": 0
+            },
+            "worker": {
+              "peak_bytes": 117778329600,
+              "reserve_bytes": 0
+            }
+          },
+          "value": "max"
+        }
+      ],
+      "help": "The modes of the creator's serve.sh for two Sparks: more requests at once, each with a smaller share of the speed.",
+      "label": "Users at once",
+      "name": "users"
+    }
+  ],
+  "provenance": {
+    "attribution": [
+      "Blackwellboy",
+      "claidler",
+      "RadixArk",
+      "Qwen contributors",
+      "vLLM contributors",
+      "FlashInfer contributors"
+    ],
+    "source_reference": "https://github.com/Blackwellboy/qwen4-be-spark-tp2/tree/90b852af4ebdd9e6c617c103465db09b805171fe"
+  },
+  "release": {
+    "released_at": "2026-12-13",
+    "version": "1.0.0"
+  },
+  "runtime": {
+    "arguments": [
+      {
+        "name": "served-model-name",
+        "setting": null,
+        "value": "qwen-4"
+      },
+      {
+        "name": "tensor-parallel-size",
+        "setting": null,
+        "value": 2
+      },
+      {
+        "name": "mm-encoder-tp-mode",
+        "setting": null,
+        "value": "data"
+      },
+      {
+        "name": "trust-remote-code",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prefix-caching",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-prompt-tokens-details",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "max-model-len",
+        "setting": "context_tokens",
+        "value": null
+      },
+      {
+        "name": "max-num-batched-tokens",
+        "setting": "max_batch_tokens",
+        "value": null
+      },
+      {
+        "name": "gpu-memory-utilization",
+        "setting": null,
+        "value": "0.65"
+      },
+      {
+        "name": "max-num-seqs",
+        "setting": "concurrency",
+        "value": null
+      },
+      {
+        "name": "kv-cache-dtype",
+        "setting": null,
+        "value": "nvfp4"
+      },
+      {
+        "name": "block-size",
+        "setting": null,
+        "value": 1344
+      },
+      {
+        "name": "mamba-ssm-cache-dtype",
+        "setting": null,
+        "value": "bfloat16"
+      },
+      {
+        "name": "async-scheduling",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "disable-flashinfer-autotune",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "enable-auto-tool-choice",
+        "setting": null,
+        "value": true
+      },
+      {
+        "name": "tool-call-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "reasoning-parser",
+        "setting": null,
+        "value": "qwen4"
+      },
+      {
+        "name": "speculative-config",
+        "setting": null,
+        "value": "{\"method\":\"dflash\",\"model\":\"/models/dflash2\",\"num_speculative_tokens\":7,\"kv_cache_dtype\":\"bfloat16\",\"rejection_sample_method\":\"block\",\"draft_sample_method\":\"probabilistic\"}"
+      },
+      {
+        "name": "attention-config",
+        "setting": null,
+        "value": {
+          "indexer_kv_dtype": "fp8"
+        }
+      },
+      {
+        "name": "moe-backend",
+        "setting": null,
+        "value": "humming"
+      },
+      {
+        "name": "quantization-config",
+        "setting": null,
+        "value": "{\"targets\":{\"re:.*\\\\.linear_attn\\\\.(in_proj_qkvz|in_proj_qkv|in_proj_z|out_proj)$\":\"nvfp4_weight_only\",\"re:.*\\\\.self_attn\\\\.(qkv_proj|q_proj|k_proj|v_proj|o_proj)$\":\"nvfp4_weight_only\",\"re:.*\\\\.self_attn\\\\.indexer\\\\.index_qk_proj$\":\"nvfp4_weight_only\",\"re:.*\\\\.mlp\\\\.shared_expert\\\\.(gate_up_proj|down_proj)$\":\"nvfp4_weight_only\",\"re:.*lm_head$\":\"fp8_per_channel\"}}"
+      },
+      {
+        "name": "engram-config",
+        "setting": null,
+        "value": "{\"cpu_offload\":false}"
+      }
+    ],
+    "engine": "vllm",
+    "entrypoint": [
+      "/opt/vonk/bin/vllm",
+      "serve",
+      "/models/qwen4"
+    ],
+    "environment": [
+      {
+        "name": "HF_HUB_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "TRANSFORMERS_OFFLINE",
+        "value": "1"
+      },
+      {
+        "name": "VLLM_USE_RUST_FRONTEND",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "FLASHINFER_CUDA_ARCH_LIST",
+        "value": "12.1a"
+      },
+      {
+        "name": "VLLM_MARLIN_USE_ATOMIC_ADD",
+        "value": "1"
+      },
+      {
+        "name": "QWEN4_SKINNY_GEMM",
+        "value": "1"
+      },
+      {
+        "name": "QWEN4_DFLASH_DRAFT_HEAD",
+        "value": "nvfp4"
+      },
+      {
+        "name": "VLLM_ENABLE_ROCE_ALLREDUCE",
+        "value": "1"
+      },
+      {
+        "name": "B12X_ROCE_CACHE_DIR",
+        "value": "/outputs/cache/b12x-roce"
+      },
+      {
+        "name": "TORCH_NCCL_ASYNC_ERROR_HANDLING",
+        "value": "1"
+      },
+      {
+        "name": "TORCH_NCCL_HEARTBEAT_TIMEOUT_SEC",
+        "value": "180"
+      },
+      {
+        "name": "NCCL_IB_DISABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IB_ROCE_VERSION_NUM",
+        "value": "2"
+      },
+      {
+        "name": "NCCL_IB_ADDR_FAMILY",
+        "value": "AF_INET"
+      },
+      {
+        "name": "NCCL_CROSS_NIC",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_MERGE_NICS",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_QPS_PER_CONNECTION",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_IB_SPLIT_DATA_ON_QPS",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_IGNORE_CPU_AFFINITY",
+        "value": "1"
+      },
+      {
+        "name": "NCCL_CUMEM_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_NVLS_ENABLE",
+        "value": "0"
+      },
+      {
+        "name": "NCCL_MAX_NCHANNELS",
+        "value": "4"
+      },
+      {
+        "name": "VLLM_ENGINE_READY_TIMEOUT_S",
+        "value": "3600"
+      }
+    ],
+    "lifecycle": {
+      "stop_timeout_seconds": 120
+    }
+  },
+  "settings": {
+    "concurrency": {
+      "change_effect": "restart",
+      "value": 16
+    },
+    "context_tokens": {
+      "change_effect": "restart",
+      "value": 1048576
+    },
+    "kind": "generation",
+    "knobs": {},
+    "max_batch_tokens": {
+      "change_effect": "restart",
+      "value": 8192
+    }
+  },
+  "topology": {
+    "name": "dual",
+    "node_count": 2,
+    "parallelism": {
+      "backend": "mp",
+      "data": 1,
+      "pipeline": 1,
+      "tensor": 2
+    },
+    "roles": [
+      {
+        "count": 1,
+        "endpoint_owner": true,
+        "name": "entrypoint",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 47711569807,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 95331100468,
+            "reserve_bytes": 0
+          }
+        }
+      },
+      {
+        "count": 1,
+        "endpoint_owner": false,
+        "name": "worker",
+        "resources": {
+          "disk": {
+            "artifact_bytes": 47711569807,
+            "image_bytes": 30000000000,
+            "safety_margin_bytes": 12000000000,
+            "working_bytes": 30000000000
+          },
+          "memory": {
+            "peak_bytes": 95331100468,
+            "reserve_bytes": 0
+          }
+        }
+      }
+    ],
+    "start_order": [
+      "entrypoint",
+      "worker"
+    ]
+  },
+  "validation": {
+    "serving": {
+      "checks": [
+        {
+          "assertions": [
+            "endpoint.healthy"
+          ],
+          "kind": "openai.health",
+          "name": "health",
+          "request": {
+            "body": null,
+            "method": "GET",
+            "path": "/v1/models",
+            "transport": "http"
+          }
+        },
+        {
+          "assertions": [
+            "chat.nonempty",
+            "chat.output-cap"
+          ],
+          "kind": "openai.chat",
+          "name": "bounded-chat",
+          "request": {
+            "body": {
+              "max_tokens": 512,
+              "messages": [
+                {
+                  "content": "hello",
+                  "role": "user"
+                }
+              ],
+              "model": "qwen-4"
+            },
+            "method": "POST",
+            "path": "/v1/chat/completions",
+            "transport": "http"
+          }
+        }
+      ],
+      "interface": "openai"
+    }
+  }
+}

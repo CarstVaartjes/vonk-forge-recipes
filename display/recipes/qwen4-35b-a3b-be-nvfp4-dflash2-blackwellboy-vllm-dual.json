@@ -1,0 +1,30 @@
+{
+  "alignment": "abliterated",
+  "component_bindings": [
+    "drafter"
+  ],
+  "description": "Qwen4 35B-A3B in Blackwellboy's uncensored edition (BE, made with the Heretic tool): it answers requests the original model refuses, so review what it produces. This recipe splits it across two DGX Sparks with vLLM, as the creator's two-Spark kit runs it with claidler's launcher. The image is vLLM's own Qwen4 image with claidler's nine changed files for vLLM and FlashInfer copied in: support for the DFlash2 drafter, faster kernels for the Spark's GB10 and a direct all-reduce over the ConnectX-7 link, which the creator found worth 7 to 10 per cent of speed. The NVFP4 experts load as they are; the attention and shared-expert layers are turned into 4-bit weights and the output head into FP8 while loading. The creator's own DFlash2 drafter, trained on this model's answers, proposes seven tokens a round, and every one is checked. A request may use the model's full 1,048,576-token window; both Sparks hold the n-gram table in GPU memory and keep an NVFP4 cache of 14.5 million tokens by the creator's count. Up to sixteen requests run together; two options raise that to 64 or 128. Input is text, images and video. Thinking is on by default; set enable_thinking to false in chat_template_kwargs for a direct answer. Tool calls work. The creator reports 168 to 184 tokens per second for one user (221 to 229 on code, 125 to 135 on prose), 280 to 345 in total for four users, 400 to 440 for eight and 537 to 827 for sixteen, and 16.6 seconds to read a 108,000-token prompt; most of these were measured with RadixArk's stock drafter, and the creator's own added 10 per cent at four users and 5 per cent at sixteen. In the creator's quality runs of 200 questions each it scored 98.5 per cent on GSM8K and 81.5 per cent on MMLU-Pro. Differences from the creator's setup: the changed files are part of the image instead of mounted over it, and the platform takes the place of the launcher's host steps (starting the second Spark over SSH, choosing the network interfaces, pinning CPU cores, clearing the page cache, the memory guard and the warm-up request). The first start compiles kernels and takes longer. Memory follows from the 0.65 share vLLM may use plus a margin for two Sparks; the creator gives no reading for the default mode. Licences (information only): the kit, claidler's launcher, vLLM, FlashInfer and the weights are Apache-2.0; the drafter's page states no licence.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "qwen4-35b-a3b-be-nvfp4-dflash2-blackwellboy-vllm-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "blackwellboy",
+    "claidler",
+    "dflash2",
+    "dual",
+    "engram",
+    "multimodal",
+    "nvfp4",
+    "qwen4",
+    "rdma",
+    "reasoning",
+    "spark",
+    "speculative-decoding",
+    "tool-use",
+    "uncensored",
+    "vllm"
+  ],
+  "title": "Qwen4 35B-A3B BE NVFP4 DFlash2 vLLM two Sparks (Blackwellboy)"
+}

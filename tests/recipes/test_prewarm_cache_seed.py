@@ -32,7 +32,8 @@ SEEDING_LAUNCHERS = {"adapters/nvidia/r0b0tlab-ornith-sglang-single/sglang-serve
 PROXY_CACHE_COPIERS = {"adapters/glm/tonyd2wild-knapcio-tp2-dual/vllm-wrapper.py"}
 #: Image-built CUDA extensions copied into the writable torch cache; tested below.
 EXTENSION_SEEDERS = {
-    "adapters/mistral/prestonlogan-hibana-nemochonk-single/hibana-serve"
+    "adapters/mistral/prestonlogan-hibana-nemochonk-single/hibana-serve",
+    "adapters/qwen/blackwellboy-be-hibana-single/hibana-serve",
 }
 
 
