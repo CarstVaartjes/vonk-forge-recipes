@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Entrypoint for one rank of ajensenwaud's RippleSpark recipe (Ripple-65B-Preview on two Sparks, TensorFold).
+
+The recipe passes the kit's `tensorfold-native serve` options to both ranks; the platform appends `--tp`, `--rank`,
+`--master VONK_MASTER_ADDR` and `--master-port VONK_MASTER_PORT`. As the kit's start.sh does, rank 0 runs the server and
+rank 1 runs `tf-ricursive <pack> follow`, which takes no options: its window, slots and drafter come from
+TF_RICURSIVE_CONTEXT, TF_RICURSIVE_SLOTS and TF_RICURSIVE_DRAFTER, and the engine refuses ranks that disagree. This
+wrapper therefore derives them from the server's own --context, --parallel and --drafter. Placement is the kit's too:
+TF_RICURSIVE_RANK, TF_RICURSIVE_WORLD=2 and NCCL_COMM_ID=<rank 0's address>:<port>. The Controller supplies
+NCCL_SOCKET_IFNAME, NCCL_IB_HCA and NCCL_IB_GID_INDEX; the engine's own RoCE writes read the same GID index as
+TF_ROCE_GID_INDEX. The pack is mounted at /models/target.
+"""
+
+import os
+import sys
+from ipaddress import IPv4Address, ip_address
+
+PACK = "/models/target"
+PLACEMENT = ("--tp", "--rank", "--master", "--master-port")
+
+
+def fail(message):
+    raise SystemExit(f"tensorfold-serve: {message}")
+
+
+def split(arguments):
+    """The serve options, and the platform's placement flags by name."""
+    serve, placement, index = [], {}, 0
+    while index < len(arguments):
+        name = arguments[index]
+        if name in PLACEMENT:
+            if name in placement or index + 1 == len(arguments):
+                fail(f"{name} needs exactly one value")
+            placement[name] = arguments[index + 1]
+            index += 2
+        else:
+            serve.append(name)
+            index += 1
+    return serve, placement
+
+
+def option(serve, name):
+    """The one value of a serve option both ranks must agree on."""
+    if serve.count(name) != 1 or serve.index(name) + 1 == len(serve):
+        fail(f"{name} needs exactly one value")
+    return serve[serve.index(name) + 1]
+
+
+def resolve(value, name):
+    return os.environ.get(name, "") if value == name else value
+
+
+def rendezvous(placement):
+    """(rank, rank 0's address, rendezvous port) of this rank."""
+    if set(placement) != set(PLACEMENT):
+        fail("the RippleSpark engine runs on exactly two ranks placed by the platform (--tp, --rank, --master, --master-port)")
+    world, rank = placement["--tp"], placement["--rank"]
+    if world != "2" or rank not in ("0", "1"):
+        fail(f"the RippleSpark engine runs rank 0 or 1 of two, not rank {rank} of {world}")
+    address = resolve(placement["--master"], "VONK_MASTER_ADDR")
+    port = resolve(placement["--master-port"], "VONK_MASTER_PORT")
+    try:
+        if not isinstance(ip_address(address), IPv4Address):
+            raise ValueError(address)
+    except ValueError:
+        fail("the RippleSpark engine needs rank 0's IPv4 rendezvous address")
+    # the engine's liveness lines use the next port
+    if not (port.isascii() and port.isdigit() and 1024 <= int(port) <= 65534):
+        fail("the RippleSpark engine needs a valid rendezvous port")
+    return rank, address, port
+
+
+def main(arguments):
+    environ = dict(os.environ)
+    for name in ("HOME", "TMPDIR", "NCCL_SOCKET_IFNAME", "NCCL_IB_HCA", "NCCL_IB_GID_INDEX"):
+        if not environ.get(name):
+            fail(f"{name} is not set")
+    serve, placement = split(arguments)
+    rank, address, port = rendezvous(placement)
+    environ.update(
+        TF_RICURSIVE_RANK=rank,
+        TF_RICURSIVE_WORLD="2",
+        TF_RICURSIVE_CONTEXT=option(serve, "--context"),
+        TF_RICURSIVE_SLOTS=option(serve, "--parallel"),
+        NCCL_COMM_ID=f"{address}:{port}",
+        TF_ROCE_GID_INDEX=environ["NCCL_IB_GID_INDEX"],
+    )
+    command = ["tensorfold-native", "serve", PACK, *serve]
+    if rank == "1":
+        environ["TF_RICURSIVE_DRAFTER"] = option(serve, "--drafter")
+        command = ["tf-ricursive", PACK, "follow"]
+    # The platform binds /outputs/cache; the engine's cache and temporary directories below it are created here
+    # (nothing else is writable).
+    for path in (os.path.join(environ["HOME"], ".cache", "tensorfold"), environ["TMPDIR"]):
+        os.makedirs(path, exist_ok=True)
+    os.execvpe(command[0], command, environ)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
