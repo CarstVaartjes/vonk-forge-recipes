@@ -155,6 +155,9 @@ SWEEP_CRASH = "sweep-crash"
 UNTYPED_REPLY = "untyped-reply"
 #: A job recipe's smoke job ended failed and the Controller names no platform cause.
 JOB_FAILED = "job-failed"
+#: The evidence key of a workload's end on a Spark whose memory is fragmented, when that can
+#: cause it (``workload_exit.beside_fragmentation``): context, never the failure's reason.
+MEMORY_FRAGMENTED = "memory_fragmented"
 #: A smoke refusal of content other than the sweep's source authored (``Sweep._skewed``).
 SKEWED = "skewed"
 #: The recipe's route answered a smoke request with a final error (not a wait, not a key
@@ -183,7 +186,6 @@ RECORDED_CLASSES = frozenset(
         "smoke-request",
         "timeout",
         "model-integrity",
-        SweepFailureClass.HOST_FAULT,
         SKEWED,
         FIT,
         SmokeAuthClass.REFUSAL,
@@ -561,6 +563,10 @@ def disposition(failure: Failure) -> Disposition:
     """What an outcome the sweep observed means for the recipe's retry."""
     if failure.klass in SKIP_CLASSES:
         return Disposition.SKIP
+    if failure.evidence.get(MEMORY_FRAGMENTED) and not bounded(failure.evidence):
+        # Fragmented memory may have caused it: the run is repeated. The same end three times
+        # in a row (``Sweep._bound_identical_exit``) is the verdict it has on any other Spark.
+        return Disposition.OBSERVE
     if (
         blame(failure.klass, failure.code) is Blame.RECIPE
         or failure.klass in RECORDED_CLASSES
@@ -661,21 +667,14 @@ def bounded(evidence: Mapping[str, Any]) -> bool:
     return bool(evidence.get("identical_exits"))
 
 
-def uncertain_outcome(entry: Mapping[str, Any], *, healed: bool) -> bool:
-    """A deferral whose evidence no longer justifies a terminal result: every run reopens it.
-
-    ``healed``: no Spark of the fleet shows a host fault now (``workload_exit.host_fault``).
-    """
+def uncertain_outcome(entry: Mapping[str, Any]) -> bool:
+    """A deferral whose evidence no longer justifies a terminal result: every run reopens it."""
     return entry.get("status") == RecipeStatus.DEFERRED and (
         entry.get("failure_class") in OBSERVE_CLASSES
         # Skew is per process: a restart re-reads the authored source.
         or entry.get("failure_class") == SKEWED
-        # A host fault heals with the host (a reboot defragments its memory); one that
-        # repeated identically is bounded (``Sweep._bound_identical_exit``) and waits for it.
-        or (
-            entry.get("failure_class") == SweepFailureClass.HOST_FAULT
-            and (healed or not bounded(entry.get("evidence") or {}))
-        )
+        # A saved deferral that names the host, not the run's own failure, is no result.
+        or entry.get("failure_class") == "host-fault"
         # A review refusal the sweep once ended as a fit verdict: only the
         # Controller's final words still do (the rest are its waits). A
         # review capacity refusal is never a verdict (stored rows are stale).

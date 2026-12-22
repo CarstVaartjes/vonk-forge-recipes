@@ -548,33 +548,10 @@ def test_plan_counts_a_pass_the_catalog_says_to_recheck_as_pending() -> None:
         1,
         {rechecked.key: old, working.key: old},
         policy.make_boost([], (), 0.0),
-        healed=False,
         retesting={rechecked.key},
     )
     assert plan["pending_recipes"] == 1
     assert [p["recipes"] for p in plan["next_models"]] == [[rechecked.key]]
-
-
-def test_plan_counts_a_bounded_host_fault_only_once_the_host_has_healed() -> None:
-    bounded = recipe("bounded")
-    entry = {
-        "status": "deferred",
-        "failure_class": "host-fault",
-        "evidence": {"identical_exits": 3},
-    }
-
-    def pending(healed: bool) -> int:
-        plan = make_plan(
-            [bounded],
-            {},
-            1,
-            {bounded.key: entry},
-            policy.make_boost([], (), 0.0),
-            healed=healed,
-        )
-        return plan["pending_recipes"]
-
-    assert (pending(False), pending(True)) == (0, 1)
 
 
 def test_plan_counts_only_what_run_would_test() -> None:
@@ -592,7 +569,6 @@ def test_plan_counts_only_what_run_would_test() -> None:
             regrown.key: {"status": "skipped", "reason_kind": FLEET_SKIP},
         },
         policy.make_boost([], (), 0.0),
-        healed=False,
         authored={r.key for r in (new, deferred, uncertain, failed, skipped, regrown)},
     )
     # Run opens these before it places: a skip it undoes, an uncertain deferral it

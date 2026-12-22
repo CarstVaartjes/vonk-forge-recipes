@@ -1148,18 +1148,16 @@ the engine's death ended with an error event (`engine-error` assertion) is such 
 (`workload_exit.unanswered`): the run's exit, not a `smoke-assertion`, is its verdict. With no
 known exit (none reported, a cause this sweep does not know, or a Controller without the field
 before its release is deployed) the failure keeps its class: never an unbounded `platform-exit`.
-A workload exit (typed exit facts, or a failed job) while a Spark of the run carries the Controller's
-`host.memory-fragmented` warning is no strike: it is the platform's `host-fault`, recorded `deferred`
-with the exit as evidence, never a model failure, and every run reopens it
-(`workload_exit.unless_host_fault`, `verdict.uncertain_outcome`) until the same host fault on the same
-content identity has repeated three times (`Sweep._bound_identical_exit`): then it stays recorded
-`deferred` with `identical_exits` (`verdict.bounded`) and reopens when no Spark shows the fault any
-more (`verdict.uncertain_outcome(healed=...)`, read by `Sweep.requeue_uncertain` and by the plan that starts a serve run; the count restarts) or on a release change. An exit whose
-cause fragmented memory cannot produce (`workload_exit.DETERMINISTIC_EXIT_CAUSES`: `bad_arguments`,
-`missing_file`, `unsupported_gpu_arch`, `image_arch_mismatch`) keeps its own verdict on any Spark, and
-so does an `oom_killed` exit (a kernel kill of the engine). The fault is the fleet view's typed
-warning, never log text. While the warning stays, such a recipe is reloaded up to three identical
-times, then stays `deferred` until the host heals or a release changes.
+Fragmented memory (the Controller's `host.memory-fragmented` warning on a Spark of the run, never log text)
+holds no recipe back and is never a failure's reason. A failure keeps its own class, code and cause; when
+fragmented memory can cause it, its evidence says `memory_fragmented` (`workload_exit.beside_fragmentation`)
+and it is a `retry`, not a verdict (`verdict.disposition`): the recipe runs again after its retry delay, behind
+untried work (`Sweep.ready_candidates`). The same end on the same content identity three times in a row
+(`Sweep._bound_identical_exit`), or once on Sparks without the warning when the error
+is the recipe's own, is the verdict that end always has.
+Fragmented memory cannot cause `bad_arguments`, `missing_file`, `unsupported_gpu_arch` or `image_arch_mismatch`
+(`workload_exit.DETERMINISTIC_EXIT_CAUSES`) nor an `oom_killed` exit: those are verdicts at once. The typed
+facts do not tell a Python allocation failure from any other exception, so `python_exception` is repeated.
 An exit the run had already reported when it became ready (a rank recovered during the load) is not
 the smoke's; exits are told apart by identity (run, rank, collected time), never by comparing clocks. Log text (`fleet loginfo`) is never a fact (`tests/sweep/test_sweep_failures.py`; vector
 `tests/fixtures/fleet-run-exits-v1.json`, which vonk-forge `control/tests/test_vonkctl_json_contract.py`

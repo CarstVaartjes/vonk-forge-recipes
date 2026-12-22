@@ -46,7 +46,6 @@ from spark_sweep.smoke import (
 from spark_sweep.smoke_job import _tail
 from spark_sweep.sweep_contract import (
     MEMORY_FRAGMENTED_WARNING,
-    HostFault,
     RunExit,
     SweepFailureClass,
     SweepWaitCode,
@@ -1541,96 +1540,94 @@ def _crashing(summary: str) -> FakeRecipe:
     )
 
 
-@pytest.mark.parametrize("cause", list(WorkloadExitCause))
-def test_a_start_exit_on_a_fragmented_host_is_the_platforms_unless_deterministic(
-    tmp_path, gateway, cause
+_VERDICT = ("status", "phase", "failure_class", "code")
+#: A cause (with a guard trigger where the memory guard names one) and the runs it takes on a
+#: Spark without the warning, and on one with it.
+_ENDS = [
+    ("python_exception", 1, IDENTICAL_EXIT_LIMIT),
+    ("host_memory_exhausted trigger=memory_stall", 1, IDENTICAL_EXIT_LIMIT),
+    (
+        "host_memory_exhausted trigger=memavailable_exhausted",
+        IDENTICAL_EXIT_LIMIT,
+        IDENTICAL_EXIT_LIMIT,
+    ),
+    ("unclassified", IDENTICAL_EXIT_LIMIT, IDENTICAL_EXIT_LIMIT),
+    ("crashed_by_signal", IDENTICAL_EXIT_LIMIT, IDENTICAL_EXIT_LIMIT),
+    ("start_refused", IDENTICAL_EXIT_LIMIT, IDENTICAL_EXIT_LIMIT),
+    ("oom_killed", 1, 1),
+    *((cause, 1, 1) for cause in sorted(workload_exit.DETERMINISTIC_EXIT_CAUSES)),
+]
+
+
+def test_every_exit_cause_has_a_fragmentation_case() -> None:
+    assert {cause.split()[0] for cause, *_ in _ENDS} == set(WorkloadExitCause)
+
+
+@pytest.mark.parametrize(("cause", "clean", "fragmented"), _ENDS)
+def test_fragmented_memory_repeats_an_exit_it_can_cause_and_never_changes_its_verdict(
+    tmp_path, gateway, cause, clean, fragmented
 ) -> None:
-    """An exit on a fragmented Spark is no strike (owner 2026-12-18), unless its cause is one
-    fragmented memory cannot produce: that keeps its own verdict."""
-    trigger = " trigger=memory_stall" if cause == "host_memory_exhausted" else ""
-    sweep, fleet, _ = make_sweep(
-        tmp_path,
-        [_crashing(f"exit_code=1 exit_cause={cause}{trigger}")],
-        [FakeModel("a" * 64, local="cached")],
-        gateway=gateway,
-    )
-    _fragment(fleet)
-    sweep.run()
-    entry = _entry(sweep, "bad")
-    if cause in workload_exit.DETERMINISTIC_EXIT_CAUSES:
-        assert (entry["status"], entry["code"]) == (
-            RecipeStatus.FAILED,
-            QualificationCauseCode.RUNTIME_EXIT,
+    blamed: list[set[str]] = []  # the models each verdict counts against
+
+    def ended(name: str, warned: bool) -> tuple[dict[str, Any], int]:
+        sweep, fleet, _ = make_sweep(
+            tmp_path / name,
+            [_crashing(f"exit_code=1 exit_cause={cause}")],
+            [FakeModel("a" * 64, local="cached")],
+            gateway=gateway,
         )
-        return
-    if cause == WorkloadExitCause.OOM_KILLED:
-        # The kernel killed the engine: no host fault excuses that.
-        assert (entry["status"], entry["code"]) == (
-            RecipeStatus.FAILED,
-            QualificationCauseCode.RUNTIME_OOM,
-        )
-        return
-    assert (entry["status"], entry["failure_class"], entry["code"]) == (
-        RecipeStatus.DEFERRED,
-        SweepFailureClass.HOST_FAULT,
-        HostFault.MEMORY_FRAGMENTED,
-    )
-    assert not sweep.state.data["model_failures"]
-
-
-def _loads(fleet: Any) -> int:
-    return sum(
-        1
-        for _, c in fleet.calls
-        if c[:2] == ("profile", "load") and "--review" not in c
-    )
-
-
-def test_a_bounded_host_fault_waits_for_the_host_to_heal_then_loads(
-    tmp_path, gateway
-) -> None:
-    """A host fault no run heals is reloaded three identical times, then waits; the warning
-    clearing reopens it."""
-    sweep, fleet, _ = make_sweep(
-        tmp_path,
-        [_crashing("exit_code=1 oom_killed=false exit_cause=python_exception")],
-        [FakeModel("a" * 64, local="cached")],
-        gateway=gateway,
-    )
-    _fragment(fleet)
-    for _ in range(IDENTICAL_EXIT_LIMIT):
+        if warned:
+            _fragment(fleet)
         sweep.run()
-    assert _entry(sweep, "bad")["evidence"]["identical_exits"] == IDENTICAL_EXIT_LIMIT
-    loads = _loads(fleet)
-    sweep.run()
-    assert _loads(fleet) == loads
-    fleet.warnings.clear()  # the owner rebooted
-    sweep.run()
-    assert _loads(fleet) > loads
-    assert _entry(sweep, "bad")["status"] == RecipeStatus.FAILED
+        runs = _entry(sweep, "bad")["attempts"]
+        sweep.run()  # a verdict: nothing waits for the host, nothing is loaded again
+        assert _entry(sweep, "bad")["attempts"] == runs
+        blamed.append(set(sweep.state.data["model_failures"]))
+        return _entry(sweep, "bad"), runs
+
+    expected, clean_runs = ended("clean", False)
+    entry, runs = ended("fragmented", True)
+    assert (clean_runs, runs) == (clean, fragmented)
+    assert {k: entry[k] for k in _VERDICT} == {k: expected[k] for k in _VERDICT}
+    assert entry["status"] == RecipeStatus.FAILED
+    assert entry["evidence"]["exit_cause"] == cause.split()[0]
+    assert blamed[0] == blamed[1]
+    could_cause = cause not in {
+        *workload_exit.DETERMINISTIC_EXIT_CAUSES,
+        WorkloadExitCause.OOM_KILLED,
+    }
+    assert bool(entry["evidence"].get(verdict.MEMORY_FRAGMENTED)) == could_cause
 
 
-def test_a_healed_host_gives_the_exit_its_verdict_on_the_next_run(
-    tmp_path, gateway
+def test_a_run_repeated_beside_fragmented_memory_waits_behind_untried_work(
+    tmp_path,
 ) -> None:
-    sweep, fleet, _ = make_sweep(
+    sweep, _, _ = make_sweep(
         tmp_path,
-        [_crashing("exit_code=1 oom_killed=false exit_cause=python_exception")],
+        [FakeRecipe(n, ("a" * 64,), local="cached") for n in ("tried", "untried")],
         [FakeModel("a" * 64, local="cached")],
-        gateway=gateway,
     )
-    _fragment(fleet)
-    sweep.run()
-    fleet.warnings.clear()  # the owner rebooted
-    sweep.run()
-    entry = _entry(sweep, "bad")
-    assert (entry["status"], entry["code"]) == (
-        RecipeStatus.FAILED,
-        QualificationCauseCode.RUNTIME_EXIT,
+    sweep.preflight()
+    sweep.refresh_catalog()
+    sweep.cached_models = sweep._cached_models()
+    tried, untried = (sweep.recipes[f"vonk-forge/{n}"] for n in ("tried", "untried"))
+    sweep.queue = [tried.key, untried.key]
+    assert [r.key for r in sweep.ready_candidates()] == [tried.key, untried.key]
+    failure = policy.classify(
+        "smoke",
+        "job.failed",
+        "x",
+        klass=verdict.JOB_FAILED,
+        evidence={verdict.MEMORY_FRAGMENTED: True},
     )
+    assert disposition(failure) is Disposition.OBSERVE
+    sweep._bound_identical_exit(sweep.state.entry(tried.key), failure, tried)
+    assert [r.key for r in sweep.ready_candidates()] == [untried.key, tried.key]
+    sweep.recipes[tried.key] = replace(tried, content_sha256="e" * 64)  # fixed
+    assert [r.key for r in sweep.ready_candidates()] == [tried.key, untried.key]
 
 
-def test_a_smoke_exit_on_a_fragmented_host_is_the_platforms(
+def test_a_smoke_exit_beside_fragmented_memory_is_the_recipes_once_it_repeats(
     tmp_path: Path, gateway: Gateway
 ) -> None:
     gateway.broken.add("crash")
@@ -1639,10 +1636,12 @@ def test_a_smoke_exit_on_a_fragmented_host_is_the_platforms(
     )
     _fragment(fleet)
     crashed = _vector_exit("python_exception")
+    asked: dict[str, int] = {}
 
     def agent_reports(_now: float) -> None:
-        if gateway.requests and not fleet.run_exits:
-            for run in fleet.runs:
+        for run in fleet.runs:
+            before = asked.setdefault(run["run_id"], len(gateway.requests))
+            if len(gateway.requests) > before:  # it crashed on this run's request
                 for node in run["node_ids"]:
                     fleet.run_exits[node] = [{**crashed, "run_id": run["run_id"]}]
 
@@ -1650,25 +1649,28 @@ def test_a_smoke_exit_on_a_fragmented_host_is_the_platforms(
     sweep.run()
     entry = _entry(sweep, "crash")
     assert (entry["status"], entry["code"]) == (
-        RecipeStatus.DEFERRED,
-        HostFault.MEMORY_FRAGMENTED,
+        RecipeStatus.FAILED,
+        QualificationCauseCode.RUNTIME_EXIT,
     )
+    assert entry["attempts"] == IDENTICAL_EXIT_LIMIT
     # The class the request first failed with stays in the evidence.
     assert entry["evidence"]["failure_class"] == "smoke-request"
     assert entry["evidence"]["exit_cause"] == WorkloadExitCause.PYTHON_EXCEPTION
 
 
-def test_a_job_that_fails_on_a_fragmented_host_is_the_platforms(
+def test_a_job_that_fails_beside_fragmented_memory_is_the_recipes_once_it_repeats(
     tmp_path: Path,
 ) -> None:
     job = FakeRecipe("ocr", adapter="artifact-job")
     sweep, fleet, _ = make_sweep(tmp_path, [job], [FakeModel("m1")])
     _fragment(fleet)
     real = fleet._recipe_job
+    submitted = []
 
     def fail_on_submit(a: list[str]) -> tuple[int, Any]:
         code, job_doc = real(a)
         if a[0] == "submit":
+            submitted.append(a)
             job_doc.update(state="failed", status_reason="exit", output_files=[])
         return code, job_doc
 
@@ -1676,19 +1678,54 @@ def test_a_job_that_fails_on_a_fragmented_host_is_the_platforms(
     sweep.run()
     entry = sweep.state.recipes[job.key]
     assert (entry["status"], entry["failure_class"]) == (
-        RecipeStatus.DEFERRED,
-        SweepFailureClass.HOST_FAULT,
+        RecipeStatus.FAILED,
+        verdict.JOB_FAILED,
     )
-    assert entry["evidence"]["failure_class"] == verdict.JOB_FAILED
+    assert len(submitted) == IDENTICAL_EXIT_LIMIT
 
 
-def test_a_host_fault_is_what_the_fleet_reports() -> None:
-    fleet = parse_fleet(
-        {"nodes": [{"id": "a", "warnings": [FRAGMENTED]}, {"id": "b"}]}, 0
+def test_a_repeat_on_a_spark_without_the_warning_is_its_verdict(
+    tmp_path, gateway
+) -> None:
+    sweep, fleet, clock = make_sweep(
+        tmp_path,
+        [_crashing("exit_code=1 exit_cause=python_exception")],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
     )
-    a, b = fleet.sparks
-    assert workload_exit.host_fault([b, a]) == HostFault.MEMORY_FRAGMENTED
-    assert workload_exit.host_fault([b]) is None
+    _fragment(fleet)
+
+    def heal(_now: float) -> None:
+        if _entry(sweep, "bad").get("exit_repeat"):
+            fleet.warnings.clear()
+
+    clock.hooks.append(heal)
+    sweep.run()
+    entry = _entry(sweep, "bad")
+    assert (entry["status"], entry["attempts"]) == (RecipeStatus.FAILED, 2)
+    assert "exit_repeat" not in entry  # a retest counts from the start
+
+
+def test_a_saved_deferral_that_names_the_host_is_loaded_again(
+    tmp_path, gateway
+) -> None:
+    sweep, fleet, _ = make_sweep(
+        tmp_path,
+        [FakeRecipe("held", ("a" * 64,))],
+        [FakeModel("a" * 64, local="cached")],
+        gateway=gateway,
+    )
+    _fragment(fleet)  # the host has not healed and no release changed
+    sweep.state.recipes["vonk-forge/held"] = {
+        "status": "deferred",
+        "phase": "start",
+        "failure_class": "host-fault",
+        "code": "memory_fragmented",
+        "release": fleet.release_sha,
+        "evidence": {"exit_cause": "python_exception", "identical_exits": 3},
+    }
+    sweep.run()
+    assert _entry(sweep, "held")["status"] == RecipeStatus.PASSED
 
 
 def test_run_exits_read_as_typed_facts_and_an_unknown_cause_as_none() -> None:
