@@ -2599,6 +2599,68 @@
           "value": "person"
         }
       ]
+    },
+    "MT_EN_DE": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Translate the following text into German. Note that you should only output the translated result without any additional explanation:\n\nThe weather is nice today."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 256,
+        "stream": false,
+        "seed": 42
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.equals",
+          "path": "model",
+          "value": "$ALIAS"
+        },
+        {
+          "kind": "path.count",
+          "path": "choices",
+          "value": 1
+        },
+        {
+          "kind": "path.nonempty",
+          "path": "choices.0.message.content"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "stop"
+        },
+        {
+          "kind": "raw.not-contains",
+          "values": [
+            "<|"
+          ]
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.content",
+          "value": "[\\s\\S]*(?i:wetter)[\\s\\S]*",
+          "expected": "a German translation that names the weather (Wetter)"
+        },
+        {
+          "kind": "raw.not-contains",
+          "values": [
+            "<think>",
+            "</think>"
+          ],
+          "expected": "no thinking tags in the translation"
+        }
+      ]
     }
   }
 }

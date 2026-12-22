@@ -1,0 +1,22 @@
+{
+  "kit": {
+    "dependencies": {
+      "engine": {
+        "datasource": "git-ref",
+        "file": "Dockerfile",
+        "pattern": "^ARG HIBANA_COMMIT=(?P<version>[0-9a-f]{40})$",
+        "repo_pattern": "^ARG HIBANA_REPO=https://github\\.com/(?P<repo>[^\\s]+?)\\.git$"
+      },
+      "image": {
+        "datasource": "oci-image",
+        "file": "Dockerfile",
+        "pattern": "^FROM nvidia/cuda:13\\.0\\.0-devel-ubuntu24\\.04@(?P<version>sha256:[0-9a-f]{64})$",
+        "repo": "docker.io/nvidia/cuda"
+      }
+    }
+  },
+  "ours": [
+    "hibana-serve",
+    "scan-sm121.py"
+  ]
+}

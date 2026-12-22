@@ -342,39 +342,37 @@ def test_neko_nemotron_without_a_four_rank_fabric_placement_never_executes_engin
     assert ran is None
 
 
-LINGSPARK = (
-    ROOT / "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/tensorfold-serve"
-)
-
-
-def _lingspark(tmp_path: Path, args: list[str], **extra: str):
+def _run_spark_kit(
+    tmp_path: Path,
+    adapter: str,
+    engines: tuple[str, ...],
+    keys: tuple[str, ...],
+    args: list[str],
+    **extra: str,
+):
+    """Run a two-Spark kit launcher over fake engines: its result, and the command and `keys` the engine saw."""
     marker = tmp_path / "engine.json"
-    executable = tmp_path / "tensorfold-native"
-    names = (
-        "TF_LING_RANK",
-        "TF_LING_WORLD",
-        "NCCL_COMM_ID",
-        "TENSORFOLD_MEMORY_RESERVE_GIB",
-        "TF_RANK_SECRET_FILE",
-    )
-    executable.write_text(
-        f"#!{sys.executable}\nimport json, os, sys\n"
-        f"open({str(marker)!r}, 'w').write(json.dumps([sys.argv[1:], "
-        f"{{k: os.environ.get(k) for k in {names!r}}}]))\n"
-    )
-    executable.chmod(0o755)
-    env = dict(
-        os.environ,
-        PATH=f"{tmp_path}:{os.environ['PATH']}",
-        NCCL_SOCKET_IFNAME="=enp1s0f0np0",
-        NCCL_IB_HCA="=rocep1s0f0:1",
-        TENSORFOLD_MEMORY_RESERVE_GIB="6",
+    for name in engines:
+        executable = tmp_path / name
+        executable.write_text(
+            f"#!{sys.executable}\nimport json, os, sys\n"
+            f"open({str(marker)!r}, 'w').write(json.dumps([[{name!r}, *sys.argv[1:]], "
+            f"{{k: os.environ.get(k) for k in {keys!r}}}]))\n"
+        )
+        executable.chmod(0o755)
+    env = {
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "VONK_MASTER_ADDR": "192.0.2.10",
+        "VONK_MASTER_PORT": "29681",
+        "NCCL_SOCKET_IFNAME": "=enp1s0f0np0",
+        "NCCL_IB_HCA": "=rocep1s0f0:1,roceP2p1s0f0:1",
+        "NCCL_IB_GID_INDEX": "3",
+        "HOME": str(tmp_path / "HOME"),
+        "TMPDIR": str(tmp_path / "TMPDIR"),
         **extra,
-    )
-    for name in ("HOME", "TMPDIR"):
-        env[name] = str(tmp_path / name)
+    }
     result = subprocess.run(
-        [sys.executable, str(LINGSPARK), *args],
+        [sys.executable, str(ROOT / "adapters" / adapter / "tensorfold-serve"), *args],
         env=env,
         capture_output=True,
         text=True,
@@ -384,6 +382,19 @@ def _lingspark(tmp_path: Path, args: list[str], **extra: str):
     return result, ran
 
 
+LINGSPARK = (
+    "ling/ajensenwaud-lingspark-tensorfold-dual",
+    ("tensorfold-native",),
+    (
+        "TF_LING_RANK",
+        "TF_LING_WORLD",
+        "NCCL_COMM_ID",
+        "TENSORFOLD_MEMORY_RESERVE_GIB",
+        "TF_RANK_SECRET_FILE",
+    ),
+)
+
+
 @pytest.mark.parametrize(("rank", "reserve"), [("0", "7"), ("1", "6")])
 def test_lingspark_places_the_rank_and_reserves_for_the_vision_tower_on_rank_0(
     tmp_path: Path, rank: str, reserve: str
@@ -391,19 +402,16 @@ def test_lingspark_places_the_rank_and_reserves_for_the_vision_tower_on_rank_0(
     serve = ["--name", "Ling-3.2-flash", "--context", "1048576", "--vision"]
     placement = _placement("2", "VONK_MASTER_PORT")
     placement[3] = rank
-    result, ran = _lingspark(
-        tmp_path,
-        serve + placement,
-        VONK_MASTER_ADDR="192.0.2.10",
-        VONK_MASTER_PORT="29591",
+    result, ran = _run_spark_kit(
+        tmp_path, *LINGSPARK, serve + placement, TENSORFOLD_MEMORY_RESERVE_GIB="6"
     )
     assert result.returncode == 0, result.stderr
     assert ran is not None
     argv, env = ran
-    assert argv == ["serve", "/models/target", *serve]
+    assert argv == ["tensorfold-native", "serve", "/models/target", *serve]
     assert env["TF_LING_RANK"] == rank
     assert env["TF_LING_WORLD"] == "2"
-    assert env["NCCL_COMM_ID"] == "192.0.2.10:29591"
+    assert env["NCCL_COMM_ID"] == "192.0.2.10:29681"
     assert env["TENSORFOLD_MEMORY_RESERVE_GIB"] == reserve
     key = Path(env["TF_RANK_SECRET_FILE"])
     assert key.stat().st_mode & 0o777 == 0o600
@@ -422,7 +430,13 @@ def test_lingspark_places_the_rank_and_reserves_for_the_vision_tower_on_rank_0(
 def test_lingspark_without_a_two_rank_placement_never_executes_engine(
     tmp_path: Path, args: list[str], address: str
 ) -> None:
-    result, ran = _lingspark(tmp_path, args, VONK_MASTER_ADDR=address)
+    result, ran = _run_spark_kit(
+        tmp_path,
+        *LINGSPARK,
+        args,
+        VONK_MASTER_ADDR=address,
+        TENSORFOLD_MEMORY_RESERVE_GIB="6",
+    )
     assert result.returncode != 0
     assert ran is None
 
@@ -434,13 +448,146 @@ def test_lingspark_ranks_write_identical_key_bytes(tmp_path: Path) -> None:
         placement[3] = rank
         directory = tmp_path / f"rank{rank}"
         directory.mkdir()
-        result, ran = _lingspark(
+        result, ran = _run_spark_kit(
             directory,
+            *LINGSPARK,
             ["--vision", *placement],
-            VONK_MASTER_ADDR="192.0.2.10",
-            VONK_MASTER_PORT="29591",
+            TENSORFOLD_MEMORY_RESERVE_GIB="6",
         )
         assert result.returncode == 0, result.stderr
         assert ran is not None
         keys.append(Path(ran[1]["TF_RANK_SECRET_FILE"]).read_bytes())
     assert keys[0] == keys[1]
+
+
+MUSPARK = (
+    "llm/ajensenwaud-muspark-tensorfold-dual",
+    ("tensorfold-native", "tf-muse"),
+    (
+        "TF_TP_WORLD",
+        "TF_TP_RANK",
+        "TF_TP_MASTER",
+        "TF_TP_PORT",
+        "TF_TP_ROCE_HCA",
+    ),
+)
+MUSE_SERVE = ["--name", "Muse-Spark-Open", "--parallel", "1", "--no-drafts"]
+
+
+@pytest.mark.parametrize(
+    ("rank", "command"),
+    [
+        ("0", ["tensorfold-native", "serve", "/models/target", *MUSE_SERVE]),
+        ("1", ["tf-muse", "follow", "/models/target"]),
+    ],
+)
+def test_muspark_serves_on_rank_0_and_follows_on_rank_1_over_the_same_link(
+    tmp_path: Path, rank: str, command: list[str]
+) -> None:
+    placement = _placement("2", "VONK_MASTER_PORT")
+    placement[3] = rank
+    result, ran = _run_spark_kit(tmp_path, *MUSPARK, MUSE_SERVE + placement)
+    assert result.returncode == 0, result.stderr
+    assert ran == [
+        command,
+        {
+            "TF_TP_WORLD": "2",
+            "TF_TP_RANK": rank,
+            "TF_TP_MASTER": "192.0.2.10",
+            "TF_TP_PORT": "29681",
+            "TF_TP_ROCE_HCA": "rocep1s0f0:3,roceP2p1s0f0:3",
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    ("args", "bad"),
+    [
+        (MUSE_SERVE, {}),
+        (MUSE_SERVE + _placement("4", "29681"), {}),
+        # the engine's plan link listens on the rendezvous port + 7
+        (MUSE_SERVE + _placement("2", "65530"), {}),
+        (MUSE_SERVE + _placement("2", "29681"), {"VONK_MASTER_ADDR": "fe80::1"}),
+        (MUSE_SERVE + _placement("2", "29681"), {"NCCL_IB_HCA": "=a:1,b:1,c:1"}),
+        (MUSE_SERVE + _placement("2", "29681"), {"NCCL_IB_HCA": "=rocep1s0f0:2"}),
+        (MUSE_SERVE + _placement("2", "29681"), {"NCCL_IB_GID_INDEX": ""}),
+    ],
+)
+def test_muspark_without_a_complete_two_rank_launch_never_executes_an_engine(
+    tmp_path: Path, args: list[str], bad: dict[str, str]
+) -> None:
+    result, ran = _run_spark_kit(tmp_path, *MUSPARK, args, **bad)
+    assert result.returncode != 0
+    assert ran is None
+
+
+RIPPLESPARK = (
+    "ripple/ajensenwaud-ripplespark-tensorfold-dual",
+    ("tensorfold-native", "tf-ricursive"),
+    (
+        "TF_RICURSIVE_RANK",
+        "TF_RICURSIVE_WORLD",
+        "TF_RICURSIVE_CONTEXT",
+        "TF_RICURSIVE_SLOTS",
+        "TF_RICURSIVE_DRAFTER",
+        "NCCL_COMM_ID",
+        "TF_ROCE_GID_INDEX",
+    ),
+)
+RIPPLE_SERVE = [
+    "--name",
+    "Ripple-65B-Preview",
+    "--parallel",
+    "4",
+    "--context",
+    "262144",
+    "--drafter",
+    "/models/draft",
+]
+
+
+@pytest.mark.parametrize(
+    ("rank", "command", "drafter"),
+    [
+        ("0", ["tensorfold-native", "serve", "/models/target", *RIPPLE_SERVE], None),
+        ("1", ["tf-ricursive", "/models/target", "follow"], "/models/draft"),
+    ],
+)
+def test_ripplespark_serves_on_rank_0_and_follows_with_the_same_shape_on_rank_1(
+    tmp_path: Path, rank: str, command: list[str], drafter: str | None
+) -> None:
+    placement = _placement("2", "VONK_MASTER_PORT")
+    placement[3] = rank
+    result, ran = _run_spark_kit(tmp_path, *RIPPLESPARK, RIPPLE_SERVE + placement)
+    assert result.returncode == 0, result.stderr
+    assert ran == [
+        command,
+        {
+            "TF_RICURSIVE_RANK": rank,
+            "TF_RICURSIVE_WORLD": "2",
+            "TF_RICURSIVE_CONTEXT": "262144",
+            "TF_RICURSIVE_SLOTS": "4",
+            "TF_RICURSIVE_DRAFTER": drafter,
+            "NCCL_COMM_ID": "192.0.2.10:29681",
+            "TF_ROCE_GID_INDEX": "3",
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    ("args", "bad"),
+    [
+        (RIPPLE_SERVE, {}),
+        (RIPPLE_SERVE + _placement("4", "29681"), {}),
+        (RIPPLE_SERVE + _placement("2", "65535"), {}),
+        (RIPPLE_SERVE + _placement("2", "29681"), {"VONK_MASTER_ADDR": "fe80::1"}),
+        (RIPPLE_SERVE + _placement("2", "29681"), {"NCCL_IB_GID_INDEX": ""}),
+        (RIPPLE_SERVE[:-2] + _placement("2", "29681"), {}),
+    ],
+)
+def test_ripplespark_without_a_complete_two_rank_launch_never_executes_an_engine(
+    tmp_path: Path, args: list[str], bad: dict[str, str]
+) -> None:
+    result, ran = _run_spark_kit(tmp_path, *RIPPLESPARK, args, **bad)
+    assert result.returncode != 0
+    assert ran is None

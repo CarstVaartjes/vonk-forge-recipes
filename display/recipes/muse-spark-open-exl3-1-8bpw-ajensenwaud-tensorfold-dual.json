@@ -1,0 +1,19 @@
+{
+  "alignment": "standard",
+  "description": "Muse Spark Open 816B-A42B (meta-models/Muse-Spark-Open-816B-A42B, a mixture of experts with 816B parameters and about 42B active per token) on two DGX Sparks through TensorFold's Zig engine as ajensenwaud's Muspark kit builds and runs it: TensorFold main plus the kit's five patches (the muse_spark CUDA family with EXL3 packs, two-rank tensor parallelism with small exchanges over RoCE, and the server's split of Muse's messages into reasoning, answer and tool calls), compiled for sm_121 on the kit's base image (Mia AI Lab's GLM-5.3 TensorFold image: NVIDIA PyTorch 26.07, CUDA 13.3, NCCL 2.30.7) with Zig 0.17.0. The creator publishes no image, so this recipe builds the kit's own build. Rank 0 runs the server and rank 1 the kit's follower. Weights: ajensenwaud's EXL3 pack at 1.8 bits per weight on average for the experts (other dense weights 4, output head 6), 194 GB, 88.9 GiB per Spark. Settings are the kit's one-stream shape (PROFILE=long): one stream, an fp16 KV cache, a 1 GiB prompt cache and a 3 GiB memory reserve per rank, replies of up to 32,768 tokens without max_tokens, and Meta's sampling when a request names none (temperature 1.0, top_p 1.0, top_k 64). The model's native window is 1,048,576 tokens, but its cache does not fit beside this pack: at start the kit cuts the window to what leaves 3 GiB free, about 450K to 470K tokens on two idle Sparks, and this recipe fixes the low end, 450,560. The engine does not check the window against memory. The kit's DFlash2 drafter is left out, which is the kit's DRAFTER=0: the engine reads only a drafter quantised to EXL3, which the kit makes on the user's own GPU from RadixArk's weights and does not publish, because those weights state no licence. The creator found replies byte-identical with and without it, so only speed is lost. Text only: the pack holds no image, audio or video weights. Reasoning comes back in reasoning_content, with reasoning_effort from minimal to xhigh (medium when a request names none); thinking off uses the lowest effort and returns no reasoning. tool_choice auto is the one claimed. The creator advises temperature 1.0, because greedy decoding can loop at this bit rate. The creator reports, on two Sparks with one stream, about 17.5 tok/s without the drafter (30.1 with it, measured with greedy decoding, while this recipe serves temperature 1.0 unless a request says otherwise), prompt reading at 209 tok/s for 4K tokens, about 19 minutes to the first token at 122K tokens, and 195 of 200 on GSM8K. Memory: the declared per-rank peak is the Spark's memory less both the creator's free memory after loading this shape (5.5 GiB on rank 0, 5.1 GiB on rank 1) and the platform's 2 GiB floor. The free memory was measured with the drafter loaded (about 1.2 GiB) and not under load. The kit's own start check and memory guard are the creator's host tools; the platform's guard covers them. Licences (information only): the model and the pack are under the Muse Model License with its usage policy, which asks products to display \"Built with Muse Spark Open\"; the kit is BSD-3-Clause and its TensorFold patches Apache-2.0; TensorFold is Apache-2.0; the image carries NVIDIA's container terms.",
+  "identity": {
+    "publisher": "vonk-forge",
+    "slug": "muse-spark-open-exl3-1-8bpw-ajensenwaud-tensorfold-dual"
+  },
+  "kind": "recipe-display",
+  "tags": [
+    "dual",
+    "exl3",
+    "muse-spark",
+    "reasoning",
+    "spark",
+    "tensorfold",
+    "tool-use"
+  ],
+  "title": "Muse Spark Open 816B Muspark EXL3 1.8bpw TensorFold two Sparks (ajensenwaud)"
+}

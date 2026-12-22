@@ -4,9 +4,11 @@
       "https://github.com/ajensenwaud",
       "https://github.com/ajensenwaud/inkspark-2dgx",
       "https://github.com/ajensenwaud/inkspark-mini-2dgx",
-      "https://github.com/ajensenwaud/lingspark-3.2-flash-2dgx"
+      "https://github.com/ajensenwaud/lingspark-3.2-flash-2dgx",
+      "https://github.com/ajensenwaud/muspark-2dgx",
+      "https://github.com/ajensenwaud/ripplespark-2dgx"
     ],
-    "summary": "ajensenwaud is a GitHub account whose profile sums up its focus as engineering inference. Its InkSpark and LingSpark repositories serve Thinking Machines' Inkling-2 models (Small and Mini) and inclusionAI's Ling-3.2-flash across two DGX Spark machines joined by their network ports, with TensorFold splitting the model between them. Each uses the account's own quantisation of the model (EXL3 for Inkling, TFQ6 for Ling), published on Hugging Face, plus scripts that prepare the container image and patched engine on both machines, download and verify the model, and start an OpenAI-compatible server."
+    "summary": "ajensenwaud is a GitHub account whose profile sums up its focus as engineering inference. Its InkSpark, LingSpark, Muspark and RippleSpark repositories serve Thinking Machines' Inkling-2 models (Small and Mini), inclusionAI's Ling-3.2-flash, Meta's Muse Spark Open and Ricursive's Ripple-65B-Preview across two DGX Spark machines joined by their network ports, with TensorFold splitting the model between them. Each uses the account's own quantisation of the model (EXL3 for Inkling, Muse Spark and Ripple, TFQ6 for Ling), published on Hugging Face, plus scripts that prepare the container image and patched engine on both machines, download and verify the model, and start an OpenAI-compatible server."
   },
   "homepage": "https://github.com/ajensenwaud",
   "kind": "creator-display",

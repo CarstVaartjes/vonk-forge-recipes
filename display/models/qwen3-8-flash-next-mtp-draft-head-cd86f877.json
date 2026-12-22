@@ -1,0 +1,28 @@
+{
+  "capabilities": [
+    "speculative-decoding"
+  ],
+  "description": "prestonlogan's distilled multi-token-prediction draft head for Qwen3.8 Flash Next on Hibana: the head and its 3-bit routed experts. It proposes tokens that the main model checks; it is not a model on its own.",
+  "family_title": "Qwen3.8 Flash Next",
+  "identity": {
+    "publisher": "prestonlogan",
+    "slug": "qwen3-8-flash-next-mtp-draft-head-cd86f877"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Qwen",
+      "prestonlogan"
+    ],
+    "spdx": "LicenseRef-Qwen-Community-1.0",
+    "url": "https://huggingface.co/prestonlogan/Qwen3.8-Flash-Next-MTP-Draft-Head/blob/cd86f87746e3bd7a44404a5e12e541646cff82c5/LICENSE"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Qwen3.8 Flash Next MTP draft head (prestonlogan)",
+  "tags": [
+    "qwen",
+    "qwen3-8-flash-next"
+  ]
+}

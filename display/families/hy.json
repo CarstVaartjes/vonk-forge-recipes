@@ -1,13 +1,14 @@
 {
   "about": {
-    "differs": "Hy3 is a general model with 295 billion parameters, 21 billion active per word, which Tencent further trained for more reliable tool calls and output formats. Hy4 flash is a newer design with 220 billion parameters (including 64 billion in large lookup tables called Engram) and about 12 billion active; it also reads images, accepts up to a million tokens of context, and has a built-in draft model for faster generation. Hy-Memory 30B-A3B is a small specialist: it does not chat, but decides what a memory system such as Mem0 or MemOS should store and update from a conversation.",
+    "differs": "Hy3 is a general model with 295 billion parameters, 21 billion active per word, which Tencent further trained for more reliable tool calls and output formats. Hy4 flash is a newer design with 220 billion parameters (including 64 billion in large lookup tables called Engram) and about 12 billion active; it also reads images, accepts up to a million tokens of context, and has a built-in draft model for faster generation. Hy-Memory 30B-A3B is a small specialist: it does not chat, but decides what a memory system such as Mem0 or MemOS should store and update from a conversation. Hy-MT3 30B-A3B is a specialist too: it translates between 102 languages.",
     "sources": [
       "https://huggingface.co/tencent/Hy3",
       "https://huggingface.co/tencent/Hy4-flash",
-      "https://huggingface.co/tencent/Hy-Memory-30B-A3B"
+      "https://huggingface.co/tencent/Hy-Memory-30B-A3B",
+      "https://huggingface.co/tencent/Hy-MT3-30B-A3B"
     ],
     "summary": "Hy is a family of language models from Tencent's Hy team (Tencent Hunyuan). They are mixture-of-experts models (only part of the model works on each word, so they run faster than their total size suggests) for reasoning, coding, office work and agent tasks with tools.",
-    "trade_offs": "Hy3 and Hy4 flash are large and need strong compression or several Sparks. Hy-Memory is much smaller, but it only does its memory-writing job."
+    "trade_offs": "Hy3 and Hy4 flash are large and need strong compression or several Sparks. Hy-Memory and Hy-MT3 are much smaller, but each does only its own job: writing memories, or translating."
   },
   "kind": "family-display",
   "lines": [
@@ -26,6 +27,23 @@
       ],
       "slug": "hy-memory-30b-a3b",
       "title": "Hy-Memory 30B-A3B"
+    },
+    {
+      "about": {
+        "sources": [
+          "https://huggingface.co/tencent/Hy-MT3-30B-A3B",
+          "https://github.com/Tencent-Hunyuan/Hy-MT3"
+        ],
+        "summary": "Hy-MT3 30B-A3B is the largest model of Hy-MT3, the third generation of Tencent's multilingual translation models, which also has 1.8B and 7B sizes. It translates between 102 languages, and its prompts can ask for fixed terminology, a style, preserved delimiters or untouched structure in formats such as JSON. Tencent also tuned it for game localisation and for text read from images by OCR. It is not a general assistant."
+      },
+      "models": [
+        {
+          "slug": "hy-mt3-30b-a3b",
+          "title": "Hy-MT3 30B-A3B"
+        }
+      ],
+      "slug": "hy-mt3-30b-a3b",
+      "title": "Hy-MT3 30B-A3B"
     },
     {
       "models": [

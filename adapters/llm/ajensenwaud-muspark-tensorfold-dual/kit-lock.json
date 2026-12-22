@@ -1,0 +1,29 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "40c6406b3deb290aa3ec8ced310bc1c8896d160c",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "40c6406b3deb290aa3ec8ced310bc1c8896d160c",
+      "repo": "ashhart/TensorFold"
+    },
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+      "kind": "digest",
+      "ref": "sha256:14f15591eae5d6a540f09218d3852068962fe5381371bbfefe0e9194cd834529",
+      "repo": "ghcr.io/miaai-lab/glm-5.3-flash-exl3-2x-dgx-sparks-tensorfold"
+    },
+    "model": {
+      "datasource": "hf-revision",
+      "kind": "commit",
+      "ref": "efcdf2ec4222c4597e291f1b07edd19c3c02c652",
+      "repo": "ajensenwaud/Muse-Spark-Open-816B-A42B-EXL3-1.8bpw",
+      "revision": "efcdf2ec4222c4597e291f1b07edd19c3c02c652"
+    }
+  },
+  "kit": {
+    "commit": "64507b3e736470d8e7669359f05893cd789b0e8f",
+    "repo": "ajensenwaud/muspark-2dgx"
+  }
+}

@@ -313,6 +313,7 @@ secrets/
 /adapters/glm/vcruz-sage-sglang-single/scan-sm121.py
 /adapters/hunyuan/drowzeys-hy3-a4q-dual/LICENSE
 /adapters/hunyuan/drowzeys-hy3-a4q-dual/peer_watch.py
+/adapters/hunyuan/hy-mt3-30b-a3b-vllm-single/launcher
 /adapters/hunyuan/tonyd2wild-hy3-dual/peer_watch.py
 /adapters/hy4/atakann-nvfp4-vllm-dual/LICENSE
 /adapters/hy4/atakann-nvfp4-vllm-dual/peer_watch.py
@@ -439,11 +440,15 @@ secrets/
 /adapters/ling/tonyd2wild-ling32-air-single/vllm
 /adapters/ling/tonyd2wild-ling32-flash-four/peer_watch.py
 /adapters/llama-cpp/ggml-org-b13151-single/llama-server
+/adapters/llm/ajensenwaud-muspark-tensorfold-dual/licenses/LICENSE
+/adapters/llm/ajensenwaud-muspark-tensorfold-dual/scan-sm121.py
 /adapters/llm/ashhart-tensorfold-single/tensorfold-loopback
 /adapters/llm/atakann-glimmer-llamacpp-single/LICENSE
 /adapters/llm/atakann-glimmer-llamacpp-single/scan-sm121.py
 /adapters/llm/atakann-vllm-77154ca-single/LICENSE
 /adapters/llm/clef-flash-transformers/decision_response.py
+/adapters/llm/enntity-glitter-sparkscore/decision_response.py
+/adapters/llm/enntity-glitter-sparkscore/systemone_relay.py
 /adapters/llm/fly9i-spark-engine-ds41/peer_watch.py
 /adapters/llm/fly9i-spark-engine-ds41/requirements.in
 /adapters/llm/fly9i-spark-engine-ds41/requirements.lock
@@ -852,6 +857,7 @@ secrets/
 /adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.tensorfold
 /adapters/qwen/picom-flash-next-tensorfold-single/licenses/LICENSE.tensorfold-mit-before-0.6.0
 /adapters/qwen/picom-flash-next-tensorfold-single/scan-sm121.py
+/adapters/qwen/prestonlogan-hibana-flashnext-single/scan-sm121.py
 /adapters/qwen/qwen3-8-27b-taussoe-tensorfold-single/licenses/LICENSE.taussoe-recipes
 /adapters/qwen/qwen3-8-27b-taussoe-tensorfold-single/licenses/LICENSE.tensorfold
 /adapters/qwen/qwen3-8-27b-taussoe-tensorfold-single/vendor/tensorfold-c32abe92411eced43565a63f5be7fe3595f8e22c.tar.gz
@@ -871,6 +877,8 @@ secrets/
 /adapters/qwen/vcruz305-qwen4-exl3-tabby-single/patch-tabby-admin.py
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_32k.npy
 /adapters/qwen/wiveb-qwen4-vllm-single/vocab/draft_vocab_en_code_48k.npy
+/adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/licenses/LICENSE
+/adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/scan-sm121.py
 /adapters/ripple/vcruz-ripple-sglang-single/LICENSE
 /adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py
 /adapters/stepfun/mia-vllm-dual/LICENSE

@@ -421,7 +421,11 @@ An engine that answers in Cloudflare's native SystemOne shape (no `id`, `object`
 container by the one shared `adapters/_shared/decision_response.py`, never by a contract or
 gateway change: clef-flash-fp8-transformers-single wraps the creator's server with it, and
 clef-2-exlr8-k4-kindlingai-tessera-single runs a front (`systemone_front.py`) that relays
-tessera and completes its `/v1/systemone` answers.
+tessera and completes its `/v1/systemone` answers; d3-ultra-nvfp4-enntity-glitter-single runs one before
+Glitter (`sparkscore_front.py`), which also turns the engine's `models[].name` list into OpenAI's `data[].id`.
+A new front of this kind subclasses the shared `adapters/_shared/systemone_relay.py` (`Relay` with the engine's address,
+body limit and completions, then `run`), placed beside `decision_response.py` with `tools/adapter-sources share`; the
+Clef 2 front keeps its own copy of the relay, because an edit would move a recipe that passed on hardware.
 Detection routes use `POST /v1/detect`, `openai.detect` and `detection.result`: the
 check's body is a `DetectionRequest` (a small inline `data:` image is enough) and the
 answer must be a `DetectionResponse` (`tests/recipes/test_detection_contract.py`); finding
@@ -1604,6 +1608,20 @@ Ling's checkpoint, the pin both recipes share (`models[].id` `ling`); LingSante'
 `install/checkpoint-sante-nvfp4.json`. The display carveout stays off: its lock is a host directory, and the default
 profile gains nothing from it.
 
+Enntity's SparkScore recipe (`runtime.engine: pytorch-server`, `adapters/llm/enntity-glitter-sparkscore`,
+`tests/recipes/test_sparkscore_front.py`) runs the creator's published image by digest; its tag names the git trees of
+the kit's `install/`, `sparkle/` and `tools/`. The engine is Glitter, a C++ server the platform has no word for, so it
+runs under the generic server word. `sparkscore_front.py` runs the image's own `serve.py` up to its exec (the one-time
+pack of the checkpoint into `$XDG_CACHE_HOME/sparkscore`, 16 GiB of `working_bytes`; the creator's stamp file marks a
+finished pack, so an interrupted one is packed again) and starts the command it names on loopback with the platform's
+values appended, since Glitter keeps the last value of a repeated flag: `--host`, `--per-question-context` (from the
+recipe's `--max-model-len`, the creator's 32,768), `--max-concurrent` and `--max-body-bytes` (the creator's 32 MiB, which
+the relay enforces too, with 413). The build runs the front's `--check` against
+the image's `serve.py`. Glitter reports its own confidence (a distance from the uniform answer); the shared completion
+replaces it with the contract's, the largest probability. It reads images from data URLs only, so no media cap applies.
+Peak memory is an estimate from the engine's allocations (weights, score and vision workspaces at the largest pass, the
+8 GiB pack store with its 512 MiB slab pool) plus the 8 GB overhead, since the creator publishes no MemAvailable.
+
 dilolabs' nosia-nano recipe (`runtime.engine: nosia`, `adapters/mistral/dilolabs-nosia-nano`,
 `tests/recipes/test_nosia_serve_launcher.py`) builds the commit its Dockerfile pins (full sha and the sha256 of its codeload
 archive, fetched with curl and checked with `sha256sum`) with the creator's own stages: the three digest-pinned bases, `cargo fetch --locked`,
@@ -1675,6 +1693,14 @@ the Anthropic Messages route, takes images as data URLs and refuses `response_fo
 (`server.py` `_constraint`), so the API document lists `auto` only and no structured output; reasoning is always on (low, high, max). Memory is the
 creator's measurement: the machine peaked at 111 of 123 GiB, so the lowest MemAvailable is taken as about 12 GiB (the peak is the node's memory,
 minus 12 GiB and 2 GiB).
+
+prestonlogan's Qwen3.8 Flash Next recipe (`adapters/qwen/prestonlogan-hibana-flashnext-single`, the same engine name and the same extension
+seeding) builds upstream Hibana at the kit's `HIBANA_COMMIT` with the kit's numbered `patches/`, vendored byte for byte. Its `hibana-serve`
+only turns the recipe's `--host`, `--port`, `--max-context` and `--max-batch` into the kit's `HOST`, `PORT`, `CONTEXT` and `PARALLEL` and
+executes the kit's own `tools/serve.sh`, which owns every engine setting and runs `hibana serve flashnext --no-fetch`; the recipe environment is
+the kit's compose defaults. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache and a
+`w3-checkpoints` directory, so the image holds that layout as links to the read-only model mounts (`/opt/vonk/hibana`): a new engine commit that pins
+another checkpoint revision needs the link and the Model moved with it. The served model name is the engine's fixed checkpoint id.
 
 Reederey87's Flare recipe (`runtime.engine: flare`, `adapters/glm/reederey87-flare-dual`, `tests/recipes/test_flare_serve_launcher.py`)
 builds NVIDIA's Flare (`flare-cli` with the creator's `patches/flare-mixed-prefill-cap.patch`) and the Python export stack (Ignition,
@@ -1781,7 +1807,8 @@ does not, its display must not tag `tool-use` and its qualification
 because the engine answers HTTP 400 or returns the raw `<tool_call>` text in
 `content`. A reasoning model served without a reasoning parser uses the
 `A323_UNPARSED`/`A391_UNPARSED` case; use its actual functional and quality
-assertions rather than assuming that every kind of leaked markup is allowed. Image cases need a
+assertions rather than assuming that every kind of leaked markup is allowed. A Model made only to translate uses
+`MT_EN_DE` (one sentence with the creator's own prompt) instead of an arithmetic case. Image cases need a
 multimodal recipe, and the other way round: an added recipe, or a recipe whose api document turns
 `image` input on for its default launch (an opt-in option does not count), needs a smoke case whose request sends an image (`V_RED`, an OCR,
 detection or decision image case); `tools/recipes-cli check-image-smoke-case` judges those; any other edit or refresh of an existing recipe passes. When a kit's or base image's entrypoint injects the flags from

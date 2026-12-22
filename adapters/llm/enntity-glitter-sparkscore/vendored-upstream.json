@@ -1,0 +1,21 @@
+{
+  "kit": {
+    "dependencies": {
+      "model": {
+        "binds": "primary",
+        "datasource": "hf-revision",
+        "file": "install/checkpoints.json",
+        "pattern": "^\\s*\"repo\": \"(?P<repo>[\\w.-]+/[\\w.-]+)\",\\s*\"revision\": \"(?P<version>[0-9a-f]{40})\",$"
+      }
+    }
+  },
+  "ours": [
+    "decision_response.py",
+    "sparkscore_front.py",
+    "systemone_relay.py"
+  ],
+  "source": {
+    "commit": "d125de65920ba0be6d5558a2fd36748a9373e7cb",
+    "repo": "Enntity/sparkscore"
+  }
+}
