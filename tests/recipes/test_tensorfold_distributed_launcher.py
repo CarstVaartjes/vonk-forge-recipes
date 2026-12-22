@@ -444,3 +444,93 @@ def test_lingspark_ranks_write_identical_key_bytes(tmp_path: Path) -> None:
         assert ran is not None
         keys.append(Path(ran[1]["TF_RANK_SECRET_FILE"]).read_bytes())
     assert keys[0] == keys[1]
+
+
+MUSPARK = ROOT / "adapters/llm/ajensenwaud-muspark-tensorfold-dual/tensorfold-serve"
+MUSE_KEYS = (
+    "TF_TP_WORLD",
+    "TF_TP_RANK",
+    "TF_TP_MASTER",
+    "TF_TP_PORT",
+    "TF_TP_ROCE_HCA",
+)
+MUSE_SERVE = ["--name", "Muse-Spark-Open", "--parallel", "1", "--no-drafts"]
+
+
+def _muspark(tmp_path: Path, args: list[str], **extra: str):
+    marker = tmp_path / "engine.json"
+    for name in ("tensorfold-native", "tf-muse"):
+        executable = tmp_path / name
+        executable.write_text(
+            f"#!{sys.executable}\nimport json, os, sys\n"
+            f"open({str(marker)!r}, 'w').write(json.dumps([[{name!r}, *sys.argv[1:]], "
+            f"{{k: os.environ.get(k) for k in {MUSE_KEYS!r}}}]))\n"
+        )
+        executable.chmod(0o755)
+    env = {
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "VONK_MASTER_ADDR": "192.0.2.10",
+        "VONK_MASTER_PORT": "29681",
+        "NCCL_SOCKET_IFNAME": "=enp1s0f0np0",
+        "NCCL_IB_HCA": "=rocep1s0f0:1,roceP2p1s0f0:1",
+        "NCCL_IB_GID_INDEX": "3",
+        "HOME": str(tmp_path / "HOME"),
+        "TMPDIR": str(tmp_path / "TMPDIR"),
+        **extra,
+    }
+    result = subprocess.run(
+        [sys.executable, str(MUSPARK), *args],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    ran = json.loads(marker.read_text()) if marker.exists() else None
+    return result, ran
+
+
+@pytest.mark.parametrize(
+    ("rank", "command"),
+    [
+        ("0", ["tensorfold-native", "serve", "/models/target", *MUSE_SERVE]),
+        ("1", ["tf-muse", "follow", "/models/target"]),
+    ],
+)
+def test_muspark_serves_on_rank_0_and_follows_on_rank_1_over_the_same_link(
+    tmp_path: Path, rank: str, command: list[str]
+) -> None:
+    placement = _placement("2", "VONK_MASTER_PORT")
+    placement[3] = rank
+    result, ran = _muspark(tmp_path, MUSE_SERVE + placement)
+    assert result.returncode == 0, result.stderr
+    assert ran == [
+        command,
+        {
+            "TF_TP_WORLD": "2",
+            "TF_TP_RANK": rank,
+            "TF_TP_MASTER": "192.0.2.10",
+            "TF_TP_PORT": "29681",
+            "TF_TP_ROCE_HCA": "rocep1s0f0:3,roceP2p1s0f0:3",
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    ("args", "bad"),
+    [
+        (MUSE_SERVE, {}),
+        (MUSE_SERVE + _placement("4", "29681"), {}),
+        # the engine's plan link listens on the rendezvous port + 7
+        (MUSE_SERVE + _placement("2", "65530"), {}),
+        (MUSE_SERVE + _placement("2", "29681"), {"VONK_MASTER_ADDR": "fe80::1"}),
+        (MUSE_SERVE + _placement("2", "29681"), {"NCCL_IB_HCA": "=a:1,b:1,c:1"}),
+        (MUSE_SERVE + _placement("2", "29681"), {"NCCL_IB_HCA": "=rocep1s0f0:2"}),
+        (MUSE_SERVE + _placement("2", "29681"), {"NCCL_IB_GID_INDEX": ""}),
+    ],
+)
+def test_muspark_without_a_complete_two_rank_launch_never_executes_an_engine(
+    tmp_path: Path, args: list[str], bad: dict[str, str]
+) -> None:
+    result, ran = _muspark(tmp_path, args, **bad)
+    assert result.returncode != 0
+    assert ran is None
