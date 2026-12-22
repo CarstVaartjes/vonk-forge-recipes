@@ -64,18 +64,17 @@ def v2_recipes() -> list[RecipeDefinition]:
     return [d for d in tessera_recipes() if runs_v2(d)]
 
 
-def wrapper_for(document: RecipeDefinition) -> Path:
-    """The wrapper a recipe's placement and Tessera release need.
+def allowed_wrappers(document: RecipeDefinition) -> tuple[Path, ...]:
+    """The wrappers a recipe's placement and Tessera release allow.
 
     From 0.8.15 tesserax gives a described machine no architecture of its own. The creator's
     per-rank sizes are filed under one, so a render for two or more Sparks must name it.
+    Everywhere else naming it is allowed, never wrong: every Spark is that architecture.
     """
     release = tuple(map(int, document.release.version.split(".")))
-    return (
-        ARCH_WRAPPER
-        if document.topology.node_count > 1 and release >= (0, 8, 15)
-        else WRAPPER
-    )
+    if document.topology.node_count > 1 and release >= (0, 8, 15):
+        return (ARCH_WRAPPER,)
+    return (WRAPPER, ARCH_WRAPPER)
 
 
 @pytest.fixture(params=[WRAPPER, ARCH_WRAPPER], ids=["no arch", "arch"])
@@ -298,6 +297,6 @@ def test_each_v2_recipe_mounts_its_selections_weights_and_ships_the_wrapper(docu
     if file is not None:
         assert [str(f.path) for f in mounted["/models/target"].files] == [file]
     context = ROOT / document.execution.build.context.path
-    assert (context / "tessera-serve").read_bytes() == wrapper_for(
-        document
-    ).read_bytes()
+    assert (context / "tessera-serve").read_bytes() in {
+        wrapper.read_bytes() for wrapper in allowed_wrappers(document)
+    }

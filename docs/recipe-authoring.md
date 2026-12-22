@@ -1303,13 +1303,15 @@ the two files by the selections' identity (`kindling_v2.unchanged`: the flat rec
 another machine, card text) moves nothing the recipe runs; a change to a selection, a definition that lost it, or one
 that does not read, is a review (the kit-moved signal judges each model alone).
 Such an adapter vendors no `recipe.toml`: its Dockerfile installs `model.json` and `overlays.json` at
-`/opt/vonk/tessera/examples/recipes/<its name>`, and it ships `adapters/_shared/23f0641a-tessera-serve`
-(`tests/recipes/test_tessera_v2_serve_wrapper.py`). On two or more Sparks with Tessera 0.8.15 or later it ships
-`adapters/_shared/b4f8728a-tessera-serve` instead: the same wrapper, whose render also passes `--arch sm_121`. From that
-release tesserax gives a machine described with `--vram-gib` no architecture of its own, so the creator's per-rank sizes,
-filed under `sm_121`, do not match and it refuses the render (`no measured per-rank size`). A refresh that moves a
-multi-Spark recipe to such a release therefore also moves its `tessera-serve` in `adapter-sources.json`; the test names
-the wrapper each recipe needs. A launch passes the selection as `recipe`, `variant` and, when the
+`/opt/vonk/tessera/examples/recipes/<its name>`, and it ships `adapters/_shared/23f0641a-tessera-serve` or
+`adapters/_shared/b4f8728a-tessera-serve` (`tests/recipes/test_tessera_v2_serve_wrapper.py`). The second is the same
+wrapper, whose render also passes `--arch sm_121`. From 0.8.15 tesserax gives a machine described with `--vram-gib` no
+architecture of its own. Without it the creator's per-rank sizes, filed under `sm_121`, do not match and tesserax refuses
+a render for two or more Sparks (`no measured per-rank size`), so there the second wrapper is required: a refresh that
+moves a multi-Spark recipe to 0.8.15 or later also moves its `tessera-serve` in `adapter-sources.json`. On one Spark both
+wrappers are accepted, but from 0.8.15 the first makes tesserax refuse a variant with `requires.arch` and skip the
+creator's `sm_12*` overlays (sizes, kernel tuning, bars), so a selection that needs either takes the second. A launch
+passes the selection as `recipe`, `variant` and, when the
 variant has components, `components` (`name=rung` for every one, `none` for one not used); an option choice that runs
 another variant passes its own `variant`. The wrapper has tesserax render the selection (`tesserax --recipe <dir>
 --variant V --component name=rung ... recipe`, with `--gpus N --fabric mesh` on N Sparks) into
