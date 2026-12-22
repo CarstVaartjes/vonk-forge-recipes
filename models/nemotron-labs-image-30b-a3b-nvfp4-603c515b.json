@@ -1,0 +1,501 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-7ce477a1ac98-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "7ce477a1ac98b46ef7bb7c765757b2bbd48e185af464d6230a75daf02e911e8d",
+      "size_bytes": 2684
+    },
+    {
+      "id": "license-b99df73a4e18-c693279643",
+      "path": "LICENSE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "b99df73a4e18b9c6f14011091dbc3e4c937806f583aa032bc777c7c46d796937",
+      "size_bytes": 4111
+    },
+    {
+      "id": "notice-45ce76fb12a8-dfb14fbb9e",
+      "path": "NOTICE",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "45ce76fb12a837a7a83f7032e9bf99693696de160974687219188ed4fe0ffd6a",
+      "size_bytes": 1333
+    },
+    {
+      "id": "config-5f225e2888d9-b5be5c4894",
+      "path": "Nemotron-Labs-Image-Tokenizer/config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "5f225e2888d94520e57e6e23024b876710bec93cf534d483b4d06099f6cfb1d8",
+      "size_bytes": 582
+    },
+    {
+      "id": "configuration-l24sq-vit-5b626a1d614a-f925f6c668",
+      "path": "Nemotron-Labs-Image-Tokenizer/configuration_l24sq_vit.py",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "5b626a1d614a00a22ec9a24a609041adb102af258d922b038607f04973b12538",
+      "size_bytes": 2217
+    },
+    {
+      "id": "model-1d94c3f77f60-4d69532114",
+      "path": "Nemotron-Labs-Image-Tokenizer/model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1d94c3f77f601d7b2c8ccffe87a8851234fb12dd6f25d2070ababfaabedbbb95",
+      "size_bytes": 2569713904
+    },
+    {
+      "id": "modeling-l24sq-vit-0647a892dac0-b55f729fde",
+      "path": "Nemotron-Labs-Image-Tokenizer/modeling_l24sq_vit.py",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "0647a892dac0a33f4ccbba56612be90ffc34c2e2ec05922ea10ab6b4dbee2cd8",
+      "size_bytes": 31763
+    },
+    {
+      "id": "readme-d622082e6471-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "d622082e647149290bc66c1f6c1bb66e8fa710a07861023ccd392a08f5fb183d",
+      "size_bytes": 3996
+    },
+    {
+      "id": "chat-template-ab7813c3abdd-00824420d1",
+      "path": "chat_template.jinja",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "ab7813c3abdd9cb655905a410728b26c7884eca45ddfab8d9f931553485a7862",
+      "size_bytes": 10504
+    },
+    {
+      "id": "config-050bbb0c3bc8-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "050bbb0c3bc852096aa2204516df259788bb795c6b51d75059fd655ddecbb2c6",
+      "size_bytes": 3375
+    },
+    {
+      "id": "configuration-nemotron-h-09a317951766-845878ce76",
+      "path": "configuration_nemotron_h.py",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "09a3179517667d302068c2f8c96c9f059297418a829bf3cb96273040563b955c",
+      "size_bytes": 12893
+    },
+    {
+      "id": "fqn-to-dtype-mapping-e0edc3872f19-9b7824bac0",
+      "path": "fqn_to_dtype_mapping.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "e0edc3872f19f921c576e6936a6988864455fc89da87e4aeb991c9caa1e6238a",
+      "size_bytes": 64545
+    },
+    {
+      "id": "generation-config-ba1381183825-97dd3d578b",
+      "path": "generation_config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "ba1381183825e12ddb334d5a2ad32a04ce2a6203daa4856aca05494bf536456d",
+      "size_bytes": 39
+    },
+    {
+      "id": "model-00001-of-00032-c8887cadd9a7-95ebab7dc5",
+      "path": "model-00001-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c8887cadd9a7e78a48034d48b705fead55feb7e5e7bed359255f7bab64407dd7",
+      "size_bytes": 2061933452
+    },
+    {
+      "id": "model-00002-of-00032-65b0ece82106-604b208aa2",
+      "path": "model-00002-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "65b0ece82106f419ca09a95b32addc9aff7ca15f156503bff75c642ed6d8bb74",
+      "size_bytes": 597597256
+    },
+    {
+      "id": "model-00003-of-00032-662bca936a53-ba7110b17b",
+      "path": "model-00003-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "662bca936a533edad3875361c8c8cad40b655d367c9c29b86cadbff3b6a25d3d",
+      "size_bytes": 560675156
+    },
+    {
+      "id": "model-00004-of-00032-22d5fd725b7d-c732a86909",
+      "path": "model-00004-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "22d5fd725b7ddc73741a2c8e6978c60cedb0d07f14bd612c8264432c2a5701f8",
+      "size_bytes": 557870328
+    },
+    {
+      "id": "model-00005-of-00032-e43dc61f61cd-c7e66d47d0",
+      "path": "model-00005-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e43dc61f61cd8a3794b92b6f3313cf13aff825855237bbe4a95172f773f9e76a",
+      "size_bytes": 557868984
+    },
+    {
+      "id": "model-00006-of-00032-b279f711cbb5-82bffd5b95",
+      "path": "model-00006-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b279f711cbb5e33824feca72cabfc8459a2ab9aa425606501a5a9b2ab1e3bf2b",
+      "size_bytes": 556440096
+    },
+    {
+      "id": "model-00007-of-00032-a14d92a9566f-8fb7702ef9",
+      "path": "model-00007-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a14d92a9566fa68d31ceec3b241effa54b12d1a3ad9cf1793c7e24d7e1748a09",
+      "size_bytes": 559193992
+    },
+    {
+      "id": "model-00008-of-00032-363c232d3be2-4830665526",
+      "path": "model-00008-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "363c232d3be21c325b56970031810bf89e3825383aefdd22fd0ce5c5733e1b04",
+      "size_bytes": 558613964
+    },
+    {
+      "id": "model-00009-of-00032-bccd170a7cd7-2a35cf9f22",
+      "path": "model-00009-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "bccd170a7cd75942538266d0fef44531f96dcd4376b9310ddad919b4d8ac056c",
+      "size_bytes": 563908464
+    },
+    {
+      "id": "model-00010-of-00032-14cd152d2e4a-90c1bf12e7",
+      "path": "model-00010-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "14cd152d2e4a340f07bcd935a73a651a2c32755a737924f431fdf8ad375f5f17",
+      "size_bytes": 563909656
+    },
+    {
+      "id": "model-00011-of-00032-35791d74412e-093b556aff",
+      "path": "model-00011-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "35791d74412e11ba73f50e823f6a5a45251e478c2b5ac4cb2de72949d720c1b5",
+      "size_bytes": 563905936
+    },
+    {
+      "id": "model-00012-of-00032-2ea71e2945ce-1819564e98",
+      "path": "model-00012-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "2ea71e2945ce9f05fb54969c30f929d21472607d54d5f6a29313768a1924ed3e",
+      "size_bytes": 563910256
+    },
+    {
+      "id": "model-00013-of-00032-9483a996b9b3-e0d3dcb506",
+      "path": "model-00013-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9483a996b9b3f3e6334a3a053469418d43cde2aeb68326597d3cb2dd74a84c6e",
+      "size_bytes": 557715228
+    },
+    {
+      "id": "model-00014-of-00032-c86dff9e275b-43b9c94515",
+      "path": "model-00014-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "c86dff9e275be2fbb8e5e90d07cf78257f948a80313bb0c872cd35d6276f377e",
+      "size_bytes": 563908384
+    },
+    {
+      "id": "model-00015-of-00032-53622721613d-6cf59eb5ca",
+      "path": "model-00015-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "53622721613dad3753b2ac683279fc12d6a8b87864e8b204847cea013e51c24c",
+      "size_bytes": 570875252
+    },
+    {
+      "id": "model-00016-of-00032-1efa5b6c081f-f02ef34992",
+      "path": "model-00016-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "1efa5b6c081fb7c5b4c1219a0065e432cb19f18a90b700dc344eefa1790e7c8b",
+      "size_bytes": 570877036
+    },
+    {
+      "id": "model-00017-of-00032-b6ac7c49cd6c-39529dd62b",
+      "path": "model-00017-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b6ac7c49cd6c1b0bad50e8f861ffcad1cdf39b9299cd37f8d3d27f255c465bc2",
+      "size_bytes": 557289060
+    },
+    {
+      "id": "model-00018-of-00032-542a7a17e10b-b6ed354e31",
+      "path": "model-00018-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "542a7a17e10bc70c16e0913937815fb58252769ffe9dea22e8387f39c80974f4",
+      "size_bytes": 557288028
+    },
+    {
+      "id": "model-00019-of-00032-75cd2285f849-88cba0711d",
+      "path": "model-00019-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "75cd2285f849076d39a07282b9f59b41c5cbff99904c8b2e2e63a8f1ae17abe7",
+      "size_bytes": 557289060
+    },
+    {
+      "id": "model-00020-of-00032-e0a3bcd590c7-4172318a2e",
+      "path": "model-00020-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e0a3bcd590c7984ad7dd0960b90dff33eab58fbbc53c1bafeb65d6168645fb23",
+      "size_bytes": 557287948
+    },
+    {
+      "id": "model-00021-of-00032-5e3b13d54bdd-d63a9996ea",
+      "path": "model-00021-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "5e3b13d54bdde8237b89c26efafd77e86f4187e35c8c2733db58926ed72d1297",
+      "size_bytes": 557288980
+    },
+    {
+      "id": "model-00022-of-00032-0fcb04576963-91933278ee",
+      "path": "model-00022-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "0fcb045769633b5a132d6642a9498e7fac6f09d1301fa58d4e8075a26808c5e5",
+      "size_bytes": 557287948
+    },
+    {
+      "id": "model-00023-of-00032-778d8b900382-ae139cf835",
+      "path": "model-00023-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "778d8b900382e6f4a70a0b0a42a4b64884f74b12bda28bc1a4a736c913d72071",
+      "size_bytes": 557289592
+    },
+    {
+      "id": "model-00024-of-00032-f27d973c2864-add1728a1d",
+      "path": "model-00024-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "f27d973c2864b432587a3acf4e0b2e0183e9c542134ac1cad63034a35f953e21",
+      "size_bytes": 557288568
+    },
+    {
+      "id": "model-00025-of-00032-e7f80420c680-a455cd6993",
+      "path": "model-00025-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "e7f80420c68032d92443645401d9b44ed5df529d8d16bb9d972e1e759631c95a",
+      "size_bytes": 557289592
+    },
+    {
+      "id": "model-00026-of-00032-a0cd2468c746-2daa810621",
+      "path": "model-00026-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "a0cd2468c7466794c56935f8f349d1f904f88b1493b10c14ef1136ef00e58c7c",
+      "size_bytes": 561063316
+    },
+    {
+      "id": "model-00027-of-00032-b365ca5cc123-bc2cad0e0f",
+      "path": "model-00027-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "b365ca5cc12330a0b1fcb794e3497bcc561039ee5b9c970cc1864e810b384643",
+      "size_bytes": 558258168
+    },
+    {
+      "id": "model-00028-of-00032-94d14d7b9d15-3569bd13fc",
+      "path": "model-00028-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "94d14d7b9d15bb5047f6c5ac856d9abe8bff95dfd0db2fb1ee52c406ce393cf4",
+      "size_bytes": 557482304
+    },
+    {
+      "id": "model-00029-of-00032-9557d387edb1-921bcb750c",
+      "path": "model-00029-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9557d387edb1545020609c748e61ad29fc3490860e61e4b79007484600eb16f4",
+      "size_bytes": 558258160
+    },
+    {
+      "id": "model-00030-of-00032-9fed5ce2d1b1-020a3ae44a",
+      "path": "model-00030-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "9fed5ce2d1b141fcbb700f50ce03e344e0c51038df6c05105967dde62ef35554",
+      "size_bytes": 557482304
+    },
+    {
+      "id": "model-00031-of-00032-4ea5cc30c39c-1d8604a84b",
+      "path": "model-00031-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "4ea5cc30c39cc19baf9e3da46323ff71fd0a10be8c567975e2dfa96bbd879ffb",
+      "size_bytes": 561064324
+    },
+    {
+      "id": "model-00032-of-00032-75133dd7d646-ed1bfc3ba9",
+      "path": "model-00032-of-00032.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "75133dd7d6466094d3b09eb912edf29d876e0b70407e3cc70d3cea0eede6840d",
+      "size_bytes": 560288460
+    },
+    {
+      "id": "model-safetensors-index-2c7029e5bb97-0a05be8238",
+      "path": "model.safetensors.index.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "2c7029e5bb97b242b4fdfa9fec87875d75573cf2a43c8ddaefe5cf2a84e46f4d",
+      "size_bytes": 2513347
+    },
+    {
+      "id": "modeling-nemotron-h-4d353ce6e8f4-456a9436f0",
+      "path": "modeling_nemotron_h.py",
+      "roles": [
+        "runtime"
+      ],
+      "sha256": "4d353ce6e8f495d043f2d8c5acd13496a84ba2b2d45da8279797a55f680309d9",
+      "size_bytes": 83779
+    },
+    {
+      "id": "special-tokens-map-c595139b6b94-c07a9be597",
+      "path": "special_tokens_map.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "c595139b6b94314f7b7dc35d7cb27899f383b0ea26ad3e2c7464fd7196d3ded1",
+      "size_bytes": 102
+    },
+    {
+      "id": "tokenization-unitron-lazy-vision-d8e0715e7392-4cad8cabcb",
+      "path": "tokenization_unitron_lazy_vision.py",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "d8e0715e73922d553a7890df36ce1baedc5b311d364ce7a0b92d50bec7e5f221",
+      "size_bytes": 19213
+    },
+    {
+      "id": "tokenizer-623c34567aeb-224931eb13",
+      "path": "tokenizer.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "623c34567aebb18582765289fbe23d901c62704d6518d71866e0e58db892b5b7",
+      "size_bytes": 17077484
+    },
+    {
+      "id": "tokenizer-config-8d6c6480e482-94d5c6ba8f",
+      "path": "tokenizer_config.json",
+      "roles": [
+        "tokenizer"
+      ],
+      "sha256": "8d6c6480e48291d0af9e5a4c7a6b54e19c72d585e28f5c85210b184dfa4110fb",
+      "size_bytes": 489
+    },
+    {
+      "id": "unitron-automodel-hf-export-manifest-46a9415025cb-a6e61934ad",
+      "path": "unitron_automodel_hf_export_manifest.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "46a9415025cb0d91e128b7679394a375de822492c58b0757cfde66844b09d306",
+      "size_bytes": 648
+    },
+    {
+      "id": "unitron-extension-manifest-6cfbc6db60b2-1da4503619",
+      "path": "unitron_extension_manifest.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "6cfbc6db60b2292f9084353fcf10fd3e7692e9ca60963f94bfde585ae807fcaa",
+      "size_bytes": 825
+    }
+  ],
+  "format": {
+    "precision": "mixed",
+    "quantization": "nvfp4"
+  },
+  "identity": {
+    "model": {
+      "publisher": "nvidia",
+      "slug": "nemotron-labs-image-30b-a3b-nvfp4"
+    },
+    "publisher": "zsample1",
+    "slug": "nemotron-labs-image-30b-a3b-nvfp4-603c515b",
+    "variant": "NVFP4 603c515b",
+    "version": "NVFP4 603c515b"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/zsample1/Nemotron-Labs-Image-30B-A3B-NVFP4",
+    "revision": "603c515b9363c1359bbb99625d873f217bbd1a13"
+  }
+}
