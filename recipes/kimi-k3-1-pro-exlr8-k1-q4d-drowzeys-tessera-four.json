@@ -2,7 +2,7 @@
   "execution": {
     "build": {
       "base_image": {
-        "digest": "b0f9af1d7af34686e6ffc0cd9cb02eab9c70b0e8e6cf4ee2efb3d63ad34782f7",
+        "digest": "9dfa671a02087fb9002050233a57dbf795075a6d0d7ce8c003a51453c6d3c602",
         "repository": "ghcr.io/kindlingai/tessera"
       },
       "context": {
@@ -4253,7 +4253,7 @@
   },
   "release": {
     "released_at": "2026-12-21",
-    "version": "0.8.17"
+    "version": "0.8.18"
   },
   "runtime": {
     "arguments": [
