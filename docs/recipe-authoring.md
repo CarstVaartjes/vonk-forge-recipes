@@ -1664,7 +1664,8 @@ The engine serves the platform's address itself: the recipe passes `--host 0.0.0
 any other `model`), so the recipe names the creator's pack name there and in `model_aliases`. The window is `--max-model-len`
 (`context_tokens`, 262,144: the creator's measured setting, not the model's configured million) and the decode slots are `--slots`
 (`concurrency`). The engine parses reasoning (efforts low to xhigh; `enable_thinking` false answers without a block) and tool calls
-(auto and none only, one call a turn); the API document leaves `structured_output` off because the creator did not test constrained output through
+(auto and none only, one call a turn). With `enable_thinking` false the engine opens the reply at `to=user`, so the model answers
+instead of calling a tool: the tool case is `LOW_T_WEATHER` (the creator's own check, `reasoning_effort` low), not a thinking-off one. The API document leaves `structured_output` off because the creator did not test constrained output through
 this kit (the engine has a `response_format` route), and the engine has no `/v1/responses`. `/opt/vonk/bin/rexl3-serve` is a
 short launcher: the kit's `ulimit -n 65536` (the helper's container sets no open-file limit), then exec of the engine binary at
 `/opt/vonk/libexec/rexl3-serve`. Memory is an estimate from the kit's stated resident figure at four slots (about 22 to 32 GiB: the 32 GiB
@@ -1841,7 +1842,7 @@ on vLLM and TensorRT-LLM), record them with their source in
 `tests/qualification/test_recipe_capabilities.py` fails CI when a recipe's tags or smoke cases
 disagree with its launch. The same test checks each smoke case's request
 `tool_choice` (`named` for `T_REPORT`, `MIS_T_REPORT` and `MIS_LOW_T_REPORT`, which force one
-function; `auto` for `T_PRODUCT` and `NEM_TOOL`; a case with tools and no
+function; `auto` for `T_PRODUCT`, `NEM_TOOL` and `LOW_T_WEATHER`; a case with tools and no
 `tool_choice` is `auto`) against the recipe's `api` `tools.tool_choice`: when that
 list is non-empty it must hold the case's class (`auto` and `none` are always
 honoured), or the engine refuses the forced choice with HTTP 400 (TensorFold has

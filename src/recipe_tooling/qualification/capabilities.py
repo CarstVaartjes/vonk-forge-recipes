@@ -66,7 +66,14 @@ NATIVE_ENGINES = frozenset(
 UNPARSED_ENGINES = frozenset({"pytorch-server"})
 
 TOOL_CASES = frozenset(
-    {"T_REPORT", "T_PRODUCT", "NEM_TOOL", "MIS_T_REPORT", "MIS_LOW_T_REPORT"}
+    {
+        "T_REPORT",
+        "T_PRODUCT",
+        "NEM_TOOL",
+        "LOW_T_WEATHER",
+        "MIS_T_REPORT",
+        "MIS_LOW_T_REPORT",
+    }
 )
 VISION_CASES = frozenset({"V_RED", "V7", "MIS_V_RED", "MIS_LOW_V_RED"})
 STRICT_ARITHMETIC = ("A391", "A323", "MIS_A391", "MIS_LOW_A391")
