@@ -1420,7 +1420,8 @@ Blackwellboy's one-Spark Basalt recipe (`adapters/qwen/blackwellboy-be-basalt-si
 the kit and Basalt from their commit archives, applies the kit's `patches/` and runs its `build.sh` steps. The kit starts the server from a config
 file (`serve/spark.json`); Basalt turns each entry into the flag of the same name, so the recipe passes them as arguments and `basalt-serve` only
 execs `basalt serve`. The four `exp` switches need the kit's patches and its H2 pack: a new kit commit moves the engine commit, the patches, the
-pack and that argument together. The image has no FFmpeg libraries, as upstream's own image has none, so Basalt turns video off.
+pack and that argument together. Its `health_path` is `/props`, the route that waits for the load: `/v1/models` and `/health` answer 200 as soon as
+the server listens. The image has no FFmpeg libraries, as upstream's own image has none, so Basalt turns video off.
 
 knapcio's kimi-fast recipe (`runtime.engine: kimi-fast`, `adapters/kimi/knapcio-kimi-fast-six`,
 `tests/recipes/test_kimi_fast_launcher.py`) builds the creator's engine (`libkimi_fast.so` and its `kimi_pack_v6`

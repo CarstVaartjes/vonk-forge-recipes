@@ -29,7 +29,7 @@
   "interfaces": [
     {
       "adapter": "openai",
-      "health_path": "/v1/models",
+      "health_path": "/props",
       "model_aliases": [
         "qwen4"
       ],
@@ -174,7 +174,7 @@
             "working_bytes": 8000000000
           },
           "memory": {
-            "peak_bytes": 84993552384,
+            "peak_bytes": 86350409728,
             "reserve_bytes": 0
           }
         }
