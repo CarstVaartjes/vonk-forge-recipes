@@ -11,9 +11,11 @@
 #   paths      /model, /kit, /rank-cache, /tfpw, /tfq3 and /engram are the creator's container mounts; in the image they are links
 #              into the platform's Model mounts. The disk tier of the prompt cache (the creator's /spill) is a directory of the
 #              managed cache; the engine bounds it, keys it by the TF_DS_*_REVISION values and drops what no longer matches.
+#              The engine reads pw_fp8_tables.bin from the directory of the FP8 shards (dsv41/model.zig, no fallback), but the weight
+#              pack ships it in tables/, so TF_DS_TFQ3_FP8_DIR is a directory of links to both.
 #   fabric     TF_RDMA_DEVICES (rank 0) and --rdma (rank 1) are the Controller-authorized rails of NCCL_IB_HCA, TF_RDMA_GID_INDEX
 #              the Controller's NCCL_IB_GID_INDEX. NCCL takes its interface, rails and GID index from the platform, and its
-#              network plugin (spcx) and buffer sizes from the creator.
+#              buffer sizes from the creator.
 #   ranks      rank 0 listens on the rendezvous port before it loads, rank 1 retries the connection, so either may start first; when
 #              one rank ends, the engine ends the other.
 set -euo pipefail
@@ -72,11 +74,12 @@ spill_gib=${env[TF_DS_SPILL_GIB]:?tensorfold-serve: the profile sets no TF_DS_SP
 spill_min_tokens=${env[TF_DS_SPILL_MIN_TOKENS]:?tensorfold-serve: the profile sets no TF_DS_SPILL_MIN_TOKENS}
 spill=$cache/dsv41-1214-spill
 env[TF_DS_SPILL_DIR]=$spill
+fp8=${TMPDIR:?tensorfold-serve: TMPDIR is not set}/dsv41-fp8
+env[TF_DS_TFQ3_FP8_DIR]=$fp8
 env[TF_DS_STREAMS]=${arg[--parallel]}
 env[TF_DS_WINDOW]=${arg[--context]}
 env[TF_RDMA_GID_INDEX]=$gid
 env[TENSORFOLD_CUDA_KERNELS]=/kit/aot
-env[NCCL_NET_PLUGIN]=spcx
 # The identity of the kept prompts, equal on both ranks (the creator's values, plus the pinned revision of the weights).
 env[TF_DS_ENGINE_ID]=$(< "$KIT/engine-id")
 env[TF_DS_RECIPE_PATCHES]=direct-fp8-1214-37L
@@ -110,7 +113,8 @@ else
     --spill-dir "$spill" --spill-gib "$spill_gib" --spill-min-tokens "$spill_min_tokens")
 fi
 
-mkdir -p "$HOME" "$TMPDIR" "$spill"
+mkdir -p "$HOME" "$fp8" "$spill"
+ln -sf /tfpw/*.fp8.tffpw /tfq3/pw_fp8_tables.bin "$fp8/"
 for name in "${!env[@]}"; do
   export "$name=${env[$name]}"
 done

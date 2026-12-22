@@ -22,6 +22,7 @@ TF_DS_TREE_MVT_COSTS=1 '$(touch ran)
 TF_DS_WINDOW=7
 TF_DS_LOOP_AUTO_ONLY=1
 TF_DS_SPILL_DIR=/spill
+TF_DS_TFQ3_FP8_DIR=/tfpw
 TF_DS_SPILL_GIB=128
 TF_DS_SPILL_MIN_TOKENS=4096
 """
@@ -52,8 +53,20 @@ def launch(tmp_path: Path):
     (kit / "env.direct-fp8-1214.example").write_text(PROFILE)
     (kit / "engine-id").write_text("tensorfold@some-tag\n")
     assert "KIT=/opt/vonk/kit\n" in SCRIPT
+    body = SCRIPT.replace("KIT=/opt/vonk/kit\n", f"KIT={kit}\n")
+    # The weight pack keeps the lookup table apart from the shards.
+    for shipped in (
+        *(f"/tfpw/layer_00.rank{rank}.fp8.tffpw" for rank in (0, 1)),
+        "/tfq3/pw_fp8_tables.bin",
+    ):
+        (tmp_path / shipped[1:]).parent.mkdir(exist_ok=True)
+        (tmp_path / shipped[1:]).write_text(shipped)
     script = tmp_path / "tensorfold-serve"
-    script.write_text(SCRIPT.replace("KIT=/opt/vonk/kit\n", f"KIT={kit}\n"))
+    script.write_text(
+        body.replace("ln -sf /tfpw/", f"ln -sf {tmp_path}/tfpw/").replace(
+            " /tfq3/", f" {tmp_path}/tfq3/"
+        )
+    )
     for name in ("tensorfold-native", "tf-dsv41-lanes"):
         fake = tmp_path / "bin" / name
         fake.parent.mkdir(exist_ok=True)
@@ -105,7 +118,6 @@ def test_rank_0_serves_the_settings_on_the_authorized_rails(launch, tmp_path) ->
     assert _flag(command, "--port") == "8000"
     assert env["TF_RDMA_DEVICES"] == "rocep1s0f1,roceP2p1s0f1"
     assert env["TF_RDMA_GID_INDEX"] == "4"
-    assert env["NCCL_NET_PLUGIN"] == "spcx"
     assert env["TF_DS_ENGINE_ID"] == "tensorfold@some-tag"
     assert (env["TF_TP_MASTER"], env["TF_TP_PORT"]) == ("192.168.100.11", "29500")
     spill = Path(_flag(command, "--spill-dir"))
@@ -127,6 +139,10 @@ def test_rank_1_follows_with_the_same_identity_and_pool(launch) -> None:
     shared = [name for name in env if name.startswith("TF_DS_")]
     assert "TF_DS_MODEL_REVISION" in shared
     assert {n: env[n] for n in shared} == {n: leader[n] for n in shared}
+    # The engine opens the lookup table and its own rank's shards in one directory.
+    fp8 = Path(env["TF_DS_TFQ3_FP8_DIR"])
+    opened = ("pw_fp8_tables.bin", "layer_00.rank1.fp8.tffpw")
+    assert all((fp8 / name).is_file() for name in opened)
 
 
 def test_the_creators_profile_is_data_and_its_looping_values_are_dropped(

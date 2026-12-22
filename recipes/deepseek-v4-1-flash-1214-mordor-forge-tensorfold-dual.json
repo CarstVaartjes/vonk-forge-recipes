@@ -2774,7 +2774,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2784,6 +2785,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2816,7 +2818,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2826,6 +2829,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2836,7 +2840,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2846,6 +2851,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2856,7 +2862,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2866,6 +2873,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2876,7 +2884,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2886,6 +2895,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2896,7 +2906,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2906,6 +2917,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2916,7 +2928,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2926,6 +2939,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2936,7 +2950,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2946,6 +2961,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2956,7 +2972,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2966,6 +2983,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2976,7 +2994,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -2986,6 +3005,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -2996,7 +3016,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3006,6 +3027,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3016,7 +3038,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3026,6 +3049,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3036,7 +3060,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3046,6 +3071,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3056,7 +3082,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3066,6 +3093,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3076,7 +3104,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3086,6 +3115,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3096,7 +3126,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3106,6 +3137,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3116,7 +3148,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3126,6 +3159,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3136,7 +3170,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3146,6 +3181,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3156,7 +3192,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3166,6 +3203,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3176,7 +3214,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3186,6 +3225,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3196,7 +3236,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3206,6 +3247,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3216,7 +3258,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3226,6 +3269,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3236,7 +3280,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3246,6 +3291,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3256,7 +3302,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3266,6 +3313,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3276,7 +3324,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3286,6 +3335,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3296,7 +3346,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3306,6 +3357,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3316,7 +3368,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3326,6 +3379,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3336,7 +3390,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3346,6 +3401,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3356,7 +3412,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3366,6 +3423,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3376,7 +3434,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3386,6 +3445,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3396,7 +3456,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3406,6 +3467,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3416,7 +3478,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3426,6 +3489,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3436,7 +3500,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3446,6 +3511,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3456,7 +3522,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3466,6 +3533,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3476,7 +3544,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3486,6 +3555,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3496,7 +3566,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3506,6 +3577,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3516,7 +3588,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3526,6 +3599,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         },
@@ -3536,7 +3610,8 @@
             "target": "/models/target"
           },
           "roles": [
-            "entrypoint"
+            "entrypoint",
+            "worker"
           ]
         },
         {
@@ -3546,6 +3621,7 @@
             "target": "/models/target"
           },
           "roles": [
+            "entrypoint",
             "worker"
           ]
         }
@@ -3710,7 +3786,7 @@
         "name": "entrypoint",
         "resources": {
           "disk": {
-            "artifact_bytes": 299574635540,
+            "artifact_bytes": 394359930672,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 20000000000,
             "working_bytes": 139586437120
@@ -3727,7 +3803,7 @@
         "name": "worker",
         "resources": {
           "disk": {
-            "artifact_bytes": 299574678110,
+            "artifact_bytes": 394359930672,
             "image_bytes": 40000000000,
             "safety_margin_bytes": 20000000000,
             "working_bytes": 139586437120
