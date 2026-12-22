@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/ling-3-2-air-nvfp4a16-mtp-enntity-atlas-single",
+  "service_recipes": {
+    "alias": "ling-3.2-air-atlas",
+    "higher_tiers": {
+      "stress": [
+        "Long-context canary, eight concurrent streams and a repeated long prompt, with the first-start load recorded separately"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_PRODUCT",
+      "V_RED"
+    ]
+  }
+}

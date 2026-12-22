@@ -1,0 +1,17 @@
+{
+  "id": "vonk-forge/lingsante-3-1-air-vl-nvfp4-mtp-enntity-atlas-single",
+  "service_recipes": {
+    "alias": "lingsante-3.1-air-vl-atlas",
+    "higher_tiers": {
+      "stress": [
+        "Long-context canary, eight concurrent streams and a repeated long prompt, with the first-start load recorded separately"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "A391",
+      "T_PRODUCT",
+      "V_RED"
+    ]
+  }
+}
