@@ -582,7 +582,8 @@
     "adapters/_shared/149acec1-LICENSE": [
       "adapters/inkling/ajensenwaud-inkspark-mini-tensorfold-dual/licenses/LICENSE",
       "adapters/inkling/ajensenwaud-inkspark-tensorfold-dual/licenses/LICENSE",
-      "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE"
+      "adapters/ling/ajensenwaud-lingspark-tensorfold-dual/licenses/LICENSE",
+      "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/licenses/LICENSE"
     ],
     "adapters/_shared/14de7b3b-tensorfold-serve": [
       "adapters/qwen/amarjeet-flash-next-fp4-zig-single/tensorfold-serve",
@@ -1443,6 +1444,7 @@
       "adapters/qwen/picom-flash-next-tensorfold-single/scan-sm121.py",
       "adapters/qwen/prestonlogan-hibana-flashnext-single/scan-sm121.py",
       "adapters/qwen/tonyd2wild-qwen4-tensorfold-single/scan-sm121.py",
+      "adapters/ripple/ajensenwaud-ripplespark-tensorfold-dual/scan-sm121.py",
       "adapters/ripple/vcruz-ripple-sglang-single/scan-sm121.py",
       "adapters/video/atakann-fasth3-fastvideo/scan-sm121.py"
     ],

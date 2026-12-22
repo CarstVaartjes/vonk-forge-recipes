@@ -1,0 +1,19 @@
+{
+  "id": "vonk-forge/ripple-65b-preview-exl3-5bpw-ajensenwaud-tensorfold-dual",
+  "service_recipes": {
+    "alias": "ripple",
+    "higher_tiers": {
+      "recovery": [
+        "Controller-only rank loss and restart: both ranks start again from the read-only pack, no rank cache to rebuild"
+      ],
+      "stress": [
+        "Long-context canary toward the 1,048,576-token window, with MemAvailable watched against the 4 GiB reserve on both ranks"
+      ]
+    },
+    "smoke_cases": [
+      "M0",
+      "MIS_LOW_A391",
+      "T_PRODUCT"
+    ]
+  }
+}
