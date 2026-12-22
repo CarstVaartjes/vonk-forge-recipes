@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "image": {
+      "datasource": "oci-image",
+      "digest": "sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67",
+      "kind": "tag",
+      "ref": "qwen4",
+      "repo": "vllm/vllm-openai"
+    },
+    "launcher": {
+      "commit": "6459eeb9c5158ebae3b9ed49bdc88afd7a53054a",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "6459eeb",
+      "repo": "claidler/qwen4-35b-a3b-dgx-spark"
+    }
+  },
+  "kit": {
+    "commit": "90b852af4ebdd9e6c617c103465db09b805171fe",
+    "repo": "Blackwellboy/qwen4-be-spark-tp2"
+  }
+}

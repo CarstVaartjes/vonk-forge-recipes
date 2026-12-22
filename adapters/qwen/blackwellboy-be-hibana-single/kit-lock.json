@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "engine": {
+      "commit": "5cbdb0b6b433553b48ac8d35e8568e29c6dfb8d5",
+      "datasource": "git-ref",
+      "kind": "commit",
+      "ref": "5cbdb0b",
+      "repo": "sharar-project/hibana"
+    }
+  },
+  "kit": {
+    "commit": "511f9e9480257bf415023a91f34d9a173950ef14",
+    "repo": "Blackwellboy/qwen4-be-spark-multi"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "also": [
+    {
+      "commit": "6459eeb9c5158ebae3b9ed49bdc88afd7a53054a",
+      "files": [
+        "overlay/"
+      ],
+      "repo": "claidler/qwen4-35b-a3b-dgx-spark"
+    }
+  ],
+  "kit": {
+    "dependencies": {
+      "image": {
+        "datasource": "oci-image",
+        "file": "setup.sh",
+        "pattern": "^IMAGE=(?P<repo>[^:\\s]+):(?P<version>\\S+)$"
+      },
+      "launcher": {
+        "datasource": "git-ref",
+        "file": "setup.sh",
+        "pattern": "^CLAIDLER_COMMIT=(?P<version>[0-9a-f]{7,40})$",
+        "repo": "claidler/qwen4-35b-a3b-dgx-spark"
+      }
+    }
+  },
+  "ours": [
+    "cap-vllm-media.py",
+    "peer_watch.py",
+    "vllm-wrapper.py"
+  ]
+}

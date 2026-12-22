@@ -1,0 +1,30 @@
+{
+  "capabilities": [
+    "text-generation"
+  ],
+  "description": "Blackwellboy's DFlash2 speculative drafter for the BE edition of Qwen4 35B-A3B: RadixArk's Qwen4 35B-A3B DFlash2 draft (5 layers, BF16, block of 8), all its tensors fine-tuned on answers the BE model wrote. A helper: it proposes tokens that the target model checks and borrows the target's embedding, output head and tokenizer; it is not served on its own.",
+  "family_title": "Qwen",
+  "identity": {
+    "publisher": "blackwellboy",
+    "slug": "qwen4-35b-a3b-be-dflash2-blackwellboy-14b71c5b"
+  },
+  "kind": "model-display",
+  "license": {
+    "attribution": [
+      "Blackwellboy",
+      "RadixArk",
+      "Qwen"
+    ],
+    "spdx": "NOASSERTION",
+    "url": "https://huggingface.co/BlackwellBoy/Qwen4-35B-A3B-BE-DFlash2/blob/14b71c5b52cdb86c9b292becf24962f246e67927/README.md"
+  },
+  "modalities": [
+    "text"
+  ],
+  "model_title": "Blackwellboy Qwen4 35B-A3B BE DFlash2 draft",
+  "tags": [
+    "blackwellboy",
+    "dflash2",
+    "qwen4"
+  ]
+}

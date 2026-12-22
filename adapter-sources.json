@@ -1042,6 +1042,7 @@
       "adapters/eugr/qwen3-8-flash-next-nvfp4/vllm-wrapper.py",
       "adapters/eugr/qwen3-coder-next-fp8/vllm-wrapper.py",
       "adapters/eugr/step-3.7-flash-nvfp4/vllm-wrapper.py",
+      "adapters/qwen/blackwellboy-be-vllm-dual/vllm-wrapper.py",
       "adapters/qwen/myllmbox-qwen4-vllm-dual/vllm-wrapper.py"
     ],
     "adapters/_shared/bb24974c-NOTICE": [
@@ -1368,6 +1369,7 @@
       "adapters/october-2026/muse-spark-open-nvfp4-vllm-eight/peer_watch.py",
       "adapters/october-2026/step-5-preview-exl3-vllm-four/peer_watch.py",
       "adapters/qwen/atakann-flash-next-vllm/peer_watch.py",
+      "adapters/qwen/blackwellboy-be-vllm-dual/peer_watch.py",
       "adapters/qwen/blaesus-qwengb10/peer_watch.py",
       "adapters/qwen/bonellisystems-qwen4-basalt-four/peer_watch.py",
       "adapters/qwen/bonellisystems-qwen4-vllm-four/peer_watch.py",
@@ -1436,6 +1438,7 @@
       "adapters/qwen/amarjeet-flash-next-fp4-zig-single/scan-sm121.py",
       "adapters/qwen/atakann-qwen4-exl3-tabby-single/scan-sm121.py",
       "adapters/qwen/atakann-qwen4-q8-llamacpp-single/scan-sm121.py",
+      "adapters/qwen/blackwellboy-be-hibana-single/scan-sm121.py",
       "adapters/qwen/blaesus-qwengb10/scan-sm121.py",
       "adapters/qwen/bonellisystems-qwen4-basalt-four/scan-sm121.py",
       "adapters/qwen/flash-next-tensorfold-single/scan-sm121.py",

@@ -112,6 +112,25 @@
         "licenses/Blackwellboy/DeepSeek-V4.1-Flash-1017-BLACKFOLD-TP2/NOTICE"
       ]
     },
+    "Blackwellboy/qwen4-be-spark-multi": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/Blackwellboy/qwen4-be-spark-multi/LICENSE"
+      ]
+    },
+    "Blackwellboy/qwen4-be-spark-tp2": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/Blackwellboy/qwen4-be-spark-tp2/LICENSE"
+      ]
+    },
+    "claidler/qwen4-35b-a3b-dgx-spark": {
+      "license": "Apache-2.0",
+      "texts": [
+        "licenses/claidler/qwen4-35b-a3b-dgx-spark/LICENSE",
+        "licenses/claidler/qwen4-35b-a3b-dgx-spark/NOTICE.md"
+      ]
+    },
     "Blackwellboy/qwen4-the-italian-job-release": {
       "license": "Apache-2.0",
       "texts": [

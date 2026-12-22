@@ -1,0 +1,11 @@
+{
+  "id": "vonk-forge/qwen4-35b-a3b-be-nvfp4-dflash2-blackwellboy-hibana-single",
+  "service_recipes": {
+    "alias": "qwen4-35b-a3b-be-hibana",
+    "smoke_cases": [
+      "M0",
+      "A323",
+      "T_PRODUCT"
+    ]
+  }
+}

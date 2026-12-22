@@ -1663,6 +1663,14 @@ four slots and vision), and the display carries the notes' warning that free mem
 enforces `response_format` after the reasoning block, which needs a one-token reasoning close, and this pack's tokenizer has `</think>` as one token.
 The two-Spark `2x-dgx-spark` kit is not carried: the platform harness has no rank placement for `rexl3`.
 
+Blackwellboy's two Qwen4 BE recipes run the kits' pinned upstreams. `adapters/qwen/blackwellboy-be-hibana-single` builds unpatched Hibana at the
+kit's `HIBANA_COMMIT`. The engine pins its models by revision in its own source and looks for them in a Hugging Face cache, so the image links those
+two cache slots to the model mounts, as the kit's `setup.sh` does: a new engine commit that pins other revisions needs the links moved with it (the
+image build checks them). `hibana-serve` runs `hibana serve qwen4 --no-fetch` with the profile, context and batch from the recipe
+(`tests/recipes/test_blackwellboy_hibana_launcher.py`). `adapters/qwen/blackwellboy-be-vllm-dual` copies the nine files that claidler's launcher
+bind-mounts over the vLLM image to the same places, vendored byte for byte (`also` in its manifest) and checked against the upstream `SHA256SUMS`:
+a new vLLM image or launcher commit moves both together.
+
 prestonlogan's NemoChonk Nano recipe (`runtime.engine: hibana`, `adapters/mistral/prestonlogan-hibana-nemochonk-single`,
 `tests/recipes/test_hibana_serve_launcher.py`) runs the creator's fork of Hibana (a Python and PyTorch engine, Apache-2.0) with the kit's
 `start.sh` install: the fork at `HIBANA_REV` (a `git-ref` named `engine` in `kit-lock.json`) with `uv sync --frozen` of its `uv.lock` (uv

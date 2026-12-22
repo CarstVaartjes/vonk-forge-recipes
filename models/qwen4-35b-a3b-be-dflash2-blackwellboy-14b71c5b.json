@@ -1,0 +1,60 @@
+{
+  "dependencies": [],
+  "files": [
+    {
+      "id": "metadata-11ad7efa2497-618cd5b83d",
+      "path": ".gitattributes",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+      "size_bytes": 1519
+    },
+    {
+      "id": "readme-1840c12e3c0f-b335630551",
+      "path": "README.md",
+      "roles": [
+        "metadata"
+      ],
+      "sha256": "1840c12e3c0fe7bc314a398a6d5c3e38be0198eea855c7750542311c715bfa4c",
+      "size_bytes": 5152
+    },
+    {
+      "id": "config-62812584d0cb-587cb980af",
+      "path": "config.json",
+      "roles": [
+        "configuration"
+      ],
+      "sha256": "62812584d0cb5a1824a8141d7996cd546a97df952fe785a8e6e0c07e96a0801f",
+      "size_bytes": 2072
+    },
+    {
+      "id": "model-3d235e14ccbd-9d75c1098f",
+      "path": "model.safetensors",
+      "roles": [
+        "weights"
+      ],
+      "sha256": "3d235e14ccbd6d54ec4b82250d795a66e4ef271d169ec9c2f12001dcb8b47f16",
+      "size_bytes": 790326352
+    }
+  ],
+  "format": {
+    "precision": "bf16",
+    "quantization": "none"
+  },
+  "identity": {
+    "model": {
+      "publisher": "radixark",
+      "slug": "qwen4-35b-a3b-be-dflash2"
+    },
+    "publisher": "blackwellboy",
+    "slug": "qwen4-35b-a3b-be-dflash2-blackwellboy-14b71c5b",
+    "variant": "Qwen4 35B-A3B BE DFlash2 Blackwellboy 14b71c5b",
+    "version": "Qwen4 35B-A3B BE DFlash2 Blackwellboy 14b71c5b"
+  },
+  "kind": "model",
+  "source": {
+    "repository": "https://huggingface.co/BlackwellBoy/Qwen4-35B-A3B-BE-DFlash2",
+    "revision": "14b71c5b52cdb86c9b292becf24962f246e67927"
+  }
+}
