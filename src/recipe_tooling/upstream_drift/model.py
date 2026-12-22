@@ -22,9 +22,9 @@ ENTITY_DIRECTORIES = {
 }
 POLICIES = {"default-branch", "latest-release", "manual"}
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
-# Creator signals. The window is far wider than the daily cadence, so missed runs
-# still see every new repository without any stored "last scan" state.
-NEW_REPO_WINDOW = timedelta(days=14)
+# Creator signals. The window covers creators followed late and scan outages, without
+# any stored "last scan" state; the issue title lookup prevents repeats.
+NEW_REPO_WINDOW = timedelta(days=30)
 SIGNAL_WORKERS = 4
 # A family name counts as a model name when a version or size token (5, v4, 95b)
 # follows within this many tokens ("Mistral's NemoChonk Nano 95B").
