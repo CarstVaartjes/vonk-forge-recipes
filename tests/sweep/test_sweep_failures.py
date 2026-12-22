@@ -1567,6 +1567,8 @@ def test_every_exit_cause_has_a_fragmentation_case() -> None:
 def test_fragmented_memory_repeats_an_exit_it_can_cause_and_never_changes_its_verdict(
     tmp_path, gateway, cause, clean, fragmented
 ) -> None:
+    blamed: list[set[str]] = []  # the models each verdict counts against
+
     def ended(name: str, warned: bool) -> tuple[dict[str, Any], int]:
         sweep, fleet, _ = make_sweep(
             tmp_path / name,
@@ -1580,6 +1582,7 @@ def test_fragmented_memory_repeats_an_exit_it_can_cause_and_never_changes_its_ve
         runs = _entry(sweep, "bad")["attempts"]
         sweep.run()  # a verdict: nothing waits for the host, nothing is loaded again
         assert _entry(sweep, "bad")["attempts"] == runs
+        blamed.append(set(sweep.state.data["model_failures"]))
         return _entry(sweep, "bad"), runs
 
     expected, clean_runs = ended("clean", False)
@@ -1588,6 +1591,7 @@ def test_fragmented_memory_repeats_an_exit_it_can_cause_and_never_changes_its_ve
     assert {k: entry[k] for k in _VERDICT} == {k: expected[k] for k in _VERDICT}
     assert entry["status"] == RecipeStatus.FAILED
     assert entry["evidence"]["exit_cause"] == cause.split()[0]
+    assert blamed[0] == blamed[1]
     could_cause = cause not in {
         *workload_exit.DETERMINISTIC_EXIT_CAUSES,
         WorkloadExitCause.OOM_KILLED,
@@ -1697,6 +1701,7 @@ def test_a_repeat_on_a_spark_without_the_warning_is_its_verdict(
     sweep.run()
     entry = _entry(sweep, "bad")
     assert (entry["status"], entry["attempts"]) == (RecipeStatus.FAILED, 2)
+    assert "exit_repeat" not in entry  # a retest counts from the start
 
 
 def test_a_saved_deferral_that_names_the_host_is_loaded_again(

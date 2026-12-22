@@ -455,6 +455,9 @@ class SweepFailure:
             )
             self.state.event(f"retry {key}: {failure.klass} ({failure.phase})")
             return
+        entry.pop(
+            "exit_repeat", None
+        )  # the outcome is written: a retest starts at zero
         entry["evidence_seq"] = int(entry.get("evidence_seq", 0)) + 1
         entry.pop("diagnostics", None)  # only this attempt's read may leave one
         bundle = (
@@ -580,8 +583,6 @@ class SweepFailure:
         if count < IDENTICAL_EXIT_LIMIT:
             entry["exit_repeat"] = {"key": key, "count": count}
             return failure
-        # The outcome is written: a retest starts at zero.
-        entry.pop("exit_repeat", None)
         if "exit_cause" not in facts:
             # An unnamed class or an exhausted wait keeps its own class and code (no recipe cause
             # is invented): it is recorded as the platform's, deferred, and reopened by a
