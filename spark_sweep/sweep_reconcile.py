@@ -582,6 +582,7 @@ class SweepReconcile:
             "error",
             "quality",
             "review_freeing",
+            "exit_repeat",
         ):
             entry.pop(stale, None)
         self.state.event(f"requeued {recipe.key}: {why}")

@@ -9,16 +9,16 @@ The facts are the Controller's typed ones only: a start failure's assignment rea
 fleet view's ``nodes[].run_exits`` for a workload that exited after its start
 (``smoke_exit_failure``). Workload output never is a fact, even when it reads ``exit_cause=``.
 
-A Spark that shows a host fault (``host_fault``) gives its workload no fair run: an exit on it that
-the fault can cause is the platform's ``host-fault``, never a strike (``unless_host_fault``);
-reloaded up to three identical times, then it waits for the host to heal or a release. An
-``oom_killed`` exit is the recipe's own and keeps its verdict.
+An exit on a Spark whose memory is fragmented keeps its class, code and cause; when fragmented
+memory can cause it, its evidence says so (``beside_fragmentation``) and the run is repeated
+before its verdict counts (``verdict.disposition``).
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from typing import Any
 
 from pydantic import ValidationError
@@ -28,7 +28,6 @@ from vonk_forge_contracts import QualificationCauseCode
 from .catalog import Spark
 from .policy import Failure, classify
 from .sweep_contract import (
-    HostFault,
     RunExit,
     SweepFailureClass,
     WorkloadExitCause,
@@ -39,6 +38,7 @@ from .sweep_contract import (
 from .verdict import (
     ENGINE_ERROR,
     JOB_FAILED,
+    MEMORY_FRAGMENTED,
     SMOKE_ASSERTION,
     SMOKE_BUSY,
     SMOKE_TIMEOUT,
@@ -63,7 +63,7 @@ _RECIPE_MEMORY_TRIGGERS = frozenset(
         WorkloadMemoryTrigger.MEMORY_STALL,
     }
 )
-#: Causes a host fault cannot produce: the exit keeps its own verdict on any Spark.
+#: Causes fragmented memory cannot produce: the exit is its verdict at once on any Spark.
 DETERMINISTIC_EXIT_CAUSES = frozenset(
     {
         WorkloadExitCause.BAD_ARGUMENTS,
@@ -89,8 +89,8 @@ def recipe_code(facts: WorkloadExitFacts | None) -> QualificationCauseCode | Non
     return None
 
 
-def faultable(failure: Failure) -> bool:
-    """A workload's end a host fault can cause: a failed job, or typed exit facts
+def fragmentable(failure: Failure) -> bool:
+    """A workload's end fragmented memory can cause: a failed job, or typed exit facts
     (``exit_failure``) whose cause is not deterministic."""
     cause = failure.evidence.get("exit_cause")
     if cause is None:
@@ -101,11 +101,11 @@ def faultable(failure: Failure) -> bool:
     )
 
 
-def host_fault(sparks: Iterable[Spark]) -> HostFault | None:
-    """The fault one of the run's Sparks shows now; None when none shows."""
-    if any(spark.memory_fragmented for spark in sparks):
-        return HostFault.MEMORY_FRAGMENTED
-    return None
+def beside_fragmentation(failure: Failure, sparks: Iterable[Spark]) -> Failure:
+    """The failure, its evidence noting a run's Spark with fragmented memory that can cause it."""
+    if fragmentable(failure) and any(spark.memory_fragmented for spark in sparks):
+        return replace(failure, evidence={**failure.evidence, MEMORY_FRAGMENTED: True})
+    return failure
 
 
 def _reclassified(failure: Failure) -> dict[str, Any]:
@@ -115,26 +115,6 @@ def _reclassified(failure: Failure) -> dict[str, Any]:
         "failure_code": failure.code,
         **{k: v for k, v in failure.evidence.items() if k != "code"},
     }
-
-
-def unless_host_fault(failure: Failure, sparks: Iterable[Spark]) -> Failure:
-    """A workload's end a host fault can cause, on a Spark that shows one, is the platform's.
-
-    It is recorded deferred and reopened by the run (``verdict.uncertain_outcome``): the retry
-    gets a fair run. The same fault on the same identity three times in a row bounds it
-    (``verdict.bounded``); it then waits for the host to heal (``Sweep.requeue_uncertain``) or
-    a release. Any other failure is returned unchanged.
-    """
-    fault = host_fault(sparks) if faultable(failure) else None
-    if fault is None:
-        return failure
-    return classify(
-        failure.phase,
-        fault,
-        failure.detail,
-        klass=SweepFailureClass.HOST_FAULT,
-        evidence=_reclassified(failure),
-    )
 
 
 def exit_failure(
