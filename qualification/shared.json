@@ -1784,6 +1784,78 @@
         }
       ]
     },
+    "LOW_T_WEATHER": {
+      "method": "POST",
+      "path": "/chat/completions",
+      "body": {
+        "model": "$ALIAS",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Check the current weather in Tokyo using the get_weather tool."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 700,
+        "stream": false,
+        "reasoning_effort": "low",
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_weather",
+              "description": "Get the current weather for a city.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "city": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "city"
+                ]
+              }
+            }
+          }
+        ],
+        "tool_choice": "auto"
+      },
+      "timeout_seconds": 180,
+      "max_response_bytes": 262144,
+      "assertions": [
+        {
+          "kind": "path.count",
+          "path": "choices.0.message.tool_calls",
+          "value": 1
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.message.tool_calls.0.function.name",
+          "value": "get_weather"
+        },
+        {
+          "kind": "path.regex",
+          "path": "choices.0.message.tool_calls.0.function.arguments",
+          "value": "^\\s*\\{[\\s\\S]*\"city\"\\s*:\\s*\"[^\"]+\"[\\s\\S]*\\}\\s*$"
+        },
+        {
+          "kind": "path.equals",
+          "path": "choices.0.finish_reason",
+          "value": "tool_calls"
+        }
+      ],
+      "quality_assertions": [
+        {
+          "kind": "path.json-equals",
+          "path": "choices.0.message.tool_calls.0.function.arguments",
+          "value": {
+            "city": "Tokyo"
+          },
+          "expected": "{\"city\": \"Tokyo\"}"
+        }
+      ]
+    },
     "NEM_TOOL": {
       "method": "POST",
       "path": "/chat/completions",
