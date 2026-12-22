@@ -21,7 +21,7 @@
     "licenses/"
   ],
   "source": {
-    "commit": "e511043256a114f6ff30af332fa09dec49c205d2",
+    "commit": "75de0ea3eebba34f39eb99951f1dcfa9bc2fe05c",
     "repo": "kindlingai/recipes"
   },
   "successor": [
