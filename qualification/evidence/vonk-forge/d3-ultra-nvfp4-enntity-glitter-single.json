@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "recipe_key": "vonk-forge/d3-ultra-nvfp4-enntity-glitter-single",
+  "records": [
+    {
+      "identity": {
+        "content_sha256": "4497daf84d50ce4bae3e46f3aca4be57c27dd001eb45ce15d3322b9ffc1c3e4c",
+        "source_bundle_sha256": "c0a51f3e2463f9db6417c2343cae5da955fddf142050b01419f9117d0357617c",
+        "runtime_image": {
+          "build_key": "e393af9f8231df549121e6fdfa342005b4d4e58c71cd0eef6cca004546454ce4",
+          "image_digest": "sha256:fb33fbb15e30f95e92023c28a01c6fddf0390dab05da8be3948d316ca3580322"
+        },
+        "model_digests": [
+          "4efd2567eeb9a1fc453182978f96d5db63b201639d4a413a9a58827ae03bbd1c"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "passed",
+      "cause_code": "qualification.hardware_pass",
+      "cause_summary": "Hardware checks passed",
+      "evidence_refs": [
+        "155b00374feab00c1ea69fabcdc1eeede4c99e5a2e19b9f5b770cbfcfc8cb0c4"
+      ],
+      "tested_at": "2026-12-22T12:13:28.316472Z",
+      "platform": {
+        "controller_source_sha": "72d3005f9431a84dbf8ca6e9b6b1c65fd6b84492",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
+    }
+  ],
+  "measured_memory": [
+    {
+      "content_sha256": "4497daf84d50ce4bae3e46f3aca4be57c27dd001eb45ce15d3322b9ffc1c3e4c",
+      "role": "entrypoint",
+      "steady_bytes": 24247877632
+    }
+  ]
+}

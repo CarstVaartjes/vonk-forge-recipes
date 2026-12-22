@@ -52,11 +52,11 @@
       "cause_code": "qualification.platform_failure",
       "cause_summary": "Platform issue under fix",
       "evidence_refs": [
-        "2e6232f8906c3e7d1cff2d1cfd64757b27da1e2ba88d6b918c8c89e03b622eff"
+        "c2c409dabc0e473060845976709a6002ad83ba4286b3f6d3a7fe1263814f3b7b"
       ],
-      "tested_at": "2026-12-22T01:38:56.016548Z",
+      "tested_at": "2026-12-22T15:36:57.856298Z",
       "platform": {
-        "controller_source_sha": "72d3005f9431a84dbf8ca6e9b6b1c65fd6b84492",
+        "controller_source_sha": "8d460e0c3d5bcc9cf49b68b97998b59193c2a156",
         "hardware_class": "GB10",
         "spark_count": 1,
         "topology": "single"
