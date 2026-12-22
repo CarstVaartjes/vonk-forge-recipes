@@ -15,7 +15,8 @@
           "codeload.github.com",
           "objects.githubusercontent.com",
           "ziglang.org",
-          "ports.ubuntu.com"
+          "ports.ubuntu.com",
+          "developer.download.nvidia.com"
         ]
       },
       "patches": []

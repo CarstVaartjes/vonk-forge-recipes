@@ -1,14 +1,19 @@
 # mordor-forge/DeepSeek-v4.1-Flash-1214-2x-DGX-Sparks (Apache-2.0): the creator's TensorFold fork (Gdetrane/TensorFold, Apache-2.0)
 # for DeepSeek-V4.1-Flash-1214 on two DGX Sparks (sm_121). The kit publishes no image (its spark-setup builds engine/Containerfile on
-# each Spark), so this is that build: engine/Containerfile's two stages on its BASE_IMAGE, with the kit and the engine fetched at the
-# commits in kit-lock.json (written by tools/recipes-cli kit-pins lock from the kit's TENSORFOLD_FORK_URL and TENSORFOLD_FORK_TAG).
-# Three differences: the engine is compiled for the GB10's cores by name (-Dcpu=cortex_a725) because this image is not built on the
-# Spark that runs it; the offline input tools and their `pip install safetensors` are left out (the weight pack ships their
-# output); and Zig comes from ziglang.org only (the kit's second source). Then the thin Controller layer: the creator's environment
-# profile, the launcher, links from the creator's container paths to the Model mounts, the licence texts and the non-root user.
-FROM nvcr.io/nvidia/pytorch:26.07-py3@sha256:7531d90bcbe0e43e1f7363029c7e145ce90eebeb494a7b4695fdba0329d7c3c3 AS builder
+# each Spark), so this is that build: engine/Containerfile's two stages, the second on its BASE_IMAGE, with the kit and the engine
+# fetched at the commits in kit-lock.json (written by tools/recipes-cli kit-pins lock from the kit's TENSORFOLD_FORK_URL and
+# TENSORFOLD_FORK_TAG).
+# Four differences: the builder is CUDA 13.5.0, because the creator audited dsv41_pfdense_v4.fatbin with nvcc 13.5.37 (the engine's
+# wireproof/models/gb10_sm121_prefill_woa4), while BASE_IMAGE's nvcc 13.3.73 spills a register in it, which the audit in the
+# creator's build_spark_kernels.sh refuses; the engine is compiled for the GB10's cores by name (-Dcpu=cortex_a725) because this
+# image is not built on the Spark that runs it; the offline input tools and their `pip install safetensors` are left out (the
+# weight pack ships their output); and Zig comes from ziglang.org only (the kit's second source). Then the thin Controller layer:
+# the creator's environment profile, the launcher, links from the creator's container paths to the Model mounts, the licence texts
+# and the non-root user.
+FROM nvcr.io/nvidia/cuda:13.5.0-devel-ubuntu24.04@sha256:b3334ee11120210fb23887a797905003c170b5566101931d99c19413ed32b80d AS builder
 ENV DEBIAN_FRONTEND=noninteractive
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git xz-utils \
+RUN /usr/local/cuda/bin/nvcc --version | grep -F V13.5.37
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git python3 xz-utils \
     && rm -rf /var/lib/apt/lists/*
 
 # engine/Containerfile's ZIG_VERSION and ZIG_SHA256_AARCH64.
