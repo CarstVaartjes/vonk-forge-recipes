@@ -31,6 +31,37 @@
         "topology": "single"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "6f42c055aef5ea1e115d4eddf3cf2571aab8f6d129ebd3d47bf4f0f1207f3828",
+        "source_bundle_sha256": "ec27a640300cc74d684beea72df8dd3dd91478c0212d6ebd1bdf6d30d373618e",
+        "runtime_image": {
+          "build_key": "fc2d3fefd4e7bd4d8072a062502ebb0b39d136c0bd61d0cbcc6f61c06b236469",
+          "image_digest": "sha256:ed09f4552f5d4ad965a3c8144e2e06d253dd2ff5c11d233e3b9c0a2d38081f34"
+        },
+        "model_digests": [
+          "d58dc784e51f6493e1e627b6453d093db0e76d6a8302fd1630c4e3c2cd0030bc",
+          "e8d04fcafaf6599e65be6acf8ac3180b831c9d983c3c3cd6d857c05241618f62"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "recipe",
+      "cause_code": "recipe.runtime_oom",
+      "cause_summary": "Recipe runtime exceeded available memory; needs fix",
+      "evidence_refs": [
+        "301adb2af864305dce78ac8ead437615db72fb29ba7bc7028431768afdc55655"
+      ],
+      "tested_at": "2026-12-21T23:56:55.290493Z",
+      "platform": {
+        "controller_source_sha": "72d3005f9431a84dbf8ca6e9b6b1c65fd6b84492",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [

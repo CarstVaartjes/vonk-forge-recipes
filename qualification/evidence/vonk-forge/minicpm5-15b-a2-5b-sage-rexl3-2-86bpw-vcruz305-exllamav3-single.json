@@ -31,6 +31,37 @@
         "topology": "single"
       },
       "quality_notes": []
+    },
+    {
+      "identity": {
+        "content_sha256": "28d1f6c8464dc3ab11d03e031d03ae8d902f1a002835966e5fb25c0575d945cd",
+        "source_bundle_sha256": "57968f9056dc1173a246de913a3f15669cf300c37cb142a1b2fe00a3f76d8231",
+        "runtime_image": {
+          "build_key": "35e8f0a4f6b8a1e4427f2df7406fea17cc4685181ff0a22898be844cd4ac3b81",
+          "image_digest": "sha256:30fbd3896f441b1fce8540844e310d0dabee0207f49ef67e0a70d1b06bab7436"
+        },
+        "model_digests": [
+          "b07b79d112d272078bfa8fdbdced71f48f72f8dbe9c804f2ee5e526849740398",
+          "f8e518389f3b46f66363e8634e6b2be0ee3759e802470c0a317f3067553f7288"
+        ],
+        "required_sparks": 1,
+        "models_resolved": true
+      },
+      "outcome": "failed",
+      "blame": "platform",
+      "cause_code": "qualification.platform_failure",
+      "cause_summary": "Platform issue under fix",
+      "evidence_refs": [
+        "97177a3c303aa601910b64c5f09a175735c9de6941d2a16c615d229623d1c940"
+      ],
+      "tested_at": "2026-12-22T00:14:16.441100Z",
+      "platform": {
+        "controller_source_sha": "72d3005f9431a84dbf8ca6e9b6b1c65fd6b84492",
+        "hardware_class": "GB10",
+        "spark_count": 1,
+        "topology": "single"
+      },
+      "quality_notes": []
     }
   ],
   "measured_memory": [
